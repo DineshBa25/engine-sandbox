@@ -1,0 +1,111 @@
+import * as T from "three";
+import type { City } from "../scenery";
+import type { Pose } from "../plan";
+import type { Motorist } from "../mobility";
+import { roadBodies, trafficBody } from "../fleet/specs";
+import type { RoadFrame } from "../roadFrame";
+import { crossings, laneOffset, signalColor } from "../junctions";
+
+// Reflect luminous points, not whole meshes. Projecting each virtual source
+// through the road keeps the glints anchored when orbiting or changing cameras.
+export function reflections({world,front,shade}:City) {
+  const capacity=960;
+  const samples=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
+  const geometry=new T.PlaneGeometry();
+  geometry.setAttribute("beam",samples);
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms:{wet:front.wet,seconds:front.clock},
+    vertexShader:`
+      attribute vec4 beam;
+      uniform float wet;
+      varying vec3 tint;
+      varying vec2 at, spot;
+      void main(){
+        vec3 eye=(cameraPosition-modelMatrix[3].xyz)/length(modelMatrix[0].xyz);
+        vec3 src=instanceMatrix[3].xyz;
+        vec2 diff=eye.xz-src.xz;
+        float d=max(length(diff),.001);
+        vec2 axis=diff/d;
+        float aim=length(beam.xy)>.5 ? smoothstep(.1,.79,dot(axis,beam.xy)) : 1.;
+        float level=clamp(src.y/(src.y+max(.05,eye.y)),.02,.95);
+        float stretch=min(13.,.44+d*level*.39);
+        vec2 center=src.xz+diff*level;
+        spot=position.xy*2.;
+        at=center+stretch*spot.x*axis+vec2(axis.y,-axis.x)*spot.y*beam.z;
+        float facing=1.-smoothstep(4.,28.,eye.y);
+        tint=instanceColor*aim*facing*beam.w*wet*(1.-smoothstep(51.,118.,d));
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(at.x,.031,at.y,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 tint;
+      varying vec2 at, spot;
+      uniform float seconds;
+      void main(){
+        vec2 cell=floor(at*vec2(68.,97.)+sin(at.yx*17.+seconds*3.));
+        vec3 p=fract(cell.xyx*vec3(.1181,.103,.0973));
+        p+=dot(p,p.yzx+33.33);
+        float grain=fract((p.x+p.y)*p.z);
+        float width=spot.y+(grain-.5)*.27;
+        float core=exp(-39.*width*width-4.*spot.x*spot.x);
+        float glow=max(0.,1.-length(spot));
+        gl_FragColor=vec4(tint,(core+.45*glow*glow)*(.43+grain*.57));
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh=new T.InstancedMesh(geometry,material,capacity);
+  mesh.name="Wet asphalt glints";
+  mesh.frustumCulled=false;
+  mesh.visible=false;
+  const at=new T.Matrix4();
+  world.add(mesh);
+  const amber=new T.Color("#ffbf5e"), white=new T.Color("#c8eaff"), tail=new T.Color("#ff2020");
+  const green=new T.Color("#18ff99"), blue=new T.Color("#279eff");
+  function lamp(x:number,y:number,z:number,c:T.Color,size:number,power:number,dx=0,dz=0) {
+    const i=mesh.count;
+    if(i>=capacity) return;
+    mesh.setMatrixAt(i,at.setPosition(x,y,z));
+    mesh.setColorAt(i,c);
+    samples.setXYZW(i,dx,dz,size,power);
+    mesh.count++;
+  }
+  function vehicle(x:number,z:number,angle:number,{width,length,height}:ReturnType<typeof trafficBody>,braking:boolean) {
+    const a=Math.cos(angle),b=Math.sin(angle);
+    for(let s=-1;s<=1;s+=2) {
+      const u=x-b*width*.36*s, v=z+a*width*.36*s;
+      lamp(u+length*.48*a,height*.45,v+length*.48*b,white,.72,.82,a,b);
+      lamp(u-length*.48*a,height*.54,v-length*.48*b,tail,.68,braking ? 1.18:.38,-a,-b);
+    }
+  }
+  return (p:Pose,seconds:number,cars:Motorist[],driver:Pose,lights?:Pick<RoadFrame,"kind"|"brake">,held?:Set<number>)=>{
+    mesh.count=0;
+    mesh.visible=front.wet.value>.001 && p.height<30;
+    if(!mesh.visible) return;
+    const close=(x:number,z:number)=>(x-p.x)**2+(z-p.z)**2<118**2;
+    if(lights && close(driver.x,driver.z)) vehicle(driver.x,driver.z,driver.heading+Math.PI,roadBodies[lights.kind],lights.brake);
+    for(const car of cars) {
+      if(!close(car.x,car.z)) continue;
+      if(car.bike) {
+        lamp(car.x,.84,car.z,tail,.38,.18);
+        continue;
+      }
+      vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);
+      if(car.duty) lamp(car.x,1.96,car.z,Math.floor(seconds*6)%2 ? tail:blue,2,1.26);
+    }
+    for(const node of crossings) {
+      if(!close(node.x,node.z)) continue;
+      for(const {dx,dz} of node.exits) {
+        const color=held?.has(node.index) ? "red":signalColor(node,!!dx,seconds);
+        lamp(node.x-8.76*dx+dz*laneOffset,6.13,node.z-8.76*dz-dx*laneOffset,
+          color==="green" ? green : color==="amber" ? amber:tail,1.11,.69,dx,dz);
+      }
+    }
+    for(const post of shade.posts) if(close(post.x,post.z)) lamp(post.x,7.36,post.z,amber,1.66,.54);
+    if(!mesh.count) { mesh.visible=false;return; }
+    for(const a of [samples,mesh.instanceMatrix,mesh.instanceColor!]) {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0,a.itemSize*mesh.count);
+      a.needsUpdate=true;
+    }
+  };
+}

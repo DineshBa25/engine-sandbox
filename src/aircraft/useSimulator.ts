@@ -1,0 +1,219 @@
+import { useEffect, useRef, useState } from "react";
+import { cityEntry, positions } from "../city/traffic";
+import { destinations, inWater } from "../city/plan";
+import { tireGrip } from "../city/weather/conditions";
+import { advance, depart, flyover, newFlight, type Control, type Flight, type View } from "./flight";
+import { createScene } from "./scene";
+import type { Glance } from "./pilotLook";
+import { newInspection, type Inspection } from "./engineCycle";
+
+const bindings: Record<string, Control> = {
+  KeyW: "more", KeyS: "less", KeyA: "left", KeyD: "right",
+  KeyQ: "yawLeft", KeyE: "yawRight",
+  ShiftLeft:"fine",ShiftRight:"fine",KeyX:"brakes",
+  ArrowLeft: "left", ArrowRight: "right", ArrowUp: "down", ArrowDown: "up",
+};
+
+function engineSound() {
+  const context = new AudioContext();
+  const gain = context.createGain();
+  const motor = context.createOscillator();
+  const horn = context.createOscillator();
+  const warning = context.createGain();
+  const wind = context.createBufferSource();
+  const windGain = context.createGain();
+  const filter = context.createBiquadFilter();
+  const noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+  const samples = noise.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  wind.buffer = noise;
+  wind.loop = true;
+  windGain.gain.value = 0;
+  filter.type = "lowpass";
+  wind.connect(filter).connect(windGain).connect(context.destination);
+  wind.start();
+  horn.frequency.value = 865;
+  warning.gain.value = 0;
+  horn.connect(warning).connect(context.destination);
+  horn.start();
+  motor.setPeriodicWave(context.createPeriodicWave(
+    new Float32Array(9), new Float32Array([0, 0.72, 1, 0.18, 0.35, 0.11, 0.08, 0.12, 0.045])
+  ));
+  gain.gain.value = 0;
+  motor.connect(gain).connect(context.destination);
+  motor.start();
+  return {
+    update(s: Flight,rain:number) {
+      motor.frequency.setTargetAtTime(s.rpm / 30, context.currentTime, 0.05);
+      const volume = Math.min(s.rpm / 700, 1) * (0.065 + s.power / 1500);
+      gain.gain.setTargetAtTime(volume, context.currentTime, 0.05);
+      warning.gain.setTargetAtTime(s.stallWarning ? 0.05 : 0, context.currentTime, 0.025);
+      filter.frequency.setTargetAtTime(290 + 4 * s.ias + 580*rain, context.currentTime, 0.15);
+      windGain.gain.setTargetAtTime(Math.min(0.32, (s.ias / 220) ** 2+.12*rain), context.currentTime, 0.15);
+    },
+    stop() {
+      motor.stop();
+      horn.stop();
+      wind.stop();
+      void context.close();
+    },
+  };
+}
+
+export function useSimulator() {
+  const mount = useRef<HTMLDivElement>(null);
+  const scene = useRef<ReturnType<typeof createScene>>();
+  const sound = useRef<ReturnType<typeof engineSound>>();
+  const state = useRef<Flight>(cityEntry ? flyover(260,-555) : newFlight());
+  const held = useRef(new Set<Control>());
+  const [data, setData] = useState({ ...state.current });
+  const slow = useRef(false);
+  const labels = useRef<HTMLDivElement>(null);
+  const settings = useRef(newInspection());
+  const [inspection, setInspection] = useState(settings.current);
+  const inspect = (patch: Partial<Inspection>) => {
+    settings.current = { ...settings.current, ...patch };
+    setInspection(settings.current);
+    if (patch.mounted !== undefined && slow.current) {
+      scene.current?.resetCamera("engine", state.current, patch.mounted);
+    }
+  };
+  const glance = (next: Glance) => scene.current?.glance(next);
+  const [view, setView] = useState<View>(cityEntry ? "chase" : "exterior");
+  const [audible, setAudible] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const edit = (patch: Partial<Flight>) => {
+    Object.assign(state.current, patch);
+    setData({ ...state.current });
+  };
+  const camera = (next: View) => {
+    slow.current = next === "engine";
+    scene.current?.resetCamera(next, state.current, settings.current.mounted);
+    setView(next);
+  };
+  const changeMode = (runway: boolean, assist = false) => {
+    held.current.clear();
+    if (state.current.runway === runway) {
+      settings.current = newInspection();
+      setInspection(settings.current);
+    }
+    const taxi = !state.current.runway && runway && !assist;
+    state.current = taxi ? { ...state.current, runway, stickX: 0, stickY: 0 }
+      : assist ? depart() : { ...newFlight(), runway };
+    setData({ ...state.current });
+    camera(runway ? view === "cockpit" ? "cockpit" : "chase" : "exterior");
+  };
+  const travel = (p: typeof destinations[number]) => {
+    held.current.clear();
+    const runwayStart = p.name === "Airfield";
+    const spawn = runwayStart ? { ...newFlight(), runway:true } :
+      flyover(p.x + 595*Math.cos(p.heading), p.z + 595*Math.sin(p.heading), p.heading,p.z>2100 ? 655:325);
+    state.current = spawn;
+    setData({ ...spawn });
+    camera("chase");
+  };
+  const toggleSound = () => {
+    if (sound.current) {
+      sound.current.stop();
+      sound.current = undefined;
+    } else {
+      sound.current = engineSound();
+    }
+    setAudible(!!sound.current);
+  };
+
+  useEffect(() => {
+    if (!mount.current) return;
+    let display: ReturnType<typeof createScene>;
+    try {
+      display = createScene(mount.current);
+    } catch (error) {
+      console.error(error);
+      setFailed(true);
+      return;
+    }
+    scene.current = display;
+    if (cityEntry && positions.plane.height > 30 && Math.abs(positions.plane.x+950)<1850 && Math.abs(positions.plane.z)<1600) {
+      const {x,z,heading,height} = positions.plane;
+      state.current = flyover(x,z,heading,height);
+    }
+    display.resetCamera(view, state.current);
+    const controls = held.current;
+    const physical=new Set<string>();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target instanceof HTMLElement && event.target.isContentEditable ||
+          event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
+          event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
+      const key = bindings[event.code];
+      if (key) {
+        if(key!=="fine") event.preventDefault();
+        physical.add(event.code);
+        controls.add(key);
+      } else if (event.code==="BracketLeft" || event.code==="BracketRight") {
+        event.preventDefault();
+        const step=event.shiftKey ? .25:.5;
+        const trim=state.current.trim+(event.code==="BracketLeft" ? -step:step);
+        edit({trim:Math.max(-10,Math.min(10,trim))});
+      } else if (!event.repeat && event.code === "KeyB") {
+        edit({ brake: !state.current.brake });
+      } else if (!event.repeat && event.code === "KeyF") {
+        edit({ flaps: Math.min(30,Math.max(0,state.current.flaps+(event.shiftKey ? -10:10))) });
+      } else if (!event.repeat && event.code === "KeyI") {
+        edit({ ignition: !state.current.ignition && state.current.mixture > 5 && !!state.current.fuel });
+      }
+    };
+    const release = (event: KeyboardEvent) => {
+      if(!physical.delete(event.code)) return;
+      const key=bindings[event.code];
+      for(const other of physical) if(bindings[other]===key) return;
+      controls.delete(key);
+    };
+    const clear = () => {
+      physical.clear();
+      controls.clear();
+      edit({ stickX: 0, stickY: 0 });
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", release);
+    window.addEventListener("blur", clear);
+    let frame = 0;
+    let prev = performance.now();
+    let lastReadout = 0;
+    const loop = (now: number) => {
+      const s = state.current;
+      let dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
+      prev = now;
+      while (dt > 0) {
+        const step = Math.min(dt, 1 / 90);
+        advance(s, controls, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
+        dt -= step;
+      }
+      if (s.runway && (display.obstructed(s) || (!s.height && inWater(s.x,s.z)))) {
+        // Recover above the skyline rather than letting a low pass clip through it.
+        Object.assign(s,flyover(260,-555));
+        display.resetCamera("chase",s);
+        setView("chase");
+        slow.current = false;
+      }
+      display.draw(s, settings.current, labels.current);
+      if (now - lastReadout > 50) {
+        lastReadout = now;
+        sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);
+        setData({ ...s });
+      }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", release);
+      window.removeEventListener("blur", clear);
+      sound.current?.stop();
+      display.dispose();
+    };
+  }, []);
+  return { mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, held, failed,
+    glance, labels, inspection, inspect };
+}

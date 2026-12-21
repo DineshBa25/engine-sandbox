@@ -1,0 +1,50 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { guidePoint, left, right, observe, reverseLens } from "../src/components/powertrain/integra/assistance";
+import type { Motorist } from "../src/city/mobility";
+import { axle } from "../src/components/powertrain/integra/surfaces";
+
+for(const heading of [0,Math.PI*.5,-2.54]) {
+  const car={x:-521,z:-994,heading};
+  const c=Math.cos(heading),s=Math.sin(heading);
+  const at=(x:number,z:number)=>({x:car.x+x*c-z*s,z:car.z+x*s+z*c});
+  const nearby=(x:number,z:number,angle=Math.PI,speed=9)=>({
+    id:1,responder:false,...at(x,z),heading:heading+angle,speed
+  } as Motorist);
+  const sense=(...cars:Motorist[])=>observe(car,{cars,people:[],dogs:[]},true);
+
+  test("blind spots track both sides without warning about oncoming traffic at yaw "+heading,()=>{
+    assert.equal(sense(nearby(1,3)).blind,left);
+    assert.equal(sense(nearby(1,3),nearby(4,-3)).blind,left|right);
+    assert.equal(sense(nearby(1,3,0),nearby(-6,-3),nearby(14,3),nearby(1,7)).blind,0);
+  });
+  test("reverse hazards distinguish approaching traffic, pedestrians and dogs at yaw "+heading,()=>{
+    assert.equal(sense(nearby(4,8,-Math.PI/2)).cross,left);
+    assert.equal(sense(nearby(6,-7,Math.PI/2)).cross,right);
+    assert.equal(sense(nearby(5,8,Math.PI/2),nearby(11,-5,Math.PI/2),nearby(4,8,-Math.PI/2,.8)).cross,0);
+    assert.ok(sense(nearby(5,0)).close);
+    const behind={cars:[],people:[at(4,-2)],dogs:[at(3,.3)]};
+    assert.deepEqual(observe(car,behind,true),{blind:0,cross:right,close:true});
+    assert.deepEqual(observe(car,behind,false),{blind:0,cross:0,close:false});
+  });
+}
+test("the overlay projects the swept bumper onto the mirrored reversing feed",()=>{
+  const {fov,aspect,pitch,x,y}=reverseLens;
+  const camera=new T.PerspectiveCamera(fov,aspect,.1,120);
+  camera.rotation.set(-pitch,-Math.PI/2,0,"YXZ");
+  camera.position.set(x,y,0);
+  camera.updateMatrixWorld(true);
+  for(const k of [-.19,0,.22]) for(const d of [1,2,4,5.6]) for(const side of [-.95,.95]) {
+    const point=guidePoint(k,d,side);
+    const wheel=new T.Vector3(x,0,side);
+    if(!k) wheel.x+=d;
+    else {
+      const centre=new T.Vector3(axle,0,-1/k);
+      wheel.sub(centre).applyAxisAngle(camera.up,k*d).add(centre);
+    }
+    const uv=wheel.project(camera);
+    assert.ok(Math.abs(point.u-(1-uv.x)/2)<1e-6);
+    assert.ok(Math.abs(point.v-(1-uv.y)/2)<1e-6);
+  }
+});

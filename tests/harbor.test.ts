@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as T from "three";
+import { destinations, harbor, home, inWater, onBoardwalk, pier, walkableShore } from "../src/city/plan";
+import { scenery } from "../src/city/scenery";
+import { sidewalks } from "../src/city/sidewalks";
+import { dogPosition } from "../src/city/people";
+import { curbside, streetSession, walkingCamera } from "../src/city/walk";
+import { waterfront } from "../src/city/waterfront";
+import { boarding, interval, nextCabin, rideStatus, suspension, wheel } from "../src/city/harbor/ride";
+import { stroller } from "../src/city/harbor/visitors";
+import { coffeeStand, fishStand, ticketStand } from "../src/city/harbor/boardwalk";
+import type { createCity } from "../src/city/world";
+
+const brush=new Proxy({},{get:()=>()=>brush});
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+const city=scenery(new T.Group());
+const animate=waterfront(city);
+city.finish();
+const driver={...home.truck,...destinations[1]};
+
+test("Harbor Pier is accessible on foot without opening up water for cars",()=>{
+  const spawn=curbside(driver,city.solids.blocked)!;
+  assert.ok(onBoardwalk(spawn.x,spawn.z));
+  for(let z=spawn.z;z>=boarding.z;z-=.1) {
+    assert.ok(walkableShore(pier.x,z));
+    assert.ok(!city.solids.blocked(pier.x,z,0,.29));
+  }
+  for(let z=harbor;z>harbor-pier.length+1;z-=.1) {
+    assert.ok(!city.solids.blocked(pier.x+20,z,0,.29));
+    assert.ok(walkableShore(pier.x+20,z));
+    assert.ok(inWater(pier.x,z,1.1));
+    assert.ok(!walkableShore(pier.x+32,z));
+  }
+  assert.ok(!walkableShore(pier.x,harbor-pier.length));
+  assert.ok(!walkableShore(-1380,harbor-25));
+  assert.ok(city.solids.blocked(pier.x,pier.wheelZ,40,2));
+});
+
+test("all pier walking circuits keep people and dogs off the counters, railings, seats and posts",()=>{
+  for(let i=0;i<32;i++) for(let time=0;time<=130;time+=.125) {
+    const p=stroller(i,time);
+    for (const at of p.dog ? [p,dogPosition(p,time)]:[p]) {
+      assert.ok(walkableShore(at.x,at.z));
+      assert.ok(!city.solids.blocked(at.x,at.z,0,.31),JSON.stringify({i,time,at}));
+    }
+  }
+});
+
+test("the boarding camera follows the actual upright cabin through an entire lap",()=>{
+  const group=city.world.getObjectByName("Alder Eye")!;
+  const cars=group.children.find(m=>m instanceof T.InstancedMesh) as T.InstancedMesh;
+  const matrix=new T.Matrix4();
+  for(const time of [0,.02,12,55.1,111.99,112,3999.4]) {
+    const ride={...nextCabin(time),boarded:false,returnTo:boarding};
+    const at=ride.departure;
+    assert.ok(at>=time && at-time<interval);
+    assert.equal(rideStatus(ride,at-.1).phase,"waiting");
+    assert.equal(rideStatus(ride,at+wheel.period).phase,"done");
+    assert.ok(Math.abs(suspension(at,ride.index).x-pier.x)<1e-5);
+    for(let i=0;i<wheel.period;i+=.75) {
+      animate(at+i);
+      const current=rideStatus(ride,at+i);
+      assert.equal(current.phase,"riding");
+      if (current.phase!=="riding") continue;
+      cars.getMatrixAt(ride.index,matrix);
+      const {x,y,z}=new T.Vector3().setFromMatrixPosition(matrix);
+      assert.ok(Math.hypot(x-current.x,y-current.height-wheel.floorDrop,z-current.z)<.0002);
+      assert.equal(matrix.elements[5],1);
+    }
+  }
+});
+
+test("kiosks, coffee and the ride have reachable interaction points",()=>{
+  const life=sidewalks(city);
+  for (const [spot,action] of [[coffeeStand,"Order coffee"],[fishStand,"Try the chowder"],[ticketStand,"Ask about boarding"]] as const) {
+    const p={...driver,x:spot.x,z:spot.z+2.2,heading:Math.PI/2};
+    assert.ok(!city.solids.blocked(p.x,p.z,0,.29));
+    assert.equal(life.update(p,5,driver,true)?.action,action);
+  }
+  for(let i=0;i<32;i++) {
+    const p={...driver,...boarding,heading:Math.PI/2};
+    assert.equal(life.update(p,i*3,driver,true)?.action,"Ride the wheel");
+    assert.ok(!life.blocked(p.x,p.z,.3));
+  }
+});
+
+test("walking camera cancels before boarding, exits at height, and resets after the full ride",()=>{
+  const handlers={addEventListener(){},removeEventListener(){}};
+  Object.assign(globalThis,{window:handlers});
+  const session=streetSession();
+  const camera=new T.PerspectiveCamera();
+  const walk=walkingCamera(session,camera,handlers as HTMLCanvasElement);
+  const world={seconds:0,cafes:[{...coffeeStand,side:1}],blocked:city.solids.blocked};
+  const step=(seconds:number,action:boolean)=>{
+    world.seconds=seconds;
+    session.action=action;
+    walk.update(world as ReturnType<typeof createCity>,driver,1/60);
+  };
+  session.pose={...driver,...boarding};
+  session.encounter={...boarding,ride:true,name:"Alder Eye",line:"",reply:"",action:"Ride"};
+  step(1,true);
+  assert.equal(session.ride?.boarded,false);
+  step(2,true);
+  assert.equal(session.ride,undefined);
+  for(const early of [true,false]) {
+    step(3,true);
+    step(4+wheel.period/2,false);
+    assert.ok(session.pose.height>78);
+    step(early ? 64:4+wheel.period,early);
+    assert.equal(session.ride,undefined);
+    assert.equal(session.pose.x,boarding.x);
+    assert.equal(session.pose.z,boarding.z);
+    assert.equal(session.pose.height,0);
+  }
+  step(20,true);
+  walk.exit();
+  assert.ok(!session.ride && !session.pose);
+  walk.dispose();
+});

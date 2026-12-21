@@ -1,0 +1,159 @@
+import {strip,knots} from "../flight";
+import {clamp,rad,follow,atmosphere,turbofan,spool,spin} from "./engines";
+import {director,type Leg} from "./guidance";
+
+export const area=124.6,emptyLoaded=51500,gravity=9.80665;
+export const detents=[0,1,2,5,10,15,25,30,40];
+export const limits=[340,250,250,250,210,200,190,175,162];
+export const vRotate=131,vRef=137;
+export type Start="hangar"|"runway"|"departure"|"city"|"final";
+export type Controls={roll:number;pitch:number;yaw:number;throttle:number;brakes:boolean;fine:boolean};
+export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,throttle:0,brakes:false,fine:false});
+
+export function jetFlight(start:Start="hangar"){
+  const final=start==="final",air=start==="city" || final;
+  const speed=final ? vRef/knots:air ? 99:0;
+  const height=final ? 139:air ? 480:0;
+  const angle=final ? -.05236:0;
+  const pitch=final ? .027:air ? .106:0;
+  const throttle=final ? .337:air ? .3:start==="runway" ? 0:start==="hangar" ? .31:1;
+  const engines=[turbofan(throttle),turbofan(throttle)];
+  return {
+    start,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
+    flaps:final ? 30:air || start==="hangar" ? 0:5,flapAngle:final ? 30:air || start==="hangar" ? 0:5,
+    spoiler:false,spoilers:0,reverse:false,brake:start==="hangar" || start==="runway",
+    pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
+    speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
+    x:final ? 2420:air ? -1730:strip.start-30,z:start==="city" ? -895:0,
+    heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,
+    pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:6450,
+    groundRoll:0,elapsed:0,landingTime:-20,touchdown:0,stalled:false,warning:false,
+    auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
+    failed:"",turnBias:0,phase:0,overspeed:false,
+  };
+}
+export type Jet=ReturnType<typeof jetFlight>;
+
+// Slats increase critical incidence; Fowler flaps add camber and drag.
+// Smooth changes at the detents keep pitch response continuous in transit.
+export function camber(flap:number){
+  return .272+.336*clamp(flap/5)+.508*clamp((flap-5)/25)+.135*clamp((flap-30)/10);
+}
+export function polar(alpha:number,flap:number,gear:number,spoilers:number,height:number,beta=0,mach=0){
+  const critical=(14.7+3.1*clamp(flap/5)-2.68*clamp((flap-10)/30))*rad;
+  const a=clamp(alpha,-.245,critical);
+  const breakaway=clamp(Math.abs(alpha-a)/.188);
+  const cl=(camber(flap)+a*5.08)*(1-.63*breakaway**1.24)*(1-.72*spoilers);
+  const ground=1-.39*Math.exp(-height/4);
+  const cd=.022+.017*gear+.00078*flap+.000054*flap**2+.077*spoilers+
+    .041*cl*cl*ground+.56*beta*beta+.395*breakaway+1.22*Math.max(mach-.754,0)**2;
+  return {cl,cd,critical};
+}
+
+function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
+  const ground=s.height<=0;
+  const atm=atmosphere(s.height);
+  s.elapsed+=dt;
+  const mass=emptyLoaded+s.fuel;
+  const q=.5*atm.rho*s.speed*s.speed*area;
+  const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.995,.995));
+  s.alpha=s.pitch-gamma;
+  s.ias=s.speed*knots*Math.sqrt(atm.sigma);
+  s.mach=s.speed/atm.sound;
+  if(s.auto && (c.pitch || c.roll || c.yaw || c.brakes || c.throttle))s.auto=false;
+  const guidance=s.auto ? director(s,q,mass,dt):undefined;
+  const reverse=s.reverse && ground && s.gear>.96 && s.start!=="hangar";
+  if(reverse)s.throttle=0;
+  else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*(c.fine ? .078:.312));
+  const fine=c.fine ? .34:1;
+  s.rudder=follow(s.rudder,fine*(c.yaw || (ground ? c.roll:0)),.21,dt);
+  s.aileron=follow(s.aileron,guidance?.stick??c.roll*fine,.158,dt);
+  s.elevator=follow(s.elevator,guidance?.pull??c.pitch*fine,.209,dt);
+  s.pedal=follow(s.pedal,s.brake ? 1:c.brakes ? fine:guidance?.brakes??0,.24,dt);
+  s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
+  s.flapAngle+=clamp(s.flaps-s.flapAngle,-dt*1.92,dt*1.78);
+  s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:.48:0,.374,dt);
+  let thrust=0;
+  for(const e of s.engines){
+    spool(e,s.throttle,s.fuel,reverse,atm,s.mach,dt);
+    thrust+=e.thrust;
+    s.fuel=Math.max(0,s.fuel-e.flow*dt/3600);
+    spin(e,dt*rate);
+  }
+  // Tracer travel is deliberately slower than the gas velocity. The
+  // rotor strobe must not turn a single visible pass into a 100 s wait.
+  const traceRate=rate===0 ? 0:rate<1 ? .24:1;
+  s.phase=(s.phase+dt*traceRate*(.38+s.engines[0].n1*.019))%1;
+  if(s.start==="hangar")return;
+  const {cl,cd,critical}=polar(s.alpha,s.flapAngle,s.gear,s.spoilers,s.height,s.slip,s.mach);
+  const lift=q*cl+thrust*Math.sin(s.alpha);
+  const normal=lift*Math.cos(s.bank);
+  const supported=ground ? clamp(1-normal/(mass*gravity)):0;
+  s.load=lift/(mass*gravity)+supported;
+  s.stalled=!ground && s.alpha>critical;
+  s.warning=!ground && s.alpha>critical-.051;
+  const notch=detents.findIndex(a=>a>=s.flapAngle-.01);
+  s.overspeed=s.mach>.82 || s.ias>limits[notch] || (s.gear>.01 && s.ias>270);
+  const authority=clamp((s.ias-34)/101,.08,1);
+  const delta=(s.engines[0].thrust-s.engines[1].thrust)/116000;
+  // Aerodynamic pitch stiffness about a trimmable incidence. On the
+  // runway the nose gear carries the pitching moment until rotation.
+  const target=s.trim*rad+.082+s.elevator*.219;
+  const restoring=(target-s.alpha)*1.006-.334*clamp((s.alpha-critical)/.135);
+  let moment=restoring*authority-s.pitchRate*1.79;
+  if(ground)moment=moment*clamp((s.ias-81)/52)-
+    (1-clamp((s.ias-91)/43))*(s.pitch*2.3+.26)-.101*supported-.126*s.spoilers-.065*clamp(1-s.elevator*5);
+  s.pitchRate=clamp(s.pitchRate+moment*dt,-.29,ground ? .071:.26);
+  s.pitch=clamp(s.pitch+s.pitchRate*dt,ground ? 0:-1.27,1.25);
+  if(ground && s.pitch===0)s.pitchRate=0;
+  if(ground && s.pitch>.189)s.failed="Tail strike";
+  if(!ground){
+    const rollCommand=(s.aileron*.407+.236*s.slip)*authority*(s.stalled ? .39:1);
+    s.rollRate=follow(s.rollRate,rollCommand,.462,dt);
+    s.bank=clamp(s.bank+s.rollRate*dt,-1.48,1.48);
+  }else{
+    s.bank=follow(s.bank,0,.18,dt);
+    s.rollRate=0;
+  }
+  const prevSlip=s.slip;
+  s.slip=follow(s.slip,ground ? 0:s.rudder*.123+delta*.098,.465,dt);
+  const turn=ground ? s.speed*Math.tan(s.steer)/15.6:
+    (lift*Math.sin(s.bank)+q*.735*s.slip)/(mass*Math.max(20,s.speed*Math.cos(gamma)));
+  s.steer=follow(s.steer,ground ? s.rudder*.584/(1+(s.speed/9)**2):0,.24,dt);
+  s.yawRate=follow(s.yawRate,turn,ground ? .105:.234,dt);
+  s.heading+=s.yawRate*dt+s.slip-prevSlip;
+  const resistance=gravity*supported*(.014+s.pedal*.423*grip);
+  const accel=(thrust*Math.cos(s.alpha)-q*cd)/mass-gravity*Math.sin(gamma)-resistance;
+  const old=s.speed;
+  s.speed=Math.max(0,s.speed+accel*dt);
+  if(ground)s.groundRoll+=(old+s.speed)*.5*dt;
+  // Resolve lift perpendicular to the velocity, not the nose. This lets a
+  // pull-up trade speed for height, and a bank cost altitude without back pressure.
+  const angle=gamma+dt*(normal/mass-gravity*Math.cos(gamma))/Math.max(16,s.speed);
+  s.climb=s.speed*Math.sin(clamp(angle,-1.46,1.46));
+  s.height=Math.max(0,s.height+s.climb*dt);
+  if(s.height===0){
+    if(!ground){
+      s.touchdown=-s.climb*196.85;
+      s.landingTime=s.elapsed;
+      if(s.gear<.98)s.failed="Gear up landing";
+      else if(s.touchdown>1010 || Math.abs(s.bank)>.213)s.failed="Hard landing";
+      else if(s.pitch<-.02)s.failed="Nose gear impact";
+    }
+    s.climb=0;
+  }
+  s.compression=s.height===0 ? .157*clamp(s.touchdown/540)*Math.exp(-4*(s.elapsed-s.landingTime)):0;
+  const distance=dt*Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
+  s.x-=Math.cos(s.heading-s.slip)*distance;
+  s.z-=Math.sin(s.heading-s.slip)*distance;
+  if(!s.failed && s.height===0 && (s.x<strip.end || s.x>strip.start || Math.abs(s.z)>strip.halfWidth-3.6))
+    s.failed="Runway excursion";
+}
+
+export function advanceJet(s:Jet,c:Controls,delta:number,grip=1,rate=1){
+  while(delta>0 && !s.failed){
+    const dt=Math.min(delta,1/120);
+    step(s,c,dt,grip,rate);
+    delta-=dt;
+  }
+}

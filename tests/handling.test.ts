@@ -1,0 +1,272 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { chassisFor,handling } from "../src/components/powertrain/dynamics";
+import { roadMotion } from "../src/components/powertrain/roadMotion";
+import { suspension,bridgeJoint } from "../src/components/powertrain/suspension";
+import { createTestCar } from "../src/components/powertrain/testCar";
+import { planetSpeeds,truckTorque } from "../src/components/powertrain/tractiveForce";
+import { stoppedTelemetry } from "../src/components/powertrain/layout";
+import { tailVapor,outlets } from "../src/components/powertrain/exhaust";
+import { fleetPowertrain } from "../src/components/powertrain/fleetPowertrain";
+import { createDriveControls } from "../src/components/powertrain/createDriveControls";
+import {streetSession} from "../src/city/walk";
+import {initEngine,type DrivetrainTelemetry} from "../src/engine";
+import { shift, sticks } from "../src/components/powertrain/manual";
+import { stickModel } from "../src/components/powertrain/stickModel";
+import {isTestDrive,vehicles,type VehicleModel} from "../src/components/powertrain/vehicles";
+function bench(model:VehicleModel,hz:number,grip=1) {
+  // Only stub the DOM and audio sinks. Exercise the actual pedal, shift,
+  // converter, and telemetry code, including the render-frame accumulator.
+  const sink:any=new Proxy(()=>sink,{get:(_,k)=>k==="length" || k==="currentTime" ? 0:sink});
+  const events=new EventTarget();
+  let frame:FrameRequestCallback;
+  let state:DrivetrainTelemetry;
+  Object.assign(globalThis,{
+    window:Object.assign(events,{AudioContext:class {constructor(){return sink;}}}),
+    document:{getElementById:()=>null,querySelectorAll:()=>[]},
+    requestAnimationFrame:(cb:FrameRequestCallback)=>{frame=cb;return 1;},cancelAnimationFrame:()=>{},
+  });
+  events.addEventListener("engine:drivetrain",e=>state=(e as CustomEvent).detail);
+  const drive=(throttle:number,brake:number)=>events.dispatchEvent(
+    new CustomEvent("engine:drive-input",{detail:{throttle,brake,tuning:{grip}}}));
+  const stop=initEngine(model);
+  let tick=1;
+  const step=()=>{frame(1000*tick++/hz);return state;};
+  step();
+  return {step,drive,stop};
+}
+function run(model:VehicleModel,hz:number,grip=1) {
+  const {step,drive,stop}=bench(model,hz,grip);
+  drive(100,0);
+  let to60=0,peak=0,gear=0;
+  for(let i=0;i<19*hz;i++) {
+    const s=step();
+    assert.ok(Math.abs(s.vehicleSpeed-s.outputRpm*vehicles[model].radius*Math.PI/30)<1e-6);
+    peak=Math.max(peak,s.vehicleSpeed);
+    gear=Math.max(gear,s.gear);
+    if(!to60 && s.vehicleSpeed>=26.82) to60=i/hz;
+  }
+  drive(0,100);
+  let stopping=0;
+  for(let i=0;i<10*hz;i++) stopping+=step().vehicleSpeed/hz;
+  const stopped=step();
+  drive(0,0);
+  for(let i=0;i<4*hz;i++)step();
+  const creep=step().vehicleSpeed;
+  stop();
+  return {to60,peak,gear,stopping,creep,stopped};
+}
+
+test("manual cars hold the selected gear, obey clutch, reject unsafe shifts and return to automatic",()=>{
+  for(const model of Object.keys(sticks) as VehicleModel[]) {
+    const {step,drive,stop}=bench(model,60);
+    const next=(n:number)=>{for(let i=1;i<n;i++) step();return step();};
+    const spec=sticks[model]!;
+    shift("toggle");
+    drive(100,0);
+    const first=next(420);
+    assert.ok(first.manual && first.gear===1 && first.vehicleSpeed>10,model+JSON.stringify(first));
+    assert.equal(first.lockup,1);
+    assert.equal(first.reduction,spec.gears[0]*spec.final);
+    assert.ok(Math.abs(first.turbineRpm-first.outputRpm*first.reduction!)<1e-6);
+    shift("up");
+    assert.equal(step().outputTorque,0);
+    const second=next(120);
+    assert.ok(second.gear===2 && second.vehicleSpeed>first.vehicleSpeed+2,model);
+    assert.ok(Math.abs(second.engineRpm-second.outputRpm*spec.gears[1]*spec.final)<.001);
+    shift("down");
+    shift(-1);
+    shift("toggle");
+    const held=step();
+    assert.ok(held.manual && held.gear===2 && held.transmission==="D");
+    shift("press");
+    const free=next(30);
+    assert.ok(free.clutchDown && !free.outputTorque && !free.lockup && free.vehicleSpeed<held.vehicleSpeed);
+    shift(3);
+    shift("release");
+    assert.equal(next(45).gear,3);
+    shift(0);
+    shift(-1);
+    const coast=next(12);
+    assert.equal(coast.transmission,"N");
+    assert.equal(coast.outputTorque,0);
+    drive(0,100);
+    assert.equal(next(300).vehicleSpeed,0);
+    shift("down");
+    drive(100,0);
+    const reverse=next(120);
+    assert.ok(reverse.vehicleSpeed>1 && reverse.transmission==="R" && reverse.rollingGear==="R");
+    drive(0,100);
+    next(120);
+    shift("toggle");
+    const auto=step();
+    assert.ok(!auto.manual && auto.transmission==="D");
+    stop();
+  }
+  const truck=bench("sierra",60);
+  shift("toggle");
+  assert.ok(!truck.step().manual);
+  truck.stop();
+});
+
+test("a manual cutaway shows the selected ratio with independently moving clutch halves",()=>{
+  const box=stickModel("integra");
+  box.update(stoppedTelemetry,0,0);
+  assert.ok(!box.root.visible);
+  box.update({...stoppedTelemetry,manual:true,gear:4,lockup:0,turbineRpm:1200},30,.01);
+  assert.ok(box.root.visible && box.disc.rotation.x>0);
+  const open=box.disc.position.x;
+  box.update({...stoppedTelemetry,manual:true,gear:4,lockup:1},30,.01);
+  assert.ok(box.disc.position.x<open);
+});
+
+test("the actual engine loop accelerates, shifts under load, brakes and creeps without relaunching",()=>{
+  for(const id of Object.keys(vehicles) as VehicleModel[]) {
+    const drive=run(id,30);
+    assert.ok(drive.to60>3 && drive.to60<14,id);
+    assert.ok(drive.peak<=36 && drive.stopped.vehicleSpeed===0 && drive.stopped.gear===1,id);
+    assert.ok(drive.creep>.4 && drive.creep<1.6,id);
+    assert.ok(drive.stopping>52 && drive.stopping<90,id);
+  }
+  const dry=run("sierra",60),wet=run("sierra",60,.74);
+  assert.ok(dry.gear>=3 && wet.stopping>dry.stopping+15 && wet.to60>dry.to60);
+  assert.ok(Math.abs(dry.to60-run("sierra",20).to60)<.12);
+  assert.equal(truckTorque(2800,true),583);
+  assert.ok(truckTorque(5200,true)<430);
+});
+
+function rig(id:VehicleModel) {
+  const car=chassisFor(id);
+  const wheels=roadMotion(car.wheelbase,.8,car.frontDrive,"lock" in car ? car.lock:undefined);
+  return {wheels,car,d:handling(car,wheels,.8)};
+}
+test("taps, reverse and steering at a standstill preserve the rear pivot",()=>{
+  const {d,wheels}=rig("sierra");
+  d.step(.08,0,1,1);
+  assert.ok(-wheels.steer>0 && -wheels.steer<.12);
+  d.step(.5,0,1,1);
+  assert.ok(-wheels.steer>.5);
+  assert.equal(d.rotation,0);
+  assert.equal(d.distance,0);
+  d.step(.1,-2,1,1);
+  assert.ok(d.rotation<0 && d.distance<0);
+  assert.ok(Math.abs(d.drift)<.00001);
+  d.reset();
+  assert.ok(wheels.steer===0);
+  d.step(1,-9,1,.65);
+  assert.ok(Math.abs(d.lateral)<=chassisFor("sierra").mu*9.81*.65+.001);
+});
+
+test("lateral forces, springs and wheel speeds stay bounded through a highway bend",()=>{
+  for(const id of Object.keys(vehicles) as VehicleModel[]) {
+    const {car,d,wheels}=rig(id);
+    const driven=car.frontDrive ? "front":"rear";
+    for(let i=0;i<180;i++) {
+      d.step(1/60,28,i<60 ? 0:1,.74);
+      assert.ok(Math.abs(d.rotation*60*28)<=car.mu*9.81*.74+.01,id);
+      assert.ok(Math.abs(wheels.left[driven]+wheels.right[driven]-2)<.00001,id);
+    }
+    assert.ok(d.rotation>0 && wheels.right.steer<0 && wheels.left.front>wheels.right.front,id);
+    assert.ok(d.ride.roll>0 && d.ride.roll<.1,id);
+    d.step(2,28,0,1);
+    assert.ok(Math.abs(d.ride.roll)<.001 && Math.abs(d.lateral)<.02,id);
+  }
+});
+
+test("springs squat under acceleration, dive under braking and leave all hubs on the road",()=>{
+  const {d,car}=rig("miata");
+  const {root,layout}=createTestCar("miata","");
+  const assembly=new T.Group();
+  assembly.add(root);
+  const hubs=root.children.filter(c=>c.name==="wheel");
+  const centers=hubs.map(h=>h.getWorldPosition(new T.Vector3()));
+  const ride=suspension(assembly,hubs,layout,car);
+  for(let i=1;i<=90;i++) d.step(1/60,4*i/60,0,1);
+  assert.ok(d.ride.pitch<-.01);
+  for(let i=1;i<=30;i++) d.step(1/60,6-7*i/60,1,1);
+  assert.ok(d.ride.pitch>.01);
+  ride(d.ride);
+  assert.equal(hubs.length,4);
+  hubs.forEach((h,i)=>assert.ok(h.getWorldPosition(new T.Vector3()).distanceTo(centers[i])<1e-6));
+  const rise=bridgeJoint(-768,-420);
+  d.step(.1,2.5,0,1,undefined,rise,0);
+  assert.ok(d.ride.heave>0);
+  assert.equal(bridgeJoint(-768,0),0);
+});
+
+test("planetary gear teeth satisfy the speed constraint even in reverse",()=>{
+  for(const carrier of [-12,0,25,100]) {
+    const {ring,planet}=planetSpeeds(100,carrier,13,11);
+    assert.ok(Math.abs((100-carrier)*13+(ring-carrier)*35)<1e-8);
+    assert.ok(Math.abs((100-carrier)*13+planet*11)<1e-8);
+  }
+});
+
+test("keyboard inputs yield to braking, fine control, and loss of focus",()=>{
+  const street=streetSession();
+  const events=new EventTarget(),touch=street.driveKeys;
+  const gears:string[]=[];
+  Object.assign(globalThis,{window:events,HTMLElement:class {},HTMLInputElement:class {},
+    HTMLTextAreaElement:class {},HTMLSelectElement:class {},
+    document:{querySelector:(q:string)=>({click:()=>gears.push(q)})}});
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const press=(key:string,repeat=false)=>events.dispatchEvent(Object.assign(new Event("keydown"),{key,repeat}));
+  press("1");press("1",true);press("2");press("3");
+  assert.deepEqual(gears,["R","N","D"].map(g=>'[data-group="trans"] [data-value="'+g+'"]'));
+  press("Shift");press("W");press("ArrowLeft");
+  assert.deepEqual(controls.read(),{throttle:30,brake:0,steering:-.5,reset:false});
+  touch.add("s");press("r");
+  assert.deepEqual(controls.read(),{throttle:0,brake:32,steering:-.5,reset:true});
+  assert.equal(controls.read().reset,false);
+  street.keys.add("w");
+  controls.clear();
+  assert.ok(street.keys.has("w"),"the parking brake must not release a walking key");
+  assert.equal(controls.read().throttle,0);
+  press("W");
+  events.dispatchEvent(new Event("blur"));
+  assert.deepEqual(controls.read(),{throttle:0,brake:0,steering:0,reset:false});
+  controls.dispose();
+  press("w");
+  assert.equal(controls.read().throttle,0);
+});
+
+test("fleet cutaways follow the crank and opposed piston pairs move together",()=>{
+  for(const id of Object.keys(vehicles) as VehicleModel[]) {
+    if(!isTestDrive(id)) continue;
+    const {layout,preset}=createTestCar(id,"");
+    const root=new T.Group();
+    const update=fleetPowertrain(id,root,layout,()=>{});
+    const pistons=Array.from({length:preset.cylinders},(_,i)=>root.getObjectByName("Piston "+(i+1))!);
+    assert.ok(root.getObjectByName("Muffler"));
+    for(let i=0;i<12;i++) {
+      update({...stoppedTelemetry,crankAngle:i*Math.PI/6},1/60,12,true);
+      for(const piston of pistons) assert.ok(piston.position.y>.106 && piston.position.y<.192,id);
+      if(preset.layout==="Flat") {
+        for(let j=0;j<3;j++) assert.ok(Math.abs(pistons[j].position.y-pistons[j+3].position.y)<1e-8);
+      }
+      assert.ok(new T.Box3().setFromObject(root).min.y>0,id);
+    }
+    update(stoppedTelemetry,1/60,0,false);
+    assert.ok(root.children.every(child=>!child.visible));
+  }
+});
+
+test("exhaust leaves the actual outlets, stays behind the moving car, then clears",()=>{
+  for(const id of Object.keys(vehicles) as VehicleModel[]) {
+    const scene=new T.Scene(),assembly=new T.Group();
+    const emit=tailVapor(scene,assembly,id);
+    const vapor=scene.getObjectByName("Tailpipe vapor") as T.InstancedMesh;
+    const matrix=new T.Matrix4();
+    emit({...stoppedTelemetry,running:true,engineRpm:800},.1,true);
+    assert.ok(vapor.visible && vapor.count===outlets[id].length,id);
+    vapor.getMatrixAt(0,matrix);
+    const previous=new T.Vector3().setFromMatrixPosition(matrix);
+    assembly.position.x-=20;
+    emit(stoppedTelemetry,.01,true);
+    vapor.getMatrixAt(0,matrix);
+    assert.ok(new T.Vector3().setFromMatrixPosition(matrix).distanceTo(previous)<.1,id);
+    emit(stoppedTelemetry,1,true);
+    assert.ok(!vapor.visible);
+  }
+});

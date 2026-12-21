@@ -1,0 +1,52 @@
+.street-chat.parking-lift {
+  display:grid;
+  width:min(510px,100%);
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
+  border-top:2px solid #efc47d;
+  background:linear-gradient(135deg,#1c3539fa,#101b20fa);
+  box-sizing:border-box;
+}
+.parking-lift span { font-size:13px; color:#eee9db; }
+.lift-floors {
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(40px,1fr));
+  gap:5px;
+}
+.lift-floors:has(button:nth-child(11)) {grid-template-columns:repeat(7,minmax(0,1fr))}
+.parking-lift .lift-floors button {
+  font:600 13px/1 var(--mono);
+  padding:0;
+  min-height:42px;
+  position:relative;
+  color:#ecf8f6;
+  border-color:#86acae66;
+  background:#294145;
+}
+.parking-lift .lift-floors button[aria-current] {
+  background:#edc080;
+  border-color:#ffd595;
+  opacity:1;
+  color:#122427;
+}
+.lift-floors .lift-parked:after {
+  content:"";
+  position:absolute;
+  bottom:4px;
+  width:13px;
+  height:3px;
+  left:calc(50% - 6.5px);
+  border-radius:2px;
+  background:currentColor;
+}
+@container(max-width:560px) {
+  .street-chat.parking-lift { width:min(318px,100%); gap:7px; }
+  .parking-lift .lift-floors {grid-template-columns:repeat(5,minmax(0,1fr));}
+  .parking-lift .lift-floors:has(button:last-child:nth-child(3)) {grid-template-columns:40px 1fr 86px;}
+  .parking-lift .lift-direct { white-space:normal; max-width:120px; min-height:44px; }
+  .parking-lift span { font-size:12px; }
+}
+@media(max-height:530px) {
+  .street-chat.parking-lift { max-height:55dvh; overflow-y:auto; }
+}

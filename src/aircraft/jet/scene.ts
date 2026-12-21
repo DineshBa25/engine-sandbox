@@ -1,0 +1,155 @@
+import * as T from "three";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {createCity} from "../../city/world";
+import {scenePixelRatio} from "../../city/resolution";
+import {roadCompanion} from "../../city/companions";
+import {tireGrip} from "../../city/weather/conditions";
+import {airliner} from "./airframe";
+import {hangar} from "./hangar";
+import {cabin} from "./cabin";
+import {flightDeck} from "./cockpit";
+import {section,stations,type Inspection} from "./engine/section";
+import type {Jet} from "./flight";
+import {fanX,fanY,fanZ} from "./shape";
+import {views,type View,type Seat} from "./views";
+
+export function jetScene(host:HTMLElement){
+  const renderer=new T.WebGLRenderer({antialias:true});
+  renderer.toneMapping=T.NeutralToneMapping;
+  renderer.toneMappingExposure=1.1;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  host.append(renderer.domElement);
+  const callout=document.createElement("span"),pin=new T.Vector3();
+  callout.className="station-pin";
+  callout.hidden=true;
+  callout.setAttribute("aria-hidden","true");
+  host.append(callout);
+  let station=-1,width=0,height=0;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
+  const lens=views(camera,renderer.domElement);
+  const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
+  const env=pm.fromScene(room);
+  scene.environment=env.texture;pm.dispose();room.dispose();
+  const key=new T.DirectionalLight();
+  key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);
+  key.shadow.normalBias=.012;
+  Object.assign(key.shadow.camera,{left:-26,right:26,bottom:-26,top:26,near:1,far:80});
+  key.shadow.camera.updateProjectionMatrix();
+  const rim=new T.DirectionalLight(0xc2daff,1.21);
+  rim.position.set(1,3,-4);
+  const sky=new T.HemisphereLight(0xf1f9ff,0x9c9ba7,1.42);
+  const bay=hangar(),craft=airliner(),stand=new T.Group();
+  const fog=new T.FogExp2("#c1d9ed",.00034);
+  scene.background=new T.Color("#121c28");
+  scene.add(craft.plane,bay,key,rim,sky,stand);
+  const landing=new T.SpotLight(0xffefda,0,180,.321,.52);
+  landing.position.set(-13,2.12,0);
+  landing.target.position.set(-81,0,0);
+  craft.plane.add(landing,landing.target);
+  let cutaway:ReturnType<typeof section>|undefined;
+  let seats:T.Group|undefined,deck:ReturnType<typeof flightDeck>|undefined;
+  let field:ReturnType<typeof createCity>|undefined,car:ReturnType<typeof roadCompanion>|undefined;
+  let flying=false,view:View="Exterior";
+  function resize(){
+    const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+    width=w;height=h;
+    renderer.setPixelRatio(scenePixelRatio(w,h,devicePixelRatio,flying));
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    bay.scale.setScalar(Math.max(1.12,1.2/camera.aspect));
+    lens.fit();
+  }
+  const observer=new ResizeObserver(resize);
+  observer.observe(host);
+  resize();
+  function set(s:Jet,next:View,seat:Seat,opts:Inspection){
+    view=next;
+    flying=s.start!=="hangar";
+    if(flying && !field){
+      car=roadCompanion();
+      field=createCity("plane",car.root,car.update);
+      scene.add(field.world);
+    }
+    if(field){
+      if(!flying && field.world.visible)field.pause();
+      field.world.visible=flying;
+    }
+    const inspect=view==="Engine";
+    if(!inspect)callout.hidden=true;
+    craft.plane.visible=!inspect || opts.mounted;
+    bay.visible=!flying && craft.plane.visible;
+    scene.fog=flying ? fog:null;
+    if(!flying){
+      key.color.set(0xfff5e1);key.intensity=2.08;key.position.set(-13,29,19);
+      sky.color.set(0xf1f9ff);sky.groundColor.set(0x9c9ba7);sky.intensity=1.42;
+      rim.intensity=1.21;
+      scene.environmentIntensity=.61;
+      landing.intensity=0;
+    }
+    if(view==="Cabin")seats??=cabin(craft.plane);
+    if(view==="Pilot")deck??=flightDeck(craft.plane);
+    if(seats)seats.visible=view==="Cabin";
+    if(deck)deck.root.visible=view==="Pilot";
+    if(inspect){
+      cutaway??=section(stand);
+      if(opts.mounted){
+        craft.plane.add(cutaway.root);
+        cutaway.root.position.set(fanX,fanY,fanZ);
+      }else{
+        stand.add(cutaway.root);
+        cutaway.root.position.set(0,0,0);
+      }
+    }
+    if(cutaway)cutaway.root.visible=inspect;
+    resize();
+    lens.set(s,next,seat,opts.mounted);
+  }
+  function draw(s:Jet,opts:Inspection){
+    craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
+    lens.update(s,craft.plane);
+    if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
+    if(view==="Pilot")deck?.update(s);
+    if(field && flying){
+      field.world.position.set(-s.x,-s.height,-s.z);
+      field.update(s,camera,{jet:s});
+      field.light.illuminate(scene,sky,key,2);
+      rim.intensity=.38-.24*field.light.lamps.value;
+      landing.intensity=s.gear*field.light.lamps.value*15000;
+      if(!s.failed && s.height<500 && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
+    }
+    renderer.render(scene,camera);
+    if(view==="Engine" && cutaway){
+      if(station!==opts.selected){
+        station=opts.selected;
+        callout.textContent="0"+(station+1)+" / "+stations[station].name;
+        callout.style.borderColor=stations[station].tone;
+      }
+      pin.setFromMatrixPosition(cutaway.marker.matrixWorld).project(camera);
+      const x=(1+pin.x)*width/2,y=(1-pin.y)*height/2;
+      callout.hidden=Math.abs(pin.z)>1 || x<64 || x>width-64 || y>height || y<(width<761 ? 157:132);
+      if(!callout.hidden)callout.style.transform="translate("+x+"px,"+y+"px) translate(-50%,-100%)";
+    }
+  }
+  function dispose(){
+    observer.disconnect();
+    field?.dispose();car?.dispose();lens.dispose();
+    const materials=new Set<T.Material>(),textures=new Set<T.Texture>();
+    scene.traverse(o=>{
+      if(!(o instanceof T.Mesh || o instanceof T.Sprite))return;
+      if(o instanceof T.Mesh)o.geometry.dispose();
+      if(o instanceof T.InstancedMesh)o.dispose();
+      for(const m of [o.material].flat())materials.add(m);
+    });
+    for(const m of materials){
+      for(const prop of Object.values(m))if(prop instanceof T.Texture)textures.add(prop);
+      m.dispose();
+    }
+    textures.forEach(t=>t.dispose());
+    key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
+  }
+  return {set,draw,dispose,lens,get grip(){return tireGrip(field?.light.front.wet.value??0);},
+    get rain(){return flying ? field?.light.front.rain.value??0:0;}};
+}

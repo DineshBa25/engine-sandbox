@@ -1,0 +1,31 @@
+.meridian {
+  color:#f8eed8;
+  max-width:100%;
+  pointer-events:auto;
+  background:#0c181ef5;
+  border:1px solid #bf975788;
+  padding:10px;
+  border-radius:11px;
+  box-sizing:border-box;
+}
+.meridian header {display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:7px;}
+.meridian strong {font:21px Georgia,serif;color:#ffd98b;}
+.meridian span {font:11px/1.3 var(--mono);max-width:40ch;}
+.meridian div {display:flex;gap:5px;}
+.powertrain-viewport .meridian button {flex:1;justify-content:center;min-height:42px;background:#183037;padding-inline:10px;}
+.powertrain-viewport .meridian button[aria-pressed=true] {background:#f0c681;color:#1d2124;}
+.meridian kbd {font:11px var(--mono);color:#eed2a1;}
+.on-foot:has(.meridian) {bottom:15px;}
+.drive-mode:has(.meridian) .street-actions,.drive-mode:has(.meridian) .city-map:not(.expanded) {display:none;}
+@container(max-width:600px) {
+  .meridian {padding:8px;}
+  .meridian div {gap:3px;}
+  .meridian kbd {display:none;}
+  .powertrain-viewport .meridian button {font-size:11px;padding-inline:5px;}
+  .on-foot:has(.meridian) {bottom:58px;}
+}
+@media (max-height:500px) {
+  .meridian header {display:none;}
+  .meridian {padding:4px;}
+  .on-foot:has(.meridian) {bottom:6px;}
+}

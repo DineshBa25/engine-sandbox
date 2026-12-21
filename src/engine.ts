@@ -1,4 +1,11 @@
+import { chassisFor } from "./components/powertrain/dynamics";
+import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
+import { cvt, integraTorque, isTestDrive, pulleyRatio, type VehicleModel } from "./components/powertrain/vehicles";
+import { engineLabel, roadTorque, testDrives } from "./components/powertrain/testDrives";
+import { sticks, stickShift, type ShiftCommand } from "./components/powertrain/manual";
+
 export type DrivetrainTelemetry = {
+  timeScale: number;
   engineRpm: number;
   crankAngle: number;
   throttle: number;
@@ -13,18 +20,24 @@ export type DrivetrainTelemetry = {
   inputTorque: number;
   outputTorque: number;
   gear: number;
+  manual?: boolean;
+  clutchDown?: boolean;
+  reduction?: number;
   inGear: boolean;
   transmission: "N" | "D" | "R";
+  rollingGear: "D" | "R";
   running: boolean;
   turbo: boolean;
+  boost?: number;
 };
 
-export function initEngine() {
-  const canvas = document.getElementById("engineCanvas") as HTMLCanvasElement;
-  if (!canvas) return () => {};
-  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-  if (!ctx) return () => {};
-
+// Keep the sound preference when a vehicle swap replaces the engine controls.
+let muted=false;
+export function initEngine(model: VehicleModel = "sierra") {
+  const integra = model === "integra";
+  const preset=isTestDrive(model) ? testDrives[model]:undefined;
+  const variable=integra || preset?.gears.length===0;
+  let variableRatio = cvt.low;
   const rpmValue = document.getElementById("rpmValue");
   const rpmFill = document.getElementById("rpmFill") as HTMLDivElement | null;
   const throttle = document.getElementById("throttle") as HTMLInputElement | null;
@@ -85,14 +98,12 @@ export function initEngine() {
   const pedalLimit = document.getElementById("pedalLimit");
   const audioBlock = document.getElementById("audioBlock");
 
-  type Stroke = "intake" | "compression" | "combustion" | "exhaust";
-
   const engineConfigs = {
-    I4: { cylinders: 4, redline: 7000, idle: 850 },
+    I4: { cylinders: preset?.cylinders ?? 4, redline: preset?.redline ?? (integra ? 6500 : 6100), idle: 750 },
   };
 
   const state = {
-    rpm: 850,
+    rpm: 0,
     throttle: 0,
     throttleTarget: 0,
     throttleLimit: 100,
@@ -101,7 +112,8 @@ export function initEngine() {
     crank: 0,
     mode: "I4" as keyof typeof engineConfigs,
     exhaust: "STOCK",
-    induction: "NA",
+    induction: !preset || preset.turbo ? "TURBO" : "NA",
+    boost: 0,
     limiter: true,
     limiterBounce: 0,
     time: 0,
@@ -129,14 +141,8 @@ export function initEngine() {
     converterLockup: 0,
     converterInputTorque: 0,
     converterOutputTorque: 0,
-    driveTuning: {
-      launchGain: 1,
-      brakeForce: 1,
-      coastDecay: 0.72,
-      creep: 0.38,
-      speedLimit: 24,
-    },
-    muted: false,
+    driveTuning: { ...roadDefaults },
+    muted,
     startupStage: null as null | "prime" | "crank" | "flare",
     startupStageTimer: 0,
     audioMode: "SYNTH" as "SYNTH" | "COMBUSTION",
@@ -185,22 +191,13 @@ export function initEngine() {
     },
   };
 
-  const startupPrimeDuration = 0.45;
-  const startupCrankDuration = 0.75;
-  const startupFlareDuration = 0.9;
-  const vehicleParams = {
-    mass: 1200,
-    // Match the rendered tire radius so vehicle translation, wheel RPM, and
-    // the speed display share one physical circumference in Drive Mode.
-    wheelRadius: 1.42,
-    dragCoeff: 0.25,
-    rollingCoeff: 20,
-    drivelineEff: 0.95,
-    stallBoost: 2000,
-    // Preserve the prior wheel force after expressing the tire in scene units.
-    powerScalar: 7.52,
-    brakeForce: 10000,
-  };
+  const startupPrimeDuration = 0.18;
+  const startupCrankDuration = 0.4;
+  const startupFlareDuration = 0.46;
+  const car = chassisFor(model);
+  const spec=sticks[model];
+  const stick=spec && stickShift(spec,engineConfigs.I4.redline);
+  let manual=false;
   const upshiftCooldown = 1.0;
   const downshiftCooldown = 0.2;
   const shiftDuration = 0.25;
@@ -208,6 +205,8 @@ export function initEngine() {
   const throttleRampDown = 120;
 
   const audio = createAudioEngine();
+  const listeners = new AbortController();
+  let rollingGear:"D"|"R"="D";
 
   function setActive(group: string, value: string) {
     document
@@ -248,6 +247,31 @@ export function initEngine() {
     if (brake) brake.value = String(state.brakeTarget);
   }
 
+  function changeGear(command:ShiftCommand) {
+    if(!stick) return;
+    if(command==="toggle") {
+      if(state.vehicleSpeed>.15) return;
+      manual=!manual;
+      stick.reset();
+      state.vehicleSpeed=state.outputRpm=state.turbineRpm=0;
+      variableRatio=cvt.low;
+      rollingGear="D";
+    } else if(!manual || !stick.select(command,state.outputRpm,state.vehicleSpeed,rollingGear)) return;
+    if(command==="press" || command==="release") return;
+    const n=stick.selected;
+    state.transmission=n<0 ? "R":n ? "D":"N";
+    if(state.transmission!=="N" && state.transmission!==rollingGear) {
+      rollingGear=state.transmission;
+      state.vehicleSpeed=state.outputRpm=0;
+    }
+    state.gear=Math.max(1,n);
+    state.inGear=n!==0;
+    state.shiftBlend=state.shiftTimer=state.converterLockup=0;
+    setActive("trans",state.transmission);
+  }
+  window.addEventListener("engine:shift",e=>changeGear((e as CustomEvent<ShiftCommand>).detail),{signal:listeners.signal});
+  window.addEventListener("blur",()=>changeGear("release"),{signal:listeners.signal});
+
   function handleToggleGroup() {
     document.querySelectorAll(".toggle-group").forEach((group) => {
       group.addEventListener("click", (event) => {
@@ -255,6 +279,16 @@ export function initEngine() {
         if (!button) return;
         const value = button.dataset.value ?? "";
         const groupName = (group as HTMLElement).dataset.group ?? "";
+        if(groupName==="trans" && manual) {
+          changeGear(value==="R" ? -1:value==="N" ? 0:1);
+          return;
+        }
+        // Coasting in neutral must not allow an instant change of direction.
+        if (groupName === "trans" && (value==="D" || value==="R") && value!==rollingGear) {
+          if (state.vehicleSpeed>.65) return;
+          rollingGear=value;
+          state.vehicleSpeed=0;
+        }
         setActive(groupName, value);
 
         if (groupName === "engine") {
@@ -272,13 +306,14 @@ export function initEngine() {
         if (groupName === "trans") {
           state.transmission = value as typeof state.transmission;
           state.inGear = value !== "N";
-          if (value === "R") state.gear = 1;
+          if (value === "R" || state.vehicleSpeed<.65) state.gear = 1;
+          state.shiftBlend=state.shiftTimer=state.converterLockup=0;
         }
         if (groupName === "audioMode") {
           state.audioMode = value as typeof state.audioMode;
           if (audioBlock) audioBlock.dataset.audioMode = state.audioMode;
         }
-      });
+      }, { signal: listeners.signal });
     });
   }
 
@@ -292,22 +327,22 @@ export function initEngine() {
     }
     if (throttleValue) throttleValue.textContent = Math.round(state.throttle).toString();
     if (brakeValue) brakeValue.textContent = Math.round(state.brake).toString();
-    if (modeValue) modeValue.textContent = state.mode;
+    if (modeValue) modeValue.textContent = preset ? engineLabel(preset) : state.mode;
     if (exhaustValue) exhaustValue.textContent = state.exhaust;
     if (limiterValue) limiterValue.textContent = state.limiter ? "ON" : "OFF";
 
     const load = Math.round(clamp(state.throttle + (rpm / config.redline) * 40, 0, 100));
     if (loadValue) loadValue.textContent = `${load}%`;
 
-    const torqueNm = torqueCurve(rpm, config.redline, state.throttle / 100);
-    const powerHp = (torqueNm * rpm) / 5252;
-    const maxTorque = 360;
-    const maxPower = 320;
+    const torqueNm = torqueCurve(rpm, state.throttle / 100);
+    const powerHp = (torqueNm * rpm) / 7121;
+    const maxTorque = preset?.torque ?? (integra ? 260:583);
+    const maxPower = preset ? preset.torque*preset.redline*.8/7121 : integra ? 200:310;
     if (torqueFill) torqueFill.style.width = `${clamp((torqueNm / maxTorque) * 100, 0, 100)}%`;
     if (powerFill) powerFill.style.width = `${clamp((powerHp / maxPower) * 100, 0, 100)}%`;
 
     if (statusText) {
-      const idleDisplay = config.idle + (state.inGear ? 450 : 0);
+      const idleDisplay = config.idle + (state.inGear && !integra && !preset ? 450 : 0);
       if (!state.running) {
         statusText.textContent = "OFF";
       } else if (state.startupStage === "prime") {
@@ -336,13 +371,14 @@ export function initEngine() {
     }
 
     if (gearValue) {
-      gearValue.textContent = state.inGear ? `${state.transmission}${state.gear}` : "N";
+      gearValue.textContent = state.inGear
+        ? state.transmission==="R" ? "R":manual ? "M"+state.gear:variable ? "D CVT":"D"+state.gear : "N";
     }
     if (driveValue) {
       driveValue.textContent = state.driveMode === "SPORT_PLUS" ? "SPORT+" : state.driveMode;
     }
     if (transValue) {
-      transValue.textContent = state.transmission;
+      transValue.textContent = manual ? spec!.gears.length+"MT":state.transmission;
     }
     if (pedalFace) {
       const press = clamp(state.throttle / 100, 0, 1);
@@ -356,17 +392,13 @@ export function initEngine() {
       const tilt = press * 10;
       (brakeFace as HTMLElement).style.transform = `translateY(${translate}px) rotateX(${tilt}deg)`;
     }
-    if (pedalLimit && throttlePedal) {
-      const rect = throttlePedal.getBoundingClientRect();
-      const limit = clamp(state.throttleLimit / 100, 0, 1);
-      const inset = 12;
-      const usable = Math.max(rect.height - inset * 2, 0);
-      const y = inset + usable * (1 - limit);
-      (pedalLimit as HTMLElement).style.transform = `translateY(${y}px)`;
+    if (pedalLimit) {
+      const travel = 1 - state.throttleLimit / 100;
+      pedalLimit.style.top = `calc(${100 * travel}% + ${19 - 24 * travel}px)`;
     }
   }
 
-  function updateEngine(dt: number) {
+  function updateEngine(dt: number, publish: boolean) {
     const config = engineConfigs[state.mode];
     const idle = config.idle;
     const redline = config.redline;
@@ -390,15 +422,16 @@ export function initEngine() {
       (throttleRampUpSlider ? Number(throttleRampUpSlider.value) : throttleRampUp) * 1.6;
     const rampDown =
       (throttleRampDownSlider ? Number(throttleRampDownSlider.value) : throttleRampDown) * 1.6;
-    const throttleDiff = state.throttleTarget - state.throttle;
-    const throttleStep = (throttleDiff > 0 ? rampUp : rampDown) * dt;
+    const requestedThrottle = state.brakeTarget>1 || state.brake>4 || state.startupStage ? 0:state.throttleTarget;
+    const throttleDiff = requestedThrottle - state.throttle;
+    const throttleStep = (throttleDiff > 0 ? rampUp : state.brakeTarget>1 ? 600:rampDown*1.6) * dt;
     if (Math.abs(throttleDiff) <= throttleStep) {
-      state.throttle = state.throttleTarget;
+      state.throttle = requestedThrottle;
     } else {
       state.throttle += Math.sign(throttleDiff) * throttleStep;
     }
 
-    const brakeRampUp = 320;
+    const brakeRampUp = 230;
     const brakeRampDown = 260;
     const brakeDiff = state.brakeTarget - state.brake;
     const brakeStep = (brakeDiff > 0 ? brakeRampUp : brakeRampDown) * dt;
@@ -408,7 +441,7 @@ export function initEngine() {
       state.brake += Math.sign(brakeDiff) * brakeStep;
     }
 
-    const idleTarget = idle + (state.inGear ? 450 : 0);
+    const idleTarget = idle;
     let baseTarget = state.running
       ? idleTarget + (state.throttle / 100) * (redline - idleTarget)
       : 0;
@@ -428,8 +461,10 @@ export function initEngine() {
       Math.sin(state.time * 6.2) * 0.6 + Math.sin(state.time * 13.1 + 1.4) * 0.4;
     const jitter = wobble * (idle * 0.03) * roughness;
     const target = baseTarget + jitter;
-    const throttleFactor = clamp(state.throttle / 100, 0, 1);
-    const gearRatios = [
+    const throttleFactor = state.brake>1 || state.brakeTarget>1 ? 0:clamp(state.throttle / 100,0,1);
+    const spool=state.running && state.induction==="TURBO" ? throttleFactor*clamp((state.rpm-850)/1250,0,1):0;
+    state.boost+=(spool-state.boost)*(1-Math.exp(-dt*(spool>state.boost ? 4.5:8)));
+    const gearRatios = manual ? spec!.gears : preset?.gears ?? [
       gear1Slider ? Number(gear1Slider.value) : transmission.gears[0],
       gear2Slider ? Number(gear2Slider.value) : transmission.gears[1],
       gear3Slider ? Number(gear3Slider.value) : transmission.gears[2],
@@ -437,9 +472,8 @@ export function initEngine() {
       gear5Slider ? Number(gear5Slider.value) : transmission.gears[4],
       gear6Slider ? Number(gear6Slider.value) : transmission.gears[5],
     ];
-    const finalDrive = finalDriveSlider
-      ? Number(finalDriveSlider.value)
-      : transmission.finalDrive;
+    const finalDrive = manual ? spec!.final : preset?.final ?? (integra ? cvt.final :
+      finalDriveSlider ? Number(finalDriveSlider.value) : transmission.finalDrive);
     const coasting = throttleFactor < 0.02 && state.running;
     const coastFactor = coastFactorSlider ? Number(coastFactorSlider.value) / 100 : 0.18;
     const accel = state.throttle > 0 ? 6.5 : 1.6;
@@ -448,37 +482,62 @@ export function initEngine() {
 
     let rpm = state.rpm;
     const inStartup = Boolean(state.startupStage);
-    const brakeForce =
-      (state.brake / 100) * vehicleParams.brakeForce * state.driveTuning.brakeForce;
-    const brakeDecel = brakeForce / vehicleParams.mass;
+    const reverse=rollingGear==="R";
+    let reduction=0;
+    function roll(thrust=0,overrun=0) {
+      const a=acceleration(car,state.driveTuning,state.vehicleSpeed,reverse,thrust,state.brake/100,overrun);
+      state.vehicleSpeed=Math.max(0,state.vehicleSpeed+a*dt);
+    }
 
     if (!state.running) {
       rpm *= Math.max(0, 1 - dt * 4);
-      state.vehicleSpeed = Math.max(0, state.vehicleSpeed - dt * 0.6 - brakeDecel * dt);
+      roll();
       state.turbineRpm += (0 - state.turbineRpm) * Math.min(dt * 8, 1);
       state.converterLockup += (0 - state.converterLockup) * Math.min(dt * 8, 1);
       state.converterInputTorque = 0;
       state.converterOutputTorque = 0;
+    } else if (manual && stick && !inStartup) {
+      const wheelRpm=state.vehicleSpeed*30/(Math.PI*car.radius);
+      const drive=stick.step(dt,wheelRpm,rpm,throttleFactor,torqueCurve(rpm,throttleFactor),idle);
+      reduction=drive.reduction;
+      const leverage=reduction*.92/car.radius;
+      roll(drive.output*leverage,drive.overrun*leverage);
+      state.turbineRpm=state.vehicleSpeed*30*reduction/(Math.PI*car.radius);
+      rpm=drive.locked ? state.turbineRpm:drive.rpm;
+      state.converterLockup=drive.bite;
+      state.converterTorqueRatio=1;
+      state.converterInputTorque=drive.input;
+      state.converterOutputTorque=drive.output;
     } else if (!state.inGear || inStartup) {
       rpm += (target - rpm) * accel * dt * coastSlow;
       rpm -= rpm * brake * dt * (1 - throttleFactor) * 0.06;
-      state.vehicleSpeed = Math.max(0, state.vehicleSpeed - dt * 0.3 - brakeDecel * dt);
+      roll();
       state.turbineRpm += (0 - state.turbineRpm) * Math.min(dt * 5, 1);
       state.converterLockup += (0 - state.converterLockup) * Math.min(dt * 7, 1);
       state.converterInputTorque = 0;
       state.converterOutputTorque = 0;
     } else {
-      const gearRatio = gearRatios[state.gear - 1] * finalDrive;
       const wheelRpm =
-        (state.vehicleSpeed / (Math.PI * 2 * vehicleParams.wheelRadius)) * 60;
+        (state.vehicleSpeed / (Math.PI * 2 * car.radius)) * 60;
+      if (variable) {
+        const reverse = state.transmission === "R";
+        const cruise = driveModes[state.driveMode].desiredRpm - 700;
+        const desired = pulleyRatio(wheelRpm, cruise + (redline-500-cruise) * throttleFactor, reverse, finalDrive);
+        variableRatio += (desired - variableRatio) * (1 - Math.exp(-6 * dt));
+        if (reverse) variableRatio = clamp(variableRatio, 1.265, 1.859);
+      }
+      const ratio = reverse && !variable ? preset?.reverse ?? 3.06 :
+        variable ? variableRatio : gearRatios[state.gear-1];
+      const gearRatio = ratio * finalDrive;
+      reduction=gearRatio;
       const turbineRpm = Math.max(0, wheelRpm * gearRatio);
       const rawSpeedRatio = turbineRpm / Math.max(rpm, 1);
       const speedRatio = clamp(rawSpeedRatio, 0, 1);
       const lockupTarget =
-        state.gear > 1 &&
+        !reverse && turbineRpm>idle+260 && (variable ? state.vehicleSpeed > 6 : state.gear > 1) &&
         speedRatio > 0.88 &&
         throttleFactor < 0.76 &&
-        state.shiftTimer === 0
+        state.shiftBlend === 0
           ? 1
           : 0;
       const lockupRate = lockupTarget > state.converterLockup ? 1.6 : 3.8;
@@ -488,42 +547,27 @@ export function initEngine() {
       // A compact converter map: multiplication is strongest at stall and fades toward coupling.
       const fluidTorqueRatio = 2.18 - 1.18 * Math.pow(speedRatio, 0.72);
       const torqueRatio = fluidTorqueRatio * (1 - state.converterLockup) + state.converterLockup;
-      const efficiency = 0.42 + speedRatio * 0.5 + state.converterLockup * 0.07;
-      const engineTorque = torqueCurve(Math.max(rpm, idleTarget), redline, throttleFactor);
-      const creepTorque = throttleFactor < 0.02 ? 48 * state.driveTuning.creep : 0;
-      const turbineTorque = (engineTorque + creepTorque) * torqueRatio * efficiency;
-      const wheelTorque =
-        turbineTorque * gearRatio * vehicleParams.drivelineEff * state.driveTuning.launchGain;
-      const wheelForce = wheelTorque / vehicleParams.wheelRadius;
-      const dragForce =
-        vehicleParams.dragCoeff * state.vehicleSpeed * state.vehicleSpeed +
-        vehicleParams.rollingCoeff * state.vehicleSpeed;
-      const engineBrake =
-        throttleFactor < 0.02 ? (120 + rpm * 0.05) * state.driveTuning.coastDecay : 0;
-      const accelMs =
-        (wheelForce - dragForce - engineBrake - brakeForce) / vehicleParams.mass;
-      state.vehicleSpeed = Math.min(
-        state.driveTuning.speedLimit,
-        Math.max(0, state.vehicleSpeed + accelMs * dt)
-      );
+      // Launch multiplication decays toward direct coupling. Cut engine
+      // torque briefly while the clutches exchange load on a ratio change.
+      const intervention=state.shiftBlend>0 ? 1-.65*Math.sin(Math.PI*state.shiftBlend/state.shiftBlendTotal):1;
+      const fuel=state.limiter ? clamp((redline-turbineRpm)/240,0,1):1;
+      const engineTorque=torqueCurve(Math.max(rpm,idleTarget),throttleFactor)*intervention*fuel;
+      const creep=state.driveTuning.creep;
+      const idleForce=car.mass*creep*1.6*clamp(1-state.vehicleSpeed/1.75,0,1)*(1-throttleFactor);
+      const turbineTorque=engineTorque*torqueRatio+idleForce*car.radius/(gearRatio*.92);
+      const overrun=clamp((turbineRpm-idle)/650,0,1)*clamp(1-throttleFactor*8,0,1);
+      const engineBrake=overrun*(12+.005*rpm)*gearRatio;
+      roll(turbineTorque*gearRatio*.92/car.radius,engineBrake/car.radius);
 
       const wheelRpmNext =
-        (state.vehicleSpeed / (Math.PI * 2 * vehicleParams.wheelRadius)) * 60;
+        (state.vehicleSpeed / (Math.PI * 2 * car.radius)) * 60;
       const turbineRpmNext = Math.max(0, wheelRpmNext * gearRatio);
-      const freeRevTarget = Math.max(idleTarget, target);
-      const lockedEngineTarget = turbineRpmNext;
-      const converterLoad = (1 - speedRatio) * (0.35 + throttleFactor * 0.65);
-      const rpmTarget =
-        freeRevTarget * (1 - state.converterLockup * 0.82) +
-        lockedEngineTarget * (state.converterLockup * 0.82);
-      const engineResponse = (state.throttle > 0 ? 4.6 : 1.4) * (1 - converterLoad * 0.42);
-      rpm += (rpmTarget - rpm) * Math.max(engineResponse, 0.8) * dt;
-      rpm = Math.max(rpm, idleTarget);
+      const rpmTarget=converterTarget(idleTarget,turbineRpmNext,throttleFactor,state.converterLockup);
+      const response=6+22*state.converterLockup;
+      rpm+=(rpmTarget-rpm)*(1-Math.exp(-response*dt));
+      rpm=Math.max(idleTarget,rpm);
 
       state.turbineRpm = turbineRpmNext;
-      state.outputRpm = wheelRpmNext;
-      state.converterSlip = Math.max(0, rpm - turbineRpmNext);
-      state.converterSpeedRatio = clamp(turbineRpmNext / Math.max(rpm, 1), 0, 1);
       state.converterTorqueRatio = torqueRatio;
       state.converterInputTorque = engineTorque;
       state.converterOutputTorque = turbineTorque;
@@ -549,10 +593,16 @@ export function initEngine() {
 
     state.rpm = clamp(rpm, 0, redline + 800);
     state.crank += (state.rpm / 60) * Math.PI * 2 * dt;
+    // Coasting, shifting and switching off must not freeze the last loaded readings.
+    state.outputRpm = state.vehicleSpeed * 60 / (Math.PI * 2 * car.radius);
+    state.converterSlip = manual ? Math.abs(state.rpm-state.turbineRpm):Math.max(0, state.rpm - state.turbineRpm);
+    state.converterSpeedRatio = clamp(state.turbineRpm / Math.max(state.rpm, 1), 0, 1);
+    if (!state.running || !state.inGear || inStartup) state.converterTorqueRatio = 1;
 
-    window.dispatchEvent(
+    if(publish) window.dispatchEvent(
       new CustomEvent<DrivetrainTelemetry>("engine:drivetrain", {
         detail: {
+          timeScale: state.timeScale,
           engineRpm: state.rpm,
           crankAngle: state.crank,
           throttle: state.throttle,
@@ -567,16 +617,21 @@ export function initEngine() {
           inputTorque: state.converterInputTorque,
           outputTorque: state.converterOutputTorque,
           gear: state.gear,
+          manual,
+          clutchDown: manual && stick?.pedal,
+          reduction,
           inGear: state.inGear,
           transmission: state.transmission,
+          rollingGear,
           running: state.running,
           turbo: state.induction === "TURBO",
+          boost: state.boost,
         },
       })
     );
 
     // Automatic shifting (with cooldown + rpm drop)
-    if (state.running && state.transmission === "D") {
+    if (!manual && !variable && state.running && !inStartup && state.transmission === "D") {
       state.shiftTimer = Math.max(0, state.shiftTimer - dt);
       const profile = driveModes[state.driveMode];
       const shiftDurationValue = shiftDurationSlider
@@ -604,40 +659,51 @@ export function initEngine() {
         ? Number(desiredRpmSlider.value)
         : profile.desiredRpm;
 
-      const upshiftRpm = Math.min(upshiftBase + throttleFactor * upshiftSpan, redline - 600);
+      const modeBias=profile.upshiftBase-driveModes.NORMAL.upshiftBase;
+      const base=upshiftBase+(upshiftBaseSlider ? modeBias:0);
+      const upshiftRpm = Math.min(base + throttleFactor*upshiftSpan + throttleFactor**4*(redline-4300)*.75,redline-300);
       const downshiftRpm = downshiftBase + throttleFactor * downshiftSpan;
-      if (state.shiftTimer === 0) {
-        if (state.rpm > upshiftRpm && state.gear < gearRatios.length) {
+      // Shift on road load, not on a throttle flare at a stop.
+      const shiftRpm=state.turbineRpm;
+      if (state.vehicleSpeed<.65) {
+        state.gear=1;
+        state.shiftTimer=state.shiftBlend=0;
+      } else if (state.shiftTimer === 0 && !state.shiftBlend) {
+        if (shiftRpm > upshiftRpm && state.gear < gearRatios.length) {
           const oldGear = state.gear;
           state.gear += 1;
           const ratio = gearRatios[state.gear - 1] / gearRatios[oldGear - 1];
           const shiftTime = state.rpm > redline - 800 ? 0.15 : shiftDurationValue;
           state.shiftFrom = state.rpm;
-          state.shiftTo = clamp(state.rpm * ratio, idle, redline);
+          state.shiftTo = clamp(shiftRpm * ratio, idle, redline);
           state.shiftBlend = shiftTime;
           state.shiftBlendTotal = shiftTime;
           state.shiftTimer = upshiftCooldownValue;
-        } else if (state.rpm < downshiftRpm && state.gear > 1) {
+        } else if (shiftRpm < downshiftRpm && state.gear > 1) {
           const oldGear = state.gear;
-          let targetGear = state.gear - 1;
+          let targetGear = oldGear;
           const desiredRpm = desiredRpmBase + throttleFactor * 300;
           for (let g = state.gear - 1; g >= 1; g -= 1) {
             const ratio = gearRatios[g - 1] / gearRatios[oldGear - 1];
-            const rpmAfter = state.rpm * ratio;
+            const rpmAfter = shiftRpm * ratio;
+            if (rpmAfter > upshiftRpm-180) break;
             targetGear = g;
             if (rpmAfter >= desiredRpm || g === 1) break;
           }
-          state.gear = targetGear;
-          const ratio = gearRatios[targetGear - 1] / gearRatios[oldGear - 1];
-          state.shiftFrom = state.rpm;
-          state.shiftTo = clamp(state.rpm * ratio, idle, redline);
-          state.shiftBlend = shiftDurationValue;
-          state.shiftBlendTotal = shiftDurationValue;
-          state.shiftTimer = downshiftCooldownValue;
+          if(targetGear!==oldGear) {
+            state.gear = targetGear;
+            const ratio = gearRatios[targetGear - 1] / gearRatios[oldGear - 1];
+            state.shiftFrom = state.rpm;
+            state.shiftTo = clamp(shiftRpm * ratio, idle, redline);
+            state.shiftBlend = shiftDurationValue;
+            state.shiftBlendTotal = shiftDurationValue;
+            state.shiftTimer = downshiftCooldownValue;
+          }
         }
       }
     }
 
+    if(!publish) return;
     audio.update({
       rpm: state.rpm,
       cylinders: config.cylinders,
@@ -656,648 +722,27 @@ export function initEngine() {
     });
   }
 
-  function pistonLayout(cylinders: number) {
-    if (cylinders <= 4) {
-      return { rows: 1, perRow: cylinders };
-    }
-    if (cylinders === 6) {
-      return { rows: 2, perRow: 3 };
-    }
-    return { rows: 2, perRow: 4 };
+  function torqueCurve(rpm:number,throttle:number) {
+    const peak = preset ? roadTorque(preset,rpm):integra ? integraTorque(rpm):truckTorque(rpm,state.induction==="TURBO");
+    const fill=state.induction==="TURBO" ? 1-.34*Math.max(0,throttle-state.boost):1;
+    return peak*throttle*fill;
   }
 
-  function roundRect(x: number, y: number, w: number, h: number, r: number) {
-    if (ctx.roundRect) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      return;
-    }
-    const radius = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y);
-    ctx.arcTo(x + w, y, x + w, y + h, radius);
-    ctx.arcTo(x + w, y + h, x, y + h, radius);
-    ctx.arcTo(x, y + h, x, y, radius);
-    ctx.arcTo(x, y, x + w, y, radius);
-    ctx.closePath();
-  }
-
-  function drawEngine() {
-    const config = engineConfigs[state.mode];
-    const { rows, perRow } = pistonLayout(config.cylinders);
-    const width = canvas.width / devicePixelRatio;
-    const height = canvas.height / devicePixelRatio;
-
-    ctx.clearRect(0, 0, width, height);
-
-    ctx.fillStyle = "#0f0f14";
-    ctx.fillRect(0, 0, width, height);
-
-    const blockPadding = 80;
-    const blockWidth = width - blockPadding * 2;
-    const blockHeight = height - blockPadding * 2;
-
-    ctx.fillStyle = "#1a1a22";
-    ctx.strokeStyle = "#2b2b36";
-    ctx.lineWidth = 2;
-    roundRect(blockPadding, blockPadding, blockWidth, blockHeight, 24);
-    ctx.fill();
-    ctx.stroke();
-
-    const crankCenterY = blockPadding + blockHeight - 32;
-    const crankData: { centerX: number; crankPinY: number; crankRadius: number }[] = [];
-    const rodData: { centerX: number; pistonPinY: number; crankPinY: number; behind: boolean }[] = [];
-
-    const bankGap = 40;
-    const pistonAreaHeight = rows === 1 ? blockHeight : (blockHeight - bankGap) / 2;
-    const pistonAreaWidth = blockWidth;
-    const pistonGap = 16;
-    const pistonWidth = (pistonAreaWidth - pistonGap * (perRow + 1)) / perRow;
-    const pistonHeight = pistonAreaHeight * 0.42;
-
-    let cylinderIndex = 0;
-    for (let row = 0; row < rows; row += 1) {
-      const baseY =
-        blockPadding +
-        (rows === 1
-          ? (blockHeight - pistonAreaHeight) / 2
-          : row * (pistonAreaHeight + bankGap));
-      const camInset = pistonGap * 0.5;
-      drawHeadCover(
-        blockPadding + camInset,
-        blockPadding + blockWidth - camInset,
-        baseY + 2
-      );
-      drawCamshaft(
-        blockPadding,
-        blockWidth,
-        pistonGap,
-        pistonWidth,
-        baseY + 2,
-        config.cylinders
-      );
-      for (let col = 0; col < perRow; col += 1) {
-        if (cylinderIndex >= config.cylinders) continue;
-
-        if (state.singleCylinder && cylinderIndex !== 0) {
-          cylinderIndex += 1;
-          continue;
-        }
-
-        const x = blockPadding + pistonGap + col * (pistonWidth + pistonGap);
-        const centerX = x + pistonWidth / 2;
-        const cycle = getCylinderCycle(cylinderIndex, config.cylinders);
-
-        const chamberTop = baseY + 12;
-        const chamberBottom = baseY + pistonAreaHeight - 12;
-        const clearance = 10;
-        const kinematicTop = chamberTop + clearance;
-        const chamberHeight = Math.max(chamberBottom - kinematicTop, 20);
-        const kinematics = getPistonKinematics(
-          kinematicTop,
-          chamberHeight,
-          pistonHeight,
-          crankCenterY,
-          cycle.pistonAngle
-        );
-        const pistonY = kinematics.pistonTopY;
-        const firing = cycle.firing;
-        const valveLift = cycle.valveLift;
-        const stroke = cycle.stroke;
-        drawStrokeLabel(centerX, baseY + 4, stroke);
-
-        ctx.fillStyle = "#24242c";
-        ctx.fillRect(x, baseY + 8, pistonWidth, pistonAreaHeight - 16);
-
-        const flowHeight = Math.max(pistonY - chamberTop, 6);
-        drawFlowLayer(x + 6, chamberTop, pistonWidth - 12, flowHeight, stroke, cycle.strokePhase);
-
-        ctx.fillStyle = firing ? getAccentColor() : "#3f3f46";
-        ctx.fillRect(x + 6, pistonY, pistonWidth - 12, pistonHeight);
-        drawPistonRings(x + 6, pistonY, pistonWidth - 12, pistonHeight);
-        if (stroke === "combustion") {
-          drawForceArrow(centerX, pistonY + 10, pistonY + 10 + 75, false);
-        }
-
-        crankData.push({
-          centerX,
-          crankPinY: kinematics.crankPinY,
-          crankRadius: kinematics.crankRadius,
-        });
-        rodData.push({
-          centerX,
-          pistonPinY: kinematics.pistonPinY,
-          crankPinY: kinematics.crankPinY,
-          behind: Math.sin(cycle.pistonAngle) < 0,
-        });
-
-        drawValves(centerX, baseY + 10, pistonWidth, valveLift, firing);
-        if (firing) {
-          drawSpark(centerX, baseY + 18);
-        }
-
-        if (firing) {
-          ctx.strokeStyle = getAccentColor();
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(centerX, baseY + 6, 10, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        cylinderIndex += 1;
-      }
-    }
-
-    rodData.filter((rod) => rod.behind).forEach((rod) => {
-      drawConnectingRod(rod.centerX, rod.pistonPinY, rod.centerX, rod.crankPinY);
-    });
-    drawCrankshaftAssembly(crankData, crankCenterY);
-    rodData.filter((rod) => !rod.behind).forEach((rod) => {
-      drawConnectingRod(rod.centerX, rod.pistonPinY, rod.centerX, rod.crankPinY);
-    });
-
-    // Exhaust header removed for cleaner top section
-  }
-
-  function drawCrankshaftAssembly(
-    data: { centerX: number; crankPinY: number; crankRadius: number }[],
-    crankCenterY: number
-  ) {
-    const sorted = [...data].sort((a, b) => a.centerX - b.centerX);
-    const journalHeight = 8;
-    const journalWidth = 20;
-    const linkHeight = 8;
-    const webWidth = 10;
-    const pinWidth = 22;
-    const pinHeight = 8;
-
-    // Main journal links between throws (short, segmented)
-    if (sorted.length > 1) {
-      ctx.fillStyle = "#3f3f48";
-      for (let i = 0; i < sorted.length - 1; i += 1) {
-        const x1 = sorted[i].centerX + journalWidth / 2 + 2;
-        const x2 = sorted[i + 1].centerX - journalWidth / 2 - 2;
-        roundRect(x1, crankCenterY - linkHeight / 2, x2 - x1, linkHeight, 4);
-        ctx.fill();
-      }
-    }
-
-    // Crank ends (flywheel + snout)
-    if (sorted.length > 0) {
-      const leftShaft = sorted[0].centerX - journalWidth / 2;
-      const rightShaft = sorted[sorted.length - 1].centerX + journalWidth / 2;
-      const leftEnd = leftShaft - 80;
-      const rightEnd = rightShaft + 80;
-      drawCrankEnds(leftEnd, rightEnd, crankCenterY, leftShaft, rightShaft);
-    }
-
-    data.forEach(({ centerX, crankPinY }) => {
-      // Main journal
-      ctx.fillStyle = "#3f3f48";
-      roundRect(
-        centerX - journalWidth / 2,
-        crankCenterY - journalHeight / 2,
-        journalWidth,
-        journalHeight,
-        4
-      );
-      ctx.fill();
-
-      // Crank webs (two cheeks)
-      const cheekGap = 6;
-      ctx.fillStyle = "#4a4a55";
-      roundRect(
-        centerX - cheekGap - webWidth,
-        Math.min(crankCenterY, crankPinY),
-        webWidth,
-        Math.abs(crankPinY - crankCenterY) + pinHeight,
-        4
-      );
-      ctx.fill();
-      roundRect(
-        centerX + cheekGap,
-        Math.min(crankCenterY, crankPinY),
-        webWidth,
-        Math.abs(crankPinY - crankCenterY) + pinHeight,
-        4
-      );
-      ctx.fill();
-
-      // Crank pin
-      ctx.fillStyle = "#3f3f48";
-      roundRect(
-        centerX - pinWidth / 2,
-        crankPinY - pinHeight / 2,
-        pinWidth,
-        pinHeight,
-        4
-      );
-      ctx.fill();
-    });
-  }
-
-  function drawCrankEnds(
-    leftX: number,
-    rightX: number,
-    y: number,
-    leftShaft: number,
-    rightShaft: number
-  ) {
-    // Shaft stubs to connect ends
-    ctx.fillStyle = "#3f3f48";
-    roundRect(leftX + 6, y - 4, leftShaft - leftX - 6, 8, 4);
-    ctx.fill();
-    roundRect(rightShaft, y - 4, rightX - rightShaft + 6, 8, 4);
-    ctx.fill();
-
-    // Pulley (gear) on belt side (left)
-    ctx.fillStyle = "#3f3f48";
-    roundRect(leftX - 10, y - 12, 20, 24, 7);
-    ctx.fill();
-
-    // Primary belt (wider, driven)
-    const beltX = leftX - 16;
-    const beltHeight = 120;
-    const beltWidth = 14;
-    ctx.fillStyle = "#1f1f25";
-    const beltTop = y - beltHeight / 2 - 6;
-    roundRect(beltX, beltTop, beltWidth, beltHeight, 6);
-    ctx.fill();
-    ctx.strokeStyle = "#2c2c35";
-    ctx.lineWidth = 2;
-    const ridgeSpacing = 8;
-    const offset = (state.crank * 10) % ridgeSpacing;
-    for (let by = beltTop + 4 - offset; by < beltTop + beltHeight; by += ridgeSpacing) {
-      ctx.beginPath();
-      ctx.moveTo(beltX + 2, by);
-      ctx.lineTo(beltX + beltWidth - 2, by);
-      ctx.stroke();
-    }
-
-    // Secondary belt (narrower, on top)
-    const topBeltX = beltX + 3;
-    const topBeltWidth = 8;
-    const topBeltHeight = 170;
-    const topBeltTop = beltTop - 50;
-    ctx.fillStyle = "#141418";
-    roundRect(topBeltX, topBeltTop, topBeltWidth, topBeltHeight, 4);
-    ctx.fill();
-    ctx.strokeStyle = "#23232c";
-    ctx.lineWidth = 1.5;
-    const topRidgeSpacing = 6;
-    const topOffset = (state.crank * 12) % topRidgeSpacing;
-    for (let by = topBeltTop + 3 - topOffset; by < topBeltTop + topBeltHeight; by += topRidgeSpacing) {
-      ctx.beginPath();
-      ctx.moveTo(topBeltX + 1.5, by);
-      ctx.lineTo(topBeltX + topBeltWidth - 1.5, by);
-      ctx.stroke();
-    }
-
-    // Flywheel (right) - side view line
-    ctx.fillStyle = "#3f3f48";
-    roundRect(rightX - 8, y - 32, 16, 64, 7);
-    ctx.fill();
-    ctx.fillStyle = "#2f2f38";
-    roundRect(rightX - 3, y - 22, 6, 44, 5);
-    ctx.fill();
-  }
-
-  function drawConnectingRod(
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number
-  ) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const length = Math.hypot(dx, dy) || 1;
-    const ux = dx / length;
-    const uy = dy / length;
-    const perpX = -uy;
-    const perpY = ux;
-    const width = 6;
-
-    ctx.fillStyle = "#6b7280";
-    ctx.beginPath();
-    ctx.moveTo(x1 + perpX * width, y1 + perpY * width);
-    ctx.lineTo(x2 + perpX * (width * 0.6), y2 + perpY * (width * 0.6));
-    ctx.lineTo(x2 - perpX * (width * 0.6), y2 - perpY * (width * 0.6));
-    ctx.lineTo(x1 - perpX * width, y1 - perpY * width);
-    ctx.closePath();
-    ctx.fill();
-
-    // Big end and small end
-    ctx.fillStyle = "#4a4a55";
-    ctx.beginPath();
-    ctx.arc(x1, y1, 6, 0, Math.PI * 2);
-    ctx.arc(x2, y2, 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    // The crank web/journal are drawn in the crankshaft layer.
-  }
-
-  function getPistonKinematics(
-    chamberTopY: number,
-    chamberHeight: number,
-    pistonHeight: number,
-    crankCenterY: number,
-    theta: number
-  ) {
-    const stroke = Math.max(chamberHeight - pistonHeight, 30);
-    const desiredRadius = stroke / 2;
-    const pinOffset = pistonHeight * 0.92;
-    const maxRadius = Math.max((crankCenterY - chamberTopY - pinOffset) * 0.32, 6);
-    const crankRadius = Math.min(desiredRadius, maxRadius);
-
-    // Keep rod length constant in a vertical plane for a clean side-view.
-    const rodLen = Math.max(crankCenterY - crankRadius - pinOffset - chamberTopY, crankRadius * 1.1);
-    const crankPinY = crankCenterY + crankRadius * Math.cos(theta);
-    const pistonPinY = crankPinY - rodLen;
-    const pistonTopY = pistonPinY - pinOffset;
-
-    return { pistonTopY, pistonPinY, crankPinY, crankRadius };
-  }
-
-  function getAccentColor() {
-    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-  }
-
-  function getCylinderCycle(index: number, cylinders: number) {
-    const cycle = Math.PI * 4; // 720 degrees
-    const offset = (cycle / cylinders) * index;
-    const cycleAngle = (state.crank + offset) % cycle;
-    // Align motion: intake = down, compression = up, power = down, exhaust = up
-    const pistonAngle = cycleAngle + Math.PI;
-
-    const strokeIndex = Math.floor(cycleAngle / Math.PI); // 0..3
-    const strokePhase = (cycleAngle % Math.PI) / Math.PI; // 0..1 within stroke
-
-    const stroke: Stroke =
-      strokeIndex === 0
-        ? "intake"
-        : strokeIndex === 1
-          ? "compression"
-          : strokeIndex === 2
-            ? "combustion"
-            : "exhaust";
-
-    const intakeOpen = strokeIndex === 0;
-    const exhaustOpen = strokeIndex === 3;
-
-    const intakeLift = intakeOpen ? Math.sin(strokePhase * Math.PI) : 0;
-    const exhaustLift = exhaustOpen ? Math.sin(strokePhase * Math.PI) : 0;
-
-    const firing = strokeIndex === 2 && strokePhase < 0.08;
-
-    return {
-      pistonAngle,
-      stroke,
-      strokePhase,
-      firing,
-      valveLift: { intake: intakeLift, exhaust: exhaustLift },
-    };
-  }
-
-  function drawStrokeLabel(x: number, y: number, stroke: Stroke) {
-    const label = stroke === "intake"
-      ? "I"
-      : stroke === "compression"
-        ? "C"
-        : stroke === "combustion"
-          ? "P"
-          : "E";
-    ctx.save();
-    ctx.fillStyle = "#9ca3af";
-    ctx.font = "10px JetBrains Mono, monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(label, x, y);
-    ctx.restore();
-  }
-
-  function drawForceArrow(x: number, yStart: number, yEnd: number, short: boolean) {
-    ctx.save();
-    ctx.strokeStyle = "#22c55e";
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(x, yStart);
-    ctx.lineTo(x, short ? yStart + 18 : yEnd);
-    ctx.stroke();
-
-    ctx.fillStyle = "#22c55e";
-    ctx.beginPath();
-    const tipY = short ? yStart + 18 : yEnd;
-    ctx.moveTo(x - 12, tipY - 10);
-    ctx.lineTo(x + 12, tipY - 10);
-    ctx.lineTo(x, tipY + 6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function torqueCurve(rpm: number, redline: number, throttle: number) {
-    const x = clamp(rpm / redline, 0, 1);
-    const peak = Math.exp(-Math.pow((x - 0.55) / 0.28, 2));
-    const base = 170 + peak * 300;
-    return base * clamp(throttle, 0, 1) * vehicleParams.powerScalar;
-  }
-
-  function drawCamshaft(
-    blockPadding: number,
-    blockWidth: number,
-    pistonGap: number,
-    pistonWidth: number,
-    y: number,
-    cylinders: number
-  ) {
-    const xStart = blockPadding + pistonGap * 0.5;
-    const xEnd = blockPadding + blockWidth - pistonGap * 0.5;
-    ctx.strokeStyle = "#4a4a55";
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(xStart, y);
-    ctx.lineTo(xEnd, y);
-    ctx.stroke();
-
-    const totalLobes = cylinders * 2;
-    for (let i = 0; i < totalLobes; i += 1) {
-      const cylIndex = Math.floor(i / 2);
-      const isIntake = i % 2 === 0;
-      const xLeft = blockPadding + pistonGap + cylIndex * (pistonWidth + pistonGap);
-      const valveX = xLeft + pistonWidth / 2 + (isIntake ? -pistonWidth * 0.22 : pistonWidth * 0.22);
-      const x = valveX;
-      const { strokePhase, stroke } = getCylinderCycle(cylIndex, cylinders);
-      const lift =
-        (isIntake && stroke === "intake") || (!isIntake && stroke === "exhaust")
-          ? Math.sin(strokePhase * Math.PI)
-          : 0;
-      const lobeHeight = 6 + lift * 7;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = isIntake ? "#5a5a66" : "#70707c";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 5, lobeHeight, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function drawHeadCover(xStart: number, xEnd: number, y: number) {
-    ctx.fillStyle = "#1f1f27";
-    roundRect(xStart, y, xEnd - xStart, 18, 10);
-    ctx.fill();
-    ctx.strokeStyle = "#2b2b36";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(xStart + 8, y + 4);
-    ctx.lineTo(xEnd - 8, y + 4);
-    ctx.stroke();
-  }
-
-  function drawValves(
-    centerX: number,
-    topY: number,
-    width: number,
-    lift: { intake: number; exhaust: number },
-    firing: boolean
-  ) {
-    const valveGap = width * 0.24;
-    const stemTop = topY + 1;
-    const seatY = topY + 18;
-    const liftScale = 18;
-
-    const intakeLift = lift.intake * liftScale;
-    const exhaustLift = lift.exhaust * liftScale;
-
-    // Rocker bridge
-    ctx.fillStyle = "#2a2a34";
-    roundRect(centerX - valveGap - 8, topY - 4, valveGap * 2 + 16, 6, 3);
-    ctx.fill();
-
-    // Valve seats
-    ctx.strokeStyle = "#2f2f38";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(centerX - valveGap, seatY, 9, 0, Math.PI * 2);
-    ctx.arc(centerX + valveGap, seatY, 9, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Stems
-    ctx.strokeStyle = "#8a8a96";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(centerX - valveGap, stemTop);
-    ctx.lineTo(centerX - valveGap, seatY + intakeLift);
-    ctx.moveTo(centerX + valveGap, stemTop);
-    ctx.lineTo(centerX + valveGap, seatY + exhaustLift);
-    ctx.stroke();
-
-    // Springs (denser)
-    drawValveSpring(centerX - valveGap, stemTop + 4, seatY + intakeLift, "#6a6a76");
-    drawValveSpring(centerX + valveGap, stemTop + 4, seatY + exhaustLift, "#6a6a76");
-
-    // Valve heads
-    ctx.fillStyle = firing ? getAccentColor() : "#5a5a66";
-    ctx.beginPath();
-    ctx.arc(centerX - valveGap, seatY + intakeLift, 6, 0, Math.PI * 2);
-    ctx.arc(centerX + valveGap, seatY + exhaustLift, 6, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawValveSpring(x: number, yTop: number, yBottom: number, color: string) {
-    const coils = 4;
-    const height = Math.max(yBottom - yTop, 4);
-    const step = height / coils;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i <= coils; i += 1) {
-      const y = yTop + i * step;
-      const offset = i % 2 === 0 ? -4 : 4;
-      ctx.lineTo(x + offset, y);
-    }
-    ctx.stroke();
-  }
-
-  function drawSpark(centerX: number, y: number) {
-    ctx.strokeStyle = getAccentColor();
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(centerX - 6, y);
-    ctx.lineTo(centerX + 6, y + 6);
-    ctx.moveTo(centerX + 6, y);
-    ctx.lineTo(centerX - 6, y + 6);
-    ctx.stroke();
-  }
-
-  function drawPistonRings(x: number, y: number, w: number, h: number) {
-    const ringCount = 3;
-    const topOffset = 10;
-    const spacing = 8;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
-    ctx.lineWidth = 2;
-    for (let i = 0; i < ringCount; i += 1) {
-      const ry = y + topOffset + i * spacing;
-      if (ry > y + h - 8) break;
-      ctx.beginPath();
-      ctx.moveTo(x + 4, ry);
-      ctx.lineTo(x + w - 4, ry);
-      ctx.stroke();
-    }
-  }
-
-  function drawFlowLayer(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    stroke: Stroke,
-    strokePhase: number
-  ) {
-    ctx.save();
-    ctx.globalAlpha = 0.85;
-    if (stroke === "intake") {
-      const grad = ctx.createLinearGradient(x, y, x + w, y);
-      grad.addColorStop(0, "rgba(60,130,255,0.0)");
-      grad.addColorStop(0.5, `rgba(60,130,255,${0.25 + strokePhase * 0.5})`);
-      grad.addColorStop(1, "rgba(120,200,255,0.0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, w, h);
-    } else if (stroke === "compression") {
-      const progress = strokePhase;
-      ctx.fillStyle = `rgba(245, 158, 11, ${0.15 + progress * 0.6})`;
-      ctx.fillRect(x, y, w, h);
-    } else if (stroke === "combustion") {
-      const flash = Math.max(0, 1 - strokePhase * 8);
-      ctx.fillStyle = `rgba(225, 6, 0, ${0.35 + flash * 0.6})`;
-      ctx.fillRect(x, y, w, h);
-    } else if (stroke === "exhaust") {
-      const grad = ctx.createLinearGradient(x + w, y, x, y);
-      grad.addColorStop(0, "rgba(255, 120, 70, 0.0)");
-      grad.addColorStop(0.5, `rgba(255, 120, 70, ${0.2 + strokePhase * 0.5})`);
-      grad.addColorStop(1, "rgba(255, 120, 70, 0.0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, w, h);
-    }
-    ctx.restore();
-  }
-
-  function onResize() {
-    const size = Math.min(canvas.parentElement?.clientWidth ?? 640, 640);
-    canvas.width = size * devicePixelRatio;
-    canvas.height = size * devicePixelRatio;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(devicePixelRatio, devicePixelRatio);
-  }
-
+  let lastDisplay = -Infinity;
   function loop(timestamp: number) {
     if (!state.last) state.last = timestamp;
-    const dt = Math.min((timestamp - state.last) / 1000, 0.033) * state.timeScale;
+    const dt = Math.min((timestamp - state.last) / 1000, .1) * state.timeScale;
     state.last = timestamp;
-    state.time += dt;
-
-    updateEngine(dt);
-    updateUI();
-    drawEngine();
+    const steps=Math.max(1,Math.ceil(dt*120));
+    for(let i=0;i<steps;i++) {
+      state.time+=dt/steps;
+      updateEngine(dt/steps,i===steps-1);
+    }
+    // The instruments need not rewrite the DOM on every physics frame.
+    if (timestamp - lastDisplay >= 1000 / 30) {
+      updateUI();
+      lastDisplay = timestamp;
+    }
 
     rafId = requestAnimationFrame(loop);
   }
@@ -1318,9 +763,14 @@ export function initEngine() {
 
   function onMuteToggle() {
     state.muted = !state.muted;
+    muted=state.muted;
+    reflectMute();
+  }
+  function reflectMute() {
     if (muteToggle) {
       muteToggle.classList.toggle("muted", state.muted);
       muteToggle.dataset.value = state.muted ? "OFF" : "ON";
+      muteToggle.setAttribute("aria-label", state.muted ? "Unmute" : "Mute");
     }
   }
 
@@ -1376,7 +826,7 @@ export function initEngine() {
         if (!value) return;
         setRpmDisplay(value);
         audio.resume();
-      });
+      }, { signal: listeners.signal });
     });
     setRpmDisplay(state.rpmDisplay);
   }
@@ -1422,12 +872,12 @@ export function initEngine() {
   bindSliderValue("driveSteeringLock", (value) => `${Math.round(value)}°`);
   bindSliderValue("driveHighSpeedSteer", (value) => `${Math.round(value)}%`);
   bindSliderValue("driveSteeringResponse", (value) => `${value.toFixed(1)}x`);
-  bindSliderValue("driveTurnRate", (value) => `${(value / 100).toFixed(2)}x`);
+  bindSliderValue("driveTurnRate", (value) => `${(value / 10).toFixed(1)}x`);
   bindSliderValue("driveLaunchGain", (value) => `${Math.round(value)}%`);
   bindSliderValue("driveBrakeForce", (value) => `${Math.round(value)}%`);
   bindSliderValue("driveCoastDecay", (value) => `${(value / 100).toFixed(2)}x`);
   bindSliderValue("driveCreep", (value) => `${Math.round(value)}%`);
-  bindSliderValue("driveSpeedLimit");
+  bindSliderValue("driveSpeedLimit", value=>Math.round(value*2.23694)+" mph");
   bindSliderValue("gear1", (value) => Number(value).toFixed(2));
   bindSliderValue("gear2", (value) => Number(value).toFixed(2));
   bindSliderValue("gear3", (value) => Number(value).toFixed(2));
@@ -1530,17 +980,32 @@ export function initEngine() {
     if (typeof detail.brake === "number") setBrake(detail.brake);
     if (detail.reset) {
       state.vehicleSpeed = 0;
+      if(manual && stick) {
+        stick.reset();
+        state.transmission=rollingGear="D";
+        state.inGear=true;
+        setActive("trans","D");
+      }
+      state.gear=1;
+      state.shiftTimer=state.shiftBlend=state.converterLockup=0;
+      variableRatio = cvt.low;
       state.outputRpm = 0;
       state.turbineRpm = 0;
     }
     if (detail.tuning) {
+      state.driveTuning.lateral = clamp(detail.tuning.lateral ?? state.driveTuning.lateral,0,14);
+      state.driveTuning.grip = clamp(detail.tuning.grip ?? state.driveTuning.grip, .5, 1);
+      state.driveTuning.grade = clamp(detail.tuning.grade ?? 0,-.42,.42);
       state.driveTuning.launchGain = clamp(detail.tuning.launchGain ?? state.driveTuning.launchGain, 0.35, 2.2);
       state.driveTuning.brakeForce = clamp(detail.tuning.brakeForce ?? state.driveTuning.brakeForce, 0.35, 2.2);
       state.driveTuning.coastDecay = clamp(detail.tuning.coastDecay ?? state.driveTuning.coastDecay, 0.08, 1.5);
       state.driveTuning.creep = clamp(detail.tuning.creep ?? state.driveTuning.creep, 0, 1.4);
       state.driveTuning.speedLimit = clamp(detail.tuning.speedLimit ?? state.driveTuning.speedLimit, 2, 50);
     }
-    if ((detail.throttle ?? 0) > 0) audio.resume();
+    if ((detail.throttle ?? 0) > 0) {
+      if (!state.running) setRunning(true);
+      audio.resume();
+    }
   }
 
 
@@ -1570,6 +1035,7 @@ export function initEngine() {
   timeScaleSlider?.addEventListener("input", onTimeScaleChange);
   singleCylinderToggle?.addEventListener("click", onSingleCylinderToggle);
   engineStartButton?.addEventListener("click", onEngineStartToggle);
+  reflectMute();
   muteToggle?.addEventListener("click", onMuteToggle);
   throttlePedal?.addEventListener("pointerdown", onPedalDown);
   throttlePedal?.addEventListener("pointermove", onPedalMove);
@@ -1600,12 +1066,10 @@ export function initEngine() {
 
   handleToggleGroup();
   setupRpmDisplayToggles();
-  window.addEventListener("resize", onResize);
-
-  onResize();
   rafId = requestAnimationFrame(loop);
 
   return () => {
+    listeners.abort();
     throttle?.removeEventListener("input", onThrottleInput);
     limiterToggle?.removeEventListener("click", onLimiterToggle);
     volumeSlider?.removeEventListener("input", onVolumeChange);
@@ -1659,7 +1123,6 @@ export function initEngine() {
     brakePedal?.removeEventListener("touchcancel", onBrakeUp);
     window.removeEventListener("engine:drive-input", onDriveInput);
     sliderValueCleanups.forEach((cleanup) => cleanup());
-    window.removeEventListener("resize", onResize);
     cancelAnimationFrame(rafId);
     audio.dispose();
   };

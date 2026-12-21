@@ -1,0 +1,220 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { advance, flyover, newFlight } from "../src/aircraft/flight";
+import { home } from "../src/city/plan";
+import { lighting } from "../src/city/lighting";
+import { cityTraffic } from "../src/city/mobility";
+import { scenery } from "../src/city/scenery";
+import { crowd } from "../src/city/people";
+import { entrance } from "../src/city/motors/lot";
+import { conditions, weatherFront, weather, setWeather, watchWeather, tireGrip } from "../src/city/weather/conditions";
+import { rainfall } from "../src/city/weather/rain";
+import { reflections } from "../src/city/weather/reflections";
+import { tireSpray } from "../src/city/weather/spray";
+import { roadVelocity } from "../src/city/roadFrame";
+import { stoppedTelemetry, unitsPerMetre } from "../src/components/powertrain/layout";
+import { createPickup } from "../src/components/powertrain/pickup";
+import { createIntegra } from "../src/components/powertrain/integra";
+import { automaticWipers } from "../src/components/powertrain/wipers";
+
+const brush = new Proxy({}, { get: () => () => brush });
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+
+test("weather changes propagate between flight and driving without changing the light setting",()=>{
+  const events=new EventTarget();
+  const stored=new Map([["port-alder.light","Sunset"],["port-alder.weather","Fog"]]);
+  let writes=0;
+  Object.assign(globalThis,{window:events,localStorage:{
+    getItem:(key:string)=>stored.get(key),setItem:(key:string,value:string)=>{writes++;stored.set(key,value);}
+  }});
+  let changes=0;
+  const stop=watchWeather(()=>changes++);
+  assert.equal(weather(),"Fog");
+  setWeather("Rain");
+  assert.equal(stored.get("port-alder.light"),"Sunset");
+  assert.equal(stored.get("port-alder.weather"),"Rain");
+  const sync=(key:string)=>events.dispatchEvent(Object.assign(new Event("storage"),{key}));
+  stored.set("port-alder.weather","invalid");
+  sync("port-alder.light");
+  assert.equal(weather(),"Rain");
+  sync("port-alder.weather");
+  assert.equal(weather(),"Clear");
+  assert.equal(changes,2);
+  assert.equal(writes,1);
+  stop();
+});
+
+test("pavement stays wet as rain stops, dries, and does not disappear when climbing out",()=>{
+  const light=lighting();
+  const scene=new T.Scene(),fog=new T.FogExp2(0);
+  scene.fog=fog;
+  const fill=new T.HemisphereLight(), sun=new T.DirectionalLight();
+  function sample(height=0) {
+    light.step("Day",2,20,height);
+    light.illuminate(scene,fill,sun);
+    return fog.density;
+  }
+  const clear=sample();
+  setWeather("Rain");
+  const raining=sample();
+  assert.ok(raining>clear*4 && light.lamps.value>.55);
+  assert.equal(light.front.wet.value,1);
+  assert.equal(sample(1100),clear);
+  assert.equal(light.front.wet.value,1);
+  setWeather("Fog");
+  assert.ok(sample()>raining);
+  assert.equal(light.front.rain.value,0);
+  assert.ok(light.front.wet.value>.8);
+  assert.equal(sample(550),clear);
+  setWeather("Clear");
+  light.step("Day",20);
+  assert.equal(light.front.wet.value,0);
+  assert.equal(light.lamps.value,0);
+});
+
+test("aircraft and replacement cars inherit drying streets without replacing shader uniforms",()=>{
+  const source=weatherFront("Rain");
+  source.step("Fog",1,3);
+  const peer=weatherFront("Clear"),wet=peer.wet;
+  assert.ok(peer.restore(source.snapshot()));
+  assert.equal(peer.wet,wet);
+  assert.equal(wet.value,.9375);
+  for(const invalid of [{wet:NaN},{rain:-1},{fog:1},{wet:0}]) {
+    assert.equal(peer.restore({...source.snapshot(),...invalid}),false);
+  }
+  peer.step("Fog",.2,3.2);
+  source.step("Fog",.2,3.2);
+  assert.deepEqual(peer.snapshot(),source.snapshot());
+});
+
+test("rain reduces ground braking without changing the forces in flight",()=>{
+  function simulate(grip:number) {
+    const s={...newFlight(),runway:true,speed:23};
+    const air=flyover(-120,-360);
+    air.brake=true;
+    for(let i=0;i<720;i++) for(const p of [s,air]) advance(p,new Set(),1/90,1,grip);
+    assert.equal(s.speed,0);
+    return {distance:-s.x,air};
+  }
+  const dry=simulate(tireGrip(0)),rain=simulate(tireGrip(1));
+  assert.ok(rain.distance>dry.distance*1.25);
+  assert.deepEqual(rain.air,dry.air);
+});
+
+test("NPCs reduce speed progressively in rain and fog while tire travel follows the lane",()=>{
+  const distance=conditions.map(condition=>{
+    const sim=cityTraffic(),front=weatherFront(condition);
+    const stationary=sim.cars.find(c=>c.lane.length-c.distance>55 && c.speed>6)!;
+    const from={...stationary};
+    for(let i=0;i<50;i++) sim.step(.05,i*.05,home.truck,undefined,front);
+    assert.ok(Math.abs(Math.hypot(stationary.x-from.x,stationary.z-from.z)-stationary.odometer)<1e-5);
+    return sim.cars.reduce((sum,c)=>sum+c.odometer,0);
+  });
+  assert.ok(distance[0]>distance[1] && distance[1]>distance[2]);
+});
+
+test("rain wraps around the camera, not the pilot; dry weather has no live glint or rain draw calls",()=>{
+  const world=new T.Group(),front=weatherFront("Rain");
+  const city=scenery(world,{value:1},front);
+  const shower=rainfall(world,front), puddles=reflections(city);
+  const rain=world.getObjectByName("Port Alder precipitation") as T.Mesh<T.InstancedBufferGeometry,T.ShaderMaterial>;
+  const glints=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const car={...home.truck,x:0,z:0};
+  const driver={kind:"integra",brake:true} as const;
+  shower(0,0,1,0);
+  shower(1,0,1.1,0);
+  assert.ok(rain.visible && rain.geometry.instanceCount>5000);
+  assert.ok(rain.material.uniforms.speed.value.x>0);
+  shower(1000,1000,1.2,1100);
+  assert.ok(!rain.visible && !rain.material.uniforms.speed.value.length());
+  puddles(car,1,[],car,driver);
+  assert.ok(glints.visible && glints.count===4);
+  const lens=new T.Matrix4();
+  glints.getMatrixAt(0,lens);
+  assert.ok(lens.elements[12]<-2);
+  assert.ok(glints.geometry.getAttribute("beam").getX(0)<0);
+  front.step("Clear",20,21);
+  shower(0,0,21,0);
+  puddles(car,21,[],car,driver);
+  assert.ok(!glints.visible && !rain.visible);
+});
+
+test("tire spray trails the moving axle in either rolling gear and stops on dry roads",()=>{
+  const world=new T.Group(),front=weatherFront("Rain");
+  const show=tireSpray(world,front);
+  const spray=world.getObjectByName("Tire spray") as T.Mesh<T.InstancedBufferGeometry>;
+  const {origin,travel}=spray.geometry.attributes;
+  const driver={...home.truck,x:0,z:0,heading:0};
+  const draw=(speed:number,rollingGear:"D"|"R")=>{
+    const velocity=roadVelocity({...stoppedTelemetry,vehicleSpeed:speed,rollingGear});
+    show(driver,[],driver,{kind:"integra",velocity});
+    return spray.geometry.instanceCount;
+  };
+  assert.equal(draw(0,"D"),0);
+  for(const gear of ["D","R"] as const) {
+    assert.equal(draw(8,gear),2);
+    const sign=gear==="D" ? 1:-1;
+    assert.ok(spray.visible && sign*origin.getX(0)>1 && sign*travel.getX(0)===-1);
+    assert.equal(travel.getZ(0),8);
+    assert.ok(origin.getY(0)*origin.getY(1)<0);
+  }
+  const npc={...cityTraffic().cars[0],x:10,z:4,heading:Math.PI/2,speed:12};
+  show(driver,[npc,{...npc,x:100}],driver);
+  assert.equal(spray.geometry.instanceCount,2);
+  assert.ok(origin.getY(0)<npc.z && travel.getY(0)===1);
+  front.step("Clear",1,1);
+  assert.equal(draw(8,"D"),2);
+  front.step("Clear",16,17);
+  assert.equal(draw(8,"D"),0);
+  assert.ok(!spray.visible);
+});
+
+test("both wipers follow the curved pane within millimetres and park after the last sweep",()=>{
+  for(const [root,scale] of [[createIntegra().root,1],[createPickup().truck,unitsPerMetre]] as const) {
+    const pane=root.getObjectByName("Windshield") as T.Mesh;
+    const drive=automaticWipers(root)!;
+    const v=new T.Vector3(),center=new T.Vector3(),toward=new T.Vector3(.69,-.76,0).normalize();
+    for(const name of ["DriverWiper","PassengerWiper"]) {
+      const blade=root.getObjectByName(name) as T.Mesh;
+      for(let i=0;i<=24;i++) {
+        drive.update(1,0,0,true,Math.acos(1-2*i/24)/(2*Math.PI));
+        for(let h=0;h<20;h+=3) {
+          center.set(0,0,0);
+          for(let k=0;k<6;k++) center.add(blade.getVertexPosition(h*7+k,v));
+          center.multiplyScalar(1/6);
+          const hit=new T.Raycaster(center,toward).intersectObject(pane)[0];
+          assert.ok(hit && hit.distance/scale>.005 && hit.distance/scale<.009);
+        }
+      }
+      drive.update(0,1,.1,true);
+      assert.ok(drive.phase>.5);
+      drive.update(0,2,1,true);
+      assert.equal(drive.phase,0);
+      drive.update(1,3,.1,false);
+      assert.equal(drive.phase,0);
+      drive.update(1,4,.2,true);
+      assert.ok(drive.phase>0);
+    }
+  }
+});
+
+test("walkers open modelled umbrellas but runners, seated guests and showroom visitors do not",()=>{
+  const city=scenery(new T.Group(),{value:1},weatherFront("Rain"));
+  const people=crowd(city);
+  const model=city.world.getObjectByName("Pedestrian umbrellas") as T.InstancedMesh;
+  const person={x:0,z:0,facing:0,id:3,walking:true};
+  const draw=()=>{
+    people.begin();
+    people.draw({...person,coffee:true},1,true);
+    people.draw({...person,running:true},1,true);
+    people.draw({...person,walking:false,seated:true},1,true);
+    people.draw({...person,x:entrance.x,z:entrance.z-1},1,true);
+    people.finish();
+    return model.count;
+  };
+  assert.equal(draw(),1);
+  assert.ok(Array.from(model.geometry.attributes.normal.array).every(Number.isFinite));
+  city.front.step("Clear",2,3);
+  assert.equal(draw(),0);
+});

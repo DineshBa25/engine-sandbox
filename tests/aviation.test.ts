@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as T from "three";
+import { strip } from "../src/aircraft/flight";
+import { airframe } from "../src/city/aviation/airframe";
+import { airport } from "../src/city/aviation/apron";
+import { airTraffic, stands } from "../src/city/aviation/traffic";
+import { byScope, circuit, circuitSeconds, flightAt, flightLine, kiosk } from "../src/city/aviation/pattern";
+import { destinations, home } from "../src/city/plan";
+import { scenery } from "../src/city/scenery";
+import { streetNetwork } from "../src/city/streets";
+import { districts } from "../src/city/districts";
+import { sidewalks } from "../src/city/sidewalks";
+import { streetSession, walkingCamera } from "../src/city/walk";
+import { unitsPerMetre as scale } from "../src/components/powertrain/layout";
+import type { createCity } from "../src/city/world";
+
+const brush=new Proxy({},{get:()=>()=>brush});
+const handlers={addEventListener(){},removeEventListener(){}};
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})},window:handlers});
+const city=scenery(new T.Group());
+streetNetwork(city);
+districts(city);
+const scan=airport(city);
+const fly=airTraffic(city);
+const driver={...home.truck,...destinations[5]};
+
+test("the circuit closes at flying speed without hitting buildings, crossing tracks or missing the landing zone",()=>{
+  const phases=new Set<string>();
+  let ground=0;
+  for(let time=0;time<circuitSeconds;time+=.05) {
+    const p=flightAt(time,0),q=flightAt(time+.01,0);
+    const next=flightAt(time+circuitSeconds,0);
+    phases.add(p.phase);
+    assert.ok(Math.hypot(next.x-p.x,next.z-p.z,next.height-p.height)<1e-6);
+    assert.ok(!city.solids.blocked(p.x,p.z,p.height,5.5));
+    assert.ok(p.height>=0 && Math.abs(p.bank)<.49 && Math.abs(q.height-p.height)<.051);
+    assert.ok(Math.abs((q.x-p.x)*100+p.speed*Math.cos(p.heading))<.04);
+    assert.ok(Math.abs((q.z-p.z)*100+p.speed*Math.sin(p.heading))<.04);
+    if(p.height===0) {
+      ground+=.05;
+      assert.equal(p.z,0);
+      assert.ok(p.x<strip.start && p.x>strip.end && p.pitch===0 && p.bank===0);
+    }
+    for(let i=1;i<flightLine.length;i++) {
+      const other=flightAt(time,i);
+      assert.ok(Math.hypot(p.x-other.x,p.z-other.z)>810);
+    }
+  }
+  assert.ok(ground>4 && ground<6);
+  assert.deepEqual([...phases],["Final","Flare","Touch and go","Climb","Crosswind","Downwind","Base"]);
+});
+
+test("car, walker or pilot incursions trigger one shared missed approach, not a permanent diversion",()=>{
+  const obstacle={...driver,x:-291,z:1};
+  for(const trigger of ["car","walker","pilot"]) {
+    const local=circuit(),remote=circuit();
+    local.update(0,trigger==="car" ? obstacle:driver,home.plane,trigger==="pilot",trigger==="walker" ? obstacle:undefined);
+    const data=local.snapshot();
+    remote.restore(data);
+    remote.restore([{turn:0,at:NaN},null,null,null]);
+    remote.restore("bad");
+    for(let t=0;t<66;t+=.125) {
+      for(const sim of [local,remote]) sim.update(t,driver,home.plane,false);
+      const p=local.tracks[0];
+      assert.deepEqual(p,remote.tracks[0]);
+      assert.ok(p.height>20);
+      if(t>14 && t<24) assert.equal(p.phase,"Go-around");
+    }
+    local.update(circuitSeconds+20,driver,home.plane,false);
+    assert.equal(local.tracks[0].height,0);
+    assert.equal(local.tracks[0].missed,false);
+  }
+});
+
+test("the fleet is full-scale, shares the same apron in both modes and leaves taxi routes clear",()=>{
+  for(const livery of flightLine) {
+    const shape=airframe(livery);
+    shape.computeBoundingBox();
+    const {min,max}=shape.boundingBox!;
+    assert.ok(Math.abs(min.y)<.001 && max.y>3 && max.z-min.z>10 && max.x-min.x>8);
+    assert.ok(shape.attributes.position.count>3700);
+    assert.equal(shape.attributes.position.count,shape.attributes.color.count);
+  }
+  for(const x of stands) assert.ok(city.solids.blocked(x,-100));
+  for(let z=-178;z<=-16;z++) assert.ok(!city.solids.blocked(-27,z,0,5.6));
+  for(let x=-550;x< -27;x++) assert.ok(!city.solids.blocked(x,-66,0,5.6));
+  for(const seconds of [0,21,61,119,220]) {
+    const tracks=flightLine.map((_,id)=>flightAt(seconds,id));
+    scan(seconds);
+    fly(tracks,seconds);
+    for(const t of tracks) {
+      const mesh=city.world.getObjectByName(flightLine[t.id].tail)!;
+      const normal=new T.Vector3(-1,0,0).applyQuaternion(mesh.quaternion);
+      assert.ok(normal.x*Math.cos(t.heading)+normal.z*Math.sin(t.heading)<-.98);
+      assert.equal(mesh.position.y,t.height);
+    }
+  }
+});
+
+test("airfield on foot: track a live plane, change camera and target, leave, then order coffee",()=>{
+  const life=sidewalks(city);
+  const street=streetSession(),camera=new T.PerspectiveCamera();
+  const walk=walkingCamera(street,camera,handlers as HTMLCanvasElement,"integra");
+  const sim={seconds:0,cafes:city.storefronts,blocked:city.solids.blocked,aircraft:[]} as unknown as ReturnType<typeof createCity>;
+  assert.ok(walk.enter(sim,driver));
+  const p=street.pose!,spot={...p};
+  assert.ok(byScope(p));
+  function step(t:number) {
+    const aircraft=flightLine.map((_,id)=>flightAt(t,id));
+    Object.assign(sim,{seconds:t,aircraft});
+    street.encounter=life.update(p,t,driver,true,{aircraft});
+    walk.update(sim,driver,.05);
+  }
+  step(0);
+  assert.equal(street.encounter?.action,"Follow aircraft");
+  street.action=true;
+  step(.1);
+  const visit=street.spotter!;
+  assert.equal(visit.track.id,0);
+  for(const aspect of [.46,1.86]) {
+    camera.aspect=aspect;
+    for(let j=0;j<8;j++) {
+      visit.scope=j>3;
+      street.changeSeat=true;
+      step(j*5);
+      const ray=camera.getWorldDirection(new T.Vector3());
+      const dx=visit.track.x*scale-camera.position.x,dz=visit.track.z*scale-camera.position.z;
+      assert.ok(Math.abs(ray.x*dz-ray.z*dx)<.001 && ray.x*dx+ray.z*dz>0);
+      assert.equal(visit.track.id,(j+1)%4);
+      assert.ok(camera.fov>.1 && camera.fov<=80);
+    }
+  }
+  street.action=true;
+  step(45);
+  assert.equal(street.spotter,undefined);
+  assert.deepEqual(street.pose,spot);
+  assert.equal(camera.fov,72);
+  Object.assign(p,{x:kiosk.x,z:kiosk.z+2.42,heading:Math.PI/2});
+  step(47);
+  assert.equal(street.encounter?.cafe,"ramp");
+  street.action=true;
+  step(47.1);
+  assert.equal(street.pending?.drink,"ramp");
+  walk.dispose();
+});

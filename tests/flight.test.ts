@@ -1,0 +1,188 @@
+// Run with: node_modules/.bin/esbuild tests/flight.test.ts --bundle --platform=node | node
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { advance, aero, depart, flyover, newFlight, type Control, type Flight } from "../src/aircraft/flight";
+import { cylinderPose, engineDisplay, newInspection, rodLength, stepCrank } from "../src/aircraft/engineCycle";
+
+test("mounting the cutaway exposes the same engine in exterior views, not the cockpit", () => {
+  const settings = newInspection();
+  assert.equal(engineDisplay("engine", settings).showPlane, false);
+  assert.equal(engineDisplay("exterior", settings).exposed, false);
+  assert.equal(engineDisplay("exterior", settings).flow, true);
+  settings.mounted = true;
+  for (const view of ["engine","side","exterior","chase"] as const) {
+    const display = engineDisplay(view, settings);
+    assert.ok(display.showPlane && display.exposed && display.flow);
+    assert.equal(display.inspecting, view === "engine");
+  }
+  const pilot = engineDisplay("cockpit", settings);
+  assert.ok(pilot.showPlane && !pilot.exposed && !pilot.flow);
+  settings.flow = false;
+  assert.equal(engineDisplay("engine", settings).flow, false);
+});
+
+test("the cutaway completes 1-3-2-4 in 720 degrees without stretching the rods", () => {
+  let angle = 0;
+  for (let i = 0; i < 48; i++) {
+    const poses = [1,2,3,4].map(n => cylinderPose(angle, n));
+    assert.deepEqual(poses.map(p => p.stroke).sort(), [0,1,2,3]);
+    assert.equal(poses.findIndex(p => p.stroke === 0) + 1, [1,3,2,4][Math.floor(i/12)]);
+    for (const p of poses) {
+      assert.ok(Math.abs(Math.hypot(p.rise, p.pistonZ - p.throwZ) - rodLength) < 1e-10);
+      if (i % 12) {
+        assert.equal(p.intake > 0, p.stroke === 2);
+        assert.equal(p.exhaust > 0, p.stroke === 1);
+      }
+    }
+    angle = stepCrank(angle);
+  }
+  assert.equal(angle, 0);
+});
+
+test("pausing the illustration freezes the shaft without stopping the simulated engine", () => {
+  const s = { ...newFlight(), ignition: true, propAngle: 1 };
+  advance(s, new Set(), 1/90, 0);
+  assert.ok(s.rpm > 0 && s.flow > 0);
+  assert.equal(s.propAngle, 1);
+  assert.equal(s.flowPhase, 0);
+  advance(s, new Set(), 1/90, 0.035);
+  assert.ok(s.propAngle > 1);
+  assert.ok(s.flowPhase > 0);
+  const phase = s.flowPhase;
+  advance(s, new Set(), 1/90, 0);
+  assert.equal(s.flowPhase, phase);
+});
+
+function fly(s: Flight, seconds: number, ...inputs: Control[]) {
+  const held = new Set(inputs);
+  let stalled = false;
+  for (let i = 0; i < seconds * 90; i++) {
+    advance(s, held, 1 / 90);
+    stalled ||= s.stalled;
+  }
+  return stalled;
+}
+
+test("hangar controls animate without moving the aircraft; fuel and mixture affect power", () => {
+  const s = newFlight();
+  s.ignition = true;
+  s.flaps = 30;
+  fly(s, 3, "more", "yawLeft");
+  assert.ok(s.rpm > 1800 && s.fuel < 53 && s.rudder < 0);
+  assert.ok(Math.abs(s.flapAngle - 15) < 0.01);
+  assert.equal(s.x, 0);
+  s.mixture = 0;
+  fly(s, 6);
+  assert.equal(s.flapAngle, 30);
+  assert.equal(s.ignition, false);
+  assert.equal(s.rpm, 0);
+  assert.equal(s.flow, 0);
+});
+
+test("brake holds at full throttle and a manual rotation lifts off without stalling", () => {
+  const s = { ...depart(), autoClimb: false, brake: true };
+  fly(s, 4, "left");
+  assert.equal(s.heading, 0);
+  assert.equal(s.groundRoll, 0);
+  fly(s, 2); // Let the nosewheel center before measuring straight-line travel.
+  s.brake = false;
+  fly(s, 13);
+  assert.ok(s.ias >= 54 && s.height === 0);
+  assert.ok(Math.abs(s.groundRoll + s.x) < 0.001);
+  assert.equal(fly(s, 4, "up"), false);
+  assert.ok(s.height > 2 && s.climb > 0);
+});
+
+test("assisted takeoff hands off to manual controls and a right bank turns right", () => {
+  const s = depart();
+  assert.equal(fly(s, 35), false);
+  assert.ok(!s.autoClimb && s.height > 35 && s.ias > 65);
+  const roll = s.groundRoll;
+  s.stickX = 0.8;
+  fly(s, 3);
+  assert.ok(s.bank > 0 && s.heading > 0 && s.heading < 1 && s.z < 0);
+  assert.equal(s.groundRoll, roll);
+  const manual = depart();
+  manual.stickY = 0.5;
+  fly(manual, 1);
+  assert.equal(manual.autoClimb, false);
+});
+
+test("sustained pull causes a stall; lowering the nose recovers airspeed", () => {
+  const s = depart();
+  fly(s, 40);
+  assert.equal(fly(s, 20, "up"), true);
+  const slow = s.ias;
+  fly(s, 5, "down");
+  assert.ok(!s.stalled && s.ias > slow);
+});
+
+test("power-off glide touches down, records sink rate and rolls to a stop", () => {
+  const s = depart();
+  fly(s, 35);
+  s.ignition = false;
+  fly(s, 23);
+  assert.ok(s.height === 0 && s.speed > 0 && s.touchdown > 0 && s.landingTime > 35);
+  s.brake = true;
+  fly(s, 12);
+  assert.equal(s.speed, 0);
+  assert.equal(s.climb, 0);
+});
+
+test("short and fine inputs give smaller corrections than held keys; releasing damps the roll",()=>{
+  const short=flyover(0,0),fine=flyover(0,0),full=flyover(0,0);
+  fly(short,.15,"right");
+  fly(short,.85);
+  fly(fine,1,"right","fine");
+  fly(full,1,"right");
+  assert.ok(short.bank>0 && short.bank<fine.bank && fine.bank<full.bank*.55);
+  assert.ok(full.rollRate>0 && full.slip<0);
+  fly(full,10);
+  assert.ok(Math.abs(full.bank)<.02 && Math.abs(full.slip)<.001);
+  const throttle=flyover(0,0);
+  fly(throttle,1,"less","fine");
+  assert.ok(Math.abs(throttle.throttle-66)<.01);
+});
+
+test("flyover is trimmed for cruise and a bank costs altitude without elevator",()=>{
+  const s=flyover(0,0);
+  fly(s,40);
+  assert.ok(Math.abs(s.height-325)<5 && Math.abs(s.climb)<.25);
+  const level=s.height;
+  fly(s,4,"left");
+  assert.ok(s.height<level-4 && s.bank<0);
+});
+
+test("assisted rotation clears the strip without skipping or wandering off center",()=>{
+  const s=depart();
+  for(let i=0;i<30*90;i++) {
+    const h=s.height;
+    advance(s,new Set(),1/90);
+    assert.ok(s.height>=h && Math.abs(s.z)<.1 && !s.stallWarning);
+  }
+  assert.ok(s.height>20);
+});
+
+test("warning precedes stall, lift breaks progressively and induced drag falls in ground effect",()=>{
+  const s=flyover(0,0);
+  let warning=false;
+  for(let i=0;i<20*90 && !s.stalled;i++) {
+    advance(s,new Set(["up"]),1/90);
+    warning ||= s.stallWarning && !s.stalled;
+  }
+  assert.ok(warning && s.stalled);
+  assert.ok(Math.abs(aero(15.51,0,100,0).cl-aero(15.49,0,100,0).cl)<.01);
+  assert.ok(aero(8,0,0,0).cd<aero(8,0,100,0).cd);
+});
+
+test("momentary braking and nosewheel response follow speed without toggling parking brake",()=>{
+  const slow={...depart(),autoClimb:false,throttle:0,speed:5};
+  const fast={...slow,speed:24};
+  fly(slow,1,"yawRight");
+  fly(fast,1,"yawRight");
+  assert.ok(slow.noseWheel>fast.noseWheel && slow.yawRate>fast.yawRate);
+  fly(slow,2,"brakes");
+  assert.ok(!slow.brake && slow.speed===0 && slow.yawRate===0);
+  fly(slow,1);
+  assert.ok(slow.pedal<.01);
+});

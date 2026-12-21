@@ -1,0 +1,52 @@
+.cue-controls {
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#ffefd6;
+  background:linear-gradient(112deg,#15443c,#091f23);
+  border:1px solid #cebb8e88;
+  padding:9px;
+  border-radius:14px;
+  box-shadow:0 4px 18px #13181566;
+  font:500 12px/1.45 var(--mono);
+}
+.pool-card {min-width:158px;padding-inline:5px}
+.pool-card strong {display:block;color:#ffd999}
+.pool-aim {display:flex;align-items:center;gap:6px;font-size:11px}
+.cue-controls label {width:135px;text-align:center;color:#bbe8ce}
+.cue-controls input {display:block;accent-color:#ffdb93;width:100%;margin:0;min-height:27px;cursor:pointer}
+.cue-controls button {min-height:43px;background:#ffffff0b;touch-action:manipulation}
+.cue-controls button:hover {background:#ffffff20}
+.cue-controls > button:last-child {background:#f8ce87;color:#162626}
+.drive-mode:has(.cue-controls) .city-map:not(.expanded),
+.drive-mode:has(.cue-controls) .street-actions {top:10px}
+.drive-mode:has(.cue-controls) .street-actions {display:flex;gap:5px}
+.drive-mode:has(.cue-controls) .city-toggle em {display:none}
+@container(max-width:365px) {
+  .drive-mode:has(.cue-controls) .street-actions button {font-size:11px;padding-inline:6px}
+}
+.cue-controls button:disabled {opacity:.5;cursor:default}
+.cue-controls kbd {border:1px solid #1326267a;border-radius:4px;padding:3px 5px;font:11px var(--mono)}
+.on-foot:has(.cue-controls) {grid-template-columns:minmax(0,1fr);bottom:12px}
+@container (max-width:730px){
+  .cue-controls {display:grid;width:min(100%,348px);grid-template-columns:1fr auto auto;gap:4px;padding:6px;box-sizing:border-box}
+  .cue-controls .pool-aim {grid-column:span 2;justify-content:space-between;gap:1px}
+  .cue-controls button {padding-inline:7px;font-size:12px;min-width:44px}
+  .pool-card {font-size:11px;min-width:0;padding:0 4px}
+  .cue-controls label {width:auto}
+  .cue-controls input {min-width:0}
+  .cue-controls kbd {display:none}
+}
+@media(pointer:coarse) and (min-height:531px), (max-width:760px) and (min-height:531px) {
+  .on-foot:has(.cue-controls) {bottom:54px}
+}
+@media(max-height:530px) {
+  .on-foot:has(.cue-controls) {bottom:4px}
+  @container(min-width:470px) {
+    .cue-controls {display:flex;width:auto;gap:4px;padding:4px}
+    .cue-controls .pool-aim span, .cue-controls kbd {display:none}
+    .pool-card {min-width:130px}
+    .cue-controls label {width:96px}
+  }
+}

@@ -1,0 +1,154 @@
+.engine .flight-heading { display: none; }
+.engine-toolbar, .look-tools, .engine-phases {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.engine-toolbar { top: 18px; inset-inline: 22px; gap: 12px; }
+.engine-placement { margin-left: auto; }
+.cowling-tools, .flow-key {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: #0c121ce8;
+  border: 1px solid #8496ab40;
+  border-radius: 8px;
+}
+.cowling-tools { top: 72px; right: clamp(16px, 2.75vw, 52px); padding: 3px; gap: 2px; }
+.cowling-tools button { height: 32px; font-size: 12px; }
+.cowling-tools button[aria-pressed=true] { background: #303c50; }
+.flow-key {
+  top: 68px;
+  right: 22px;
+  gap: 12px;
+  font: 500 11px var(--flight-mono);
+  padding: 6px 10px;
+  pointer-events: none;
+}
+.flow-key span::before { content: ""; display: inline-block; width: 13px; height: 3px; background: #59d7ff; margin: 0 6px 3px 0; }
+.flow-key span:nth-child(2)::before { background: #ffce4d; }
+.flow-key span:nth-child(3)::before { background: #ff694b; }
+.engine-caption { display: grid; gap: 5px; text-shadow: 0 1px 4px #000; }
+.engine-caption strong { font-size: 18px; letter-spacing: -.03em; }
+.engine-caption span, .look-tools span, .engine-phases {
+  font: 500 11px/1.4 var(--flight-mono);
+  color: #acbbce;
+}
+.engine-toolbar [role=group], .look-tools [role=group] {
+  pointer-events: auto;
+  padding: 3px;
+  display: flex;
+  background: #0c121cef;
+  border: 1px solid #8496ab40;
+  border-radius: 10px;
+  gap: 2px;
+}
+.engine-toolbar button, .look-tools button { font-size: 12px; color: #d6dfec; height: 33px; padding-inline: 10px; }
+.engine-toolbar button[aria-pressed=true] { background: #313e51; color: #fff; }
+.engine-toolbar button:disabled { opacity: .4; }
+.engine-phases {
+  flex-direction: column;
+  gap: 6px;
+  align-self: center;
+  bottom: calc(55px + clamp(10px, 2.4vh, 30px));
+  font-size: 11px;
+  white-space: nowrap;
+}
+.engine-phases div { display: flex; gap: 14px; background: #0e141ee6; padding: 6px 14px; border-radius: 6px; }
+.engine-phases > span { background: #0e141ee6; color: #d2dae7; border-radius: 5px; padding: 2px 7px; }
+.engine-phases b { color: #dae1ee; margin: 0 6px 0 0; font-weight: 600; }
+.engine-callouts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.engine-callouts > div { position: absolute; }
+.engine-callouts b {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font: 600 11px/18px var(--flight-mono);
+  width: 18px;
+  text-align: center;
+  background: #0c121cf0;
+}
+.engine-callouts span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  white-space: nowrap;
+  background: #0e141eef;
+  border: 1px solid #8598af55;
+  color: #e2e9f6;
+  font: 500 11px var(--flight-mono);
+  border-radius: 5px;
+}
+.engine-callouts .right span { left: 0; right: auto; width: max-content; }
+.engine-callouts i {
+  position: absolute;
+  height: 1px;
+  background: #b5d5f5a6;
+  transform-origin: 0 50%;
+}
+.engine-callouts i::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #253c57;
+  box-shadow: 0 0 0 3px #5aa6f155;
+}
+.look-tools { left: 12px; bottom: 12px; flex-direction: column; align-items: flex-start; gap: 5px; }
+.look-tools span { color: #eef4ff; text-shadow: 0 1px 3px #000; background: #0c121cbd; padding: 4px 7px; border-radius: 5px; }
+@media (max-width: 820px) {
+  .engine-toolbar { top: 9px; inset-inline: 8px; flex-direction: column; gap: 5px; }
+  .engine-placement { margin: 0; }
+  .engine-caption { display: none; }
+  .flow-key { top: 101px; right: auto; align-self: center; padding: 3px 7px; font-size: 9px; }
+  .engine-toolbar button { padding-inline: 8px; font-size: 11px; }
+}
+@media (max-width: 680px) {
+  .cowling-tools { right: 10px; top: 12px; flex-direction: column; align-items: stretch; }
+  .cowling-tools button { height: 30px; font-size: 11px; padding-inline: 7px; }
+  .in-flight .cowling-tools { top: 52px; flex-direction: row; }
+  .engine-toolbar button, .look-tools button { padding-inline: 8px; font-size: 11px; }
+  .engine-callouts span { font-size: 9px; padding: 4px; }
+  .engine-callouts b { width: 15px; font-size: 9px; line-height: 15px; }
+  .engine-phases { font-size: 9px; }
+  .engine-phases div { padding-inline: 5px; gap: 7px; }
+  .engine-phases b { margin-right: 3px; }
+  .look-tools { left: auto; bottom: 6px; align-self: center; align-items: center; }
+  .look-tools span { display: none; }
+  .pilot:not(.in-flight) .look-tools { height: calc(100% - 59px); justify-content: space-between; }
+  .pilot:not(.in-flight) .look-tools span { display: inline; font-size: 9px; }
+}
+@media (max-height: 610px) {
+  .engine-caption, .look-tools span, .engine-phases > span { display: none; }
+  .engine-toolbar { top: 4px; justify-content: center; }
+  .engine-placement { margin: 0; }
+  .flow-key { top: 42px; right: 12px; padding: 3px 5px; font-size: 9px; }
+  .engine-phases { bottom: 44px; }
+  .look-tools, .pilot:not(.in-flight) .look-tools { height: auto; left: 5px; bottom: 5px; }
+  .pilot:not(.in-flight) .look-tools span { display: none; }
+  .engine-toolbar button, .look-tools button { height: 26px; font-size: 10px; }
+}
+@media (max-height: 610px) and (min-width: 540px) {
+  .engine-toolbar { flex-direction: row; gap: 5px; }
+  .engine-toolbar button { padding-inline: 7px; }
+}
+@media (max-height: 610px) and (max-width: 539px) {
+  .flow-key { top: 81px; right: auto; }
+}
+@media (max-width: 415px) {
+  .flight-stage:not(.in-flight) .flight-spec { max-width: calc(100vw - 160px); line-height: 1.5; }
+}
+@media (max-width: 365px) {
+  .engine-toolbar button { padding-inline: 6px; }
+  .cowling-tools svg { display: none; }
+  .flight-stage:not(.in-flight) .cowling-tools { top: 74px; flex-direction: row; }
+  .flight-stage:not(.in-flight) .flight-spec { max-width: none; }
+}

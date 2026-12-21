@@ -1,0 +1,182 @@
+:root{
+  color-scheme:dark;
+  --ink:#f2f6fc;--low:#b4bfce;--line:#303a48;--dark:#0e141d;--aqua:#75eed8;
+  --mono:"JetBrains Mono",monospace;
+  font:500 14px "Inter",sans-serif;
+  color:var(--ink);background:#090c12;
+}
+*{box-sizing:border-box}
+body,h1,h2,p,dl,dd{margin:0}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header,.line,.viewbar,.utilities,.strip,.buttons,.weather,.routes,.tools,.stages,.instruments,.step,.lesson,.caption,.pedals{
+  display:flex;align-items:center;gap:7px;
+}
+header,.viewbar,.caption,.line,.lesson{justify-content:space-between}
+header{background:#0e1117;padding:9px 20px;border-bottom:1px solid #343c48}
+button{
+  background:#1c2531;border:1px solid #354051;color:#e7edf3;
+  font:600 12px "Inter",sans-serif;letter-spacing:.005em;white-space:nowrap;
+  cursor:pointer;min-height:36px;border-radius:7px;padding:0 13px;
+  touch-action:manipulation;
+}
+button:hover:not(:disabled){background:#344559;border-color:#668395}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{color:var(--aqua);background:#143436;border-color:#326161}
+button.primary{color:#082d30;background:var(--aqua);border-color:transparent}
+button.primary:hover:not(:disabled){background:#a6ffee}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+input{accent-color:var(--aqua);width:85px;margin:0;cursor:pointer}
+small,.caption,.hide,.status,.step{font:500 11px var(--mono)}
+small,.caption{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--low)}
+.viewport{flex:1;position:relative;min-height:0;isolation:isolate}
+.canvas,.canvas canvas,.viewport::before{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.canvas canvas{display:block}
+.station-pin{
+  position:absolute;top:-37px;left:0;z-index:1;pointer-events:none;white-space:nowrap;
+  border:1px solid;border-radius:5px;background:#0a1321ed;padding:5px 8px;
+  font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.03em;color:white;
+}
+.station-pin::after{
+  content:"";position:absolute;left:50%;top:100%;height:26px;border-left:1px solid;
+  border-color:inherit;
+}
+.clean .station-pin{display:none}
+.viewport::before{
+  content:"";z-index:1;pointer-events:none;
+  background:linear-gradient(#03080fc7,transparent min(155px,30%),transparent 85%,#05091090);
+}
+.clean .viewport::before{display:none}
+.viewport>*:not(.canvas){position:absolute;z-index:2}
+.viewbar{left:22px;right:22px;top:17px;pointer-events:none}
+.viewbar>*:not(.label){pointer-events:auto}
+.label{min-width:210px;filter:drop-shadow(0 2px 4px #070d1c80)}
+.label small{color:var(--aqua);font-size:11px;letter-spacing:.16em}
+h1{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.045em;line-height:1.25}
+.buttons{min-width:210px;justify-content:flex-end}
+.strip,.routes,.buttons,.hide,.hands>*{
+  background:#0b121eef;border:1px solid #ffffff26;box-shadow:0 4px 18px #01071629;
+}
+.strip,.routes,.buttons,.hands>*{padding:4px;gap:3px;border-radius:10px}
+.strip button,.routes button,.buttons button:not(.primary),.utilities button:first-child,.pedals button{background:transparent;border-color:transparent}
+.strip button[aria-pressed=true]{background:#2b414a}
+.glances{left:50%;transform:translateX(-50%);bottom:19px}
+.glances button{text-transform:capitalize}
+.routes{right:22px;top:77px}
+.routes button{font-size:11px;min-height:29px;padding:0 9px}
+.weather{gap:0;border-left:1px solid var(--line)}
+.weather button{color:#f4c585}
+.caption{display:flex;bottom:20px;left:22px;gap:22px;text-shadow:0 1px 3px black;pointer-events:none;color:#e0e7ef}
+.glances~.caption span+span{display:none}
+.hide{right:20px;bottom:14px;color:#dae6ef;min-height:31px}
+.failure{top:20px;left:20px;background:var(--dark);padding:10px}
+footer{background:var(--dark);border-top:1px solid var(--line);max-height:43dvh;overflow:auto;scrollbar-width:thin}
+.tools,.stages{justify-content:center;flex-wrap:wrap}
+.tools{padding:11px 18px;gap:8px}
+.tools button,.step{font-size:12px}
+.test{padding:15px 20px;gap:12px}
+.test button[aria-pressed]{min-width:114px;font:500 12px var(--mono)}
+.power{display:flex;align-items:center;gap:10px;margin-right:8px}
+.power span{font-size:12px;color:var(--low);white-space:nowrap}
+.power b{font:600 12px var(--mono);color:white;display:inline-block;min-width:4ch}
+.power input{width:clamp(86px,10vw,162px);height:33px}
+.stages{border-bottom:1px solid var(--line);padding:7px 0;gap:2px}
+.stages button{background:none;border-color:transparent;padding:0 10px}
+.stages button[aria-pressed=true]{background:#263545;color:white}
+.stages i{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%}
+.lesson{padding:13px 24px;gap:26px;border-bottom:1px solid var(--line);max-width:1250px;margin:auto}
+.lesson>div:first-child{flex:1;max-width:60ch}
+.lesson strong{font-size:15px}
+p{font-size:13px;color:#c5d1df;line-height:1.5;margin-top:5px}
+.instruments{gap:clamp(12px,2vw,36px);justify-content:center}
+.instruments>div{display:grid;gap:4px}
+.instruments b{font:500 16px var(--mono);white-space:nowrap}
+em{color:var(--low);font:500 11px var(--mono);margin-left:4px}
+.flight .instruments{padding:12px 22px;border-bottom:1px solid var(--line);gap:clamp(16px,4vw,80px)}
+.flight .instruments>div{min-width:76px}
+.status{display:grid;gap:2px;margin-right:14px}
+.status strong{color:var(--aqua);font-size:13px}
+.status .alarm{color:#ffa765}
+.step{background:#19212f;border-radius:8px}
+.step button{padding:0 9px;font-size:15px}
+.hands{position:absolute;inset:auto 18px calc(146px + 5vh);z-index:4;pointer-events:none;display:flex;align-items:end;justify-content:space-between}
+.hands>*{pointer-events:auto;touch-action:none;user-select:none}
+.yoke{display:grid;place-items:center;width:110px;height:84px;cursor:crosshair;
+  background:linear-gradient(#647585,#647585) center/1px 80% no-repeat,linear-gradient(#647585,#647585) center/80% 1px no-repeat,#0b121ebd}
+.yoke div{width:19px;height:19px;border-radius:50%;background:var(--aqua);box-shadow:0 0 0 5px #75eed837}
+.pedals button{touch-action:none;min-height:43px}
+.pedals button[aria-pressed=true]{background:#20424c}
+dialog{width:min(435px,96vw);max-height:87dvh;background:#111a25;border:1px solid var(--line);border-radius:16px;padding:18px}
+dialog::backdrop{background:#0407139e}
+dialog p,dialog dl{margin:14px 0}
+dl div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+dt{width:113px;font:500 12px var(--mono);color:var(--aqua)}
+@media(max-width:1000px){
+  .viewbar{left:12px;right:12px}.label,.buttons{min-width:0}
+  button{padding:0 8px}
+  .tools{padding:8px;gap:5px}
+  .glances~.caption{display:none}
+  .flight .instruments{gap:16px}
+  .lesson{gap:12px;padding:10px 14px}
+  .instruments{gap:12px}
+  .hands{bottom:calc(195px + 4vh)}
+  .stages button{padding:0 6px;font-size:11px}
+}
+@media(max-width:760px),(max-height:540px){
+  header{padding:4px 9px}
+  header .sim-nav a span,.sim-brand span,.caption span+span,.utilities input{display:none}
+  .sim-brand{padding-right:6px;margin-right:1px}
+  .sim-nav a{padding:0 7px}
+  .utilities,.tools{gap:4px}
+  button,.tools button,.step{font-size:11px;padding:0 7px;min-height:34px}
+  .viewbar{display:grid;grid-template-columns:1fr auto;gap:6px;top:9px;left:9px;right:9px}
+  .label small{font-size:9px}.label h1{font-size:17px}
+  .viewbar .strip{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%}
+  .strip,.routes,.buttons{padding:2px;gap:0}
+  .routes{right:50%;transform:translateX(50%);top:99px;max-width:100%}
+  .routes button{padding:0 6px;font-size:10px}
+  .caption,.hide{font-size:9px;bottom:9px}.caption{left:9px;bottom:17px}.hide{right:9px}
+  .glances{left:8px;transform:none;bottom:6px}
+  .glances button{padding:0 6px}
+  .lesson{display:grid;gap:8px;padding:8px 11px}
+  .lesson p{font-size:12px;margin-top:3px}
+  .lesson strong{font-size:13px}
+  .stages{padding:4px;gap:0}
+  .stages button{min-height:29px;font-size:10px}
+  .stages i{width:6px;height:6px;margin-right:4px}
+  .flight .instruments,.instruments{gap:8px;justify-content:space-around;padding:6px}
+  .lesson .instruments{padding:0}
+  .instruments small{font-size:9px;letter-spacing:0}
+  .instruments b{font-size:12px}
+  .instruments em{font-size:9px;margin-left:1px}
+  .flight .instruments>div{min-width:0}
+  .flight .instruments>div:nth-child(5),.flight .instruments>div:nth-child(7){display:none}
+  .test button[aria-pressed]{min-width:88px;font-size:10px}
+  .status{margin-right:5px}.status small{font-size:9px}.status strong{font-size:11px}
+  .power{gap:5px;margin-right:0}.power input{width:83px}.power b,.power span{font-size:10px}
+  .hands{inset:auto 7px calc(183px + 7vh)}
+  .pedals button{font-size:10px;padding:0 6px}
+}
+@media(max-width:385px){
+  .viewbar button,.utilities button{font-size:10px;padding:0 5px}
+  .label h1{font-size:15px}
+  .routes button{font-size:9px;padding:0 4px}
+  .glances button{font-size:10px;padding:0 4px}
+  .instruments b{font-size:11px}
+}
+@media(max-height:540px) and (min-width:555px){
+  .caption,.label,.lesson .instruments{display:none}
+  header{height:34px}
+  header button{min-height:28px}
+  header .sim-nav a{height:29px}
+  .viewbar{display:flex;justify-content:space-between;gap:3px}
+  .routes{top:51px;right:10px;transform:none}
+  .hands{bottom:135px}
+  .yoke{height:69px;width:90px}
+  .flight .tools{flex-wrap:nowrap;justify-content:start;overflow-x:auto}
+  .flight .tools>*{flex-shrink:0}
+  .lesson{padding:5px 9px;display:block}
+  .lesson>div:first-child{max-width:none}
+  .lesson p{font-size:11px;line-height:1.2}
+  .tools{padding:4px}
+}

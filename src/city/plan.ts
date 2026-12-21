@@ -1,0 +1,140 @@
+/** Port Alder uses the flight simulator's metre grid: north is -X, east is -Z. */
+export const avenues = [-1440, -1300, -1150, -1020, -900, -804, -708, -612, -516, -420, -324, -216,
+  -108, 0, 108, 250, 400, 550, 710, 890, 1070, 1260];
+export const streets = [-2700, -2510, -2320, -2130, -1940, -1750, -1610, -1470, -1330, -1220, -1110,
+  -1000, -890, -780, -630, -490, -350, -200, -27, 150, 340, 540, 740];
+export const harbor = -1454;
+export const wharves=[-2380,-2120,-1380,-80,280];
+export const warehouseBay={width:25,depth:68,z:harbor-53};
+export const hasWarehouse=(x:number)=>x>=-1800;
+export function onWharf(x:number,z:number,margin=.39){
+  if(z>=harbor+1 || z<harbor-99+margin)return false;
+  return wharves.some(u=>{
+    const dx=Math.abs(u-x);
+    if(dx>=27.5-margin)return false;
+    // A public walkway surrounds each warehouse; inside the threshold
+    // the occupied floor, not the water navigation mask, takes over.
+    return !hasWarehouse(u) || dx>=warehouseBay.width/2+margin || Math.abs(z-warehouseBay.z)>=warehouseBay.depth/2+margin;
+  });
+}
+export const pier = { x: -1070, width: 65, length: 99, deck: .25, wheelZ: harbor - 62 };
+export const soundPier = { name:"Sound Pier", x:-390, z:-1444, heading:0 };
+export const river = { north: -768, south: -642, end: -228 };
+export const bridges = [-1300, -804, -420];
+export const halfRoad = 8;
+export const motors = { name:"Alder Motors", x:-935, z:-222.5, heading:0 };
+export const paws = { name:"Paws Park", x:-420, z:-220, heading:0 };
+export const destinations = [
+  { name: "Market Street", x: -375, z: -424, heading: 0 },
+  { name: "Harbor Pier", x: pier.x, z: -1444, heading: 0 },
+  { name: "Crown Center", x: -1055, z: -520, heading: 0 },
+  { name: "Ballpark", x: -2190, z: -616, heading: 0 },
+  { name: "Pine Hills", x: -1170, z: 396, heading: 0 },
+  { name: "Airfield", x: -27, z: -24, heading: Math.atan2(-24,-27) },
+  motors,
+  paws,
+];
+export type Point = { x: number; z: number };
+export type Pose = Point & { height: number; heading: number; pitch: number; bank: number };
+export const home: Record<"truck" | "plane", Pose> = {
+  truck: { ...destinations[0], height: 0, pitch: 0, bank: 0 },
+  plane: { x: 0, z: 0, height: 0, pitch: 0, bank: 0, heading: 0 },
+};
+
+export function district(x: number, z: number) {
+  if(z>1268) return z>=6110 ? "Eagle Lookout":z>=4520 ? "Cedar Pass":z>=2110 ? "Ridge Highway":"Alder Heights";
+  if (Math.abs(x-soundPier.x)<pier.width/2 && z<harbor+19 && z>harbor-pier.length) return soundPier.name;
+  if(Math.abs(x-paws.x)<68 && z<-216 && z>-324) return paws.name;
+  if (Math.abs(x+945)<47 && z<-216 && z>-316) return motors.name;
+  if (z < -1150) return x < -1750 ? "Container Port" : "Harbor Pier";
+  if (z > 108 || (z > -216 && (x < -1750 || x > 150))) return "Pine Hills";
+  if (z >= -216) return "Airfield";
+  if (x < -1750) return "Ballpark";
+  if (x < river.north) return "Crown Center";
+  if (x <= river.south) return "Alder River";
+  return "Market Street";
+}
+
+export type Road = { x: number; z: number; length: number; alongX: boolean };
+export const roads: Road[] = [];
+function avenue(z: number, start: number, end: number) {
+  roads.push({ x: (start + end) / 2, z, length: end - start, alongX: true });
+}
+for (const z of avenues) {
+  if (z > -216 && z < 108) {
+    avenue(z, -2700, -1750);
+    avenue(z, 150, 740);
+  } else if (z < -216 && !bridges.includes(z)) {
+    avenue(z, -2700, -780);
+    avenue(z, -630, 740);
+  } else avenue(z, -2700, 740);
+}
+function street(x: number, start: number, end: number) {
+  roads.push({ x, z: (start + end) / 2, length: end - start, alongX: false });
+}
+for (const x of streets) {
+  if (x > -1750 && x < 150) {
+    street(x, -1440, -216);
+    street(x, 108, 1260);
+  } else street(x, -1440, 1260);
+}
+street(-27, -216, -178);
+
+export function inWater(x: number, z: number, margin = 0) {
+  return z < harbor + margin || (x > river.north - margin && x < river.south + margin &&
+    z < river.end + margin && !bridges.some(b => Math.abs(z - b) < halfRoad + 1 - margin));
+}
+
+// Only people can leave the promenade. Keep the road and aircraft water tests
+// unchanged and leave room inside the rail for the player's collision radius.
+function onPier(x:number,z:number,center:number,margin:number) {
+  return Math.abs(x-center) < pier.width/2-.6-margin &&
+    z >= harbor-pier.length+.6+margin && z < harbor+6;
+}
+
+export const onBoardwalk=(x:number,z:number,margin=0)=>onPier(x,z,pier.x,margin);
+export const onSoundPier=(x:number,z:number,margin=0)=>onPier(x,z,soundPier.x,margin);
+export const deckHeight=(x:number,z:number)=>onWharf(x,z) ? .48:z<harbor && (onBoardwalk(x,z) || onSoundPier(x,z)) ? pier.deck:0;
+
+export function walkableShore(x:number,z:number,margin=.39) {
+  return !inWater(x,z,margin) || onBoardwalk(x,z,margin) || onSoundPier(x,z,margin) || onWharf(x,z,margin);
+}
+
+export type Block = Point & { length: number; width: number };
+export const blocks: Block[] = [];
+for (const [i, north] of streets.slice(0, -1).entries()) {
+  for (const [j, east] of avenues.slice(0, -1).entries()) {
+    if ((north === -780 && east < -216) ||
+        (north >= -1750 && north < 150 && east >= -216 && east < 108)) continue;
+    const length = streets[i+1] - north - 2 * halfRoad;
+    const width = avenues[j+1] - east - 2 * halfRoad;
+    blocks.push({ x: north + halfRoad + length/2, z: east + halfRoad + width/2, length, width });
+  }
+}
+
+export function seeded(seed: number) {
+  return () => (seed = seed * 16807 % 2147483647) / 2147483647;
+}
+
+// Bucket building footprints so driving does not require raycasting the skyline.
+export function obstacles() {
+  type Contact=(x:number,z:number,radius:number)=>boolean;
+  const cells = new Map<number, (Block & { height: number; base:number; contact?:Contact })[]>();
+  const key = (x: number, z: number) => Math.floor(x/100)*1000 + Math.floor(z/100);
+  function add(x: number, z: number, length: number, width: number, height: number, base=-Infinity,contact?:Contact) {
+    const item = { x, z, length, width, height, base, contact };
+    for (let i = x-length/2-5; i < x+length/2+105; i+=100) {
+      for (let j = z-width/2-5; j < z+width/2+105; j+=100) {
+        const id = key(i,j);
+        if (!cells.has(id)) cells.set(id, []);
+        cells.get(id)!.push(item);
+      }
+    }
+  }
+  function blocked(x: number, z: number, y = 0, radius = 1.2) {
+    return cells.get(key(x,z))?.some(b => y < b.height && y+radius >= b.base &&
+      Math.abs(x-b.x) < b.length/2 + radius && Math.abs(z-b.z) < b.width/2 + radius &&
+      (!b.contact || b.contact(x,z,radius))) ?? false;
+  }
+  return { add, blocked };
+}

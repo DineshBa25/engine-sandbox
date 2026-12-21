@@ -1,0 +1,180 @@
+import { groundShade } from "./shade";
+import {pavement} from "./paving";
+import {homeAccess} from "./architecture/homeAccess";
+import {fenceMaterial} from "./architecture/yards";
+import {addresses as directory} from "./inside/addresses";
+import {roomCut} from "./inside/cut";
+import { cityView } from "./visibility";
+import * as T from "three";
+import { obstacles, seeded } from "./plan";
+import type { ParkingSpace } from "./fleet";
+import type { Salon } from "./parking/arrival/lounge";
+import { facadeMaterial, sidewalkMaterial } from "./surfaces";
+import {roofMaterial} from "./architecture/roof";
+import { weatherFront } from "./weather/conditions";
+
+function gable() {
+  const g = new T.BufferGeometry();
+  const a = [-.5,-.5,-.5], b = [.5,-.5,-.5], c = [.5,-.5,.5], d = [-.5,-.5,.5];
+  const e = [0,.5,-.5], f = [0,.5,.5];
+  g.setAttribute("position", new T.Float32BufferAttribute(
+    [a,e,b, d,c,f, a,d,f, a,f,e, b,e,f, b,f,c, a,b,c, a,c,d].flat(), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function hipRoof() {
+  const a=[-.5,-.5,-.5],b=[.5,-.5,-.5],c=[.5,-.5,.5],d=[-.5,-.5,.5];
+  const e=[-.22,.5,0],f=[.22,.5,0];
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.Float32BufferAttribute(
+    [a,e,f, a,f,b, b,f,c, c,f,e, c,e,d, d,e,a, a,b,c, a,c,d].flat(),3));
+  g.computeVertexNormals();
+  return g;
+}
+
+export type City = ReturnType<typeof scenery>;
+export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Clear")) {
+  const random = seeded(113419);
+  const choose = (options: string[]) => options[Math.floor(random()*options.length)];
+  const solids = obstacles();
+  const pavingTops=pavement();
+  const homes=homeAccess();
+  const addresses=directory();
+  const parking: ParkingSpace[] = [];
+  const salons: Salon[] = [];
+  const storefronts: { x:number; z:number; side:number; kind:number; length:number; width:number; height:number; end:number }[]=[];
+  const shade = groundShade(lamps);
+  const view = cityView(world);
+  const unit = new T.BoxGeometry();
+  const cabin = new T.BoxGeometry();
+  const vertices = cabin.attributes.position;
+  for (let i=0;i<vertices.count;i++) {
+    if (vertices.getY(i)>0) {
+      vertices.setX(i,vertices.getX(i)*.62);
+      vertices.setZ(i,vertices.getZ(i)*.86);
+    }
+  }
+  cabin.computeVertexNormals();
+  const shapes = {
+    box: unit, wall: unit, home:unit, sidewalk:unit, cabin, roof: gable(), hip:hipRoof(), pine: new T.ConeGeometry(.5,1,7),
+    leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
+    light: unit, fence:unit,
+  };
+  type Shape = keyof typeof shapes;
+  const matte = new T.MeshStandardMaterial({ roughness: .91 });
+  shade.receive(matte);
+  const facade = facadeMaterial(lamps);
+  const home = facadeMaterial(lamps,true);
+  const roofs=roofMaterial();
+  const paving = sidewalkMaterial(shade);
+  const cedar=fenceMaterial();
+  const luminous = new T.MeshBasicMaterial({ toneMapped: false });
+  function floodlight(material:T.MeshLambertMaterial | T.MeshStandardMaterial,strength:number) {
+    material.emissiveMap=material.map;
+    material.emissive.setRGB(strength,strength,strength);
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.lamps=lamps;
+      shader.fragmentShader="uniform float lamps;\n"+shader.fragmentShader.replace(
+        "#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance*=lamps;");
+    };
+  }
+  type Binding=(set:(m:T.Matrix4)=>void)=>void;
+  const batches = new Map<string, { shape: Shape; transforms: T.Matrix4[]; colors: T.Color[]; local: boolean; moving?:Map<number,Binding> }>();
+  const tiles: {mesh:T.InstancedMesh;range:number}[]=[];
+  const object = new T.Object3D();
+  function part(shape: Shape, color: string, x: number, y: number, z: number,
+    length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
+    if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
+    if(shape==="sidewalk")pavingTops.add(x,z,length,width,y+height/2);
+    // A single city-wide bounding sphere kept every tree and post in the
+    // draw list. Tile the dense shapes, leaving sparse scenery batched.
+    const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
+    const cell = local ? (shape==="box" ? 210 : 450) : dense ? 720 : 0;
+    const key = cell ? shape + (local ? ":local:" : ":") + Math.floor(x/cell) + ":" + Math.floor(z/cell) : shape;
+    if (!batches.has(key)) batches.set(key, { shape, transforms: [], colors: [], local });
+    const batch = batches.get(key)!;
+    if(bind)(batch.moving??=new Map()).set(batch.transforms.length,bind);
+    object.position.set(x,y,z);
+    object.scale.set(length,height,width);
+    if (rotation) object.quaternion.copy(rotation);
+    else object.quaternion.identity();
+    object.updateMatrix();
+    batch.transforms.push(object.matrix.clone());
+    batch.colors.push(new T.Color(color));
+  }
+  function box(color: string, x: number, y: number, z: number, l: number, h: number, w: number, local = false) {
+    part("box", color, x,y,z,l,h,w,local);
+  }
+  function beam(color: string, a: [number,number,number], b: [number,number,number], diameter: number) {
+    const dir = new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a));
+    const size = dir.length();
+    part("box",color,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,diameter,size,diameter,false,
+      new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()));
+  }
+  function tree(x: number, z: number, h: number, fir = false, tint?:string) {
+    const trunk=Math.min(.61,h*.041);
+    part("column","#624634",x,h*.28,z,trunk,h*.56,trunk);
+    const diameter = (fir ? .46 : .67)*h;
+    const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
+    if(fir) {
+      part("pine",green,x,h*.55,z,diameter,h*.61,diameter);
+      part("pine","#38614c",x,h*.78,z,diameter*.83,h*.57,diameter*.83,true);
+    } else {
+      const angle=x*6.21+z*1.43;
+      part("leaf",green,x,h*.757,z,diameter*.87,h*.62,diameter*.89);
+      const color=new T.Color(green);
+      for(let i=0;i<3;i++) {
+        const a=angle+i*2.094;
+        const dx=Math.sin(a)*h*.19,dz=Math.cos(a)*h*.19;
+        const height=h*(.54+.065*i);
+        const tint="#"+color.clone().multiplyScalar(.71+.2*i).getHexString();
+        part("leaf",tint,x+dx,height,z,h*.433,h*(.43+.057*i),h*.421,true);
+        const branch=new T.Vector3(dx,height-h*.31,dz);
+        const l=branch.length();
+        part("box","#634b36",x+dx*.5,(height+h*.31)/2,z+dz*.5,trunk*.49,l,trunk*.49,true,
+          new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),branch.normalize()));
+      }
+    }
+    solids.add(x,z,.5,.5,h);
+    shade.foliage(x,z,h);
+  }
+  function finish() {
+    for (const { shape, transforms, colors, local, moving } of batches.values()) {
+      const material = shape === "wall" ? facade : shape === "home" ? home :
+        shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
+        shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
+      const mesh = new T.InstancedMesh(shapes[shape],material,transforms.length);
+      transforms.forEach((matrix,i) => {
+        mesh.setMatrixAt(i,matrix);
+        mesh.setColorAt(i,colors[i]);
+      });
+      mesh.computeBoundingSphere();
+      mesh.matrixAutoUpdate = false;
+      mesh.receiveShadow = true;
+      mesh.computeBoundingBox();
+      if(moving){
+        mesh.boundingBox!.expandByScalar(3);
+        mesh.boundingSphere!.radius+=3;
+        for(const [i,bind] of moving)bind(m=>{
+          mesh.setMatrixAt(i,m);
+          mesh.instanceMatrix.addUpdateRange(i*16,16);
+          mesh.instanceMatrix.needsUpdate=true;
+        });
+      }
+      const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" ? 1450 : 3900;
+      tiles.push({mesh,range});
+      world.add(mesh);
+    }
+    batches.clear();
+  }
+  const eye = new T.Vector3();
+  function detail(x: number, z: number, height: number) {
+    eye.set(x,height,z);
+    for (const {mesh,range} of tiles) {
+      const bounds=mesh.boundingBox!;
+      mesh.visible=view.intersects(bounds) && bounds.distanceToPoint(eye)<range;
+    }
+  }
+  return { addresses, homes, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish, detail, parking, storefronts, salons, floodlight };
+}

@@ -1,0 +1,75 @@
+.crown-trip,.crown-guide,.crown-range {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:4;
+  color:#edebda;
+  border:1px solid #feeac633;
+  border-radius:10px;
+  background:#112832f2;
+  box-shadow:0 8px 16px #0a152630;
+  font:500 12px/1.4 var(--mono);
+}
+.crown-guide { top:12px; padding:7px; text-align:center; }
+.crown-guide span {
+  display:block;
+  margin-bottom:5px;
+  font-size:10px;
+  color:#ffcf83;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.crown-guide nav {display:grid;grid-template-columns:repeat(4,auto);gap:4px;}
+.powertrain-viewport .crown-guide button {background:#1d3a46;height:34px;padding:0 12px;}
+.powertrain-viewport .crown-guide button:hover {background:#245466;}
+.powertrain-viewport .crown-guide button[aria-pressed=true] {color:#14232c;background:#ffcc80;border-color:#ffcca2;}
+.crown-trip {
+  bottom:76px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:9px 32px;
+  padding:14px 18px;
+  font-size:15px;
+}
+.crown-trip span,.crown-range span {color:#ffcc80;}
+.crown-trip progress {grid-column:1/-1;width:100%;height:6px;accent-color:#ffcc80;}
+.crown-optics {
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 48%,#07161b82 69%,#07161bec 82%);
+}
+.crown-reticle {
+  position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:56px;height:56px;
+  border-radius:50%;
+  border:1px solid #15202d82;
+  box-shadow:0 0 1px #fff9;
+}
+.crown-reticle::before,.crown-reticle::after {
+  content:"";position:absolute;
+  top:50%;left:50%;width:94px;height:1px;
+  transform:translate(-50%,-50%);
+  background:linear-gradient(to right,#182a38 42%,transparent 42% 58%,#182a38 58%);
+}
+.crown-reticle::after {transform:translate(-50%,-50%) rotate(90deg);}
+.crown-range {bottom:66px;display:flex;align-items:center;gap:12px;padding:9px 13px;pointer-events:auto;white-space:nowrap;}
+.crown-range kbd {color:#ffdb95;font:500 11px var(--mono);}
+@container(max-width:620px) {
+  .crown-guide {top:6px;}
+  .powertrain-viewport .crown-guide button {padding:0 7px;height:35px;font-size:12px;}
+  .crown-range {gap:7px;padding:8px;}
+  .crown-range kbd {display:none;}
+  .powertrain-viewport .crown-range button {padding-inline:9px;}
+}
+@container(max-width:370px) {
+  .crown-guide nav {grid-template-columns:repeat(2,auto);}
+  .crown-guide span {display:none;}
+}
+@media(max-height:530px) {
+  .crown-guide {top:5px;padding:4px;}
+  .crown-guide span {display:none;}
+  .crown-range,.crown-trip {bottom:9px;}
+}

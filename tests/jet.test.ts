@@ -1,0 +1,164 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {advanceJet,jetFlight,polar,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {atmosphere,rad} from "../src/aircraft/jet/engines";
+import {strip} from "../src/aircraft/flight";
+import {flightReadouts} from "../src/aircraft/jet/instruments";
+import {propagation} from "../src/aircraft/jet/sound";
+import {overflight,lap} from "../src/city/aviation/liner";
+import {divide} from "../src/city/highlands/shore";
+import {model} from "../src/city/harbor/model";
+import * as T from "three";
+
+test("the cockpit strip follows the actual gear, flap travel and flight mode",()=>{
+  const state=jetFlight("final");
+  assert.deepEqual(flightReadouts(state),["DOWN","AUTO","137","000","456","-730","CMD","30"]);
+  state.auto=false;state.gearDown=false;state.flaps=15;
+  advanceJet(state,sticks(),1);
+  const data=flightReadouts(state);
+  assert.equal(data[0],"TRANS");
+  assert.equal(data[1],"MAN");
+  assert.equal(data[6],"OFF");
+  assert.equal(data[7],"28");
+});
+
+test("engine light-off, independent spools, wind down, fuel and slow motion",()=>{
+  const s=jetFlight(),c=sticks();
+  const [left,right]=s.engines;
+  left.enabled=false;
+  const before=s.fuel;
+  advanceJet(s,c,40);
+  assert.equal(left.flow,0);
+  assert.ok(s.fuel<before && left.n1<.1 && right.n1>40 && right.n2>65);
+  left.enabled=true;
+  advanceJet(s,c,1);
+  assert.ok(!left.lit && left.n2>5);
+  advanceJet(s,c,2);
+  assert.ok(left.lit && left.n1<12 && left.egt>130);
+  s.throttle=1;
+  const angle=left.fanAngle;
+  advanceJet(s,c,12,1,0);
+  assert.equal(left.fanAngle,angle);
+  assert.ok(left.thrust>110000 && right.thrust<=116001 && left.flow>3100);
+  assert.equal(s.speed,0);
+  s.fuel=0;
+  advanceJet(s,c,3);
+  assert.ok(!left.lit && !right.lit && right.n1<67 && right.n1>0);
+});
+
+test("passenger circuit uses aerodynamic controls from rotation through a wet rollout",()=>{
+  for(const [dt,grip] of [[.1,1],[1/47,.74]]){
+    const s=jetFlight("departure"),c=sticks();
+    const legs=new Set<string>();
+    let maxBank=0,maxHeight=0;
+    while(s.elapsed<295 && s.leg!=="Arrived"){
+      advanceJet(s,c,dt,grip);
+      legs.add(s.leg);
+      assert.ok(!s.failed && !s.stalled && !s.overspeed);
+      assert.ok(s.load<1.62 && s.load>.45);
+      maxBank=Math.max(maxBank,Math.abs(s.bank));maxHeight=Math.max(maxHeight,s.height);
+      if(s.height>80 && s.leg==="Climb")assert.ok(s.gear<.39);
+      if(s.leg==="Flare")assert.ok(Math.abs(s.z)<1 && s.gear===1 && s.flapAngle===30);
+      if(s.height===0)assert.ok(s.x>strip.end && Math.abs(s.z)<1.2);
+    }
+    assert.equal(legs.size,9);
+    assert.ok(maxBank>.44 && maxBank<.69 && maxHeight>330);
+    assert.ok(s.touchdown>40 && s.touchdown<360 && s.brake);
+    assert.ok(s.x>strip.end+145 && s.speed<.1);
+    assert.ok(s.engines.every(e=>e.n1<26) && s.fuel<6450);
+  }
+});
+
+test("manual rotation, coordinated banking, trim, inversion of control and brake response",()=>{
+  const s=jetFlight("runway"),c=sticks();
+  s.throttle=1;
+  advanceJet(s,c,6);
+  assert.equal(s.speed,0);
+  s.brake=false;
+  while(s.ias<vRotate && s.elapsed<40)advanceJet(s,c,.04);
+  assert.ok(s.height===0 && s.x> -760);
+  c.pitch=1;
+  advanceJet(s,c,3);
+  c.pitch=0;
+  s.gearDown=false;
+  advanceJet(s,c,9);
+  assert.ok(s.height>33 && s.gear===0 && !s.failed);
+  c.roll=1;
+  advanceJet(s,c,1.24);
+  c.roll=0;
+  advanceJet(s,c,1.6);
+  assert.ok(s.bank>.34 && s.heading>0 && s.z<0);
+  const a=jetFlight("city");
+  const b=jetFlight("city");
+  a.trim=4;b.trim=-2;
+  advanceJet(a,c,4);advanceJet(b,c,4);
+  assert.ok(a.climb>b.climb+2);
+  const hold=jetFlight("departure");
+  c.brakes=true;
+  advanceJet(hold,c,.1);
+  assert.ok(!hold.auto && hold.pedal>0);
+});
+
+test("lift breaks down at high alpha and gear, spoilers and air density affect performance",()=>{
+  const clean=polar(.1,0,0,0,160);
+  assert.ok(polar(.1,5,0,0,160).cl>clean.cl);
+  assert.ok(polar(.1,0,1,0,160).cd>clean.cd);
+  assert.ok(polar(.1,0,0,1,160).cl<clean.cl);
+  assert.ok(polar(29*rad,0,0,0,160).cl<polar(14*rad,0,0,0,160).cl);
+  assert.ok(atmosphere(6000).rho<atmosphere(0).rho*.6);
+});
+
+test("ground pass closes continuously and pitch falls over the observer, not in a tracking camera",()=>{
+  const s=jetFlight("city");
+  const eye={heading:0,x:0,height:2,z:-24};
+  const pass=(time:number)=>propagation(overflight(s,time),eye,true);
+  const inbound=pass(6),closest=pass(780/79),outbound=pass(14);
+  assert.ok(inbound.doppler>1.15 && outbound.doppler<.88);
+  assert.ok(closest.level>inbound.level && closest.level>outbound.level);
+  assert.equal(propagation(s,eye,false).doppler,1);
+  assert.ok(propagation(s,eye,false).pan<0);
+  assert.ok(propagation(s,{...eye,heading:Math.PI},false).pan>0);
+  for(let t=0;t<lap;t+=.17){
+    const {x,z,height,speed}=overflight(s,t);
+    overflight(s,t+lap);
+    assert.ok(Math.hypot(x-s.x,z-s.z,height-s.height)<1e-6);
+    overflight(s,t+.01);
+    assert.ok(Math.abs(Math.hypot(x-s.x,z-s.z,height-s.height)*100-speed)<.01);
+    assert.ok(height>100 && s.engines[0].n1<99);
+  }
+});
+
+test("the decorative ice divide clears the base turn and glide path without flattening the lake skyline",()=>{
+  const b=model();
+  divide(b);
+  const g=b.finish(),pos=g.attributes.position;
+  let summit=0;
+  for(let i=0;i<pos.count;i++){
+    if(pos.getZ(i)<260)assert.ok(pos.getX(i)>5100);
+    if(Math.abs(pos.getZ(i)-1710)<100 && pos.getX(i)<3200)summit=Math.max(summit,pos.getY(i));
+  }
+  assert.ok(summit>950);
+  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide}));
+  const ray=new T.Raycaster(new T.Vector3(2420,143,0),new T.Vector3(-1,-.052,0).normalize(),0,3000);
+  assert.equal(ray.intersectObject(mesh).length,0);
+});
+
+test("final approach, reverser interlock, rejected gear-up landings and runway excursions",()=>{
+  const c=sticks(),s=jetFlight("final");
+  advanceJet(s,c,68);
+  assert.equal(s.failed,"");
+  assert.equal(s.leg,"Arrived");
+  assert.ok(s.touchdown>0 && s.touchdown<450 && s.height===0);
+  const airborne=jetFlight("city");
+  airborne.reverse=true;
+  advanceJet(airborne,c,2);
+  assert.equal(airborne.engines[0].reverse,0);
+  const gear=jetFlight("final");
+  gear.auto=false;gear.gear=0;gear.gearDown=false;gear.height=1;gear.x=-320;
+  advanceJet(gear,c,1);
+  assert.equal(gear.failed,"Gear up landing");
+  const off=jetFlight("runway");
+  off.z=strip.halfWidth;
+  advanceJet(off,c,.01);
+  assert.equal(off.failed,"Runway excursion");
+});

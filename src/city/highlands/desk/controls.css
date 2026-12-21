@@ -1,0 +1,42 @@
+.estate-desk {
+  display:flex;
+  max-width:100%;
+  padding:8px;
+  align-items:center;
+  pointer-events:auto;
+  box-sizing:border-box;
+  background:linear-gradient(110deg,#173d3c,#0a2024);
+  border:1px solid #99cfc173;
+  border-radius:14px;
+  box-shadow:0 8px 30px #11171966;
+  gap:6px;
+}
+.estate-desk label {display:grid;gap:2px;min-width:150px;padding:0 6px}
+.estate-desk label span {color:#94e4bf;letter-spacing:.1em;text-transform:uppercase;font:600 11px/1.2 var(--mono)}
+.estate-desk select {background:#112e30;border:none;color:#fff3d7;font:17px Georgia,serif;cursor:pointer}
+.estate-desk button {color:#ffebc9;background:#ffffff0d;min-height:44px}
+.estate-desk button:hover {background:#365853}
+.estate-desk button:last-child {background:#ffd295;color:#182224}
+.estate-desk button:last-child:hover {background:#fff0c9}
+.estate-desk kbd {border:1px solid;border-radius:4px;font:11px var(--mono);padding:3px 5px}
+@container(max-width:710px) {
+  .estate-desk {
+    display:grid;
+    grid-template-columns:44px 1fr 1fr 44px;
+    width:min(355px,100%);
+  }
+  .estate-desk label,.estate-desk button:nth-of-type(n+3) {grid-column:span 2;min-width:0}
+  .estate-desk button {font-size:12px;padding-inline:4px}
+  .estate-desk kbd {display:none}
+}
+@media(pointer:coarse){.estate-desk kbd {display:none}}
+@media(max-height:530px){
+  .on-foot:has(.estate-desk) {grid-template-columns:1fr;bottom:5px}
+  .estate-desk {padding:4px;gap:2px}
+  @container (min-width:530px) and (max-width:710px) {
+    .estate-desk {display:flex;width:auto}
+    .estate-desk label {min-width:132px}
+    .estate-desk button {min-width:44px}
+    .estate-desk button:nth-of-type(n+3) {padding-inline:9px}
+  }
+}

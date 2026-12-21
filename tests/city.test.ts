@@ -1,0 +1,100 @@
+// Run with: node_modules/.bin/esbuild tests/city.test.ts --bundle --platform=node | node
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { advance, depart, flyover, strip } from "../src/aircraft/flight";
+import { createAirfield } from "../src/aircraft/airfield";
+import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
+import { blocks, bridges, destinations, district, harbor, inWater, river, roads } from "../src/city/plan";
+import { scenery } from "../src/city/scenery";
+import { districts } from "../src/city/districts";
+import { streetNetwork } from "../src/city/streets";
+import { waterfront } from "../src/city/waterfront";
+import { taxiStands } from "../src/city/taxi/stands";
+import { bays } from "../src/city/taxi/routes";
+
+// The geometry builders only need a drawing surface, not a WebGL context.
+const brush = new Proxy({}, { get: () => () => brush });
+Object.assign(globalThis, { Path2D: class {}, document: { createElement: () => ({ getContext: () => brush }) } });
+function generate() {
+  const { world } = createAirfield();
+  const city = scenery(world);
+  streetNetwork(city);
+  districts(city);
+  taxiStands(city);
+  waterfront(city);
+  city.finish();
+  return city;
+}
+const city = generate();
+
+test("cab bays stay clear of parked cars and let passengers step onto dry pavement",()=>{
+  for(const r of bays) {
+    assert.ok(!city.solids.blocked(r.curb.x,r.curb.z,0,.44) && !inWater(r.curb.x,r.curb.z,.44),r.name);
+    for(const dx of [-1.4,0,1.4]) assert.ok(!city.solids.blocked(r.x+dx,r.z,0,.95),r.name);
+    assert.ok(!city.parking.some(p=>Math.abs(p.z-r.z)<1 && Math.abs(p.x-r.x)<15),r.name);
+  }
+});
+
+test("both modes build the same city and batch the static geometry", () => {
+  const signature = (scene: T.Group) => scene.children.filter(m => m instanceof T.InstancedMesh)
+    .map(mesh => [mesh.count,mesh.boundingSphere?.radius,mesh.instanceMatrix.array[12]]);
+  const meshes = signature(city.world);
+  assert.deepEqual(meshes,signature(generate().world));
+  assert.ok(meshes.length < 650);
+  assert.ok(blocks.length > 350);
+});
+
+test("each destination starts clear of structures and water, in its own district", () => {
+  for (const {x,z,heading,name} of destinations) {
+    assert.equal(district(x,z),name);
+    for(let i=-3; i<9; i++) {
+      const a=x-i*Math.cos(heading), b=z-i*Math.sin(heading);
+      assert.ok(!inWater(a,b,1.1) && !city.solids.blocked(a,b),name);
+    }
+  }
+  assert.equal(city.solids.blocked(-1055,-564,165),true);
+  assert.equal(city.solids.blocked(-1055,-564,300),false);
+});
+
+test("city streets form one connected network with clear driving lanes", () => {
+  const reached = new Set([roads[0]]);
+  for(const a of reached) {
+    for(const b of roads) {
+      if (a.alongX === b.alongX) continue;
+      if (Math.abs(a.x-b.x) <= (a.alongX ? a : b).length/2 &&
+          Math.abs(a.z-b.z) <= (a.alongX ? b : a).length/2) reached.add(b);
+    }
+  }
+  assert.equal(reached.size,roads.length);
+  for(const road of roads) {
+    for (let i=-road.length/2;i<=road.length/2;i+=2) for (const side of [-4,4]) {
+      const x = road.x+(road.alongX ? i : side);
+      const z = road.z+(road.alongX ? side : i);
+      assert.ok(!inWater(x,z,1) && !city.solids.blocked(x,z), "Blocked lane at "+x+", "+z);
+    }
+  }
+});
+
+test("only bridge decks allow crossing water and the shoreline stays closed", () => {
+  const x = (river.south + river.north)/2;
+  for(const z of bridges) assert.equal(inWater(x,z,1.1),false);
+  assert.equal(inWater(x,-580),true);
+  assert.equal(inWater(0,harbor-1),true);
+});
+
+test("the assisted departure and city flyover clear the skyline", () => {
+  for (const s of [depart(),flyover(260,-555)]) {
+    const controls = new Set<never>();
+    for (let i=0;i<75*60;i++) {
+      advance(s,controls,1/60);
+      assert.equal(city.solids.blocked(s.x,s.z,s.height,2),false);
+      if (s.x < -2650) break;
+    }
+    assert.ok(s.x < strip.end && s.height>20);
+  }
+});
+
+test("one wheel turn covers the same metres in the engine and city", () => {
+  assert.ok(Math.abs(2*Math.PI*vehicleLayout.rollingRadius/unitsPerMetre - 2*Math.PI*tireRadiusMetres)<1e-8);
+});

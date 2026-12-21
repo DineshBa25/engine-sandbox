@@ -1,0 +1,119 @@
+import * as T from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {pilotLook,type Glance} from "../pilotLook";
+import {fanX,fanY,fanZ,windowX,type V} from "./shape";
+import type {Jet} from "./flight";
+import type {Listener,Perspective} from "./sound";
+import {clamp} from "./engines";
+
+export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby";
+export const seats=["10A","10F","24A","24F","Aisle"] as const;
+export type Seat=typeof seats[number];
+
+export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement){
+  const orbit=new OrbitControls(camera,canvas);
+  orbit.zoomToCursor=true;
+  const up=new T.Vector3(0,1,0),direction=new T.Vector3();
+  const low=new T.Vector3(),high=new T.Vector3();
+  let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
+  let range=1;
+  const position:V=[0,0,0];
+  const glance=(g:Glance)=>{
+    if(view==="Pilot"){
+      if(g==="panel")position.splice(0,3,-14.719,4.219,.673);
+      else position.splice(0,3,-14.986,4.349,.57);
+    }
+  };
+  const look=pilotLook(camera,canvas,()=>{},{position,angles:(g:Glance):V=>{
+    glance(g);
+    if(view==="Pilot"){
+      if(g==="panel")return [-.391,-.622,72];
+      if(g==="left" || g==="right")return [g==="left" ? 1.37:-1.37,-.104,82];
+      return [0,-.148,72];
+    }
+    if(seat==="Aisle")return [g==="rear" ? 0:Math.PI,-.12,84];
+    const side=seat.endsWith("A") ? 1:-1;
+    if(g==="rear")return [-1.32*side,-.103,82];
+    return seat.startsWith("24") ? [1.29*side,-.143,68]:[1.799*side,-.295,69];
+  }});
+  function fit(){
+    const aspect=camera.aspect;
+    if(view==="Flyby")return;
+    if(!orbit.enabled){look.resize();return;}
+    const cut=view==="Engine";
+    const narrow=Math.min(1,aspect/1.59);
+    const zoom=hangar && !cut ? Math.max(.64,narrow):narrow;
+    const fov=cut ? 37:view==="Chase" ? 46:40;
+    camera.fov=2*Math.atan(Math.tan(fov*Math.PI/360)/zoom)*180/Math.PI;
+    // Scale the orbit in portrait rather than taking a fish-eye view.
+    const next=Math.max(1,zoom/narrow);
+    if(hangar && !cut)orbit.maxDistance=42*next;
+    const scale=Math.max(1.12,1.2/aspect);
+    low.set(-36*scale,0,-36*scale);
+    high.set(36*scale,18*scale,36*scale);
+    camera.position.sub(orbit.target).multiplyScalar(next/range).add(orbit.target);
+    range=next;
+    camera.updateProjectionMatrix();
+  }
+  const eye:Listener={x:0,height:0,z:0,heading:0};
+  let sound:Perspective="outside";
+  function set(s:Jet,v:View,chair:Seat,attach:boolean){
+    view=v;seat=chair;mounted=attach;
+    hangar=s.start==="hangar";last=s.heading;range=1;
+    const pilot=v==="Pilot",passenger=v==="Cabin",cut=v==="Engine";
+    orbit.enabled=!pilot && !passenger && v!=="Flyby";
+    camera.near=pilot || passenger || cut ? .018:hangar ? .057:.21;
+    sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
+      cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
+    if(passenger){
+      if(chair==="Aisle")position.splice(0,3,-8,4.247,0);
+      else position.splice(0,3,windowX(parseInt(chair)-1),4.122,chair.endsWith("A") ? 1.638:-1.638);
+    }
+    look.enable(pilot || passenger);
+    if(orbit.enabled){
+      orbit.minDistance=cut ? .315:1;
+      orbit.maxDistance=cut ? 14:hangar ? 42:350;
+      orbit.maxPolarAngle=Math.PI;
+      orbit.target.set(cut ? 1.7:0,cut ? 0:4.26,0);
+      if(cut && mounted)orbit.target.add(new T.Vector3(fanX,fanY,fanZ));
+      if(cut)camera.position.set(-.13,.15,4.61);
+      else if(v==="Chase")camera.position.set(43,9,-3);
+      else camera.position.set(-26,3.5,29);
+      camera.position.applyAxisAngle(up,-last).add(orbit.target);
+      orbit.update();
+    }
+    fit();
+  }
+  function update(s:Jet,plane:T.Group){
+    const cut=view==="Engine";
+    if(orbit.enabled){
+      if(!hangar){
+        camera.position.applyAxisAngle(up,last-s.heading);
+        orbit.target.applyAxisAngle(up,last-s.heading);
+        last=s.heading;
+      }
+      orbit.update();
+      if(!cut || mounted){
+        camera.position.y=Math.max(.18-s.height,camera.position.y);
+        if(hangar)camera.position.clamp(low,high);
+        camera.lookAt(orbit.target);
+      }
+    }else if(view==="Flyby"){
+      camera.position.set(-655-s.x,2.15-s.height,59-s.z);
+      camera.near=Math.max(.21,camera.position.length()*.038);
+      camera.lookAt(0,3.46,0);
+      camera.fov=clamp(2650/(camera.position.length()*Math.min(1,camera.aspect)),5,82);
+      camera.updateProjectionMatrix();
+    }else{
+      plane.updateWorldMatrix(true,false);
+      look.update(plane.matrixWorld);
+    }
+    camera.getWorldDirection(direction);
+    eye.x=s.x+camera.position.x;
+    eye.z=s.z+camera.position.z;
+    eye.height=s.height+camera.position.y;
+    eye.heading=Math.atan2(-direction.z,-direction.x);
+  }
+  return {set,update,fit,eye,glance:look.glance,get sound(){return sound;},
+    dispose(){orbit.dispose();look.dispose();}};
+}

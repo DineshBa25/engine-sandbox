@@ -1,0 +1,115 @@
+import * as T from "three";
+import { seeded } from "../plan";
+import { depth, entrance } from "../motors/lot";
+import { flagship, room } from "../cafe/plan";
+import { books, store, cart } from "../books/plan";
+import { passage, line, stops } from "../rail/line";
+import { passage as crossing } from "../ferry/line";
+import type { WeatherFront } from "./conditions";
+import type { Bus } from "../bus/line";
+
+// A repeating volume of drops in city coordinates. Wrap relative to each
+// camera (including the reversing camera), never relative to its heading.
+export function rainfall(world:T.Group,front:WeatherFront) {
+  const rand=seeded(91003);
+  const count=18500;
+  const drops=new Float32Array(count*4);
+  for(let i=0;i<drops.length;i++) drops[i]=rand();
+  const geometry=new T.InstancedBufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(
+    [-1,0,0, 1,0,0, 1,1,0, -1,0,0, 1,1,0, -1,1,0],3));
+  geometry.setAttribute("drop",new T.InstancedBufferAttribute(drops,4));
+  const speed={value:new T.Vector2()};
+  const trainX={value:0};
+  const ferry={value:new T.Vector3()};
+  const coach={value:new T.Vector4(1e5,1e5,1,0)};
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,
+    uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,
+      showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
+      bookstore:{value:new T.Vector4(books.x-store.half,books.z+store.back,books.x+store.half,books.z+1.88)},
+      cart:{value:new T.Vector2(cart.x,cart.z)},
+      track:{value:new T.Vector4(stops[1].x,stops[0].x,line.z,line.deck)},
+      cafe:{value:new T.Vector4(flagship.x+room.left,flagship.z+room.back,flagship.x+room.right,flagship.z+1.88)}},
+    vertexShader:`
+      attribute vec4 drop;
+      uniform vec2 speed;
+      uniform vec4 cafe, track, showroom, coach, bookstore;
+      uniform vec2 cart;
+      uniform vec3 ferry;
+      uniform float rain, seconds, trainX;
+      varying float alpha;
+      varying vec2 edge;
+      void main() {
+        float scale=length(modelMatrix[0].xyz);
+        vec3 eye=(cameraPosition-modelMatrix[3].xyz)/scale;
+        vec3 span=vec3(54.,24.,54.);
+        vec3 velocity=vec3(2.1,-11.-drop.w*4.,1.37);
+        vec3 local=mod((drop.xyz+.5)*span+velocity*seconds-eye,span)-.5*span;
+        vec3 p=local+eye;
+        float dist=length(local);
+        float underCloud=1.-smoothstep(640.,980.,p.y);
+        float exposure=smoothstep(1.9,3.7,dist)*(1.-smoothstep(13.,27.,dist));
+        if(p.y<0. || (p.y<27. && abs(p.x+970.)<42. && abs(p.z-1680.)<50.)) exposure=0.;
+        if(p.y<5. && all(lessThan(abs(p.xz-showroom.xy),showroom.zw))) exposure=0.;
+        vec2 rel=p.xz-coach.xy;
+        if(p.y<ferry.y+3.1 && all(lessThan(abs(p.xz-ferry.xz),vec2(12.5,4.48)))) exposure=0.;
+        if(p.y<2.82 && abs(dot(rel,coach.zw))<3.96 && abs(dot(rel,vec2(-coach.w,coach.z)))<1.18) exposure=0.;
+        if(p.y<3.76 && all(greaterThan(p.xz,cafe.xy)) && all(lessThan(p.xz,cafe.zw))) exposure=0.;
+        if(p.y<3.76 && all(greaterThan(p.xz,bookstore.xy)) && all(lessThan(p.xz,bookstore.zw))) exposure=0.;
+        if(p.y<2.66 && all(lessThan(abs(p.xz-cart),vec2(.99,2.03)))) exposure=0.;
+        float dz=track.z-p.z;
+        float stopDist=min(abs(p.x-track.x),abs(p.x-track.y));
+        if(abs(dz)<1.64 && p.x>track.x-22. && p.x<track.y+22.) {
+          if(p.y<track.w-1.1 || (abs(p.x-trainX)<16.6 && p.y<track.w+2.71)) exposure=0.;
+        }
+        if(stopDist<19. && p.y<track.w+3.2 && dz>1.5 && dz<11.43) exposure=0.;
+        if(stopDist<1.5 && dz>11.43 && dz<13.8 && p.y<track.w+3.2) exposure=0.;
+        float strength=step(drop.w, .15+.85*rain);
+        alpha=exposure*underCloud*strength*rain*(.16+.22*drop.z);
+        vec3 trail=velocity-vec3(speed.x,0.,speed.y);
+        vec3 side=cross(local,trail);
+        side/=max(.001,length(side));
+        edge=position.xy;
+        p+=side*position.x*(.004+dist*.00057);
+        p+=trail*(position.y-.5)*(.012+.007*drop.z);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:`
+      varying float alpha;
+      varying vec2 edge;
+      void main() {
+        float taper=(1.-abs(edge.x))*smoothstep(0.,.49,edge.y);
+        gl_FragColor=vec4(.66,.82,.97,alpha*taper);
+        #include <colorspace_fragment>
+      }`,
+  });
+  material.forceSinglePass=true;
+  const mesh=new T.Mesh(geometry,material);
+  mesh.name="Port Alder precipitation";
+  mesh.frustumCulled=false;
+  mesh.visible=false;
+  mesh.renderOrder=2;
+  world.add(mesh);
+  const previous=new T.Vector2();
+  let last=-1;
+  return (x:number,z:number,time:number,height:number,bus?:Bus,indoor=false)=>{
+    const dt=time-last;
+    const dx=x-previous.x,dz=z-previous.y;
+    if(last>=0 && dt>0 && dt<.4 && Math.hypot(dx,dz)<dt*94) {
+      speed.value.x+=(dx/dt-speed.value.x)*Math.min(1,dt*8);
+      speed.value.y+=(dz/dt-speed.value.y)*Math.min(1,dt*8);
+    } else speed.value.set(0,0);
+    previous.set(x,z);
+    last=time;
+    mesh.visible=!indoor && front.rain.value>0 && height<1020;
+    if(mesh.visible) {
+      trainX.value=passage(time).x;
+      const boat=crossing(time);
+      ferry.value.set(boat.x,boat.y,boat.z);
+      if(bus) coach.value.set(bus.x,bus.z,Math.cos(bus.heading),Math.sin(bus.heading));
+      else coach.value.set(1e5,1e5,1,0);
+    }
+    geometry.instanceCount=Math.ceil(count*(.12+.88*front.rain.value));
+  };
+}

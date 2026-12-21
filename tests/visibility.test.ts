@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as T from "three";
+import { cityView } from "../src/city/visibility";
+import { scenePixelRatio } from "../src/city/resolution";
+
+test("visibility follows the driving scale and the aircraft's moving origin",()=>{
+  const world=new T.Group(), view=cityView(world);
+  const camera=new T.PerspectiveCamera(60,1,.1,100);
+  camera.position.set(30,0,0);
+  world.scale.setScalar(3);
+  view.prepare(camera);
+  assert.ok(view.sees(10,0,-5,1));
+  assert.ok(!view.sees(0,0,-5,1));
+  assert.ok(!view.sees(10,0,-40,1));
+  // Include objects whose centre is just outside the edge of the image.
+  assert.ok(view.sees(13,0,-5,1));
+
+  camera.position.set(0,0,0);
+  world.scale.setScalar(1);
+  world.position.set(-750,-400,24);
+  view.prepare(camera);
+  assert.ok(view.sees(750,400,-30,1));
+  assert.ok(!view.sees(750,400,-20,1));
+});
+
+test("turning in place refreshes static props and mirrors restore both directions",()=>{
+  const view=cityView(new T.Group());
+  const camera=new T.PerspectiveCamera(60,1,.1,100);
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),2);
+  const batch=view.batch(mesh);
+  batch.candidates.push(new T.Matrix4().makeTranslation(0,0,-10),new T.Matrix4().makeTranslation(0,0,10));
+  view.prepare(camera);
+  batch.draw(true);
+  assert.equal(mesh.count,1);
+  assert.equal(mesh.instanceMatrix.array[14],-10);
+  const version=mesh.instanceMatrix.version;
+  camera.position.x=.1;
+  view.prepare(camera);
+  batch.draw(false);
+  assert.equal(mesh.instanceMatrix.version,version);
+  camera.rotation.y=Math.PI;
+  view.prepare(camera);
+  batch.draw(false);
+  assert.equal(mesh.count,1);
+  assert.equal(mesh.instanceMatrix.array[14],10);
+  view.prepare();
+  batch.draw(false);
+  assert.equal(mesh.count,2);
+  assert.ok(view.sees(0,0,-10,1));
+  assert.ok(view.sees(0,0,10,1));
+  batch.candidates.length=0;
+  batch.draw(true);
+  assert.equal(mesh.count,0);
+});
+
+test("city supersampling is budgeted without downscaling CSS pixels or the studio",()=>{
+  assert.equal(scenePixelRatio(1440,900,2,false),2);
+  assert.equal(scenePixelRatio(1440,900,2,true),Math.sqrt(1.6));
+  assert.equal(scenePixelRatio(3840,2160,2,true),1);
+  assert.equal(scenePixelRatio(390,844,3,true),2);
+});

@@ -1,0 +1,40 @@
+.valet-curtain {
+  position:absolute;
+  inset:0;
+  z-index:6;
+  display:grid;
+  place-content:center;
+  gap:10px;
+  text-align:center;
+  color:#fff3d1;
+  background:#0c191e;
+  font:500 13px/1.45 var(--mono);
+  animation:valet-arrival .3s ease-out;
+}
+.valet-curtain strong, .valet-claim strong {
+  font:500 19px/1.2 Georgia,serif;
+  letter-spacing:.01em;
+  text-transform:none;
+}
+.valet-curtain strong {color:#efc080;font-size:clamp(22px,4vw,39px);}
+@keyframes valet-arrival {from {opacity:0;}}
+.valet-claim {display:grid;justify-items:end;gap:5px;}
+.valet-claim section {
+  display:grid;
+  gap:6px;
+  padding:12px 15px 16px;
+  width:min(194px,53vw);
+  color:#183435;
+  background:#fff2d5;
+  border-top:3px solid #b8814c;
+  border-radius:3px 3px 8px 8px;
+  font:500 12px/1.38 var(--mono);
+  box-shadow:0 5px 16px #0004;
+}
+.valet-claim b {border-block:1px dashed #9963348c;padding:6px 0;}
+@media(max-height:550px) {
+  .valet-claim section {max-height:24dvh;overflow:auto;overscroll-behavior:contain;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .valet-curtain {animation:none;}
+}

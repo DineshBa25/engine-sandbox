@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import * as T from "three";
+import { districts } from "../src/city/districts";
+import { scenery } from "../src/city/scenery";
+import { streetNetwork } from "../src/city/streets";
+import { market } from "../src/city/market";
+import { taxiStands } from "../src/city/taxi/stands";
+import { sidewalkRoutes, personAt, walkers } from "../src/city/footpaths";
+import { dogPosition, type Resident } from "../src/city/people";
+import { home } from "../src/city/plan";
+
+test("sidewalk circuits and their dog leads clear the curb, street lamps and building footprints",()=>{
+  const brush=new Proxy({},{get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const city=scenery(new T.Group());
+  streetNetwork(city);
+  districts(city);
+  market(city);
+  taxiStands(city);
+  const seen=new Set<number>();
+  for(const route of sidewalkRoutes()) {
+    for (const p of route.people) {
+      assert.ok(!seen.has(p.id));
+      seen.add(p.id);
+    }
+    const b=route.block;
+    for(let d=0;d<route.loop;d+=.65) {
+      const t=d/route.speed;
+      const a=personAt(route,0,t);
+      for (const p of a.dog ? [a,dogPosition(a,t)]:[a]) {
+        assert.ok(b.length/2-Math.abs(p.x-b.x)>.23 && b.width/2-Math.abs(p.z-b.z)>.23);
+        assert.ok(!city.solids.blocked(p.x,p.z,0,.26));
+      }
+    }
+  }
+});
+
+test("dog walkers ease around corners and wait for a greeting without jumping ahead",()=>{
+  const route=sidewalkRoutes().find(p=>p.inner && p.people.length>5)!;
+  let prev=personAt(route,0,0);
+  for(let t=.05;t<=route.loop/route.speed;t+=.05) {
+    const now=personAt(route,0,t);
+    const a=dogPosition(prev,t-.05),b=dogPosition(now,t);
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.14);
+    prev=now;
+  }
+  let person:Resident=personAt(route,0,0);
+  const start={...person};
+  const advance=(t:number,greeting?:number)=>{
+    walkers([route],t,route.block,home.truck,false,greeting,p=>{if (p.id===start.id) person=p;});
+  };
+  advance(0);
+  for (let i=1;i<=60;i++) advance(i/20,start.id);
+  assert.ok(!person.walking);
+  assert.ok(Math.hypot(person.x-start.x,person.z-start.z)<.0001);
+  advance(3.05);
+  assert.ok(person.walking);
+  assert.ok(Math.hypot(person.x-start.x,person.z-start.z)<.1);
+});
+
+test("walkers yield to a person on the footpath then resume at walking pace",()=>{
+  const route=sidewalkRoutes().find(p=>!p.inner && !p.running)!;
+  let person=personAt(route,0,0);
+  const eye=personAt(route,0,2),id=person.id;
+  const advance=(time:number,walking:boolean)=>{
+    walkers([route],time,eye,home.truck,walking,undefined,p=>{if(p.id===id) person=p;});
+  };
+  for(let i=0;i<=80;i++) advance(i/20,true);
+  assert.equal(person.walking,false);
+  assert.ok(Math.hypot(person.x-eye.x,person.z-eye.z)>.80);
+  const last=person;
+  advance(4.05,false);
+  assert.equal(person.walking,true);
+  assert.ok(Math.hypot(person.x-last.x,person.z-last.z)<.1);
+});

@@ -1,0 +1,150 @@
+.street-actions {
+  position:absolute;
+  top:82px;
+  right:var(--edge);
+  display:grid;
+  justify-items:end;
+  gap:8px;
+  z-index:4;
+}
+.street-actions small, .walk-guide {
+  padding:8px 12px;
+  border:var(--rule);
+  border-radius:7px;
+  color:#f5eed8;
+  background:#12272eed;
+  font:500 12px/1.4 var(--mono);
+}
+.street-actions button { background:#101820eb; }
+.street-actions .parking-pass { color:#ffe2aa; border-color:#e9c27e; background:#162c32f7; }
+.street-actions .parking-pass:disabled { opacity:1; font-size:11px; letter-spacing:.045em; }
+.street-actions .live-radio[aria-pressed=true] { background:#142934ee; color:#9af9e4; border-color:#9af9e457; }
+.street-actions .walk-cue { display:grid; justify-items:end; gap:2px; }
+.walk-cue strong { color:#ffaf98; }
+.walk-cue.walk strong { color:#90ffce; }
+.walk-cue.finish strong { color:#ffd780; }
+.street-actions button:disabled { cursor:default; opacity:.79; }
+.street-actions .to-go {background:#194539f2; color:#fff3db}
+.street-actions .to-go:disabled {opacity:1;cursor:default;font-size:12px}
+.street-actions kbd, .street-chat kbd {
+  font:500 11px/1 var(--mono);
+  padding:4px 6px;
+  border:1px solid #ffffff55;
+  border-radius:4px;
+}
+.on-foot {
+  position:absolute;
+  inset:auto var(--edge) 28px;
+  pointer-events:none;
+  display:grid;
+  justify-items:center;
+  gap:9px;
+  z-index:4;
+}
+.street-chat {
+  padding:13px 16px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  color:#fff7e1;
+  background:#0d2328f5;
+  border-radius:12px;
+  border:1px solid #f0ecd449;
+  box-shadow:0 6px 22px #10171824;
+  font:500 15px/1.45 "Inter",sans-serif;
+  pointer-events:auto;
+}
+.street-chat strong { display:block; color:#f2c787; margin-bottom:2px; font:600 12px/1.4 var(--mono); }
+.story-text { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.street-chat button { background:#276557; }
+.street-chat button:hover { background:#287861; }
+.street-chat[data-brake] button { color:#241607; background:#ffbe52; border-color:#ffedc3; }
+.powertrain-viewport:has(.street-actions.racing) .city-map:not(.expanded),
+.powertrain-viewport .street-actions.racing { top:12px; }
+.powertrain-viewport .street-actions.racing { grid-auto-flow:column; gap:5px; }
+.powertrain-viewport:has(.street-actions.racing) .street-chat button { min-width:106px; min-height:44px; }
+@container(max-width:570px) {
+  .powertrain-viewport .street-actions.racing button { padding-inline:7px; }
+}
+.street-chat.transit-card { border-top:2px solid #59d7ba; flex-wrap:wrap; gap:8px; max-width:100%; }
+.transit-card strong { color:#8bf4d8; }
+.cycle-card section { display:flex; gap:4px; }
+.cycle-order {
+  position:absolute;
+  left:0;
+  bottom:calc(100% + 8px);
+  display:grid;
+  padding:10px 14px;
+  max-width:min(240px,90%);
+  gap:3px;
+  border-left:3px solid #ffd07b;
+  background:#101820ed;
+  border-radius:4px 9px 9px 4px;
+  font:500 13px/1.45 var(--mono);
+  color:#eff8f6;
+}
+.cycle-order strong { color:#ffd07b; }
+.cycle-card .handoff { color:#182620; background:#ffd07b; }
+@media(max-height:530px) {
+  .cycle-order { font-size:11px; padding:5px 8px; }
+  .on-foot:has(.cycle-order) { bottom:8px; }
+}
+.cycle-card button[aria-pressed=true] { background:#93efc4; color:#123429; }
+.cycle-card button[aria-pressed=true] kbd { border-color:#12342966; }
+.cycle-card button:disabled { cursor:default; opacity:.53; }
+@container(max-width:700px) {
+  .cycle-card > section { flex-basis:100%; }
+  .cycle-card button { flex:1; }
+  .street-chat.cycle-card { max-width:364px; width:100%; box-sizing:border-box; }
+}
+.street-chat.bus-card { border-top-color:#ffbf54; }
+.bus-card strong { color:#ffd16e; }
+.bus-card button:last-child { color:#172638; background:#ffc451; }
+.bus-card button:last-child:hover { background:#ffda89; }
+.bus-card button:last-child kbd { border-color:#26384755; }
+.bus-card button:disabled { opacity:.61; }
+.transit-card div { margin-right:8px; }
+.transit-card .ferry-reply { flex-basis:100%; max-width:510px; }
+.street-chat.commuter-reply { width:min(410px,100%); box-sizing:border-box; }
+@container(max-width:560px) {
+  .transit-card div { flex-basis:100%; margin:0; }
+  .transit-card button { flex:1; }
+}
+.street-chat.local-chat {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  width:min(450px,100%);
+  box-sizing:border-box;
+  gap:10px;
+  align-items:start;
+  border-top:2px solid #f2c787;
+}
+.street-chat.local-chat .end-chat { background:transparent; border:none; }
+.chat-options { grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap; }
+.street-chat .chat-options button { flex:1 1 auto; min-height:40px; }
+.street-chat .chat-options button+button { background:#ffffff0b; }
+.street-chat .chat-options button+button:hover { background:#ffffff1e; }
+.walk-guide { color:#c5d1d6; background:#0e161fee; }
+.walk-pad { display:none; }
+@container(min-width:840px) {
+  .on-foot.on-launch { justify-items:start; }
+}
+@media (pointer:coarse), (max-width:760px) {
+  .street-actions kbd,.street-chat kbd,.walk-guide { display:none; }
+  .on-foot { bottom:68px; }
+  .walk-pad { display:grid; grid-template-columns:repeat(3,44px); gap:4px; justify-self:start; pointer-events:auto; }
+  .powertrain-viewport .walk-pad button:has(svg:only-child) { width:44px; height:44px; touch-action:none; background:#0b1728c9; }
+  .walk-pad button:first-child { grid-column:2; }
+  .walk-pad button:nth-child(2) { grid-column:1; transform:rotate(-90deg); }
+  .walk-pad button:nth-child(3) { transform:rotate(180deg); }
+  .walk-pad button:last-child { transform:rotate(90deg); }
+  .street-chat { padding:9px; gap:8px; font-size:13px; }
+  .street-chat button { font-size:12px; padding-inline:8px; }
+}
+@container(max-width:570px) { .street-actions {top:108px;} }
+@media(max-height:530px) {
+  .on-foot:not(.on-wheel) { grid-template-columns:auto minmax(0,1fr); bottom:12px; }
+  .walk-pad { grid-area:1/1; }
+  .street-chat { grid-area:1/2; }
+  .street-actions {top:56px;}
+}

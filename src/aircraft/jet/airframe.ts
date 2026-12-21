@@ -1,0 +1,36 @@
+import * as T from "three";
+import {body} from "./body";
+import {surfaces} from "./surfaces";
+import {landingGear} from "./gear";
+import {nacelle} from "./engine/nacelle";
+import {pivot} from "./shape";
+import type {Jet} from "./flight";
+
+export function airliner(lite=false){
+  const plane=new T.Group();
+  plane.name="Alder Air / N738PA";
+  const skin=body(plane,lite);
+  const wings=surfaces(plane,lite);
+  const gear=landingGear(plane,lite);
+  const engines=[nacelle(plane,1,lite),nacelle(plane,-1,lite)];
+  const flash=new T.MeshBasicMaterial({color:"#ff2812",toneMapped:false});
+  for(const y of [5.505,1.259]){
+    const beacon=new T.Mesh(new T.SphereGeometry(.098,12,8),flash);
+    beacon.position.set(-.571,y,0);plane.add(beacon);
+  }
+  function pose(s:Jet){
+    const droop=Math.max(0,1.67*Math.sin(s.pitch),-13.93*Math.sin(s.pitch))+
+      Math.abs(Math.sin(s.bank))*2.855;
+    plane.rotation.set(-s.bank,-s.heading,-s.pitch,"YZX");
+    plane.position.set(0,-pivot,0).applyQuaternion(plane.quaternion);
+    plane.position.y+=pivot+Math.max(0,droop-s.height)-s.compression;
+  }
+  function update(s:Jet,inside=false,cut=false,night=0){
+    pose(s);
+    skin(inside,night);wings(s);gear(s);
+    engines[0].root.visible=!cut;
+    engines.forEach((e,i)=>e.update(s.engines[i]));
+    flash.visible=s.elapsed%1.28<.124;
+  }
+  return {plane,update};
+}

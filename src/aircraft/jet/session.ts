@@ -1,0 +1,139 @@
+import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
+import {clamp} from "./engines";
+import {inspection} from "./engine/section";
+import {jetScene} from "./scene";
+import {jetSound} from "./sound";
+import type {Seat,View} from "./views";
+import type {Glance} from "../pilotLook";
+
+export function session(redraw:()=>void){
+  let display:ReturnType<typeof jetScene>|undefined;
+  let ctx:AudioContext|undefined,synth:ReturnType<typeof jetSound>|undefined;
+  let active=false;
+  const held=new Set<string>(),c=sticks();
+  const sim={
+    state:jetFlight(),view:"Exterior" as View,seat:"10F" as Seat,opts:inspection(),
+    volume:.68,muted:true,paused:false,rate:1,
+    input:{roll:0,pitch:0},
+  };
+  const resetView=()=>{
+    display?.set(sim.state,sim.view,sim.seat,sim.opts);
+    redraw();
+  };
+  function audio(on:boolean){
+    if(on && typeof AudioContext!=="undefined"){
+      if(!sim.volume)sim.volume=.68;
+      if(!ctx){
+        ctx=new AudioContext();
+        synth=jetSound(ctx,ctx.destination);
+      }
+      if(ctx.state==="suspended")void ctx.resume();
+    }
+    sim.muted=!on;
+    if(!on)synth?.quiet();
+    redraw();
+  }
+  function view(v:View,seat=sim.seat){
+    sim.view=v;sim.seat=seat;resetView();
+  }
+  function release(){
+    held.clear();sim.input.roll=sim.input.pitch=0;
+  }
+  function start(at:Start,v:View){
+    release();
+    if(!ctx && at!=="hangar")audio(true);
+    sim.state=jetFlight(at);sim.paused=false;sim.rate=1;
+    view(v);
+  }
+  function manual(){
+    sim.rate=1;
+    sim.state.auto=false;
+  }
+  function power(lever:number){
+    manual();
+    sim.state.reverse=false;
+    sim.state.throttle=clamp(lever);
+    redraw();
+  }
+  function toggle(code:string,back=false){
+    const s=sim.state;
+    if(code==="Space"){
+      sim.paused=!sim.paused;release();
+    }else{
+      manual();
+      switch(code){
+        case "KeyF":s.flaps=detents[clamp(detents.indexOf(s.flaps)+(back ? -1:1),0,detents.length-1)];break;
+        case "KeyG":if(s.height>0)s.gearDown=!s.gearDown;break;
+        case "KeyB":s.brake=!s.brake;break;
+        case "KeyV":if(s.height===0 && s.start!=="hangar")s.reverse=!s.reverse;break;
+        case "KeyZ":s.spoiler=!s.spoiler;break;
+        case "BracketLeft":case "BracketRight":s.trim=clamp(s.trim+(code==="BracketLeft" ? -.5:.5),-6,8);break;
+        case "Digit1":case "Digit2":{
+          const e=s.engines[code==="Digit1" ? 0:1];e.enabled=!e.enabled;break;
+        }
+      }
+    }
+    redraw();
+  }
+  function mount(host:HTMLElement){
+    const scene=jetScene(host);
+    display=scene;
+    resetView();
+    const events=new AbortController(),options={signal:events.signal};
+    const keys=["KeyA","KeyD","KeyQ","KeyE","KeyW","KeyS","KeyX","ShiftLeft","ShiftRight",
+      "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","Space"];
+    window.addEventListener("keydown",e=>{
+      if(e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]"))return;
+      const target=e.target;
+      if(target instanceof HTMLSelectElement || (target instanceof HTMLInputElement && ["ArrowLeft","ArrowRight"].includes(e.code)) ||
+        (target instanceof HTMLButtonElement && e.code==="Space" && target.matches(":focus-visible")))return;
+      if(!keys.includes(e.code) && !actions.includes(e.code))return;
+      e.preventDefault();
+      if(e.repeat)return;
+      if(keys.includes(e.code))held.add(e.code);
+      else toggle(e.code,e.shiftKey);
+    },options);
+    window.addEventListener("keyup",e=>held.delete(e.code),options);
+    window.addEventListener("blur",release,options);
+    document.addEventListener("visibilitychange",()=>{
+      release();last=performance.now();
+      if(document.hidden)synth?.quiet();
+    },options);
+    const down=(code:string,alt?:string)=>Number(held.has(code) || (!!alt && held.has(alt)));
+    let last=performance.now(),hud=0,raf=0;
+    function step(now:number){
+      raf=requestAnimationFrame(step);
+      const dt=clamp((now-last)/1000,0,.125);
+      last=now;
+      const s=sim.state;
+      if(document.hidden)return;
+      const inspect=sim.view==="Engine";
+      if(!sim.paused && !s.failed){
+        c.pitch=sim.input.pitch || down("ArrowDown")-down("ArrowUp");
+        c.roll=sim.input.roll || down("KeyD","ArrowRight")-down("KeyA","ArrowLeft");
+        c.yaw=down("KeyE")-down("KeyQ");
+        c.throttle=down("KeyW")-down("KeyS");
+        c.brakes=held.has("KeyX");
+        c.fine=!!down("ShiftLeft","ShiftRight");
+        if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
+        const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
+        advanceJet(s,c,dt*sim.rate,scene.grip,animation);
+      }
+      scene.draw(s,sim.opts);
+      const play=!sim.muted && !sim.paused && !s.failed;
+      if(play)synth?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
+      else if(active)synth?.quiet();
+      active=play;
+      if(now-hud>86){redraw();hud=now;}
+    }
+    raf=requestAnimationFrame(step);
+    return ()=>{
+      cancelAnimationFrame(raf);events.abort();release();void ctx?.close();scene.dispose();
+      ctx=undefined;synth=undefined;display=undefined;
+    };
+  }
+  return Object.assign(sim,{mount,viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
+    start,power,manual,toggle,held,audio,redraw});
+}
+export type Session=ReturnType<typeof session>;

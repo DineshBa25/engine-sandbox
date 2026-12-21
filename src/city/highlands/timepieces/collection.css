@@ -1,0 +1,40 @@
+.timepieces {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:8px;
+  border:1px solid #b28d5f;
+  border-radius:12px;
+  background:linear-gradient(105deg,#2a201d,#0d2424);
+  color:#faebcd;
+  font:500 11px/1.4 var(--mono);
+  pointer-events:auto;
+}
+.timepieces header {padding:0 8px;min-width:174px}
+.timepieces header strong {display:block;font:18px Georgia,serif;color:#ffd48d}
+.timepieces button {min-height:42px;background:#fff1d808}
+.timepieces button:hover {background:#ffffff24}
+.timepieces button[aria-pressed=true] {background:#fac67c;color:#231e16}
+.timepieces kbd {padding:0 6px}
+.timepieces .chronograph {grid-column:1/-1;display:flex;gap:5px;align-items:center;padding-inline:5px}
+.chronograph [role=timer] {color:#ffd48d;font-size:15px;font-variant-numeric:tabular-nums;min-width:90px}
+.timepieces .chronograph button {flex:1;border-color:#926941;padding-inline:8px}
+.on-foot:has(.timepieces) {grid-template-columns:minmax(0,1fr)}
+.drive-mode:has(.timepieces) .street-actions {display:flex;gap:6px}
+.drive-mode:has(.timepieces) .city-map:not(.expanded),
+.drive-mode:has(.timepieces) .street-actions {top:10px}
+.drive-mode:has(.timepieces) .city-toggle em {display:none}
+@container (max-width:744px) {
+  .timepieces {display:grid;grid-template-columns:repeat(4,1fr);box-sizing:border-box;width:min(100%,400px);padding:6px;gap:3px}
+  .timepieces header {display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;padding:4px;font-size:10px}
+  .timepieces header strong {font-size:15px}
+  .timepieces button {font-size:11px;padding-inline:2px}
+  .timepieces kbd {display:none}
+}
+@media(max-height:530px) {
+  .on-foot:has(.timepieces) {bottom:6px}
+  .timepieces header {display:none}
+  .timepieces:has(.chronograph) {width:100%;display:flex;justify-content:center}
+  .timepieces:has(.chronograph) button {min-width:0}
+  .timepieces:has(.chronograph) kbd {display:none}
+}

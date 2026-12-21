@@ -1,0 +1,65 @@
+import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+export type Point = [number, number, number];
+export const paint = (color: string, metalness = 0.1, roughness = 0.38) =>
+  new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide });
+
+export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, material: T.Material, at: Point = [0, 0, 0]) {
+  const obj = new T.Mesh(geometry, material);
+  obj.position.set(...at);
+  parent.add(obj);
+  return obj;
+}
+
+export function box(parent: T.Object3D, material: T.Material, at: Point, size: Point, rounding = 0) {
+  return mesh(parent, rounding ? new RoundedBoxGeometry(...size, 2, rounding) : new T.BoxGeometry(...size), material, at);
+}
+
+export function oval(parent: T.Object3D, material: T.Material, at: Point, radii: Point) {
+  const obj = mesh(parent, new T.SphereGeometry(1, 28, 16), material, at);
+  obj.scale.set(...radii);
+  return obj;
+}
+
+export function rod(parent: T.Object3D, material: T.Material, a: Point, b: Point, radius: number) {
+  const start = new T.Vector3(...a);
+  const delta = new T.Vector3(...b).sub(start);
+  const obj = mesh(parent, new T.CylinderGeometry(radius, radius, delta.length(), 16), material);
+  obj.position.copy(start).addScaledVector(delta, 0.5);
+  obj.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize());
+  return obj;
+}
+
+export function canvasMap(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  draw(canvas.getContext("2d")!);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
+// Stitch successive cross sections. Duplicate the seam to keep the texture
+// coordinates independent on each side of the airframe.
+export function loft(rows: Point[][], uv?: (point: Point) => [number, number]) {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const uvs: number[] = [];
+  const width = rows[0].length;
+  rows.forEach((row, i) => row.forEach((p, j) => {
+    positions.push(...p);
+    if (uv) uvs.push(...uv(p));
+    if (!i || !j) return;
+    const k = i * width + j;
+    indices.push(k - width - 1, k - width, k, k - width - 1, k, k - 1);
+  }));
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  if (uv) geo.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}

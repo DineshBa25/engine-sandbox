@@ -1,0 +1,22 @@
+.street-chat.gallery-keys {
+  display:grid;
+  box-sizing:border-box;
+  max-width:100%;
+  grid-template-columns:auto auto auto;
+  gap:10px;
+  background:linear-gradient(110deg,#20201df7,#32261afa);
+  border:1px solid #f3c58978;
+  border-top:2px solid #f3c589;
+}
+.gallery-keys strong {display:flex;align-items:center;gap:8px;font-size:14px;color:#ffe0af;}
+.gallery-keys i {width:13px;height:13px;border-radius:50%;box-shadow:inset 0 1px 3px #fffa,0 0 0 1px #fff5;}
+.gallery-keys span {font:12px/1.5 var(--mono);color:#ede3ce;}
+.street-chat.gallery-keys button {background:#fff1;border-color:#f1d09963;}
+.street-chat.gallery-keys button:hover {background:#fff3;}
+.street-chat.gallery-keys button:last-child {background:#f3c589;color:#302218;font-weight:650;}
+.gallery-keys button:last-child kbd {border-color:#32261a88;}
+@container (max-width:760px) {
+  .street-chat.gallery-keys {grid-template-columns:1fr 1fr;gap:7px;}
+  .gallery-keys div {grid-column:1/-1;}
+  .gallery-keys button {min-height:44px;padding-inline:5px;}
+}

@@ -1,0 +1,301 @@
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
+import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
+import { destinations, district, harbor, paws, pier, river, roads, soundPier } from "./plan";
+import { lastSeen, positions, type Vehicle } from "./traffic";
+import "./city.css";
+import { selectedModel, vehicles } from "../components/powertrain/vehicles";
+import type { StreetSession } from "./walk";
+import { pitch } from "./ballpark/shootout";
+import { crown } from "./crown/visit";
+import { directions, metric } from "./navigation";
+import { line, passage, timetable, stops, railStops, nextBoarding } from "./rail/line";
+import { club } from "./harbor/course";
+import { passage as crossing, ports, quay } from "./ferry/line";
+import { shopParking, returnParking } from "./books/plan";
+import { board } from "./roadside/dispatch";
+import { callsigns, radar } from "./aviation/pattern";
+import { busParking, liveLoop, loop, stops as busStops } from "./bus/line";
+import { cycleParking } from "./cycling/dispatch";
+import { parkingAt, trail } from "./architecture/trail";
+import { stops as deliveries } from "./cycling/orders";
+import { course, edge, stops as ridge, summit, trailStart } from "./highlands/route";
+import { sections, type Section } from "./directory";
+import { DestinationList } from "./DestinationList";
+
+const chart = (
+  <g>
+    <rect x="-7100" y="-4000" width="10000" height="6500" fill="#203634" />
+    {[course(1260,trailStart),course(trailStart,summit)].map((path,i)=>
+      <polyline key={i} points={path.map(p=>-p.z+","+p.x).join(" ")} stroke={i ? "#daae71":"#94afb2"}
+        strokeWidth="31" strokeDasharray={i ? "45 23":undefined} fill="none" />)}
+    {ridge.slice(1).map((d,i)=><g key={d.name}>
+      <circle cx={-d.z} cy={d.x} r="62" fill="#f6d299"/>
+      <text x={-d.z} y={d.x+(i===1 ? 340:-260)} fontSize="137" fill="#f6d299" textAnchor="middle">{d.name}</text>
+    </g>)}
+    <path d={`M${-harbor} -4000H3000V3000H${-harbor}Z M${-river.end} ${river.north}H1500V${river.south}H${-river.end}Z`} fill="#286890" />
+    <rect x={-harbor} y={pier.x-pier.width/2} width={pier.length} height={pier.width} fill="#c7a77a"/>
+    <rect x={-pitch.z-32} y={pitch.x-58} width="64" height="116" fill="#69b97a" stroke="#ecffe1" strokeWidth="6" />
+    <circle cx={-crown.z} cy={crown.x} r="32" fill="#c33c2a" stroke="#fff4da" strokeWidth="9"/>
+    <rect x="224" y={paws.x-62} width="92" height="124" fill="#84b655"/>
+    <g stroke="#738588" strokeWidth="15">
+      {roads.map(({x,z,length,alongX},i) => <path key={i}
+        d={alongX ? `M${-z} ${x-length/2}v${length}` : `M${-z-length/2} ${x}h${length}`} />)}
+    </g>
+    <path stroke="#afb7b9" strokeWidth="36" d="M0 60V-1540" />
+    <path stroke="#1c2a34" strokeWidth="12" strokeDasharray="40 30" d="M0 60V-1540" />
+    <polygon points={loop.map(l=>-l.from.z+","+l.from.x).join(" ")}
+      fill="none" stroke="#ffc54b" strokeWidth="17" strokeLinejoin="round"/>
+    {busStops.map(s=><circle key={s.name} cx={-s.z} cy={s.x} r="28" fill="#ffc54b"/>)}
+    <path stroke="#3ce9ce" strokeWidth="32" d={`M${-line.z} ${stops[0].x}V${stops[1].x}`}/>
+    {stops.map(s=><circle key={s.x} cx={-line.z} cy={s.x} r="38" fill="#3ce9ce"/>)}
+    <path transform={`translate(${-club.z} ${club.x})`} fill="#f8cd71" d="M-63 -29L73 -29 50 10H-40Z"/>
+    <rect x={-harbor} y={soundPier.x-pier.width/2} width={pier.length} height={pier.width} fill="#fd987e"/>
+    <path d={`M${-quay} ${ports[0].x} q45 48 36 170 v308 q9 122 -36 170`} stroke="#dbfaff" strokeWidth="17" strokeDasharray="27 12" fill="none"/>
+  </g>
+);
+
+function Marker({ vehicle }: { vehicle: Vehicle }) {
+  const p = positions[vehicle];
+  return <g transform={`translate(${-p.z} ${p.x}) rotate(${p.heading*180/Math.PI})`}>
+    <circle r="123" fill="#131b21" strokeWidth="12" stroke={vehicle === "plane" ? "#75deff" : "#ff6756"}/>
+    <path fill={vehicle === "plane" ? "#75deff" : "#ff6756"}
+      d={vehicle === "plane" ? "M-12 -72Q0 -106 12 -72L16 -26 91 12V31L16 11 12 58 40 77V92L0 80 -40 92V77L-12 58 -16 11 -91 31V12L-16 -26Z" : "M0 -94L74 70 0 41 -74 70Z"} />
+  </g>;
+}
+
+type Props = { vehicle: Vehicle; travel: (p: typeof destinations[number]) => void; street?:StreetSession };
+export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props) {
+  const [open, setOpen] = useState(false);
+  const light = useSyncExternalStore(watchTime,timeOfDay);
+  const forecast = useSyncExternalStore(watchWeather,weather);
+  const [routing, setRouting] = useState(false);
+  const [section,setSection]=useState<Section>("All");
+  const panel=useRef<HTMLElement>(null);
+  const guide=!street?.pose ? street?.guidance?.state:undefined;
+  const [, tick] = useState(0);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timer = window.setInterval(() => tick(t => t+1),open || guide ? 150 : 600);
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) {
+        e.preventDefault();
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    };
+    window.addEventListener("keydown",close);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("keydown",close);
+    };
+  },[open,guide]);
+  const driving = vehicle === "truck";
+  const carName = vehicles[selectedModel()].label;
+  const current = street?.pose ?? positions[vehicle];
+  const ferry=crossing(timetable.seconds);
+  const trip=street?.trip;
+  const job=street?.cycle?.job;
+  const drop=job && !job.done ? deliveries[job.index]:undefined;
+  const call=board.current;
+  const nextWall=trail.find(t=>!street?.album.photos.has(t.index));
+  const stop=parkingAt(nextWall?.index??0);
+  const other = driving ? "plane" : "truck";
+  const range = Math.hypot(current.x-positions[other].x, current.z-positions[other].z);
+  const live = Date.now()-lastSeen[other]<2200;
+  const link = driving ? "./aircraft.html?city" : "./?city";
+  function choose(d:typeof destinations[number]) {
+    if(street && routing && !street.pose) {
+      street.guidance=directions(d.name,d===call || d===stop ? d:undefined);
+    } else travel(d);
+    setOpen(false);
+  }
+  return (
+    <aside className={`city-map ${open ? "expanded" : ""}`} aria-label="Port Alder" ref={panel}>
+      <div className="city-head">
+      <button className="city-toggle" ref={toggle} aria-expanded={open} type="button"
+        aria-label={open ? "Close city map" : "Open city map"} onClick={() => setOpen(!open)}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
+          <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"} />
+        </svg>
+        {open ? "Port Alder" : <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
+          "River Walk":district(current.x,current.z)}</em></>}
+      </button>
+      {open && driving && <>
+        <div className="city-filter" role="group" aria-label="Destination category">
+          {sections.map(s=><button type="button" key={s} aria-pressed={section===s} onClick={()=>{
+            setSection(s);
+            panel.current?.scrollTo(0,0);
+          }}>{s}</button>)}
+        </div>
+        {street && !street.pose && <div className="trip-kind" role="group" aria-label="Travel mode">
+          <button type="button" aria-pressed={!routing} onClick={()=>setRouting(false)}>Fast travel</button>
+          <button type="button" aria-pressed={routing} onClick={()=>setRouting(true)}>Directions</button>
+        </div>}
+      </>}
+      </div>
+      {!open && street && guide && <div className="route-cue">
+        <div><strong>{guide.instruction}{guide.next>0 && " "+metric(guide.next)}</strong>
+          {guide.street && <span className="route-street">{guide.street}</span>}
+          <span>{guide.destination}{guide.metres>0 && " · "+metric(guide.metres)}</span>
+        </div>
+        <button type="button" aria-label="End directions" onClick={()=>{
+          street.guidance=undefined;
+          setRouting(false);
+          tick(t=>t+1);
+        }}>&times;</button>
+      </div>}
+      {open && <>
+        {(!driving || section==="All") && <>
+        <svg viewBox={current.z>edge || guide?.points.some(p=>p.z>edge) ? "-6960 -2850 8640 3750":"-1410 -2850 3060 3750"} className="city-chart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Port Alder streets, runway, plane and car">
+          {chart}
+          {drop && job && <>
+            <polyline points={[current,...job.route.slice(1).map(l=>l.from),drop].map(p=>-p.z+","+p.x).join(" ")}
+              stroke="#90ffd3" strokeWidth="28" fill="none" strokeLinejoin="round"/>
+            <rect x={-drop.z-39} y={drop.x-39} width="78" height="78" rx="14"
+              fill="#ffbd57" stroke="#231d12" strokeWidth="9"/>
+          </>}
+          {guide && <polyline points={guide.points.map(p=>-p.z+","+p.x).join(" ")}
+            fill="none" stroke="#51e7e0" strokeWidth="36" strokeLinejoin="round"/>}
+          <text x="-1070" y="-890" letterSpacing="38" fontSize="99" fill="#d5f7eb">PINE HILLS</text>
+          <text x="340" y="-1630" letterSpacing="34" fontSize="98" fill="#e8f4ff">DOWNTOWN</text>
+          <text x="488" y="-180" letterSpacing="32" fontSize="95" fill="#fff3cf">MARKET</text>
+          <text x="1555" y="-1975" fontSize="90" fill="#9edaee" transform="rotate(90 1555 -1975)">ALDER BAY</text>
+          {destinations.map((d,i) => <g key={d.name} transform={`translate(${-d.z} ${d.x})`}>
+            <circle r="64" fill="#f6d299" />
+            <text y="35" fontSize="108" textAnchor="middle" fontWeight="bold" fill="#182125">{i+1}</text>
+          </g>)}
+          <Marker vehicle={other} /><Marker vehicle={vehicle} />
+          <rect x={-ferry.z-35} y={ferry.x-69} width="70" height="138" rx="26" fill="#fff7d8" stroke="#133246" strokeWidth="11">
+            <title>F1 / {ferry.from.name} to {ferry.to.name}</title>
+          </rect>
+          {liveLoop.buses.map(b=><rect key={b.id} transform={`translate(${-b.z} ${b.x}) rotate(${b.heading*180/Math.PI})`}
+            x="-25" y="-44" width="50" height="88" rx="12" fill="#ffd467" stroke="#282a37" strokeWidth="10">
+            <title>7 / Market Loop</title>
+          </rect>)}
+          {radar.tracks.map(t=><path key={t.id} transform={`translate(${-t.z} ${t.x}) rotate(${t.heading*180/Math.PI})`}
+            fill={t.missed ? "#ff9e5b":"#9ee8fe"} stroke="#163346" strokeWidth="8"
+            d="M-9 -35Q0 -58 9 -35L11 -15L48 3V16L8 9L5 29L19 37V44H-19V37L-5 29L-8 9L-48 16V3L-11 -15Z">
+            <title>{callsigns[t.id].tail} / {t.phase}</title>
+          </path>)}
+          {call && <g transform={`translate(${-call.z} ${call.x})`}>
+            <path d="M0 -68L69 55H-69Z" fill="#ff924a" stroke="#201813" strokeWidth="12"/>
+            <path d="M0 -26v42m0 9v13" stroke="#261b16" strokeWidth="16"/>
+          </g>}
+          <rect x={-line.z-36} y={passage(timetable.seconds).x-69} width="72" height="138" rx="27"
+            stroke="#125751" strokeWidth="18" fill="#d8fffa"/>
+          {trip && <>
+            <polyline points={[trip.from,...trip.path.slice(1).map(l=>l.from),trip.to]
+              .map(p=>-p.z+","+p.x).join(" ")} fill="none" stroke="#ffd15b" strokeWidth="30" strokeLinejoin="round"/>
+            <circle cx={-trip.to.z} cy={trip.to.x} r="48" fill="#111e26" stroke="#ffd15b" strokeWidth="20"/>
+          </>}
+          {street?.pose && <circle cx={-current.z} cy={current.x} r="43" fill={trip?"#ffd15b":"#98f6b4"}
+            stroke="#0f1924" strokeWidth="14"/>}
+          <text x="-1310" y="-2560" fontSize="148" fill="white">N</text>
+          <path d="M-1252 -2810l-51 91h102Z" fill="white"/>
+        </svg>
+        <div className="city-key"><span>{carName}</span><span>Plane</span>
+          <small>{live ? "Live" : "Last position"} · {range < 1000 ? Math.round(range)+" m" : (range/1000).toFixed(1)+" km"}</small>
+        </div>
+        <div className="trip-kind city-time" role="group" aria-label="Time of day">
+          {times.map((time,i)=><button type="button" key={time} aria-pressed={time===light}
+            onClick={()=>setTimeOfDay(time)}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d={[
+                "M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+                "M6 15a6 6 0 0 1 12 0M2 15h20M5 19h14M12 4v2M4 7l2 2m12 0 2-2",
+                "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11ZM17 4v5m-2.5-2.5h5",
+              ][i]}/>
+            </svg><span>{time}</span>
+          </button>)}
+        </div>
+        <div className="trip-kind city-time city-weather" role="group" aria-label="Weather">
+          {conditions.map((name,i)=><button type="button" key={name} aria-pressed={name===forecast}
+            onClick={()=>setWeather(name)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={[
+                "M3 8h12a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 1-2.5 2.5M4 16h6a2 2 0 1 1-2 2",
+                "M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11 1 4 4 0 1 1 2 7H5Zm3 3-1 3m6-3-1.5 4m6.5-4-1 3",
+                "M4 6h9m3 0h4M2 10h6m3 0h11M4 14h11m3 0h2M2 18h7m3 0h10",
+              ][i]}/>
+            </svg><span>{name}</span>
+          </button>)}
+        </div>
+        </>}
+        <div className="city-travel">
+          {driving ? <DestinationList section={section} position={current} choose={choose} target={guide?.destination}/>:<>
+            <div className="line-title">Alder Heights <small>Ridge Highway</small></div>
+            {ridge.map(d=><button type="button" key={d.name} className="club-stop" onClick={()=>choose(d)}>
+              <span>{d.name}</span><small>Fly over</small>
+            </button>)}
+          </>}
+          {(!driving || section==="All" || section==="City") && <>
+          <div className="line-title">Port Alder <small>City centre</small></div>
+          {street && !street.bus && (!routing || street.pose) && <button type="button" className="club-stop"
+            title="Park at Market Station and board the nearest live bus"
+            onClick={()=>{
+              travel(busParking);
+              street.boardLoop=true;
+              setOpen(false);
+            }}>
+            <span>Ride bus 7</span><small>Market Loop / 5 stops</small>
+          </button>}
+          {street && !street.sailing && (!routing || street.pose) && <button type="button" className="club-stop"
+            onClick={()=>{
+              travel(destinations[1]);
+              street.joinFerry=true;
+              setOpen(false);
+            }}>
+            <span>Ride bay ferry</span><small>F1 / {ferry.to.name}</small>
+          </button>}
+          {street && !street.cycle && (!routing || street.pose) && <button type="button" className="club-stop"
+            onClick={()=>{
+              travel(cycleParking);
+              street.joinRide=true;
+              setOpen(false);
+            }}>
+            <span>Cycle the city</span><small>Courier / Pick turns</small>
+          </button>}
+          {street && <button type="button" className="club-stop" onClick={()=>{
+            choose(stop);
+            if(!street.guidance) street.album.start=true;
+          }}>
+            <span>{stop.name}</span><small>Photo walk / {street.album.photos.size} of {trail.length}</small>
+          </button>}
+          {street && street.album.photos.size>0 && <button type="button" className="club-stop"
+            onClick={()=>{street.album.reviewing=street.album.last;setOpen(false);}}>
+            <span>Photo album</span><small>Review / Save JPG</small>
+          </button>}
+          {destinations.map((d,i) =>
+            <button key={d.name} type="button" title={driving ? routing && !street?.pose ? "Get directions":"Travel here" : i===5 ? "Start on runway" : "Fly over"}
+              onClick={()=>choose(d)}><b>{i+1}</b> {d.name}</button>)}
+          <button type="button" className="club-stop" onClick={()=>choose(soundPier)}>
+            <span>{soundPier.name}</span><small>{driving ? "Live music / fireworks":"Fly over the stage"}</small>
+          </button>
+          <div className="line-title">Book exchange <small>{street?.loan.borrowed ? "Return to Tess":"Bus 7"}</small></div>
+          {[shopParking,returnParking].map((d,i)=><button key={d.name} type="button" className="rail-stop"
+            onClick={()=>choose(d)}><span>{d.name}</span><small>{i ? "Little Library":"Borrow a story"}</small></button>)}
+          {call && <button type="button" className="road-call" onClick={()=>choose(call)}
+              title={call.issue+(driving ? " / Get out and talk to the driver":" / Fly over the scene")}>
+            <span>{call.name}</span><small>{call.street} / {call.status}</small>
+          </button>}
+          <div className="line-title">River Line <small>{driving ? "Walk to board" : "Fly over"}</small></div>
+          {railStops.map((d,i)=>{
+            const eta=Math.ceil(nextBoarding(stops[i],timetable.seconds)-timetable.seconds);
+            return <button key={d.name} type="button" className="rail-stop" onClick={()=>choose(d)}
+              title={d.name}><span>{stops[i].name}</span><small>{eta ? "Boards in "+eta+" s":"Boarding"}</small></button>;
+          })}
+          <button type="button" className="club-stop" onClick={()=>choose(club)}>
+            <span>{club.name}</span><small>{driving ? "Watch crews":"Fly over"}</small>
+          </button>
+          </>}
+        </div>
+        <a className="city-switch" href={link}>{driving ? "Fly the Skyhawk" : "Drive the " + carName} <span aria-hidden="true">&rarr;</span></a>
+        <a className="city-pair" href={link} target="_blank" rel="noopener">Open {driving ? "plane" : carName} in a second tab</a>
+        <a className="city-pair" href="./fleet.html">Inspect traffic models</a>
+      </>}
+    </aside>
+  );
+});

@@ -1,0 +1,282 @@
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createAirframe } from "./airframe";
+import { createCity } from "../city/world";
+import { scenePixelRatio } from "../city/resolution";
+import { roadCompanion } from "../city/companions";
+import { canvasMap, mesh } from "./geometry";
+import type { Flight, View } from "./flight";
+import { pilotLook } from "./pilotLook";
+import { engineDisplay, type Inspection } from "./engineCycle";
+import { projectLabels } from "./engineLabels";
+
+function studioFloor() {
+  const floor = new T.Group();
+  const grid = canvasMap(2048, 2048, (ctx) => {
+    ctx.translate(1024, 1024);
+    ctx.strokeStyle = "#afbfd8";
+    ctx.lineWidth = 1.25;
+    ctx.globalAlpha = 0.16;
+    for (let n = -16; n <= 16; n++) {
+      ctx.beginPath();
+      ctx.moveTo(n * 64, -1024);
+      ctx.lineTo(n * 64, 1024);
+      ctx.moveTo(-1024, n * 64);
+      ctx.lineTo(1024, n * 64);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 0.42;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 384, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 180; i++) {
+      ctx.rotate(Math.PI / 90);
+      ctx.fillStyle = "#bdcce4";
+      ctx.fillRect(384, -1, i % 5 ? 6 : 14, 2);
+    }
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.globalAlpha = 1;
+    const mask = ctx.createRadialGradient(0, 0, 190, 0, 0, 890);
+    mask.addColorStop(0, "#000");
+    mask.addColorStop(1, "#0000");
+    ctx.fillStyle = mask;
+    ctx.fillRect(-1024, -1024, 2048, 2048);
+  });
+  const lines = mesh(floor, new T.PlaneGeometry(32, 32),
+    new T.MeshBasicMaterial({ map: grid, transparent: true, opacity: 0.68, depthWrite: false }), [0.53, 0, 0]);
+  lines.rotation.x = -Math.PI / 2;
+  const shadow = mesh(floor, new T.PlaneGeometry(32, 32),
+    new T.ShadowMaterial({ opacity: 0.49, depthWrite: false }), [0, 0.001, 0]);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.receiveShadow = true;
+  return floor;
+}
+
+export function createScene(mount: HTMLDivElement) {
+  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.85;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  mount.appendChild(renderer.domElement);
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(32, 1, 0.055, 14000);
+  const orbit = new OrbitControls(camera, renderer.domElement);
+  orbit.enableDamping = true;
+  orbit.dampingFactor = 0.14;
+  orbit.zoomToCursor = true;
+  orbit.maxDistance = 65;
+  orbit.minDistance = 0.65;
+  const studio = studioFloor();
+  const craft = createAirframe();
+  const heading = new T.Group();
+  const attitude = new T.Group();
+  craft.plane.position.y = -1.18;
+  craft.engine.position.y = craft.plane.position.y;
+  attitude.add(craft.plane, craft.engine);
+  const landing=new T.SpotLight("#ffefdb",0,114,.31,.68,1);
+  landing.position.set(-2.57,.35,0);
+  landing.target.position.set(-30,-1.18,0);
+  attitude.add(landing,landing.target);
+  heading.add(attitude);
+  scene.add(studio, heading);
+  let field: ReturnType<typeof createCity> | undefined;
+  let car: ReturnType<typeof roadCompanion> | undefined;
+  const haze = new T.FogExp2("#c1d9ed", 0.00034);
+  const skyLight = new T.HemisphereLight("#ebf2ff", "#9da9c0", 1.08);
+  const sun = new T.DirectionalLight("#fff6ea", 1.96);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.1, far: 64 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.012;
+  sun.shadow.radius = 3;
+  const rim = new T.DirectionalLight("#c2dcff", 1.07);
+  rim.position.set(3, 3, -6);
+  scene.add(skyLight, sun, sun.target, rim);
+  const room = new RoomEnvironment();
+  const pmrem = new T.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(room);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.52;
+  pmrem.dispose();
+  room.dispose();
+
+  let view: View = "exterior";
+  let lastHeading = 0;
+  const pivot = new T.Vector3();
+  const offset = new T.Vector3();
+  const up = new T.Vector3(0, 1, 0);
+  let dirty = true;
+  const look = pilotLook(camera, renderer.domElement, () => { dirty = true; });
+  let engineAspect = 1;
+  const resetCamera = (next: View, state: Flight, mounted = false) => {
+    view = next;
+    dirty = true;
+    orbit.enabled = view !== "cockpit";
+    camera.fov = view === "cockpit" ? 72 : view === "chase" ? 54 : 32;
+    camera.near = view === "cockpit" ? 0.025 : state.runway ? 0.22 : 0.055;
+    camera.updateProjectionMatrix();
+    look.enable(!orbit.enabled);
+    if (!orbit.enabled) return;
+    lastHeading = state.heading;
+    const fit = (width: number, height: number) =>
+      Math.max(width / camera.aspect, height) / (2 * Math.tan(camera.fov * Math.PI / 360));
+    orbit.enableDamping = false;
+    orbit.update();
+    orbit.enableDamping = true;
+    orbit.enablePan = !state.runway;
+    orbit.zoomToCursor = !state.runway;
+    orbit.maxPolarAngle = state.runway ? Math.PI * 0.52 : Math.PI;
+    switch (view) {
+      case "side":
+        pivot.set(1.88, 1.35, 0);
+        offset.set(0, 0.025, 1).setLength(fit(10.8, 5.9) + 1);
+        break;
+      case "engine":
+        if (mounted) {
+          pivot.set(-1.43, 1.18, 0);
+          offset.set(-0.25, 0.55, 1).setLength(fit(2.16, 2.24));
+          engineAspect = 2.16 / 2.24;
+        } else {
+          pivot.set(-1.51, 1.17, 0);
+          offset.set(-0.21, 1, 0.53).setLength(fit(1.68, 2.03));
+          engineAspect = 1.68 / 2.03;
+        }
+        break;
+      case "chase":
+        pivot.set(-2, 1.54, 0);
+        offset.set(1, state.height > 50 ? 0.49 : 0.17, 0).setLength(fit(18, 12) + 7);
+        break;
+      case "exterior":
+        pivot.set(1.57, 1.31, 0);
+        offset.set(-0.78, 0.087, 1).setLength(fit(9.9, 6.5) + 1.8);
+        break;
+    }
+    pivot.applyAxisAngle(up, -state.heading);
+    offset.applyAxisAngle(up, -state.heading);
+    orbit.target.copy(pivot);
+    camera.position.copy(pivot).add(offset);
+    orbit.update();
+  };
+  orbit.addEventListener("change", () => { dirty = true; });
+  let inCity = false;
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = mount;
+    if (!w || !h) return;
+    const aspect = w / h;
+    if (orbit.enabled && camera.aspect !== aspect && camera.position.lengthSq() > 1) {
+      const fitAspect = view === "engine" ? engineAspect : 1.8;
+      const scale = Math.min(fitAspect, camera.aspect) / Math.min(fitAspect, aspect);
+      camera.position.sub(orbit.target).multiplyScalar(scale).add(orbit.target);
+    }
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    look.resize();
+    renderer.setDrawingBufferSize(w,h,scenePixelRatio(w,h,window.devicePixelRatio,inCity));
+    dirty = true;
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(mount);
+  resize();
+
+  let previous: number[] = [];
+  let lastInspection: Inspection | undefined;
+  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null) {
+    if (inCity !== s.runway) {
+      inCity = s.runway;
+      resize();
+    }
+    if (inspection !== lastInspection) dirty = true;
+    lastInspection = inspection;
+    if (!s.runway && s.rpm === 0 && !s.ignition) {
+      const parts = [s.propAngle, s.flapAngle, s.aileron, s.elevator, s.rudder, s.throttle, s.mixture, +s.brake];
+      if (!dirty && parts.every((v,i) => Math.abs(v - previous[i]) < 0.0001)) return;
+      previous = parts;
+    }
+    dirty = false;
+    if (s.runway && !field) {
+      car = roadCompanion();
+      field = createCity("plane",car.root,car.update);
+      scene.add(field.world);
+    }
+    const display = engineDisplay(view, inspection);
+    studio.visible = !s.runway && display.showPlane;
+    landing.visible=s.runway;
+    scene.fog = s.runway ? haze : null;
+    if (field) {
+      if (field.world.visible && !s.runway) field.pause();
+      field.world.visible = s.runway;
+      // Keep the aircraft and orbit camera near the origin, even on long flights.
+      field.world.position.set(-s.x, -s.height, -s.z);
+    }
+    const gearDrop = (s.pitch < 0 ? -1.56 : 0.32) * Math.sin(s.pitch) + 1.27 * Math.abs(Math.sin(s.bank));
+    const wheelClearance = Math.max(0, gearDrop - s.height);
+    attitude.position.y = 1.18 + wheelClearance;
+    attitude.rotation.set(-s.bank, 0, -s.pitch, "ZXY");
+    heading.rotation.y = -s.heading;
+    if(!s.runway) {
+      skyLight.color.set("#ebf2ff");
+      skyLight.groundColor.set("#9da9c0");
+      skyLight.intensity=1.08;
+      sun.color.set("#fff6ea");
+      sun.intensity=1.96;
+      sun.position.set(-5,10,4);
+      rim.intensity=1.07;
+      scene.environmentIntensity=.52;
+    }
+    if (view === "cockpit") {
+      craft.plane.updateWorldMatrix(true, false);
+      look.update(craft.plane.matrixWorld);
+    } else if (s.runway) {
+      const yaw = lastHeading - s.heading;
+      camera.position.applyAxisAngle(up, yaw);
+      orbit.target.applyAxisAngle(up, yaw);
+      lastHeading = s.heading;
+      camera.position.y = Math.max(camera.position.y, 0.2 - s.height);
+    }
+    craft.update(s, display, view === "cockpit");
+    if (orbit.enabled) orbit.update();
+    if (field && s.runway) {
+      field.update(s,camera);
+      field.light.illuminate(scene,skyLight,sun);
+      rim.intensity=.38-.24*field.light.lamps.value;
+      landing.intensity=field.light.lamps.value*640;
+    }
+    renderer.render(scene, camera);
+    if (view === "engine" && inspection.labels && labels) projectLabels(labels, camera, s.propAngle, inspection.cutaway);
+  }
+
+  function dispose() {
+    observer.disconnect();
+    field?.dispose();
+    car?.dispose();
+    look.dispose();
+    orbit.dispose();
+    const materials = new Set<T.Material>();
+    scene.traverse((obj) => {
+      if (!(obj instanceof T.Mesh || obj instanceof T.Sprite)) return;
+      if (obj instanceof T.Mesh) obj.geometry.dispose();
+      if (obj instanceof T.InstancedMesh) obj.dispose();
+      materials.add(obj.material);
+    });
+    const textures = new Set<T.Texture>();
+    for (const material of materials) {
+      for (const prop of Object.values(material)) {
+        if (prop instanceof T.Texture) textures.add(prop);
+      }
+      material.dispose();
+    }
+    textures.forEach(texture => texture.dispose());
+    sun.shadow.dispose();
+    environment.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  }
+  const obstructed = (s: Flight) => field?.blocked(s.x,s.z,s.height,2);
+  return { draw, resetCamera, glance: look.glance, dispose, obstructed,
+    get wet(){return field?.light.front.wet.value??0;},
+    get rain(){return field?.light.front.rain.value??0;} };
+}

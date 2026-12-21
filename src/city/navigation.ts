@@ -1,0 +1,154 @@
+import { lanes, laneOffset, turnSign, type Lane } from "./junctions";
+import { soundPier, type Point, type Pose } from "./plan";
+import { ranks, routesFrom } from "./taxi/routes";
+import { railStops } from "./rail/line";
+import { club } from "./harbor/course";
+import { shopParking, returnParking } from "./books/plan";
+import { roadName } from "./streetNames";
+import { parkingAt } from "./architecture/trail";
+import { course, edge, gateway, stops, trailStart } from "./highlands/route";
+import {garageStops,terraceStops} from "./parking/sites";
+import {arrivals} from "./parking/hotels";
+
+type Driver=Pick<Pose,"x"|"z"|"heading">;
+export type Guidance={
+  destination:string; points:Point[]; metres:number;
+  instruction:"Turn left"|"Turn right"|"Continue"|"Arrive"|"Arrived"|"Rejoin road";
+  next:number; street?:string;
+};
+const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
+const onLane=(lane:Lane,d:number)=>({
+  x:lane.from.x+lane.dx*d-lane.dz*laneOffset,
+  z:lane.from.z+lane.dz*d+lane.dx*laneOffset,
+});
+const along=(lane:Lane,p:Point)=>Math.max(0,Math.min(lane.length,
+  (p.x-lane.from.x)*lane.dx+(p.z-lane.from.z)*lane.dz));
+
+// Match position AND bearing, especially while cutting across an intersection.
+// Bias the planned next lane just enough to avoid oscillating during a turn.
+function match(p:Driver,route:Lane[]) {
+  const vx=-Math.cos(p.heading),vz=-Math.sin(p.heading);
+  let score=Infinity,matched=lanes[0];
+  for(const lane of lanes) {
+    const d=along(lane,p);
+    const cost=distance(p,onLane(lane,d))+9*(1-vx*lane.dx-vz*lane.dz)
+      -(lane===route[1] ? 1.5:0);
+    if(cost<score) {score=cost;matched=lane;}
+  }
+  return matched;
+}
+
+function plan(start:Lane,d:number,target:Point,goal:Lane) {
+  // Either side of the destination block works. Never instruct drivers to
+  // make a U-turn mid-block if they overshoot the destination.
+  const opposite=goal.to.exits.find(l=>l.to===goal.from)!;
+  if(start===goal || start===opposite) {
+    if(d<=along(start,target)) return [start];
+  }
+  const route=routesFrom(start,new Set());
+  const options=[route(goal),route(opposite)].filter((path):path is Lane[]=>!!path);
+  function cost(path:Lane[]) {
+    return path.reduce((sum,lane,i)=>sum+(i===path.length-1 ? along(lane,target):lane.length)+
+      (i && turnSign(path[i-1],lane) ? 22:0),0);
+  }
+  return options.sort((a,b)=>cost(a)-cost(b))[0];
+}
+
+export function directions(name:string,stop?:Driver & {name:string}) {
+  const garage=garageStops.find(d=>d.name===name)??terraceStops.find(d=>d.name===name)??arrivals.find(d=>d.name===name);
+  const target=garage && garage.z>=edge ? garage:stops.find(d=>d.name===name);
+  const city=streetDirections(target ? gateway.name:name,target ? gateway:garage??stop);
+  const {state}=city;
+  if(target) state.destination=name;
+  let last:Driver|undefined;
+  function update(p:Driver) {
+    if(last && distance(p,last)<.65 && Math.abs(last.heading-p.heading)<.13) return;
+    last={...p};
+    const uphill=p.z>gateway.z-6 && Math.abs(p.x-gateway.x)<35 || p.z>=edge;
+    if(!uphill && (!target || target.z<edge) || !target && p.z<edge) return city.update(p);
+    const goal=target??gateway;
+    if(target && distance(p,goal)<(goal.name==="Glasshouse" ? 6:12)) {
+      state.instruction="Arrived";
+      state.points=[];
+      state.metres=state.next=0;
+      state.street=undefined;
+      return;
+    }
+    const path=course(uphill ? p.z:gateway.z,goal.z);
+    let length=0;
+    for(let i=1;i<path.length;i++) length+=distance(path[i-1],path[i]);
+    if(!uphill) {
+      city.update(p);
+      state.points.push(...path,goal);
+      state.metres+=Math.round(length);
+      if(state.instruction==="Arrive" || state.instruction==="Arrived") {
+        state.instruction="Continue";
+        state.street=gateway.name;
+      }
+      return;
+    }
+    state.points=[p,...path,goal];
+    const drive=goal.name==="Glasshouse" || goal===garage;
+    const gap=distance(path[path.length-1],goal);
+    state.metres=Math.round(length+gap);
+    state.next=Math.round(length);
+    state.street=drive ? "Glasshouse drive":p.z>=trailStart ? "Cedar Pass":gateway.name;
+    state.instruction=drive && length<180 ? (goal.z>=p.z ? "Turn left":"Turn right"):"Continue";
+    if(length<8) {
+      state.points=[p,goal];
+      state.instruction="Arrive";
+      state.metres=state.next=Math.round(distance(p,goal));
+    }
+  }
+  return {state,update};
+}
+
+function streetDirections(name:string,stop?:Driver & {name:string}) {
+  // Use the drivable airport entrance rather than sending cars down runway 36.
+  const station=stop??[...railStops,club,soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
+  const goal=station ? {...station,lane:match(station,[])}:
+    ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
+  const destination=goal.name;
+  const state:Guidance={destination,points:[],metres:0,instruction:"Continue",next:0};
+  let route:Lane[]=[];
+  function update(p:Driver) {
+    const road=match(p,route);
+    const d=along(road,p);
+    const snapped=onLane(road,d);
+    const gap=distance(snapped,p);
+    state.street=undefined;
+    if(distance(goal,p)<(station ? 3:18)) {
+      state.instruction="Arrived";
+      state.metres=state.next=0;
+      state.points=[];
+      return;
+    }
+    if(road===route[1]) route.shift();
+    if(road!==route[0] || (route.length===1 && d>along(road,goal))) route=plan(road,d,goal,goal.lane);
+    const end=route[route.length-1];
+    state.points=[snapped,...route.slice(1).map(l=>l.from),onLane(end,along(end,goal))];
+    state.instruction="Arrive";
+    let metres=0;
+    for(const [i,lane] of route.entries()) {
+      const next=route[i+1];
+      metres+=(next ? lane.length:along(lane,goal))-(i ? 0:d);
+      if(!next) break;
+      const turn=turnSign(lane,next);
+      if(turn && state.instruction==="Arrive") {
+        state.street=roadName(next);
+        state.next=Math.round(metres);
+        state.instruction=turn>0 ? "Turn right":"Turn left";
+      }
+    }
+    state.metres=Math.round(metres+gap);
+    if(state.instruction==="Arrive") state.next=state.metres;
+    if(gap>12) {
+      state.points.unshift({x:p.x,z:p.z});
+      state.instruction="Rejoin road";
+      state.street=roadName(road);
+      state.next=Math.round(gap);
+    }
+  }
+  return {state,update};
+}
+export const metric=(m:number)=>m>=1000 ? (m/1000).toFixed(1)+" km" : m+" m";

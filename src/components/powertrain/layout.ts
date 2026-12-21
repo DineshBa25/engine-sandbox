@@ -1,6 +1,8 @@
 import type { DrivetrainTelemetry } from "../../engine";
+import { vehicles } from "./vehicles";
 
 export const stoppedTelemetry: DrivetrainTelemetry = {
+  timeScale: 1,
   engineRpm: 0,
   crankAngle: 0,
   throttle: 0,
@@ -17,48 +19,44 @@ export const stoppedTelemetry: DrivetrainTelemetry = {
   gear: 1,
   inGear: true,
   transmission: "D",
+  rollingGear:"D",
   running: false,
   turbo: false,
 };
 
-// Shared packaging dimensions keep the axle, suspension and tire geometry in
-// agreement as the vehicle illustration grows.
+// Shared by the suspension, body stamping, road contact and camera framing.
+const wheelCenterZ = 4;
+const frontAxleX = -6.15;
+const rearAxleX = 11.6;
+
 export const vehicleLayout = {
-  // Wheels sit below the crank/converter axis to give the drivetrain a real
-  // ground-clearance envelope rather than letting the converter sit below tire level.
   wheelCenterY: -1.28,
-  wheelCenterZ: 4.95,
-  tireMajorRadius: 1.42,
+  wheelCenterZ,
   tireSectionHalfWidth: 0.68,
-  frontAxleX: -6.15,
-  // The compact SUV wheelbase keeps the rear glass and tail short instead of
-  // stretching a long wagon body behind the second row.
-  rearAxleX: 8.65,
-  chassisFrameLength: 19.3,
-  chassisFrameCenterX: 1.7,
-  frontUprightZ: 4.25,
-  rearCvJointZ: 4.65,
+  rollingRadius: 2.1,
+  frontAxleX,
+  rearAxleX,
+  chassisFrameLength: rearAxleX - frontAxleX + 7.6,
+  chassisFrameCenterX: (frontAxleX + rearAxleX) / 2 + 0.7,
+  frontUprightZ: wheelCenterZ - 0.7,
+  rearCvJointZ: wheelCenterZ - 0.3,
   turboCenterZ: 2.45,
   collectorZ: 2.34,
   exhaustTunnelZ: 2.78,
 };
 
-// Exterior packaging is kept separate from the mechanical layout so the SUV
-// can be proportioned without moving the educational drivetrain cutaway.
-export const suvBodyLayout = {
-  // The prior shell was much narrower than the wheel track, forcing fake
-  // torus flares. A wider body lets real stamped wheel openings do the work.
-  shellSideZ: 5.05,
-  // The cabin is notably narrower than the fender line, giving the body a
-  // pronounced off-road SUV shoulder rather than a vertical slab side.
-  greenhouseSideZ: 3.65,
-  bodyWidth: 10.1,
-  bodyFloorY: -1.7,
-  rockerY: -1.48,
-  beltlineY: 2.48,
-  hoodY: 2.24,
-  greenhouseBaseY: 2.7,
-  greenhouseTopY: 5.72,
-  // Generous jounce clearance keeps the tall tires clear of the side sheet.
-  wheelArchRadius: vehicleLayout.tireMajorRadius + vehicleLayout.tireSectionHalfWidth + 0.52,
+export const tireRadiusMetres = vehicles.sierra.radius;
+export const unitsPerMetre = vehicleLayout.rollingRadius / tireRadiusMetres;
+const integraRadius = vehicles.integra.radius * unitsPerMetre;
+const axle = vehicles.integra.wheelbase * unitsPerMetre / 2;
+export const integraLayout = {
+  frontAxleX: -axle, rearAxleX: axle,
+  wheelCenterY: vehicleLayout.wheelCenterY - vehicleLayout.rollingRadius + integraRadius,
+  wheelCenterZ: .779 * unitsPerMetre,
+  rollingRadius: integraRadius,
+  chassisFrameCenterX: 0,
+};
+export type RoadLayout = typeof integraLayout & {
+  dimensions?: {length:number; width:number; height:number};
+  rearTrackHalf?:number;
 };

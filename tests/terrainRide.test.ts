@@ -1,0 +1,126 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import {center,groundAt,trailStart,summit} from "../src/city/highlands/route";
+import {chassisFor} from "../src/components/powertrain/dynamics";
+import {terrainRide} from "../src/components/powertrain/terrainRide";
+import {suspension} from "../src/components/powertrain/suspension";
+import {createTestCar} from "../src/components/powertrain/testCar";
+import {pickupDriveline} from "../src/components/powertrain/pickup/driveline";
+import {roadMotion} from "../src/components/powertrain/roadMotion";
+import {vehicleLayout,stoppedTelemetry,unitsPerMetre as scale} from "../src/components/powertrain/layout";
+import {fleetPowertrain} from "../src/components/powertrain/fleetPowertrain";
+
+function pickup(assembly:T.Group) {
+  const paint=new T.MeshStandardMaterial();
+  const {wheels}=pickupDriveline(assembly,new T.Group(),
+    {metal:paint,darkMetal:paint,statorMetal:paint,headMaterial:paint},
+    {revealWhenOpen:[],hideWhenOpen:[]},()=>{},()=>{},roadMotion(3.804,4/scale,false));
+  return {hubs:wheels.map(w=>w.parent!),layout:vehicleLayout};
+}
+
+test("Cedar Pass has sustained descents, steep climbs, articulating ruts and a level crossing",()=>{
+  let climb=0,descent=0,banked=0,twisted=0;
+  for(let z=trailStart;z<summit;z++) {
+    const across=(v:number)=>groundAt(center(v)+.87,v)-groundAt(center(v)-.87,v);
+    const slope=groundAt(center(z+1),z+1)-groundAt(center(z),z);
+    if(slope>.18) climb++;
+    if(slope<-.12) descent++;
+    if(Math.abs(across(z))>.13) banked++;
+    if(Math.abs(across(z+1.4)-across(z-1.4))>.18) twisted++;
+    if(Math.abs(z-5280)<17) assert.ok(Math.abs(across(z))+Math.abs(slope)<.001);
+  }
+  assert.ok(climb>420 && descent>230 && banked>100 && twisted>75);
+});
+
+for(const kind of ["bronco","sierra"] as const) test(kind+" springs and tires follow all four contact patches, settle and reset",()=>{
+  const assembly=new T.Group();
+  const {hubs,layout}=kind==="sierra" ? pickup(assembly):(()=>{
+    const {root,layout}=createTestCar(kind,"");
+    assembly.add(root);
+    return {layout,hubs:root.children.filter(c=>c.name==="wheel")};
+  })();
+  const car=chassisFor(kind),apply=suspension(assembly,hubs,layout,car);
+  const springs=assembly.children.filter(c=>c.name==="Coilover");
+  assert.equal(springs.length,4);
+  const sample=terrainRide(layout,car);
+  const rotation=new T.Quaternion(),hub=new T.Vector3();
+  const distance=hubs[0].getWorldPosition(new T.Vector3()).distanceTo(hubs[1].getWorldPosition(new T.Vector3()));
+  const at=(z:number,reset=false)=>{
+    const x=center(z),yaw=Math.atan2(2,center(z-1)-center(z+1));
+    const state=sample(x,z,yaw,1/60,reset);
+    const travel=apply({pitch:.01,roll:.02,heave:0},state.lifts);
+    for(const [i,corner] of (["fr","fl","rr","rl"] as const).entries()) {
+      const strut=springs[i],rod=strut.children[0],sleeve=strut.children[1],spring=strut.getObjectByName("Spring")!;
+      const eye=spring.position.y+spring.scale.y;
+      assert.ok(Math.abs(travel[corner]-(Math.hypot(.371,.038)-eye))<1e-6);
+      assert.ok(sleeve.scale.y*.213<eye && rod.position.y-.108*rod.scale.y<sleeve.scale.y*.213);
+      assert.ok(Math.abs(rod.position.y+.108*rod.scale.y-eye)<1e-6);
+    }
+    rotation.setFromEuler(new T.Euler(state.bank,0,state.pitch,"ZXY"));
+    for(const wheel of hubs) {
+      wheel.getWorldPosition(hub);
+      hub.y-=layout.wheelCenterY;
+      hub.divideScalar(scale).applyQuaternion(rotation).applyAxisAngle(assembly.up,yaw);
+      const error=state.height+hub.y-groundAt(x+hub.x,z+hub.z);
+      assert.ok(Math.abs(error)<.025,"contact error "+error+" at "+z);
+    }
+    if(kind==="sierra") {
+      const gap=hubs[0].getWorldPosition(hub).distanceTo(hubs[1].getWorldPosition(new T.Vector3()));
+      assert.ok(Math.abs(gap-distance)<1e-6);
+    }
+    return state;
+  };
+  const lengths=springs.map(()=>[] as number[]);
+  // The first obstacle must articulate at walking pace, not just vibrate
+  // when driving fast or at the far end of the trail.
+  const entry=springs.map(()=>[] as number[]);
+  for(let i=0;i<840;i++) {
+    at(trailStart+5+i/30,i===0);
+    springs.forEach((s,j)=>entry[j].push(s.getObjectByName("Spring")!.scale.y));
+  }
+  for(const samples of entry) assert.ok(Math.max(...samples)-Math.min(...samples)>.22);
+  for(let i=0;i<1100;i++) {
+    at(5507+i*.1,i===0);
+    springs.forEach((s,j)=>lengths[j].push(s.getObjectByName("Spring")!.scale.y));
+  }
+  for(const samples of lengths) {
+    assert.ok(Math.min(...samples)>.016);
+    assert.ok(Math.max(...samples)-Math.min(...samples)>.16);
+  }
+  for(let i=0;i<160;i++) at(5617);
+  const rest=at(5617).height;
+  assert.ok(Math.abs(rest-at(5617,true).height)<1e-4);
+  const flat=sample(0,0,0,0,true);
+  assert.ok([flat.height,flat.bank,flat.pitch,...Object.values(flat.lifts)].every(v=>v===0));
+});
+
+test("cutaway half shafts and wishbones follow the hubs as the car crosses ruts",()=>{
+  for(const kind of ["bronco","camry"] as const) {
+    const {root,layout}=createTestCar(kind,"");
+    const assembly=new T.Group();
+    assembly.add(root);
+    const hubs=root.children.filter(c=>c.name==="wheel");
+    const engine=fleetPowertrain(kind,root,layout,()=>{});
+    const move=suspension(assembly,hubs,layout,chassisFor(kind));
+    const shafts:T.Object3D[]=[],arms:T.Object3D[]=[];
+    root.traverse(o=>{
+      if(o.name==="Half shaft") shafts.push(o);
+      if(o.name==="Control arm") arms.push(o);
+    });
+    assert.equal(shafts.length,2);
+    assert.equal(arms.length,8);
+    for(const d of [-.12,0,.12]) {
+      move({pitch:.031,roll:-.04,heave:0},{fl:d,fr:-d,rl:-d,rr:d});
+      engine(stoppedTelemetry,1/60,3,true);
+      const ends=[...arms,...shafts].map(link=>link.localToWorld(new T.Vector3(0,.5,0)));
+      for(const hub of hubs) {
+        const centre=hub.getWorldPosition(new T.Vector3());
+        if((hub.position.x<0)===chassisFor(kind).frontDrive)
+          assert.ok(ends.some(v=>v.distanceTo(centre)<1e-5));
+        centre.addScaledVector(new T.Vector3(0,-.04,-Math.sign(hub.position.z)*.12),scale);
+        assert.equal(ends.filter(v=>v.distanceTo(centre)<1e-5).length,2);
+      }
+    }
+  }
+});

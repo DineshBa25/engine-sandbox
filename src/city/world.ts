@@ -1,0 +1,299 @@
+import {interiors} from "./inside/render";
+import * as T from "three";
+import { createAirfield } from "../aircraft/airfield";
+import { scenery } from "./scenery";
+import { groundAt } from "./highlands/route";
+import { parking } from "./parking";
+import { enclosed, siteAt } from "./parking/sites";
+import { terrain } from "./highlands/terrain";
+import { wilderness } from "./highlands/trail";
+import { estates } from "./highlands/heights";
+import { glasshouse } from "./highlands/glasshouse";
+import { districts } from "./districts";
+import { streetNetwork } from "./streets";
+import { waterfront } from "./waterfront";
+import { connect, positions, lastSeen, type Vehicle } from "./traffic";
+import { airport } from "./aviation/apron";
+import { airTraffic } from "./aviation/traffic";
+import { linerTraffic } from "./aviation/liner";
+import type { Jet } from "../aircraft/jet/flight";
+import { circuit, radar, type Miss,byScope } from "./aviation/pattern";
+import type { Pose } from "./plan";
+import { cityTraffic, touchesCar, type Motorist } from "./mobility";
+import type { Rider } from "./cycling/dispatch";
+import { fleet } from "./fleet";
+import { busBody } from "./fleet/specs";
+import { loadRoadCars } from "./fleet/load";
+import { sidewalks } from "./sidewalks";
+import { streetAudio } from "./ambience";
+import { bays } from "./taxi/routes";
+import { taxiStands } from "./taxi/stands";
+import { dashboard } from "./taxi/dashboard";
+import { matchday } from "./ballpark/matchday";
+import { glassLift } from "./crown/tower";
+import { inventory, touchesDisplay } from "./motors/lot";
+import { validToss, type Toss } from "./park/fetch";
+import { lighting } from "./lighting";
+import { timeOfDay } from "./timeOfDay";
+import type { RoadFrame } from "./roadFrame";
+import type { Locals } from "./conversation";
+import { rainfall } from "./weather/rain";
+import { reflections } from "./weather/reflections";
+import { tireSpray } from "./weather/spray";
+import type { WeatherFront, SurfaceState } from "./weather/conditions";
+import type { Service } from "./coffee";
+import { viaduct } from "./rail/viaduct";
+import { riverTrain } from "./rail/train";
+import { liveLoop, nearestBus } from "./bus/line";
+import { motorPool } from "./bus/render";
+import { shelters } from "./bus/shelters";
+import { passage, hitsTrain, timetable } from "./rail/line";
+import { hitsFerry } from "./ferry/line";
+import { board, clearAt, destination } from "./roadside/dispatch";
+import { equipment } from "./roadside/equipment";
+import { encore, tracks as songs, validCue, setAt, type Cue } from "./festival/show";
+
+// A drivetrain change remounts the renderer. Carry only the small simulation
+// packet across that hand-off, never the old scene or its GPU buffers.
+export type CitySnapshot={
+  seconds:number; data:Float32Array; surface:SurfaceState; people:Float32Array; service:Float32Array;
+  penalties:ReturnType<typeof matchday>["decisions"];
+  lift:ReturnType<typeof glassLift>["run"];
+  toss?:Toss;
+  cue?:Cue;
+  misses?:(Miss|null)[];
+};
+let handoff:CitySnapshot|undefined;
+
+type RoadEvents={
+  jet?:Jet;
+  putting?:import("./hotels/putting/round").Round["sound"];
+  mirrors?:boolean;
+  walker?:Pose; capture?:()=>RoadFrame; chat?:Locals;
+  firstPerson?:Rider;
+  lights?:Pick<RoadFrame,"kind"|"brake"|"velocity">;
+  order?:Service; speaker?:number; radio?:boolean;
+};
+
+export function createCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront)=>void) {
+  const resume=vehicle==="truck" ? handoff:undefined;
+  const light=lighting();
+  const { world:outside, sky } = createAirfield(light);
+  const world=new T.Group();
+  world.add(outside);
+  const city = scenery(outside,light.lamps,light.front);
+  const rooms=interiors(world,city.cut);
+  const shower=rainfall(outside,light.front);
+  const glints=reflections(city);
+  const spray=tireSpray(outside,light.front);
+  const signals = streetNetwork(city);
+  const labels = districts(city);
+  taxiStands(city);
+  viaduct(city);
+  const shuttle=riverTrain(city);
+  let rail=passage(0);
+  const flow = cityTraffic(city.parking,true);
+  const buses=motorPool(city,flow.buses);
+  shelters(city);
+  const sceneKit=equipment(outside);
+  const life = sidewalks(city,flow.pedestrians,flow.service);
+  const stadium=matchday(outside,resume?.penalties);
+  const lift=glassLift(outside);
+  const ferryPosition={x:0,z:0};
+  const audio=vehicle==="truck" ? streetAudio():undefined;
+  let hornUntil=-1;
+  const harbor=waterfront(city);
+  const scan=airport(city);
+  const flights=circuit();
+  const fly=airTraffic(city);
+  const ridge=terrain(city);
+  const trail=wilderness(city);
+  const mansions=estates(city);
+  const house=glasshouse(city);
+  const garages=parking(city,world,stadium.scoreboard);
+  city.finish();
+  const instruments=vehicle==="truck" ? dashboard(outside):undefined;
+  const drawCars = fleet(world,[...city.parking,...bays.map(r=>({...r,cab:true})),...inventory,...garages.terraceCars],light.lamps,city.shade,city.view);
+  const cancelLoading=loadRoadCars(drawCars.register);
+  const nearby: Motorist[]=[];
+  let seconds=resume?.seconds??0;
+  let toss=resume?.toss;
+  let cue=resume?.cue;
+  let broadcast=setAt(seconds,cue);
+  let previous=0;
+  let lastDriver: Pose | undefined;
+  if(resume) {
+    handoff=undefined;
+    flow.restore(resume.data);
+    flow.pedestrians.restore(resume.people);
+    flow.service.restore(resume.service);
+    light.front.restore(resume.surface);
+    lift.set(resume.lift);
+    flights.restore(resume.misses);
+  }
+
+  const remote = new T.Group();
+  remote.add(companion);
+  outside.add(remote);
+  const traffic = connect(vehicle);
+  const tracks=flights.tracks.slice();
+  const liners=vehicle==="truck" ? linerTraffic(outside,tracks):undefined;
+  const facing=new T.Vector3();
+  const peer = vehicle === "plane" ? "truck" : "plane";
+  function snapshot():CitySnapshot {
+    return {seconds,data:flow.snapshot(),surface:light.front.snapshot(),people:flow.pedestrians.snapshot(),
+      penalties:stadium.decisions,lift:lift.run,toss,service:flow.service.snapshot(),cue,misses:flights.snapshot()};
+  }
+  function dispose() {
+    rooms.clear();
+    if(liveLoop.buses===flow.buses) liveLoop.buses=[];
+    cancelLoading();
+    if(vehicle==="truck") handoff=snapshot();
+    audio?.dispose();
+    traffic.dispose();
+    city.shade.texture.dispose();
+  }
+  function update(vehiclePose: Pose, camera: T.Camera, events:RoadEvents={}) {
+    const {walker,capture,chat,lights,order,speaker,radio}=events;
+    const p=walker??vehiclePose;
+    // Mirrors have their own cameras, and the walking camera is posed later.
+    city.view.prepare(events.mirrors || walker ? undefined : camera);
+    traffic.publish(vehiclePose,snapshot,capture,events.jet);
+    const now=performance.now()/1000;
+    // Bound catch-up after a slow frame. Five back-to-back city steps could
+    // otherwise keep the next frame late long after a loading stall.
+    let dt=previous ? Math.min(.1,now-previous) : 0;
+    const road=traffic.road;
+    const frame=traffic.takeFrame();
+    if (frame && flow.restore(frame.data)) {
+      seconds=frame.seconds;
+      if(frame.people) flow.pedestrians.restore(frame.people);
+      if(frame.service) flow.service.restore(frame.service);
+      flights.restore(frame.misses);
+      if(frame.surface) light.front.restore(frame.surface);
+      if(!frame.toss || validToss(frame.toss)) toss=frame.toss;
+      if(!frame.cue || validCue(frame.cue,seconds)) cue=frame.cue;
+      if(!frame.lift || (Number.isFinite(frame.lift.started) && typeof frame.lift.down==="boolean")) lift.set(frame.lift);
+    }
+    const driver=positions.truck;
+    const garage=siteAt(p.x,p.z);
+    // Simulation and radio keep running, but don't submit the entire city
+    // to the camera and shadow passes from inside a windowless basement.
+    outside.visible=vehicle!=="truck" || !enclosed(garage,p);
+    outside.matrixWorldAutoUpdate=outside.visible;
+    const covered=garage ? T.MathUtils.smoothstep(garage.base-p.height,.08,2.55):0;
+    light.step(timeOfDay(),dt,seconds+dt,p.height,covered);
+    syncCar?.(road,dt,light.front);
+    previous=now;
+    if (!lastDriver || Math.hypot(lastDriver.x-driver.x,lastDriver.z-driver.z)>9) flow.clearSpawn(driver);
+    lastDriver=driver;
+    const pedestrian=walker?.height===0 ? walker : road?.walker && road.walker.height<1 ? road.walker:undefined;
+    while (dt>0) {
+      const tick=Math.min(dt,.05);
+      seconds+=tick;
+      flow.step(tick,seconds,driver,pedestrian,light.front);
+      dt-=tick;
+    }
+    nearby.length=0;
+    let alarm=0;
+    for (const car of flow.cars) {
+      if (car.duty==="responding") alarm=Math.max(alarm,Math.max(0,1-Math.hypot(car.x-p.x,car.z-p.z,p.height)/62)**2);
+      if (Math.abs(car.x-p.x)<16 && Math.abs(car.z-p.z)<16) nearby.push(car);
+    }
+    signals(seconds,flow.pedestrians);
+    timetable.seconds=seconds;
+    rail=passage(seconds);
+    shuttle.update(rail);
+    scan(seconds);
+    flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);
+    fly(flights.tracks,seconds);
+    for(const t of flights.tracks)tracks[t.id]=t;
+    radar.tracks=tracks;
+    liveLoop.buses=flow.buses;
+    buses(p,seconds);
+    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor);
+    glints(p,seconds,flow.cars,driver,lights??road,flow.pedestrians.held);
+    spray(p,flow.cars,driver,lights??road);
+    broadcast=setAt(seconds,cue);
+    const ferry=harbor(seconds,broadcast);
+    ferryPosition.x=ferry.x;
+    ferryPosition.z=ferry.z;
+    lift.update(seconds);
+    const call=flow.service.call;
+    board.current=call && destination(call);
+    sceneKit(call,p,seconds);
+    const row=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
+    drawCars(flow.cars,p,seconds,flow.trip,call && call.work<clearAt ? call.site.id:undefined,flow.service.seated,row,outside.visible);
+    instruments?.(flow.trip,seconds);
+    if(outside.visible){
+      city.detail(p.x,p.z,p.height);
+      ridge(p.z);
+      trail(p.z);
+      labels(p.x,p.z,p.height,seconds);
+    }
+    mansions.visible=Math.abs(p.z-1800)<1410;
+    house.update(p,seconds,!!walker);
+    if(outside.visible && !walker && house.room.visible)house.view.prepare(events.mirrors ? undefined:camera);
+    const live=traffic.jet;
+    const jet=liners?.(p,seconds,light.lamps.value,live,!!walker && byScope(walker));
+    const other = positions[peer];
+    remote.visible = !live && Math.hypot(p.x-other.x,p.z-other.z,p.height-other.height)<1500;
+    remote.position.set(other.x,other.height,other.z);
+    remote.rotation.set(-other.bank,-other.heading,-other.pitch,"YZX");
+    sky.position.copy(camera.position).sub(world.position).divideScalar(world.scale.x);
+    const match=stadium.update(p,seconds,frame?.penalties);
+    const encounter=life.update(p,seconds,driver,!!walker,{horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
+      riders:flow.riders,firstPerson:events.firstPerson,
+      order:order??road?.order,speaker:speaker??road?.speaker,broadcast,aircraft:tracks,buses:flow.buses});
+    const walkSignal=walker?.height===0 ? flow.pedestrians.cue(walker,seconds):undefined;
+    camera.getWorldDirection(facing);
+    audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
+      rain:light.front.rain.value*(rooms.indoor ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
+      piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
+      spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,
+      sizzle:garages.sizzle,hydrophone:garages.hydrophone,meridian:house.meridian,putting:events.putting});
+    return walker ? garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
+      undefined:house.prompt(walker)??encounter):encounter;
+  }
+  function blocked(x:number,z:number,height=0,radius=1.2) {
+    const deck=garages.blocked(x,z,height,radius);
+    if(deck!==undefined)return deck;
+    return height<groundAt(x,z)-.01 || house.gateBlocked(x,z,height,radius) || house.applianceBlocked(x,z,height,radius) ||
+      city.solids.blocked(x,z,height,radius) || touchesDisplay(x,z,height,radius) ||
+      hitsTrain(x,z,height,radius,rail) || hitsFerry(x,z,height,radius,seconds) ||
+      (height<busBody.height && (nearby.some(car=>touchesCar(car,x,z,radius,height)) ||
+        (height<1.6 && life.blocked(x,z,radius)) ||
+        bays.some(r=>r!==flow.trip?.from && r!==flow.trip?.to && touchesCar(r,x,z,radius,height))));
+  }
+  function pause() {
+    audio?.current?.quiet();
+    traffic.pause();
+    previous=0;
+    nearby.length=0;
+  }
+  const cafes=city.storefronts.filter(shop=>shop.kind===0);
+  function honk() {
+    if (seconds<hornUntil-.4) return;
+    audio?.current?.honk();
+    hornUntil=seconds+1;
+  }
+  function greetDog(id:number) { life.greetDog(id,seconds); audio?.current?.woof(); }
+  function serve() { audio?.current?.serve(); }
+  function bell() { audio?.current?.bell(); }
+  function ding() { audio?.current?.ding(); }
+  function throwBall(next:Toss) { toss=next; audio?.current?.woof(); }
+  function requestSong() {
+    cue=encore(seconds,cue);
+    return songs[cue.track].title;
+  }
+  const surroundings={cars:nearby,people:life.near,dogs:life.dogs};
+  function prepareWalkView(camera:T.Camera,launch?:import("./highlands/landing/cruise").Cruise,gondola?:import("./highlands/tram/ride").Gondola,balloon?:import("./highlands/balloons/ride").BalloonTrip) {
+    if(house.root.visible)house.moveBoat(seconds,launch);
+    if(house.root.visible)house.liftCar(gondola?.elapsed);
+    if(balloon)house.flyBalloon(balloon.elapsed);
+    if(outside.visible && house.room.visible)house.view.prepare(camera);
+  }
+  return { world, rooms, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
+    deckBlocked:life.blocked,crossing:flow.pedestrians.cue,ding,bell,throwBall,aircraft:tracks,get toss(){return toss;},
+    encore:requestSong,get broadcast(){return broadcast;},get seconds() {return seconds;} };
+}

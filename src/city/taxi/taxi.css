@@ -1,0 +1,75 @@
+.street-actions .taxi-call, .cab-sheet, .cab-meter {
+  --cab: #ffca52;
+  background: #101c24f7;
+  color: #f2f6ff;
+  border: 1px solid #fff3;
+}
+.powertrain-viewport .street-actions .taxi-call {
+  background: var(--cab);
+  color: #17202a;
+  font-weight: 700;
+}
+.taxi-call kbd { border-color: #17202a55; }
+.cab-sheet, .cab-meter {
+  position:absolute;
+  z-index:5;
+  right:var(--edge);
+  padding:16px;
+  border-radius:14px;
+  box-shadow:0 10px 34px #0b16284d;
+  width:min(365px,100% - 2 * var(--edge));
+  font:500 14px/1.35 sans-serif;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.cab-sheet { top:50%; transform:translateY(-50%); max-height:calc(100% - 44px); }
+.cab-sheet header, .cab-meter header, .cab-meter footer {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.cab-sheet header { padding-bottom:12px; }
+.cab-sheet b, .cab-meter b {
+  display:block;
+  color:var(--cab);
+  font:600 11px/1.8 var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+}
+.cab-sheet b:before, .cab-meter b:before {
+  content:"";
+  display:inline-block;
+  width:24px;
+  height:8px;
+  margin-right:8px;
+  background:conic-gradient(var(--cab) 25%,transparent 0 50%,var(--cab) 0 75%,transparent 0) 0/8px 8px;
+}
+.cab-sheet strong,.cab-meter strong { font-size:18px; }
+.powertrain-viewport .cab-sheet .cab-stop {
+  display:grid;
+  grid-template-columns:1fr auto 60px;
+  width:100%;
+  height:45px;
+  padding:0 5px;
+  text-align:left;
+  font-weight:600;
+  border:0;
+  border-radius:0;
+  border-top:1px solid #ffffff20;
+  background:none;
+}
+.powertrain-viewport .cab-sheet .cab-stop:hover { background:#ffffff10; }
+.cab-sheet small,.cab-meter small { display:block; color:#b2c5d2; font:500 12px var(--mono); text-align:right; }
+.cab-sheet em,.cab-meter em { display:block; color:var(--cab); font:600 14px var(--mono); text-align:right; }
+.cab-meter { bottom:32px; left:50%; transform:translateX(-50%); max-height:calc(100% - 64px); width:min(420px,100% - 2 * var(--edge)); }
+.cab-meter progress { display:block; width:100%; height:6px; accent-color:var(--cab); margin:12px 0; }
+.cab-meter footer span { color:#d2dce3; font-size:13px; }
+.cab-questions { display:grid; gap:4px; margin-bottom:8px; }
+.cab-questions button { justify-content:flex-start; color:#ffe6ae; }
+.cab-meter .step-out { width:100%; margin-top:10px; background:var(--cab); color:#17202a; }
+@media(max-width:760px) { .cab-meter { bottom:70px; } }
+@media(max-height:530px) {
+  .cab-meter { bottom:10px; padding:10px; max-height:calc(100% - 20px); }
+  .powertrain-viewport .cab-questions button { height:32px; }
+}

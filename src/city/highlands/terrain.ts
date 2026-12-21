@@ -1,0 +1,174 @@
+import * as T from "three";
+import { canvasMap } from "../../aircraft/geometry";
+import {bands,edge,ledge,ridgeEnd,rowAt,stride,tracks,trailHalfWidth,trailStart} from "./route";
+import type {City} from "../scenery";
+import {villa,lane,run} from "../parking/sites";
+
+function material() {
+  // One repeating atlas: asphalt, rutted earth, gravel and forest floor.
+  const map=canvasMap(1024,1024,c=>{
+    let seed=844;
+    const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+    for(const [i,color] of ["#505760","#a88663","#958970","#919673"].entries()) {
+      const x=i*256;
+      c.fillStyle=color;
+      c.fillRect(x,0,256,1024);
+      if(i===1) for(const t of [91,150]) {
+        for(let j=0;j<1024;j++) {
+          const rut=x+t+6*Math.sin(j*Math.PI/256);
+          c.fillStyle="#62452873";
+          c.fillRect(rut,j,13,1);
+          c.fillStyle="#e6cf9a77";
+          c.fillRect(rut+1,j,2,1);
+          if(j%8<3) {
+            c.fillStyle="#53341844";
+            c.fillRect(rut+2,j,10,1);
+          }
+        }
+      }
+      for(let j=0;j<17800;j++) {
+        c.fillStyle=j%3 ? "#24170519":"#fff1ce33";
+        c.fillRect(x+rand()*252,rand()*1024,rand()*(i ? 4:1.5),rand()*5);
+      }
+    }
+    c.fillStyle="#f6edce";
+    for(const x of [12,241]) c.fillRect(x,0,3,1024);
+    c.fillStyle="#ffbc48";
+    for(const x of [124,130]) c.fillRect(x,0,2.5,1024);
+  });
+  map.wrapT=T.RepeatWrapping;
+  map.anisotropy=4;
+  const mat=new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide});
+  mat.onBeforeCompile=shader=>{
+    // Preserve the survey triangles, but map a repeating grass texture
+    // across the huge slopes instead of stretching one strip over 400 m.
+    shader.vertexShader="varying vec2 surface;\n"+shader.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\nsurface=position.xz+vec2(position.y*.31,0.);");
+    shader.fragmentShader="varying vec2 surface;\n"+shader.fragmentShader.replace("#include <map_fragment>",`
+      vec2 texel=vMapUv;
+      if(texel.x>.75){
+        vec2 field=surface/vec2(12.,37.);
+        texel=vec2(.757+.235*fract(field.x),field.y);
+        vec3 soil=textureGrad(map,texel,dFdx(field)*vec2(.235,1.),dFdy(field)*vec2(.235,1.)).rgb;
+        float patches=sin(field.x*.66+1.43*sin(field.y*1.77))+.74*sin(field.y*4.64+sin(field.x*1.4));
+        diffuseColor.rgb*=mix(soil*1.55,vec3(.345,.397,.224),.39+.136*patches);
+      }else{
+        #include <map_fragment>
+      }`);
+  };
+  return mat;
+}
+const terrainColors=["#789362","#728e63","#74915e","#92986b","#9a975e"];
+// Negative indices refer to the road edges, nonnegative ones to
+// the banks sampled by groundAt.
+const left=-1,right=-2,trackLeft=-3,trackRight=-4;
+export function terrain(city:City) {
+  const mat=material(),roadTiles:T.Mesh[]=[];
+  const horizon=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  for(let z0=edge;z0<ridgeEnd;z0+=300) {
+    const z1=Math.min(z0+300,ridgeEnd);
+    for(const far of [false,true]) {
+      const points:number[]=[],rgb:number[]=[],uv:number[]=[],faces:number[]=[];
+      const color=new T.Color();
+      for(let z=z0;z<z1;) {
+        const next=Math.min(z1,z+(far ? 20:stride(z)));
+        const a=rowAt(z),b=rowAt(next);
+        function strip(i:number,j:number,tile:number,tint:string,side:number) {
+          const k=points.length/3;
+          const cut=!far && z>=villa.z-lane && z<villa.z+lane && side===1 && i>=0;
+          if(cut && a.x+a.w+bands[i]>=villa.x && a.x+a.w+bands[j]<=villa.x+run)return;
+          for(const row of [a,b]) {
+            const {x,y,w,z:along,heights}=row;
+            for(const idx of [i,j]) {
+              const road=idx<0;
+              const d=road ? 0:bands[idx];
+              const width=idx===trackLeft || idx===trackRight ? trailHalfWidth:w;
+              let offset=road ? (idx===left || idx===trackLeft ? -width:width):side*w+d;
+              if(cut && idx===i && x+offset>=villa.x && x+offset<villa.x+run)offset=villa.x+run-x;
+              const h=road ? y:heights[idx];
+              const u=tile===3 ? .77+Math.min(.21,Math.abs((road ? offset:d)%31)/162) :
+                (tile*256+(idx===i ? 6:250))/1024;
+              points.push(x+offset,h,along);
+              rgb.push(...color.set(tint).toArray());
+              uv.push(u,along/(tile===1 ? 24:40));
+            }
+          }
+          faces.push(k,k+2,k+3,k,k+3,k+1);
+        }
+        const dirt=z>=trailStart;
+        // Road deck spans the creek independently from the banks below.
+        if(z>=6234) strip(left,right,3,"#819a62",1);
+        else if(dirt && !far) {
+          // The ruts have a fixed vehicle track even when the road widens
+          // into a turnout. Fill the extra ground with unmarked gravel.
+          if(a.track && b.track) {
+            const count=tracks.length,k=points.length/3;
+            for(const row of [a,b]) for(let i=0;i<count;i++) {
+              const u=tracks[i],height=row.track![i];
+              const stone=ledge(u,row.z);
+              const shade=T.MathUtils.clamp(.933+(height-row.y)*1.84,.416,1.18);
+              points.push(row.x+u,height,row.z);
+              rgb.push(shade*(1-stone*.54),shade*(1-stone*.314),shade*(1+stone*.41));
+              uv.push((384+122*u/trailHalfWidth)/1024,row.z/24);
+            }
+            for(let j=k;j<k+count-1;j++) faces.push(j,j+count,j+count+1,j,j+count+1,j+1);
+          } else strip(trackLeft,trackRight,1,"#ffffff",1);
+          if(a.w>trailHalfWidth || b.w>trailHalfWidth) {
+            strip(left,trackLeft,2,"#ffeece",1);
+            strip(trackRight,right,2,"#ffeece",1);
+          }
+        } else strip(left,right,dirt ? 1:0,far ? dirt ? "#b19475":"#555f65":"#ffffff",1);
+        for(const sign of [-1,1]) {
+          const mid=(bands.length-1)/2;
+          for(let i=0;i<mid;) {
+            const j=far ? Math.min(mid,i+3):i+1;
+            const d=bands[mid+j],idx=mid+sign*i;
+            const color=d>400 ? "#7d877b":d>80 ? terrainColors[(i+(sign+1)+Math.floor(z/140))%5]:
+              d<4 ? "#e2d8c7":d<10 ? "#aaac77":"#819a62";
+            const other=mid+sign*j;
+            strip(Math.min(idx,other),Math.max(idx,other),i===0 ? 2:3,color,sign);
+            i=j;
+          }
+        }
+        z=next;
+      }
+      const g=new T.BufferGeometry();
+      g.setAttribute("position",new T.Float32BufferAttribute(points,3));
+      g.setAttribute("color",new T.Float32BufferAttribute(rgb,3));
+      if(!far) g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      g.setIndex(faces);
+      g.computeVertexNormals();
+      // The ridge survey uses separate vertices for each surface strip.
+      // Average only grass normals across those seams, not the road edge.
+      if(!far && z0<2450){
+        const normals=g.getAttribute("normal"),normal=new T.Vector3();
+        const totals=new Map<string,T.Vector3>();
+        const ids=new Map<number,string>();
+        for(let i=0;i<uv.length/2;i++){
+          if(uv[i*2]<.75)continue;
+          const id=points[i*3]+":"+points[i*3+2];
+          ids.set(i,id);
+          const sum=totals.get(id)??new T.Vector3();
+          totals.set(id,sum.add(normal.fromBufferAttribute(normals,i)));
+        }
+        for(const [i,id] of ids){
+          normal.copy(totals.get(id)!).normalize();
+          normals.setXYZ(i,normal.x,normal.y,normal.z);
+        }
+      }
+      const tile=new T.Mesh(g,far ? horizon:mat);
+      tile.name=far ? "Ridge skyline":"Ridge Highway / Cedar Pass";
+      tile.receiveShadow=!far;
+      tile.userData.middle=(z0+z1)/2;
+      tile.userData.far=far;
+      roadTiles.push(tile);
+      city.world.add(tile);
+    }
+  }
+  return (z:number)=>{
+    for(const tile of roadTiles) {
+      const gap=Math.abs(z-tile.userData.middle);
+      tile.visible=gap<4200 && tile.userData.far===(gap>630);
+    }
+  };
+}

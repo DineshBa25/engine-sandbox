@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { vehicleLayout } from "./layout";
 
 export function cylinder(
   radius: number,
@@ -148,103 +147,6 @@ export function createClutchPack(
     pack.add(plate);
   }
   return pack;
-}
-
-export function createRoadWheel(
-  side: number,
-  tireMaterial: THREE.Material,
-  rimMaterial: THREE.Material,
-  brakeMaterial: THREE.Material,
-  hubMaterial: THREE.Material,
-  caliperMaterial: THREE.Material
-) {
-  const wheel = new THREE.Group();
-  const tireRadius = vehicleLayout.tireMajorRadius;
-  const tireOutsideRadius = tireRadius + vehicleLayout.tireSectionHalfWidth;
-  // Sidewall, tread and rim are separate forms so this reads as a road wheel,
-  // not a single torus around a solid disc.
-  const tire = new THREE.Mesh(
-    new THREE.TorusGeometry(tireRadius, vehicleLayout.tireSectionHalfWidth, 24, 64),
-    tireMaterial
-  );
-  wheel.add(tire);
-
-  [-1, 1].forEach((face) => {
-    const sidewall = new THREE.Mesh(new THREE.TorusGeometry(tireRadius, 0.055, 10, 64), hubMaterial);
-    sidewall.position.z = face * (vehicleLayout.tireSectionHalfWidth - 0.01);
-    wheel.add(sidewall);
-  });
-
-  const rimBarrel = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.08, 1.08, vehicleLayout.tireSectionHalfWidth * 1.82, 48, 1, true),
-    rimMaterial
-  );
-  rimBarrel.rotation.x = Math.PI / 2;
-  wheel.add(rimBarrel);
-  const rimLip = new THREE.Mesh(new THREE.TorusGeometry(1.04, 0.07, 10, 56), rimMaterial);
-  rimLip.position.z = side * (vehicleLayout.tireSectionHalfWidth - 0.02);
-  wheel.add(rimLip);
-
-  const rotor = cylinderAlongZ(0.86, 0.06, brakeMaterial, 48);
-  rotor.position.z = -side * 0.19;
-  wheel.add(rotor);
-  const rotorHat = cylinderAlongZ(0.23, 0.1, hubMaterial, 24);
-  rotorHat.position.z = -side * 0.21;
-  wheel.add(rotorHat);
-  const rotorVentMaterial = new THREE.MeshBasicMaterial({ color: "#11141a" });
-  for (let index = 0; index < 12; index += 1) {
-    const angle = (index / 12) * Math.PI * 2;
-    const vent = new THREE.Mesh(new THREE.CircleGeometry(0.035, 10), rotorVentMaterial);
-    vent.position.set(Math.cos(angle) * 0.64, Math.sin(angle) * 0.64, -side * 0.157);
-    if (side < 0) vent.rotation.y = Math.PI;
-    wheel.add(vent);
-  }
-  const hub = cylinderAlongZ(0.17, 0.28, hubMaterial, 20);
-  hub.position.z = side * 0.04;
-  wheel.add(hub);
-
-  const spokeGeometry = new THREE.BoxGeometry(0.94, 0.15, 0.14);
-  for (let index = 0; index < 5; index += 1) {
-    const angle = (index / 5) * Math.PI * 2 + Math.PI * 0.1;
-    const spoke = new THREE.Mesh(spokeGeometry, rimMaterial);
-    spoke.position.set(
-      Math.cos(angle) * 0.67,
-      Math.sin(angle) * 0.67,
-      side * (vehicleLayout.tireSectionHalfWidth - 0.01)
-    );
-    spoke.rotation.z = angle;
-    wheel.add(spoke);
-
-    const wheelStud = cylinderAlongZ(0.04, 0.09, hubMaterial, 12);
-    wheelStud.position.set(Math.cos(angle) * 0.12, Math.sin(angle) * 0.12, side * 0.34);
-    wheel.add(wheelStud);
-  }
-
-  const treadGeometry = new THREE.BoxGeometry(0.15, 0.11, 0.17);
-  for (let index = 0; index < 48; index += 1) {
-    const angle = (index / 48) * Math.PI * 2;
-    [-0.8, -0.4, 0, 0.4, 0.8].map((lane) => lane * vehicleLayout.tireSectionHalfWidth).forEach((lane, laneIndex) => {
-      const tread = new THREE.Mesh(treadGeometry, tireMaterial);
-      tread.position.set(Math.cos(angle) * (tireOutsideRadius - 0.035), Math.sin(angle) * (tireOutsideRadius - 0.035), lane);
-      tread.rotation.z = angle + (laneIndex === 1 ? 0.09 : 0);
-      wheel.add(tread);
-    });
-  }
-
-  const caliper = new THREE.Group();
-  caliper.position.set(0.8, 0.05, side * 0.18);
-  const caliperBracket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.12), hubMaterial);
-  caliperBracket.position.z = -side * 0.08;
-  caliper.add(caliperBracket);
-  const caliperBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.34, 5, 12), caliperMaterial);
-  caliperBody.rotation.z = -0.24;
-  caliper.add(caliperBody);
-  const caliperBridge = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.28, 0.3), caliperMaterial);
-  caliperBridge.position.set(-0.08, -0.1, -side * 0.12);
-  caliperBridge.rotation.z = -0.25;
-  caliper.add(caliperBridge);
-
-  return { wheel, caliper };
 }
 
 export function createBeltSpan(

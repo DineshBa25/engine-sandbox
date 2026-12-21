@@ -1,0 +1,35 @@
+// Survey the tops of drivable slabs when their geometry is built. Heights
+// are in city metres; underground parking and ramps take priority over these.
+type Slab={x:number;z:number;halfX:number;halfZ:number;y:number};
+export const lawnHeight=.127,curbHeight=.06;
+export function pavement(){
+  const cells=new Map<number,Slab[]>();
+  const index=(v:number)=>Math.floor(v/32);
+  const key=(x:number,z:number)=>x*1024+z;
+  function add(x:number,z:number,width:number,depth:number,y:number){
+    const slab={x,z,halfX:width/2,halfZ:depth/2,y};
+    // Include the tire's leading edge in the same bucket as its hub.
+    for(let i=index(x-width/2-1);i<=index(x+width/2+1);i++)
+      for(let j=index(z-depth/2-1);j<=index(z+depth/2+1);j++){
+        const id=key(i,j);
+        if(!cells.has(id))cells.set(id,[]);
+        cells.get(id)!.push(slab);
+      }
+  }
+  function height(x:number,z:number,radius=0){
+    const slabs=cells.get(key(index(x),index(z)));
+    if(!slabs)return;
+    let best:number|undefined;
+    for(const s of slabs){
+      if(best!==undefined && best>=s.y)continue;
+      const a=Math.max(0,Math.abs(x-s.x)-s.halfX),b=Math.max(0,Math.abs(z-s.z)-s.halfZ);
+      const gap=a*a+b*b;
+      if(gap>radius*radius)continue;
+      // A rolling tire reaches the corner before the axle crosses a curb.
+      const y=gap ? s.y-radius+Math.sqrt(radius*radius-gap):s.y;
+      if(best===undefined || y>best)best=y;
+    }
+    return best;
+  }
+  return {add,height};
+}

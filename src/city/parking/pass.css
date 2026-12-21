@@ -1,0 +1,125 @@
+.wash-panel {
+  display:grid;
+  gap:7px;
+  min-width:148px;
+  background:linear-gradient(122deg,#163e47f7,#132127fa);
+  border:1px solid #90f1f652;
+  border-top:2px solid #8dede9;
+  border-radius:7px;
+  padding:10px;
+  color:#acfbff;
+  font:600 12px/1.4 var(--mono);
+  text-align:center;
+}
+.wash-panel progress {width:100%;height:7px;accent-color:#79ffce;}
+.wash-panel button.parking-pass {min-height:42px;justify-content:center;}
+.garage-pass {
+  display:grid;
+  justify-items:end;
+  gap:6px;
+  position:relative;
+}
+.garage-pass button.parking-pass {
+  font:600 12px/1 var(--mono);
+  background:#193438f7;
+  border-color:#a38258;
+}
+.garage-pass button.parking-pass::before {
+  content:"P";
+  border-radius:3px;
+  background:#f8c471;
+  color:#12282b;
+  font-weight:800;
+  padding:3px 5px;
+}
+.deck-plan {
+  width:231px;
+  padding:11px;
+  background:linear-gradient(129deg,#192d31fa,#0c1c22fa);
+  border:1px solid #e8d7ac44;
+  border-top:2px solid #e8ba70;
+  border-radius:7px;
+  font:500 11px/1.34 var(--mono);
+  box-sizing:border-box;
+  color:#f5edda;
+  box-shadow:0 10px 26px #0004;
+}
+.deck-title,.deck-bill,.deck-key {display:flex;align-items:center;justify-content:space-between;}
+.deck-title span {font-weight:700;text-transform:uppercase;letter-spacing:.035em;}
+.deck-title strong {color:#79dcbb;}
+.powertrain-viewport .deck-plan select {
+  width:100%;
+  min-height:36px;
+  margin-top:8px;
+  padding:0 5px;
+  font:600 11px/1.2 var(--mono);
+  border:1px solid #74949c80;
+  border-radius:5px;
+  background:#213c43;
+  color:#fff2d4;
+  cursor:pointer;
+  text-overflow:ellipsis;
+}
+.powertrain-viewport .deck-plan select:focus-visible {outline:2px solid #efc47d;}
+.powertrain-viewport .deck-title .deck-back {
+  font:600 11px/1 var(--mono);
+  color:#ffda99;
+  padding:0 6px;
+  min-height:32px;
+  background:#304346;
+}
+.powertrain-viewport .deck-plan svg {display:block;width:100%;height:auto;stroke:none;margin:6px 0 0;}
+.deck-plan text {font:700 2.74px var(--mono);text-anchor:middle;}
+.deck-bill {border-top:1px dashed #ddcea951;margin-top:10px;padding-top:8px;color:#ffdd97;}
+.deck-key {font-size:10px;color:#c2d9d6;}
+.deck-key strong {color:#ffdb92;}
+.deck-stops {display:flex;gap:5px;margin-top:8px;}
+.powertrain-viewport .deck-stops button {
+  font:600 12px/1 var(--mono);
+  min-height:36px;
+  padding:0;
+  flex:1;
+  justify-content:center;
+  background:#294145;
+  border:1px solid #afcfd039;
+  color:#e1efee;
+}
+.powertrain-viewport .deck-stops button[aria-pressed=true] {background:#efc47d;color:#142b30;}
+.street-actions:has(.deck-plan) > small {display:none;}
+.powertrain-viewport .street-actions:has(.deck-stops) {top:12px;}
+@container (max-width:570px) {
+  .deck-plan {width:196px;padding:8px;font-size:10px;}
+  .powertrain-viewport .deck-plan svg {max-height:138px;}
+  .garage-pass button.parking-pass {min-height:42px;}
+  .powertrain-viewport .deck-plan select {font-size:10px;min-height:38px;}
+  .street-actions:has(.deck-plan) .live-radio {display:none;}
+  .garage-pass:has(.deck-plan select) .deck-plan svg {max-height:clamp(60px,100dvh - 660px,132px);}
+  .garage-pass .deck-plan .deck-back {font-size:10px;}
+  .powertrain-viewport:has(.parking-lift) .deck-plan {position:absolute;right:0;top:100%;width:164px;padding:6px;}
+  .powertrain-viewport:has(.parking-lift) .deck-plan svg {max-height:min(13dvh,106px);}
+  .powertrain-viewport:has(.parking-lift) .deck-bill {display:none;}
+  .powertrain-viewport:has(.parking-lift) .deck-stops {margin-top:3px;}
+}
+@media (max-height:680px) {
+  .deck-plan {position:absolute;right:calc(100% + 6px);top:0;width:198px;padding:8px;}
+  .garage-pass button.parking-pass[aria-expanded=true] span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+  .garage-pass button.parking-pass[aria-expanded=true] {padding-inline:8px;}
+}
+@media (max-height:460px) {
+  .deck-plan {width:168px;font-size:9px;top:-30px;}
+  .deck-key {font-size:9px;}
+  .powertrain-viewport .deck-plan svg {max-height:118px;}
+}
+@media (max-height:700px) and (max-width:570px) {
+  .powertrain-viewport:has(.parking-lift) .deck-plan {top:0;right:0;}
+  .powertrain-viewport:has(.parking-lift) .garage-pass:has(.deck-plan) > .parking-pass {margin-right:171px;padding-inline:8px;}
+  .powertrain-viewport:has(.parking-lift) .garage-pass:has(.deck-plan) > .parking-pass span {display:none;}
+  .powertrain-viewport:has(.parking-lift) .city-map:not(.expanded) {top:12px;}
+}
+@media (max-height:530px) {
+  .powertrain-viewport:has(.parking-lift) .deck-plan {right:0;top:0;}
+  .powertrain-viewport:has(.parking-lift) .garage-pass:has(.deck-plan) > .parking-pass {margin-right:206px;}
+  .powertrain-viewport:has(.parking-lift) .deck-stops,
+  .powertrain-viewport:has(.parking-lift) .deck-bill {display:none;}
+  .powertrain-viewport:has(.parking-lift) .deck-plan svg {max-height:68px;}
+}

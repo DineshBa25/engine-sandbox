@@ -1,0 +1,53 @@
+.cloud-nine {
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#ffecd0;
+  background:linear-gradient(120deg,#18372d,#091e24 59%);
+  border:1px solid #f2bb797a;
+  padding:10px;
+  border-radius:12px;
+  box-shadow:0 4px 23px #1d111269;
+  font:12px/1.48 var(--mono);
+  max-width:100%;
+  box-sizing:border-box;
+}
+.cloud-score {min-width:155px;}
+.cloud-score strong {display:block;color:#f9d598;font:600 17px/1.28 Georgia,serif;}
+.cloud-card,.cloud-aim {display:flex;align-items:center;gap:4px;}
+.cloud-card span,.cloud-card b {width:23px;text-align:center;background:#fff1;border-radius:3px;line-height:1.98;}
+.cloud-card span[aria-current] {background:#f2c990;color:#173428;}
+.cloud-card b {background:none;color:#ffc778;}
+.cloud-nine label {text-align:center;color:#b2e6cb;}
+.cloud-nine input {display:block;width:117px;accent-color:#f6c585;min-height:23px;margin:0;}
+.cloud-nine kbd {font:11px var(--mono);border:1px solid currentColor;padding:3px;border-radius:3px;}
+.powertrain-viewport .cloud-nine button {min-height:44px;background:#ffffff0e;justify-content:center;touch-action:manipulation;}
+.powertrain-viewport .cloud-aim button {font:23px/1 Georgia,serif;min-width:44px;padding-inline:5px;}
+.powertrain-viewport .cloud-nine > button:first-of-type {background:#f3c17c;color:#1b302c;}
+.powertrain-viewport .cloud-nine button:hover {filter:brightness(1.2);}
+.powertrain-viewport .cloud-nine button:disabled {opacity:.5;cursor:default;}
+.drive-mode:has(.cloud-nine) .city-map:not(.expanded) {display:none;}
+.on-foot:has(.cloud-nine) {grid-template-columns:minmax(0,1fr);bottom:13px;}
+@container(max-width:910px) {
+  .cloud-nine {display:grid;grid-template-columns:auto minmax(76px,1fr) auto auto;gap:6px;padding:6px;}
+  .cloud-score {grid-column:span 2;min-width:0;}
+  .cloud-card {grid-column:span 2;}
+  .cloud-nine kbd,.cloud-aim span {display:none;}
+  .cloud-nine input {width:100%;min-width:0;}
+  .powertrain-viewport .cloud-nine button {padding-inline:8px;font-size:12px;}
+  .powertrain-viewport .cloud-aim button {font-size:21px;}
+  .cloud-score strong {font-size:15px;}
+  .cloud-aim {gap:3px;}
+  .cloud-nine {font-size:11px;}
+}
+@media(max-width:760px) and (min-height:530px) {
+  .on-foot:has(.cloud-nine) {bottom:56px;}
+}
+@media(max-height:530px) {
+  .on-foot:has(.cloud-nine) {bottom:5px;}
+  .cloud-nine {display:flex;gap:5px;padding:4px;}
+  .cloud-nine input {width:86px;}
+  .cloud-card,.cloud-nine kbd,.cloud-aim span {display:none;}
+  .cloud-score {min-width:0;}
+}

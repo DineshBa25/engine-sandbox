@@ -1,0 +1,95 @@
+.street-actions button.estate-button,
+.street-actions .estate-heading button {
+  background:#102e2df7;
+  color:#ffdaa4;
+  border-color:#c6b07e85;
+}
+.estate-heading {display:flex;gap:3px}
+.street-actions .estate-heading button {height:45px;text-align:left;padding:0 9px}
+.estate-heading b {display:block;font:500 11px/1.4 var(--mono);color:#daede2}
+.powertrain-viewport .estate-heading svg {color:#69ecc0}
+.estate-guide {
+  --vellum:#f3eada;
+  --sea:#0e2426;
+  --brass:#f6c888;
+  padding:0;
+  margin:auto;
+  width:min(770px,100vw - 24px);
+  max-width:none;
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid #ae9973;
+  border-radius:15px;
+  color:var(--vellum);
+  background:var(--sea);
+  box-shadow:0 18px 80px #0412116b;
+  font:500 14px/1.4 "Inter",sans-serif;
+  text-align:left;
+  touch-action:pan-y;
+}
+.estate-guide::backdrop {background:#020b10a6;backdrop-filter:blur(5px)}
+.estate-paper {padding:22px;background:linear-gradient(128deg,#21433d,transparent 40%)}
+.estate-guide header,.estate-guide footer,.estate-caption {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.estate-guide h2,.estate-guide p {margin:0}
+.estate-guide h2 {font:normal 34px/1.2 Georgia,serif;letter-spacing:-.04em;color:var(--vellum)}
+.estate-guide header p,.estate-guide footer,.estate-guide b {
+  font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--brass)
+}
+.estate-guide button {background:none;border:1px solid transparent;color:var(--vellum)}
+.estate-guide button:hover,.estate-guide button:focus-visible {background:#ffffff12;color:white}
+.estate-guide header button {border-radius:50%;border-color:#ffffff47}
+.estate-guide nav {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:4px;border-block:1px solid #cfbc933f;padding-block:6px;margin:17px 0;
+}
+.estate-guide nav button {height:51px;flex-direction:column;gap:2px}
+.estate-guide nav button[aria-pressed=true] {background:#fad39c;border-color:transparent;color:#132924}
+.estate-guide nav button[aria-pressed=true] b {color:inherit}
+.estate-guide i {display:inline-block;width:7px;height:7px;border-radius:50%;background:#5fe7c6}
+.estate-guide nav i {margin-left:5px}
+.estate-guide [aria-pressed=true] i {background:#18735c}
+.estate-atlas {display:grid;grid-template-columns:1.47fr 1fr;gap:16px}
+.estate-atlas section {
+  background-color:#122f30;
+  background-image:linear-gradient(#9aeec009 1px,transparent 1px),linear-gradient(90deg,#9aeec009 1px,transparent 1px);
+  background-size:19px 19px;
+  border:1px solid #91b9b335;border-radius:8px;
+  display:flex;flex-direction:column;justify-content:center;min-width:0;
+}
+.powertrain-viewport svg.estate-plan {width:100%;height:auto;stroke:none;margin:auto}
+.estate-plan .ink-water {fill:#31747b;stroke:#7fc0c1}
+.estate-guide footer {padding:10px 14px;border-top:1px solid #91b9b335;font-size:10px;color:#b2d3c7}
+.estate-guide footer i {margin-right:7px}
+.estate-index {align-self:center}
+.estate-index button {width:100%;height:32px;display:flex;justify-content:start;gap:10px;padding:0 8px}
+.estate-index span {margin-left:auto;font:500 11px/1 var(--mono);color:#a6cbbe}
+.estate-index button[data-picked=true] {background:#ffdaa515;color:var(--brass)}
+.estate-index b {border:1px solid #cfbc9359;border-radius:50%;width:21px;line-height:19px;letter-spacing:0}
+.estate-index [data-picked=true] b {background:var(--brass);color:var(--sea)}
+.estate-caption {margin-top:16px;padding-top:14px;border-top:1px solid #cfbc933f;color:#bed3c8;font-size:13px}
+.estate-caption strong {font:normal 21px/1.4 Georgia,serif;color:var(--vellum)}
+.estate-caption button {background:var(--brass);color:var(--sea);font-weight:600;height:43px}
+.estate-caption button:hover,.estate-caption button:focus-visible {background:#ffe0ab;color:#14261e}
+.estate-caption button span {font-size:20px}
+@media(max-width:650px) {
+  .estate-paper {padding:14px 12px}
+  .estate-guide h2 {font-size:28px}
+  .estate-guide header p {font-size:10px}
+  .estate-guide nav {grid-template-columns:repeat(3,1fr);margin:10px 0;padding-block:4px}
+  .estate-guide nav button {height:38px;flex-direction:row;padding:0 2px;font-size:12px;gap:5px}
+  .estate-atlas {grid-template-columns:1fr;gap:9px}
+  .powertrain-viewport svg.estate-plan {max-height:25dvh}
+  .estate-guide footer {font-size:9px;padding:6px 10px}
+  .estate-index {display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
+  .estate-index button {height:36px;gap:5px;font-size:12px;padding:0 4px}
+  .estate-index span {font-size:10px}
+  .estate-caption {margin-top:9px;padding-top:9px;font-size:12px;gap:7px}
+  .estate-caption button {font-size:12px;padding:0 8px}
+  .estate-caption strong {font-size:18px}
+}
+@media(max-width:375px) {
+  .estate-index span {display:none}
+}

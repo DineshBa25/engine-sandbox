@@ -1,12 +1,48 @@
+import { cityEntry } from "./city/traffic";
 import { useEffect, useState } from "react";
 import { initEngine } from "./engine";
 import EngineStartButton from "./components/EngineStartButton";
 import PowertrainExplorer from "./components/PowertrainExplorer";
+import SimulatorNav from "./components/SimulatorNav";
+import { isTestDrive, selectedModel, selectedPaint, type VehicleModel } from "./components/powertrain/vehicles";
+import { engineLabel, testDrives } from "./components/powertrain/testDrives";
+import { sticks } from "./components/powertrain/manual";
 
 type DrawerPanel = "controls" | "telemetry" | "about" | "advanced";
 
 export default function App() {
-  const [drawersOpen, setDrawersOpen] = useState(true);
+  const [{model,paint}, setCar] = useState(()=>({model:selectedModel(),paint:selectedPaint()}));
+  const [driving, setDriving] = useState(cityEntry);
+  useEffect(() => {
+    try {
+      localStorage.setItem("sim.model", model);
+      localStorage.setItem("sim.paint", paint);
+    } catch { /* Storage is optional. */ }
+  }, [model,paint]);
+  const choose = (next: VehicleModel, paint="") => {
+    const url = new URL(location.href);
+    url.searchParams.set("vehicle", next);
+    if (paint) url.searchParams.set("paint",paint);
+    else url.searchParams.delete("paint");
+    if (driving) url.searchParams.set("city", "");
+    else url.searchParams.delete("city");
+    history.replaceState(history.state, "", url);
+    setCar({model:next,paint});
+  };
+  // Remount the engine controls and scene together, never carry rpm or
+  // transmission settings from one drivetrain into the other.
+  return <Simulator key={model+paint} model={model} choose={choose} driving={driving} setDriving={setDriving} />;
+}
+
+function Simulator({model, choose, driving, setDriving}: {
+  model: VehicleModel;
+  choose: (model: VehicleModel, paint?:string) => void;
+  driving: boolean;
+  setDriving: (on: boolean) => void;
+}) {
+  const integra = model === "integra";
+  const preset = isTestDrive(model) ? testDrives[model] : undefined;
+  const [drawersOpen, setDrawersOpen] = useState(false);
   const [openPanels, setOpenPanels] = useState<Record<DrawerPanel, boolean>>({
     controls: true,
     telemetry: false,
@@ -27,41 +63,60 @@ export default function App() {
   };
 
   useEffect(() => {
-    const cleanup = initEngine();
+    const cleanup = initEngine(model);
     return () => cleanup();
-  }, []);
+  }, [model]);
 
   return (
-    <div className="app">
+    <div className={`app ${drawersOpen ? "drawers-visible" : "drawers-hidden"}`}>
       <header className="header">
         <div className="header-left">
-          <div className="title">ENGINE SIM</div>
-          <button id="muteToggle" className="mute-button" data-value="ON" type="button">
-            <span className="icon-on">🔊</span>
-            <span className="icon-off">🔇</span>
+          <SimulatorNav active="vehicle" city={driving} />
+          <select className="vehicle-selector" aria-label="Vehicle model" value={model}
+            onChange={event => {
+              if(event.target.value==="fleet") location.assign("./fleet.html?car="+model);
+              else choose(event.target.value as VehicleModel);
+            }}>
+            <option value="sierra">Sierra 1500</option>
+            <option value="integra">Integra A-Spec</option>
+            <optgroup label="City test drives">
+              {Object.entries(testDrives).map(([key,car])=>
+                <option key={key} value={key}>{car.label}</option>)}
+            </optgroup>
+            <option value="fleet">Traffic garage</option>
+          </select>
+        </div>
+        <div className="header-tools">
+          <div className="status" id="statusText">IDLE</div>
+          <button id="muteToggle" className="mute-button" data-value="ON" type="button" aria-label="Mute">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3z" />
+              <path className="icon-on" d="M15 9q3 3 0 6m3-9q6 6 0 12" />
+              <path className="icon-off" d="m15 9 6 6m0-6-6 6" />
+            </svg>
             <span className="mute-text mute-text-on">MUTE</span>
             <span className="mute-text mute-text-off">UNMUTE</span>
           </button>
-        </div>
-        <div className="status" id="statusText">
-          IDLE
+          <button
+            className="drawer-rail-toggle"
+            type="button"
+            aria-controls="simulator-drawers"
+            aria-expanded={drawersOpen}
+            aria-label={drawersOpen ? "Hide simulator panels" : "Show simulator panels"}
+            onClick={() => setDrawersOpen((open) => !open)}
+          >
+            <span>{drawersOpen ? "Hide panels" : "Show panels"}</span>
+            <span className="drawer-rail-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path className="panel-icon" d="M2 2h12v12H2zM10 2v12" />
+                <path className="panel-chevron" d="M2 11l6-6 6 6" />
+              </svg>
+            </span>
+          </button>
         </div>
       </header>
-      <main className={`workspace ${drawersOpen ? "drawers-visible" : "drawers-hidden"}`}>
-        <PowertrainExplorer />
-        <button
-          className="drawer-rail-toggle"
-          type="button"
-          aria-controls="simulator-drawers"
-          aria-expanded={drawersOpen}
-          aria-label={drawersOpen ? "Hide simulator panels" : "Show simulator panels"}
-          onClick={() => setDrawersOpen((open) => !open)}
-        >
-          <span>{drawersOpen ? "HIDE PANELS" : "SHOW PANELS"}</span>
-          <span className="drawer-rail-icon" aria-hidden="true">
-            {drawersOpen ? "v" : "^"}
-          </span>
-        </button>
+      <main className="workspace">
+        <PowertrainExplorer model={model} driving={driving} setDriving={setDriving} choose={choose} />
         <aside
           id="simulator-drawers"
           className={`dashboard-drawers ${drawersOpen ? "is-open" : "is-collapsed"}`}
@@ -262,19 +317,24 @@ export default function App() {
           <div className="controls-secondary">
             <div className="control-block">
               <div className="control-label">ENGINE CONFIG</div>
+              {preset ? <div className="toggle-group">
+                <span className="toggle active">{engineLabel(preset)}{preset.turbo ? " Turbo" : ""}</span>
+                <span className="toggle">{preset.gears.length ? preset.gears.length+"AT" : "Hybrid CVT"}{sticks[model] && " / "+sticks[model]!.gears.length+"MT"}</span>
+              </div> : <>
               <div className="toggle-group" data-group="engine">
                 <button className="toggle active" data-value="I4">
                   I4
                 </button>
               </div>
               <div className="toggle-group" data-group="induction">
-                <button className="toggle active" data-value="NA">
+                <button className="toggle" disabled={integra} data-value="NA">
                   NA
                 </button>
-                <button className="toggle" data-value="TURBO">
+                <button className="toggle active" data-value="TURBO">
                   TURBO
                 </button>
               </div>
+              </>}
               <div className="toggle-group" data-group="exhaust">
                 <button className="toggle active" data-value="STOCK">
                   STOCK
@@ -315,12 +375,12 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <div className="control-block">
+            {!preset && <div className="control-block">
               <div className="control-label">VIEW</div>
               <button id="singleCylinderToggle" className="toggle small" data-value="OFF">
                 SINGLE CYLINDER
               </button>
-            </div>
+            </div>}
           </div>
 
           <details
@@ -332,7 +392,7 @@ export default function App() {
           >
             <summary className="advanced-title">
               <span>ADVANCED SETTINGS</span>
-              <span className="advanced-state">AUDIO / SHIFT / DRIVE / RATIOS / TIME</span>
+              <span className="advanced-state">{integra || preset ? "AUDIO / DRIVE / TIME" : "AUDIO / SHIFT / DRIVE / RATIOS / TIME"}</span>
             </summary>
             <div className="advanced-grid">
               <div className="control-block" id="audioBlock" data-audio-mode="SYNTH">
@@ -465,7 +525,7 @@ export default function App() {
                   REV LIMITER
                 </button>
               </div>
-              <div className="control-block">
+              {!integra && !preset && <div className="control-block">
                 <div className="control-label">SHIFT TUNING</div>
                 <div className="slider-row">
                   <label htmlFor="upshiftBase">UPSHIFT BASE</label>
@@ -579,7 +639,7 @@ export default function App() {
                     200ms
                   </span>
                 </div>
-              </div>
+              </div>}
               <div className="control-block">
                 <div className="control-label">THROTTLE RESPONSE</div>
                 <div className="slider-row">
@@ -645,7 +705,7 @@ export default function App() {
                 <div className="slider-row">
                   <label htmlFor="driveTurnRate">TURN RATE</label>
                   <input id="driveTurnRate" className="mini-slider" type="range" min="5" max="18" defaultValue="14" />
-                  <span className="slider-value" id="driveTurnRateValue">0.14x</span>
+                  <span className="slider-value" id="driveTurnRateValue">1.4x</span>
                 </div>
                 <div className="slider-row">
                   <label htmlFor="driveLaunchGain">LAUNCH GAIN</label>
@@ -669,11 +729,11 @@ export default function App() {
                 </div>
                 <div className="slider-row">
                   <label htmlFor="driveSpeedLimit">VEHICLE SPEED LIMIT</label>
-                  <input id="driveSpeedLimit" className="mini-slider" type="range" min="12" max="40" defaultValue="24" />
-                  <span className="slider-value" id="driveSpeedLimitValue">24</span>
+                  <input id="driveSpeedLimit" className="mini-slider" type="range" min="12" max="40" defaultValue="36" />
+                  <span className="slider-value" id="driveSpeedLimitValue">81 mph</span>
                 </div>
               </div>
-              <div className="control-block">
+              {!integra && !preset && <div className="control-block">
                 <div className="control-label">GEAR RATIOS</div>
                 <div className="slider-row">
                   <label htmlFor="gear1">GEAR 1</label>
@@ -780,7 +840,7 @@ export default function App() {
                     3.80
                   </span>
                 </div>
-              </div>
+              </div>}
               <div className="control-block">
                 <div className="control-label">TIME</div>
                 <div className="slider-row">
@@ -816,14 +876,18 @@ export default function App() {
           <span className="drawer-action" aria-hidden="true"></span>
         </summary>
         <div className="summary-body">
-          Control throttle and brake, start/stop the engine, and watch the 4‑stroke cycle in
-          real time. Tune audio, shifting, driving behavior, and gear ratios in Advanced Settings
-          to shape the sound and behavior.
+          {preset ? "Select Driver or press C in Drive for the view from the seat. Drag to look around and double-click to face forward."
+            : "Control throttle and brake, start/stop the engine, and watch the 4-stroke cycle in real time. Choose Engine for a close-up of the working parts."}
+          {" In Drive, press Z or V to signal left or right, X for hazards, H to honk and R to reset. Stop before switching direction."}
+          {" Use WASD or the arrow keys. Hold Shift for fine control. In automatic select reverse, neutral or drive with 1, 2 or 3."}
+          {sticks[model] && " At a stop, press M or tap "+sticks[model]!.gears.length+"MT for manual. Shift with the numbered gears, comma / period or the minus / plus buttons. N selects neutral, B reverse. Clutch assist handles launch and shifts; hold Q or Clutch to disconnect the engine. Unsafe downshifts are blocked."}
+          {preset ? " Use Engine or Remove body to inspect the schematic powertrain."
+            : integra ? " The CVT adjusts its ratio continuously with speed, throttle and drive mode."
+            : " Adjust shift points and gear ratios in Advanced Settings."}
         </div>
       </details>
         </aside>
       </main>
-      <canvas id="engineCanvas" className="engine-simulation-canvas" width={640} height={640}></canvas>
     </div>
   );
 }

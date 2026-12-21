@@ -1,0 +1,56 @@
+.sim-nav, .sim-brand, .sim-nav a {
+  display: flex;
+  align-items: center;
+}
+
+.sim-nav {
+  gap: 4px;
+  font: 500 13px "Inter", sans-serif;
+  letter-spacing: normal;
+}
+
+.sim-brand {
+  gap: 10px;
+  color: #f3f4f8;
+  font-weight: 700;
+  letter-spacing: .09em;
+  padding-right: 24px;
+  margin-right: 12px;
+  border-right: 1px solid #32353c;
+  white-space: nowrap;
+}
+
+.sim-brand svg { color: #ff453c; }
+.sim-nav a {
+  gap: 8px;
+  padding: 0 14px;
+  height: 38px;
+  border-radius: 7px;
+  color: #a8acb5;
+  text-decoration: none;
+}
+
+.sim-nav a svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sim-nav a:hover, .sim-nav [aria-current] { color: #fff; background: #252830; }
+.sim-nav [aria-current] svg { color: #ff534a; }
+
+@media (max-width: 700px) {
+  .sim-brand { margin: 0 4px 0 0; padding-right: 12px; }
+  .sim-brand span { display: none; }
+  .sim-nav a { padding: 0 9px; font-size: 12px; gap: 5px; }
+  .header .sim-nav a span { display: none; }
+}
+
+@media (max-width: 420px) {
+  .sim-nav a { padding: 0 8px; }
+  .sim-nav a span { display: none; }
+}
