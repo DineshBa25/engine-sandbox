@@ -3,7 +3,7 @@
   top: 82px;
   left: clamp(12px, 2.5vw, 40px);
   z-index: 6;
-  font: 500 13px/1.25 "Inter", sans-serif;
+  font: 500 13px/1.25 var(--sim-font);
   color: #f5f7fa;
   letter-spacing: normal;
 }

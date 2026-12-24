@@ -221,6 +221,10 @@ export function usePowertrainScene({
 
     let view: Viewpoint = "Overview";
     frameRef.current = (next) => {
+      if (sceneModeRef.current === "drive") {
+        if (!street.pose) frameDrive(camera, orbit, vehicleRig, layout);
+        return;
+      }
       view = next;
       frameVehicle(camera, orbit, vehicleRig, view, layout);
     };

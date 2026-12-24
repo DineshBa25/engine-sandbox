@@ -9,7 +9,7 @@
   border:1px solid #f2ebce50;
   background:#102e30f5;
   color:#fff5de;
-  font:500 13px/1.25 "Inter",sans-serif;
+  font:500 13px/1.25 var(--sim-font);
   z-index:4;
 }
 .fetch-panel>div { display:flex; align-items:center; justify-content:space-between; gap:8px; }

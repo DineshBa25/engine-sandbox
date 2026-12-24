@@ -1,4 +1,5 @@
 import {useRef,type PointerEvent} from "react";
+import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {feet,degrees} from "../flight";
 import {clamp} from "./engines";
 import {stations} from "./engine/section";
@@ -20,14 +21,33 @@ export function Glances({sim}:Props){
   return null;
 }
 
-export function Power({sim}:Props){
+function Power({sim}:Props){
   const s=sim.state;
-  return <label className="power">
-    <span>Thrust <b>{Math.round(s.throttle*100)}%</b></span>
-    <input type="range" value={Math.round(s.throttle*100)} disabled={s.reverse}
-      onPointerUp={e=>e.currentTarget.blur()}
-      onChange={e=>sim.power(+e.target.value/100)} min="0" max="100" step="1" />
-  </label>;
+  return <PowerSlider name="Thrust" value={Math.round(s.throttle*100)} disabled={s.reverse}
+    change={level=>sim.power(level/100)}/>;
+}
+
+export function EngineDeck({sim}:Props){
+  const engines=sim.state.engines;
+  return <section className="jet-deck" aria-label="Engine controls">
+    <Power sim={sim}/>
+    {engines.map((e,i)=>{
+      const side=i ? "Right":"Left";
+      return <div className="jet-engine" key={side}>
+        <Dial label={side+" fan speed"} value={+e.n1.toFixed(1)} max={100} unit="N1 %"/>
+        <button aria-pressed={e.enabled} aria-label={(e.enabled ? "Stop ":"Start ")+side.toLowerCase()+" engine"}
+          onClick={()=>sim.toggle("Digit"+(i+1))}>
+          <Icon name="ignition"/>{side} {e.enabled ? e.lit ? "on":"starting":"off"}
+        </button>
+        <div className="instruments">
+          <div><small>Core</small><b>{e.n2.toFixed(1)}<em>%</em></b></div>
+          <div><small>EGT</small><b>{Math.round(e.egt)}<em>°C</em></b></div>
+          <div><small>Fuel flow</small><b>{Math.round(e.flow)}<em>kg/h</em></b></div>
+          <div><small>Thrust</small><b>{(e.thrust / 1000).toFixed(1)}<em>kN</em></b></div>
+        </div>
+      </div>;
+    })}
+  </section>;
 }
 export function Workshop({sim}:Props){
   const opts=sim.opts,active=stations[opts.selected];
@@ -122,13 +142,16 @@ export function FlightControls({sim}:Props){
           <button disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</button>
         </>}
     </div>
-    {!s.auto && !s.failed && <div className="hands">
+  </section>;
+}
+
+export function Hands({sim}:Props){
+  return <div className="hands">
       <Yoke sim={sim}/>
       <div className="pedals">
         {["KeyQ","KeyX","KeyE"].map((key,i)=><button key={key} aria-pressed={sim.held.has(key)}
           onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);sim.held.add(key);}}
           onLostPointerCapture={()=>sim.held.delete(key)}>{["Yaw L","Brake","Yaw R"][i]}</button>)}
       </div>
-    </div>}
-  </section>;
+  </div>;
 }

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { studioGrid } from "../studioGrid";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { bodies } from "../../city/fleet/specs";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -119,6 +120,8 @@ export function studio(scene: T.Scene, renderer: T.WebGLRenderer, rig: T.Group, 
   const floor = new T.Group();
   rig.add(floor);
   floor.position.y = layout.wheelCenterY - layout.rollingRadius;
+  const length = layout.dimensions ? layout.dimensions.length * scale : layout === integraLayout ? 22 : 28;
+  floor.add(studioGrid(length * 3.5, layout.chassisFrameCenterX));
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext("2d")!;

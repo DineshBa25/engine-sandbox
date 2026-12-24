@@ -1,34 +1,37 @@
-:root{
-  color-scheme:dark;
-  --ink:#f2f6fc;--low:#b4bfce;--line:#303a48;--dark:#0e141d;--aqua:#75eed8;
-  --mono:"JetBrains Mono",monospace;
-  font:500 14px "Inter",sans-serif;
-  color:var(--ink);background:#090c12;
+:root {
+  color-scheme: dark;
+  --ink: var(--sim-ink);
+  --low: var(--sim-dim);
+  --line: #303a48;
+  --dark: #0e141d;
+  --mono: var(--sim-mono);
+  font: 500 14px var(--sim-font);
+  color: var(--ink);
+  background: #090c12;
 }
 *{box-sizing:border-box}
 body,h1,h2,p,dl,dd{margin:0}
 main{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header,.line,.viewbar,.utilities,.strip,.buttons,.weather,.routes,.tools,.stages,.instruments,.step,.lesson,.caption,.pedals{
+.line,.strip,.weather,.routes,.tools,.stages,.instruments,.step,.lesson,.pedals {
   display:flex;align-items:center;gap:7px;
 }
-header,.viewbar,.caption,.line,.lesson{justify-content:space-between}
-header{background:#0e1117;padding:9px 20px;border-bottom:1px solid #343c48}
+.line,.lesson {justify-content:space-between}
 button{
   background:#1c2531;border:1px solid #354051;color:#e7edf3;
-  font:600 12px "Inter",sans-serif;letter-spacing:.005em;white-space:nowrap;
+  font:600 12px var(--sim-font);letter-spacing:.005em;white-space:nowrap;
   cursor:pointer;min-height:36px;border-radius:7px;padding:0 13px;
   touch-action:manipulation;
 }
-button:hover:not(:disabled){background:#344559;border-color:#668395}
+button:where(:hover:not(:disabled)){background:#344559;border-color:#668395}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
-button[aria-pressed=true]{color:var(--aqua);background:#143436;border-color:#326161}
-button.primary{color:#082d30;background:var(--aqua);border-color:transparent}
-button.primary:hover:not(:disabled){background:#a6ffee}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
-input{accent-color:var(--aqua);width:85px;margin:0;cursor:pointer}
-small,.caption,.hide,.status,.step{font:500 11px var(--mono)}
-small,.caption{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--low)}
+button[aria-pressed=true]{color:#fff;background:#313c4c;border-color:#526177}
+button.primary{color:white;background:#e7462d;border-color:transparent}
+button.primary:hover:not(:disabled){background:var(--sim-accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--sim-hot);outline-offset:2px}
+input{accent-color:var(--sim-hot);width:85px;margin:0;cursor:pointer}
+small,.status,.step{font:500 11px var(--mono)}
+small{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--low)}
 .viewport{flex:1;position:relative;min-height:0;isolation:isolate}
 .canvas,.canvas canvas,.viewport::before{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .canvas canvas{display:block}
@@ -44,42 +47,48 @@ small,.caption{display:block;text-transform:uppercase;letter-spacing:.09em;color
 .clean .station-pin{display:none}
 .viewport::before{
   content:"";z-index:1;pointer-events:none;
-  background:linear-gradient(#03080fc7,transparent min(155px,30%),transparent 85%,#05091090);
+  background:linear-gradient(#080e19e0,transparent min(210px,40%),transparent 68%,#050910cb);
 }
 .clean .viewport::before{display:none}
-.viewport>*:not(.canvas){position:absolute;z-index:2}
-.viewbar{left:22px;right:22px;top:17px;pointer-events:none}
-.viewbar>*:not(.label){pointer-events:auto}
-.label{min-width:210px;filter:drop-shadow(0 2px 4px #070d1c80)}
-.label small{color:var(--aqua);font-size:11px;letter-spacing:.16em}
-h1{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.045em;line-height:1.25}
-.buttons{min-width:210px;justify-content:flex-end}
-.strip,.routes,.buttons,.hide,.hands>*{
-  background:#0b121eef;border:1px solid #ffffff26;box-shadow:0 4px 18px #01071629;
+.glances, .routes, .failure { position:absolute; z-index:2; }
+.viewport .sim-hint { color:#edf2f8; }
+.sim-header .jet-volume { width: 76px; margin-inline: 8px; }
+.strip,.routes,.hands>* {
+  background:#0b121eef;border:var(--sim-border);box-shadow:0 4px 18px #01071629;
+  padding:4px;gap:3px;border-radius:10px
 }
-.strip,.routes,.buttons,.hands>*{padding:4px;gap:3px;border-radius:10px}
-.strip button,.routes button,.buttons button:not(.primary),.utilities button:first-child,.pedals button{background:transparent;border-color:transparent}
-.strip button[aria-pressed=true]{background:#2b414a}
-.glances{left:50%;transform:translateX(-50%);bottom:19px}
-.glances button{text-transform:capitalize}
-.routes{right:22px;top:77px}
-.routes button{font-size:11px;min-height:29px;padding:0 9px}
-.weather{gap:0;border-left:1px solid var(--line)}
-.weather button{color:#f4c585}
-.caption{display:flex;bottom:20px;left:22px;gap:22px;text-shadow:0 1px 3px black;pointer-events:none;color:#e0e7ef}
-.glances~.caption span+span{display:none}
-.hide{right:20px;bottom:14px;color:#dae6ef;min-height:31px}
-.failure{top:20px;left:20px;background:var(--dark);padding:10px}
-footer{background:var(--dark);border-top:1px solid var(--line);max-height:43dvh;overflow:auto;scrollbar-width:thin}
-.tools,.stages{justify-content:center;flex-wrap:wrap}
-.tools{padding:11px 18px;gap:8px}
-.tools button,.step{font-size:12px}
-.test{padding:15px 20px;gap:12px}
-.test button[aria-pressed]{min-width:114px;font:500 12px var(--mono)}
-.power{display:flex;align-items:center;gap:10px;margin-right:8px}
-.power span{font-size:12px;color:var(--low);white-space:nowrap}
-.power b{font:600 12px var(--mono);color:white;display:inline-block;min-width:4ch}
-.power input{width:clamp(86px,10vw,162px);height:33px}
+.strip button,.routes button,.pedals button { background:transparent;border-color:transparent; }
+.strip button[aria-pressed=true] { background:#313c4c; }
+.glances { left:50%; transform:translateX(-50%); bottom:calc(60px + clamp(16px,3.1vh,38px)); max-width:100%; }
+.glances button { text-transform:capitalize; }
+.routes { left:var(--sim-edge); top:clamp(18px,3.9vh,42px); }
+.routes button { font-size:12px; min-height:30px; padding:0 9px; }
+.weather { gap:0; border-left:1px solid var(--line); }
+.weather button { color:#f4c585; }
+.failure { top:20px;left:20px;background:var(--dark);padding:10px; }
+footer { max-height:43dvh;overflow:auto;scrollbar-width:thin; }
+.tools,.stages { justify-content:center;flex-wrap:wrap; }
+.tools { padding:11px 18px; gap:8px; }
+.tools button,.step { font-size:12px; }
+.jet-deck, .jet-engine, .jet-engine button { display:flex; align-items:center; }
+.jet-deck {
+  padding:14px var(--sim-edge) max(14px, env(safe-area-inset-bottom));
+  gap:clamp(15px,2vw,48px);
+  justify-content:space-between;
+}
+.jet-deck .sim-slider { width:clamp(126px,12vw,235px); }
+.jet-engine {
+  border-left:1px solid var(--sim-line);
+  flex:1;
+  padding-left:1.5vw;
+  gap:1vw;
+}
+.jet-engine button { gap:6px; min-width:102px; justify-content:center; }
+.jet-engine button svg { color:var(--sim-dim); }
+.jet-engine button[aria-pressed=true] svg { color:#6de2ae; }
+.jet-engine .instruments { flex:1; justify-content:space-around; gap:10px; }
+.jet-engine small { font-size:10px; }
+.tools .sim-slider { width:clamp(120px,14vw,230px); }
 .stages{border-bottom:1px solid var(--line);padding:7px 0;gap:2px}
 .stages button{background:none;border-color:transparent;padding:0 10px}
 .stages button[aria-pressed=true]{background:#263545;color:white}
@@ -95,49 +104,62 @@ em{color:var(--low);font:500 11px var(--mono);margin-left:4px}
 .flight .instruments{padding:12px 22px;border-bottom:1px solid var(--line);gap:clamp(16px,4vw,80px)}
 .flight .instruments>div{min-width:76px}
 .status{display:grid;gap:2px;margin-right:14px}
-.status strong{color:var(--aqua);font-size:13px}
+.status strong{color:var(--sim-hot);font-size:13px}
 .status .alarm{color:#ffa765}
 .step{background:#19212f;border-radius:8px}
 .step button{padding:0 9px;font-size:15px}
-.hands{position:absolute;inset:auto 18px calc(146px + 5vh);z-index:4;pointer-events:none;display:flex;align-items:end;justify-content:space-between}
+.hands{position:absolute;inset:auto 18px calc(60px + clamp(16px,3.1vh,38px));z-index:4;pointer-events:none;display:flex;align-items:end;justify-content:space-between}
 .hands>*{pointer-events:auto;touch-action:none;user-select:none}
 .yoke{display:grid;place-items:center;width:110px;height:84px;cursor:crosshair;
   background:linear-gradient(#647585,#647585) center/1px 80% no-repeat,linear-gradient(#647585,#647585) center/80% 1px no-repeat,#0b121ebd}
-.yoke div{width:19px;height:19px;border-radius:50%;background:var(--aqua);box-shadow:0 0 0 5px #75eed837}
+.yoke div{width:19px;height:19px;border-radius:50%;background:var(--sim-hot);box-shadow:0 0 0 5px #ff735937}
 .pedals button{touch-action:none;min-height:43px}
 .pedals button[aria-pressed=true]{background:#20424c}
 dialog{width:min(435px,96vw);max-height:87dvh;background:#111a25;border:1px solid var(--line);border-radius:16px;padding:18px}
 dialog::backdrop{background:#0407139e}
 dialog p,dialog dl{margin:14px 0}
 dl div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
-dt{width:113px;font:500 12px var(--mono);color:var(--aqua)}
-@media(max-width:1000px){
-  .viewbar{left:12px;right:12px}.label,.buttons{min-width:0}
-  button{padding:0 8px}
-  .tools{padding:8px;gap:5px}
-  .glances~.caption{display:none}
-  .flight .instruments{gap:16px}
-  .lesson{gap:12px;padding:10px 14px}
-  .instruments{gap:12px}
-  .hands{bottom:calc(195px + 4vh)}
-  .stages button{padding:0 6px;font-size:11px}
+dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
+@media (max-width:1290px) {
+  .jet-engine .instruments { display:grid; grid-template-columns:auto auto; gap:6px 12px; }
+  .jet-engine .instruments b { font-size:14px; }
 }
-@media(max-width:760px),(max-height:540px){
-  header{padding:4px 9px}
-  header .sim-nav a span,.sim-brand span,.caption span+span,.utilities input{display:none}
-  .sim-brand{padding-right:6px;margin-right:1px}
-  .sim-nav a{padding:0 7px}
-  .utilities,.tools{gap:4px}
-  button,.tools button,.step{font-size:11px;padding:0 7px;min-height:34px}
-  .viewbar{display:grid;grid-template-columns:1fr auto;gap:6px;top:9px;left:9px;right:9px}
-  .label small{font-size:9px}.label h1{font-size:17px}
-  .viewbar .strip{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%}
-  .strip,.routes,.buttons{padding:2px;gap:0}
-  .routes{right:50%;transform:translateX(50%);top:99px;max-width:100%}
-  .routes button{padding:0 6px;font-size:10px}
-  .caption,.hide{font-size:9px;bottom:9px}.caption{left:9px;bottom:17px}.hide{right:9px}
-  .glances{left:8px;transform:none;bottom:6px}
-  .glances button{padding:0 6px}
+@media (max-width:1040px) {
+  .sim-header .jet-volume {display:none}
+  .jet-engine .sim-dial {width:70px}
+  .jet-engine .sim-dial strong {font-size:16px}
+  .jet-engine button {padding-inline:8px;min-width:86px}
+  .jet-engine .instruments {gap:4px}
+}
+@media (max-width:960px) {
+  button {padding:0 8px}
+  .tools {padding:8px;gap:5px}
+  .flight .instruments {gap:16px}
+  .lesson {gap:12px;padding:10px 14px}
+  .instruments {gap:12px}
+  .stages button {padding:0 6px;font-size:11px}
+  .jet-engine { display:grid; grid-template-columns:auto 1fr; gap:8px; }
+  .jet-engine button {grid-row:2; min-width:0;}
+  .jet-engine .instruments {grid-column:2;grid-row:1/3;}
+  .jet-engine .sim-dial {justify-self:center;}
+  .jet-engine .instruments b {font-size:12px;}
+  .jet-engine .instruments em {font-size:9px;}
+  .hands {inset-inline:7px;}
+  .pedals {gap:3px;}
+  .pedals button {font-size:10px;padding:0 6px}
+  .routes {top:74px;left:auto;right:14px}
+}
+@media (max-width:760px),(max-height:540px) {
+  button,.tools button,.step {font-size:11px;padding:0 7px;min-height:34px}
+  .strip,.routes {padding:2px;gap:0}
+  .routes {left:50%;right:auto;transform:translateX(-50%);max-width:100%}
+  .routes button {padding:0 6px;font-size:10px}
+  .glances {bottom:70px}
+  .glances button {padding:0 6px}
+  .tools .sim-slider {font-size:11px;}
+  .hands {bottom:69px}
+  .glances~.hands {bottom:117px}
+  .yoke {height:75px;width:92px}
   .lesson{display:grid;gap:8px;padding:8px 11px}
   .lesson p{font-size:12px;margin-top:3px}
   .lesson strong{font-size:13px}
@@ -150,33 +172,70 @@ dt{width:113px;font:500 12px var(--mono);color:var(--aqua)}
   .instruments b{font-size:12px}
   .instruments em{font-size:9px;margin-left:1px}
   .flight .instruments>div{min-width:0}
+  .flight .instruments{overflow-x:auto;justify-content:space-between;scrollbar-width:thin;padding-inline:12px}
+  .flight .instruments>div{flex:none}
+  .status{margin-right:5px}
+  .status small{font-size:9px}
+  .status strong{font-size:11px}
+}
+@media (max-width:760px) {
+  .jet-deck { display:grid; gap:9px 14px; grid-template-columns:1fr 1fr; padding:12px; }
+  .jet-deck .sim-slider { grid-column:1/-1; width:100%; display:flex; gap:12px; align-items:center; font-size:12px; }
+  .jet-deck .sim-slider input {flex:1}
+  .jet-engine { display:flex; flex-wrap:wrap; gap:6px; border:0; padding:0; justify-content:space-between; }
+  .jet-engine .sim-dial { width:60px; }
+  .jet-engine .sim-dial strong {font-size:13px}
+  .jet-engine .sim-dial span {font-size:8px}
+  .jet-engine .instruments { flex-basis:100%; grid-template-columns:1fr 1fr; gap:5px; padding:4px 0; border-top:1px solid var(--sim-line); }
+  .jet-engine .instruments>div { gap:1px; }
+  .jet-engine button { flex:1; padding:0 3px; font-size:10px; }
+  .jet-engine small { font-size:9px; }
+  .viewport:has(.routes) .sim-heading { top:8px; }
+  .routes { top:52px; }
+  .routes button {padding:0 5px;}
+}
+@media (max-width:385px) {
+  .routes button,.glances button {font-size:9px;padding:0 3px}
+  .jet-engine button .sim-icon { display:none; }
+  .jet-engine button { font-size:9px; }
   .flight .instruments>div:nth-child(5),.flight .instruments>div:nth-child(7){display:none}
-  .test button[aria-pressed]{min-width:88px;font-size:10px}
-  .status{margin-right:5px}.status small{font-size:9px}.status strong{font-size:11px}
-  .power{gap:5px;margin-right:0}.power input{width:83px}.power b,.power span{font-size:10px}
-  .hands{inset:auto 7px calc(183px + 7vh)}
-  .pedals button{font-size:10px;padding:0 6px}
+  .instruments b {font-size:11px}
 }
-@media(max-width:385px){
-  .viewbar button,.utilities button{font-size:10px;padding:0 5px}
-  .label h1{font-size:15px}
-  .routes button{font-size:9px;padding:0 4px}
-  .glances button{font-size:10px;padding:0 4px}
-  .instruments b{font-size:11px}
+@media (max-height:580px) {
+  .glances,.hands {bottom:48px}
+  .glances~.hands {bottom:48px}
+  .glances {left:136px;transform:none;}
+  .glances button,.routes button { min-height:26px; font-size:10px; padding:0 4px; }
+  .yoke {height:66px;width:90px}
+  .jet-engine .sim-dial,.lesson .instruments {display:none}
+  .jet-deck {display:flex;padding:4px 8px;gap:8px}
+  .jet-deck .sim-slider {width:120px;display:grid;gap:0}
+  .jet-engine {display:flex; flex-wrap:nowrap;}
+  .jet-engine .instruments {display:flex; border:0; padding:0; flex-basis:auto}
+  .jet-engine button {flex:none; min-width:92px}
+  .jet-engine .instruments div:not(:first-child) {display:none}
+  .flight .tools {gap:4px; flex-wrap:wrap}
+  .flight .tools button {padding-inline:5px; min-height:30px}
+  .flight .tools .status {margin-right:0;}
+  .flight .tools .sim-slider {width:90px; gap:0;}
+  .flight .tools .sim-slider span {gap:5px}
+  .flight .tools .sim-slider output {font-size:10px;}
+  .lesson {padding:5px 9px;display:block}
+  .lesson>div:first-child {max-width:none}
+  .lesson p {font-size:11px;line-height:1.2}
+  .tools {padding:4px}
+  .routes {top:6px;left:10px;right:auto;transform:none;}
+  .viewport:has(.routes) .sim-actions {width:auto;}
 }
-@media(max-height:540px) and (min-width:555px){
-  .caption,.label,.lesson .instruments{display:none}
-  header{height:34px}
-  header button{min-height:28px}
-  header .sim-nav a{height:29px}
-  .viewbar{display:flex;justify-content:space-between;gap:3px}
-  .routes{top:51px;right:10px;transform:none}
-  .hands{bottom:135px}
-  .yoke{height:69px;width:90px}
-  .flight .tools{flex-wrap:nowrap;justify-content:start;overflow-x:auto}
-  .flight .tools>*{flex-shrink:0}
-  .lesson{padding:5px 9px;display:block}
-  .lesson>div:first-child{max-width:none}
-  .lesson p{font-size:11px;line-height:1.2}
-  .tools{padding:4px}
+@media (max-height:700px) and (max-width:480px) {
+  .cutaway .sim-heading { flex-direction:row; align-items:center; }
+  .cutaway .sim-actions { width:auto; }
+  .cutaway .sim-context { display:none; }
+  .cutaway h1 {font-size:16px;}
+  .viewport .sim-actions button {padding-inline:5px; font-size:10px;}
+  .workshop .lesson {gap:4px;}
+  .workshop .lesson p {font-size:11px; line-height:1.3;}
+  .workshop .tools {gap:4px; padding:5px}
+  .workshop .tools button {min-height:32px; padding-inline:6px; font-size:10px;}
+  .workshop .sim-slider {width:96px;gap:0;}
 }

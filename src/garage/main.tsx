@@ -61,12 +61,11 @@ function Garage() {
     return ()=>{active=false;};
   },[kind,url]);
   return <main className="garage">
-    <header>
-      <SimulatorNav active="vehicle" city={true}/>
+    <SimulatorNav active="vehicle" city={true}>
       <a className="city" href={trafficOnly ? "./?city":bus ? "./?city&ride=7":"./?city&vehicle="+kind+(tone ? "&paint="+tone.slice(1):"")}>
         {trafficOnly ? "City traffic":bus ? "Ride bus 7":"Test drive"} <span aria-hidden="true">&rarr;</span>
       </a>
-    </header>
+    </SimulatorNav>
     <section className="bay">
       <div className="model-title" aria-live="polite">
         <div><small>Traffic garage &nbsp; / &nbsp; {year} {make}</small><h1>{trim.join(" ")}</h1></div>

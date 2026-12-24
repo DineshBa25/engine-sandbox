@@ -1,11 +1,12 @@
 import {useEffect,useReducer,useRef,useState,useSyncExternalStore} from "react";
 import {createRoot} from "react-dom/client";
+import {CameraBar,Icon,SceneHeading,Tool} from "../../components/SimulatorUI";
 import SimulatorNav from "../../components/SimulatorNav";
 import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
 import {session,type Session} from "./session";
 import type {View} from "./views";
-import {FlightControls,Glances,Power,Workshop} from "./Controls";
+import {FlightControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
 
 function Guide({sim,close}:{sim:Session;close:()=>void}){
@@ -49,66 +50,48 @@ function App(){
   useEffect(()=>sim.mount(host.current!),[sim]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Cabin","Flyby"];
-  const title=cut ? "CFM56-7B":hangar ? "Alder Air 738":"AL 738";
+  const inside=sim.view==="Pilot" || sim.view==="Cabin";
+  const volume=sim.muted ? 0:Math.round(sim.volume*100);
   return <main className={clean ? "clean":""}>
-    {!clean && <header>
-      <SimulatorNav active="jet" city={!hangar}/>
-      <div className="utilities">
-        <button onClick={()=>showGuide(true)}>Guide</button>
-        <button aria-pressed={!sim.muted} onClick={()=>sim.audio(sim.muted)}>{sim.muted ? "Sound off":"Sound on"}</button>
-        <input type="range" aria-label="Volume" value={sim.muted ? 0:sim.volume*100}
-          onPointerUp={e=>e.currentTarget.blur()}
-          onChange={e=>{sim.volume=+e.target.value/100;sim.audio(sim.volume>0);}}/>
-      </div>
-    </header>}
-    <div className="viewport">
+    <SimulatorNav active="jet" city={!hangar} clean={clean} onClean={hide}>
+      <Tool label="Guide" icon="help" action={()=>showGuide(true)}/>
+      <input className="jet-volume" type="range" aria-label="Volume" value={volume}
+        style={{backgroundSize:volume+"% 100%"}}
+        onPointerUp={e=>e.currentTarget.blur()}
+        onChange={e=>{sim.volume=+e.target.value/100;sim.audio(sim.volume>0);}}/>
+      <Tool label={sim.muted ? "Unmute":"Mute"} icon={sim.muted ? "muted":"volume"} action={()=>sim.audio(sim.muted)}/>
+      <Tool label="Reset view" icon="reset" action={sim.resetView}/>
+    </SimulatorNav>
+    <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <div className="canvas" ref={host}/>
-      {!clean && <>
-        <div className="viewbar">
-          <div className="label">
-            <small>{cut ? "01 / Turbofan":hangar ? "Hangar 07":"Port Alder / 36"}</small>
-            <h1>{title}</h1>
-          </div>
-          <div className="strip">
-            {items.map(v=><button key={v} aria-pressed={sim.view===v} onClick={()=>sim.viewAs(v)}>{v}</button>)}
-          </div>
-          <div className="buttons">
-            {hangar ? <>
-              <button onClick={()=>sim.start("runway","Pilot")}>Fly manually</button>
-              <button className="primary" onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
-            </>:<>
-              <button onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>
-              <button onClick={()=>sim.start("hangar","Exterior")}>Hangar</button>
-            </>}
-          </div>
-        </div>
-        {!hangar && <div className="routes">
-          <button onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
-          <button onClick={()=>sim.start("city","Chase")}>City</button>
-          <button onClick={()=>sim.start("final",sim.view)}>Final</button>
-          <button onClick={()=>sim.start("runway","Pilot")}>Runway</button>
-          <Weather/>
-        </div>}
-        <Glances sim={sim}/>
-        {hangar && !cut && <div className="caption">
-          <span>{sim.view==="Exterior" ? "N738PA   /   Twin turbofan   /   35.8 m span":
-            sim.view==="Pilot" ? "Captain   /   Flight deck":"Economy   /   "+sim.seat}</span>
-          <span>Drag to {sim.view==="Exterior" ? "orbit":"look"} &nbsp; / &nbsp; Scroll to zoom</span>
-        </div>}
-      </>}
-      <button className="hide" onClick={()=>hide(!clean)}>{clean ? "Show controls":"Hide UI"}</button>
+      <SceneHeading context={cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+        title={hangar && !inside && (cut ? "CFM56-7B" : "Alder Air 738")}
+        spec={cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
+        {hangar ? <>
+          {!cut && <button onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</button>}
+          <button onClick={()=>sim.start("runway","Pilot")}>Fly manually</button>
+          <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
+        </>:<>
+          <button onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>
+          <button className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</button>
+        </>}
+      </SceneHeading>
+      {!hangar && <div className="routes">
+        <button onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
+        <button onClick={()=>sim.start("city","Chase")}>City</button>
+        <button onClick={()=>sim.start("final",sim.view)}>Final</button>
+        <button onClick={()=>sim.start("runway","Pilot")}>Runway</button>
+        <Weather/>
+      </div>}
+      <Glances sim={sim}/>
+      <CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
+        symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>
+      {!hangar && !s.auto && !s.failed && <Hands sim={sim}/>}
       {clean && s.failed && <strong className="failure">{s.failed}</strong>}
     </div>
-    {!clean && <footer>
-      {!hangar ? <FlightControls sim={sim}/>:cut ? <Workshop sim={sim}/>:
-        <div className="test tools">
-          <Power sim={sim}/>
-          {s.engines.map((e,i)=><button key={i} aria-pressed={e.enabled} onClick={()=>sim.toggle("Digit"+(i+1))}>
-            {i===0 ? "L":"R"} &nbsp; {e.enabled ? e.lit ? e.n1.toFixed(1)+"% N1":"Starting":"Start"}</button>)}
-          <button onClick={()=>sim.viewAs("Engine")}>Engine cutaway</button>
-          <button onClick={()=>sim.resetView()}>Reset view</button>
-        </div>}
-    </footer>}
+    <footer className="sim-console">
+      {!hangar ? <FlightControls sim={sim}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
+    </footer>
     {guide && <Guide sim={sim} close={()=>showGuide(false)}/>}
   </main>;
 }

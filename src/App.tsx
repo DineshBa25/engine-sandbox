@@ -1,8 +1,9 @@
 import { cityEntry } from "./city/traffic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { initEngine } from "./engine";
 import EngineStartButton from "./components/EngineStartButton";
 import PowertrainExplorer from "./components/PowertrainExplorer";
+import { Icon, Tool } from "./components/SimulatorUI";
 import SimulatorNav from "./components/SimulatorNav";
 import { isTestDrive, selectedModel, selectedPaint, type VehicleModel } from "./components/powertrain/vehicles";
 import { engineLabel, testDrives } from "./components/powertrain/testDrives";
@@ -42,6 +43,8 @@ function Simulator({model, choose, driving, setDriving}: {
 }) {
   const integra = model === "integra";
   const preset = isTestDrive(model) ? testDrives[model] : undefined;
+  const [clean, setClean] = useState(false);
+  const resetView = useRef<(() => void) | null>(null);
   const [drawersOpen, setDrawersOpen] = useState(false);
   const [openPanels, setOpenPanels] = useState<Record<DrawerPanel, boolean>>({
     controls: true,
@@ -68,55 +71,32 @@ function Simulator({model, choose, driving, setDriving}: {
   }, [model]);
 
   return (
-    <div className={`app ${drawersOpen ? "drawers-visible" : "drawers-hidden"}`}>
-      <header className="header">
-        <div className="header-left">
-          <SimulatorNav active="vehicle" city={driving} />
-          <select className="vehicle-selector" aria-label="Vehicle model" value={model}
-            onChange={event => {
-              if(event.target.value==="fleet") location.assign("./fleet.html?car="+model);
-              else choose(event.target.value as VehicleModel);
-            }}>
-            <option value="sierra">Sierra 1500</option>
-            <option value="integra">Integra A-Spec</option>
-            <optgroup label="City test drives">
-              {Object.entries(testDrives).map(([key,car])=>
-                <option key={key} value={key}>{car.label}</option>)}
-            </optgroup>
-            <option value="fleet">Traffic garage</option>
-          </select>
-        </div>
-        <div className="header-tools">
-          <div className="status" id="statusText">IDLE</div>
-          <button id="muteToggle" className="mute-button" data-value="ON" type="button" aria-label="Mute">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M3 9h4l5-4v14l-5-4H3z" />
-              <path className="icon-on" d="M15 9q3 3 0 6m3-9q6 6 0 12" />
-              <path className="icon-off" d="m15 9 6 6m0-6-6 6" />
+    <div className={`app ${drawersOpen ? "drawers-visible" : "drawers-hidden"}${clean ? " clean" : ""}`}>
+      <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}>
+        <button id="muteToggle" className="mute-button" type="button" aria-label="Mute">
+          <span className="icon-on"><Icon name="volume" /></span>
+          <span className="icon-off"><Icon name="muted" /></span>
+        </button>
+        <Tool label="Reset view" icon="reset" action={() => resetView.current?.()} />
+        <button
+          className="drawer-rail-toggle"
+          type="button"
+          aria-controls="simulator-drawers"
+          aria-expanded={drawersOpen}
+          aria-label={drawersOpen ? "Hide simulator panels" : "Show simulator panels"}
+          onClick={() => setDrawersOpen((open) => !open)}
+        >
+          <span>{drawersOpen ? "Hide panels" : "Show panels"}</span>
+          <span className="drawer-rail-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path className="panel-icon" d="M2 2h12v12H2zM10 2v12" />
+              <path className="panel-chevron" d="M2 11l6-6 6 6" />
             </svg>
-            <span className="mute-text mute-text-on">MUTE</span>
-            <span className="mute-text mute-text-off">UNMUTE</span>
-          </button>
-          <button
-            className="drawer-rail-toggle"
-            type="button"
-            aria-controls="simulator-drawers"
-            aria-expanded={drawersOpen}
-            aria-label={drawersOpen ? "Hide simulator panels" : "Show simulator panels"}
-            onClick={() => setDrawersOpen((open) => !open)}
-          >
-            <span>{drawersOpen ? "Hide panels" : "Show panels"}</span>
-            <span className="drawer-rail-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
-                <path className="panel-icon" d="M2 2h12v12H2zM10 2v12" />
-                <path className="panel-chevron" d="M2 11l6-6 6 6" />
-              </svg>
-            </span>
-          </button>
-        </div>
-      </header>
+          </span>
+        </button>
+      </SimulatorNav>
       <main className="workspace">
-        <PowertrainExplorer model={model} driving={driving} setDriving={setDriving} choose={choose} />
+        <PowertrainExplorer resetView={resetView} model={model} driving={driving} setDriving={setDriving} choose={choose} />
         <aside
           id="simulator-drawers"
           className={`dashboard-drawers ${drawersOpen ? "is-open" : "is-collapsed"}`}
@@ -124,10 +104,10 @@ function Simulator({model, choose, driving, setDriving}: {
         >
         <div className="drawer-deck-toolbar" aria-label="Panel visibility">
           <button type="button" className="drawer-deck-button" onClick={expandAllPanels}>
-            EXPAND ALL
+            Expand all
           </button>
           <button type="button" className="drawer-deck-button" onClick={collapseAllPanels}>
-            COLLAPSE ALL
+            Collapse all
           </button>
         </div>
         <details
@@ -138,9 +118,8 @@ function Simulator({model, choose, driving, setDriving}: {
           }}
         >
           <summary className="drawer-summary">
-            <span className="panel-title">TELEMETRY</span>
-            <span className="drawer-meta">RPM / STATE / TORQUE</span>
-            <span className="drawer-action" aria-hidden="true"></span>
+            <span className="panel-title">Telemetry</span>
+            <Icon name="down" />
           </summary>
           <div className="drawer-content">
           <div className="cards">
@@ -264,9 +243,8 @@ function Simulator({model, choose, driving, setDriving}: {
           }}
         >
           <summary className="drawer-summary">
-            <span className="panel-title">CONTROLS</span>
-            <span className="drawer-meta">PEDALS / START / CONFIG / TUNING</span>
-            <span className="drawer-action" aria-hidden="true"></span>
+            <span className="panel-title">Controls</span>
+            <Icon name="down" />
           </summary>
           <div className="drawer-content">
             <div className="controls">
@@ -309,7 +287,7 @@ function Simulator({model, choose, driving, setDriving}: {
               </div>
             </div>
             <div className="control-block">
-              <div className="control-label">ENGINE START</div>
+              <div className="control-label">IGNITION</div>
               <EngineStartButton />
             </div>
           </div>
@@ -391,8 +369,8 @@ function Simulator({model, choose, driving, setDriving}: {
             }}
           >
             <summary className="advanced-title">
-              <span>ADVANCED SETTINGS</span>
-              <span className="advanced-state">{integra || preset ? "AUDIO / DRIVE / TIME" : "AUDIO / SHIFT / DRIVE / RATIOS / TIME"}</span>
+              <span>Advanced settings</span>
+              <Icon name="down" />
             </summary>
             <div className="advanced-grid">
               <div className="control-block" id="audioBlock" data-audio-mode="SYNTH">
@@ -871,9 +849,8 @@ function Simulator({model, choose, driving, setDriving}: {
         }}
       >
         <summary className="drawer-summary">
-          <span className="summary-title">Interactive engine sandbox</span>
-          <span className="drawer-meta">HOW TO USE</span>
-          <span className="drawer-action" aria-hidden="true"></span>
+          <span className="panel-title">How to use</span>
+          <Icon name="down" />
         </summary>
         <div className="summary-body">
           {preset ? "Select Driver or press C in Drive for the view from the seat. Drag to look around and double-click to face forward."

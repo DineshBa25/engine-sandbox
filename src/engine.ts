@@ -9,6 +9,8 @@ export type DrivetrainTelemetry = {
   engineRpm: number;
   crankAngle: number;
   throttle: number;
+  throttleTarget?: number;
+  status?: string;
   brake: number;
   vehicleSpeed: number;
   turbineRpm: number;
@@ -45,7 +47,6 @@ export function initEngine(model: VehicleModel = "sierra") {
   const brake = document.getElementById("brake") as HTMLInputElement | null;
   const brakeValue = document.getElementById("brakeValue");
   const muteToggle = document.getElementById("muteToggle") as HTMLButtonElement | null;
-  const statusText = document.getElementById("statusText");
   const modeValue = document.getElementById("modeValue");
   const exhaustValue = document.getElementById("exhaustValue");
   const limiterValue = document.getElementById("limiterValue");
@@ -341,25 +342,6 @@ export function initEngine(model: VehicleModel = "sierra") {
     if (torqueFill) torqueFill.style.width = `${clamp((torqueNm / maxTorque) * 100, 0, 100)}%`;
     if (powerFill) powerFill.style.width = `${clamp((powerHp / maxPower) * 100, 0, 100)}%`;
 
-    if (statusText) {
-      const idleDisplay = config.idle + (state.inGear && !integra && !preset ? 450 : 0);
-      if (!state.running) {
-        statusText.textContent = "OFF";
-      } else if (state.startupStage === "prime") {
-        statusText.textContent = "PRIME";
-      } else if (state.startupStage === "crank") {
-        statusText.textContent = "CRANK";
-      } else if (state.startupStage === "flare") {
-        statusText.textContent = "START";
-      } else if (rpm < idleDisplay + 100) {
-        statusText.textContent = "IDLE";
-      } else if (state.limiter && rpm > config.redline - 200) {
-        statusText.textContent = "LIMIT";
-      } else {
-        statusText.textContent = "LOAD";
-      }
-    }
-
     if (rpmNeedle) {
       const ratio = clamp(rpm / config.redline, 0, 1);
       const angle = -90 + ratio * 180;
@@ -599,6 +581,10 @@ export function initEngine(model: VehicleModel = "sierra") {
     state.converterSpeedRatio = clamp(state.turbineRpm / Math.max(state.rpm, 1), 0, 1);
     if (!state.running || !state.inGear || inStartup) state.converterTorqueRatio = 1;
 
+    const idleDisplay = config.idle + (state.inGear && !integra && !preset ? 450 : 0);
+    const status = !state.running ? "Off" : state.startupStage === "flare" ? "Start" :
+      state.startupStage || (rpm < idleDisplay + 100 ? "Idle" :
+        state.limiter && rpm > config.redline - 200 ? "Limit" : "Load");
     if(publish) window.dispatchEvent(
       new CustomEvent<DrivetrainTelemetry>("engine:drivetrain", {
         detail: {
@@ -606,6 +592,8 @@ export function initEngine(model: VehicleModel = "sierra") {
           engineRpm: state.rpm,
           crankAngle: state.crank,
           throttle: state.throttle,
+          throttleTarget: state.throttleTarget,
+          status,
           brake: state.brake,
           vehicleSpeed: state.vehicleSpeed,
           turbineRpm: state.turbineRpm,
@@ -770,6 +758,7 @@ export function initEngine(model: VehicleModel = "sierra") {
     if (muteToggle) {
       muteToggle.classList.toggle("muted", state.muted);
       muteToggle.dataset.value = state.muted ? "OFF" : "ON";
+      muteToggle.title = state.muted ? "Unmute" : "Mute";
       muteToggle.setAttribute("aria-label", state.muted ? "Unmute" : "Mute");
     }
   }
@@ -780,7 +769,7 @@ export function initEngine(model: VehicleModel = "sierra") {
       audio.resume();
     } else {
       state.throttle = 0;
-      if (throttle) throttle.value = "0";
+      setThrottle(0);
     }
   }
 

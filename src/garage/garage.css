@@ -1,18 +1,16 @@
 *{box-sizing:border-box}
-body{color:#f4f5fa;font-family:"Inter",sans-serif;color-scheme:dark}
+body{color:#f4f5fa;font-family:var(--sim-font);color-scheme:dark}
 .garage{
   --line:#ffffff23;--mono:500 12px "JetBrains Mono",monospace;
   --edge:clamp(14px,3.3vw,60px);
   height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;
   background:#101319;min-height:460px
 }
-.garage header,.model-title,.switcher,.settings,.views,.swatches,.garage footer,.garage dl,.download,.city{
+.model-title,.switcher,.settings,.views,.swatches,.garage footer,.garage dl,.download,.city{
   display:flex;align-items:center;justify-content:space-between
 }
-.garage header{padding:12px var(--edge);border-bottom:1px solid var(--line);background:#101216}
-.garage a{font-size:13px;text-decoration:none;color:white;gap:10px}
-.garage .city{background:#cc392f;padding:10px 15px;border-radius:7px;font-weight:600}
-.garage .city:hover{background:#ee4c41}
+.garage :is(.download,.city){font-size:13px;text-decoration:none;color:white;gap:10px}
+.garage .city{padding:10px 15px;border-radius:7px}
 .bay{
   display:grid;grid-template-rows:auto 1fr auto;
   padding:clamp(16px,4vh,52px) var(--edge) 20px;
@@ -23,21 +21,21 @@ body{color:#f4f5fa;font-family:"Inter",sans-serif;color-scheme:dark}
 .model-title small,.garage footer,.switcher label{font:var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .model-title small{color:#bdc8d4}
 .model-title small:before{content:"";display:inline-block;width:19px;height:3px;vertical-align:middle;background:#ff5748;margin-right:12px}
-h1{font:700 clamp(30px,5vw,72px)/1.06 "Barlow Condensed",sans-serif;margin:6px 0 0;text-transform:uppercase}
+h1{font:700 clamp(26px,3vw,46px)/1.06 var(--sim-font);margin:6px 0 0;letter-spacing:-.03em}
 .switcher{gap:16px}
 .switcher label{position:relative;font-size:14px}
 .switcher span{color:#a8b0b9}
 .switcher select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .switcher label:focus-within{outline:2px solid #eb9f99}
-.garage button{border:1px solid var(--line);background:#12181fb8;color:#f4f4f4;cursor:pointer;height:42px;border-radius:7px}
+.garage :where(.switcher,.swatches,.views)>button{border:1px solid var(--line);background:#12181fb8;color:#f4f4f4;cursor:pointer;height:42px;border-radius:7px}
 .switcher button{font-size:23px;width:48px}
 .workbench{position:relative;min-height:170px}
-.viewer{position:absolute;inset:0;cursor:grab;touch-action:none}
+.viewer{position:absolute;inset:0;cursor:grab;touch-action:none;overflow:hidden}
 .viewer:active{cursor:grabbing}
 .workbench p{position:absolute;left:50%;top:36%;transform:translateX(-50%);background:#10151eeb;padding:16px}
 .views,.swatches{gap:5px}
 .line-badge{font:var(--mono);color:#70e1ca;text-transform:uppercase;letter-spacing:.06em}
-.views button,.garage .download{font:500 13px "Inter",sans-serif;padding:0 15px}
+.views button,.garage .download{font:500 13px var(--sim-font);padding:0 15px}
 .views [aria-pressed=true]{background:#354354;box-shadow:inset 0 -2px #ff584a}
 .garage button:hover,.garage .download:hover{background:#45525f}
 .swatches button{background:none;border-color:transparent;border-radius:50%;width:35px;height:35px;padding:4px}
@@ -59,9 +57,7 @@ h1{font:700 clamp(30px,5vw,72px)/1.06 "Barlow Condensed",sans-serif;margin:6px 0
 }
 @media(max-width:570px){
   .views:has(button:nth-child(5)) button{padding-inline:2px;font-size:11px}
-  .garage header{padding-block:9px}
-  .garage .city{font-size:12px;padding-inline:10px}
-  .garage .sim-nav a span,.garage .sim-brand{display:none}
+  .garage .sim-header .city{font-size:12px;padding-inline:10px}
   .model-title{align-items:start;flex-wrap:wrap;gap:6px}
   .model-title>div:first-child{flex-basis:100%}
   .model-title .switcher{margin-top:4px;gap:14px}
@@ -83,7 +79,6 @@ h1{font:700 clamp(30px,5vw,72px)/1.06 "Barlow Condensed",sans-serif;margin:6px 0
 }
 @media(max-height:550px) and (min-width:571px){
   .garage{min-height:300px}
-  .garage header{padding-block:4px}
   .garage footer{display:none}
   .bay{padding-block:8px}
   h1{font-size:23px}

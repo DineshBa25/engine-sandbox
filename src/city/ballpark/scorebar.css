@@ -24,7 +24,7 @@
   text-align:center;
 }
 .shootout header span {
-  font:800 15px/36px "Inter",sans-serif;
+  font:800 15px/36px var(--sim-font);
   background:#c83835;
   text-transform:uppercase;
   padding-inline:14px;

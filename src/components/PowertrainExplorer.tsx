@@ -11,7 +11,9 @@ import { cycleParking } from "../city/cycling/dispatch";
 import { destinations, type Point } from "../city/plan";
 import { weather } from "../city/weather/conditions";
 import { parkingAt } from "../city/architecture/trail";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { CameraBar, Dial, Icon, PowerSlider, SceneHeading, Tool } from "./SimulatorUI";
+import { testDrives } from "./powertrain/testDrives";
 import type { DrivetrainTelemetry } from "../engine";
 import { viewpoints, type Viewpoint } from "./powertrain/studio";
 import { stoppedTelemetry } from "./powertrain/layout";
@@ -36,7 +38,8 @@ function SuspensionReadings({trail}:{trail:NonNullable<VehicleReadout["trail"]>}
   </>;
 }
 
-export default function PowertrainExplorer({ model, driving, setDriving, choose }: {
+export default function PowertrainExplorer({ model, driving, setDriving, choose, resetView }: {
+  resetView: MutableRefObject<(() => void) | null>;
   choose: (model:VehicleModel,paint?:string) => void;
   model: VehicleModel; driving: boolean; setDriving: (on: boolean) => void;
 }) {
@@ -44,7 +47,7 @@ export default function PowertrainExplorer({ model, driving, setDriving, choose 
   const testDrive=isTestDrive(model);
   const variable=model==="integra" || ("gears" in vehicle && !vehicle.gears.length);
   const [street] = useState(streetSession);
-  const viewportRef = useRef<HTMLElement>(null);
+  const [view, setView] = useState<Viewpoint>("Overview");
   const travelRef = useRef<((p: Point & {heading: number}) => void) | null>(null);
   const frameRef = useRef<((view: Viewpoint) => void) | null>(null);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -61,7 +64,6 @@ export default function PowertrainExplorer({ model, driving, setDriving, choose 
   const [cutawayEnabled, setCutawayEnabled] = useState(false);
   const [bodyVisible, setBodyVisible] = useState(true);
   const autoCutaway = useRef(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [powertrainHudVisible, setPowertrainHudVisible] = useState(true);
   const [telemetryHudVisible, setTelemetryHudVisible] = useState(true);
 
@@ -99,20 +101,12 @@ export default function PowertrainExplorer({ model, driving, setDriving, choose 
   },[driverView,driving,model,cutawayEnabled,bodyVisible,street]);
 
   useEffect(() => {
-    const onFullscreenChange = () => {
-      setIsFullscreen(document.fullscreenElement === viewportRef.current);
+    resetView.current = () => {
+      setDriverView(false);
+      frameRef.current?.(view);
     };
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, []);
-
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-      return;
-    }
-    void viewportRef.current?.requestFullscreen();
-  };
+    return () => { resetView.current = null; };
+  }, [resetView, view]);
 
   usePowertrainScene({
     street,
@@ -153,115 +147,136 @@ export default function PowertrainExplorer({ model, driving, setDriving, choose 
 
   const exposed = !bodyVisible || cutawayEnabled;
   const trail=driving && exposed ? readout.trail:undefined;
-  const toggleMode = () => setDriving(!driving);
+  const selectCamera = (view: Viewpoint) => {
+    if (isPanelView(view)) {
+      autoCutaway.current = false;
+      setBodyVisible(true);
+      setLabelsVisible(false);
+      setCutawayEnabled(false);
+    } else if (view === "Engine" && !exposed) {
+      autoCutaway.current = true;
+      setCutawayEnabled(true);
+    } else if (view !== "Engine" && autoCutaway.current) {
+      autoCutaway.current = false;
+      setCutawayEnabled(false);
+    }
+    frameRef.current?.(view);
+    setView(view);
+  };
+  const options: Viewpoint[] = [
+    ...Object.keys(viewpoints) as (keyof typeof viewpoints)[],
+    ...(model === "integra" ? Object.keys(panelViews) as (keyof typeof panelViews)[] : model === "sierra" ? ["Doors" as const] : []),
+    "Engine",
+  ];
+  const throttle = (value: number) => window.dispatchEvent(
+    new CustomEvent("engine:drive-input", { detail: { throttle: value } })
+  );
+  const toggleMode = () => {
+    throttle(0);
+    setDriving(!driving);
+  };
+  const selector = (
+    <label className="model-picker">
+      {vehicle.name}<Icon name="down"/>
+      <select className="vehicle-selector" aria-label="Vehicle model" value={model}
+        onChange={event => {
+          if (event.target.value === "fleet") location.assign("./fleet.html?car=" + model);
+          else choose(event.target.value as VehicleModel);
+        }}>
+        <option value="sierra">Sierra 1500</option>
+        <option value="integra">Integra A-Spec</option>
+        <optgroup label="City test drives">
+          {Object.entries(testDrives).map(([key,car]) =>
+            <option key={key} value={key}>{car.label}</option>)}
+        </optgroup>
+        <option value="fleet">Traffic garage</option>
+      </select>
+    </label>
+  );
 
   return (
-    <section className={`powertrain-viewport ${driving ? "drive-mode" : "explore-mode"}${driverView ? " driver-view":""}`} ref={viewportRef}>
-      <div className="converter-stage" ref={mountRef} role="img"
-        aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive inline-four drivetrain`} />
-      <div className="converter-stage-labels" ref={labelsLayerRef} aria-hidden="true" />
-      {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
-      {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model} />}
-      {!street.pose && (powertrainHudVisible ? (
-        <div className="vehicle-toolbar">
-          <div className="vehicle-name">
-            <span>{driving ? "Port Alder" : vehicle.edition}</span>
-            <strong>{vehicle.name}</strong>
-          </div>
-          <div className="vehicle-actions" role="group" aria-label="Powertrain scene controls">
-            <button type="button" className="drive-toggle" onClick={toggleMode}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3 11q9-4 18 0M4 12q7 0 7 9m9-9q-7 0-7 9" />
-              </svg>
-              {driving ? "Explore" : "Drive"}
-            </button>
-            {driving && !exposed && (
-              <button type="button" onClick={()=>setDriverView(!driverView)} aria-pressed={driverView}
-                title="Switch camera (C)">{driverView ? "Chase" : "Driver"}</button>
-            )}
-            {driving && !exposed && model==="integra" && (
-              <button type="button" aria-pressed={street.roofOpen} aria-keyshortcuts="O"
-                title={street.parking?.wash?.active ? "Moonroof closed for wash":weather()==="Rain" ? "Moonroof closes in rain" : "Slide moonroof (O)"}
-                disabled={weather()==="Rain" || street.parking?.wash?.active} onClick={()=>street.roofOpen=!street.roofOpen}>
-                Roof
+    <section className={`powertrain-viewport ${driving ? "drive-mode" : "explore-mode"}${driverView ? " driver-view":""}`}>
+      <div className="vehicle-scene sim-stage">
+        <div className="converter-stage" ref={mountRef} role="img"
+          aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive inline-four drivetrain`} />
+        <div className="converter-stage-labels" ref={labelsLayerRef} aria-hidden="true" />
+        {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
+        {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model} />}
+        {!street.pose && (powertrainHudVisible ? (
+          <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}
+            spec={driving ? undefined : vehicle.edition.split(" / ").join(" · ")}>
+              {driving && !exposed && (
+                <button type="button" onClick={()=>setDriverView(!driverView)} aria-pressed={driverView}
+                  title="Switch camera (C)">{driverView ? "Chase" : "Driver"}</button>
+              )}
+              {driving && !exposed && model==="integra" && (
+                <button type="button" aria-pressed={street.roofOpen} aria-keyshortcuts="O"
+                  title={street.parking?.wash?.active ? "Moonroof closed for wash":weather()==="Rain" ? "Moonroof closes in rain" : "Slide moonroof (O)"}
+                  disabled={weather()==="Rain" || street.parking?.wash?.active} onClick={()=>street.roofOpen=!street.roofOpen}>
+                  Roof
+                </button>
+              )}
+              <button type="button" className="inspection-tool" title="Cutaway" onClick={() => {
+                autoCutaway.current = false;
+                if (cutawayEnabled && bodyVisible) setLabelsVisible(false);
+                setCutawayEnabled(!cutawayEnabled);
+              }} aria-pressed={cutawayEnabled}>
+                <Icon name="layers"/><span>Cutaway</span>
               </button>
-            )}
-            <button type="button" onClick={() => {
-              autoCutaway.current = false;
-              if (cutawayEnabled && bodyVisible) setLabelsVisible(false);
-              setCutawayEnabled(!cutawayEnabled);
-            }} aria-pressed={cutawayEnabled}>
-              Cutaway
-            </button>
-            <button type="button" onClick={() => {
-              if (!bodyVisible && !cutawayEnabled) setLabelsVisible(false);
-              setBodyVisible(!bodyVisible);
-            }} aria-pressed={!bodyVisible}>
-              {bodyVisible ? "Remove body" : "Restore body"}
-            </button>
-            <button type="button" onClick={() => {
-              autoCutaway.current = false;
-              if (!labelsVisible && !exposed) setCutawayEnabled(true);
-              setLabelsVisible(!labelsVisible);
-            }} aria-pressed={labelsVisible}>
-              Labels
-            </button>
-            {document.fullscreenEnabled && (
-              <button type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen}
-                aria-label={isFullscreen ? "Exit full screen" : "Full screen"}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
-                </svg>
+              <button type="button" className="inspection-tool" title={bodyVisible ? "Remove body" : "Restore body"} onClick={() => {
+                if (!bodyVisible && !cutawayEnabled) setLabelsVisible(false);
+                setBodyVisible(!bodyVisible);
+              }} aria-pressed={!bodyVisible}>
+                <Icon name="vehicle"/><span>{bodyVisible ? "Remove body" : "Restore body"}</span>
               </button>
-            )}
-            <button type="button" onClick={() => setPowertrainHudVisible(false)} aria-label="Hide live powertrain panel">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5" /></svg>
-            </button>
-          </div>
-        </div>
-      ) : (
-        <button className="restore-tools" type="button" onClick={() => setPowertrainHudVisible(true)}
-          aria-label="Show live powertrain panel">Show tools</button>
-      ))}
-      {!street.pose && <div className="vehicle-footer">
-        {driving && powertrainHudVisible && <DriveActions street={street} state={readout} driverView={driverView} model={model}/>}
-        {!driving && powertrainHudVisible && sticks[model] &&
-          <div className="road-actions studio-shifter"><Shifter model={model} state={readout}/></div>}
-        {powertrainHudVisible && !driving && (
-          <div className="camera-tools">
-              <div className="camera-presets" role="group" aria-label="Camera views">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 7h4l2-3h6l2 3h4v12H3z" /><circle cx="12" cy="13" r="4" />
-                </svg>
-                {([...Object.keys(viewpoints), ...(model==="integra" ? Object.keys(panelViews):model==="sierra" ? ["Doors"]:[]),"Engine"] as Viewpoint[]).map(view =>
-                  <button key={view} type="button" onClick={() => {
-                    if (isPanelView(view)) {
-                      autoCutaway.current = false;
-                      setBodyVisible(true);
-                      setLabelsVisible(false);
-                      setCutawayEnabled(false);
-                    } else if (view === "Engine" && !exposed) {
-                      autoCutaway.current = true;
-                      setCutawayEnabled(true);
-                    } else if (view !== "Engine" && autoCutaway.current) {
-                      autoCutaway.current = false;
-                      setCutawayEnabled(false);
-                    }
-                    frameRef.current?.(view);
-                  }}>{view}</button>
-                )}
+              <button type="button" className="inspection-tool" title="Labels" onClick={() => {
+                autoCutaway.current = false;
+                if (!labelsVisible && !exposed) setCutawayEnabled(true);
+                setLabelsVisible(!labelsVisible);
+              }} aria-pressed={labelsVisible}>
+                <Icon name="tag"/><span>Labels</span>
+              </button>
+              <button type="button" className="sim-launch" onClick={toggleMode}>
+                <Icon name={driving ? "hangar" : "drive"}/>{driving ? "Explore" : "Drive"}
+              </button>
+              <Tool label="Hide live powertrain panel" icon="close" action={() => setPowertrainHudVisible(false)} />
+          </SceneHeading>
+        ) : (
+          <button className="restore-tools" type="button" onClick={() => setPowertrainHudVisible(true)}
+            aria-label="Show live powertrain panel">Show tools</button>
+        ))}
+        {!driving && powertrainHudVisible &&
+          <CameraBar items={options} labels={{Overview:"Orbit"}} view={view} select={selectCamera} hint={!exposed && options.length <= 6}
+            symbols={{Overview:"orbit", Front:"vehicle", Side:"profile", Rear:"rear", Doors:"doors", Engine:"engine"}}/>}
+        {!street.pose && <div className="vehicle-overlay">
+          {driving && powertrainHudVisible && <DriveActions street={street} state={readout} driverView={driverView} model={model}/>}
+          {!driving && powertrainHudVisible && sticks[model] &&
+            <div className="road-actions studio-shifter"><Shifter model={model} state={readout}/></div>}
+          {telemetryHudVisible && exposed && !readout.manual && !trail && (
+            <div className="converter-legend" aria-label="Torque converter legend">
+              <span><i className="legend-pump" />Pump</span>
+              <span><i className="legend-turbine" />Turbine</span>
+              <span><i className="legend-fluid" />ATF flow</span>
+              <span><i className="legend-stator" />Stator</span>
+              <span><i className="legend-exhaust" />Exhaust</span>
+            </div>
+          )}
+        </div>}
+      </div>
+      {!street.pose && (telemetryHudVisible ? (
+          <div className="vehicle-footer instrument-strip sim-console">
+            <div className="vehicle-power">
+              <Dial label="Engine speed" value={Math.round(readout.engineRpm)}
+                max={testDrive ? testDrives[model].redline : model === "integra" ? 6500 : 6100} unit="RPM" />
+              <div className="engine-switch">
+                <span className="engine-state" data-on={readout.running}>Engine {readout.status ?? "Off"}</span>
+                <button className="ignition" type="button" aria-pressed={readout.running}
+                  onClick={() => document.getElementById("engineStart")?.click()}>
+                  <Icon name="ignition"/>{readout.running ? "Stop engine" : "Start engine"}
+                </button>
               </div>
-            <span className="orbit-tip">Drag to orbit · Scroll to zoom</span>
-          </div>
-        )}
-        {telemetryHudVisible ? (
-          <div className="instrument-strip">
-            <button className="ignition" type="button" aria-pressed={readout.running}
-              onClick={() => document.getElementById("engineStart")?.click()}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M7 5a9 9 0 1 0 10 0" /></svg>
-              {readout.running ? "Stop engine" : "Start engine"}
-            </button>
+              {!driving && <PowerSlider name="Throttle" value={Math.round(readout.throttleTarget ?? 0)} change={throttle}/>}
+            </div>
             <dl aria-label={trail ? "Live suspension travel":"Live drivetrain readings"} tabIndex={0}>
               <div><dt>Speed</dt><dd>{speedMph} <small>MPH</small></dd></div>
               <div><dt>Gear</dt><dd>{gearLabel(readout)}{!readout.manual && readout.transmission === "D" && (variable ? " CVT" : readout.gear)}</dd></div>
@@ -274,24 +289,12 @@ export default function PowertrainExplorer({ model, driving, setDriving, choose 
               <div><dt>{readout.manual ? "Clutch":"Lock-up"}</dt><dd>{lockup}%</dd></div>
               </>}
             </dl>
-            <button type="button" onClick={() => setTelemetryHudVisible(false)} aria-label="Hide telemetry data panel">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5" /></svg>
-            </button>
+            <Tool label="Hide telemetry data panel" icon="close" action={() => setTelemetryHudVisible(false)}/>
           </div>
         ) : (
           <button type="button" className="restore-data" onClick={() => setTelemetryHudVisible(true)}
             aria-label="Show telemetry data panel">Show data</button>
-        )}
-        {telemetryHudVisible && exposed && !readout.manual && !trail && (
-          <div className="converter-legend" aria-label="Torque converter legend">
-            <span><i className="legend-pump" />Pump</span>
-            <span><i className="legend-turbine" />Turbine</span>
-            <span><i className="legend-fluid" />ATF flow</span>
-            <span><i className="legend-stator" />Stator</span>
-            <span><i className="legend-exhaust" />Exhaust</span>
-          </div>
-        )}
-      </div>}
+        ))}
     </section>
   );
 }

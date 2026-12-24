@@ -24,7 +24,7 @@
   color:var(--vellum);
   background:var(--sea);
   box-shadow:0 18px 80px #0412116b;
-  font:500 14px/1.4 "Inter",sans-serif;
+  font:500 14px/1.4 var(--sim-font);
   text-align:left;
   touch-action:pan-y;
 }

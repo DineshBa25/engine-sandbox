@@ -49,7 +49,7 @@ function Yoke({ data, edit }: Pick<Props, "data" | "edit">) {
 export default function FlightDeck({ data, edit, held }: Props) {
   const { ignition, brake } = data;
   return (
-    <section className="flight-deck" aria-label="Aircraft controls">
+    <section className="flight-deck sim-console" aria-label="Aircraft controls">
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />
         <div className="engine-info">

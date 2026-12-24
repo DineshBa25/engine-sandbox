@@ -5,7 +5,8 @@ import { createAirframe } from "./airframe";
 import { createCity } from "../city/world";
 import { scenePixelRatio } from "../city/resolution";
 import { roadCompanion } from "../city/companions";
-import { canvasMap, mesh } from "./geometry";
+import { studioGrid } from "../components/studioGrid";
+import { mesh } from "./geometry";
 import type { Flight, View } from "./flight";
 import { pilotLook } from "./pilotLook";
 import { engineDisplay, type Inspection } from "./engineCycle";
@@ -13,40 +14,7 @@ import { projectLabels } from "./engineLabels";
 
 function studioFloor() {
   const floor = new T.Group();
-  const grid = canvasMap(2048, 2048, (ctx) => {
-    ctx.translate(1024, 1024);
-    ctx.strokeStyle = "#afbfd8";
-    ctx.lineWidth = 1.25;
-    ctx.globalAlpha = 0.16;
-    for (let n = -16; n <= 16; n++) {
-      ctx.beginPath();
-      ctx.moveTo(n * 64, -1024);
-      ctx.lineTo(n * 64, 1024);
-      ctx.moveTo(-1024, n * 64);
-      ctx.lineTo(1024, n * 64);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 0.42;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 384, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < 180; i++) {
-      ctx.rotate(Math.PI / 90);
-      ctx.fillStyle = "#bdcce4";
-      ctx.fillRect(384, -1, i % 5 ? 6 : 14, 2);
-    }
-    ctx.globalCompositeOperation = "destination-in";
-    ctx.globalAlpha = 1;
-    const mask = ctx.createRadialGradient(0, 0, 190, 0, 0, 890);
-    mask.addColorStop(0, "#000");
-    mask.addColorStop(1, "#0000");
-    ctx.fillStyle = mask;
-    ctx.fillRect(-1024, -1024, 2048, 2048);
-  });
-  const lines = mesh(floor, new T.PlaneGeometry(32, 32),
-    new T.MeshBasicMaterial({ map: grid, transparent: true, opacity: 0.68, depthWrite: false }), [0.53, 0, 0]);
-  lines.rotation.x = -Math.PI / 2;
+  floor.add(studioGrid(32, .53));
   const shadow = mesh(floor, new T.PlaneGeometry(32, 32),
     new T.ShadowMaterial({ opacity: 0.49, depthWrite: false }), [0, 0.001, 0]);
   shadow.rotation.x = -Math.PI / 2;
@@ -152,7 +120,7 @@ export function createScene(mount: HTMLDivElement) {
         break;
       case "exterior":
         pivot.set(1.57, 1.31, 0);
-        offset.set(-0.78, 0.087, 1).setLength(fit(9.9, 6.5) + 1.8);
+        offset.set(-0.78, 0.087, 1).setLength(fit(9.7, 5.8) + 1.5);
         break;
     }
     pivot.applyAxisAngle(up, -state.heading);
@@ -168,7 +136,7 @@ export function createScene(mount: HTMLDivElement) {
     if (!w || !h) return;
     const aspect = w / h;
     if (orbit.enabled && camera.aspect !== aspect && camera.position.lengthSq() > 1) {
-      const fitAspect = view === "engine" ? engineAspect : 1.8;
+      const fitAspect = view === "engine" ? engineAspect : view === "exterior" ? 9.7 / 5.8 : 1.8;
       const scale = Math.min(fitAspect, camera.aspect) / Math.min(fitAspect, aspect);
       camera.position.sub(orbit.target).multiplyScalar(scale).add(orbit.target);
     }
