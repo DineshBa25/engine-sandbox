@@ -79,6 +79,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Skip hidden city transforms and exercise repeated visits from the studio and both hangars.
 - [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.
 - [x] Reuse flat mesh templates safely and avoid copying parts created exclusively for one model.
+- [x] Skip stationary 3D redraws under flight dialogs. Redraw on resize, quality, camera and lighting changes, then resume on the first active frame.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - [x] Adapt city resolution to sustained frame intervals. Share Auto, Performance and High across all three simulators.
 - [x] Skip idle frames during jet pause. Respond to orbit, cockpit look, position changes, lighting, weather and graphics resets.

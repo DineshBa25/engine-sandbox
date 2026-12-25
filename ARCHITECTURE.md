@@ -399,3 +399,9 @@ Both aircraft links now carry `?city` while the current session is in Port Alder
 `aircraftFraming.chase` fits the model between the flight readings and a reserved area for the largest yoke. It measures the safe rectangle on layout changes. The camera uses a fixed projection for each screen size so a pilot can bank, pause or move a thumb without changing zoom. Changing cameras clears the projection offset. The Skyhawk follows a shallower rear angle and uses a separate fixed clearance in metres when computing its chase distance.
 
 `tests/hangarFraming.test.ts` projects airframe landmarks through each camera at three roll and three pitch angles over eight layouts, including the reduced height above a home indicator. It also checks manual zoom through a rotation. `python scripts/check-flight-view.py --port 4173 --city --capture .cache/chase-photos` records both aircraft with simultaneous touch input.
+
+## Hold the last flight frame under a dialog
+
+Flight dialogs already hold the simulation clock. The renderers now retain the last WebGL image while covered, as during manual pause. A changed view, new drawing surface, quality update or ongoing lighting transition can request another frame. `sceneResolution.frame` retains the four-per-second limit for ordinary covered transitions. The jet session also skips its periodic readout update while editing. The first active frame resumes normal rendering.
+
+`python scripts/check-covered.py --port 4173 --capture .cache/covered-aircraft` counts scene submissions while covered, switches quality and time, rotates each screen, and checks the first three frames after closing. `--covered-baseline` checks the earlier periodic refresh. The chooser screenshot test presents its background before opening the dialog.

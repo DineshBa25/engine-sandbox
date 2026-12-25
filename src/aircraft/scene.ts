@@ -174,9 +174,9 @@ export function createScene(mount: HTMLDivElement) {
     if (s.runway && view==="chase") framing.chase("skyhawk");
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
-    // A manually paused aircraft only needs a new frame when the pilot
-    // changes the view or the canvas is resized or restored.
-    if (still && !dirty && !field?.light.transitioning()) return;
+    // The chart and settings also freeze the flight. Repaint a paused
+    // scene only for a changed view, a new canvas or a weather transition.
+    if (paused && !dirty && !(s.runway && field?.light.transitioning())) return;
     if (!s.runway && s.rpm === 0 && !s.ignition) {
       const parts = [s.propAngle, s.flapAngle, s.aileron, s.elevator, s.rudder, s.throttle, s.mixture, +s.brake];
       if (!dirty && parts.every((v,i) => Math.abs(v - previous[i]) < 0.0001)) return;

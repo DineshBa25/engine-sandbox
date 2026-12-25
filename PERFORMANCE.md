@@ -533,3 +533,9 @@ Built JS was 2,888,070 B (+743), CSS 165,167 B (+203) and individual gzip level 
 Chase shares the hangar projection adjustment and its resize observer. Layout measurement runs when the size or view changes. The 260 Chromium layout cases left the central horizon free of controls. With the larger, swapped pads the minimum clear share was 70.6% in the jet and 68.2% in the Skyhawk. This measures control coverage. The camera change moves the aircraft clear of those controls without reducing their size.
 
 Built JS was 2,888,941 B (+871), CSS 165,167 B (unchanged) and individual gzip level 6 totals 1,106,144 B (+241).
+
+## Hold the last flight frame under a dialog · 2026-12-25
+
+At 390 × 844 and DPR 2, a controlled second of 60 callbacks used to submit four frames behind each stationary dialog. The Skyhawk submitted 5,410 WebGL draw calls behind settings or the map and 5,411 behind the aircraft chooser. The jet submitted 1,230 behind settings or the chooser and 1,235 behind the guide. All six cases fell to zero submissions. Both aircraft drew once on each quality change or resize, then resumed on all three active frames. A night transition under the map also settled to zero. These Chromium checks count WebGL calls with rasterization enabled for the captures. Phone frame rates and battery use remain unmeasured.
+
+Built JS was 2,888,971 B (+30), CSS 165,167 B (unchanged) and individual gzip level 6 totals 1,106,150 B (+6).

@@ -116,7 +116,7 @@ export function jetScene(host:HTMLElement){
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,paused:boolean){
     if(!resolution.frame(now,covered))return;
-    if(paused && !covered && !dirty && !field?.light.transitioning())return;
+    if((paused || covered) && !dirty && !(flying && field?.light.transitioning()))return;
     dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
     if(flying && view==="Chase")framing.chase("jet");

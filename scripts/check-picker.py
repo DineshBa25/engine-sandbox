@@ -35,6 +35,8 @@ def inspect(browser, mode, args):
         tap("Fly manually")
     if args.capture:
         page.evaluate("stepFrame()")
+        # A paused scene may keep its last frame when the dialog opens.
+        page.evaluate("advanceGraphics([1,350,true])")
     drive=mode=="drive"
     tap("Vehicle tools" if drive else "Flight menu")
     assert not requests,requests

@@ -68,9 +68,9 @@ def check(browser, mode, args):
     page.evaluate("stepFrame()")
     measure("active", 3)
     tap("Flight control settings")
-    covered = 60 if args.baseline else 4
+    covered = 60 if args.baseline else 4 if args.covered_baseline or args.idle_baseline else 0
     measure("settings", 60, covered)
-    measure("new interval", 15, 15 if args.baseline else 1)
+    measure("new interval", 15, 15 if args.baseline else 1 if args.covered_baseline or args.idle_baseline else 0)
     panel = page.get_by_role("group", name="City resolution")
     panel.evaluate("e=>e.scrollIntoView({block:'center'})")
     panel.get_by_role("button", name="Performance", exact=True).tap()
@@ -78,15 +78,28 @@ def check(browser, mode, args):
     measure("quality changed")
     assert canvas.evaluate("e=>e.width===e.clientWidth && e.height===e.clientHeight")
     if args.capture:
-        for w, h in layout["VIEWS"]:
+        for w, h in [(320,480),(400,320)]+layout["VIEWS"]:
             page.set_viewport_size({"width": w, "height": h})
             page.evaluate("settle()")
             measure(f"resize {w}x{h}", render=True)
             page.screenshot(path=args.capture / f"{mode}-dialog-{w}x{h}.png", scale="css")
     tap("Done")
     measure("resumed", 3)
+    if not args.baseline and not args.idle_baseline:
+        tap("Aircraft")
+        measure("chooser",60,covered)
+        tap("Close aircraft selector")
+        measure("chooser closed",3)
     tap("Guide" if jet else "Open city map")
     measure("guide" if jet else "map", 60, covered)
+    if not jet and not (args.baseline or args.covered_baseline or args.idle_baseline):
+        tap("Night")
+        # Scene time is capped. Yield frames until the lamp transition ends.
+        assert page.evaluate("measure([16,false])")[0] >= 1
+        for _ in range(60):
+            if page.evaluate("measure([18,false])")[0]==0:
+                break
+        measure("night settled under map",60,0)
     tap("Close" if jet else "Close city map")
     measure("resumed", 3)
     if jet:
@@ -134,6 +147,7 @@ def main():
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--mode", choices=["skyhawk", "jet"])
     parser.add_argument("--baseline", action="store_true", help="Expect the original full-rate redraws")
+    parser.add_argument("--covered-baseline", action="store_true", help="Expect the previous 4 Hz refresh under dialogs")
     parser.add_argument("--idle-baseline", action="store_true", help="Expect continuous redraws during jet pause")
     parser.add_argument("--paused-capture", type=Path)
     parser.add_argument("--capture", type=Path)

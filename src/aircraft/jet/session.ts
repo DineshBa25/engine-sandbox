@@ -154,7 +154,7 @@ export function session(redraw:()=>void,controller:PilotController){
       if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)output.current?.quiet();
       active=play;
-      if(!sim.paused && now-hud>86){redraw();hud=now;}
+      if(!sim.paused && !sim.editing && now-hud>86){redraw();hud=now;}
     }
     raf=requestAnimationFrame(step);
     return ()=>{

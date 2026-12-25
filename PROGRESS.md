@@ -464,6 +464,12 @@ The previous 400 × 320 Chase captures showed the tail beneath the controls. The
 
 Touch playback covered startup, reverse, braking, routes, settings, cameras, a Skyhawk climb to 38 ft at 75 kt, the transfer to the 738, guided landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Hold the last flight frame under a dialog
+
+A stationary flight under the chooser, guide, settings or map now reuses its last frame. Both aircraft redrew on changes and resumed immediately. The production build, 451 tests, the controlled before and after runs and 16 settings captures passed. Repeating the original 400 × 320 runway exercise with larger controls left 71.7% of the jet screen and 69.1% of the Skyhawk screen clear of interface rectangles.
+
+Touch Chromium also covered driving, reverse, braking, settings, routes, cameras, a Skyhawk climb to 37 ft at 75 kt and a switch to the jet for a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Avoid repeated renders of a stationary aircraft while a map, chooser, guide or settings dialog is open. Publication of the development branch still requires GitHub write access.
+Keep the compact yoke and instruments in place when hiding tools with Keep flight controls visible enabled. Publication of the development branch still requires GitHub write access.
