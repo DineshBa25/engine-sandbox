@@ -663,3 +663,7 @@ The map test opens and closes the panel with a second finger while the original 
 Scenery batches take affine transforms from the prop object. For an output coordinate, the signs of the three matrix coefficients select the local box corners that give its smallest and largest value. `computeTileBox` reads the packed float32 transforms and adds terms in the same order as Three. That avoids transforming all eight corners per prop while retaining exact world bounds. The sphere, extra three metres for moving fixtures, partial uploads and visibility checks are unchanged. This shortcut assumes affine matrices and belongs only to the scenery batches.
 
 `npm run bench:scenery -- --bounds` compares each initial tile box with Three before running the timing pairs. This path uses a stub canvas and excludes paint, uploads and drawing. The unit checks include off-center geometry, negative scale, rotation, empty batches and partial blocks.
+
+## Give gear changes more room between the steering wheel and pedals
+
+In short landscape layouts with the transmission switch, the shifter occupies the second row of the middle two columns. It fits its width to the space already occupied by the signal and tool buttons above. Only the individual gear buttons grow, up to 44 CSS px. The manual row reserves extra space for clutch travel and the current gear reading. Compact gamepad mode and the vehicle studio keep their existing layout.

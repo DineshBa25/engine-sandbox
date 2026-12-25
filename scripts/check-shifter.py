@@ -38,6 +38,15 @@ MEASURE = """() => {
   const panel=document.querySelector('.drive-mode .road-actions').getBoundingClientRect();
   const gas=document.querySelector('.road-pedal.throttle').getBoundingClientRect();
   if(wheel.width<88 || gas.width<44)errors.push("narrow axis");
+  const shifter=document.querySelector('.road-actions .gear-buttons');
+  const stage=document.querySelector('.vehicle-scene').getBoundingClientRect();
+  const manual=!!shifter.querySelector('.clutch');
+  if (shifter.querySelector('.swap-box') && innerHeight<=540 && stage.width>=400 && stage.width<690) {
+    for (const button of shifter.querySelectorAll("button:not(.clutch,.swap-box)")) {
+      const target=button.getBoundingClientRect();
+      if (target.width < (manual ? 32 : 44)) errors.push([label(button),"narrow shift",target.width]);
+    }
+  }
   const gaps=[Math.min(wheel.left,pedals.left)-panel.left,panel.right-Math.max(wheel.right,pedals.right)];
   return {errors,left:gas.left<wheel.left,pedal:Math.round(gas.width),wheel:Math.round(wheel.width),gaps};
 }"""

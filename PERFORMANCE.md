@@ -902,3 +902,9 @@ The production build measured 2,904,201 B of JS (−39), 174,390 B of CSS (uncha
 The reference for each of 572 scenery boxes matched the new result exactly across 853,567 instances. The instance transform and color digest also matched across the two production sources. In a single Node process with four warmup pairs and 15 measured pairs alternating order, median process CPU for all tile boxes fell from 220.934 to 32.110 ms, a saving of 188.824 ms (85.5%). This isolates box construction. The measurements do not establish a cold start time or phone frame rate. All 3,138,960 RGB pixels matched across eight pairs of fixed Port Alder street views rendered with Chromium and SwiftShader.
 
 The production build measured 2,904,770 B of JS (+569), 174,390 B of CSS (unchanged) and 1,113,826 B across individually gzipped JS and CSS files at level 6 (+199).
+
+## Give gear changes more room between the steering wheel and pedals · 2026-12-25
+
+At 400 × 320 in the Integra, individual Reverse, Neutral and Drive touch targets grew from 28 to 44 CSS px. The brake and accelerator remained 44 px wide and the steering wheel remained 94 px wide. The two manual shift buttons measured 32 px each at 400 × 320 and 44 px each at 568 × 320. Across 224 combinations of dimensions, hand preference, control size and transmission with a 64 px upper inset, the narrowest pedal was 44 px. Three-finger input and interruption also passed.
+
+The production build measured 2,904,770 B of JS (unchanged), 174,784 B of CSS (+394) and 1,113,889 B across individually gzipped JS and CSS files at level 6 (+63).

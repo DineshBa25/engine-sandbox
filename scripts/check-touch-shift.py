@@ -88,6 +88,19 @@ def check(browser, args):
     print("Brake and Reverse", selected, flush=True)
     button("Select Drive").tap()
     assert advance()["gear"] == "D"
+    if not args.baseline:
+        for width, height in SIZES:
+            page.set_viewport_size({"width": width, "height": height})
+            page.evaluate("settle()")
+            advance()
+            measure = page.evaluate(shifter["MEASURE"])
+            assert not measure["errors"], (width, height, measure)
+            photo = args.capture / f"auto-{width}x{height}.png" if args.capture else None
+            for label, gear in [("Select Reverse", "R"), ("Select Neutral", "N"), ("Select Drive", "D")]:
+                state = chord(label, photo=photo if gear == "R" else None)
+                assert state["gear"] == gear and state["clicks"] == [label], state
+            print(width, height, "automatic, pedal and wheel widths",
+                  button("Select Reverse").bounding_box()["width"], measure["pedal"], measure["wheel"])
     button("Switch to manual").tap()
     assert advance()["manual"]
     shifted = chord("Upshift", ".clutch")
@@ -111,7 +124,8 @@ def check(browser, args):
             assert up["clutch"] == 1 and up["commands"].count("up") == 1, up
             down = chord("Downshift", ".clutch")
             assert down["index"] == 1 and down["clicks"] == ["Downshift"], down
-            print(width, height, "up and down", up["commands"], down["commands"], flush=True)
+            print(width, height, "up and down", up["commands"], down["commands"],
+                  "width", button("Upshift").bounding_box()["width"], flush=True)
         for change in [{"cancel": True}, {"slide": True}]:
             aborted = chord("Upshift", ".clutch", **change)
             assert aborted["index"] == 1 and not aborted["clicks"], aborted

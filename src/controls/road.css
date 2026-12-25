@@ -154,6 +154,22 @@
     .road-actions .gear-buttons :is(.swap-box,.clutch) { width:43px; font-size:11px; }
     .road-wheel .wheel-face { height:60px; }
   }
+  @container stage (max-width:689px) {
+    /* Share the width of the signals and tools above the shifter without
+       taking space from the steering wheel or the pedals. */
+    .road-actions:has(.drive-pad[data-compact=false]) .gear-buttons:has(.swap-box) {
+      width:100%;
+      max-width:198px;
+      justify-content:center;
+    }
+    .road-actions:has(.drive-pad[data-compact=false]) .gear-buttons:has(.clutch) {
+      max-width:238px;
+    }
+    .road-actions:has(.drive-pad[data-compact=false]) .gear-buttons:has(.swap-box) button:not(.swap-box,.clutch) {
+      flex-grow:1;
+      max-width:44px;
+    }
+  }
   @container stage (min-width:690px) {
     .road-actions:has(.swap-box) .signal-buttons { grid-area:2/2; }
     .road-actions:has(.swap-box) .gear-buttons { grid-area:2/3; }

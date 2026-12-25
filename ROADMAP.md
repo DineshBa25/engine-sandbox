@@ -16,6 +16,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep the car above the shifter, signals and horn in the default chase view. Check the small layouts with larger controls, manual shifting and a seat change.
 - [x] Make gear changes register while braking or holding the clutch. Keep steering live while using indicators, the horn and the compact camera switch.
 - [x] Preserve steering, pedals, signals and transmission controls when closing the vehicle toolbar. Check held gestures and the space above the map.
+- [x] Share the space below the signals with the shifter on short screens. Widen the individual gear buttons without reducing the brake or accelerator area.
 - [x] Keep the steering wheel, clutch, shifter, pedals and signals reachable in short landscape layouts with either hand preference and control size.
 - [x] Fit Skyhawk controls below the runway and separate jet pedals from route buttons on short phones. Check both yoke positions, the hangars and compact gamepad mode.
 - [x] Keep the parked jet’s fin and wheels clear of both rows of tools. Check manual zoom, rotation and returning from inspection on both aircraft.
