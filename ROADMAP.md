@@ -56,6 +56,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
 - [x] Make flight fill the screen. Keep the horizon clear in both cockpits with simultaneous yoke and rudder input, including 400 × 320 and 320 × 480.
 - [x] Add a Nose camera to each aircraft with an unobstructed forward view. Support touch look, zoom and double-tap reset.
+- [x] Operate flaps and pitch trim from the compact instruments on each aircraft. Keep the horizon clear and the primary controls active.
 - Check compact controls and thumb reach on real phones.
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
 - [x] Keep the Skyhawk fuel quantity and rate in view. Show both jet engines’ fan speed, core speed, temperature, fuel flow and thrust on short phones.

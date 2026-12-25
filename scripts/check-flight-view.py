@@ -15,7 +15,7 @@ SIZES = [(400, 320), (320, 480)] + layout["VIEWS"]
 SIGHT = """safe=>{
   const rect=e=>e.getBoundingClientRect(), canvas=rect(document.querySelector('.sim-stage canvas'));
   const [t,r,b,l]=safe, w=innerWidth, h=innerHeight;
-  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height);
+  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-adjust .step,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility!=="hidden");
   const masks=items.map(rect), errors=[];
   for(const e of items) {
     const box=rect(e), x=box.x+box.width*.5, y=box.y+box.height*.5;
@@ -23,8 +23,15 @@ SIGHT = """safe=>{
       errors.push(['outside',e.className, e.textContent.slice(0,30)]);
     if(e.matches('button,input,[role=slider],.flight-stick') && !e.closest('.fine-lever') && !e.contains(document.elementFromPoint(x,y)))
       errors.push(['covered',e.className,e.ariaLabel]);
-    if(e.matches('button,.sim-slider') && e.scrollWidth>e.clientWidth+1)
+    if(e.matches('button,.sim-slider,.step') && e.scrollWidth>e.clientWidth+1)
       errors.push(['overflow',e.textContent,e.scrollWidth,e.clientWidth]);
+  }
+  for(const el of document.querySelectorAll('.hud-tape span')) {
+    const style=getComputedStyle(el);
+    if(style.display==='none')continue;
+    const expected=el.matches(':nth-child(2)') ? 'rgb(172, 229, 255)' : 'rgb(255, 255, 255)';
+    if(style.color!==expected || Number(style.fontWeight)<600)
+      errors.push(['dim flight reading',el.ariaLabel,style.color,style.fontWeight]);
   }
   let open=0, total=0, horizon=0;
   for(let y=t+2;y<h-b;y+=4)for(let x=l+2;x<w-r;x+=4) {
@@ -59,6 +66,9 @@ def check(browser, args, jet):
     def advance(render=False, n=3):
         page.evaluate("v=>advanceGraphics(v)", [n, 80, render])
 
+    def adjust():
+        page.locator("button.hud-tape").evaluate("e=>{e.click();return settle()}")
+
     def resize(w, h, safe):
         page.set_viewport_size({"width": w, "height": h})
         cdp.send("Emulation.setSafeAreaInsetsOverride", {
@@ -76,7 +86,25 @@ def check(browser, args, jet):
         x, y = page.locator(".flight-stick i").evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
         yaw = page.locator(".rudder-pedal").get_attribute("aria-valuenow")
         print(mode,w,h,"axes",x,y,yaw,flush=True)
+        if args.adjust:
+            # Keep both fingers on the controls while operating trim.
+            def click(name):
+                page.get_by_role("button", name=name, exact=True).click(timeout=15000)
+                page.evaluate("settle()")
+            click("Flaps and trim")
+            click("Extend flaps")
+            click("Nose up trim")
+            settings = page.locator(".hud-adjust").text_content()
+            assert ("Flaps 10" in settings and ("Trim 0.5" if jet else "Trim 0.25") in settings), settings
+            assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == yaw
+            view = page.evaluate(SIGHT, [0]*4)
+            assert not view["errors"] and not view["horizon"], view
         page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
+        if args.adjust:
+            click("Retract flaps")
+            click("Nose down trim")
+            click("Flaps and trim")
+            assert not page.locator(".hud-adjust").count()
         assert min(x,y)>55 and int(yaw)>40
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         advance()
@@ -113,6 +141,16 @@ def check(browser, args, jet):
                 print(mode, large, w, h, safe, view, flush=True)
             if not args.baseline and (view["errors"] or view["canvas"] != [w,h] or view["horizon"] or view["open"]<60):
                 errors.append((mode, large, w,h,safe,view))
+            if args.adjust and not args.capture:
+                adjust()
+                assert page.locator(".hud-adjust").is_visible()
+                panel = page.evaluate(SIGHT, safe)
+                if panel["errors"] or panel["horizon"]:
+                    errors.append((mode,large,w,h,safe,panel))
+                if (w,h) == (400,320):
+                    print(mode,"open controls",w,h,panel,flush=True)
+                adjust()
+                assert not page.locator(".hud-adjust").count()
             seen.append(view["open"])
             if args.capture:
                 exercise(w, h)
@@ -126,6 +164,7 @@ def main():
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--nose", action="store_true", help="Use the unobstructed forward camera")
+    cli.add_argument("--adjust", action="store_true", help="Exercise flaps and trim in flight view")
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--mode", choices=["jet","aircraft"])
     args=cli.parse_args()

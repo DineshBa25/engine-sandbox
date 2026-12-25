@@ -15,17 +15,23 @@ type HudProps = {
   nav: ReactNode;
   menu: ReactNode;
   cameras: ReactNode;
+  adjustments?: ReactNode;
   children?: ReactNode;
 };
 
-export function FlightHud({controls, data, paused, pause, warning, nav, menu, cameras, children}: HudProps) {
-  const [open, setOpen] = useState<"tools" | "views" | null>(null);
+export function FlightHud({controls, data, paused, pause, warning, nav, menu, cameras, adjustments, children}: HudProps) {
+  const [open, setOpen] = useState<"tools" | "views" | "adjust" | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const adjustable = !!adjustments && !paused;
+  const adjusting = adjustable && open === "adjust";
+  useEffect(()=>{
+    if (!adjustable && open==="adjust") setOpen(null);
+  },[adjustable,open]);
   useEffect(()=>{
     if (!open) return;
     const dismiss = (e:PointerEvent) => {
       if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
-          !e.target.closest(".hud-button,.hud-sheet")) setOpen(null);
+          !e.target.closest(".hud-button,.hud-sheet,button.hud-tape")) setOpen(null);
     };
     const escape = (e:KeyboardEvent) => { if(e.key==="Escape") setOpen(null); };
     document.addEventListener("pointerdown", dismiss, true);
@@ -36,21 +42,27 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
     };
   },[open]);
   const course = (Math.round(data.heading*degrees)%360+360)%360;
+  const readings = <>
+    <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
+    <span aria-label="Heading">{String(course).padStart(3,"0")}°</span>
+    <span aria-label="Altitude">{Math.round(data.height*feet)}<small>FT</small></span>
+    <span aria-label="Vertical speed">{Math.round(data.climb*feet*60)}<small>FPM</small></span>
+  </>;
   return <div ref={root} className="flight-hud">
     <div className="hud-bar">
       <button className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
         onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></button>
-      <div className="hud-tape" aria-label="Flight instruments">
-        <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
-        <span aria-label="Heading">{String(course).padStart(3,"0")}°</span>
-        <span aria-label="Altitude">{Math.round(data.height*feet)}<small>FT</small></span>
-        <span aria-label="Vertical speed">{Math.round(data.climb*feet*60)}<small>FPM</small></span>
-      </div>
+      {adjustable ? <button type="button" className="hud-tape" aria-expanded={adjusting}
+        aria-label="Flaps and trim" aria-describedby="flight-readings" title="Flaps and trim"
+        onClick={()=>setOpen(adjusting ? null : "adjust")}>
+        <b id="flight-readings">{readings}</b><Icon name="down"/>
+      </button> : <div className="hud-tape" aria-label="Flight instruments">{readings}</div>}
       <button className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
         onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></button>
       <button className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
         aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></button>
     </div>
+    {adjusting && <section className="hud-sheet hud-adjust" aria-label="Landing controls">{adjustments}</section>}
     {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
     <section hidden={open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
       {nav}
@@ -65,6 +77,24 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
     </section>
     {children}
   </div>;
+}
+
+export function FlightAdjustments({flaps,trim,flapLimit,trimLimits,moveFlaps,moveTrim}:{
+  flaps:number; trim:number; flapLimit:number; trimLimits:[number,number];
+  moveFlaps:(direction:-1|1)=>void; moveTrim:(direction:-1|1)=>void;
+}) {
+  return <>
+    <div className="step">
+      <button aria-label="Retract flaps" disabled={flaps<=0} onClick={()=>moveFlaps(-1)}>−</button>
+      Flaps {flaps}
+      <button aria-label="Extend flaps" disabled={flaps>=flapLimit} onClick={()=>moveFlaps(1)}>+</button>
+    </div>
+    <div className="step">
+      <button aria-label="Nose down trim" disabled={trim<=trimLimits[0]} onClick={()=>moveTrim(-1)}>−</button>
+      Trim {Number(trim.toFixed(2))}
+      <button aria-label="Nose up trim" disabled={trim>=trimLimits[1]} onClick={()=>moveTrim(1)}>+</button>
+    </div>
+  </>;
 }
 
 type Inputs = {

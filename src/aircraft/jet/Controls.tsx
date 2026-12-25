@@ -4,7 +4,7 @@ import type { PilotController } from "../../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../../controls/ControllerPanel";
 import { useTiltActive } from "../../controls/TiltPanel";
 import type { Tilt } from "../../controls/tilt";
-import { HudInputs } from "../FlightHud";
+import { FlightAdjustments, HudInputs } from "../FlightHud";
 import { FlightStick, FlightPedals, type useFlightControls } from "../../controls/FlightPad";
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
@@ -12,7 +12,7 @@ import {feet,degrees} from "../flight";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
-import {enginePrompt,startParkedEngines,vRotate} from "./flight";
+import {detents,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
@@ -91,6 +91,13 @@ export function Workshop({sim}:Props){
     </div>
   </section>;
 }
+export function JetAdjustments({sim}:Props){
+  return <FlightAdjustments flaps={sim.state.flaps} trim={sim.state.trim}
+    flapLimit={detents[detents.length-1]} trimLimits={[-6,8]}
+    moveFlaps={dir=>sim.toggle("KeyF",dir<0)}
+    moveTrim={dir=>sim.toggle(dir<0 ? "BracketLeft" : "BracketRight")}/>;
+}
+
 export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:boolean; tilt:Tilt; fineLevers:boolean}){
   const tilting = useTiltActive(tilt);
   const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
@@ -131,10 +138,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
           <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</button>
           <button disabled={!s.height} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button>
-          <div className="step"><button aria-label="Retract flaps" onClick={()=>sim.toggle("KeyF",true)}>-</button>
-            Flaps {s.flaps}<button aria-label="Extend flaps" onClick={()=>sim.toggle("KeyF")}>+</button></div>
-          <div className="step"><button aria-label="Nose down trim" onClick={()=>sim.toggle("BracketLeft")}>-</button>
-            Trim {s.trim.toFixed(1)}<button aria-label="Nose up trim" onClick={()=>sim.toggle("BracketRight")}>+</button></div>
+          <JetAdjustments sim={sim}/>
           <button aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</button>
           <button disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</button>
         </>}

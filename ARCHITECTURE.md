@@ -345,3 +345,9 @@ Road view uses the existing scene, driving pad, transmission and live telemetry.
 Both aircraft expose Nose in the active flight camera menu and Full panel. `pilotLook` accepts a position just ahead of the spinner or radome. It transforms the local camera by the same world matrix as the aircraft and applies a ground-clearance limit. With the aircraft level the camera looks down by 0.1 radians. Drag, pinch, wheel and reset share the cockpit gesture implementation. Resizing recomputes the default 66° landscape or 76° portrait field of view until the pilot makes a manual adjustment.
 
 `tests/noseView.test.ts` checks camera placement and direction on a translated, banking and pitching airframe. It also switches back to the cabin eye point after a gesture. Use `python scripts/check-flight-view.py --port 4173 --nose --capture .cache/nose-views` to render the two forward views with the flight controls active.
+
+## Change flaps and pitch trim without covering the approach
+
+The compact instrument strip acts as a toggle during manual flight. `FlightAdjustments` provides the same four actions in both aircraft and the expanded jet controls. The jet uses its existing flap detents and half-degree trim commands. The Skyhawk uses ten-degree flap increments and quarter-degree trim. Pause, a change of mode or another menu dismisses the strip.
+
+`python scripts/check-flight-view.py --port 4173 --adjust` checks both open and closed states. Add `--nose --capture .cache/flight-adjust-views` to exercise the two adjustments while holding both touch axes. The capture uses touch for the axes and a separate pointer for the adjustments. `check-flight-menu.py` also taps each control using a touch screen.

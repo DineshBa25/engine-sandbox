@@ -8,7 +8,7 @@ import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
 import {session,type Session} from "./session";
 import type {View} from "./views";
-import {FlightControls,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
+import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
 import {FlightHud} from "../FlightHud";
 
@@ -105,6 +105,7 @@ function App(){
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} paused={sim.paused} pause={()=>sim.toggle("Space")}
+        adjustments={manual && <JetAdjustments sim={sim}/>}
         warning={s.failed || (s.stalled ? "Stall" : s.warning ? "High angle of attack" : s.overspeed ? "Overspeed" : undefined)}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>

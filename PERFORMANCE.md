@@ -481,3 +481,9 @@ Built JS was 2,883,449 B (+1,359), CSS 162,764 B (+3,551) and individual gzip le
 Both aircraft retain a single camera and render pass when switching to Nose. The 260 touch layout checks retained a clear central view. At 400 × 320 with larger controls and swapped hands the jet retained 72.1% and the Skyhawk 69.4% of the available screen. This time the forward view also clears the cockpit, window frames and propeller. The 16 captured frames used Chromium software graphics.
 
 Built JS was 2,883,815 B (+366), CSS 162,764 B (unchanged) and individual gzip level 6 totals 1,103,727 B (+139).
+
+## Change flaps and pitch trim without covering the approach · 2026-12-25
+
+The 400 × 320 checks with enlarged, swapped controls left 71.7% of the jet screen and 69.1% of the Skyhawk screen clear with the strip closed. Opening the controls left 61.6% and 60% respectively, with no controls on the measured central horizon. The check covered two aircraft, two control configurations and 65 sizes and safe-area combinations in each state.
+
+Built JS was 2,884,890 B (+1,075), CSS 163,798 B (+1,034) and individual gzip level 6 totals 1,104,365 B (+638).

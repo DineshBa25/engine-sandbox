@@ -1,7 +1,7 @@
 import { CityMap } from "../city/CityMap";
 import { destinations } from "../city/plan";
 import { useEffect, useState } from "react";
-import { FlightHud, HudInputs } from "./FlightHud";
+import { FlightAdjustments, FlightHud, HudInputs } from "./FlightHud";
 import { PowerSlider, CameraBar, Icon, SceneHeading, SoundTool, Tool } from "../components/SimulatorUI";
 import SimulatorNav from "../components/SimulatorNav";
 import { useTiltActive } from "../controls/TiltPanel";
@@ -94,6 +94,9 @@ export default function AircraftPage() {
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
           {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
           {hud ? <FlightHud controls={controls} data={data} paused={frozen} pause={togglePause}
+            adjustments={!paused && <FlightAdjustments flaps={data.flaps} trim={data.trim} flapLimit={30}
+              trimLimits={[-10,10]} moveFlaps={dir=>edit({flaps:data.flaps+10*dir})}
+              moveTrim={dir=>edit({trim:data.trim+.25*dir})}/>}
             warning={warning || (data.landingPractice && !data.height && data.elapsed-data.landingTime<6 ?
               flightHint(data,controls.options.inverted,keyboard,tiltActive) : undefined)}
             nav={nav} cameras={<>{camerasBar}{view==="cockpit" && <PilotTools glance={glance}/>}</>}

@@ -410,6 +410,12 @@ Both aircraft now have a Nose camera that keeps the runway in view without the p
 
 Touch Chromium playback covered starting, driving, reversing, braking, route guidance, settings, switching cameras, a Skyhawk climb to 37 ft at 75 kt, an aircraft switch, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Change flaps and pitch trim without covering the approach
+
+Tap the compact flight instruments to extend or retract flaps and trim the nose. The menu stays open for repeated changes and closes on pause. The first approach screenshot revealed a low-contrast Skyhawk readout. The adjusted strip inherits the bright instrument type and a regression check now verifies its computed color and weight. The production build, 447 tests and 260 pairs of layout checks passed. All 16 rendered views preserved active yoke and rudder input during adjustments. Touch taps separately verified that changes survived closing and reopening the controls.
+
+Touch Chromium playback covered driving, reversing, braking, cameras, settings, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Keep the runway clear during flap and trim changes in the compact view. Publication of the development branch still requires GitHub write access.
+Hold the active flight or brake the moving car while the aircraft selector is open. Preserve any existing pause on dismissal. Publication of the development branch still requires GitHub write access.

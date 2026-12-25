@@ -57,9 +57,27 @@ def check(browser, port, capture):
         mode="jet" if jet else "skyhawk"
         ready()
         page.locator(".flight-hud").wait_for()
+        tap("Flaps and trim")
+        tap("Extend flaps")
+        tap("Nose down trim")
+        changes = page.locator(".hud-adjust").text_content()
+        assert "Flaps 10" in changes
+        assert ("Trim -0.5" if jet else "Trim -2.75") in changes, changes
+        tap("Flaps and trim")
+        assert not page.locator(".hud-adjust").count()
+        tap("Flaps and trim")
+        assert page.locator(".hud-adjust").text_content()==changes
+        tap("Retract flaps")
+        tap("Nose up trim")
+        if not jet:
+            assert button("Retract flaps").is_disabled()
+        print(mode,"flaps, trim and saved settings passed",flush=True)
         tap("Pause")
+        assert not button("Flaps and trim").count()
+        assert not page.locator(".hud-adjust").count()
         assert not page.locator(".flight-stick").count()
         tap("Resume")
+        assert button("Flaps and trim").get_attribute("aria-expanded")=="false"
         assert page.locator(".flight-stick").is_visible()
         for w,h in [(400,320),(320,480),(844,390),(390,844),(768,1024),(1366,768)]:
             page.set_viewport_size({"width":w,"height":h})
