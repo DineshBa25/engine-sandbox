@@ -24,7 +24,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add optional steering and yoke centering at first touch. Check both ends of the available travel, simultaneous pedals and interruption.
 - [x] Make steering response, wheel return, throttle and brake tuning accessible from the driving controls. Save adjustments separately for each vehicle and synchronize the engineering panel.
 - [x] Offer vibration for touch stops and centering where supported. Check opt-in, denial, missing browser support and reset with simulated input.
-- Improve control placement and scale on compact screens. Keep the vehicle or runway visible during simultaneous inputs. Evaluate vibration intensity on compatible hardware.
+- [x] Share an optional larger control size between the Skyhawk and jet. Keep either yoke position and the central camera controls reachable.
+- Evaluate alternate steering layouts, vibration intensity and thumb reach on compact screens.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 
 ## P2 · Product and performance

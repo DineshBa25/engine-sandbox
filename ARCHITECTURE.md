@@ -22,6 +22,8 @@ In narrower portrait views, the Skyhawk keeps the three control columns. Below 5
 
 Run `python scripts/check-flight-deck.py --port 4173` for the hangar, normal and swapped flight controls, compact gamepad mode, simultaneous yoke and rudder input and cancellation. The sweep checks hit targets, intersections and panel bounds. Add `--capture .cache/flight-deck` to render individual software WebGL frames instead. Use `--mode skyhawk` or `--mode jet` for one aircraft.
 
+Both aircraft read the optional `large` flag from `sim.flight-controls.v1`. The flight deck and jet page supply dimensions through CSS, leaving input curves and sensor calibration alone. The Skyhawk enlarges the levers and pedals inside its grid. The jet keeps the two sides clear of the central camera controls. Add `--large` to the flight deck check to compare target sizes, exercise the setting by touch and test reset.
+
 ## Port Alder
 
 `city/world.ts` creates the common world on city entry. Vehicle layout units are converted to metres at the world boundary. The airframes operate in metres, with conversions for cockpit readings. The city shares live road and aircraft data through `city/traffic.ts` using BroadcastChannel when available. It also keeps last positions in browser storage. Avoid creating a second copy of the city for new activities.

@@ -108,3 +108,16 @@ In the jet cockpit at 400 × 320 and 480 × 320, the clear vertical gap between 
 At 320 × 480 Chromium measured 79 CSS pixels of vertical overflow in the Skyhawk workspace. The adjusted layout has zero overflow, a 199-pixel flight viewport, a 140-pixel yoke and two 40-pixel pedals. At 820 × 1180 the jet route buttons overlapped the action buttons by three pixels. The new offset leaves room between the rows.
 
 The change added 558 B of minified CSS and 90 B compressed. Across the production entries JavaScript size stayed unchanged and total gzip reached 1,085,646 B. These figures measure asset size and layout in emulation.
+
+## Larger flight controls · 2026-12-25
+
+Chromium measured these touch areas in CSS pixels at 390 × 844. The size preference adds no per-frame layout reads. The production build added 117 B of minified JavaScript and 1,955 B of CSS. Combined gzip increased by 468 B to 1,086,114 B.
+
+| Target | Standard | Larger |
+| --- | --- | --- |
+| Skyhawk yoke | 114 × 145 | 114 × 184 |
+| Skyhawk pedal | 114 × 40 | 114 × 54 |
+| Skyhawk throttle | 114 × 26 | 114 × 40 |
+| Jet yoke | 106 × 90 | 140 × 135 |
+| Jet pedal | 110 × 40 | 140 × 51 |
+| Jet thrust | 130 × 25 | 130 × 35 |

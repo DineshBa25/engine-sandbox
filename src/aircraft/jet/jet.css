@@ -304,3 +304,21 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   }
   .flight .status strong { font-size:10px; }
 }
+
+main[data-large=true] .hands {
+  --pad-width:clamp(122px,36vw,176px);
+  --stick-height:clamp(110px,16dvh,150px);
+  --pedal-height:clamp(46px,6dvh,56px);
+}
+main[data-large=true] .hands .flight-stick { width:var(--pad-width); height:var(--stick-height); }
+main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
+@media (min-width:400px) and (max-height:580px) {
+  main[data-large=true] .hands {
+    --pad-width:clamp(110px,50vw - 132px,166px);
+    --stick-height:clamp(72px,100dvh - 248px,118px);
+    --pedal-height:calc((var(--stick-height) - 4px) / 2);
+  }
+}
+@media (min-height:480px) {
+  main[data-large=true] .flight .sim-slider input {height:35px;border-block-width:15px;}
+}

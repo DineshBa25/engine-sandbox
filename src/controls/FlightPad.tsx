@@ -52,7 +52,7 @@ export function FlightSetup({controls, children, manual=true}:{
           setCompact={compactGamepad=>change({...options,compactGamepad})}/>
       </>}
       {controls.editing && <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>}
-      {([["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
+      {([["large","Larger flight controls"],["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
         <label key={key}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}

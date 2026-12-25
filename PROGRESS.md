@@ -112,6 +112,14 @@ The production build and all 368 tests passed. Chromium passed 564 layout checks
 
 The gameplay checks with GPU drawing suppressed covered reversing and braking, camera changes, route selection, assisted Skyhawk takeoff to 36 ft at 75 kt and manual control, switching to the jet, pause and resume, a guided 174 fpm touchdown, takeover and shutdown. Hardware checks remain open.
 
+## Larger flight controls
+
+Flight controls now offers an optional larger size. The Skyhawk uses taller yoke, brake, rudder and lever targets. The jet enlarges its yoke and pedals and gives thrust more height where room allows. Either aircraft can change the saved size. Toggling it leaves roll sensitivity and other preferences untouched. Reset defaults restores the standard size.
+
+The build and 369 automated tests passed. Chromium compared target dimensions at eight sizes on each aircraft, then passed 620 layout checks with larger controls selected. The sweep includes a 500 × 340 viewport where the first design left just 138 pixels of scene height. The revised layout keeps the controls clear of the forward view. Both aircraft responded to simultaneous yoke and rudder gestures at 320 × 480 and 400 × 320, released on cancellation and restored standard targets on reset.
+
+With GPU draws suppressed, the driving regression exercised shifting, reversing, stopping, camera changes and route selection. The Skyhawk started, took off under assistance and opened the map. The test selected larger controls during flight and took over manually. The jet loaded the saved size, accepted manual input, paused and resumed, landed on guided final at 174 fpm and shut down both engines after takeover. Browser checks used emulated touch.
+
 ## Next
 
-Check how much room is available for larger flight touch targets in portrait and tablet layouts. Keep the camera view and engine controls usable with either hand. Investigate memory retained through repeated city entry before adding more scenery. Publication of the development branch still requires GitHub write access in the environment.
+Measure repeated city entry and reduce work on Port Alder while it is hidden in the vehicle studio or hangars. Publication of the development branch still requires GitHub write access in the environment.

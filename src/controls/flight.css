@@ -49,7 +49,7 @@
   place-items:center;
   font:600 11px var(--sim-mono);
   color:#edf3ff;
-  height:40px;
+  height:var(--pedal-height,40px);
   border-radius:8px;
   overflow:hidden;
 }
@@ -63,5 +63,5 @@
 .flight-settings footer { overflow:visible; }
 @media (max-height:580px) and (min-width:400px) {
   .flight-pedals { gap:4px; }
-  .flight-pedals [role=slider] { height:33px; font-size:10px; }
+  .flight-pedals [role=slider] { height:var(--pedal-height,33px); font-size:10px; }
 }

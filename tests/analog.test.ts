@@ -147,6 +147,29 @@ test("flight settings reject corrupt data and round trip across aircraft", () =>
   Object.assign(globalThis,{localStorage:undefined});
 });
 
+test("larger flight targets persist separately from driving and leave yoke response unchanged", () => {
+  const values = new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
+  try {
+    savePreferences(roadKey,{large:true});
+    for (const raw of [{swap:true},{large:1},{large:"true"}]) {
+      savePreferences(flightKey,raw);
+      assert.equal(loadFlightControls().large,false);
+    }
+    savePreferences(roadKey,roadDefaults);
+    const normal = {...defaultFlightControls,swap:true,pitch:1.3,roll:.7};
+    savePreferences(flightKey,{...normal,large:true});
+    const enlarged = loadFlightControls();
+    assert.deepEqual(enlarged,{...normal,large:true});
+    assert.equal(roadSettings().large,false);
+    assert.deepEqual(yokePosition(.22,.64,enlarged),yokePosition(.22,.64,normal));
+    savePreferences(flightKey,defaultFlightControls);
+    assert.equal(loadFlightControls().large,false);
+  } finally {
+    Object.assign(globalThis,{localStorage:undefined});
+  }
+});
+
 test("compact controls require an explicit preference and never persist a live connection", () => {
   const values = new Map<string,string>();
   Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});

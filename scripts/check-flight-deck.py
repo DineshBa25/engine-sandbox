@@ -21,6 +21,7 @@ VIEWS = layout["VIEWS"] + PORTRAIT + [
     (460, 320), (480, 320), (481, 320), (499, 320), (500, 320), (511, 320), (512, 320),
     (539, 320), (559, 320), (560, 320), (640, 360), (711, 375), (720, 375), (721, 375),
     (760, 390), (920, 430), (375, 630), (711, 860), (1024, 768),
+    (500, 340), (568, 350), (720, 400), (721, 401), (390, 581), (710, 581), (711, 581),
 ]
 
 MEASURE = """() => {
@@ -93,7 +94,46 @@ def exercise(page, scene):
     assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
 
 
-def check(browser, port, scene, capture):
+def target_sizes(page):
+    return page.evaluate("""() => {
+      const [stick,pedal,lever]=['.flight-stick','.rudder-pedal','.flight-slider input,.flight .sim-slider input']
+        .map(s=>document.querySelector(s).getBoundingClientRect());
+      return [stick.width,stick.height,pedal.width,pedal.height,lever.height].map(Math.round);
+    }""")
+
+
+def select_large(page, scene, click, resize, capture):
+    sizes = layout['VIEWS'] + [(320, 480), (400, 320)]
+    standard = {}
+    for w, h in sizes:
+        resize(w, h)
+        standard[w, h] = target_sizes(page)
+    resize(320, 480)
+    click("Flight control settings")
+    option = page.get_by_role("checkbox", name="Larger flight controls")
+    assert not option.is_checked()
+    option.evaluate("e=>e.closest('label').scrollIntoView({block:'center'})")
+    page.evaluate("settle()")
+    box = option.bounding_box()
+    page.touchscreen.tap(box['x'] + box['width']/2, box['y'] + box['height']/2)
+    page.evaluate("settle()")
+    assert option.is_checked()
+    if capture:
+        page.screenshot(path=capture / f"{scene}-size-setting-320x480.png")
+    click("Done")
+    for w, h in sizes:
+        resize(w, h)
+        after = target_sizes(page)
+        before = standard[w, h]
+        print(scene, w, h, "yoke, pedal and lever height", before, "->", after, flush=True)
+        assert all(b <= a for b, a in zip(before, after))
+        assert after[1] > before[1] and after[3] > before[3]
+    click("Flight control settings")
+    assert option.is_checked()
+    click("Done")
+
+
+def check(browser, port, scene, capture, large):
     page = browser.new_page(viewport={"width": 480, "height": 320}, is_mobile=True, has_touch=True)
     page.set_default_timeout(240000)
     errors = []
@@ -146,6 +186,8 @@ def check(browser, port, scene, capture):
     page.evaluate("stepFrame()")
     page.wait_for_selector(".flight-stick", state="attached")
 
+    if large:
+        select_large(page, scene, click, resize, capture)
     if capture:
         click("Cockpit")
         for width, height in layout["VIEWS"] + [(400, 320), (480, 320), (320, 480), (360, 510), (820, 1180)]:
@@ -196,6 +238,12 @@ def check(browser, port, scene, capture):
     sweep("gamepad", narrow)
     click("Use touch controls")
     assert page.locator(".flight-stick").count() == 1
+    if large:
+        click("Flight control settings")
+        click("Reset defaults")
+        assert not page.get_by_role("checkbox", name="Larger flight controls").is_checked()
+        click("Done")
+        assert page.locator(".flight-deck[data-large=true],main[data-large=true]").count() == 0
     page.close()
     assert not errors, errors
 
@@ -204,6 +252,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--mode", choices=SCENES)
+    parser.add_argument("--large", action="store_true", help="Enable and measure the larger touch controls")
     parser.add_argument("--capture", type=Path, help="Render WebGL screenshots instead of the full sweep")
     args = parser.parse_args()
     if args.capture:
@@ -213,7 +262,7 @@ def main():
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
             for scene in [args.mode] if args.mode else SCENES:
-                check(browser, args.port, scene, args.capture)
+                check(browser, args.port, scene, args.capture, args.large)
         finally:
             browser.close()
 

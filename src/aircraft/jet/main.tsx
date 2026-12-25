@@ -71,7 +71,7 @@ function App(){
   },[sim.generation,tilt,controller]);
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
-  return <main className={clean ? "clean":""}>
+  return <main className={clean ? "clean":""} data-large={controls.options.large}>
     <SimulatorNav active="jet" city={!hangar} clean={clean} onClean={hide}>
       <Tool label="Guide" icon="help" action={()=>showGuide(true)}/>
       <input className="jet-volume" type="range" aria-label="Volume" value={volume}
