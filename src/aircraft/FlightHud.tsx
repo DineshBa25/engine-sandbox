@@ -105,13 +105,13 @@ type Inputs = {
   yoke:(roll:number,pitch:number)=>void;
   rudder:(n:number,held:boolean)=>void;
   stop:(n:number)=>void;
-  inset?:number;
+  inset:number;
   children: ReactNode;
 };
 
 /** Only primary controls share the viewport with the runway. Keep the
  * simulator's existing axis mapping, calibration and input ownership. */
-export function HudInputs({controls, roll,pitch,yaw,brake,held,yoke,rudder,stop,inset=0,children}:Inputs) {
+export function HudInputs({controls, roll,pitch,yaw,brake,held,yoke,rudder,stop,inset,children}:Inputs) {
   const {options,controller,tilt} = controls;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return <div className="hud-inputs" data-swap={options.swap} data-large={options.large}

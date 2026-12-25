@@ -55,6 +55,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const {options, change, setEditing, tilt, controller} = controls;
+  const insetKey = jet ? "jetInset" : "skyhawkInset";
   return <>
     <Tool label="Flight control settings" icon="adjust" action={()=>{
       setEditing(true);
@@ -108,10 +109,10 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
         <label key={key}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
-      {jet && <>
-        <EdgeDistanceSetting value={options.jetInset} change={jetInset=>change({...options,jetInset})}/>
-        <p className="touch-help">Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons.</p>
-      </>}
+      <EdgeDistanceSetting value={options[insetKey]} change={value=>change({...options,[insetKey]:value})}/>
+      <p className="touch-help">{jet
+        ? "Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons."
+        : "Move the Skyhawk controls inward. The distance adjusts to leave room for the throttle and instruments."}</p>
       {([["roll","Roll sensitivity"], ["pitch","Pitch sensitivity"], ["deadZone","Center dead zone"]] as const)
         .map(([key,label])=><label key={key}>{label}
           <output>{key==="deadZone" ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>

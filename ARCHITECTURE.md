@@ -497,3 +497,11 @@ The first city visit has two phases of work. The city builder constructs and att
 Back drops the pending view and keeps the completed city. Re-entry poses the new camera. A failure releases the dialog and reaches graphics recovery. After drawing, the next callback starts a 16 ms wait. This protects the queued press when the browser runs two overdue callbacks together. A finger still on the dialog or a pending compatibility click can hold the dialog longer. Warm visits skip the entire handoff.
 
 Use `python scripts/check-city-progress.py --materials` to leave after an upload batch and check re-entry, storage listeners and model requests. Use `--cancel` to test an earlier exit during construction.
+
+## Keep the Skyhawk yoke on the same side in both flight layouts
+
+The two aircraft share the Distance from edges control. The Skyhawk reads `skyhawkInset` from the existing flight settings. Older profiles start at zero extra pixels and keep their jet setting. Distance changes take effect within the safe area and cap at 64 CSS pixels per side. Flight view reserves the center for power and Park. Full panel reserves a minimum width for the current grid of gauges, switches, yoke and levers. The collapsed hangar controls and compact gamepad controls keep their original spacing.
+
+The default yoke is left of the throttle in both aircraft. Swap yoke side puts it on the right. The Skyhawk previously reversed that preference in Full panel. The short full panel now calculates control heights using the available height after system insets.
+
+`python scripts/check-skyhawk-reach.py` checks position, readable labels, touch targets, rotation and saved settings. With `--capture DIR` it banks and holds rudder while dragging the throttle in both layouts, alternating which contact comes first.

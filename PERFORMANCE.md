@@ -676,3 +676,21 @@ The last two rows come from a second set of three alternating pairs with real-ti
 One held press exposed a timing gap under load. Chromium ran callbacks 1 ms apart and delivered the press 134 ms later. Back had already closed. After adding a minimum display interval and testing the same sequence with a controlled clock, three consecutive held 738 presses returned to the hangar. The final fully rasterized 738 check took 26,307 ms to dispatch pointer down under concurrent load on SwiftShader. Back received the press, release and click. Across three city visits per simulator, each page retained one canvas and made two distinct model requests. The first and third city samples had 357.26 and 357.31 MB of backing storage in Drive, 352.01 and 352.05 MB in the Skyhawk and 348.03 and 348.03 MB in the 738. Heap use rose by 1.08–1.51 MB across these visits. Listener counts remained constant per simulator. These short runs cannot establish long-session stability. All eight street captures matched the preceding development build pixel for pixel. An earlier comparison with the build before the input handoff showed traffic and pedestrians one simulation update apart.
 
 The production build measured 2,897,737 B of JS (+2,079), 170,213 B of CSS (unchanged) and 1,110,185 B across individually gzipped JS and CSS files at level 6 (+705).
+
+## Keep the Skyhawk yoke on the same side in both flight layouts · 2026-12-25
+
+A maximum request of 64 px with larger controls and the yoke on the right produced these extra margins on each side in emulated Chromium.
+
+| Viewport | Flight view | Full panel |
+| --- | ---: | ---: |
+| 320 × 568 | 0 px | 0 px |
+| 390 × 844 | 26 px | 7 px |
+| 400 × 320 | 36 px | 0 px |
+| 568 × 320 | 64 px | 28 px |
+| 844 × 390 | 64 px | 64 px |
+| 768 × 1024 | 64 px | 29 px |
+| 1366 × 768 | 64 px | 64 px |
+
+The check covered 76 combinations of viewport and safe areas with both control sizes and yoke sides in each layout, 608 in total. In 16 simultaneous three-finger runs the throttle started at 50%, rose to 78–81% and fell to 19–22%. Rudder and roll stayed active. At 812 × 375 with a 21 px home indicator, the first version left 137 px for the flight view. The corrected layout passes the 140 px minimum. These are software browser checks. Hardware touch latency and thumb reach remain unmeasured.
+
+The production build measured 2,897,956 B of JS (+219), 170,575 B of CSS (+362) and 1,110,367 B across individually gzipped JS and CSS files at level 6 (+182).

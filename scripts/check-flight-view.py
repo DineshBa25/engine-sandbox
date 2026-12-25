@@ -163,7 +163,7 @@ def check(browser, args, jet):
             if large:
                 for key in ["Larger flight controls", "Swap yoke side"]:
                     page.get_by_role("checkbox", name=key, exact=True).check()
-                if jet:
+                if jet or not args.baseline:
                     page.get_by_role("slider", name="Distance from edges").press("End")
             if args.focus:
                 page.get_by_role("checkbox", name="Keep flight controls visible").check()

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { PilotController } from "../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import type { Tilt } from "../controls/tilt";
@@ -47,6 +47,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return (
     <section ref={deck} id="skyhawk-deck" className="flight-deck sim-console" aria-label="Aircraft controls"
+      style={{"--deck-inset":(compact ? 0 : options.skyhawkInset)+"px"} as CSSProperties}
       data-swap={options.swap} data-compact={compact} data-large={options.large && !compact}>
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />

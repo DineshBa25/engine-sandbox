@@ -560,6 +560,12 @@ Drive and both aircraft now prepare visible shaders and batch texture uploads be
 
 The production build and 472 tests passed. In each simulator the browser left during construction and again during texture uploads, returned and revisited the completed city. The 24 WebGL captures cover eight layouts from 320 px to desktop. Touch gameplay covered reverse, braking, camera and settings changes, routes, climbing to 39 ft at 75 kt in the Skyhawk, switching to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared in these final checks. These are emulation results. GitHub write access to the development branch is working again.
 
+## Keep the Skyhawk yoke on the same side in both flight layouts
+
+Skyhawk pilots can now save their own edge distance. A layout check found that switching to Full panel moved the yoke to the opposite side of the throttle. Both aircraft now keep it on the side selected in Flight control settings. The larger controls account for the home indicator on short screens.
+
+The production build, 473 tests and 608 spacing checks passed. Touch Chromium captured 16 three-finger combinations of yoke, rudder and power plus eight cockpit views. In a separate short final the Skyhawk touched down at 130 ft/min, stopped, shut down and retried. The driving and flight checks covered reverse, braking, cameras, settings, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared in the final runs. These results come from browser emulation.
+
 ## Next
 
-Check the Skyhawk yoke side and saved spacing across Flight view, Full panel and simulated screen cutouts.
+Check neutral coasting on the highland grade in both directions. Compare the shifter with actual wheel speed and hold the brakes on the slope.

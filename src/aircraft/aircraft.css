@@ -109,6 +109,7 @@ b { color: #596470; font-weight: 400; margin: 0 5px; }
 }
 
 .flight-deck {
+  --deck-width:1180px;
   --space: clamp(14px, 2vw, 36px);
   display: grid;
   align-items: center;
@@ -203,7 +204,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
 .brake span { text-transform: uppercase; font-size: 10px; }
 .brake[aria-pressed=true] span { color: #ffb575; }
 @media (max-width: 1180px) {
-  .flight-deck { --space: 12px; grid-template-columns: 1fr 1fr 1.05fr 1fr .85fr; }
+  .flight-deck { --deck-width:960px; --space: 12px; grid-template-columns: 1fr 1fr 1.05fr 1fr .85fr; }
   .horizon { width: 62px; }
   .gauges { flex-direction: column; gap: 4px; }
   .instruments { gap: 5px 15px; }
@@ -213,6 +214,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
 }
 @media (max-width: 960px) {
   .flight-deck {
+    --deck-width:710px;
     grid-template-columns: 1.2fr 1fr 1fr 1fr;
     grid-template-areas: "gauges gauges gauges gauges" "engine levers switches yoke";
     row-gap: 10px;
@@ -225,6 +227,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
 }
 @media (max-width: 710px) {
   .flight-deck {
+    --deck-width:520px;
     --space: 8px;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas: "gauges gauges gauges" "engine engine engine" "levers switches yoke";
@@ -248,11 +251,12 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .instruments { gap: 1px; }
 }
 @media (max-width: 510px) {
+  .flight-deck { --deck-width:376px; }
   .flight-slider, .flaps button { font-size: 10px; }
   .engine-stats { display:grid; grid-template-columns:8.5ch 8.5ch; gap:1px 8px; line-height:1.25; }
 }
 @media (max-width: 375px) {
-  .flight-deck { --space: 5px; }
+  .flight-deck { --deck-width:320px; --space: 5px; }
   .flight-slider, output, .flight-deck .switches button { font-size: 9px; }
 }
 @media (max-width:399px) and (max-height:558px) {
@@ -285,8 +289,9 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .levers { gap: 0; }
 }
 
-.flight-deck[data-swap=true] .flight-stick { grid-area:levers; }
-.flight-deck[data-swap=true] .levers { grid-area:yoke; }
+/* Both flight views put the yoke to the left of the throttle by default. */
+.flight-deck[data-swap=false] .flight-stick { grid-area:levers; }
+.flight-deck[data-swap=false] .levers { grid-area:yoke; }
 .engine-block button { white-space:nowrap; }
 .engine-block .brake[aria-pressed=true] { background:#41251f; border-color:#915345; }
 @media (max-width:1180px) {
@@ -309,9 +314,11 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
 }
 @media (max-height:580px) and (min-width:400px) {
   .flight-deck {
+    --deck-width:512px;
+    --deck-pad:6px;
     --space:5px;
     grid-template-columns:1fr 1fr 1.12fr 1fr .95fr;
-    padding:4px 6px;
+    padding-block:4px;
   }
   .flight-deck .engine-block { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
   .flight-deck .engine-block button { width:100%; padding-inline:3px; font-size:10px; margin:0; }
@@ -330,6 +337,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   /* Keep the runway visible above one row of controls. Stacking each
      instrument's label and reading makes room for both thumb positions. */
   .flight-deck {
+    --deck-width:400px;
     --space:2px;
     grid-template-columns:.86fr 1fr .7fr minmax(96px,1.1fr) 1fr;
   }
@@ -406,12 +414,19 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
 @media (min-width:400px) and (max-height:580px) {
   .flight-deck[data-large=true] {
     padding-block:3px 5px;
-    --stick-height:clamp(120px,100dvh - 200px,164px);
-    --pedal-height:clamp(34px,40dvh - 94px,48px);
-    --lever-height:clamp(26px,30dvh - 70px,36px);
+    --stick-height:clamp(120px,var(--safe-height) - 200px,164px);
+    --pedal-height:clamp(34px,var(--safe-height) * .4 - 94px,48px);
+    --lever-height:clamp(26px,var(--safe-height) * .3 - 70px,36px);
   }
   .flight-deck[data-large=true] .switches { gap:2px; }
   .flight-deck[data-large=true] button { min-height:clamp(30px,20dvh - 34px,38px); }
+}
+
+/* Leave each grid enough width for the instruments and levers. Percentages
+   use the workspace inside the phone's safe areas. */
+.flight-deck {
+  padding-inline:calc(var(--deck-pad,var(--space)) +
+    clamp(0px,(100% - var(--deck-width)) / 2,var(--deck-inset,0px)));
 }
 
 /* Keep the parked Skyhawk visible. Flight and engine inspection always use

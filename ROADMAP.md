@@ -61,6 +61,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
 - [x] Let pilots hide menus and camera tools while retaining the flight controls and instruments. Verify saved settings, live yoke gestures, both hangars and simulated safe areas.
 - [x] Set roll and pitch travel separately for motion flight. Center either axis independently and keep the other input live. Migrate saved tilt preferences.
+- [x] Let Skyhawk pilots move controls in from the screen edge. Keep the chosen hand on the yoke in both flight layouts and test the throttle with the yoke and rudder held.
 - [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
 - [x] Make flight fill the screen. Keep the horizon clear in both cockpits with simultaneous yoke and rudder input, including 400 × 320 and 320 × 480.
 - [x] Add a Nose camera to each aircraft with an unobstructed forward view. Support touch look, zoom and double-tap reset.

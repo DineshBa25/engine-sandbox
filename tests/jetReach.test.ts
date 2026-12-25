@@ -24,6 +24,23 @@ test("jet distance persists separately from the driver's preference and defaults
   }
 });
 
+test("Skyhawk spacing preserves the jet setting in old and new profiles", t=>{
+  const previous=globalThis.localStorage;
+  let stored="";
+  Object.assign(globalThis,{localStorage:{
+    getItem:()=>stored, setItem:(_key:string,value:string)=>{stored=value;},
+  }});
+  t.after(()=>Object.assign(globalThis,{localStorage:previous}));
+  for(const skyhawkInset of [undefined,65,-4,null,"32",false]) {
+    savePreferences(flightKey,{jetInset:20,swap:true,skyhawkInset});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,jetInset:20,swap:true});
+  }
+  for(const skyhawkInset of [0,4,32,64]) {
+    savePreferences(flightKey,{...loadFlightControls(),skyhawkInset});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,jetInset:20,swap:true,skyhawkInset});
+  }
+});
+
 test("keep a central gesture gap and respect actual cabin button bounds in either hand layout",()=>{
   const row={left:9,right:559,top:125,bottom:195};
   const cabin={left:174,right:405,top:162,bottom:191};

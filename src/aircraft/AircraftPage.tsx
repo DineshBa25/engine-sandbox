@@ -139,7 +139,8 @@ export default function AircraftPage() {
               <button onClick={()=>changeMode(true,true)}>Take off</button>
               <button onClick={()=>travel(destinations[2])}>Fly city</button>
             </>}>
-            {!paused && <HudInputs key={generation} controls={controls} roll={data.aileron} pitch={data.elevator}
+            {!paused && <HudInputs key={generation} controls={controls} inset={controls.options.skyhawkInset}
+              roll={data.aileron} pitch={data.elevator}
               yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput} yoke={moveYoke}
               rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
               {!data.ignition ? <EngineSwitch data={data} edit={edit}/> :
