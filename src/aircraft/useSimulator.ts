@@ -1,3 +1,4 @@
+import { audioOutput } from "../audioOutput";
 import type { PilotController } from "../controls/pilotController";
 import { graphicsPaused } from "../components/graphics";
 import { useEffect, useRef, useState } from "react";
@@ -16,8 +17,7 @@ const bindings: Record<string, Control> = {
   ArrowLeft: "left", ArrowRight: "right", ArrowUp: "down", ArrowDown: "up",
 };
 
-function engineSound() {
-  const context = new AudioContext();
+function engineSound(context:AudioContext) {
   const gain = context.createGain();
   const motor = context.createOscillator();
   const horn = context.createOscillator();
@@ -58,12 +58,6 @@ function engineSound() {
         node.gain.setTargetAtTime(0,context.currentTime,.025);
       }
     },
-    stop() {
-      motor.stop();
-      horn.stop();
-      wind.stop();
-      void context.close();
-    },
   };
 }
 
@@ -71,7 +65,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
   const paused = useRef(editing);
   const mount = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createScene>>();
-  const sound = useRef<ReturnType<typeof engineSound>>();
+
   const state = useRef<Flight>(cityEntry ? flyover(260,-555) : newFlight());
   const held = useRef(new Set<Control>());
   const generation = useRef(0);
@@ -97,6 +91,11 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
   const glance = (next: Glance) => scene.current?.glance(next);
   const [view, setView] = useState<View>(cityEntry ? "chase" : "exterior");
   const [audible, setAudible] = useState(false);
+  const [audioUnavailable,setAudioUnavailable] = useState(false);
+  const [sound] = useState(()=>audioOutput(engineSound,()=>{
+    setAudible(false);
+    setAudioUnavailable(true);
+  }));
   const edit = (patch: Partial<Flight>) => {
     Object.assign(state.current, patch);
     setData({ ...state.current });
@@ -135,12 +134,9 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     camera("chase");
   };
   const toggleSound = () => {
-    if (sound.current) {
-      sound.current.stop();
-      sound.current = undefined;
-    } else {
-      sound.current = engineSound();
-    }
+    setAudioUnavailable(false);
+    if (sound.current) sound.dispose();
+    else sound.start();
     setAudible(!!sound.current);
   };
 
@@ -197,7 +193,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       sound.current?.quiet();
     };
     document.addEventListener("webglcontextlost",onLoss,true);
-    const onVisibility = () => { if (document.hidden) clear(); };
+    const onVisibility = () => { if (document.hidden) onLoss(); };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", clear);
     window.addEventListener("keydown", onKey);
@@ -210,7 +206,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       const s = state.current;
       let dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
       prev = now;
-      if (graphicsPaused()) {
+      if (document.hidden || graphicsPaused()) {
         frame = requestAnimationFrame(loop);
         return;
       }
@@ -256,10 +252,10 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", release);
       window.removeEventListener("blur", clear);
-      sound.current?.stop();
+      sound.dispose();
       display.dispose();
     };
   }, []);
-  return { generation:generation.current, mount, moveYoke, travel, data, view, audible, toggleSound, camera, changeMode, edit,
+  return { generation:generation.current, mount, moveYoke, travel, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
     glance, labels, inspection, inspect };
 }

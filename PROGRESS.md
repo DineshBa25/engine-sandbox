@@ -44,6 +44,12 @@ Added a standard browser gamepad mapping for driving and manual flight. Press a 
 
 The production build and all 344 tests passed. A synthetic controller in Chromium drove at −42% steering with 50% throttle, stopped on 75% brake, selected reverse and released all commands on disconnection. Both touch and mouse contexts completed that drive. Both aircraft accepted simultaneous analog yoke, throttle, 50% rudder and 75% wheel brake. Verified flaps, parking brake, takeover, loss of focus and exclusion from guided final. The combined browser regression also passed with simulated sensor loss before connecting the controller. The interaction runs suppressed GPU draws. Hardware controllers remain unverified.
 
+## Audio failures during entry
+
+Reproduced a blocked audio device preventing manual jet entry and throwing on Skyhawk unmute. Isolated sound setup from the flight and driving controls. Both aircraft show an amber speaker with a Retry audio action after failure. Repeated street interactions no longer try to recreate a denied soundscape.
+
+The production build and all 349 tests passed. Chromium touch emulation verified jet entry and flap extension, Skyhawk ignition and car startup with both camera changes under a denied audio constructor. Both aircraft recovered after an additional rejected resume and a subsequent retry with the browser audio device. The interaction runs suppressed GPU draws. Separate software WebGL screenshots and hit tests covered both aircraft at six sizes and the manual jet at 390 × 844. Physical audio equipment remains unverified.
+
 ## Next
 
-Fix blocked Web Audio preventing manual jet entry and causing an exception on Skyhawk unmute. Continue improving mobile control placement. Publication of development checkpoints still requires GitHub write access in the environment.
+Let players using a gamepad hide touch controls while keeping a clear way back if the controller drops out. Continue improving mobile control placement. Publication of development checkpoints still requires GitHub write access in the environment.

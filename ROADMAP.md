@@ -7,6 +7,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Restore Linux clean install, test discovery and production build.
 - [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
 - [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
+- [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.
 
 ## P1 · Touch controls
 

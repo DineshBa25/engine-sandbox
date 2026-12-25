@@ -1,3 +1,4 @@
+import { audioOutput } from "../audioOutput";
 import type { Motorist } from "./mobility";
 import {nocturne} from "./highlands/interiors/score";
 import {soundtrack,type Screening} from "./highlands/cinema/soundtrack";
@@ -52,8 +53,7 @@ type StreetSounds={
 
 // Generate the street bed locally. One looping noise source is filtered by
 // passing tire speed, rather than allocating an audio graph per car.
-function soundscape() {
-  const context=new AudioContext();
+function soundscape(context:AudioContext) {
   const output=context.createGain();
   output.gain.value=0;
   output.connect(context.destination);
@@ -409,23 +409,22 @@ function soundscape() {
 }
 
 export function streetAudio() {
-  let audio:ReturnType<typeof soundscape>|undefined;
+  let unavailable=false;
+  const audio=audioOutput(soundscape,()=>{unavailable=true;});
   function unlock() {
-    if (typeof AudioContext==="undefined") return;
-    audio??=soundscape();
-    if (audio.context.state==="suspended") void audio.context.resume();
+    if (!unavailable) audio.start();
   }
-  function hide() { if (document.hidden) audio?.quiet(); }
+  function hide() { if (document.hidden) audio.current?.quiet(); }
   window.addEventListener("pointerdown",unlock);
   window.addEventListener("keydown",unlock);
   document.addEventListener("visibilitychange",hide);
   return {
-    get current() {return audio;},
+    get current() {return audio.current;},
     dispose() {
       window.removeEventListener("pointerdown",unlock);
       window.removeEventListener("keydown",unlock);
       document.removeEventListener("visibilitychange",hide);
-      void audio?.context.close();
+      audio.dispose();
     }
   };
 }

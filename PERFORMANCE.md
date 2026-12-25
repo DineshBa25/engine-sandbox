@@ -42,3 +42,7 @@ No motion sensor listener runs before opt-in. The input publisher skips duplicat
 ## Standard gamepad input · 2026-12-25
 
 The controller changes added 7,061 B of minified JS and 2,290 B of minified CSS across the four entries. At gzip level 6 per file, JS and CSS together increased by 2,966 B, from 1,078,573 B to 1,081,539 B. The shared controller code uses the existing frame loops. The browser regression instruments `getGamepads` to check zero reads before opt-in and no further reads after disconnection. The test harness uses simulated hardware and cannot measure Bluetooth or USB latency.
+
+## Optional aircraft and street audio · 2026-12-25
+
+The recovery changes added 987 B of minified JS and 65 B of minified CSS across the entries. Aggregate gzip size at level 6 rose by 376 B to 1,081,915 B. A test with the street soundscape denied counted one attempted allocation over two pointer presses and a key press. The driving check saw no additional attempts while changing cameras. Both aircraft retried only when asked.

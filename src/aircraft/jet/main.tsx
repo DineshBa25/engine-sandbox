@@ -2,7 +2,7 @@ import { GraphicsGuard } from "../../components/GraphicsGuard";
 import { FlightSetup, useFlightControls } from "../../controls/FlightPad";
 import {useEffect,useReducer,useRef,useState,useSyncExternalStore} from "react";
 import {createRoot} from "react-dom/client";
-import {CameraBar,Icon,SceneHeading,Tool} from "../../components/SimulatorUI";
+import {CameraBar,Icon,SceneHeading,SoundTool,Tool} from "../../components/SimulatorUI";
 import SimulatorNav from "../../components/SimulatorNav";
 import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
@@ -78,7 +78,7 @@ function App(){
         style={{backgroundSize:volume+"% 100%"}}
         onPointerUp={e=>e.currentTarget.blur()}
         onChange={e=>{sim.volume=+e.target.value/100;sim.audio(sim.volume>0);}}/>
-      <Tool label={sim.muted ? "Unmute":"Mute"} icon={sim.muted ? "muted":"volume"} action={()=>sim.audio(sim.muted)}/>
+      <SoundTool unavailable={sim.audioUnavailable} muted={sim.muted} action={()=>sim.audio(sim.muted)}/>
       <Tool label="Reset view" icon="reset" action={sim.resetView}/>
     </SimulatorNav>
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>

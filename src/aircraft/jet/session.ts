@@ -1,3 +1,4 @@
+import { audioOutput } from "../../audioOutput";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
@@ -10,29 +11,31 @@ import type {Glance} from "../pilotLook";
 
 export function session(redraw:()=>void,controller:PilotController){
   let display:ReturnType<typeof jetScene>|undefined;
-  let ctx:AudioContext|undefined,synth:ReturnType<typeof jetSound>|undefined;
   let active=false;
   const held=new Set<string>(),c=sticks();
   const sim={
     state:jetFlight(),view:"Exterior" as View,seat:"10F" as Seat,opts:inspection(),
-    volume:.68,muted:true,paused:false,rate:1,
+    volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,brakes:0},
   };
   const resetView=()=>{
     display?.set(sim.state,sim.view,sim.seat,sim.opts);
     redraw();
   };
+  const output=audioOutput(ctx=>jetSound(ctx,ctx.destination),()=>{
+    sim.muted=true;
+    sim.audioUnavailable=true;
+    redraw();
+  });
   function audio(on:boolean){
-    if(on && typeof AudioContext!=="undefined"){
+    if(on){
       if(!sim.volume)sim.volume=.68;
-      if(!ctx){
-        ctx=new AudioContext();
-        synth=jetSound(ctx,ctx.destination);
-      }
-      if(ctx.state==="suspended")void ctx.resume();
+      sim.audioUnavailable=false;
+      sim.muted=!output.start();
+    }else{
+      sim.muted=true;
+      output.current?.quiet();
     }
-    sim.muted=!on;
-    if(!on)synth?.quiet();
     redraw();
   }
   function view(v:View,seat=sim.seat){
@@ -45,7 +48,7 @@ export function session(redraw:()=>void,controller:PilotController){
   function start(at:Start,v:View){
     release();
     sim.generation++;
-    if(!ctx && at!=="hangar")audio(true);
+    if(!output.current && !sim.audioUnavailable && at!=="hangar")audio(true);
     sim.state=jetFlight(at);sim.paused=false;sim.rate=1;
     view(v);
   }
@@ -106,11 +109,11 @@ export function session(redraw:()=>void,controller:PilotController){
     window.addEventListener("pagehide",release,options);
     document.addEventListener("webglcontextlost",()=>{
       release();
-      synth?.quiet();
+      output.current?.quiet();
     },{...options,capture:true});
     document.addEventListener("visibilitychange",()=>{
       release();last=performance.now();
-      if(document.hidden)synth?.quiet();
+      if(document.hidden)output.current?.quiet();
     },options);
     const down=(code:string,alt?:string)=>Number(held.has(code) || (!!alt && held.has(alt)));
     let last=performance.now(),hud=0,raf=0;
@@ -143,16 +146,16 @@ export function session(redraw:()=>void,controller:PilotController){
       }
       scene.draw(s,sim.opts);
       const play=!sim.muted && !sim.paused && !sim.editing && !s.failed;
-      if(play)synth?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
-      else if(active)synth?.quiet();
+      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
+      else if(active)output.current?.quiet();
       active=play;
       if(now-hud>86){redraw();hud=now;}
     }
     raf=requestAnimationFrame(step);
     return ()=>{
       unsubscribe();
-      cancelAnimationFrame(raf);events.abort();release();void ctx?.close();scene.dispose();
-      ctx=undefined;synth=undefined;display=undefined;
+      cancelAnimationFrame(raf);events.abort();release();output.dispose();scene.dispose();
+      display=undefined;
     };
   }
   return Object.assign(sim,{mount,viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),

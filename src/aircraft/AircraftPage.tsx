@@ -1,7 +1,7 @@
 import { CityMap } from "../city/CityMap";
 import { destinations } from "../city/plan";
 import { useEffect, useState } from "react";
-import { CameraBar, Icon, SceneHeading, Tool } from "../components/SimulatorUI";
+import { CameraBar, Icon, SceneHeading, SoundTool, Tool } from "../components/SimulatorUI";
 import SimulatorNav from "../components/SimulatorNav";
 import { useTiltActive } from "../controls/TiltPanel";
 import { FlightSetup, useFlightControls } from "../controls/FlightPad";
@@ -42,7 +42,7 @@ export default function AircraftPage() {
   const controls = useFlightControls();
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const [clean, setClean] = useState(false);
-  const { generation, mount, moveYoke, travel, data, view, audible, toggleSound, camera, changeMode, edit,
+  const { generation, mount, moveYoke, travel, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
     glance, inspection, inspect, labels } = useSimulator(controls.editing, clean, controls.controller);
   const { runway } = data;
   const { tilt,controller } = controls;
@@ -65,7 +65,7 @@ export default function AircraftPage() {
         {!runway && <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
           <Icon name="hangar"/>
         </button>}
-        <Tool label={audible ? "Mute" : "Unmute"} icon={audible ? "volume" : "muted"} action={toggleSound}/>
+        <SoundTool unavailable={audioUnavailable} muted={!audible} action={toggleSound}/>
         <Tool label="Reset view" icon="reset" action={() => camera(view)}/>
       </SimulatorNav>
       <main className="flight-workspace">

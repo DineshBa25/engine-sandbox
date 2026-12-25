@@ -50,9 +50,13 @@ Each simulator samples the device from its existing frame loop. Button actions f
 
 `city/scenery.ts` assigns scenery parts to spatial tiles by shape and detail range. `city/instanceBatch.ts` stores matrix and linear RGB data in blocks of 256 instances until the final count is known. Each tile produces an exact-sized Three.js instanced mesh. Doors and other movable fixtures retain sparse matrix updates at their original indices and the same bounds margin. The temporary blocks and shared color cache are released after finalization. Run `npm run bench:scenery` to compare construction time, memory and buffer contents.
 
-## Vehicle sound
+## Sound and recovery
 
 `engineAudio.ts` creates its Web Audio graph on demand, separately from the drivetrain. The engine can publish telemetry before a browser audio device is available. A vehicle swap releases the old graph. A missing or rejected audio context leaves the controls and physics usable.
+
+Aircraft engines and Port Alder ambience use `audioOutput.ts` to start on a gesture, dispose incomplete graphs and guard against duplicate resume requests. An asynchronous rejection affects only its original session. Both aircraft expose Retry audio through the shared sound button. A blocked street soundscape stays off until the next scene mount. No output device is required to enter manual flight.
+
+Serve the production build on loopback and run `python3 scripts/check-audio.py --port 4173` using Python Playwright and Chromium. It injects a refused constructor and a rejected resume, then retries using Chromium Web Audio. GPU draws are suppressed for these gesture and simulation checks.
 
 ## Graphics recovery
 
