@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {response, savePreferences, travel} from "../src/controls/analog";
+import {centeredAxis, response, savePreferences, travel} from "../src/controls/analog";
 import {defaultFlightControls, flightKey, loadFlightControls, yokePosition} from "../src/controls/flight";
 import {roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
 
@@ -21,6 +21,69 @@ test("finger travel leaves reachable endpoints and a proportional center", () =>
         prior=value;
       }
     }
+  }
+});
+
+test("a new grab starts neutral with the usual travel and no drift on return", () => {
+  const steering = centeredAxis(105,120,320);
+  assert.deepEqual([40,57,81,105,129,153,180].map(steering),[0,0,.25,.5,.75,1,1]);
+  assert.equal(steering(105),.5);
+  assert.equal(steering(129),travel(84,120));
+  const next = centeredAxis(129,120,320);
+  assert.equal(next(129),.5);
+  assert.equal(next(105),.25);
+  assert.equal(steering(105),.5);
+});
+
+test("first-touch steering reaches both stops within narrow viewports and mirrors across handedness", () => {
+  for (const width of [320,390,568,768,1366]) {
+    for (const size of [70,96,120,145,196]) {
+      for (const origin of [5,10,32,45,width/2,width-5]) {
+        const axis = centeredAxis(origin,size,width);
+        const mirrored = centeredAxis(width-origin,size,width);
+        assert.equal(axis(origin),.5);
+        assert.equal(axis(origin*.25),0);
+        assert.equal(axis(origin+(width-origin)*.75),1);
+        let previous = 0;
+        for (let x=-5;x<width+10;x+=5) {
+          const value = axis(x);
+          assert.ok(value>=previous && value<=1);
+          assert.ok(Math.abs(1-value-mirrored(width-x))<1e-12);
+          previous = value;
+        }
+      }
+    }
+  }
+});
+
+test("centered yoke preserves the dead zone, pitch inversion and diagonal travel", () => {
+  const roll = centeredAxis(293,96,320);
+  const pitch = centeredAxis(541,145,568);
+  const options = {...defaultFlightControls,centerOnTouch:true,inverted:true,roll:.5,pitch:2};
+  assert.deepEqual(yokePosition(roll(293),pitch(541),options),{roll:0,pitch:0});
+  assert.deepEqual(yokePosition(roll(294),pitch(542),options),{roll:0,pitch:0});
+  assert.deepEqual(yokePosition(roll(314),pitch(562),options),{roll:1,pitch:-1});
+  assert.deepEqual(yokePosition(roll(240),pitch(470),options),{roll:-1,pitch:1});
+  assert.equal(yokePosition(roll(293),pitch(541),options).pitch,0);
+});
+
+test("first-touch centering is opt-in, saved by simulator type and safe with older preferences", () => {
+  const values = new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
+  try {
+    savePreferences(roadKey,{holdBrake:true,curve:1.9});
+    savePreferences(flightKey,{swap:true,centerOnTouch:"false"});
+    assert.deepEqual(roadSettings(),{...roadDefaults,holdBrake:true,curve:1.9});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,swap:true});
+    savePreferences(roadKey,{...roadSettings(),centerOnTouch:true});
+    assert.equal(roadSettings().centerOnTouch,true);
+    assert.equal(loadFlightControls().centerOnTouch,false);
+    savePreferences(flightKey,{...loadFlightControls(),centerOnTouch:true});
+    savePreferences(roadKey,roadDefaults);
+    assert.equal(roadSettings().centerOnTouch,false);
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,swap:true,centerOnTouch:true});
+  } finally {
+    Object.assign(globalThis,{localStorage:undefined});
   }
 });
 

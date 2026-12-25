@@ -5,7 +5,7 @@ import { tiltDevice, type Tilt } from "./tilt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
-import { AxisSlider, useDrag } from "./AxisSlider";
+import { AxisSlider, TouchCenterSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
@@ -44,6 +44,8 @@ export function FlightSetup({controls, children, manual=true}:{
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
+      <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
+        change={centerOnTouch=>change({...options,centerOnTouch})}/>
       {manual && controls.editing && <>
         <TiltPanel tilt={tilt} onStart={controller.stop}/>
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
@@ -83,7 +85,7 @@ export function FlightStick({roll,pitch,options,change,tilt,controller}:{
     tilt?.stop();
     const target = yokePosition(x,y,options);
     change(target.roll, target.pitch);
-  },()=>change(0,0));
+  },()=>change(0,0),options.centerOnTouch);
   const up = options.inverted ? "Climb" : "Dive";
   const down = options.inverted ? "Dive" : "Climb";
   return <div className="flight-stick" data-tilt={active} data-controller={status} role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>

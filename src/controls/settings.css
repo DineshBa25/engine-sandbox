@@ -16,6 +16,9 @@
 .pad-settings h2 { color:var(--sim-ink); font-size:18px; margin:0; }
 .pad-settings p { font-size:12px; color:var(--sim-dim); margin:8px 0 12px; }
 .pad-settings label { border-top:var(--sim-border); padding:9px 0; min-height:44px; }
+.pad-settings .touch-center { flex-wrap:nowrap; gap:12px; }
+.touch-center small { display:block; margin-top:4px; color:var(--sim-dim); font:500 12px/1.4 var(--sim-font); }
+.touch-center input { flex:none; }
 .pad-settings input { --accent:var(--sim-hot); accent-color:var(--sim-hot); margin:0; }
 .pad-settings input[type=range] { flex:0 0 100%; height:26px; }
 .pad-settings input[type=checkbox] { width:21px; height:21px; }

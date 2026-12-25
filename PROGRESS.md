@@ -58,6 +58,12 @@ In a live road test an obstacle repeatedly reset the car after impact and the ga
 
 The production build and all 351 tests passed. Chromium touch emulation exercised both takeover and disconnection in all three simulators. Input assertions used simulated devices with GPU draw calls suppressed. The full software WebGL layout check passed 23 scene and viewport combinations, including extra tablet widths after a Skyhawk sizing correction. The check measures control reachability and panel height. See PERFORMANCE.md for the results.
 
+## First-touch centering
+
+Driving controls and Flight controls now offer Center on first touch. It starts a new drag at neutral wherever the thumb lands, with shorter travel toward nearby screen edges. Absolute position remains the default. Driving stores its own preference. The Skyhawk and jet share theirs.
+
+All 355 tests and the production build passed. Chromium touch emulation verified both response modes, simultaneous pedals, full travel, cancellation, rotation, reset and the flight preference across simulator switches. The 390 × 844 drive logged −37% steering at 41% power, brake takeover at 83%, then +40% steering in reverse at 50% power. After a Skyhawk takeoff at 75 kt, the test moved and recentered the yoke, switched to manual jet flight, paused, resumed, flew a guided final to a 175 fpm landing and stopped both engines. These input runs suppressed GPU drawing. A separate software WebGL run rendered 36 settings and control views at six sizes from 320 × 568 through 1366 × 768 with no reported page, console or HTTP errors.
+
 ## Next
 
-Give the wheel and yoke an optional center at first contact. The current absolute response maps a first touch one quarter of the way across a 120 px wheel to −56% steering. On a 96 px yoke, the same placement commands −65% roll. Keep absolute input available. Continue testing on physical devices when available. Publication of the development branch still requires GitHub write access in the environment.
+Stop the vehicle moving while the driver uses the map or control settings. The test found idle creep and retained keyboard input in reverse. Then restore saved per-vehicle tuning across reloads. Publication of the development branch still requires GitHub write access in the environment.

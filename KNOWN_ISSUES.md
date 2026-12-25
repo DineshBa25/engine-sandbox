@@ -1,6 +1,7 @@
 # Known issues and outstanding checks
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Verify real safe areas, keyboard and screen reader interactions, unusual aspect ratios and cockpit visibility on iOS and Android.
+- With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
 - Chromium supports the test extension for deliberate WebGL context loss. Check real backgrounding and GPU eviction on iOS and Android. A manual reload from the recovery screen restarts the simulator.
 - After rebuilding, serve tests from an immutable build directory. Replacing files under live pages can cause transient requests for missing models.
 - Vite warns about large shared bundles. Measure execution and GPU costs separately from transfer size.

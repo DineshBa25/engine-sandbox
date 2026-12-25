@@ -4,7 +4,8 @@ import { loadPreferences, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
-  leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false, deadZone:5, curve:1.15,
+  leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
+  centerOnTouch:false, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
@@ -12,6 +13,7 @@ export function roadSettings() {
   return loadPreferences(roadKey, roadDefaults, raw => ({
     leftHanded:raw.leftHanded === true, large:raw.large === true,
     compactGamepad:raw.compactGamepad === true,
+    centerOnTouch:raw.centerOnTouch === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
     curve:setting(raw.curve, .6, 2, roadDefaults.curve),

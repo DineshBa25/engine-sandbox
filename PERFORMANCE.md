@@ -61,3 +61,7 @@ Chromium touch emulation, DPR 1, with full software WebGL. The table records the
 | 1366 × 768 | 161 → 46 | 210 → 210 | 96 → 44 |
 
 The initial compact Skyhawk panel grew to 282 px at 768 × 1024. Limiting tachometer growth and placing the engine and parking switches side by side reduced it to 228 px. The layout check also samples widths from 711 to 1180 px across the tablet breakpoints. These stepped frames measure geometry only. With controller recovery included, minified JS and CSS grew by 1,487 B and 2,100 B respectively. Combined per-file gzip at level 6 rose by 955 B to 1,082,870 B.
+
+## First-touch centering · 2026-12-25
+
+The build grew by 1,421 B of minified JS and 188 B of CSS. Gzip at level 6 over each file totals 1,083,418 B, up 548 B. The centered mapping reads the surface bounds once per drag. At 320 × 568 in Chromium a quarter-width press on the wheel went from −56% to 0% steering. Both yokes also returned 0% on both axes for an off-center press. Moving the captured finger reached at least 98% in both directions on all three controls with a pedal held down. GPU draw calls were suppressed during these input measurements.

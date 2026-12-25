@@ -2,7 +2,7 @@ import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus }
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AxisSlider } from "./AxisSlider";
+import { AxisSlider, TouchCenterSetting } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
@@ -22,6 +22,8 @@ function Settings({options, change, close, pad}:{
       <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
     </header>
     <p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
+    <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
+      change={centerOnTouch=>change({...options,centerOnTouch})}/>
     <TiltPanel tilt={tilt} onStart={controller.stop}/>
     <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
       setCompact={compactGamepad=>change({...options,compactGamepad})}/>
@@ -71,6 +73,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
     data-left={options.leftHanded} data-large={options.large}>
     {compact && <TouchTakeover controller={pad.controller}/>}
     <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active} takeover={pad.controller.stop}
+      centerOnTouch={options.centerOnTouch}
       shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
       <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
       <div className="wheel-track"><i style={{left:(50 + steering * 50)+"%"}}/></div>

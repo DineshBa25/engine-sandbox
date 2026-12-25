@@ -1,9 +1,27 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
-import { travel } from "./analog";
+import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
+import { centeredAxis, travel } from "./analog";
+
+export function TouchCenterSetting({control, checked, change}:{
+  control:"wheel" | "yoke"; checked:boolean; change:(enabled:boolean)=>void;
+}) {
+  const hint = useId();
+  return <label className="touch-setting touch-center">
+    <span>Center on first touch
+      <small id={hint}>{control==="wheel"
+        ? "Start each drag with the wheel straight, then slide to steer."
+        : "Start each drag with the yoke centered, then move to bank or pitch."}</small>
+    </span>
+    <input type="checkbox" aria-label="Center on first touch" aria-describedby={hint}
+      checked={checked} onChange={e=>change(e.target.checked)}/>
+  </label>;
+}
+
+type Axis = ReturnType<typeof centeredAxis>;
+type Drag = { id:number; axes?:{x:Axis; y:Axis} };
 
 /** One owner per surface, allowing other fingers to operate other axes or the camera. */
-export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=>void) {
-  const owner = useRef<number>();
+export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=>void, centerOnTouch=false) {
+  const owner = useRef<Drag>();
   const interrupt = useRef(end);
   interrupt.current = end;
   useEffect(() => {
@@ -15,22 +33,26 @@ export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=
     const visibility = () => { if (document.hidden) cancel(); };
     window.addEventListener("blur",cancel);
     window.addEventListener("pagehide",cancel);
+    if (centerOnTouch) window.addEventListener("resize",cancel);
     document.addEventListener("visibilitychange",visibility);
     document.addEventListener("webglcontextlost",cancel,true);
     return () => {
       window.removeEventListener("blur",cancel);
       window.removeEventListener("pagehide",cancel);
+      window.removeEventListener("resize",cancel);
       document.removeEventListener("visibilitychange",visibility);
       document.removeEventListener("webglcontextlost",cancel,true);
     };
-  },[]);
+  },[centerOnTouch]);
   function sample(e:PointerEvent<HTMLDivElement>) {
-    if (owner.current !== e.pointerId) return;
+    if (owner.current?.id !== e.pointerId) return;
+    const {axes} = owner.current;
+    if (axes) return move(axes.x(e.clientX), axes.y(e.clientY));
     const box = e.currentTarget.getBoundingClientRect();
     move(travel(e.clientX - box.left, box.width), travel(e.clientY - box.top, box.height));
   }
   function finish(e:PointerEvent<HTMLDivElement>) {
-    if (owner.current !== e.pointerId) return;
+    if (owner.current?.id !== e.pointerId) return;
     owner.current = undefined;
     end(e.type !== "pointerup");
   }
@@ -38,7 +60,14 @@ export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=
     onPointerDown(e:PointerEvent<HTMLDivElement>) {
       if (owner.current !== undefined || e.button !== 0) return;
       e.currentTarget.setPointerCapture(e.pointerId);
-      owner.current = e.pointerId;
+      owner.current = {id:e.pointerId};
+      if (centerOnTouch) {
+        const box = e.currentTarget.getBoundingClientRect();
+        owner.current.axes = {
+          x:centeredAxis(e.clientX, box.width, window.innerWidth),
+          y:centeredAxis(e.clientY, box.height, window.innerHeight),
+        };
+      }
       sample(e);
     },
     onPointerMove:sample,
@@ -56,6 +85,7 @@ type Props = {
   horizontal?:boolean;
   unsigned?:boolean;
   tiltActive?:boolean;
+  centerOnTouch?:boolean;
   takeover?:()=>void;
   shape?:(n:number)=>number;
   hold?:boolean;
@@ -63,14 +93,14 @@ type Props = {
   children:ReactNode;
 };
 
-export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, takeover, className, children}:Props) {
+export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, takeover, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
   const end = (cancelled:boolean) => { if (!hold || cancelled) change(0); };
   const drag = useDrag((x,y) => {
     takeover?.();
     const level = horizontal ? unsigned ? x : x * 2 - 1 : 1 - y;
     change(Math.round((shape ? shape(level) : level) * 100));
-  }, end);
+  }, end, centerOnTouch);
   const steps:Record<string,number> = {ArrowLeft:-5, ArrowRight:5, ArrowUp:5, ArrowDown:-5};
   return <div className={className} data-tilt={tiltActive} role="slider" tabIndex={0} aria-label={label}
     aria-orientation={horizontal ? "horizontal" : "vertical"}
