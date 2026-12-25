@@ -131,3 +131,30 @@ test("builder-owned boxes and spans keep original positions and face counts",()=
   assert.deepEqual(g.boundingBox!.min.toArray(),[0,-.25,-.5]);
   assert.deepEqual(g.boundingBox!.max.toArray(),[7,2,.5]);
 });
+
+test("painted blocks match Three.js corner rounding, winding and normals across placements",()=>{
+  const built=model(),stock=model();
+  for(const [l,h,w] of [[.117,2.3,.71],[16,15,22],[-2,3,1],[0,.001,7],[1.8,0,0]]){
+    const at:[number,number,number]=[.001,120.405,-75.5];
+    built.box("#7a4ea2",at,l,h,w);
+    stock.add(new T.BoxGeometry(l,h,w),"#7a4ea2",at);
+  }
+  const first=new T.Vector3(-8,2,11);
+  for(const last of [new T.Vector3(5,.5,1),new T.Vector3(-8,-1,11),first]){
+    const direction=last.clone().sub(first);
+    const center=direction.clone().multiplyScalar(.5).add(first);
+    const shape=new T.BoxGeometry(.082,direction.length(),.082);
+    built.span("salmon",first.toArray(),last.toArray(),.082);
+    stock.add(shape,"salmon",center.toArray(),
+      new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),direction.normalize()));
+  }
+  const isolated=model();
+  isolated.box("blue",[5,5,5],2,4,6);
+  const previous=isolated.finish();
+  previous.index!.array.fill(0);
+  previous.attributes.normal.array.fill(0);
+  const actual=built.finish(), expected=stock.finish();
+  assert.deepEqual(actual.index!.array,expected.index!.array);
+  for(const key of ["position","normal","color"])
+    assert.deepEqual(actual.attributes[key].array,expected.attributes[key].array);
+});

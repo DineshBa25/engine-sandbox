@@ -55,6 +55,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Adapt city resolution to sustained frame intervals. Share Auto, Performance and High across all three simulators.
 - [x] Limit repeated redraws behind flight settings, the Skyhawk chart and the jet guide. Keep quality changes and the first frame back responsive.
 - [x] Reduce camera and mirror redraws while stopped under the road map or driving settings. Check that the drivetrain, city and contact handling still run.
+- [x] Reuse painted box corners, normals and triangle order during city construction. Compare CPU time and the complete expanded city geometry.
 - Profile district loading and asset disposal before changing scene detail.
 
 ## P3–P5 · Simulation, city and art

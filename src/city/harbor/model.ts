@@ -3,6 +3,24 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type V = [number,number,number];
 
+// Painted blocks have the same 24 corners, face normals and triangle order.
+// Copy only the attributes that placement can mutate. The winding is shared
+// until joinIndices writes the finished object's own index buffer.
+let unit:T.BoxGeometry|undefined;
+function block(l:number,h:number,w:number) {
+  if(!(l>0 && h>0 && w>0))return new T.BoxGeometry(l,h,w);
+  unit??=new T.BoxGeometry();
+  const position=unit.attributes.position.clone();
+  const a=position.array;
+  for(let i=0;i<a.length;i+=3) {
+    a[i]*=l;
+    a[i+1]*=h;
+    a[i+2]*=w;
+  }
+  return new T.BufferGeometry().setIndex(unit.index)
+    .setAttribute("position",position).setAttribute("normal",unit.attributes.normal.clone());
+}
+
 // Three's mergeGeometries cannot mix indexed and unindexed parts. Write
 // triangle references into one preallocated buffer and merge the attributes
 // separately so we don't also allocate a large array of JS numbers.
@@ -52,12 +70,12 @@ export function model() {
     vertices+=count;
   }
   function box(paint:string,at:V,l:number,h:number,w:number) {
-    append(new T.BoxGeometry(l,h,w),paint,at);
+    append(block(l,h,w),paint,at);
   }
   function span(paint:string,a:V,b:V,width:number) {
     const diff=new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a));
     const at=diff.clone().multiplyScalar(.5).add(new T.Vector3().fromArray(a));
-    const shape=new T.BoxGeometry(width,diff.length(),width);
+    const shape=block(width,diff.length(),width);
     append(shape,paint,at.toArray(),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),diff.normalize()));
   }
   function faces(paint:string,points:V[]) {

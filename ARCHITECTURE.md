@@ -207,3 +207,9 @@ Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` t
 `usePowertrainScene` asks `sceneResolution` to limit rendering when the document is hidden or the driving pad has a brake hold. It waits for zero speed before skipping the main draw and cockpit update. Vehicle contact, movement, the city and drivetrain continue to advance. An album shutter request bypasses the limit. The first frame after a resize, quality change, graphics restoration or release can draw immediately.
 
 `python scripts/check-map-draws.py --port 4173 --capture .cache/street-dialogs` checks the main camera and driver’s seat during motion, stops and resizes. Add `--baseline` against the previous build. `python scripts/check-background-brake.py --port 4173` exercises real tab changes in Chromium. `python scripts/check-flight-journey.py --port 4173` replays startup, takeoff, mid-flight controls, switching, a guided jet approach and shutdown using stepped animation frames.
+
+## Building painted blocks from a shared box
+
+`city/harbor/model.ts` creates a single unit box on demand. For positive dimensions, each painted box and span takes its own scaled positions and normals. It shares the immutable face index until `joinIndices` writes a combined index and releases each temporary reference. The template supplies the same rounding, face order and normals as Three.js at these dimensions. Degenerate and reversed dimensions use the original constructor. The existing path for caller-owned geometry keeps its own copies.
+
+`scripts/bench-city-geometry.ts` records process CPU time alongside elapsed time and peak resident memory. Its seeded comparison hashes positions, normals and colors in expanded triangle order. The painted geometry test also compares the actual indices, including rotated parts and subsequent independent placements.

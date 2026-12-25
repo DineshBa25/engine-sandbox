@@ -6,9 +6,10 @@ import {buildCity} from "./bench-city-fixture";
 
 let seed=421;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const start=performance.now();
+const cpu=process.cpuUsage(), start=performance.now();
 const field=buildCity();
 const elapsed=performance.now()-start, peak=process.resourceUsage().maxRSS;
+const {user,system}=process.cpuUsage(cpu);
 const buffers=new Set<ArrayBufferLike>();
 const seen=new Set<BufferGeometry>();
 const digest=createHash("sha256");
@@ -31,6 +32,6 @@ field.world.traverse(m=>{
     if(a)digest.update(a.array);
   }
 });
-console.log(JSON.stringify({geometries:seen.size,vertices,triangles,bytes,elapsed:Math.round(elapsed),
+console.log(JSON.stringify({geometries:seen.size,vertices,triangles,bytes,elapsed:Math.round(elapsed),cpuMs:Math.round((user+system)/1000),
   rssMB:Math.round(peak*1024/1e6),digest:digest.digest("hex")}));
 field.dispose();

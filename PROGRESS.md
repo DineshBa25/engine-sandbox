@@ -272,6 +272,12 @@ A stopped car refreshes the view behind its map or settings at most four times p
 
 The build and 418 automated tests passed. Chromium checked braking across tab changes, both driving cameras, reverse, route selection, settings, six rendered sizes and the first frame back. The flight replay reached 37 ft at 75 kt in the Skyhawk and a guided jet touchdown at 174 ft/min followed by shutdown. There were no HTTP errors.
 
+## Building painted blocks from a shared box
+
+Port Alder now builds painted blocks and spans from one box template. Six seeded city builds produced matching expanded geometry and paint. Median Node construction CPU time fell from 29.307 to 25.230 s. One revised run was slower under load. The focused part benchmark took about 55% less CPU time.
+
+The production build, 419 automated tests and two Skyhawk city visits passed. Twelve rendered views cover a drive, a return to the studio and re-entry. Browser checks exercised forward and reverse driving, brakes, maps, settings, cameras, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min followed by shutdown. There were no HTTP errors.
+
 ## Next
 
-Reduce repeated geometry construction during Port Alder entry. Compare CPU time, memory and the expanded position, normal and paint data before accepting a change. Publication of the development branch still requires GitHub write access.
+Repair the engineering panel’s brake, which currently applies full force at any pressure, and stop unrelated pointer releases from cancelling a held pedal. Publication of the development branch still requires GitHub write access.
