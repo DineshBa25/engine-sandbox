@@ -26,7 +26,9 @@ window.watchBuffer=()=>{
     .observe(canvas,{attributes:true,attributeFilter:['width']});
 };
 window.advanceGraphics=async ([n,ms,render])=>{
-  clock??=performance.now()+1500;
+  // A staged city visit can advance native frames between simulated ones.
+  // Never replay older timestamps and leave the instruments stuck in the past.
+  clock=Math.max(clock??performance.now()+1500,window.lastRenderTime??0);
   for(let i=0;i<n;i++) {
     present=render && i===n-1;
     clock+=ms;

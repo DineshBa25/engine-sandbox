@@ -482,6 +482,12 @@ The original and updated runners passed the same 451 cases. One run missed the i
 
 The new README covers local startup and both city flyovers. All six local links returned the expected site entries. A clean install using the project cache and a production build passed. Three builds put the same shared stylesheet links in different orders. Chromium produced identical results in all 260 compact layout and adjustment cases. The packaged site uses the order tested through the complete flight and driving journeys.
 
+## Build Port Alder in stages on the first visit
+
+Drive and both aircraft now let the browser handle input between stages of a first visit. Leaving during estate construction discarded unfinished work without extra traffic downloads or lingering storage listeners. Each scene then reopened, completed all ten stages and returned on the next visit in one frame. The production build, 454 tests, geometry comparison, 96 layouts at two loading phases, 33 software WebGL captures and error recovery passed.
+
+The first flight replay mixed an older synthetic timestamp with a later native frame after the long load. After correcting the test clock, touch Chromium covered reverse, braking, settings, cameras, routes, a Skyhawk climb to 38 ft at 75 kt, the switch to the 738, touchdown at 174 ft/min and shutdown. No script, console or HTTP failures remained. No physical phones were tested.
+
 ## Next
 
-Profile the first visit to Port Alder in each simulator. Look for opportunities to keep the loading screen responsive while the city is built. Publication of the development branch still requires GitHub write access.
+Replace the empty background and inactive flight or driving tools during preparation with a full-screen view of the city and an obvious way back. Publication of the development branch still requires GitHub write access.

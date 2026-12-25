@@ -1,3 +1,4 @@
+import { buildNow } from "./entry";
 import { storefronts } from "./retail/identity";
 import {registerBlock} from "./inside/listings";
 import { rooftops } from "./architecture/roofs";
@@ -135,7 +136,9 @@ function skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sig
   }
 }
 
-export function districts(city: City) {
+export const districts=buildNow(buildDistricts);
+
+export function* buildDistricts(city: City) {
   const { box,tree,random } = city;
   const { sign, update } = storefronts(city);
   const roofs=rooftops(city);
@@ -178,6 +181,7 @@ export function districts(city: City) {
       }
     } else if (houses) residential(city,b,driveways);
     else skyline(city,b,sign,roofs.build,halls.build);
+    yield;
   }
   // Preserve established curbside model IDs before assigning home parking.
   parkAtHome(city,driveways);

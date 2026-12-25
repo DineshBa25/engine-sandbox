@@ -1,19 +1,37 @@
-/** Let the browser paint once before the first synchronous city build. The
- * caller owns the animation loop and stays paused while prepare returns false. */
-export function createCityEntry(canvas:HTMLCanvasElement, build:()=>void) {
+/** Synchronous consumers (benchmarks, fixtures and standalone scenery) use the
+ * same builders and the same order as the browser's incremental first visit. */
+export function buildNow<Args extends unknown[], T>(start:(...args:Args)=>Generator<unknown,T>) {
+  return (...args:Args):T=>{
+    const work=start(...args);
+    let step=work.next();
+    while(!step.done) step=work.next();
+    return step.value;
+  };
+}
+
+/** The simulator owns the animation loop and pauses physics until prepare
+ * succeeds. A step can name the next area or simply offer a place to yield. */
+export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<string|void,void>) {
   let ready=false, failed=false;
   let message:HTMLElement|undefined;
+  let work:ReturnType<typeof build>|undefined;
   function clear() {
     if(!message)return;
     message.remove();
     message=undefined;
     canvas.removeAttribute("aria-busy");
   }
+  function cancel() {
+    const pending=work;
+    work=undefined;
+    clear();
+    pending?.return();
+  }
   function prepare(requested:boolean) {
     if(ready)return true;
     if(failed)return false;
     if(!requested) {
-      clear();
+      cancel();
       return true;
     }
     if(!message) {
@@ -26,17 +44,30 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>void) {
       return false;
     }
     try {
-      build();
-      ready=true;
-      return true;
+      work??=build();
+      // A single model may need longer. Check after each completed piece,
+      // without introducing a frame of latency for every building or tile.
+      const deadline=performance.now()+12;
+      do {
+        const step=work.next();
+        if(step.done) {
+          work=undefined;
+          clear();
+          ready=true;
+          return true;
+        }
+        if(step.value) {
+          message.textContent="Port Alder · "+step.value;
+          return false;
+        }
+      } while(performance.now()<deadline);
+      return false;
     } catch(error) {
-      // Animation callback errors are outside React's render error boundary.
       failed=true;
+      cancel();
       canvas.dispatchEvent(new CustomEvent("engine:city-error",{bubbles:true,detail:error}));
       return false;
-    } finally {
-      clear();
     }
   }
-  return {prepare,dispose:clear};
+  return {prepare,dispose:cancel};
 }

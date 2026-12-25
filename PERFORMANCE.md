@@ -549,3 +549,17 @@ Built JS was 2,889,187 B (+216), CSS 165,179 B (+12) and individual gzip level 6
 ## Smaller regression builds and deterministic traffic timing · 2026-12-25
 
 Across the same 67 TypeScript suites, generated tests and source maps fell from 234,976,179 B to 9,993,222 B (95.7% less). The shared chunks bring the file count from 134 to 382 during a run. The temporary directory was absent after both a passing and a failing run. This is a test build measurement. Shipped JavaScript, CSS, models and other assets matched the flight controls build byte for byte.
+
+## Build Port Alder in stages on the first visit · 2026-12-25
+
+In a fresh touch Chromium page per simulator at 390 × 844, the longest callback batch dropped by 89–90%. The probe steps the production animation queue with WebGL submissions counted and rasterization suppressed. The totals exclude waits between steps and do not measure elapsed time to first playable frame. Each row is one sample per version on the same host.
+
+| Mode | Former longest ms | Staged longest ms | Staged batches | Former total ms | Staged total ms | Staged warm return ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Drive | 17,781 | 2,019 | 291 | 17,782 | 17,955 | 60 |
+| Skyhawk | 20,422 | 2,246 | 291 | 20,422 | 16,028 | 29 |
+| 738 | 17,181 | 1,638 | 263 | 17,181 | 15,756 | 42 |
+
+The first draw was still the largest step in Drive and Skyhawk. In the jet it was the first airfield step. The first playable frame counted the same 1,068, 1,048 and 309 submissions respectively. The offline geometry fixture retained its triangle digest, 1,328 geometries, 3,825,015 triangles and 216,447,590 B of unique attribute and index storage. Peak RSS in two single runs was 879 MB before and 900 MB after. This does not establish a memory saving.
+
+Built JS was 2,890,356 B (+1,169), CSS 165,179 B (unchanged), with a summed gzip level 6 size of 1,106,557 B (+356).

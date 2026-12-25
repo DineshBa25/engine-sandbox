@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { fleetModels, modelFor, type Model } from "./catalog";
@@ -160,7 +161,9 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
   return { all,add,far,stock };
 }
 
-export function fleet(world:T.Group, parking:ParkingSpace[], lamps={value:0},shade?:City["shade"],view?:City["view"]) {
+export const fleet=buildNow(buildFleet);
+
+export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:0},shade?:City["shade"],view?:City["view"]) {
   const models=new Map<TrafficModel,ReturnType<typeof model>>();
   const anchor=new Map<TrafficModel,T.Matrix4>();
   const all:T.InstancedMesh[]=[];
@@ -178,8 +181,14 @@ export function fleet(world:T.Group, parking:ParkingSpace[], lamps={value:0},sha
     if(kind==="integra") transform.makeScale(.84,.9,1);
     anchor.set(kind,transform.setPosition(...driverAnchor[kind]));
   }
-  for(const kind of Object.keys(fleetModels) as Model[]) register(kind,fleetModels[kind].make());
-  for(const [kind,root] of streetModels()) register(kind,root);
+  for(const kind of Object.keys(fleetModels) as Model[]) {
+    register(kind,fleetModels[kind].make());
+    yield;
+  }
+  for(const [kind,root] of streetModels()) {
+    register(kind,root);
+    yield;
+  }
   // A taxi rank also has a lane. Only moving cars may carry that discriminator.
   const space=({x,z,heading,cab,floor,display,paint,outdoorDeck,lift}:ParkingSpace,i:number):Body=>({
     x,z,heading,cab,floor,display,paint,outdoorDeck,lift,id:parkedId(i),braking:false,odometer:0,

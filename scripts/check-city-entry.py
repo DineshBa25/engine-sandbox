@@ -1,4 +1,4 @@
-"""Check the first Port Alder frame and recovery when scene construction fails."""
+"""Check Port Alder progress, cancellation and recovery from construction failure."""
 import argparse
 from pathlib import Path
 import runpy
@@ -68,6 +68,13 @@ def check(browser, mode, port, directory, large=None):
         assert message.is_visible() and busy.count() == 1
         assert "Port Alder" in message.inner_text()
 
+    def advance():
+        for _ in range(64):
+            page.evaluate("renderFrame()")
+            if message.inner_text().endswith("Downtown"):
+                return
+        raise AssertionError("Downtown loading step missing")
+
     def fits(w, h):
         box = message.bounding_box()
         assert box and box["x"] > 0 and box["x"] + box["width"] < w
@@ -83,13 +90,16 @@ def check(browser, mode, port, directory, large=None):
         assert bool(page.locator('[data-large="true"]').count()) == large
         sizes += [(360, 510), (412, 320), (480, 320), (500, 320), (500, 340),
                   (640, 360), (740, 375), (820, 1180)]
-        for w, h in sizes:
-            page.set_viewport_size({"width": w, "height": h})
-            page.evaluate("settle()")
-            fits(w, h)
+        for phase in ("Preparing", "Downtown"):
+            if phase == "Downtown":
+                advance()
+            for w, h in sizes:
+                page.set_viewport_size({"width": w, "height": h})
+                page.evaluate("settle()")
+                fits(w, h)
         page.close()
         assert not errors, errors
-        print(mode, "large" if large else "standard", len(sizes), "layouts passed", flush=True)
+        print(mode, "large" if large else "standard", len(sizes), "layouts passed at both phases", flush=True)
         return
 
     for w, h in sizes:
@@ -99,6 +109,10 @@ def check(browser, mode, port, directory, large=None):
         begin()
         fits(w, h)
         page.screenshot(path=directory / f"{mode}-preparing-{w}x{h}.png")
+        if (w, h) in [(400, 320), (390, 844)]:
+            advance()
+            fits(w, h)
+            page.screenshot(path=directory / f"{mode}-downtown-{w}x{h}.png")
         click(leave)
         page.evaluate("renderFrame()")
         assert not message.count() and not busy.count()
@@ -108,7 +122,10 @@ def check(browser, mode, port, directory, large=None):
     page.evaluate("settle()")
     begin()
     page.evaluate("window.failNextTexture=true")
-    page.evaluate("renderFrame()")
+    for _ in range(32):
+        page.evaluate("renderFrame()")
+        if not page.evaluate("window.failNextTexture"):
+            break
     assert not page.evaluate("window.failNextTexture")
     recovery = page.get_by_role("dialog", name="Port Alder couldn't open")
     recovery.wait_for()

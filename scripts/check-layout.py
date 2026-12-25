@@ -29,17 +29,21 @@ window.requestAnimationFrame=fn=>{frames.set(++next,fn);return next};
 window.cancelAnimationFrame=id=>frames.delete(id);
 window.settle=()=>new Promise(resolve=>raf(()=>raf(resolve)));
 window.renderFrame=()=>new Promise(resolve=>raf(now=>{
+  window.lastRenderTime=now;
   const batch=frames;
   frames=new Map();
   batch.forEach(fn=>fn(now));
   raf(()=>raf(resolve));
 }));
-// First entry shows a loading message before building Port Alder. Existing
-// gameplay checks need the first playable frame, including that extra step.
+// Port Alder construction spans multiple frames on the first visit. Stop
+// exactly at the first playable frame, even when the controlled clock is slow.
 window.stepFrame=async()=>{
   await renderFrame();
   const opening=!!document.querySelector('.city-loading');
-  if(opening)await renderFrame();
+  for(let n=0;document.querySelector('.city-loading');n++){
+    if(n>=4096)throw Error("City entry did not complete");
+    await renderFrame();
+  }
   return opening;
 };
 """

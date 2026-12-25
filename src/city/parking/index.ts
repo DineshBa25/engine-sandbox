@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import type {Pose} from "../plan";
 import type {City} from "../scenery";
@@ -43,7 +44,9 @@ function release(floor:T.Group) {
 
 // The player can only see through one flight of the switchback. Keep
 // successive levels around the player; don't build thirty car parks on load.
-export function parking(city:City,interior=city.world,scoreboard?:T.Material) {
+export const parking=buildNow(buildParking);
+
+export function* buildParking(city:City,interior=city.world,scoreboard?:T.Material) {
   const collection=turntables();
   const workshop=serviceLift();
   const cellar=wineRoom();
@@ -69,12 +72,17 @@ export function parking(city:City,interior=city.world,scoreboard?:T.Material) {
   const keys:KeyFob[]=[...exhibits,roadster];
   const displays=[...collection.cars,workshop.car];
   let loan:KeyFob|undefined;
-  const entries=structures.map(g=>{
+  function entrance(g:Garage) {
     const rows=Array.from({length:g.levels},(_,i)=>parked(g,i+1));
     const facade=g.above ? skyline(g,rows):undefined;
     if(facade)city.world.add(facade.root);
     return {g,facade,mouth:portal(city,g),gate:dispenser(g),floors:new Map<number,ReturnType<typeof deck>>(),rows};
-  });
+  }
+  const entries:ReturnType<typeof entrance>[]=[];
+  for(const g of structures) {
+    entries.push(entrance(g));
+    yield;
+  }
   const gallery=entries.find(e=>e.g.private)!;
   if(scoreboard)relay(entries.find(e=>e.g===founders)!.mouth.root,scoreboard);
   entries.find(e=>e.g===beacon)!.rows[beacon.levels-1].push(paintRoom.car);
@@ -85,15 +93,18 @@ export function parking(city:City,interior=city.world,scoreboard?:T.Material) {
   }
   checkOut("","");
   // Open decks can be seen from the street and air, even when unoccupied.
-  const terraceCars=entries.filter(({g})=>g.above).flatMap(({g,rows,floors})=>{
+  const terraceCars=[];
+  for(const {g,rows,floors} of entries) {
+    if(!g.above)continue;
     for(let n=1;n<=g.levels;n++){
       const floor=deck(g,n);
       floors.set(n,floor);
       for(const car of rows[n-1])car.outdoorDeck=floor.root;
       city.world.add(floor.root);
+      yield;
     }
-    return rows.flat();
-  });
+    terraceCars.push(...rows.flat());
+  }
   let pass:Pass|undefined;
   function update(p:Pose,car:Pose,time:number,walking:boolean,speed=0) {
     const dt=Math.min(.15,Math.max(0,time-last));

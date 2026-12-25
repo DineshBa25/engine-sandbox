@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { model } from "../harbor/model";
@@ -37,7 +38,9 @@ function tree() {
   return p.finish();
 }
 
-export function wilderness(city:City) {
+export const wilderness=buildNow(buildWilderness);
+
+export function* buildWilderness(city:City) {
   const scrub=seeded(3914);
   const random=seeded(716532),foliage=tree(),rock=new T.DodecahedronGeometry(.5),shrub=new T.IcosahedronGeometry(.5);
   const leaf=matte(),stone=new T.MeshLambertMaterial(),anchor=new T.Object3D();
@@ -50,6 +53,7 @@ export function wilderness(city:City) {
     return group;
   };
   for(let start=edge;start<6240;start+=200) {
+    yield;
     const mountain=start>=trailStart-200;
     const group=zone(start+100,520);
     const slope=model();

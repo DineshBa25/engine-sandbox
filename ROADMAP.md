@@ -89,6 +89,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reduce camera and mirror redraws while stopped under the road map or driving settings. Check that the drivetrain, city and contact handling still run.
 - [x] Reduce the memory used by city normals and paint. Check geometry, quantization error, rendered lighting and retained storage after three visits in each simulator.
 - [x] Reuse painted box corners, normals and triangle order during city construction. Compare CPU time and the complete expanded city geometry.
+- [x] Split the city build at district, garage, terrain, fleet and lighting boundaries. Check progress, mid-build cancellation, geometry and warm return in all three simulators.
 - Profile district loading and asset disposal before changing scene detail.
 
 ## P3–P5 · Simulation, city and art

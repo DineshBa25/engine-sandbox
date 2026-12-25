@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
 import type {City} from "../scenery";
@@ -96,33 +97,59 @@ function shell(h:House) {
   h.root.add(name);
 }
 
-export function glasshouse(city:City) {
+export const glasshouse=buildNow(buildGlasshouse);
+
+export function* buildGlasshouse(city:City) {
   const house=houseKit(city);
   const origin=house.root.position;
   city.pavingTops.add(origin.x-13,origin.z,26,10.8,origin.y+.03);
   city.pavingTops.add(origin.x-4.45,origin.z,8.9,3.31,origin.y+.0585);
   shell(house);
+  yield;
   courtyard(house);
+  yield;
   const entrance=gatewayGarden(house);
+  yield;
   const slide=doors(house);
+  yield;
   const car=foyerLift(house,city);
+  yield;
   const piano=gallery(house);
+  yield;
   const pantry=kitchen(house);
+  yield;
   const supper=dining(house);
+  yield;
   const privateWing=suite(house);
+  yield;
   const collection=timepieces(house);
+  yield;
   const deck=amenities(house);
+  yield;
   const cinema=theatre(house);
+  yield;
   const upstairs=skyLounge(house);
+  yield;
   const balcony=lakeTerrace(house);
+  yield;
   const meridian=observatoryDeck(house);
+  yield;
   const veranda=gardenBalcony(house);
+  yield;
   const balloons=balloonField(house);
-  const grounds=garden(house),panorama=lake(house);
+  yield;
+  const grounds=garden(house);
+  yield;
+  const panorama=lake(house);
+  yield;
   const lotus=lotusGarden(house);
+  yield;
   const orchids=conservatory(house);
+  yield;
   pavilion(house);
+  yield;
   house.finish();
+  yield;
   const desk=estateDesk(house);
   lookingGlass(house);
   let music:number|undefined,vinyl:number|undefined;

@@ -22,6 +22,7 @@ def check(page, base):
     page.add_init_script(DRIVER)
     page.goto(base + "/?city", wait_until="domcontentloaded")
     page.wait_for_selector(".road-wheel")
+    page.wait_for_function("window.car && !document.querySelector('.city-loading')")
 
     def tap(label):
         page.get_by_role("button", name=label, exact=True).tap()

@@ -1,0 +1,130 @@
+"""Time production city callbacks and check cancellation during construction."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
+layout = cycles["layout"]
+STAGES = ["Preparing Port Alder"] + ["Port Alder · " + area for area in (
+    "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate",
+    "Garages", "Buildings", "Vehicles", "Lighting")]
+# Step actual page callbacks. The native frames used to settle React and the
+# display time between callbacks are excluded, as is GPU rasterization.
+SAMPLE = """
+const storageListeners=new Set();
+for (const name of ["addEventListener","removeEventListener"]) {
+  const original=window[name];
+  window[name]=function(type, listener, ...rest) {
+    if (type==="storage") {
+      if (name==="addEventListener") storageListeners.add(listener);
+      else storageListeners.delete(listener);
+    }
+    return original.call(this,type,listener,...rest);
+  };
+}
+window.citySample=async()=>{
+  const start=performance.now();
+  const batch=frames;
+  frames=new Map();
+  submitted=0;
+  batch.forEach(fn=>fn(start));
+  const ms=Math.round(performance.now()-start);
+  const status=document.querySelector('.city-loading');
+  const result=[ms,submitted,status?.textContent||'',storageListeners.size];
+  await settle();
+  return result;
+};
+"""
+
+
+def run(browser, args, mode):
+    route, enter, leave = cycles["MODES"][mode]
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(240000)
+    errors, downloads = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("request", lambda r: downloads.append(r.url) if r.url.endswith(".glb") else None)
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + cycles["PROBE"] + SAMPLE)
+    page.goto(f"http://127.0.0.1:{args.port}{route}")
+    page.locator(".sim-stage canvas").wait_for(state="attached")
+    page.evaluate("document.fonts.ready")
+    busy = page.locator('.sim-stage canvas[aria-busy="true"]')
+
+    def tap(label):
+        page.get_by_role("button", name=label, exact=True).tap()
+        page.evaluate("settle()")
+
+    _, _, _, initial = page.evaluate("citySample()")
+    if args.cancel:
+        page.wait_for_load_state("networkidle")
+        before = downloads.copy()
+        tap(enter)
+        # The map and weather widgets have their own storage subscriptions.
+        # Sample them before the first piece of the world is constructed.
+        _, _, label, widgets = page.evaluate("citySample()")
+        assert label == STAGES[0]
+        # Abandon a real partially built world. Neither a completed scene nor
+        # a failure path should be needed to release the flight companion.
+        for _ in range(4096):
+            _, draws, label, listeners = page.evaluate("citySample()")
+            assert label and not draws, label
+            if label.endswith("Estate"):
+                break
+        else:
+            raise AssertionError("Never reached estate")
+        assert busy.count() == 1 and listeners == widgets + int(mode != "drive"), (mode, widgets, listeners)
+        tap(leave)
+        _, _, label, remaining = page.evaluate("citySample()")
+        assert not label and not busy.count() and remaining == initial, (label, initial, remaining)
+        assert downloads == before, downloads
+        print(mode, "cancelled at Estate, no model requests or storage listener leaks", flush=True)
+
+    tap(enter)
+    samples, labels = [], []
+    for i in range(4096):
+        ms, draws, label, _ = page.evaluate("citySample()")
+        samples.append(ms)
+        if args.verbose:
+            print(mode, i, ms, draws, label, flush=True)
+        if not label:
+            assert draws > 0 and not busy.count()
+            break
+        assert draws == 0 and "Port Alder" in label
+        if not labels or labels[-1] != label:
+            labels.append(label)
+    else:
+        raise AssertionError("City did not open")
+    assert labels == (STAGES[:1] if args.baseline else STAGES), labels
+    tap(leave)
+    page.evaluate("citySample()")
+    tap(enter)
+    warm, draws, label, _ = page.evaluate("citySample()")
+    assert not label and not busy.count() and draws > 0
+    assert page.locator(".sim-stage canvas").count() == 1
+    print(mode, "frames", len(samples), "max", max(samples), "total", sum(samples), "return", warm, flush=True)
+    page.close()
+    assert not errors, errors[:5]
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--mode", choices=cycles["MODES"])
+    cli.add_argument("--verbose", action="store_true")
+    options = cli.add_mutually_exclusive_group()
+    options.add_argument("--baseline", action="store_true", help="Time the former one-step loader")
+    options.add_argument("--cancel", action="store_true", help="Leave during the first visit before retrying")
+    args = cli.parse_args()
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                               args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            for mode in [args.mode] if args.mode else cycles["MODES"]:
+                run(b, args, mode)
+        finally:
+            b.close()

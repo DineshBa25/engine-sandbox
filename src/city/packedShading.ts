@@ -1,18 +1,23 @@
+import { buildNow } from "./entry";
 import { BufferAttribute, Mesh, StaticDrawUsage, type BufferGeometry, type Object3D } from "three";
 
 /** Pack completed city meshes before their first upload. Keep positions, UVs,
  * indices and custom shader inputs in their original formats. WebGL normalizes
  * these three-component attributes before the vertex shader runs. */
-export function packCityShading(world: Object3D) {
+export const packCityShading=buildNow(buildPackCityShading);
+
+export function* buildPackCityShading(world: Object3D) {
   const seen = new Set<BufferGeometry>();
   world.traverse(object => {
     if (!(object instanceof Mesh)) return;
     const geometry: BufferGeometry = object.geometry;
-    if (seen.has(geometry)) return;
     seen.add(geometry);
+  });
+  for(const geometry of seen) {
     pack(geometry, "normal");
     pack(geometry, "color");
-  });
+    yield;
+  }
 }
 
 function pack(geometry: BufferGeometry, name: "normal" | "color") {

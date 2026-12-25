@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import {bands,edge,ledge,ridgeEnd,rowAt,stride,tracks,trailHalfWidth,trailStart} from "./route";
@@ -62,7 +63,9 @@ const terrainColors=["#789362","#728e63","#74915e","#92986b","#9a975e"];
 // Negative indices refer to the road edges, nonnegative ones to
 // the banks sampled by groundAt.
 const left=-1,right=-2,trackLeft=-3,trackRight=-4;
-export function terrain(city:City) {
+export const terrain=buildNow(buildTerrain);
+
+export function* buildTerrain(city:City) {
   const mat=material(),roadTiles:T.Mesh[]=[];
   const horizon=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   for(let z0=edge;z0<ridgeEnd;z0+=300) {
@@ -163,6 +166,7 @@ export function terrain(city:City) {
       tile.userData.far=far;
       roadTiles.push(tile);
       city.world.add(tile);
+      yield;
     }
   }
   return (z:number)=>{

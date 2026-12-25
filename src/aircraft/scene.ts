@@ -1,11 +1,12 @@
+import { buildFlightCity } from "./flightCity";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { studioEnvironment } from "../components/studioEnvironment";
 import { createAirframe } from "./airframe";
-import { createCity } from "../city/world";
+import { type createCity } from "../city/world";
 import { createCityEntry } from "../city/entry";
 import { sceneResolution } from "../city/resolution";
-import { roadCompanion } from "../city/companions";
+import { type roadCompanion } from "../city/companions";
 import { studioGrid } from "../components/studioGrid";
 import { mesh } from "./geometry";
 import type { Flight, View } from "./flight";
@@ -57,9 +58,8 @@ export function createScene(mount: HTMLDivElement) {
   scene.add(studio, heading);
   let field: ReturnType<typeof createCity> | undefined;
   let car: ReturnType<typeof roadCompanion> | undefined;
-  const entry=createCityEntry(renderer.domElement,()=>{
-    car = roadCompanion();
-    field = createCity("plane",car.root,car.update);
+  const entry=createCityEntry(renderer.domElement,function*(){
+    ({field,car}=yield* buildFlightCity());
     scene.add(field.world);
   });
   const haze = new T.FogExp2("#c1d9ed", 0.00034);

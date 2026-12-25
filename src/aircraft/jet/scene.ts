@@ -1,9 +1,10 @@
+import { buildFlightCity } from "../flightCity";
 import * as T from "three";
 import { studioEnvironment } from "../../components/studioEnvironment";
-import {createCity} from "../../city/world";
+import {type createCity} from "../../city/world";
 import {createCityEntry} from "../../city/entry";
 import {sceneResolution} from "../../city/resolution";
-import {roadCompanion} from "../../city/companions";
+import {type roadCompanion} from "../../city/companions";
 import {tireGrip} from "../../city/weather/conditions";
 import {airliner} from "./airframe";
 import {hangar} from "./hangar";
@@ -57,9 +58,8 @@ export function jetScene(host:HTMLElement){
   let cutaway:ReturnType<typeof section>|undefined;
   let seats:T.Group|undefined,deck:ReturnType<typeof flightDeck>|undefined;
   let field:ReturnType<typeof createCity>|undefined,car:ReturnType<typeof roadCompanion>|undefined;
-  const entry=createCityEntry(renderer.domElement,()=>{
-    car=roadCompanion();
-    field=createCity("plane",car.root,car.update);
+  const entry=createCityEntry(renderer.domElement,function*(){
+    ({field,car}=yield* buildFlightCity());
     scene.add(field.world);
   });
   let flying=false,view:View="Exterior";

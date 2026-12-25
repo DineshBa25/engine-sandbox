@@ -1,3 +1,4 @@
+import { buildNow } from "./entry";
 import { InstanceBatch, type Binding } from "./instanceBatch";
 import { groundShade } from "./shade";
 import {pavement} from "./paving";
@@ -146,7 +147,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     solids.add(x,z,.5,.5,h);
     shade.foliage(x,z,h);
   }
-  function finish() {
+  function* finishSteps() {
     for (const { shape, local, instances } of batches.values()) {
       const material = shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
@@ -155,6 +156,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" ? 1450 : 3900;
       tiles.push({mesh,range});
       world.add(mesh);
+      yield;
     }
     batches.clear();
     palette.clear();
@@ -167,5 +169,5 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.visible=view.intersects(bounds) && bounds.distanceToPoint(eye)<range;
     }
   }
-  return { addresses, homes, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish, detail, parking, storefronts, salons, floodlight };
+  return { addresses, homes, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

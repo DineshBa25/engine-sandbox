@@ -1,5 +1,5 @@
 import * as T from "three";
-import { createCity } from "../../city/world";
+import { buildCity, type createCity } from "../../city/world";
 import { createCityEntry } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
 import { parkedPlane } from "../../city/companions";
@@ -38,8 +38,8 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   const bumper=model==="sierra" ? 2.32 : roadBodies[model].length/2+.06;
   scene.add(sky,sun,sun.target,lowBeam,lowBeam.target);
 
-  const entry=createCityEntry(canvas,()=>{
-    city = createCity("truck",parkedPlane());
+  const entry=createCityEntry(canvas,function*(){
+    city = yield* buildCity("truck",parkedPlane());
     city.garages.checkOut(model,paint);
     city.world.scale.setScalar(scale);
     city.world.position.y = ground;
