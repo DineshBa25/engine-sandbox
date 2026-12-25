@@ -103,7 +103,23 @@ def check(browser, args, uphill):
         assert page.evaluate("!car.running && !car.outputTorque" if args.cold else
                              "car.running && car.outputTorque>0")
         brake(False)
-        coast = roll(56)
+        steps = 56
+        if args.cold and not args.baseline:
+            # A powered-off selector cannot brake the car. Let the brake
+            # pressure decay, coast, then engage against the rolling wheels.
+            tap("Select Neutral")
+            before = roll(15)
+            assert before["gear"] == "N" and .15 < before["speed"] < .55, before
+            for _ in range(2):
+                tap("Select " + opposite)
+                after = roll(1)
+                print(opposite, "coasting through selection", round(before["speed"], 3),
+                      "to", round(after["speed"], 3), "m/s")
+                assert after["direction"] == before["direction"] != after["gear"] == opposite[0]
+                assert after["speed"] >= before["speed"] and after["rpm"] >= before["rpm"]
+                before = after
+            steps -= 17
+        coast = roll(steps)
         moved = held["pose"]["z"] - coast["pose"]["z"]
         print(opposite, "off" if args.cold else "idle", coast["grade"], round(moved, 3), "m in 2.8s",
               round(coast["speed"], 3), "m/s", flush=True)

@@ -134,6 +134,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P3–P5 · Simulation, city and art
 
 - [x] Check the four glide path lights for Runways 18 and 36 at three approach angles in daylight and darkness.
+- [x] Keep the wheels turning when engaging Drive or Reverse against a slow coast. Check both directions, all vehicle models and the existing shift lockout.
 - [x] Let a stopped car in Neutral roll downhill regardless of the last gear. Check wheel speed, braking, shifter lockout and downhill movement on Ridge Highway.
 - [x] Prevent wheel motion during the first city load and allow an automatic to roll against the selected gear after entry, including during engine start.
 - [x] Park a stopped car with a second touch. Test both directions on a hill, both transmissions, grip limits and a held accelerator during release.

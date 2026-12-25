@@ -934,3 +934,9 @@ The production build measured 2,905,898 B of JS (+106), 176,479 B of CSS (unchan
 At 400 × 320 the original chooser missed all seven multi-touch openings. These covered the two aircraft in both layouts, the vehicle header and both map entry points. After the change, all 32 flight attempts and 24 road attempts succeeded at eight emulated sizes. One initial driving check sampled the 260 percentage points per second brake release before completion. At 400 × 320 all three road entry points showed 6.4% brake pressure at 0.36 s and zero by 0.72 s. Requested throttle stayed at zero. A drag away and back left the chooser open. A deliberate tap opened one Skyhawk tab with the car still braked, then a separate tap with a pedal held switched the original tab to the 738.
 
 The production build measured 2,905,959 B of JS (+61), 176,479 B of CSS (unchanged) and 1,114,796 B across individually gzipped JS and CSS files at level 6 (+56).
+
+## Preserve wheel speed when selecting a gear on a slope · 2026-12-25
+
+A 60 Hz run on a roughly 12% grade compared both directions across 12 automatic and five manual drivetrains with the engine off and the manual clutch disengaged. In all 34 cases, speed before selecting the uphill gear was 0.424 m/s to three decimals. In the first frame after selection it fell to 0.020 m/s in the original simulation. With the fix it rose to 0.441 m/s in every case as the downhill roll continued. In Chromium on Ridge Highway the Integra rolled through both selections, increasing from 0.432 to 0.485 to 0.538 m/s across the sampled intervals. With the engine off it moved 3.11 m in 2.8 s in each case. After starting, the uphill runs reached 16.07 m/s in Drive and 8.75 m/s in Reverse.
+
+The production build measured 2,905,927 B of JS (−32), 176,479 B of CSS (unchanged) and 1,114,792 B across individually gzipped JS and CSS files at level 6 (−4).

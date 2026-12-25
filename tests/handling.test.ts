@@ -165,6 +165,50 @@ test("in neutral, gravity starts the wheels downhill regardless of the previous 
   }
 });
 
+test("selecting an uphill gear at walking speed preserves wheel motion",()=>{
+  for (const model of Object.keys(vehicles) as VehicleModel[]) {
+    for (const manual of sticks[model] ? [true,false] : [false]) for (const uphill of ["D","R"] as const) {
+      const {step,drive,select,stop}=bench(model,60);
+      const grade=uphill==="D" ? .12 : -.12;
+      const downhill=uphill==="D" ? "R" : "D";
+      const id=[model,manual ? "manual" : "automatic",uphill].join(" ");
+      try {
+        if (manual) {
+          shift("toggle");
+          shift("press");
+        }
+        select("N");
+        drive(0,0,grade);
+        let car=step();
+        for (let n=0;n<60 && car.vehicleSpeed<.42;n++) car=step();
+        assert.ok(car.vehicleSpeed>=.42 && car.vehicleSpeed<.5,id);
+        assert.equal(car.rollingGear,downhill,id);
+        for (let tap=0;tap<2;tap++) {
+          const before=car;
+          select(uphill);
+          car=step();
+          assert.equal(car.transmission,uphill,id);
+          assert.equal(car.rollingGear,downhill,id);
+          assert.ok(car.vehicleSpeed>=before.vehicleSpeed && car.outputRpm>=before.outputRpm,
+            id+" lost momentum from "+before.vehicleSpeed+" to "+car.vehicleSpeed);
+        }
+        select("N");
+        for (let n=0;n<30;n++) car=step();
+        assert.ok(car.vehicleSpeed>.65,id);
+        select(uphill);
+        assert.equal(step().transmission,"N",id);
+        drive(0,100,grade);
+        for (let n=0;n<60;n++) car=step();
+        assert.equal(car.vehicleSpeed,0,id);
+        select(uphill);
+        car=step();
+        assert.equal(car.transmission,uphill,id);
+        assert.equal(car.rollingGear,uphill,id);
+      } finally { stop(); }
+    }
+  }
+});
+
 test("neutral coasting slows to a stop before reversing on a hill",()=>{
   const {step,drive,stop}=bench("integra",60);
   try {

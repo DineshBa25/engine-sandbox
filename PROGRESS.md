@@ -752,6 +752,12 @@ The aircraft chooser accepts another finger while holding the yoke and rudder or
 
 The production build and 499 tests passed. Chromium captured 24 emulated views and checked the chooser in both flight layouts and on the road. Playback covered reversing, braking, settings, directions, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Preserve wheel speed when selecting a gear on a slope
+
+A gear change while coasting slowly no longer erases the vehicle’s speed. The car keeps rolling until the brakes or an opposing force slow the wheels to a stop.
+
+The production build and 500 tests passed. Chromium exercised both directions on Ridge Highway at eight emulated sizes, including coasting through gear selection, starting the engine, climbing and braking. Playback covered reversing, settings, directions, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether engaging a gear while rolling slowly on a hill changes wheel speed without braking. Compare automatics and manuals in both directions.
+Compare stopping distances from a common road speed with different road surfaces and vehicle types. Verify how grip and the front and rear axle loads limit acceleration and braking.

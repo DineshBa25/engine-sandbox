@@ -266,10 +266,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     if(command==="press" || command==="release" || command==="clearClutch" || typeof command==="object")return;
     const n=stick.selected;
     state.transmission=n<0 ? "R":n ? "D":"N";
-    if(state.transmission!=="N" && state.transmission!==rollingGear) {
-      rollingGear=state.transmission;
-      state.vehicleSpeed=state.outputRpm=0;
-    }
+    // Only a stationary axle takes its direction from the selector.
+    if(state.transmission!=="N" && !state.vehicleSpeed) rollingGear=state.transmission;
     state.gear=Math.max(1,n);
     state.inGear=n!==0;
     state.shiftBlend=state.shiftTimer=state.converterLockup=0;
@@ -289,11 +287,11 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
           changeGear(value==="R" ? -1:value==="N" ? 0:1);
           return;
         }
-        // Coasting in neutral must not allow an instant change of direction.
+        // At walking speed the converter can take up the load in the
+        // opposite direction. The wheels keep turning until torque stops them.
         if (groupName === "trans" && (value==="D" || value==="R") && value!==rollingGear) {
           if (state.vehicleSpeed>.65) return;
-          rollingGear=value;
-          state.vehicleSpeed=0;
+          if (!state.vehicleSpeed) rollingGear=value;
         }
         setActive(groupName, value);
 

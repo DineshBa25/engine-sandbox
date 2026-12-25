@@ -687,3 +687,7 @@ Three’s polyhedron subclasses rebuild their faces in the constructor before co
 ## Switch aircraft while holding the controls
 
 Aircraft selectors in the simulator header and the Port Alder map use the same release gesture as the other cockpit buttons. A second or third finger can open and dismiss the chooser while the first contact stays down. The current model closes the selector and the other models remain ordinary links. `TouchLink` listens for a tap starting with multiple contacts, retaining native single-touch link handling, mouse actions, keyboard navigation, addresses and tab targets. The existing flight pause and vehicle brake owners handle interruption and return.
+
+## Preserve wheel speed when selecting a gear on a slope
+
+Selecting a gear changes the requested torque direction. Only a stationary axle takes its direction from the selector. While moving, both automatic and manual gear changes preserve wheel speed and direction. The existing longitudinal integrator can slow the axle to zero and accelerate in the new direction. The opposite-gear interlock above 0.65 m/s remains in effect. The direction cue follows the wheels even when the selected gear differs.
