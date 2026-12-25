@@ -106,6 +106,12 @@ def check(browser, port, capture, sweep, compact):
                 assert page.locator(".hud-power>span").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
             page.set_viewport_size({"width":400,"height":320})
             page.evaluate("settle()")
+            if capture:
+                for time in ["Night","Day"]:
+                    tap("Open city map")
+                    tap(time)
+                    tap("Close city map")
+                    advance(36,"night-400x320" if time=="Night" else None)
             menu_action("Retry final")
             tap("Camera views")
             tap("Nose")

@@ -434,6 +434,12 @@ The shared Aircraft chooser now shows both simulator models and identifies the c
 
 Touch Chromium playback covered reverse, braking, camera changes, routes, settings, a Skyhawk climb to 37 ft at 75 kt, switching to the jet, a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Show all four approach lights on short screens
+
+The glide path lamps were disappearing in daylight on small screens. The revised shader passed all 72 signal checks at short-final distance. The production build, 449 tests and 14 city captures passed, including a 400 × 320 night approach and a 151 ft/min Skyhawk touchdown followed by parking and shutdown.
+
+Touch Chromium playback covered driving, reversing, braking, routes, cameras, settings, a Skyhawk climb to 37 ft at 75 kt, switching aircraft, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Keep the four glide path lamps readable during a daylight approach on a short screen. Publication of the development branch still requires GitHub write access.
+Keep pilots over Port Alder when selecting the jet from another live simulator. Publication of the development branch still requires GitHub write access.

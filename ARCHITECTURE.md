@@ -369,3 +369,9 @@ The shared `groundCue` checks throttle, indicated speed and the last landing tim
 `SimulatorNav` uses a single Aircraft button from the vehicle and aircraft screens. Each model has a name, engine type, route and an image reference resolved by Vite. The first open adds both images to the dialog. The dialog stays mounted after closing. Its own available width determines whether the two choices fit side by side.
 
 Run `python scripts/render-aircraft.py` with Chromium, Playwright and the normal project dependencies to update the two WebP files. The offline renderer uses the simulator airframes, shared environment and orthographic framing from visible vertices. `check-picker.py` checks deferred requests, decoded sizes, reopening, bounds, tap targets and simulated safe areas.
+
+## Show all four approach lights on short screens
+
+The four Precision Approach Path Indicator (PAPI) lamps retain their geographic positions and per-lamp red and white transition angles. Their shader uses the active viewport, pixel ratio and projection to keep daylight lamps from disappearing between samples on a short screen. The minimum apparent radius is 1.25 CSS pixels, subject to a 4 m radius limit. A polygon offset avoids depth ties at the lamp housing. Scenery still participates in the depth test.
+
+`python scripts/check-glide-lights.py` renders both approaches on an isolated backdrop and samples actual WebGL pixels at each lens. The 2°, 3° and 4° checks expect four red, two white and two red, and four white respectively. Use `check-landing.py --compact --capture .cache/glide-views` to inspect the full city at night and in daylight.

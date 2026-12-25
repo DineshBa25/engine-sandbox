@@ -503,3 +503,9 @@ Landing cues reuse the existing instrument updates and controls. Built JS was 2,
 The chooser loads 13,926 B for the Skyhawk and 14,440 B for the 738, both 480 × 240 WebP. Browser tests observed zero preview requests before the first open, two on first open and none on reopening in each simulator. The chooser uses no additional live WebGL scene.
 
 Built JS was 2,886,155 B (+275), CSS 164,532 B (+734) and individual gzip level 6 totals 1,105,028 B (+273). The separate 28,366 B of WebP files are excluded from those totals.
+
+## Show all four approach lights on short screens · 2026-12-25
+
+At 763 m from the lamps, Chromium with software WebGL recognized 0 of 36 complete signal groups in daylight and 17 of 36 at night on the earlier shader. The updated shader passed 36 of 36 in each condition. Each condition covers two runway ends, three approach angles and six size and pixel ratio combinations. The isolated runway lights and housings still use two draw calls. The real 400 × 320 daytime approach differed only within a 17 × 4 px rectangle at the PAPI.
+
+Built JS was 2,886,671 B (+516), CSS 164,532 B (unchanged) and individual gzip level 6 totals 1,105,236 B (+208).

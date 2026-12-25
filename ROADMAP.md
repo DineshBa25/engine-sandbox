@@ -86,6 +86,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## P3–P5 · Simulation, city and art
 
+- [x] Check the four glide path lights for Runways 18 and 36 at three approach angles in daylight and darkness.
 - Compare vehicle acceleration, braking, incline starts and tire contact across drivetrains. Test wind, ground effect, engine response, approach guidance and touchdown handling.
 - Improve routes and cross-mode activity in Port Alder. Prioritize safe road joins and terrain contact, then destinations, airport operations and estate exploration.
 - Review materials, architecture, cockpit lighting and weather in motion. Preserve detailed models and verify asset rights.

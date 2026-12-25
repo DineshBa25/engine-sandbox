@@ -52,11 +52,16 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
   cases.forEach((matrix,i)=>bases.setMatrixAt(i,matrix));
   const geometry=new T.PlaneGeometry();
   geometry.setAttribute("optic",new T.InstancedBufferAttribute(new Float32Array(params),3));
+  const viewport=new T.Vector4(), screenHeight={value:1};
   const sources=new T.InstancedMesh(geometry,new T.ShaderMaterial({
-    uniforms:{lamps},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms:{lamps,screenHeight},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    // At approach distances, a lens and its housing can share a depth
+    // sample. Keep depth testing against intervening scenery.
+    polygonOffset:true,polygonOffsetUnits:-2,
     vertexShader:`
       attribute vec3 optic;
       uniform float lamps;
+      uniform float screenHeight;
       varying vec3 tint;
       varying vec2 point;
       varying float power;
@@ -74,6 +79,12 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
         float scale=length(modelMatrix[0].xyz);
         float distanceM=length(toEye)/scale;
         float radius=max(optic.x,distanceM*(approach ? .00156:.00072)*(.2+.8*lamps));
+        if(approach) {
+          // A daylight PAPI can fall between samples on short displays.
+          // Limit the glow to less than half the 9 m lens spacing.
+          float metresPerPixel = -2.*at.z / (projectionMatrix[1][1]*screenHeight*scale);
+          radius=min(4.,max(radius,1.25*metresPerPixel));
+        }
         at.xy+=position.xy*radius*scale*8.;
         power=visible*(1.-smoothstep(750.,3000.,distanceM))*(approach ? 1.:.24+.76*lamps);
         point=position.xy*4.;
@@ -90,6 +101,10 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
         #include <colorspace_fragment>
       }`,
   }),optics.length);
+  sources.onBeforeRender=renderer=>{
+    renderer.getCurrentViewport(viewport);
+    screenHeight.value=Math.max(1,viewport.w/renderer.getPixelRatio());
+  };
   optics.forEach((matrix,i)=>{
     sources.setMatrixAt(i,matrix);
     sources.setColorAt(i,colors[i]);
