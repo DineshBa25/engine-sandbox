@@ -547,3 +547,9 @@ The gear selector, turn signals, horn and compact camera switch use this path. T
 The compact instrument button, shared flap and trim steps, flight menu, Full panel switch and pause use `TouchButton`. The expanded Skyhawk flap positions and both parking brakes use the same control. The jet also uses it for gear, spoilers, reverse and stowing the deployed devices. The adjustment panel remains open during new yoke and pedal contacts.
 
 `tap_while_holding` in `check-flight-view.py` adds a distinct touch ID to a running gesture, then lifts only the added contact. This tests a browser interaction missed by the previous mouse click during a held touch. The rollout test applies the same pattern during braking. The expanded panel check waits for Port Alder to finish opening before measuring control deflection.
+
+## Change views while steering
+
+`useTouchButton` shares the same contact handling between `TouchButton` and the expanded panel’s camera trigger. The trigger retains its DOM reference so Escape and selecting a view can restore keyboard focus. The common camera bar, cabin seats and pilot glance buttons now accept taps during another gesture. Regripping the yoke or rudder no longer closes an open camera picker.
+
+`check-camera-taps.py` holds the yoke and rudder with two contacts while a third selects views. It reads the WebGL view matrix to verify left and forward glances. The test also checks the 738 seat selection, return to Nose and the return of both axes to center after release.

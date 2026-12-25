@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
 
 /** A simulator action that can be tapped while another finger holds an axis.
  * Browsers can omit the click for every finger in a multi-touch gesture. */
-export function TouchButton(props:ComponentPropsWithoutRef<"button">) {
+export function useTouchButton() {
   const ref = useRef<HTMLButtonElement>(null);
   useLayoutEffect(()=>{
     const button = ref.current!;
@@ -44,5 +44,10 @@ export function TouchButton(props:ComponentPropsWithoutRef<"button">) {
       window.removeEventListener("blur",cancel);
     };
   },[]);
+  return ref;
+}
+
+export function TouchButton(props:ComponentPropsWithoutRef<"button">) {
+  const ref=useTouchButton();
   return <button type="button" {...props} ref={ref}/>;
 }

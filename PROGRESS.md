@@ -608,6 +608,12 @@ The flight deck now accepts button taps while other fingers steer and brake. Bot
 
 The production build and 481 tests passed. Chromium captured 16 emulated views, tested expanded controls, switched between both aircraft and landed the Skyhawk at 130 ft/min before braking, shutdown and retry. Other gameplay covered reversing, driving routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Change views while steering
+
+A third finger can open the camera picker, switch to Nose, glance around the cockpit or select a passenger seat without releasing the yoke or rudder. Both aircraft retained steering in 20 tested layouts. Six checks also confirmed the actual camera turned to the side and returned to the forward heading.
+
+The production build and 481 tests passed. Chromium captured 22 views, checked both expanded decks at 71 sizes each and exercised drag, pinch and reset. Touch gameplay covered reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-The camera picker still ignores taps with the yoke and rudder held. Keep both inputs steady while switching to Nose or looking around the cockpit.
+Keep the 738 retry action in reach after a failed approach and measure rendering while it waits. Follow up on the blocked side views seen in the cockpit captures.

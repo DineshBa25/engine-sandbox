@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useTouchButton } from "../controls/TouchButton";
 import { AircraftPicker, type Simulator } from "./AircraftPicker";
 import { Icon } from "./SimulatorUI";
 import "./SimulatorNav.css";
@@ -19,7 +20,7 @@ type HeaderProps = {
 // The camera and seat buttons live in each simulator's stage.
 function PanelViews() {
   const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useTouchButton();
   useEffect(() => {
     if (!open) return;
     function close() { setOpen(false); }
@@ -41,7 +42,7 @@ function PanelViews() {
       document.removeEventListener("click", dismiss);
       window.removeEventListener("resize", close);
     };
-  }, [open]);
+  }, [open,trigger]);
   return <button ref={trigger} type="button" className="panel-views" title="Camera views"
     aria-label="Camera views" aria-expanded={open} onClick={()=>setOpen(!open)}>
     <Icon name={open ? "close" : "camera"}/>

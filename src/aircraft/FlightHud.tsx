@@ -31,8 +31,8 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
   useEffect(()=>{
     if (!open) return;
     const dismiss = (e:PointerEvent) => {
-      // Regripping the flight controls should leave the adjustment buttons in reach.
-      if (open==="adjust" && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals")) return;
+      // Regripping the flight controls should keep open views and adjustments in reach.
+      if ((open==="adjust" || open==="views") && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals")) return;
       if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
           !e.target.closest(".hud-button,.hud-sheet,button.hud-tape")) setOpen(null);
     };
@@ -62,8 +62,8 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
         onClick={()=>setOpen(adjusting ? null : "adjust")}>
         <b id="flight-readings">{readings}</b><Icon name="down"/>
       </TouchButton> : <div className="hud-tape" aria-label="Flight instruments">{readings}</div>}
-      {!controls.focus && <button className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
-        onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></button>}
+      {!controls.focus && <TouchButton className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
+        onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></TouchButton>}
       <TouchButton className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
         aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></TouchButton>
     </div>

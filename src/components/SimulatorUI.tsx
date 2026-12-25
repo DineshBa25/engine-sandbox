@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TouchButton } from "../controls/TouchButton";
 import { LeverLabel } from "../controls/LeverLabel";
 
 const icons = {
@@ -77,9 +78,9 @@ export function CameraBar<T extends string>({items, view, select, labels, symbol
 }) {
   return <div className="sim-camera-row">
     <div className="sim-cameras" role="group" aria-label="Camera views">
-      {items.map(key => <button key={key} type="button" onClick={() => select(key)} aria-pressed={view === key}>
+      {items.map(key => <TouchButton key={key} onClick={() => select(key)} aria-pressed={view === key}>
         <Icon name={symbols[key] ?? "layers"}/>{labels?.[key] ?? key}
-      </button>)}
+      </TouchButton>)}
     </div>
     {hint && <span className="sim-hint"><Icon name="mouse"/> Drag to orbit <i/> Scroll to zoom</span>}
   </div>;

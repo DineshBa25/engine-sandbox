@@ -20,12 +20,12 @@ type Props={sim:Session};
 export function Glances({sim}:Props){
   if(sim.view==="Pilot")return <div className="glances strip">
     {(["left","forward","panel","right"] as const).map(g=>
-      <button key={g} onClick={()=>sim.glance(g)}>{g}</button>)}
+      <TouchButton key={g} onClick={()=>sim.glance(g)}>{g}</TouchButton>)}
   </div>;
   if(sim.view==="Cabin")return <div className="glances strip">
-    {seats.map(seat=><button key={seat} aria-pressed={seat===sim.seat}
-      onClick={()=>sim.viewAs("Cabin",seat)}>{seat}</button>)}
-    <button onClick={()=>sim.glance("rear")}>{sim.seat==="Aisle" ? "Forward":"Look in"}</button>
+    {seats.map(seat=><TouchButton key={seat} aria-pressed={seat===sim.seat}
+      onClick={()=>sim.viewAs("Cabin",seat)}>{seat}</TouchButton>)}
+    <TouchButton onClick={()=>sim.glance("rear")}>{sim.seat==="Aisle" ? "Forward":"Look in"}</TouchButton>
   </div>;
   return null;
 }

@@ -1,3 +1,4 @@
+import { TouchButton } from "../controls/TouchButton";
 import type { RefObject } from "react";
 import { cylinders, cylinderPose, stepCrank, strokes, type Inspection } from "./engineCycle";
 import { engineLabels } from "./engineLabels";
@@ -8,11 +9,11 @@ export function PilotTools({ glance }: { glance: (next: Glance) => void }) {
   return <div className="look-tools">
     <span>Drag to look · Pinch or scroll to zoom</span>
     <div role="group" aria-label="Cockpit look direction">
-      <button onClick={() => glance("left")} aria-label="Look left">‹ Left</button>
-      <button onClick={() => glance("forward")} title="Recenter view (Home)">Forward</button>
-      <button onClick={() => glance("panel")} aria-label="Look at instruments">Panel</button>
-      <button onClick={() => glance("rear")} aria-label="Look at rear seats">Rear</button>
-      <button onClick={() => glance("right")} aria-label="Look right">Right ›</button>
+      <TouchButton onClick={() => glance("left")} aria-label="Look left">‹ Left</TouchButton>
+      <TouchButton onClick={() => glance("forward")} title="Recenter view (Home)">Forward</TouchButton>
+      <TouchButton onClick={() => glance("panel")} aria-label="Look at instruments">Panel</TouchButton>
+      <TouchButton onClick={() => glance("rear")} aria-label="Look at rear seats">Rear</TouchButton>
+      <TouchButton onClick={() => glance("right")} aria-label="Look right">Right ›</TouchButton>
     </div>
   </div>;
 }

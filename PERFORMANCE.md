@@ -772,3 +772,11 @@ On both aircraft in Chromium at 400 × 320, the previous build ignored a third t
 The minimum visible scene area with the adjustment sheet closed and the enlarged pads displayed was 70.7% for the Skyhawk and 71.7% for the 738. During the jet landing test the wheel brake read 100% while deploying spoilers and reverse, cancelling reverse at 55 kt and parking at zero. This is a check of concurrent contacts and simulated speed, with no physical device measurements.
 
 The production build measured 2,900,860 B of JS (−3), 171,814 B of CSS (unchanged) and 1,111,791 B across individually gzipped JS and CSS files at level 6 (+51).
+
+## Change views while steering · 2026-12-25
+
+On the prior build the camera picker stayed closed on both aircraft after the third contact tapped the camera button at 400 × 320. During the new eight-size sweep in Flight view, all 16 camera changes retained both inputs and left the central horizon clear. The two Full panel sizes per aircraft also retained steering through the view changes. At 400 × 320 the rudder stayed at 85% on both compact decks. After release the rudder returned to zero, and the displayed yoke position returned within half a percentage point of center.
+
+The left glance and return to Forward were checked against the actual WebGL orientation on six views. Restored direction vectors were within 0.01 of their original values. Both Full panel layouts passed 71 combinations of viewport and safe area. These checks used emulated Chromium touch screens.
+
+The production build measured 2,900,818 B of JS (−42), 171,814 B of CSS (unchanged) and 1,111,760 B across individually gzipped JS and CSS files at level 6 (−31).
