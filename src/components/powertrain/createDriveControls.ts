@@ -1,3 +1,4 @@
+import {graphicsPaused} from "../graphics";
 import type { RoadPad } from "../../controls/road";
 import { shift } from "./manual";
 
@@ -25,7 +26,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   let resetRequested = false;
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!isEnabled() || event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) return;
+    if (graphicsPaused() || !isEnabled() || event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) return;
     const key = event.key.toLowerCase();
     if(key==="m") {
       if(!event.repeat) shift("toggle");
@@ -74,6 +75,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   window.addEventListener("blur", onBlur);
   window.addEventListener("pagehide", onBlur);
   document.addEventListener("visibilitychange", onVisibility);
+  document.addEventListener("webglcontextlost",onBlur,true);
 
   return {
     clear:onBlur,
@@ -98,6 +100,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("pagehide", onBlur);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("webglcontextlost",onBlur,true);
       touch.clear();
     },
   };

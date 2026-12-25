@@ -24,6 +24,14 @@ Replaced per-part temporary matrix and color objects with packed buffers. Regres
 
 Moved the synthesizer out of the drivetrain and deferred Web Audio creation until the driver interacts. The production build and all 324 tests passed with the packed city and audio changes. Rechecked 41% throttle, 83% braking, 50% reverse throttle and a complete stop in the Chromium input run. The six audio startup warnings from the previous road run disappeared. Added tests for missing and blocked audio, deferred initialization, and disposal on vehicle swap.
 
-## Current work
+## Graphics recovery
 
-Recover from graphics startup failure or a lost WebGL context. See KNOWN_ISSUES.md for hardware checks.
+With WebGL 2 blocked, the vehicle, jet and fleet entries had rendered empty pages. The Skyhawk had left inactive controls visible. A shared recovery dialog now offers a retry. Lost contexts temporarily suspend the live simulation and release held inputs. The studio reflection map is regenerated, and the idle Skyhawk redraws even with the engine off.
+
+The Chromium gameplay run verified that a held throttle returned to zero on graphics loss and speed stayed unchanged while paused. The Skyhawk reached 36 ft at 75 kt on assisted departure. The jet completed a guided approach at 174 fpm, followed by manual takeover and shutdown. Both companion models loaded in all three runs. All 20 GLB files were also fetched from the local production build with matching sizes.
+
+The production build and all 325 tests passed. With Chromium software WebGL 2, all four entry points recovered from a rejected startup and a later forced context loss. The parked vehicle, Skyhawk and fleet view produced identical pixels before and after recovery. The jet continued animating. The browser check saves matching screenshots and enforces equality for the parked vehicle and Skyhawk.
+
+## Next
+
+Add opt-in motion input, calibration, recentering and a clear sensor-unavailable fallback. Keep manual inputs available. Check gamepad mapping and measure sustained performance on hardware. Verify branch publication separately from local build and test results.

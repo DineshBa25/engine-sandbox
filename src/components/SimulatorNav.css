@@ -203,7 +203,7 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
 .sim-dial strong { top: 39%; font-size: 19px; letter-spacing: -.05em; font-weight: 600; }
 .sim-dial span { top: 70%; font-size: 10px; letter-spacing: .07em; color: var(--sim-dim); }
 
-.clean .sim-header, .clean .sim-console, .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure,.flight-error),
+.clean .sim-header, .clean .sim-console, .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure),
 .clean .dashboard-drawers, .clean .restore-data { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .sim-identity, .sim-cameras { animation: sim-arrive .42s ease-out; }

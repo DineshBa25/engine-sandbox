@@ -38,7 +38,7 @@ export default function AircraftPage() {
   const controls = useFlightControls();
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const [clean, setClean] = useState(false);
-  const { generation, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, failed,
+  const { generation, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit,
     glance, inspection, inspect, labels } = useSimulator(controls.editing, clean);
   const { runway } = data;
   const outside = view !== "engine" && view !== "cockpit";
@@ -56,7 +56,6 @@ export default function AircraftPage() {
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
           {runway && <CityMap vehicle="plane" travel={travel} />}
-          {failed && <p className="flight-error">3D view unavailable. Enable WebGL 2 and reload.</p>}
           {view !== "engine" && <SceneHeading context={"Hangar  /  " + tailNumber}
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">

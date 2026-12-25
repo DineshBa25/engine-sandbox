@@ -1,5 +1,5 @@
 import * as T from "three";
-import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import { studioEnvironment } from "../../components/studioEnvironment";
 import {createCity} from "../../city/world";
 import {scenePixelRatio} from "../../city/resolution";
 import {roadCompanion} from "../../city/companions";
@@ -28,9 +28,7 @@ export function jetScene(host:HTMLElement){
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement);
-  const pm=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
-  const env=pm.fromScene(room);
-  scene.environment=env.texture;pm.dispose();room.dispose();
+  const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight();
   key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);

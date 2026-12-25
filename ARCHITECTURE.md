@@ -31,3 +31,9 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 ## Vehicle sound
 
 `engineAudio.ts` creates its Web Audio graph on demand, separately from the drivetrain. The engine can publish telemetry before a browser audio device is available. A vehicle swap releases the old graph. A missing or rejected audio context leaves the controls and physics usable.
+
+## Graphics recovery
+
+Each HTML entry wraps its React tree in `GraphicsGuard`. Failed scene initialization presents a retry button. The capture listeners in `components/graphics.ts` watch for non-bubbling WebGL events from the active canvas. Temporary loss keeps the scene mounted and suspends its physics and rendering. Controls release held commands, and the page resumes only after restoration of the same canvas. The shared `studioEnvironment` rebuilds prefiltered reflections, which are GPU render targets that Three.js cannot re-upload from source images.
+
+For a browser regression run, build the site, then run `python3 scripts/check-graphics.py` with Python Playwright and Chromium available. It serves a loopback-only build, simulates a denied startup, retries and forces a context loss and restoration on each page. Review the before and after screenshots in `.cache/graphics`. Deliberately blocking WebGL produces expected Three.js context errors during the denied startup step.

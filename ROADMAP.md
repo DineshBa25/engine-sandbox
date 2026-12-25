@@ -5,8 +5,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P0 · Reliable entry and input
 
 - [x] Restore Linux clean install, test discovery and production build.
-- Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
-- Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
+- [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
+- [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
 
 ## P1 · Touch controls
 
@@ -18,6 +18,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P2 · Product and performance
 
 - Unify compact navigation, camera actions, focus mode and simulator switching. Preserve the expanded engineering panels.
+- [x] Reduce peak memory during scenery construction and verify instance data against the original.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - Add measured, reversible quality adaptation and graphics presets. Profile district loading and asset disposal before changing scene detail.
 

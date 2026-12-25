@@ -39,6 +39,7 @@ export function createAudioEngine() {
       getGraph()?.triggerStartup(prime,crank,flare);
     },
     update(state:AudioUpdate) { graph?.update(state); },
+    quiet() { graph?.quiet(); },
     dispose() {
       graph?.dispose();
       graph = undefined;
@@ -384,7 +385,10 @@ function buildGraph(audioContext:AudioContext) {
     void audioContext.close().catch(()=>{});
   }
 
-  return { update, resume, dispose, triggerStartup };
+  function quiet() {
+    master.gain.setTargetAtTime(0,audioContext.currentTime,.025);
+  }
+  return { update, resume, dispose, triggerStartup, quiet };
 }
 
 function makeDistortionCurve(amount: number) {

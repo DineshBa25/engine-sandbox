@@ -1,0 +1,27 @@
+dialog.graphics-recovery {
+  box-sizing:border-box;
+  width:min(385px,92vw);
+  max-height:90dvh;
+  padding:clamp(18px,4vw,28px);
+  margin:auto;
+  background:var(--sim-panel);
+  color:var(--sim-ink);
+  font:500 14px/1.55 var(--sim-font);
+  border:var(--sim-border);
+  border-radius:18px;
+  box-shadow:0 16px 60px #0006;
+}
+.graphics-recovery::backdrop { background:radial-gradient(ellipse at 50% 30%,#233043ea,#080d15fa); }
+.graphics-recovery span { font:650 12px var(--sim-mono); text-transform:uppercase; letter-spacing:.15em; color:var(--sim-hot); }
+.graphics-recovery h1 { font:700 23px/1.25 var(--sim-font); letter-spacing:-.03em; margin:10px 0; color:var(--sim-ink); }
+.graphics-recovery p { font:inherit; color:#c3ccdb; margin:0 0 18px; }
+.graphics-recovery button {
+  min-height:44px;
+  width:100%;
+  border-radius:10px;
+  border:1px solid #fc7359;
+  background:#c83921;
+  color:#fff;
+  font:700 14px var(--sim-font);
+  cursor:pointer;
+}

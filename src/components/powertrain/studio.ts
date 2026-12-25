@@ -1,6 +1,6 @@
 import * as T from "three";
 import { studioGrid } from "../studioGrid";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { studioEnvironment } from "../studioEnvironment";
 import { bodies } from "../../city/fleet/specs";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { integraLayout, vehicleLayout, unitsPerMetre as scale, type RoadLayout } from "./layout";
@@ -101,12 +101,7 @@ export function frameDrive(camera: T.PerspectiveCamera, orbit: OrbitControls, ri
 }
 
 export function studio(scene: T.Scene, renderer: T.WebGLRenderer, rig: T.Group, layout: RoadLayout = vehicleLayout) {
-  const room = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(room);
-  scene.environment = environment.texture;
-  room.dispose();
-  pmrem.dispose();
+  const environment = studioEnvironment(scene,renderer);
 
   const ambient = new T.HemisphereLight(0xe9f0ff, 0x766e68, 1.28);
   const key = new T.DirectionalLight(0xfff7ed, 2.8);

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { GraphicsGuard } from "../components/GraphicsGuard";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import SimulatorNav from "../components/SimulatorNav";
@@ -108,4 +109,4 @@ function Garage() {
     </footer>
   </main>;
 }
-createRoot(document.getElementById("root")!).render(<Garage/>);
+createRoot(document.getElementById("root")!).render(<GraphicsGuard><Garage/></GraphicsGuard>);

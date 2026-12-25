@@ -1,3 +1,4 @@
+import { graphicsPaused } from "../../components/graphics";
 import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
 import {clamp} from "./engines";
 import {inspection} from "./engine/section";
@@ -99,6 +100,10 @@ export function session(redraw:()=>void){
     window.addEventListener("keyup",e=>held.delete(e.code),options);
     window.addEventListener("blur",release,options);
     window.addEventListener("pagehide",release,options);
+    document.addEventListener("webglcontextlost",()=>{
+      release();
+      synth?.quiet();
+    },{...options,capture:true});
     document.addEventListener("visibilitychange",()=>{
       release();last=performance.now();
       if(document.hidden)synth?.quiet();
@@ -110,7 +115,7 @@ export function session(redraw:()=>void){
       const dt=clamp((now-last)/1000,0,.125);
       last=now;
       const s=sim.state;
-      if(document.hidden)return;
+      if(document.hidden || graphicsPaused())return;
       const inspect=sim.view==="Engine";
       if(!sim.paused && !sim.editing && !s.failed){
         c.pitch=sim.input.pitch || down("ArrowDown")-down("ArrowUp");

@@ -16,10 +16,12 @@ export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=
     window.addEventListener("blur",cancel);
     window.addEventListener("pagehide",cancel);
     document.addEventListener("visibilitychange",visibility);
+    document.addEventListener("webglcontextlost",cancel,true);
     return () => {
       window.removeEventListener("blur",cancel);
       window.removeEventListener("pagehide",cancel);
       document.removeEventListener("visibilitychange",visibility);
+      document.removeEventListener("webglcontextlost",cancel,true);
     };
   },[]);
   function sample(e:PointerEvent<HTMLDivElement>) {

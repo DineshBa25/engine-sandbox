@@ -1,6 +1,6 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { studioEnvironment } from "../components/studioEnvironment";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { driverAnchor } from "../city/fleet/interiors";
 import type { VehicleModel } from "../components/powertrain/vehicles";
@@ -33,13 +33,8 @@ export function display(node:HTMLElement) {
   node.appendChild(renderer.domElement);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enablePan=false;
-  const pmrem=new T.PMREMGenerator(renderer);
-  const room=new RoomEnvironment();
-  const environment=pmrem.fromScene(room);
-  scene.environment=environment.texture;
+  const environment=studioEnvironment(scene,renderer);
   scene.environmentIntensity=.83;
-  pmrem.dispose();
-  room.dispose();
 
   const key=new T.DirectionalLight(0xfff2dd,2.6);
   key.position.set(-6,8,5);
@@ -70,6 +65,7 @@ export function display(node:HTMLElement) {
   let paints:T.MeshStandardMaterial[]=[];
   let original=new T.Color();
   const render=()=>renderer.render(scene,camera);
+  renderer.domElement.addEventListener("webglcontextrestored",render);
   let move:ReturnType<typeof inspection>, animation=0;
   let roofOpen=false;
   function animatePanels() {
@@ -196,6 +192,7 @@ export function display(node:HTMLElement) {
     release(scene);
     environment.dispose();
     map.dispose();
+    renderer.domElement.removeEventListener("webglcontextrestored",render);
     renderer.dispose();
     renderer.domElement.remove();
   }

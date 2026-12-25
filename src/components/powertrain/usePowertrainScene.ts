@@ -1,3 +1,4 @@
+import { graphicsPaused } from "../graphics";
 import { useEffect, useRef } from "react";
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from "react";
 import * as THREE from "three";
@@ -466,6 +467,10 @@ export function usePowertrainScene({
       const elapsed = (now-lastFrame)/1000;
       const realDt = Math.min(elapsed, 0.05);
       lastFrame = now;
+      if (graphicsPaused()) {
+        frameId = requestAnimationFrame(animate);
+        return;
+      }
       const state = telemetryRef.current;
       const dt = Math.min(elapsed,.1)*state.timeScale;
       syncSceneMode();

@@ -1,3 +1,4 @@
+import {graphicsPaused} from "./components/graphics";
 import {createAudioEngine} from "./engineAudio";
 import { chassisFor } from "./components/powertrain/dynamics";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
@@ -718,8 +719,17 @@ export function initEngine(model: VehicleModel = "sierra") {
   }
 
   let lastDisplay = -Infinity;
+  let suspended = false;
   function loop(timestamp: number) {
-    if (!state.last) state.last = timestamp;
+    if (graphicsPaused()) {
+      if (!suspended) audio.quiet();
+      suspended = true;
+      state.last = timestamp;
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    if (!state.last || suspended) state.last = timestamp;
+    suspended = false;
     const dt = Math.min((timestamp - state.last) / 1000, .1) * state.timeScale;
     state.last = timestamp;
     const steps=Math.max(1,Math.ceil(dt*120));

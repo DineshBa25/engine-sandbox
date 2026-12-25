@@ -1,3 +1,4 @@
+import { GraphicsGuard } from "../../components/GraphicsGuard";
 import { FlightSetup, useFlightControls } from "../../controls/FlightPad";
 import {useEffect,useReducer,useRef,useState,useSyncExternalStore} from "react";
 import {createRoot} from "react-dom/client";
@@ -109,4 +110,4 @@ function App(){
     {guide && <Guide sim={sim} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;
 }
-createRoot(document.getElementById("root")!).render(<App/>);
+createRoot(document.getElementById("root")!).render(<GraphicsGuard><App/></GraphicsGuard>);

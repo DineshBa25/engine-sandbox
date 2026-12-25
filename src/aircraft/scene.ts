@@ -1,6 +1,6 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { studioEnvironment } from "../components/studioEnvironment";
 import { createAirframe } from "./airframe";
 import { createCity } from "../city/world";
 import { scenePixelRatio } from "../city/resolution";
@@ -64,13 +64,8 @@ export function createScene(mount: HTMLDivElement) {
   const rim = new T.DirectionalLight("#c2dcff", 1.07);
   rim.position.set(3, 3, -6);
   scene.add(skyLight, sun, sun.target, rim);
-  const room = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(room);
-  scene.environment = environment.texture;
+  const environment = studioEnvironment(scene,renderer);
   scene.environmentIntensity = 0.52;
-  pmrem.dispose();
-  room.dispose();
 
   let view: View = "exterior";
   let lastHeading = 0;
@@ -78,7 +73,10 @@ export function createScene(mount: HTMLDivElement) {
   const offset = new T.Vector3();
   const up = new T.Vector3(0, 1, 0);
   let dirty = true;
-  const look = pilotLook(camera, renderer.domElement, () => { dirty = true; });
+  // An idle, parked aircraft normally skips drawing until something changes.
+  const invalidate = () => { dirty = true; };
+  renderer.domElement.addEventListener("webglcontextrestored",invalidate);
+  const look = pilotLook(camera, renderer.domElement, invalidate);
   let engineAspect = 1;
   const resetCamera = (next: View, state: Flight, mounted = false) => {
     view = next;
@@ -129,7 +127,7 @@ export function createScene(mount: HTMLDivElement) {
     camera.position.copy(pivot).add(offset);
     orbit.update();
   };
-  orbit.addEventListener("change", () => { dirty = true; });
+  orbit.addEventListener("change",invalidate);
   let inCity = false;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = mount;
@@ -219,6 +217,7 @@ export function createScene(mount: HTMLDivElement) {
 
   function dispose() {
     observer.disconnect();
+    renderer.domElement.removeEventListener("webglcontextrestored",invalidate);
     field?.dispose();
     car?.dispose();
     look.dispose();

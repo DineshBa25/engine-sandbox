@@ -1,3 +1,4 @@
+import { graphicsPaused } from "../components/graphics";
 import { useEffect, useRef, useState } from "react";
 import { cityEntry, positions } from "../city/traffic";
 import { destinations, inWater } from "../city/plan";
@@ -51,6 +52,11 @@ function engineSound() {
       filter.frequency.setTargetAtTime(290 + 4 * s.ias + 580*rain, context.currentTime, 0.15);
       windGain.gain.setTargetAtTime(Math.min(0.32, (s.ias / 220) ** 2+.12*rain), context.currentTime, 0.15);
     },
+    quiet() {
+      for (const node of [gain,warning,windGain]) {
+        node.gain.setTargetAtTime(0,context.currentTime,.025);
+      }
+    },
     stop() {
       motor.stop();
       horn.stop();
@@ -90,7 +96,6 @@ export function useSimulator(editing:boolean, clean:boolean) {
   const glance = (next: Glance) => scene.current?.glance(next);
   const [view, setView] = useState<View>(cityEntry ? "chase" : "exterior");
   const [audible, setAudible] = useState(false);
-  const [failed, setFailed] = useState(false);
   const edit = (patch: Partial<Flight>) => {
     Object.assign(state.current, patch);
     setData({ ...state.current });
@@ -135,14 +140,7 @@ export function useSimulator(editing:boolean, clean:boolean) {
 
   useEffect(() => {
     if (!mount.current) return;
-    let display: ReturnType<typeof createScene>;
-    try {
-      display = createScene(mount.current);
-    } catch (error) {
-      console.error(error);
-      setFailed(true);
-      return;
-    }
+    const display = createScene(mount.current);
     scene.current = display;
     if (cityEntry && positions.plane.height > 30 && Math.abs(positions.plane.x+950)<1850 && Math.abs(positions.plane.z)<1600) {
       const {x,z,heading,height} = positions.plane;
@@ -152,7 +150,7 @@ export function useSimulator(editing:boolean, clean:boolean) {
     const controls = held.current;
     const physical=new Set<string>();
     const onKey = (event: KeyboardEvent) => {
-      if (paused.current || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (paused.current || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target instanceof HTMLElement && event.target.isContentEditable ||
           event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
           event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
@@ -185,6 +183,11 @@ export function useSimulator(editing:boolean, clean:boolean) {
       controls.clear();
       edit(released);
     };
+    const onLoss = () => {
+      clear();
+      sound.current?.quiet();
+    };
+    document.addEventListener("webglcontextlost",onLoss,true);
     const onVisibility = () => { if (document.hidden) clear(); };
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", clear);
@@ -198,6 +201,10 @@ export function useSimulator(editing:boolean, clean:boolean) {
       const s = state.current;
       let dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
       prev = now;
+      if (graphicsPaused()) {
+        frame = requestAnimationFrame(loop);
+        return;
+      }
       while (dt > 0 && !paused.current) {
         const step = Math.min(dt, 1 / 90);
         advance(s, controls, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
@@ -223,6 +230,7 @@ export function useSimulator(editing:boolean, clean:boolean) {
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener("webglcontextlost",onLoss,true);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", clear);
       window.removeEventListener("keydown", onKey);
@@ -232,6 +240,6 @@ export function useSimulator(editing:boolean, clean:boolean) {
       display.dispose();
     };
   }, []);
-  return { generation:generation.current, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, failed,
+  return { generation:generation.current, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit,
     glance, labels, inspection, inspect };
 }
