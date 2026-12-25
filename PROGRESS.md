@@ -680,6 +680,12 @@ Port Alder now shares matching static triangle lists within a single city. The o
 
 The production build and 487 tests passed. Chromium checked eight rendered city views and three visits to the city from the vehicle studio. Gameplay included reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Walk and use nearby actions without covering the conversation
+
+The simulator panel toggle stays in the header on foot. At the coffee shop the walking arrows and conversation remain reachable together, including at 320 × 480 and 400 × 320. The driver can still return to the car while holding the walking control.
+
+The production build and 487 tests passed. Emulated Chromium captured eight street views and checked the walking controls, road controls, map, camera and settings. Playback included reversing, braking, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Keep the car panel button clear of street conversations. Measure the room for walking, the map, nearby actions and the view on short and narrow displays.
+Give the driver a way to hold a parked vehicle on a hill with the pedals released. Check the grip limit, both transmissions, the engine switch and old accelerator input on release.

@@ -858,3 +858,9 @@ In a separate fixture the number of index buffers for 1,139 indexed meshes fell 
 On returning to the studio after three Port Alder visits in Chromium, backing storage fell from 357.31 to 352.11 MB. The revised run held 352.11 MB at each return. Third-return JS heap measured 112.44 and 112.33 MB respectively, each with one canvas, 1,449 nodes, 371 listeners and two GLB requests. The third city view still needed a median 1,082 draws. The runs overlapped other browser jobs and cannot establish real device frame rates.
 
 The production build measured 2,902,377 B of JS (+417), 172,663 B of CSS (unchanged) and 1,112,610 B across individually gzipped JS and CSS files at level 6 (+128).
+
+## Walk and use nearby actions without covering the conversation · 2026-12-25
+
+At 320 × 480 and 400 × 320 the simulator panel button covered 1,189 square CSS pixels of the conversation. After moving the button the overlap was zero at all eight sizes. Sampled open area at 320 × 480 increased from 61.7% to 68.4% and at 400 × 320 from 52.9% to 59.8%. Covered samples inside the middle region fell from 123 to zero and from 102 to 28, respectively. These are control bounds sampled on a 4 px grid in Chromium, with simulated safe areas on the 390 × 844 and 844 × 390 views.
+
+The production build measured 2,902,389 B of JS (+12), 174,177 B of CSS (+1,514) and 1,112,868 B across individually gzipped JS and CSS files at level 6 (+258).

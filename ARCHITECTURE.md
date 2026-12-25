@@ -619,3 +619,9 @@ The direct range input retains native slider behavior. Its larger compact layout
 During `buildPackCityShading`, a table local to the current city groups static index buffers by length. A geometry may reuse a previous buffer only when both arrays have the same unsigned element type and every index matches. The positions, normals, material assignment and paint stay with each mesh. The table goes away at the end of the generator. The resident meshes and their shared buffers live and retire together.
 
 Moving parts still have their own transforms. Meshes such as the Glasshouse rooms that rewrite their triangle lists use dynamic draw buffers and bypass sharing. Future code changing a static triangle list at runtime should give that mesh an independent dynamic buffer before the packing step.
+
+## Walk and use nearby actions without covering the conversation
+
+When the walking arrows are available, the collapsed engineering panel button stays in the shared header. Compact screens put the map and street actions along the top of the scene. A nearby conversation and the walking arrows use adjacent spaces along the bottom. On narrow displays the conversation action sits under the text. Other city tasks retain their own panels.
+
+`check-walk-layout.py` opens the map, travels to the coffee shop, exits the vehicle and measures the controls while an action is available. It checks for intersections, inaccessible tap targets and coverage at eight sizes. It also exercises the map, panels, hiding and restoring controls, and returning to the car.
