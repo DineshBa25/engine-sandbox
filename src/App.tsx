@@ -1,3 +1,5 @@
+import { streetSession } from "./city/walk";
+import { EngineeringPedals } from "./controls/EngineeringPedals";
 import { cityEntry } from "./city/traffic";
 import { useEffect, useRef, useState } from "react";
 import { initEngine } from "./engine";
@@ -46,6 +48,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
 }) {
   const integra = model === "integra";
   const preset = isTestDrive(model) ? testDrives[model] : undefined;
+  const [street] = useState(streetSession);
   const [tuning] = useState(()=>vehicleTuning(model));
   const [clean, setClean] = useState(false);
   const resetView = useRef<(() => void) | null>(null);
@@ -100,7 +103,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
         </button>
       </SimulatorNav>
       <main className="workspace">
-        <PowertrainExplorer controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint} driving={driving} setDriving={setDriving} choose={choose} />
+        <PowertrainExplorer street={street} controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint} driving={driving} setDriving={setDriving} choose={choose} />
         <aside
           id="simulator-drawers"
           className={`dashboard-drawers ${drawersOpen ? "is-open" : "is-collapsed"}`}
@@ -253,43 +256,8 @@ function Simulator({model, paint, choose, driving, setDriving}: {
           <div className="drawer-content">
             <div className="controls">
           <div className="controls-primary">
-            <div className="control-block">
-              <div className="control-label">THROTTLE</div>
-              <div id="throttlePedal" className="pedal">
-                <div id="pedalFace" className="pedal-face"></div>
-                <div className="pedal-grip"></div>
-                <div id="pedalLimit" className="pedal-limit"></div>
-              </div>
-              <input
-                id="throttle"
-                className="throttle-input"
-                type="range"
-                min="0"
-                max="100"
-                defaultValue="0"
-              />
-              <div className="throttle-readout">
-                <span id="throttleValue">0</span>%
-              </div>
-            </div>
-            <div className="control-block">
-              <div className="control-label">BRAKE</div>
-              <div id="brakePedal" className="pedal pedal-brake">
-                <div id="brakeFace" className="pedal-face"></div>
-                <div className="pedal-grip"></div>
-              </div>
-              <input
-                id="brake"
-                className="throttle-input"
-                type="range"
-                min="0"
-                max="100"
-                defaultValue="0"
-              />
-              <div className="throttle-readout">
-                <span id="brakeValue">0</span>%
-              </div>
-            </div>
+            <EngineeringPedals street={street} driving={driving}
+              enabled={drawersOpen && !clean && openPanels.controls} />
             <div className="control-block">
               <div className="control-label">IGNITION</div>
               <EngineStartButton />

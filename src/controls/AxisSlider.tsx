@@ -102,6 +102,7 @@ export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(
 }
 
 type Props = {
+  id?:string;
   label:string;
   value:number;
   change:(value:number)=>void;
@@ -118,7 +119,7 @@ type Props = {
   children:ReactNode;
 };
 
-export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
+export function AxisSlider({id, label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
   const end = (cancelled:boolean) => { if (!hold || cancelled) change(0); };
   const drag = useDrag((x,y,feedback) => {
@@ -133,7 +134,7 @@ export function AxisSlider({label, value, change, horizontal, unsigned, shape, h
     end(cancelled);
   }, centerOnTouch, vibrate);
   const steps:Record<string,number> = {ArrowLeft:-5, ArrowRight:5, ArrowUp:5, ArrowDown:-5};
-  return <div className={className} data-tilt={tiltActive} role="slider" tabIndex={0} aria-label={label}
+  return <div id={id} className={className} data-tilt={tiltActive} role="slider" tabIndex={0} aria-label={label}
     aria-orientation={horizontal ? "horizontal" : "vertical"}
     aria-valuemin={min} aria-valuemax={100} aria-valuenow={value}
     aria-valuetext={value + "%"} {...drag}

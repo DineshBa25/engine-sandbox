@@ -46,9 +46,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   let variableRatio = cvt.low;
   const rpmValue = document.getElementById("rpmValue");
   const rpmFill = document.getElementById("rpmFill") as HTMLDivElement | null;
-  const throttle = document.getElementById("throttle") as HTMLInputElement | null;
   const throttleValue = document.getElementById("throttleValue");
-  const brake = document.getElementById("brake") as HTMLInputElement | null;
   const brakeValue = document.getElementById("brakeValue");
   const muteToggle = document.getElementById("muteToggle") as HTMLButtonElement | null;
   const modeValue = document.getElementById("modeValue");
@@ -93,11 +91,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const gearValue = document.getElementById("gearValue");
   const driveValue = document.getElementById("driveValue");
   const transValue = document.getElementById("transValue");
-  const throttlePedal = document.getElementById("throttlePedal");
   const pedalFace = document.getElementById("pedalFace");
-  const brakePedal = document.getElementById("brakePedal");
   const brakeFace = document.getElementById("brakeFace");
-  const pedalLimit = document.getElementById("pedalLimit");
   const audioBlock = document.getElementById("audioBlock");
 
   const engineConfigs = {
@@ -108,7 +103,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     rpm: 0,
     throttle: 0,
     throttleTarget: 0,
-    throttleLimit: 100,
     brake: 0,
     brakeTarget: 0,
     crank: 0,
@@ -243,12 +237,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       setRunning(true);
       audio.resume();
     }
-    if (throttle) throttle.value = String(state.throttleTarget);
   }
 
   function setBrake(value: number) {
     state.brakeTarget = clamp(value, 0, 100);
-    if (brake) brake.value = String(state.brakeTarget);
   }
 
   function changeGear(command:ShiftCommand) {
@@ -376,10 +368,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const translate = 6 + press * 12;
       const tilt = press * 10;
       (brakeFace as HTMLElement).style.transform = `translateY(${translate}px) rotateX(${tilt}deg)`;
-    }
-    if (pedalLimit) {
-      const travel = 1 - state.throttleLimit / 100;
-      pedalLimit.style.top = `calc(${100 * travel}% + ${19 - 24 * travel}px)`;
     }
   }
 
@@ -744,13 +732,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     rafId = requestAnimationFrame(loop);
   }
 
-  function onThrottleInput(event: Event) {
-    const target = event.target as HTMLInputElement;
-    state.throttleLimit = clamp(Number(target.value), 0, 100);
-    setThrottle(Number(target.value));
-    audio.resume();
-  }
-
   function onLimiterToggle() {
     state.limiter = !state.limiter;
     limiterToggle?.classList.toggle("active", state.limiter);
@@ -872,85 +853,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   bindSliderValue("gear6", (value) => Number(value).toFixed(2));
   bindSliderValue("finalDrive", (value) => Number(value).toFixed(2));
 
-  const DEBUG_PEDAL = false;
-  let pedalActive = false;
-  let brakeActive = false;
-
-  function isTouchEvent(event: Event): event is TouchEvent {
-    return "touches" in event;
-  }
-
-  function getEventClientY(event: Event): number | null {
-    if (event instanceof PointerEvent || event instanceof MouseEvent) {
-      return event.clientY;
-    }
-    if (isTouchEvent(event) && event.touches.length > 0) {
-      return event.touches[0].clientY;
-    }
-    if (isTouchEvent(event) && event.changedTouches.length > 0) {
-      return event.changedTouches[0].clientY;
-    }
-    return null;
-  }
-
-  function applyPedalLimit(event: Event) {
-    if (!throttlePedal) return;
-    const clientY = getEventClientY(event);
-    if (clientY === null) return;
-    const rect = throttlePedal.getBoundingClientRect();
-    const normalized = clamp(1 - (clientY - rect.top) / rect.height, 0, 1);
-    state.throttleLimit = Math.round(normalized * 100);
-    setThrottle(state.throttleLimit);
-  }
-
-  function onPedalDown(event: Event) {
-    pedalActive = true;
-    applyPedalLimit(event);
-    if (DEBUG_PEDAL) {
-      // eslint-disable-next-line no-console
-      console.log("[pedal] down");
-    }
-    if (event instanceof PointerEvent && event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    audio.resume();
-  }
-
-  function onPedalMove(event: Event) {
-    if (!pedalActive) return;
-    applyPedalLimit(event);
-  }
-
-  function onPedalUp(event?: Event) {
-    if (!pedalActive) return;
-    pedalActive = false;
-    setThrottle(0);
-    if (DEBUG_PEDAL) {
-      // eslint-disable-next-line no-console
-      console.log("[pedal] up");
-    }
-    if (event instanceof PointerEvent && event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  }
-
-  function onBrakeDown(event: Event) {
-    brakeActive = true;
-    setBrake(100);
-    if (event instanceof PointerEvent && event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-  }
-
-  function onBrakeUp(event?: Event) {
-    if (!brakeActive) return;
-    brakeActive = false;
-    setBrake(0);
-    if (event instanceof PointerEvent && event.currentTarget instanceof HTMLElement) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  }
-
   // Drive Mode feeds keyboard/controller intent through one narrow event
   // boundary. The engine remains the source of truth for throttle ramping,
   // braking, converter slip, shifting, and resulting wheel RPM.
@@ -997,7 +899,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
 
   let rafId = 0;
 
-  throttle?.addEventListener("input", onThrottleInput);
   limiterToggle?.addEventListener("click", onLimiterToggle);
   volumeSlider?.addEventListener("input", onVolumeChange);
   resonanceSlider?.addEventListener("input", onVolumeChange);
@@ -1020,31 +921,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   engineStartButton?.addEventListener("click", onEngineStartToggle);
   reflectMute();
   muteToggle?.addEventListener("click", onMuteToggle);
-  throttlePedal?.addEventListener("pointerdown", onPedalDown);
-  throttlePedal?.addEventListener("pointermove", onPedalMove);
-  throttlePedal?.addEventListener("pointerup", onPedalUp);
-  throttlePedal?.addEventListener("pointerleave", onPedalUp);
-  throttlePedal?.addEventListener("pointercancel", onPedalUp);
-  window.addEventListener("pointerup", onPedalUp);
-  throttlePedal?.addEventListener("mousedown", onPedalDown);
-  throttlePedal?.addEventListener("mousemove", onPedalMove);
-  throttlePedal?.addEventListener("mouseup", onPedalUp);
-  throttlePedal?.addEventListener("mouseleave", onPedalUp);
-  throttlePedal?.addEventListener("touchstart", onPedalDown, { passive: true });
-  throttlePedal?.addEventListener("touchmove", onPedalMove, { passive: true });
-  throttlePedal?.addEventListener("touchend", onPedalUp);
-  throttlePedal?.addEventListener("touchcancel", onPedalUp);
-  brakePedal?.addEventListener("pointerdown", onBrakeDown);
-  brakePedal?.addEventListener("pointerup", onBrakeUp);
-  brakePedal?.addEventListener("pointerleave", onBrakeUp);
-  brakePedal?.addEventListener("pointercancel", onBrakeUp);
-  window.addEventListener("pointerup", onBrakeUp);
-  brakePedal?.addEventListener("mousedown", onBrakeDown);
-  brakePedal?.addEventListener("mouseup", onBrakeUp);
-  brakePedal?.addEventListener("mouseleave", onBrakeUp);
-  brakePedal?.addEventListener("touchstart", onBrakeDown, { passive: true });
-  brakePedal?.addEventListener("touchend", onBrakeUp);
-  brakePedal?.addEventListener("touchcancel", onBrakeUp);
   window.addEventListener("engine:drive-input", onDriveInput);
 
   handleToggleGroup();
@@ -1054,7 +930,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   return () => {
     listeners.abort();
     unsubscribeTuning();
-    throttle?.removeEventListener("input", onThrottleInput);
     limiterToggle?.removeEventListener("click", onLimiterToggle);
     volumeSlider?.removeEventListener("input", onVolumeChange);
     resonanceSlider?.removeEventListener("input", onVolumeChange);
@@ -1076,32 +951,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     singleCylinderToggle?.removeEventListener("click", onSingleCylinderToggle);
     engineStartButton?.removeEventListener("click", onEngineStartToggle);
     muteToggle?.removeEventListener("click", onMuteToggle);
-    window.removeEventListener("pointerup", onPedalUp);
-    throttlePedal?.removeEventListener("pointerdown", onPedalDown);
-    throttlePedal?.removeEventListener("pointermove", onPedalMove);
-    throttlePedal?.removeEventListener("pointerup", onPedalUp);
-    throttlePedal?.removeEventListener("pointerleave", onPedalUp);
-    throttlePedal?.removeEventListener("pointercancel", onPedalUp);
-    window.removeEventListener("pointerup", onPedalUp);
-    throttlePedal?.removeEventListener("mousedown", onPedalDown);
-    throttlePedal?.removeEventListener("mousemove", onPedalMove);
-    throttlePedal?.removeEventListener("mouseup", onPedalUp);
-    throttlePedal?.removeEventListener("mouseleave", onPedalUp);
-    throttlePedal?.removeEventListener("touchstart", onPedalDown);
-    throttlePedal?.removeEventListener("touchmove", onPedalMove);
-    throttlePedal?.removeEventListener("touchend", onPedalUp);
-    throttlePedal?.removeEventListener("touchcancel", onPedalUp);
-    brakePedal?.removeEventListener("pointerdown", onBrakeDown);
-    brakePedal?.removeEventListener("pointerup", onBrakeUp);
-    brakePedal?.removeEventListener("pointerleave", onBrakeUp);
-    brakePedal?.removeEventListener("pointercancel", onBrakeUp);
-    window.removeEventListener("pointerup", onBrakeUp);
-    brakePedal?.removeEventListener("mousedown", onBrakeDown);
-    brakePedal?.removeEventListener("mouseup", onBrakeUp);
-    brakePedal?.removeEventListener("mouseleave", onBrakeUp);
-    brakePedal?.removeEventListener("touchstart", onBrakeDown);
-    brakePedal?.removeEventListener("touchend", onBrakeUp);
-    brakePedal?.removeEventListener("touchcancel", onBrakeUp);
     window.removeEventListener("engine:drive-input", onDriveInput);
     sliderValueCleanups.forEach((cleanup) => cleanup());
     cancelAnimationFrame(rafId);

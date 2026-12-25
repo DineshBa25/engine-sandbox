@@ -350,7 +350,6 @@ summary .sim-icon { color: var(--sim-dim); }
 }
 
 .dashboard-drawers .controls-primary .pedal-limit {
-  top: 7px;
   right: 7px;
   left: 7px;
 }
@@ -612,12 +611,17 @@ summary .sim-icon { color: var(--sim-dim); }
   color: var(--text-secondary);
 }
 
-.throttle-input {
+.panel-pedal {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.panel-pedal:focus-visible {
+  outline: 2px solid var(--sim-hot);
+  outline-offset: 2px;
 }
 
 .pedal {
@@ -676,11 +680,9 @@ summary .sim-icon { color: var(--sim-dim); }
   position: absolute;
   left: 9px;
   right: 9px;
-  top: 9px;
-  height: 2px;
+  height: 3px;
   border-radius: 999px;
-  background: var(--accent);
-  opacity: 0.8;
+  background: var(--sim-hot);
   box-shadow: 0 0 6px rgba(225, 6, 0, 0.45);
   pointer-events: none;
 }

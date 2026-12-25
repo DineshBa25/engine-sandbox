@@ -213,3 +213,9 @@ Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` t
 `city/harbor/model.ts` creates a single unit box on demand. For positive dimensions, each painted box and span takes its own scaled positions and normals. It shares the immutable face index until `joinIndices` writes a combined index and releases each temporary reference. The template supplies the same rounding, face order and normals as Three.js at these dimensions. Degenerate and reversed dimensions use the original constructor. The existing path for caller-owned geometry keeps its own copies.
 
 `scripts/bench-city-geometry.ts` records process CPU time alongside elapsed time and peak resident memory. Its seeded comparison hashes positions, normals and colors in expanded triangle order. The painted geometry test also compares the actual indices, including rotated parts and subsequent independent placements.
+
+## Progressive pedals in the engineering panel
+
+The vehicle simulator creates one street session for the current vehicle and finish. `EngineeringPedals` uses `AxisSlider` and the same road pad as `DriveActions`. The engineering panel listens for pressure changes in the studio and passes them to the engine input event. In Drive the usual input mixer combines pad values with braking, focus and keyboard commands. Closing the controls releases the gesture. A new pad generation discards a held pointer after interruption. The two pressure markers and keyboard sliders are mounted only while the panel is open. The pedal faces and numerical readouts remain available to the engine’s instrument updates.
+
+`python scripts/check-panel-pedals.py --port 4173 --capture .cache/panel-views` exercises the visible studio controls. Use `--drive` to check the same controls on the road. Use `--baseline` on the previous build to reproduce full braking and cancellation by an unrelated release.

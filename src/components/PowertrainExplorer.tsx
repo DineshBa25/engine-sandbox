@@ -5,7 +5,7 @@ import { StreetControls } from "../city/StreetControls";
 import { DriveActions } from "./DriveActions";
 import { Shifter } from "./Shifter";
 import { gearLabel, sticks } from "./powertrain/manual";
-import { streetSession } from "../city/walk";
+import type { StreetSession } from "../city/walk";
 import { busParking } from "../city/bus/line";
 import { cycleParking } from "../city/cycling/dispatch";
 import { destinations, type Point } from "../city/plan";
@@ -55,16 +55,16 @@ function SuspensionReadings({trail}:{trail:NonNullable<VehicleReadout["trail"]>}
   </>;
 }
 
-export default function PowertrainExplorer({ model, paint, driving, setDriving, choose, resetView, controlsHidden }: {
+export default function PowertrainExplorer({ street, model, paint, driving, setDriving, choose, resetView, controlsHidden }: {
   controlsHidden:boolean;
   resetView: MutableRefObject<(() => void) | null>;
   choose: (model:VehicleModel,paint?:string) => void;
+  street: StreetSession;
   model: VehicleModel; paint:string; driving: boolean; setDriving: (on: boolean) => void;
 }) {
   const vehicle = vehicles[model];
   const testDrive=isTestDrive(model);
   const variable=model==="integra" || ("gears" in vehicle && !vehicle.gears.length);
-  const [street] = useState(streetSession);
   useEffect(() => {
     if (controlsHidden) street.drivePad.clear();
   },[controlsHidden,street]);

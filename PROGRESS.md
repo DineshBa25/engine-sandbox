@@ -278,6 +278,12 @@ Port Alder now builds painted blocks and spans from one box template. Six seeded
 
 The production build, 419 automated tests and two Skyhawk city visits passed. Twelve rendered views cover a drive, a return to the studio and re-entry. Browser checks exercised forward and reverse driving, brakes, maps, settings, cameras, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min followed by shutdown. There were no HTTP errors.
 
+## Progressive pedals in the engineering panel
+
+The engineering panel now gives proportional brake and throttle control in the studio and Drive. An unrelated release leaves the active pedal alone. The visible controls accept keyboard input, release on interruption and share the main pad’s brake priority.
+
+The production build, 419 automated tests and six rendered studio sizes passed. The browser exercised two fingers, drag, keyboard input, panel closure, cancellation and simulated focus loss. Gameplay included reversing, braking, settings, routes, camera changes, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min with shutdown. There were no HTTP errors.
+
 ## Next
 
-Repair the engineering panel’s brake, which currently applies full force at any pressure, and stop unrelated pointer releases from cancelling a held pedal. Publication of the development branch still requires GitHub write access.
+Keep the wheel, pedals, signals and transmission available when the driver hides the vehicle toolbar. Check the Show tools button against the map in landscape. Publication of the development branch still requires GitHub write access.
