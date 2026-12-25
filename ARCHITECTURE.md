@@ -52,7 +52,9 @@ The Skyhawk passes a stable pause callback into `CityMap`. Opening the chart pau
 
 ## Tests
 
-`scripts/test.mjs` bundles each `tests/*.test.ts` separately with esbuild, preserving the repository working directory for model fixtures. Node runs at most two suites at once to bound city memory use. Generated suites live outside `node_modules` so Node 24 can discover them. Use `npm test -- --test-name-pattern="…"` for focused regressions.
+`scripts/test.mjs` builds separate ES module entry points for the TypeScript tests and shares their common code on disk. Node loads installed packages directly. Each run creates a unique temporary directory inside `.cache` and removes it on exit, including after a failed suite. This location keeps Node 24 test discovery outside `node_modules`. The compiler stops before Node runs up to two isolated suites at a time. Run `npm test -- --test-name-pattern="…"` for a focused check.
+
+The traffic test still uses real BroadcastChannel messages. It separates the asynchronous delivery wait from the vehicle clocks, checking both sides of the 50 ms send interval and 3,000 ms occupant expiry.
 
 ## Touch input
 

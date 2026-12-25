@@ -5,6 +5,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P0 · Reliable entry and input
 
 - [x] Restore Linux clean install, test discovery and production build.
+- [x] Share common test code on disk, isolate simultaneous test runs and verify exact timing for traffic messages.
 - [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
 - [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
 - [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.

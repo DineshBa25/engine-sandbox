@@ -476,6 +476,12 @@ Hide UI with Keep flight controls visible no longer replaces the compact control
 
 Touch playback covered startup, camera and settings changes, routes, reverse, braking, a Skyhawk climb to 38 ft at 75 kt and a switch to the jet for a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Smaller regression builds and deterministic traffic timing
+
+The original and updated runners passed the same 451 cases. One run missed the initial aircraft announcement in the old 1.2 s polling window, then passed in isolation. The revised test keeps message delivery asynchronous, uses a bounded number of event loop turns and advances the vehicle clocks explicitly. Three focused checks and the full 451 tests passed. A separate concurrent check confirmed that test filtering, failure codes, original TypeScript line numbers and temporary file cleanup all work.
+
+The new README covers local startup and both city flyovers. All six local links returned the expected site entries. A clean install using the project cache and a production build passed. Three builds put the same shared stylesheet links in different orders. Chromium produced identical results in all 260 compact layout and adjustment cases. The packaged site uses the order tested through the complete flight and driving journeys.
+
 ## Next
 
-Reduce temporary disk and compiler memory during repeat verification while preserving suite isolation. Publication of the development branch still requires GitHub write access.
+Profile the first visit to Port Alder in each simulator. Look for opportunities to keep the loading screen responsive while the city is built. Publication of the development branch still requires GitHub write access.

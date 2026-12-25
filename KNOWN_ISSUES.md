@@ -61,3 +61,4 @@
 - The compact Skyhawk approach prompts assume a landing on Runway 36. They show when to flare and brake. Wind, off-axis approaches and go-arounds still require pilot judgment.
 - Skyhawk landing practice uses the normal flight model. It gives height cues and leaves alignment, throttle, flare and braking to the pilot. The reference run used clear weather and default control response. Check wet-runway stopping distances and phone tilt during the flare. Below 560 × 352 CSS pixels, scroll past the chart to reach Runway 36 final.
 - Physical phones, motion sensors, hardware gamepads, haptics, sustained frame rates and long-session memory are unverified. Browser emulation cannot establish those results.
+- Vite can vary the order of shared stylesheet links on the aircraft pages. All three builds produced identical measurements for the 260 compact flight layouts. Recheck when adding selectors shared between camera controls and instruments.

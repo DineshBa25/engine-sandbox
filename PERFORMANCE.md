@@ -545,3 +545,7 @@ Built JS was 2,888,971 B (+30), CSS 165,167 B (unchanged) and individual gzip le
 At 400 × 320 with enlarged controls and the yoke on the opposite side, hiding tools previously reduced the jet canvas to 400 × 206 and the Skyhawk to 400 × 191. Both now retain 400 × 320. The area clear of UI rectangles changed from 47.6% to 72.6% for the jet and 56.1% to 71.0% for the Skyhawk. The control strip can stay mounted. Opening flaps and trim still leaves the center of the horizon free of controls.
 
 Built JS was 2,889,187 B (+216), CSS 165,179 B (+12) and individual gzip level 6 totals 1,106,201 B (+51).
+
+## Smaller regression builds and deterministic traffic timing · 2026-12-25
+
+Across the same 67 TypeScript suites, generated tests and source maps fell from 234,976,179 B to 9,993,222 B (95.7% less). The shared chunks bring the file count from 134 to 382 during a run. The temporary directory was absent after both a passing and a failing run. This is a test build measurement. Shipped JavaScript, CSS, models and other assets matched the flight controls build byte for byte.

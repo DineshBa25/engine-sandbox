@@ -1,0 +1,49 @@
+# Engine Sandbox
+
+Drive through Port Alder, fly a Cessna 172S Skyhawk or take the Alder Air 738 over the same city. Use **Aircraft** to choose either plane. From a studio you enter the hangar. From an active city session you start in flight.
+
+## Run the simulator
+
+For a built copy, unzip the site and open a terminal in the folder containing `index.html`. Serve it over local HTTP so the browser can load the modules and models.
+
+```sh
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+For a source checkout, use Node.js and npm from the project root. The test runner has been exercised on Node 24.
+
+```sh
+npm ci
+npm test
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For development, `npm run dev` prints its own address.
+
+| Start here | What opens |
+| --- | --- |
+| [Drive](http://127.0.0.1:4173/?city) | Port Alder in Road view |
+| [Skyhawk](http://127.0.0.1:4173/aircraft.html) | Hangar with Runway and Take off actions |
+| [Alder Air 738](http://127.0.0.1:4173/jet.html) | Hangar with Fly manually and Board flight actions |
+| [Skyhawk flyover](http://127.0.0.1:4173/aircraft.html?city) · [738 flyover](http://127.0.0.1:4173/jet.html?city) | Chase camera above the city |
+
+## On a small screen
+
+- **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.
+- Tap the airspeed and heading strip during manual flight to adjust flaps and trim. You can keep steering while you adjust.
+- Use **Flight menu** in the upper left to open **Controls** or **Full panel**. Tap **Flight view** in the expanded header to return. Both aircraft remember the panel choice.
+- To fly with fewer buttons, enable **Keep flight controls visible** in settings, then choose **Hide UI**. The eye restores your tools. With this option off, Hide UI also hides the touch controls.
+- In Road view, **Vehicle tools** opens the engineering controls. To switch modes from the city map, scroll down to **Choose aircraft**. The car brakes while the map stays open.
+
+## Verification
+
+With the built site running on port 4173, these checks use Python, Playwright and a locally installed Chromium executable.
+
+```sh
+python scripts/check-driving.py --port 4173
+python scripts/check-flight-journey.py --port 4173
+python scripts/check-flight-view.py --port 4173 --focus --adjust
+```
+
+[Progress](PROGRESS.md) · [Roadmap](ROADMAP.md) · [Known issues](KNOWN_ISSUES.md) · [Architecture](ARCHITECTURE.md) · [Performance](PERFORMANCE.md)

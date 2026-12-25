@@ -112,7 +112,7 @@ test("getting out in the driving tab moves the occupant onto the sidewalk and op
   car.dispose();
 });
 
-test("live road data travels only to active aircraft, expires and rejects unknown or damaged models",async()=>{
+test("live road data travels only to active aircraft, expires and rejects unknown or damaged models",async t=>{
   const {sample}=drive();
   const s=sample();
   for(const bad of [{kind:"constructor"},{paint:"zzz"},{spin:[1,2,3]},{steer:NaN},{seated:false,walker:{}},
@@ -120,10 +120,14 @@ test("live road data travels only to active aircraft, expires and rejects unknow
     assert.ok(!validRoad({...s,...bad} as typeof s));
   }
   const {connect,lastSeen}=await import("../src/city/traffic");
+  // Keep real BroadcastChannel delivery. Only the simulated vehicle clocks
+  // advance so a busy test worker cannot age a live packet during delivery.
+  let now=10000;
+  t.mock.method(performance,"now",()=>now);
+  t.mock.method(Date,"now",()=>now);
   const plane=connect("plane"),car=connect("truck");
   async function until(ready:()=>boolean) {
-    const start=performance.now();
-    while(!ready() && performance.now()-start<1200) await wait(10);
+    for(let i=0;i<120 && !ready();i++) await wait(10);
     assert.ok(ready(),"peer did not receive the live packet");
   }
   let sent=0;
@@ -136,7 +140,10 @@ test("live road data travels only to active aircraft, expires and rejects unknow
     assert.equal(sent,0);
     plane.publish(home.plane,snapshot);
     await until(()=>lastSeen.plane>0);
-    await wait(51);
+    now+=49;
+    send();
+    assert.equal(sent,0);
+    now+=1;
     send();
     await until(()=>!!plane.road);
     assert.equal(sent,1);
@@ -144,8 +151,12 @@ test("live road data travels only to active aircraft, expires and rejects unknow
     const frame=plane.takeFrame();
     assert.deepEqual(frame?.surface,surface);
     assert.deepEqual(frame?.cue,cue);
-    lastSeen.truck-=3100;
+    now+=2999;
+    assert.deepEqual(plane.road,s);
+    now+=1;
     assert.equal(plane.road,undefined);
+    send();
+    assert.equal(sent,1);
   } finally {
     plane.dispose();
     car.dispose();
