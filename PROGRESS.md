@@ -20,6 +20,10 @@ The production build and 320 tests passed. In Chromium touch emulation, simultan
 
 Replaced per-part temporary matrix and color objects with packed buffers. Regression tests compare full and partial blocks, transforms, colors, bounding volumes and sparse updates. Three matched benchmark pairs preserved every output matrix and RGB value. Median peak process memory fell by 211 MB and median construction time fell by 1.99 seconds. PERFORMANCE.md records the fixture and limits.
 
+## Vehicle audio
+
+Moved the synthesizer out of the drivetrain and deferred Web Audio creation until the driver interacts. The production build and all 324 tests passed with the packed city and audio changes. Rechecked 41% throttle, 83% braking, 50% reverse throttle and a complete stop in the Chromium input run. The six audio startup warnings from the previous road run disappeared. Added tests for missing and blocked audio, deferred initialization, and disposal on vehicle swap.
+
 ## Current work
 
-Verify the vehicle audio lifecycle and recover from graphics startup failure. See KNOWN_ISSUES.md for hardware checks.
+Recover from graphics startup failure or a lost WebGL context. See KNOWN_ISSUES.md for hardware checks.

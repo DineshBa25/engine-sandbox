@@ -27,3 +27,7 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 ## Static city scenery
 
 `city/scenery.ts` assigns scenery parts to spatial tiles by shape and detail range. `city/instanceBatch.ts` stores matrix and linear RGB data in blocks of 256 instances until the final count is known. Each tile produces an exact-sized Three.js instanced mesh. Doors and other movable fixtures retain sparse matrix updates at their original indices and the same bounds margin. The temporary blocks and shared color cache are released after finalization. Run `npm run bench:scenery` to compare construction time, memory and buffer contents.
+
+## Vehicle sound
+
+`engineAudio.ts` creates its Web Audio graph on demand, separately from the drivetrain. The engine can publish telemetry before a browser audio device is available. A vehicle swap releases the old graph. A missing or rejected audio context leaves the controls and physics usable.
