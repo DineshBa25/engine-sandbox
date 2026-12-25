@@ -357,3 +357,9 @@ The compact instrument strip acts as a toggle during manual flight. `FlightAdjus
 `SimulatorNav` reports opening the modal and listens for the native close event, which also covers Escape and the system back action. The flight hook treats the selector as a cover over the simulation. It leaves the manual pause flag alone. The road input pad has a separate hold reason for the selector. This clears the current gesture, including a latched throttle, and cannot release a settings or panel hold.
 
 `python scripts/check-picker.py --port 4173 --capture .cache/picker-views` exercises both choices and their hit targets at eight sizes in three simulators. `check-driving.py` opens the selector while accelerating in reverse. `check-flight-journey.py` opens it during a climb, a manually paused jet session and a guided approach.
+
+## Land and park the Skyhawk from the compact view
+
+The shared `groundCue` checks throttle, indicated speed and the last landing time to distinguish taxi, rollout and takeoff. It withholds rotation advice below 75% power. The Skyhawk practice approach uses the existing power control area to prompt the pilot at 10 feet and after contact. The compact status line reports the touchdown rate, parking brake and shutdown.
+
+`python scripts/check-landing.py --port 4173 --compact --capture .cache/rollout-photos` flies a manual approach, checks the instruments, moves the throttle to idle and flares. It then brakes, parks and shuts down without opening Full panel. The driver skips rasterization between photos while running the simulator and input code.

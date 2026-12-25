@@ -493,3 +493,7 @@ Built JS was 2,884,890 B (+1,075), CSS 163,798 B (+1,034) and individual gzip le
 The active flight uses its existing covered-scene render limit while the selector is open. Browser probes saw no change to flight readings through nine controlled frames during the climb and approach. With reverse selected, the selector produced zero speed, zero throttle and 100% brake demand. Closing it with Escape released the brake without restoring the previous throttle.
 
 Built JS was 2,885,266 B (+376), CSS 163,798 B (unchanged) and individual gzip level 6 totals 1,104,524 B (+159).
+
+## Land and park the Skyhawk from the compact view · 2026-12-25
+
+Landing cues reuse the existing instrument updates and controls. Built JS was 2,885,880 B (+614), CSS 163,798 B (unchanged) and individual gzip level 6 totals 1,104,755 B (+231). The 400 × 320 touch run started at 65 kt and 127 ft. The flare image shows 64 kt at 10 ft. The model measured 151 ft/min on contact.

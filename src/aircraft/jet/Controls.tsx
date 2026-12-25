@@ -9,6 +9,7 @@ import { FlightStick, FlightPedals, type useFlightControls } from "../../control
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {feet,degrees} from "../flight";
+import {groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
@@ -106,8 +107,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:
   const prompt=enginePrompt(s);
   const info=s.failed || (s.stalled ? "Stall":s.warning ? "High angle of attack":s.overspeed ? "Overspeed":
     s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
-    prompt ? prompt.text:s.brake ? "Release Park":s.height===0 && s.ias>=vRotate ? pull:
-    s.height===0 ? "Rotate at "+vRotate+" kt":"Hand flying");
+    prompt ? prompt.text:s.brake ? "Release Park":s.height===0 && s.ias>=vRotate && s.throttle>=.75 ? pull:
+    s.height===0 ? groundCue(s,s.throttle,vRotate):"Hand flying");
   const measures=[
     ["IAS",Math.round(s.ias),"kt"],["Height",Math.round(s.height*feet),"ft"],
     ["V/S",Math.round(s.climb*196.85),"fpm"],["HDG",String((Math.round(s.heading*degrees)%360+360)%360).padStart(3,"0"),"°"],
@@ -181,7 +182,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
       prompt && s.brake ? <button disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button> :
       s.height>0 ? <button aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button> :
       s.ias<3 ? <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</button> :
-      <span>{s.ias>=vRotate ? "Rotate" : "Rotate "+vRotate+" kt"}</span>}
+      <span>{groundCue(s,s.throttle,vRotate)}</span>}
     <Power sim={sim} fine={controls.options.fineLevers}/>
   </HudInputs>;
 }

@@ -422,6 +422,12 @@ The aircraft selector pauses both flights and brakes the active car. Its heading
 
 Touch Chromium playback covered reverse, braking, routes, camera and control changes, a Skyhawk climb to 38 ft at 75 kt, an aircraft switch, a guided jet landing at 174 ft/min and shutdown. The climb and approach held while the selector was open and continued after dismissal. There were no HTTP errors.
 
+## Land and park the Skyhawk from the compact view
+
+The Skyhawk now guides the pilot through the flare and braking using the power control area. Both aircraft withhold the rotation prompt during a low-power rollout. The production build, 449 tests and 13 rendered views passed. The touch run landed at 151 ft/min, stopped, parked, shut down, retried the approach and returned to the hangar.
+
+Touch Chromium playback also covered reversing, braking, road routes, camera changes, settings, a Skyhawk climb to 38 ft at 75 kt, an aircraft switch and a guided jet landing at 174 ft/min followed by shutdown. There were no HTTP errors.
+
 ## Next
 
-Verify short final, flare, braking, parking and shutdown without leaving compact flight view. Publication of the development branch still requires GitHub write access.
+Make the two choices under Aircraft visually distinct using the simulator’s own models. Publication of the development branch still requires GitHub write access.

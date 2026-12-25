@@ -10,7 +10,8 @@ import FlightDeck from "./FlightDeck";
 import { EngineTools, PilotTools } from "./Inspection";
 import { useSimulator } from "./useSimulator";
 import { tailNumber } from "./fuselage";
-import type { Flight, View } from "./flight";
+import { feet, type Flight, type View } from "./flight";
+import { groundCue } from "./groundCue";
 
 const cameras: Record<View, string> = {
   exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit", nose: "Nose",
@@ -25,7 +26,7 @@ function flightWarning(s: Flight) {
 
 function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean) {
   if (!s.height && s.elapsed - s.landingTime < 6) {
-    return (s.touchdown > 360 ? "Hard landing" : "Touchdown") + " · " + Math.round(s.touchdown) + " fpm";
+    return touchdownReport(s);
   }
   if (s.autoClimb) return "Assisted takeoff · Pitch to take control";
   if (s.landingPractice && !s.height) {
@@ -42,10 +43,30 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
   if (s.height && tilt) return pull+" top edge to climb · Tilt to bank";
   if (s.height && keyboard) return "A/D bank · Q/E rudder · ↓/↑ pitch · Shift fine";
   if (s.height) return inverted ? "Push up to climb · Drag sideways to bank" : "Pull down to climb · Drag sideways to bank";
+  if (s.throttle<75 && s.landingTime>=0) return s.ias>20 ? "Rollout · Brake to slow" : "Taxi or stop to park";
   if (s.ias <= 54) return "Full throttle · Rotate at 55 kt";
   if (tilt) return pull+" top edge to lift off";
   if (keyboard) return "Pull back to lift off · ↓";
   return inverted ? "Push up to lift off" : "Pull down to lift off";
+}
+
+function compactCue(s:Flight) {
+  if (s.autoClimb) return "Auto climb";
+  if (s.landingPractice) {
+    if (!s.height) return "Hold brake";
+    return s.height*feet<=10 ? "Idle · Flare" : "Flare at 10 ft";
+  }
+  return s.height ? Math.round(s.rpm)+" RPM" : groundCue(s,s.throttle/100,55);
+}
+
+function touchdownReport(s:Flight) {
+  return (s.touchdown>360 ? "Hard landing" : "Touchdown")+" · "+Math.round(s.touchdown)+" fpm";
+}
+
+function landingResult(s:Flight) {
+  if (s.height || (s.landingTime<0 && !s.landingPractice)) return;
+  if (s.ias<1 && s.brake) return s.ignition ? "Parked · Stop engine in menu" : "Parked · Engine off";
+  if (s.elapsed-s.landingTime<6) return touchdownReport(s);
 }
 
 export default function AircraftPage() {
@@ -97,11 +118,12 @@ export default function AircraftPage() {
             adjustments={!paused && <FlightAdjustments flaps={data.flaps} trim={data.trim} flapLimit={30}
               trimLimits={[-10,10]} moveFlaps={dir=>edit({flaps:data.flaps+10*dir})}
               moveTrim={dir=>edit({trim:data.trim+.25*dir})}/>}
-            warning={warning || (data.landingPractice && !data.height && data.elapsed-data.landingTime<6 ?
-              flightHint(data,controls.options.inverted,keyboard,tiltActive) : undefined)}
+            warning={warning || landingResult(data)}
             nav={nav} cameras={<>{camerasBar}{view==="cockpit" && <PilotTools glance={glance}/>}</>}
             menu={<>
               <FlightSetup controls={controls}/>
+              {data.ignition && data.brake && !data.height && data.ias<1 &&
+                <button disabled={paused} onClick={()=>edit({ignition:false})}>Stop engine</button>}
               {data.landingPractice ? <button onClick={approach}>Retry final</button> :
                 <button onClick={()=>changeMode(true)}>Reset flight</button>}
               <button onClick={()=>changeMode(false)}>Hangar</button>
@@ -115,7 +137,7 @@ export default function AircraftPage() {
                 {!data.fuel ? "Empty tank" : data.mixture<=5 ? "Mixture low" : "Start engine"}</button> :
                 !data.height && data.ias<3 ? <button aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
                   {data.brake ? "Release park" : "Park"}</button> :
-                <span>{data.autoClimb ? "Auto climb" : !data.height ? "Rotate 55 kt" : Math.round(data.rpm)+" RPM"}</span>}
+                <span>{compactCue(data)}</span>}
               <PowerSlider name="Throttle" value={Math.round(data.throttle)} change={throttle=>edit({throttle})}
                 fine={controls.options.fineLevers}/>
             </HudInputs>}
