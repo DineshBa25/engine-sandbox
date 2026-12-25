@@ -1,3 +1,4 @@
+import { CityOpening } from "./CityOpening";
 import "./PowertrainExplorer.css";
 import { isPanelView, panelViews } from "./powertrain/integra/inspection";
 import { CityMap } from "../city/CityMap";
@@ -231,6 +232,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   return (
     <section className={`powertrain-viewport ${driving ? "drive-mode" : "explore-mode"}${driverView ? " driver-view":""}`}>
       <div className="vehicle-scene sim-stage">
+        <CityOpening backTo="studio" leave={()=>{if(driving)toggleMode();}}/>
         <div className="converter-stage" ref={mountRef} role="img"
           aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive inline-four drivetrain`} />
         <div className="converter-stage-labels" ref={labelsLayerRef} aria-hidden="true" />

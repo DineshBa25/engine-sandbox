@@ -26,30 +26,66 @@ dialog.graphics-recovery {
   cursor:pointer;
 }
 
-.sim-stage .city-loading {
-  position:absolute;
-  z-index:30;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
+/* The skyline is requested only on first entry. Keep the image edge to
+   edge while holding the action and text clear of system gesture areas. */
+dialog.city-opening[open] {
+  --gutter:clamp(18px,4.6vmin,58px);
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  box-sizing:border-box;
+  margin:0;
+  border:0;
+  border-radius:0;
+  padding:calc(var(--safe-top) + var(--gutter)) calc(var(--safe-right) + var(--gutter))
+          calc(var(--safe-bottom) + var(--gutter)) calc(var(--safe-left) + var(--gutter));
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  color:var(--sim-ink);
+  background:linear-gradient(0deg,#060d19f5,#060d19a3 20%,transparent 55%),
+             #19283c url("./port-alder.webp") 44% 44% / cover no-repeat;
+}
+.city-opening::backdrop { background:#0b1321; }
+.city-opening button {
+  margin:0 0 auto;
+  padding:0 16px;
+  display:flex;
+  gap:9px;
+  align-items:center;
+  min-height:44px;
+  flex:none;
+  color:var(--sim-ink);
+  border:1px solid #ffffff4d;
+  border-radius:12px;
+  background:#0b121deb;
+  font:700 14px var(--sim-font);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.city-opening button:hover { background:#263246; }
+.city-opening h1 {
+  margin:0 0 10px;
+  color:white;
+  font:800 clamp(34px,7vmin,76px)/1.08 var(--sim-font);
+  letter-spacing:-.05em;
+  text-shadow:0 2px 12px #06111f70;
+}
+.city-loading {
   display:flex;
   align-items:center;
-  gap:11px;
-  padding:13px 18px;
-  border:1px solid #ffffff40;
-  border-radius:14px;
+  gap:10px;
+  font:550 clamp(13px,2.2vmin,17px)/1.4 var(--sim-mono);
   color:var(--sim-ink);
-  background:var(--sim-panel);
-  box-shadow:0 4px 24px #0006;
-  font:650 14px var(--sim-font);
-  white-space:nowrap;
-  pointer-events:none;
 }
 .city-loading::before {
   content:"";
   box-sizing:border-box;
-  width:18px;
-  height:18px;
+  width:1.12em;
+  height:1.12em;
   border:2px solid #ffffff42;
   border-top-color:var(--sim-hot);
   border-right-color:var(--sim-hot);
@@ -59,19 +95,3 @@ dialog.graphics-recovery {
   .city-loading::before { animation:city-turn .9s linear infinite; }
 }
 @keyframes city-turn { to { transform:rotate(360deg); } }
-@media (max-height:540px) {
-  .sim-stage .city-loading { padding:6px 12px; gap:8px; font-size:12px; }
-  .city-loading::before { width:15px; height:15px; }
-  .vehicle-scene .city-loading { top:45%; }
-  .viewport .city-loading { top:41%; }
-}
-@media (max-height:580px) and (max-width:499px) {
-  .viewport .city-loading { padding:5px 8px; font-size:11px; gap:6px; }
-  .viewport .city-loading::before { height:12px; width:12px; }
-}
-@media (max-height:580px) and (max-width:399px) {
-  /* On the shortest portrait screens the large yoke starts just 11px below
-     the routes. Show the controls once the first playable frame is ready. */
-  .viewport:has(.city-loading) .hands { visibility:hidden; }
-  .viewport .city-loading { top:calc(50% + 16px); }
-}

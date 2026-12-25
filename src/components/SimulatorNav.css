@@ -226,9 +226,9 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
 /* Compact layouts can explicitly display the radio, instrument panel or
    flight controls. Hiding the UI must take precedence at every breakpoint. */
 #root .clean :is(.sim-header,.sim-console,.dashboard-drawers,.restore-data),
-#root .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure,.city-loading) { display:none; }
+#root .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure,.city-opening) { display:none; }
 #root .flight-focus .sim-header,
-#root .flight-focus .sim-stage > :not(.flight-canvas,.canvas,.flight-hud,.hands,.flight-hint,.failure,.city-loading) { display:none; }
+#root .flight-focus .sim-stage > :not(.flight-canvas,.canvas,.flight-hud,.hands,.flight-hint,.failure,.city-opening) { display:none; }
 #root .flight-focus .hands { bottom:10px; }
 #root .flight-focus .flight-stage .flight-hint {
   top:12px; left:12px; right:auto; max-width:calc(100% - 166px);

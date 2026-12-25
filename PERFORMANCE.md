@@ -563,3 +563,9 @@ In a fresh touch Chromium page per simulator at 390 × 844, the longest callback
 The first draw was still the largest step in Drive and Skyhawk. In the jet it was the first airfield step. The first playable frame counted the same 1,068, 1,048 and 309 submissions respectively. The offline geometry fixture retained its triangle digest, 1,328 geometries, 3,825,015 triangles and 216,447,590 B of unique attribute and index storage. Peak RSS in two single runs was 879 MB before and 900 MB after. This does not establish a memory saving.
 
 Built JS was 2,890,356 B (+1,169), CSS 165,179 B (unchanged), with a summed gzip level 6 size of 1,106,557 B (+356).
+
+## Show Port Alder and a direct exit during construction · 2026-12-25
+
+The sunset preview occupies 97,408 B and decodes at 1280 × 800. Chromium requested it when the first city visit started, with no image request in the studio or hangars before entry. The build measured 2,891,046 B of JS (+690), 165,567 B of CSS (+388) and 1,106,946 B for the sum of individually gzipped JS and CSS at level 6 (+389).
+
+At 400 × 320 the first playable view used the whole screen. A sampled 71.7% was clear of the controls in the jet cockpit with the large swapped yoke, 69.1% in the Skyhawk with the same options, and 67.7% in the automatic road view. The preview itself fills the screen and has one 44 px high action. Both phases passed containment and hit testing at 16 sizes in three simulators, with the default layout and the expanded layout with simulated insets.

@@ -1,3 +1,4 @@
+import { CityOpening } from "../../components/CityOpening";
 import { GraphicsGuard } from "../../components/GraphicsGuard";
 import { FlightSetup, useFlightControls } from "../../controls/FlightPad";
 import {useEffect,useLayoutEffect,useReducer,useRef,useState,useSyncExternalStore} from "react";
@@ -103,6 +104,7 @@ function App(){
   return <main className={controls.shell+(hud ? " flying-hud":"")} data-large={controls.options.large}>
     {!hud && nav}
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
+      <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} paused={sim.paused} pause={()=>sim.toggle("Space")}
         adjustments={manual && <JetAdjustments sim={sim}/>}

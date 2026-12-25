@@ -1,3 +1,4 @@
+import { CityOpening } from "../components/CityOpening";
 import { CityMap } from "../city/CityMap";
 import { destinations } from "../city/plan";
 import { useEffect, useState } from "react";
@@ -112,6 +113,7 @@ export default function AircraftPage() {
       {!hud && nav}
       <main className="flight-workspace">
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
+          <CityOpening backTo="hangar" leave={()=>changeMode(false)}/>
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
           {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
           {hud ? <FlightHud controls={controls} data={data} paused={frozen} pause={togglePause}

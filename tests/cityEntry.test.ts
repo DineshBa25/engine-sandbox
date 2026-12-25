@@ -4,17 +4,18 @@ import {buildNow,createCityEntry} from "../src/city/entry";
 import {watchGraphics} from "../src/components/graphics";
 
 function fixture(build:()=>Generator<string|void,void>) {
-  let busy=false, visible=false, failures=0;
+  let busy=false, visible=false, failures=0, modal=false;
+  const dialog={append:()=>{visible=true;},showModal:()=>{modal=true;},close:()=>{modal=false;}};
   const message={textContent:"",setAttribute(){},remove(){visible=false;}};
   const canvas=Object.assign(new EventTarget(),{
     ownerDocument:{createElement:()=>message},
-    closest:()=>({append:()=>{visible=true;}}),
+    closest:()=>({querySelector:()=>dialog}),
     setAttribute:(key:string,value:string)=>{busy=key==="aria-busy" && value==="true";},
     removeAttribute:()=>{busy=false;},
   });
   const stop=watchGraphics(canvas,target=>target===canvas,()=>{},()=>failures++);
   const entry=createCityEntry(canvas as unknown as HTMLCanvasElement,build);
-  return {...entry,stop,canvas,message,status:()=>({busy,visible,failures})};
+  return {...entry,stop,canvas,message,status:()=>{assert.equal(modal,visible);return {busy,visible,failures};}};
 }
 
 test("the first city frame announces the build and the resident city needs no later delay",()=>{
@@ -65,7 +66,7 @@ test("budgeted work yields between pieces and publishes only the completed city"
   });
   assert.equal(view.prepare(true),false);
   assert.equal(view.prepare(true),false);
-  assert.equal(view.message.textContent,"Port Alder · Downtown");
+  assert.equal(view.message.textContent,"Loading downtown");
   assert.equal(view.prepare(true),false);
   assert.equal(now,12);
   assert.equal(view.prepare(true),false);

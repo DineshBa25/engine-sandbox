@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
 layout = cycles["layout"]
-STAGES = ["Preparing Port Alder"] + ["Port Alder · " + area for area in (
+STAGES = ["Preparing the city"] + ["Loading " + area.lower() for area in (
     "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate",
     "Garages", "Buildings", "Vehicles", "Lighting")]
 # Step actual page callbacks. The native frames used to settle React and the
@@ -73,12 +73,12 @@ def run(browser, args, mode):
         for _ in range(4096):
             _, draws, label, listeners = page.evaluate("citySample()")
             assert label and not draws, label
-            if label.endswith("Estate"):
+            if label == "Loading estate":
                 break
         else:
             raise AssertionError("Never reached estate")
         assert busy.count() == 1 and listeners == widgets + int(mode != "drive"), (mode, widgets, listeners)
-        tap(leave)
+        tap("Back to studio" if mode == "drive" else "Back to hangar")
         _, _, label, remaining = page.evaluate("citySample()")
         assert not label and not busy.count() and remaining == initial, (label, initial, remaining)
         assert downloads == before, downloads
@@ -92,14 +92,14 @@ def run(browser, args, mode):
         if args.verbose:
             print(mode, i, ms, draws, label, flush=True)
         if not label:
-            assert draws > 0 and not busy.count()
+            assert draws > 0 and not busy.count() and not page.locator(".city-opening[open]").count()
             break
-        assert draws == 0 and "Port Alder" in label
+        assert draws == 0
         if not labels or labels[-1] != label:
             labels.append(label)
     else:
         raise AssertionError("City did not open")
-    assert labels == (STAGES[:1] if args.baseline else STAGES), labels
+    assert labels == (["Preparing Port Alder"] if args.baseline else STAGES), labels
     tap(leave)
     page.evaluate("citySample()")
     tap(enter)

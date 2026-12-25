@@ -488,6 +488,12 @@ Drive and both aircraft now let the browser handle input between stages of a fir
 
 The first flight replay mixed an older synthetic timestamp with a later native frame after the long load. After correcting the test clock, touch Chromium covered reverse, braking, settings, cameras, routes, a Skyhawk climb to 38 ft at 75 kt, the switch to the 738, touchdown at 174 ft/min and shutdown. No script, console or HTTP failures remained. No physical phones were tested.
 
+## Show Port Alder and a direct exit during construction
+
+A full-screen view over Crown Center replaces the blank background and inactive controls during the first build. Back to hangar or Back to studio and Escape return to the previous scene. Cancellation at Estate released the temporary listeners in all three modes, each restart finished, and each warm visit drew on the next frame. The production build, 454 tests, 192 phase and layout checks, 57 captures and three forced failures with recovery passed.
+
+Touch Chromium exercised startup, driving, reverse, brakes, settings, route changes, cameras, the Skyhawk climb to 38 ft at 75 kt and the switch to the 738 for a guided landing at 174 ft/min and shutdown. Both cockpits retained a clear horizon while the pilot operated the yoke and rudder together. No HTTP or console errors were reported. These were emulated devices and software WebGL.
+
 ## Next
 
-Replace the empty background and inactive flight or driving tools during preparation with a full-screen view of the city and an obvious way back. Publication of the development branch still requires GitHub write access.
+Measure temporary allocations for painted scenery and reduce object creation while preserving the same geometry, shading and control behavior. Publication of the development branch still requires GitHub write access.

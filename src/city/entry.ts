@@ -13,12 +13,15 @@ export function buildNow<Args extends unknown[], T>(start:(...args:Args)=>Genera
  * succeeds. A step can name the next area or simply offer a place to yield. */
 export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<string|void,void>) {
   let ready=false, failed=false;
+  let dialog:HTMLDialogElement|undefined;
   let message:HTMLElement|undefined;
   let work:ReturnType<typeof build>|undefined;
   function clear() {
     if(!message)return;
     message.remove();
     message=undefined;
+    dialog?.close();
+    dialog=undefined;
     canvas.removeAttribute("aria-busy");
   }
   function cancel() {
@@ -34,16 +37,19 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
       cancel();
       return true;
     }
-    if(!message) {
-      message=canvas.ownerDocument.createElement("div");
-      message.className="city-loading";
-      message.setAttribute("role","status");
-      message.textContent="Preparing Port Alder";
-      canvas.setAttribute("aria-busy","true");
-      canvas.closest(".sim-stage")?.append(message);
-      return false;
-    }
     try {
+      if(!message) {
+        const stage=canvas.closest(".sim-stage");
+        dialog=stage?.querySelector<HTMLDialogElement>("dialog.city-opening")??undefined;
+        message=canvas.ownerDocument.createElement("div");
+        message.className="city-loading";
+        message.setAttribute("role","status");
+        message.textContent="Preparing the city";
+        canvas.setAttribute("aria-busy","true");
+        (dialog??stage)?.append(message);
+        dialog?.showModal();
+        return false;
+      }
       work??=build();
       // A single model may need longer. Check after each completed piece,
       // without introducing a frame of latency for every building or tile.
@@ -57,7 +63,7 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
           return true;
         }
         if(step.value) {
-          message.textContent="Port Alder · "+step.value;
+          message.textContent="Loading "+step.value.toLowerCase();
           return false;
         }
       } while(performance.now()<deadline);

@@ -321,7 +321,7 @@
 }
 
 /* The drawer owns pedal input while the brake hold guards a touch layout. */
-.workspace[data-panel-brake=true] .drive-mode .vehicle-scene > :not(.converter-stage,.converter-stage-labels,.city-loading,.failure),
+.workspace[data-panel-brake=true] .drive-mode .vehicle-scene > :not(.converter-stage,.converter-stage-labels,.city-opening,.failure),
 .workspace[data-panel-brake=true] .drive-mode :is(.sim-console,.restore-data) { display: none; }
 .panel-brake-hint {
   margin: 0;
