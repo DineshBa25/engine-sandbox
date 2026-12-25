@@ -290,6 +290,12 @@ Hiding vehicle tools now leaves the wheel, transmission, pedals and turn signals
 
 The build, 419 automated tests, 29 touch layouts, the desktop mouse check and eight rendered views passed. Driving and flight playback covered braking, reverse, maps, camera changes, settings, a Skyhawk climb to 37 ft at 75 kt and a guided jet landing at 174 ft/min followed by shutdown. There were no HTTP errors.
 
+## Studio inspection with the drawer open
+
+The open engineering panel shares the screen with the live model. On taller phones the camera buttons occupy their own row. Both pedal faces stay inside their housings through full travel.
+
+The build and 419 tests passed. In Chromium the drawer cleared the center of the model in 14 layouts. Eight rendered views and six two-pedal trials passed. The browser reached the advanced time control and restored the instrument strip. Gameplay covered settings, reversing, braking, cameras, routing, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min followed by shutdown. There were no HTTP errors.
+
 ## Next
 
-Give the studio model and the engineering panel separate space on small phones. Keep the pedal faces in their housings at full travel and verify advanced controls after scrolling. Publication of the development branch still requires GitHub write access.
+Keep the car in view above the shifter and signal buttons on short phones. Measure the projected rear bumper and restore the original lens when the controls are hidden. Publication of the development branch still requires GitHub write access.

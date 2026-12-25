@@ -18,6 +18,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 - [x] Preserve the selected vehicle paint when switching to flight and back.
+- [x] Give the live model and open studio controls separate space on small screens. Check full pedal travel, advanced settings and restoring the closed view.
 - [x] Give the engineering panel progressive throttle and brake controls. Preserve pressure when another finger lifts, clear inputs on interruption and keep the main driving brake holds in effect.
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - [x] Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.

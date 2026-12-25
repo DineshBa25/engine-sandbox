@@ -342,6 +342,7 @@ summary .sim-icon { color: var(--sim-dim); }
   width: 64px;
   height: 104px;
   padding: 7px;
+  align-items: flex-start;
 }
 
 .dashboard-drawers .controls-primary .pedal-face {

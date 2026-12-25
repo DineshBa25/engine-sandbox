@@ -225,3 +225,9 @@ The vehicle simulator creates one street session for the current vehicle and fin
 `PowertrainExplorer` keeps `DriveActions` mounted whenever the player is driving and seated, independent of the vehicle toolbar. This preserves the existing pointer captures and road pad state. The keyboard hint follows toolbar visibility. The full Hide UI action still clears input and hides the controls. The studio and on-foot views retain their own actions.
 
 `python scripts/check-road-tools.py --port 4173` checks steering, gas, braking, release and the desktop guide. Add `--capture .cache/road-visibility` for software WebGL frames or use `--baseline` on the previous build to reproduce the dropped gestures.
+
+## Studio inspection with the drawer open
+
+On phones up to 760 CSS pixels wide the open engineering drawer has its own region in the studio. A short or narrow window reserves the bottom portion and leaves 4 px between the regions. Tall phones give the camera row a separate track below the model. In landscape with at least 468 available pixels the drawer sits beside the model. Closing it restores the previous toolbar, shifter and instrument visibility. The existing canvas resize observer fits the current camera. The brake and throttle faces start at the top of their flex containers so vertical travel stays within the case.
+
+`python scripts/check-studio-panel.py --port 4173 --capture .cache/studio-views` measures both regions, exercises the pedals, opens the advanced settings and restores the console. The `--baseline` flag checks the previous overlay.

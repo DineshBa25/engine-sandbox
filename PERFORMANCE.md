@@ -351,3 +351,9 @@ Removing the hidden input ranges and their separate mouse, touch and pointer lis
 Hiding the toolbar previously removed the driving controls and reset steering and throttle at every one of eight reference sizes. Show tools also overlapped the map by 8 vertical CSS pixels at 400 × 320, 568 × 320 and 844 × 390. The revised button cleared the map across 29 touch layouts. Chromium retained the same wheel element while holding 60% gas and reversing the steering direction. Separate passes held 75% brake across both toolbar changes. A mouse-only desktop check also kept the gear selector and signals available.
 
 JS measured 2,862,707 B (−19), CSS 146,803 B (+105) and individual gzip level 6 totals 1,092,917 B (+20).
+
+## Studio inspection with the drawer open · 2026-12-25
+
+With the drawer open, 10 of 14 Chromium layouts obscured the center of the vehicle. All 14 now had zero drawer overlap and a clear center, including six simulated safe areas. At 320 × 480 the visible canvas measured 320 × 192. At 400 × 320 it measured 400 × 98. At 568 × 320 it measured 260 × 276, or 172 × 255 with 44 px side insets and a 21 px bottom inset. Brake and throttle faces previously extended 8.7–8.9 px beyond the housing at full travel. Across six sizes they now finished 5.1–7.3 px inside with 15.1–17.3 px to the readout.
+
+Built JS stayed at 2,862,707 B. CSS measured 148,067 B (+1,264). Individual gzip level 6 totals were 1,093,199 B (+282).
