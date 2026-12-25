@@ -7,7 +7,7 @@ import { createAirfield } from "../src/aircraft/airfield";
 import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
 import { blocks, bridges, destinations, district, harbor, inWater, river, roads } from "../src/city/plan";
 import { scenery } from "../src/city/scenery";
-import { districts } from "../src/city/districts";
+import { buildDistricts, districts } from "../src/city/districts";
 import { streetNetwork } from "../src/city/streets";
 import { waterfront } from "../src/city/waterfront";
 import { taxiStands } from "../src/city/taxi/stands";
@@ -16,17 +16,30 @@ import { bays } from "../src/city/taxi/routes";
 // The geometry builders only need a drawing surface, not a WebGL context.
 const brush = new Proxy({}, { get: () => () => brush });
 Object.assign(globalThis, { Path2D: class {}, document: { createElement: () => ({ getContext: () => brush }) } });
-function generate() {
+function generate(steps?:number[]) {
   const { world } = createAirfield();
   const city = scenery(world);
   streetNetwork(city);
-  districts(city);
+  if(steps) {
+    let last=world.children.length;
+    for(const _ of buildDistricts(city)) {
+      const placed=world.children.slice(last).filter(o=>o.name.startsWith("Lobby / ")).length;
+      if(placed)steps.push(placed);
+      last=world.children.length;
+    }
+  } else districts(city);
   taxiStands(city);
   waterfront(city);
   city.finish();
   return city;
 }
-const city = generate();
+const lobbySteps:number[]=[];
+const city = generate(lobbySteps);
+
+test("downtown construction yields after each newly placed lobby",()=>{
+  assert.ok(lobbySteps.length>1);
+  assert.ok(lobbySteps.every(count=>count===1));
+});
 
 test("cab bays stay clear of parked cars and let passengers step onto dry pavement",()=>{
   for(const r of bays) {

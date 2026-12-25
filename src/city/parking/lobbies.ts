@@ -49,7 +49,7 @@ export function lobbies(city:City) {
   const lifts:ReturnType<typeof streetCar>[]=[];
   const H=lobbyHeight;
   const glass="#243f4b",gold="#ba905d",light="#ffe8ab";
-  function build(cx:number,face:number,side:number,len:number,wid:number,canopy:string,drive?:typeof hotels[number],officeFloor?:number) {
+  function* build(cx:number,face:number,side:number,len:number,wid:number,canopy:string,drive?:typeof hotels[number],officeFloor?:number) {
     const g=entranceAt(cx,face);
     const style=drive?.style??Math.floor(Math.abs(Math.sin(cx*12.26+face)*713))%4;
     const {wood,wall,detail}=styles[style];
@@ -139,7 +139,10 @@ export function lobbies(city:City) {
       box(wood,mid,4.119,12.071,3.571,2.027,1.122);
       box(wood,mid,1.582,12.685,3.571,2.904,.085);
     }
-    if(drive && side<0)suites.push(penthouse(city,drive,len,wid));
+    if(drive && side<0) {
+      suites.push(penthouse(city,drive,len,wid));
+      yield;
+    }
     for(let j=0;j<wid-2;j+=4.8) {
       for(const s of [-1,1]){
         if((!drive || s<0) && !(s<0 && j>8 && j<17.4)) {
@@ -153,9 +156,12 @@ export function lobbies(city:City) {
 
     const key=style+"-"+span+"-"+(g?.name??drive?.name??office);
     let original=templates.get(key);
+    // Building a style for the first time involves substantially more work
+    // than placing the subsequent copies of the same room.
     if(!original) {
       original=lobbyDecor(styles[style],style,span,g,drive,office);
       templates.set(key,original);
+      yield;
     }
     const room=original.clone();
     room.name="Lobby / "+(g?.name??drive?.name??styles[style].name);
@@ -168,7 +174,10 @@ export function lobbies(city:City) {
       city.pavingTops.add(cx+mid+15,Z(wid/2),8.576,wid,.151);
     }
     const back=wid-6;
-    if(!lounges.has(style))lounges.set(style,teaRoom(styles[style],style));
+    if(!lounges.has(style)) {
+      lounges.set(style,teaRoom(styles[style],style));
+      yield;
+    }
     const lounge=lounges.get(style)!.clone();
     lounge.position.z=back;
     room.add(lounge);

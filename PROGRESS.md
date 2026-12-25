@@ -536,6 +536,12 @@ The Skyhawk shrank abruptly when a phone or tablet reached 581 px tall. The fold
 
 The production build, 459 tests, 47 captures and the large flight controls sweep passed. Browser play covered reversing, braking, routes, settings, changing cameras, a Skyhawk climb to 38 ft at 75 kt, the 738 transfer, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. These tests used emulated touch and software rendering.
 
+## Keep city loading interruptible inside downtown blocks and the estate
+
+The city can now check for input sooner while building downtown lobbies, the pool deck, the sky lounge and Lake Alder. In six paired Chromium samples the median longest step fell 26.3%, while median total construction time increased 6.8%. Drive, the Skyhawk and the 738 each canceled at Estate without leaving extra traffic requests or storage listeners, then opened normally and returned on the next visit in one frame.
+
+The production build, 461 tests and the full geometry comparison passed. Touch Chromium covered reverse, braking, camera and settings changes, routes, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. Eight Chase captures with simultaneous yoke and rudder input kept the central horizon clear. No HTTP or console errors were reported. Tests used emulation.
+
 ## Next
 
-Measure which parts of the first visit to Port Alder still delay input. Split the longest work into smaller pieces while keeping the airfield, city and vehicle models intact. Publication of the development branch still requires GitHub write access.
+Reduce total city construction time without losing opportunities to cancel. Profile the first draw separately and measure how long a tap waits during the transition from the loading screen. Publication of the development branch still requires GitHub write access.

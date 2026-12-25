@@ -112,7 +112,7 @@ export function waterMaterial(h:House,lake=false) {
   });
 }
 
-export function lake(h:House) {
+export function* buildLake(h:House) {
   const world=new T.Group();
   world.name="Lake Alder / snow ridge";
   h.root.parent!.add(world);
@@ -120,8 +120,11 @@ export function lake(h:House) {
   basin.position.set(-720,9,1740);
   world.add(basin);
   const foreshore=banks(h);
+  yield;
   const {update:tram,liftCar}=express(h,world);
+  yield;
   const {hull,helm}=launch(h);
+  yield;
   const water=basin.position.y-h.root.position.y;
   function moveBoat(time:number,trip?:Cruise) {
     const {x,z}=trip??berth,yaw=trip?.yaw??0,steer=trip?.steer??0,speed=trip?.speed??0;
@@ -142,7 +145,9 @@ export function lake(h:House) {
   const mountains=new T.Mesh(m.finish(),matte);
   mountains.name="Alder / ice divide";
   world.add(mountains);
+  yield;
   const boats=regatta(world,Array.from({length:9},(_,i)=>new T.Vector2(-864+wild()*181,1575+i*35+wild()*22)));
+  yield;
   const lit=model();
   const nearCabin=moorings(m,lit);
   const windows=new T.MeshBasicMaterial({vertexColors:true});
@@ -153,7 +158,9 @@ export function lake(h:House) {
   h.cut.bind(backdrop.material);
   backdrop.name="Alder / boathouses";
   world.add(backdrop,landingLights);
+  yield;
   const pines=woodland(world,nearCabin);
+  yield;
   const {rocks,texture}=shoreline(world,nearCabin);
   basin.material.uniforms.shore.value=texture;
   basin.material.addEventListener("dispose",()=>texture.dispose());

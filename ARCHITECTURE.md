@@ -467,3 +467,9 @@ Short cutaway views use a native stage picker beside the thrust lever and five a
 In the Skyhawk hangar the Controls button is available up to 960 × 700 CSS px. The existing panel state survives rotation. The folded view keeps digital RPM, throttle, ignition and parking brake. The expanded deck limits the RPM dial to 94 px between 711 and 960 px wide at heights of 581–650 px so the parking brake remains visible with large controls.
 
 `check-hangar.py` measures projected aircraft extremities across the size changes. `check-engine-readings.py` exercises the expanded controls and checks the panel for extra scrolling. `python scripts/check-live-runway.py --port 4173` opens the 738 from a fresh browser context, checks the cockpit and Nose camera with the normal animation clock and WebGL, and switches to the Skyhawk through Aircraft.
+
+## Keep city loading interruptible inside downtown blocks and the estate
+
+`buildDistricts` delegates to the skyline and lobby generators. A new suite, first room template, first tea room and each lobby placement give the city loop a chance to check the frame budget. The Glasshouse generator also delegates pool and garden furniture, the upstairs rooms and the lake to smaller generators. They keep the existing seeded placement order. None of the new steps attaches an incomplete scene to the active renderer.
+
+The district test checks how many lobbies appear between steps. The estate test records when eight named groups first appear in the same fixture used by the interaction tests. `python scripts/bench-city-steps.py --compare /path/to/other/checkout` alternates the order of two checkouts with dependencies installed. It times each generator step in fresh Chromium processes with native 2D canvas drawing. The fixture suppresses downloads and excludes rendering. Use `check-city-progress.py` on a served build for the complete loading sequence, cancellation and warm return.

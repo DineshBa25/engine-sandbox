@@ -123,11 +123,17 @@ function pavilion(h:House) {
   for(let i=0;i<36;i++) m.box("#ac845f",[22.68+i*.175,y+.004,0],.012,.006,21.84);
 }
 
-export function skyLounge(h:House) {
+export function* buildSkyLounge(h:House) {
   stairs(h);
   pavilion(h);
+  yield;
   const shade=roofGarden(h);
-  const shoal=salon(h),rack=billiards(h),record=study(h);
+  yield;
+  const shoal=salon(h);
+  yield;
+  const rack=billiards(h);
+  yield;
+  const record=study(h);
   return {rack,update(time:number){
     shoal(time);
     rack.update(time);

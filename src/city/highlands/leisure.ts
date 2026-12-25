@@ -39,15 +39,17 @@ function parasol({inside:b,solid}:House,z:number) {
   }
 }
 
-export function amenities(h:House) {
+export function* buildAmenities(h:House) {
   const {inside:b,action}=h;
 
   hearthDecor(h);
   const fireplace=hearth(h);
+  yield;
 
   // Spa deck, infinity pool and a slatted pergola.
   const deck=h.outside;
   const terrace=cabana(h);
+  yield;
   deck.box(oak,[30,.013,0],12,.108,30);
   for(let j=0;j<51;j++) b.box(walnut,[24.09+.233*j,.072,0],.012,.006,30);
   for(const x of [25,31]) for(const z of [6,14]) {
@@ -85,6 +87,7 @@ export function amenities(h:House) {
     chaise(h,z);
     if(i===0 || i===2) parasol(h,z+1.185);
     h.pot(33.24,z+.677,.326);
+    yield;
   }
   const spa=whirlpool(h);
   action(33.35,0,1.813,"Infinity pool","Pool lights on","Pool lights off",on=>{

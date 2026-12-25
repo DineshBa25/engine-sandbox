@@ -27,7 +27,7 @@ import {headroom,depth} from "./offices/plan";
 
 const brick = ["#b66a51","#cda278","#925548","#e0cdb2","#d4aa91","#bfb6aa"];
 const tower = ["#52809b","#7498ae","#536477","#aac2cc","#669699","#ede2cd"];
-function skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sign"],roof: ReturnType<typeof rooftops>["build"],lobby:ReturnType<typeof lobbies>["build"]) {
+function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sign"],roof: ReturnType<typeof rooftops>["build"],lobby:ReturnType<typeof lobbies>["build"]) {
   const { x,z,length:l,width:w } = b;
   const { random, choose, part, box, solids, tree } = city;
   const core = Math.max(0,1-Math.hypot(x+1200,z+615)/526);
@@ -77,8 +77,10 @@ function skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sig
       const deck=roof(cx,cz,len,wid,h,top);
       let shop;
       const canopy=choose(["#c45c38","#304652","#316961","#c28d3f"]);
-      if(hall)lobby(cx,face,side,len,wid,canopy,drive,office ? shaft:undefined);
-      else if (shopfront) {
+      if(hall) {
+        yield* lobby(cx,face,side,len,wid,canopy,drive,office ? shaft:undefined);
+        yield;
+      } else if (shopfront) {
         if(cafe) coffeeHouse(city,len,wid);
         else if(library) bookshop(city,len,wid);
         else {
@@ -180,7 +182,7 @@ export function* buildDistricts(city: City) {
         }
       }
     } else if (houses) residential(city,b,driveways);
-    else skyline(city,b,sign,roofs.build,halls.build);
+    else yield* skyline(city,b,sign,roofs.build,halls.build);
     yield;
   }
   // Preserve established curbside model IDs before assigning home parking.

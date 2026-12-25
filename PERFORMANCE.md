@@ -608,3 +608,20 @@ The mixture command reuses the existing ignition button. It adds no new control 
 ## Keep the Skyhawk and parking brake in view after resizing · 2026-12-25
 
 At 581 CSS px tall the clear height between the two Skyhawk hangar toolbars increased from 45 to 269 px at width 320, 58 to 332 px at 710 and 49 to 343 px at 761. The respective projected aircraft heights in Orbit grew from 34 to 93, 46 to 194 and 38 to 206 px. At 960 × 581 the expanded panel previously needed 15 px of scrolling with standard controls and 29 px with large controls. Both now fit without scrolling. JS was unchanged at 2,894,390 B. CSS measured 170,213 B (+756) and the sum of individual gzip level 6 sizes was 1,108,948 B (+115).
+
+## Keep city loading interruptible inside downtown blocks and the estate · 2026-12-25
+
+Two sets of three alternating pairs ran in fresh Chromium processes using real 2D canvases. These measurements exclude display intervals, asset transfers, GPU rendering and the final upload. The generator's longest uninterrupted step was smaller in five of six pairs. The median total work increased by 6.8% and four pairs took longer overall. The extra opportunities to handle cancellation are useful, but a reduction in elapsed load time remains unproven.
+
+| Median over six runs per build | Before | After |
+| --- | ---: | ---: |
+| Longest step downtown | 540.3 ms | 494.9 ms |
+| Longest step on the estate | 857.1 ms | 524.0 ms |
+| Longest step anywhere | 870.5 ms | 642.0 ms |
+| Time in all steps | 10,759.9 ms | 11,496.3 ms |
+| Steps above 200 ms | 6 | 6.5 |
+| Total generator steps | 2,489 | 2,791 |
+
+In separate touch Chromium checks with concurrent jobs and draw submissions counted, the longest callback was 3,747 ms for Drive, 3,226 ms for the Skyhawk and 2,718 ms for the 738. A return to each scene needed one callback at 198, 52 and 46 ms respectively. This includes work outside the construction generator. The first render remains a source of stalls.
+
+The geometry fixture retained 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles, 216,447,590 B of unique buffers and the previous digest of expanded positions, normals and colors. Production JS was 2,894,583 B (+193), CSS 170,213 B (unchanged) and total individual gzip level 6 sizes were 1,109,022 B (+74).

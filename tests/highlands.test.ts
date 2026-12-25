@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import {accessible,center,course,edge,groundAt,lodge,roadWidth,stops,summit,trailStart,walkingHint} from "../src/city/highlands/route";
-import {glasshouse} from "../src/city/highlands/glasshouse";
+import {buildGlasshouse} from "../src/city/highlands/glasshouse";
 import {plots} from "../src/city/highlands/estates/lots";
 import {bay} from "../src/city/highlands/estates/coachHouse";
 import {flightAt,launchPoint,duration,drifting,fleetSize} from "../src/city/highlands/balloons/flight";
@@ -61,7 +61,28 @@ streetNetwork(city);
 districts(city);
 const view=terrain(city),forest=wilderness(city);
 estates(city);
-const house=glasshouse(city);
+// Reuse the gameplay fixture. Record when each group first appears without
+// depending on wall time, machine speed or a particular total step count.
+const sections=["Great room / flame","Infinity edge / rippling water","Cedar spa / steam",
+  "Sky lounge / shoal","Billiards / pendants","Alder / ice divide","Alder / boathouses",
+  "Lake Alder / mountain firs"];
+const builtAt=new Map<string,number>();
+function assembleHouse() {
+  const building=buildGlasshouse(city);
+  for(let i=0;;i++) {
+    const step=building.next();
+    if(step.done)return step.value;
+    for(const name of sections) {
+      if(!builtAt.has(name) && city.world.getObjectByName(name))builtAt.set(name,i);
+    }
+  }
+}
+const house=assembleHouse();
+
+test("estate and lakeside construction can be interrupted between large assemblies",()=>{
+  assert.deepEqual([...builtAt.keys()],sections);
+  assert.equal(new Set(builtAt.values()).size,sections.length);
+});
 const {blocked}=city.solids;
 
 test("the six hillside garages have separate visitor bays connected to the driveway",()=>{
