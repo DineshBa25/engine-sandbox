@@ -393,3 +393,9 @@ Both aircraft links now carry `?city` while the current session is in Port Alder
 `AircraftPicker` owns the aircraft catalog, links, preview images and modal. The navigation header and the vehicle map supply their own triggers. Each opening chooses either normal navigation or a new tab with `noopener`. Closing the chooser restores focus to the original trigger. Escape reaches the topmost dialog first. The map keeps its own brake hold until the map itself closes.
 
 `python scripts/check-map-aircraft.py --port 4173 --capture .cache/map-aircraft-views` checks both choices, actual second-tab jet entry and same-tab Skyhawk entry. `check-driving.py` dismisses the chooser with the accelerator held and checks the brake before closing the map.
+
+## Keep the aircraft above the Chase controls
+
+`aircraftFraming.chase` fits the model between the flight readings and a reserved area for the largest yoke. It measures the safe rectangle on layout changes. The camera uses a fixed projection for each screen size so a pilot can bank, pause or move a thumb without changing zoom. Changing cameras clears the projection offset. The Skyhawk follows a shallower rear angle and uses a separate fixed clearance in metres when computing its chase distance.
+
+`tests/hangarFraming.test.ts` projects airframe landmarks through each camera at three roll and three pitch angles over eight layouts, including the reduced height above a home indicator. It also checks manual zoom through a rotation. `python scripts/check-flight-view.py --port 4173 --city --capture .cache/chase-photos` records both aircraft with simultaneous touch input.

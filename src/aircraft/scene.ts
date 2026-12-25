@@ -12,7 +12,7 @@ import type { Flight, View } from "./flight";
 import { pilotLook } from "./pilotLook";
 import { engineDisplay, type Inspection } from "./engineCycle";
 import { projectLabels } from "./engineLabels";
-import { hangarDistance, hangarTools } from "./hangarFraming";
+import { hangarDistance, chaseDistance, aircraftFraming } from "./hangarFraming";
 
 function studioFloor() {
   const floor = new T.Group();
@@ -86,7 +86,7 @@ export function createScene(mount: HTMLDivElement) {
   renderer.domElement.addEventListener("webglcontextrestored",restore);
   const look = pilotLook(camera, renderer.domElement, invalidate);
   let engineAspect = 1;
-  const framing = hangarTools(camera, mount, invalidate);
+  const framing = aircraftFraming(camera, mount, invalidate);
   const resetCamera = (next: View, state: Flight, mounted = false) => {
     view = next;
     framing.reset();
@@ -122,8 +122,8 @@ export function createScene(mount: HTMLDivElement) {
         }
         break;
       case "chase":
-        pivot.set(-2, 1.54, 0);
-        offset.set(1, state.height > 50 ? 0.49 : 0.17, 0).setLength(fit(18, 12) + 7);
+        pivot.set(-2, 1.1, 0);
+        offset.set(1, state.height > 50 ? 0.28 : 0.17, 0).setLength(chaseDistance(camera.aspect));
         break;
       case "exterior":
         pivot.set(1.57, 1.31, 0);
@@ -146,6 +146,7 @@ export function createScene(mount: HTMLDivElement) {
       const fitAspect = view === "engine" ? engineAspect : view === "exterior" ? 9.7 / 5.8 : 1.8;
       const scale = !inCity && (view === "exterior" || view === "side")
         ? hangarDistance(view,aspect) / hangarDistance(view,camera.aspect)
+        : view==="chase" ? chaseDistance(aspect)/chaseDistance(camera.aspect)
         : Math.min(fitAspect, camera.aspect) / Math.min(fitAspect, aspect);
       camera.position.sub(orbit.target).multiplyScalar(scale).add(orbit.target);
     }
@@ -170,6 +171,7 @@ export function createScene(mount: HTMLDivElement) {
     const still = paused && !covered;
     if (!resolution.frame(still ? undefined : now,covered)) return;
     if (!s.runway && (view==="exterior" || view==="side")) framing.update(view);
+    if (s.runway && view==="chase") framing.chase("skyhawk");
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
     // A manually paused aircraft only needs a new frame when the pilot

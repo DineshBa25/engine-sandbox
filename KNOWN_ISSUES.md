@@ -27,7 +27,7 @@
 - Nose is a fixed camera on the aircraft. It follows bank and pitch, including steep attitudes. Double-tap the scene to recenter after looking around. The cockpit camera remains available for the panel and side views.
 - The chooser uses static pictures of the aircraft, rendered from the simulator. Regenerate them after updating a model or its livery. The model names and engine descriptions remain available while the images load.
 - Switching to the jet from the city starts its standard flyover. It does not transfer the Skyhawk attitude, location or airspeed to the airliner. Select Runway from the flight menu for a parked start. Audio requires a pilot action after loading.
-- The default chase camera can place an aircraft tail behind the throttle and gear controls on a short screen. Check both aircraft in a bank after changing orientation.
+- The Chase fit covers the normal rear angle with the large pads, tested at level and about 30° of bank either way. Steeper turns, extreme pitch, manual orbit and zoom can put a wing or the tail behind a control. Reset view restores the normal angle.
 - On the driving map, opening an aircraft in a second tab leaves the map and its brake hold in place. The flight loads a second 3D scene. Browser background throttling and available memory can affect paired play on phones.
 - Opening the aircraft selector holds the flight or brakes the car. After closing the selector, release and reapply any accelerator key that was held. The previous manual pause remains in effect.
 - Flight view is the default in flight. The menu opens Full panel for the detailed controls. That choice persists between aircraft. Return with the flight icon in the upper left. The expanded layout still limits the view on short phones.

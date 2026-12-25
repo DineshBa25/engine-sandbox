@@ -31,6 +31,27 @@ export function fitHangar(camera: PerspectiveCamera, view: HangarView,
     above = span * (view==="side" ? .24 : .275-.04*Math.min(width/height,1.67));
     below = span * (view==="side" ? .245 : .26);
   }
+  fitVertical(camera,width,height,top,bottom,above,below);
+}
+
+type Airframe = "jet" | "skyhawk";
+
+export function chaseDistance(aspect:number) {
+  return Math.max(18/aspect,12)/(2*Math.tan(27*Math.PI/180))+7;
+}
+
+/** Reserve the projected extent of the tail and wingtips during ordinary
+ * turns and climbs. The envelope is constant at each size, so controls
+ * and attitude changes never drive the zoom during a maneuver. */
+export function fitChase(camera:PerspectiveCamera, airframe:Airframe,
+    width:number, height:number, top:number, bottom:number) {
+  const jet=airframe==="jet";
+  const span=Math.min(height,width/(jet ? 1.59:1.5));
+  fitVertical(camera,width,height,top,bottom,span*(jet ? .33:.26),span*(jet ? .48:.33));
+}
+
+function fitVertical(camera:PerspectiveCamera,width:number,height:number,
+    top:number,bottom:number,above:number,below:number) {
   const gap = 5;
   const scale = Math.max(.25,Math.min(1,(bottom-top-2*gap)/(above+below)));
   const upper = top + gap + above*scale;
@@ -44,7 +65,7 @@ export function fitHangar(camera: PerspectiveCamera, view: HangarView,
     (scale-1)*width/2, (scale-1)*height/2-shift, width, height);
 }
 
-export function hangarTools(camera: PerspectiveCamera, mount: HTMLElement, invalidate: () => void) {
+export function aircraftFraming(camera: PerspectiveCamera, mount: HTMLElement, invalidate: () => void) {
   let changed = true;
   function resize() {
     changed = true;
@@ -53,6 +74,7 @@ export function hangarTools(camera: PerspectiveCamera, mount: HTMLElement, inval
   const tools = new ResizeObserver(resize);
   let headingBar: Element | null = null;
   let cameraBar: Element | null = null;
+  let flightHud: Element | null = null;
   function update(angle: HangarView) {
     if (!changed) return;
     // The engine view unmounts the heading. Bind after React restores it.
@@ -73,11 +95,34 @@ export function hangarTools(camera: PerspectiveCamera, mount: HTMLElement, inval
       cameras.height ? cameras.top-stage.top : stage.height);
     changed = false;
   }
+  function chase(airframe:Airframe) {
+    if (!changed) return;
+    changed=false;
+    // Measure once per layout. The HUD already accounts for device cutouts.
+    // Keep the large pad space even when the controls disappear on pause.
+    const hud=mount.parentElement?.querySelector(".flight-hud");
+    const bar=hud?.querySelector(".hud-bar");
+    if (!hud || !bar) {
+      if (camera.view?.enabled) camera.clearViewOffset();
+      return;
+    }
+    if (flightHud!==hud) {
+      tools.disconnect();
+      flightHud=hud;
+      tools.observe(hud);
+      tools.observe(bar);
+    }
+    const stage=mount.getBoundingClientRect();
+    if (!stage.width || !stage.height) return;
+    const pad=Math.min(178,Math.max(100,Math.min(stage.width,stage.height)*.27));
+    fitChase(camera,airframe,stage.width,stage.height,bar.getBoundingClientRect().bottom-stage.top,
+      hud.getBoundingClientRect().bottom-stage.top-pad);
+  }
   function reset() {
     tools.disconnect();
-    headingBar = cameraBar = null;
+    headingBar = cameraBar = flightHud = null;
     if (camera.view?.enabled) camera.clearViewOffset();
     resize();
   }
-  return { resize, reset, update, dispose: () => tools.disconnect() };
+  return { resize, reset, update, chase, dispose: () => tools.disconnect() };
 }

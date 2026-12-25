@@ -458,6 +458,12 @@ The driving map now offers both aircraft, in this tab or a second one. Opening t
 
 Touch Chromium playback confirmed that dismissing the chooser alone kept the brake applied with the accelerator held. It also covered reverse, routes, cameras, settings, a Skyhawk climb to 37 ft at 75 kt, switching to the jet, a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Keep the aircraft above the Chase controls
+
+The previous 400 × 320 Chase captures showed the tail beneath the controls. The new rear view keeps the wings and tail above the controls on both aircraft and shows more skyline in the Skyhawk. The production build and 451 tests passed, including the bank and rotation checks. Chromium exercised 260 layouts and captured 16 views with the yoke and rudder held together.
+
+Touch playback covered startup, reverse, braking, routes, settings, cameras, a Skyhawk climb to 38 ft at 75 kt, the transfer to the 738, guided landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Keep the wings and tail clear of the controls when banking in Chase on short screens. Publication of the development branch still requires GitHub write access.
+Avoid repeated renders of a stationary aircraft while a map, chooser, guide or settings dialog is open. Publication of the development branch still requires GitHub write access.

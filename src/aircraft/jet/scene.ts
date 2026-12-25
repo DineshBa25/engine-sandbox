@@ -13,7 +13,7 @@ import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
 import {views,type View,type Seat} from "./views";
-import {hangarTools} from "../hangarFraming";
+import {aircraftFraming} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement){
   const renderer=new T.WebGLRenderer({antialias:true});
@@ -35,7 +35,7 @@ export function jetScene(host:HTMLElement){
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement,invalidate);
-  const framing=hangarTools(camera,host,invalidate);
+  const framing=aircraftFraming(camera,host,invalidate);
   const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight();
   key.castShadow=true;
@@ -119,6 +119,7 @@ export function jetScene(host:HTMLElement){
     if(paused && !covered && !dirty && !field?.light.transitioning())return;
     dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
+    if(flying && view==="Chase")framing.chase("jet");
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
     lens.update(s,craft.plane);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);

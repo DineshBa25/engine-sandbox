@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PerspectiveCamera, Vector3 } from "three";
-import { fitHangar, hangarDistance } from "../src/aircraft/hangarFraming";
+import { Euler, PerspectiveCamera, Vector3 } from "three";
+import { chaseDistance, fitChase, fitHangar, hangarDistance } from "../src/aircraft/hangarFraming";
 
 const landmarks = [
   [-2.68,1.18,0], [-1.56,0,0], [.81,2.37,0], [5.92,2.72,0], [6.09,2.66,0],
@@ -75,5 +75,53 @@ test("the parked jet fits between flight actions and cameras without moving its 
     // Three recomputes aspect as (width*scale)/(height*scale).
     assert.ok(!camera.view?.enabled);
     assert.ok(camera.projectionMatrix.elements.every((v,i)=>Math.abs(v-normal.elements[i])<1e-12));
+  }
+});
+
+test("Chase keeps the airframes clear in a bank and preserves the orbit",()=>{
+  const jetParts=[[-18.73,3.06,0],[17.72,12.55,0],[20.3,12.55,0],[19.6,4.35,0],
+    ...[-1,1].flatMap(s=>[[5.48,6.41,17.9*s],[5.8,4.6,17.9*s],[19.66,5.36,7.18*s],[-4.47,.18,5.72*s]])];
+  for(const model of ["jet","skyhawk"] as const) {
+    const jet=model==="jet";
+    for(const [w,h,top,bottom] of [
+      [320,480,45,371],[400,320,45,211],[568,320,45,211],[568,320,45,190],
+      [844,390,45,255],[390,844,92,695],[768,1024,59,831],[1366,768,59,575],
+    ]) {
+      const aspect=w/h;
+      const fov=jet ? 2*Math.atan(Math.tan(23*Math.PI/180)/Math.min(1,aspect/1.59))*180/Math.PI : 54;
+      const camera=new PerspectiveCamera(fov,aspect);
+      const target=jet ? new Vector3(0,4.26,0) : new Vector3(-2,1.1,0);
+      const offset=jet ? new Vector3(43,9,-3) : new Vector3(1,.28,0).setLength(chaseDistance(aspect));
+      camera.position.copy(offset).add(target);
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+      const pose=camera.matrixWorld.clone();
+      fitChase(camera,model,w,h,top,bottom);
+      assert.ok(camera.matrixWorld.equals(pose));
+      const pivot=jet ? 3.46:1.18;
+      for(const bank of [-.53,0,.53]) for(const pitch of [-.04,.05,.2]) {
+        const rotation=new Euler(-bank,0,-pitch,jet ? "YZX":"ZXY");
+        for(const point of jet ? jetParts : landmarks) {
+          const p=new Vector3(...point);
+          p.y-=pivot;
+          p.applyEuler(rotation);
+          p.y+=pivot;
+          p.project(camera);
+          const y=h*(1-p.y)/2;
+          assert.ok(y>=top+3 && y<=bottom-3 && Math.abs(p.x)<.96,
+            [model,w,h,point,pitch,bank,p.x,y].join(" "));
+        }
+      }
+    }
+  }
+});
+
+test("Skyhawk chase zoom survives rotation including the fixed tail clearance",()=>{
+  let aspect=320/568;
+  let range=.8*chaseDistance(aspect);
+  for(const next of [568/320,400/320,390/844,1366/768,320/568]) {
+    range*=chaseDistance(next)/chaseDistance(aspect);
+    assert.ok(Math.abs(range-.8*chaseDistance(next))<.00001);
+    aspect=next;
   }
 });

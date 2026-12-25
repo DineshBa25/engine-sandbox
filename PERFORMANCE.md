@@ -527,3 +527,9 @@ Built JS was 2,887,327 B (+634), CSS 164,964 B (+432) and individual gzip level 
 The map shares the chooser module and existing preview files. The eight viewport tests verified two 44 px minimum map actions inside the scrollable panel. The second-tab test opened the jet with no opener reference and checked that the map in the original tab stayed open. Sustained rendering in two simultaneous sessions still needs testing on phones.
 
 Built JS was 2,888,070 B (+743), CSS 165,167 B (+203) and individual gzip level 6 totals 1,105,903 B (+365).
+
+## Keep the aircraft above the Chase controls · 2026-12-25
+
+Chase shares the hangar projection adjustment and its resize observer. Layout measurement runs when the size or view changes. The 260 Chromium layout cases left the central horizon free of controls. With the larger, swapped pads the minimum clear share was 70.6% in the jet and 68.2% in the Skyhawk. This measures control coverage. The camera change moves the aircraft clear of those controls without reducing their size.
+
+Built JS was 2,888,941 B (+871), CSS 165,167 B (unchanged) and individual gzip level 6 totals 1,106,144 B (+241).
