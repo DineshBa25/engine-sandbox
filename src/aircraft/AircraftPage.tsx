@@ -42,8 +42,10 @@ export default function AircraftPage() {
   const controls = useFlightControls();
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const [clean, setClean] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const paused = controls.editing || mapOpen;
   const { generation, mount, moveYoke, travel, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
-    glance, inspection, inspect, labels } = useSimulator(controls.editing, clean, controls.controller);
+    glance, inspection, inspect, labels } = useSimulator(paused, clean, controls.controller);
   const { runway } = data;
   const { tilt,controller } = controls;
   const tiltActive = useTiltActive(tilt);
@@ -56,7 +58,7 @@ export default function AircraftPage() {
   useEffect(()=>{
     tilt.recenter();
     controller.rearm();
-  },[generation,tilt,controller]);
+  },[generation,tilt,controller,mapOpen]);
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
   return (
@@ -71,7 +73,7 @@ export default function AircraftPage() {
       <main className="flight-workspace">
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
-          {runway && <CityMap vehicle="plane" travel={travel} />}
+          {runway && !clean && <CityMap vehicle="plane" travel={travel} onFlightPause={setMapOpen} />}
           {view !== "engine" && <SceneHeading context={"Hangar  /  " + tailNumber}
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">
@@ -102,8 +104,8 @@ export default function AircraftPage() {
           <CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
             symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>
         </section>
-        <FlightDeck key={`${generation}-${clean}-${controls.editing}`} data={data} edit={edit} options={controls.options}
-          controller={controller} moveYoke={moveYoke} tilt={clean || controls.editing || view==="engine" ? undefined : tilt} />
+        <FlightDeck key={`${generation}-${clean}-${paused}`} locked={mapOpen} data={data} edit={edit} options={controls.options}
+          controller={controller} moveYoke={moveYoke} tilt={clean || paused || view==="engine" ? undefined : tilt} />
       </main>
     </div>
   );

@@ -1,21 +1,15 @@
 import { audioOutput } from "../audioOutput";
 import type { PilotController } from "../controls/pilotController";
 import { graphicsPaused } from "../components/graphics";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cityEntry, positions } from "../city/traffic";
 import { destinations, inWater } from "../city/plan";
 import { tireGrip } from "../city/weather/conditions";
-import { advance, depart, flyover, newFlight, released, type Control, type Flight, type View } from "./flight";
+import { advance, depart, flyover, newFlight, released, type Flight, type View } from "./flight";
 import { createScene } from "./scene";
 import type { Glance } from "./pilotLook";
 import { newInspection, type Inspection } from "./engineCycle";
-
-const bindings: Record<string, Control> = {
-  KeyW: "more", KeyS: "less", KeyA: "left", KeyD: "right",
-  KeyQ: "yawLeft", KeyE: "yawRight",
-  ShiftLeft:"fine",ShiftRight:"fine",KeyX:"brakes",
-  ArrowLeft: "left", ArrowRight: "right", ArrowUp: "down", ArrowDown: "up",
-};
+import { flightKeys } from "./flightKeys";
 
 function engineSound(context:AudioContext) {
   const gain = context.createGain();
@@ -67,15 +61,8 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
   const scene = useRef<ReturnType<typeof createScene>>();
 
   const state = useRef<Flight>(cityEntry ? flyover(260,-555) : newFlight());
-  const held = useRef(new Set<Control>());
+  const [keys] = useState(flightKeys);
   const generation = useRef(0);
-  useEffect(() => {
-    paused.current = editing;
-    if (editing || clean) {
-      held.current.clear();
-      Object.assign(state.current,released);
-    }
-  }, [editing,clean]);
   const [data, setData] = useState({ ...state.current });
   const slow = useRef(false);
   const labels = useRef<HTMLDivElement>(null);
@@ -96,6 +83,11 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     setAudible(false);
     setAudioUnavailable(true);
   }));
+  useLayoutEffect(() => {
+    paused.current = editing;
+    if (editing || clean) keys.reset(state.current);
+    if (editing) sound.current?.quiet();
+  }, [editing,clean,keys,sound]);
   const edit = (patch: Partial<Flight>) => {
     Object.assign(state.current, patch);
     setData({ ...state.current });
@@ -111,7 +103,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     setView(next);
   };
   const changeMode = (runway: boolean, assist = false) => {
-    held.current.clear();
+    keys.reset(state.current);
     generation.current++;
     if (state.current.runway === runway) {
       settings.current = newInspection();
@@ -124,7 +116,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     camera(runway ? view === "cockpit" ? "cockpit" : "chase" : "exterior");
   };
   const travel = (p: typeof destinations[number]) => {
-    held.current.clear();
+    keys.reset(state.current);
     generation.current++;
     const runwayStart = p.name === "Airfield";
     const spawn = runwayStart ? { ...newFlight(), runway:true } :
@@ -149,23 +141,17 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       state.current = flyover(x,z,heading,height);
     }
     display.resetCamera(view, state.current);
-    const controls = held.current;
     const unsubscribe = controller.subscribe(()=>{
       if (controller.read()!=="active") Object.assign(state.current,released);
     });
-    const physical=new Set<string>();
     const onKey = (event: KeyboardEvent) => {
       if (paused.current || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target instanceof HTMLElement && event.target.isContentEditable ||
           event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
           event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
-      const key = bindings[event.code];
-      if (key) {
-        if(key!=="fine") event.preventDefault();
-        physical.add(event.code);
-        controls.add(key);
-      } else if (event.code==="BracketLeft" || event.code==="BracketRight") {
-        event.preventDefault();
+      if (keys.press(event.code,event.repeat)) {
+        if (event.code!=="ShiftLeft" && event.code!=="ShiftRight") event.preventDefault();
+        if (event.code!=="BracketLeft" && event.code!=="BracketRight") return;
         const step=event.shiftKey ? .25:.5;
         const trim=state.current.trim+(event.code==="BracketLeft" ? -step:step);
         edit({trim:Math.max(-10,Math.min(10,trim))});
@@ -177,17 +163,8 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
         edit({ ignition: !state.current.ignition && state.current.mixture > 5 && !!state.current.fuel });
       }
     };
-    const release = (event: KeyboardEvent) => {
-      if(!physical.delete(event.code)) return;
-      const key=bindings[event.code];
-      for(const other of physical) if(bindings[other]===key) return;
-      controls.delete(key);
-    };
-    const clear = () => {
-      physical.clear();
-      controls.clear();
-      edit(released);
-    };
+    const release = (event: KeyboardEvent) => keys.release(event.code);
+    const clear = () => keys.reset(state.current);
     const onLoss = () => {
       clear();
       sound.current?.quiet();
@@ -222,12 +199,12 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       }
       while (dt > 0 && !paused.current) {
         const step = Math.min(dt, 1 / 90);
-        advance(s, controls, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
+        advance(s, keys.held, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
         dt -= step;
       }
-      if (s.runway && (display.obstructed(s) || (!s.height && inWater(s.x,s.z)))) {
+      if (!paused.current && s.runway && (display.obstructed(s) || (!s.height && inWater(s.x,s.z)))) {
         // Recover above the skyline rather than letting a low pass clip through it.
-        held.current.clear();
+        keys.reset(state.current);
         generation.current++;
         Object.assign(s,flyover(260,-555));
         display.resetCamera("chase",s);
@@ -237,7 +214,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       display.draw(s, settings.current, labels.current);
       if (now - lastReadout > 50) {
         lastReadout = now;
-        sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);
+        if (!paused.current) sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);
         setData({ ...s });
       }
       frame = requestAnimationFrame(loop);

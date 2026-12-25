@@ -68,7 +68,7 @@
 }
 .city-map .city-toggle:hover { background: #283747; }
 .city-map .city-toggle em { font: 500 11px "JetBrains Mono",monospace; color: #a6dcdf; }
-.city-map .map-brake { margin-left:10px; color:#ffbf8e; font-size:12px; }
+.city-map .map-hold { margin-left:10px; color:#ffbf8e; font-size:12px; }
 .city-map.expanded .city-toggle { justify-content: space-between; flex-direction: row-reverse; width: 100%; border: 0; font-size: 17px; padding-inline: 4px; }
 .city-map svg.city-chart {
   display: block;
@@ -197,10 +197,21 @@
   .drive-mode .city-map svg.city-chart { max-height:clamp(144px,100dvh - 180px,300px); }
   .drive-mode .city-map .city-filter button { font-size:11px; }
 }
-@media (min-width: 761px) {
-  .flight-stage .city-map svg.city-chart { max-height: 23vh; }
-  .flight-stage .city-map.expanded { width: min(588px, 100% - 48px); display: grid; grid-template-columns: 42% 1fr; gap: 0 14px; }
-  .flight-stage .city-map .city-toggle, .flight-stage .city-key { grid-column: 1/-1; }
-  .flight-stage .city-map svg.city-chart { grid-column: 1; grid-row: 5/8; max-height: 260px; margin: 0; }
-  .flight-stage .city-travel, .flight-stage .city-map a { grid-column: 2; }
+/* During a flight pause the chart may extend over the inactive deck.
+   Keep the map immediately below its close button on short screens. */
+.flight-stage .city-map.expanded {
+  max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));
+}
+.flight-stage .city-map svg.city-chart { max-height:clamp(148px,100dvh - 152px,260px); }
+@media (min-width:560px) {
+  .flight-stage .city-map.expanded {
+    width:min(612px,100% - 40px);
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(246px,1.18fr);
+    gap:0 14px;
+  }
+  .flight-stage .city-map :is(.city-overview,.city-travel) { min-width:0; }
+  .flight-stage .city-map .city-travel { grid-column:2; grid-row:2; }
+  .flight-stage .city-map .city-overview { grid-column:1; grid-row:2; }
+  .flight-stage .city-map a { grid-column:2; }
 }

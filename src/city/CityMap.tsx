@@ -65,8 +65,13 @@ function Marker({ vehicle }: { vehicle: Vehicle }) {
   </g>;
 }
 
-type Props = { vehicle: Vehicle; travel: (p: typeof destinations[number]) => void; street?:StreetSession };
-export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props) {
+type Props = {
+  vehicle: Vehicle;
+  travel: (p: typeof destinations[number]) => void;
+  street?:StreetSession;
+  onFlightPause?:(paused:boolean)=>void;
+};
+export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlightPause }: Props) {
   const [open, setOpen] = useState(false);
   const light = useSyncExternalStore(watchTime,timeOfDay);
   const forecast = useSyncExternalStore(watchWeather,weather);
@@ -94,8 +99,13 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
   const driving = vehicle === "truck";
   const inCar = driving && !street?.pose;
   useLayoutEffect(()=>{
-    if (open && inCar) return street?.drivePad.hold("map");
-  },[open,inCar,street]);
+    if (!open) return;
+    if (inCar) return street?.drivePad.hold("map");
+    if (onFlightPause) {
+      onFlightPause(true);
+      return ()=>onFlightPause(false);
+    }
+  },[open,inCar,street,onFlightPause]);
   const carName = vehicles[selectedModel()].label;
   const current = street?.pose ?? positions[vehicle];
   const highlands = open && (current.z>edge || guide?.points.some(p=>p.z>edge));
@@ -124,7 +134,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
           <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"} />
         </svg>
-        {open ? <span>Port Alder{inCar && <small className="map-brake">Brakes on</small>}</span> : <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
+        {open ? <span>Port Alder
+          {inCar && <small className="map-hold">Brakes on</small>}
+          {onFlightPause && <small className="map-hold">Flight paused</small>}
+        </span> : <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
           "River Walk":district(current.x,current.z)}</em></>}
       </button>
       {open && driving && <>
@@ -152,7 +165,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
         }}>&times;</button>
       </div>}
       {open && <>
-        {(!driving || section==="All") && <>
+        {(!driving || section==="All") && <div className="city-overview">
         <svg viewBox={highlands ? "-6960 -2850 8640 3750":"-1410 -2850 3060 3750"} className="city-chart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Port Alder streets, runway, plane and car">
           {chart}
           {highlands && ridgeMarkers}
@@ -230,7 +243,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
             </svg><span>{name}</span>
           </button>)}
         </div>
-        </>}
+        </div>}
         <div className="city-travel">
           {driving ? <DestinationList section={section} position={current} choose={choose} target={guide?.destination}/>:<>
             <div className="line-title">Alder Heights <small>Ridge Highway</small></div>

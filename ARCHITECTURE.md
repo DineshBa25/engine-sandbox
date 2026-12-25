@@ -38,6 +38,10 @@ Run `npm run bench:city` to compare transform traversal on the same resident cit
 
 `city/CityMap.tsx` shares a street and highlands chart between driving and the Skyhawk. The current location and route determine the displayed region. Keep `.city-chart` out of toolbar icon sizing. In short landscape driving views the filter controls stay in the first column while the chart and destinations scroll alongside them. Run `python scripts/check-map.py --port 4173` for software WebGL screenshots, chart geometry and hit tests at the top and bottom of the directory. The driving check also follows two routes in touch emulation.
 
+The Skyhawk passes a stable pause callback into `CityMap`. Opening the chart pauses the flight model and engine audio, clears captured commands and makes the deck inert. The chart can use the space over the deck. At 560 CSS pixels wide and above, it places destinations beside the map. Closing the map, hiding the interface, switching to the hangar and selecting a destination release the pause. Other tabs and city traffic remain independent.
+
+`aircraft/flightKeys.ts` tracks physical keys separately from their control axes. Releasing one of two equivalent keys keeps its axis active. A pause or reset drops both sets, including any remaining virtual key travel. The deck remounts to discard captured fingers, the controller must pass through neutral and active tilt recenters on return. Run `python scripts/check-flight-map.py --port 4173` for touch interruption, key repeat, gamepad recovery and travel. Add `--capture .cache/sky-map-layout` to check the expanded chart, scroll position and hit targets with software WebGL.
+
 ## Tests
 
 `scripts/test.mjs` bundles each `tests/*.test.ts` separately with esbuild, preserving the repository working directory for model fixtures. Node runs at most two suites at once to bound city memory use. Generated suites live outside `node_modules` so Node 24 can discover them. Use `npm test -- --test-name-pattern="…"` for focused regressions.

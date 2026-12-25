@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import type { PilotController } from "../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import type { Tilt } from "../controls/tilt";
@@ -7,7 +8,7 @@ import { Instruments, Tachometer } from "./Instruments";
 import type { Flight } from "./flight";
 
 type Edit = (values: Partial<Flight>) => void;
-type Props = { controller:PilotController; moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
+type Props = { locked:boolean; controller:PilotController; moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
 
 function Slider({ name, value, set, trim, keys }: {
   name: string; value: number; set: (n: number) => void; trim?: boolean; keys?: string;
@@ -23,11 +24,15 @@ function Slider({ name, value, set, trim, keys }: {
   );
 }
 
-export default function FlightDeck({ data, edit, options, tilt, moveYoke, controller }: Props) {
+export default function FlightDeck({ data, edit, options, tilt, moveYoke, controller, locked }: Props) {
+  const deck = useRef<HTMLElement>(null);
+  useLayoutEffect(()=>{
+    if (deck.current) deck.current.inert = locked;
+  },[locked]);
   const { ignition, brake } = data;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return (
-    <section className="flight-deck sim-console" aria-label="Aircraft controls"
+    <section ref={deck} className="flight-deck sim-console" aria-label="Aircraft controls"
       data-swap={options.swap} data-compact={compact} data-large={options.large && !compact}>
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />

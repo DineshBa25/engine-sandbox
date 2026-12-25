@@ -1,0 +1,39 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import { advance, flyover } from "../src/aircraft/flight";
+import { flightKeys } from "../src/aircraft/flightKeys";
+
+test("opening a chart drops captured flight inputs and repeated keys, preserving the aircraft",()=>{
+  const keys=flightKeys();
+  const s=flyover(260,-555);
+  Object.assign(s,{stickX:.4,stickY:-.4,yawInput:.6,brakeInput:.3});
+  for(const code of ["ArrowLeft","ArrowUp","KeyE","KeyW","KeyX","BracketRight"])
+    assert.ok(keys.press(code,false));
+  advance(s,keys.held,1/60);
+  assert.ok(s.keyRoll && s.keyPitch && s.keyYaw);
+  const saved={...s};
+  keys.reset(s);
+  assert.deepEqual(s,{...saved,stickX:0,stickY:0,yawInput:0,brakeInput:0,keyRoll:0,keyPitch:0,keyYaw:0});
+  assert.equal(keys.held.size,0);
+  for(const code of ["KeyW","KeyX","BracketRight","ArrowLeft"])assert.ok(!keys.press(code,true));
+  advance(s,keys.held,1/60);
+  assert.equal(s.throttle,saved.throttle);
+  assert.ok(keys.press("KeyW",false));
+  advance(s,keys.held,1/60);
+  assert.ok(s.throttle>saved.throttle);
+});
+
+test("the Skyhawk keeps a shared key axis until both keys are up and allows deliberate trim repeat",()=>{
+  const keys=flightKeys();
+  keys.press("KeyA",false);
+  keys.press("ArrowLeft",false);
+  keys.release("KeyA");
+  assert.ok(keys.held.has("left"));
+  keys.release("ArrowLeft");
+  assert.ok(!keys.held.has("left"));
+  assert.ok(keys.press("BracketLeft",false));
+  assert.ok(keys.press("BracketLeft",true));
+  keys.release("BracketLeft");
+  assert.ok(!keys.press("BracketLeft",true));
+  assert.ok(!keys.press("Escape",false));
+});

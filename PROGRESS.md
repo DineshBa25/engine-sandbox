@@ -158,6 +158,14 @@ Input playback covered reverse, stopping for the map, route selection, camera ch
 
 All four pages recovered from a simulated WebGL startup denial and a forced context loss. The single-density Skyhawk captures differed in nine gauge pixels, matching the previous checkpoint pixel for pixel at each stage. At double density the full parked vehicle and Skyhawk screenshots also matched before and after recovery.
 
+## Reading the Skyhawk map
+
+At 320 × 480 the chart previously covered 80% of the flight view. During a ten-frame input check, the plane moved about 49 metres, throttle went from 76% to 100% and the flaps extended to 10° while the map was open. The same check now leaves position, throttle, engine speed and flaps unchanged. The chart shows Flight paused, covers the idle controls when needed and puts destinations beside the map in wider views.
+
+The production build and 390 tests passed. Chromium touch playback checked held rudder and throttle across Escape, new input after release, neutral gamepad recovery, Hide UI, the runway, Harbor Pier and a return to the hangar. The software WebGL checks captured 20 flight map views and 16 road map views. All destination and close-button hit tests passed. Two stylesheet orders produced identical deck, map and settings captures in 30 comparisons.
+
+Separate playback covered reverse, braking, cameras, both road routes, assisted Skyhawk takeoff to 36 ft at 75 kt and manual takeover. The jet landed under guidance at 175 fpm followed by manual engine shutdown. No HTTP errors were recorded. These runs used emulated touch and a simulated controller.
+
 ## Next
 
-Hold the Skyhawk steady during map use and keep the chart visible on short touchscreens. Publication of the development branch still requires GitHub write access in the environment.
+Keep the jet engine switches set in the hangar when choosing Fly manually. Verify starting stopped engines and manual rotation with touch. Publication of the development branch still requires GitHub write access in the environment.

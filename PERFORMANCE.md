@@ -203,3 +203,19 @@ Each simulator yielded one frame for the loading message on its first visit. Non
 All three retained a single live scene canvas. The listener for city failure adds one per page. No trip downloaded the same model twice. Minified JavaScript grew by 1,302 B and CSS by 1,218 B. Total JS and CSS compressed separately at gzip level 6 rose by 854 B to 1,088,192 B.
 
 The single-density graphics restoration check reproduced a difference of at most two color levels in nine pixels around the 43-pixel SVG attitude gauge. Its position and markup were unchanged. Both the initial image and the restored image matched their counterpart from `e26286f`. At double density the unpowered Skyhawk and parked car matched before and after restoration, including their controls.
+
+## Skyhawk map visibility · 2026-12-25
+
+Measured the visible chart height in CSS pixels between the sticky map header and the panel's lower edge at the initial scroll position. The first pass used the previous layout with the new pause label. The final layout showed the whole chart at all 16 emulated sizes. The ten software WebGL layouts also checked the first and last parts of the destination list.
+
+| Viewport | Earlier visible height | Revised visible height |
+| --- | ---: | ---: |
+| 320 × 480 | 123 | 260 |
+| 400 × 320 | 71 | 168 |
+| 568 × 320 | 71 | 168 |
+| 768 × 360 | 0 | 208 |
+| 844 × 390 | 8 | 238 |
+| 390 × 844 | 200 | 260 |
+| 768 × 1024 | 260 | 260 |
+
+Minified JS grew by 604 B and CSS by 146 B. Aggregate JS and CSS at gzip level 6 increased by 310 B to 1,088,502 B. Two builds differed only in the order of the companions and studioGrid stylesheet links on the aircraft page. The flight deck, expanded map and settings screenshots matched byte for byte with either order at all ten sizes. This separate CSS comparison suppressed rasterization of the 3D scene.
