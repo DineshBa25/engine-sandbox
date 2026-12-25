@@ -8,4 +8,4 @@ vite.config.d.ts
 .env.local
 .backup-static/
 
-.cache/simulator-tests/
+.cache/

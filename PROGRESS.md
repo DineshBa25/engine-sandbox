@@ -16,6 +16,10 @@ The Skyhawk and 738 share an adjustable yoke, rudder, momentary wheel brake and 
 
 The production build and 320 tests passed. In Chromium touch emulation, simultaneous yoke, wheel brake and rudder input reached 73% brake and −49% rudder in the Skyhawk, then 73% and −50% in the jet. Checked cancellation, focus loss, saved settings after switching simulators, taxi, camera changes, assisted takeoff to 36 ft at 75 kt, jet flaps and trim, pause, guided final at 4×, a 175 fpm touchdown, takeover and engine shutdown. The interaction run suppressed GPU draws. Separate full WebGL captures cover each hangar and flight deck at the six baseline sizes. Manual end-to-end flights on real phones remain open.
 
+## Port Alder construction
+
+Replaced per-part temporary matrix and color objects with packed buffers. Regression tests compare full and partial blocks, transforms, colors, bounding volumes and sparse updates. Three matched benchmark pairs preserved every output matrix and RGB value. Median peak process memory fell by 211 MB and median construction time fell by 1.99 seconds. PERFORMANCE.md records the fixture and limits.
+
 ## Current work
 
-Measure Port Alder construction cost and verify the vehicle audio lifecycle. See KNOWN_ISSUES.md for hardware checks.
+Verify the vehicle audio lifecycle and recover from graphics startup failure. See KNOWN_ISSUES.md for hardware checks.

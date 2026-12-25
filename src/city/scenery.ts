@@ -1,3 +1,4 @@
+import { InstanceBatch, type Binding } from "./instanceBatch";
 import { groundShade } from "./shade";
 import {pavement} from "./paving";
 import {homeAccess} from "./architecture/homeAccess";
@@ -79,8 +80,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
         "#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance*=lamps;");
     };
   }
-  type Binding=(set:(m:T.Matrix4)=>void)=>void;
-  const batches = new Map<string, { shape: Shape; transforms: T.Matrix4[]; colors: T.Color[]; local: boolean; moving?:Map<number,Binding> }>();
+  const batches = new Map<string, { shape:Shape; local:boolean; instances:InstanceBatch }>();
+  const palette = new Map<string,T.Color>();
   const tiles: {mesh:T.InstancedMesh;range:number}[]=[];
   const object = new T.Object3D();
   function part(shape: Shape, color: string, x: number, y: number, z: number,
@@ -92,16 +93,22 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
     const cell = local ? (shape==="box" ? 210 : 450) : dense ? 720 : 0;
     const key = cell ? shape + (local ? ":local:" : ":") + Math.floor(x/cell) + ":" + Math.floor(z/cell) : shape;
-    if (!batches.has(key)) batches.set(key, { shape, transforms: [], colors: [], local });
-    const batch = batches.get(key)!;
-    if(bind)(batch.moving??=new Map()).set(batch.transforms.length,bind);
+    let batch = batches.get(key);
+    if (!batch) {
+      batch = {shape,local,instances:new InstanceBatch()};
+      batches.set(key,batch);
+    }
+    let tint = palette.get(color);
+    if (!tint) {
+      tint = new T.Color(color);
+      palette.set(color,tint);
+    }
     object.position.set(x,y,z);
     object.scale.set(length,height,width);
     if (rotation) object.quaternion.copy(rotation);
     else object.quaternion.identity();
     object.updateMatrix();
-    batch.transforms.push(object.matrix.clone());
-    batch.colors.push(new T.Color(color));
+    batch.instances.add(object.matrix,tint,bind);
   }
   function box(color: string, x: number, y: number, z: number, l: number, h: number, w: number, local = false) {
     part("box", color, x,y,z,l,h,w,local);
@@ -140,33 +147,17 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     shade.foliage(x,z,h);
   }
   function finish() {
-    for (const { shape, transforms, colors, local, moving } of batches.values()) {
+    for (const { shape, local, instances } of batches.values()) {
       const material = shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
-      const mesh = new T.InstancedMesh(shapes[shape],material,transforms.length);
-      transforms.forEach((matrix,i) => {
-        mesh.setMatrixAt(i,matrix);
-        mesh.setColorAt(i,colors[i]);
-      });
-      mesh.computeBoundingSphere();
-      mesh.matrixAutoUpdate = false;
-      mesh.receiveShadow = true;
-      mesh.computeBoundingBox();
-      if(moving){
-        mesh.boundingBox!.expandByScalar(3);
-        mesh.boundingSphere!.radius+=3;
-        for(const [i,bind] of moving)bind(m=>{
-          mesh.setMatrixAt(i,m);
-          mesh.instanceMatrix.addUpdateRange(i*16,16);
-          mesh.instanceMatrix.needsUpdate=true;
-        });
-      }
+      const mesh = instances.finish(shapes[shape],material);
       const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" ? 1450 : 3900;
       tiles.push({mesh,range});
       world.add(mesh);
     }
     batches.clear();
+    palette.clear();
   }
   const eye = new T.Vector3();
   function detail(x: number, z: number, height: number) {

@@ -11,3 +11,18 @@ Chromium 156 with SwiftShader, DPR 1, 320 × 568 vehicle studio. The median of 1
 ## Touch driving · 2026-12-25
 
 The initial 320 × 568 city run in Chromium reported 975 MB of used JS heap after loading, with WebGL draw calls suppressed for interaction testing. This is a single diagnostic sample, not a leak test. It warrants profiling city construction before adding more content. Full WebGL screenshots were captured separately by advancing individual frames on SwiftShader.
+
+## Port Alder scenery · 2026-12-25
+
+Run `npm run bench:scenery` on Node 24.22.3, Linux x64. The fixture builds the street network, districts, viaduct, taxi stands and bus shelters. A stub canvas excludes texture painting. The timed section ends at `city.finish()` before hashing. Each sample uses a fresh process. Three alternating pairs ran after a warmup pair that overlapped a build.
+
+| Metric | Original | Packed blocks |
+| --- | ---: | ---: |
+| Construction times in ms | 6,212 / 6,157 / 5,326 | 4,103 / 4,432 / 4,170 |
+| Median time | 6,157 ms | 4,170 ms |
+| Peak RSS in decimal MB | 733 / 739 / 745 | 525 / 531 / 528 |
+| Median peak RSS | 739 MB | 528 MB |
+| Median JS heap before finalization | 394 MB | 100 MB |
+| Median array buffers before finalization | 108 MB | 177 MB |
+
+The median elapsed time dropped 32% and median peak RSS dropped 29%. The 572 meshes with 853,567 instances yielded the same SHA-256 digest of their matrix and color buffers in every run. These measurements cover a reproducible subset of city startup. Browser texture and GPU costs, frame rates and retained memory after long sessions need separate measurements.
