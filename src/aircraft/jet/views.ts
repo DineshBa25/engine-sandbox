@@ -1,7 +1,7 @@
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {pilotLook,type Glance} from "../pilotLook";
-import {fanX,fanY,fanZ,nose,windowX,type V} from "./shape";
+import {fanX,fanY,fanZ,nose,pilotEye,windowX,type V} from "./shape";
 import type {Jet} from "./flight";
 import type {Listener,Perspective} from "./sound";
 import {clamp} from "./engines";
@@ -22,7 +22,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const glance=(g:Glance)=>{
     if(view==="Pilot"){
       if(g==="panel")position.splice(0,3,-14.719,4.219,.673);
-      else position.splice(0,3,-14.986,4.349,.57);
+      else position.splice(0,3,...pilotEye);
     }
   };
   const look=pilotLook(camera,canvas,invalidate,{position,angles:(g:Glance):V=>{

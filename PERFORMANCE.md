@@ -788,3 +788,11 @@ After a gear-up landing at 133 kt, 60 stationary animation callbacks submitted 2
 Retry restored the approach at 455 ft and 136 kt. The height fell to 443 ft over the next simulated second. These Chromium measurements count WebGL calls with rasterization suppressed. They do not measure real phone battery life.
 
 The production build measured 2,900,949 B of JS (+131), 171,814 B of CSS (unchanged) and 1,111,816 B across individually gzipped JS and CSS files at level 6 (+56).
+
+## Lower the 738 cockpit window sills · 2026-12-25
+
+At the preset side heading of 78.5°, an integer-degree sweep from the captain’s seat put the lowest clear ray through the old shell at 2° above the horizon on the left and 1° above on the right. The revised limits are 23° below on the left and 12° below on the right. These values measure the shell opening. Other interior parts can still obscure a sight line. At 10° below level, both samples on each production mask went from alpha 255 to 0. The pillar and lower wall stayed at 255.
+
+At eight screen sizes in emulated Chromium, the left and right WebGL direction vectors stayed 1.949 units apart. Returning to Forward restored the original vector within 0.01. At 400 × 320 the compact controls still left 73.5% of the canvas free. Captures at 844 × 390 show the runway and both sides at 1,575 ft.
+
+The production build measured 2,901,002 B of JS (+53), 171,814 B of CSS (unchanged) and 1,111,863 B across individually gzipped JS and CSS files at level 6 (+47).

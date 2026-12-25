@@ -7,6 +7,7 @@ export const steel="#96a4b4",shadow="#233544",tire="#181e26";
 export const silver="#c8d3db",wing="#c2cdd3";
 export const fanX=-4.47,fanY=1.50,fanZ=5.72;
 export const pivot=3.46;
+export const pilotEye:V=[-14.986,4.349,.57];
 
 export function place(parent:T.Object3D,at:V,name=""){
   const g=new T.Group();

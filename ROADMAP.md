@@ -67,6 +67,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
 - [x] Make flight fill the screen. Keep the horizon clear in both cockpits with simultaneous yoke and rudder input, including 400 × 320 and 320 × 480.
 - [x] Add a Nose camera to each aircraft with an unobstructed forward view. Support touch look, zoom and double-tap reset.
+- [x] Restore the 738 side view of the ground from the captain’s seat. Check both side windows at the runway and in flight without moving the pilot or changing the forward lens.
 - [x] Adjust the forward cockpit lens for wide flight decks. Keep the level horizon steady, verify the WebGL projection and preserve free look and inspection presets.
 - [x] Remember Auto, Nose, Cockpit or Chase for manual runway starts across the two aircraft.
 - [x] Detect a third finger on the flaps and trim controls while holding the yoke and rudder. Keep brake pressure through the 738 rollout and verify the expanded flight controls.

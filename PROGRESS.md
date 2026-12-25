@@ -620,6 +620,12 @@ After a failed approach, the 738 keeps the reason and Try again in view, includi
 
 The production build, 481 tests, pause, covered views and rollout checks passed. Chromium recorded eight retry views and exercised reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Lower the 738 cockpit window sills
+
+From the 738 captain’s seat, the side presets now show the horizon and nearby ground. The side window openings follow the sill while retaining the pillars and lower wall. The eye position and forward projection are unchanged.
+
+The production build and 483 tests passed. Chromium captured 20 views, including both sides at eight sizes and a city flyover. Checks covered the forward lens, drag, pinch, reset, reversing, braking, routes, settings, a Skyhawk climb to 39 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Open the view through the 738 side windows at the existing pilot eye height. Check both sides, the pillars, forward framing and the city in flight.
+Verify that a driver can start and stop the engine with another finger holding a pedal. Include the expanded instrument strip and check whether stale accelerator gestures restart the engine.

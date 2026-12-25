@@ -559,3 +559,9 @@ The compact instrument button, shared flap and trim steps, flight menu, Full pan
 The jet session checks whether flight has ended before advancing. Physics and obstacle detection can both end the flight during a frame. That frame finishes, releases flight inputs and quiets audio. Later frames share the paused scene’s invalidation checks. Adjusting the view, changing the rendering settings or choosing a new route can request a new draw. Pause and flight inputs cannot cover the failure reason or replace Try again.
 
 `check-jet-retry.py` takes control on short final, retracts the gear and reaches a failed landing. It measures waiting frames before testing Space, camera changes, resizing, Full panel and a return to the same approach.
+
+## Lower the 738 cockpit window sills
+
+The two 738 shell textures share the same cockpit window outlines in fuselage coordinates. The lower edges of the side openings follow the interior sill. The windshield, seat, pillars and camera projection are unchanged. `pilotEye` in `shape.ts` supplies the position for both the cockpit camera and the geometry tests.
+
+The window tests cast rays against the actual fuselage mesh and use the hit texture coordinates to check the window outlines. `check-jet-windows.py` checks transparency in both rendered livery masks, preserves opaque samples on the pillar and lower wall, verifies the camera orientation after glances and captures the view from the ground and above Port Alder.

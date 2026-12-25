@@ -34,17 +34,20 @@ export function tailArt(){
   });
 }
 
-function pane(c:CanvasRenderingContext2D,points:number[][]){
+function pane(c:CanvasRenderingContext2D,points:readonly (readonly [number,number])[]){
   const path=new Path2D();
   points.forEach(([x,y],i)=>i ? path.lineTo(x,y):path.moveTo(x,y));path.closePath();
   c.lineJoin="round";c.strokeStyle="#8494a1";c.lineWidth=.085;c.stroke(path);
   cutWindow(c,path);
 }
-function flightDeck(c:CanvasRenderingContext2D){
-  pane(c,[[-16.676,.031],[-15.45,.031],[-15.094,1.14],[-15.994,1.315],[-16.411,.784]]);
-  pane(c,[[-15.92,1.377],[-15.047,1.212],[-14.527,1.318],[-14.527,2.078],[-15.318,1.816]]);
-  pane(c,[[-14.435,1.361],[-13.737,1.59],[-13.737,2.172],[-14.435,2.109]]);
-}
+// Longitudinal station and arc distance down from the crown of the fuselage.
+export const flightDeckWindows=[
+  [[-16.676,.031],[-15.45,.031],[-15.094,1.14],[-15.994,1.315],[-16.411,.784]],
+  // Follow the cockpit sill at 3.8–3.9 m as the nose flares into the cabin.
+  [[-15.92,1.377],[-15.047,1.212],[-14.527,1.318],[-14.527,2.645],
+   [-15.30,2.435],[-15.54,2.295],[-15.86,1.987]],
+  [[-14.435,1.361],[-13.737,1.59],[-13.737,2.70],[-14.435,2.677]],
+] as const;
 
 export function skinMap(side:number,inside=false,lite=false){
   return canvasMap(lite ? 2048:4096,lite ? 384:768,c=>{
@@ -106,6 +109,6 @@ export function skinMap(side:number,inside=false,lite=false){
       }
       cutWindow(c,win);
     }
-    flightDeck(c);
+    for(const window of flightDeckWindows)pane(c,window);
   });
 }
