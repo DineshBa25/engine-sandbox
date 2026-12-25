@@ -38,6 +38,35 @@ test("finished city shading uses half the space without changing topology or 8-b
   }
 });
 
+test("only identical static triangle lists in the same city share an index buffer", () => {
+  const a = new T.BoxGeometry(), b = new T.BoxGeometry(3, 4, 5);
+  const flipped = a.clone(), dynamic = b.clone(), other = a.clone();
+  const wide = new T.BoxGeometry();
+  wide.setIndex(new T.Uint32BufferAttribute(a.index!.array, 1));
+  const wideCopy = wide.clone();
+  const tail = flipped.index!.count - 1;
+  const last = flipped.index!.getX(tail);
+  flipped.index!.setX(tail, last - 1);
+  dynamic.index!.setUsage(T.DynamicDrawUsage);
+  const independent = dynamic.index;
+  const world = new T.Group();
+  for (const mesh of [a, flipped, dynamic, b, wide, wideCopy]) world.add(new T.Mesh(mesh));
+
+  packCityShading(world);
+  assert.equal(b.index, a.index);
+  assert.notEqual(b.attributes.position, a.attributes.position);
+  assert.equal(wideCopy.index, wide.index);
+  assert.notEqual(wide.index, a.index);
+  assert.notEqual(flipped.index, a.index);
+  assert.equal(flipped.index!.getX(tail), last - 1);
+  assert.equal(dynamic.index, independent);
+  dynamic.index!.setX(tail, 0);
+  assert.equal(b.index!.getX(tail), last);
+
+  packCityShading(new T.Mesh(other));
+  assert.notEqual(other.index, a.index);
+});
+
 test("terrain highlights, animated attributes, alpha and custom data retain full precision", () => {
   for (const outside of [1.18,-.1,NaN]) {
     const g=new T.BufferGeometry();

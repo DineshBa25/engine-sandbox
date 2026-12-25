@@ -674,6 +674,12 @@ Walk and Back to car accept a second touch without lifting the brake or walking 
 
 The production build and 486 tests passed. Chromium captured 16 transition frames and checked normal browser scheduling, the speed restriction, brake pressure and fresh input on return. Playback covered reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Reuse matching triangle lists in Port Alder
+
+Port Alder now shares matching static triangle lists within a single city. The offline fixture saved 5,202,192 B while preserving every expanded triangle. Dynamic room visibility still has its own writable index data.
+
+The production build and 487 tests passed. Chromium checked eight rendered city views and three visits to the city from the vehicle studio. Gameplay included reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Compare geometry memory and the rendered street when repeated parts of the city use identical static triangle lists. Keep dynamic room visibility independent.
+Keep the car panel button clear of street conversations. Measure the room for walking, the map, nearby actions and the view on short and narrow displays.

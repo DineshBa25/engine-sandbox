@@ -110,6 +110,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Skip idle frames during jet pause. Respond to orbit, cockpit look, position changes, lighting, weather and graphics resets.
 - [x] Limit repeated redraws behind flight settings, the Skyhawk chart and the jet guide. Keep quality changes and the first frame back responsive.
 - [x] Reduce camera and mirror redraws while stopped under the road map or driving settings. Check that the drivetrain, city and contact handling still run.
+- [x] Reuse matching static triangle lists during city construction. Check complete geometry, street frames, room visibility and storage over three visits.
 - [x] Reduce the memory used by city normals and paint. Check geometry, quantization error, rendered lighting and retained storage after three visits in each simulator.
 - [x] Reuse painted box corners, normals and triangle order during city construction. Compare CPU time and the complete expanded city geometry.
 - [x] Yield during the first build of detailed lobbies, the pool deck, sky lounge and Lake Alder. Check the geometry, cancellation and time spent in each piece.

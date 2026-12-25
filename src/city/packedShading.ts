@@ -1,9 +1,8 @@
 import { buildNow } from "./entry";
 import { BufferAttribute, Mesh, StaticDrawUsage, type BufferGeometry, type Object3D } from "three";
 
-/** Pack completed city meshes before their first upload. Keep positions, UVs,
- * indices and custom shader inputs in their original formats. WebGL normalizes
- * these three-component attributes before the vertex shader runs. */
+/** Finish city meshes before their first upload. WebGL normalizes the packed
+ * lighting and paint. Positions, UVs and custom shader inputs stay intact. */
 export const packCityShading=buildNow(buildPackCityShading);
 
 export function* buildPackCityShading(world: Object3D) {
@@ -13,11 +12,40 @@ export function* buildPackCityShading(world: Object3D) {
     const geometry: BufferGeometry = object.geometry;
     seen.add(geometry);
   });
+  const indices = new Map<number, BufferAttribute[]>();
   for(const geometry of seen) {
+    shareStaticIndex(geometry, indices);
     pack(geometry, "normal");
     pack(geometry, "color");
     yield;
   }
+}
+
+// Repeated floor plans and stretches of highway have different vertices
+// but often the same triangle order. Share only within one city lifetime.
+// Room visibility rewrites its dynamic indices and must keep its own buffer.
+function shareStaticIndex(geometry: BufferGeometry, byCount: Map<number, BufferAttribute[]>) {
+  const index = geometry.index;
+  if (!index || index.usage !== StaticDrawUsage || index.itemSize !== 1 || index.normalized) return;
+  const values = index.array;
+  if (!(values instanceof Uint16Array || values instanceof Uint32Array)) return;
+
+  const candidates = byCount.get(index.count);
+  if (!candidates) {
+    byCount.set(index.count, [index]);
+    return;
+  }
+  for (const candidate of candidates) {
+    const other = candidate.array;
+    if (values.constructor !== other.constructor) continue;
+    let i = 0;
+    while (i < values.length && values[i] === other[i]) i++;
+    if (i === values.length) {
+      geometry.setIndex(candidate);
+      return;
+    }
+  }
+  candidates.push(index);
 }
 
 function pack(geometry: BufferGeometry, name: "normal" | "color") {

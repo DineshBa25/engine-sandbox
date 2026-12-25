@@ -848,3 +848,13 @@ The production build measured 2,901,967 B of JS (unchanged), 172,663 B of CSS (+
 At 400 × 320 the original Walk action did not respond when a separate touch was holding the brake at 100%. The first change allowed the switch, but displaying the header reduced the stage height from 320 to 276 CSS pixels. Resizing after a draw erased the rendered street. After deferring buffer changes to the next draw, the previous frame survived layout. With normal Chromium animation scheduling the observer found one cleared frame in each direction over 14 callbacks per transition. The revised build had zero over 15 callbacks going out and 14 going back. This measures WebGL draw and resize order. Separate rendered captures verified the street at eight viewport sizes.
 
 The production build measured 2,901,960 B of JS (−7), 172,663 B of CSS (unchanged) and 1,112,482 B across individually gzipped JS and CSS files at level 6 (+15).
+
+## Reuse matching triangle lists in Port Alder · 2026-12-25
+
+With seed 421, the geometry fixture stored 211,245,398 B instead of 216,447,590 B, a reduction of 5,202,192 B. The reference and revised scenes each contained 1,328 geometries, 7,577,050 vertices and 3,825,015 triangles. The digest of expanded positions, normals and colors matched. All 3,138,960 pixels in eight seeded Chromium street captures matched the earlier build.
+
+In a separate fixture the number of index buffers for 1,139 indexed meshes fell from 1,139 to 368. Each test restored separate buffers before timing the packing pass on the same city with lighting and paint already packed. After four warmup pairs, the median CPU time over 15 alternating pairs went from 4.005 to 14.891 ms. This is a one-time cost across the 1,328 generator steps. The single full construction comparison amid other browser jobs measured 14,968 and 16,958 ms CPU and peak RSS of 831 and 845 MB. It does not establish a startup speed or peak memory improvement.
+
+On returning to the studio after three Port Alder visits in Chromium, backing storage fell from 357.31 to 352.11 MB. The revised run held 352.11 MB at each return. Third-return JS heap measured 112.44 and 112.33 MB respectively, each with one canvas, 1,449 nodes, 371 listeners and two GLB requests. The third city view still needed a median 1,082 draws. The runs overlapped other browser jobs and cannot establish real device frame rates.
+
+The production build measured 2,902,377 B of JS (+417), 172,663 B of CSS (unchanged) and 1,112,610 B across individually gzipped JS and CSS files at level 6 (+128).
