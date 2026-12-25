@@ -30,6 +30,7 @@ export function EngineeringPedals({street, driving, enabled}:{
   function pedal(axis:"throttle" | "brake") {
     const brake = axis === "brake";
     const level = state[axis];
+    const held = brake && driving && pad.held() && !pad.panelPressure();
     return <div className="control-block">
       <div className="control-label">{axis.toUpperCase()}</div>
       <div className={brake ? "pedal pedal-brake" : "pedal"}>
@@ -38,11 +39,11 @@ export function EngineeringPedals({street, driving, enabled}:{
         {enabled && <AxisSlider key={state.generation} className="panel-pedal"
           id={axis+"Pedal"} label={"Panel "+axis} value={level}
           takeover={pad.controller.stop}
-          change={value=>{ if (!street.pose) pad.set(axis, value); }}>
+          change={value=>{ if (!street.pose) pad.set(axis, value, "panel"); }}>
           <i className="pedal-limit" style={{top:`clamp(6px, ${100-level}%, calc(100% - 9px))`}} />
         </AxisSlider>}
       </div>
-      <div className="throttle-readout"><span id={axis+"Value"}>0</span>%</div>
+      <div className="throttle-readout">{held && "Held "}<span id={axis+"Value"}>0</span>%</div>
     </div>;
   }
   return <>{pedal("throttle")}{pedal("brake")}</>;

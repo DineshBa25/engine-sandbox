@@ -302,6 +302,12 @@ The default chase camera now keeps the car above the middle driving buttons on s
 
 The production build, 421 tests, the manual and automatic control checks and eight rendered views passed. Driving, reverse, braking, settings, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown completed without HTTP errors.
 
+## Brake protection for the mobile engineering panel
+
+On touch screens the mobile engineering drawer now keeps the live road visible and stops the car, even with an accelerator key held or a latched reverse throttle. Intentional panel pedal pressure remains proportional. Lifting both pedals restores the brake. A wide mouse-only window still has its regular driving controls.
+
+The build, 422 tests, eight rendered views, 14 studio layouts, pedal tests and desktop check passed. Playback included settings, reverse, braking, routes, camera changes, a Skyhawk climb to 37 ft at 75 kt and a guided jet landing at 174 ft/min with shutdown. There were no HTTP errors.
+
 ## Next
 
-Protect the driver when opening the mobile engineering panel. Check the road view, a held accelerator key, latched reverse throttle and direct panel pedal input. Publication of the development branch still requires GitHub write access.
+Keep the rudder in charge at neutral when taxiing with a banked yoke and offer first-touch rudder centering in both aircraft. Publication of the development branch still requires GitHub write access.

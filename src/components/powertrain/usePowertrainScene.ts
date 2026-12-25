@@ -458,7 +458,7 @@ export function usePowertrainScene({
       syncSceneMode();
       // A brake hold still needs the live drivetrain, contact checks and city.
       // Limit only the two camera passes, and only once the car has stopped.
-      const inactive = document.hidden || street.drivePad.held();
+      const inactive = document.hidden || (street.drivePad.held() && !street.drivePad.panelPressure());
       const covered = inactive && state.vehicleSpeed===0 && !street.album.shutter;
       const draw = resolution.frame(inactive && !covered ? undefined : now,covered);
       const outputSpeed = state.outputRpm * Math.PI / 30;

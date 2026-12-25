@@ -391,3 +391,43 @@ test("map, settings and background brake holds release independently and only af
   win.dispatchEvent(new Event("blur"));
   assert.equal(touch.held(),false);
 });
+
+test("the engineering drawer holds the car between deliberate pedal gestures",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},
+    HTMLTextAreaElement:class {},HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const key=(key:string,repeat=false)=>win.dispatchEvent(Object.assign(new Event("keydown"),{key,repeat}));
+  const parked={throttle:0,brake:100,steering:0,reset:false};
+  key("w"); key("r");
+  touch.set("steering",1);
+  touch.set("throttle",65);
+  const close=touch.hold("panel");
+  key("a");
+  touch.set("throttle",100);
+  touch.set("steering",1,"panel");
+  touch.moveStick(1,0);
+  assert.deepEqual(controls.read(),parked);
+  touch.set("throttle",55,"panel");
+  assert.deepEqual(controls.read(),{...parked,throttle:55,brake:0});
+  touch.set("brake",27,"panel");
+  assert.deepEqual(controls.read(),{...parked,brake:27});
+  touch.set("brake",0,"panel");
+  assert.deepEqual(controls.read(),parked);
+  for(const reason of ["map","settings","away"] as const) {
+    touch.set("throttle",36,"panel");
+    const resume=touch.hold(reason);
+    touch.set("throttle",83,"panel");
+    assert.deepEqual(controls.read(),parked);
+    resume();
+    assert.deepEqual(controls.read(),parked);
+  }
+  touch.set("throttle",36,"panel");
+  close();
+  key("w",true);
+  assert.deepEqual(controls.read(),{...parked,brake:0});
+  key("w");
+  assert.equal(controls.read().throttle,100);
+  controls.dispose();
+});

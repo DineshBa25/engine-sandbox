@@ -1,7 +1,7 @@
 import { streetSession } from "./city/walk";
 import { EngineeringPedals } from "./controls/EngineeringPedals";
 import { cityEntry } from "./city/traffic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { initEngine } from "./engine";
 import { EngineeringTuning, TuningContext } from "./controls/TuningPanel";
 import { vehicleTuning } from "./controls/vehicleTuning";
@@ -53,6 +53,25 @@ function Simulator({model, paint, choose, driving, setDriving}: {
   const [clean, setClean] = useState(false);
   const resetView = useRef<(() => void) | null>(null);
   const [drawersOpen, setDrawersOpen] = useState(false);
+  const [panelBrake, setPanelBrake] = useState(false);
+  useLayoutEffect(() => {
+    if (!driving || !drawersOpen || street.pose) return;
+    const compact = matchMedia("(max-width: 760px), (any-pointer: coarse)");
+    let release: (() => void) | undefined;
+    const protect = () => {
+      // Rotating to a wider screen must never release a stopped car.
+      if (!compact.matches || release) return;
+      release = street.drivePad.hold("panel");
+      setPanelBrake(true);
+    };
+    protect();
+    compact.addEventListener("change", protect);
+    return () => {
+      compact.removeEventListener("change", protect);
+      release?.();
+      setPanelBrake(false);
+    };
+  }, [driving, drawersOpen, street]);
   const [openPanels, setOpenPanels] = useState<Record<DrawerPanel, boolean>>({
     controls: true,
     telemetry: false,
@@ -102,7 +121,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
           </span>
         </button>
       </SimulatorNav>
-      <main className="workspace">
+      <main className="workspace" data-panel-brake={panelBrake}>
         <PowertrainExplorer street={street} controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint} driving={driving} setDriving={setDriving} choose={choose} />
         <aside
           id="simulator-drawers"
@@ -255,6 +274,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
           </summary>
           <div className="drawer-content">
             <div className="controls">
+          {panelBrake && <p className="panel-brake-hint">Lift both pedals to apply the brakes.</p>}
           <div className="controls-primary">
             <EngineeringPedals street={street} driving={driving}
               enabled={drawersOpen && !clean && openPanels.controls} />

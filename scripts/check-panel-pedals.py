@@ -70,6 +70,7 @@ def check(browser, port, baseline, capture, drive):
         cdp.send("Input.dispatchTouchEvent", {"type": "touch"+kind, "touchPoints": list(points)})
         page.evaluate("settle()")
 
+    idle_brake = 100 if drive else 0
     set_panel(True)
     for w, h in [(390, 844)] if baseline or drive else layout["VIEWS"]:
         page.set_viewport_size({"width": w, "height": h})
@@ -89,7 +90,7 @@ def check(browser, port, baseline, capture, drive):
         assert firm == [0, 100 if baseline else 75]
         assert remaining == [0, 0 if baseline else 75]
         touch("End")
-        expect(0, 0)
+        expect(0, idle_brake)
         if baseline:
             break
         gas = point("throttle", 50)
@@ -100,7 +101,7 @@ def check(browser, port, baseline, capture, drive):
         touch("Move", point("throttle", 75), point("brake", 25))
         expect(0, 25)
         touch("End")
-        expect(0, 0)
+        expect(0, idle_brake)
         for axis in ["throttle", "brake"]:
             slider = pedal(axis)
             assert slider.get_attribute("aria-orientation") == "vertical"
@@ -108,7 +109,7 @@ def check(browser, port, baseline, capture, drive):
             page.keyboard.down("ArrowUp")
             expect(5 if axis == "throttle" else 0, 5 if axis == "brake" else 0)
             page.keyboard.up("ArrowUp")
-            expect(0, 0)
+            expect(0, idle_brake)
         touch("Start", point("throttle", 75))
         expect(75, 0)
         set_panel(False)
@@ -118,7 +119,7 @@ def check(browser, port, baseline, capture, drive):
         touch("Start", point("brake", 50))
         expect(0, 50)
         touch("Cancel")
-        expect(0, 0)
+        expect(0, idle_brake)
         if (w, h) == (390, 844):
             touch("Start", point("throttle", 50))
             expect(50, 0)
@@ -126,14 +127,14 @@ def check(browser, port, baseline, capture, drive):
             expect(0, 100 if drive else 0)
             page.evaluate("window.dispatchEvent(new Event('focus'))")
             touch("Move", point("throttle", 75))
-            expect(0, 0)
+            expect(0, idle_brake)
             touch("End")
             touch("Start", point("brake", 75))
             expect(0, 75)
             summary = page.locator(".controls-panel .drawer-summary")
             summary.evaluate("e=>e.click()")
             page.evaluate("settle()")
-            expect(0, 0)
+            expect(0, idle_brake)
             touch("End")
             summary.evaluate("e=>e.click()")
             page.evaluate("settle()")

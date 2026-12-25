@@ -320,13 +320,24 @@
   }
 }
 
-/* Give the live model its own space while adjusting the studio controls. */
+/* The drawer owns pedal input while the brake hold guards a touch layout. */
+.workspace[data-panel-brake=true] .drive-mode .vehicle-scene > :not(.converter-stage,.converter-stage-labels,.city-loading,.failure),
+.workspace[data-panel-brake=true] .drive-mode :is(.sim-console,.restore-data) { display: none; }
+.panel-brake-hint {
+  margin: 0;
+  color: #c4e7f8;
+  font: 600 12px/1.4 var(--sim-font);
+}
+
+/* Keep the model visible while adjusting the engineering controls. */
 @media (max-width: 760px) {
-  .drawers-visible:not(.clean) .workspace { --studio-panel: clamp(174px, 55%, 510px); }
-  .drawers-visible:not(.clean) .explore-mode { bottom: calc(var(--studio-panel) + 4px); }
-  .drawers-visible:not(.clean) .explore-mode + .dashboard-drawers {
+  .drawers-visible:not(.clean) .workspace { --panel-height: clamp(174px, 55%, 510px); }
+  .drawers-visible:not(.clean) .workspace:is([data-panel-brake=true],:has(.explore-mode)) .powertrain-viewport {
+    bottom: calc(var(--panel-height) + 4px);
+  }
+  .drawers-visible:not(.clean) .workspace:is([data-panel-brake=true],:has(.explore-mode)) .dashboard-drawers {
     position: absolute;
-    inset: calc(100% - var(--studio-panel)) 8px 8px;
+    inset: calc(100% - var(--panel-height)) 8px 8px;
     max-height: none;
   }
   .drawers-visible .explore-mode :is(.sim-heading,.restore-tools,.vehicle-overlay,.sim-console,.restore-data) {
@@ -349,9 +360,12 @@
   }
   @media (orientation: landscape) {
     @container simulator (min-width: 468px) {
-      .drawers-visible:not(.clean) .explore-mode { bottom: 0; right: calc(var(--tools-width) + 12px); }
+      .drawers-visible:not(.clean) .workspace:is([data-panel-brake=true],:has(.explore-mode)) .powertrain-viewport {
+        bottom: 0;
+        right: calc(var(--tools-width) + 12px);
+      }
       .drawers-visible:not(.clean) .workspace { --tools-width: clamp(296px, 45cqw, 328px); }
-      .drawers-visible:not(.clean) .explore-mode + .dashboard-drawers {
+      .drawers-visible:not(.clean) .workspace:is([data-panel-brake=true],:has(.explore-mode)) .dashboard-drawers {
         inset: 6px 6px 6px auto;
         width: var(--tools-width);
       }

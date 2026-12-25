@@ -363,3 +363,9 @@ Built JS stayed at 2,862,707 B. CSS measured 148,067 B (+1,264). Individual gzip
 Using the same projected low point on the Integra bumper in Chromium, the previous gaps to the touch controls were −28, −29, −1 and −30 CSS pixels at 320 × 480, 400 × 320, 320 × 568 and 568 × 320. The new gaps were 26, 12, 31 and 16 px. The large left-pedal layout in manual gave 23, 12, 29 and 14 px. At 844 × 390, 390 × 844, 768 × 1024 and 1366 × 768 the projection was unchanged. Thirty steady frames made zero wheel bounds queries. Unit checks projected both sides of all 12 vehicle profiles in six layouts.
 
 Built JS measured 2,863,942 B (+1,235). CSS stayed at 148,067 B. Individual gzip level 6 totals reached 1,093,646 B (+447).
+
+## Brake protection for the mobile engineering panel · 2026-12-25
+
+Chromium accelerated the Integra to 6.67 m/s with the W key. Across the next 50 stepped 50 ms frames the open drawer previously let it accelerate to 18.34 m/s, with 100% throttle requested and 204,876 CSS square pixels of overlap at 390 × 844. With the panel brake it reached zero speed, zero requested throttle and 100% brake. The model and drawer cleared one another in all eight rendered touch sizes. The brake stopped a latched reverse from 3.83 m/s and applied again after releasing a panel pedal. The previous 14 studio cases still had zero overlap. These tests use software WebGL and emulated touch.
+
+Built JS measured 2,864,669 B (+727), CSS 148,586 B (+519) and individual gzip level 6 totals 1,094,064 B (+418).

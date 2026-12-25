@@ -25,7 +25,7 @@ export function roadSettings() {
 }
 
 export type RoadAxis = "throttle" | "brake" | "steering";
-type BrakeHold = "map" | "settings" | "away";
+type BrakeHold = "map" | "settings" | "away" | "panel";
 const neutral = { throttle:0, brake:0, steering:0, generation:0, stickLocked:false };
 
 /** The shorter vertical throw needs a little slack for lateral steering. */
@@ -46,6 +46,7 @@ export function roadPad() {
   let grip:{throttle:number; brake:number; power:number}|undefined;
   let throttleTouched=false;
   const holds = new Set<BrakeHold>();
+  const panelOnly = () => holds.size === 1 && holds.has("panel");
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
@@ -79,6 +80,7 @@ export function roadPad() {
     tilt, controller, release,
     configure(next:RoadSettings) { options = next; },
     held: () => holds.size > 0,
+    panelPressure: () => panelOnly() && (state.throttle || state.brake) ? state : undefined,
     away: () => holds.has("away"),
     hold(reason:BrakeHold) {
       holds.add(reason);
@@ -129,8 +131,10 @@ export function roadPad() {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    set(axis:RoadAxis, value:number) {
-      if (holds.size) return;
+    set(axis:RoadAxis, value:number, source?: "panel") {
+      // The engineering pedals can replace their own automatic brake.
+      // Focus loss, the map and settings still override every input.
+      if (holds.size && !(source === "panel" && axis !== "steering" && panelOnly())) return;
       const limit = axis === "steering" ? 1 : 100;
       const level = Number.isFinite(value) ? Math.max(axis === "steering" ? -1 : 0, Math.min(limit, value)) : 0;
       // A brake application cancels latched power. Releasing it must never
