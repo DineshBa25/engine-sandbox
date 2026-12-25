@@ -45,6 +45,8 @@ export function roadPad() {
   // disables stick acceleration until lift, but either hand can still brake.
   let grip:{throttle:number; brake:number; power:number}|undefined;
   let throttleTouched=false;
+  let waitForLift=false;
+  let triggerDown=false, waitForTrigger=false;
   const holds = new Set<BrakeHold>();
   const panelOnly = () => holds.size === 1 && holds.has("panel");
   const listeners = new Set<() => void>();
@@ -67,6 +69,7 @@ export function roadPad() {
     // A finger still down during a reset must start a new gesture.
     grip=undefined;
     throttleTouched=false;
+    waitForLift=triggerDown=waitForTrigger=false;
     controller.rearm();
     const steering = afterImpact && tilt.read().status==="active" ? state.steering : 0;
     publish({...neutral, steering, generation:state.generation + 1});
@@ -78,6 +81,16 @@ export function roadPad() {
   });
   return {
     tilt, controller, release,
+    cutPower() {
+      // Switching off the ignition cancels existing accelerator gestures.
+      // The same hands must still be able to steer and brake while coasting.
+      waitForLift=throttleTouched;
+      waitForTrigger=active && triggerDown;
+      if (grip) {
+        grip.throttle=0;
+        mixGrip(state.steering,true);
+      } else if (state.throttle) publish({...state,throttle:0});
+    },
     configure(next:RoadSettings) { options = next; },
     held: () => holds.size > 0,
     panelPressure: () => panelOnly() && (state.throttle || state.brake) ? state : undefined,
@@ -99,13 +112,18 @@ export function roadPad() {
       if (!frame) return;
       const steering = Math.round(response(frame.x,options.deadZone/100,options.curve)*100)/100;
       const brake = Math.round(frame.left*100);
-      const throttle = brake ? 0 : Math.round(frame.right*100);
+      triggerDown=frame.right>0;
+      if (!triggerDown) waitForTrigger=false;
+      const throttle = brake || waitForTrigger ? 0 : Math.round(frame.right*100);
       if (state.steering!==steering || state.throttle!==throttle || state.brake!==brake)
         publish({steering,throttle,brake,generation:state.generation,stickLocked:false});
       return frame;
     },
     read: () => state,
-    throttleContact(active:boolean) { throttleTouched=active; },
+    throttleContact(active:boolean) {
+      throttleTouched=active;
+      if (!active) waitForLift=false;
+    },
     moveStick(x:number,y:number) {
       if(holds.size)return;
       let locked=state.stickLocked;
@@ -139,7 +157,7 @@ export function roadPad() {
       const level = Number.isFinite(value) ? Math.max(axis === "steering" ? -1 : 0, Math.min(limit, value)) : 0;
       // A brake application cancels latched power. Releasing it must never
       // restart the car until the driver deliberately asks for power again.
-      if (axis === "throttle" && state.brake > 0) return;
+      if (axis === "throttle" && (waitForLift || state.brake > 0)) return;
       if (grip && axis!=="steering") {
         const locked=state.stickLocked || level>0 || grip[axis]>0 ||
           (axis==="throttle" && (throttleTouched || state.throttle>0));

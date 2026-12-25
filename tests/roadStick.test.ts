@@ -143,3 +143,55 @@ test("impact, overlays and interruptions discard the entire joystick gesture",()
     assert.ok(pad.read().generation>before);
   }
 });
+
+test("shutting off cancels the live pedal and joystick independently without losing steering or braking",()=>{
+  const pad=roadPad();
+  pad.moveStick(1,0);
+  pad.throttleContact(true);
+  pad.set("throttle",45);
+  pad.cutPower();
+  assert.deepEqual(pad.read(),{steering:1,throttle:0,brake:0,generation:0,stickLocked:true});
+  pad.moveStick(0,0);
+  pad.throttleContact(true);
+  pad.set("throttle",80);
+  assert.equal(pad.read().throttle,0);
+  assert.equal(pad.read().steering,-1);
+  pad.moveStick(0,1);
+  pad.cutPower();
+  assert.equal(pad.read().brake,100);
+  pad.moveStick(0,0);
+  assert.equal(pad.read().throttle,0);
+  pad.throttleContact(false);
+  pad.throttleContact(true);
+  pad.set("throttle",45);
+  assert.equal(pad.read().throttle,45);
+  pad.throttleContact(false);
+  pad.releaseStick();
+  pad.cutPower();
+  assert.equal(pad.read().throttle,0);
+  pad.moveStick(1,0);
+  assert.equal(pad.read().throttle,100);
+  pad.releaseStick();
+  pad.set("brake",72);
+  pad.cutPower();
+  assert.equal(pad.read().brake,72);
+});
+
+test("cutting a panel pedal restores the automatic brake until the driver lifts and presses again",()=>{
+  const pad=roadPad();
+  const close=pad.hold("panel");
+  pad.throttleContact(true);
+  pad.set("throttle",50,"panel");
+  assert.equal(pad.panelPressure()?.throttle,50);
+  pad.cutPower();
+  pad.set("throttle",80,"panel");
+  assert.equal(pad.panelPressure(),undefined);
+  pad.throttleContact(false);
+  pad.throttleContact(true);
+  pad.set("throttle",50,"panel");
+  assert.equal(pad.panelPressure()?.throttle,50);
+  pad.cutPower();
+  close();
+  pad.set("throttle",50);
+  assert.equal(pad.read().throttle,50);
+});

@@ -291,3 +291,9 @@ The Skyhawk reuses the same four engine values in a compact two-column grid on n
 The Skyhawk tracks manual pause separately from the map and flight settings. Either state stops physics and the instrument refresh, silences the engine and releases held inputs. Manual pause makes the flight deck inert. A changed camera, canvas resize or graphics restoration requests a fresh view while paused. The hangar keeps its reset button.
 
 `python scripts/check-skyhawk-pause.py --port 4173 --capture .cache/pause-views` checks the approach across camera changes, menus, a tab change and resizing. It interrupts a live rudder gesture and throttle key, resumes by touch and Space, retries the approach and returns to the hangar.
+
+## Release accelerator input when switching the engine off
+
+Switching the engine off clears startup stages, scheduled starter sources and both applied and requested throttle. The `engine:shutdown` event clears the scene’s last throttle value, accelerator keys and held pedal pressure. The road pad tracks the active pedal contact, stick and right trigger independently until the driver releases them. It preserves steering, clutch, braking and any panel brake hold.
+
+`python scripts/check-throttle-shutdown.py --port 4173 --capture .cache/shutdown-views` drives the real ignition and accelerator in Neutral. It checks a latched pedal, movement during shutdown, new input between frames and repeated W events. The gamepad and stick tests cover mixed inputs.

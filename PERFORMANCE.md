@@ -427,3 +427,9 @@ Built JS stayed at 2,869,593 B. CSS was 149,768 B (+710) and individual gzip lev
 Chromium recorded 3,596 WebGL draw calls in three active approach frames, then zero draws over 60 stationary paused steps. Switching to the cockpit drew one new frame and looking down at the instruments drew one more. The test counts submissions with controlled frame intervals. A separate pass renders the paused approach on the software GPU at eight sizes.
 
 Built JS was 2,870,336 B (+743), CSS 149,953 B (+185) and individual gzip level 6 totals 1,096,498 B (+345).
+
+## Release accelerator input when switching the engine off · 2026-12-25
+
+On the preceding production build a latched 50% pedal still indicated 50% after Stop engine. The engine target was zero. Tapping at the same pressure left the engine off. Moving a finger already in contact from 75% to 25% restarted the engine. In the new build the indicator and target both reset to zero, moving the original finger had no effect and a fresh 50% touch restarted the engine at all eight test sizes.
+
+Built JS was 2,871,014 B (+678), CSS 149,953 B (unchanged) and individual gzip level 6 totals 1,096,746 B (+248).

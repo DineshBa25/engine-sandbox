@@ -39,6 +39,7 @@ export function EngineeringPedals({street, driving, enabled}:{
         {enabled && <AxisSlider key={state.generation} className="panel-pedal"
           id={axis+"Pedal"} label={"Panel "+axis} value={level}
           takeover={pad.controller.stop}
+          contact={brake ? undefined : pad.throttleContact}
           change={value=>{ if (!street.pose) pad.set(axis, value, "panel"); }}>
           <i className="pedal-limit" style={{top:`clamp(6px, ${100-level}%, calc(100% - 9px))`}} />
         </AxisSlider>}

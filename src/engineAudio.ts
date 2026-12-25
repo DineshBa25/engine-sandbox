@@ -38,6 +38,7 @@ export function createAudioEngine() {
     triggerStartup(prime:number, crank:number, flare:number) {
       getGraph()?.triggerStartup(prime,crank,flare);
     },
+    cancelStartup() { graph?.cancelStartup(); },
     update(state:AudioUpdate) { graph?.update(state); },
     quiet() { graph?.quiet(); },
     dispose() {
@@ -157,12 +158,18 @@ function buildGraph(audioContext:AudioContext) {
     }
   }
 
+  let starter:AudioScheduledSourceNode[] = [];
+  function cancelStartup() {
+    for (const source of starter) source.stop();
+    starter.length = 0;
+  }
   function triggerStartup(
     primeDuration = 0.45,
     crankDuration = 0.75,
     flareDuration = 0.9
   ) {
     resume();
+    cancelStartup();
     const t = audioContext.currentTime;
     const primeEnd = t + primeDuration;
     const crankEnd = primeEnd + crankDuration;
@@ -260,6 +267,10 @@ function buildGraph(audioContext:AudioContext) {
     cough2.stop(igniteTime + 0.32);
     flareOsc.start(crankEnd);
     flareOsc.stop(flareEnd + 0.1);
+    starter = [pumpOsc, starterOsc, starterNoise, click, cough1, cough2, flareOsc];
+    flareOsc.onended = () => {
+      if (starter.includes(flareOsc)) starter.length = 0;
+    };
   }
 
   function update({
@@ -388,7 +399,7 @@ function buildGraph(audioContext:AudioContext) {
   function quiet() {
     master.gain.setTargetAtTime(0,audioContext.currentTime,.025);
   }
-  return { update, resume, dispose, triggerStartup, quiet };
+  return { update, resume, dispose, triggerStartup, cancelStartup, quiet };
 }
 
 function makeDistortionCurve(amount: number) {

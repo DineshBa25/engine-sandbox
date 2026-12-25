@@ -356,6 +356,12 @@ Pause and Resume hold the Skyhawk while the pilot looks around or opens a menu. 
 
 The production build, 436 tests and eight paused views passed. Playback covered driving, reverse, braking, settings, routes, cameras, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Release accelerator input when switching the engine off
+
+Stop engine now cancels live and held accelerator input, including an interrupted startup. A fresh press at the same power works even when it arrives before the next frame. Steering and braking remain available.
+
+The production build, 439 tests and eight ignition views passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Clear stale accelerator inputs at car shutdown while keeping steering and braking. Check the same pedal pressure twice and try moving a finger held through shutdown. Publication of the development branch still requires GitHub write access.
+Check the jet’s keyboard commands when a range slider has focus. Verify that adjusting volume during auto flight leaves guidance engaged. Publication of the development branch still requires GitHub write access.

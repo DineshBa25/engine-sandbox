@@ -95,6 +95,11 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
 
   return {
     clear,
+    cutPower() {
+      keys.delete("w");
+      keys.delete("arrowup");
+      touch.cutPower();
+    },
     impact() {
       // Cut power and release captured fingers without disarming calibrated steering.
       releaseKeys();

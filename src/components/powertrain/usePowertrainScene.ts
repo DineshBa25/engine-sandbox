@@ -268,6 +268,13 @@ export function usePowertrainScene({
     let appliedSceneMode: PowertrainSceneMode | null = null;
     let lastDriveThrottle = -1;
     let lastDriveBrake = -1;
+    const onShutdown = () => {
+      // A new touch at the same pressure must reach the engine even if
+      // both actions happened between two frames.
+      lastDriveThrottle = 0;
+      driveControls.cutPower();
+    };
+    window.addEventListener("engine:shutdown", onShutdown);
     let lastRoad: {lateral:number; grip:number; grade:number} | undefined;
     const finalDrive = document.getElementById("finalDrive") as HTMLInputElement | null;
     const driveForward = new THREE.Vector3();
@@ -527,6 +534,7 @@ export function usePowertrainScene({
 
     return () => {
       window.removeEventListener("engine:drivetrain", onDrivetrain);
+      window.removeEventListener("engine:shutdown", onShutdown);
       renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);

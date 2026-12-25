@@ -758,8 +758,12 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     if (state.running) {
       audio.resume();
     } else {
+      state.startupStage = null;
+      state.startupStageTimer = 0;
+      audio.cancelStartup();
       state.throttle = 0;
       setThrottle(0);
+      window.dispatchEvent(new Event("engine:shutdown"));
     }
   }
 
