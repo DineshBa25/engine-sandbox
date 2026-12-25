@@ -189,15 +189,20 @@ export function createScene(mount: HTMLDivElement) {
 
   let previous: number[] = [];
   let lastInspection: Inspection | undefined;
-  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null, now:number, covered:boolean) {
+  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null,
+    now:number, covered:boolean, paused:boolean) {
     if (inCity !== s.runway) {
       inCity = s.runway;
       resize();
     }
-    if (!resolution.frame(now,covered)) return;
+    const still = paused && !covered;
+    if (!resolution.frame(still ? undefined : now,covered)) return;
     if (layoutChanged && !s.runway && (view==="exterior" || view==="side")) frameOutside(view);
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
+    // A manually paused aircraft only needs a new frame when the pilot
+    // changes the view or the canvas is resized or restored.
+    if (still && !dirty) return;
     if (!s.runway && s.rpm === 0 && !s.ignition) {
       const parts = [s.propAngle, s.flapAngle, s.aileron, s.elevator, s.rudder, s.throttle, s.mixture, +s.brake];
       if (!dirty && parts.every((v,i) => Math.abs(v - previous[i]) < 0.0001)) return;

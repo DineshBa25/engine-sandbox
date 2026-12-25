@@ -350,6 +350,12 @@ The Skyhawk shows remaining fuel and hourly consumption together on small screen
 
 The production build, 436 tests, 140 engine-display checks and 18 rendered views passed. Browser playback covered driving, reverse, braking, settings, routes, cameras, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Pause and resume a Skyhawk flight
+
+Pause and Resume hold the Skyhawk while the pilot looks around or opens a menu. A short final stayed at 126 ft and 65 kt across the chart, flight settings, hidden controls and switching browser tabs. The descent continued to 124 ft after Resume. A rudder drag and held W required fresh input.
+
+The production build, 436 tests and eight paused views passed. Playback covered driving, reverse, braking, settings, routes, cameras, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Give the Skyhawk a touch pause control while flying. Test a manual approach through camera changes, a map visit and a return from the background. Publication of the development branch still requires GitHub write access.
+Clear stale accelerator inputs at car shutdown while keeping steering and braking. Check the same pedal pressure twice and try moving a finger held through shutdown. Publication of the development branch still requires GitHub write access.

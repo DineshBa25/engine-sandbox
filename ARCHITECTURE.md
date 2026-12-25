@@ -285,3 +285,9 @@ The driver stores a factor of the model’s normal field angle so a resize keeps
 The Skyhawk reuses the same four engine values in a compact two-column grid on narrow portrait screens and one column on short landscape screens. The jet hangar keeps both fan dials, the separate engine switches and four readings per engine in one deck. The flight and cutaway layouts remain independent.
 
 `python scripts/check-engine-readings.py --port 4173` starts the Skyhawk and cycles the right jet engine before checking both decks under power. It substitutes only the numeric nodes to test long readings and restores the live numbers. Add `--capture .cache/engine-views` to record both aircraft at nine sizes each.
+
+## Pause and resume a Skyhawk flight
+
+The Skyhawk tracks manual pause separately from the map and flight settings. Either state stops physics and the instrument refresh, silences the engine and releases held inputs. Manual pause makes the flight deck inert. A changed camera, canvas resize or graphics restoration requests a fresh view while paused. The hangar keeps its reset button.
+
+`python scripts/check-skyhawk-pause.py --port 4173 --capture .cache/pause-views` checks the approach across camera changes, menus, a tab change and resizing. It interrupts a live rudder gesture and throttle key, resumes by touch and Space, retries the approach and returns to the hangar.

@@ -52,9 +52,10 @@ export default function AircraftPage() {
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const {clean,focus}=controls;
   const [mapOpen, setMapOpen] = useState(false);
-  const paused = controls.editing || mapOpen;
-  const { generation, mount, moveYoke, travel, approach, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
-    glance, inspection, inspect, labels } = useSimulator(paused, clean, controls.controller);
+  const covered = controls.editing || mapOpen;
+  const { generation, mount, moveYoke, travel, approach, data, view, frozen, togglePause, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
+    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller);
+  const paused = covered || frozen;
   const { runway } = data;
   const warning=flightWarning(data);
   const { tilt,controller } = controls;
@@ -68,13 +69,16 @@ export default function AircraftPage() {
   useEffect(()=>{
     tilt.recenter();
     controller.rearm();
-  },[generation,tilt,controller,mapOpen]);
+  },[generation,tilt,controller,mapOpen,frozen]);
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
   return (
     <div className={"aircraft-app "+controls.shell}>
       <SimulatorNav active="aircraft" city={runway} {...controls.navigation(runway)}>
-        {!runway && <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
+        {runway ? <button type="button" className="pause-flight" onClick={togglePause} aria-keyshortcuts="Space"
+          title={frozen ? "Resume flight (Space)" : "Pause flight (Space)"} aria-label={frozen ? "Resume" : "Pause"}>
+          <Icon name={frozen ? "play" : "pause"}/>
+        </button> : <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
           <Icon name="hangar"/>
         </button>}
         <SoundTool unavailable={audioUnavailable} muted={!audible} action={toggleSound}/>
@@ -109,13 +113,13 @@ export default function AircraftPage() {
           {view === "cockpit" && <PilotTools glance={glance} />}
           {view === "engine" &&
             <EngineTools data={data} settings={inspection} labels={labels} inspect={inspect} edit={edit} />}
-          {runway && (!focus || warning) && <div role="status" className={`flight-hint ${warning ? "alert" : ""}`}>
-            {warning ?? flightHint(data,controls.options.inverted,keyboard,tiltActive)}
+          {runway && (!focus || warning || frozen) && <div role="status" className={`flight-hint ${frozen ? "paused" : warning ? "alert" : ""}`}>
+            {frozen ? "Paused" : warning ?? flightHint(data,controls.options.inverted,keyboard,tiltActive)}
           </div>}
           <CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
             symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>
         </section>
-        <FlightDeck key={`${generation}-${clean}-${paused}`} locked={mapOpen} data={data} edit={edit} options={controls.options}
+        <FlightDeck key={`${generation}-${clean}-${paused}`} locked={mapOpen || frozen} data={data} edit={edit} options={controls.options}
           controller={controller} moveYoke={moveYoke} tilt={clean || paused || view==="engine" ? undefined : tilt} />
       </main>
     </div>

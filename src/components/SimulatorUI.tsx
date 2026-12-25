@@ -8,6 +8,8 @@ const icons = {
   aircraft: "M10 8V4a2 2 0 0 1 4 0v4l8 5v2l-8-2v5l3 2v2l-5-1-5 1v-2l3-2v-5l-8 2v-2z",
   jet: "M3 16v-6l2 1 2 3h4L8 4h3l6 10h2q3 0 3 3H5zM13 17l-2 4H9l1-4M8 10h5",
   reset: "M3 10a9 9 0 1 1 1 7M3 4v6h6",
+  pause: "M6 5h4v14H6zM14 5h4v14h-4z",
+  play: "M6 4l13 8-13 8z",
   volume: "M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14",
   muted: "M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6",
   maximize: "M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6",

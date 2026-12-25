@@ -17,6 +17,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Frame the Skyhawk between the hangar controls in Orbit and Side. Keep manual zoom through rotation and clear the adjustment in the cockpit and engine views.
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
+- [x] Let the pilot pause and resume the Skyhawk from the flight header or with Space. Keep camera access and discard held commands when flight pauses.
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 - [x] Preserve the selected vehicle paint when switching to flight and back.

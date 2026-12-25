@@ -421,3 +421,9 @@ Built JS was 2,869,593 B (+1,415), CSS 149,058 B (unchanged) and individual gzip
 In Chromium emulation, 57 of 70 Skyhawk layouts and 24 of 70 jet hangars had missing or clipped readings. The new decks passed all 140 checks, including 2700 RPM, 53.0 GAL, 15.8 GPH, 101.5% core speed and 3220 kg/h fuel flow. The Skyhawk deck stayed 237 px high at 320 × 480 and 129 px at 400 × 320. The jet hangar deck grew from 50 to 84 px at 568 × 320 to show both fan dials and all eight other readings.
 
 Built JS stayed at 2,869,593 B. CSS was 149,768 B (+710) and individual gzip level 6 totals 1,096,153 B (+100).
+
+## Pause and resume a Skyhawk flight · 2026-12-25
+
+Chromium recorded 3,596 WebGL draw calls in three active approach frames, then zero draws over 60 stationary paused steps. Switching to the cockpit drew one new frame and looking down at the instruments drew one more. The test counts submissions with controlled frame intervals. A separate pass renders the paused approach on the software GPU at eight sizes.
+
+Built JS was 2,870,336 B (+743), CSS 149,953 B (+185) and individual gzip level 6 totals 1,096,498 B (+345).

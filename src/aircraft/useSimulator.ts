@@ -57,6 +57,9 @@ function engineSound(context:AudioContext) {
 }
 
 export function useSimulator(editing:boolean, clean:boolean, controller:PilotController) {
+  const [frozen,setFrozen] = useState(false);
+  const togglePause = () => setFrozen(value=>!value);
+  const covered = useRef(editing);
   const paused = useRef(editing);
   const mount = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createScene>>();
@@ -85,10 +88,14 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     setAudioUnavailable(true);
   }));
   useLayoutEffect(() => {
-    paused.current = editing;
-    if (editing || clean) keys.reset(state.current);
-    if (editing) sound.current?.quiet();
-  }, [editing,clean,keys,sound]);
+    covered.current = editing;
+    paused.current = editing || frozen;
+    if (paused.current || clean) keys.reset(state.current);
+    if (paused.current) {
+      sound.current?.quiet();
+      setData({ ...state.current });
+    }
+  }, [editing,frozen,clean,keys,sound]);
   const edit = (patch: Partial<Flight>) => {
     Object.assign(state.current, patch);
     setData({ ...state.current });
@@ -104,6 +111,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     setView(next);
   };
   const changeMode = (runway: boolean, assist = false) => {
+    setFrozen(false);
     keys.reset(state.current);
     generation.current++;
     if (state.current.runway === runway) {
@@ -117,6 +125,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     camera(runway ? view === "cockpit" ? "cockpit" : "chase" : "exterior");
   };
   const placeFlight = (spawn:Flight) => {
+    setFrozen(false);
     keys.reset(state.current);
     generation.current++;
     state.current = spawn;
@@ -147,7 +156,15 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       if (controller.read()!=="active") Object.assign(state.current,released);
     });
     const onKey = (event: KeyboardEvent) => {
-      if (paused.current || clock.away() || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (covered.current || clock.away() || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (state.current.runway && event.code==="Space") {
+        const target = event.target;
+        if (target instanceof HTMLElement && target.matches("input,select,button:focus-visible,a:focus-visible")) return;
+        event.preventDefault();
+        if (!event.repeat) togglePause();
+        return;
+      }
+      if (paused.current) return;
       if (event.target instanceof HTMLElement && event.target.isContentEditable ||
           event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
           event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
@@ -208,10 +225,10 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
         setView("chase");
         slow.current = false;
       }
-      display.draw(s, settings.current, labels.current, now, paused.current);
-      if (now - lastReadout > 50) {
+      display.draw(s, settings.current, labels.current, now, covered.current, paused.current);
+      if (!paused.current && now - lastReadout > 50) {
         lastReadout = now;
-        if (!paused.current) sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);
+        sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);
         setData({ ...s });
       }
       frame = requestAnimationFrame(loop);
@@ -228,6 +245,6 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       display.dispose();
     };
   }, []);
-  return { generation:generation.current, mount, moveYoke, travel, approach, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
+  return { generation:generation.current, mount, moveYoke, travel, approach, data, view, frozen, togglePause, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
     glance, labels, inspection, inspect };
 }

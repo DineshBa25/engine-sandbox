@@ -79,6 +79,11 @@ b { color: #596470; font-weight: 400; margin: 0 5px; }
   padding: 10px 13px;
 }
 .flight-hint.alert { background: #ba211e; }
+.flight-hint.paused, .sim-tools .pause-flight[aria-label="Resume"] {
+  background:#42291f;
+  color:#ffc192;
+}
+.flight-deck[inert] :is(button,.flight-slider,.flight-stick,.flight-pedals) { opacity:.55; }
 .in-flight .sim-heading { top: 18px; }
 @media (max-width: 960px) {
   .in-flight .sim-heading { top: 8px; right: 10px; }
