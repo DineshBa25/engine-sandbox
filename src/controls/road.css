@@ -167,3 +167,14 @@
 @media (min-width:761px) and (not (any-pointer:coarse)) {
   .drive-mode .drive-pad button.use-touch { display:none; }
 }
+
+.driving-settings .tuning-link {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; width:100%; min-height:46px; margin:6px 0 12px;
+  border:var(--sim-border); border-radius:12px; background:#172432;
+}
+.tuning-link span { display:flex; gap:5px; align-items:center; color:#b9e6f5; }
+.tuning-link svg { transform:rotate(-90deg); }
+.driving-settings .tuning-title { color:#a8dff1; font-size:13px; margin:18px 0 8px; }
+.driving-settings .vehicle-response { gap:0 6px; padding:9px 0 2px; }
+.driving-settings .vehicle-response input { height:38px; width:100%; min-width:0; }

@@ -1,3 +1,4 @@
+import { TuningLink, TuningPanel } from "./TuningPanel";
 import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus } from "./ControllerPanel";
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
@@ -15,38 +16,48 @@ function Settings({options, change, close, pad}:{
 }) {
   const {tilt, controller} = pad;
   const dialog = useRef<HTMLDialogElement>(null);
+  const [tuning, showTuning] = useState(false);
+  useLayoutEffect(()=>{
+    const panel = dialog.current;
+    if (!panel?.open) return;
+    panel.scrollTop = 0;
+    panel.querySelector<HTMLButtonElement>(tuning ? "header button" : ".tuning-link")?.focus({preventScroll:true});
+  },[tuning]);
   useLayoutEffect(()=>pad.hold("settings"),[pad]);
   useEffect(() => { dialog.current?.showModal(); }, []);
-  return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label="Driving controls"
+  return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
     onKeyDown={e=>e.stopPropagation()}>
-    <header><h2>Driving controls</h2>
-      <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
-    </header>
-    <p className="road-hold">Brakes applied while settings are open.</p>
-    <p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
-    <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
-      change={centerOnTouch=>change({...options,centerOnTouch})}/>
-    <TiltPanel tilt={tilt} onStart={controller.stop}/>
-    <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
-      setCompact={compactGamepad=>change({...options,compactGamepad})}/>
-    {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
-       ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
-      <label key={key} className="touch-setting">{label}
-        <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
-      </label>)}
-    <label>Steering dead zone <output>{options.deadZone}%</output>
-      <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
-        onChange={e=>change({...options,deadZone:+e.target.value})}/>
-    </label>
-    <label>Steering curve <output>{options.curve.toFixed(2)}</output>
-      <input type="range" aria-label="Steering curve" min=".6" max="2" step=".05" value={options.curve}
-        onChange={e=>change({...options,curve:+e.target.value})}/>
-    </label>
-    <p>A higher curve gives finer control near the center.</p>
-    <footer>
-      <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);change(roadDefaults);}}>Reset defaults</button>
-      <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
-    </footer>
+    {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>
+      <header><h2>Driving controls</h2>
+        <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
+      </header>
+      <p className="road-hold">Brakes applied while settings are open.</p>
+      <p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
+      <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
+        change={centerOnTouch=>change({...options,centerOnTouch})}/>
+      <TuningLink open={()=>showTuning(true)}/>
+      <TiltPanel tilt={tilt} onStart={controller.stop}/>
+      <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
+        setCompact={compactGamepad=>change({...options,compactGamepad})}/>
+      {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
+         ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
+        <label key={key} className="touch-setting">{label}
+          <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
+        </label>)}
+      <label>Steering dead zone <output>{options.deadZone}%</output>
+        <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
+          onChange={e=>change({...options,deadZone:+e.target.value})}/>
+      </label>
+      <label>Steering curve <output>{options.curve.toFixed(2)}</output>
+        <input type="range" aria-label="Steering curve" min=".6" max="2" step=".05" value={options.curve}
+          onChange={e=>change({...options,curve:+e.target.value})}/>
+      </label>
+      <p>A higher curve gives finer control near the center.</p>
+      <footer>
+        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);change(roadDefaults);}}>Reset defaults</button>
+        <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
+      </footer>
+    </>}
   </dialog>;
 }
 

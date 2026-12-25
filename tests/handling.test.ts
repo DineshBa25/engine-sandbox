@@ -1,4 +1,5 @@
 import {test} from "node:test";
+import {vehicleTuning} from "../src/controls/vehicleTuning";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { chassisFor,handling } from "../src/components/powertrain/dynamics";
@@ -30,11 +31,12 @@ function bench(model:VehicleModel,hz:number,grip=1) {
   events.addEventListener("engine:drivetrain",e=>state=(e as CustomEvent).detail);
   const drive=(throttle:number,brake:number)=>events.dispatchEvent(
     new CustomEvent("engine:drive-input",{detail:{throttle,brake,tuning:{grip}}}));
-  const stop=initEngine(model);
+  const tuning=vehicleTuning(model);
+  const stop=initEngine(model,tuning);
   let tick=1;
   const step=()=>{frame(1000*tick++/hz);return state;};
   step();
-  return {step,drive,stop};
+  return {step,drive,stop,tuning};
 }
 function run(model:VehicleModel,hz:number,grip=1) {
   const {step,drive,stop}=bench(model,hz,grip);
@@ -141,6 +143,46 @@ function rig(id:VehicleModel) {
   const wheels=roadMotion(car.wheelbase,.8,car.frontDrive,"lock" in car ? car.lock:undefined);
   return {wheels,car,d:handling(car,wheels,.8)};
 }
+test("steering return rate changes self-centering independently of turn-in",()=>{
+  const sample=(rate:number)=>{
+    const tuning=vehicleTuning("sierra");
+    tuning.set("driveReturnSpeed",rate);
+    const {d,wheels}=rig("sierra");
+    d.step(.3,3,1,1,tuning.read().steering);
+    const turn=wheels.steer;
+    d.step(.1,3,0,1,tuning.read().steering);
+    return {turn,remaining:Math.abs(wheels.steer)};
+  };
+  const slow=sample(50),normal=sample(100),fast=sample(200);
+  assert.equal(slow.turn,fast.turn);
+  assert.ok(slow.remaining>normal.remaining && normal.remaining>fast.remaining);
+  assert.equal(fast.remaining,0);
+});
+
+test("live tuning changes real throttle rise and braking within one engine session",()=>{
+  function sample(rise:number,force:number) {
+    const {drive,step,stop,tuning}=bench("sierra",60);
+    const advance=(n:number)=>{for(let i=1;i<n;i++) step(); return step();};
+    drive(5,0);
+    advance(240);
+    drive(0,0);
+    advance(30);
+    tuning.set("throttleRampUp",rise);
+    drive(100,0);
+    const throttle=advance(15).throttle;
+    tuning.reset();
+    advance(270);
+    tuning.set("driveBrakeForce",force);
+    drive(0,100);
+    const speed=advance(30).vehicleSpeed;
+    const deceleration=speed-advance(30).vehicleSpeed;
+    stop();
+    return {throttle,deceleration};
+  }
+  const soft=sample(30,40),firm=sample(140,180);
+  assert.ok(Math.abs(soft.throttle-12)<1 && Math.abs(firm.throttle-56)<1);
+  assert.ok(firm.deceleration>soft.deceleration+1);
+});
 test("taps, reverse and steering at a standstill preserve the rear pivot",()=>{
   const {d,wheels}=rig("sierra");
   d.step(.08,0,1,1);

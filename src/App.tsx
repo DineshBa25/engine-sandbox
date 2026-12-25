@@ -1,6 +1,8 @@
 import { cityEntry } from "./city/traffic";
 import { useEffect, useRef, useState } from "react";
 import { initEngine } from "./engine";
+import { EngineeringTuning, TuningContext } from "./controls/TuningPanel";
+import { vehicleTuning } from "./controls/vehicleTuning";
 import EngineStartButton from "./components/EngineStartButton";
 import PowertrainExplorer from "./components/PowertrainExplorer";
 import { Icon, Tool } from "./components/SimulatorUI";
@@ -43,6 +45,7 @@ function Simulator({model, choose, driving, setDriving}: {
 }) {
   const integra = model === "integra";
   const preset = isTestDrive(model) ? testDrives[model] : undefined;
+  const [tuning] = useState(()=>vehicleTuning(model));
   const [clean, setClean] = useState(false);
   const resetView = useRef<(() => void) | null>(null);
   const [drawersOpen, setDrawersOpen] = useState(false);
@@ -66,11 +69,11 @@ function Simulator({model, choose, driving, setDriving}: {
   };
 
   useEffect(() => {
-    const cleanup = initEngine(model);
-    return () => cleanup();
-  }, [model]);
+    return initEngine(model,tuning);
+  }, [model,tuning]);
 
   return (
+    <TuningContext.Provider value={tuning}>
     <div className={`app ${drawersOpen ? "drawers-visible" : "drawers-hidden"}${clean ? " clean" : ""}`}>
       <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}>
         <button id="muteToggle" className="mute-button" type="button" aria-label="Mute">
@@ -618,99 +621,7 @@ function Simulator({model, choose, driving, setDriving}: {
                   </span>
                 </div>
               </div>}
-              <div className="control-block">
-                <div className="control-label">THROTTLE RESPONSE</div>
-                <div className="slider-row">
-                  <label htmlFor="throttleRampUp">RAMP UP</label>
-                  <input
-                    id="throttleRampUp"
-                    className="mini-slider"
-                    type="range"
-                    min="30"
-                    max="140"
-                    defaultValue="70"
-                  />
-                  <span className="slider-value" id="throttleRampUpValue">
-                    70
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="throttleRampDown">RAMP DOWN</label>
-                  <input
-                    id="throttleRampDown"
-                    className="mini-slider"
-                    type="range"
-                    min="40"
-                    max="200"
-                    defaultValue="120"
-                  />
-                  <span className="slider-value" id="throttleRampDownValue">
-                    120
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="coastFactor">COAST INERTIA</label>
-                  <input
-                    id="coastFactor"
-                    className="mini-slider"
-                    type="range"
-                    min="5"
-                    max="60"
-                    defaultValue="18"
-                  />
-                  <span className="slider-value" id="coastFactorValue">
-                    18
-                  </span>
-                </div>
-              </div>
-              <div className="control-block">
-                <div className="control-label">DRIVE TUNING</div>
-                <div className="slider-row">
-                  <label htmlFor="driveSteeringLock">STEERING RANGE</label>
-                  <input id="driveSteeringLock" className="mini-slider" type="range" min="10" max="40" defaultValue="32" />
-                  <span className="slider-value" id="driveSteeringLockValue">32°</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveHighSpeedSteer">HIGH-SPEED STEER</label>
-                  <input id="driveHighSpeedSteer" className="mini-slider" type="range" min="25" max="80" defaultValue="45" />
-                  <span className="slider-value" id="driveHighSpeedSteerValue">45%</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveSteeringResponse">STEERING RESPONSE</label>
-                  <input id="driveSteeringResponse" className="mini-slider" type="range" min="2" max="14" step="0.5" defaultValue="8" />
-                  <span className="slider-value" id="driveSteeringResponseValue">8.0x</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveTurnRate">TURN RATE</label>
-                  <input id="driveTurnRate" className="mini-slider" type="range" min="5" max="18" defaultValue="14" />
-                  <span className="slider-value" id="driveTurnRateValue">1.4x</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveLaunchGain">LAUNCH GAIN</label>
-                  <input id="driveLaunchGain" className="mini-slider" type="range" min="40" max="180" defaultValue="100" />
-                  <span className="slider-value" id="driveLaunchGainValue">100%</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveBrakeForce">BRAKE FORCE</label>
-                  <input id="driveBrakeForce" className="mini-slider" type="range" min="40" max="180" defaultValue="100" />
-                  <span className="slider-value" id="driveBrakeForceValue">100%</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveCoastDecay">COAST DECAY</label>
-                  <input id="driveCoastDecay" className="mini-slider" type="range" min="20" max="150" defaultValue="72" />
-                  <span className="slider-value" id="driveCoastDecayValue">0.72x</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveCreep">IDLE CREEP</label>
-                  <input id="driveCreep" className="mini-slider" type="range" min="0" max="100" defaultValue="38" />
-                  <span className="slider-value" id="driveCreepValue">38%</span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="driveSpeedLimit">VEHICLE SPEED LIMIT</label>
-                  <input id="driveSpeedLimit" className="mini-slider" type="range" min="12" max="40" defaultValue="36" />
-                  <span className="slider-value" id="driveSpeedLimitValue">81 mph</span>
-                </div>
-              </div>
+              <EngineeringTuning/>
               {!integra && !preset && <div className="control-block">
                 <div className="control-label">GEAR RATIOS</div>
                 <div className="slider-row">
@@ -866,5 +777,6 @@ function Simulator({model, choose, driving, setDriving}: {
         </aside>
       </main>
     </div>
+    </TuningContext.Provider>
   );
 }

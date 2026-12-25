@@ -1,3 +1,4 @@
+import { useVehicleTuning } from "../../controls/TuningPanel";
 import { graphicsPaused } from "../graphics";
 import { useEffect, useRef } from "react";
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from "react";
@@ -71,6 +72,7 @@ export function usePowertrainScene({
   telemetryRef,
   setReadout,
 }: PowertrainSceneOptions) {
+  const tuning=useVehicleTuning();
   const chooseRef=useRef(choose);
   useEffect(()=>{chooseRef.current=choose;},[choose]);
   useEffect(() => {
@@ -261,20 +263,8 @@ export function usePowertrainScene({
     let appliedSceneMode: PowertrainSceneMode | null = null;
     let lastDriveThrottle = -1;
     let lastDriveBrake = -1;
-    let lastDriveTuningSignature = "";
-    let driveInputWasActive = false;
-    const driveTuning = {
-      steeringLock: document.getElementById("driveSteeringLock") as HTMLInputElement | null,
-      steeringResponse: document.getElementById("driveSteeringResponse") as HTMLInputElement | null,
-      highSpeedSteer: document.getElementById("driveHighSpeedSteer") as HTMLInputElement | null,
-      turnRate: document.getElementById("driveTurnRate") as HTMLInputElement | null,
-      launchGain: document.getElementById("driveLaunchGain") as HTMLInputElement | null,
-      brakeForce: document.getElementById("driveBrakeForce") as HTMLInputElement | null,
-      coastDecay: document.getElementById("driveCoastDecay") as HTMLInputElement | null,
-      creep: document.getElementById("driveCreep") as HTMLInputElement | null,
-      speedLimit: document.getElementById("driveSpeedLimit") as HTMLInputElement | null,
-      finalDrive: document.getElementById("finalDrive") as HTMLInputElement | null,
-    };
+    let lastRoad: {lateral:number; grip:number; grade:number} | undefined;
+    const finalDrive = document.getElementById("finalDrive") as HTMLInputElement | null;
     const driveForward = new THREE.Vector3();
     const driveFocus = new THREE.Vector3();
     const driveCameraDelta = new THREE.Vector3();
@@ -338,10 +328,10 @@ export function usePowertrainScene({
         vehicleRig.position.set(0,0,0);
         vehicleRig.rotation.set(0,0,0);
         level();
-        if (driveInputWasActive || lastDriveTuningSignature) {
+        if (lastRoad) {
           window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { throttle: 0, brake: 0, tuning:{grip:1,grade:0,lateral:0} } }));
-          lastDriveTuningSignature="";
-          driveInputWasActive = false;
+          lastRoad=undefined;
+          lastDriveThrottle=lastDriveBrake=-1;
         }
         frameRef.current?.(view);
       }
@@ -388,44 +378,30 @@ export function usePowertrainScene({
       }
       lastPosition.copy(vehicleRig.position);
       const lastYaw = vehicleRig.rotation.y;
-      const tuning = {
-        lateral: Math.round(Math.abs(dynamics.lateral)*5)/5,
-        grip: tireGrip(Math.round(driveEnvironment.wet*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1),
-        grade: Math.round(grade*200)/200,
-        launchGain: Number(driveTuning.launchGain?.value ?? 100) / 100,
-        brakeForce: Number(driveTuning.brakeForce?.value ?? 100) / 100,
-        coastDecay: Number(driveTuning.coastDecay?.value ?? 72) / 100,
-        creep: Number(driveTuning.creep?.value ?? 38) / 100,
-        speedLimit: Number(driveTuning.speedLimit?.value ?? 36),
-      };
-      const tuningSignature = Object.values(tuning).join(":");
+      const lateral = Math.round(Math.abs(dynamics.lateral)*5)/5;
+      const grip = tireGrip(Math.round(driveEnvironment.wet*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
+      const roadGrade = Math.round(grade*200)/200;
       if (
         input.throttle !== lastDriveThrottle ||
         input.brake !== lastDriveBrake ||
-        tuningSignature !== lastDriveTuningSignature
+        !lastRoad || lastRoad.lateral!==lateral || lastRoad.grip!==grip || lastRoad.grade!==roadGrade
       ) {
+        lastRoad={lateral,grip,grade:roadGrade};
         window.dispatchEvent(
           new CustomEvent("engine:drive-input", {
             detail: {
               throttle:input.throttle!==lastDriveThrottle ? input.throttle:undefined,
               brake:input.brake!==lastDriveBrake ? input.brake:undefined,
-              tuning,
+              tuning:lastRoad,
             },
           })
         );
         lastDriveThrottle = input.throttle;
         lastDriveBrake = input.brake;
-        lastDriveTuningSignature = tuningSignature;
       }
-      driveInputWasActive = input.throttle > 0 || input.brake > 0;
 
       const speed=wheelAngularSpeed*layout.rollingRadius/unitsPerMetre;
-      const path=dynamics.step(dt,speed,input.steering,tuning.grip,{
-        lock:Number(driveTuning.steeringLock?.value ?? 32),
-        authority:Number(driveTuning.highSpeedSteer?.value ?? 45)/100,
-        response:Number(driveTuning.steeringResponse?.value ?? 8),
-        gain:Number(driveTuning.turnRate?.value ?? 14)/10,
-      });
+      const path=dynamics.step(dt,speed,input.steering,grip,tuning.read().steering);
       const travel=path.distance*unitsPerMetre*Math.cos(incline.rotation.z);
       const yawDelta=-path.rotation;
       if (Math.abs(yawDelta) > 0.000001) {
@@ -493,7 +469,7 @@ export function usePowertrainScene({
       appliedCutaway=cutawayEnabledRef.current;
       car.cutaway(appliedCutaway);
       body.visible = bodyVisibleRef.current;
-      car.update(state,dt,wheelAngularSpeed,street.indicators,Number(driveTuning.finalDrive?.value ?? 3.8),
+      car.update(state,dt,wheelAngularSpeed,street.indicators,Number(finalDrive?.value ?? 3.8),
         sceneModeRef.current==="drive" && !labelsVisibleRef.current && street.inspection.open!=="Hood");
       vapor(state,dt,(driveEnvironment.front?.rain.value ?? 0)>.2);
       if (body.visible && !appliedCutaway && hoveredAnnotation) onPointerLeave();
@@ -567,6 +543,6 @@ export function usePowertrainScene({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [model,street]);
+  }, [model,street,tuning]);
 
 }

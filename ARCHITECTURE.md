@@ -6,6 +6,10 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 `App.tsx` remounts the simulator when the model or paint changes. `engine.ts` owns the engine, transmission and longitudinal motion. The scene reads controls, sends requested levels through `engine:drive-input` and receives `engine:drivetrain` telemetry. The renderer in `components/powertrain/usePowertrainScene.ts` advances the chassis, places wheels and updates the city. The steering rack, speed-dependent lock, tire forces and springs live in `dynamics.ts`. Keep input response separate from this mechanical response.
 
+`controls/vehicleTuning.ts` owns the numeric ranges, defaults, unit conversions and saved settings under `sim.tuning.v1.<model>`. One store belongs to each mounted simulator. The engine subscribes to changes in braking, launch, creep, engine braking and speed limit. The throttle integrator and steering rack sample the same cached values. The scene sends road grade, lateral motion and grip when they change. No tuning slider lookup is needed for an update. The final drive ratio remains in the separate gearbox panel.
+
+`controls/TuningPanel.tsx` reads the store through React context. Only its slider groups subscribe to tuning updates. The dashboard keeps its existing input IDs. The driving dialog uses distinct inputs and its own Reset tuning action. Paint changes reload the same model's tuning. The separate touch preferences are shared across vehicles. Run `python scripts/check-tuning.py --port 4173` for a Chromium check of both panels, vehicle isolation, paint changes and reset.
+
 ## Flight
 
 `aircraft/useSimulator.ts` steps the piston model in `flight.ts` and exposes snapshots for the deck. The jet session in `aircraft/jet/session.ts` owns the flight state, camera and sound. Its flight model consumes pilot commands or the director in `guidance.ts`. Hangar inspection, manual flight and guided flight share the detailed airframes.

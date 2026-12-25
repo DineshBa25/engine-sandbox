@@ -24,7 +24,7 @@ export function chassisFor(model:VehicleModel) {
 }
 
 export type Chassis=ReturnType<typeof chassisFor>;
-export const steeringDefaults={lock:32,response:8,authority:.45,gain:1.4};
+export const steeringDefaults={lock:32,response:8,returnRate:1,authority:.45,gain:1.4};
 
 function spring() {
   let rate=0;
@@ -66,7 +66,7 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
     state.distance=state.drift=state.rotation=0;
     for(let i=0;i<steps;i++) {
       const change=(key-rack);
-      const rate=(key===0 || key*rack<0 ? 3.85:2.05)*response;
+      const rate=(key===0 || key*rack<0 ? 3.85*tune.returnRate:2.05)*response;
       rack+=clamp(change,-rate*h,rate*h);
       const input=rack*(.56+.44*Math.abs(rack));
       motion.turn(input*target,1);

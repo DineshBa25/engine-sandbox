@@ -76,6 +76,12 @@ An icon style had reduced the entire road chart to 18 × 18 px. It now fills the
 
 The production build and all 357 tests passed. Chromium rendered 16 software WebGL screenshots at eight sizes. The chart, filters, travel modes, close action and first and last destination targets passed their layout checks. In 568 × 320 touch emulation the driver selected directions to Exchange Vaults and Glasshouse and ended both routes. The city chart omitted off-map ridge labels and the highlands route showed them. The drive, reverse and brake checks passed again. The Skyhawk opened and closed the map after takeoff, then the test switched to the jet, landed under guidance at 175 fpm and stopped both engines. These gameplay checks suppressed GPU draws.
 
+## Vehicle tuning
+
+Driving controls now opens 13 vehicle adjustments, including a separate return-speed multiplier. Tuning persists across reloads and paint changes, with independent values per model. The engineering drawer uses the same store, including the original slider IDs. Reset tuning affects the current model and leaves touch preferences alone. Adjusting throttle response no longer tries to start sound. The engine and steering rack read cached values instead of polling slider elements.
+
+The production build and 363 tests passed. At 390 × 844 Chromium touch emulation verified changes in both directions, separate Sierra and Integra settings, a paint change, a reload and a reset that preserved first-touch centering. All 13 sliders were reachable at the six standard sizes. A 1366 × 768 desktop run checked each engineering label and value, then moved five sliders by mouse and keyboard. The road checks covered brake hold, reverse, forward, cameras, route selection, tilt, gamepad and touch takeover. A Skyhawk takeoff and map check led into a manual jet session, guided landing at 175 fpm and shutdown. The gameplay tests used simulated input with GPU drawing suppressed. Separate Chromium captures show 19 software WebGL views, including the desktop engineering drawer.
+
 ## Next
 
-Bring steering, throttle and brake tuning into the driving controls and persist it by model. Check that the engineering sliders stay synchronized and that tuning does not require reading the page every frame. Publication of the development branch still requires GitHub write access in the environment.
+The manual shift audit found that the large left-hand layout pushed the right edge of the steering wheel to x = 636 at 568 × 320. Street buttons also covered the upshift control at 480 × 320. Correct the layout and check both gearboxes, both hand preferences and both sizes. Publication of the development branch still requires GitHub write access in the environment.

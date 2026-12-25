@@ -82,3 +82,9 @@ The previous road map inherited an 18 × 18 px icon size. The table gives the me
 | 390 × 844 | 336 × 380 |
 | 768 × 1024 | 342 × 380 |
 | 1366 × 768 | 342 × 380 |
+
+## Per-vehicle tuning · 2026-12-25
+
+Chromium with 390 × 844 touch emulation opened the city in the Sierra with GPU draws suppressed. After the road controls and drivetrain were ready, a harness counted reads of the `value` property of each tuning input for 60 consecutive `engine:drivetrain` events. It forwarded all reads and writes to the native input property. The original build read each of nine driving sliders 60 times and each of three throttle sliders 412 times, for 1,776 reads. The updated build made zero reads of the 13 tuning inputs. Physics substeps per update depend on the frame interval. This comparison measures DOM access only.
+
+Minified JS fell by 1,044 B and CSS grew by 543 B. Combined gzip increased by 817 B to 1,084,612 B. An engine test at 60 Hz reached 12% and 56% throttle after 250 ms at the two rise settings, within one percentage point.

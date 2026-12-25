@@ -1,3 +1,4 @@
+import { vehicleTuning } from "./controls/vehicleTuning";
 import {graphicsPaused} from "./components/graphics";
 import {createAudioEngine} from "./engineAudio";
 import { chassisFor } from "./components/powertrain/dynamics";
@@ -37,7 +38,7 @@ export type DrivetrainTelemetry = {
 
 // Keep the sound preference when a vehicle swap replaces the engine controls.
 let muted=false;
-export function initEngine(model: VehicleModel = "sierra") {
+export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTuning(model)) {
   const integra = model === "integra";
   const preset=isTestDrive(model) ? testDrives[model]:undefined;
   const variable=integra || preset?.gears.length===0;
@@ -77,9 +78,6 @@ export function initEngine(model: VehicleModel = "sierra") {
   const shiftDurationSlider = document.getElementById("shiftDuration") as HTMLInputElement | null;
   const upshiftCooldownSlider = document.getElementById("upshiftCooldown") as HTMLInputElement | null;
   const downshiftCooldownSlider = document.getElementById("downshiftCooldown") as HTMLInputElement | null;
-  const throttleRampUpSlider = document.getElementById("throttleRampUp") as HTMLInputElement | null;
-  const throttleRampDownSlider = document.getElementById("throttleRampDown") as HTMLInputElement | null;
-  const coastFactorSlider = document.getElementById("coastFactor") as HTMLInputElement | null;
   const gear1Slider = document.getElementById("gear1") as HTMLInputElement | null;
   const gear2Slider = document.getElementById("gear2") as HTMLInputElement | null;
   const gear3Slider = document.getElementById("gear3") as HTMLInputElement | null;
@@ -144,7 +142,7 @@ export function initEngine(model: VehicleModel = "sierra") {
     converterLockup: 0,
     converterInputTorque: 0,
     converterOutputTorque: 0,
-    driveTuning: { ...roadDefaults },
+    driveTuning: { ...roadDefaults, ...tuning.read().road },
     muted,
     startupStage: null as null | "prime" | "crank" | "flare",
     startupStageTimer: 0,
@@ -158,6 +156,10 @@ export function initEngine(model: VehicleModel = "sierra") {
     upshift: 6200,
     downshift: 1700,
   };
+
+  const unsubscribeTuning = tuning.subscribe(()=>{
+    Object.assign(state.driveTuning, tuning.read().road);
+  });
 
   const driveModes = {
     ECO: {
@@ -204,8 +206,6 @@ export function initEngine(model: VehicleModel = "sierra") {
   const upshiftCooldown = 1.0;
   const downshiftCooldown = 0.2;
   const shiftDuration = 0.25;
-  const throttleRampUp = 70;
-  const throttleRampDown = 120;
 
   const audio = createAudioEngine();
   const listeners = new AbortController();
@@ -402,13 +402,10 @@ export function initEngine(model: VehicleModel = "sierra") {
       }
     }
 
-    const rampUp =
-      (throttleRampUpSlider ? Number(throttleRampUpSlider.value) : throttleRampUp) * 1.6;
-    const rampDown =
-      (throttleRampDownSlider ? Number(throttleRampDownSlider.value) : throttleRampDown) * 1.6;
+    const {rampUp, rampDown, coastFactor} = tuning.read();
     const requestedThrottle = state.brakeTarget>1 || state.brake>4 || state.startupStage ? 0:state.throttleTarget;
     const throttleDiff = requestedThrottle - state.throttle;
-    const throttleStep = (throttleDiff > 0 ? rampUp : state.brakeTarget>1 ? 600:rampDown*1.6) * dt;
+    const throttleStep = (throttleDiff > 0 ? rampUp : state.brakeTarget>1 ? 600:rampDown) * dt;
     if (Math.abs(throttleDiff) <= throttleStep) {
       state.throttle = requestedThrottle;
     } else {
@@ -459,7 +456,6 @@ export function initEngine(model: VehicleModel = "sierra") {
     const finalDrive = manual ? spec!.final : preset?.final ?? (integra ? cvt.final :
       finalDriveSlider ? Number(finalDriveSlider.value) : transmission.finalDrive);
     const coasting = throttleFactor < 0.02 && state.running;
-    const coastFactor = coastFactorSlider ? Number(coastFactorSlider.value) / 100 : 0.18;
     const accel = state.throttle > 0 ? 6.5 : 1.6;
     const brake = state.throttle > 0 ? 0.6 : 0.35;
     const coastSlow = coasting ? coastFactor : 1;
@@ -866,18 +862,6 @@ export function initEngine(model: VehicleModel = "sierra") {
   bindSliderValue("shiftDuration", (value) => `${Math.round(value)}ms`);
   bindSliderValue("upshiftCooldown", (value) => `${Math.round(value)}ms`);
   bindSliderValue("downshiftCooldown", (value) => `${Math.round(value)}ms`);
-  bindSliderValue("throttleRampUp");
-  bindSliderValue("throttleRampDown");
-  bindSliderValue("coastFactor");
-  bindSliderValue("driveSteeringLock", (value) => `${Math.round(value)}°`);
-  bindSliderValue("driveHighSpeedSteer", (value) => `${Math.round(value)}%`);
-  bindSliderValue("driveSteeringResponse", (value) => `${value.toFixed(1)}x`);
-  bindSliderValue("driveTurnRate", (value) => `${(value / 10).toFixed(1)}x`);
-  bindSliderValue("driveLaunchGain", (value) => `${Math.round(value)}%`);
-  bindSliderValue("driveBrakeForce", (value) => `${Math.round(value)}%`);
-  bindSliderValue("driveCoastDecay", (value) => `${(value / 100).toFixed(2)}x`);
-  bindSliderValue("driveCreep", (value) => `${Math.round(value)}%`);
-  bindSliderValue("driveSpeedLimit", value=>Math.round(value*2.23694)+" mph");
   bindSliderValue("gear1", (value) => Number(value).toFixed(2));
   bindSliderValue("gear2", (value) => Number(value).toFixed(2));
   bindSliderValue("gear3", (value) => Number(value).toFixed(2));
@@ -1029,9 +1013,6 @@ export function initEngine(model: VehicleModel = "sierra") {
   shiftDurationSlider?.addEventListener("input", onVolumeChange);
   upshiftCooldownSlider?.addEventListener("input", onVolumeChange);
   downshiftCooldownSlider?.addEventListener("input", onVolumeChange);
-  throttleRampUpSlider?.addEventListener("input", onVolumeChange);
-  throttleRampDownSlider?.addEventListener("input", onVolumeChange);
-  coastFactorSlider?.addEventListener("input", onVolumeChange);
   timeScaleSlider?.addEventListener("input", onTimeScaleChange);
   singleCylinderToggle?.addEventListener("click", onSingleCylinderToggle);
   engineStartButton?.addEventListener("click", onEngineStartToggle);
@@ -1070,6 +1051,7 @@ export function initEngine(model: VehicleModel = "sierra") {
 
   return () => {
     listeners.abort();
+    unsubscribeTuning();
     throttle?.removeEventListener("input", onThrottleInput);
     limiterToggle?.removeEventListener("click", onLimiterToggle);
     volumeSlider?.removeEventListener("input", onVolumeChange);
@@ -1088,9 +1070,6 @@ export function initEngine(model: VehicleModel = "sierra") {
     shiftDurationSlider?.removeEventListener("input", onVolumeChange);
     upshiftCooldownSlider?.removeEventListener("input", onVolumeChange);
     downshiftCooldownSlider?.removeEventListener("input", onVolumeChange);
-    throttleRampUpSlider?.removeEventListener("input", onVolumeChange);
-    throttleRampDownSlider?.removeEventListener("input", onVolumeChange);
-    coastFactorSlider?.removeEventListener("input", onVolumeChange);
     timeScaleSlider?.removeEventListener("input", onTimeScaleChange);
     singleCylinderToggle?.removeEventListener("click", onSingleCylinderToggle);
     engineStartButton?.removeEventListener("click", onEngineStartToggle);
