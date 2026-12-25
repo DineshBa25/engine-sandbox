@@ -10,6 +10,10 @@ quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 deck = runpy.run_path(str(Path(__file__).with_name("check-flight-deck.py")))
 layout = quality["layout"]
 VIEWS = [(320, 480), (400, 320), (500, 320)] + layout["VIEWS"]
+SKYHAWK_EXTRA = [(320, 581), (390, 700), (450, 581), (499, 590), (676, 320), (690, 390),
+                 (710, 581), (711, 581), (760, 581), (761, 581), (768, 601), (820, 581),
+                 (880, 581), (880, 600), (900, 581), (960, 650), (960, 651),
+                 (960, 581), (960, 700), (960, 701), (961, 700)]
 JET_EXTRA = [(320, 320), (375, 320), (399, 320), (320, 450), (320, 451), (499, 580), (500, 580)]
 EXTRA = [(320, 844), (376, 697), (398, 900), (510, 640), (511, 640), (639, 320),
          (640, 320), (761, 365), (960, 580), (961, 580), (1200, 510), (1290, 740), (1291, 740)]
@@ -139,13 +143,13 @@ def check(browser, args, jet):
     else:
         assert int(page.locator(".digital-rpm").text_content().split()[0]) > 600
         tap("Controls")
-    targets = VIEWS if args.capture else list(dict.fromkeys(VIEWS+deck["VIEWS"]+EXTRA+(JET_EXTRA if jet else [])))
+    targets = VIEWS if args.capture else list(dict.fromkeys(VIEWS+deck["VIEWS"]+EXTRA+(JET_EXTRA if jet else SKYHAWK_EXTRA)))
     if jet and args.capture:
         targets = [*targets, (320, 320)]
     failures = []
     for w, h in targets:
         resize(w, h)
-        compact = w <= (499 if jet else 710) and h <= 580
+        compact = (w <= 499 and h <= 580) if jet else (w <= 960 and h <= 700)
         assert toggle.is_visible() == compact, (w, h)
         if compact:
             tap(label)
@@ -184,6 +188,17 @@ def check(browser, args, jet):
         if issues:
             failures.append((w, h, issues))
         print(name, w, h, info["deck"], issues[:12], flush=True)
+    if not jet and not args.capture:
+        resize(390, 844)
+        tap("Flight control settings")
+        page.get_by_role("checkbox", name="Larger flight controls").check()
+        tap("Done")
+        for w, h in SKYHAWK_EXTRA:
+            resize(w, h)
+            issues = page.evaluate(MEASURE, False)["issues"] + page.evaluate(deck["MEASURE"])
+            if issues:
+                failures.append((w, h, "large", issues))
+        print(name, "large", len(SKYHAWK_EXTRA), flush=True)
     print(name, "sizes", len(targets), "failures", len(failures), flush=True)
     page.close()
     assert not errors, errors[:5]

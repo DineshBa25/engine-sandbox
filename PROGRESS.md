@@ -530,6 +530,12 @@ With mixture cut off in the hangar, Flight view offered a disabled Mixture low b
 
 The production build, 459 tests, eight captures, slider keyboard and engine controls checks passed. Touch Chromium covered reverse, braking, routes, settings, camera changes, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. These tests used emulated devices.
 
+## Keep the Skyhawk and parking brake in view after resizing
+
+The Skyhawk shrank abruptly when a phone or tablet reached 581 px tall. The folded controls now cover those screen sizes and the expanded panel keeps Park inside the screen. In touch Chromium, 136 aircraft framing checks, 89 control layouts and 21 additional large-control cases passed. A fresh manual 738 start left 73.5% of a 400 × 320 viewport clear of controls in Cockpit and Nose, with no controls across the central horizon. Switching to the Cessna 172S through Aircraft opened its hangar.
+
+The production build, 459 tests, 47 captures and the large flight controls sweep passed. Browser play covered reversing, braking, routes, settings, changing cameras, a Skyhawk climb to 38 ft at 75 kt, the 738 transfer, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. These tests used emulated touch and software rendering.
+
 ## Next
 
-Fix the height breakpoint that reduces the Skyhawk to 34 px in the 320 × 581 hangar. Check both sides of the phone and tablet layout boundaries. Publication of the development branch still requires GitHub write access.
+Measure which parts of the first visit to Port Alder still delay input. Split the longest work into smaller pieces while keeping the airfield, city and vehicle models intact. Publication of the development branch still requires GitHub write access.

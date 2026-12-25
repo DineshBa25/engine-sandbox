@@ -17,6 +17,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep the steering wheel, clutch, shifter, pedals and signals reachable in short landscape layouts with either hand preference and control size.
 - [x] Fit Skyhawk controls below the runway and separate jet pedals from route buttons on short phones. Check both yoke positions, the hangars and compact gamepad mode.
 - [x] Keep the parked jet’s fin and wheels clear of both rows of tools. Check manual zoom, rotation and returning from inspection on both aircraft.
+- [x] Keep the Skyhawk in view across phone and tablet size changes. Check the parking brake on the expanded panel with standard and large targets.
 - [x] Make Skyhawk hangar controls collapsible on short phones. Keep throttle steady as RPM rises and reveal the yoke when tilt or a gamepad is enabled.
 - [x] Frame the Skyhawk between the hangar controls in Orbit and Side. Keep manual zoom through rotation and clear the adjustment in the cockpit and engine views.
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.

@@ -461,3 +461,9 @@ Short cutaway views use a native stage picker beside the thrust lever and five a
 `engineAction` in `src/aircraft/flight.ts` chooses the label and the single change allowed by the Skyhawk ignition button. The hangar and both flight layouts use `EngineSwitch`. At or below the 5% cutoff, the stopped engine offers Set full rich if it has fuel. Only a subsequent start request applies ignition. The I key operates ignition alone. The simulation, keyboard and controls share the cutoff value.
 
 `tests/skyhawkRestart.test.ts` covers fuel exhaustion, cutoff, restoring the mixture and starting. `python scripts/check-mixture.py --port 4173` follows a parked aircraft through the manual runway transfer, recovery and full-panel confirmation. It waits for the city to finish loading before testing the visible control.
+
+## Keep the Skyhawk and parking brake in view after resizing
+
+In the Skyhawk hangar the Controls button is available up to 960 × 700 CSS px. The existing panel state survives rotation. The folded view keeps digital RPM, throttle, ignition and parking brake. The expanded deck limits the RPM dial to 94 px between 711 and 960 px wide at heights of 581–650 px so the parking brake remains visible with large controls.
+
+`check-hangar.py` measures projected aircraft extremities across the size changes. `check-engine-readings.py` exercises the expanded controls and checks the panel for extra scrolling. `python scripts/check-live-runway.py --port 4173` opens the 738 from a fresh browser context, checks the cockpit and Nose camera with the normal animation clock and WebGL, and switches to the Skyhawk through Aircraft.

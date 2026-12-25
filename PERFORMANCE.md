@@ -604,3 +604,7 @@ At 400 × 320 the previous cutaway thrust input began at y = 375, below the scre
 ## Restart the Skyhawk after mixture cutoff · 2026-12-25
 
 The mixture command reuses the existing ignition button. It adds no new control row, model or render pass. Eight Chromium touch layouts kept the action visible, hittable and at least 32 CSS px high. JS was 2,894,390 B (+278), CSS 169,457 B (unchanged) and individual gzip level 6 sizes summed to 1,108,833 B (+169).
+
+## Keep the Skyhawk and parking brake in view after resizing · 2026-12-25
+
+At 581 CSS px tall the clear height between the two Skyhawk hangar toolbars increased from 45 to 269 px at width 320, 58 to 332 px at 710 and 49 to 343 px at 761. The respective projected aircraft heights in Orbit grew from 34 to 93, 46 to 194 and 38 to 206 px. At 960 × 581 the expanded panel previously needed 15 px of scrolling with standard controls and 29 px with large controls. Both now fit without scrolling. JS was unchanged at 2,894,390 B. CSS measured 170,213 B (+756) and the sum of individual gzip level 6 sizes was 1,108,948 B (+115).

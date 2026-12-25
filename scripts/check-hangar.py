@@ -11,6 +11,9 @@ deck = runpy.run_path(str(Path(__file__).with_name("check-flight-deck.py")))
 insets = runpy.run_path(str(Path(__file__).with_name("check-insets.py")))
 layout = quality["layout"]
 SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
+# Cross the phone and small tablet breakpoints with the same parked airframe.
+RESIZE = [(320, 581), (375, 625), (390, 581), (499, 581), (520, 595), (610, 600), (710, 581),
+          (711, 581), (760, 581), (761, 581), (768, 601), (880, 600), (960, 581), (710, 681)]
 PROBE = """
 const gl = WebGL2RenderingContext.prototype;
 const locate = gl.getUniformLocation, upload = gl.uniformMatrix4fv, names = new WeakMap();
@@ -105,6 +108,8 @@ def check(browser, args):
 
     failures = []
     sizes = SIZES if args.capture else list(dict.fromkeys(SIZES + deck["VIEWS"]))
+    if not args.jet:
+        sizes = list(dict.fromkeys(sizes + RESIZE))
     if args.jet and not args.capture:
         sizes.extend(insets["VIEWS"])
     if args.capture and not args.jet:
@@ -119,6 +124,8 @@ def check(browser, args):
             if min(box["above"], box["below"], box["sides"]) < 4:
                 failures.append((view, w, h, box))
             if not args.baseline and not safe:
+                if not args.jet and (w, h) in RESIZE:
+                    assert box["space"] >= 235 and box["span"] >= 74, (view, w, h, box)
                 if (w, h) == (400, 320):
                     assert box["space"] >= 135 and box["span"] >= 75, (view, box)
                 if (w, h) == (320, 480):
