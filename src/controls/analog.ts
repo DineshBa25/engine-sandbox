@@ -36,3 +36,14 @@ export function savePreferences(key:string, preferences:object) {
 export function setting(value:unknown, min:number, max:number, fallback:number) {
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 }
+
+/** In fine mode a tap holds the lever. Three CSS pixels give one trim detent
+ * on a compact track. A wider desktop lever keeps its full usable length. */
+export function leverPosition(initial:number, delta:number, width:number, trim=false) {
+  if (delta === 0) return initial;
+  const range = trim ? 20 : 100;
+  const min = trim ? -10 : 0;
+  const step = trim ? .25 : 1;
+  const next = initial + delta * range / Math.max(240, width - 12);
+  return Math.max(min, Math.min(min + range, Math.round(next / step) * step));
+}

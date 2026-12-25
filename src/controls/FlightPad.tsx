@@ -66,6 +66,13 @@ export function FlightSetup({controls, children, manual=true}:{
           onChange={e=>change({...options,centerRudder:e.target.checked})}/>
       </label>
       <label className="touch-center">
+        <span>Fine lever control
+          <small>Drag from anywhere on a flight slider to adjust power, mixture or trim from its current value. Lift and drag again for more travel.</small>
+        </span>
+        <input type="checkbox" aria-label="Fine lever control" checked={options.fineLevers}
+          onChange={e=>change({...options,fineLevers:e.target.checked})}/>
+      </label>
+      <label className="touch-center">
         <span>Keep flight controls visible
           <small>While piloting, Hide UI keeps the yoke, pedals and instruments on screen. Tap Show tools to bring back the menus.</small>
         </span>

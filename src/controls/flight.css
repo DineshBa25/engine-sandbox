@@ -1,3 +1,13 @@
+label.fine-lever {
+  --lever-grip:linear-gradient(to right,transparent 3px,#142438 3px 5px,transparent 5px 7px,#142438 7px 9px,transparent 9px);
+  cursor:ew-resize;
+  touch-action:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.fine-lever input { pointer-events:none; }
+label.fine-lever input::-webkit-slider-thumb { background-image:var(--lever-grip); }
+label.fine-lever input::-moz-range-thumb { background-image:var(--lever-grip); }
 .flight-stick, .flight-pedals [role=slider] {
   position:relative;
   border-radius:12px;

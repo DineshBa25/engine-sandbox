@@ -117,7 +117,8 @@ function App(){
       {clean && s.failed && <strong className="failure">{s.failed}</strong>}
     </div>
     <footer className="sim-console">
-      {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
+      {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted}
+        fineLevers={controls.options.fineLevers && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
     </footer>
     {guide && <Guide sim={sim} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;

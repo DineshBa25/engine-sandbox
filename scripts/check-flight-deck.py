@@ -32,8 +32,9 @@ MEASURE = """() => {
   const boxes=items.map(rect);
   for(const [i,e] of items.entries()) {
     const b=boxes[i], hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+    const surface=e.closest('label.fine-lever') ?? e;
     if(b.left< -1 || b.top< -1 || b.right>innerWidth+1 || b.bottom>innerHeight+1 ||
-       (!e.disabled && !e.contains(hit))) errors.push([name(e),Math.round(b.x),Math.round(b.y),hit?.className]);
+       (!e.disabled && !surface.contains(hit))) errors.push([name(e),Math.round(b.x),Math.round(b.y),hit?.className]);
     for(let j=i+1;j<items.length;j++){
       const r=boxes[j], x=Math.min(b.right,r.right)-Math.max(b.left,r.left),
             y=Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top);

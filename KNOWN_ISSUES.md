@@ -1,6 +1,7 @@
 # Known issues and outstanding checks
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
+- Fine lever control starts a drag at the current setting. Lift and drag again near a screen edge. The jet hangar still uses direct thrust adjustment. Browser touch thresholds can delay the start of a short movement. Check small trim corrections and full travel with real hands.
 - With Center rudder on touch enabled, touching anywhere on the rudder starts at neutral. Lift to restore yoke steering on the ground. Thumb travel shrinks at the screen edges. Verify simultaneous bank and steering on physical phones.
 - With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
 - Distance from edges is a requested extra margin. At 400 × 320 the shifter and pedals use all available width. At 320 px portrait the tested layout allowed 12 extra pixels on each side. Check grip and system gestures on physical handsets.

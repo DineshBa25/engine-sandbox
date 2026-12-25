@@ -320,6 +320,12 @@ Port Alder uses 87 MB less memory for resident mesh buffers. Both aircraft and t
 
 The production build, 427 tests, eight rendered comparisons and three round trips per simulator passed. Browser playback included reversing, braking, settings, routes, cameras, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min with shutdown. No HTTP errors were reported.
 
+## Fine power and trim on short flight sliders
+
+Pilots can now use Fine lever control in Flight control settings. It preserves the existing lever setting on contact and gives short screens enough travel for fine adjustments. Direct slider input is still the default. Both aircraft use the same preference.
+
+The production build, 430 tests, 16 rendered two-finger views and gesture regressions passed. Playback exercised driving, reverse, braking, routes, settings, camera changes, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min with shutdown. No HTTP errors were reported.
+
 ## Next
 
-Offer finer control for the short power and trim sliders. Keep lever position on initial contact, preserve keyboard operation and check multitouch with the yoke in both aircraft. Publication of the development branch still requires GitHub write access.
+Restore the jet’s bank angle and fuel displays on narrow phones. Check all seven readings with long values without reducing the view ahead. Publication of the development branch still requires GitHub write access.

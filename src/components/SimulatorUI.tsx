@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LeverLabel } from "../controls/LeverLabel";
 
 const icons = {
   adjust:"M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6h4V4zM12 14v6h4v-6z",
@@ -80,15 +81,16 @@ export function CameraBar<T extends string>({items, view, select, labels, symbol
   </div>;
 }
 
-export function PowerSlider({name, value, change, disabled}: {
+export function PowerSlider({name, value, change, disabled, fine}: {
+  fine?:boolean;
   name: string; value: number; change: (level: number) => void; disabled?: boolean;
 }) {
-  return <label className="sim-slider">
+  return <LeverLabel className="sim-slider" fine={fine && !disabled} value={value} change={change}>
     <span>{name}<output>{value}%</output></span>
     <input type="range" min="0" max="100" step="1" aria-label={name} value={value} disabled={disabled}
       style={{backgroundSize: value + "% 100%"}} onPointerUp={e => e.currentTarget.blur()}
       onChange={e => change(+e.currentTarget.value)} />
-  </label>;
+  </LeverLabel>;
 }
 
 export function Dial({label, value, max, unit}: {label: string; value: number; max: number; unit: string}) {

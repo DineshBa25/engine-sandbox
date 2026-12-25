@@ -3,6 +3,7 @@ import type { PilotController } from "../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import type { Tilt } from "../controls/tilt";
 import { FlightStick, FlightPedals } from "../controls/FlightPad";
+import { LeverLabel } from "../controls/LeverLabel";
 import type { FlightOptions } from "../controls/flight";
 import { Instruments, Tachometer } from "./Instruments";
 import type { Flight } from "./flight";
@@ -10,17 +11,18 @@ import type { Flight } from "./flight";
 type Edit = (values: Partial<Flight>) => void;
 type Props = { locked:boolean; controller:PilotController; moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
 
-function Slider({ name, value, set, trim, keys }: {
+function Slider({ name, value, set, trim, keys, fine }: {
+  fine:boolean;
   name: string; value: number; set: (n: number) => void; trim?: boolean; keys?: string;
 }) {
   return (
-    <label className="flight-slider">
+    <LeverLabel className="flight-slider" fine={fine} value={value} change={set} trim={trim}>
       <span>{trim ? <><span className="trim-prefix">Pitch </span>trim</> : name} {keys && <kbd>{keys}</kbd>}</span>
       <output>{trim && value > 0 ? "+" : ""}{trim ? value : Math.round(value)}{trim ? "°" : "%"}</output>
       <input type="range" aria-label={name} min={trim ? -10 : 0} max={trim ? 10 : 100} step={trim ? 0.25 : 1}
         value={value} style={{ backgroundSize: `${trim ? 50 + value * 5 : value}% 100%` }}
         onChange={(e) => set(Number(e.target.value))} onPointerUp={(e) => e.currentTarget.blur()} />
-    </label>
+    </LeverLabel>
   );
 }
 
@@ -56,9 +58,9 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
         </button>
       </div>
       <div className="levers">
-        <Slider name="Throttle" value={data.throttle} set={(throttle) => edit({ throttle })} keys="W / S" />
-        <Slider name="Mixture" value={data.mixture} set={(mixture) => edit({ mixture })} />
-        <Slider name="Pitch trim" value={data.trim} set={(trim) => edit({ trim })} trim keys="[ / ]" />
+        <Slider fine={options.fineLevers} name="Throttle" value={data.throttle} set={(throttle) => edit({ throttle })} keys="W / S" />
+        <Slider fine={options.fineLevers} name="Mixture" value={data.mixture} set={(mixture) => edit({ mixture })} />
+        <Slider fine={options.fineLevers} name="Pitch trim" value={data.trim} set={(trim) => edit({ trim })} trim keys="[ / ]" />
       </div>
       <Instruments data={data} />
       <div className="switches">

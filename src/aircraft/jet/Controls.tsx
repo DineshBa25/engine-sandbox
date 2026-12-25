@@ -25,9 +25,9 @@ export function Glances({sim}:Props){
   return null;
 }
 
-function Power({sim}:Props){
+function Power({sim,fine}:Props & {fine?:boolean}){
   const s=sim.state;
-  return <PowerSlider name="Thrust" value={Math.round(s.throttle*100)} disabled={s.reverse}
+  return <PowerSlider name="Thrust" fine={fine} value={Math.round(s.throttle*100)} disabled={s.reverse}
     change={level=>sim.power(level/100)}/>;
 }
 
@@ -88,7 +88,7 @@ export function Workshop({sim}:Props){
     </div>
   </section>;
 }
-export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; tilt:Tilt}){
+export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:boolean; tilt:Tilt; fineLevers:boolean}){
   const tilting = useTiltActive(tilt);
   const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
     : (inverted ? "Rotate / push up" : "Rotate / pull down");
@@ -123,7 +123,7 @@ export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; ti
             {sim.rate}x speed</button>
           <button className="primary" onClick={()=>{sim.manual();sim.viewAs("Pilot");}}>Take controls</button>
         </>:<>
-          <Power sim={sim}/>
+          <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
           <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</button>
           <button disabled={!s.height} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button>
           <div className="step"><button aria-label="Retract flaps" onClick={()=>sim.toggle("KeyF",true)}>-</button>

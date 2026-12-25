@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { centeredAxis, travel } from "./analog";
+import { usePointerDrag } from "./usePointerDrag";
 import { haptics } from "./haptics";
 
 export function TouchCenterSetting({control, checked, change}:{
@@ -38,67 +39,27 @@ export function TouchFeedbackSetting({checked,change}:{checked:boolean;change:(o
 
 type Axis = ReturnType<typeof centeredAxis>;
 type Feedback = ReturnType<typeof haptics.start>;
-type Drag = { id:number; axes?:{x:Axis; y:Axis}; feedback?:Feedback };
+type Drag = { axes?:{x:Axis; y:Axis}; feedback?:Feedback };
 
 /** One owner per surface, allowing other fingers to operate other axes or the camera. */
 export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(cancelled:boolean)=>void,
   centerOnTouch=false, vibrate=false, verticalThrow?:number) {
-  const owner = useRef<Drag>();
-  const interrupt = useRef(end);
-  interrupt.current = end;
-  useEffect(() => {
-    const cancel = () => {
-      if (owner.current === undefined) return;
-      owner.current = undefined;
-      interrupt.current(true);
-    };
-    const visibility = () => { if (document.hidden) cancel(); };
-    window.addEventListener("blur",cancel);
-    window.addEventListener("pagehide",cancel);
-    if (centerOnTouch) window.addEventListener("resize",cancel);
-    document.addEventListener("visibilitychange",visibility);
-    document.addEventListener("webglcontextlost",cancel,true);
-    return () => {
-      window.removeEventListener("blur",cancel);
-      window.removeEventListener("pagehide",cancel);
-      window.removeEventListener("resize",cancel);
-      document.removeEventListener("visibilitychange",visibility);
-      document.removeEventListener("webglcontextlost",cancel,true);
-    };
-  },[centerOnTouch]);
-  function sample(e:PointerEvent<HTMLElement>) {
-    if (owner.current?.id !== e.pointerId) return;
-    const {axes,feedback} = owner.current;
+  return usePointerDrag<Drag>(e => {
+    const first:Drag = {};
+    if (vibrate && e.pointerType==="touch" && haptics.available()) first.feedback=haptics.start();
+    if (centerOnTouch) {
+      const box = e.currentTarget.getBoundingClientRect();
+      first.axes = {
+        x:centeredAxis(e.clientX, box.width, window.innerWidth),
+        y:centeredAxis(e.clientY, box.height, window.innerHeight,verticalThrow),
+      };
+    }
+    return first;
+  }, (e,{axes,feedback}) => {
     if (axes) return move(axes.x(e.clientX), axes.y(e.clientY), feedback);
     const box = e.currentTarget.getBoundingClientRect();
     move(travel(e.clientX - box.left, box.width), travel(e.clientY - box.top, box.height), feedback);
-  }
-  function finish(e:PointerEvent<HTMLElement>) {
-    if (owner.current?.id !== e.pointerId) return;
-    owner.current = undefined;
-    end(e.type !== "pointerup");
-  }
-  return {
-    onPointerDown(e:PointerEvent<HTMLElement>) {
-      if (owner.current !== undefined || e.button !== 0) return;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      owner.current = {id:e.pointerId};
-      if (vibrate && e.pointerType==="touch" && haptics.available()) owner.current.feedback=haptics.start();
-      if (centerOnTouch) {
-        const box = e.currentTarget.getBoundingClientRect();
-        owner.current.axes = {
-          x:centeredAxis(e.clientX, box.width, window.innerWidth),
-          y:centeredAxis(e.clientY, box.height, window.innerHeight,verticalThrow),
-        };
-      }
-      sample(e);
-    },
-    onPointerMove:sample,
-    onPointerUp:finish,
-    onPointerCancel:finish,
-    onLostPointerCapture:finish,
-    onContextMenu:(e:React.MouseEvent) => e.preventDefault(),
-  };
+  }, end, centerOnTouch);
 }
 
 type Props = {

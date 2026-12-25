@@ -391,3 +391,9 @@ The third return from Port Alder to each studio or hangar in Chromium at 390 × 
 | Jet | 434.94 MB | 348.00 MB |
 
 Built JS measured 2,866,026 B (+555). CSS stayed at 148,586 B. Individual gzip level 6 totals reached 1,094,506 B (+216).
+
+## Fine power and trim on short flight sliders · 2026-12-25
+
+In Chromium at 400 × 320, touching the middle of the 78 px Skyhawk throttle at idle set it to 50%. Moving 24 px right gave 87% and moving back 12 px gave 68%. With fine adjustment, contact preserved idle, the same motion gave 10% and then 5%, and a drag to 48 px gave 20%. That sequence passed with the yoke held in both aircraft at eight sizes each. A second grip kept 20% until movement. Two simultaneous drags varied mixture from 100 to 90 to 80% and trim from 0 to 1.25 to 1.5°. These are emulated inputs.
+
+Built JS measured 2,867,510 B (+1,484), CSS 149,024 B (+438) and individual gzip level 6 totals 1,095,229 B (+723).
