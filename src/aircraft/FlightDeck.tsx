@@ -6,7 +6,7 @@ import { FlightStick, FlightPedals } from "../controls/FlightPad";
 import { LeverLabel } from "../controls/LeverLabel";
 import type { FlightOptions } from "../controls/flight";
 import { Instruments, Tachometer } from "./Instruments";
-import type { Flight } from "./flight";
+import { engineAction, type Flight } from "./flight";
 
 type Edit = (values: Partial<Flight>) => void;
 type Props = { locked:boolean; controller:PilotController; moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
@@ -24,6 +24,18 @@ function Slider({ name, value, set, trim, keys, fine }: {
         onChange={(e) => set(Number(e.target.value))} onPointerUp={(e) => e.currentTarget.blur()} />
     </LeverLabel>
   );
+}
+
+export function EngineSwitch({ data, edit, deck }: Pick<Props,"data"|"edit"> & {deck?:boolean}) {
+  const {label,change}=engineAction(data);
+  const ignition = change && "ignition" in change;
+  return <button className={deck ? "ignition" : undefined} disabled={!change}
+    aria-keyshortcuts={ignition ? "I" : undefined}
+    title={change && !ignition ? "Restore a full rich mixture before starting the engine" : undefined}
+    onClick={()=>{ if(change) edit(change); }}>
+    {deck && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg>}
+    {label}{deck && ignition && <kbd aria-hidden="true">I</kbd>}
+  </button>;
 }
 
 export default function FlightDeck({ data, edit, options, tilt, moveYoke, controller, locked }: Props) {
@@ -47,11 +59,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
             <span>{data.flow.toFixed(1)} GPH</span>
           </div>
         </div>
-        <button className="ignition" aria-keyshortcuts="I" disabled={!ignition && (data.mixture <= 5 || !data.fuel)}
-          onClick={() => edit({ ignition: !ignition })}>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg>
-          {ignition ? "Stop engine" : !data.fuel ? "Empty tank" : data.mixture <= 5 ? "Mixture low" : "Start engine"}<kbd aria-hidden="true">I</kbd>
-        </button>
+        <EngineSwitch data={data} edit={edit} deck/>
         <button className="brake" aria-label="Parking brake" title="Toggle parking brake (B)"
           aria-keyshortcuts="B" aria-pressed={brake} onClick={() => edit({ brake: !brake })}>
           Park <kbd>B</kbd><span>{brake ? "On" : "Off"}</span>

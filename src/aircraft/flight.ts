@@ -25,6 +25,16 @@ export function newFlight() {
 
 export type Flight = ReturnType<typeof newFlight>;
 
+export const mixtureCutoff = 5;
+
+// Moving the mixture out of cutoff and cranking are separate pilot actions.
+export function engineAction({ignition, fuel, mixture}: Pick<Flight,"ignition"|"fuel"|"mixture">) {
+  if (ignition) return {label:"Stop engine", change:{ignition:false}};
+  if (!fuel) return {label:"Empty tank", change:undefined};
+  if (mixture <= mixtureCutoff) return {label:"Set full rich", change:{mixture:100}};
+  return {label:"Start engine", change:{ignition:true}};
+}
+
 export function depart() {
   return { ...newFlight(), runway: true, autoClimb: true, ignition: true, throttle: 100, brake: false };
 }
@@ -59,9 +69,9 @@ const g = 9.81;
 const wingArea = 16.2;
 
 function engine(s: Flight, densityRatio: number, dt: number, animationRate: number) {
-  if (s.mixture <= 5 || !s.fuel) s.ignition = false;
+  if (s.mixture <= mixtureCutoff || !s.fuel) s.ignition = false;
   const best = 80 * densityRatio;
-  const mixture = clamp((s.mixture - 5) / (best - 5), 0, 1) *
+  const mixture = clamp((s.mixture - mixtureCutoff) / (best - mixtureCutoff), 0, 1) *
     clamp(1 - Math.max(0, s.mixture - best - 20) * 0.009, 0.4, 1);
   const demand = s.throttle / 100;
   const target = s.ignition ? mixture * (700 + demand * Math.min(2000, 1700 + s.speed * 6)) : 0;

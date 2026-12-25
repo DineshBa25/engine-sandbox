@@ -524,6 +524,12 @@ An off-center touch with Fine lever control enabled moved the hangar thrust leve
 
 The production build, 457 tests, 67 cutaway layouts and 33 captures passed. Touch Chromium also covered direct sliders, keyboard steps, rotation, simultaneous yoke and lever inputs, reverse, braking, camera and route changes, settings, a Skyhawk climb to 39 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. The checks reported no console or HTTP errors. Hardware testing remains open.
 
+## Restart the Skyhawk after mixture cutoff
+
+With mixture cut off in the hangar, Flight view offered a disabled Mixture low button and no mixture lever. The new Set full rich action restores the mixture, leaving the engine stopped until the pilot taps Start engine. The touch check kept throttle at 26% and Park on, confirmed running RPM and repeated recovery on the full panel.
+
+The production build, 459 tests, eight captures, slider keyboard and engine controls checks passed. Touch Chromium covered reverse, braking, routes, settings, camera changes, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. These tests used emulated devices.
+
 ## Next
 
-Let Skyhawk pilots restore mixture after cutoff from Flight view without having to switch panels or reset the flight. Publication of the development branch still requires GitHub write access.
+Fix the height breakpoint that reduces the Skyhawk to 34 px in the 320 × 581 hangar. Check both sides of the phone and tablet layout boundaries. Publication of the development branch still requires GitHub write access.

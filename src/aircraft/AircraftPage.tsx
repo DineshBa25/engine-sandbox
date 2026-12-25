@@ -8,11 +8,11 @@ import SimulatorNav from "../components/SimulatorNav";
 import { useControllerStatus } from "../controls/ControllerPanel";
 import { useTiltActive } from "../controls/TiltPanel";
 import { FlightSetup, useFlightControls } from "../controls/FlightPad";
-import FlightDeck from "./FlightDeck";
+import FlightDeck, { EngineSwitch } from "./FlightDeck";
 import { EngineTools, PilotTools } from "./Inspection";
 import { useSimulator } from "./useSimulator";
 import { tailNumber } from "./fuselage";
-import { feet, type Flight, type View } from "./flight";
+import { feet, mixtureCutoff, type Flight, type View } from "./flight";
 import { groundCue } from "./groundCue";
 
 const cameras: Record<View, string> = {
@@ -37,7 +37,7 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
     return s.ignition ? "Park set · Stop engine" : "Parked · Engine off";
   }
   if (!s.fuel) return "Fuel exhausted · Glide at 68 kt";
-  if (s.mixture <= 5) return "Mixture cutoff · Increase to restart";
+  if (s.mixture <= mixtureCutoff) return "Mixture cutoff · Increase to restart";
   if (!s.ignition) return s.height ? "Engine off · Glide at 68 kt" : keyboard ? "Start engine · I" : "Start engine";
   if (s.landingPractice) return s.height<5 ? "Idle · Ease nose up" : "RWY 36 · Flare at 10 ft";
   if (!s.height && s.brake) return keyboard ? "B release parking brake · Hold X to brake" : "Release Park to taxi";
@@ -142,8 +142,7 @@ export default function AircraftPage() {
             {!paused && <HudInputs key={generation} controls={controls} roll={data.aileron} pitch={data.elevator}
               yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput} yoke={moveYoke}
               rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
-              {!data.ignition ? <button disabled={data.mixture<=5 || !data.fuel} onClick={()=>edit({ignition:true})}>
-                {!data.fuel ? "Empty tank" : data.mixture<=5 ? "Mixture low" : "Start engine"}</button> :
+              {!data.ignition ? <EngineSwitch data={data} edit={edit}/> :
                 !data.height && data.ias<3 ? <button aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
                   {data.brake ? "Release park" : "Park"}</button> :
                 <span>{compactCue(data)}</span>}

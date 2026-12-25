@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cityEntry, positions } from "../city/traffic";
 import { destinations, inWater } from "../city/plan";
 import { tireGrip } from "../city/weather/conditions";
-import { advance, depart, flyover, newFlight, released, shortFinal, type Flight, type View } from "./flight";
+import { advance, depart, flyover, mixtureCutoff, newFlight, released, shortFinal, type Flight, type View } from "./flight";
 import { createScene } from "./scene";
 import type { Glance } from "./pilotLook";
 import { newInspection, type Inspection } from "./engineCycle";
@@ -185,7 +185,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       } else if (!event.repeat && event.code === "KeyF") {
         edit({ flaps: Math.min(30,Math.max(0,state.current.flaps+(event.shiftKey ? -10:10))) });
       } else if (!event.repeat && event.code === "KeyI") {
-        edit({ ignition: !state.current.ignition && state.current.mixture > 5 && !!state.current.fuel });
+        edit({ ignition: !state.current.ignition && state.current.mixture > mixtureCutoff && !!state.current.fuel });
       }
     };
     const release = (event: KeyboardEvent) => keys.release(event.code);

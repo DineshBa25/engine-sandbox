@@ -455,3 +455,9 @@ The Skyhawk hangar keeps one `FlightDeck` mounted. The Controls disclosure sets 
 The 738 passes the same fine lever flag to the hangar, cutaway and full flight panel. The existing `PowerSlider` keeps direct control as the default. During a fine drag the control measures the change from the initial contact, including in the engine workshop.
 
 Short cutaway views use a native stage picker beside the thrust lever and five actions below. The picker and the wider button row both write to `opts.selected`. The native Details dialog shows the same station explanation and live readings as the full workshop. Opening it releases held inputs. The shortcuts already respect open dialogs and native select elements. `scripts/check-workshop.py` exercises all seven stages, Escape, focus return, changing fan speed, animation, fuel and engine placement.
+
+## Restart the Skyhawk after mixture cutoff
+
+`engineAction` in `src/aircraft/flight.ts` chooses the label and the single change allowed by the Skyhawk ignition button. The hangar and both flight layouts use `EngineSwitch`. At or below the 5% cutoff, the stopped engine offers Set full rich if it has fuel. Only a subsequent start request applies ignition. The I key operates ignition alone. The simulation, keyboard and controls share the cutoff value.
+
+`tests/skyhawkRestart.test.ts` covers fuel exhaustion, cutoff, restoring the mixture and starting. `python scripts/check-mixture.py --port 4173` follows a parked aircraft through the manual runway transfer, recovery and full-panel confirmation. It waits for the city to finish loading before testing the visible control.
