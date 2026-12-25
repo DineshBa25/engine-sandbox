@@ -494,6 +494,12 @@ A full-screen view over Crown Center replaces the blank background and inactive 
 
 Touch Chromium exercised startup, driving, reverse, brakes, settings, route changes, cameras, the Skyhawk climb to 38 ft at 75 kt and the switch to the 738 for a guided landing at 174 ft/min and shutdown. Both cockpits retained a clear horizon while the pilot operated the yoke and rudder together. No HTTP or console errors were reported. These were emulated devices and software WebGL.
 
+## Build consecutive painted boxes in a shared set of buffers
+
+Consecutive painted boxes now share intermediate buffers. The city retained the same triangle data. Seven of the eight street captures matched byte for byte, and two pixels differed near a vehicle at 768 × 1024. Repeating the original build also produced a small difference at 320 × 568. The cause is unresolved. The production build, 455 tests and 24 software WebGL captures passed.
+
+Touch Chromium covered reverse, braking, camera and settings changes, routes, a Skyhawk climb to 38 ft at 75 kt, the switch to the 738 and touchdown at 174 ft/min with shutdown. Both aircraft responded to simultaneous yoke and rudder input. No HTTP or console errors were reported. The tests used browser emulation.
+
 ## Next
 
-Measure temporary allocations for painted scenery and reduce object creation while preserving the same geometry, shading and control behavior. Publication of the development branch still requires GitHub write access.
+Let pilots start either aircraft with a clear Nose view and remember the choice without changing guided flights or city flyovers. Publication of the development branch still requires GitHub write access.

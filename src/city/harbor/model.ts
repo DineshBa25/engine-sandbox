@@ -21,6 +21,43 @@ function block(l:number,h:number,w:number) {
     .setAttribute("position",position).setAttribute("normal",unit.attributes.normal.clone());
 }
 
+// Consecutive axis-aligned blocks can go straight into one set of buffers.
+// Each record stores dimensions, translation and linear RGB. Rotated spans
+// and parts with custom vertices still follow Three's normal transform path.
+const stride=9;
+function blockRun(records:number[]) {
+  unit??=new T.BoxGeometry();
+  const corners=unit.attributes.position;
+  const normals=unit.attributes.normal.array;
+  const winding=unit.index!.array;
+  const count=records.length/stride;
+  const vertices=count*corners.count;
+  const positions=new Float32Array(vertices*3);
+  const normal=new Float32Array(vertices*3);
+  const color=new Float32Array(vertices*3);
+  const Index=vertices<65535 ? Uint16Array:Uint32Array;
+  const indices=new Index(count*winding.length);
+  for(let i=0;i<count;i++) {
+    const offset=i*stride, start=i*corners.count;
+    normal.set(normals,start*3);
+    for(let j=0;j<winding.length;j++)indices[i*winding.length+j]=start+winding[j];
+    for(let j=0;j<corners.array.length;j+=3) {
+      const k=start*3+j;
+      // A BoxGeometry rounds each corner to float32 before translation.
+      positions[k]=Math.fround(corners.array[j]*records[offset])+records[offset+3];
+      positions[k+1]=Math.fround(corners.array[j+1]*records[offset+1])+records[offset+4];
+      positions[k+2]=Math.fround(corners.array[j+2]*records[offset+2])+records[offset+5];
+      color[k]=records[offset+6];
+      color[k+1]=records[offset+7];
+      color[k+2]=records[offset+8];
+    }
+  }
+  return new T.BufferGeometry().setIndex(new T.BufferAttribute(indices,1))
+    .setAttribute("position",new T.BufferAttribute(positions,3))
+    .setAttribute("normal",new T.BufferAttribute(normal,3))
+    .setAttribute("color",new T.BufferAttribute(color,3));
+}
+
 // Three's mergeGeometries cannot mix indexed and unindexed parts. Write
 // triangle references into one preallocated buffer and merge the attributes
 // separately so we don't also allocate a large array of JS numbers.
@@ -48,6 +85,12 @@ function joinIndices(pieces:T.BufferGeometry[],vertices:number) {
 export function model() {
   const pieces:T.BufferGeometry[]=[];
   let vertices=0;
+  const boxes:number[]=[];
+  function flushBoxes() {
+    if(!boxes.length)return;
+    pieces.push(blockRun(boxes));
+    boxes.length=0;
+  }
   function add(geometry:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
     // Callers can reuse the same part with different paint and placement.
     // Without authored normals each triangle needs its own flat normal.
@@ -57,6 +100,7 @@ export function model() {
   }
   // Parts created here belong to the builder and can be baked in place.
   function append(g:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
+    flushBoxes();
     g.deleteAttribute("uv");
     if (!g.attributes.normal) g.computeVertexNormals();
     if (rotation) g.applyQuaternion(rotation);
@@ -70,7 +114,10 @@ export function model() {
     vertices+=count;
   }
   function box(paint:string,at:V,l:number,h:number,w:number) {
-    append(block(l,h,w),paint,at);
+    if(!(l>0 && h>0 && w>0))return append(block(l,h,w),paint,at);
+    const c=new T.Color(paint);
+    boxes.push(l,h,w,at[0],at[1],at[2],c.r,c.g,c.b);
+    vertices+=24;
   }
   function span(paint:string,a:V,b:V,width:number) {
     const diff=new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a));
@@ -80,10 +127,13 @@ export function model() {
   }
   function faces(paint:string,points:V[]) {
     const g=new T.BufferGeometry();
-    g.setAttribute("position",new T.Float32BufferAttribute(points.flat(),3));
+    const positions=new Float32Array(points.length*3);
+    for(let i=0;i<points.length;i++)positions.set(points[i],i*3);
+    g.setAttribute("position",new T.BufferAttribute(positions,3));
     append(g,paint,[0,0,0]);
   }
   function finish() {
+    flushBoxes();
     const indices=joinIndices(pieces,vertices);
     const combined=mergeGeometries(pieces);
     if(indices)combined.setIndex(indices);

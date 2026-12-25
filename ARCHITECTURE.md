@@ -108,7 +108,7 @@ Painted details use `city/harbor/model.ts`. Indexed shapes with normals keep the
 
 `npm run bench:geometry` measures unique mesh attribute and index buffers in the same offline city fixture as the traversal benchmark. It also expands indexed geometry for a byte comparison of triangle positions, normals and colors. This comparison covers the static fixture at construction time. Exercise room changes, paint updates and interactive rendering separately.
 
-Treat geometry passed to `model.add` as borrowed. The builder copies it before transforming or painting it, even for flat unindexed panels. Boxes, spans and individual faces constructed by the model itself go directly to the private `append` function. Those shapes belong to the builder and are safe to modify in place.
+Treat geometry passed to `model.add` as borrowed. The builder copies it before transforming or painting it, even for flat unindexed panels. Consecutive axis-aligned boxes share buffers. Spans and individual faces go directly to the private `append` function. Those shapes belong to the builder and are safe to modify in place.
 
 ## Sound and recovery
 
@@ -212,7 +212,7 @@ Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` t
 
 ## Building painted blocks from a shared box
 
-`city/harbor/model.ts` creates a single unit box on demand. For positive dimensions, each painted box and span takes its own scaled positions and normals. It shares the immutable face index until `joinIndices` writes a combined index and releases each temporary reference. The template supplies the same rounding, face order and normals as Three.js at these dimensions. Degenerate and reversed dimensions use the original constructor. The existing path for caller-owned geometry keeps its own copies.
+`city/harbor/model.ts` creates a single unit box on demand. For positive dimensions, each rotated span takes its own scaled positions and normals. It shares the immutable face index until `joinIndices` writes a combined index and releases each temporary reference. The template supplies the same rounding, face order and normals as Three.js at these dimensions. Degenerate and reversed dimensions use the original constructor. The existing path for caller-owned geometry keeps its own copies.
 
 `scripts/bench-city-geometry.ts` records process CPU time alongside elapsed time and peak resident memory. Its seeded comparison hashes positions, normals and colors in expanded triangle order. The painted geometry test also compares the actual indices, including rotated parts and subsequent independent placements.
 
@@ -425,3 +425,9 @@ Run `python scripts/check-city-progress.py --port 4173 --cancel` on the built si
 `CityOpening` keeps the return action in the vehicle or aircraft component that owns the session. The entry loop opens the native modal, updates its status and closes it on finish, interruption or error. The top layer makes the simulator underneath inert while the modal is visible. The modal covers the viewport. Its content observes all four safe-area offsets. The CSS only references the WebP when the dialog is open.
 
 `python scripts/render-city.py` uses esbuild, Playwright and a locally intercepted page to render the shared city, camera and lights to `src/components/port-alder.webp`. The simulator never constructs the extra camera at runtime. The entry regression exercises touch and Escape, checks focus, tests the hit targets and verifies that the closed modal does not request the preview in the studio or hangar.
+
+## Build consecutive painted boxes in a shared set of buffers
+
+Each positive axis-aligned box contributes its dimensions, position and linear paint to a numeric array. The builder counts its 24 vertices immediately, so lamp ranges remain correct. When another kind of part arrives or the model finishes, it writes the run into position, normal, paint and index arrays with the original corner order. Float32 rounding before translation preserves the existing coordinates. A run uses 32-bit indices if needed before joining the mixed mesh. Flat faces use a preallocated float array in triangle order.
+
+`tests/paintedGeometry.test.ts` crosses the index boundary in one run of 3,000 boxes before adding a triangle and another box. It checks paint, placement from a mutable coordinate array, offsets and reuse of the builder. Run `npm run bench:geometry` and `python scripts/check-city-shading.py --port 4173 --capture .cache/streets` on each version to compare the complete fixture and visible street.

@@ -158,3 +158,32 @@ test("painted blocks match Three.js corner rounding, winding and normals across 
   for(const key of ["position","normal","color"])
     assert.deepEqual(actual.attributes[key].array,expected.attributes[key].array);
 });
+
+test("large block runs keep triangle order across inserted parts, mutable input and builder reuse",()=>{
+  const parts=model();
+  const where:[number,number,number]=[0,0,0];
+  for(let i=0;i<3000;i++){
+    where[0]=i;
+    parts.box(i%2 ? "red":"lime",where,1,2,1);
+  }
+  assert.equal(parts.vertices,72000);
+  where[0]=-1;
+  parts.faces("blue",[[4,1,2],[4,0,0],[4,0,1]]);
+  parts.box("white",where,2,1,1);
+  const result=parts.finish();
+  assert.equal(parts.vertices,0);
+  assert.ok(result.index!.array instanceof Uint32Array);
+  assert.deepEqual(Array.from(result.index!.array.slice(108000,108004)),[72000,72001,72002,72003]);
+  const {position,color}=result.attributes;
+  assert.equal(position.getX(0),.5);
+  assert.equal(position.getX(2999*24),2999.5);
+  assert.equal(position.getX(72003),0);
+  assert.equal(color.getX(2999*24),1);
+  assert.equal(color.getY(2998*24),1);
+  assert.equal(color.getZ(72000),1);
+  parts.box("red",[4,5,6],1,1,1);
+  const next=parts.finish();
+  assert.equal(next.attributes.position.count,24);
+  assert.ok(next.index!.array instanceof Uint16Array);
+  assert.equal(next.attributes.position.getX(0),4.5);
+});

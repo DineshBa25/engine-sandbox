@@ -569,3 +569,18 @@ Built JS was 2,890,356 B (+1,169), CSS 165,179 B (unchanged), with a summed gzip
 The sunset preview occupies 97,408 B and decodes at 1280 × 800. Chromium requested it when the first city visit started, with no image request in the studio or hangars before entry. The build measured 2,891,046 B of JS (+690), 165,567 B of CSS (+388) and 1,106,946 B for the sum of individually gzipped JS and CSS at level 6 (+389).
 
 At 400 × 320 the first playable view used the whole screen. A sampled 71.7% was clear of the controls in the jet cockpit with the large swapped yoke, 69.1% in the Skyhawk with the same options, and 67.7% in the automatic road view. The preview itself fills the screen and has one 44 px high action. Both phases passed containment and hit testing at 16 sizes in three simulators, with the default layout and the expanded layout with simulated insets.
+
+## Build consecutive painted boxes in a shared set of buffers · 2026-12-25
+
+A count of the previous offline fixture found 65,023 painted boxes in 6,875 consecutive groups. The new path groups positive axis-aligned boxes. Three warmed batches of 15 alternating pairs of a 2,048-box, 256-span, 256-triangle model had median CPU times of 35.868, 33.240 and 33.543 ms before and 16.445, 14.644 and 12.398 ms after. Indices, positions, normals and colors matched for every pair.
+
+Three alternating pairs of fresh Node processes per condition used the complete geometry benchmark. Each version retained 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles, 216,447,590 B of unique buffers and the identical digest of expanded positions, normals and colors.
+
+| Condition | Median CPU before → after | Median elapsed before → after | Median peak RSS before → after |
+| --- | ---: | ---: | ---: |
+| With concurrent browser work | 19,032 → 18,846 ms | 15,342 → 16,575 ms | 853 → 899 MB |
+| Without browser work | 16,655 → 15,188 ms | 11,211 → 9,576 ms | 886 → 880 MB |
+
+Isolated median elapsed construction time fell 14.6%. One isolated CPU sample rose slightly and the concurrent measurements varied. There is no demonstrated improvement to peak memory or to device frame rates. JS was 2,892,023 B (+977), CSS 165,567 B (unchanged) and the individual gzip level 6 total 1,107,319 B (+373).
+
+Three jet entries in touch Chromium with rasterization suppressed retained one canvas, two traffic model requests, 399 listeners in the city and 348.02 MB of backing storage across visits. Collected JS heap was 101.73, 103.02 and 103.21 MB. This short test cannot establish long-session stability.
