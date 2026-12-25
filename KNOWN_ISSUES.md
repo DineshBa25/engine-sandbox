@@ -6,7 +6,8 @@
 - Touch vibration appears on secure pages when the browser exposes the Vibration API and reports a coarse pointer. A successful request can still be silent on a device without a motor or with vibration disabled by the OS. Verify intensity and comfort on hardware.
 - Manual cars still have an anti-stall and shift assist. The clutch uses a smooth coupling curve. It does not model heat, wear, stalls or the different forces of real pedals. Check the upward thumb movement and feedback on hardware.
 - The browser remembers the latest model and finish together. Storage restrictions can prevent a cross-page return from restoring a custom finish. A fleet link with an explicit vehicle and no color requests stock paint.
-- Tapping the selected simulator can reload the page and reset progress. A browser denial of full screen can raise an unhandled error.
+- Full screen depends on browser and embedding permissions. Retry can fail again if the browser keeps denying the request. Verify system exits, orientation changes and announcements on physical phones.
+- Losing focus can leave a visible aircraft descending. Over three simulated seconds away, the Skyhawk lost 16 ft and the jet lost 35 ft on a manual approach.
 - Short vehicle displays show one, two or four readings at a time. Check the small labels at speed, real thumb swipes, large system text and longer suspension readings over uneven terrain.
 - Leaving a driving window clears the pedals and lets a running car roll. An idling automatic reached 1.14 m/s after a simulated blur. Keep the engine stopped when leaving a parked car unattended.
 - In the tightest landscape layouts, individual shift and indicator buttons can be 28 CSS pixels wide. Check thumb accuracy, cutouts and system gesture areas on real phones. The landscape sweep starts at 400 × 320.

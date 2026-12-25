@@ -159,3 +159,9 @@ Use `python scripts/check-paint.py --capture .cache/paint-layout` to select Coba
 The studio and Drive render the same definition list. On compact displays the available width after the ignition, controls and panel toggles determines whether the strip shows one, two or four columns. Rows snap to whole readings. A keyboard-accessible Next readings button advances by the list width and wraps from the end. The full desktop strip needs no paging. The short studio stacks the gear selector and keeps the camera buttons in one row.
 
 Run `python scripts/check-readings.py --port 4173` for both transmissions in the Miata and Integra. The test checks partial fields, text overflow, toolbar and camera clearance, target hits, touch swipes, button paging and restoring the panel. Add `--capture .cache/readings-layout` to draw selected WebGL frames.
+
+## Preserving active simulator sessions
+
+`SimulatorNav` uses a noninteractive current page marker for the live vehicle, Skyhawk and jet. The fleet browser keeps the Vehicle link back to the studio. The other links retain their existing city selection. The shared full screen button reads the document state for each request and synchronizes on `fullscreenchange`. A rejected promise keeps the correct direction, exposes a status message to assistive technology and shows Retry inside the button.
+
+Run `python scripts/check-navigation.py --port 4173 --capture .cache/nav-final` for active tab taps, simulated denials, native browser retries, the fleet link and unsupported full screen. Run `python scripts/check-insets.py --port 4173 --headers` for navigation spacing, including display cutouts.

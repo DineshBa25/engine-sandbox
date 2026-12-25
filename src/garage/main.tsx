@@ -62,7 +62,7 @@ function Garage() {
     return ()=>{active=false;};
   },[kind,url]);
   return <main className="garage sim-shell">
-    <SimulatorNav active="vehicle" city={true}>
+    <SimulatorNav active="fleet" city={true}>
       <a className="city" href={trafficOnly ? "./?city":bus ? "./?city&ride=7":"./?city&vehicle="+kind+(tone ? "&paint="+tone.slice(1):"")}>
         {trafficOnly ? "City traffic":bus ? "Ride bus 7":"Test drive"} <span aria-hidden="true">&rarr;</span>
       </a>

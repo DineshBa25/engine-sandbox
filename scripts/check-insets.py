@@ -26,7 +26,7 @@ VIEWS = [
 ]
 MEASURE = """([top,right,bottom,left])=>{
   const panel=document.querySelector('dialog[open]');
-  const selectors=['.sim-header a','.sim-header button','.sim-restore','.sim-header input',
+  const selectors=['.sim-header a','.sim-header .sim-tab','.sim-header button','.sim-restore','.sim-header input',
       '.road-actions button','.road-actions [role=slider]','.sim-camera-row button',
       '.city-toggle','.sim-actions button','.street-actions button','.instrument-strip button',
       '.flight-stick','.flight-pedals [role=slider]','.sim-console button','.sim-console input',
@@ -47,7 +47,7 @@ MEASURE = """([top,right,bottom,left])=>{
 
 
 HEADER = """([left,right])=>{
-  const items=[...document.querySelectorAll('.sim-header :is(a,button,input)')]
+  const items=[...document.querySelectorAll('.sim-header :is(.sim-tab,a,button,input)')]
     .filter(e=>e.offsetWidth && getComputedStyle(e).position!=='fixed');
   const box=e=>e.getBoundingClientRect(), label=e=>e.ariaLabel || e.title || e.innerText;
   items.sort((a,b)=>box(a).left-box(b).left);

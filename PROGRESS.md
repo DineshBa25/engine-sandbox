@@ -224,6 +224,12 @@ Short vehicle displays keep complete readings visible. Drivers can swipe the str
 
 The production build and 407 tests passed. Chromium checked 162 layout states and captured 36 software WebGL views. Both gearboxes passed touch paging, swipe, wraparound and panel restoration at 320 × 480 and 400 × 320 in all three scenes. Separate playback covered reversing, braking, two routes, cameras, a Skyhawk climb to 36 ft at 75 kt, a guided jet landing at 175 ft/min and manual shutdown. The build server recorded no HTTP errors.
 
+## Preserving active simulator sessions
+
+Tapping the current simulator keeps the session active. A failed full screen request now shows Retry inside its own button. The fleet browser still links to the vehicle studio.
+
+The production build, 407 tests and 80 header layouts passed. Chromium retained manual driving, the flying Skyhawk and manual jet controls through 18 tab taps, 36 simulated denials and 36 successful native retries. The 18 WebGL captures include 320 px, portrait and landscape phones, tablet and desktop sizes. Playback covered braking, reversing, map routes, camera changes, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min with manual shutdown. The build server recorded no HTTP errors.
+
 ## Next
 
-Protect live sessions when the current tab is tapped or full screen is unavailable. Keep the car from rolling away during an interruption. Development branch publication needs GitHub write access.
+Keep a car braked while its page is away and pause the aircraft clocks on focus loss. Publication of the development branch still requires GitHub write access.

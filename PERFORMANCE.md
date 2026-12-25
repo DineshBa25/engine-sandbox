@@ -285,3 +285,9 @@ JS totaled 2,861,974 B (+126). CSS stayed at 142,770 B. Individually compressed 
 Before paging, 24 of the 54 Miata studio layouts showed a fragment of a reading. Only 6 of 36 px of Torque were visible at 320 × 480 in automatic mode. The same sweep now has zero partial fields. Both cars and the Integra in Drive passed 162 checks across 27 viewport sizes and two transmissions. A first version crowded the Integra controls by 20 px at 400 × 320 and 420 × 320. The final camera row clears the shifter at those sizes.
 
 The button reads list dimensions only on activation. CSS handles resizing and scroll snapping. This build contains 2,862,603 B of JS (+629), 144,986 B of CSS (+2,216) and 1,091,519 B of individually compressed JS and CSS (+529 at gzip level 6).
+
+## Preserving active simulator sessions · 2026-12-25
+
+The earlier header replaced all three documents when their current tab was tapped. A simulated full screen denial produced an unhandled rejection on each page. In the new build, all 18 simulator and viewport combinations retained the same controls and URL through tab taps, both denied transitions and successful retries. The original warning covered the toolbar at 320 × 568. The inline label stays within the existing button and no longer needs a timer.
+
+JS totaled 2,863,226 B (+623), CSS 145,167 B (+181) and individually compressed JS and CSS 1,091,784 B (+265 at gzip level 6).
