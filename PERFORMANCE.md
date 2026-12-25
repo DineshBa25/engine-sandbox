@@ -297,3 +297,9 @@ JS totaled 2,863,226 B (+623), CSS 145,167 B (+181) and individually compressed 
 After a simulated blur, the old Integra released the brake at idle and reached 1.14 m/s in 100 steps of 50 ms. After the fix, switching Chromium tabs kept the same idling car at 0 m/s and 100% brake through the 100 steps and eight viewport changes. Braking from 6.67 m/s forward and 5.23 m/s in reverse brought it to rest within 50 steps in both cases. The reverse run started with a 50% touch throttle latch. The driver had to touch the pedal again for power.
 
 The listeners run on focus and page events. The existing brake hold handles the input loop. JS totaled 2,863,593 B (+367) and CSS stayed at 145,167 B. Individually compressed JS and CSS reached 1,091,931 B (+147 at gzip level 6).
+
+## Keeping aircraft in position during interruptions · 2026-12-25
+
+In 30 simulated 100 ms steps with a different tab focused, the old manual approaches lost 16 ft in the Skyhawk and 35 ft in the jet. The same test held 125 ft at 65 kt and 450 ft at 136 kt through the first return frame. The guided jet held 451 ft at 136 kt. Five interruptions including the map and an intentional jet pause produced no WebGL clears while away. Chromium emulation cannot establish battery savings or behavior during OS suspension.
+
+The production build totaled 2,863,434 B JS (−159) and 145,167 B CSS (unchanged). Individual gzip level 6 totals reached 1,091,961 B (+30).

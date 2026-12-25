@@ -370,6 +370,7 @@ test("map, settings and background brake holds release independently and only af
   const controls=createDriveControls({touch,isEnabled:()=>driving});
   win.dispatchEvent(new Event("blur"));
   assert.equal(touch.held(),false);
+  win.dispatchEvent(new Event("focus"));
   driving=true;
   const close=touch.hold("map");
   doc.hidden=true;

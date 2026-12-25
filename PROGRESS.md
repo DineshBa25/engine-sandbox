@@ -236,6 +236,12 @@ Switching away from Drive applies the brakes and clears held controls. Returning
 
 The production build and 409 automated tests passed. Chromium switched tabs four times and generated trusted focus events. The car stayed at rest from idle, stopped from 6.67 m/s forward and 5.23 m/s in reverse, retained the map hold and required fresh accelerator input. Eight emulated WebGL views show the hold from 320 × 480 through desktop. Separate playback verified braking, routes, camera changes, a Skyhawk climb to 36 ft at 75 kt and a guided jet landing at 174 ft/min followed by manual shutdown. No HTTP errors were recorded.
 
+## Keeping aircraft in position during interruptions
+
+Switching windows holds both aircraft in position and releases active inputs. Returning to the flight discards time away. An open map, a manual jet pause and guided final each retained their state.
+
+The production build, 411 tests and five Chromium tab switches passed. Both manual approaches held altitude and speed through the first frame back. Twelve emulated WebGL views cover the next frames at six sizes from 320 × 568 through desktop. Gameplay checks included driving, braking, camera changes, two routes, a Skyhawk takeoff to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min followed by engine shutdown. The local server recorded no HTTP errors.
+
 ## Next
 
-Keep both aircraft at the same position during interruptions. Verify manual final approaches, guided flight and existing pause controls. Publication of the development branch still requires GitHub write access.
+Give drivers a saved adjustment for thumb distance from the screen edges. Check the wheel, joystick, shifter and pedals in both hand layouts. Publication of the development branch still requires GitHub write access.

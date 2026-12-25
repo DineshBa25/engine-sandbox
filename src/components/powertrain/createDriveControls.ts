@@ -1,4 +1,5 @@
 import {graphicsPaused} from "../graphics";
+import {watchPageFocus} from "../../controls/pageFocus";
 import type { RoadPad } from "../../controls/road";
 import { shift } from "./manual";
 
@@ -72,20 +73,16 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     touch.clear();
   };
   // Releasing the pedals alone would let an idling automatic roll away.
-  // Keep the brake independent from the map and settings holds. Focus and
-  // visibility can return in either order, including on a cached page.
+  // Keep the brake independent from the map and settings holds.
   let releaseAway: (()=>void) | undefined;
   const interrupt = () => {
     if (!isEnabled()) clear();
     else releaseAway ??= touch.hold("away");
   };
   const onFocus = () => {
-    if (document.hidden) return;
     releaseAway?.();
     releaseAway=undefined;
   };
-  const onReturn = () => { if (document.hasFocus()) onFocus(); };
-  const onVisibility = () => { if (document.hidden) interrupt(); else onReturn(); };
   const pressed=(key:string)=>keys.has(key);
   // A panel can open and close between two physics frames. Clear held keys
   // on entry, including a pending clutch or reset, even in that case.
@@ -93,11 +90,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
-  window.addEventListener("blur", interrupt);
-  window.addEventListener("focus", onFocus);
-  window.addEventListener("pagehide", interrupt);
-  window.addEventListener("pageshow", onReturn);
-  document.addEventListener("visibilitychange", onVisibility);
+  const focus=watchPageFocus(interrupt,onFocus);
   document.addEventListener("webglcontextlost",clear,true);
 
   return {
@@ -135,11 +128,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       keys.clear();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", interrupt);
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("pagehide", interrupt);
-      window.removeEventListener("pageshow", onReturn);
-      document.removeEventListener("visibilitychange", onVisibility);
+      focus.dispose();
       document.removeEventListener("webglcontextlost",clear,true);
       releaseAway?.();
       touch.clear();

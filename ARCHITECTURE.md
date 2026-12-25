@@ -171,3 +171,9 @@ Run `python scripts/check-navigation.py --port 4173 --capture .cache/nav-final` 
 Drive treats loss of focus, a hidden document and page suspension as the same brake request. `roadPad` holds a separate reason for each of the map, settings and background state. The hold discards the current gesture, clutch, tilt, gamepad and keyboard state. The normal drivetrain applies the brakes. The window must be both visible and focused before the background hold releases. An open map or settings panel continues to hold the car.
 
 Run `python scripts/check-background-brake.py --port 4173 --capture .cache/focus-layout` to switch tabs at idle, driving forwards, on the map and reversing. The script turns off Playwright focus emulation after navigation and checks trusted window events. It advances the simulator on controlled timestamps, including while the second tab has focus.
+
+## Keeping aircraft in position during interruptions
+
+`watchPageFocus` handles focus, visibility and page history for Drive and both aircraft. The road pad uses its brake hold. Each aircraft uses a `flightClock` that drops flight steps, input polling and drawing until the window is visible and focused again. The interruption releases held input and quiets audio. The first frame back gets zero elapsed time. Later frames keep the existing 100 ms Skyhawk and 125 ms jet limits. The clock leaves map, settings, guidance and pause state alone.
+
+Run `python scripts/check-flight-interruptions.py --port 4173 --capture .cache/flight-interruptions` to switch tabs in Chromium during approaches and verify the first frame back. The script checks real focus events and WebGL buffer clears with a controlled animation clock.

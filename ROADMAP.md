@@ -19,7 +19,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Preserve the selected vehicle paint when switching to flight and back.
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - [x] Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.
-- Keep both aircraft at their last position during browser interruptions. Preserve intentional pauses and reset elapsed time on return.
+- [x] Keep both aircraft at their last position during browser interruptions. Preserve intentional pauses and reset elapsed time on return.
 
 ## P1 · Touch controls
 

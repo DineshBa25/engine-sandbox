@@ -1,4 +1,5 @@
 import { audioOutput } from "../audioOutput";
+import { flightClock } from "./flightClock";
 import type { PilotController } from "../controls/pilotController";
 import { graphicsPaused } from "../components/graphics";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -146,7 +147,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       if (controller.read()!=="active") Object.assign(state.current,released);
     });
     const onKey = (event: KeyboardEvent) => {
-      if (paused.current || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (paused.current || clock.away() || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target instanceof HTMLElement && event.target.isContentEditable ||
           event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
           event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
@@ -171,20 +172,15 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       sound.current?.quiet();
     };
     document.addEventListener("webglcontextlost",onLoss,true);
-    const onVisibility = () => { if (document.hidden) onLoss(); };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", clear);
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", release);
-    window.addEventListener("blur", clear);
     let frame = 0;
-    let prev = performance.now();
+    const clock = flightClock(.1, onLoss);
     let lastReadout = 0;
     const loop = (now: number) => {
       const s = state.current;
-      let dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
-      prev = now;
-      if (document.hidden || graphicsPaused() || !display.prepare(s.runway)) {
+      let dt = clock.tick(now);
+      if (dt === undefined || graphicsPaused() || !display.prepare(s.runway)) {
         frame = requestAnimationFrame(loop);
         return;
       }
@@ -225,11 +221,9 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       unsubscribe();
       cancelAnimationFrame(frame);
       document.removeEventListener("webglcontextlost",onLoss,true);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", clear);
+      clock.dispose();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", release);
-      window.removeEventListener("blur", clear);
       sound.dispose();
       display.dispose();
     };

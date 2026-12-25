@@ -1,4 +1,5 @@
 import { audioOutput } from "../../audioOutput";
+import { flightClock } from "../flightClock";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
@@ -94,7 +95,7 @@ export function session(redraw:()=>void,controller:PilotController){
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","Space"];
     window.addEventListener("keydown",e=>{
-      if(e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]"))return;
+      if(clock.away() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]"))return;
       const target=e.target;
       if(target instanceof HTMLSelectElement || (target instanceof HTMLInputElement && ["ArrowLeft","ArrowRight"].includes(e.code)) ||
         (target instanceof HTMLButtonElement && e.code==="Space" && target.matches(":focus-visible")))return;
@@ -105,24 +106,20 @@ export function session(redraw:()=>void,controller:PilotController){
       else toggle(e.code,e.shiftKey);
     },options);
     window.addEventListener("keyup",e=>held.delete(e.code),options);
-    window.addEventListener("blur",release,options);
-    window.addEventListener("pagehide",release,options);
-    document.addEventListener("webglcontextlost",()=>{
+    const interrupt=()=>{
       release();
       output.current?.quiet();
-    },{...options,capture:true});
-    document.addEventListener("visibilitychange",()=>{
-      release();last=performance.now();
-      if(document.hidden)output.current?.quiet();
-    },options);
+      active=false;
+    };
+    document.addEventListener("webglcontextlost",interrupt,{...options,capture:true});
     const down=(code:string,alt?:string)=>Number(held.has(code) || (!!alt && held.has(alt)));
-    let last=performance.now(),hud=0,raf=0;
+    let hud=0,raf=0;
+    const clock=flightClock(.125,interrupt);
     function step(now:number){
       raf=requestAnimationFrame(step);
-      const dt=clamp((now-last)/1000,0,.125);
-      last=now;
+      const dt=clock.tick(now);
       const s=sim.state;
-      if(document.hidden || graphicsPaused() || !scene.prepare(s.start!=="hangar"))return;
+      if(dt===undefined || graphicsPaused() || !scene.prepare(s.start!=="hangar"))return;
       const inspect=sim.view==="Engine";
       const running=!sim.paused && !sim.editing && !s.failed;
       if(running){
@@ -155,7 +152,7 @@ export function session(redraw:()=>void,controller:PilotController){
     raf=requestAnimationFrame(step);
     return ()=>{
       unsubscribe();
-      cancelAnimationFrame(raf);events.abort();release();output.dispose();scene.dispose();
+      cancelAnimationFrame(raf);events.abort();clock.dispose();release();output.dispose();scene.dispose();
       display=undefined;
     };
   }
