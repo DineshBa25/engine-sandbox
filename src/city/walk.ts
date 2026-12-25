@@ -61,6 +61,7 @@ import {raceCamera,raceLens} from "./parking/circuit/lens";
 
 type World=ReturnType<typeof createCity>;
 type State={
+  lookDrag?:{x:number;y:number;id:number};
   garageDoor?:import("./architecture/homeAccess").HomeAction;
   parking?:import("./parking/access").Pass;
   office?:Tower;
@@ -97,7 +98,13 @@ export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
   // Parking-brake resets must not release a held walking key or walk pad.
   return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new Set<string>(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
-    taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false};
+    taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false,
+    mapOpen:false,
+    setMapOpen(open:boolean) {
+      this.mapOpen=open;
+      this.keys.clear();
+      this.lookDrag=undefined;
+    }};
 }
 export type StreetSession=ReturnType<typeof streetSession>;
 
@@ -162,7 +169,6 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   const terrace=terraceLens(session,camera);
   const rail=railCamera(session,camera);
   const park=fetchCamera(session,camera);
-  let grab:{x:number;y:number;id:number}|undefined;
   let replyUntil=0, bob=0;
   let dropOff:(()=>void)|undefined, lastHeading=0;
   let rooms:World["rooms"]|undefined;
@@ -177,12 +183,13 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     return true;
   }
   function start(e:PointerEvent) {
-    if (!session.pose || session.fetch || session.seat?.desk?.viewing || session.seat?.watch) return;
-    grab={x:e.clientX,y:e.clientY,id:e.pointerId};
+    if (!session.pose || session.mapOpen || session.fetch || session.seat?.desk?.viewing || session.seat?.watch) return;
+    session.lookDrag={x:e.clientX,y:e.clientY,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
     aimCue(e);
   }
   function drag(e:PointerEvent) {
+    const grab=session.lookDrag;
     if (!session.pose || session.fetch || session.seat?.desk?.viewing || !grab || grab.id!==e.pointerId) return;
     if(aimCue(e))return;
     const aim=session.tower?.pan??terrace.pan??session.pose;
@@ -191,15 +198,17 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     aim.pitch=T.MathUtils.clamp(aim.pitch+(e.clientY-grab.y)*.004*factor,-1.15,1.1);
     grab.x=e.clientX; grab.y=e.clientY;
   }
-  function release() { grab=undefined; }
+  function release(e?:PointerEvent) {
+    if (!e || session.lookDrag?.id===e.pointerId) session.lookDrag=undefined;
+  }
   function key(e:KeyboardEvent) {
     if (!session.pose || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.type==="keydown" && (session.explore.menu || session.album.reviewing!==undefined || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) return;
+    if (e.type==="keydown" && (session.mapOpen || session.explore.menu || session.album.reviewing!==undefined || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) return;
     const k=e.key.toLowerCase();
     if (["w","s","a","d","arrowleft","arrowright","arrowup","arrowdown","shift"].includes(k)) {
       e.preventDefault();
       if (e.type==="keyup") session.keys.delete(k);
-      else session.keys.add(k);
+      else if (!e.repeat) session.keys.add(k);
     }
   }
   function reset() { session.keys.clear(); release(); }

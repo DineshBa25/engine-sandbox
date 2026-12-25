@@ -83,6 +83,48 @@ test("each handle opens only its own door and keeps the swing clear of people an
   }
 });
 
+test("the street map cancels a held direction and drag until a fresh press",()=>{
+  const events=new EventTarget();
+  const canvas=Object.assign(new EventTarget(),{setPointerCapture(){}});
+  Object.assign(globalThis,{window:events,HTMLSelectElement:class {},HTMLInputElement:class {}});
+  const sim={blocked:()=>false,cafes:[{x:-410,z:-439,side:1}]} as unknown as ReturnType<typeof createCity>;
+  const session=streetSession();
+  const walk=walkingCamera(session,new T.PerspectiveCamera(),canvas as unknown as HTMLCanvasElement);
+  const forward=(repeat=false)=>events.dispatchEvent(Object.assign(new Event("keydown"),{key:"w",repeat}));
+  const pointer=(event:string,x:number)=>canvas.dispatchEvent(Object.assign(new Event(event),{
+    pointerId:1,clientX:x,clientY:83,
+  }));
+  try {
+    assert.ok(walk.enter(sim,driver));
+    const pose=session.pose!;
+    forward();
+    pointer("pointerdown",12);
+    pointer("pointermove",25);
+    const heading=pose.heading;
+    assert.ok(session.keys.has("w") && session.lookDrag);
+    session.setMapOpen(true);
+    forward();
+    pointer("pointerdown",40);
+    pointer("pointermove",100);
+    assert.equal(session.keys.size,0);
+    assert.equal(pose.heading,heading);
+    session.setMapOpen(false);
+    forward(true);
+    pointer("pointermove",200);
+    assert.equal(session.keys.size,0);
+    assert.equal(pose.heading,heading);
+    forward();
+    pointer("pointerdown",50);
+    pointer("pointermove",75);
+    assert.ok(session.keys.has("w"));
+    assert.notEqual(pose.heading,heading);
+    session.setMapOpen(true);
+    session.setMapOpen(false);
+    assert.equal(session.keys.size,0);
+    assert.equal(session.lookDrag,undefined);
+  } finally { walk.dispose(); }
+});
+
 test("the street action opens and closes the real parked car, yielding to coffee, cutaway and re-entry",()=>{
   const handlers={addEventListener(){},removeEventListener(){}};
   Object.assign(globalThis,{window:handlers});

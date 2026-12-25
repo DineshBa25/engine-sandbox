@@ -890,3 +890,9 @@ The production build measured 2,903,984 B of JS (−55), 174,390 B of CSS (uncha
 On a climb in the previous build the local road direction projected 35 CSS px inside the speed display at 400 × 320 and 29 px inside at 320 × 480. The camera looked down 21.5° relative to the road. On the revised camera the angle measured 14.5° on both grades at all eight sizes. The road projected 8 px below the display at 400 × 320 and 36 px below at 320 × 480. The smallest clearance was 5 px at 568 × 320. Switching to Driver and back reproduced the measurements. The steady camera had zero additional layout reads over 50 frames in either direction.
 
 The production build measured 2,904,240 B of JS (+256), 174,390 B of CSS (unchanged) and 1,113,580 B across individually gzipped JS and CSS files at level 6 (+120).
+
+## Stop walking when the city map opens · 2026-12-25
+
+At 400 × 320, holding Forward while a second finger opened the map moved the marker 2.82 m in 1.2 simulated seconds. After the change the marker moved 0 m in all eight emulated sizes. It stayed at the same coordinates through a held key, a repeat after closing and a return shortcut while the map was open. A fresh touch then moved it at 400 × 320.
+
+The production build measured 2,904,201 B of JS (−39), 174,390 B of CSS (unchanged) and 1,113,627 B across individually gzipped JS and CSS files at level 6 (+47).

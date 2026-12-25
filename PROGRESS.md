@@ -710,6 +710,12 @@ The chase camera follows the road on hills. It tilts at the start of a climb wit
 
 The production build and 494 tests passed. The Chromium checks covered 16 emulated hill views, level roads with automatic and manual transmissions, camera switching and repeated frames. Gameplay included reversing, braking, route and settings controls, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Stop walking when the city map opens
+
+The pedestrian stops when the map opens. Holding a walking arrow, typing a movement key or pressing the return shortcut behind the map no longer moves the player or sends them back to the car. Close the map and make a fresh input to continue.
+
+The production build and 495 tests passed. Chromium checks covered eight emulated map sizes, leaving the vehicle, returning, reversing, braking, settings, route and camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether opening the map on foot while holding a walking arrow lets the player keep moving behind it. Test a fresh press after closing the map.
+Measure the time spent calculating tile bounds during city construction. Compare real tile data and rendered streets before accepting an optimization.

@@ -81,13 +81,13 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   useEffect(()=>{
     const handle=window.setInterval(()=>refresh(n=>n+1),140);
     function shortcut(e:KeyboardEvent) {
-      if(street.valet.transfer)return;
+      if(street.mapOpen || street.valet.transfer)return;
       if(street.album.reviewing!==undefined) return;
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey ||
           e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-      if(e.key==="Escape" && (e.defaultPrevented || document.querySelector(".city-map.expanded"))) return;
+      if(e.key==="Escape" && e.defaultPrevented) return;
       if(!e.defaultPrevented && buildingKey(street,e))return;
-      if(e.code==="KeyG" && street.garageDoor && !document.querySelector(".city-map.expanded")){
+      if(e.code==="KeyG" && street.garageDoor){
         street.garageDoor.use();
         return;
       }
@@ -99,7 +99,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         return;
       }
       const desk=street.seat?.desk;
-      if(desk && !street.loan.reading && !document.querySelector(".city-map.expanded")){
+      if(desk && !street.loan.reading){
         if(e.code==="KeyC" || desk.viewing && e.key==="Escape"){
           desk.viewing=!desk.viewing;
           return;
@@ -116,7 +116,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
       const lift=street.encounter?.lift;
       const floor=lift && shortcutFloor(e.key,e.code,e.shiftKey);
       if(street.pose && lift && !street.carrying && !street.brewing && !street.chat && !street.loan.reading &&
-        !street.loan.quiz && !street.inspection.reach && floor!==undefined && !document.querySelector(".city-map.expanded")) {
+        !street.loan.quiz && !street.inspection.reach && floor!==undefined) {
         if(floor<=liftLevels(lift.g) && floor!==lift.level){
           street.liftFloor=floor;
           street.action=true;
@@ -124,7 +124,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         return;
       }
       if(street.pose && e.code==="KeyK" && street.encounter?.fob && !street.carrying && !street.brewing &&
-        !street.inspection.reach && !document.querySelector(".city-map.expanded")) {
+        !street.inspection.reach) {
         street.claim=street.encounter.fob;
         return;
       }
@@ -194,7 +194,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         street.offer=street.encounter.aid;
       if (e.code==="KeyC" && (street.balloon || street.gondola || street.launch || street.sailing || street.bus || street.transit || street.trip || street.match || street.spectator || street.spotter || street.tower?.lens!==undefined)) street.changeSeat=true;
       if(street.spotter && e.code==="KeyV") street.spotter.scope=!street.spotter.scope;
-      if(street.match && !document.querySelector(".city-map.expanded")) {
+      if(street.match) {
         if(e.code==="KeyA") street.match.choice=-1;
         if(e.code==="KeyS") street.match.choice=0;
         if(e.code==="KeyD") street.match.choice=1;

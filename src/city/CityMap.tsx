@@ -103,7 +103,16 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   const inCar = driving && !street?.pose;
   useLayoutEffect(()=>{
     if (!open) return;
-    if (inCar) return street?.drivePad.hold("map");
+    if (street) {
+      // Opening and closing between animation frames must also cancel a walk
+      // or look gesture. Keep road braking independent of on-foot travel.
+      street.setMapOpen(true);
+      const release = inCar ? street.drivePad.hold("map") : undefined;
+      return () => {
+        release?.();
+        street.setMapOpen(false);
+      };
+    }
     if (onFlightPause) {
       // The same panel survives closing, travel and changes of orientation.
       // Always reopen the flight chart at the top, above the destinations.

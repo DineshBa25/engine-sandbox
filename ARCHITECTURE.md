@@ -651,3 +651,9 @@ The compact Show tools button and shared navigation restore action use the same 
 The chase camera follows the change in pitch of the tire contact plane. A new rear view uses the current incline immediately. During driving, `chaseSlope` damps the change at 5 per second, caps tilt at ±0.16 radians and rotates the eye around the orbit target on the car's lateral axis. The axis follows steering. Using the change since the previous frame keeps the driver's orbit and zoom. The driver camera and the lens shift for short screens stay separate.
 
 The hill check projects the local road direction from the actual WebGL camera and the reported road pitch. It measures the gap below the speed display in CSS pixels, checks the vehicle against the buttons and repeats the measurement after switching to Driver and back.
+
+## Stop walking when the city map opens
+
+The same street session now owns the on-foot drag contact and the set of held movement keys. The city map updates this session on open and close, ending the drag and clearing the keys on either transition. The walking controls and street shortcuts ignore new input behind the map. A repeated keydown cannot restart movement after it closes. The map retains its own Escape behavior, and the drive controls continue to brake the parked car.
+
+The map test opens and closes the panel with a second finger while the original contact stays down. It reads the pedestrian's SVG position after the map's 150 ms refresh, tries keyboard movement and the return shortcut, and checks that a new touch moves the player after closing.
