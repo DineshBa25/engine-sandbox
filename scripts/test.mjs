@@ -4,7 +4,8 @@ import { build } from "esbuild";
 
 // Keep DOM shims isolated per suite and cap concurrent city builds on laptops.
 const names=(await readdir("tests")).filter(n=>n.endsWith(".test.ts")).sort();
-const outdir="node_modules/.cache/simulator-tests";
+// Node 24 excludes node_modules from test discovery, even for explicit paths.
+const outdir=".cache/simulator-tests";
 await build({
   entryPoints:names.map(n=>"tests/"+n),
   platform:"node",bundle:true,sourcemap:true,

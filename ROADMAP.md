@@ -1,0 +1,32 @@
+# Engine Sandbox roadmap
+
+Start each checkpoint with the open defects and the latest measured results. Keep the existing mechanical models, inspection views and shared Port Alder world intact.
+
+## P0 · Reliable entry and input
+
+- Make clean installs, the full regression suite and production build reproducible on Linux.
+- Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
+- Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
+
+## P1 · Touch controls
+
+- Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
+- Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
+- Add opt-in motion steering and flight with calibration, per-axis curves, fallback and recentering. Test standard gamepads, control placement, scale and optional haptics.
+- Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
+
+## P2 · Product and performance
+
+- Unify compact navigation, camera actions, focus mode and simulator switching. Preserve the expanded engineering panels.
+- Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
+- Add measured, reversible quality adaptation and graphics presets. Profile district loading and asset disposal before changing scene detail.
+
+## P3–P5 · Simulation, city and art
+
+- Compare vehicle acceleration, braking, incline starts and tire contact across drivetrains. Test wind, ground effect, engine response, approach guidance and touchdown handling.
+- Improve routes and cross-mode activity in Port Alder. Prioritize safe road joins and terrain contact, then destinations, airport operations and estate exploration.
+- Review materials, architecture, cockpit lighting and weather in motion. Preserve detailed models and verify asset rights.
+
+## Checkpoint verification
+
+Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the generated multi-page site, test relevant gameplay and transitions, and inspect screenshots on narrow and standard portrait, landscape, tablet and desktop. Log browser errors, hardware limitations and measurements in the project records. Revisit earlier priorities when a regression appears.
