@@ -818,3 +818,9 @@ The production build measured 2,900,958 B of JS (−4), 171,814 B of CSS (unchan
 On both aircraft the original starter failed to respond at 400 × 320 with the wheel brake pressed to 100%. After the change, both aircraft started in all 16 compact cases and the four expanded cases. Every wheel brake retained its original value until release. The Skyhawk also supported shutdown with the pedal held in each emulated view.
 
 The production build measured 2,900,930 B of JS (−28), 171,814 B of CSS (unchanged) and 1,111,856 B across individually gzipped JS and CSS files at level 6 (+4).
+
+## Open tools from an active driving gesture · 2026-12-25
+
+In emulated Chromium at 400 × 320, the original controls ignored a second finger on the map at 4.46 m/s and Driving controls at 6.15 m/s. Both taps left the car under power. After the change, each panel accepted taps in eight layouts. The first approach began in motion, with the remaining pressure checks in Neutral. Throttle went to zero and brake pressure reached 100%. After closing, the original accelerator contact could not restore power. Vehicle tools and Road view retained the same steering value through both changes.
+
+The production build measured 2,900,852 B of JS (−78), 171,814 B of CSS (unchanged) and 1,111,890 B across individually gzipped JS and CSS files at level 6 (+34).

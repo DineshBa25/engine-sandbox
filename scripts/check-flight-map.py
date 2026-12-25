@@ -6,7 +6,8 @@ import shutil
 
 from playwright.sync_api import sync_playwright
 
-layout = runpy.run_path(str(Path(__file__).with_name("check-layout.py")))
+flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
+layout = flight["layout"]
 VIEWS = [(320, 480), (400, 320), *layout["VIEWS"], (768, 360), (761, 581)]
 # Keep WebGL and the normal update loop in captures. For repeated input, skip rasterization.
 SKIP_DRAWS = """
@@ -110,12 +111,13 @@ def inputs(page, step, open_map, resumed, button):
         points = [] if x is None else [dict(id=1, x=pedal["x"] + pedal["width"] * x,
                                           y=pedal["y"] + pedal["height"] * .5)]
         session.send("Input.dispatchTouchEvent", {"type": "touch" + action, "touchPoints": points})
+        return points
 
-    finger("Start", .9)
+    held = finger("Start", .9)
     page.keyboard.down("w")
     step()
     assert int(state()["yaw"]) > 40
-    button("Open city map").evaluate("e=>e.click()")
+    flight["tap_while_holding"](page, session, held, button("Open city map"))
     step(2)
     page.wait_for_timeout(200)
     before = state()

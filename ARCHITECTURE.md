@@ -583,3 +583,9 @@ The drivetrain tests dispatch the automatic selector through the same event hand
 The Skyhawk uses `TouchButton` for the shared engine action on both decks and for Stop engine in the compact menu. On the 738 the runway starter forwards one tap to `startParkedEngines` from either flight layout. The aircraft retain their existing fuel, mixture and engine logic.
 
 `check-aircraft-starters.py` opens the runway, waits for the first playable frame and holds the wheel brake through startup. It checks the pressure during and after the separate contact, shuts down the Skyhawk without lifting the brake and verifies the jet’s starting indication. Releasing the original finger must return the brake to zero.
+
+## Open tools from an active driving gesture
+
+The road controls dialog, map toggle, Vehicle tools and the return to the compact view use the same contact tracking as the shifter. `CityMap` retains its button reference through `useTouchButton`, including for keyboard focus on Escape. The map and settings own their existing brake or pause behavior. Changing the instrument layout alone keeps the same wheel and pedals active.
+
+`check-road-menus.py` opens panels with a pedal contact still down, checks actual throttle and braking, then moves the original contact after closing. `check-flight-map.py` opens the chart with a second finger while the rudder and a throttle key are held.

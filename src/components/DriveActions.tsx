@@ -22,7 +22,7 @@ export function RoadHud({state,speed,driver,expand,camera}:{
   const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
   return <div className="road-hud">
-    <button type="button" aria-label="Vehicle tools" title="Vehicle tools" onClick={expand}><Icon name="menu"/></button>
+    <TouchButton aria-label="Vehicle tools" title="Vehicle tools" onClick={expand}><Icon name="menu"/></TouchButton>
     <div className="road-tape">
       <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
       <span aria-label="Gear">{gearLabel(state)}</span>

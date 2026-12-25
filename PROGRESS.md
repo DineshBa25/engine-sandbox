@@ -644,6 +644,12 @@ A second touch now starts the Skyhawk and 738 with the wheel brakes held. The Sk
 
 The production build and 484 tests passed. Chromium captured 20 views and checked jet spool-up, departure and Skyhawk mixture recovery. Playback covered reversing, braking, routes, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Open tools from an active driving gesture
+
+The city map and driving settings now respond to a second finger with the pedal down. Both clear the gas and apply the brakes. Switching between Vehicle tools and Road view keeps steering active. Opening the flight map with a second finger clears the Skyhawk rudder and pauses the aircraft.
+
+The production build and 484 tests passed. Chromium captured eight road menus and checked live steering, gas and rudder contacts. Gameplay included reversing, braking, directions, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Verify map and settings taps while driving with a pedal held. Test whether the map also opens while holding the Skyhawk rudder and whether closing a panel can restore old inputs.
+Give drivers the option to retain essential controls through Hide UI. Measure how much road becomes visible and check held steering and pedals through both layout changes.

@@ -1,3 +1,4 @@
+import { useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
@@ -82,7 +83,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   const panel=useRef<HTMLElement>(null);
   const guide=!street?.pose ? street?.guidance?.state:undefined;
   const [, tick] = useState(0);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const toggle = useTouchButton();
   useEffect(() => {
     const timer = window.setInterval(() => tick(t => t+1),open || guide ? 150 : 600);
     const close = (e: KeyboardEvent) => {

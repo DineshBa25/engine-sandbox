@@ -32,7 +32,7 @@ function Settings({options, change, close, pad, manual}:{
     onKeyDown={e=>e.stopPropagation()}>
     {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>
       <header><h2>Driving controls</h2>
-        <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
+        <TouchButton aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
       </header>
       <p className="road-hold">Brakes applied while settings are open.</p>
       {manual && <p>Hold Clutch to disconnect the engine. Slide up to engage it gradually, slide back down to disengage. Lift to return to clutch assist.</p>}
@@ -72,7 +72,7 @@ function Settings({options, change, close, pad, manual}:{
       <CityGraphics/>
       <footer>
         <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(roadDefaults);}}>Reset defaults</button>
-        <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
+        <TouchButton onClick={()=>dialog.current?.close()}>Done</TouchButton>
       </footer>
     </>}
   </dialog>;
@@ -131,9 +131,9 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
         </AxisSlider>}
     <div className="pad-tools">
       <ControllerNotice status={controller}/>
-      <button type="button" onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">
+      <TouchButton onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">
         <Icon name="adjust"/>
-      </button>
+      </TouchButton>
       <TouchButton aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></TouchButton>
     </div>
     <div className="road-pedals" key={generation}>
