@@ -633,3 +633,9 @@ The vehicle drivetrain owns the parking brake. The road strip and expanded stree
 Rear axle load and remaining tire grip set the parking force independently of service pedal tuning. Simultaneous braking uses the greater brake demand so rear tire capacity is not added twice. Parking does not light the service brake lamps. Both parking transitions and ignition shutdown dispatch `engine:power-cut`. The input mixer drops active accelerator requests without dropping steering or the service brake. A parked car ignores gas, including automatic starts. Explicit engine start still works.
 
 Leaving the driver’s seat applies a temporary pedal hold independent of the parking brake. Entering the studio clears the road brake. Grade tests sample outgoing poses as the simulator posts them, so browser message delivery after batched frames cannot substitute an older pose.
+
+## Hold the first city view and let an unpowered automatic roll
+
+Port Alder reports the start and end of the loading dialog to the driving environment, including cancellation and failure. The scene and drivetrain run on separate animation callbacks. While the first scene is being posed and its materials and textures prepared, the drivetrain keeps wheel speed at zero. A transition clears studio wheel speed, converter lockup and old accelerator commands. The gear, ignition and any deliberate parking brake remain selected. The temporary hold ends when the view is ready for input. The engine resets its timestamp on release so the first live tick cannot integrate the last loading interval.
+
+Automatic transmissions allow motion against the selected direction with no drive torque, including when the engine is off or starting. The running converter still supplies creep. The existing manual clutch and neutral logic remain independent. The grade regression checks wheel speed on entry and through release, startup, a change in rolling direction, the uphill pull and service braking.

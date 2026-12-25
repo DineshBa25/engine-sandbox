@@ -108,6 +108,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     brake: 0,
     brakeTarget: 0,
     parkingBrake: false,
+    openingRoad: false,
     crank: 0,
     mode: "I4" as keyof typeof engineConfigs,
     exhaust: "STOCK",
@@ -235,7 +236,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   }
 
   function setThrottle(value: number) {
-    state.throttleTarget = state.parkingBrake ? 0 : clamp(value, 0, 100);
+    state.throttleTarget = state.parkingBrake || state.openingRoad ? 0 : clamp(value, 0, 100);
     if (state.throttleTarget > 0) {
       if (!state.running) setRunning(true);
       audio.resume();
@@ -465,8 +466,12 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const openClutch=manual && stick && clutchCapacity(stick.pedal)===0;
     let reduction=0, clutchLocked=false;
     function roll(thrust=0,overrun=0) {
+      if (state.openingRoad) return;
+      // A stopped or cranking automatic has no drive torque. Selecting a
+      // direction does not hold it against gravity.
+      const canRollBack=!manual || (state.running && !inStartup);
       const a=acceleration(car,state.driveTuning,velocity,openClutch ? "N":state.transmission,
-        thrust,state.brake/100,overrun,state.running && !inStartup,state.parkingBrake);
+        thrust,state.brake/100,overrun,canRollBack,state.parkingBrake);
       // Stop at zero for one step before starting in the opposite direction.
       const next=velocity+a*dt;
       state.vehicleSpeed=next*velocity<0 ? 0:Math.abs(next);
@@ -889,10 +894,21 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       throttle?: number;
       brake?: number;
       parkingBrake?: boolean;
+      openingRoad?: boolean;
       reset?: boolean;
       tuning?: Partial<typeof state.driveTuning>;
     }>).detail;
     if (!detail) return;
+    // Keep the first pose still through scene preparation and the input
+    // guard. Preserve the selected gear and any deliberate parking brake.
+    if (typeof detail.openingRoad === "boolean" && detail.openingRoad !== state.openingRoad) {
+      state.openingRoad = detail.openingRoad;
+      // The first live tick must not integrate the final loading interval.
+      if (!state.openingRoad) state.last = 0;
+      state.vehicleSpeed = state.outputRpm = state.turbineRpm = state.converterLockup = 0;
+      state.shiftTimer = state.shiftBlend = 0;
+      cutPower();
+    }
     // Recheck speed here. A tap can arrive after the last HUD update.
     if (typeof detail.parkingBrake === "boolean" && detail.parkingBrake !== state.parkingBrake &&
         (!detail.parkingBrake || state.vehicleSpeed <= parkingLimit)) {

@@ -44,6 +44,9 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     city.world.scale.setScalar(scale);
     city.world.position.y = ground;
     scene.add(city.world);
+  },openingRoad=>{
+    // The engine runs in its own animation loop, including during uploads.
+    window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{openingRoad}}));
   });
   function setVisible(driving: boolean) {
     if (city) {

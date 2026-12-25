@@ -14,7 +14,8 @@ export function buildNow<Args extends unknown[], T>(start:(...args:Args)=>Genera
 
 /** The simulator owns the animation loop and pauses physics until prepare
  * succeeds. A step can name the next area or simply offer a place to yield. */
-export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<string|void,void>) {
+export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<string|void,void>,
+  onBusy?:(busy:boolean)=>void) {
   let phase:"building"|"view"|"presenting"|"input"|"ready"|"failed"="building";
   let drawing:ReturnType<typeof drawFirstView>|undefined;
   let dialog:HTMLDialogElement|undefined;
@@ -50,6 +51,7 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
     dialog?.close();
     dialog=undefined;
     canvas.removeAttribute("aria-busy");
+    onBusy?.(false);
   }
   function cancel() {
     const pending=work;
@@ -88,6 +90,7 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
         message.setAttribute("role","status");
         message.textContent="Preparing the city";
         canvas.setAttribute("aria-busy","true");
+        onBusy?.(true);
         (dialog??stage)?.append(message);
         if(dialog)watchInput(dialog);
         dialog?.showModal();

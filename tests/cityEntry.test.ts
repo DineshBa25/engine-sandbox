@@ -20,8 +20,9 @@ function fixture(build:()=>Generator<string|void,void>) {
     removeAttribute:()=>{busy=false;},
   });
   const stop=watchGraphics(canvas,target=>target===canvas,()=>{},()=>failures++);
-  const entry=createCityEntry(canvas as unknown as HTMLCanvasElement,build);
-  return {...entry,stop,canvas,dialog,message,press:(held:boolean)=>{pressed=held;},
+  const changes:boolean[]=[];
+  const entry=createCityEntry(canvas as unknown as HTMLCanvasElement,build,active=>changes.push(active));
+  return {...entry,changes,stop,canvas,dialog,message,press:(held:boolean)=>{pressed=held;},
     status:()=>{assert.equal(modal,visible);return {busy,visible,failures};}};
 }
 
@@ -48,6 +49,29 @@ function inputClock(t:TestContext) {
   t.mock.method(performance,"now",()=>now);
   return (ms=17)=>{now+=ms;};
 }
+
+test("the opening hold spans uploads and releases once on presentation, cancellation or failure",t=>{
+  const advance=inputClock(t);
+  const view=fixture(function*(){});
+  view.prepare(true);
+  assert.ok(view.prepare(true));
+  present(view);
+  view.prepare(true);
+  assert.deepEqual(view.changes,[true]);
+  advance();
+  assert.ok(view.prepare(true));
+  view.stop();
+  view.dispose();
+  assert.deepEqual(view.changes,[true,false]);
+  for(const fail of [false,true]) {
+    const aborted=fixture(function*(){if(fail)throw Error("fixture");});
+    aborted.prepare(true);
+    aborted.prepare(fail);
+    aborted.dispose();
+    assert.deepEqual(aborted.changes,[true,false]);
+    aborted.stop();
+  }
+});
 
 test("back-to-back animation callbacks cannot dismiss Back before queued input arrives",t=>{
   const advance=inputClock(t);

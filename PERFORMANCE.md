@@ -872,3 +872,9 @@ On a sampled grade of ±0.12 on Ridge Highway the Integra at idle rolled 1.378 m
 With the new button at 400 × 320, open area measured 66.8% in the standard automatic view and 76.6% with Keep driving controls visible and tools hidden. The manual display left 64.9% open. On the 37-size road check the minimum was 66.0% in automatic and 64.1% in manual. No measured controls covered the middle of the driving view. The parking button disappears once moving unless the brake is engaged.
 
 The production build measured 2,903,639 B of JS (+1,250), 174,390 B of CSS (+213) and 1,113,357 B across individually gzipped JS and CSS files at level 6 (+489).
+
+## Hold the first city view and let an unpowered automatic roll · 2026-12-25
+
+The engine-off reference on Ridge Highway stayed still for 2.8 simulated seconds in either opposing gear at a sampled grade of ±0.12. A first pass allowing rollback revealed a separate timing issue. The first playable frame in Drive already showed 0.901 m/s and 26.71 wheel rpm on a slow software render. The next pass held the car through material and texture setup, but the first active tick applied the last loading interval. That run showed 0.058 m/s and 1.73 wheel rpm. Resetting the clock at release gave 0 m/s and 0 wheel rpm on entry in both directions. With the parking brake off, gravity then moved the car 3.11 m in 2.8 simulated seconds to 2.603 m/s downhill. After braking and starting, the car climbed at 16.07 m/s in Drive and 8.75 m/s in Reverse at the end of the test.
+
+The production build measured 2,904,039 B of JS (+400), 174,390 B of CSS (unchanged) and 1,113,457 B across individually gzipped JS and CSS files at level 6 (+100).

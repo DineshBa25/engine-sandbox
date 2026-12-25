@@ -190,6 +190,71 @@ test("neutral coasting slows to a stop before reversing on a hill",()=>{
   } finally { stop(); }
 });
 
+test("the first city view cannot inherit studio speed or gain speed during a long load",()=>{
+  for(const gear of ["D","R"] as const) {
+    const {step,drive,stop,select}=bench("integra",60);
+    const opening=(openingRoad:boolean)=>window.dispatchEvent(
+      new CustomEvent("engine:drive-input",{detail:{openingRoad}}));
+    const grade=gear==="D" ? -.12:.12;
+    try {
+      select(gear);
+      drive(80,0);
+      for(let n=0;n<180;n++)step();
+      assert.ok(step().vehicleSpeed>1);
+      opening(true);
+      drive(80,0,grade);
+      for(let n=0;n<300;n++) {
+        const car=step();
+        assert.equal(car.vehicleSpeed,0);
+        assert.equal(car.outputRpm,0);
+        assert.equal(car.transmission,gear);
+        assert.ok(car.running && !car.parkingBrake && !car.throttleTarget);
+      }
+      opening(false);
+      assert.equal(step().vehicleSpeed,0,"first playable frame");
+      for(let n=0;n<60;n++)step();
+      assert.ok(step().vehicleSpeed>1);
+      opening(true);
+      park(true);
+      opening(false);
+      for(let n=0;n<60;n++)step();
+      const hold=step();
+      assert.ok(hold.parkingBrake && !hold.vehicleSpeed);
+    } finally { stop(); }
+  }
+});
+
+test("Drive and Reverse cannot hold an unpowered automatic against gravity",()=>{
+  for(const model of Object.keys(vehicles) as VehicleModel[]) {
+    for(const gear of ["D","R"] as const) for(const cranking of [false,true]) {
+      const {step,drive,select,stop}=bench(model,60);
+      const grade=gear==="D" ? .12:-.12;
+      const id=[model,gear,cranking].join(" ");
+      try {
+        select(gear);
+        park(true);
+        drive(0,0,grade);
+        for(let n=0;n<30;n++)assert.equal(step().vehicleSpeed,0,id);
+        park(false);
+        if(cranking)drive(20,0,grade);
+        for(let n=0;n<20;n++) {
+          const car=step();
+          assert.equal(car.running,cranking,id);
+          assert.equal(car.transmission,gear,id);
+          assert.ok(car.vehicleSpeed>0 && car.rollingGear!==gear,id);
+          assert.equal(car.outputTorque,0,id);
+          assert.equal(car.inputTorque,0,id);
+          assert.equal(car.lockup,0,id);
+          assert.ok(Math.abs(car.outputRpm*vehicles[model].radius*Math.PI/30-car.vehicleSpeed)<1e-6,id);
+        }
+        drive(0,100,grade);
+        for(let n=0;n<50;n++)step();
+        assert.equal(step().vehicleSpeed,0,id);
+      } finally { stop(); }
+    }
+  }
+});
+
 test("an automatic rolls against idle creep on steep hills and pulls away in the selected gear",()=>{
   for(const model of Object.keys(vehicles) as VehicleModel[]) {
     for(const gear of ["D","R"] as const) {

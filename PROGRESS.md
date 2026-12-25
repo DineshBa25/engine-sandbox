@@ -692,6 +692,12 @@ Tap the circled P at a stop to park. The red indicator stays on through engine s
 
 The production build and 489 tests passed. Scripts checked every automatic and all five manual models, the 12% Ridge Highway slope in both directions and 16 parking views in emulated Chromium. Playback covered reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Hold the first city view and let an unpowered automatic roll
+
+An automatic stays still while the first street view loads. Once the driver has control, gravity can move the car downhill in Drive or Reverse even with the engine off. The driver can stop it, park it or start the engine and pull away uphill.
+
+The production build and 492 tests passed. The city entry tests checked release, cancellation and failed loading. The emulated Chromium checks covered 16 slope views, reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Check how an automatic rolls when the engine is stopped or cranking on a slope. Compare both directions, service and parking brakes and a fresh uphill start.
+Check whether pilots holding the yoke and rudder can restore the menu and camera buttons, then pause and resume without leaving a control stuck.
