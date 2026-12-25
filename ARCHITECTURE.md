@@ -18,6 +18,8 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 For short views from 400 CSS pixels wide, the shared pedal block and both flight decks switch layouts together. The Skyhawk stacks each gauge label above its reading on the smallest widths. The compact grid reserves 112 pixels for the flaps and touch takeover. The jet places route and flight actions side by side above the yoke and pedals. The six cabin view buttons wrap into two rows when necessary.
 
+In narrower portrait views, the Skyhawk keeps the three control columns. Below 559 CSS pixels of height it reduces spacing and lets the runway give up some height. The map shares the top row in the cockpit. Outside, engine inspection actions need that row, so the map shares the next row with the wrapping flight prompt. From 761 through 960 pixels wide the jet route strip follows the height-dependent position of the top toolbar.
+
 Run `python scripts/check-flight-deck.py --port 4173` for the hangar, normal and swapped flight controls, compact gamepad mode, simultaneous yoke and rudder input and cancellation. The sweep checks hit targets, intersections and panel bounds. Add `--capture .cache/flight-deck` to render individual software WebGL frames instead. Use `--mode skyhawk` or `--mode jet` for one aircraft.
 
 ## Port Alder

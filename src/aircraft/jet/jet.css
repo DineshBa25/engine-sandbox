@@ -140,7 +140,8 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .jet-engine .instruments b {font-size:12px;}
   .jet-engine .instruments em {font-size:9px;}
   .hands {inset-inline:7px;}
-  .routes {top:74px;left:auto;right:14px}
+  /* Follow the heading's vertical offset on tall tablets, below its 40px actions. */
+  .routes {top:calc(clamp(18px,3.9vh,42px) + 48px);left:auto;right:14px}
 }
 @media (max-width:760px),(max-height:540px) {
   button,.tools button,.step {font-size:11px;padding:0 7px;min-height:34px}

@@ -102,3 +102,9 @@ Adding the option increased minified JavaScript by 1,628 B and compressed JavaSc
 At 480 × 320 the Skyhawk previously placed the yoke at y = 403 and the ignition at y = 351. A single row of instruments and controls leaves 147 CSS pixels for the runway, with the panel visible at the same time. At 400 × 320 the jet's manual flight viewport grew from 142 to 162 pixels. The previous 90-pixel yoke could block the header and the 70-pixel version now sits below the route buttons. These are layout measurements from Chromium touch emulation.
 
 In the jet cockpit at 400 × 320 and 480 × 320, the clear vertical gap between the flight actions and the glance buttons measured 45 pixels after lowering the buttons by 22 pixels. Minified CSS grew by 1,704 B across the production entries. JavaScript byte count was unchanged. Aggregate gzip grew by 260 B to 1,085,556 B.
+
+## Short portrait flight · 2026-12-25
+
+At 320 × 480 Chromium measured 79 CSS pixels of vertical overflow in the Skyhawk workspace. The adjusted layout has zero overflow, a 199-pixel flight viewport, a 140-pixel yoke and two 40-pixel pedals. At 820 × 1180 the jet route buttons overlapped the action buttons by three pixels. The new offset leaves room between the rows.
+
+The change added 558 B of minified CSS and 90 B compressed. Across the production entries JavaScript size stayed unchanged and total gzip reached 1,085,646 B. These figures measure asset size and layout in emulation.

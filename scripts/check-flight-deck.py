@@ -1,4 +1,4 @@
-"""Check flight controls, camera changes and touch gestures on short phone screens."""
+"""Check flight controls, camera changes and gestures from short phones to tall tablets."""
 import argparse
 from pathlib import Path
 import runpy
@@ -9,7 +9,14 @@ from playwright.sync_api import sync_playwright
 layout = runpy.run_path(str(Path(__file__).with_name("check-layout.py")))
 touch = runpy.run_path(str(Path(__file__).with_name("check-centering.py")))
 SCENES = ["skyhawk", "jet"]
-VIEWS = layout["VIEWS"] + [
+SHORT_PORTRAIT = [
+    (320, 480), (320, 520), (320, 540), (344, 497), (360, 510), (375, 550), (376, 480),
+    (390, 550), (399, 558), (399, 559), (399, 580), (399, 581),
+]
+PORTRAIT = SHORT_PORTRAIT + [
+    (761, 900), (800, 1080), (820, 1180), (912, 1368), (960, 1440), (961, 1440),
+]
+VIEWS = layout["VIEWS"] + PORTRAIT + [
     (400, 320), (412, 320), (420, 320), (421, 320), (430, 320), (439, 320), (440, 320),
     (460, 320), (480, 320), (481, 320), (499, 320), (500, 320), (511, 320), (512, 320),
     (539, 320), (559, 320), (560, 320), (640, 360), (711, 375), (720, 375), (721, 375),
@@ -48,9 +55,17 @@ MEASURE = """() => {
     for (const e of document.querySelectorAll('.jet-engine .instruments>div'))
       if (!e.offsetWidth || rect(e).bottom>innerHeight+1) errors.push(['engine reading',name(e)]);
   }
-  const footer=document.querySelector('footer.sim-console');
-  if (footer && innerWidth>=400 && innerWidth<500 && innerHeight<=440 &&
-      footer.scrollHeight>footer.clientHeight+1) errors.push(['panel scroll',footer.scrollHeight-footer.clientHeight]);
+  const panel=document.querySelector('.flight-workspace,footer.sim-console');
+  if (panel && panel.scrollHeight>panel.clientHeight+1)
+    errors.push(['panel scroll',panel.scrollHeight-panel.clientHeight]);
+  const map=document.querySelector('.city-toggle'), hint=document.querySelector('.flight-hint');
+  if (map && hint && rect(map).right>rect(hint).left && rect(map).bottom>rect(hint).top &&
+      rect(map).top<rect(hint).bottom) errors.push('flight hint covered by map');
+  const routes=document.querySelector('.routes');
+  if (routes && innerWidth>760 && innerWidth<=960 && innerHeight>580) {
+    const gap=rect(routes).top-rect(document.querySelector('.sim-actions')).bottom;
+    if (gap<4) errors.push(['route buttons',gap]);
+  }
   for(const el of document.querySelectorAll('.flight-slider,.flaps,.instruments dd,.step'))
     if(el.scrollWidth>el.clientWidth+1)errors.push([el.textContent,el.scrollWidth,el.clientWidth]);
   return errors;
@@ -70,9 +85,10 @@ def exercise(page, scene):
     page.evaluate("stepFrame()")
     axes = page.evaluate("readStick()")
     yaw = int(page.locator(".rudder-pedal").get_attribute("aria-valuenow"))
-    print(scene, "400 × 320 simultaneous yoke and rudder", axes, yaw, flush=True)
+    print(scene, page.viewport_size, "simultaneous yoke and rudder", axes, yaw, flush=True)
     assert min(axes) > 10 and yaw > 50
     session.send("Input.dispatchTouchEvent", {"type": "touchCancel", "touchPoints": []})
+    session.detach()
     page.evaluate("settle()")
     assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
 
@@ -116,13 +132,14 @@ def check(browser, port, scene, capture):
         print(scene, name, len(views), "sizes measured", flush=True)
 
     piston = scene == "skyhawk"
-    narrow = [(w, h) for w, h in VIEWS if 400 <= w < 500]
+    narrow = [(w, h) for w, h in VIEWS if 400 <= w < 500] + PORTRAIT
     page.evaluate("document.fonts.ready")
     if capture:
-        resize(400, 320)
-        page.evaluate("stepFrame()")
-        page.screenshot(path=capture / f"{scene}-hangar.png")
-        errors.extend(page.evaluate(MEASURE))
+        for width, height in [(400, 320), (320, 480)]:
+            resize(width, height)
+            page.evaluate("stepFrame()")
+            page.screenshot(path=capture / f"{scene}-hangar-{width}x{height}.png")
+            errors.extend(page.evaluate(MEASURE))
     else:
         sweep("hangar", narrow)
     click("Runway" if piston else "Fly manually")
@@ -131,10 +148,10 @@ def check(browser, port, scene, capture):
 
     if capture:
         click("Cockpit")
-        for width, height in layout["VIEWS"] + [(400, 320), (480, 320)]:
+        for width, height in layout["VIEWS"] + [(400, 320), (480, 320), (320, 480), (360, 510), (820, 1180)]:
             resize(width, height)
             page.evaluate("stepFrame()")
-            page.screenshot(path=capture / f"{scene}-{width}.png")
+            page.screenshot(path=capture / f"{scene}-cockpit-{width}x{height}.png")
             print(scene, width, height, flush=True)
             errors.extend(page.evaluate(MEASURE))
         resize(400, 320)
@@ -142,9 +159,11 @@ def check(browser, port, scene, capture):
         click("Flight control settings")
         page.get_by_role("checkbox", name="Swap yoke side").evaluate("e=>e.click()")
         click("Done")
-        page.evaluate("stepFrame()")
-        page.screenshot(path=capture / f"{scene}-swap.png")
-        errors.extend(page.evaluate(MEASURE))
+        for width, height in [(320, 480), (400, 320)]:
+            resize(width, height)
+            page.evaluate("stepFrame()")
+            page.screenshot(path=capture / f"{scene}-swap-{width}x{height}.png")
+            errors.extend(page.evaluate(MEASURE))
         compact()
         page.screenshot(path=capture / f"{scene}-compact.png")
         errors.extend(page.evaluate(MEASURE))
@@ -161,8 +180,16 @@ def check(browser, port, scene, capture):
             click(camera)
             page.wait_for_selector(".flight-stick", state="attached")
             sweep(f"{camera} swap={swap}", VIEWS)
-    resize(400, 320)
-    exercise(page, scene)
+            if piston:
+                # Exercise longer airborne prompts with the same compact map.
+                hint = page.locator(".flight-hint")
+                original = hint.text_content()
+                hint.evaluate("e=>e.textContent='Pull down to climb · Drag sideways to bank'")
+                sweep(f"{camera} long hint", SHORT_PORTRAIT)
+                hint.evaluate("(e,text)=>e.textContent=text", original)
+    for width, height in [(400, 320), (320, 480)]:
+        resize(width, height)
+        exercise(page, scene)
     if not piston:
         click("Day")  # The longer Sunset label takes more space next to settings.
     compact()

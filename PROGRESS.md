@@ -104,6 +104,14 @@ The production build and all 368 tests passed. The driving checks covered speed,
 
 Chromium passed 300 flight layout checks. These covered two views and both yoke positions at 32 sizes for each aircraft, plus hangar and compact gamepad checks at 11 narrow widths per aircraft. Both flights registered concurrent pitch, roll and rudder input at 400 × 320, then released the rudder on cancellation. A software WebGL screenshot revealed that the jet view buttons covered the runway despite passing hit tests. Lowering that row by 22 pixels restored the forward view. A second build with freshly installed dependencies matched all 43 output files byte for byte.
 
+## Short portrait flight and tall tablets
+
+At 320 × 480 the Skyhawk placed the rudder, part of the yoke and several sliders below the visible page. All now fit. The first layout moved Map over Open cowling in the chase camera. Separating the two actions in exterior views fixed that collision. On tall tablets the jet's route strip follows the top toolbar and leaves a gap below it.
+
+The production build and all 368 tests passed. Chromium passed 564 layout checks, covering the hangars, cockpit and chase or cabin, both yoke positions, a longer airborne prompt and compact gamepad controls. Both aircraft accepted simultaneous pitch, roll and rudder at 320 × 480 and 400 × 320. Cancellation released the rudder. With software WebGL at 320 × 480, touch emulation opened and closed the Skyhawk cowling and map, then switched the yoke side without scrolling the flight panel.
+
+The gameplay checks with GPU drawing suppressed covered reversing and braking, camera changes, route selection, assisted Skyhawk takeoff to 36 ft at 75 kt and manual control, switching to the jet, pause and resume, a guided 174 fpm touchdown, takeover and shutdown. Hardware checks remain open.
+
 ## Next
 
 Check how much room is available for larger flight touch targets in portrait and tablet layouts. Keep the camera view and engine controls usable with either hand. Investigate memory retained through repeated city entry before adding more scenery. Publication of the development branch still requires GitHub write access in the environment.

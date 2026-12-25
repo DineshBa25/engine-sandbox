@@ -91,8 +91,16 @@ b { color: #596470; font-weight: 400; margin: 0 5px; }
   .flight-stage .sim-actions .sim-launch svg { display: none; }
 }
 @media (max-height: 580px) {
+  .flight-stage { min-height:140px; }
   .in-flight .sim-heading { top: 5px; }
   .flight-hint { font-size: 9px; padding: 6px; top: 43px; }
+  .flight-stage.in-flight .city-map:not(.expanded) { top:5px; }
+  .flight-stage.in-flight .city-map:not(.expanded) .city-toggle { height:32px; padding-inline:9px; font-size:11px; }
+}
+@media (max-width:399px) and (max-height:580px) {
+  /* Outside the cockpit, the cowling and smoke buttons fill the top row. */
+  .flight-stage.in-flight:not(.pilot) .city-map:not(.expanded) { top:43px; }
+  .flight-stage.in-flight:not(.pilot) .flight-hint { max-width:calc(100% - 100px); }
 }
 
 .flight-deck {
@@ -242,6 +250,13 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-deck { --space: 5px; }
   .flight-slider, output, .flight-deck .switches button { font-size: 9px; }
 }
+@media (max-width:399px) and (max-height:558px) {
+  .flight-deck { padding-block:4px max(5px,env(safe-area-inset-bottom)); row-gap:4px; }
+  .flight-deck .engine-block { padding-block:3px; }
+  .flight-deck .horizon { width:36px; }
+  .flight-deck .switches, .flight-deck .levers { gap:3px; }
+  .flight-deck .flight-stick { height:140px; }
+}
 @media (max-height: 580px) and (min-width: 400px) {
   .flight-stage { min-height: 0; }
   .engine-block .tach, .engine-info .section-label, .horizon, kbd { display: none; }
@@ -303,8 +318,6 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-deck .instruments dt, .flight-deck .instruments small { font-size:8px; letter-spacing:0; }
   .flight-deck .instruments dd { font-size:11px; }
   .flight-deck :is(.flight-slider,output,.flaps button) { font-size:10px; }
-  .flight-stage.in-flight .city-map:not(.expanded) { top:5px; }
-  .flight-stage.in-flight .city-map:not(.expanded) .city-toggle { height:32px; padding-inline:9px; font-size:11px; }
   .flight-stage .look-tools { bottom:44px; }
   .flight-stage .flight-hint { top:43px; right:12px; left:auto; }
 }
