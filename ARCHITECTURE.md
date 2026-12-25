@@ -691,3 +691,9 @@ Aircraft selectors in the simulator header and the Port Alder map use the same r
 ## Preserve wheel speed when selecting a gear on a slope
 
 Selecting a gear changes the requested torque direction. Only a stationary axle takes its direction from the selector. While moving, both automatic and manual gear changes preserve wheel speed and direction. The existing longitudinal integrator can slow the axle to zero and accelerate in the new direction. The opposite-gear interlock above 0.65 m/s remains in effect. The direction cue follows the wheels even when the selected gear differs.
+
+## Account for rear tire load when parking on a slope
+
+The terrain sampler supplies the sine of the incline. Tire force limits and rolling resistance use the component of gravity normal to the road. The steering model uses the same reduction in grip. The rear parking limit solves the load transfer for a braking force applied at the rear contact patch. The axle gains load when resisting backward motion and loses load when resisting forward motion. The stronger of that limit and the requested service braking acts within the combined grip limit. The vehicle uses one surface coefficient and a steady load transfer estimate.
+
+`travelCue` reports Sliding with the parking brake set above 0.03 m/s, even before speed rounds to 1 mph. The road strip, instrument panel and driver gauges use this reading. Tests share a real drivetrain frame loop in `tests/driveBench.ts`.

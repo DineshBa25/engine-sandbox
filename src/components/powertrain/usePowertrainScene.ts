@@ -23,6 +23,7 @@ import { isTestDrive, type VehicleModel } from "./vehicles";
 import { paintwork } from "../../city/fleet/controls";
 import { driveHeight, frameDrive, frameVehicle, studio, type Viewpoint } from "./studio";
 import { createDriveControls } from "./createDriveControls";
+import { normalLoad } from "./tractiveForce";
 import { handling, chassisFor } from "./dynamics";
 import { suspension } from "./suspension";
 import { terrainRide, type WheelLifts } from "./terrainRide";
@@ -402,7 +403,7 @@ export function usePowertrainScene({
       const lastYaw = vehicleRig.rotation.y;
       const lateral = Math.round(Math.abs(dynamics.lateral)*5)/5;
       const grip = tireGrip(Math.round(driveEnvironment.wet*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
-      const roadGrade = Math.round(grade*200)/200;
+      const roadGrade = THREE.MathUtils.clamp(Math.round(grade*200)/200,-.42,.42);
       if (
         input.throttle !== lastDriveThrottle ||
         input.brake !== lastDriveBrake ||
@@ -423,7 +424,7 @@ export function usePowertrainScene({
       }
 
       const speed=wheelAngularSpeed*layout.rollingRadius/unitsPerMetre;
-      const path=dynamics.step(dt,speed,input.steering,grip,tuning.read().steering);
+      const path=dynamics.step(dt,speed,input.steering,grip*normalLoad(roadGrade),tuning.read().steering);
       const travel=path.distance*unitsPerMetre*Math.cos(incline.rotation.z);
       const yawDelta=-path.rotation;
       if (Math.abs(yawDelta) > 0.000001) {

@@ -137,6 +137,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep the wheels turning when engaging Drive or Reverse against a slow coast. Check both directions, all vehicle models and the existing shift lockout.
 - [x] Let a stopped car in Neutral roll downhill regardless of the last gear. Check wheel speed, braking, shifter lockout and downhill movement on Ridge Highway.
 - [x] Prevent wheel motion during the first city load and allow an automatic to roll against the selected gear after entry, including during engine start.
+- [x] Check rear parking grip in both orientations on the same wet slope. Warn of a slide at low speed. Compare flat stops on dry pavement, wet pavement and wet dirt.
 - [x] Park a stopped car with a second touch. Test both directions on a hill, both transmissions, grip limits and a held accelerator during release.
 - [x] Let gravity overcome automatic creep on a steep hill. Preserve the selected gear and reverse shaft rotation during rollback. Verify uphill acceleration in Drive and Reverse.
 - [x] Let the disengaged manual car roll downhill, then drive uphill in first or reverse. Check brake hold, shaft rotation and shifts during rollback.

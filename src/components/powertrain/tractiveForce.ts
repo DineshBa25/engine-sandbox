@@ -19,18 +19,24 @@ export function converterTarget(idle:number,turbine:number,load:number,lock:numb
   return Math.max(idle,unlocked+(turbine-unlocked)*lock);
 }
 
+// terrainRide reports sin(incline). Tire loads scale with cos(incline).
+export function normalLoad(grade:number) {
+  return Math.sqrt(1-grade*grade);
+}
+
 // Longitudinal acceleration in the vehicle frame. Positive is forward.
 // The axle can turn against the selected gear during a hill start.
 export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"|"R",
   thrust:number,brake:number,overrun:number,allowRollback:boolean,parkingBrake=false) {
   const speed=Math.abs(velocity);
   const reverse=gear==="R";
-  const cap=c.mu*t.grip*9.81;
+  const normal=9.81*normalLoad(t.grade);
+  const cap=c.mu*t.grip*normal;
   const grip=Math.sqrt(Math.max(0,cap**2-Math.min(.98*cap,t.lateral)**2));
   const staticLoad=c.frontDrive ? c.front:1-c.front;
   // Solve F = mu * (static load +/- F*h/L) for the driven axle.
-  const transfer=(reverse===c.frontDrive ? 1:-1)*c.cg/c.wheelbase;
-  const traction=grip*staticLoad/(1-grip*transfer/9.81);
+  const transfer=grip*c.cg/(normal*c.wheelbase);
+  const traction=grip*staticLoad/(1+(reverse===c.frontDrive ? -transfer:transfer));
   const driveSign=reverse ? -1:1;
   const limit=reverse && velocity<=0 ? Math.min(9,t.speedLimit):t.speedLimit;
   const governor=sat((limit-velocity*driveSign)/1.2);
@@ -39,11 +45,12 @@ export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"
   // Brakes and drag oppose motion. At rest they can hold the car but
   // cannot determine which way it starts moving.
   const direction=Math.sign(velocity) || (gear==="N" || allowRollback ? Math.sign(drive-gravity):driveSign);
-  // The rear parking brake acts independently of pedal tuning. Do not
-  // count the rear tires twice when the service brake is also pressed.
-  const brakes=Math.max(brake*10.4*t.brakeForce,parkingBrake ? grip*(1-c.front):0);
+  // A rear brake resisting forward motion unloads its tires. Resisting
+  // rollback loads them. The service brake already includes the rear axle.
+  const rearBrake=parkingBrake ? grip*(1-c.front)/(1+direction*transfer) : 0;
+  const brakes=Math.max(brake*10.4*t.brakeForce,rearBrake);
   const retard=overrun*t.coastDecay/c.mass+Math.min(2,Math.max(0,speed-limit));
-  const loss=c.drag*speed*speed/c.mass+.012*9.81*Math.min(1,speed*3);
+  const loss=c.drag*speed*speed/c.mass+.012*normal*Math.min(1,speed*3);
   const along=Math.max(-grip,drive*direction-brakes-retard)-loss-gravity*direction;
   return direction*(speed ? along:Math.max(0,along));
 }

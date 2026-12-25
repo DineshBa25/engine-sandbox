@@ -20,6 +20,17 @@ test("the speed display distinguishes the direction of travel from the selected 
   assert.equal(travelCue({...coast,vehicleSpeed:0}),undefined);
 });
 
+test("a slipping parking brake warns even before the speed rounds up to 1 mph",()=>{
+  const held={...stoppedTelemetry,parkingBrake:true};
+  for (const rollingGear of ["D","R"] as const) {
+    const moving={...held,vehicleSpeed:.12,rollingGear};
+    assert.equal(roadMph(moving),0);
+    assert.equal(travelCue(moving),"Sliding");
+    assert.ok(shifterChanged(held,moving) && shifterChanged(moving,held));
+    assert.equal(travelCue({...moving,vehicleSpeed:0}),undefined);
+  }
+});
+
 test("gear, clutch, parking and travel changes bypass the usual speed and RPM sampling interval",()=>{
   const previous={...stoppedTelemetry,manual:true,clutchDown:false,clutchPressure:0};
   for(const next of [

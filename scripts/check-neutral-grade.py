@@ -19,6 +19,14 @@ CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
   if(this.canvas.width===640 && /^(FORWARD|BACKWARD)$/.test(text))window.lastDial = text;
   return printDial.call(this, text, ...args);
 };
+window.startOnWetTrail=uphill=>{
+  // Centerline on the first sustained climb after Cedar Pass. Use the
+  // same four wheel contacts facing either way on the fully wet trail.
+  localStorage.setItem('port-alder.weather','Rain');
+  localStorage.setItem('port-alder.v1.truck',JSON.stringify({
+    x:-990.26689,z:4721,height:211.186,heading:-1.46888+(uphill ? 0:Math.PI),pitch:0,bank:0,
+  }));
+};
 window.startOnHill=uphill=>{
   localStorage.setItem('port-alder.v1.truck',JSON.stringify({
     x:-1003,z:1455,height:13.5,heading:(uphill ? -1:1)*Math.PI/2,pitch:0,bank:0,
@@ -26,6 +34,7 @@ window.startOnHill=uphill=>{
 };
 window.addEventListener("engine:drivetrain",e=>window.car=e.detail);
 window.addEventListener("engine:drive-input",e=>{
+  if(e.detail.tuning?.grip!=null)window.roadGrip=e.detail.tuning.grip;
   if(e.detail.tuning?.grade!=null)window.grade=e.detail.tuning.grade;
 });
 // Record the pose at send time. A receiver may still be draining messages
@@ -56,8 +65,9 @@ def check(browser, args, uphill):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + ROAD +
-                         ("startOnHill(true)" if uphill else "startOnHill(false)"))
+    start_at = "startOnWetTrail" if args.wet_pass else "startOnHill"
+    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + ROAD + start_at +
+                         ("(true)" if uphill else "(false)"))
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-wheel").wait_for()
     page.evaluate("document.fonts.ready")
@@ -92,6 +102,43 @@ def check(browser, args, uphill):
     parked = roll(16)
     assert parked["speed"] == 0 and parked["brake"] == 100, parked
     assert parked["gear"] == opposite[0] and parked["grade"] * (1 if uphill else -1) > .09, parked
+    if args.wet_pass:
+        assert abs(abs(parked["grade"])-.2) <= .005, parked
+        assert page.evaluate("Math.abs(roadGrip-.74*.72)<.001")
+        brake(False)
+        tap("Select Neutral")
+        tap("Parking brake")
+        start = roll(8)
+        end = roll(40)
+        assert end["gear"] == "N" and end["brake"] == 0 and page.evaluate("car.parkingBrake")
+        print("facing", "uphill" if uphill else "downhill", parked["grade"], "speed", end["speed"],
+              "lost height", round(start["pose"]["height"]-end["pose"]["height"], 3))
+        if uphill:
+            assert end["speed"] == 0 and end["pose"]["z"] == start["pose"]["z"], end
+        else:
+            assert end["speed"] > .2 and end["pose"]["height"] < start["pose"]["height"], end
+        cue = page.locator(".road-tape .motion-cue")
+        for w, h in (SIZES[::2] if uphill else SIZES[1::2]):
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            roll(3, bool(args.capture))
+            assert page.get_by_role("button", name="Parking brake").get_attribute("aria-pressed") == "true"
+            assert cue.count() == int(not uphill)
+            if not uphill:
+                assert cue.text_content() == "Sliding"
+            view = page.evaluate(sight, [0]*4)
+            assert not view["center"] and not view["errors"], view
+            if args.capture:
+                name = "held" if uphill else "slide"
+                page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")
+        brake(True)
+        stopped = roll(25)
+        assert stopped["speed"] == 0 and stopped["brake"] == 100 and not cue.count(), stopped
+        brake(False)
+        tap("Parking brake")
+        assert not page.evaluate("car.running") and not errors, errors[:4]
+        page.close()
+        return
     if args.automatic or args.cold:
         if not args.cold:
             # Change ignition between physics steps, then let it idle on the brake.
@@ -230,6 +277,7 @@ if __name__ == "__main__":
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--check-entry", action="store_true", help="Require a stationary first playable frame")
     parser.add_argument("--cold", action="store_true", help="Roll with engine off, then start and drive uphill")
+    parser.add_argument("--wet-pass", action="store_true", help="Face both ways on a wet slope in Cedar Pass")
     parser.add_argument("--automatic", action="store_true", help="Test rollback with Drive and Reverse engaged")
     args = parser.parse_args()
     with sync_playwright() as pw:

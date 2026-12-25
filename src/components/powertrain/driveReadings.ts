@@ -9,6 +9,8 @@ export function roadMph(state:DrivetrainTelemetry) {
 // Keep the selected gear visible. Coasting and rollback can move the car
 // in a direction that the letter on the shifter cannot convey.
 export function travelCue(state:DrivetrainTelemetry) {
+  // A slow slide under a set parking brake can still round to 0 mph.
+  if (state.parkingBrake && state.vehicleSpeed>.03) return "Sliding";
   if (state.transmission===state.rollingGear || roadMph(state)===0) return;
   return state.rollingGear==="R" ? "Backward" : "Forward";
 }

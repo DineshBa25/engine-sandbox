@@ -758,6 +758,12 @@ A gear change while coasting slowly no longer erases the vehicle’s speed. The 
 
 The production build and 500 tests passed. Chromium exercised both directions on Ridge Highway at eight emulated sizes, including coasting through gear selection, starting the engine, climbing and braking. Playback covered reversing, settings, directions, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Account for rear tire load when parking on a slope
+
+The parking brake now accounts for how much weight the rear tires carry on a slope. A car sliding with the parking brake engaged shows Sliding by the speed readout.
+
+The production build and 504 tests passed. Chromium checked both directions on the same wet trail and recovery with the service brake across eight emulated sizes. Playback included reversing, braking, settings, directions, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Compare stopping distances from a common road speed with different road surfaces and vehicle types. Verify how grip and the front and rear axle loads limit acceleration and braking.
+Inspect touch controls on the wet descent, including throttle and brake response under low grip. Check whether any transition can falsely clear an active brake or allow power to return.
