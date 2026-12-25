@@ -37,7 +37,7 @@ export function useTiltActive(tilt?:Tilt) {
   return useSyncExternalStore(tilt?.subscribe ?? empty,()=>tilt?.read().status==="active");
 }
 
-export function TiltPanel({tilt}:{tilt:Tilt}) {
+export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
   const {status,x,y,tuning} = useSyncExternalStore(tilt.subscribe,tilt.read);
   const active = status==="active";
   const pending = status==="requesting" || status==="waiting";
@@ -48,7 +48,7 @@ export function TiltPanel({tilt}:{tilt:Tilt}) {
   return <section className="tilt-panel" aria-label="Motion input" data-active={active}>
     <div className="tilt-title">
       <strong>{flight ? "Tilt flight" : "Tilt steering"}</strong>
-      <button type="button" onClick={active || pending ? tilt.stop : tilt.start}>
+      <button type="button" onClick={active || pending ? tilt.stop : ()=>{onStart(); void tilt.start();}}>
         {active ? "Turn off tilt" : pending ? "Cancel" : "Enable tilt"}
       </button>
     </div>

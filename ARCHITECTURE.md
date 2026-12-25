@@ -30,7 +30,21 @@ Each road or flight session owns one `controls/tilt.ts` device. Access starts on
 
 The device projects gravity onto the current screen axes, centers on the first valid sample after activation or rotation, and applies user range, inversion and elapsed-time smoothing. The setup meters show travel before the wheel or yoke response curve. Touching the wheel or yoke stops tilt. Pedals and camera controls remain independent. The controller clears commands on focus loss, invalidation and sensor silence. It saves only tuning, with separate road and flight keys. Both aircraft share flight tuning. The jet only accepts motion in manual flight.
 
-Run `python3 scripts/check-motion.py` with Python Playwright and Chromium after serving the build on loopback port 4173. Override the port with `--port`. This regression sends synthetic orientation and touch events and suppresses GPU draws. Use full WebGL separately for visual checks.
+Run `python3 scripts/check-motion.py` with Python Playwright and Chromium after serving the build on loopback port 4173. Override the port with `--port`. This regression uses synthetic orientation, Gamepad API data and browser touch events. It suppresses GPU draws. Use full WebGL separately for visual checks.
+
+## Standard gamepads
+
+`controls/gamepad.ts` owns one controller per session. The player first wakes the device, then selects Connect in the driving or manual flight settings. No hardware identifier or authorization persists. The first standard mapped controller must return to neutral before it can issue commands. A disconnect, invalid sample, visibility loss, page exit or lost graphics context releases the axes and stops polling. Returning from settings or a collision requires neutral sticks and triggers again.
+
+Each simulator samples the device from its existing frame loop. Button actions fire once on the rising edge. The vehicle uses its existing direction interlock, transmission, steering curve and brake priority. `controls/pilotController.ts` maps the same flight settings for both aircraft. The right stick changes the position of the throttle lever and releasing the stick leaves that position unchanged. The manual jet ignores gamepad input while guided flight is active. Connecting a controller stops tilt. Enabling tilt or touching a control surface takes over from the controller.
+
+| Input | Vehicle | Aircraft |
+| --- | --- | --- |
+| Left stick | Steer | Roll and pitch |
+| Left and right triggers | Brake and gas | Left and right rudder |
+| Left and right bumpers | Reverse and drive, or shift down and up in manual | Retract and extend flaps |
+| Right stick up and down | Unassigned | Increase and decrease power |
+| Bottom and right face buttons | Unassigned | Wheel brake and parking brake |
 
 ## Static city scenery
 

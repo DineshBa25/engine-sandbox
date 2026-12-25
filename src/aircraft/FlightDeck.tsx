@@ -1,3 +1,4 @@
+import type { PilotController } from "../controls/pilotController";
 import type { Tilt } from "../controls/tilt";
 import { FlightStick, FlightPedals } from "../controls/FlightPad";
 import type { FlightOptions } from "../controls/flight";
@@ -5,7 +6,7 @@ import { Instruments, Tachometer } from "./Instruments";
 import type { Flight } from "./flight";
 
 type Edit = (values: Partial<Flight>) => void;
-type Props = { moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
+type Props = { controller:PilotController; moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
 
 function Slider({ name, value, set, trim, keys }: {
   name: string; value: number; set: (n: number) => void; trim?: boolean; keys?: string;
@@ -21,7 +22,7 @@ function Slider({ name, value, set, trim, keys }: {
   );
 }
 
-export default function FlightDeck({ data, edit, options, tilt, moveYoke }: Props) {
+export default function FlightDeck({ data, edit, options, tilt, moveYoke, controller }: Props) {
   const { ignition, brake } = data;
   return (
     <section className="flight-deck sim-console" data-swap={options.swap} aria-label="Aircraft controls">
@@ -58,10 +59,10 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke }: Prop
           {[0, 10, 20, 30].map((flaps) =>
             <button key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</button>)}
         </div>
-        <FlightPedals yaw={data.yawInput} brake={data.brakeInput}
+        <FlightPedals takeover={controller.stop} yaw={data.yawInput} brake={data.brakeInput}
           setYaw={yawInput=>edit({yawInput})} setBrake={brakeInput=>edit({brakeInput})}/>
       </div>
-      <FlightStick tilt={tilt} options={options} roll={data.aileron} pitch={data.elevator}
+      <FlightStick controller={controller} tilt={tilt} options={options} roll={data.aileron} pitch={data.elevator}
         change={moveYoke}/>
     </section>
   );

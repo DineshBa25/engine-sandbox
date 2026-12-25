@@ -1,5 +1,6 @@
+import { gameController } from "./gamepad";
 import { tiltDevice } from "./tilt";
-import { loadPreferences, setting } from "./analog";
+import { loadPreferences, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
@@ -23,6 +24,8 @@ const neutral = { throttle:0, brake:0, steering:0, generation:0 };
 export function roadPad() {
   let state = neutral;
   const tilt = tiltDevice("road");
+  const controller = gameController();
+  let options = roadSettings(), editing = false;
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
@@ -30,11 +33,32 @@ export function roadPad() {
   }
   function release(preserveTilt=false) {
     // A finger still down during a reset must start a new gesture.
+    controller.rearm();
     const steering = preserveTilt && tilt.read().status==="active" ? state.steering : 0;
     publish({...neutral, steering, generation:state.generation + 1});
   }
+  let active = false;
+  controller.subscribe(()=>{
+    if (active) publish({...neutral, generation:state.generation});
+    active = controller.read()==="active";
+  });
   return {
-    tilt, release,
+    tilt, controller, release,
+    configure(next:RoadSettings,open:boolean) {
+      options = next;
+      editing = open;
+    },
+    poll() {
+      if (editing) return;
+      const frame = controller.poll();
+      if (!frame) return;
+      const steering = Math.round(response(frame.x,options.deadZone/100,options.curve)*100)/100;
+      const brake = Math.round(frame.left*100);
+      const throttle = brake ? 0 : Math.round(frame.right*100);
+      if (state.steering!==steering || state.throttle!==throttle || state.brake!==brake)
+        publish({steering,throttle,brake,generation:state.generation});
+      return frame;
+    },
     read: () => state,
     subscribe(listener:() => void) {
       listeners.add(listener);
@@ -50,6 +74,7 @@ export function roadPad() {
       else publish({...state, [axis]:level});
     },
     clear() {
+      controller.stop();
       tilt.stop();
       release();
     },

@@ -1,3 +1,4 @@
+import type { PilotController } from "../../controls/pilotController";
 import { useTiltActive } from "../../controls/TiltPanel";
 import type { Tilt } from "../../controls/tilt";
 import { FlightStick, FlightPedals } from "../../controls/FlightPad";
@@ -131,12 +132,12 @@ export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; ti
   </section>;
 }
 
-export function Hands({sim,options,tilt}:Props & {options:FlightOptions; tilt:Tilt}){
+export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptions; tilt:Tilt; controller:PilotController}){
   const axes = sim.input;
   return <div className="hands" data-swap={options.swap}>
-    <FlightStick tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
+    <FlightStick controller={controller} tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
       change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>
-    <FlightPedals yaw={axes.yaw} brake={axes.brakes}
+    <FlightPedals takeover={controller.stop} yaw={axes.yaw} brake={axes.brakes}
       setYaw={yaw=>{ axes.yaw=yaw; sim.redraw(); }}
       setBrake={brake=>{ axes.brakes=brake; sim.redraw(); }}/>
   </div>;

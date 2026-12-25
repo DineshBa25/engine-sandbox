@@ -38,6 +38,12 @@ Added calibrated motion input for touch driving, the Skyhawk and the manually pi
 
 The production build and all 336 tests passed. Chromium emulation verified denial, activation, calibration, inversion, screen rotation, sensor loss, simultaneous control and touch takeover. The road test applied −42% steering and 41% throttle, stopped with 83% brake, switched cameras and reversed at 25% steering and 50% throttle. Opening the map cleared all three inputs. The Skyhawk retained 55% rudder and the jet 56% while applying both motion axes. The Skyhawk started at 720 RPM, reached 37 ft at 75 kt on assisted departure, banked and pitched with motion, then centered on reset. Switched to a manually piloted jet, checked tilt release on pause, landed on guided final at 175 fpm, took over and shut down both engines. The input runs suppressed GPU draws. Separate screenshots use full software WebGL and synthetic orientation. Physical sensor accuracy remains open.
 
+## Standard gamepads
+
+Added a standard browser gamepad mapping for driving and manual flight. Press a controller button, open the adjustment menu and select Connect. The gamepad, tilt and direct touch can take over from each other. Sticks and triggers have to return to neutral before the first command. The controller uses the saved steering or yoke response settings. Wide desktops now include the driving adjustment menu without the hidden touch pad options.
+
+The production build and all 344 tests passed. A synthetic controller in Chromium drove at −42% steering with 50% throttle, stopped on 75% brake, selected reverse and released all commands on disconnection. Both touch and mouse contexts completed that drive. Both aircraft accepted simultaneous analog yoke, throttle, 50% rudder and 75% wheel brake. Verified flaps, parking brake, takeover, loss of focus and exclusion from guided final. The combined browser regression also passed with simulated sensor loss before connecting the controller. The interaction runs suppressed GPU draws. Hardware controllers remain unverified.
+
 ## Next
 
-Support a standard gamepad in each simulator and verify the handoff between inputs. Continue checking hardware performance separately. Publication of development checkpoints still requires GitHub write access in the environment.
+Fix blocked Web Audio preventing manual jet entry and causing an exception on Skyhawk unmute. Continue improving mobile control placement. Publication of development checkpoints still requires GitHub write access in the environment.

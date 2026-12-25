@@ -126,3 +126,19 @@
   .drive-mode .vehicle-scene :is(.city-map:not(.expanded),.street-actions:not(.racing)) { top:44px; }
   .drive-mode .street-actions button { height:32px; font-size:11px; padding-inline:8px; }
 }
+
+@media (any-pointer:coarse), (max-width:760px) {
+  .pad-tools > .controller-notice { display:none; }
+}
+@media (min-width:761px) and (not (any-pointer:coarse)) {
+  .driving-settings :is(.touch-help,.touch-setting,.tilt-panel) { display:none; }
+  .drive-pad { display:block; }
+  .drive-pad .pad-tools { position:relative; }
+  .drive-pad .pad-tools > .controller-notice { inset:-8px auto auto 50%; transform:translate(-50%,-100%); width:86px; }
+  .drive-pad .road-wheel, .drive-pad .road-pedals, .pad-tools [aria-label="Horn"] { display:none; }
+}
+.drive-pad:is([data-controller=centering],[data-controller=active]) .pad-tools button:first-of-type {
+  color:#95dfff;
+  border-color:currentColor;
+}
+.drive-pad[data-controller=active] .road-wheel { border-color:#95dfff; }

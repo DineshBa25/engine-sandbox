@@ -1,3 +1,4 @@
+import type { PilotController } from "../controls/pilotController";
 import { graphicsPaused } from "../components/graphics";
 import { useEffect, useRef, useState } from "react";
 import { cityEntry, positions } from "../city/traffic";
@@ -66,7 +67,7 @@ function engineSound() {
   };
 }
 
-export function useSimulator(editing:boolean, clean:boolean) {
+export function useSimulator(editing:boolean, clean:boolean, controller:PilotController) {
   const paused = useRef(editing);
   const mount = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createScene>>();
@@ -153,6 +154,9 @@ export function useSimulator(editing:boolean, clean:boolean) {
     }
     display.resetCamera(view, state.current);
     const controls = held.current;
+    const unsubscribe = controller.subscribe(()=>{
+      if (controller.read()!=="active") Object.assign(state.current,released);
+    });
     const physical=new Set<string>();
     const onKey = (event: KeyboardEvent) => {
       if (paused.current || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -210,6 +214,16 @@ export function useSimulator(editing:boolean, clean:boolean) {
         frame = requestAnimationFrame(loop);
         return;
       }
+      const pad = paused.current ? undefined : controller.flight();
+      if (pad) {
+        s.stickX = pad.roll;
+        s.stickY = pad.pitch;
+        s.yawInput = pad.yaw;
+        s.brakeInput = pad.brake;
+        if (pad.park) s.brake = !s.brake;
+        if (pad.flaps) s.flaps = Math.max(0,Math.min(30,s.flaps+pad.flaps*10));
+        if (pad.lever) s.throttle = Math.max(0,Math.min(100,s.throttle+pad.lever*40*dt));
+      }
       while (dt > 0 && !paused.current) {
         const step = Math.min(dt, 1 / 90);
         advance(s, controls, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
@@ -234,6 +248,7 @@ export function useSimulator(editing:boolean, clean:boolean) {
     };
     frame = requestAnimationFrame(loop);
     return () => {
+      unsubscribe();
       cancelAnimationFrame(frame);
       document.removeEventListener("webglcontextlost",onLoss,true);
       document.removeEventListener("visibilitychange", onVisibility);

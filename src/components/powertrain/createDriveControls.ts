@@ -88,6 +88,14 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       touch.release(true);
     },
     read(): DriveInput {
+      const padInput = touch.poll();
+      if (padInput && padInput.down!==padInput.up) {
+        if (manual?.()) shift(padInput.up ? "up" : "down");
+        else {
+          const gear = padInput.up ? "D" : "R";
+          document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
+        }
+      }
       const fine=pressed("shift");
       const keyBrake = pressed("s") || pressed("arrowdown");
       if (keyBrake && touch.read().throttle) touch.set("throttle", 0);

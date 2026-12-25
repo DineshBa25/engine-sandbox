@@ -1,3 +1,4 @@
+import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
 import {clamp} from "./engines";
@@ -7,7 +8,7 @@ import {jetSound} from "./sound";
 import type {Seat,View} from "./views";
 import type {Glance} from "../pilotLook";
 
-export function session(redraw:()=>void){
+export function session(redraw:()=>void,controller:PilotController){
   let display:ReturnType<typeof jetScene>|undefined;
   let ctx:AudioContext|undefined,synth:ReturnType<typeof jetSound>|undefined;
   let active=false;
@@ -80,6 +81,9 @@ export function session(redraw:()=>void){
   }
   function mount(host:HTMLElement){
     const scene=jetScene(host);
+    const unsubscribe=controller.subscribe(()=>{
+      if(controller.read()!=="active") release();
+    });
     display=scene;
     resetView();
     const events=new AbortController(),options={signal:events.signal};
@@ -118,10 +122,19 @@ export function session(redraw:()=>void){
       if(document.hidden || graphicsPaused())return;
       const inspect=sim.view==="Engine";
       if(!sim.paused && !sim.editing && !s.failed){
+        const pad=s.auto || s.start==="hangar" ? undefined : controller.flight();
+        if(pad) {
+          sim.input.pitch=pad.pitch;
+          sim.input.roll=pad.roll;
+          sim.input.yaw=pad.yaw;
+          sim.input.brakes=pad.brake;
+          if(pad.park)toggle("KeyB");
+          if(pad.flaps)toggle("KeyF",pad.flaps<0);
+        }
         c.pitch=sim.input.pitch || down("ArrowDown")-down("ArrowUp");
         c.roll=sim.input.roll || down("KeyD","ArrowRight")-down("KeyA","ArrowLeft");
         c.yaw=sim.input.yaw || down("KeyE")-down("KeyQ");
-        c.throttle=down("KeyW")-down("KeyS");
+        c.throttle=down("KeyW")-down("KeyS") || pad?.lever || 0;
         c.brakes=held.has("KeyX") ? 1 : sim.input.brakes;
         c.fine=!!down("ShiftLeft","ShiftRight");
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
@@ -137,6 +150,7 @@ export function session(redraw:()=>void){
     }
     raf=requestAnimationFrame(step);
     return ()=>{
+      unsubscribe();
       cancelAnimationFrame(raf);events.abort();release();void ctx?.close();scene.dispose();
       ctx=undefined;synth=undefined;display=undefined;
     };

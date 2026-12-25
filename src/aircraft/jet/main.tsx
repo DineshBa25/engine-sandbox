@@ -46,10 +46,11 @@ function Weather(){
 function App(){
   const host=useRef<HTMLDivElement>(null);
   const [,redraw]=useReducer(n=>n+1,0);
-  const [sim]=useState(()=>session(redraw));
+  const controls=useFlightControls();
+  const {tilt,controller}=controls;
+  const [sim]=useState(()=>session(redraw,controller));
   const [guide,showGuide]=useState(false);
   const [clean,hide]=useState(false);
-  const controls=useFlightControls();
   useEffect(()=>sim.mount(host.current!),[sim]);
   useEffect(()=>{
     sim.editing=controls.editing || guide;
@@ -57,12 +58,17 @@ function App(){
   },[sim,controls.editing,guide,clean]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Cabin","Flyby"];
-  const allowTilt=!hangar && !s.auto && !s.failed && !sim.paused && !clean && !guide;
-  const {tilt}=controls;
+  const manual=!hangar && !s.auto && !s.failed && !sim.paused && !clean && !guide;
   useEffect(()=>{
-    if(!allowTilt)tilt.stop();
-  },[tilt,allowTilt]);
-  useEffect(()=>tilt.recenter(),[sim.generation,tilt]);
+    if(!manual) {
+      tilt.stop();
+      controller.stop();
+    }
+  },[tilt,manual,controller]);
+  useEffect(()=>{
+    tilt.recenter();
+    controller.rearm();
+  },[sim.generation,tilt,controller]);
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
   return <main className={clean ? "clean":""}>
@@ -85,7 +91,7 @@ function App(){
           <button onClick={()=>sim.start("runway","Pilot")}>Fly manually</button>
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
-          <FlightSetup controls={controls} allowTilt={allowTilt}>
+          <FlightSetup controls={controls} manual={manual}>
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
@@ -107,7 +113,7 @@ function App(){
       <Glances sim={sim}/>
       <CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
         symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>
-      {allowTilt && !controls.editing && <Hands tilt={tilt} key={sim.generation} sim={sim} options={controls.options}/>}
+      {manual && !controls.editing && <Hands controller={controller} tilt={tilt} key={sim.generation} sim={sim} options={controls.options}/>}
       {clean && s.failed && <strong className="failure">{s.failed}</strong>}
     </div>
     <footer className="sim-console">

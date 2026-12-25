@@ -5,4 +5,5 @@
 - After rebuilding, serve tests from an immutable build directory. Replacing files under live pages can cause transient requests for missing models.
 - Vite warns about large shared bundles. Measure execution and GPU costs separately from transfer size.
 - Tilt requires HTTPS or a trusted local origin and permission where the browser requests it. A device that stops reporting for 1.8 seconds returns to touch. Check stationary phones, rapid orientation changes and backgrounding on hardware. The accelerometer fallback can react to movement of the entire phone and needs an upward-facing screen for calibration.
+- Gamepad checks inject a standard device into the browser. Verify USB and Bluetooth hardware, stick drift and button layouts on real devices. Wheels, flight sticks and controllers that report a nonstandard layout are unsupported. Pairing and wake-up happen on the device before connecting in simulator settings.
 - Physical phones, motion sensors, hardware gamepads, haptics, sustained frame rates and long-session memory are unverified. Browser emulation cannot establish those results.

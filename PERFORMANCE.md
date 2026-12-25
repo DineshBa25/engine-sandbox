@@ -38,3 +38,7 @@ Measured all emitted JS and CSS files before and after adding motion input using
 | JS and CSS, gzip | 1,074,932 B | 1,078,573 B | +3,641 B |
 
 No motion sensor listener runs before opt-in. The input publisher skips duplicate percentage readings. The yokes feed the existing physics state and the normal instrument refresh displays the result. Sensor events add no animation loop. Verify real event rates, latency and battery use on hardware.
+
+## Standard gamepad input · 2026-12-25
+
+The controller changes added 7,061 B of minified JS and 2,290 B of minified CSS across the four entries. At gzip level 6 per file, JS and CSS together increased by 2,966 B, from 1,078,573 B to 1,081,539 B. The shared controller code uses the existing frame loops. The browser regression instruments `getGamepads` to check zero reads before opt-in and no further reads after disconnection. The test harness uses simulated hardware and cannot measure Bluetooth or USB latency.

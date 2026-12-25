@@ -1,4 +1,4 @@
-"""Exercise synthetic motion and real touch events against a locally served build."""
+"""Exercise synthetic motion, gamepads and browser touch events against a locally served build."""
 import argparse
 from pathlib import Path
 import shutil
@@ -10,6 +10,11 @@ DRIVER = """
 for (const name of ["drawElements","drawArrays","drawElementsInstanced","drawArraysInstanced"]) {
   WebGL2RenderingContext.prototype[name]=()=>{};
 }
+window.pad={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),
+            index:0,connected:true,mapping:"standard"};
+window.padReads=0;
+window.connected=false;
+Object.defineProperty(navigator,"getGamepads",{value:()=>{padReads++;return [connected ? pad : null]}});
 window.permission="denied";
 window.DeviceOrientationEvent.requestPermission=async()=>window.permission;
 window.pose=(beta,gamma)=>{
@@ -99,15 +104,51 @@ def check(browser, base, mode, route, output):
     tap(settings)
     assert "lost" in status.inner_text()
     tap("Reset defaults")
+
+    # The browser exposes a paired device only after an explicit wake-up.
+    assert page.evaluate("padReads") == 0
+    tap("Connect gamepad")
+    assert "No controller" in page.locator(".controller-panel p").inner_text()
+    page.evaluate("connected=true; pad.axes[0]=1; pad.buttons[7].value=.95")
+    tap("Connect gamepad")
+    page.locator(".controller-panel").evaluate("e=>e.scrollIntoView({block:'center'})")
+    page.screenshot(path=output / f"{mode}-gamepad.png")
     tap("Done")
+    page.locator('[data-controller="centering"]').wait_for()
+    wait_for_axes("neutral")
+    page.evaluate("pad.axes[0]=0; pad.buttons[7].value=0")
+    page.locator('[data-controller="active"]').wait_for()
+    page.evaluate("pad.axes[0]=-.56; pad.axes[1]=.56; pad.buttons[7].value=.52")
+    if road:
+        page.wait_for_function("document.querySelector('.road-wheel').ariaValueNow==='-42'")
+        page.wait_for_function("document.querySelector('.road-pedal.throttle').ariaValueNow==='50'")
+        page.evaluate("pad.buttons[6].value=.76")
+        page.wait_for_function("document.querySelector('.road-pedal.brake').ariaValueNow==='75'")
+        assert page.locator(".road-pedal.throttle").get_attribute("aria-valuenow")=="0"
+    else:
+        page.evaluate("pad.buttons[0].value=.76; pad.axes[3]=-.75")
+        page.wait_for_function("""()=>{
+          const thumb = document.querySelector(".flight-stick i").style;
+          return parseFloat(thumb.left)<37 && parseFloat(thumb.top)>62
+            && document.querySelector(".rudder-pedal").ariaValueNow==="50"
+            && document.querySelector(".toe-brake").ariaValueNow==="75";
+        }""")
+    page.evaluate("connected=false")
+    page.locator('[data-controller="disconnected"]').wait_for()
+    wait_for_axes("neutral")
+    page.wait_for_function("""()=>Array.from(document.querySelectorAll(
+      '.flight-pedals [role=slider],.drive-pad [role=slider]')).every(el=>el.ariaValueNow==='0')""")
+    stopped = page.evaluate("padReads")
+    page.wait_for_timeout(300)
+    assert page.evaluate("padReads") == stopped
     if mode == "jet":
         tap("Final")
         tap(settings)
-        assert page.locator(".tilt-panel").count() == 0
+        assert page.locator(".tilt-panel,.controller-panel").count() == 0
         tap("Done")
     assert not errors, errors
     page.close()
-    print(mode, "permission, calibration, rotation, touch and sensor loss passed", flush=True)
+    print(mode, "motion, touch, gamepad and input release passed", flush=True)
 
 
 def main():

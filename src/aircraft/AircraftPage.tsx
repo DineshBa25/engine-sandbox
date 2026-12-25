@@ -43,14 +43,20 @@ export default function AircraftPage() {
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const [clean, setClean] = useState(false);
   const { generation, mount, moveYoke, travel, data, view, audible, toggleSound, camera, changeMode, edit,
-    glance, inspection, inspect, labels } = useSimulator(controls.editing, clean);
+    glance, inspection, inspect, labels } = useSimulator(controls.editing, clean, controls.controller);
   const { runway } = data;
-  const { tilt } = controls;
+  const { tilt,controller } = controls;
   const tiltActive = useTiltActive(tilt);
   useEffect(()=>{
-    if (clean || view==="engine") tilt.stop();
-  },[clean,view,tilt]);
-  useEffect(()=>tilt.recenter(),[generation,tilt]);
+    if (clean || view==="engine") {
+      tilt.stop();
+      controller.stop();
+    }
+  },[clean,view,tilt,controller]);
+  useEffect(()=>{
+    tilt.recenter();
+    controller.rearm();
+  },[generation,tilt,controller]);
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
   return (
@@ -97,7 +103,7 @@ export default function AircraftPage() {
             symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>
         </section>
         <FlightDeck key={`${generation}-${clean}-${controls.editing}`} data={data} edit={edit} options={controls.options}
-          moveYoke={moveYoke} tilt={clean || controls.editing || view==="engine" ? undefined : tilt} />
+          controller={controller} moveYoke={moveYoke} tilt={clean || controls.editing || view==="engine" ? undefined : tilt} />
       </main>
     </div>
   );

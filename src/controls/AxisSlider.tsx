@@ -56,16 +56,18 @@ type Props = {
   horizontal?:boolean;
   unsigned?:boolean;
   tiltActive?:boolean;
+  takeover?:()=>void;
   shape?:(n:number)=>number;
   hold?:boolean;
   className:string;
   children:ReactNode;
 };
 
-export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, className, children}:Props) {
+export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, takeover, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
   const end = (cancelled:boolean) => { if (!hold || cancelled) change(0); };
   const drag = useDrag((x,y) => {
+    takeover?.();
     const level = horizontal ? unsigned ? x : x * 2 - 1 : 1 - y;
     change(Math.round((shape ? shape(level) : level) * 100));
   }, end);
@@ -79,6 +81,7 @@ export function AxisSlider({label, value, change, horizontal, unsigned, shape, h
       if (!step && e.key !== "Home" && e.key !== "End") return;
       e.preventDefault();
       e.stopPropagation();
+      takeover?.();
       change(step ? Math.min(100, Math.max(min, value + step)) : e.key === "Home" ? min : 100);
     }}
     onKeyUp={e => { if (steps[e.key] || e.key === "End" || e.key === "Home") end(false); }}
