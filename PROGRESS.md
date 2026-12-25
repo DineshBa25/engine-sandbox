@@ -284,6 +284,12 @@ The engineering panel now gives proportional brake and throttle control in the s
 
 The production build, 419 automated tests and six rendered studio sizes passed. The browser exercised two fingers, drag, keyboard input, panel closure, cancellation and simulated focus loss. Gameplay included reversing, braking, settings, routes, camera changes, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min with shutdown. There were no HTTP errors.
 
+## Hiding vehicle tools during a drive
+
+Hiding vehicle tools now leaves the wheel, transmission, pedals and turn signals in place. Drivers can keep steering or pressing a pedal while closing and reopening the toolbar. The restore button fits above the map on short phones. Hide UI still clears all controls.
+
+The build, 419 automated tests, 29 touch layouts, the desktop mouse check and eight rendered views passed. Driving and flight playback covered braking, reverse, maps, camera changes, settings, a Skyhawk climb to 37 ft at 75 kt and a guided jet landing at 174 ft/min followed by shutdown. There were no HTTP errors.
+
 ## Next
 
-Keep the wheel, pedals, signals and transmission available when the driver hides the vehicle toolbar. Check the Show tools button against the map in landscape. Publication of the development branch still requires GitHub write access.
+Give the studio model and the engineering panel separate space on small phones. Keep the pedal faces in their housings at full travel and verify advanced controls after scrolling. Publication of the development branch still requires GitHub write access.

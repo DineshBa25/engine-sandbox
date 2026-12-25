@@ -60,6 +60,7 @@
 .vehicle-selector { position: absolute; inset: 0; height: 100%; width: 100%; cursor: pointer; opacity: 0; }
 .restore-tools, .restore-data { position: absolute; z-index: 4; }
 .restore-tools { top: 14px; left: var(--sim-edge); }
+.restore-tools ~ .vehicle-overlay .drive-guide { display: none; }
 .restore-data { bottom: 12px; right: 14px; }
 .vehicle-overlay { position: absolute; inset: auto var(--sim-edge) 18px; z-index: 3; display: grid; gap: 8px; pointer-events: none; }
 .vehicle-overlay button { pointer-events: auto; }
@@ -237,6 +238,7 @@
   .instrument-strip dl { display: flex; border: 0; padding: 4px 0; gap: 13px; }
   .instrument-strip > button { position: static; }
   .drive-mode .sim-heading { top: 5px; }
+  .drive-mode .restore-tools { top: 4px; height: 36px; }
   .drive-mode .sim-heading { flex-wrap:nowrap; }
   .explore-mode .vehicle-overlay:not(:empty) { bottom: 48px; }
   .vehicle-overlay .converter-legend { display: none; }

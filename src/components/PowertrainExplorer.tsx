@@ -261,17 +261,17 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
               <button type="button" className="sim-launch" onClick={toggleMode}>
                 <Icon name={driving ? "hangar" : "drive"}/>{driving ? "Explore" : "Drive"}
               </button>
-              <Tool label="Hide live powertrain panel" icon="close" action={() => setPowertrainHudVisible(false)} />
+              <Tool label="Hide vehicle tools" icon="close" action={() => setPowertrainHudVisible(false)} />
           </SceneHeading>
         ) : (
           <button className="restore-tools" type="button" onClick={() => setPowertrainHudVisible(true)}
-            aria-label="Show live powertrain panel">Show tools</button>
+            aria-label="Show vehicle tools">Show tools</button>
         ))}
         {!driving && powertrainHudVisible &&
           <CameraBar items={options} labels={{Overview:"Orbit"}} view={view} select={selectCamera} hint={!exposed && options.length <= 6}
             symbols={{Overview:"orbit", Front:"vehicle", Side:"profile", Rear:"rear", Doors:"doors", Engine:"engine"}}/>}
         {!street.pose && <div className="vehicle-overlay">
-          {driving && powertrainHudVisible && <DriveActions street={street} state={readout} driverView={driverView} model={model}/>}
+          {driving && <DriveActions street={street} state={readout} driverView={driverView} model={model}/>}
           {!driving && powertrainHudVisible && sticks[model] &&
             <div className="road-actions studio-shifter"><Shifter model={model} state={readout}/></div>}
           {telemetryHudVisible && exposed && !readout.manual && !trail && (

@@ -219,3 +219,9 @@ Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` t
 The vehicle simulator creates one street session for the current vehicle and finish. `EngineeringPedals` uses `AxisSlider` and the same road pad as `DriveActions`. The engineering panel listens for pressure changes in the studio and passes them to the engine input event. In Drive the usual input mixer combines pad values with braking, focus and keyboard commands. Closing the controls releases the gesture. A new pad generation discards a held pointer after interruption. The two pressure markers and keyboard sliders are mounted only while the panel is open. The pedal faces and numerical readouts remain available to the engine’s instrument updates.
 
 `python scripts/check-panel-pedals.py --port 4173 --capture .cache/panel-views` exercises the visible studio controls. Use `--drive` to check the same controls on the road. Use `--baseline` on the previous build to reproduce full braking and cancellation by an unrelated release.
+
+## Hiding vehicle tools during a drive
+
+`PowertrainExplorer` keeps `DriveActions` mounted whenever the player is driving and seated, independent of the vehicle toolbar. This preserves the existing pointer captures and road pad state. The keyboard hint follows toolbar visibility. The full Hide UI action still clears input and hides the controls. The studio and on-foot views retain their own actions.
+
+`python scripts/check-road-tools.py --port 4173` checks steering, gas, braking, release and the desktop guide. Add `--capture .cache/road-visibility` for software WebGL frames or use `--baseline` on the previous build to reproduce the dropped gestures.

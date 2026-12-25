@@ -345,3 +345,9 @@ In three batches of 15 alternating pairs after four warmups per batch, a separat
 The previous studio panel reported 100% brake at both 25% and 75% of usable travel. A separate mouse release cut the active touch to 0%. The replacement reported 25%, 75% and 75% for that sequence in six Chromium layouts and in Drive. ArrowUp applied 5% for the duration of the press. Applying the brake while touching the throttle cancelled power. The controls released on closure, cancellation and focus loss. These checks use the actual drivetrain with stepped animation frames and emulated touch events.
 
 Removing the hidden input ranges and their separate mouse, touch and pointer listeners reduced built JS by 3,755 B to 2,862,726 B. CSS grew 86 B to 146,698 B. Individually gzipped JS and CSS measured 1,092,897 B (−318 at level 6).
+
+## Hiding vehicle tools during a drive · 2026-12-25
+
+Hiding the toolbar previously removed the driving controls and reset steering and throttle at every one of eight reference sizes. Show tools also overlapped the map by 8 vertical CSS pixels at 400 × 320, 568 × 320 and 844 × 390. The revised button cleared the map across 29 touch layouts. Chromium retained the same wheel element while holding 60% gas and reversing the steering direction. Separate passes held 75% brake across both toolbar changes. A mouse-only desktop check also kept the gear selector and signals available.
+
+JS measured 2,862,707 B (−19), CSS 146,803 B (+105) and individual gzip level 6 totals 1,092,917 B (+20).
