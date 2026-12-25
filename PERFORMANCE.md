@@ -896,3 +896,9 @@ The production build measured 2,904,240 B of JS (+256), 174,390 B of CSS (unchan
 At 400 × 320, holding Forward while a second finger opened the map moved the marker 2.82 m in 1.2 simulated seconds. After the change the marker moved 0 m in all eight emulated sizes. It stayed at the same coordinates through a held key, a repeat after closing and a return shortcut while the map was open. A fresh touch then moved it at 400 × 320.
 
 The production build measured 2,904,201 B of JS (−39), 174,390 B of CSS (unchanged) and 1,113,627 B across individually gzipped JS and CSS files at level 6 (+47).
+
+## Spend less CPU time on Port Alder tile bounds · 2026-12-25
+
+The reference for each of 572 scenery boxes matched the new result exactly across 853,567 instances. The instance transform and color digest also matched across the two production sources. In a single Node process with four warmup pairs and 15 measured pairs alternating order, median process CPU for all tile boxes fell from 220.934 to 32.110 ms, a saving of 188.824 ms (85.5%). This isolates box construction. The measurements do not establish a cold start time or phone frame rate. All 3,138,960 RGB pixels matched across eight pairs of fixed Port Alder street views rendered with Chromium and SwiftShader.
+
+The production build measured 2,904,770 B of JS (+569), 174,390 B of CSS (unchanged) and 1,113,826 B across individually gzipped JS and CSS files at level 6 (+199).

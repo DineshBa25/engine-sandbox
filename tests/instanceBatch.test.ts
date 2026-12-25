@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {InstanceBatch} from "../src/city/instanceBatch";
+import {computeTileBox, InstanceBatch} from "../src/city/instanceBatch";
 
 test("packed tiles copy transforms and linear colors across full and partial blocks",()=>{
   const matrix=new T.Matrix4(), color=new T.Color();
@@ -26,6 +26,26 @@ test("packed tiles copy transforms and linear colors across full and partial blo
     reference.computeBoundingBox();
     assert.deepEqual(mesh.boundingSphere,reference.boundingSphere);
     assert.deepEqual(mesh.boundingBox,reference.boundingBox);
+  }
+});
+
+test("affine tile bounds match Three for rotated, reflected and off-center instances",()=>{
+  const geometry = new T.BoxGeometry(1.1,2.3,4.5).translate(-17.75,4,11.125);
+  const mesh = new T.InstancedMesh(geometry,new T.MeshBasicMaterial(),520);
+  for (let i=0;i<520;i++) {
+    const rotation=new T.Euler(i*.43,i*.073,-i*.219);
+    const m=new T.Matrix4().makeRotationFromEuler(rotation);
+    m.scale(new T.Vector3(i%2 ? -3 : 7, .075*i-2, i%7-4));
+    m.setPosition(i*9.22,-i*13.23,i*.269);
+    mesh.setMatrixAt(i,m);
+  }
+  for (const count of [520,257,1,2,3,0]) {
+    mesh.count=count;
+    mesh.computeBoundingBox();
+    const expected=mesh.boundingBox!.clone();
+    mesh.boundingBox=null;
+    computeTileBox(mesh);
+    assert.deepEqual(mesh.boundingBox,expected);
   }
 });
 

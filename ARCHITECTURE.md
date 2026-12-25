@@ -657,3 +657,9 @@ The hill check projects the local road direction from the actual WebGL camera an
 The same street session now owns the on-foot drag contact and the set of held movement keys. The city map updates this session on open and close, ending the drag and clearing the keys on either transition. The walking controls and street shortcuts ignore new input behind the map. A repeated keydown cannot restart movement after it closes. The map retains its own Escape behavior, and the drive controls continue to brake the parked car.
 
 The map test opens and closes the panel with a second finger while the original contact stays down. It reads the pedestrian's SVG position after the map's 150 ms refresh, tries keyboard movement and the return shortcut, and checks that a new touch moves the player after closing.
+
+## Spend less CPU time on Port Alder tile bounds
+
+Scenery batches take affine transforms from the prop object. For an output coordinate, the signs of the three matrix coefficients select the local box corners that give its smallest and largest value. `computeTileBox` reads the packed float32 transforms and adds terms in the same order as Three. That avoids transforming all eight corners per prop while retaining exact world bounds. The sphere, extra three metres for moving fixtures, partial uploads and visibility checks are unchanged. This shortcut assumes affine matrices and belongs only to the scenery batches.
+
+`npm run bench:scenery -- --bounds` compares each initial tile box with Three before running the timing pairs. This path uses a stub canvas and excludes paint, uploads and drawing. The unit checks include off-center geometry, negative scale, rotation, empty batches and partial blocks.

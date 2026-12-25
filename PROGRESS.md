@@ -716,6 +716,12 @@ The pedestrian stops when the map opens. Holding a walking arrow, typing a movem
 
 The production build and 495 tests passed. Chromium checks covered eight emulated map sizes, leaving the vehicle, returning, reversing, braking, settings, route and camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Spend less CPU time on Port Alder tile bounds
+
+Port Alder calculates the box around each group of scenery directly from the stored transforms. This cut the median CPU time for the box calculation by 85.5% in the isolated test. Every box matched the reference.
+
+The production build and 496 tests passed. Chromium covered eight emulated view sizes, reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure the time spent calculating tile bounds during city construction. Compare real tile data and rendered streets before accepting an optimization.
+Check whether the shifter can use the spare space below the signal buttons on a small landscape phone. Preserve the steering, brake and accelerator areas.
