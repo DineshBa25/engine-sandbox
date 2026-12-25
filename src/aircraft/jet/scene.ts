@@ -2,7 +2,7 @@ import * as T from "three";
 import { studioEnvironment } from "../../components/studioEnvironment";
 import {createCity} from "../../city/world";
 import {createCityEntry} from "../../city/entry";
-import {scenePixelRatio} from "../../city/resolution";
+import {sceneResolution} from "../../city/resolution";
 import {roadCompanion} from "../../city/companions";
 import {tireGrip} from "../../city/weather/conditions";
 import {airliner} from "./airframe";
@@ -16,6 +16,7 @@ import {views,type View,type Seat} from "./views";
 
 export function jetScene(host:HTMLElement){
   const renderer=new T.WebGLRenderer({antialias:true});
+  const resolution=sceneResolution(renderer);
   renderer.toneMapping=T.NeutralToneMapping;
   renderer.toneMappingExposure=1.1;
   renderer.shadowMap.enabled=true;
@@ -59,8 +60,7 @@ export function jetScene(host:HTMLElement){
   function resize(){
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     width=w;height=h;
-    renderer.setPixelRatio(scenePixelRatio(w,h,devicePixelRatio,flying));
-    renderer.setSize(w,h,false);
+    resolution.resize(w,h,devicePixelRatio,flying);
     camera.aspect=w/h;
     camera.updateProjectionMatrix();
     bay.scale.setScalar(Math.max(1.12,1.2/camera.aspect));
@@ -106,7 +106,8 @@ export function jetScene(host:HTMLElement){
     resize();
     lens.set(s,next,seat,opts.mounted);
   }
-  function draw(s:Jet,opts:Inspection){
+  function draw(s:Jet,opts:Inspection,now:number|undefined){
+    resolution.frame(now);
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
     lens.update(s,craft.plane);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);

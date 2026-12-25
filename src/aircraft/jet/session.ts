@@ -124,7 +124,8 @@ export function session(redraw:()=>void,controller:PilotController){
       const s=sim.state;
       if(document.hidden || graphicsPaused() || !scene.prepare(s.start!=="hangar"))return;
       const inspect=sim.view==="Engine";
-      if(!sim.paused && !sim.editing && !s.failed){
+      const running=!sim.paused && !sim.editing && !s.failed;
+      if(running){
         const pad=s.auto || s.start==="hangar" ? undefined : controller.flight();
         if(pad) {
           sim.input.pitch=pad.pitch;
@@ -144,8 +145,8 @@ export function session(redraw:()=>void,controller:PilotController){
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation);
       }
-      scene.draw(s,sim.opts);
-      const play=!sim.muted && !sim.paused && !sim.editing && !s.failed;
+      scene.draw(s,sim.opts,running ? now : undefined);
+      const play=!sim.muted && running;
       if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)output.current?.quiet();
       active=play;

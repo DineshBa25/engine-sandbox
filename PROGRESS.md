@@ -190,6 +190,12 @@ The production build and 397 tests passed. Chromium touch playback held 60% thro
 
 Separate playback covered reverse, stopping, both landscape map routes, a Skyhawk climb to 37 ft at 75 kt, camera changes and jet touchdown under guidance at 174 ft/min followed by manual shutdown. No HTTP errors were recorded. The checks used emulated touch. The settings test scrolls the checkbox above the fixed footer before tapping it.
 
+## Shared city graphics
+
+Drive, Skyhawk and the jet now share a saved City graphics setting. Auto reduces supersampling under sustained load and restores detail after a longer period with spare capacity. High keeps the previous city limit and Performance caps rendering at one pixel per CSS pixel. The controls and inspection scenes retain their own resolution.
+
+The production build and 402 tests passed. Emulated 2× Chromium verified changes in both directions, exactly four drawing buffer updates for four automatic steps per scene, saved choices across all three pages, reset and full detail on return to each studio or hangar. The 24 graphics captures cover all six baseline layouts and two render scales in each simulator. A separate 12 captures cover WebGL failure, recovery and restoration. Playback included reversing, braking, map routes, cameras, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 175 ft/min followed by manual shutdown.
+
 ## Next
 
-Measure city resolution on high-density screens. Add shared graphics settings and verify that automatic changes respond to sustained frame intervals and preserve studio detail. Publication of the development branch still requires GitHub write access in the environment.
+Add progressive clutch control and verify half engagement, launch RPM and touch interruption on the manual cars. Publication of the development branch still requires GitHub write access in the environment.

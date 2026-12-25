@@ -245,3 +245,17 @@ With trim at +1.25°, the label used to wrap at 400 × 320. A shorter visible la
 Before the fix at 390 × 844, a steady 60% gas pedal became 0% when the steering thumb landed. Moving the stick forward then changed the request to 67% with the pedal finger stationary. After the fix the same pedal held 60% in both touch orders. All 16 standard and swapped layouts preserved the measured 60–61% pedal input during a forward turn. On the smallest landscape view the two new labels fit inside the 94 px stick.
 
 The change tracks the active pointer only on input. Sharing the stick lock in the existing snapshot needs no new frame listener. Minified JS grew by 510 B, CSS by 58 B and aggregate JS and CSS at gzip level 6 by 173 B to 1,089,675 B. The touch tests measure input values and layout. They cannot establish physical touch latency.
+
+## Adaptive city resolution · 2026-12-25
+
+At 390 × 844 CSS pixels and emulated device scale 2, Performance reduced each city drawing buffer by 75% in area. The three HTML control decks kept the same dimensions. Four controlled steps produced four width changes per canvas. Each scene reduced density from 2× to 1.5× and then 1× on repeated 45 ms frame intervals and returned through 1.5× to 2× on repeated 16 ms intervals. These inputs verify the policy independently of the host GPU.
+
+| City view | High | Intermediate | Performance |
+| --- | ---: | ---: | ---: |
+| Drive | 780 × 1458 | 585 × 1093 | 390 × 729 |
+| Skyhawk | 780 × 1026 | 585 × 769 | 390 × 513 |
+| Jet | 780 × 1308 | 585 × 981 | 390 × 654 |
+
+On this host, Chromium software WebGL took a median 8,329 ms at High and 5,071 ms at Performance for a Drive frame including synchronous one-pixel readback, a 39% reduction. Samples ranged from 6,829 to 9,234 ms and 3,482 to 7,132 ms respectively. Four batches ran in High, Performance, Performance, High order with one warmup then three timed frames per batch. These slow and variable software timings include GPU synchronization. Actual mobile frame rates remain unmeasured.
+
+The minified build contains 2,860,738 B of JS (+1,768) and 142,413 B of CSS (+468). The aggregate with each file gzip compressed at level 6 is 1,090,402 B (+727).

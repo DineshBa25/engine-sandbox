@@ -121,3 +121,11 @@ Serve the production build on loopback and run `python3 scripts/check-audio.py -
 Each HTML entry wraps its React tree in `GraphicsGuard`. Failed scene initialization presents a retry button. The capture listeners in `components/graphics.ts` watch for non-bubbling WebGL events from the active canvas. Temporary loss keeps the scene mounted and suspends its physics and rendering. Controls release held commands, and the page resumes only after restoration of the same canvas. The shared `studioEnvironment` rebuilds prefiltered reflections, which are GPU render targets that Three.js cannot re-upload from source images.
 
 For a browser regression run, build the site, then run `python3 scripts/check-graphics.py` with Python Playwright and Chromium available. It serves a loopback-only build, simulates a denied startup, retries and forces a context loss and restoration on each page. Review the before and after screenshots in `.cache/graphics`. Deliberately blocking WebGL produces expected Three.js context errors during the denied startup step. The test uses 390 × 844 CSS pixels at double density and reduced motion. It compares the full parked vehicle and unpowered Skyhawk screenshots byte for byte.
+
+## City graphics
+
+`city/quality.ts` stores the selection under `sim.city-graphics.v1`. The road and flight panels use the same `CityGraphics` component. Each renderer owns a `sceneResolution` controller with a single drawing buffer update on a size or scale change. High uses the native pixel ratio up to 2× and limits supersampling to a full HD pixel budget. Performance caps it at 1×. Studio and hangar rendering stays at up to 2×. The HTML interface stays at browser resolution.
+
+Auto uses unscaled animation timestamps. It skips 12 intervals, then counts windows of 48. At least 30 intervals over 34 ms lower the scale by 0.5 down to 1×. Three successive windows with at least 42 intervals below 22 ms restore one step. Resizing, pausing, a long gap or a scale change restarts sampling. The feedback loop never increases the rendering density beyond the High limit.
+
+With the built site on port 4173, run `python scripts/check-quality.py` for controlled slow and fast frames. Run it separately with `--preferences` for shared storage, `--capture .cache/graphics-layout` for WebGL screenshots or `--mode drive --timing` for a readback benchmark.

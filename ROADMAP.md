@@ -31,6 +31,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Offer a saved two-axis driving joystick with independent steering and pedal takeover, including manual shifting in both hand layouts.
 - [x] Offer a repeatable short final in the Skyhawk map and verify a touch-only flare, landing, stop and shutdown.
 - [x] Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
+- Add progressive clutch travel to the manual cars and check simultaneous steering, throttle and gear selection.
 - Evaluate finer control placement, vibration intensity and thumb reach on compact screens.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 
@@ -42,7 +43,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.
 - [x] Reuse flat mesh templates safely and avoid copying parts created exclusively for one model.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
-- Add measured, reversible quality adaptation and graphics presets. Profile district loading and asset disposal before changing scene detail.
+- [x] Adapt city resolution to sustained frame intervals. Share Auto, Performance and High across all three simulators.
+- Profile district loading and asset disposal before changing scene detail.
 
 ## P3–P5 · Simulation, city and art
 

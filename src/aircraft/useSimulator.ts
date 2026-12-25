@@ -212,7 +212,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
         setView("chase");
         slow.current = false;
       }
-      display.draw(s, settings.current, labels.current);
+      display.draw(s, settings.current, labels.current, paused.current ? undefined : now);
       if (now - lastReadout > 50) {
         lastReadout = now;
         if (!paused.current) sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);

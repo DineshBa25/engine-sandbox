@@ -4,7 +4,7 @@ import { studioEnvironment } from "../components/studioEnvironment";
 import { createAirframe } from "./airframe";
 import { createCity } from "../city/world";
 import { createCityEntry } from "../city/entry";
-import { scenePixelRatio } from "../city/resolution";
+import { sceneResolution } from "../city/resolution";
 import { roadCompanion } from "../city/companions";
 import { studioGrid } from "../components/studioGrid";
 import { mesh } from "./geometry";
@@ -25,6 +25,7 @@ function studioFloor() {
 
 export function createScene(mount: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
+  const resolution = sceneResolution(renderer);
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.toneMappingExposure = 0.85;
   renderer.shadowMap.enabled = true;
@@ -147,7 +148,7 @@ export function createScene(mount: HTMLDivElement) {
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     look.resize();
-    renderer.setDrawingBufferSize(w,h,scenePixelRatio(w,h,window.devicePixelRatio,inCity));
+    resolution.resize(w,h,window.devicePixelRatio,inCity);
     dirty = true;
   };
   const observer = new ResizeObserver(resize);
@@ -156,11 +157,12 @@ export function createScene(mount: HTMLDivElement) {
 
   let previous: number[] = [];
   let lastInspection: Inspection | undefined;
-  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null) {
+  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null, now:number|undefined) {
     if (inCity !== s.runway) {
       inCity = s.runway;
       resize();
     }
+    resolution.frame(now);
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
     if (!s.runway && s.rpm === 0 && !s.ignition) {

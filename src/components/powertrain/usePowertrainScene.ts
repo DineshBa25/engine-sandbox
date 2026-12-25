@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DrivetrainTelemetry } from "../../engine";
 import { home, type Point } from "../../city/plan";
-import { scenePixelRatio } from "../../city/resolution";
+import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { garageCamera } from "../../city/parking/camera";
 import { positions, cityEntry } from "../../city/traffic";
@@ -83,6 +83,7 @@ export function usePowertrainScene({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const resolution = sceneResolution(renderer);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -234,8 +235,7 @@ export function usePowertrainScene({
     const sizeBuffer = () => {
       const width = Math.max(mount.clientWidth, 1);
       const height = Math.max(mount.clientHeight, 1);
-      const ratio = scenePixelRatio(width,height,window.devicePixelRatio,sceneModeRef.current==="drive");
-      renderer.setDrawingBufferSize(width,height,ratio);
+      resolution.resize(width,height,window.devicePixelRatio,sceneModeRef.current==="drive");
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
@@ -451,6 +451,7 @@ export function usePowertrainScene({
       const state = telemetryRef.current;
       const dt = Math.min(elapsed,.1)*state.timeScale;
       syncSceneMode();
+      resolution.frame(document.hidden || street.drivePad.held() ? undefined : now);
       const outputSpeed = state.outputRpm * Math.PI / 30;
       const wheelAngularSpeed = outputSpeed * (state.rollingGear==="R" ? -1:1);
       updateDriveMode(state, wheelAngularSpeed, dt);

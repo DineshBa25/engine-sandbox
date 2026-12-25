@@ -1,4 +1,6 @@
 import { TuningLink, TuningPanel } from "./TuningPanel";
+import { CityGraphics } from "./CityGraphics";
+import { setCityQuality } from "../city/quality";
 import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus } from "./ControllerPanel";
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
@@ -63,8 +65,9 @@ function Settings({options, change, close, pad}:{
           onChange={e=>change({...options,curve:+e.target.value})}/>
       </label>
       <p>A higher curve gives finer control near the center.</p>
+      <CityGraphics/>
       <footer>
-        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);change(roadDefaults);}}>Reset defaults</button>
+        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(roadDefaults);}}>Reset defaults</button>
         <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
       </footer>
     </>}

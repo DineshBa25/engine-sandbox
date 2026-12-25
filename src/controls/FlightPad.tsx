@@ -1,4 +1,6 @@
 import { ControllerNotice, ControllerPanel, useControllerStatus } from "./ControllerPanel";
+import { CityGraphics } from "./CityGraphics";
+import { setCityQuality } from "../city/quality";
 import { pilotController, type PilotController } from "./pilotController";
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { tiltDevice, type Tilt } from "./tilt";
@@ -63,8 +65,9 @@ export function FlightSetup({controls, children, manual=true}:{
             max={key==="deadZone" ? 25 : 2} step={key==="deadZone" ? 1 : .05} value={options[key]}
             onChange={e=>change({...options,[key]:+e.target.value})}/>
         </label>)}
+      {controls.editing && <CityGraphics/>}
       <footer>
-        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);change(defaultFlightControls);}}>Reset defaults</button>
+        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</button>
         <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
       </footer>
     </dialog>, document.body)}
