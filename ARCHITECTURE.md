@@ -309,3 +309,9 @@ Switching the engine off clears startup stages, scheduled starter sources and bo
 The jet session ignores aircraft commands while paused, including direct thrust changes, the parking brake and engine switches. Resume and scenario changes rearm input. The disabled flight control fieldset still exposes the instrument readings. Switching from automatic to manual guidance replaces the fieldset so the Take controls button cannot pass keyboard focus to Park. The camera, navigation, route buttons and settings stay available.
 
 `python scripts/check-jet-pause.py --port 4173 --capture .cache/jet-pause-views` tests both touch and keyboard on the runway and on final. It checks guidance, takeover, a held key, flap detents, disabled switches, camera changes, rotation and restarting on the runway.
+
+## Adjust the jet yoke and rudder’s distance from the edges
+
+The jet and car share the Distance from edges slider. Each saves its own preference. The jet applies its extra margin after safe area padding. The full panel measures the yoke, pedals and any camera buttons on the same row with ResizeObserver. The default zero margin needs no observer. The limit preserves at least six pixels next to a button or a 24 px gap on a dedicated row.
+
+`python scripts/check-jet-reach.py --port 4173` covers sizing, side swap, saved values, reset, focus mode and synthetic cutouts. Add `--capture .cache/jet-reach-views` to exercise simultaneous pitch, roll and rudder on the runway.

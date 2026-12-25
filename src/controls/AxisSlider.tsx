@@ -1,7 +1,15 @@
 import { useId, useState, type ReactNode } from "react";
-import { centeredAxis, travel } from "./analog";
+import { centeredAxis, maxControlInset, travel } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 import { haptics } from "./haptics";
+
+export function EdgeDistanceSetting({value,change}:{value:number; change:(value:number)=>void}) {
+  return <label className="touch-setting">Distance from edges <output>+{value} px</output>
+    <input type="range" aria-label="Distance from edges" min="0" max={maxControlInset} step="4" value={value}
+      aria-valuetext={value ? value+" extra pixels" : "Default"}
+      onChange={e=>change(+e.target.value)}/>
+  </label>;
+}
 
 export function TouchCenterSetting({control, checked, change}:{
   control:"wheel" | "yoke"; checked:boolean; change:(enabled:boolean)=>void;

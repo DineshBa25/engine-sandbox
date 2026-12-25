@@ -1,3 +1,5 @@
+export const maxControlInset = 64;
+
 /** Signed travel with a continuous dead zone and full throw at either stop. */
 export function response(position:number, deadZone:number, curve:number) {
   const amount = Math.min(1, Math.max(0, (Math.abs(position) - deadZone) / (1 - deadZone)));

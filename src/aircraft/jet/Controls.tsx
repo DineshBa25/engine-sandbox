@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+import { placeJetPads } from "./reach";
 import type { PilotController } from "../../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../../controls/ControllerPanel";
 import { useTiltActive } from "../../controls/TiltPanel";
@@ -142,8 +144,12 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:
 export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptions; tilt:Tilt; controller:PilotController}){
   const axes = sim.input;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    if (row.current) return placeJetPads(row.current,options.jetInset);
+  },[sim.view,options.jetInset,compact]);
   if (compact) return <div className="hands" data-swap={options.swap}><TouchTakeover controller={controller}/></div>;
-  return <div className="hands" data-swap={options.swap}>
+  return <div ref={row} className="hands" data-swap={options.swap}>
     <FlightStick controller={controller} tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
       change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>
     <FlightPedals options={options} takeover={controller.stop} yaw={axes.yaw} held={axes.rudderHeld} brake={axes.brakes}

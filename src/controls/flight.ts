@@ -1,8 +1,8 @@
-import { loadPreferences, response, setting } from "./analog";
+import { loadPreferences, maxControlInset, response, setting } from "./analog";
 
 export const flightKey = "sim.flight-controls.v1";
 export const defaultFlightControls = {
-  deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false,
+  deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false, jetInset:0,
   compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, keepDeck:false,
 };
 export type FlightOptions = typeof defaultFlightControls;
@@ -10,6 +10,7 @@ export type FlightOptions = typeof defaultFlightControls;
 export function loadFlightControls() {
   return loadPreferences(flightKey, defaultFlightControls, raw => ({
     deadZone:setting(raw.deadZone,0,25,6), pitch:setting(raw.pitch,.5,2,1), roll:setting(raw.roll,.5,2,1),
+    jetInset:setting(raw.jetInset,0,maxControlInset,0),
     inverted:raw.inverted === true, swap:raw.swap === true, large:raw.large === true,
     compactGamepad:raw.compactGamepad === true,
     centerOnTouch:raw.centerOnTouch === true,

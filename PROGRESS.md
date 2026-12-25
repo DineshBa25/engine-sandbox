@@ -374,6 +374,12 @@ Pausing the jet now protects flight settings, engine switches and guidance while
 
 The production build, 440 tests and eight views of a paused final passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Adjust the jet yoke and rudder’s distance from the edges
+
+Added saved jet control spacing, a shared margin slider and automatic limits for both hands and seat selectors. Full-panel controls still obscure much of the runway in short landscape. The next flight layout must measure world visibility in addition to control bounds.
+
+The production build, 442 tests, 390 placement checks, road control checks and eight cockpit views with simultaneous yoke and rudder passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Give the jet’s yoke and rudder pedals a saved distance from the screen edges. Keep the seat and camera buttons clear with either yoke position. Publication of the development branch still requires GitHub write access.
+Finish the measured hangar and pause work in progress. Make the full screen available to both aircraft while flying and group their navigation. Publication of the development branch still requires GitHub write access.

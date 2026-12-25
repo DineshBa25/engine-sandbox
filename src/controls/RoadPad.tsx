@@ -5,9 +5,9 @@ import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus }
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
+import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
-import { maxRoadInset, roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
+import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import "./settings.css";
@@ -57,11 +57,7 @@ function Settings({options, change, close, pad, manual}:{
         <label key={key} className="touch-setting">{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
-      <label className="touch-setting">Distance from edges <output>+{options.inset} px</output>
-        <input type="range" aria-label="Distance from edges" min="0" max={maxRoadInset} step="4" value={options.inset}
-          aria-valuetext={options.inset ? options.inset+" extra pixels" : "Default"}
-          onChange={e=>change({...options,inset:+e.target.value})}/>
-      </label>
+      <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
       <label>Steering dead zone <output>{options.deadZone}%</output>
         <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}

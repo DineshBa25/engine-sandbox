@@ -91,7 +91,7 @@ function App(){
           <button onClick={()=>sim.start("runway","Pilot")}>Fly manually</button>
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
-          <FlightSetup controls={controls} manual={manual}>
+          <FlightSetup controls={controls} manual={manual} jet>
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled} disabled={sim.paused}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>

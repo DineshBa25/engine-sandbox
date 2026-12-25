@@ -52,7 +52,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
 - [x] Let pilots hide menus and camera tools while retaining the flight controls and instruments. Verify saved settings, live yoke gestures, both hangars and simulated safe areas.
 - [x] Set roll and pitch travel separately for motion flight. Center either axis independently and keep the other input live. Migrate saved tilt preferences.
-- Evaluate flight control placement, vibration intensity and thumb reach on compact screens.
+- [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
+- Prioritize an unobstructed view of the runway with controls active. Check compact controls and thumb reach on real phones.
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
 - [x] Keep the Skyhawk fuel quantity and rate in view. Show both jet engines’ fan speed, core speed, temperature, fuel flow and thrust on short phones.
 - [x] Show all seven jet flight readings on narrow screens. Verify long values, live flight and stable instrument positions without increasing console height.

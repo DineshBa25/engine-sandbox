@@ -445,3 +445,9 @@ Built JS was 2,870,903 B (−111), CSS 149,953 B (unchanged) and individual gzip
 On the previous runway build, tapping Park and the thrust slider while paused released the brake and raised power to 74%. F moved the flaps from 5° to 10°. On a paused final, B disconnected guidance. Repeating these steps left the brake engaged, power at zero, flaps at 5° and automatic guidance engaged. An additional keyboard test confirmed Space pauses flight immediately after Take controls.
 
 Built JS was 2,871,194 B (+291), CSS 150,136 B (+183) and individual gzip level 6 totals 1,096,907 B (+162).
+
+## Adjust the jet yoke and rudder’s distance from the edges · 2026-12-25
+
+With a requested 64 px inset, the full panel allowed 38 px per side at 568 × 320 in the large cockpit layout. At 400 × 320 it retained the original edge positions to protect the camera buttons. The 390 geometry checks reported a minimum 6 px clearance next to a camera selector. These bounds check control access only. The 400 × 320 screenshot also exposed the limited visible runway in this layout.
+
+Built JS was 2,872,436 B (+1,242), CSS 150,136 B (unchanged) and individual gzip level 6 totals 1,097,333 B (+426).

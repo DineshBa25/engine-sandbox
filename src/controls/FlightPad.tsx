@@ -7,7 +7,7 @@ import { tiltDevice, type Tilt } from "./tilt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
-import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
+import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
@@ -39,8 +39,8 @@ export function useFlightControls() {
     clean:layout==="clean", focus:layout==="flight-focus"};
 }
 
-export function FlightSetup({controls, children, manual=true}:{
-  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; manual?:boolean;
+export function FlightSetup({controls, children, manual=true, jet=false}:{
+  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; manual?:boolean; jet?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const {options, change, setEditing, tilt, controller} = controls;
@@ -89,6 +89,10 @@ export function FlightSetup({controls, children, manual=true}:{
         <label key={key}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
+      {jet && <>
+        <EdgeDistanceSetting value={options.jetInset} change={jetInset=>change({...options,jetInset})}/>
+        <p className="touch-help">Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons.</p>
+      </>}
       {([["roll","Roll sensitivity"], ["pitch","Pitch sensitivity"], ["deadZone","Center dead zone"]] as const)
         .map(([key,label])=><label key={key}>{label}
           <output>{key==="deadZone" ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>
