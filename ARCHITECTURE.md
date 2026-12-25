@@ -667,3 +667,9 @@ Scenery batches take affine transforms from the prop object. For an output coord
 ## Give gear changes more room between the steering wheel and pedals
 
 In short landscape layouts with the transmission switch, the shifter occupies the second row of the middle two columns. It fits its width to the space already occupied by the signal and tool buttons above. Only the individual gear buttons grow, up to 44 CSS px. The manual row reserves extra space for clutch travel and the current gear reading. Compact gamepad mode and the vehicle studio keep their existing layout.
+
+## Fit the city chart above the fold on short phones
+
+In the vehicle simulator, an expanded map on a short screen takes its height from the viewport that contains the scene and instruments. The canvas keeps its usual size. The chart uses the inside height of the map after allowing for the sticky header. On a stage between 320 and 540 CSS px wide, Fast travel and Directions sit next to the title. From 540 px of available stage width, controls sit beside the chart. The stage width already excludes safe areas.
+
+The browser checks measure the entire chart against the open panel, check button hit targets, scroll to the first and last destinations and repeat with simulated safe areas on both sides of the layout change.

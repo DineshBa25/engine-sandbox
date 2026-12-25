@@ -182,24 +182,65 @@
 .drive-mode .city-map svg.city-chart {
   max-height:clamp(190px,100dvh - 312px,380px);
 }
-/* Keep filters beside the chart so a short stage can show both. */
-@media (min-width: 540px) and (max-height: 540px) {
+/* An open map can cover the inactive instruments. Size it against the
+   viewport inside the safe areas, leaving the WebGL canvas untouched. */
+@media (max-height:540px) {
+  .drive-mode:has(.city-map.expanded) { container-type:size; }
   .drive-mode .city-map.expanded {
-    display:grid;
-    grid-template-columns:minmax(212px,.85fr) minmax(248px,1fr);
-    column-gap:12px;
-    width:min(704px,95%);
-    scroll-padding-top:6px;
+    top:4px;
+    height:calc(100cqh - 8px);
+    max-height:none;
+    container-type:size;
+    padding-bottom:2px;
   }
-  .drive-mode .city-map.expanded .city-head {
-    grid-column:1;
-    grid-row:1 / span 8;
-    align-self:start;
-    box-shadow:none;
+  /* Keep travel mode beside the title when the filters need a second row. */
+  @container stage (320px <= width < 540px) {
+    .drive-mode .city-map.expanded {
+      scroll-padding-top:86px;
+    }
+    .drive-mode .city-map.expanded .city-head {
+      display:grid;
+      grid-template-columns:1fr minmax(166px,54%);
+      align-items:center;
+      column-gap:6px;
+      padding:3px 0 0;
+    }
+    .drive-mode .city-map .city-toggle[aria-expanded=true] {
+      grid-column:1/-1;
+      height:40px;
+    }
+    .drive-mode .city-head:has(.trip-kind) .city-toggle {
+      grid-column:1;
+      flex-direction:row;
+      justify-content:start;
+      gap:6px;
+      font-size:14px;
+    }
+    .drive-mode .city-map .map-hold { display:block; margin:0; text-align:left; font-size:11px; }
+    .drive-mode .city-head .trip-kind { grid-area:1/2; margin:0; }
+    .drive-mode .city-head .trip-kind button { padding-inline:2px; }
+    .drive-mode .city-map .city-filter { grid-column:1/-1; margin:0; }
+    .drive-mode .city-map svg.city-chart { margin-block:2px; max-height:min(212px,100cqh - 86px); }
   }
-  .drive-mode .city-map.expanded > :not(.city-head) { grid-column:2; min-width:0; }
-  .drive-mode .city-map svg.city-chart { max-height:clamp(144px,100dvh - 180px,300px); }
-  .drive-mode .city-map .city-filter button { font-size:11px; }
+  /* Use the available stage width after cutouts. */
+  @container stage (min-width:540px) {
+    .drive-mode .city-map.expanded {
+      display:grid;
+      grid-template-columns:minmax(212px,.85fr) minmax(248px,1fr);
+      column-gap:12px;
+      width:min(704px,95%);
+      scroll-padding-top:6px;
+    }
+    .drive-mode .city-map.expanded .city-head {
+      grid-column:1;
+      grid-row:1 / span 8;
+      align-self:start;
+      box-shadow:none;
+    }
+    .drive-mode .city-map.expanded > :not(.city-head) { grid-column:2; min-width:0; }
+    .drive-mode .city-map svg.city-chart { max-height:clamp(144px,100dvh - 180px,300px); }
+    .drive-mode .city-map .city-filter button { font-size:11px; }
+  }
 }
 /* During a flight pause the chart may extend over the inactive deck. */
 .flight-stage .city-map.expanded {

@@ -908,3 +908,9 @@ The production build measured 2,904,770 B of JS (+569), 174,390 B of CSS (unchan
 At 400 × 320 in the Integra, individual Reverse, Neutral and Drive touch targets grew from 28 to 44 CSS px. The brake and accelerator remained 44 px wide and the steering wheel remained 94 px wide. The two manual shift buttons measured 32 px each at 400 × 320 and 44 px each at 568 × 320. Across 224 combinations of dimensions, hand preference, control size and transmission with a 64 px upper inset, the narrowest pedal was 44 px. Three-finger input and interruption also passed.
 
 The production build measured 2,904,770 B of JS (unchanged), 174,784 B of CSS (+394) and 1,113,889 B across individually gzipped JS and CSS files at level 6 (+63).
+
+## Fit the city chart above the fold on short phones · 2026-12-25
+
+With a 400 × 320 viewport the bottom 37 CSS px of the chart fell below the visible panel in Road view. With Vehicle tools open the deficit reached 132 px. At 540 × 320 and 568 × 320 with side insets of 38 and 18 px the two-column layout also overflowed horizontally by 38 and 12 px. At 400 × 320 in Road view, the whole 342 × 212 px chart fit before scrolling. The simulated cutouts left a 290 × 135 px chart with the header and full tools, all visible. With the cutouts the layout changed from one column at 595 px to two at 596 px, corresponding to 539 and 540 px of usable width. No horizontal overflow was detected in the sweep.
+
+The production build measured 2,904,770 B of JS (unchanged), 175,787 B of CSS (+1,003) and 1,114,108 B across individually gzipped JS and CSS files at level 6 (+219).

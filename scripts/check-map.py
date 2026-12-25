@@ -25,8 +25,9 @@ MEASURE = """(panel,chartVisible)=>{
     errors.push("overflow");
   if (!chartVisible) return {errors};
   const r=chart.getBoundingClientRect();
-  const visible=Math.min(r.bottom,box.bottom)-Math.max(r.top,box.top);
-  if (r.width<225 || r.height<135 || visible<130 || getComputedStyle(chart).stroke!=="none")
+  if (r.top<box.top || r.bottom>box.bottom || r.left<box.left || r.right>box.right)
+    errors.push("clipped chart");
+  if (r.width<Math.min(225,panel.clientWidth-24) || r.height<135 || getComputedStyle(chart).stroke!=="none")
     errors.push("chart size or inherited icon style");
   return {size:[Math.round(r.width), Math.round(r.height)],errors};
 }"""
@@ -49,13 +50,13 @@ def check(browser, port, folder):
     page.get_by_role("button", name="Open city map", exact=True).evaluate("e=>e.click()")
     page.evaluate("settle()")
     folder.mkdir(exist_ok=True, parents=True)
-    for w, h in layout["VIEWS"] + [(540, 320), (760, 360)]:
+    for w, h in [(320, 480), (400, 320)] + layout["VIEWS"] + [(540, 320), (760, 360)]:
         page.set_viewport_size({"width": w, "height": h})
         panel.evaluate("e=>e.scrollTop=0")
         page.evaluate("settle()")
         page.evaluate("stepFrame()")
         state = panel.evaluate(MEASURE, True)
-        page.screenshot(path=folder / f"chart-{w}.png")
+        page.screenshot(path=folder / f"chart-{w}x{h}.png")
         if state["errors"]:
             errors.append((w, state["errors"]))
         # Bring a real destination into view, then look for any obscured controls.
@@ -71,8 +72,35 @@ def check(browser, port, folder):
             if info["errors"]:
                 errors.append((w, i, info["errors"]))
             if i == 0:
-                page.screenshot(path=folder / f"places-{w}.png")
+                page.screenshot(path=folder / f"places-{w}x{h}.png")
         print(w, h, state["size"], [e for e in errors if e[0] == w], flush=True)
+    # Check the actual content width on both sides of the two-column breakpoint.
+    # The regular vehicle tools also leave less vertical room than the road HUD.
+    def tap(label):
+        page.get_by_role("button", name=label, exact=True).tap()
+        page.evaluate("settle()")
+
+    for tools in [False, True]:
+        if tools:
+            tap("Close city map")
+            tap("Vehicle tools")
+            tap("Open city map")
+        insets = page.add_style_tag(content=""":root {
+            --safe-left:38px; --safe-right:18px; --safe-top:22px; --safe-bottom:21px;
+        }""")
+        for w, h in [(320, 480), (400, 320), (540, 320), (568, 320), (595, 320), (596, 320)]:
+            page.set_viewport_size({"width": w, "height": h})
+            panel.evaluate("e=>e.scrollTop=0")
+            page.evaluate("settle()")
+            state = panel.evaluate(MEASURE, True)
+            print("tools" if tools else "road", "insets", w, h, state, flush=True)
+            assert not state["errors"], state
+            if tools and w in [400, 596]:
+                page.evaluate("stepFrame()")
+                page.screenshot(path=folder / f"tools-{w}x{h}.png")
+        insets.evaluate("e=>e.remove()")
+        page.evaluate("settle()")
+    tap("Close city map")
     page.close()
     assert not errors, errors
 

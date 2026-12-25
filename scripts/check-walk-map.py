@@ -69,6 +69,12 @@ def check(browser, args):
             touch("End")
             break
         assert before == after
+        assert page.locator(".city-map.expanded").evaluate("""panel=>{
+          const p=panel.getBoundingClientRect();
+          const chart=panel.querySelector('.city-chart').getBoundingClientRect();
+          return chart.top>=p.top && chart.bottom<=p.bottom && chart.height>=135 &&
+            panel.scrollWidth<=panel.clientWidth;
+        }""")
         page.keyboard.down("w")
         page.keyboard.press("f")
         advance(15, bool(args.capture))

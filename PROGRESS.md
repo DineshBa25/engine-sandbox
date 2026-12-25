@@ -728,6 +728,12 @@ Drivers get wider gear buttons in the second row under the signals. The short la
 
 The production build and 496 tests passed. Chromium exercised simultaneous braking and gear selection, clutch and shift, drag cancellation, steering, signals, horn and cameras. It captured 16 emulated views. Playback also covered reversing, settings and directions, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs had no console or HTTP errors.
 
+## Fit the city chart above the fold on short phones
+
+The street map fits its height to the space inside the phone's safe areas. On short screens it covers the instrument strip while the car is braked. Travel mode sits beside the title on narrow screens, keeping the runway visible before scrolling.
+
+The production build and 496 tests passed. Chromium captured 30 emulated views, including destination lists, simulated cutouts and the on-foot map. Playback covered reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether the city map shows the whole chart when a short phone also displays the vehicle instruments. Compare the road, full tools and walking views.
+Make small streets and the approach easier to see by adding a closer map view centered on the current position. Measure the marker position and avoid moving the destinations during zoom.

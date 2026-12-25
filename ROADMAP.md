@@ -99,6 +99,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 - [x] Show the two aircraft with model previews and the current selection. Load the pictures only when needed.
 - [x] From the city, start either aircraft in Chase over Port Alder. From the studio, go to the chosen hangar.
+- [x] Fit the full street map in the initial view on a short screen. Use the usable width for the two-column layout and keep the destinations reachable after scrolling.
 - [x] Offer both aircraft on the Port Alder driving map, with the option to keep the map open in a separate tab.
 - [x] Clear the camera and seat rows in Full panel on short screens for both aircraft. Keep the touch pads stationary when the camera selector opens.
 - [x] Group Skyhawk and Alder Air under Aircraft. Share a compact menu, camera selector, instrument strip and flight controls. Keep Full panel available.
