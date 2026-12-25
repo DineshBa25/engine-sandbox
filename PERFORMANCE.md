@@ -309,3 +309,9 @@ The production build totaled 2,863,434 B JS (−159) and 145,167 B CSS (unchange
 At the maximum requested distance, 336 touch layouts covered 28 sizes, left and right pedals, both control sizes, manual and automatic Integra and automatic Sierra. Minimum individual pedal width was 44 CSS pixels. The standard manual Integra gained 12 px on each side at 320 × 480 and 320 × 568, 47 px at 390 × 844 and 568 × 320, and 64 px at 844 × 390, tablet and desktop. At 400 × 320 it used no extra space. Steering and throttle held together at 60–61% pedal pressure in ten emulated views.
 
 The layout uses CSS without a resize listener or frame polling. The build measured 2,864,029 B JS (+595), 146,048 B CSS (+881) and 1,092,324 B individually gzipped at level 6 (+363).
+
+## Keeping flight controls in view · 2026-12-25
+
+With menus hidden and flight controls visible, both aircraft gained 44 CSS pixels of scene height on compact phones, 56 px at 390 × 844 and 768 × 1024, and 66 px at 1366 × 768. At 568 × 320 the Skyhawk went from 147 to 191 px and the jet went from 180 to 224 px. Yoke elements retained their identity across all sixteen round trips. Simultaneous yoke and rudder input passed on both aircraft at 320 × 480 and 844 × 390, the latter with simulated safe areas.
+
+The build totaled 2,864,792 B JS (+763) and 146,341 B CSS (+293). Individually gzipped JS and CSS measured 1,092,702 B (+378 at level 6).

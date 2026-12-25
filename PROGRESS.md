@@ -248,6 +248,12 @@ Drivers can move the wheel or joystick and pedals inward together. Both hand lay
 
 The build and 412 automated tests passed. A Chromium sweep checked 336 touch layouts and a three-finger clutch, steering and pedal gesture. Eleven emulated screenshots cover settings and two-finger driving from 320 × 480 to desktop. Gameplay checks included road braking and routes, camera changes, a Skyhawk takeoff to 37 ft at 75 kt and a guided jet touchdown at 175 ft/min followed by shutdown. The server logged no HTTP errors.
 
+## Keeping flight controls in view
+
+Keep flight controls visible lets a pilot hide the menus while continuing to use the yoke, pedals, levers and instruments. Show tools restores the menus. The preference follows the pilot between aircraft. Hiding the interface still clears the hangars and remains fully immersive by default.
+
+The production build and 413 automated tests passed. Chromium checked eight sizes per aircraft, both hangars, simulated cutouts, two-finger input and preference reset. Nineteen WebGL screenshots show the results. Replaying driving, camera changes, flight settings and switching included a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 175 ft/min followed by shutdown. The test server recorded no HTTP errors.
+
 ## Next
 
-Offer an unobstructed flight view while keeping the yoke, pedals and instruments available on both aircraft. Publication of the development branch still requires GitHub write access.
+Measure unnecessary redraws under flight settings, the Skyhawk map and the jet guide. Preserve immediate input, resizing and camera changes after a pause. Publication of the development branch still requires GitHub write access.

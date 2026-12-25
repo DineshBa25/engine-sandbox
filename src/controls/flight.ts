@@ -3,7 +3,7 @@ import { loadPreferences, response, setting } from "./analog";
 export const flightKey = "sim.flight-controls.v1";
 export const defaultFlightControls = {
   deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false,
-  compactGamepad:false, centerOnTouch:false, vibrate:false,
+  compactGamepad:false, centerOnTouch:false, vibrate:false, keepDeck:false,
 };
 export type FlightOptions = typeof defaultFlightControls;
 
@@ -14,7 +14,12 @@ export function loadFlightControls() {
     compactGamepad:raw.compactGamepad === true,
     centerOnTouch:raw.centerOnTouch === true,
     vibrate:raw.vibrate === true,
+    keepDeck:raw.keepDeck === true,
   }));
+}
+
+export function flightLayout(hide:boolean, piloting:boolean, options:FlightOptions) {
+  return !hide ? "normal" : piloting && options.keepDeck ? "flight-focus" : "clean";
 }
 
 /** Curves adjust the precision near center while keeping full travel at the stops. */

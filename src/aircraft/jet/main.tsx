@@ -48,10 +48,9 @@ function App(){
   const host=useRef<HTMLDivElement>(null);
   const [,redraw]=useReducer(n=>n+1,0);
   const controls=useFlightControls();
-  const {tilt,controller}=controls;
+  const {tilt,controller,clean}=controls;
   const [sim]=useState(()=>session(redraw,controller));
   const [guide,showGuide]=useState(false);
-  const [clean,hide]=useState(false);
   useEffect(()=>sim.mount(host.current!),[sim]);
   useEffect(()=>{
     sim.editing=controls.editing || guide;
@@ -72,8 +71,8 @@ function App(){
   },[sim.generation,tilt,controller]);
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
-  return <main className={clean ? "sim-shell clean":"sim-shell"} data-large={controls.options.large}>
-    <SimulatorNav active="jet" city={!hangar} clean={clean} onClean={hide}>
+  return <main className={controls.shell} data-large={controls.options.large}>
+    <SimulatorNav active="jet" city={!hangar} {...controls.navigation(manual)}>
       <Tool label="Guide" icon="help" action={()=>showGuide(true)}/>
       <input className="jet-volume" type="range" aria-label="Volume" value={volume}
         style={{backgroundSize:volume+"% 100%"}}

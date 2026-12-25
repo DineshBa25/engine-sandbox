@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {centeredAxis, response, savePreferences, travel} from "../src/controls/analog";
-import {defaultFlightControls, flightKey, loadFlightControls, yokePosition} from "../src/controls/flight";
+import {defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition} from "../src/controls/flight";
 import {roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
 
 test("finger travel leaves reachable endpoints and a proportional center", () => {
@@ -139,6 +139,24 @@ test("road inset preserves the default and rejects out-of-range preferences", t 
     raw=JSON.stringify({inset,large:true});
     assert.deepEqual(roadSettings(),{...roadDefaults,large:true});
   }
+});
+
+test("keeping the flight deck is opt-in and applies only while piloting", t => {
+  const prior=globalThis.localStorage;
+  let raw="{}";
+  Object.assign(globalThis,{localStorage:{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v}});
+  t.after(()=>Object.assign(globalThis,{localStorage:prior}));
+  assert.equal(flightLayout(true,true,loadFlightControls()),"clean");
+  savePreferences(flightKey,{keepDeck:"true"});
+  assert.equal(flightLayout(true,true,loadFlightControls()),"clean");
+  savePreferences(flightKey,{keepDeck:true,swap:true});
+  const options=loadFlightControls();
+  assert.equal(options.swap,true);
+  assert.equal(flightLayout(true,true,options),"flight-focus");
+  assert.equal(flightLayout(true,false,options),"clean");
+  assert.equal(flightLayout(false,true,options),"normal");
+  savePreferences(flightKey,defaultFlightControls);
+  assert.equal(flightLayout(true,true,loadFlightControls()),"clean");
 });
 
 test("flight controls preserve full travel, center and independent pitch/roll sensitivity", () => {

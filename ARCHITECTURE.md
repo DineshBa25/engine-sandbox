@@ -183,3 +183,9 @@ Run `python scripts/check-flight-interruptions.py --port 4173 --capture .cache/f
 `Distance from edges` stores a requested extra margin of 0 to 64 CSS pixels in the road control preferences. The default and compact controller layout keep their existing geometry. With an inset, the left and right grid columns reserve room for the wheel or stick and both pedals. The middle holds tools and, on short screens, the gear and signal buttons. CSS caps the margin at the available space on each rotation. The driver keeps the same saved request across both hand layouts.
 
 Run `python scripts/check-shifter.py --port 4173 --inset 64` for the bounds sweep and `python scripts/check-reach.py --port 4173 --capture .cache/reach-layout` for reload, rotation, simultaneous steering and throttle, and reset.
+
+## Keeping flight controls in view
+
+Both aircraft take their navigation props from `useFlightControls`. At the time of a Hide UI gesture, `flightLayout` selects the fully hidden view or a flight view that keeps the live instruments and touch controls. The latter requires an eligible flight and a saved opt-in. Keeping the deck mounted avoids interrupting the yoke, tilt or controller. The Skyhawk still shows flight warnings and the jet keeps its status strip. Show tools brings back navigation and camera controls. The saved setting does not hide anything on startup.
+
+Run `python scripts/check-flight-focus.py --port 4173 --capture .cache/pilot-view` to check both flight views, return to both hangars and verify a reset. The script follows the Jet link without seeding preferences on the destination page.

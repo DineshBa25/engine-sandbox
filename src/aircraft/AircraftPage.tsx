@@ -15,11 +15,14 @@ const cameras: Record<View, string> = {
   exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit",
 };
 
-function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean) {
+function flightWarning(s: Flight) {
   if (s.stalled) return "Stall · Lower nose, add power";
   if (s.ias > 163) return "Overspeed · Reduce power";
   if (s.flapAngle > 0 && s.ias > (s.flapAngle > 10 ? 85 : 110)) return "Flap overspeed · Slow down";
   if (s.stallWarning) return "High angle of attack · Lower nose";
+}
+
+function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean) {
   if (!s.height && s.elapsed - s.landingTime < 6) {
     return (s.touchdown > 360 ? "Hard landing" : "Touchdown") + " · " + Math.round(s.touchdown) + " fpm";
   }
@@ -47,12 +50,13 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
 export default function AircraftPage() {
   const controls = useFlightControls();
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
-  const [clean, setClean] = useState(false);
+  const {clean,focus}=controls;
   const [mapOpen, setMapOpen] = useState(false);
   const paused = controls.editing || mapOpen;
   const { generation, mount, moveYoke, travel, approach, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
     glance, inspection, inspect, labels } = useSimulator(paused, clean, controls.controller);
   const { runway } = data;
+  const warning=flightWarning(data);
   const { tilt,controller } = controls;
   const tiltActive = useTiltActive(tilt);
   useEffect(()=>{
@@ -68,8 +72,8 @@ export default function AircraftPage() {
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
   return (
-    <div className={`aircraft-app sim-shell${clean ? " clean" : ""}`}>
-      <SimulatorNav active="aircraft" city={runway} clean={clean} onClean={setClean}>
+    <div className={"aircraft-app "+controls.shell}>
+      <SimulatorNav active="aircraft" city={runway} {...controls.navigation(runway)}>
         {!runway && <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
           <Icon name="hangar"/>
         </button>}
@@ -79,7 +83,7 @@ export default function AircraftPage() {
       <main className="flight-workspace">
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
-          {runway && !clean && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
+          {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
           {view !== "engine" && <SceneHeading context={"Hangar  /  " + tailNumber}
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">
@@ -105,8 +109,8 @@ export default function AircraftPage() {
           {view === "cockpit" && <PilotTools glance={glance} />}
           {view === "engine" &&
             <EngineTools data={data} settings={inspection} labels={labels} inspect={inspect} edit={edit} />}
-          {runway && <div role="status" className={`flight-hint ${data.stallWarning ? "alert" : ""}`}>
-            {flightHint(data,controls.options.inverted,keyboard,tiltActive)}
+          {runway && (!focus || warning) && <div role="status" className={`flight-hint ${warning ? "alert" : ""}`}>
+            {warning ?? flightHint(data,controls.options.inverted,keyboard,tiltActive)}
           </div>}
           <CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
             symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>

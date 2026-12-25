@@ -44,7 +44,7 @@ MEASURE = """() => {
   if (document.querySelector('.flight-stick,.use-touch') && stage.height<140)
     errors.push(['flight viewport',Math.round(stage.height)]);
   const look=document.querySelector('.glances');
-  if (look && look.childElementCount===4 && innerWidth>=400 && innerWidth<500 && innerHeight<=580) {
+  if (look?.offsetWidth && look.childElementCount===4 && innerWidth>=400 && innerWidth<500 && innerHeight<=580) {
     const gap=rect(look).top-rect(document.querySelector('.sim-actions')).bottom;
     if (gap<44) errors.push(['forward view',Math.round(gap)]);
   }
@@ -63,7 +63,7 @@ MEASURE = """() => {
   if (map && hint && rect(map).right>rect(hint).left && rect(map).bottom>rect(hint).top &&
       rect(map).top<rect(hint).bottom) errors.push('flight hint covered by map');
   const routes=document.querySelector('.routes');
-  if (routes && innerWidth>760 && innerWidth<=960 && innerHeight>580) {
+  if (routes?.offsetWidth && innerWidth>760 && innerWidth<=960 && innerHeight>580) {
     const gap=rect(routes).top-rect(document.querySelector('.sim-actions')).bottom;
     if (gap<4) errors.push(['route buttons',gap]);
   }

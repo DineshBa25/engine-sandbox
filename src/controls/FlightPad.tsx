@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
-import { defaultFlightControls, flightKey, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
+import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import "./settings.css";
 
@@ -20,13 +20,23 @@ export function useFlightControls() {
   useEffect(()=>tilt.stop,[tilt]);
   const [options, setOptions] = useState(loadFlightControls);
   const [editing, setEditing] = useState(false);
+  const [layout, setLayout] = useState<ReturnType<typeof flightLayout>>("normal");
   useEffect(()=>controller.configure(options),[controller,options]);
   useEffect(()=>{ if(editing) controller.rearm(); },[controller,editing]);
   function change(next:FlightOptions) {
     setOptions(next);
     savePreferences(flightKey,next);
   }
-  return {options, change, editing, setEditing, tilt, controller};
+  function navigation(piloting:boolean) {
+    return {
+      clean:layout!=="normal",
+      restoreLabel:layout==="flight-focus" ? "Show tools" : "Show controls",
+      onClean:(hide:boolean)=>setLayout(flightLayout(hide,piloting,options)),
+    };
+  }
+  const shell=layout==="normal" ? "sim-shell" : "sim-shell "+layout;
+  return {options, change, editing, setEditing, tilt, controller, navigation, shell,
+    clean:layout==="clean", focus:layout==="flight-focus"};
 }
 
 export function FlightSetup({controls, children, manual=true}:{
@@ -48,6 +58,13 @@ export function FlightSetup({controls, children, manual=true}:{
       {children}
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>
+      <label className="touch-center">
+        <span>Keep flight controls visible
+          <small>While piloting, Hide UI keeps the yoke, pedals and instruments on screen. Tap Show tools to bring back the menus.</small>
+        </span>
+        <input type="checkbox" aria-label="Keep flight controls visible" checked={options.keepDeck}
+          onChange={e=>change({...options,keepDeck:e.target.checked})}/>
+      </label>
       {manual && controls.editing && <>
         <TiltPanel tilt={tilt} onStart={controller.stop}/>
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}

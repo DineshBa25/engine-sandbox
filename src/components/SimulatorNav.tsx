@@ -13,10 +13,11 @@ type HeaderProps = {
   city: boolean;
   children?: ReactNode;
   clean?: boolean;
+  restoreLabel?: string;
   onClean?: (clean: boolean) => void;
 };
 
-export default function SimulatorNav({active, city, children, clean, onClean}: HeaderProps) {
+export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean}: HeaderProps) {
   const [full, setFull] = useState(!!document.fullscreenElement);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function SimulatorNav({active, city, children, clean, onClean}: H
       <span id="screen-status" role="status">{notice}</span>
     </header>
     {clean && <button className="sim-restore" type="button" onClick={() => onClean?.(false)}>
-      <Icon name="show" /> Show controls
+      <Icon name="show" /> {restoreLabel}
     </button>}
   </>;
 }

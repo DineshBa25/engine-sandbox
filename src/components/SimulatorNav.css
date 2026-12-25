@@ -227,6 +227,12 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
    flight controls. Hiding the UI must take precedence at every breakpoint. */
 #root .clean :is(.sim-header,.sim-console,.dashboard-drawers,.restore-data),
 #root .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure,.city-loading) { display:none; }
+#root .flight-focus .sim-header,
+#root .flight-focus .sim-stage > :not(.flight-canvas,.canvas,.hands,.flight-hint,.failure,.city-loading) { display:none; }
+#root .flight-focus .hands { bottom:10px; }
+#root .flight-focus .flight-stage .flight-hint {
+  top:12px; left:12px; right:auto; max-width:calc(100% - 166px);
+}
 @media (prefers-reduced-motion: no-preference) {
   .sim-identity, .sim-cameras { animation: sim-arrive .42s ease-out; }
   @keyframes sim-arrive { from { opacity: 0; transform: translateY(5px); } }
