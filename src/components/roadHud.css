@@ -31,6 +31,11 @@
   white-space:nowrap; font:650 clamp(13px,2.6vmin,17px) var(--mono);
 }
 .road-tape span { padding-inline:clamp(8px,2vmin,16px); }
+.road-tape .motion-cue, .instrument-strip dt.motion-cue { color:#ffbe81; }
+.road-tape .motion-cue {
+  display:block; text-transform:uppercase; text-align:center; font:750 10px/1.1 var(--sim-font);
+}
+.road-tape span:has(.motion-cue) { text-align:center; }
 .road-tape span+span { color:#ace5ff; border-left:1px solid #fff4; }
 .road-tape span:last-child { color:#fff; }
 .road-tape small { font:650 9px var(--sim-font); }

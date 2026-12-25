@@ -61,9 +61,9 @@ def check(browser, args, uphill):
     print("held", parked, flush=True)
     touch("End")
     tap("Switch to manual")
-    # The shifter updates after more than 100 ms. Let the new controls
-    # mount while the brake pressure from the previous touch decays.
-    state = drive(4)
+    # Check the rendered selector within the normal 100 ms sampling interval.
+    state = drive(2)
+    assert page.locator(".clutch").is_visible(), "Slow switch to manual"
     assert state["manual"] and state["speed"] == 0, state
     if not uphill:
         for _ in range(2):
@@ -71,7 +71,11 @@ def check(browser, args, uphill):
             state = drive(2)
     assert state["gear"] == gear, state
     print("gear selected", state, page.locator(".gear-buttons").all_inner_texts(), flush=True)
-    page.locator(".clutch").wait_for(timeout=10000)
+    display = page.locator('output[aria-label="Selected gear"]').text_content()
+    assert display == ("M1" if uphill else "R"), (display, gear)
+    motion = page.locator(".road-tape .motion-cue")
+    expected = "Backward" if uphill else "Forward"
+    assert motion.count() == 0
     clutch = point(".clutch", .5, 1)
     gas = point(".road-pedal.throttle", .14, 2)
     touch("Start", clutch)
@@ -84,6 +88,7 @@ def check(browser, args, uphill):
         return
     assert coast["gear"] == gear and coast["direction"] != gear and coast["speed"] > 1, coast
     assert coast["pose"]["height"] < parked["pose"]["height"], coast
+    assert motion.is_visible() and motion.text_content() == expected, expected
     if uphill:
         assert page.get_by_role("button", name="Upshift", exact=True).is_disabled()
     touch("Start", clutch, gas)
@@ -92,11 +97,13 @@ def check(browser, args, uphill):
     touch("Move", dict(clutch, y=clutch["y"]-44), gas)
     drive(8)
     slipping = capture("bite")
+    assert motion.is_visible() and motion.text_content() == expected, expected
     assert slipping["power"] > 0 and slipping["clutch"] == .5 and slipping["speed"] < free["speed"], slipping
     touch("Move", dict(clutch, y=clutch["y"]-88), gas)
     drive(68)
     climbing = capture("climb")
     assert climbing["clutch"] == 0 and climbing["gear"] == climbing["direction"] == gear, climbing
+    assert motion.count() == 0
     assert climbing["shaft"] > 0 and climbing["speed"] > 1, climbing
     assert climbing["pose"]["height"] > slipping["pose"]["height"], climbing
     touch("End")

@@ -529,3 +529,9 @@ The Skyhawk and 738 opt in for the flying cockpit only. Other directions, passen
 The engine derives signed longitudinal velocity from the measured wheel speed and direction. `acceleration` resolves drive force in the selected gear, gravity along the grade and resistance against the actual direction of travel. The reverse speed governor only limits a car backing up in reverse. A car with the clutch open can roll freely. In an assisted manual start, gravity can exceed the available tractive force. A reversal passes through zero speed for one integration step. The automatic hill hold is unchanged.
 
 Wheel speed remains a magnitude for the instruments. The manual gearbox uses signed input RPM, including with the clutch fully depressed and the engine stopped or starting. The shifter and gearbox reject a change into an opposing gear above 0.65 m/s. Neutral and braking remain available.
+
+## Show the direction of travel during rollback
+
+`driveReadings` uses the same rounded mph in the road display, instrument strip and driver’s cluster. When the car coasts in Neutral or rolls against the selected gear, a direction label accompanies the speed. The label clears when the rounded speed is zero or travel matches the gear. Selected gear and direction remain independent.
+
+`usePowertrainScene` compares each drivetrain reading with the last reading it showed. A different gear, transmission mode, clutch contact or direction label triggers a refresh on the next scene update. Steady RPM and speed changes still use the existing 100 ms sampling interval.

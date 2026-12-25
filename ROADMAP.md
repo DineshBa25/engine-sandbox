@@ -76,6 +76,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
 - [x] Keep the Skyhawk fuel quantity and rate in view. Show both jet engines’ fan speed, core speed, temperature, fuel flow and thrust on short phones.
 - [x] Show all seven jet flight readings on narrow screens. Verify long values, live flight and stable instrument positions without increasing console height.
+- [x] Show the direction of travel in Neutral and when rolling against the selected gear. Refresh gear changes without waiting for the next speed sample.
 - [x] Keep whole drivetrain readings and the manual selector usable on short phones. Verify touch paging, swiping and restoring the instrument strip.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 

@@ -8,10 +8,17 @@ from playwright.sync_api import sync_playwright
 
 quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 layout = quality["layout"]
+sight = runpy.run_path(str(Path(__file__).with_name("check-road-view.py")))["SIGHT"]
+readings = runpy.run_path(str(Path(__file__).with_name("check-readings.py")))["MEASURE"]
 SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
 # Start from a saved vehicle pose on the highway. The production terrain
 # sampler supplies the grade. Observe the same position sent to aircraft.
 ROAD = """
+const printDial = CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+  if(this.canvas.width===640 && /^(FORWARD|BACKWARD)$/.test(text))window.lastDial = text;
+  return printDial.call(this, text, ...args);
+};
 window.startOnHill=uphill=>{
   localStorage.setItem('port-alder.v1.truck',JSON.stringify({
     x:-1003,z:1455,height:13.5,heading:(uphill ? -1:1)*Math.PI/2,pitch:0,bank:0,
@@ -53,6 +60,10 @@ def check(browser, args, uphill):
     def roll(steps, draw=False):
         return page.evaluate("v=>roll(v)", [steps, draw])
 
+    def tap(name):
+        page.get_by_role("button", name=name, exact=True).tap(timeout=20000)
+        page.evaluate("settle()")
+
     def brake(held):
         b = page.locator(".road-pedal.brake").bounding_box()
         contact = {"x": b["x"] + b["width"] / 2, "y": b["y"] + 5, "id": 1}
@@ -85,16 +96,43 @@ def check(browser, args, uphill):
         assert moved > 1 and coast["speed"] > 1 and coast["rpm"] > 0, coast
         assert coast["pose"]["height"] < parked["pose"]["height"]
         assert selector.is_disabled(), "Opposite gear available while coasting"
-    if args.capture and uphill:
-        for w, h in SIZES:
+        label = "Backward" if uphill else "Forward"
+        cue = page.locator(".road-tape .motion-cue")
+        assert cue.is_visible() and cue.text_content() == label
+        if not uphill:
+            tap("Driver")
+            roll(5, True)
+            assert page.evaluate("window.lastDial") == label.upper()
+            if args.capture:
+                page.screenshot(path=args.capture / "driver-400x320.png")
+            tap("Chase")
+            tap("Vehicle tools")
+        for w, h in SIZES if args.capture else [(400, 320)]:
             page.set_viewport_size({"width": w, "height": h})
             page.evaluate("settle()")
-            state = roll(3, True)
-            assert state["gear"] == "N" and state["direction"] == "R" and selector.is_disabled()
-            page.screenshot(path=args.capture / f"coast-{w}x{h}.png")
+            state = roll(3, bool(args.capture))
+            assert state["gear"] == "N" and state["direction"] == coast["direction"]
+            assert selector.is_disabled()
+            if uphill:
+                view = page.evaluate(sight, [0]*4)
+                assert not view["center"] and view["open"] >= 54, view
+                assert cue.is_visible() and cue.text_content() == label
+            else:
+                view = page.evaluate(readings)
+                assert view["visible"][:2] == [label, "Gear"], view
+                assert page.locator(".instrument-strip dt.motion-cue").is_visible()
+            assert not view["errors"], (w, h, view)
+            print(w, h, label, view.get("open", view.get("visible")), flush=True)
+            if args.capture:
+                name = "coast" if uphill else "panel"
+                page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")
+        if not uphill:
+            tap("Road view")
     brake(True)
     stopped = roll(25)
     assert stopped["speed"] == 0 and stopped["brake"] == 100 and selector.is_enabled(), stopped
+    if not args.baseline:
+        assert cue.count() == 0
     brake(False)
     selector.tap()
     engaged = roll(6)

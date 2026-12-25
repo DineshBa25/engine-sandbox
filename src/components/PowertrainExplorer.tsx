@@ -6,6 +6,7 @@ import { StreetControls } from "../city/StreetControls";
 import { DriveActions, RoadHud } from "./DriveActions";
 import { Shifter } from "./Shifter";
 import { gearLabel, sticks } from "./powertrain/manual";
+import { roadMph, travelCue } from "./powertrain/driveReadings";
 import type { StreetSession } from "../city/walk";
 import { busParking } from "../city/bus/line";
 import { cycleParking } from "../city/cycling/dispatch";
@@ -168,7 +169,8 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
 
   const speedRatio = Math.round(readout.speedRatio * 100);
   const lockup = Math.round(readout.lockup * 100);
-  const speedMph = Math.round(readout.vehicleSpeed * 2.23694);
+  const speedMph = roadMph(readout);
+  const direction = travelCue(readout);
 
   const exposed = !bodyVisible || cutawayEnabled;
   const roadView = driving && !street.pose && !roadTools && !controlsHidden;
@@ -316,7 +318,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
               {!driving && <PowerSlider name="Throttle" value={Math.round(readout.throttleTarget ?? 0)} change={throttle}/>}
             </div>
             <Readings label={trail ? "Live suspension travel":"Live drivetrain readings"}>
-              <div><dt>Speed</dt><dd>{speedMph} <small>MPH</small></dd></div>
+              <div><dt className={direction ? "motion-cue":undefined}>{direction ?? "Speed"}</dt><dd>{speedMph} <small>MPH</small></dd></div>
               <div><dt>Gear</dt><dd>{gearLabel(readout)}{!readout.manual && readout.transmission === "D" && (variable ? " CVT" : readout.gear)}</dd></div>
               {trail ? <SuspensionReadings trail={trail}/> : <>
               <div><dt>{readout.manual ? "Engine":"Impeller"}</dt><dd>{Math.round(readout.engineRpm)} <small>RPM</small></dd></div>

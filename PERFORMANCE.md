@@ -748,3 +748,11 @@ On the simulated 12% Ridge Highway grade, the previous build held the car still 
 Both runs accelerated downhill while the clutch remained open. Half clutch slowed the car from the speed just before engagement. The measured road height then rose from 12.05 to 13.42 m in first and 11.95 to 13.98 m in reverse. Both cars stopped under braking. In eight level-road touch layouts, 50% clutch passed half the input torque while steering and holding the throttle. These are simulated measurements on emulated screens.
 
 The production build measured 2,899,412 B of JS (+227), 171,580 B of CSS (unchanged) and 1,111,131 B across individually gzipped JS and CSS files at level 6 (+119).
+
+## Show the direction of travel during rollback · 2026-12-25
+
+The previous production build missed the change to the manual selector after two 50 ms simulation steps. In a separate reverse start the old display still showed N with the gearbox in R. The same scripted taps now showed M1 and R within those two steps. This is a check against simulated frame timestamps. It does not measure physical touch latency.
+
+With Backward showing during a roll in Neutral, the compact driving layout kept 69.3% of the canvas free of controls at 400 × 320 and 69.6% at 320 × 480. The center stayed clear at all eight sizes. All eight expanded displays showed Forward and Gear together without clipping. The automatic and manual layouts also passed the 37-size and safe-area sweeps, with minimum open areas of 66.8% and 65.0% respectively before route guidance.
+
+The production build measured 2,900,031 B of JS (+619), 171,814 B of CSS (+234) and 1,111,469 B across individually gzipped JS and CSS files at level 6 (+338).

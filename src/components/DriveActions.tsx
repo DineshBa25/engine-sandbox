@@ -1,6 +1,7 @@
 import {useSyncExternalStore} from "react";
 import { Icon } from "./SimulatorUI";
 import { gearLabel, sticks } from "./powertrain/manual";
+import { travelCue } from "./powertrain/driveReadings";
 import "./roadHud.css";
 import { RoadControls } from "../controls/RoadPad";
 import { Shifter } from "./Shifter";
@@ -17,11 +18,12 @@ const signals = [
 export function RoadHud({state,speed,driver,expand,camera}:{
   state:DrivetrainTelemetry; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
 }) {
+  const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
   return <div className="road-hud">
     <button type="button" aria-label="Vehicle tools" title="Vehicle tools" onClick={expand}><Icon name="menu"/></button>
     <div className="road-tape">
-      <span>{speed} <small>MPH</small></span>
+      <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
       <span aria-label="Gear">{gearLabel(state)}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>

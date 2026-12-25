@@ -1,0 +1,18 @@
+import type { DrivetrainTelemetry } from "../../engine";
+
+export function roadMph(state:DrivetrainTelemetry) {
+  return Math.round(state.vehicleSpeed*2.23694);
+}
+
+// Keep the selected gear visible. Coasting and rollback can move the car
+// in a direction that the letter on the shifter cannot convey.
+export function travelCue(state:DrivetrainTelemetry) {
+  if (state.transmission===state.rollingGear || roadMph(state)===0) return;
+  return state.rollingGear==="R" ? "Backward" : "Forward";
+}
+
+export function shifterChanged(previous:DrivetrainTelemetry, next:DrivetrainTelemetry) {
+  return previous.manual!==next.manual || previous.transmission!==next.transmission ||
+    previous.gear!==next.gear || previous.clutchDown!==next.clutchDown ||
+    travelCue(previous)!==travelCue(next);
+}

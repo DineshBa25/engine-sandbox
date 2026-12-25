@@ -590,6 +590,12 @@ Pressing the manual clutch on a slope now lets the car roll downhill. Applying p
 
 The production build and 479 tests passed. Tests covered all five manual gearboxes in both directions plus brake hold at 30, 60 and 120 Hz. Chromium reproduced the previous standstill, then verified two uphill starts, Neutral coasting, simultaneous steering and pedals in eight layouts, keyboard override and touch cancellation. The 15 captures come from emulated viewports. Touch gameplay covered reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Show the direction of travel during rollback
+
+The speedometer now shows Forward or Backward while coasting in Neutral or rolling against the selected gear. First and reverse stayed visible throughout both hill starts. Gear changes and clutch contact now update between routine speed samples.
+
+The production build and 481 tests passed. Touch Chromium verified both hill starts, coasting in both directions, the Driver instrument texture, 23 captures, road and expanded panel layout, and keyboard and touch clutch operation. Gameplay covered reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. These are emulated screens.
+
 ## Next
 
-Show which way the car is rolling in Neutral and during a hill start. Check the time between a shift and the visible gear change.
+A secondary touch on the shifter can fail to produce a click while another finger holds a pedal. Check both contact orders and keep single taps, slide cancellation, keyboard and mouse behavior intact.

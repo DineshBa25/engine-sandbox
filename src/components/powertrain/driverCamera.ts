@@ -6,6 +6,7 @@ import { board } from "../../city/roadside/dispatch";
 import { driverAnchor } from "../../city/fleet/interiors";
 import type { DrivetrainTelemetry } from "../../engine";
 import { gearLabel } from "./manual";
+import { roadMph, travelCue } from "./driveReadings";
 import { rearView, type DriverCar } from "./integra/rearView";
 import type { Indicators } from "./roadLights";
 import { unitsPerMetre } from "./layout";
@@ -37,7 +38,8 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
   c.fillRect(0,0,width,height);
   c.lineWidth=9;
   c.textAlign="center";
-  const mph=Math.round(Math.abs(state.vehicleSpeed)*2.23694);
+  const mph=roadMph(state);
+  const direction=travelCue(state);
   if(height===width) {
     c.beginPath();
     c.arc(320,320,274,2.37,7.05);
@@ -48,11 +50,17 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
     c.fillStyle="#bbcfe7";c.font="bold 48px sans-serif";c.fillText("MPH",320,364);
     c.fillStyle=state.brake>2 ? "#ff5542":"#85d8ff";
     c.fillText(state.brake>2 ? "BRAKE":gearLabel(state),320,132);
+    if(direction) {
+      c.fillStyle="#ffbe81";
+      c.fillText(direction.toUpperCase(),320,438,370);
+    }
     return;
   }
   if(height<150) {
-    c.font="bold 72px sans-serif";c.fillStyle="#a4faff";
-    c.fillText(gearLabel(state)+"    "+mph+" MPH",320,height*.79);
+    c.font=direction ? "bold 55px sans-serif":"bold 72px sans-serif";
+    c.fillStyle=direction ? "#ffbe81":"#a4faff";
+    const suffix=direction ? "  "+direction.toUpperCase():"";
+    c.fillText(gearLabel(state)+"    "+mph+" MPH"+suffix,320,height*.79,604);
     return;
   }
   for (const [x,value,limit] of [[143,state.engineRpm,8000],[497,mph,160]]) {
@@ -75,6 +83,10 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
   c.font="bold 21px sans-serif";c.fillText("MPH",320,115);
   c.fillStyle=state.brake>2 ? "#ff5341":"#b4dedb";
   c.fillText(state.brake>2 ? "BRAKE":gearLabel(state),320,148);
+  if(direction) {
+    c.fillStyle="#ffbe81";
+    c.fillText(direction.toUpperCase(),320,179,122);
+  }
   c.fillStyle="#b8cadd";c.font="20px sans-serif";
   c.fillText("RPM x 1000",143,height-20);
   c.fillText(state.running ? "READY":"OFF",497,height-20);

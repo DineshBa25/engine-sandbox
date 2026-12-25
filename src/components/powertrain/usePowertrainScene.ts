@@ -10,6 +10,7 @@ import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { garageCamera } from "../../city/parking/camera";
 import { chaseFraming } from "./chaseFraming";
+import { shifterChanged } from "./driveReadings";
 import { positions, cityEntry } from "../../city/traffic";
 import { captureRoad } from "../../city/roadFrame";
 import { tireGrip, weather } from "../../city/weather/conditions";
@@ -263,6 +264,7 @@ export function usePowertrainScene({
     let frameId = 0;
     let lastFrame = performance.now();
     let lastReadout = 0;
+    let displayed = telemetryRef.current;
     let labelsActive = false;
     let appliedCutaway = false;
     let appliedSceneMode: PowertrainSceneMode | null = null;
@@ -491,7 +493,9 @@ export function usePowertrainScene({
       vapor(state,dt,(driveEnvironment.front?.rain.value ?? 0)>.2);
       if (body.visible && !appliedCutaway && hoveredAnnotation) onPointerLeave();
 
-      if (now - lastReadout > 100) {
+      // Show gear changes on the next frame. Ordinary readings remain sampled.
+      if (now - lastReadout > 100 || shifterChanged(displayed,state)) {
+        displayed = state;
         const z=vehicleRig.position.z/unitsPerMetre;
         const showTravel=sceneModeRef.current==="drive" && (appliedCutaway || !body.visible) &&
           z>=trailStart && z<=summit;
