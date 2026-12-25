@@ -315,3 +315,9 @@ The jet session ignores aircraft commands while paused, including direct thrust 
 The jet and car share the Distance from edges slider. Each saves its own preference. The jet applies its extra margin after safe area padding. The full panel measures the yoke, pedals and any camera buttons on the same row with ResizeObserver. The default zero margin needs no observer. The limit preserves at least six pixels next to a button or a 24 px gap on a dedicated row.
 
 `python scripts/check-jet-reach.py --port 4173` covers sizing, side swap, saved values, reset, focus mode and synthetic cutouts. Add `--capture .cache/jet-reach-views` to exercise simultaneous pitch, roll and rudder on the runway.
+
+## Frame the parked jet between hangar controls
+
+`hangarTools` observes the two bars shared by both hangars. A change to the stage, header or camera row schedules a measurement for the next exterior frame. The jet estimates the projected fin and nose tire from its reset pose and fits them in that opening. Adjusting the camera projection leaves orbit distance and user zoom alone. Entering an interior, engine or flight view clears the adjustment.
+
+`python scripts/check-hangar.py --port 4173 --jet` measures landmarks with the active WebGL program’s camera. Each shader retains its uniforms even when switching back from a different program. The test covers reset, hiding tools, seat and inspection changes and wheel zoom through a round trip in orientation. Omit `--jet` to check the Skyhawk.

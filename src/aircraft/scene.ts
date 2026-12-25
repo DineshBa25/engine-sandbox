@@ -12,7 +12,7 @@ import type { Flight, View } from "./flight";
 import { pilotLook } from "./pilotLook";
 import { engineDisplay, type Inspection } from "./engineCycle";
 import { projectLabels } from "./engineLabels";
-import { fitHangar, hangarDistance } from "./hangarFraming";
+import { hangarDistance, hangarTools } from "./hangarFraming";
 
 function studioFloor() {
   const floor = new T.Group();
@@ -87,37 +87,10 @@ export function createScene(mount: HTMLDivElement) {
   renderer.domElement.addEventListener("webglcontextrestored",restore);
   const look = pilotLook(camera, renderer.domElement, invalidate);
   let engineAspect = 1;
-  let layoutChanged = true;
-  const tools = new ResizeObserver(() => { layoutChanged = dirty = true; });
-  let headingBar: Element | null = null;
-  let cameraBar: Element | null = null;
-  function frameOutside(angle: "side" | "exterior") {
-    // The engine view unmounts the heading. Bind after React restores it.
-    if (!headingBar?.isConnected || !cameraBar?.isConnected) {
-      tools.disconnect();
-      headingBar = mount.parentElement?.querySelector(".sim-heading") ?? null;
-      cameraBar = mount.parentElement?.querySelector(".sim-camera-row") ?? null;
-      if (!headingBar || !cameraBar) return;
-      tools.observe(headingBar);
-      tools.observe(cameraBar);
-    }
-    const stage = mount.getBoundingClientRect();
-    if (!stage.width || !stage.height) return;
-    const heading = headingBar.getBoundingClientRect();
-    const cameras = cameraBar.getBoundingClientRect();
-    fitHangar(camera, angle, stage.width, stage.height,
-      heading.height ? heading.bottom-stage.top : 0,
-      cameras.height ? cameras.top-stage.top : stage.height);
-    layoutChanged = false;
-  }
+  const framing = hangarTools(camera, mount, invalidate);
   const resetCamera = (next: View, state: Flight, mounted = false) => {
     view = next;
-    layoutChanged = dirty = true;
-    if (camera.view?.enabled) camera.clearViewOffset();
-    if (state.runway || (view !== "side" && view !== "exterior")) {
-      tools.disconnect();
-      headingBar = cameraBar = null;
-    }
+    framing.reset();
     orbit.enabled = view !== "cockpit";
     camera.fov = view === "cockpit" ? 72 : view === "chase" ? 54 : 32;
     camera.near = view === "cockpit" ? 0.025 : state.runway ? 0.22 : 0.055;
@@ -181,7 +154,7 @@ export function createScene(mount: HTMLDivElement) {
     camera.updateProjectionMatrix();
     look.resize();
     resolution.resize(w,h,window.devicePixelRatio,inCity);
-    layoutChanged = dirty = true;
+    framing.resize();
   };
   const observer = new ResizeObserver(resize);
   observer.observe(mount);
@@ -197,7 +170,7 @@ export function createScene(mount: HTMLDivElement) {
     }
     const still = paused && !covered;
     if (!resolution.frame(still ? undefined : now,covered)) return;
-    if (layoutChanged && !s.runway && (view==="exterior" || view==="side")) frameOutside(view);
+    if (!s.runway && (view==="exterior" || view==="side")) framing.update(view);
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
     // A manually paused aircraft only needs a new frame when the pilot
@@ -258,7 +231,7 @@ export function createScene(mount: HTMLDivElement) {
 
   function dispose() {
     entry.dispose();
-    tools.disconnect();
+    framing.dispose();
     observer.disconnect();
     renderer.domElement.removeEventListener("webglcontextrestored",restore);
     field?.dispose();

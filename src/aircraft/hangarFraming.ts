@@ -1,6 +1,7 @@
 import type { PerspectiveCamera } from "three";
 
 type Outside = "exterior" | "side";
+type HangarView = Outside | "jet";
 const frame = {
   exterior: {width:9.7, height:5.8, clearance:1.5},
   side: {width:10.8, height:5.9, clearance:1},
@@ -14,14 +15,22 @@ export function hangarDistance(view: Outside, aspect: number) {
 }
 
 /** Fit the default model between the tools without moving the orbit or
- * cancelling a pinch. The bounds include the tail light and wheel contact
- * points in the two 32° projections. Portrait fits are limited by the span. */
-export function fitHangar(camera: PerspectiveCamera, view: Outside,
+ * cancelling a pinch. Use the reset projection, independent of manual zoom. */
+export function fitHangar(camera: PerspectiveCamera, view: HangarView,
     width: number, height: number, top: number, bottom: number) {
-  const size = frame[view];
-  const span = Math.min(height,width*size.height/size.width);
-  const above = span * (view==="side" ? .24 : .275-.04*Math.min(width/height,1.67));
-  const below = span * (view==="side" ? .245 : .26);
+  let above: number, below: number;
+  if (view==="jet") {
+    // Fin and nose tire at the 40° reset pose. In tall portraits the jet
+    // moves farther away, reducing the perspective on its nose.
+    const span = Math.min(height,width/1.59);
+    above = span * (.33-.07*Math.min(1,width/height/(1.59*.64)));
+    below = span * .24;
+  } else {
+    const size = frame[view];
+    const span = Math.min(height,width*size.height/size.width);
+    above = span * (view==="side" ? .24 : .275-.04*Math.min(width/height,1.67));
+    below = span * (view==="side" ? .245 : .26);
+  }
   const gap = 5;
   const scale = Math.max(.25,Math.min(1,(bottom-top-2*gap)/(above+below)));
   const upper = top + gap + above*scale;
@@ -33,4 +42,42 @@ export function fitHangar(camera: PerspectiveCamera, view: Outside,
   }
   camera.setViewOffset(width*scale, height*scale,
     (scale-1)*width/2, (scale-1)*height/2-shift, width, height);
+}
+
+export function hangarTools(camera: PerspectiveCamera, mount: HTMLElement, invalidate: () => void) {
+  let changed = true;
+  function resize() {
+    changed = true;
+    invalidate();
+  }
+  const tools = new ResizeObserver(resize);
+  let headingBar: Element | null = null;
+  let cameraBar: Element | null = null;
+  function update(angle: HangarView) {
+    if (!changed) return;
+    // The engine view unmounts the heading. Bind after React restores it.
+    if (!headingBar?.isConnected || !cameraBar?.isConnected) {
+      tools.disconnect();
+      headingBar = mount.parentElement?.querySelector(".sim-heading") ?? null;
+      cameraBar = mount.parentElement?.querySelector(".sim-camera-row") ?? null;
+      if (!headingBar || !cameraBar) return;
+      tools.observe(headingBar);
+      tools.observe(cameraBar);
+    }
+    const stage = mount.getBoundingClientRect();
+    if (!stage.width || !stage.height) return;
+    const heading = headingBar.getBoundingClientRect();
+    const cameras = cameraBar.getBoundingClientRect();
+    fitHangar(camera, angle, stage.width, stage.height,
+      heading.height ? heading.bottom-stage.top : 0,
+      cameras.height ? cameras.top-stage.top : stage.height);
+    changed = false;
+  }
+  function reset() {
+    tools.disconnect();
+    headingBar = cameraBar = null;
+    if (camera.view?.enabled) camera.clearViewOffset();
+    resize();
+  }
+  return { resize, reset, update, dispose: () => tools.disconnect() };
 }

@@ -380,6 +380,12 @@ Added saved jet control spacing, a shared margin slider and automatic limits for
 
 The production build, 442 tests, 390 placement checks, road control checks and eight cockpit views with simultaneous yoke and rudder passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Frame the parked jet between hangar controls
+
+Both hangars now share measurement and camera adjustment code. The parked jet stays clear of the action and camera rows and manual zoom survives rotation. The production build, 443 tests, 179 layout checks and eight rendered jet hangar views passed.
+
+Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Finish the measured hangar and pause work in progress. Make the full screen available to both aircraft while flying and group their navigation. Publication of the development branch still requires GitHub write access.
+Finish idle redraw checks for paused aircraft and the new default flight view. Preserve the full instrument panel on request. Publication of the development branch still requires GitHub write access.

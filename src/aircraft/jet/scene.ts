@@ -13,6 +13,7 @@ import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
 import {views,type View,type Seat} from "./views";
+import {hangarTools} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement){
   const renderer=new T.WebGLRenderer({antialias:true});
@@ -31,6 +32,7 @@ export function jetScene(host:HTMLElement){
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement);
+  const framing=hangarTools(camera,host,resolution.invalidate);
   const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight();
   key.castShadow=true;
@@ -66,11 +68,13 @@ export function jetScene(host:HTMLElement){
     camera.updateProjectionMatrix();
     bay.scale.setScalar(Math.max(1.12,1.2/camera.aspect));
     lens.fit();
+    framing.resize();
   }
   const observer=new ResizeObserver(resize);
   observer.observe(host);
   resize();
   function set(s:Jet,next:View,seat:Seat,opts:Inspection){
+    framing.reset();
     view=next;
     flying=s.start!=="hangar";
     if(field){
@@ -109,6 +113,7 @@ export function jetScene(host:HTMLElement){
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean){
     if(!resolution.frame(now,covered))return;
+    if(!flying && view==="Exterior")framing.update("jet");
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
     lens.update(s,craft.plane);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
@@ -138,6 +143,7 @@ export function jetScene(host:HTMLElement){
     renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
     entry.dispose();
     observer.disconnect();
+    framing.dispose();
     field?.dispose();car?.dispose();lens.dispose();
     const materials=new Set<T.Material>(),textures=new Set<T.Texture>();
     scene.traverse(o=>{

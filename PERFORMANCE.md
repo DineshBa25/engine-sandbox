@@ -451,3 +451,9 @@ Built JS was 2,871,194 B (+291), CSS 150,136 B (+183) and individual gzip level 
 With a requested 64 px inset, the full panel allowed 38 px per side at 568 × 320 in the large cockpit layout. At 400 × 320 it retained the original edge positions to protect the camera buttons. The 390 geometry checks reported a minimum 6 px clearance next to a camera selector. These bounds check control access only. The 400 × 320 screenshot also exposed the limited visible runway in this layout.
 
 Built JS was 2,872,436 B (+1,242), CSS 150,136 B (unchanged) and individual gzip level 6 totals 1,097,333 B (+426).
+
+## Frame the parked jet between hangar controls · 2026-12-25
+
+The jet missed the 4 px minimum clearance in 15 of 65 tested layouts. The 400 × 320 view placed the fin 9 px into the actions and nose tire 5 px under the camera bar. The new framing leaves 5 px on both sides of that 55 px opening. All 65 jet and 114 Skyhawk layouts passed. Neither aircraft needed a toolbar measurement during 30 unchanged frames. These figures describe the parked aircraft only.
+
+Built JS was 2,872,769 B (+333), CSS 150,136 B (unchanged) and individual gzip level 6 totals 1,097,502 B (+169).
