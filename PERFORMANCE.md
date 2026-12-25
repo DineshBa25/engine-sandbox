@@ -796,3 +796,11 @@ At the preset side heading of 78.5°, an integer-degree sweep from the captain�
 At eight screen sizes in emulated Chromium, the left and right WebGL direction vectors stayed 1.949 units apart. Returning to Forward restored the original vector within 0.01. At 400 × 320 the compact controls still left 73.5% of the canvas free. Captures at 844 × 390 show the runway and both sides at 1,575 ft.
 
 The production build measured 2,901,002 B of JS (+53), 171,814 B of CSS (unchanged) and 1,111,863 B across individually gzipped JS and CSS files at level 6 (+47).
+
+## Use the ignition with a pedal down · 2026-12-25
+
+On the previous build the second contact on Start left the engine off with the brake held. A second contact on Stop left the engine running at 75% requested throttle. With the revised controls, the ignition toggled while retaining full brake pressure in all eight Road view sizes and on the expanded panel. The accelerator read zero after stopping and stayed at zero when the old contact moved. A fresh touch requested power normally.
+
+Emulated Chromium checked manual and automatic layouts over 37 cases each, including cutouts and home indicators. Minimum visible scene area was 65% with the manual and 66.8% with the automatic. Keyboard, mouse, pedals, clutch, shifter, indicators and camera checks also passed.
+
+The production build measured 2,900,962 B of JS (+13), 171,814 B of CSS (unchanged) and 1,111,862 B across individually gzipped JS and CSS files at level 6 (−1).

@@ -626,6 +626,12 @@ From the 738 captain’s seat, the side presets now show the horizon and nearby 
 
 The production build and 483 tests passed. Chromium captured 20 views, including both sides at eight sizes and a city flyover. Checks covered the forward lens, drag, pinch, reset, reversing, braking, routes, settings, a Skyhawk climb to 39 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Use the ignition with a pedal down
+
+Drivers can start or stop the engine with a second finger while holding a pedal. Brake pressure held at 100% through both actions. Switching off cleared the accelerator and moving the original finger did not restart the engine.
+
+The production build and 483 tests passed. Chromium captured 16 views and tested 74 manual and automatic layouts. Playback included reversing, braking, routes, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Verify that a driver can start and stop the engine with another finger holding a pedal. Include the expanded instrument strip and check whether stale accelerator gestures restart the engine.
+Test automatic creep on the Ridge Highway slope. Check that gravity can overcome idle thrust in Drive and Reverse, that braking holds the car and that power moves it uphill again.

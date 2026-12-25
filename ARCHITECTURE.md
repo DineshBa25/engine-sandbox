@@ -565,3 +565,9 @@ The jet session checks whether flight has ended before advancing. Physics and ob
 The two 738 shell textures share the same cockpit window outlines in fuselage coordinates. The lower edges of the side openings follow the interior sill. The windshield, seat, pillars and camera projection are unchanged. `pilotEye` in `shape.ts` supplies the position for both the cockpit camera and the geometry tests.
 
 The window tests cast rays against the actual fuselage mesh and use the hit texture coordinates to check the window outlines. `check-jet-windows.py` checks transparency in both rendered livery masks, preserves opaque samples on the pillar and lower wall, verifies the camera orientation after glances and captures the view from the ground and above Port Alder.
+
+## Use the ignition with a pedal down
+
+The ignition in Road view and the expanded instrument strip uses `TouchButton`. Each control forwards a single tap to the existing engine switch. Ignition still clears a stale gas command through the shutdown event, leaving steering and brake pressure intact.
+
+`check-throttle-shutdown.py` now uses independent browser contacts to stop with the gas held and start and stop on the brake. After shutdown it moves the original accelerator contact and checks both the pedal display and the throttle target. The test also covers a new press at the same pressure, a held key and cancellation during startup.

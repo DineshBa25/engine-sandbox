@@ -41,12 +41,41 @@ def check(browser, args):
         return page.evaluate("""()=>[car.running,car.throttleTarget,
           +document.querySelector('.road-pedal.throttle').ariaValueNow]""")
 
-    def touch(action, level=None):
-        rect = gas.bounding_box()
-        points = [] if level is None else [{"id": 1, "x": rect["x"] + rect["width"]/2,
-                                            "y": rect["y"] + 12 + (rect["height"]-24)*(1-level/100)}]
-        cdp.send("Input.dispatchTouchEvent", {"type": "touch"+action, "touchPoints": points})
+    def send(action, *points):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touch"+action, "touchPoints": list(points)})
         page.evaluate("settle()")
+
+    def touch(action, level=None, pedal=gas):
+        if level is None:
+            send(action)
+            return
+        rect = pedal.bounding_box()
+        point = {"id": 1, "x": rect["x"] + rect["width"]/2,
+                 "y": rect["y"] + 12 + (rect["height"]-24)*(1-level/100)}
+        send(action, point)
+        return point
+
+    def ignition(label, held):
+        rect = button(label).bounding_box()
+        target = {"id": 2, "x": rect["x"]+rect["width"]/2, "y": rect["y"]+rect["height"]/2}
+        send("Start", held, target)
+        send("End", target)
+
+    def start_on_brake(photo=None):
+        brake = touch("Start", 100, page.locator(".road-pedal.brake"))
+        assert advance(steps=10) == off and page.evaluate("car.brake===100")
+        ignition("Start engine", brake)
+        started = advance(bool(photo), steps=4)
+        assert page.evaluate("car.brake===100")
+        if photo:
+            page.screenshot(path=photo)
+        if started[0]:
+            ignition("Stop engine", brake)
+            assert advance() == off and page.evaluate("car.brake===100")
+        touch("End")
+        advance(steps=10)
+        assert page.evaluate("car.brake===0")
+        return started
 
     tap("Select Neutral")
     tap("Driving controls")
@@ -55,6 +84,20 @@ def check(browser, args):
     advance()
     assert page.evaluate("car.transmission==='N'")
     off = [False, 0, 0]
+    if args.contact_baseline:
+        started = start_on_brake()
+        print("Brake held, tapped Start", started, flush=True)
+        assert started == off
+        held = touch("Start", 75)
+        assert advance() == [True, 75, 75]
+        ignition("Stop engine", held)
+        after = advance()
+        print("Gas held, tapped Stop", after, flush=True)
+        assert after == [True, 75, 75]
+        touch("End")
+        assert not errors, errors[:5]
+        page.close()
+        return
     for w, h in [(390, 844)] if args.baseline else SIZES:
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
@@ -74,10 +117,13 @@ def check(browser, args):
             assert cut == [False, 0, 50] and again == cut
         else:
             assert cut == off and again == held
-        touch("Start", 75)
+        held = touch("Start", 75)
         assert advance() == [True, 75, 75]
-        # Keep pointer capture active across a second input on the ignition.
-        button("Stop engine").evaluate("e=>e.click()")
+        if args.baseline:
+            button("Stop engine").evaluate("e=>e.click()")
+        else:
+            ignition("Stop engine", held)
+            assert advance() == off
         touch("Move", 25)
         moving = advance()
         touch("End")
@@ -86,7 +132,13 @@ def check(browser, args):
             assert moving == [True, 25, 25]
             break
         assert moving == off and advance() == off
+        photo = args.capture / f"brake-{w}x{h}.png" if args.capture else None
+        assert start_on_brake(photo) == [True, 0, 0], (w, h)
+        print("Ignition cycled with full brake", w, h, flush=True)
     if not args.baseline:
+        tap("Vehicle tools")
+        assert start_on_brake() == [True, 0, 0]
+        tap("Road view")
         # Repeat at exactly the same pressure without an intervening frame.
         touch("Start", 50)
         touch("End")
@@ -123,6 +175,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--contact-baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
     with sync_playwright() as pw:

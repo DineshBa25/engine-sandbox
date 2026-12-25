@@ -9,6 +9,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
 - [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
 - [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.
+- [x] Let drivers start and stop the engine without lifting a pedal. Check the compact ignition, expanded instrument strip and accelerator lockout after shutdown.
 - [x] Release latched gas and reject old accelerator movements after Stop engine. Keep steering and braking active and require a new command for power.
 - [x] Brake automatically while reading the road map or changing driving controls. Discard held commands and require new input after closing.
 - [x] Restore the full-size Port Alder chart in Drive. Verify category controls and destination selection after scrolling on short screens.

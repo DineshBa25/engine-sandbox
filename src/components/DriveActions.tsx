@@ -31,10 +31,10 @@ export function RoadHud({state,speed,driver,expand,camera}:{
     <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
       <Icon name="camera"/>
     </TouchButton>
-    <button type="button" className="road-ignition" aria-label={ignition} title={ignition}
+    <TouchButton className="road-ignition" aria-label={ignition} title={ignition}
       aria-pressed={state.running} onClick={()=>document.getElementById("engineStart")?.click()}>
       <Icon name="ignition"/>
-    </button>
+    </TouchButton>
   </div>;
 }
 

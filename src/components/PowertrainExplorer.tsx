@@ -1,3 +1,4 @@
+import { TouchButton } from "../controls/TouchButton";
 import { CityOpening } from "./CityOpening";
 import "./PowertrainExplorer.css";
 import { isPanelView, panelViews } from "./powertrain/integra/inspection";
@@ -310,10 +311,10 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
                 max={testDrive ? testDrives[model].redline : model === "integra" ? 6500 : 6100} unit="RPM" />
               <div className="engine-switch">
                 <span className="engine-state" data-on={readout.running}>Engine {readout.status ?? "Off"}</span>
-                <button className="ignition" type="button" aria-label={readout.running ? "Stop engine" : "Start engine"} aria-pressed={readout.running}
+                <TouchButton className="ignition" aria-label={readout.running ? "Stop engine" : "Start engine"} aria-pressed={readout.running}
                   onClick={() => document.getElementById("engineStart")?.click()}>
                   <Icon name="ignition"/><span>{readout.running ? "Stop" : "Start"}<span className="engine-word"> engine</span></span>
-                </button>
+                </TouchButton>
               </div>
               {!driving && <PowerSlider name="Throttle" value={Math.round(readout.throttleTarget ?? 0)} change={throttle}/>}
             </div>
