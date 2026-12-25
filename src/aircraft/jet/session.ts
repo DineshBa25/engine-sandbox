@@ -17,7 +17,7 @@ export function session(redraw:()=>void,controller:PilotController){
   const sim={
     state:jetFlight(),view:"Exterior" as View,seat:"10F" as Seat,opts:inspection(),
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,
-    editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,brakes:0},
+    editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };
   const resetView=()=>{
     display?.set(sim.state,sim.view,sim.seat,sim.opts);
@@ -44,6 +44,7 @@ export function session(redraw:()=>void,controller:PilotController){
   }
   function release(){
     held.clear();
+    sim.input.rudderHeld=false;
     sim.input.roll=sim.input.pitch=sim.input.yaw=sim.input.brakes=0;
   }
   function start(at:Start,v:View){
@@ -135,6 +136,7 @@ export function session(redraw:()=>void,controller:PilotController){
         c.pitch=sim.input.pitch || down("ArrowDown")-down("ArrowUp");
         c.roll=sim.input.roll || down("KeyD","ArrowRight")-down("KeyA","ArrowLeft");
         c.yaw=sim.input.yaw || down("KeyE")-down("KeyQ");
+        c.rudderHeld=sim.input.rudderHeld;
         c.throttle=down("KeyW")-down("KeyS") || pad?.lever || 0;
         c.brakes=held.has("KeyX") ? 1 : sim.input.brakes;
         c.fine=!!down("ShiftLeft","ShiftRight");

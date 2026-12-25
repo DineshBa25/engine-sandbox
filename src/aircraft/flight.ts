@@ -5,7 +5,12 @@ export const feet = 3.28084;
 export const degrees = 180 / Math.PI;
 export const strip = { start: 60, end: -1540, halfWidth: 16 };
 
-export const released = {stickX:0, stickY:0, yawInput:0, brakeInput:0};
+export const released = {stickX:0, stickY:0, yawInput:0, rudderHeld:false, brakeInput:0};
+
+/** On the ground a held, centered pedal explicitly requests straight wheels. */
+export function rudderCommand(yaw:number, held:boolean, roll:number, ground:boolean) {
+  return ground && !held && yaw === 0 ? roll : yaw;
+}
 export function newFlight() {
   return {
     runway: false, autoClimb: false, landingPractice:false, ignition: false, brake: true, throttle: 0, mixture: 100,
@@ -193,7 +198,7 @@ export function advance(s: Flight, controls: Set<Control>, dt: number, animation
   s.keyYaw=keyTravel(s.keyYaw,pedal*throwLimit,dt);
   const bank=deflection(s.keyRoll) || s.stickX;
   const manual=deflection(s.keyPitch) || s.stickY;
-  const yaw=deflection(s.keyYaw) || s.yawInput || (!s.height ? bank:0);
+  const yaw=rudderCommand(deflection(s.keyYaw) || s.yawInput, s.rudderHeld, bank, !s.height);
   if (manual || s.height >= 35 || !s.ignition || s.throttle < 70 || s.brake) s.autoClimb = false;
   const assist=s.ias<53 ? 0:!s.height ? .94:clamp((70-s.ias)/16,0,.86);
   s.aileron=follow(s.aileron,bank,11,dt);

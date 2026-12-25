@@ -243,3 +243,9 @@ On phones up to 760 CSS pixels wide the open engineering drawer has its own regi
 The vehicle workspace registers a panel brake on touch or at 760 CSS pixels and below. It retains the brake until the drawer closes, including across rotation. On small screens the drawer shares the studio panel layout. The camera and road remain visible while the panel replaces the normal driving buttons. With keyboard and mouse on a wide window the existing side panel remains available.
 
 Only a command from an engineering pedal can override the panel brake, and only when that is the sole brake hold. `createDriveControls` ignores normal keys, gamepad commands and touch gestures during inspection. Lifting both pedals restores the brake. A map, settings or focus interruption clears pressure and requires a new gesture. The throttle and brake still use the usual drivetrain response. `python scripts/check-drawer-drive.py --port 4173 --capture .cache/drive-drawer` exercises the mobile behavior. Add `--desktop` separately to check a mouse-only window or use `--baseline` on the previous build.
+
+## Independent rudder and yoke on the taxiway
+
+Both aircraft store a rudder contact flag alongside yaw. `rudderCommand` uses bank as steering on the ground only when there is no rudder contact or yaw command. The contact survives a drag through neutral and clears on release, cancellation or flight reset. Airborne roll and yaw remain independent.
+
+`FlightPedals` applies the optional Center rudder on touch preference through the existing centered axis. Absolute travel remains the default and the yoke setting stays independent. `python scripts/check-rudder.py --port 4173 --capture .cache/taxi-views` checks two simultaneous fingers, both ends of travel, return to neutral, partial deflection, cancellation and the saved setting across simulators.

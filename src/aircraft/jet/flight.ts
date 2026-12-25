@@ -1,4 +1,4 @@
-import {strip,knots} from "../flight";
+import {strip,knots,rudderCommand} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
 import {director,type Leg} from "./guidance";
 
@@ -7,8 +7,8 @@ export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
-export type Controls={roll:number;pitch:number;yaw:number;throttle:number;brakes:number;fine:boolean};
-export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,throttle:0,brakes:0,fine:false});
+export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;fine:boolean};
+export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,fine:false});
 
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
   const final=start==="final",air=start==="city" || final;
@@ -89,7 +89,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   if(reverse)s.throttle=0;
   else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*(c.fine ? .078:.312));
   const fine=c.fine ? .34:1;
-  s.rudder=follow(s.rudder,fine*(c.yaw || (ground ? c.roll:0)),.21,dt);
+  s.rudder=follow(s.rudder,fine*rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll*fine,.158,dt);
   s.elevator=follow(s.elevator,guidance?.pull??c.pitch*fine,.209,dt);
   s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes)*fine,.24,dt);

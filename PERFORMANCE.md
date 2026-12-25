@@ -369,3 +369,9 @@ Built JS measured 2,863,942 B (+1,235). CSS stayed at 148,067 B. Individual gzip
 Chromium accelerated the Integra to 6.67 m/s with the W key. Across the next 50 stepped 50 ms frames the open drawer previously let it accelerate to 18.34 m/s, with 100% throttle requested and 204,876 CSS square pixels of overlap at 390 × 844. With the panel brake it reached zero speed, zero requested throttle and 100% brake. The model and drawer cleared one another in all eight rendered touch sizes. The brake stopped a latched reverse from 3.83 m/s and applied again after releasing a panel pedal. The previous 14 studio cases still had zero overlap. These tests use software WebGL and emulated touch.
 
 Built JS measured 2,864,669 B (+727), CSS 148,586 B (+519) and individual gzip level 6 totals 1,094,064 B (+418).
+
+## Independent rudder and yoke on the taxiway · 2026-12-25
+
+With a starting speed of 4 m/s, 80% right bank input and a centered rudder held for two seconds at 90 Hz, the Skyhawk previously steered 12.93° and changed heading 53.94°. The jet steered 22.18° and changed heading 8.74°. Both now measure 0° for steering and heading while retaining more than 79% aileron. Both still respond to a slide or a release.
+
+The touch checks held the roll marker at 71–79% across the yoke and swept the rudder from −100% to +100% in eight sizes per aircraft. These are Chromium emulations. Built JS measured 2,865,471 B (+802). CSS stayed at 148,586 B. Individual gzip level 6 totals reached 1,094,290 B (+226).

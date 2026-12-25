@@ -308,6 +308,12 @@ On touch screens the mobile engineering drawer now keeps the live road visible a
 
 The build, 422 tests, eight rendered views, 14 studio layouts, pedal tests and desktop check passed. Playback included settings, reverse, braking, routes, camera changes, a Skyhawk climb to 37 ft at 75 kt and a guided jet landing at 174 ft/min with shutdown. There were no HTTP errors.
 
+## Independent rudder and yoke on the taxiway
+
+The Skyhawk and jet now honor a centered rudder under a finger even with the yoke banked. Both have an optional Center rudder on touch setting, a live direction and percentage readout and a shared preference. The ground steering assist returns on release.
+
+The production build, 425 tests and 16 rendered two-finger views passed. Playback covered driving, reverse, braking, cameras, settings, a Skyhawk climb to 37 ft at 75 kt, switching to the jet, a guided touchdown at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Keep the rudder in charge at neutral when taxiing with a banked yoke and offer first-touch rudder centering in both aircraft. Publication of the development branch still requires GitHub write access.
+Check whether compact normals and paint data can reduce resident city memory. Compare geometry, lighting, construction cost, rendered frames and repeated visits. Publication of the development branch still requires GitHub write access.

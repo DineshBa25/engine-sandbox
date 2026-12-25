@@ -1,6 +1,7 @@
 # Known issues and outstanding checks
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
+- With Center rudder on touch enabled, touching anywhere on the rudder starts at neutral. Lift to restore yoke steering on the ground. Thumb travel shrinks at the screen edges. Verify simultaneous bank and steering on physical phones.
 - With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
 - Distance from edges is a requested extra margin. At 400 × 320 the shifter and pedals use all available width. At 320 px portrait the tested layout allowed 12 extra pixels on each side. Check grip and system gestures on physical handsets.
 - One-thumb driving always centers on contact. After using a pedal, lift the stick and touch again to accelerate with it. A finger still touching the gas pedal can continue to set power while the stick steers. Released pedal holds clear on a new stick drag. Check the vertical dead zone, simultaneous brake reach and thumb clearance with real hands, especially on the shortest screens.

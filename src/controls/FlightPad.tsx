@@ -59,6 +59,13 @@ export function FlightSetup({controls, children, manual=true}:{
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>
       <label className="touch-center">
+        <span>Center rudder on touch
+          <small>Start each drag at neutral. On the ground, lift your finger to steer with the yoke again.</small>
+        </span>
+        <input type="checkbox" aria-label="Center rudder on touch" checked={options.centerRudder}
+          onChange={e=>change({...options,centerRudder:e.target.checked})}/>
+      </label>
+      <label className="touch-center">
         <span>Keep flight controls visible
           <small>While piloting, Hide UI keeps the yoke, pedals and instruments on screen. Tap Show tools to bring back the menus.</small>
         </span>
@@ -121,19 +128,23 @@ export function FlightStick({roll,pitch,options,change,tilt,controller}:{
   </div>;
 }
 
-export function FlightPedals({yaw,brake,setYaw,setBrake,takeover,vibrate}:{
-  takeover:()=>void; vibrate:boolean;
-  yaw:number; brake:number; setYaw:(n:number)=>void; setBrake:(n:number)=>void;
+export function FlightPedals({yaw,brake,setYaw,setBrake,takeover,options,held}:{
+  takeover:()=>void; options:FlightOptions; held:boolean;
+  yaw:number; brake:number; setYaw:(n:number,contact:boolean)=>void; setBrake:(n:number)=>void;
 }) {
+  const contact = useRef(false);
+  const value = Math.round(yaw*100);
+  const pressure = value ? (value < 0 ? "L " : "R ") + Math.abs(value) + "%" : "Neutral";
   return <div className="flight-pedals">
-    <AxisSlider vibrate={vibrate} takeover={takeover} className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
+    <AxisSlider vibrate={options.vibrate} takeover={takeover} className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
       horizontal unsigned change={n=>setBrake(n/100)}>
       <span>{brake ? Math.round(brake*100)+"%" : "Brake ›"}</span>
       <i style={{width:brake*100+"%"}}/>
     </AxisSlider>
-    <AxisSlider vibrate={vibrate} takeover={takeover} className="rudder-pedal" label="Rudder" value={Math.round(yaw*100)}
-      horizontal shape={n=>response(n,.06,1.2)} change={n=>setYaw(n/100)}>
-      <span>‹ Rudder ›</span><i style={{left:50 + yaw*44+"%"}}/>
+    <AxisSlider vibrate={options.vibrate} takeover={takeover} className="rudder-pedal" label="Rudder" value={value}
+      horizontal centerOnTouch={options.centerRudder} contact={active=>{contact.current=active;}}
+      shape={n=>response(n,.06,1.2)} change={n=>setYaw(n/100,contact.current)}>
+      <span>{held ? pressure : "‹ Rudder ›"}</span><i style={{left:50 + yaw*44+"%"}}/>
     </AxisSlider>
   </div>;
 }
