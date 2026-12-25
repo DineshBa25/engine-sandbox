@@ -679,3 +679,7 @@ The browser checks measure the entire chart against the open panel, check button
 `MapChart` owns the zoom state while the chart is mounted. It receives the current position from the vehicle, the walking session or the Skyhawk. The overview uses the previous city and highlands bounds. The closer view centers on (−z, x) and retains the proportions of the overview to keep the chart and the controls below it in place. The vehicle symbols scale down inside their heading transforms to avoid hiding nearby roads. The active vehicle is drawn above transit so a train or bus cannot cover it. A district label replaces overview names, including nested highlands labels, when zoomed in. The numbered stops remain visible.
 
 Closing the map or switching to a destination category unmounts the chart. The map still owns braking, pausing, the destination list and travel mode. The zoom button is available only when the current position is inside the chart's drawn extent.
+
+## Reuse planted and shoreline geometry during city construction
+
+Three’s polyhedron subclasses rebuild their faces in the constructor before copying the source attributes on clone. The lake banks keep two plain geometry templates with just the positions and normals the paint builder uses. Each crag and crown gets a mutable copy for its own scale and rotation. The builder snapshots geometry at placement, so the cattails, lily centers, flower shapes and stones around the campsite can reuse unmodified geometry directly. These templates are local to their builders and are never attached to the scene.

@@ -42,6 +42,12 @@ def capture(browser, args):
     page.evaluate("document.fonts.ready")
     page.evaluate("stepFrame()")
     page.wait_for_load_state("networkidle")
+    if args.glasshouse:
+        page.get_by_role("button", name="Open city map", exact=True).tap()
+        page.get_by_role("button", name="Fast travel", exact=True).tap()
+        page.locator("button.map-stop", has_text="Glasshouse").first.tap()
+        page.evaluate("settle()")
+        assert not page.locator(".city-map.expanded,.route-cue").count()
     for w, h in SIZES:
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
@@ -56,6 +62,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path, default=Path(".cache/shading-views"))
+    cli.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
     args = cli.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),

@@ -2,9 +2,33 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import {model} from "../src/city/harbor/model";
+import {flowers} from "../src/city/highlands/interiors/decor";
 import {roomView} from "../src/city/highlands/interiors/visibility";
 import {kit} from "../src/city/parking/kit";
 import {garages} from "../src/city/parking/sites";
+
+test("a bouquet reuses two unmodified flower shapes across all nineteen placements",()=>{
+  const pieces=model();
+  const add=pieces.add;
+  const blooms:T.BufferGeometry[]=[], centers:T.BufferGeometry[]=[];
+  pieces.add=(shape,...args)=>{
+    if(shape instanceof T.DodecahedronGeometry) blooms.push(shape);
+    if(shape instanceof T.IcosahedronGeometry) centers.push(shape);
+    add(shape,...args);
+  };
+  const r=.2;
+  flowers(pieces,3,6,-1,r);
+  for(const [items,reference] of [
+    [blooms,new T.DodecahedronGeometry(r*.372)],
+    [centers,new T.IcosahedronGeometry(r*.21)],
+  ] as const) {
+    assert.equal(items.length,19);
+    assert.equal(new Set(items).size,1);
+    for(const key of ["position","normal"]) {
+      assert.deepEqual(items[0].attributes[key].array,reference.attributes[key].array);
+    }
+  }
+});
 
 test("painted parts reuse vertices and preserve every rotated, flat and repainted triangle",()=>{
   const parts=model(), original=new T.BoxGeometry(2,3,4);

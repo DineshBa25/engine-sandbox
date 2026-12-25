@@ -36,13 +36,15 @@ export function planter(b:Builder,x:number,z:number,r:number,y:number) {
 export function flowers(b:Builder,x:number,y:number,z:number,r=.148,c="#a75839") {
   turn(b,c,[x,y,z],[[.66*r,0],[r,.54*r],[r,1.28*r],[.59*r,1.96*r],[.62*r,2.26*r],[0,2.26*r]]);
   ring(b,"#dba75c",[x,y+2.18*r,z],.618*r,.038*r);
+  // The paint builder takes a snapshot of each placement.
+  const petals=new T.DodecahedronGeometry(r*.372), center=new T.IcosahedronGeometry(.21*r);
   for(let j=0;j<19;j++) {
     const a=j*2.4,t=(j+1)/19,d=r*(1-t)*2.1;
     const p:V=[x+Math.cos(a)*d,y+r*(3.37+1.44*t+.35*Math.cos(j)),z+Math.sin(a)*d];
     b.span("#3c6349",[x,y+2.16*r,z],p,.042*r);
     leaf(b,[x,y+2.3*r,z],a,r*1.55,r*(.53+.54*t),.34*r,j%2 ? "#305b3b":"#738841");
-    b.add(new T.DodecahedronGeometry(r*.372),["#fcdec2","#f7ae79","#fff7e4","#d66860"][j%4],p);
-    b.add(new T.IcosahedronGeometry(.21*r),"#dd9c3e",[p[0],p[1]+.241*r,p[2]]);
+    b.add(petals,["#fcdec2","#f7ae79","#fff7e4","#d66860"][j%4],p);
+    b.add(center,"#dd9c3e",[p[0],p[1]+.241*r,p[2]]);
   }
 }
 export function volumes(b:Builder,x:number,y:number,z:number) {

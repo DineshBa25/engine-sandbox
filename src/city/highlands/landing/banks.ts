@@ -17,7 +17,13 @@ type V=[number,number,number];
 // west shore moves by more than ten metres in front of the house alone.
 export function banks(h:House) {
   const rand=seeded(49302),pick=(colors:string[])=>colors[Math.floor(rand()*colors.length)];
-  const b=model(),near=model(),rocks=new T.DodecahedronGeometry(1),crown=new T.IcosahedronGeometry(1);
+  const b=model(),near=model();
+  // Cloning a Three polyhedron runs its constructor before copying the
+  // attributes. Keep plain templates for the many transformed shoreline parts.
+  const rocks=new T.BufferGeometry().copy(new T.DodecahedronGeometry(1)).deleteAttribute("uv");
+  const crown=new T.BufferGeometry().copy(new T.IcosahedronGeometry(1)).deleteAttribute("uv");
+  const cattail=new T.CylinderGeometry(.038,.043,.286,6);
+  const pollen=crown.clone().scale(.043,.075,.043);
   const base=h.root.position.y,water=9-base;
   const ground=(x:number,z:number)=>groundAt(x+lodge.x,z+lodge.z)-base;
   const tread=(x:number,z:number)=>Math.abs(z-stair.z)<(x>94 ? 7.8:5.1);
@@ -87,7 +93,7 @@ export function banks(h:House) {
       if(k%4===0) {
         const top:V=[u+.12,water+l+.054,a];
         near.span("#a39a4d",p,top,.016);
-        near.add(new T.CylinderGeometry(.038,.043,.286,6),"#81472c",top);
+        near.add(cattail,"#81472c",top);
       }
     }
     if(rand()<.67)continue;
@@ -98,7 +104,7 @@ export function banks(h:House) {
       near.add(new T.CircleGeometry(r,10,rand()*6,5.76).rotateX(-Math.PI/2),pick(moss),[u,y,a]);
       if(k%6===0) {
         for(let j=0;j<9;j++)leaf(near,[u,y,a],j*2.4,.48*r,r*(.29+.05*j),r*.166,j%2 ? "#f5ddcb":"#eca599");
-        near.add(crown.clone().scale(.043,.075,.043),"#edaf55",[u,y+.049,a]);
+        near.add(pollen,"#edaf55",[u,y+.049,a]);
       }
     }
   }

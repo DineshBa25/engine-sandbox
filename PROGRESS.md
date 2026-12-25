@@ -740,6 +740,12 @@ A magnifier on the city map centers the view on the player. Use it in the car, o
 
 The production build and 498 tests passed. Chromium captured 20 emulated views across eight sizes and checked zoom, category changes and reopening. Playback covered reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Reuse planted and shoreline geometry during city construction
+
+The scenery builder reuses the same flower, shoreline and campsite shapes before applying local transforms. All expanded city triangle positions, normals and colors matched the previous build.
+
+The production build and 499 tests passed. Chromium covered eight emulated views after fast travel to the Glasshouse, driving, reversing, braking, directions, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Review first visits to Port Alder for avoidable memory use and work that blocks the first drive or flight.
+Recheck the short mobile controls in motion, including opening a menu while braking and changing views during a takeoff.

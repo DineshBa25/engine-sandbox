@@ -196,7 +196,8 @@ export function* buildWilderness(city:City) {
     } else {
       kit.add(new T.ConeGeometry(2,2.13,5),"#d98339",[x+1.5,h+.89,z-4]);
       kit.faces(ink,[[x-.47,h-.09,z-5],[x+1.43,h+1.91,z-4],[x-.47,h-.09,z-3]]);
-      for(let i=0;i<13;i++) kit.add(new T.DodecahedronGeometry(.26),"#65716d",[x-2+.8*Math.sin(i*.483),h+.17,z-3+.8*Math.cos(i*.483)]);
+      const campStone=new T.DodecahedronGeometry(.26);
+      for(let i=0;i<13;i++) kit.add(campStone,"#65716d",[x-2+.8*Math.sin(i*.483),h+.17,z-3+.8*Math.cos(i*.483)]);
       city.solids.add(x+1.5,z-4,3.6,3.6,h+2);
     }
     site.add(new T.Mesh(kit.finish(),leaf));

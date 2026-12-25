@@ -920,3 +920,11 @@ The production build measured 2,904,770 B of JS (unchanged), 175,787 B of CSS (+
 The city chart scaled by 3× on the road, on foot and in the Skyhawk. The highlands chart scaled by 6× on Ridge Highway. In 20 emulated views the distance between the player and chart center rounded to 0.000 CSS px. The zoom button retained at least 44 × 44 px, the chart kept its original bounds, and the active marker remained on top. The first highlands image showed a clipped Glasshouse label. The repeated tests confirmed that the closer view retains the numbered stops and hides all overview names, including the highlands.
 
 The production build measured 2,905,792 B of JS (+1,022), 176,479 B of CSS (+692) and 1,114,672 B across individually gzipped JS and CSS files at level 6 (+564).
+
+## Reuse planted and shoreline geometry during city construction · 2026-12-25
+
+A Node CPU profile of the seeded city fixture showed repeated polyhedron construction in the lake banks and lobby flowers. An isolated comparison used the same Three library in one process, three warmup pairs and nine alternating measured pairs. Median process CPU for the lake banks fell from 441.171 to 329.179 ms (25.4%). For 20 bouquets at different sizes the medians were 64.863 and 18.105 ms (72.1%). Individual measurements varied substantially on the shared host. The changes affect construction, and these isolated results do not predict the time to a playable frame.
+
+The initial and revised builders produced identical buffers for the sampled lake shore and bouquets. With seed 421, both full city fixtures had 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles and 211,245,398 B of unique buffers. The digest of expanded positions, normals and colors matched. All 3,138,960 RGB pixels matched across eight emulated view sizes after fast travel to the Glasshouse.
+
+The production build measured 2,905,898 B of JS (+106), 176,479 B of CSS (unchanged) and 1,114,740 B across individually gzipped JS and CSS files at level 6 (+68).
