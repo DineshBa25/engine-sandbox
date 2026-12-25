@@ -385,6 +385,12 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
   main[data-large=true] .flight .sim-slider input {height:35px;border-block-width:15px;}
 }
 
+.flight-hud .hud-power>.jet-start { align-content:center; line-height:1.15; gap:1px; }
+.jet-start b {
+  color:#ace5ff; font:650 clamp(10px,2.6vw,12px)/1.1 var(--mono);
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+
 /* Use the gear row on touchdown. Retain the full width of the thrust lever. */
 .jet-rollout { display:grid; grid-template-columns:1.35fr 1fr; gap:4px; }
 .jet-rollout.stopped { grid-template-columns:1fr 1.2fr; }

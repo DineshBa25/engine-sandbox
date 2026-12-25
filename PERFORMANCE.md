@@ -830,3 +830,9 @@ The production build measured 2,900,852 B of JS (−78), 171,814 B of CSS (uncha
 In Chromium at 400 × 320, the share of usable screen area free of road controls increased from 67.7% to 77.5%. At 320 × 480 it went from 68.0% to 78.2%. The manual layout with larger controls, pedals on the left and simulated safe areas improved from 73.1% to 78.6% at 844 × 390 and from 77.5% to 82.1% at 390 × 844. The sample grid used a 4 CSS pixel step inside the safe area. All eight layouts kept the center clear, steering engaged and braking at 100% until release.
 
 The production build measured 2,901,581 B of JS (+729), 172,135 B of CSS (+321) and 1,112,172 B across individually gzipped JS and CSS files at level 6 (+282).
+
+## Read both jet engines during startup · 2026-12-25
+
+With both 738 engine switches off at entry, emulated Chromium at 400 × 320 showed N2 5/5% after four simulated 100 ms advances and N1 3/3% after a further 28 advances. The wheel brake remained at 100%. All eight compact layouts kept the indication inside the existing card and left the central horizon clear. Release park returned by the end of the 16 second idle check at 1366 × 768. The two Full panel sizes retained the existing starting prompt.
+
+The production build measured 2,901,967 B of JS (+386), 172,343 B of CSS (+208) and 1,112,398 B across individually gzipped JS and CSS files at level 6 (+226).

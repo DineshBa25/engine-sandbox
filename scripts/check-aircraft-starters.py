@@ -34,6 +34,19 @@ def check(browser, args, mode):
     def advance(n=3, photo=False):
         page.evaluate("v=>advanceGraphics(v)", [n, 100, photo])
 
+    def speeds():
+        label = page.locator(".jet-start")
+        text = label.locator("b").text_content()
+        shaft, values = text.split()
+        left, right = map(int, values.rstrip("%").split("/"))
+        assert shaft in ("N1", "N2") and min(left, right) >= 0 and max(left, right) <= 100
+        assert label.evaluate("""e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1 &&
+            parseFloat(getComputedStyle(e).opacity)===1""")
+        kind = "core" if shaft == "N2" else "fan"
+        assert f"Left {kind} {left}%, right {kind} {right}%" in label.get_attribute("aria-label")
+        print("Starting", shaft, left, right, flush=True)
+        return shaft, left, right
+
     def jet_off():
         tap("Stop left engine")
         tap("Stop right engine")
@@ -83,7 +96,18 @@ def check(browser, args, mode):
                 assert not view["errors"] and not view["horizon"], view
             if jet:
                 if compact:
-                    assert button("Starting").is_disabled()
+                    phase, left, right = speeds()
+                    if (w, h) == (400, 320):
+                        assert phase == "N2" and 0 < left == right < 20
+                        advance(28, bool(args.capture))
+                        phase, left, right = speeds()
+                        assert phase == "N1" and 0 < left == right < 19
+                        if args.capture:
+                            page.screenshot(path=args.capture / f"jet-fans-{w}x{h}.png")
+                    if (w, h) == (1366, 768):
+                        advance(160)
+                        assert button("Release park").is_visible() and not page.locator(".jet-start").count()
+                    assert int(pedal.get_attribute("aria-valuenow")) == pressure
                 else:
                     assert "Starting" in page.locator(".flight .status").inner_text()
             else:

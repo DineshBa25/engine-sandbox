@@ -39,9 +39,11 @@ test("a parked twin start spins the cores before light-off and holds the jet unt
   startParkedEngines(s);
   advanceJet(s,c,1);
   assert.equal(enginePrompt(s)?.text,"Starting");
+  assert.equal(enginePrompt(s)?.spool,"n2");
   assert.ok(s.engines.every(e=>e.n2>0 && e.n1===0 && !e.lit && e.flow===0));
   advanceJet(s,c,2);
   assert.ok(s.engines.every(e=>e.lit && e.n1>0 && e.n1<19 && e.flow>0));
+  assert.equal(enginePrompt(s)?.spool,"n1");
   assert.equal(enginePrompt(s)?.text,"Starting");
   advanceJet(s,c,14);
   assert.ok(s.engines.every(e=>e.n1>20 && e.n1<=21));
@@ -58,6 +60,23 @@ test("a parked twin start spins the cores before light-off and holds the jet unt
   s.gearDown=false;
   advanceJet(s,c,9);
   assert.ok(s.height>33 && s.gear===0 && !s.failed);
+});
+
+test("startup tracks the lagging core and fan when only one engine starts cold",()=>{
+  for(const cold of [0,1]){
+    const hangar=jetFlight();
+    hangar.engines[cold].enabled=false;
+    const s=jetFlight("runway",hangar);
+    startParkedEngines(s);
+    advanceJet(s,sticks(),1);
+    assert.equal(enginePrompt(s)?.spool,"n2");
+    assert.ok(s.engines[cold].n2<s.engines[1-cold].n2);
+    advanceJet(s,sticks(),3);
+    assert.equal(enginePrompt(s)?.spool,"n1");
+    assert.ok(s.engines[cold].n1<s.engines[1-cold].n1);
+    advanceJet(s,sticks(),14);
+    assert.equal(enginePrompt(s),undefined);
+  }
 });
 
 test("the parked shortcut waits for idle, forward thrust, fuel and the parking brake",()=>{

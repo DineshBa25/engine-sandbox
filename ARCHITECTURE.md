@@ -595,3 +595,9 @@ The road controls dialog, map toggle, Vehicle tools and the return to the compac
 `roadSettings` saves the driving preference separately from flight. During a city drive, the optional layout keeps the existing `RoadControls`, `Shifter` and instrument strip mounted. The surrounding tools lose visibility and pointer access while preserving the space that determines the position of the controls. Opening the tools again keeps the current steering and pedal contacts. The default clean view, walking and the engineering studio retain their existing behavior.
 
 `check-road-focus.py` checks the default behavior, persisted choice and reset. It compares the sampled canvas area outside the visible controls before and after the change. It also checks the actual wheel node and service brake through both transitions.
+
+## Read both jet engines during startup
+
+`enginePrompt` reads the two jet engine states and identifies the shaft to show while starting. The compact controls render the two speeds inside the space normally used for a ground action. While starting, the readout is a labelled group with the left and right values and no button action. Full panel continues to use the shared prompt and its own gauges.
+
+The jet test holds one engine below each threshold in turn. `check-aircraft-starters.py` follows a cold start into fan acceleration and checks the speed text, accessible description, fit and eventual return of the park control.

@@ -656,6 +656,12 @@ Keep driving controls visible is a saved option in Driving controls. Hide UI the
 
 The production build and 485 tests passed. Chromium checked both transmissions, simulated cutouts, route guidance and hiding the flight tools. Playback covered reversing, braking, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Read both jet engines during startup
+
+Pilots can follow a cold start from core rotation through fan acceleration in the compact flight view. Starting shows both N2 values first, then both N1 values. The same space returns to Release park at idle.
+
+The production build and 486 tests passed. Chromium captured 11 views and checked cold starts, braking and jet departure. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Give pilots feedback during a cold jet start. Check both engine speeds, the switch between starter and fan readings, and the space used at 320 px.
+Check the touch area of the compact power control with Larger flight controls enabled. Verify starting a drag above the track while holding the yoke and rudder and switching cameras.

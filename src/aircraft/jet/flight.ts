@@ -49,7 +49,8 @@ export function enginePrompt(s:Jet) {
     if(s.throttle>0)return {text:"Idle thrust"};
     return {text:left.enabled ? "Start right":right.enabled ? "Start left":"Start engines",start:true};
   }
-  if(!left.lit || !right.lit || left.n1<19 || right.n1<19)return {text:"Starting"};
+  if(!left.lit || !right.lit)return {text:"Starting", spool:"n2" as const};
+  if(left.n1<19 || right.n1<19)return {text:"Starting", spool:"n1" as const};
 }
 
 export function startParkedEngines(s:Jet) {

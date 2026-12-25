@@ -32,6 +32,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
 - [x] Put 738 engine gauges behind a single button on short phones while retaining both switches and the thrust lever. Test the full readings down to 320 × 320.
 - [x] Start both aircraft with a second contact while holding the wheel brake. Check the compact controls, Full panel, Skyhawk shutdown and 738 start conditions.
+- [x] Show both 738 core speeds during starter rotation and both fan speeds after light-off. Keep the view clear and return to Release park at idle.
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 - [x] Preserve the selected vehicle paint when switching to flight and back.
 - [x] Stop the vehicle while the engineering drawer covers the driving controls. Keep the road in view and allow deliberate pedal input. Verify closure, steering recovery and reverse.

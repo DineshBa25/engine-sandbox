@@ -206,9 +206,16 @@ function GroundControls({sim}:Props) {
       {park}
     </div>;
     const prompt=enginePrompt(s);
-    return prompt && s.brake
-      ? <TouchButton disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton>
-      : park;
+    if(!prompt || !s.brake)return park;
+    if(prompt.start)return <TouchButton onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton>;
+    if(!prompt.spool)return <span>{prompt.text}</span>;
+    const shaft=prompt.spool;
+    const [left,right]=s.engines.map(engine=>Math.round(engine[shaft]));
+    const label=shaft==="n2" ? "core" : "fan";
+    return <span className="jet-start" role="group"
+      aria-label={`Starting engines. Left ${label} ${left}%, right ${label} ${right}%`}>
+      {prompt.text}<b>{shaft.toUpperCase()} {left}/{right}%</b>
+    </span>;
   }
   if (deployed || (s.landingTime>=0 && s.throttle<.75)) {
     return <div className="jet-rollout">
