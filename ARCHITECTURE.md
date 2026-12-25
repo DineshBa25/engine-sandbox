@@ -553,3 +553,9 @@ The compact instrument button, shared flap and trim steps, flight menu, Full pan
 `useTouchButton` shares the same contact handling between `TouchButton` and the expanded panel’s camera trigger. The trigger retains its DOM reference so Escape and selecting a view can restore keyboard focus. The common camera bar, cabin seats and pilot glance buttons now accept taps during another gesture. Regripping the yoke or rudder no longer closes an open camera picker.
 
 `check-camera-taps.py` holds the yoke and rudder with two contacts while a third selects views. It reads the WebGL view matrix to verify left and forward glances. The test also checks the 738 seat selection, return to Nose and the return of both axes to center after release.
+
+## Keep failed jet approaches ready to retry
+
+The jet session checks whether flight has ended before advancing. Physics and obstacle detection can both end the flight during a frame. That frame finishes, releases flight inputs and quiets audio. Later frames share the paused scene’s invalidation checks. Adjusting the view, changing the rendering settings or choosing a new route can request a new draw. Pause and flight inputs cannot cover the failure reason or replace Try again.
+
+`check-jet-retry.py` takes control on short final, retracts the gear and reaches a failed landing. It measures waiting frames before testing Space, camera changes, resizing, Full panel and a return to the same approach.

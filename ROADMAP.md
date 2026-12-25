@@ -26,6 +26,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Recover from Skyhawk mixture cutoff in the hangar and both flight panels. Preserve the existing throttle, brake and separate ignition command.
 - [x] Let the pilot pause and resume the Skyhawk from the flight header or with Space. Keep camera access and discard held commands when flight pauses.
+- [x] Keep the failed landing and Try again in view while changing cameras or pressing Space. Stop repeated scene draws until the view changes or the next attempt begins.
 - [x] Lock jet thrust, parking brake, switches and guidance during pause. Allow camera changes, Resume and explicit route changes.
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
 - [x] Put 738 engine gauges behind a single button on short phones while retaining both switches and the thrust lever. Test the full readings down to 320 × 320.

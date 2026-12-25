@@ -88,7 +88,7 @@ function App(){
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!s.auto && <div className="engine-toggles">
-              {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled} disabled={sim.paused}
+              {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </button>)}
@@ -110,7 +110,7 @@ function App(){
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
-      {hud ? <FlightHud controls={controls} data={s} paused={sim.paused} pause={()=>sim.toggle("Space")}
+      {hud ? <FlightHud controls={controls} data={s} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         adjustments={manual && <JetAdjustments sim={sim}/>}
         warning={s.failed || (s.stalled ? "Stall" : s.warning ? "High angle of attack" : s.overspeed ? "Overspeed" : undefined)}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
@@ -139,8 +139,8 @@ function App(){
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
           {setup}
-          <button aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}
-            onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>
+          {!s.failed && <button aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}
+            onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>}
           <button className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</button>
         </>}
       </SceneHeading>

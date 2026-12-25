@@ -614,6 +614,12 @@ A third finger can open the camera picker, switch to Nose, glance around the coc
 
 The production build and 481 tests passed. Chromium captured 22 views, checked both expanded decks at 71 sizes each and exercised drag, pinch and reset. Touch gameplay covered reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Keep failed jet approaches ready to retry
+
+After a failed approach, the 738 keeps the reason and Try again in view, including after pressing Space. The stopped scene no longer redraws on every animation frame. Across 60 callbacks, WebGL calls fell from 23,021 to zero. All eight emulated sizes kept the retry button reachable and the next approach descended normally.
+
+The production build, 481 tests, pause, covered views and rollout checks passed. Chromium recorded eight retry views and exercised reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Keep the 738 retry action in reach after a failed approach and measure rendering while it waits. Follow up on the blocked side views seen in the cockpit captures.
+Open the view through the 738 side windows at the existing pilot eye height. Check both sides, the pillars, forward framing and the city in flight.

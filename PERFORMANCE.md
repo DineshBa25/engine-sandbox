@@ -780,3 +780,11 @@ On the prior build the camera picker stayed closed on both aircraft after the th
 The left glance and return to Forward were checked against the actual WebGL orientation on six views. Restored direction vectors were within 0.01 of their original values. Both Full panel layouts passed 71 combinations of viewport and safe area. These checks used emulated Chromium touch screens.
 
 The production build measured 2,900,818 B of JS (−42), 171,814 B of CSS (unchanged) and 1,111,760 B across individually gzipped JS and CSS files at level 6 (−31).
+
+## Keep failed jet approaches ready to retry · 2026-12-25
+
+After a gear-up landing at 133 kt, 60 stationary animation callbacks submitted 23,021 WebGL draw calls in the previous build. The same interval now has zero rendered frames and zero draw calls. Switching to Chase rendered the new view and one follow-up draw for the cockpit controls’ layout. The camera then stayed still. Resizing and selecting Chase at each of eight viewport sizes also settled at zero redraws.
+
+Retry restored the approach at 455 ft and 136 kt. The height fell to 443 ft over the next simulated second. These Chromium measurements count WebGL calls with rasterization suppressed. They do not measure real phone battery life.
+
+The production build measured 2,900,949 B of JS (+131), 171,814 B of CSS (unchanged) and 1,111,816 B across individually gzipped JS and CSS files at level 6 (+56).

@@ -64,7 +64,7 @@ export function session(redraw:()=>void,controller:PilotController){
     sim.state.auto=false;
   }
   function power(lever:number){
-    if(sim.paused)return;
+    if(sim.paused || sim.state.failed)return;
     manual();
     sim.state.reverse=false;
     sim.state.throttle=clamp(lever);
@@ -72,6 +72,7 @@ export function session(redraw:()=>void,controller:PilotController){
   }
   function toggle(code:string,back=false){
     const s=sim.state;
+    if(s.failed)return;
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{
@@ -107,7 +108,7 @@ export function session(redraw:()=>void,controller:PilotController){
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
       if(e.code==="Space" && sim.state.start==="hangar")return;
       e.preventDefault();
-      if(e.repeat || (sim.paused && e.code!=="Space"))return;
+      if(e.repeat || sim.state.failed || (sim.paused && e.code!=="Space"))return;
       if(keys.includes(e.code))held.add(e.code);
       else toggle(e.code,e.shiftKey);
     },options);
@@ -127,7 +128,10 @@ export function session(redraw:()=>void,controller:PilotController){
       const s=sim.state;
       if(dt===undefined || graphicsPaused() || !scene.prepare(s.start!=="hangar"))return;
       const inspect=sim.view==="Engine";
-      const running=!sim.paused && !sim.editing && !s.failed;
+      // Physics or the terrain check can end the flight during this frame.
+      // Draw the final position once before treating the view as stationary.
+      const finished=!!s.failed;
+      const running=!sim.paused && !sim.editing && !finished;
       if(running){
         const pad=s.auto || s.start==="hangar" ? undefined : controller.flight();
         if(pad) {
@@ -149,12 +153,18 @@ export function session(redraw:()=>void,controller:PilotController){
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation);
       }
-      scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused);
-      const play=!sim.muted && running;
+      scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused || finished);
+      if(!finished && s.failed){
+        release();
+        sim.paused=false;
+        redraw();
+        hud=now;
+      }
+      const play=!sim.muted && running && !s.failed;
       if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)output.current?.quiet();
       active=play;
-      if(!sim.paused && !sim.editing && now-hud>86){redraw();hud=now;}
+      if(running && now-hud>86){redraw();hud=now;}
     }
     raf=requestAnimationFrame(step);
     return ()=>{

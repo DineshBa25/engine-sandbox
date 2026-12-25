@@ -11,7 +11,7 @@ type HudProps = {
   controls: Controls;
   data: {ias:number; height:number; heading:number; climb:number};
   paused: boolean;
-  pause: ()=>void;
+  pause?: ()=>void;
   warning?: string;
   nav: ReactNode;
   menu: ReactNode;
@@ -64,8 +64,8 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
       </TouchButton> : <div className="hud-tape" aria-label="Flight instruments">{readings}</div>}
       {!controls.focus && <TouchButton className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
         onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></TouchButton>}
-      <TouchButton className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
-        aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></TouchButton>
+      {pause && <TouchButton className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
+        aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></TouchButton>}
     </div>
     {adjusting && <section className="hud-sheet hud-adjust" aria-label="Landing controls">{adjustments}</section>}
     {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
