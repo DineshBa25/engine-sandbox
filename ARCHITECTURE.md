@@ -437,3 +437,9 @@ Each positive axis-aligned box contributes its dimensions, position and linear p
 `FlightSetup` offers one Runway camera group. The existing `sim.flight-controls.v1` preferences accept only the four known names. `src/aircraft/runwayView.ts` maps the shared names to each simulator at a manual start. Auto preserves a forward view selected in the Skyhawk hangar and otherwise starts in Chase. It starts the 738 in the pilot seat. The flight guide and both jet panels call the same manual start. City, assisted and passenger starts retain their own views.
 
 `tests/runwayView.test.ts` covers the mappings and preference fallback. `python scripts/check-runway-camera.py --port 4173` checks the controls in both hangars, reloads, switches aircraft, tries the guide and resets the saved choice. Use `python scripts/check-flight-view.py --port 4173 --start-nose --capture .cache/runway` to inspect the resulting cameras.
+
+## Expand the 738 hangar on short phones
+
+On small phones the 738 hangar uses the second Engine shortcut in the header for Gauges. The camera strip retains Engine. A single `EngineDeck` keeps both engine buttons and the thrust input mounted. The disclosure drives CSS for narrow, short views only. Moving to a larger screen shows all readings. On return, the disclosure retains its current state while the page remains open. The flight panel preference is independent.
+
+`python scripts/check-engine-readings.py --mode jet --port 4173` tests both switches, the cutaway, rotation and readings under power. It measures the open and closed panels and substitutes long values to stress the labels. The flight deck test checks that the closed panel leaves at least 118 CSS pixels for the aircraft.

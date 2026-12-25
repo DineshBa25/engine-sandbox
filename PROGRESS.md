@@ -506,6 +506,12 @@ Both hangars now offer Auto, Nose, Cockpit and Chase for the next manual runway 
 
 The production build and 457 tests passed. Touch Chromium checked 65 hangar frames and 26 captures from 320 px phones through desktop, including simultaneous yoke and rudder input on both aircraft. The driving and flight check covered reverse, braking, routes, settings, camera changes, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. These were emulated devices.
 
+## Expand the 738 hangar on short phones
+
+In the 738 hangar the 400 × 320 view now leaves 141 px clear for the aircraft, up from 55. Both switches and thrust are always available. Gauges shows the detailed engine readings. The first extended sweep exposed 53 px of scrolling at 320 × 320. The shorter layout now fits all eight readings at that size.
+
+The production build, 457 tests, 77 engine layouts, 65 camera checks and 18 software WebGL captures passed. Touch Chromium also exercised startup, reverse, braking, route and camera changes, settings, enlarged and swapped controls, a Skyhawk climb to 38 ft at 75 kt, aircraft switching, 738 touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. Phone tests used emulation.
+
 ## Next
 
-Give the 738 more room in the 400 × 320 hangar. Only 55 px separate the actions and cameras with the full gauges displayed. Publication of the development branch still requires GitHub write access.
+Increase Skyhawk hangar clearance while keeping ignition, throttle, engine speed and the parking brake visible. Publication of the development branch still requires GitHub write access.

@@ -53,9 +53,14 @@ MEASURE = """() => {
   // and every engine reading between the toolbar and the bottom of the page.
   if (document.querySelector('.jet-deck')) {
     const gap=rect(document.querySelector('.sim-camera-row')).top-rect(document.querySelector('.sim-actions')).bottom;
-    if (gap<44) errors.push(['hangar view',Math.round(gap)]);
-    for (const e of document.querySelectorAll('.jet-engine .instruments>div'))
-      if (!e.offsetWidth || rect(e).bottom>innerHeight+1) errors.push(['engine reading',name(e)]);
+    const toggle=document.querySelector('.jet-gauges');
+    const folded=toggle?.offsetWidth && toggle.getAttribute('aria-expanded')==='false';
+    if (gap<(folded ? 118:44)) errors.push(['hangar view',Math.round(gap)]);
+    const readings=document.querySelectorAll('.jet-engine .instruments>div');
+    if (readings.length!==8) errors.push('missing engine readings');
+    for (const e of readings)
+      if (folded ? e.offsetWidth : !e.offsetWidth || rect(e).bottom>innerHeight+1)
+        errors.push(['engine reading',name(e)]);
   }
   const panel=document.querySelector('.flight-workspace,footer.sim-console');
   if (panel && panel.scrollHeight>panel.clientHeight+1)

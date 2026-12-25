@@ -10,6 +10,7 @@ quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 deck = runpy.run_path(str(Path(__file__).with_name("check-flight-deck.py")))
 layout = quality["layout"]
 VIEWS = [(320, 480), (400, 320), (500, 320)] + layout["VIEWS"]
+JET_EXTRA = [(320, 320), (375, 320), (399, 320), (320, 450), (320, 451), (499, 580), (500, 580)]
 EXTRA = [(320, 844), (376, 697), (398, 900), (510, 640), (511, 640), (639, 320),
          (640, 320), (761, 365), (960, 580), (961, 580), (1200, 510), (1290, 740), (1291, 740)]
 MEASURE = """jet=>{
@@ -77,11 +78,37 @@ def check(browser, args, jet):
     def advance(n, render=False):
         page.evaluate("args=>advanceGraphics(args)", [n, 50, render])
 
+    def resize(w, h):
+        page.set_viewport_size({"width": w, "height": h})
+        page.evaluate("settle()")
+
     if jet:
+        resize(400, 320)
+        toggle = page.get_by_role("button", name="Gauges", exact=True)
+        assert toggle.get_attribute("aria-expanded") == "false"
+        assert page.locator(".jet-engine .instruments:visible").count() == 0
+        tap("Stop left engine")
+        tap("Gauges")
+        assert toggle.get_attribute("aria-expanded") == "true"
+        assert page.locator(".jet-engine .instruments:visible").count() == 2
+        tap("Start left engine")
+        tap("Gauges")
+        assert not page.evaluate(deck["MEASURE"])
+        tap("Engine")
+        assert not toggle.is_visible()
+        tap("Orbit")
+        assert toggle.get_attribute("aria-expanded") == "false"
+        resize(844, 390)
+        assert not toggle.is_visible() and page.locator(".jet-engine .instruments:visible").count() == 2
+        resize(320, 480)
+        assert toggle.get_attribute("aria-expanded") == "false"
         tap("Stop right engine")
         advance(8)
         assert page.get_by_role("button", name="Start right engine").count()
         tap("Start right engine")
+        assert not page.evaluate(deck["MEASURE"])
+        tap("Gauges")
+        resize(568, 320)
     else:
         tap("Start engine")
     page.get_by_role("slider", name="Thrust" if jet else "Throttle", exact=True).tap()
@@ -91,11 +118,25 @@ def check(browser, args, jet):
         assert float(page.locator(".sim-dial").first.get_attribute("aria-valuenow")) > 40
     else:
         assert int(page.locator(".digital-rpm").text_content().split()[0]) > 600
-    targets = VIEWS if args.capture else list(dict.fromkeys(VIEWS+deck["VIEWS"]+EXTRA))
+    targets = VIEWS if args.capture else list(dict.fromkeys(VIEWS+deck["VIEWS"]+EXTRA+(JET_EXTRA if jet else [])))
+    if jet and args.capture:
+        targets = [*targets, (320, 320)]
     failures = []
     for w, h in targets:
-        page.set_viewport_size({"width": w, "height": h})
-        page.evaluate("settle()")
+        resize(w, h)
+        if jet:
+            compact = w < 500 and h <= 580
+            assert toggle.is_visible() == compact, (w, h)
+            if compact:
+                tap("Gauges")
+                assert toggle.get_attribute("aria-expanded") == "false"
+                assert page.locator(".jet-deck .sim-slider:visible").count() == 1
+                assert page.locator(".jet-engine button:visible").count() == 2
+                issues = page.evaluate(deck["MEASURE"])
+                if issues:
+                    failures.append((w, h, "folded", issues))
+                tap("Gauges")
+                assert toggle.get_attribute("aria-expanded") == "true"
         if args.capture:
             advance(2, True)
             page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")

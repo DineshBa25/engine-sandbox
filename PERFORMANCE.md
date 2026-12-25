@@ -588,3 +588,7 @@ Three jet entries in touch Chromium with rasterization suppressed retained one c
 ## Remember the runway camera across aircraft · 2026-12-25
 
 With enlarged touch controls in the 400 × 320 Chromium viewport, manual Nose starts left 71.7% of the screen clear in the 738 and 69.1% in the Skyhawk. Both canvases filled the viewport and the center of the horizon was clear at all eight sizes per aircraft. The setting changes the existing camera at start and adds no render loop. Production JS was 2,892,662 B (+639), CSS 165,727 B (+160) and the sum of individual gzip level 6 sizes was 1,107,643 B (+324).
+
+## Expand the 738 hangar on short phones · 2026-12-25
+
+At 400 × 320 in touch Chromium the gap between the hangar actions and cameras grew from 55 to 141 CSS px. The projected height of the aircraft in Orbit grew from 44 to 109 px. Both measurements use points on the aircraft projected through the WebGL camera. The panel retains the thrust lever, switches and two N1 gauges at this width. At 320 × 480 the gap is 301 px. Reopening the gauges gives the same readings as before. Production JS was 2,892,918 B (+256), CSS 166,493 B (+766) and the sum of individual gzip level 6 sizes was 1,107,847 B (+204).

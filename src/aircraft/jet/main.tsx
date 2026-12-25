@@ -55,6 +55,7 @@ function App(){
   const {tilt,controller,clean}=controls;
   const [sim]=useState(()=>session(redraw,controller));
   const [guide,showGuide]=useState(false);
+  const [gauges,showGauges]=useState(false);
   const fly=()=>sim.start("runway",jetRunwayView(controls.options.runwayCamera));
   useEffect(()=>sim.mount(host.current!),[sim]);
   useLayoutEffect(()=>{
@@ -128,7 +129,11 @@ function App(){
         spec={cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
         {hangar ? <>
           {!cut && setup}
-          {!cut && <button onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</button>}
+          {!cut && <>
+            <button className="jet-cutaway" onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</button>
+            <button className="jet-gauges" aria-expanded={gauges} aria-controls="jet-engines"
+              onClick={()=>showGauges(open=>!open)}>Gauges</button>
+          </>}
           <button onClick={fly}>Fly manually</button>
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
@@ -153,7 +158,7 @@ function App(){
     </div>
     {!hud && <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted}
-        fineLevers={controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
+        fineLevers={controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim} gauges={gauges}/>}
     </footer>}
     {guide && <Guide fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;

@@ -309,12 +309,35 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
 @media (min-width:400px) and (max-width:439px) and (max-height:580px) {
   .glances:has(button:nth-child(5)) { display:grid; grid-template-columns:repeat(3,1fr); }
 }
-@media (min-width:400px) and (max-width:499px) and (max-height:440px) {
+@media (max-width:499px) and (max-height:450px) {
   .jet-deck { padding:3px 8px; gap:2px 10px; }
   .jet-engine { gap:2px; }
   .jet-engine .sim-dial { width:44px; }
   .jet-engine .sim-dial strong { font-size:10px; }
   .jet-engine .instruments { gap:2px 4px; padding:2px 0 0; }
+}
+
+/* The camera strip already has Engine. Use the second shortcut to reveal
+   readings on small screens and keep both switches and thrust within reach. */
+.sim-actions .jet-gauges { display:none; }
+@media (max-width:499px) and (max-height:580px) {
+  .sim-actions .jet-cutaway { display:none; }
+  .sim-actions .jet-gauges { display:flex; }
+  .sim-actions .jet-gauges[aria-expanded=true] { color:#ffc192; border-color:#a96142; }
+  .jet-deck[data-gauges=false] {
+    display:grid;
+    grid-template-columns:1.12fr 1fr 1fr;
+    padding:5px 8px;
+    gap:6px;
+  }
+  .jet-deck[data-gauges=false] .sim-slider { grid-column:auto; display:grid; gap:0; font-size:11px; }
+  .jet-deck[data-gauges=false] .jet-engine { flex-wrap:nowrap; gap:3px; }
+  .jet-deck[data-gauges=false] .jet-engine button { min-height:39px; font-size:11px; white-space:normal; }
+  .jet-deck[data-gauges=false] .jet-engine button svg,
+  .jet-deck[data-gauges=false] .instruments { display:none; }
+  @media (max-width:399px) {
+    .jet-deck[data-gauges=false] .sim-dial { display:none; }
+  }
 }
 
 /* Reserve rows for the two groups so that Reverse never sits on a row by itself. */

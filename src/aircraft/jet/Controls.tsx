@@ -35,9 +35,9 @@ function Power({sim,fine}:Props & {fine?:boolean}){
     change={level=>sim.power(level/100)}/>;
 }
 
-export function EngineDeck({sim}:Props){
+export function EngineDeck({sim,gauges}:Props & {gauges:boolean}){
   const engines=sim.state.engines;
-  return <section className="jet-deck" aria-label="Engine controls">
+  return <section className="jet-deck" id="jet-engines" data-gauges={gauges} aria-label="Engine controls">
     <Power sim={sim}/>
     {engines.map((e,i)=>{
       const side=i ? "Right":"Left";
