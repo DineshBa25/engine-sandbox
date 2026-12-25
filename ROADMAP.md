@@ -118,6 +118,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 - [x] Check the four glide path lights for Runways 18 and 36 at three approach angles in daylight and darkness.
 - [x] Let a stopped car in Neutral roll downhill regardless of the last gear. Check wheel speed, braking, shifter lockout and downhill movement on Ridge Highway.
+- [x] Let gravity overcome automatic creep on a steep hill. Preserve the selected gear and reverse shaft rotation during rollback. Verify uphill acceleration in Drive and Reverse.
 - [x] Let the disengaged manual car roll downhill, then drive uphill in first or reverse. Check brake hold, shaft rotation and shifts during rollback.
 - Compare vehicle acceleration, braking, incline starts and tire contact across drivetrains. Test wind, ground effect, engine response, approach guidance and touchdown handling.
 - Improve routes and cross-mode activity in Port Alder. Prioritize safe road joins and terrain contact, then destinations, airport operations and estate exploration.

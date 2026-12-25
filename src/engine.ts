@@ -457,7 +457,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     let reduction=0, clutchLocked=false;
     function roll(thrust=0,overrun=0) {
       const a=acceleration(car,state.driveTuning,velocity,openClutch ? "N":state.transmission,
-        thrust,state.brake/100,overrun,manual && state.running && !inStartup);
+        thrust,state.brake/100,overrun,state.running && !inStartup);
       // Stop at zero for one step before starting in the opposite direction.
       const next=velocity+a*dt;
       state.vehicleSpeed=next*velocity<0 ? 0:Math.abs(next);
@@ -492,8 +492,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.converterInputTorque = 0;
       state.converterOutputTorque = 0;
     } else {
-      const wheelRpm =
-        (state.vehicleSpeed / (Math.PI * 2 * car.radius)) * 60;
+      // The converter can slip while gravity turns the turbine backwards.
+      // Use signed speed for the gearbox, with stall as the low end of the map.
+      const alongGear=reverse ? -velocity : velocity;
+      const wheelRpm=alongGear*30/(Math.PI*car.radius);
       if (variable) {
         const cruise = driveModes[state.driveMode].desiredRpm - 700;
         const desired = pulleyRatio(wheelRpm, cruise + (redline-500-cruise) * throttleFactor, reverse, finalDrive);
@@ -504,7 +506,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
         variable ? variableRatio : gearRatios[state.gear-1];
       const gearRatio = ratio * finalDrive;
       reduction=gearRatio;
-      const turbineRpm = Math.max(0, wheelRpm * gearRatio);
+      const turbineRpm = wheelRpm * gearRatio;
       const rawSpeedRatio = turbineRpm / Math.max(rpm, 1);
       const speedRatio = clamp(rawSpeedRatio, 0, 1);
       const lockupTarget =
@@ -527,16 +529,15 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const fuel=state.limiter ? clamp((redline-turbineRpm)/240,0,1):1;
       const engineTorque=torqueCurve(Math.max(rpm,idleTarget),throttleFactor)*intervention*fuel;
       const creep=state.driveTuning.creep;
-      const idleForce=car.mass*creep*1.6*clamp(1-state.vehicleSpeed/1.75,0,1)*(1-throttleFactor);
+      const idleForce=car.mass*creep*1.6*clamp(1-alongGear/1.75,0,1)*(1-throttleFactor);
       const turbineTorque=engineTorque*torqueRatio+idleForce*car.radius/(gearRatio*.92);
       const overrun=clamp((turbineRpm-idle)/650,0,1)*clamp(1-throttleFactor*8,0,1);
       const engineBrake=overrun*(12+.005*rpm)*gearRatio;
       roll(turbineTorque*gearRatio*.92/car.radius,engineBrake/car.radius);
 
-      const wheelRpmNext =
-        (state.vehicleSpeed / (Math.PI * 2 * car.radius)) * 60;
-      const turbineRpmNext = Math.max(0, wheelRpmNext * gearRatio);
-      const rpmTarget=converterTarget(idleTarget,turbineRpmNext,throttleFactor,state.converterLockup);
+      const wheelRpmNext=state.vehicleSpeed*30/(Math.PI*car.radius);
+      const turbineRpmNext=wheelRpmNext*gearRatio*(rollingGear===state.transmission ? 1:-1);
+      const rpmTarget=converterTarget(idleTarget,Math.max(0,turbineRpmNext),throttleFactor,state.converterLockup);
       const response=6+22*state.converterLockup;
       rpm+=(rpmTarget-rpm)*(1-Math.exp(-response*dt));
       rpm=Math.max(idleTarget,rpm);

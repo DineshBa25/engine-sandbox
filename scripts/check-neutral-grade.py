@@ -1,4 +1,4 @@
-"""Roll down the straight grade on Ridge Highway, brake and select an uphill gear."""
+"""Check Neutral coasting and automatic hill starts on Ridge Highway."""
 import argparse
 from pathlib import Path
 import runpy
@@ -82,6 +82,52 @@ def check(browser, args, uphill):
     parked = roll(16)
     assert parked["speed"] == 0 and parked["brake"] == 100, parked
     assert parked["gear"] == opposite[0] and parked["grade"] * (1 if uphill else -1) > .09, parked
+    if args.automatic:
+        # Change ignition between physics steps, then let it idle on the brake.
+        brake(False)
+        tap("Start engine")
+        brake(True)
+        held = roll(40)
+        assert held["speed"] == 0 and page.evaluate("car.running && car.outputTorque>0")
+        brake(False)
+        coast = roll(56)
+        moved = held["pose"]["z"] - coast["pose"]["z"]
+        print(opposite, "idle", coast["grade"], round(moved, 3), "m in 2.8s",
+              round(coast["speed"], 3), "m/s", flush=True)
+        if args.baseline:
+            assert coast["speed"] == 0 and moved == 0
+        else:
+            assert coast["gear"] == opposite[0] and coast["direction"] != coast["gear"]
+            assert moved > .7 and coast["speed"] > .65 and selector.is_disabled(), coast
+            assert page.evaluate("car.turbineRpm<0 && car.lockup===0 && car.slipRpm>car.engineRpm")
+            cue = page.locator(".road-tape .motion-cue")
+            expected = "Backward" if uphill else "Forward"
+            for w, h in SIZES if args.capture else [(400, 320)]:
+                page.set_viewport_size({"width": w, "height": h})
+                page.evaluate("settle()")
+                state = roll(3, bool(args.capture))
+                assert state["direction"] != state["gear"] and cue.text_content() == expected
+                view = page.evaluate(sight, [0]*4)
+                assert not view["center"] and view["open"] >= 54 and not view["errors"], view
+                if args.capture:
+                    page.screenshot(path=args.capture / f"{opposite.lower()}-{w}x{h}.png")
+            gas = page.locator(".road-pedal.throttle").bounding_box()
+            contact = {"x": gas["x"] + gas["width"]/2, "y": gas["y"] + 13, "id": 2}
+            cdp.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[contact]})
+            climb = roll(68)
+            assert climb["gear"] == climb["direction"] == opposite[0], climb
+            assert climb["pose"]["height"] > state["pose"]["height"]
+            assert climb["speed"] > 1 and page.evaluate("car.turbineRpm>0")
+            assert not cue.count()
+            print(opposite, "climbing", round(climb["speed"], 2), "m/s", flush=True)
+            cdp.send("Input.dispatchTouchEvent", {"type":"touchEnd","touchPoints":[]})
+            brake(True)
+            stopped = roll(60)
+            assert stopped["speed"] == 0 and stopped["brake"] == 100, stopped
+            brake(False)
+        assert not errors, errors[:5]
+        page.close()
+        return
     # Release the captured finger before the tap. Both inputs precede the
     # next physics step, so the selector changes while the wheels are stopped.
     brake(False)
@@ -146,6 +192,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--automatic", action="store_true", help="Test rollback with Drive and Reverse engaged")
     args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),

@@ -804,3 +804,11 @@ On the previous build the second contact on Start left the engine off with the b
 Emulated Chromium checked manual and automatic layouts over 37 cases each, including cutouts and home indicators. Minimum visible scene area was 65% with the manual and 66.8% with the automatic. Keyboard, mouse, pedals, clutch, shifter, indicators and camera checks also passed.
 
 The production build measured 2,900,962 B of JS (+13), 171,814 B of CSS (unchanged) and 1,111,862 B across individually gzipped JS and CSS files at level 6 (−1).
+
+## Start an automatic uphill against rollback · 2026-12-25
+
+Before the change the automatic Integra stayed still in Drive and Reverse for 2.8 seconds after releasing the brakes on Ridge Highway with a sampled grade of ±0.12. On the revised build the car moved 1.378 m downhill in either orientation, reaching 1.134 m/s in 2.8 seconds. After applying power it reached 9.67 m/s uphill in Drive and 8.74 m/s uphill in Reverse. The direction cue cleared as the car moved with the selected gear, and the service brakes stopped it again.
+
+The 60 Hz drivetrain test covered 12 vehicles in both directions. It checked negative turbine speed, positive creep torque, zero lockup, acceleration through rest and a final stop. The Chromium checks used emulated touch and a controlled clock.
+
+The production build measured 2,900,958 B of JS (−4), 171,814 B of CSS (unchanged) and 1,111,852 B across individually gzipped JS and CSS files at level 6 (−10).

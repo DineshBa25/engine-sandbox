@@ -571,3 +571,9 @@ The window tests cast rays against the actual fuselage mesh and use the hit text
 The ignition in Road view and the expanded instrument strip uses `TouchButton`. Each control forwards a single tap to the existing engine switch. Ignition still clears a stale gas command through the shutdown event, leaving steering and brake pressure intact.
 
 `check-throttle-shutdown.py` now uses independent browser contacts to stop with the gas held and start and stop on the brake. After shutdown it moves the original accelerator contact and checks both the pedal display and the throttle target. The test also covers a new press at the same pressure, a held key and cancellation during startup.
+
+## Start an automatic uphill against rollback
+
+`initEngine` uses the actual travel direction for automatic gearbox rotation. When a slope exceeds idle creep the wheels can drive the turbine backwards. The turbine reading and slip retain that sign. The fluid coupling uses its stall characteristics until the wheels turn with the selected gear again. Idle creep tapers with motion in the selected direction. The simulation still passes through zero speed before reversing.
+
+The drivetrain tests dispatch the automatic selector through the same event handling as the dashboard. `check-neutral-grade.py --automatic` uses saved Ridge Highway positions and the sampled terrain, starts on the brake, lets the car roll against the selected gear, accelerates uphill and stops. The Neutral and manual checks use the same stretch of road.

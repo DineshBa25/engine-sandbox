@@ -632,6 +632,12 @@ Drivers can start or stop the engine with a second finger while holding a pedal.
 
 The production build and 483 tests passed. Chromium captured 16 views and tested 74 manual and automatic layouts. Playback included reversing, braking, routes, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Start an automatic uphill against rollback
+
+With the engine running in Drive or Reverse, a steep grade can overcome idle creep. The gear selection stays in place, the turbine spins backwards and applying power can take the car back uphill. All 12 automatic drivetrains passed both directions in the simulation tests.
+
+The production build and 484 tests passed. Chromium captured 16 views of rollback on Ridge Highway and checked manual and Neutral runs. Playback included reversing, braking, routes, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Test automatic creep on the Ridge Highway slope. Check that gravity can overcome idle thrust in Drive and Reverse, that braking holds the car and that power moves it uphill again.
+Check both aircraft starters with the wheel brake held. Exercise the compact controls, the expanded panel, Skyhawk mixture reset and jet spool-up.

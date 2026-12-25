@@ -21,11 +21,18 @@ function bench(model:VehicleModel,hz:number,grip=1) {
   // converter, and telemetry code, including the render-frame accumulator.
   const sink:any=new Proxy(()=>sink,{get:(_,k)=>k==="length" || k==="currentTime" ? 0:sink});
   const events=new EventTarget();
+  const selector=Object.assign(new EventTarget(),{
+    dataset:{group:"trans",value:"D"}, closest(){return this;},
+  });
+  function select(gear:"R"|"N"|"D") {
+    selector.dataset.value=gear;
+    selector.dispatchEvent(new Event("click"));
+  }
   let frame:FrameRequestCallback;
   let state:DrivetrainTelemetry;
   Object.assign(globalThis,{
     window:Object.assign(events,{AudioContext:class {constructor(){return sink;}}}),
-    document:{getElementById:()=>null,querySelectorAll:()=>[]},
+    document:{getElementById:()=>null,querySelectorAll:(q:string)=>q===".toggle-group" ? [selector] : []},
     requestAnimationFrame:(cb:FrameRequestCallback)=>{frame=cb;return 1;},cancelAnimationFrame:()=>{},
   });
   events.addEventListener("engine:drivetrain",e=>state=(e as CustomEvent).detail);
@@ -36,7 +43,7 @@ function bench(model:VehicleModel,hz:number,grip=1) {
   let tick=1;
   const step=()=>{frame(1000*tick++/hz);return state;};
   step();
-  return {step,drive,stop,tuning};
+  return {step,drive,stop,tuning,select};
 }
 function run(model:VehicleModel,hz:number,grip=1) {
   const {step,drive,stop}=bench(model,hz,grip);
@@ -116,6 +123,48 @@ test("neutral coasting slows to a stop before reversing on a hill",()=>{
     assert.equal(previous.transmission,"N");
     assert.equal(previous.outputTorque,0);
   } finally { stop(); }
+});
+
+test("an automatic rolls against idle creep on steep hills and pulls away in the selected gear",()=>{
+  for(const model of Object.keys(vehicles) as VehicleModel[]) {
+    for(const gear of ["D","R"] as const) {
+      const {step,drive,stop,select}=bench(model,60);
+      const grade=gear==="D" ? .12:-.12;
+      const id=model+" "+gear;
+      try {
+        select(gear);
+        drive(0,100);
+        for(let n=0;n<60;n++)step();
+        drive(1,100,grade);
+        for(let n=0;n<120;n++)assert.equal(step().vehicleSpeed,0,id);
+        drive(0,0,grade);
+        for(let n=0;n<150;n++)step();
+        let car=step();
+        assert.equal(car.transmission,gear);
+        assert.ok(car.running && car.vehicleSpeed>.7 && car.rollingGear!==gear,id);
+        assert.ok(car.turbineRpm<0 && Math.abs(car.turbineRpm+car.outputRpm*car.reduction!)<1e-6,id);
+        assert.equal(car.lockup,0);
+        assert.equal(car.speedRatio,0);
+        assert.ok(car.outputTorque>0 && car.slipRpm>car.engineRpm,id);
+        drive(90,0,grade);
+        let crossed=false;
+        for(let n=0;n<210;n++) {
+          const prev=car;
+          car=step();
+          if(car.rollingGear!==prev.rollingGear) {
+            assert.ok(!crossed && Math.max(car.vehicleSpeed,prev.vehicleSpeed)<.16,id);
+            crossed=true;
+          }
+          assert.equal(car.transmission,gear);
+          if(car.rollingGear!==gear)assert.equal(car.lockup,0);
+        }
+        assert.ok(crossed && car.rollingGear===gear && car.vehicleSpeed>1 && car.turbineRpm>0,id);
+        drive(0,100,grade);
+        for(let n=0;n<240;n++)step();
+        assert.equal(step().vehicleSpeed,0,id);
+      } finally { stop(); }
+    }
+  }
 });
 
 test("an open clutch rolls downhill in first or reverse and transmits uphill torque on release",()=>{
