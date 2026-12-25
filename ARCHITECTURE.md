@@ -28,6 +28,10 @@ Both aircraft read the optional `large` flag from `sim.flight-controls.v1`. The 
 
 `city/world.ts` creates the common world on city entry. Vehicle layout units are converted to metres at the world boundary. The airframes operate in metres, with conversions for cockpit readings. The city shares live road and aircraft data through `city/traffic.ts` using BroadcastChannel when available. It also keeps last positions in browser storage. Avoid creating a second copy of the city for new activities.
 
+`city/cityLayer.ts` groups the city and its outdoor scene. Hidden layers skip the recursive Three.js world transform pass. The outer layer sleeps in the studio and hangars. In an enclosed garage only the outdoor layer sleeps, leaving the interior, simulation and radio active. A hidden layer marks its matrix for refresh so its descendants receive the current parent transform on the first visible frame. Normal scene traversal can still reach every mesh during disposal.
+
+Run `npm run bench:city` to compare transform traversal on the same resident city graph. Run `python scripts/check-city-cycle.py --port 4173` against a production build for three visits per simulator. It logs Chromium heap, backing storage, listeners, canvases, draw submissions and callback timing with draws suppressed. Add `--capture .cache/city-cycle` for full software WebGL screenshots of the return to the studio and re-entry into the city.
+
 `city/CityMap.tsx` shares a street and highlands chart between driving and the Skyhawk. The current location and route determine the displayed region. Keep `.city-chart` out of toolbar icon sizing. In short landscape driving views the filter controls stay in the first column while the chart and destinations scroll alongside them. Run `python scripts/check-map.py --port 4173` for software WebGL screenshots, chart geometry and hit tests at the top and bottom of the directory. The driving check also follows two routes in touch emulation.
 
 ## Tests

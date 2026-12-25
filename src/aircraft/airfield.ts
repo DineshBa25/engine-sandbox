@@ -1,3 +1,4 @@
+import { CityLayer } from "../city/cityLayer";
 import * as T from "three";
 import { box, canvasMap, mesh, paint } from "./geometry";
 import { addRunway } from "./runway";
@@ -7,7 +8,7 @@ import { strip } from "./flight";
 import { garages, lane, run } from "../city/parking/sites";
 
 export function createAirfield(light=lighting()) {
-  const world = new T.Group();
+  const world = new CityLayer();
   const random = seeded(732);
   const sky = skyDome(light);
   world.add(sky);

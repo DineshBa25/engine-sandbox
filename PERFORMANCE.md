@@ -121,3 +121,25 @@ Chromium measured these touch areas in CSS pixels at 390 × 844. The size prefer
 | Jet yoke | 106 × 90 | 140 × 135 |
 | Jet pedal | 110 × 40 | 140 × 51 |
 | Jet thrust | 130 × 25 | 130 × 35 |
+
+## Hidden city transforms · 2026-12-25
+
+`npm run bench:city` builds the full city for flight with a stub drawing context and excludes the two optional streamed traffic models. The graph contained 6,653 objects, including 6,498 in the outdoor layer. Each run alternates the original Three.js traversal and the visibility check on the same graph, with ten warmup pairs and 51 measured pairs per view. The table gives the median of three run medians in milliseconds on Node 24.22.3. The runs were sequential with builds, tests and browser jobs stopped.
+
+| World matrix update | Original | With hidden layers skipped |
+| --- | ---: | ---: |
+| Studio or hangar | 4.9018 | 0.0059 |
+| Enclosed garage | 5.2388 | 0.0226 |
+| Visible city | 5.1149 | 5.1664 |
+
+The original studio measurements ranged from 1.18 to 9.49 ms. All three runs favored skipping hidden layers. The visible-city result varied in both directions, with no clear improvement. This benchmark excludes rendering, physics, texture painting and network time. The production build added 91 B of JavaScript and 20 B compressed, bringing total gzip to 1,086,134 B.
+
+Run `python scripts/check-city-cycle.py --port 4173` against a locally served build to repeat the three-visit sample. The 390 × 844 Chromium session uses stepped animation frames, counts submitted draws without rasterization and requests garbage collection before each memory reading. Values below are decimal MB reported by the DevTools Runtime API after returning from the city. Backing storage includes ArrayBuffers and excludes GPU memory.
+
+| Page | Initial backing | After visit 1 | After visit 3 | JS heap after visit 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Vehicle | 16.75 | 549.83 | 549.83 | 111.87 |
+| Skyhawk | 10.94 | 542.64 | 542.64 | 104.49 |
+| Jet | 9.23 | 542.40 | 542.40 | 102.47 |
+
+Each page retained one scene canvas and fetched two traffic models once each. The number of listeners at each return was unchanged. The first-to-third return heap increase was under 0.6 MB per page. This short run cannot establish long-session stability or device FPS. Add `--capture .cache/return-views` to exercise actual software WebGL separately at six sizes.

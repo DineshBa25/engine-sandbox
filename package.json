@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "node scripts/test.mjs",
+    "bench:city": "esbuild scripts/bench-city-layers.ts --bundle --platform=node --format=esm --outfile=.cache/bench/city.mjs && node .cache/bench/city.mjs",
     "bench:scenery": "esbuild scripts/bench-scenery.ts --bundle --platform=node --outfile=.cache/bench/scenery.cjs && node .cache/bench/scenery.cjs",
     "build": "tsc -b && vite build",
     "export:cars": "esbuild scripts/export-cars.ts --bundle --platform=node --outfile=node_modules/.cache/export-cars.cjs && node node_modules/.cache/export-cars.cjs",

@@ -120,6 +120,12 @@ The build and 369 automated tests passed. Chromium compared target dimensions at
 
 With GPU draws suppressed, the driving regression exercised shifting, reversing, stopping, camera changes and route selection. The Skyhawk started, took off under assistance and opened the map. The test selected larger controls during flight and took over manually. The jet loaded the saved size, accepted manual input, paused and resumed, landed on guided final at 174 fpm and shut down both engines after takeover. Browser checks used emulated touch.
 
+## Returning to Port Alder
+
+The studio and both hangars skip world-matrix updates for the hidden city. Inside a closed underground garage the exterior can sleep while garage equipment still moves. On re-entry the first visible frame updates the full layer, including changes under static parents.
+
+The production build and all 372 tests passed. Each simulator completed three visits to Port Alder at 390 × 844. A separate software WebGL run captured 36 studio, hangar and return views from 320 × 568 to 1366 × 768. There were no page errors, console errors or HTTP errors in the cycle checks. Input playback with draw calls suppressed covered driving, reverse, braking, a route change, assisted Skyhawk takeoff to 37 ft at 75 kt, switching settings and guided jet touchdown at 175 fpm followed by shutdown.
+
 ## Next
 
-Measure repeated city entry and reduce work on Port Alder while it is hidden in the vehicle studio or hangars. Publication of the development branch still requires GitHub write access in the environment.
+Reduce the memory retained by Port Alder's painted geometry and verify the resulting triangle data and interactive interiors. Publication of the development branch still requires GitHub write access in the environment.

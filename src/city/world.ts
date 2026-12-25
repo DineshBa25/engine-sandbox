@@ -1,3 +1,4 @@
+import { CityLayer } from "./cityLayer";
 import {interiors} from "./inside/render";
 import * as T from "three";
 import { createAirfield } from "../aircraft/airfield";
@@ -79,7 +80,7 @@ export function createCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const resume=vehicle==="truck" ? handoff:undefined;
   const light=lighting();
   const { world:outside, sky } = createAirfield(light);
-  const world=new T.Group();
+  const world=new CityLayer();
   world.add(outside);
   const city = scenery(outside,light.lamps,light.front);
   const rooms=interiors(world,city.cut);
@@ -180,7 +181,6 @@ export function createCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     // Simulation and radio keep running, but don't submit the entire city
     // to the camera and shadow passes from inside a windowless basement.
     outside.visible=vehicle!=="truck" || !enclosed(garage,p);
-    outside.matrixWorldAutoUpdate=outside.visible;
     const covered=garage ? T.MathUtils.smoothstep(garage.base-p.height,.08,2.55):0;
     light.step(timeOfDay(),dt,seconds+dt,p.height,covered);
     syncCar?.(road,dt,light.front);
