@@ -266,6 +266,12 @@ Tilt flight now lets the pilot choose separate 15° to 60° ranges for roll and 
 
 The production build, 418 automated tests and twelve emulated flight layouts passed. Chromium checked migration, independent calibration, rotation, touch takeover, simulator switching and reset using simulated motion. Separate gameplay covered road braking, routes and cameras, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min followed by engine shutdown. The initial takeoff check exceeded its 200 s wall clock limit on the loaded software renderer. A stepped clock replay completed the same trip. There were no HTTP errors.
 
+## Fewer redraws while parked
+
+A stopped car refreshes the view behind its map or settings at most four times per second when nothing changes in the layout. The driver’s mirrors follow the same rule. All 60 sampled engine updates continued at each stop. Moving cars still drew every frame in this test.
+
+The build and 418 automated tests passed. Chromium checked braking across tab changes, both driving cameras, reverse, route selection, settings, six rendered sizes and the first frame back. The flight replay reached 37 ft at 75 kt in the Skyhawk and a guided jet touchdown at 174 ft/min followed by shutdown. There were no HTTP errors.
+
 ## Next
 
-Measure main camera and mirror redraws while the car is stopped under a map or settings. Keep physics, braking, the city and photography live. Publication of the development branch still requires GitHub write access.
+Reduce repeated geometry construction during Port Alder entry. Compare CPU time, memory and the expanded position, normal and paint data before accepting a change. Publication of the development branch still requires GitHub write access.

@@ -76,7 +76,7 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     frames=slow=fast=0;
   }
 
-  // A modal blocks camera and flight input. Refresh its backdrop at most
+  // When the camera is covered or inactive, refresh its backdrop at most
   // four times a second, but redraw on the first resized or uncovered frame.
   function frame(now:number|undefined,covered=false) {
     sample(covered ? undefined : now);

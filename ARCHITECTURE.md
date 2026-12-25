@@ -201,3 +201,9 @@ Run `python scripts/check-covered.py --port 4173 --capture .cache/modal-views` f
 `tiltDevice` keeps a session-only neutral pose for each axis. Recenter replaces both angles. Roll only and Pitch only replace the selected angle and clear its filtered command without disturbing the other value. A rotation or new session calibrates both axes again. Flight profiles can store a separate `pitchRange`. Existing profiles inherit their previous range for both directions. Adjusting roll then preserves the existing pitch range. Steering remains a single-axis setting. The angles describe full sensor input before the normal yoke curves.
 
 Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` to exercise both flight pages and return to Drive. This uses simulated orientation events and touch input in Chromium. Only ranges, inversion and smoothing are saved.
+
+## Fewer redraws while parked
+
+`usePowertrainScene` asks `sceneResolution` to limit rendering when the document is hidden or the driving pad has a brake hold. It waits for zero speed before skipping the main draw and cockpit update. Vehicle contact, movement, the city and drivetrain continue to advance. An album shutter request bypasses the limit. The first frame after a resize, quality change, graphics restoration or release can draw immediately.
+
+`python scripts/check-map-draws.py --port 4173 --capture .cache/street-dialogs` checks the main camera and driver’s seat during motion, stops and resizes. Add `--baseline` against the previous build. `python scripts/check-background-brake.py --port 4173` exercises real tab changes in Chromium. `python scripts/check-flight-journey.py --port 4173` replays startup, takeoff, mid-flight controls, switching, a guided jet approach and shutdown using stepped animation frames.

@@ -86,6 +86,7 @@ export function usePowertrainScene({
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     const resolution = sceneResolution(renderer);
+    renderer.domElement.addEventListener("webglcontextrestored",resolution.invalidate);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -453,7 +454,11 @@ export function usePowertrainScene({
       const state = telemetryRef.current;
       const dt = Math.min(elapsed,.1)*state.timeScale;
       syncSceneMode();
-      resolution.frame(document.hidden || street.drivePad.held() ? undefined : now);
+      // A brake hold still needs the live drivetrain, contact checks and city.
+      // Limit only the two camera passes, and only once the car has stopped.
+      const inactive = document.hidden || street.drivePad.held();
+      const covered = inactive && state.vehicleSpeed===0 && !street.album.shutter;
+      const draw = resolution.frame(inactive && !covered ? undefined : now,covered);
       const outputSpeed = state.outputRpm * Math.PI / 30;
       const wheelAngularSpeed = outputSpeed * (state.rollingGear==="R" ? -1:1);
       updateDriveMode(state, wheelAngularSpeed, dt);
@@ -495,7 +500,7 @@ export function usePowertrainScene({
       if (sceneModeRef.current === "drive") {
         if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig));
         driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,inSeat);
-        cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
+        if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
         start = positions.truck;
       }
@@ -510,7 +515,7 @@ export function usePowertrainScene({
       if (showLabels || labelsActive)
         positionLabels(annotations, camera, mount, labelsVisibleRef.current, hoveredAnnotation);
       labelsActive = showLabels;
-      renderer.render(scene, camera);
+      if(draw) renderer.render(scene, camera);
       garageView.restore();
       if(street.album.shutter) shoot(street,renderer.domElement);
       frameId = requestAnimationFrame(animate);
@@ -519,6 +524,7 @@ export function usePowertrainScene({
 
     return () => {
       window.removeEventListener("engine:drivetrain", onDrivetrain);
+      renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
       resizeObserver.disconnect();

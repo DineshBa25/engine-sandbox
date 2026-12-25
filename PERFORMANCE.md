@@ -327,3 +327,9 @@ Chromium counted attempted WebGL submissions without rasterizing the timed seque
 At 40° full roll and 20° full pitch, the simulated flight device showed 50% on each meter for relative angles of 20° and 10°. Centering one axis preserved the other at 50%. Both aircraft passed at six viewport sizes each, including 320 × 568 and 568 × 320. Each of the three centering buttons measured at least 44 × 44 CSS pixels. The same browser restored the two angles on the jet and retained the independent driving default.
 
 The existing motion event listener handles both settings. JS measured 2,865,978 B (+840), CSS 146,612 B (+271) and individual gzip level 6 totals 1,093,067 B (+252). Real device latency, sensor jitter and grip comfort need hardware testing.
+
+## Fewer redraws while parked · 2026-12-25
+
+At 390 × 844, the parked car under a map or settings still reported 60 drivetrain updates over 60 callbacks. Each view drew four times, down from 60. WebGL submissions fell from 38,969 to 2,596 for the map and from 38,138 to 2,542 for settings. From the driver’s seat including mirrors, the map went from 46,029 to 3,565 and settings from 44,465 to 3,973. Traffic and mirror contents can vary between runs. All 80 acceleration frames, all three initial braking frames and all six first frames after resizing drew as expected. The browser probe counts submissions without rasterization. Screenshots use separate software WebGL draws.
+
+JS measured 2,866,187 B (+209), CSS stayed at 146,612 B and the individual gzip level 6 total was 1,093,115 B (+48).

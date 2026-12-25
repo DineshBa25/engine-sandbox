@@ -54,6 +54,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - [x] Adapt city resolution to sustained frame intervals. Share Auto, Performance and High across all three simulators.
 - [x] Limit repeated redraws behind flight settings, the Skyhawk chart and the jet guide. Keep quality changes and the first frame back responsive.
+- [x] Reduce camera and mirror redraws while stopped under the road map or driving settings. Check that the drivetrain, city and contact handling still run.
 - Profile district loading and asset disposal before changing scene detail.
 
 ## P3–P5 · Simulation, city and art

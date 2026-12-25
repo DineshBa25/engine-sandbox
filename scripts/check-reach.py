@@ -47,7 +47,7 @@ def check(browser, port, capture):
 
     def draw(name):
         if capture:
-            page.evaluate("advanceGraphics([2,50,true])")
+            page.evaluate("advanceGraphics([1,50,true])")
             page.screenshot(path=capture / (name+".png"))
 
     slider = page.get_by_role("slider", name="Distance from edges", exact=True)

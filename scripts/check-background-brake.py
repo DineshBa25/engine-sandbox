@@ -72,7 +72,8 @@ def check(browser, port, capture):
             page.set_viewport_size({"width": w, "height": h})
             page.evaluate("settle()")
             assert not page.evaluate("document.hasFocus()")
-            assert advance(2, True) == [0, 0, 100, "D"]
+            # The first frame after rotation redraws the inactive camera.
+            assert advance(1, True) == [0, 0, 100, "D"]
             assert page.locator(".road-pedal.brake em").inner_text() == "HELD"
             page.screenshot(path=capture / f"held-{w}x{h}.png")
         page.set_viewport_size({"width": 390, "height": 844})
