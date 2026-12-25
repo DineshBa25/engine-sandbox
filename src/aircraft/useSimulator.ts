@@ -1,3 +1,5 @@
+import { skyhawkRunwayView } from "./runwayView";
+import type { RunwayCamera } from "../controls/flight";
 import { audioOutput } from "../audioOutput";
 import { flightClock } from "./flightClock";
 import type { PilotController } from "../controls/pilotController";
@@ -56,7 +58,7 @@ function engineSound(context:AudioContext) {
   };
 }
 
-export function useSimulator(editing:boolean, clean:boolean, controller:PilotController, expanded:boolean) {
+export function useSimulator(editing:boolean, clean:boolean, controller:PilotController, expanded:boolean, runwayCamera:RunwayCamera) {
   const [frozen,setFrozen] = useState(false);
   const togglePause = () => setFrozen(value=>!value);
   const covered = useRef(editing);
@@ -131,8 +133,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     state.current = taxi ? { ...state.current, runway, ...released }
       : assist ? depart() : { ...newFlight(), runway };
     setData({ ...state.current });
-    const forward = view === "cockpit" || view === "nose";
-    camera(runway ? forward ? view : "chase" : "exterior");
+    camera(runway ? skyhawkRunwayView(assist ? "Auto" : runwayCamera,view) : "exterior");
   };
   const placeFlight = (spawn:Flight) => {
     setFrozen(false);

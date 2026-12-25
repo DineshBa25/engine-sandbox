@@ -431,3 +431,9 @@ Run `python scripts/check-city-progress.py --port 4173 --cancel` on the built si
 Each positive axis-aligned box contributes its dimensions, position and linear paint to a numeric array. The builder counts its 24 vertices immediately, so lamp ranges remain correct. When another kind of part arrives or the model finishes, it writes the run into position, normal, paint and index arrays with the original corner order. Float32 rounding before translation preserves the existing coordinates. A run uses 32-bit indices if needed before joining the mixed mesh. Flat faces use a preallocated float array in triangle order.
 
 `tests/paintedGeometry.test.ts` crosses the index boundary in one run of 3,000 boxes before adding a triangle and another box. It checks paint, placement from a mutable coordinate array, offsets and reuse of the builder. Run `npm run bench:geometry` and `python scripts/check-city-shading.py --port 4173 --capture .cache/streets` on each version to compare the complete fixture and visible street.
+
+## Remember the runway camera across aircraft
+
+`FlightSetup` offers one Runway camera group. The existing `sim.flight-controls.v1` preferences accept only the four known names. `src/aircraft/runwayView.ts` maps the shared names to each simulator at a manual start. Auto preserves a forward view selected in the Skyhawk hangar and otherwise starts in Chase. It starts the 738 in the pilot seat. The flight guide and both jet panels call the same manual start. City, assisted and passenger starts retain their own views.
+
+`tests/runwayView.test.ts` covers the mappings and preference fallback. `python scripts/check-runway-camera.py --port 4173` checks the controls in both hangars, reloads, switches aircraft, tries the guide and resets the saved choice. Use `python scripts/check-flight-view.py --port 4173 --start-nose --capture .cache/runway` to inspect the resulting cameras.

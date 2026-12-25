@@ -500,6 +500,12 @@ Consecutive painted boxes now share intermediate buffers. The city retained the 
 
 Touch Chromium covered reverse, braking, camera and settings changes, routes, a Skyhawk climb to 38 ft at 75 kt, the switch to the 738 and touchdown at 174 ft/min with shutdown. Both aircraft responded to simultaneous yoke and rudder input. No HTTP or console errors were reported. The tests used browser emulation.
 
+## Remember the runway camera across aircraft
+
+Both hangars now offer Auto, Nose, Cockpit and Chase for the next manual runway start. The setting survives reload and aircraft changes. The 738 had no Flight control settings button in its hangar. Adding it made the shared setting reachable before boarding. Guided, assisted and city views kept their own cameras.
+
+The production build and 457 tests passed. Touch Chromium checked 65 hangar frames and 26 captures from 320 px phones through desktop, including simultaneous yoke and rudder input on both aircraft. The driving and flight check covered reverse, braking, routes, settings, camera changes, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. These were emulated devices.
+
 ## Next
 
-Let pilots start either aircraft with a clear Nose view and remember the choice without changing guided flights or city flyovers. Publication of the development branch still requires GitHub write access.
+Give the 738 more room in the 400 × 320 hangar. Only 55 px separate the actions and cameras with the full gauges displayed. Publication of the development branch still requires GitHub write access.

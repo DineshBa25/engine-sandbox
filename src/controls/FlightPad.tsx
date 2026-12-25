@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
-import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
+import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import "./settings.css";
 
@@ -67,6 +67,14 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
+      <section className="runway-camera">
+        Runway camera
+        <div role="group" aria-label="Runway camera">
+          {runwayCameras.map(view=><button type="button" key={view} aria-pressed={options.runwayCamera===view}
+            onClick={()=>change({...options,runwayCamera:view})}>{view}</button>)}
+        </div>
+        <small>For manual starts in both aircraft. Nose gives a clear view ahead.</small>
+      </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>
       <label className="touch-center">

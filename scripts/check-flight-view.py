@@ -120,6 +120,19 @@ def check(browser, args, jet):
         assert not page.locator(".sim-console").is_visible()
         assert page.locator(".flight-stick").evaluate("e=>e===window.yokeBeforeHide")
 
+    if args.start_nose:
+        if args.capture:
+            advance(True)
+        tap("Flight control settings")
+        group = page.get_by_role("group", name="Runway camera")
+        group.get_by_role("button", name="Nose", exact=True).tap()
+        page.evaluate("settle()")
+        if args.capture:
+            group.evaluate("e=>e.scrollIntoView({block:'center'})")
+            page.evaluate("settle()")
+            page.screenshot(path=args.capture / f"{mode}-settings-400x320.png")
+        tap("Done")
+        advance()
     if args.city:
         page.locator(".flight-hud").wait_for()
         tap("Camera views")
@@ -131,12 +144,16 @@ def check(browser, args, jet):
         tap("Camera views")
         tap("Nose")
         assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
-    elif not jet and not args.city:
+    elif not jet and not args.city and not args.start_nose:
         if not args.baseline:
             tap("Camera views")
         tap("Cockpit")
     if args.capture:
         page.evaluate("stepFrame()")
+    if args.start_nose:
+        tap("Camera views")
+        assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
+        tap("Nose")
     sizes = SIZES if args.capture else [*deck["VIEWS"], *insets["VIEWS"]]
     for large in ([True] if args.capture else [False, True]):
         if large or args.focus:
@@ -197,11 +214,14 @@ def main():
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--city", action="store_true", help="Start in the air over Port Alder")
     cli.add_argument("--nose", action="store_true", help="Use the unobstructed forward camera")
+    cli.add_argument("--start-nose", action="store_true", help="Choose Nose in the hangar before manual entry")
     cli.add_argument("--adjust", action="store_true", help="Exercise flaps and trim in flight view")
     cli.add_argument("--focus", action="store_true", help="Hide tools and keep the compact flight controls")
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--mode", choices=["jet","aircraft"])
     args=cli.parse_args()
+    if args.start_nose and (args.city or args.nose or args.baseline):
+        cli.error("--start-nose requires a manual runway start without a camera override")
     if args.focus and args.baseline:
         cli.error("--focus requires the compact flight view")
     if args.city and (args.adjust or args.baseline):

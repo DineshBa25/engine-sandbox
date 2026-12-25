@@ -58,6 +58,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
 - [x] Make flight fill the screen. Keep the horizon clear in both cockpits with simultaneous yoke and rudder input, including 400 × 320 and 320 × 480.
 - [x] Add a Nose camera to each aircraft with an unobstructed forward view. Support touch look, zoom and double-tap reset.
+- [x] Remember Auto, Nose, Cockpit or Chase for manual runway starts across the two aircraft.
 - [x] Operate flaps and pitch trim from the compact instruments on each aircraft. Keep the horizon clear and the primary controls active.
 - [x] Fly the Skyhawk short final, flare, brake, park and shut down from the compact flight controls. Remove the rotation prompt on rollout in both aircraft.
 - [x] Keep spoilers, reverse, wheel brakes and parking within reach on the jet landing roll. Preserve the Nose camera on manual takeover.

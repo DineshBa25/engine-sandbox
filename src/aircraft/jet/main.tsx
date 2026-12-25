@@ -1,3 +1,4 @@
+import { jetRunwayView } from "../runwayView";
 import { CityOpening } from "../../components/CityOpening";
 import { GraphicsGuard } from "../../components/GraphicsGuard";
 import { FlightSetup, useFlightControls } from "../../controls/FlightPad";
@@ -7,13 +8,13 @@ import {CameraBar,Icon,SceneHeading,SoundTool,Tool} from "../../components/Simul
 import SimulatorNav from "../../components/SimulatorNav";
 import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
-import {session,type Session} from "./session";
+import {session} from "./session";
 import type {View} from "./views";
 import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
 import {FlightHud} from "../FlightHud";
 
-function Guide({sim,close,inverted}:{sim:Session;close:()=>void;inverted:boolean}){
+function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolean}){
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     dialog.current?.showModal();
@@ -34,7 +35,7 @@ function Guide({sim,close,inverted}:{sim:Session;close:()=>void;inverted:boolean
     <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. Ease the nose up just before touchdown. Idle the thrust. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
-    <button onClick={()=>{sim.start("runway","Pilot");dialog.current?.close();}}>Fly manually</button>
+    <button onClick={()=>{fly();dialog.current?.close();}}>Fly manually</button>
   </dialog>;
 }
 
@@ -54,6 +55,7 @@ function App(){
   const {tilt,controller,clean}=controls;
   const [sim]=useState(()=>session(redraw,controller));
   const [guide,showGuide]=useState(false);
+  const fly=()=>sim.start("runway",jetRunwayView(controls.options.runwayCamera));
   useEffect(()=>sim.mount(host.current!),[sim]);
   useLayoutEffect(()=>{
     const {roll,pitch,yaw,brakes,rudderHeld}=sim.input;
@@ -114,7 +116,7 @@ function App(){
           {setup}
           <button onClick={()=>sim.start("city","Chase")}>City</button>
           <button onClick={()=>sim.start("final",sim.view)}>Final</button>
-          <button onClick={()=>sim.start("runway","Pilot")}>Runway</button>
+          <button onClick={fly}>Runway</button>
           <button onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
           <button onClick={()=>sim.start("hangar","Exterior")}>Hangar</button>
           <Weather/>
@@ -125,8 +127,9 @@ function App(){
         title={hangar && !inside && (cut ? "CFM56-7B" : "Alder Air 738")}
         spec={cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
         {hangar ? <>
+          {!cut && setup}
           {!cut && <button onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</button>}
-          <button onClick={()=>sim.start("runway","Pilot")}>Fly manually</button>
+          <button onClick={fly}>Fly manually</button>
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
           {setup}
@@ -139,7 +142,7 @@ function App(){
         <button onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
         <button onClick={()=>sim.start("city","Chase")}>City</button>
         <button onClick={()=>sim.start("final",sim.view)}>Final</button>
-        <button onClick={()=>sim.start("runway","Pilot")}>Runway</button>
+        <button onClick={fly}>Runway</button>
         <Weather/>
       </div>}
       <Glances sim={sim}/>
@@ -152,7 +155,7 @@ function App(){
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted}
         fineLevers={controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
     </footer>}
-    {guide && <Guide sim={sim} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
+    {guide && <Guide fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<GraphicsGuard><App/></GraphicsGuard>);

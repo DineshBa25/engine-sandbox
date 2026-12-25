@@ -77,7 +77,7 @@ export default function AircraftPage() {
   const [mapOpen, setMapOpen] = useState(false);
   const covered = controls.editing || mapOpen;
   const { generation, mount, moveYoke, travel, approach, data, view, frozen, togglePause, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
-    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller, controls.expanded);
+    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller, controls.expanded, controls.options.runwayCamera);
   const paused = covered || frozen;
   const { runway } = data;
   const warning=flightWarning(data);

@@ -584,3 +584,7 @@ Three alternating pairs of fresh Node processes per condition used the complete 
 Isolated median elapsed construction time fell 14.6%. One isolated CPU sample rose slightly and the concurrent measurements varied. There is no demonstrated improvement to peak memory or to device frame rates. JS was 2,892,023 B (+977), CSS 165,567 B (unchanged) and the individual gzip level 6 total 1,107,319 B (+373).
 
 Three jet entries in touch Chromium with rasterization suppressed retained one canvas, two traffic model requests, 399 listeners in the city and 348.02 MB of backing storage across visits. Collected JS heap was 101.73, 103.02 and 103.21 MB. This short test cannot establish long-session stability.
+
+## Remember the runway camera across aircraft · 2026-12-25
+
+With enlarged touch controls in the 400 × 320 Chromium viewport, manual Nose starts left 71.7% of the screen clear in the 738 and 69.1% in the Skyhawk. Both canvases filled the viewport and the center of the horizon was clear at all eight sizes per aircraft. The setting changes the existing camera at start and adds no render loop. Production JS was 2,892,662 B (+639), CSS 165,727 B (+160) and the sum of individual gzip level 6 sizes was 1,107,643 B (+324).
