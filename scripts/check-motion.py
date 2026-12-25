@@ -17,6 +17,8 @@ window.pad={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,va
 window.padReads=0;
 window.connected=false;
 Object.defineProperty(navigator,"getGamepads",{value:()=>{padReads++;return [connected ? pad : null]}});
+"""
+SENSORS = """
 window.permission="denied";
 window.DeviceOrientationEvent.requestPermission=async()=>window.permission;
 window.pose=(beta,gamma)=>{
@@ -39,7 +41,7 @@ def check(browser, base, mode, route, output):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda e: errors.append(e.text) if e.type == "error" else None)
-    page.add_init_script(DRIVER)
+    page.add_init_script(DRIVER + SENSORS)
     page.goto(base + route)
     page.wait_for_selector(".sim-stage canvas")
     settings = "Driving controls" if road else "Flight control settings"

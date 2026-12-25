@@ -321,3 +321,9 @@ The build totaled 2,864,792 B JS (+763) and 146,341 B CSS (+293). Individually g
 At 390 × 844 with a 2× emulated display, 60 animation callbacks spaced 1/60 s apart produced four scene draws under settings on both aircraft, down from 60. Skyhawk WebGL draw calls fell from 81,399 to 5,426 (93.3%). Jet calls fell from 18,345 to 1,231 (93.3%). The Skyhawk map and jet guide each drew four frames per 60 callbacks. Active views drew all three frames after each close, and the manually paused jet drew all four camera frames. Quality changes and all twelve resizes drew on the next callback.
 
 Chromium counted attempted WebGL submissions without rasterizing the timed sequences. The screenshots use separate software WebGL draws. These counts do not estimate hardware frame rates or battery life. JS increased 346 B to 2,865,138 B and CSS stayed at 146,341 B. Individually gzipped JS and CSS measured 1,092,815 B (+113 at level 6).
+
+## Independent tilt calibration in both aircraft · 2026-12-25
+
+At 40° full roll and 20° full pitch, the simulated flight device showed 50% on each meter for relative angles of 20° and 10°. Centering one axis preserved the other at 50%. Both aircraft passed at six viewport sizes each, including 320 × 568 and 568 × 320. Each of the three centering buttons measured at least 44 × 44 CSS pixels. The same browser restored the two angles on the jet and retained the independent driving default.
+
+The existing motion event listener handles both settings. JS measured 2,865,978 B (+840), CSS 146,612 B (+271) and individual gzip level 6 totals 1,093,067 B (+252). Real device latency, sensor jitter and grip comfort need hardware testing.

@@ -14,7 +14,10 @@
 .tilt-panel label { font-size:13px; }
 .tilt-panel label:last-child { padding-bottom:0; }
 .tilt-readings { margin:10px 0; }
-.tilt-readings > div { flex:1; }
+.tilt-readings > div:first-child { flex:1; }
+.tilt-readings[data-flight=true] { display:grid; grid-template-columns:1fr; }
+.tilt-readings[data-flight=true] .tilt-center { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+.pad-settings .tilt-center button { min-height:44px; font-size:12px; padding-inline:6px; }
 .tilt-meter {
   display:grid;
   grid-template-columns:36px 1fr 38px;

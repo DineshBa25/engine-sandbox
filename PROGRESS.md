@@ -260,6 +260,12 @@ Flight settings, the Skyhawk map and the jet guide refresh their backdrops at mo
 
 The production build, 415 automated tests, the three city quality checks and the flight dialog counts passed. Chromium submitted about 93% fewer WebGL draw calls behind settings. Twelve rendered views cover 320 px portrait through desktop. Gameplay checks included driving, reversing, braking, settings, cameras, a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 174 ft/min followed by shutdown. There were no HTTP errors.
 
+## Independent tilt calibration in both aircraft
+
+Tilt flight now lets the pilot choose separate 15° to 60° ranges for roll and pitch and reset either neutral position while holding the other. Existing saved angles populate both sliders. Reset defaults returns both to 30°.
+
+The production build, 418 automated tests and twelve emulated flight layouts passed. Chromium checked migration, independent calibration, rotation, touch takeover, simulator switching and reset using simulated motion. Separate gameplay covered road braking, routes and cameras, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min followed by engine shutdown. The initial takeoff check exceeded its 200 s wall clock limit on the loaded software renderer. A stepped clock replay completed the same trip. There were no HTTP errors.
+
 ## Next
 
-Separate tilt calibration for roll and pitch in both aircraft. Verify saved ranges and that centering one axis keeps the other live. Publication of the development branch still requires GitHub write access.
+Measure main camera and mirror redraws while the car is stopped under a map or settings. Keep physics, braking, the city and photography live. Publication of the development branch still requires GitHub write access.

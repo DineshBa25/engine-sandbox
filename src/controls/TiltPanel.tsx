@@ -42,6 +42,7 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
   const active = status==="active";
   const pending = status==="requesting" || status==="waiting";
   const flight = tilt.profile==="flight";
+  const pitchRange = tuning.pitchRange ?? tuning.range;
   const hint = flight
     ? "Tilt sideways to bank. Raise or lower the top edge to pitch. Touch the yoke to turn tilt off."
     : "Tilt sideways to steer. Touch the wheel to turn tilt off.";
@@ -54,17 +55,27 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
     </div>
     <p role="status">{active ? hint : hints[status]}</p>
     {active && <>
-      <div className="tilt-readings">
+      <div className="tilt-readings" data-flight={flight}>
         <div>
           <Meter label={flight ? "Roll" : "Steer"} value={x}/>
           {flight && <Meter label="Pitch" value={y}/>}
         </div>
-        <button type="button" onClick={tilt.recenter}>Recenter</button>
+        <div className="tilt-center" role="group" aria-label="Set the current position as neutral">
+          <button type="button" onClick={()=>tilt.recenter()}>Recenter</button>
+          {flight && <>
+            <button type="button" onClick={()=>tilt.recenter("roll")}>Roll only</button>
+            <button type="button" onClick={()=>tilt.recenter("pitch")}>Pitch only</button>
+          </>}
+        </div>
       </div>
-      <label>Full input at <output>{tuning.range}°</output>
-        <input type="range" min="15" max="60" step="1" aria-label="Full input angle"
-          value={tuning.range} onChange={e=>tilt.tune({...tuning,range:+e.target.value})}/>
+      <label>{flight ? "Full roll at" : "Full input at"} <output>{tuning.range}°</output>
+        <input type="range" min="15" max="60" step="1" aria-label={flight ? "Full roll angle" : "Full input angle"}
+          value={tuning.range} onChange={e=>tilt.tune({...tuning,range:+e.target.value,pitchRange:flight ? pitchRange : undefined})}/>
       </label>
+      {flight && <label>Full pitch at <output>{pitchRange}°</output>
+        <input type="range" min="15" max="60" step="1" aria-label="Full pitch angle"
+          value={pitchRange} onChange={e=>tilt.tune({...tuning,pitchRange:+e.target.value})}/>
+      </label>}
       <label>Smoothing <output>{tuning.smoothing} ms</output>
         <input type="range" min="0" max="250" step="10" aria-label="Tilt smoothing"
           value={tuning.smoothing} onChange={e=>tilt.tune({...tuning,smoothing:+e.target.value})}/>

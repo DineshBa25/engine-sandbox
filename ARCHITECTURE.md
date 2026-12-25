@@ -195,3 +195,9 @@ Run `python scripts/check-flight-focus.py --port 4173 --capture .cache/pilot-vie
 `sceneResolution.frame` reports whether the scene needs a draw. Both aircraft pass a covered flag during flight settings, the Skyhawk map or the jet guide. The simulation already pauses under these panels. The renderer skips scene and camera work between backdrop updates, up to 250 ms apart. A resize, graphics change, restored WebGL context or return to flight allows an immediate draw. Covered intervals do not enter Auto quality samples. A manual jet pause leaves the camera interactive.
 
 Run `python scripts/check-covered.py --port 4173 --capture .cache/modal-views` for both aircraft. The same script with `--baseline` expects the previous full redraw rate. `python scripts/check-quality.py --port 4173` checks Auto, High and Performance in all three simulators.
+
+## Independent tilt calibration in both aircraft
+
+`tiltDevice` keeps a session-only neutral pose for each axis. Recenter replaces both angles. Roll only and Pitch only replace the selected angle and clear its filtered command without disturbing the other value. A rotation or new session calibrates both axes again. Flight profiles can store a separate `pitchRange`. Existing profiles inherit their previous range for both directions. Adjusting roll then preserves the existing pitch range. Steering remains a single-axis setting. The angles describe full sensor input before the normal yoke curves.
+
+Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` to exercise both flight pages and return to Drive. This uses simulated orientation events and touch input in Chromium. Only ranges, inversion and smoothing are saved.

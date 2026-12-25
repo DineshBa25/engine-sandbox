@@ -3,7 +3,8 @@ import { loadPreferences, savePreferences, setting } from "./analog";
 export type TiltProfile = "road" | "flight";
 export type TiltStatus = "off" | "requesting" | "waiting" | "active" | "denied" | "unavailable" | "lost";
 export const tiltDefaults = {range:30, smoothing:90, invertRoll:false};
-type Tuning = typeof tiltDefaults;
+// Profiles saved before independent axes used range for both directions.
+type Tuning = typeof tiltDefaults & {pitchRange?:number};
 type Pose = {roll:number; pitch:number};
 type Reading = {status:TiltStatus; x:number; y:number; tuning:Tuning};
 const rad = Math.PI/180;
@@ -32,16 +33,21 @@ export function tiltTargets(pose:Pose, center:Pose, tuning:Tuning) {
   const direction = tuning.invertRoll ? -1 : 1;
   return {
     x:limit(direction*(pose.roll-center.roll)/tuning.range),
-    y:limit(wrap(pose.pitch-center.pitch)/tuning.range),
+    y:limit(wrap(pose.pitch-center.pitch)/(tuning.pitchRange ?? tuning.range)),
   };
 }
 
-export function tiltTuning(profile:TiltProfile) {
-  return loadPreferences(key(profile),tiltDefaults,raw=>({
-    range:setting(raw.range,15,60,tiltDefaults.range),
-    smoothing:setting(raw.smoothing,0,250,tiltDefaults.smoothing),
-    invertRoll:raw.invertRoll===true,
-  }));
+export function tiltTuning(profile:TiltProfile):Tuning {
+  return loadPreferences(key(profile),tiltDefaults,raw=>{
+    const tuning:Tuning={
+      range:setting(raw.range,15,60,tiltDefaults.range),
+      smoothing:setting(raw.smoothing,0,250,tiltDefaults.smoothing),
+      invertRoll:raw.invertRoll===true,
+    };
+    if(profile==="flight" && raw.pitchRange!==undefined)
+      tuning.pitchRange=setting(raw.pitchRange,15,60,tuning.range);
+    return tuning;
+  });
 }
 
 function key(profile:TiltProfile) { return "sim.tilt."+profile+".v1"; }
@@ -85,11 +91,17 @@ export function tiltDevice(profile:TiltProfile) {
     if (remaining<=0) close("lost");
     else timeout = setTimeout(checkSignal,Math.ceil(remaining));
   }
-  function recenter() {
+  function recenter(axis?:keyof Pose) {
     if (!latest) return;
-    center = latest;
-    x = y = 0;
-    publish("active");
+    if (axis && center) {
+      center = {...center,[axis]:latest[axis]};
+      if (axis==="roll") x=0;
+      else y=0;
+    } else {
+      center = latest;
+      x = y = 0;
+    }
+    publish("active",x,y);
   }
   function rotation() {
     reset();

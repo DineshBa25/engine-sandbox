@@ -30,6 +30,12 @@ test("calibrated tilt saturates at the limit, inverts and wraps safely past vert
   assert.deepEqual(tiltTargets({roll:80,pitch:80},center,tiltDefaults),{x:1,y:-1});
 });
 
+test("pitch can use a shorter throw without changing an inverted roll or crossing vertical",()=>{
+  const tuning={...tiltDefaults,range:60,pitchRange:15,invertRoll:true};
+  assert.deepEqual(tiltTargets({roll:-30,pitch:-176},{roll:0,pitch:178},tuning),{x:.5,y:.4});
+  assert.deepEqual(tiltTargets({roll:15,pitch:150},{roll:0,pitch:178},tuning),{x:-.25,y:-1});
+});
+
 function phone(permission?:()=>Promise<string>) {
   const orientation=Object.assign(new EventTarget(),{angle:0});
   const win=Object.assign(new EventTarget(),{
@@ -77,6 +83,59 @@ test("gesture starts a session, centers the first valid reading and resets on ro
   tilt.stop();
   pose(0,5);
   assert.equal(tilt.read().status,"off");
+});
+
+test("centering a single axis preserves the other's live input and stored neutral",async()=>{
+  const {tilt,pose,axes,orientation}=phone();
+  tilt.tune({...tiltDefaults,range:40,pitchRange:20,smoothing:0});
+  await tilt.start();
+  tilt.recenter("pitch");
+  assert.equal(tilt.read().status,"waiting");
+  pose(0,-20);
+  pose(10,0);
+  assert.deepEqual(axes(),[.5,.5]);
+  tilt.recenter("pitch");
+  assert.deepEqual(axes(),[.5,0]);
+  pose(20,0);
+  assert.deepEqual(axes(),[.5,.5]);
+  tilt.recenter("roll");
+  assert.deepEqual(axes(),[0,.5]);
+  pose(20,0);
+  assert.deepEqual(axes(),[0,.5]);
+  tilt.recenter();
+  assert.deepEqual(axes(),[0,0]);
+  orientation.angle=90;
+  pose(0,0);
+  pose(0,-10);
+  // Rotating a single-axis reading through 90 degrees can round to signed zero.
+  closeTo(tilt.read().x,0);
+  assert.equal(tilt.read().y,.5);
+  pose(20,0);
+  assert.deepEqual(axes(),[.5,0]);
+  tilt.stop();
+});
+
+test("both aircraft inherit the old range, persist independent throws and discard live centers",async t=>{
+  const {tilt,pose}=phone();
+  const saved=new Map([["sim.tilt.flight.v1",'{"range":42}']]);
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>saved.get(k),setItem:(k:string,v:string)=>saved.set(k,v)}});
+  t.after(()=>Reflect.deleteProperty(globalThis,"localStorage"));
+  const input={roll:21,pitch:21},center={roll:0,pitch:0};
+  assert.deepEqual(tiltTargets(input,center,tiltTuning("flight")),{x:.5,y:.5});
+  for(const pitchRange of [0,61,"20",null]) {
+    saved.set("sim.tilt.flight.v1",JSON.stringify({range:42,pitchRange}));
+    assert.equal(tiltTuning("flight").pitchRange,42);
+  }
+  const tuning={...tiltDefaults,range:42,pitchRange:21,smoothing:0};
+  tilt.tune(tuning);
+  await tilt.start();
+  pose(5,0);
+  pose(10,0);
+  tilt.recenter("pitch");
+  tilt.stop();
+  assert.deepEqual(tiltDevice("flight").read(),{status:"off",x:0,y:0,tuning});
+  assert.deepEqual(JSON.parse(saved.get("sim.tilt.flight.v1")!),tuning);
+  assert.deepEqual(tiltTuning("road"),tiltDefaults);
 });
 
 test("denied, failed, insecure and unsupported requests keep touch available",async()=>{
