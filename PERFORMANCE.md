@@ -735,3 +735,16 @@ Touch Chromium measured 32 parked cockpit views on runway 36. Each scale compare
 At 400 × 320 the expanded 738 field narrowed from 121.7° to 100° horizontally. The Skyhawk went from 126.3° to 100°. At 844 × 390, the vertical limit left 107.1° in the 738 and 115.1° in the Skyhawk. All 32 horizon positions matched the previous build to one thousandth of the canvas height. The level horizon remained at 39.7% of canvas height in the jet and 34.2% in the landscape Skyhawk. All three sampled points across the center of the horizon landed on the canvas in each view. These measurements are from emulated viewports, with no physical device or hardware frame rate data.
 
 The production build measured 2,899,185 B of JS (+265), 171,580 B of CSS (unchanged) and 1,111,012 B across individually gzipped JS and CSS files at level 6 (+102).
+
+## Manual hill starts in first and reverse · 2026-12-25
+
+On the simulated 12% Ridge Highway grade, the previous build held the car still with the brake released, clutch fully pressed and either uphill gear selected. Chromium touch input on the new build produced the following speeds. The reverse start included an extra selection through Neutral, so these timings differ.
+
+| Gear and viewport | Rolling downhill with clutch down | Half clutch after applying throttle | Uphill after release |
+| --- | ---: | ---: | ---: |
+| First, 400 × 320 | 1.91 m/s | 3.15 m/s | 9.56 m/s |
+| Reverse, 320 × 568 | 2.08 m/s | 3.28 m/s | 8.81 m/s |
+
+Both runs accelerated downhill while the clutch remained open. Half clutch slowed the car from the speed just before engagement. The measured road height then rose from 12.05 to 13.42 m in first and 11.95 to 13.98 m in reverse. Both cars stopped under braking. In eight level-road touch layouts, 50% clutch passed half the input torque while steering and holding the throttle. These are simulated measurements on emulated screens.
+
+The production build measured 2,899,412 B of JS (+227), 171,580 B of CSS (unchanged) and 1,111,131 B across individually gzipped JS and CSS files at level 6 (+119).

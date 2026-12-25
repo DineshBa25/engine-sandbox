@@ -19,25 +19,31 @@ export function converterTarget(idle:number,turbine:number,load:number,lock:numb
   return Math.max(idle,unlocked+(turbine-unlocked)*lock);
 }
 
-// Force at the contact patch in SI units. Speed is a magnitude; in reverse
-// the sign of longitudinal load transfer changes, not the sign of drag.
-export function acceleration(c:Chassis,t:RoadTuning,speed:number,reverse:boolean,
-  thrust:number,brake:number,overrun:number,inGear:boolean) {
+// Longitudinal acceleration in the vehicle frame. Positive is forward.
+// The axle can turn against the selected gear during a hill start.
+export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"|"R",
+  thrust:number,brake:number,overrun:number,allowRollback:boolean) {
+  const speed=Math.abs(velocity);
+  const reverse=gear==="R";
   const cap=c.mu*t.grip*9.81;
   const grip=Math.sqrt(Math.max(0,cap**2-Math.min(.98*cap,t.lateral)**2));
   const staticLoad=c.frontDrive ? c.front:1-c.front;
   // Solve F = mu * (static load +/- F*h/L) for the driven axle.
   const transfer=(reverse===c.frontDrive ? 1:-1)*c.cg/c.wheelbase;
   const traction=grip*staticLoad/(1-grip*transfer/9.81);
-  // Rolling backward in neutral does not engage the reverse gear governor.
-  const limit=reverse && inGear ? Math.min(9,t.speedLimit):t.speedLimit;
-  const governor=sat((limit-speed)/1.2);
-  const drive=Math.min(traction,thrust*governor*t.launchGain/c.mass);
+  const driveSign=reverse ? -1:1;
+  const limit=reverse && velocity<=0 ? Math.min(9,t.speedLimit):t.speedLimit;
+  const governor=sat((limit-velocity*driveSign)/1.2);
+  const drive=driveSign*Math.min(traction,thrust*governor*t.launchGain/c.mass);
+  const gravity=9.81*t.grade;
+  // Brakes and drag oppose motion. At rest they can hold the car but
+  // cannot determine which way it starts moving.
+  const direction=Math.sign(velocity) || (gear==="N" || allowRollback ? Math.sign(drive-gravity):driveSign);
   const brakes=brake*10.4*t.brakeForce;
   const retard=overrun*t.coastDecay/c.mass+Math.min(2,Math.max(0,speed-limit));
   const loss=c.drag*speed*speed/c.mass+.012*9.81*Math.min(1,speed*3);
-  const gravity=9.81*t.grade*(reverse ? -1:1);
-  return Math.max(-grip,drive-brakes-retard)-loss-gravity;
+  const along=Math.max(-grip,drive*direction-brakes-retard)-loss-gravity*direction;
+  return direction*(speed ? along:Math.max(0,along));
 }
 
 export function planetSpeeds(sun:number,carrier:number,sunTeeth:number,planetTeeth:number) {

@@ -523,3 +523,9 @@ The jet pads stay at the bottom of the stage. On 400–439 px wide phones the se
 `pilotLook` fits the forward cockpit preset to the actual canvas aspect ratio when flying. As the canvas widens, a vertical field of 72° yields to a horizontal target of 100°. A minimum vertical field of 44° leaves room for the approach on very shallow decks. The forward pitch changes with the focal length so the horizon in level flight stays at the same proportion of the canvas. Aircraft pitch, roll, position and eye position remain unchanged.
 
 The Skyhawk and 738 opt in for the flying cockpit only. Other directions, passenger seats, nose and hangar cameras use their own presets. Manual look and zoom clear the current preset until recentering. `python scripts/check-forward-view.py` samples the WebGL view and projection matrices on the parked aircraft. It checks the center of the horizon against the controls and exercises zoom and double-click reset in both layouts.
+
+## Manual hill starts in first and reverse
+
+The engine derives signed longitudinal velocity from the measured wheel speed and direction. `acceleration` resolves drive force in the selected gear, gravity along the grade and resistance against the actual direction of travel. The reverse speed governor only limits a car backing up in reverse. A car with the clutch open can roll freely. In an assisted manual start, gravity can exceed the available tractive force. A reversal passes through zero speed for one integration step. The automatic hill hold is unchanged.
+
+Wheel speed remains a magnitude for the instruments. The manual gearbox uses signed input RPM, including with the clutch fully depressed and the engine stopped or starting. The shifter and gearbox reject a change into an opposing gear above 0.65 m/s. Neutral and braking remain available.

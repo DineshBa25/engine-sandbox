@@ -118,6 +118,92 @@ test("neutral coasting slows to a stop before reversing on a hill",()=>{
   } finally { stop(); }
 });
 
+test("an open clutch rolls downhill in first or reverse and transmits uphill torque on release",()=>{
+  for(const model of Object.keys(sticks) as VehicleModel[]) {
+    for(const grade of [-.12,.12]) {
+      const {step,drive,stop}=bench(model,60);
+      const selected=grade>0 ? "D":"R";
+      const downhill=grade>0 ? "R":"D";
+      try {
+        shift("toggle");
+        if(grade<0)shift(-1);
+        drive(0,100);
+        for(let frame=0;frame<60;frame++)step();
+        assert.equal(step().brake,100);
+        shift({clutch:1});
+        drive(0,100,grade);
+        for(let frame=0;frame<60;frame++)assert.equal(step().vehicleSpeed,0);
+        drive(0,0,grade);
+        for(let frame=0;frame<120;frame++)step();
+        let car=step();
+        assert.equal(car.transmission,selected);
+        assert.equal(car.rollingGear,downhill,model);
+        assert.ok(car.vehicleSpeed>1 && !car.running && !car.outputTorque);
+        assert.ok(car.turbineRpm<0 && Math.abs(car.turbineRpm+car.outputRpm*car.reduction!)<1e-6);
+        drive(85,0,grade);
+        for(let frame=0;frame<132;frame++)step();
+        car=step();
+        assert.ok(car.running && !car.outputTorque && !car.lockup && car.vehicleSpeed>3);
+        assert.ok(Math.abs(car.turbineRpm+car.outputRpm*car.reduction!)<1e-6);
+        shift({clutch:.5});
+        for(let frame=0;frame<30;frame++)step();
+        const slipping=step();
+        assert.ok(slipping.outputTorque>0 && slipping.vehicleSpeed<car.vehicleSpeed,model);
+        shift({clutch:0});
+        let reversed=false, previous=slipping;
+        for(let frame=0;frame<240;frame++) {
+          car=step();
+          if(car.rollingGear!==previous.rollingGear) {
+            assert.ok(!reversed && previous.vehicleSpeed<.16 && car.vehicleSpeed<.16);
+            reversed=true;
+          }
+          assert.equal(car.transmission,selected);
+          assert.ok(car.engineRpm>600);
+          previous=car;
+        }
+        assert.ok(reversed && car.rollingGear===selected && car.vehicleSpeed>1,model);
+        assert.ok(car.turbineRpm>0);
+        drive(0,100,grade);
+        for(let frame=0;frame<240;frame++)step();
+        assert.equal(step().vehicleSpeed,0);
+        drive(90,0,grade);
+        for(let frame=0;frame<180;frame++)step();
+        const launch=step();
+        assert.ok(launch.rollingGear===selected && launch.vehicleSpeed>1);
+      } finally { stop(); }
+    }
+  }
+});
+
+test("wheel brakes hold the disengaged manual car and do not flip its wheel direction",()=>{
+  for(const hz of [30,60,120]) {
+    const {step,drive,stop}=bench("integra",hz);
+    try {
+      shift("toggle");
+      shift("press");
+      drive(0,100,.15);
+      for(let frame=0;frame<hz;frame++)step();
+      assert.equal(step().vehicleSpeed,0);
+      drive(0,0,.15);
+      for(let frame=0;frame<hz*2;frame++)step();
+      const moving=step();
+      assert.equal(moving.rollingGear,"R");
+      assert.ok(moving.vehicleSpeed>1);
+      shift("up");
+      assert.equal(step().gear,1);
+      drive(0,100,.15);
+      for(let frame=0;frame<hz;frame++)step();
+      const stopped=step();
+      assert.equal(stopped.vehicleSpeed,0);
+      assert.equal(stopped.rollingGear,"R");
+      shift("release");
+      drive(0,0,.15);
+      for(let frame=0;frame<hz;frame++)step();
+      assert.equal(step().vehicleSpeed,0);
+    } finally { stop(); }
+  }
+});
+
 test("clutch pressure limits launch torque across every manual gearbox",()=>{
   for(const model of Object.keys(sticks) as VehicleModel[]) {
     for(const pressure of [1,.75,.5,.25,0]) {

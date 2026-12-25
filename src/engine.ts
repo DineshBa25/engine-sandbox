@@ -5,7 +5,7 @@ import { chassisFor } from "./components/powertrain/dynamics";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
 import { cvt, integraTorque, isTestDrive, pulleyRatio, type VehicleModel } from "./components/powertrain/vehicles";
 import { engineLabel, roadTorque, testDrives } from "./components/powertrain/testDrives";
-import { sticks, stickShift, type ShiftCommand } from "./components/powertrain/manual";
+import { clutchCapacity, sticks, stickShift, type ShiftCommand } from "./components/powertrain/manual";
 
 export type DrivetrainTelemetry = {
   timeScale: number;
@@ -451,16 +451,17 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
 
     let rpm = state.rpm;
     const inStartup = Boolean(state.startupStage);
-    const reverse=rollingGear==="R";
-    let reduction=0;
+    const reverse=state.transmission==="R";
+    const velocity=state.vehicleSpeed*(rollingGear==="R" ? -1:1);
+    const openClutch=manual && stick && clutchCapacity(stick.pedal)===0;
+    let reduction=0, clutchLocked=false;
     function roll(thrust=0,overrun=0) {
-      // Speed is unsigned. A free wheel keeps its direction until it stops,
-      // then the slope decides which way it can start rolling.
-      const freeAtRest=!state.inGear && state.vehicleSpeed===0;
-      const backward=freeAtRest ? state.driveTuning.grade>0 : reverse;
-      const a=acceleration(car,state.driveTuning,state.vehicleSpeed,backward,thrust,state.brake/100,overrun,state.inGear);
-      state.vehicleSpeed=Math.max(0,state.vehicleSpeed+a*dt);
-      if(freeAtRest && state.vehicleSpeed>0)rollingGear=backward ? "R":"D";
+      const a=acceleration(car,state.driveTuning,velocity,openClutch ? "N":state.transmission,
+        thrust,state.brake/100,overrun,manual && state.running && !inStartup);
+      // Stop at zero for one step before starting in the opposite direction.
+      const next=velocity+a*dt;
+      state.vehicleSpeed=next*velocity<0 ? 0:Math.abs(next);
+      if(state.vehicleSpeed)rollingGear=next<0 ? "R":"D";
     }
 
     if (!state.running) {
@@ -471,13 +472,13 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.converterInputTorque = 0;
       state.converterOutputTorque = 0;
     } else if (manual && stick && !inStartup) {
-      const wheelRpm=state.vehicleSpeed*30/(Math.PI*car.radius);
+      // Backward input-shaft rotation cannot lock the engine to the wheels.
+      const wheelRpm=velocity*(reverse ? -1:1)*30/(Math.PI*car.radius);
       const drive=stick.step(dt,wheelRpm,rpm,throttleFactor,torqueCurve(rpm,throttleFactor),idle);
-      reduction=drive.reduction;
-      const leverage=reduction*.92/car.radius;
+      const leverage=drive.reduction*.92/car.radius;
       roll(drive.output*leverage,drive.overrun*leverage);
-      state.turbineRpm=state.vehicleSpeed*30*reduction/(Math.PI*car.radius);
-      rpm=drive.locked ? state.turbineRpm:drive.rpm;
+      clutchLocked=drive.locked;
+      rpm=drive.rpm;
       state.converterLockup=drive.bite;
       state.converterTorqueRatio=1;
       state.converterInputTorque=drive.input;
@@ -494,7 +495,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const wheelRpm =
         (state.vehicleSpeed / (Math.PI * 2 * car.radius)) * 60;
       if (variable) {
-        const reverse = state.transmission === "R";
         const cruise = driveModes[state.driveMode].desiredRpm - 700;
         const desired = pulleyRatio(wheelRpm, cruise + (redline-500-cruise) * throttleFactor, reverse, finalDrive);
         variableRatio += (desired - variableRatio) * (1 - Math.exp(-6 * dt));
@@ -545,6 +545,16 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.converterTorqueRatio = torqueRatio;
       state.converterInputTorque = engineTorque;
       state.converterOutputTorque = turbineTorque;
+    }
+
+    if (manual && stick) {
+      // The wheels still turn the gearbox input with the clutch open,
+      // even during startup or with the engine stopped.
+      reduction=stick.reduction;
+      const opposed=state.inGear && rollingGear!==state.transmission;
+      state.turbineRpm=state.vehicleSpeed*30*reduction/(Math.PI*car.radius)*(opposed ? -1:1);
+      if(clutchLocked)rpm=state.turbineRpm;
+      if(openClutch)state.converterLockup=0;
     }
 
     if (state.limiter && rpm > redline) {

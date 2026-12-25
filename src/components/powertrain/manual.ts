@@ -18,6 +18,9 @@ export function shift(command:ShiftCommand) {
 export function gearLabel(state:DrivetrainTelemetry) {
   return state.manual && state.transmission==="D" ? "M"+state.gear:state.transmission;
 }
+export function opposesMotion(gear:number,speed:number,direction:"D"|"R") {
+  return gear!==0 && speed>.65 && (gear<0)!==(direction==="R");
+}
 const sat=(n:number)=>Math.max(0,Math.min(1,n));
 
 /** Released at zero, fully pressed at one. Leave free play at either
@@ -54,7 +57,7 @@ export function stickShift(spec:Gearset,redline:number) {
     if(command==="toggle") return false;
     const next=command==="up" ? selected+1:command==="down" ? selected-1:command;
     if(!Number.isInteger(next) || next< -1 || next>spec.gears.length || selected===next) return false;
-    if(next && speed>.65 && (next<0)!==(direction==="R")) return false;
+    if(opposesMotion(next,speed,direction)) return false;
     if(wheelRpm*ratio(next)>redline) return false;
     remaining=clutchCapacity(pedal())===0 ? 0:.115;
     bite=0;
@@ -84,5 +87,5 @@ export function stickShift(spec:Gearset,redline:number) {
     const next=rpm+(revs-rpm)*(1-Math.exp(-dt*(remaining>0 ? 17:throttle ? 6.4:3.6)));
     return {reduction,input,output,overrun,bite,rpm:next,locked:bite===1};
   }
-  return {select,step,reset,get selected(){return selected;},get pedal(){return pedal();}};
+  return {select,step,reset,get selected(){return selected;},get pedal(){return pedal();},get reduction(){return ratio(selected);}};
 }

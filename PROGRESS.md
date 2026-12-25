@@ -584,6 +584,12 @@ The forward cockpit camera now brings the runway closer on wide screens. At 400 
 
 The production build and 477 tests passed. Chromium measured and captured 32 cockpit views and exercised manual zoom and reset. A Skyhawk short final ended in a 154 ft/min touchdown, stop, shutdown and retry. Touch gameplay covered reversing, braking, camera changes, settings, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the jet, touchdown at 174 ft/min and shutdown. The final emulated runs recorded no console or HTTP errors.
 
+## Manual hill starts in first and reverse
+
+Pressing the manual clutch on a slope now lets the car roll downhill. Applying power and releasing the pedal brings the wheels through a stop before driving uphill. The gearbox input turns backward during rollback and the shifter blocks opposing gear changes at speed.
+
+The production build and 479 tests passed. Tests covered all five manual gearboxes in both directions plus brake hold at 30, 60 and 120 Hz. Chromium reproduced the previous standstill, then verified two uphill starts, Neutral coasting, simultaneous steering and pedals in eight layouts, keyboard override and touch cancellation. The 15 captures come from emulated viewports. Touch gameplay covered reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Check manual starts on the Ridge Highway slope. A fully pressed clutch should permit a downhill roll with first gear or reverse selected. Releasing the clutch with power should arrest the roll before driving uphill.
+Show which way the car is rolling in Neutral and during a hill start. Check the time between a shift and the visible gear change.
