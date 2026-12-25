@@ -1,10 +1,12 @@
 # Known issues and outstanding checks
 
-- Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Verify real safe areas, keyboard and screen reader interactions, unusual aspect ratios and cockpit visibility on iOS and Android.
+- Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
 - With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
 - One-thumb driving always centers on contact. After using a pedal, lift the stick and touch again to accelerate with it. A finger still touching the gas pedal can continue to set power while the stick steers. Released pedal holds clear on a new stick drag. Check the vertical dead zone, simultaneous brake reach and thumb clearance with real hands, especially on the shortest screens.
 - Touch vibration appears on secure pages when the browser exposes the Vibration API and reports a coarse pointer. A successful request can still be silent on a device without a motor or with vibration disabled by the OS. Verify intensity and comfort on hardware.
 - Manual cars still have an anti-stall and shift assist. The clutch uses a smooth coupling curve. It does not model heat, wear, stalls or the different forces of real pedals. Check the upward thumb movement and feedback on hardware.
+- A return to a car through a bare city link can clear its custom paint. Tapping the selected simulator can reload the page and reset progress. A browser denial of full screen can raise an unhandled error.
+- The vehicle studio can show only a fragment of a reading on short phones. The shifter can cover part of the car at 400 × 320.
 - In the tightest landscape layouts, individual shift and indicator buttons can be 28 CSS pixels wide. Check thumb accuracy, cutouts and system gesture areas on real phones. The landscape sweep starts at 400 × 320.
 - The flight deck checks include 320 × 480 and tall tablets up to 960 × 1440. On the shortest phones the smallest gauge labels are 8 CSS pixels. Check daylight legibility, browser toolbar changes, large system text, safe areas and thumb clearance on real devices. The jet instrument strip scrolls horizontally for longer values.
 - Larger flight controls adapt to the available space. At 400 × 320 the yoke gains only two pixels of height and each pedal gains one. The jet thrust slider keeps its normal height below 480 pixels. Check grip and simultaneous finger clearance on hardware.

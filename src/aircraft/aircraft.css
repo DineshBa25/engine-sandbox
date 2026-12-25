@@ -109,7 +109,7 @@ b { color: #596470; font-weight: 400; margin: 0 5px; }
   align-items: center;
   grid-template-columns: 1.14fr 1fr 1.6fr .9fr .85fr;
   grid-template-areas: "engine levers gauges switches yoke";
-  padding: 18px var(--space) max(18px, env(safe-area-inset-bottom));
+  padding: 18px var(--space);
   gap: calc(2 * var(--space));
 }
 .flight-deck > div { position: relative; min-width: 0; }
@@ -223,7 +223,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
     --space: 8px;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas: "gauges gauges gauges" "engine engine engine" "levers switches yoke";
-    padding-bottom: max(10px,env(safe-area-inset-bottom));
+    padding-bottom: 10px;
     row-gap: 8px;
   }
   .engine-block { display: flex; justify-content: space-between; border-block: 1px solid var(--flight-line); padding: 6px 0; }
@@ -251,7 +251,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-slider, output, .flight-deck .switches button { font-size: 9px; }
 }
 @media (max-width:399px) and (max-height:558px) {
-  .flight-deck { padding-block:4px max(5px,env(safe-area-inset-bottom)); row-gap:4px; }
+  .flight-deck { padding-block:4px 5px; row-gap:4px; }
   .flight-deck .engine-block { padding-block:3px; }
   .flight-deck .horizon { width:36px; }
   .flight-deck .switches, .flight-deck .levers { gap:3px; }
@@ -306,7 +306,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-deck {
     --space:5px;
     grid-template-columns:1fr 1fr 1.12fr 1fr .95fr;
-    padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+    padding:4px 6px;
   }
   .flight-deck .engine-block { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
   .flight-deck .engine-block button { width:100%; padding-inline:3px; font-size:10px; margin:0; }
@@ -387,7 +387,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   border-block-width:calc((var(--lever-height) - 4px) / 2);
 }
 @media (max-width:399px) and (max-height:580px), (max-width:710px) and (min-height:581px) and (max-height:650px) {
-  .flight-deck[data-large=true] { padding-block:4px max(5px,env(safe-area-inset-bottom)); row-gap:4px; }
+  .flight-deck[data-large=true] { padding-block:4px 5px; row-gap:4px; }
   .flight-deck[data-large=true] .engine-block { padding-block:3px; }
   .flight-deck[data-large=true] :is(.switches,.levers) { gap:3px; }
 }

@@ -72,7 +72,7 @@ footer { max-height:43dvh;overflow:auto;scrollbar-width:thin; }
 .tools button,.step { font-size:12px; }
 .jet-deck, .jet-engine, .jet-engine button { display:flex; align-items:center; }
 .jet-deck {
-  padding:14px var(--sim-edge) max(14px, env(safe-area-inset-bottom));
+  padding:14px var(--sim-edge);
   gap:clamp(15px,2vw,48px);
   justify-content:space-between;
 }
@@ -110,7 +110,7 @@ em{color:var(--low);font:500 11px var(--mono);margin-left:4px}
 .step button{padding:0 9px;font-size:15px}
 .hands{position:absolute;inset:auto 18px calc(60px + clamp(16px,3.1vh,38px));z-index:4;pointer-events:none;display:flex;align-items:end;justify-content:space-between}
 .hands>*{pointer-events:auto;touch-action:none;user-select:none}
-dialog{width:min(435px,96vw);max-height:87dvh;background:#111a25;border:1px solid var(--line);border-radius:16px;padding:18px}
+dialog{width:min(435px,96vw);max-height:min(87dvh,var(--safe-height) - 12px);background:#111a25;border:1px solid var(--line);border-radius:16px;padding:18px}
 dialog::backdrop{background:#0407139e}
 dialog p,dialog dl{margin:14px 0}
 dl div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -119,8 +119,10 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .jet-engine .instruments { display:grid; grid-template-columns:auto auto; gap:6px 12px; }
   .jet-engine .instruments b { font-size:14px; }
 }
-@media (max-width:1040px) {
+@container simulator (max-width:1040px) {
   .sim-header .jet-volume {display:none}
+}
+@media (max-width:1040px) {
   .jet-engine .sim-dial {width:70px}
   .jet-engine .sim-dial strong {font-size:16px}
   .jet-engine button {padding-inline:8px;min-width:86px}
@@ -274,7 +276,7 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .glances:has(button:nth-child(5)) { display:grid; grid-template-columns:repeat(3,1fr); }
 }
 @media (min-width:400px) and (max-width:499px) and (max-height:440px) {
-  .jet-deck { padding:3px 8px max(3px,env(safe-area-inset-bottom)); gap:2px 10px; }
+  .jet-deck { padding:3px 8px; gap:2px 10px; }
   .jet-engine { gap:2px; }
   .jet-engine .sim-dial { width:44px; }
   .jet-engine .sim-dial strong { font-size:10px; }
@@ -287,7 +289,7 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
     display:grid;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px 54px;
     gap:4px;
-    padding:5px 4px max(5px, env(safe-area-inset-bottom));
+    padding:5px 4px;
   }
   .flight .tools .step { font-size:10px; justify-content:space-between; gap:0; padding:0; white-space:nowrap; }
   .flight .tools .step button { padding:0; font-size:14px; width:24px; }

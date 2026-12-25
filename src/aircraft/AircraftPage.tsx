@@ -68,7 +68,7 @@ export default function AircraftPage() {
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
   return (
-    <div className={clean ? "aircraft-app clean" : "aircraft-app"}>
+    <div className={`aircraft-app sim-shell${clean ? " clean" : ""}`}>
       <SimulatorNav active="aircraft" city={runway} clean={clean} onClean={setClean}>
         {!runway && <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
           <Icon name="hangar"/>

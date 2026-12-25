@@ -74,7 +74,7 @@ function Simulator({model, choose, driving, setDriving}: {
 
   return (
     <TuningContext.Provider value={tuning}>
-    <div className={`app ${drawersOpen ? "drawers-visible" : "drawers-hidden"}${clean ? " clean" : ""}`}>
+    <div className={`app sim-shell ${drawersOpen ? "drawers-visible" : "drawers-hidden"}${clean ? " clean" : ""}`}>
       <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}>
         <button id="muteToggle" className="mute-button" type="button" aria-label="Mute">
           <span className="icon-on"><Icon name="volume" /></span>

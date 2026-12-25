@@ -267,3 +267,9 @@ The 60 Hz drivetrain check held 60% throttle with the clutch down for three seco
 An immediate full release in the Integra had dropped the engine from 2,572 to 312 rpm on frame 14. Preventing full lock below rolling speed changed that pair to 2,573 and 2,406 rpm. In Chromium at 390 × 844, a 44 px upward slide during a turn produced 0.50 coupling, 77.6 N·m at the clutch output and 0.93 m/s after 450 ms of simulated travel.
 
 The production scripts total 2,861,806 B (+1,068), CSS stayed at 142,413 B and aggregate individually compressed JS and CSS reached 1,090,804 B (+402 at gzip level 6). The new input uses the existing drivetrain updates and HUD cadence.
+
+## Screen cutouts · 2026-12-25
+
+Before the fix, 200 control or dialog bounds crossed simulated insets across 72 layout states. This counts repeat appearances of the same control. The three simulators accounted for 60, 42 and 98 instances respectively. At 844 × 390 the jet's yoke, brake and rudder extended 38 px into side insets and the restore button extended 33 px into the right inset. At 390 × 844 the driving dialog started 13 px above the usable area.
+
+The first correction removed the inset violations but crowded the navigation. At 812 × 375 the Jet tab overlapped Mute or Guide by 21 px. Selecting the header layout by container width cleared the overlap. The header sweep covers 80 combinations of route and viewport. CSS handles the change without a new per-frame layout read. The build contains 2,861,848 B of JS (+42), 142,770 B of CSS (+357) and 1,090,940 B of individually compressed JS and CSS (+136 at gzip level 6).

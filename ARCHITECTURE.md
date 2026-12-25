@@ -137,3 +137,11 @@ The manual shifter uses the same captured drag as the driving controls. A press 
 `stickShift` limits coupling using a smoothstep between 10% and 90% pedal travel. Full pressure cuts drive and engine braking. The launch assist can request up to 95% coupling. Wheel speed determines when the shafts can lock. The same pressure drives the clutch readout and the pedal animation. Input interruption clears both sources and the road pad generation invalidates captured touches, including a finger held across a visit to the map.
 
 Run `python scripts/check-clutch.py` against a build on port 4173 to check a three-finger launch, keyboard override, cancellation and map use. Add `--capture .cache/clutch-layout` to render the settings and partial launches at eight sizes.
+
+## Safe areas and focus mode
+
+The four HTML entries allow the browser to use the full display. `SimulatorNav.css` defines the four safe-area variables and applies them once to the shared `sim-shell` container. The header measures that container when choosing a layout. Its breakpoint therefore follows the usable width after the cutout margins. The rendering stage still measures its own content box. Avoid adding another screen inset to controls inside either container.
+
+Fixed controls, the engineering drawer, top-layer dialogs and Show controls use viewport coordinates. These elements account for the safe area themselves. Hide UI lets the camera fill the screen and takes priority over compact display rules. Loading and failure messages remain available.
+
+Run `python scripts/check-insets.py --headers` for the navigation sweep and `python scripts/check-insets.py --capture .cache/inset-layout` for live, dialog and hidden views. Chromium supplies synthetic insets through its emulation protocol. Include both orientations on the same page so a change of inset can expose stale styles.

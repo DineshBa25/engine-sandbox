@@ -204,6 +204,14 @@ The production build and 404 tests passed, including 25 launches across the Inte
 
 Playback covered reversing, brake hold, camera changes, map routes, a Skyhawk climb to 37 ft at 75 kt, switching simulators and a guided jet touchdown at 175 ft/min before shutting both engines down. No HTTP errors were recorded. Physical clutch ergonomics remain unverified.
 
+## Display cutouts and hidden controls
+
+The four pages share safe-area margins. The header uses the available width after those margins, and dialogs fit between the top and bottom insets. Hide UI now removes the radio and instruments even in short landscape layouts while Show controls stays within reach.
+
+The production build and 404 tests passed. The same 72 states that exposed 200 inset violations now have zero. All three simulators passed live, settings and hidden checks at eight emulated sizes. The separate 80-case header sweep passed across all four entry pages. The 33 WebGL captures include a 320 px phone, portrait and landscape phones, a tablet and desktop. Chromium emulates the browser insets. Hardware behavior remains open.
+
+Playback included reversing, brake holds, two map routes, camera changes, a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 175 ft/min, followed by manual shutdown. No HTTP errors were recorded.
+
 ## Next
 
-Keep touch controls and settings out of screen cutouts and home indicator areas, then check navigation after rotation. Restore a vehicle's paint when returning from flight. The development branch still needs GitHub write access to publish.
+Keep the chosen paint on return from flight, then check short-screen drivetrain readings and accidental simulator resets. The development branch still needs GitHub write access to publish.

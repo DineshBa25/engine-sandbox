@@ -103,17 +103,17 @@
   .drive-pad { display:flex; grid-column:1/-1; grid-row:2; justify-content:space-between; height:var(--pad-height); }
   .drive-pad[data-left=true] { flex-direction:row-reverse; }
   .drive-mode .vehicle-overlay {
-    left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right));
+    inset-inline:10px;
   }
-  .drive-mode .instrument-strip { display:flex; padding:6px 10px max(6px,env(safe-area-inset-bottom)); }
+  .drive-mode .instrument-strip { display:flex; padding:6px 10px; }
   .drive-mode .instrument-strip .sim-dial, .drive-mode .engine-state { display:none; }
   .drive-mode .vehicle-power { padding:0; }
   .drive-mode .instrument-strip dl { display:flex; border:0; padding:2px; gap:15px; }
   .drive-mode .instrument-strip > button { position:static; }
   @media (max-width:760px) {
-    .drawers-hidden .drive-mode .instrument-strip { padding-right:64px; padding-bottom:max(6px,env(safe-area-inset-bottom)); }
+    .drawers-hidden .drive-mode .instrument-strip { padding-right:64px; padding-bottom:6px; }
     .drawers-hidden:has(.drive-mode) .sim-tools .drawer-rail-toggle {
-      right:7px; left:auto; transform:none; width:48px; bottom:max(5px,env(safe-area-inset-bottom));
+      right:calc(7px + var(--safe-right)); left:auto; transform:none; width:48px;
     }
   }
   @container stage (max-width:400px) {

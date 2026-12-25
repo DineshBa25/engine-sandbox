@@ -202,9 +202,9 @@ summary .sim-icon { color: var(--sim-dim); }
 .dashboard-drawers {
   position: fixed;
   z-index: 12;
-  top: 74px;
-  right: 14px;
-  bottom: 12px;
+  top: calc(74px + var(--safe-top));
+  right: calc(14px + var(--safe-right));
+  bottom: calc(12px + var(--safe-bottom));
   height: auto;
   display: flex;
   width: var(--drawer-width);
@@ -936,9 +936,9 @@ summary .sim-icon { color: var(--sim-dim); }
 
   .dashboard-drawers {
     top: auto;
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
+    right: calc(8px + var(--safe-right));
+    bottom: calc(8px + var(--safe-bottom));
+    left: calc(8px + var(--safe-left));
     width: auto;
     max-height: min(70dvh, 650px);
     padding: 8px;

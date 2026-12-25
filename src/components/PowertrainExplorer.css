@@ -84,7 +84,7 @@
   align-items: center;
   gap: clamp(12px, 1.8cqw, 34px);
 }
-.instrument-strip { padding: 14px var(--sim-edge) max(14px,env(safe-area-inset-bottom)); }
+.instrument-strip { padding: 14px var(--sim-edge); }
 .vehicle-power .sim-slider { width: clamp(108px,12cqw,205px); }
 .engine-switch { display: grid; gap: 8px; justify-items: center; }
 .engine-state, .instrument-strip dt {
@@ -211,7 +211,7 @@
 @media (max-width: 760px) {
   .drawers-hidden .sim-tools .drawer-rail-toggle {
     position: fixed;
-    bottom: max(5px, env(safe-area-inset-bottom));
+    bottom: calc(5px + var(--safe-bottom));
     z-index: 13;
     left: 50%;
     transform: translateX(-50%);
@@ -223,7 +223,7 @@
   .drawers-hidden .panel-icon { display: none; }
   .drawers-hidden .panel-chevron { display: block; }
   .drawers-hidden:has(.city-map.expanded) .drawer-rail-toggle { display: none; }
-  .drawers-hidden .instrument-strip { padding-bottom: calc(46px + env(safe-area-inset-bottom)); }
+  .drawers-hidden .instrument-strip { padding-bottom: 46px; }
   .drawers-hidden .powertrain-viewport:not(:has(.instrument-strip)) .sim-camera-row { bottom: 48px; }
   .drawers-hidden .powertrain-viewport:not(:has(.instrument-strip)) .vehicle-overlay { bottom: 56px; }
 }
@@ -243,7 +243,7 @@
   .vehicle-overlay { bottom: 5px; }
   @media (max-width: 760px) {
     .drawers-hidden .instrument-strip { padding: 2px 70px 2px 10px; }
-    .drawers-hidden .sim-tools .drawer-rail-toggle { left: auto; right: 7px; transform: none; width: 48px; }
+    .drawers-hidden .sim-tools .drawer-rail-toggle { left: auto; right: calc(7px + var(--safe-right)); transform: none; width: 48px; }
   }
 }
 

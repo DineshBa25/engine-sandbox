@@ -3,7 +3,7 @@
   font:600 14px var(--sim-font);
   background:var(--sim-panel);
   width:min(360px,94vw);
-  max-height:92dvh;
+  max-height:min(92dvh, var(--safe-height) - 12px);
   border:var(--sim-border);
   border-radius:18px;
   padding:16px;
@@ -29,7 +29,7 @@
   position:sticky;
   z-index:2;
   bottom:-16px;
-  padding:9px 16px max(10px,env(safe-area-inset-bottom));
+  padding:9px 16px 10px;
   margin:0 -16px -16px;
   background:#111924;
   border-top:var(--sim-border);

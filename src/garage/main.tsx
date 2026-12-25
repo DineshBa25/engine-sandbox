@@ -61,7 +61,7 @@ function Garage() {
     engine.current!.show(kind,url).then(data=>{if(active) measure(data);}).catch(()=>{if(active) fail(true);});
     return ()=>{active=false;};
   },[kind,url]);
-  return <main className="garage">
+  return <main className="garage sim-shell">
     <SimulatorNav active="vehicle" city={true}>
       <a className="city" href={trafficOnly ? "./?city":bus ? "./?city&ride=7":"./?city&vehicle="+kind+(tone ? "&paint="+tone.slice(1):"")}>
         {trafficOnly ? "City traffic":bus ? "Ride bus 7":"Test drive"} <span aria-hidden="true">&rarr;</span>

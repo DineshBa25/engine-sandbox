@@ -1,7 +1,7 @@
 dialog.graphics-recovery {
   box-sizing:border-box;
   width:min(385px,92vw);
-  max-height:90dvh;
+  max-height:min(90dvh,var(--safe-height) - 12px);
   padding:clamp(18px,4vw,28px);
   margin:auto;
   background:var(--sim-panel);

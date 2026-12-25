@@ -12,6 +12,11 @@
 }
 
 :root {
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-height:calc(100dvh - var(--safe-top) - var(--safe-bottom));
   --sim-font: Manrope, sans-serif;
   --sim-mono: "JetBrains Mono", monospace;
   --sim-ink: #f4f7fc;
@@ -26,6 +31,17 @@
   --sim-border: 1px solid #ffffff29;
 }
 
+/* Keep the interactive layout inside the usable area once. The clean
+   camera can fill the screen. Fixed controls and top-layer dialogs use
+   viewport coordinates, so they need their own offsets. */
+.sim-shell { container:simulator / inline-size; }
+.sim-shell:not(.clean) {
+  padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+dialog:modal {
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 2em - 2px);
+}
 body { margin: 0; font-family: var(--sim-font); -webkit-font-smoothing: antialiased; }
 body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; outline-offset: -2px; }
 .sim-icon { flex: none; }
@@ -104,7 +120,7 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
   border: var(--sim-border);
   box-shadow: 0 3px 10px #03060c20;
 }
-.sim-restore { position: absolute; top: 14px; right: 14px; z-index: 20; }
+.sim-restore { position:absolute; top:calc(var(--safe-top) + 14px); right:calc(var(--safe-right) + 14px); z-index:20; }
 .sim-restore:hover, .sim-actions button:hover:not(:disabled) { background: #313c4e; color: white; }
 .sim-actions button[aria-pressed=true], .sim-cameras button[aria-pressed=true] {
   background: #313c4c;
@@ -204,24 +220,26 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
 .sim-dial strong { top: 39%; font-size: 19px; letter-spacing: -.05em; font-weight: 600; }
 .sim-dial span { top: 70%; font-size: 10px; letter-spacing: .07em; color: var(--sim-dim); }
 
-.clean .sim-header, .clean .sim-console, .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure),
-.clean .dashboard-drawers, .clean .restore-data { display: none; }
+/* Compact layouts can explicitly display the radio, instrument panel or
+   flight controls. Hiding the UI must take precedence at every breakpoint. */
+#root .clean :is(.sim-header,.sim-console,.dashboard-drawers,.restore-data),
+#root .clean .sim-stage > :not(.flight-canvas,.converter-stage,.canvas,.failure,.city-loading) { display:none; }
 @media (prefers-reduced-motion: no-preference) {
   .sim-identity, .sim-cameras { animation: sim-arrive .42s ease-out; }
   @keyframes sim-arrive { from { opacity: 0; transform: translateY(5px); } }
 }
-@media (max-width: 1040px) {
+@container simulator (max-width: 1040px) {
   .sim-brand span, .sim-tools .drawer-rail-toggle span:first-child { display: none; }
   .sim-tools .drawer-rail-toggle { width: 40px; margin: 0; padding: 0; }
   .sim-header .sim-nav a { min-width: 90px; padding-inline: 11px; }
 }
-@media (max-width: 800px) {
+@container simulator (max-width: 800px) {
   .sim-header { height: 56px; grid-template-columns: auto 1fr auto; gap: 12px; }
   .sim-header .sim-nav a { min-width: unset; padding-inline: 10px; gap: 6px; font-size: 13px; }
   .sim-header .sim-tools { gap: 1px; }
   .sim-tools button, .sim-tools .drawer-rail-toggle { width: 36px; }
 }
-@media (max-width: 610px) {
+@container simulator (max-width: 610px) {
   .sim-header { gap: 7px; padding-inline: 12px; }
   .sim-brand svg { width: 24px; }
   .sim-header .sim-nav a { padding: 0; width: clamp(42px,12vw,58px); flex-direction: column; gap: 2px; font-size: 10px; }
@@ -231,7 +249,7 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
   .sim-stage .sim-heading:has(.sim-spec) { gap: 6px; top: 10px; }
   .sim-identity .sim-spec { display: none; }
 }
-@media (max-width: 378px) {
+@container simulator (max-width: 378px) {
   .sim-header { padding-inline: 6px; gap: 3px; }
   .sim-tools button, .sim-tools .drawer-rail-toggle { width: 33px; }
   .sim-header .sim-nav a { width: 40px; font-size: 9px; }
