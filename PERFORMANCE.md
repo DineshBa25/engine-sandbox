@@ -69,3 +69,16 @@ The build grew by 1,421 B of minified JS and 188 B of CSS. Gzip at level 6 over 
 ## Road brake hold · 2026-12-25
 
 The production build added 554 B of minified JS and 110 B of CSS. Combined gzip grew by 205 B to 1,083,623 B. With the Sierra in reverse on the starting street, the open map previously allowed 0.48 m/s of idle creep and 100% throttle on a new keypress. Settings allowed 0.63 m/s at idle and 100% throttle on a held key. After the fix, Chromium measured 0 m/s, 0% throttle and 100% braking once stopped in both panels. These are telemetry samples at 390 × 844 with GPU draws suppressed. They do not establish braking distances under other road conditions.
+
+## Port Alder chart · 2026-12-25
+
+The previous road map inherited an 18 × 18 px icon size. The table gives the measured SVG box in CSS pixels in Chromium with software WebGL. Full frames and target checks used DPR 1. The release files grew by 29 B of JS and 631 B of CSS. Combined gzip rose by 172 B to 1,083,795 B.
+
+| Viewport | Map chart |
+| --- | --- |
+| 320 × 568 | 266 × 256 |
+| 568 × 320 | 271 × 144 |
+| 844 × 390 | 360 × 210 |
+| 390 × 844 | 336 × 380 |
+| 768 × 1024 | 342 × 380 |
+| 1366 × 768 | 342 × 380 |

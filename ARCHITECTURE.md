@@ -14,6 +14,8 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 `city/world.ts` creates the common world on city entry. Vehicle layout units are converted to metres at the world boundary. The airframes operate in metres, with conversions for cockpit readings. The city shares live road and aircraft data through `city/traffic.ts` using BroadcastChannel when available. It also keeps last positions in browser storage. Avoid creating a second copy of the city for new activities.
 
+`city/CityMap.tsx` shares a street and highlands chart between driving and the Skyhawk. The current location and route determine the displayed region. Keep `.city-chart` out of toolbar icon sizing. In short landscape driving views the filter controls stay in the first column while the chart and destinations scroll alongside them. Run `python scripts/check-map.py --port 4173` for software WebGL screenshots, chart geometry and hit tests at the top and bottom of the directory. The driving check also follows two routes in touch emulation.
+
 ## Tests
 
 `scripts/test.mjs` bundles each `tests/*.test.ts` separately with esbuild, preserving the repository working directory for model fixtures. Node runs at most two suites at once to bound city memory use. Generated suites live outside `node_modules` so Node 24 can discover them. Use `npm test -- --test-name-pattern="…"` for focused regressions.

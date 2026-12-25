@@ -74,6 +74,32 @@ def check(page, base):
     assert page.evaluate("car.throttle===0")
     assert page.locator(".road-pedal.throttle").get_attribute("aria-valuenow") == "0"
     print("drive, camera switch, latched throttle and brake release passed", flush=True)
+    page.set_viewport_size({"width": 568, "height": 320})
+    tap("Open city map")
+    panel = page.locator(".city-map.expanded")
+    panel.get_by_role("button", name="Parking", exact=True).tap()
+    tap("Directions")
+    stop = panel.locator(".map-stop").first
+    name = stop.locator("strong").inner_text()
+    stop.tap()
+    page.wait_for_selector(".route-cue")
+    assert name in page.locator(".route-cue").inner_text()
+    tap("End directions")
+    page.wait_for_selector(".route-cue", state="detached")
+    tap("Open city map")
+    panel.get_by_role("button", name="All", exact=True).tap()
+    chart = panel.locator("svg.city-chart")
+    assert chart.bounding_box()["width"] > 225
+    assert "Glasshouse" not in chart.text_content()
+    tap("Directions")
+    panel.locator("button.map-stop", has_text="Glasshouse").first.tap()
+    page.wait_for_selector(".route-cue")
+    tap("Open city map")
+    assert "Glasshouse" in chart.text_content()
+    assert "Eagle Lookout" in chart.text_content()
+    tap("Close city map")
+    tap("End directions")
+    print("landscape routes to", name, "and Glasshouse passed", flush=True)
     assert not errors, errors
 
 

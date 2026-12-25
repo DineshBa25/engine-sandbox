@@ -23,16 +23,17 @@ import { course, edge, stops as ridge, summit, trailStart } from "./highlands/ro
 import { sections, type Section } from "./directory";
 import { DestinationList } from "./DestinationList";
 
+const ridgeMarkers = ridge.slice(1).map((d,i)=><g key={d.name}>
+  <circle cx={-d.z} cy={d.x} r="62" fill="#f6d299"/>
+  <text x={-d.z} y={d.x+(i===1 ? 340:-260)} fontSize="137" fill="#f6d299" textAnchor="middle">{d.name}</text>
+</g>);
+
 const chart = (
   <g>
     <rect x="-7100" y="-4000" width="10000" height="6500" fill="#203634" />
     {[course(1260,trailStart),course(trailStart,summit)].map((path,i)=>
       <polyline key={i} points={path.map(p=>-p.z+","+p.x).join(" ")} stroke={i ? "#daae71":"#94afb2"}
         strokeWidth="31" strokeDasharray={i ? "45 23":undefined} fill="none" />)}
-    {ridge.slice(1).map((d,i)=><g key={d.name}>
-      <circle cx={-d.z} cy={d.x} r="62" fill="#f6d299"/>
-      <text x={-d.z} y={d.x+(i===1 ? 340:-260)} fontSize="137" fill="#f6d299" textAnchor="middle">{d.name}</text>
-    </g>)}
     <path d={`M${-harbor} -4000H3000V3000H${-harbor}Z M${-river.end} ${river.north}H1500V${river.south}H${-river.end}Z`} fill="#286890" />
     <rect x={-harbor} y={pier.x-pier.width/2} width={pier.length} height={pier.width} fill="#c7a77a"/>
     <rect x={-pitch.z-32} y={pitch.x-58} width="64" height="116" fill="#69b97a" stroke="#ecffe1" strokeWidth="6" />
@@ -97,6 +98,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
   },[open,inCar,street]);
   const carName = vehicles[selectedModel()].label;
   const current = street?.pose ?? positions[vehicle];
+  const highlands = open && (current.z>edge || guide?.points.some(p=>p.z>edge));
   const ferry=crossing(timetable.seconds);
   const trip=street?.trip;
   const job=street?.cycle?.job;
@@ -151,8 +153,9 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
       </div>}
       {open && <>
         {(!driving || section==="All") && <>
-        <svg viewBox={current.z>edge || guide?.points.some(p=>p.z>edge) ? "-6960 -2850 8640 3750":"-1410 -2850 3060 3750"} className="city-chart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Port Alder streets, runway, plane and car">
+        <svg viewBox={highlands ? "-6960 -2850 8640 3750":"-1410 -2850 3060 3750"} className="city-chart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Port Alder streets, runway, plane and car">
           {chart}
+          {highlands && ridgeMarkers}
           {drop && job && <>
             <polyline points={[current,...job.route.slice(1).map(l=>l.from),drop].map(p=>-p.z+","+p.x).join(" ")}
               stroke="#90ffd3" strokeWidth="28" fill="none" strokeLinejoin="round"/>

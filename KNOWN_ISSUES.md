@@ -3,6 +3,7 @@
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Verify real safe areas, keyboard and screen reader interactions, unusual aspect ratios and cockpit visibility on iOS and Android.
 - With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
 - The brake hold uses the normal brakes. A moving car needs stopping distance, particularly in poor grip. Closing the map or driving settings releases the brake and automatic transmissions can creep again. Check steep descents and wet trails.
+- The map is an overview. Small labels and narrow roads are harder to read in the full highlands view, especially on short phones. Destination names and distances are also in the scrollable list.
 - Drive tuning in Advanced settings currently resets on reload. An Integra configured with 40% brakes, 0.5× turn rate and 30 throttle ramp returned to 100%, 1.4× and 70.
 - Chromium supports the test extension for deliberate WebGL context loss. Check real backgrounding and GPU eviction on iOS and Android. A manual reload from the recovery screen restarts the simulator.
 - After rebuilding, serve tests from an immutable build directory. Replacing files under live pages can cause transient requests for missing models.

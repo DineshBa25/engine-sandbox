@@ -70,6 +70,12 @@ The truck could roll in reverse or accelerate behind the map and driving setting
 
 The production build and all 357 tests passed. Chromium confirmed a complete stop with 0% throttle and 100% brake at idle, with a new keypress and with a key held across a settings change. Camera switching, reverse to forward, Escape, a latched touch accelerator and both dismissal buttons passed. The Skyhawk flew to 37 ft at 75 kt and used the flight map without road braking. The jet responded to manual yoke input, paused, resumed, completed a guided landing at 175 fpm and shut down both engines. GPU drawing was suppressed for gameplay. All 12 map and settings frames from 320 × 568 to 1366 × 768 used software WebGL and showed reachable close controls with no horizontal overflow.
 
+## Port Alder map
+
+An icon style had reduced the entire road chart to 18 × 18 px. It now fills the panel again, and ridge labels appear with the wider highlands chart. In short landscape views the controls sit beside the chart and stay accessible while the driver scrolls the directory.
+
+The production build and all 357 tests passed. Chromium rendered 16 software WebGL screenshots at eight sizes. The chart, filters, travel modes, close action and first and last destination targets passed their layout checks. In 568 × 320 touch emulation the driver selected directions to Exchange Vaults and Glasshouse and ended both routes. The city chart omitted off-map ridge labels and the highlands route showed them. The drive, reverse and brake checks passed again. The Skyhawk opened and closed the map after takeoff, then the test switched to the jet, landed under guidance at 175 fpm and stopped both engines. These gameplay checks suppressed GPU draws.
+
 ## Next
 
-The road screenshots exposed an 18 × 18 px city chart caused by an icon rule. Restore the chart, check short landscape views, then save model-specific tuning across reloads. Publication of the development branch still requires GitHub write access in the environment.
+Bring steering, throttle and brake tuning into the driving controls and persist it by model. Check that the engineering sliders stay synchronized and that tuning does not require reading the page every frame. Publication of the development branch still requires GitHub write access in the environment.
