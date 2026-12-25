@@ -98,6 +98,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Yield during the first build of detailed lobbies, the pool deck, sky lounge and Lake Alder. Check the geometry, cancellation and time spent in each piece.
 - [x] Split the city build at district, garage, terrain, fleet and lighting boundaries. Check progress, mid-build cancellation, geometry and warm return in all three simulators.
 - [x] Give the first city visit a shared full-screen preview, a single exit and no active touch controls behind it. Test the transition to the road and both cockpits.
+- [x] Write mixed painted city mesh attributes once. Check shared models, winding and street captures.
 - [x] Batch consecutive painted boxes and check the whole city mesh, street images, aircraft and a large mixed geometry fixture.
 - Profile district loading and asset disposal before changing scene detail.
 

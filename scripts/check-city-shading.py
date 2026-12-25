@@ -16,10 +16,12 @@ let seed=421;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 window.streetFrame=async()=>{
   if(!clock) {
-    clock=performance.now()+1000;
+    clock=(Math.ceil(performance.now()/1000)+1)*1000;
     performance.now=()=>clock;
   }
-  await advanceGraphics([3,50,true]);
+  // Use exact binary fractions of a second. With 50 ms steps the third
+  // capture could land on either side of a responder light switching.
+  await advanceGraphics([3,1000/32,true]);
   const gl=document.querySelector('.converter-stage canvas').getContext('webgl2');
   if(gl.isContextLost() || gl.getError()!==gl.NO_ERROR)throw Error("Street render failed");
 };

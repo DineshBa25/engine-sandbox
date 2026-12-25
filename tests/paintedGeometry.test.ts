@@ -187,3 +187,45 @@ test("large block runs keep triangle order across inserted parts, mutable input 
   assert.ok(next.index!.array instanceof Uint16Array);
   assert.equal(next.attributes.position.getX(0),4.5);
 });
+
+test("painting snapshots interleaved vertices, normalized normals and indices before the source changes",()=>{
+  const vertices=new T.InterleavedBuffer(new Float32Array([
+    1,0,0,9, 0,1,0,9, 0,0,1,9,
+  ]),4);
+  const source=new T.BufferGeometry().setIndex([2,0,1])
+    .setAttribute("position",new T.InterleavedBufferAttribute(vertices,3,0))
+    .setAttribute("normal",new T.Int16BufferAttribute([32767,0,0,0,32767,0,0,0,32767],3,true));
+  const parts=model();
+  parts.faces("red",[[0,0,0],[1,0,0],[0,1,0]]);
+  parts.add(source,"#c26b23",[4,5,6]);
+  source.index!.array.fill(0);
+  source.attributes.normal.array.fill(0);
+  vertices.array.fill(0);
+  parts.box("blue",[0,0,0],1,1,1);
+  const mesh=parts.finish();
+  assert.deepEqual(Array.from(mesh.index!.array.slice(0,6)),[0,1,2,5,3,4]);
+  assert.equal(mesh.index!.count,42);
+  const {position,normal,color}=mesh.attributes;
+  assert.deepEqual(Array.from(position.array.slice(9,18)),[5,5,6,4,6,6,4,5,7]);
+  assert.deepEqual(Array.from(normal.array.slice(9,18)),[1,0,0,0,1,0,0,0,1]);
+  assert.equal(new T.Color().fromBufferAttribute(color,2).getHexString(),"ff0000");
+  assert.equal(new T.Color().fromBufferAttribute(color,3).getHexString(),"c26b23");
+  assert.equal(new T.Color().fromBufferAttribute(color,6).getHexString(),"0000ff");
+});
+
+test("painting an unindexed part after finishing a mixed model clears all previous indices and paint",()=>{
+  const parts=model();
+  const panel=new T.PlaneGeometry().toNonIndexed();
+  parts.box("red",[2,2,2],1,1,1);
+  parts.add(panel,"red",[0,0,0]);
+  parts.box("red",[3,3,3],1,1,1);
+  const first=parts.finish();
+  parts.add(panel,"blue",[0,0,0]);
+  const second=parts.finish();
+  assert.equal(second.index,null);
+  assert.equal(second.attributes.position.count,6);
+  assert.deepEqual(second.attributes.position.array,panel.attributes.position.array);
+  for(let i=0;i<6;i++)assert.equal(new T.Color().fromBufferAttribute(second.attributes.color,i).getHexString(),"0000ff");
+  assert.equal(first.index!.count,78);
+  assert.equal(new T.Color().fromBufferAttribute(first.attributes.color,26).getHexString(),"ff0000");
+});

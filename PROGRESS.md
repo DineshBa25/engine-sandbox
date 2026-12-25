@@ -542,6 +542,12 @@ The city can now check for input sooner while building downtown lobbies, the poo
 
 The production build, 461 tests and the full geometry comparison passed. Touch Chromium covered reverse, braking, camera and settings changes, routes, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. Eight Chase captures with simultaneous yoke and rudder input kept the central horizon clear. No HTTP or console errors were reported. Tests used emulation.
 
+## Write painted city parts directly into the finished mesh
+
+Painted city objects now skip unused texture data and write their colors into the finished mesh. Median city construction time fell from 12.17 to 9.46 seconds in four paired Chromium runs excluding rendering. On the first comparison two street captures differed by 34 and two pixels. Repeats of unchanged builds reproduced both differences, including the red and blue responder light changing sides. After adjusting the test clock, all eight pairs matched pixel for pixel.
+
+The production build, 463 tests and geometry comparison passed. Emulated Chromium touch covered reverse, braking, cameras, settings, routing, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. Eight full WebGL runway captures kept the horizon clear under simultaneous yoke and rudder input. No HTTP or console errors were reported.
+
 ## Next
 
-Reduce total city construction time without losing opportunities to cancel. Profile the first draw separately and measure how long a tap waits during the transition from the loading screen. Publication of the development branch still requires GitHub write access.
+Keep Back usable during the first city render. In a 400 × 320 test, a tap on Back to hangar during shader compilation reached the underlying Flight menu. Publication of the development branch still requires GitHub write access.

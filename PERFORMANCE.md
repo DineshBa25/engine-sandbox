@@ -625,3 +625,18 @@ Two sets of three alternating pairs ran in fresh Chromium processes using real 2
 In separate touch Chromium checks with concurrent jobs and draw submissions counted, the longest callback was 3,747 ms for Drive, 3,226 ms for the Skyhawk and 2,718 ms for the 738. A return to each scene needed one callback at 198, 52 and 46 ms respectively. This includes work outside the construction generator. The first render remains a source of stalls.
 
 The geometry fixture retained 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles, 216,447,590 B of unique buffers and the previous digest of expanded positions, normals and colors. Production JS was 2,894,583 B (+193), CSS 170,213 B (unchanged) and total individual gzip level 6 sizes were 1,109,022 B (+74).
+
+## Write painted city parts directly into the finished mesh · 2026-12-25
+
+Four alternating pairs of fresh Chromium runs used `scripts/bench-city-steps.py`. Total work fell in every pair and the median dropped 22.3%. The longest individual step improved in two pairs. Downtown still has large stalls. No display intervals, asset transfers, GPU uploads or first draw are included.
+
+| Median of four runs per build | Before | After |
+| --- | ---: | ---: |
+| Total generator work | 12,173.4 ms | 9,455.4 ms |
+| Longest step | 522.2 ms | 494.3 ms |
+| Longest downtown step | 349.9 ms | 481.8 ms |
+| Longest estate step | 414.4 ms | 323.5 ms |
+| Steps over 200 ms | 7 | 5 |
+| Steps | 2,791 | 2,791 |
+
+A separate Node fixture combined 2,048 boxes, 256 spans, 256 triangles and 768 shared meshes. Median CPU times for three batches of 15 warmed pairs went from 32.30 to 26.27 ms, 20.35 to 12.40 ms and 17.42 to 12.50 ms. All positions, normals, colors and indices matched. The city fixture retained 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles, 216,447,590 B of buffers and the digest of expanded attributes. Production JS was 2,894,897 B (+314), CSS 170,213 B (unchanged) and total individual gzip level 6 sizes were 1,109,218 B (+196).
