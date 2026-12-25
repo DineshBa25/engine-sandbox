@@ -70,6 +70,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reuse flat mesh templates safely and avoid copying parts created exclusively for one model.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - [x] Adapt city resolution to sustained frame intervals. Share Auto, Performance and High across all three simulators.
+- [x] Skip idle frames during jet pause. Respond to orbit, cockpit look, position changes, lighting, weather and graphics resets.
 - [x] Limit repeated redraws behind flight settings, the Skyhawk chart and the jet guide. Keep quality changes and the first frame back responsive.
 - [x] Reduce camera and mirror redraws while stopped under the road map or driving settings. Check that the drivetrain, city and contact handling still run.
 - [x] Reduce the memory used by city normals and paint. Check geometry, quantization error, rendered lighting and retained storage after three visits in each simulator.

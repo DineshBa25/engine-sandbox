@@ -26,7 +26,9 @@ function studioFloor() {
 
 export function createScene(mount: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
-  const resolution = sceneResolution(renderer);
+  let dirty = true;
+  const invalidate = () => { dirty = true; };
+  const resolution = sceneResolution(renderer, invalidate);
   renderer.toneMapping = T.NeutralToneMapping;
   renderer.toneMappingExposure = 0.85;
   renderer.shadowMap.enabled = true;
@@ -80,9 +82,6 @@ export function createScene(mount: HTMLDivElement) {
   const pivot = new T.Vector3();
   const offset = new T.Vector3();
   const up = new T.Vector3(0, 1, 0);
-  let dirty = true;
-  // An idle, parked aircraft normally skips drawing until something changes.
-  const invalidate = () => { dirty = true; };
   const restore = () => { invalidate(); resolution.invalidate(); };
   renderer.domElement.addEventListener("webglcontextrestored",restore);
   const look = pilotLook(camera, renderer.domElement, invalidate);
@@ -175,7 +174,7 @@ export function createScene(mount: HTMLDivElement) {
     lastInspection = inspection;
     // A manually paused aircraft only needs a new frame when the pilot
     // changes the view or the canvas is resized or restored.
-    if (still && !dirty) return;
+    if (still && !dirty && !field?.light.transitioning()) return;
     if (!s.runway && s.rpm === 0 && !s.ignition) {
       const parts = [s.propAngle, s.flapAngle, s.aileron, s.elevator, s.rudder, s.throttle, s.mixture, +s.brake];
       if (!dirty && parts.every((v,i) => Math.abs(v - previous[i]) < 0.0001)) return;

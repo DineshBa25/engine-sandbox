@@ -10,7 +10,7 @@ export function scenePixelRatio(width:number,height:number,dpr:number,inCity:boo
 
 /** Measure unscaled frame intervals, independent of simulation speed. Only
  * city supersampling changes. A resize or pause breaks a sampling window. */
-export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSize">) {
+export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSize">, onResize?:()=>void) {
   let width=0, height=0, dpr=0, inCity=false;
   let mode=cityQuality(), maximum=1, scale=1;
   let last:number|undefined;
@@ -30,6 +30,8 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     if(resized || next!==scale) {
       scale=next;
       renderer.setDrawingBufferSize(width,height,scale);
+      // Reallocating the canvas also clears a paused frame.
+      onResize?.();
     }
     reset();
   }

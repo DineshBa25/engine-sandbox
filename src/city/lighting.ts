@@ -85,7 +85,14 @@ export function lighting() {
       scene.fog.density=density/scale;
     }
   }
-  return {sky,step,illuminate,lamps,front};
+  // Keep a paused camera awake until a requested change is visible. Slow
+  // pavement drying alone can wait for the next simulation or camera step.
+  function transitioning() {
+    const condition=weather();
+    return phase.value!==times.indexOf(timeOfDay()) ||
+      front.rain.value!==Number(condition==="Rain") || front.fog.value!==Number(condition==="Fog");
+  }
+  return {sky,step,illuminate,lamps,front,transitioning};
 }
 export type Lighting=ReturnType<typeof lighting>;
 

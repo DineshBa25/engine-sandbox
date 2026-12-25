@@ -19,6 +19,18 @@ function probe(dpr=2) {
   return {view,frames,writes,scale:()=>writes.at(-1)![2]};
 }
 
+test("a paused view wakes after a buffer change and sleeps at a fixed resolution",()=>{
+  const events:string[]=[];
+  const view=sceneResolution({setDrawingBufferSize(){events.push("resize");}},()=>events.push("wake"));
+  view.resize(390,514,2,true);
+  view.resize(390,514,2,true);
+  view.frame(undefined);
+  assert.deepEqual(events,["resize","wake"]);
+  setCityQuality("Performance");
+  for(let i=0;i<60;i++)view.frame(undefined);
+  assert.deepEqual(events,["resize","wake","resize","wake"]);
+});
+
 test("Auto steps down under sustained pressure, never below layout pixels, and recovers slowly",()=>{
   const {frames,writes,scale}=probe();
   frames(60,40);

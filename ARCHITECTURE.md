@@ -321,3 +321,9 @@ The jet and car share the Distance from edges slider. Each saves its own prefere
 `hangarTools` observes the two bars shared by both hangars. A change to the stage, header or camera row schedules a measurement for the next exterior frame. The jet estimates the projected fin and nose tire from its reset pose and fits them in that opening. Adjusting the camera projection leaves orbit distance and user zoom alone. Entering an interior, engine or flight view clears the adjustment.
 
 `python scripts/check-hangar.py --port 4173 --jet` measures landmarks with the active WebGL program’s camera. Each shader retains its uniforms even when switching back from a different program. The test covers reset, hiding tools, seat and inspection changes and wheel zoom through a round trip in orientation. Omit `--jet` to check the Skyhawk.
+
+## Let the paused jet rest between camera changes
+
+The jet marks the view for redraw on camera setup, orbit changes, cockpit gestures, viewport resize and restored graphics. Reallocating the drawing buffer wakes either aircraft. A paused flight without an open dialog skips the aircraft, city and render passes when the picture is current. The shared lighting state signals pending time, rain and fog transitions so a weather change can finish during pause.
+
+`python scripts/check-covered.py --port 4173 --mode jet --paused-capture .cache/jet-idle-views` counts WebGL calls during quiet frames, camera input, rotation, weather transitions and resume. It retains the checks for settings and the guide.

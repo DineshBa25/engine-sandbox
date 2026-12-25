@@ -10,8 +10,9 @@ export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
 
-export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement){
+export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invalidate:()=>void){
   const orbit=new OrbitControls(camera,canvas);
+  orbit.addEventListener("change",invalidate);
   orbit.zoomToCursor=true;
   const up=new T.Vector3(0,1,0),direction=new T.Vector3();
   const low=new T.Vector3(),high=new T.Vector3();
@@ -24,7 +25,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement){
       else position.splice(0,3,-14.986,4.349,.57);
     }
   };
-  const look=pilotLook(camera,canvas,()=>{},{position,angles:(g:Glance):V=>{
+  const look=pilotLook(camera,canvas,invalidate,{position,angles:(g:Glance):V=>{
     glance(g);
     if(view==="Pilot"){
       if(g==="panel")return [-.391,-.622,72];
@@ -115,5 +116,5 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement){
     eye.heading=Math.atan2(-direction.z,-direction.x);
   }
   return {set,update,fit,eye,glance:look.glance,get sound(){return sound;},
-    dispose(){orbit.dispose();look.dispose();}};
+    dispose(){orbit.removeEventListener("change",invalidate);orbit.dispose();look.dispose();}};
 }

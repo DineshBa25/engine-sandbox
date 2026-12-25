@@ -457,3 +457,9 @@ Built JS was 2,872,436 B (+1,242), CSS 150,136 B (unchanged) and individual gzip
 The jet missed the 4 px minimum clearance in 15 of 65 tested layouts. The 400 × 320 view placed the fin 9 px into the actions and nose tire 5 px under the camera bar. The new framing leaves 5 px on both sides of that 55 px opening. All 65 jet and 114 Skyhawk layouts passed. Neither aircraft needed a toolbar measurement during 30 unchanged frames. These figures describe the parked aircraft only.
 
 Built JS was 2,872,769 B (+333), CSS 150,136 B (unchanged) and individual gzip level 6 totals 1,097,502 B (+169).
+
+## Let the paused jet rest between camera changes · 2026-12-25
+
+On the runway the paused jet submitted 28,385 WebGL draw calls over 60 idle frames. With redraws tied to scene changes it submitted zero. Zoom, cockpit, panel, side glance, cabin, seat 24A, Look in and Chase each produced one frame and then went quiet. All eight resizes rendered once. Both the time of day and weather changes woke the scene and settled. Resume drew three frames out of three. The probe counts calls using a synthetic clock and skips rasterization outside captured frames. It measures neither device frame rate nor battery savings.
+
+Built JS was 2,873,132 B (+363), CSS 150,136 B (unchanged) and individual gzip level 6 totals 1,097,703 B (+201).

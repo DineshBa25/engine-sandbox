@@ -17,8 +17,11 @@ import {hangarTools} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement){
   const renderer=new T.WebGLRenderer({antialias:true});
-  const resolution=sceneResolution(renderer);
-  renderer.domElement.addEventListener("webglcontextrestored",resolution.invalidate);
+  let dirty=true;
+  const invalidate=()=>{dirty=true;};
+  const resolution=sceneResolution(renderer,invalidate);
+  const restore=()=>{invalidate();resolution.invalidate();};
+  renderer.domElement.addEventListener("webglcontextrestored",restore);
   renderer.toneMapping=T.NeutralToneMapping;
   renderer.toneMappingExposure=1.1;
   renderer.shadowMap.enabled=true;
@@ -31,8 +34,8 @@ export function jetScene(host:HTMLElement){
   host.append(callout);
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
-  const lens=views(camera,renderer.domElement);
-  const framing=hangarTools(camera,host,resolution.invalidate);
+  const lens=views(camera,renderer.domElement,invalidate);
+  const framing=hangarTools(camera,host,invalidate);
   const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight();
   key.castShadow=true;
@@ -111,8 +114,10 @@ export function jetScene(host:HTMLElement){
     resize();
     lens.set(s,next,seat,opts.mounted);
   }
-  function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean){
+  function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,paused:boolean){
     if(!resolution.frame(now,covered))return;
+    if(paused && !covered && !dirty && !field?.light.transitioning())return;
+    dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
     lens.update(s,craft.plane);
@@ -140,7 +145,7 @@ export function jetScene(host:HTMLElement){
     }
   }
   function dispose(){
-    renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
+    renderer.domElement.removeEventListener("webglcontextrestored",restore);
     entry.dispose();
     observer.disconnect();
     framing.dispose();

@@ -386,6 +386,12 @@ Both hangars now share measurement and camera adjustment code. The parked jet st
 
 Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Let the paused jet rest between camera changes
+
+Pausing the jet now stops idle redraws while keeping the camera and scene controls responsive. Both aircraft can finish a pending change in lighting or weather without resuming the flight. The production build, 445 tests and eight paused runway views passed. There were no WebGL draws during 60 unchanged frames.
+
+Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Finish idle redraw checks for paused aircraft and the new default flight view. Preserve the full instrument panel on request. Publication of the development branch still requires GitHub write access.
+Verify the default flight view and shared aircraft selector. Measure how much of the runway stays visible in the 400 × 320 cockpit with simultaneous yoke and rudder. Publication of the development branch still requires GitHub write access.

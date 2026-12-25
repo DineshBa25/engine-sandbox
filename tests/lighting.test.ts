@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { lighting, skyDome } from "../src/city/lighting";
 import { timeOfDay, times, setTimeOfDay, watchTime } from "../src/city/timeOfDay";
+import { weather, setWeather } from "../src/city/weather/conditions";
 import { approachLights, thresholds } from "../src/aircraft/approach";
 import { strip } from "../src/aircraft/flight";
 import { fleet } from "../src/city/fleet";
@@ -10,6 +11,34 @@ import { bodies, streetBodies, parkedId } from "../src/city/fleet/specs";
 import { cityTraffic } from "../src/city/mobility";
 import { home } from "../src/city/plan";
 import { unitsPerMetre } from "../src/components/powertrain/layout";
+
+test("paused cameras finish light and weather transitions, then rest while pavement dries",()=>{
+  const originalTime=timeOfDay(), originalWeather=weather();
+  try {
+    setTimeOfDay("Day");
+    setWeather("Clear");
+    const light=lighting();
+    assert.equal(light.transitioning(),false);
+    setTimeOfDay("Sunset");
+    assert.equal(light.transitioning(),true);
+    light.step("Sunset",2);
+    assert.equal(light.transitioning(),false);
+    setWeather("Rain");
+    assert.equal(light.transitioning(),true);
+    light.step("Sunset",1);
+    assert.equal(light.transitioning(),true);
+    light.step("Sunset",1);
+    assert.equal(light.transitioning(),false);
+    setWeather("Fog");
+    assert.equal(light.transitioning(),true);
+    light.step("Sunset",2);
+    assert.ok(light.front.wet.value>0);
+    assert.equal(light.transitioning(),false);
+  } finally {
+    setTimeOfDay(originalTime);
+    setWeather(originalWeather);
+  }
+});
 
 test("a change in the other simulator tab updates one scene without writing it back",()=>{
   const events=new EventTarget();

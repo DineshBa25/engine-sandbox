@@ -145,8 +145,7 @@ export function session(redraw:()=>void,controller:PilotController){
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation);
       }
-      // Keep the camera interactive during manual pause. Only a dialog covers it.
-      scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing);
+      scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused);
       const play=!sim.muted && running;
       if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)output.current?.quiet();

@@ -60,7 +60,8 @@ def check(browser, mode, args):
     def measure(label, steps=1, expected=None, render=False):
         count, calls = page.evaluate("args=>measure(args)", [steps, render])
         print(mode, label, count, "of", steps, "frames", calls, "draw calls", flush=True)
-        assert count == (steps if expected is None else expected) and calls > 0, (label, count, calls)
+        assert count == (steps if expected is None else expected), (label, count, calls)
+        assert (calls > 0) == (count > 0)
 
     if jet:
         tap("Fly manually")
@@ -91,9 +92,39 @@ def check(browser, mode, args):
     if jet:
         tap("Pause")
         tap("Chase")
-        measure("paused camera", 4)
+        measure("paused camera")
+        full = args.baseline or args.idle_baseline
+        measure("paused idle", 60, 60 if full else 0)
+        if not full:
+            canvas.evaluate("""e=>{
+              const r=e.getBoundingClientRect();
+              e.dispatchEvent(new WheelEvent("wheel",{clientX:r.x+r.width/2,
+                clientY:r.y+r.height/2,deltaY:-95,cancelable:true,bubbles:true}));
+            }""")
+            measure("orbit zoom")
+            measure("after zoom", 5, 0)
+            for label in ["Cockpit", "panel", "right", "Cabin", "24A", "Look in", "Chase"]:
+                tap(label)
+                measure(label)
+                measure("after " + label, 4, 0)
+            if args.paused_capture:
+                for w, h in [(320, 480), (400, 320)] + layout["VIEWS"]:
+                    page.set_viewport_size({"width": w, "height": h})
+                    page.evaluate("settle()")
+                    measure(f"paused {w}x{h}", render=True)
+                    measure("after resize", 4, 0)
+                    page.screenshot(path=args.paused_capture / f"chase-{w}x{h}.png", scale="css")
+            for label in ["Day", "Clear"]:
+                tap(label)
+                measure(label + " transition")
+                for _ in range(12):
+                    if page.evaluate("measure([10,false])")[0] == 0:
+                        break
+                measure("settled", 5, 0)
+            tap("Reset view")
+            measure("reset")
         tap("Resume")
-        measure("resumed")
+        measure("resumed", 3)
     page.close()
     assert not errors, errors[:5]
 
@@ -103,6 +134,8 @@ def main():
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--mode", choices=["skyhawk", "jet"])
     parser.add_argument("--baseline", action="store_true", help="Expect the original full-rate redraws")
+    parser.add_argument("--idle-baseline", action="store_true", help="Expect continuous redraws during jet pause")
+    parser.add_argument("--paused-capture", type=Path)
     parser.add_argument("--capture", type=Path)
     args = parser.parse_args()
     if args.capture:
