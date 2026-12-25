@@ -335,6 +335,9 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-deck .instruments div { display:block; }
   .flight-deck .instruments dd { margin-top:0; font-size:10px; }
   .flight-deck :is(.flight-slider,output) { font-size:9px; }
+  /* Keep quarter-degree readings such as +1.25° on the same line. */
+  .flight-slider .trim-prefix { display:none; }
+  .flight-slider > span::first-letter { text-transform:uppercase; }
   .flight-deck .flaps { gap:1px; }
   .flight-stage .sim-actions button { font-size:10px; padding-inline:5px; }
   .flight-stage .sim-actions .sim-launch svg { display:none; }

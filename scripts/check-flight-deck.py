@@ -213,6 +213,14 @@ def check(browser, port, scene, capture, large):
         assert not errors, errors
         return
 
+    if piston:
+        # A signed quarter-degree trim value is wider than the parked 0°.
+        # Keep this value for every size, camera and yoke position below.
+        page.keyboard.press("BracketRight")
+        page.keyboard.press("BracketRight")
+        page.keyboard.press("Shift+BracketRight")
+        page.evaluate("stepFrame()")
+        assert page.get_by_role("slider", name="Pitch trim").input_value() == "1.25"
     for swap in (False, True):
         if swap:
             click("Flight control settings")

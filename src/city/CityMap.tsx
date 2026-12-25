@@ -70,8 +70,9 @@ type Props = {
   travel: (p: typeof destinations[number]) => void;
   street?:StreetSession;
   onFlightPause?:(paused:boolean)=>void;
+  approach?:()=>void;
 };
-export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlightPause }: Props) {
+export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlightPause, approach }: Props) {
   const [open, setOpen] = useState(false);
   const light = useSyncExternalStore(watchTime,timeOfDay);
   const forecast = useSyncExternalStore(watchWeather,weather);
@@ -102,6 +103,9 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
     if (!open) return;
     if (inCar) return street?.drivePad.hold("map");
     if (onFlightPause) {
+      // The same panel survives closing, travel and changes of orientation.
+      // Always reopen the flight chart at the top, above the destinations.
+      panel.current?.scrollTo(0,0);
       onFlightPause(true);
       return ()=>onFlightPause(false);
     }
@@ -165,6 +169,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
         }}>&times;</button>
       </div>}
       {open && <>
+        {approach && <button type="button" className="runway-final" aria-label="Practice landing on runway 36"
+          onClick={()=>{approach();setOpen(false);}}>
+          <strong>Runway 36 final</strong><small>Manual · 65 kt</small>
+        </button>}
         {(!driving || section==="All") && <div className="city-overview">
         <svg viewBox={highlands ? "-6960 -2850 8640 3750":"-1410 -2850 3060 3750"} className="city-chart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Port Alder streets, runway, plane and car">
           {chart}

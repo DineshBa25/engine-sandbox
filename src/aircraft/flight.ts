@@ -8,7 +8,7 @@ export const strip = { start: 60, end: -1540, halfWidth: 16 };
 export const released = {stickX:0, stickY:0, yawInput:0, brakeInput:0};
 export function newFlight() {
   return {
-    runway: false, autoClimb: false, ignition: false, brake: true, throttle: 0, mixture: 100,
+    runway: false, autoClimb: false, landingPractice:false, ignition: false, brake: true, throttle: 0, mixture: 100,
     flaps: 0, flapAngle: 0, trim: 0, rpm: 0, power: 0, propAngle: 0, groundRoll: 0,
     fuel: 53, flow: 0, flowPhase: 0, elapsed: 0, touchdown: 0, landingTime: -10,
     x: 0, z: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
@@ -28,6 +28,22 @@ export function flyover(x: number, z: number, heading = 0, height = 325): Flight
   return {
     ...depart(), autoClimb: false, x, z, heading, height, throttle: 76,
     speed: 48.8, ias: 93, rpm: 2220, power: 107, pitch: .046, trim: -2.5,
+  };
+}
+
+/** A manual short final a quarter nautical mile before the 36 threshold.
+ * The slight heading offset accounts for propeller yaw at approach speed.
+ * No guidance or position corrections run after this initial pose. */
+export function shortFinal():Flight {
+  const x=strip.start+1852/4;
+  const slope=3/degrees;
+  const height=(x-strip.start+280)*Math.tan(slope);
+  const v=65/knots;
+  return {
+    ...flyover(x,3,2/degrees,height), landingPractice:true,
+    ias:65, speed:v*Math.cos(slope), climb:-v*Math.sin(slope),
+    pitch:1.7/degrees, alpha:4.7, trim:1.25, flaps:20, flapAngle:20,
+    throttle:46, rpm:1574, power:48,
   };
 }
 
@@ -168,6 +184,7 @@ export function advance(s: Flight, controls: Set<Control>, dt: number, animation
   const throwLimit=fine ? .44:1;
   s.elapsed += dt;
   s.throttle = clamp(s.throttle + axis("more", "less") * (fine ? 10:40) * dt, 0, 100);
+  if (s.landingPractice && s.throttle>=75) s.landingPractice=false;
   const densityRatio = Math.exp(-s.height / 9500);
   engine(s, densityRatio, dt, animationRate);
   const roll=axis("right","left"),pull=axis("up","down"),pedal=axis("yawRight","yawLeft");

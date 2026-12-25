@@ -24,9 +24,15 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
     return (s.touchdown > 360 ? "Hard landing" : "Touchdown") + " · " + Math.round(s.touchdown) + " fpm";
   }
   if (s.autoClimb) return "Assisted takeoff · Pitch to take control";
+  if (s.landingPractice && !s.height) {
+    if (s.ias>1) return "Hold wheel brake to stop";
+    if (!s.brake) return "Set Park";
+    return s.ignition ? "Park set · Stop engine" : "Parked · Engine off";
+  }
   if (!s.fuel) return "Fuel exhausted · Glide at 68 kt";
   if (s.mixture <= 5) return "Mixture cutoff · Increase to restart";
   if (!s.ignition) return s.height ? "Engine off · Glide at 68 kt" : keyboard ? "Start engine · I" : "Start engine";
+  if (s.landingPractice) return s.height<5 ? "Idle · Ease nose up" : "RWY 36 · Flare at 10 ft";
   if (!s.height && s.brake) return keyboard ? "B release parking brake · Hold X to brake" : "Release Park to taxi";
   const pull = inverted ? "Lower" : "Raise";
   if (s.height && tilt) return pull+" top edge to climb · Tilt to bank";
@@ -44,7 +50,7 @@ export default function AircraftPage() {
   const [clean, setClean] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const paused = controls.editing || mapOpen;
-  const { generation, mount, moveYoke, travel, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
+  const { generation, mount, moveYoke, travel, approach, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
     glance, inspection, inspect, labels } = useSimulator(paused, clean, controls.controller);
   const { runway } = data;
   const { tilt,controller } = controls;
@@ -73,7 +79,7 @@ export default function AircraftPage() {
       <main className="flight-workspace">
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
-          {runway && !clean && <CityMap vehicle="plane" travel={travel} onFlightPause={setMapOpen} />}
+          {runway && !clean && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
           {view !== "engine" && <SceneHeading context={"Hangar  /  " + tailNumber}
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">
@@ -86,7 +92,8 @@ export default function AircraftPage() {
               </button>
             </>}
             <FlightSetup controls={controls}/>
-            {runway ? <button onClick={() => changeMode(true)}>Reset flight</button> : <>
+            {runway ? data.landingPractice ? <button onClick={approach}>Retry final</button>
+              : <button onClick={() => changeMode(true)}>Reset flight</button> : <>
               <button onClick={() => travel(destinations[2])} title="Start in flight over Port Alder">Fly city</button>
               <button onClick={() => changeMode(true)} title="Start on runway with manual controls">Runway</button>
             </>}

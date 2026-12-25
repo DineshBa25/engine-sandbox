@@ -28,6 +28,10 @@ Run `python scripts/check-flight-deck.py --port 4173` for the hangar, normal and
 
 Both aircraft read the optional `large` flag from `sim.flight-controls.v1`. The flight deck and jet page supply dimensions through CSS, leaving input curves and sensor calibration alone. The Skyhawk enlarges the levers and pedals inside its grid. The jet keeps the two sides clear of the central camera controls. Add `--large` to the flight deck check to compare target sizes, exercise the setting by touch and test reset.
 
+The Skyhawk map calls `shortFinal()` in `aircraft/flight.ts` through the same placement path as landmark flyovers. It starts 463 m before the runway 36 threshold, on a 3° descent towards a point 280 m beyond the threshold. The initial 3 m lateral offset and 002° heading compensate for propeller yaw at this speed. The next frame uses the normal engine, control surfaces, ground effect, collision checks and wheel physics. The `landingPractice` flag selects the prompts and retry action. Advancing the throttle to 75% or more clears the flag.
+
+Run `python scripts/check-landing.py --port 4173 --sweep` to fly the approach, use the touch throttle and yoke to flare, stop, shut down and retry. The sweep checks map access, rotation and flight controls across the layout breakpoints. Use `--capture .cache/final-landing-layout` for software WebGL images of the flight, paused chart and touchdown sequence. Input playback advances the animation clock in 100 ms steps and rasterizes only the requested views.
+
 ## Port Alder
 
 `city/world.ts` creates the common world on city entry. Vehicle layout units are converted to metres at the world boundary. The airframes operate in metres, with conversions for cockpit readings. The city shares live road and aircraft data through `city/traffic.ts` using BroadcastChannel when available. It also keeps last positions in browser storage. Avoid creating a second copy of the city for new activities.

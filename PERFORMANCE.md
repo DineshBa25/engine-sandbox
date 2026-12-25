@@ -225,3 +225,17 @@ Minified JS grew by 604 B and CSS by 146 B. Aggregate JS and CSS at gzip level 6
 The runway prompt reads the same engine state as the flight instruments. It uses the existing cockpit refresh and adds no new timers or scene resources. Minified JS grew by 1,135 B and CSS was unchanged. Aggregate JS and CSS compressed separately at gzip level 6 reached 1,088,957 B, an increase of 455 B.
 
 In 57 emulated layouts the smallest start button measured 77 × 30 CSS pixels. For the input run, Chromium advanced the jet in 100 ms animation frames with the usual physics substeps. Both fans read 0% after one simulated second, 3% at three seconds and 21% by 17 seconds. The separate parked screenshots included full software WebGL rendering. The timed input run suppressed rasterization and cannot measure display frame rate.
+
+## Skyhawk landing practice · 2026-12-25
+
+The approach changes the initial flight state. It needs no second flight loop, extra assets or runway geometry. Minified JS grew by 1,106 B and CSS by 702 B. After compressing each JS and CSS file at gzip level 6, the total rose by 545 B to 1,089,502 B.
+
+The flight regression starts at 65 kt with 20° flaps. It closes the throttle and pulls 65% stick at 10 ft, then releases the stick and applies full wheel braking on contact. These rates describe integration steps in the model. They do not measure display frame rate.
+
+| Steps/s | Threshold height (ft) | Touchdown after threshold (m) | Lateral offset (m) | Sink (ft/min) | Rollout (m) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 90 | 53.05 | 341.77 | 0.96 | 174 | 128.31 |
+| 120 | 53.08 | 341.58 | 0.94 | 174 | 128.42 |
+| 144 | 53.08 | 341.37 | 0.93 | 175 | 128.55 |
+
+With trim at +1.25°, the label used to wrap at 400 × 320. A shorter visible label increased the flight view from 133 to 147 CSS pixels. The map showed the full 168 px chart there and 260 px at 320 × 480. In the 14-size approach check the smallest visible chart was 152 px at 352 px screen height.

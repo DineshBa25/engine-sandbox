@@ -1,7 +1,7 @@
 // Run with: node_modules/.bin/esbuild tests/flight.test.ts --bundle --platform=node | node
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { advance, aero, depart, flyover, newFlight, type Control, type Flight } from "../src/aircraft/flight";
+import { advance, aero, depart, feet, flyover, newFlight, shortFinal, strip, type Control, type Flight } from "../src/aircraft/flight";
 import { cylinderPose, engineDisplay, newInspection, rodLength, stepCrank } from "../src/aircraft/engineCycle";
 
 test("mounting the cutaway exposes the same engine in exterior views, not the cockpit", () => {
@@ -115,6 +115,46 @@ test("sustained pull causes a stall; lowering the nose recovers airspeed", () =>
   const slow = s.ias;
   fly(s, 5, "down");
   assert.ok(!s.stalled && s.ias > slow);
+});
+
+test("runway 36 practice crosses near 50 feet and allows a manual flare and stop on pavement",()=>{
+  for(const hz of [90,120,144]){
+    const s=shortFinal(),keys=new Set<Control>();
+    assert.ok(!s.autoClimb && s.landingPractice && s.runway && !s.brake && s.ignition);
+    assert.equal(s.ias,65);
+    assert.equal(s.x-strip.start,1852/4);
+    assert.equal(s.flapAngle,20);
+    let crossing=0;
+    while(s.height>0 && s.elapsed<38){
+      if(!crossing && s.x<=strip.start)crossing=s.height*feet;
+      if(s.height*feet<=10){
+        s.throttle=0;
+        s.stickY=.65;
+      }
+      advance(s,keys,1/hz);
+      assert.ok(!s.stallWarning && Math.abs(s.z)<strip.halfWidth/2);
+    }
+    assert.ok(crossing>47 && crossing<57);
+    assert.ok(s.x<strip.start-200 && s.x>strip.start-420 && Math.abs(s.z)<2);
+    assert.ok(s.landingTime>20 && s.landingTime<30);
+    assert.ok(s.ias>57 && s.ias<66 && s.touchdown>70 && s.touchdown<255);
+    s.stickY=0;
+    s.brakeInput=1;
+    const touchdown=s.x;
+    while(s.speed>0 && s.elapsed<60)advance(s,keys,1/hz);
+    assert.equal(s.speed,0);
+    assert.ok(touchdown-s.x>70 && touchdown-s.x<230);
+    assert.ok(s.x>strip.end && Math.abs(s.z)<strip.halfWidth/2);
+  }
+});
+
+test("short final leaves the pilot in control and adding go-around power clears landing cues",()=>{
+  const s=shortFinal(), other=shortFinal();
+  s.stickX=.35;
+  s.throttle=100;
+  fly(s,1);
+  assert.ok(s.bank>0 && !s.autoClimb && !s.landingPractice);
+  assert.deepEqual(other,shortFinal());
 });
 
 test("power-off glide touches down, records sink rate and rolls to a stop", () => {

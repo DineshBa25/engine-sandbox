@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cityEntry, positions } from "../city/traffic";
 import { destinations, inWater } from "../city/plan";
 import { tireGrip } from "../city/weather/conditions";
-import { advance, depart, flyover, newFlight, released, type Flight, type View } from "./flight";
+import { advance, depart, flyover, newFlight, released, shortFinal, type Flight, type View } from "./flight";
 import { createScene } from "./scene";
 import type { Glance } from "./pilotLook";
 import { newInspection, type Inspection } from "./engineCycle";
@@ -115,16 +115,17 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     setData({ ...state.current });
     camera(runway ? view === "cockpit" ? "cockpit" : "chase" : "exterior");
   };
-  const travel = (p: typeof destinations[number]) => {
+  const placeFlight = (spawn:Flight) => {
     keys.reset(state.current);
     generation.current++;
-    const runwayStart = p.name === "Airfield";
-    const spawn = runwayStart ? { ...newFlight(), runway:true } :
-      flyover(p.x + 595*Math.cos(p.heading), p.z + 595*Math.sin(p.heading), p.heading,p.z>2100 ? 655:325);
     state.current = spawn;
     setData({ ...spawn });
     camera("chase");
   };
+  const approach = () => placeFlight(shortFinal());
+  const travel = (p: typeof destinations[number]) => placeFlight(p.name === "Airfield"
+    ? { ...newFlight(), runway:true }
+    : flyover(p.x + 595*Math.cos(p.heading), p.z + 595*Math.sin(p.heading), p.heading,p.z>2100 ? 655:325));
   const toggleSound = () => {
     setAudioUnavailable(false);
     if (sound.current) sound.dispose();
@@ -233,6 +234,6 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       display.dispose();
     };
   }, []);
-  return { generation:generation.current, mount, moveYoke, travel, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
+  return { generation:generation.current, mount, moveYoke, travel, approach, data, view, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
     glance, labels, inspection, inspect };
 }

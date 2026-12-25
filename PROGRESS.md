@@ -174,6 +174,14 @@ The production build and 393 tests passed. Chromium verified the left and right 
 
 Separate input playback covered reverse, stopping, both map routes, settings, assisted Skyhawk takeoff to 37 ft at 75 kt and guided jet touchdown at 174 fpm followed by shutdown. The local server recorded no HTTP errors. Hardware touch comfort and performance still require device testing.
 
+## Skyhawk landing practice
+
+Open the Skyhawk map and choose Runway 36 final to start a quarter nautical mile from the threshold at 65 kt with flaps at 20°. The approach leaves the pilot in control. Ease the throttle to idle and raise the nose near 10 ft, brake after touchdown, set Park and stop the engine. Retry final returns to the same approach. Adding at least 75% throttle clears the practice prompts for a go-around.
+
+The production build and 395 tests passed. The approach exposed a wrapped trim label that cost 14 px of runway view at 400 × 320 and a stale map scroll position that hid the approach after rotating the phone. Both are fixed. The browser checked 14 approach layouts plus 668 Skyhawk layout cases with standard and large controls. Touch input at 390 × 844 produced a cockpit landing at 61 kt and 161 ft/min, followed by a complete stop, parking, shutdown, retry and a return to the hangar. The 23 software WebGL captures include the paused chart, flare, touchdown and parked aircraft.
+
+Separate playback checked map pause and travel, reverse and stopping, both road routes, settings, an assisted climb to 36 ft at 75 kt, yoke takeover and a guided jet landing at 175 ft/min followed by manual shutdown. All inputs used Chromium emulation. Physical phone controls and sustained rendering speed still need hardware testing.
+
 ## Next
 
-Add a repeatable manual landing approach to the Skyhawk map. Measure runway alignment, touchdown and stopping distance in the flight model and test flare and braking with touch. Publication of the development branch still requires GitHub write access in the environment.
+Preserve throttle pressure when a driver starts steering with the joystick while touching the gas pedal. Show when a direct pedal has taken control of acceleration and test both touch orders. Publication of the development branch still requires GitHub write access in the environment.

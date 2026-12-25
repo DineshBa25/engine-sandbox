@@ -197,21 +197,35 @@
   .drive-mode .city-map svg.city-chart { max-height:clamp(144px,100dvh - 180px,300px); }
   .drive-mode .city-map .city-filter button { font-size:11px; }
 }
-/* During a flight pause the chart may extend over the inactive deck.
-   Keep the map immediately below its close button on short screens. */
+/* During a flight pause the chart may extend over the inactive deck. */
 .flight-stage .city-map.expanded {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
   max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));
 }
+.city-map .runway-final {
+  justify-content:space-between; min-height:44px; padding:5px 9px; font-size:12px;
+  background:#183746; border:0; border-left:3px solid #75deff;
+}
+.city-map .runway-final:hover { background:#225168; }
+.runway-final small { color:#a5e7ff; font:11px var(--sim-mono); }
 .flight-stage .city-map svg.city-chart { max-height:clamp(148px,100dvh - 152px,260px); }
+@media (max-width:559px) and (min-height:352px) {
+  .flight-stage .city-map svg.city-chart { max-height:clamp(148px,100dvh - 200px,260px); }
+}
+@media (max-width:559px) and (max-height:351px) {
+  /* Let the full chart show before the destinations on the shortest phones. */
+  .flight-stage .city-map .city-overview { grid-row:2; }
+}
 @media (min-width:560px) {
   .flight-stage .city-map.expanded {
     width:min(612px,100% - 40px);
-    display:grid;
     grid-template-columns:minmax(0,1fr) minmax(246px,1.18fr);
     gap:0 14px;
   }
   .flight-stage .city-map :is(.city-overview,.city-travel) { min-width:0; }
-  .flight-stage .city-map .city-travel { grid-column:2; grid-row:2; }
-  .flight-stage .city-map .city-overview { grid-column:1; grid-row:2; }
+  .flight-stage .city-map .runway-final { grid-column:2; grid-row:2; }
+  .flight-stage .city-map .city-travel { grid-column:2; grid-row:3; }
+  .flight-stage .city-map .city-overview { grid-column:1; grid-row:2 / 4; }
   .flight-stage .city-map a { grid-column:2; }
 }

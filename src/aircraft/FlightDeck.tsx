@@ -15,7 +15,7 @@ function Slider({ name, value, set, trim, keys }: {
 }) {
   return (
     <label className="flight-slider">
-      <span>{name} {keys && <kbd>{keys}</kbd>}</span>
+      <span>{trim ? <><span className="trim-prefix">Pitch </span>trim</> : name} {keys && <kbd>{keys}</kbd>}</span>
       <output>{trim && value > 0 ? "+" : ""}{trim ? value : Math.round(value)}{trim ? "°" : "%"}</output>
       <input type="range" aria-label={name} min={trim ? -10 : 0} max={trim ? 10 : 100} step={trim ? 0.25 : 1}
         value={value} style={{ backgroundSize: `${trim ? 50 + value * 5 : value}% 100%` }}
