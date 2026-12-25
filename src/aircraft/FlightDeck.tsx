@@ -1,3 +1,4 @@
+import { TouchButton } from "../controls/TouchButton";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { PilotController } from "../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
@@ -61,10 +62,10 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
           </div>
         </div>
         <EngineSwitch data={data} edit={edit} deck/>
-        <button className="brake" aria-label="Parking brake" title="Toggle parking brake (B)"
+        <TouchButton className="brake" aria-label="Parking brake" title="Toggle parking brake (B)"
           aria-keyshortcuts="B" aria-pressed={brake} onClick={() => edit({ brake: !brake })}>
           Park <kbd>B</kbd><span>{brake ? "On" : "Off"}</span>
-        </button>
+        </TouchButton>
       </div>
       <div className="levers">
         <Slider fine={options.fineLevers} name="Throttle" value={data.throttle} set={(throttle) => edit({ throttle })} keys="W / S" />
@@ -76,7 +77,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
         <div className="section-label" title="F extends one notch. Shift+F retracts one notch.">Flaps <kbd>F / ⇧F</kbd><output>{Math.round(data.flapAngle)}°</output></div>
         <div className="flaps" role="group" aria-label="Flaps">
           {[0, 10, 20, 30].map((flaps) =>
-            <button key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</button>)}
+            <TouchButton key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</TouchButton>)}
         </div>
         {compact ? <TouchTakeover controller={controller}/> :
           <FlightPedals options={options} takeover={controller.stop} yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput}

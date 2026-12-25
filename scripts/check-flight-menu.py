@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 layout = quality["layout"]
+tap_while_holding = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))["tap_while_holding"]
 
 
 def check(browser, port, capture):
@@ -56,7 +57,9 @@ def check(browser, port, capture):
     for jet in [True,False]:
         mode="jet" if jet else "skyhawk"
         ready()
-        page.locator(".flight-hud").wait_for()
+        page.locator(".flight-hud").wait_for(timeout=240000)
+        # Wait for the live physics loop before testing the filtered flight surfaces.
+        page.evaluate("stepFrame()")
         tap("Flaps and trim")
         tap("Extend flaps")
         tap("Nose down trim")
@@ -97,12 +100,12 @@ def check(browser, port, capture):
         # Keep the rudder down while changing panels with a second pointer.
         # The new control must come up neutral before any release event.
         rect=page.locator(".rudder-pedal").bounding_box()
-        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{
-            "id":1,"x":rect["x"]+rect["width"]*.91,"y":rect["y"]+rect["height"]*.5}]})
+        held=[{"id":1,"x":rect["x"]+rect["width"]*.91,"y":rect["y"]+rect["height"]*.5}]
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":held})
         page.evaluate("settle()")
         assert int(page.locator(".rudder-pedal").get_attribute("aria-valuenow"))>45
-        button("Flight menu").click()
-        button("Full panel").click()
+        tap_while_holding(page,cdp,held,button("Flight menu"))
+        tap_while_holding(page,cdp,held,button("Full panel"))
         page.evaluate("settle()")
         assert page.locator(".rudder-pedal").get_attribute("aria-valuenow")=="0"
         cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
@@ -123,6 +126,34 @@ def check(browser, port, capture):
                 b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
             })"""),(mode,w,h)
             tap("Cockpit")
+        # Use the expanded controls with the yoke still held.
+        stick=page.locator(".flight-stick")
+        box=stick.bounding_box()
+        held=[{"id":1,"x":box["x"]+box["width"]*.85,"y":box["y"]+box["height"]*.7}]
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":held})
+        page.evaluate("advanceGraphics([3,50,false])")
+        def held_roll():
+            return page.locator(".flight-stick i").evaluate("e=>parseFloat(e.style.left)")
+        assert held_roll()>60, (mode, held_roll(), box)
+        if jet:
+            tap_while_holding(page,cdp,held,button("Extend flaps"))
+            assert "Flaps 10" in page.locator(".flight .tools").text_content()
+            tap_while_holding(page,cdp,held,button("Retract flaps"))
+        else:
+            tap_while_holding(page,cdp,held,button("10°"))
+            assert button("10°").get_attribute("aria-pressed")=="true"
+            tap_while_holding(page,cdp,held,button("0°"))
+        park=button("Park" if jet else "Parking brake")
+        original=park.get_attribute("aria-pressed")
+        for undo in [False,True]:
+            tap_while_holding(page,cdp,held,park)
+            assert (park.get_attribute("aria-pressed")==original)==undo
+        assert held_roll()>60
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        # Skyhawk shows the filtered aileron deflection. Allow it to settle.
+        page.evaluate("advanceGraphics([12,50,false])")
+        assert abs(held_roll()-50)<.5, held_roll()
+        print(mode,"expanded flaps and parking brake while steering passed",flush=True)
         tap("Flight view")
         assert page.locator(".flight-hud").is_visible()
         tap("Flight menu")
@@ -141,7 +172,7 @@ def check(browser, port, capture):
         tap("Aircraft")
         dialog.get_by_role("link",name="Cessna 172S" if jet else "Alder Air 738").tap()
         page.wait_for_url("**/aircraft.html?city" if jet else "**/jet.html?city")
-        page.locator(".flight-hud").wait_for()
+        page.locator(".flight-hud").wait_for(timeout=240000)
         tap("Camera views")
         assert button("Chase").get_attribute("aria-pressed")=="true"
         tap("Chase")

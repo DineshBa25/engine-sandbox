@@ -1,3 +1,4 @@
+import { TouchButton } from "../controls/TouchButton";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "../components/SimulatorUI";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
@@ -30,6 +31,8 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
   useEffect(()=>{
     if (!open) return;
     const dismiss = (e:PointerEvent) => {
+      // Regripping the flight controls should leave the adjustment buttons in reach.
+      if (open==="adjust" && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals")) return;
       if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
           !e.target.closest(".hud-button,.hud-sheet,button.hud-tape")) setOpen(null);
     };
@@ -52,24 +55,24 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
     <div className="hud-bar">
       {controls.focus ? <button className="hud-button" aria-label="Show tools" title="Show tools"
         onClick={()=>{setOpen(null);controls.showTools();}}><Icon name="show"/></button> :
-        <button className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
-          onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></button>}
-      {adjustable ? <button type="button" className="hud-tape" aria-expanded={adjusting}
+        <TouchButton className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
+          onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></TouchButton>}
+      {adjustable ? <TouchButton className="hud-tape" aria-expanded={adjusting}
         aria-label="Flaps and trim" aria-describedby="flight-readings" title="Flaps and trim"
         onClick={()=>setOpen(adjusting ? null : "adjust")}>
         <b id="flight-readings">{readings}</b><Icon name="down"/>
-      </button> : <div className="hud-tape" aria-label="Flight instruments">{readings}</div>}
+      </TouchButton> : <div className="hud-tape" aria-label="Flight instruments">{readings}</div>}
       {!controls.focus && <button className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
         onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></button>}
-      <button className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
-        aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></button>
+      <TouchButton className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
+        aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></TouchButton>
     </div>
     {adjusting && <section className="hud-sheet hud-adjust" aria-label="Landing controls">{adjustments}</section>}
     {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
     <section hidden={controls.focus || open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
       {!controls.focus && nav}
       <div className="hud-options" onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>
-        <button onClick={()=>controls.expand(true)}><Icon name="layers"/>Full panel</button>
+        <TouchButton onClick={()=>controls.expand(true)}><Icon name="layers"/>Full panel</TouchButton>
         {menu}
       </div>
     </section>
@@ -87,14 +90,14 @@ export function FlightAdjustments({flaps,trim,flapLimit,trimLimits,moveFlaps,mov
 }) {
   return <>
     <div className="step">
-      <button aria-label="Retract flaps" disabled={flaps<=0} onClick={()=>moveFlaps(-1)}>−</button>
+      <TouchButton aria-label="Retract flaps" disabled={flaps<=0} onClick={()=>moveFlaps(-1)}>−</TouchButton>
       Flaps {flaps}
-      <button aria-label="Extend flaps" disabled={flaps>=flapLimit} onClick={()=>moveFlaps(1)}>+</button>
+      <TouchButton aria-label="Extend flaps" disabled={flaps>=flapLimit} onClick={()=>moveFlaps(1)}>+</TouchButton>
     </div>
     <div className="step">
-      <button aria-label="Nose down trim" disabled={trim<=trimLimits[0]} onClick={()=>moveTrim(-1)}>−</button>
+      <TouchButton aria-label="Nose down trim" disabled={trim<=trimLimits[0]} onClick={()=>moveTrim(-1)}>−</TouchButton>
       Trim {Number(trim.toFixed(2))}
-      <button aria-label="Nose up trim" disabled={trim>=trimLimits[1]} onClick={()=>moveTrim(1)}>+</button>
+      <TouchButton aria-label="Nose up trim" disabled={trim>=trimLimits[1]} onClick={()=>moveTrim(1)}>+</TouchButton>
     </div>
   </>;
 }

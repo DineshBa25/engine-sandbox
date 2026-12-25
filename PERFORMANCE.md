@@ -764,3 +764,11 @@ In the previous build, tapping Reverse with 100% brake and Upshift with 100% clu
 The road controls passed the 37 layout and safe-area combinations for each transmission. Measurements used Chromium touch emulation. The tests cover input order and command counts, with no real-device latency data.
 
 The production build measured 2,900,863 B of JS (+832), 171,814 B of CSS (unchanged) and 1,111,740 B across individually gzipped JS and CSS files at level 6 (+271).
+
+## Change flaps and trim while steering · 2026-12-25
+
+On both aircraft in Chromium at 400 × 320, the previous build ignored a third touch on the instrument strip with the yoke and rudder already held. Across 16 updated emulated views, all 96 instrument and adjustment taps succeeded. Each sequence opened the controls, extended flaps, trimmed up, retracted flaps, trimmed down and closed the controls. Releasing and regripping the rudder preserved the open panel. The yoke and rudder readings stayed stable through the button actions. The center of the horizon stayed clear in each sample with adjustments open.
+
+The minimum visible scene area with the adjustment sheet closed and the enlarged pads displayed was 70.7% for the Skyhawk and 71.7% for the 738. During the jet landing test the wheel brake read 100% while deploying spoilers and reverse, cancelling reverse at 55 kt and parking at zero. This is a check of concurrent contacts and simulated speed, with no physical device measurements.
+
+The production build measured 2,900,860 B of JS (−3), 171,814 B of CSS (unchanged) and 1,111,791 B across individually gzipped JS and CSS files at level 6 (+51).

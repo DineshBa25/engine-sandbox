@@ -602,6 +602,12 @@ A second finger can now change gears while braking or holding the clutch. A cont
 
 The production build and 481 tests passed. Chromium exercised eight emulated touch layouts with screenshots, 74 road layout checks, clutch pressure, keyboard takeover, both uphill starts, reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Change flaps and trim while steering
+
+The flight deck now accepts button taps while other fingers steer and brake. Both aircraft kept bank and rudder input through a complete flap and trim adjustment cycle. On the jet the wheel brake stayed fully applied when the pilot deployed spoilers and reverse, cancelled reverse at 55 kt and parked after stopping.
+
+The production build and 481 tests passed. Chromium captured 16 emulated views, tested expanded controls, switched between both aircraft and landed the Skyhawk at 130 ft/min before braking, shutdown and retry. Other gameplay covered reversing, driving routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-The Skyhawk and 738 both missed the tap on Flaps and trim with two flight controls held. Enable a third finger on the flight buttons and check continuous braking during the landing roll.
+The camera picker still ignores taps with the yoke and rudder held. Keep both inputs steady while switching to Nose or looking around the cockpit.

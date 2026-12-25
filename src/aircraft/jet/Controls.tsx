@@ -1,3 +1,4 @@
+import { TouchButton } from "../../controls/TouchButton";
 import { useLayoutEffect, useRef } from "react";
 import { placeJetPads } from "./reach";
 import type { PilotController } from "../../controls/pilotController";
@@ -165,11 +166,11 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
           <TakeControls sim={sim}/>
         </>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
-          <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</button>
-          <button disabled={!s.height} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button>
+          <TouchButton aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
+          <TouchButton disabled={!s.height} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</TouchButton>
           <JetAdjustments sim={sim}/>
-          <button aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</button>
-          <button disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</button>
+          <TouchButton aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</TouchButton>
+          <TouchButton disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
         </>}
     </fieldset>
   </section>;
@@ -195,13 +196,13 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
 function GroundControls({sim}:Props) {
   const s=sim.state;
   const deployed=s.spoiler || s.reverse;
-  const park=<button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</button>;
+  const park=<TouchButton aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</TouchButton>;
   if (s.ias<3) {
     if (deployed) return <div className="jet-rollout stopped">
-      <button aria-label="Stow spoilers and reverse thrust" onClick={()=>{
+      <TouchButton aria-label="Stow spoilers and reverse thrust" onClick={()=>{
         if(s.reverse) sim.toggle("KeyV");
         if(s.spoiler) sim.toggle("KeyZ");
-      }}>Stow</button>
+      }}>Stow</TouchButton>
       {park}
     </div>;
     const prompt=enginePrompt(s);
@@ -211,8 +212,8 @@ function GroundControls({sim}:Props) {
   }
   if (deployed || (s.landingTime>=0 && s.throttle<.75)) {
     return <div className="jet-rollout">
-      <button aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</button>
-      <button aria-pressed={s.reverse} aria-label="Reverse thrust" onClick={()=>sim.toggle("KeyV")}>Rev</button>
+      <TouchButton aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</TouchButton>
+      <TouchButton aria-pressed={s.reverse} aria-label="Reverse thrust" onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
     </div>;
   }
   return <span>{groundCue(s,s.throttle,vRotate)}</span>;
@@ -231,7 +232,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
     rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
     stop={brake=>{axes.brakes=brake;sim.redraw();}}>
-    {s.height>0 ? <button aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button> :
+    {s.height>0 ? <TouchButton aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</TouchButton> :
       <GroundControls sim={sim}/>}
     <Power sim={sim} fine={controls.options.fineLevers}/>
   </HudInputs>;

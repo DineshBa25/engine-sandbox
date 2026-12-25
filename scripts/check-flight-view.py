@@ -44,6 +44,16 @@ SIGHT = """safe=>{
 }"""
 
 
+def tap_while_holding(page, cdp, points, button):
+    """Release just the button finger. Keep all the other contacts down."""
+    assert button.is_visible() and button.is_enabled(), button
+    rect = button.bounding_box()
+    contact = {"x": rect["x"] + rect["width"]*.5, "y": rect["y"] + rect["height"]*.5, "id": 7}
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [*points, contact]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": [contact]})
+    page.evaluate("settle()")
+
+
 def check(browser, args, jet):
     mode = "jet" if jet else "aircraft"
     page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
@@ -88,13 +98,24 @@ def check(browser, args, jet):
         yaw = page.locator(".rudder-pedal").get_attribute("aria-valuenow")
         print(mode,w,h,"axes",x,y,yaw,flush=True)
         if args.adjust:
-            # Keep both fingers on the controls while operating trim.
-            def click(name):
-                page.get_by_role("button", name=name, exact=True).click(timeout=15000)
-                page.evaluate("settle()")
-            click("Flaps and trim")
-            click("Extend flaps")
-            click("Nose up trim")
+            def third_finger(name):
+                tap_while_holding(page, cdp, points, page.get_by_role("button", name=name, exact=True))
+                assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == yaw
+                stick = page.locator(".flight-stick i").evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
+                assert stick == [x, y], (name, stick, x, y)
+
+            third_finger("Flaps and trim")
+            assert page.locator(".hud-adjust").is_visible(), "Third finger could not open flap controls"
+            original = page.locator(".hud-adjust").text_content()
+            # Regrip the rudder with the yoke still held.
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": [points[1]]})
+            page.evaluate("settle()")
+            assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": points})
+            page.evaluate("settle()")
+            assert page.locator(".hud-adjust").is_visible(), "Rudder closed the flap controls"
+            third_finger("Extend flaps")
+            third_finger("Nose up trim")
             settings = page.locator(".hud-adjust").text_content()
             assert ("Flaps 10" in settings and ("Trim 0.5" if jet else "Trim 0.25") in settings), settings
             assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == yaw
@@ -102,9 +123,10 @@ def check(browser, args, jet):
             assert not view["errors"] and not view["horizon"], view
         page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
         if args.adjust:
-            click("Retract flaps")
-            click("Nose down trim")
-            click("Flaps and trim")
+            third_finger("Retract flaps")
+            third_finger("Nose down trim")
+            assert page.locator(".hud-adjust").text_content() == original
+            third_finger("Flaps and trim")
             assert not page.locator(".hud-adjust").count()
         assert min(x,y)>55 and int(yaw)>40
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})

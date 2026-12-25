@@ -71,8 +71,22 @@ def check(browser,args):
     assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
     advance(15)
     assert readings()[2]==0 and readings()[0]>115 and not page.locator(".hud-message").count()
-    tap("Spoilers")
-    tap("Reverse thrust")
+    brake=page.locator(".toe-brake").bounding_box()
+    held={"x":brake["x"]+.99*brake["width"],"y":brake["y"]+.5*brake["height"],"id":1}
+
+    def pedal(down):
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart" if down else "touchEnd",
+                                             "touchPoints":[held] if down else []})
+        page.evaluate("settle()")
+
+    def tap_with_brake(name):
+        deck["tap_while_holding"](page,cdp,[held],button(name))
+        assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100",name
+
+    pedal(True)
+    tap_with_brake("Spoilers")
+    tap_with_brake("Reverse thrust")
+    pedal(False)
     thrust=page.get_by_role("slider",name="Thrust",exact=True)
     assert thrust.is_disabled()
     tap("Pause")
@@ -86,12 +100,6 @@ def check(browser,args):
         advance(1,f"rollout-{w}x{h}")
         print(w,h,opened,"percent clear",flush=True)
     check_view(400,320)
-    brake=page.locator(".toe-brake").bounding_box()
-    def pedal(down):
-        contact={"x":brake["x"]+.99*brake["width"],"y":brake["y"]+.5*brake["height"],"id":1}
-        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart" if down else "touchEnd",
-                                             "touchPoints":[contact] if down else []})
-        page.evaluate("settle()")
     pedal(True)
     for _ in range(20):
         advance(5)
@@ -99,18 +107,15 @@ def check(browser,args):
             break
     print("braking",readings(),flush=True)
     assert 40<=readings()[0]<=56
-    pedal(False)
-    tap("Reverse thrust")
+    tap_with_brake("Reverse thrust")
     assert thrust.is_enabled()
-    pedal(True)
-    assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100"
     for _ in range(18):
         advance(5)
         if readings()[0]==0:
             break
     assert readings()[0]==0
+    tap_with_brake("Park")
     pedal(False)
-    tap("Park")
     advance(2,"parked")
     for w,h in deck["SIZES"]:
         check_view(w,h)

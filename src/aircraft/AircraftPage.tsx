@@ -1,3 +1,4 @@
+import { TouchButton } from "../controls/TouchButton";
 import { CityOpening } from "../components/CityOpening";
 import { CityMap } from "../city/CityMap";
 import { destinations } from "../city/plan";
@@ -144,8 +145,8 @@ export default function AircraftPage() {
               yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput} yoke={moveYoke}
               rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
               {!data.ignition ? <EngineSwitch data={data} edit={edit}/> :
-                !data.height && data.ias<3 ? <button aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
-                  {data.brake ? "Release park" : "Park"}</button> :
+                !data.height && data.ias<3 ? <TouchButton aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
+                  {data.brake ? "Release park" : "Park"}</TouchButton> :
                 <span>{compactCue(data)}</span>}
               <PowerSlider name="Throttle" value={Math.round(data.throttle)} change={throttle=>edit({throttle})}
                 fine={controls.options.fineLevers}/>

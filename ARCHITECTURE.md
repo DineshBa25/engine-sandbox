@@ -541,3 +541,9 @@ Wheel speed remains a magnitude for the instruments. The manual gearbox uses sig
 `TouchButton` handles discrete driving commands when another finger owns a continuous control. A multi-touch sequence in Chromium can omit the usual click. A local non-passive touchend listener cancels the default activation and dispatches one button click on a valid release. Each button tracks its own contact. Cancellation, blur, a drag beyond 14 CSS pixels or a release outside the button discards that tap. Native mouse and keyboard activation still use the same click handler.
 
 The gear selector, turn signals, horn and compact camera switch use this path. The clutch and other analog controls retain their original pointer capture. `check-touch-shift.py` sends individual contact releases through Chromium and samples the drivetrain before releasing the pedal.
+
+## Change flaps and trim while steering
+
+The compact instrument button, shared flap and trim steps, flight menu, Full panel switch and pause use `TouchButton`. The expanded Skyhawk flap positions and both parking brakes use the same control. The jet also uses it for gear, spoilers, reverse and stowing the deployed devices. The adjustment panel remains open during new yoke and pedal contacts.
+
+`tap_while_holding` in `check-flight-view.py` adds a distinct touch ID to a running gesture, then lifts only the added contact. This tests a browser interaction missed by the previous mouse click during a held touch. The rollout test applies the same pattern during braking. The expanded panel check waits for Port Alder to finish opening before measuring control deflection.
