@@ -28,8 +28,13 @@ window.addEventListener("engine:drivetrain",e=>window.car=e.detail);
 window.addEventListener("engine:drive-input",e=>{
   if(e.detail.tuning?.grade!=null)window.grade=e.detail.tuning.grade;
 });
-window.route=new BroadcastChannel('port-alder.v1');
-route.onmessage=({data})=>{if(data.vehicle==='truck')window.pose=data.pose;};
+// Record the pose at send time. A receiver may still be draining messages
+// from the previous step after a batch of simulated frames.
+const post = BroadcastChannel.prototype.postMessage;
+BroadcastChannel.prototype.postMessage = function(data) {
+  if(this.name==='port-alder.v1' && data?.vehicle==='truck')window.pose={...data.pose};
+  return post.call(this, data);
+};
 window.roll=async ([steps,draw])=>{
   if(!clock) {
     clock=performance.now()+1000;

@@ -686,6 +686,12 @@ The simulator panel toggle stays in the header on foot. At the coffee shop the w
 
 The production build and 487 tests passed. Emulated Chromium captured eight street views and checked the walking controls, road controls, map, camera and settings. Playback included reversing, braking, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Park on a hill without holding the pedal
+
+Tap the circled P at a stop to park. The red indicator stays on through engine start, a transmission change or a walk outside. Releasing it with the accelerator already down requires a fresh gas press. Grip still limits how steep a slope the brake can hold.
+
+The production build and 489 tests passed. Scripts checked every automatic and all five manual models, the 12% Ridge Highway slope in both directions and 16 parking views in emulated Chromium. Playback covered reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Give the driver a way to hold a parked vehicle on a hill with the pedals released. Check the grip limit, both transmissions, the engine switch and old accelerator input on release.
+Check how an automatic rolls when the engine is stopped or cranking on a slope. Compare both directions, service and parking brakes and a fresh uphill start.

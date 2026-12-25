@@ -4,7 +4,7 @@ import "./PowertrainExplorer.css";
 import { isPanelView, panelViews } from "./powertrain/integra/inspection";
 import { CityMap } from "../city/CityMap";
 import { StreetControls } from "../city/StreetControls";
-import { DriveActions, RoadHud } from "./DriveActions";
+import { DriveActions, ParkingBrake, RoadHud } from "./DriveActions";
 import { Shifter } from "./Shifter";
 import { gearLabel, sticks } from "./powertrain/manual";
 import { roadMph, travelCue } from "./powertrain/driveReadings";
@@ -242,7 +242,8 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
           aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive inline-four drivetrain`} />
         <div className="converter-stage-labels" ref={labelsLayerRef} aria-hidden="true" />
         {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
-        {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model} />}
+        {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model}
+          parkingBrake={!roadView && <ParkingBrake state={readout}/>}/>}
         {roadView && <RoadHud state={readout} speed={speedMph} driver={driverView}
           expand={restoreRoadTools ?? expand} focused={focused} camera={()=>setDriverView(!driverView)}/>}
         {!street.pose && !roadView && (powertrainHudVisible ? (

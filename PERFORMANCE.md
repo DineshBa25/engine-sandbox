@@ -864,3 +864,11 @@ The production build measured 2,902,377 B of JS (+417), 172,663 B of CSS (unchan
 At 320 × 480 and 400 × 320 the simulator panel button covered 1,189 square CSS pixels of the conversation. After moving the button the overlap was zero at all eight sizes. Sampled open area at 320 × 480 increased from 61.7% to 68.4% and at 400 × 320 from 52.9% to 59.8%. Covered samples inside the middle region fell from 123 to zero and from 102 to 28, respectively. These are control bounds sampled on a 4 px grid in Chromium, with simulated safe areas on the 390 × 844 and 844 × 390 views.
 
 The production build measured 2,902,389 B of JS (+12), 174,177 B of CSS (+1,514) and 1,112,868 B across individually gzipped JS and CSS files at level 6 (+258).
+
+## Park on a hill without holding the pedal · 2026-12-25
+
+On a sampled grade of ±0.12 on Ridge Highway the Integra at idle rolled 1.378 m in 2.8 simulated seconds without the new brake. With the parking brake set, each direction measured 0 m in 4.8 simulated seconds at idle with the pedal released. After switching transmissions, walking, returning and releasing the parking brake with a gas finger still down, the car rolled downhill 1.820 m in 2.8 seconds in each direction. Throttle stayed zero. A new press drove uphill. One downhill entry on the slow software renderer already had a wheel speed corresponding to 3.05 m/s before driver input. The test braked to rest before requesting Reverse. First-frame motion needs a separate fix.
+
+With the new button at 400 × 320, open area measured 66.8% in the standard automatic view and 76.6% with Keep driving controls visible and tools hidden. The manual display left 64.9% open. On the 37-size road check the minimum was 66.0% in automatic and 64.1% in manual. No measured controls covered the middle of the driving view. The parking button disappears once moving unless the brake is engaged.
+
+The production build measured 2,903,639 B of JS (+1,250), 174,390 B of CSS (+213) and 1,113,357 B across individually gzipped JS and CSS files at level 6 (+489).

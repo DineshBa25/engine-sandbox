@@ -296,7 +296,7 @@ The Skyhawk tracks manual pause separately from the map and flight settings. Eit
 
 ## Release accelerator input when switching the engine off
 
-Switching the engine off clears startup stages, scheduled starter sources and both applied and requested throttle. The `engine:shutdown` event clears the scene’s last throttle value, accelerator keys and held pedal pressure. The road pad tracks the active pedal contact, stick and right trigger independently until the driver releases them. It preserves steering, clutch, braking and any panel brake hold.
+Switching the engine off clears startup stages, scheduled starter sources and both applied and requested throttle. The `engine:power-cut` event clears the scene’s last throttle value, accelerator keys and held pedal pressure. The road pad tracks the active pedal contact, stick and right trigger independently until the driver releases them. It preserves steering, clutch, braking and any panel brake hold.
 
 `python scripts/check-throttle-shutdown.py --port 4173 --capture .cache/shutdown-views` drives the real ignition and accelerator in Neutral. It checks a latched pedal, movement during shutdown, new input between frames and repeated W events. The gamepad and stick tests cover mixed inputs.
 
@@ -625,3 +625,11 @@ Moving parts still have their own transforms. Meshes such as the Glasshouse room
 When the walking arrows are available, the collapsed engineering panel button stays in the shared header. Compact screens put the map and street actions along the top of the scene. A nearby conversation and the walking arrows use adjacent spaces along the bottom. On narrow displays the conversation action sits under the text. Other city tasks retain their own panels.
 
 `check-walk-layout.py` opens the map, travels to the coffee shop, exits the vehicle and measures the controls while an action is available. It checks for intersections, inaccessible tap targets and coverage at eight sizes. It also exercises the map, panels, hiding and restoring controls, and returning to the car.
+
+## Park on a hill without holding the pedal
+
+The vehicle drivetrain owns the parking brake. The road strip and expanded street actions use the same button, and the dashboard displays PARK. A stopped vehicle can engage at or below 0.15 m/s. The drivetrain checks the speed again on contact completion. Release remains available if the car slides.
+
+Rear axle load and remaining tire grip set the parking force independently of service pedal tuning. Simultaneous braking uses the greater brake demand so rear tire capacity is not added twice. Parking does not light the service brake lamps. Both parking transitions and ignition shutdown dispatch `engine:power-cut`. The input mixer drops active accelerator requests without dropping steering or the service brake. A parked car ignores gas, including automatic starts. Explicit engine start still works.
+
+Leaving the driver’s seat applies a temporary pedal hold independent of the parking brake. Entering the studio clears the road brake. Grade tests sample outgoing poses as the simulator posts them, so browser message delivery after batched frames cannot substitute an older pose.

@@ -67,6 +67,71 @@ function run(model:VehicleModel,hz:number,grip=1) {
   return {to60,peak,gear,stopping,creep,stopped};
 }
 
+function park(held:boolean) {
+  window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{parkingBrake:held}}));
+}
+
+test("the parking brake holds each vehicle on a grade without pedal pressure or an automatic restart",()=>{
+  for(const model of Object.keys(vehicles) as VehicleModel[]) {
+    for(const gear of ["D","R"] as const) for(const manual of (sticks[model] ? [true,false]:[false])) {
+      const {step,drive,stop,select}=bench(model,60);
+      const grade=gear==="D" ? .12:-.12;
+      const id=[model,gear,manual].join(" ");
+      try {
+        if(manual)shift("toggle");
+        select(gear);
+        drive(0,100,grade);
+        for(let n=0;n<45;n++)step();
+        park(true);
+        drive(100,0,grade);
+        for(let n=0;n<120;n++) {
+          const car=step();
+          assert.ok(car.parkingBrake && !car.running && !car.throttleTarget,id);
+          assert.equal(car.vehicleSpeed,0,id);
+        }
+        assert.equal(step().brake,0,id);
+        park(false);
+        drive(1,100,0);
+        for(let n=0;n<120;n++)step();
+        park(true);
+        drive(100,0,grade);
+        for(let n=0;n<180;n++) {
+          const car=step();
+          assert.ok(car.running && car.parkingBrake && !car.throttleTarget && !car.throttle,id);
+          assert.equal(car.vehicleSpeed,0,id);
+          assert.equal(car.transmission,gear,id);
+          assert.equal(car.manual,manual,id);
+        }
+        assert.equal(step().brake,0,id);
+        park(false);
+        const free=step();
+        assert.ok(!free.parkingBrake && !free.throttleTarget,id);
+        drive(90,0,grade);
+        for(let n=0;n<180;n++)step();
+        const rolling=step();
+        assert.ok(rolling.vehicleSpeed>1 && rolling.rollingGear===gear,id);
+        park(true);
+        const protectedCar=step();
+        assert.ok(!protectedCar.parkingBrake && protectedCar.throttleTarget===90,id);
+      } finally { stop(); }
+    }
+  }
+});
+
+test("a parking brake cannot hold a grade that exceeds the grip of the rear tires",()=>{
+  const {select,drive,step,stop}=bench("integra",60,.5);
+  try {
+    select("N");
+    park(true);
+    drive(0,0,.4);
+    for(let i=0;i<60;i++)step();
+    const car=step();
+    assert.ok(car.parkingBrake && car.vehicleSpeed>1 && car.rollingGear==="R");
+    park(false);
+    assert.equal(step().parkingBrake,false);
+  } finally { stop(); }
+});
+
 test("in neutral, gravity starts the wheels downhill regardless of the previous gear",()=>{
   for(const model of Object.keys(sticks) as VehicleModel[]) {
     const slopes:number[]=[];

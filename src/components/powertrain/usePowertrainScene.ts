@@ -273,13 +273,13 @@ export function usePowertrainScene({
     let appliedSceneMode: PowertrainSceneMode | null = null;
     let lastDriveThrottle = -1;
     let lastDriveBrake = -1;
-    const onShutdown = () => {
+    const onPowerCut = () => {
       // A new touch at the same pressure must reach the engine even if
       // both actions happened between two frames.
       lastDriveThrottle = 0;
       driveControls.cutPower();
     };
-    window.addEventListener("engine:shutdown", onShutdown);
+    window.addEventListener("engine:power-cut", onPowerCut);
     let lastRoad: {lateral:number; grip:number; grade:number} | undefined;
     const finalDrive = document.getElementById("finalDrive") as HTMLInputElement | null;
     const driveForward = new THREE.Vector3();
@@ -296,7 +296,7 @@ export function usePowertrainScene({
       window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake:0 } }));
       lastDriveThrottle=lastDriveBrake=-1;
     };
-    function parkingBrake(held:boolean) {
+    function holdWhileAway(held:boolean) {
       window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{reset:true,throttle:0,brake:held?100:0}}));
       driveControls.clear();
       level();
@@ -305,7 +305,7 @@ export function usePowertrainScene({
     function leaveStreet() {
       if (!street.pose) return;
       driveEnvironment.exit();
-      parkingBrake(false);
+      holdWhileAway(false);
       orbit.enabled=true;
       frameDrive(camera,orbit,vehicleRig,layout);
     }
@@ -346,7 +346,7 @@ export function usePowertrainScene({
         vehicleRig.rotation.set(0,0,0);
         level();
         if (lastRoad) {
-          window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { throttle: 0, brake: 0, tuning:{grip:1,grade:0,lateral:0} } }));
+          window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { throttle: 0, brake: 0, parkingBrake: false, tuning:{grip:1,grade:0,lateral:0} } }));
           lastRoad=undefined;
           lastDriveThrottle=lastDriveBrake=-1;
         }
@@ -358,7 +358,7 @@ export function usePowertrainScene({
       const travelMode=street.boardLoop || street.joinRide || street.joinFerry || street.album.start;
       street.album.start=false;
       if(!street.pose && street.valet.pending && driveEnvironment.handOver(vehicleRig,state.vehicleSpeed)){
-        parkingBrake(true);
+        holdWhileAway(true);
         orbit.enabled=false;
         street.guidance=undefined;
       }
@@ -367,7 +367,7 @@ export function usePowertrainScene({
         street.toggle=false;
         if (street.pose) leaveStreet();
         else if ((travelMode || Math.abs(state.vehicleSpeed)<.65) && driveEnvironment.enter(vehicleRig)) {
-          parkingBrake(true);
+          holdWhileAway(true);
           orbit.enabled=false;
         } else street.boardLoop=street.joinRide=street.joinFerry=false;
       }
@@ -381,7 +381,7 @@ export function usePowertrainScene({
           chooseRef.current(next,fob?.paint.slice(1));
           return;
         }
-        if (state.brake<98 || state.throttle>0) parkingBrake(true);
+        if (state.brake<98 || state.throttle>0) holdWhileAway(true);
         return;
       }
       const input = driveControls.read();
@@ -545,7 +545,7 @@ export function usePowertrainScene({
 
     return () => {
       window.removeEventListener("engine:drivetrain", onDrivetrain);
-      window.removeEventListener("engine:shutdown", onShutdown);
+      window.removeEventListener("engine:power-cut", onPowerCut);
       renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);

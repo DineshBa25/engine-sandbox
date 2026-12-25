@@ -20,9 +20,10 @@ test("the speed display distinguishes the direction of travel from the selected 
   assert.equal(travelCue({...coast,vehicleSpeed:0}),undefined);
 });
 
-test("gear, clutch and travel changes bypass the usual speed and RPM sampling interval",()=>{
+test("gear, clutch, parking and travel changes bypass the usual speed and RPM sampling interval",()=>{
   const previous={...stoppedTelemetry,manual:true,clutchDown:false,clutchPressure:0};
   for(const next of [
+    {...previous,parkingBrake:true}, {...previous,vehicleSpeed:.16},
     {...previous,manual:false}, {...previous,gear:2}, {...previous,transmission:"N" as const},
     {...previous,clutchDown:true}, {...previous,vehicleSpeed:1,rollingGear:"R" as const},
   ]) {
@@ -30,7 +31,7 @@ test("gear, clutch and travel changes bypass the usual speed and RPM sampling in
     assert.ok(shifterChanged(next,previous));
   }
   const normal={...previous,vehicleSpeed:4,engineRpm:2000,clutchPressure:.44};
-  assert.equal(shifterChanged(previous,normal),false);
+  assert.equal(shifterChanged({...previous,vehicleSpeed:.16},normal),false);
   const coasting={...normal,transmission:"N" as const};
   assert.equal(shifterChanged(coasting,{...coasting,vehicleSpeed:3}),false);
   assert.ok(shifterChanged(coasting,{...coasting,rollingGear:"R"}));

@@ -23,8 +23,8 @@
   min-width:var(--road-hit); min-height:var(--road-hit);
 }
 .road-hud button svg { width:20px; height:20px; }
-.road-hud button:first-child { margin-right:calc(var(--road-hit) + 6px); }
-.vehicle-scene[data-driving-focus=true] .road-hud button:first-child { margin-right:0; }
+.road-hud > button:first-child { margin-right:calc(var(--road-hit) + 6px); }
+.vehicle-scene[data-driving-focus=true] .road-hud > button:first-child { margin-right:0; }
 /* Preserve the grid tracks under active fingers while the extra tools are hidden. */
 .vehicle-scene[data-driving-focus=true] :is(.pad-tools,.signal-buttons) { visibility:hidden; }
 #root .vehicle-scene[data-driving-focus=true] :is(.city-map:not(.expanded),.street-actions,.converter-legend,.converter-stage-labels) { display:none; }
@@ -33,6 +33,12 @@
 .road-tape {
   margin-inline:auto; display:flex; align-items:center; justify-content:center;
   white-space:nowrap; font:650 clamp(13px,2.6vmin,17px) var(--mono);
+}
+.road-tape .road-park {
+  margin:-1px 0 -1px -1px; box-shadow:none; background:#ceeaff16; border-radius:12px 0 0 12px;
+}
+#root .vehicle-scene .road-park[aria-pressed=true] {
+  color:#fff; border-color:#ff967f; background:#bf301c;
 }
 .road-tape span { padding-inline:clamp(8px,2vmin,16px); }
 .road-tape .motion-cue, .instrument-strip dt.motion-cue { color:#ffbe81; }

@@ -82,7 +82,7 @@ export function roadPad() {
   return {
     tilt, controller, release,
     cutPower() {
-      // Switching off the ignition cancels existing accelerator gestures.
+      // Ignition off and both parking brake transitions cancel old gas input.
       // The same hands must still be able to steer and brake while coasting.
       waitForLift=throttleTouched;
       waitForTrigger=active && triggerDown;

@@ -22,7 +22,7 @@ export function converterTarget(idle:number,turbine:number,load:number,lock:numb
 // Longitudinal acceleration in the vehicle frame. Positive is forward.
 // The axle can turn against the selected gear during a hill start.
 export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"|"R",
-  thrust:number,brake:number,overrun:number,allowRollback:boolean) {
+  thrust:number,brake:number,overrun:number,allowRollback:boolean,parkingBrake=false) {
   const speed=Math.abs(velocity);
   const reverse=gear==="R";
   const cap=c.mu*t.grip*9.81;
@@ -39,7 +39,9 @@ export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"
   // Brakes and drag oppose motion. At rest they can hold the car but
   // cannot determine which way it starts moving.
   const direction=Math.sign(velocity) || (gear==="N" || allowRollback ? Math.sign(drive-gravity):driveSign);
-  const brakes=brake*10.4*t.brakeForce;
+  // The rear parking brake acts independently of pedal tuning. Do not
+  // count the rear tires twice when the service brake is also pressed.
+  const brakes=Math.max(brake*10.4*t.brakeForce,parkingBrake ? grip*(1-c.front):0);
   const retard=overrun*t.coastDecay/c.mass+Math.min(2,Math.max(0,speed-limit));
   const loss=c.drag*speed*speed/c.mass+.012*9.81*Math.min(1,speed*3);
   const along=Math.max(-grip,drive*direction-brakes-retard)-loss-gravity*direction;

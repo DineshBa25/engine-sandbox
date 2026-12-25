@@ -40,6 +40,7 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
   c.textAlign="center";
   const mph=roadMph(state);
   const direction=travelCue(state);
+  const indicator=state.parkingBrake ? "PARK":state.brake>2 ? "BRAKE":gearLabel(state);
   if(height===width) {
     c.beginPath();
     c.arc(320,320,274,2.37,7.05);
@@ -48,8 +49,8 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
     c.strokeStyle="#ff6233";c.stroke();
     c.fillStyle="#f3f8ff";c.font="bold 162px sans-serif";c.fillText(String(mph),320,301);
     c.fillStyle="#bbcfe7";c.font="bold 48px sans-serif";c.fillText("MPH",320,364);
-    c.fillStyle=state.brake>2 ? "#ff5542":"#85d8ff";
-    c.fillText(state.brake>2 ? "BRAKE":gearLabel(state),320,132);
+    c.fillStyle=state.parkingBrake || state.brake>2 ? "#ff5542":"#85d8ff";
+    c.fillText(indicator,320,132);
     if(direction) {
       c.fillStyle="#ffbe81";
       c.fillText(direction.toUpperCase(),320,438,370);
@@ -58,9 +59,9 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
   }
   if(height<150) {
     c.font=direction ? "bold 55px sans-serif":"bold 72px sans-serif";
-    c.fillStyle=direction ? "#ffbe81":"#a4faff";
+    c.fillStyle=state.parkingBrake ? "#ff5542":direction ? "#ffbe81":"#a4faff";
     const suffix=direction ? "  "+direction.toUpperCase():"";
-    c.fillText(gearLabel(state)+"    "+mph+" MPH"+suffix,320,height*.79,604);
+    c.fillText((state.parkingBrake ? "PARK":gearLabel(state))+"    "+mph+" MPH"+suffix,320,height*.79,604);
     return;
   }
   for (const [x,value,limit] of [[143,state.engineRpm,8000],[497,mph,160]]) {
@@ -81,8 +82,8 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
   c.fillStyle="#f5fcff";
   c.font="bold 68px sans-serif";c.fillText(String(mph),320,88);
   c.font="bold 21px sans-serif";c.fillText("MPH",320,115);
-  c.fillStyle=state.brake>2 ? "#ff5341":"#b4dedb";
-  c.fillText(state.brake>2 ? "BRAKE":gearLabel(state),320,148);
+  c.fillStyle=state.parkingBrake || state.brake>2 ? "#ff5341":"#b4dedb";
+  c.fillText(indicator,320,148);
   if(direction) {
     c.fillStyle="#ffbe81";
     c.fillText(direction.toUpperCase(),320,179,122);

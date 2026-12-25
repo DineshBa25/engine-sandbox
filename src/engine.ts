@@ -4,6 +4,7 @@ import {createAudioEngine} from "./engineAudio";
 import { chassisFor } from "./components/powertrain/dynamics";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
 import { cvt, integraTorque, isTestDrive, pulleyRatio, type VehicleModel } from "./components/powertrain/vehicles";
+import { parkingLimit } from "./components/powertrain/driveReadings";
 import { engineLabel, roadTorque, testDrives } from "./components/powertrain/testDrives";
 import { clutchCapacity, sticks, stickShift, type ShiftCommand } from "./components/powertrain/manual";
 
@@ -15,6 +16,7 @@ export type DrivetrainTelemetry = {
   throttleTarget?: number;
   status?: string;
   brake: number;
+  parkingBrake?: boolean;
   vehicleSpeed: number;
   turbineRpm: number;
   outputRpm: number;
@@ -105,6 +107,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     throttleTarget: 0,
     brake: 0,
     brakeTarget: 0,
+    parkingBrake: false,
     crank: 0,
     mode: "I4" as keyof typeof engineConfigs,
     exhaust: "STOCK",
@@ -232,11 +235,17 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   }
 
   function setThrottle(value: number) {
-    state.throttleTarget = clamp(value, 0, 100);
-    if (state.throttleTarget > 0 && !state.running) {
-      setRunning(true);
+    state.throttleTarget = state.parkingBrake ? 0 : clamp(value, 0, 100);
+    if (state.throttleTarget > 0) {
+      if (!state.running) setRunning(true);
       audio.resume();
     }
+  }
+
+  function cutPower() {
+    state.throttle = 0;
+    setThrottle(0);
+    window.dispatchEvent(new Event("engine:power-cut"));
   }
 
   function setBrake(value: number) {
@@ -457,7 +466,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     let reduction=0, clutchLocked=false;
     function roll(thrust=0,overrun=0) {
       const a=acceleration(car,state.driveTuning,velocity,openClutch ? "N":state.transmission,
-        thrust,state.brake/100,overrun,state.running && !inStartup);
+        thrust,state.brake/100,overrun,state.running && !inStartup,state.parkingBrake);
       // Stop at zero for one step before starting in the opposite direction.
       const next=velocity+a*dt;
       state.vehicleSpeed=next*velocity<0 ? 0:Math.abs(next);
@@ -598,6 +607,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
           throttleTarget: state.throttleTarget,
           status,
           brake: state.brake,
+          parkingBrake: state.parkingBrake,
           vehicleSpeed: state.vehicleSpeed,
           turbineRpm: state.turbineRpm,
           outputRpm: state.outputRpm,
@@ -777,9 +787,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.startupStage = null;
       state.startupStageTimer = 0;
       audio.cancelStartup();
-      state.throttle = 0;
-      setThrottle(0);
-      window.dispatchEvent(new Event("engine:shutdown"));
+      cutPower();
     }
   }
 
@@ -880,11 +888,17 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const detail = (event as CustomEvent<{
       throttle?: number;
       brake?: number;
+      parkingBrake?: boolean;
       reset?: boolean;
       tuning?: Partial<typeof state.driveTuning>;
     }>).detail;
     if (!detail) return;
-    if (typeof detail.throttle === "number") setThrottle(detail.throttle);
+    // Recheck speed here. A tap can arrive after the last HUD update.
+    if (typeof detail.parkingBrake === "boolean" && detail.parkingBrake !== state.parkingBrake &&
+        (!detail.parkingBrake || state.vehicleSpeed <= parkingLimit)) {
+      state.parkingBrake = detail.parkingBrake;
+      cutPower();
+    } else if (typeof detail.throttle === "number") setThrottle(detail.throttle);
     if (typeof detail.brake === "number") setBrake(detail.brake);
     if (detail.reset) {
       state.vehicleSpeed = 0;
@@ -909,10 +923,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.driveTuning.coastDecay = clamp(detail.tuning.coastDecay ?? state.driveTuning.coastDecay, 0.08, 1.5);
       state.driveTuning.creep = clamp(detail.tuning.creep ?? state.driveTuning.creep, 0, 1.4);
       state.driveTuning.speedLimit = clamp(detail.tuning.speedLimit ?? state.driveTuning.speedLimit, 2, 50);
-    }
-    if ((detail.throttle ?? 0) > 0) {
-      if (!state.running) setRunning(true);
-      audio.resume();
     }
   }
 

@@ -2,7 +2,7 @@ import {useSyncExternalStore} from "react";
 import { TouchButton } from "../controls/TouchButton";
 import { Icon } from "./SimulatorUI";
 import { gearLabel, sticks } from "./powertrain/manual";
-import { travelCue } from "./powertrain/driveReadings";
+import { parkingLimit, travelCue } from "./powertrain/driveReadings";
 import "./roadHud.css";
 import { RoadControls } from "../controls/RoadPad";
 import { Shifter } from "./Shifter";
@@ -16,6 +16,20 @@ const signals = [
   ["right","Right signal","V","M3 9h11V5l8 7-8 7v-4H3Z"]
 ] as const;
 
+export function ParkingBrake({state}:{state:DrivetrainTelemetry}) {
+  const active=!!state.parkingBrake;
+  if (!active && state.vehicleSpeed>parkingLimit) return null;
+  return <TouchButton className="road-park" aria-label="Parking brake" aria-pressed={active}
+    title={active ? "Release parking brake" : "Set parking brake"}
+    onClick={()=>window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{parkingBrake:!active}}))}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="7.5"/>
+      <path d="M4 4a11.3 11.3 0 0 0 0 16M20 4a11.3 11.3 0 0 1 0 16M10 16V8h2.6a2.5 2.5 0 0 1 0 5H10"/>
+    </svg>
+  </TouchButton>;
+}
+
 export function RoadHud({state,speed,driver,expand,camera,focused}:{
   focused:boolean;
   state:DrivetrainTelemetry; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
@@ -26,6 +40,7 @@ export function RoadHud({state,speed,driver,expand,camera,focused}:{
   return <div className="road-hud">
     <TouchButton aria-label={tools} title={tools} onClick={expand}><Icon name={focused ? "show" : "menu"}/></TouchButton>
     <div className="road-tape">
+      <ParkingBrake state={state}/>
       <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
       <span aria-label="Gear">{gearLabel(state)}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>

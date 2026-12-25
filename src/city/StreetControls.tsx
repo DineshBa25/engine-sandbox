@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { StreetSession } from "./walk";
 import "./street.css";
 import { TaxiPanel } from "./taxi/TaxiPanel";
@@ -73,7 +73,9 @@ function LocalChat({street}:{street:StreetSession}) {
   </section>;
 }
 
-export function StreetControls({street,speed,model}:{street:StreetSession;speed:number;model:RoadModel}) {
+export function StreetControls({street,speed,model,parkingBrake}:{
+  street:StreetSession;speed:number;model:RoadModel;parkingBrake?:ReactNode
+}) {
   const [,refresh]=useState(0);
   const moving=Math.abs(speed)>=.65;
   useEffect(()=>{
@@ -253,6 +255,7 @@ export function StreetControls({street,speed,model}:{street:StreetSession;speed:
         </svg>
         {pose ? "Back to car" : moving ? "Stop to walk":"Walk"}<kbd>F</kbd>
       </TouchButton>
+      {!pose && parkingBrake}
       {pose && <Buildings street={street}/>}
       {street.garageDoor && <button type="button" className="house-action" aria-keyshortcuts="G"
         disabled={street.garageDoor.blocked} onClick={()=>street.garageDoor?.use()}>
