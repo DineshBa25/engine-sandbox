@@ -94,11 +94,11 @@ test("independent axes, brake interlock, hard interruption and observer cleanup"
   pad.set("steering", .27);
   pad.set("throttle", 63);
   pad.set("throttle", 63);
-  assert.deepEqual(pad.read(), {steering:.27, throttle:63, brake:0, generation:0});
+  assert.deepEqual(pad.read(), {steering:.27, throttle:63, brake:0, generation:0, stickLocked:false});
   assert.equal(changes,2);
   pad.set("brake", 19);
   pad.set("throttle", 100);
-  assert.deepEqual(pad.read(), {steering:.27, throttle:0, brake:19, generation:0});
+  assert.deepEqual(pad.read(), {steering:.27, throttle:0, brake:19, generation:0, stickLocked:false});
   pad.set("brake", 0);
   assert.equal(pad.read().throttle,0);
   pad.set("throttle", 113);
@@ -108,7 +108,7 @@ test("independent axes, brake interlock, hard interruption and observer cleanup"
   unsubscribe();
   const count = changes;
   pad.clear();
-  assert.deepEqual(pad.read(), {steering:0, throttle:0, brake:0, generation:1});
+  assert.deepEqual(pad.read(), {steering:0, throttle:0, brake:0, generation:1, stickLocked:false});
   assert.equal(changes,count);
 });
 

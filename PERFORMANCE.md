@@ -239,3 +239,9 @@ The flight regression starts at 65 kt with 20° flaps. It closes the throttle an
 | 144 | 53.08 | 341.37 | 0.93 | 175 | 128.55 |
 
 With trim at +1.25°, the label used to wrap at 400 × 320. A shorter visible label increased the flight view from 133 to 147 CSS pixels. The map showed the full 168 px chart there and 260 px at 320 × 480. In the 14-size approach check the smallest visible chart was 152 px at 352 px screen height.
+
+## Two-finger driving · 2026-12-25
+
+Before the fix at 390 × 844, a steady 60% gas pedal became 0% when the steering thumb landed. Moving the stick forward then changed the request to 67% with the pedal finger stationary. After the fix the same pedal held 60% in both touch orders. All 16 standard and swapped layouts preserved the measured 60–61% pedal input during a forward turn. On the smallest landscape view the two new labels fit inside the 94 px stick.
+
+The change tracks the active pointer only on input. Sharing the stick lock in the existing snapshot needs no new frame listener. Minified JS grew by 510 B, CSS by 58 B and aggregate JS and CSS at gzip level 6 by 173 B to 1,089,675 B. The touch tests measure input values and layout. They cannot establish physical touch latency.

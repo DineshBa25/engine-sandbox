@@ -40,7 +40,7 @@ function Settings({options, change, close, pad}:{
           onChange={e=>change({...options,joystick:e.target.checked})}/>
       </label>
       {options.joystick
-        ? <p className="touch-help">The stick starts centered. Using a pedal cuts stick power until you lift your thumb. Hold settings apply to pedals only.</p>
+        ? <p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>
         : <><p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
           <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
             change={centerOnTouch=>change({...options,centerOnTouch})}/></>}
@@ -72,16 +72,17 @@ function Settings({options, change, close, pad}:{
 }
 
 function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltActive:boolean}) {
-  const {steering,throttle,brake}=pad.read();
+  const {steering,throttle,brake,stickLocked}=pad.read();
   const drag=useDrag((x,y,feedback)=>{
     pad.moveStick(x,y);
     const next=pad.read();
-    feedback?.(next.steering,(next.throttle-next.brake)/100);
+    feedback?.(next.steering,((next.stickLocked ? 0 : next.throttle)-next.brake)/100);
   },pad.releaseStick,true,vibrate);
-  return <div className="road-wheel road-stick" data-tilt={tiltActive} role="group" tabIndex={0}
-    aria-label="Driving joystick. Slide sideways to steer, up for gas or down to brake" {...drag}>
-    <b>↑ Gas</b><b>↓ Brake</b>
-    <i style={{left:50+steering*34+"%",top:50+(brake-throttle)*.32+"%"}}/>
+  return <div className="road-wheel road-stick" data-tilt={tiltActive} data-locked={stickLocked} role="group" tabIndex={0}
+    aria-label={stickLocked ? "Driving joystick. Slide sideways to steer or down to brake. Lift and touch again to use joystick gas."
+      : "Driving joystick. Slide sideways to steer, up for gas or down to brake"} {...drag}>
+    <b aria-live="polite">{stickLocked ? throttle ? "Gas pedal" : "Lift stick" : "↑ Gas"}</b><b>↓ Brake</b>
+    <i style={{left:50+steering*34+"%",top:50+(brake-(stickLocked ? 0 : throttle))*.32+"%"}}/>
     <ControllerNotice status={pad.controller.read()}/>
   </div>;
 }
@@ -132,6 +133,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
         const hold = axis === "throttle" ? options.holdThrottle : options.holdBrake;
         const value = axes[axis];
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
+          contact={axis==="throttle" ? pad.throttleContact : undefined}
           value={value} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
           <i style={{height:value+"%"}}/>
           <b>{value}%</b><span>{axis === "brake" ? "Brake" : "Gas"}</span>

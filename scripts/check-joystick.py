@@ -57,6 +57,45 @@ def check(browser, port, capture):
         return page.evaluate("""()=>[...document.querySelectorAll('.road-pedal')].map(e=>+e.ariaValueNow)""")
 
     stick = ".road-stick"
+
+    def takeover(pedal_first, photo=None):
+        def both(action, pedal, joystick):
+            contacts = (pedal, joystick) if pedal_first else (joystick, pedal)
+            touch(action, *contacts)
+            page.evaluate("settle()")
+
+        status = page.locator(stick + " b").first
+        # Keep the pedal finger still while the joystick starts and moves.
+        # A change in the pedal must not be needed to recover its pressure.
+        gas = point(".road-pedal.throttle", .5, .42, 1 if pedal_first else 2)
+        center = point(stick, .5, .5, 2 if pedal_first else 1)
+        forward = point(stick, .74, .08, center["id"])
+        touch("Start", gas if pedal_first else center)
+        page.evaluate("settle()")
+        original = axes()[1]
+        both("Start", gas, center)
+        pressure = axes()[1]
+        assert 50 <= pressure <= 70 and (not pedal_first or pressure == original), (original, pressure)
+        both("Move", gas, forward)
+        assert axes() == [0, pressure] and status.text_content() == "Gas pedal"
+        assert page.locator(stick+" i").evaluate("e=>parseFloat(e.style.left)>60 && e.style.top==='50%'")
+        if photo:
+            page.screenshot(path=capture / f"pedal-{photo}.png")
+        # Stop applying power while still pushing the joystick fully forward.
+        idle = point(".road-pedal.throttle", .5, .99, gas["id"])
+        both("Move", idle, forward)
+        assert axes() == [0, 0] and status.text_content() == "Lift stick"
+        assert status.evaluate("""e=>{
+            const b=e.getBoundingClientRect(), pad=e.parentElement.getBoundingClientRect();
+            return b.left>=pad.left && b.right<=pad.right && b.height<20;
+        }""")
+        if photo:
+            page.screenshot(path=capture / f"release-{photo}.png")
+        touch("End")
+        page.evaluate("settle()")
+        assert axes() == [0, 0] and status.text_content() == "↑ Gas"
+        print("pedal first" if pedal_first else "stick first", pressure, "preserved", flush=True)
+
     assert page.locator(stick).count() == 0
     page.evaluate("stepFrame()")
     click("Driving controls")
@@ -90,14 +129,15 @@ def check(browser, port, capture):
                 touch("End")
                 page.evaluate("settle()")
                 assert axes() == [0, 0], axes()
+                takeover(not alternate, f"{mode}-{w}x{h}")
                 print(mode, w, h, data, flush=True)
     else:
-        gameplay(page, click, option, point, touch, axes)
+        gameplay(page, click, option, point, touch, axes, takeover)
     page.close()
     assert not errors, errors
 
 
-def gameplay(page, click, option, point, touch, axes):
+def gameplay(page, click, option, point, touch, axes, takeover):
     option("Hold throttle after release")
     option("Hold brake after release")
     click("Done")
@@ -127,9 +167,17 @@ def gameplay(page, click, option, point, touch, axes):
     print("stick springs back with both pedal holds enabled", flush=True)
     click("Driving controls")
     for name in ["Hold throttle after release", "Hold brake after release"]:
-        page.get_by_role("checkbox", name=name).uncheck()
+        option = page.get_by_role("checkbox", name=name)
+        option.evaluate("e=>e.closest('label').scrollIntoView({block:'center'})")
+        page.evaluate("settle()")
+        option.tap()
+        assert not option.is_checked()
     click("Done")
+    page.evaluate("settle()")
+    page.wait_for_selector(".road-stick")
     print("pedal holds cleared", flush=True)
+    for pedal_first in [True, False]:
+        takeover(pedal_first)
     click("Start engine")
     until("car.running")
     print("engine running", flush=True)
@@ -150,6 +198,7 @@ def gameplay(page, click, option, point, touch, axes):
     touch("Move", point(stick, .6, .1), point(".road-pedal.brake", .5, .99, 2))
     page.evaluate("settle()")
     assert axes() == [0, 0], axes()
+    assert page.locator(stick + " b").first.text_content() == "Lift stick"
     touch("End")
     print("second-finger braking cut power through pedal release", flush=True)
     resets = page.evaluate("driveResets")

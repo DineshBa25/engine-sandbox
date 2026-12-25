@@ -30,7 +30,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Share an optional larger control size between the Skyhawk and jet. Keep either yoke position and the central camera controls reachable.
 - [x] Offer a saved two-axis driving joystick with independent steering and pedal takeover, including manual shifting in both hand layouts.
 - [x] Offer a repeatable short final in the Skyhawk map and verify a touch-only flare, landing, stop and shutdown.
-- Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
+- [x] Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
 - Evaluate finer control placement, vibration intensity and thumb reach on compact screens.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 

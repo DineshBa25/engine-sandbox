@@ -26,11 +26,11 @@ test("the stick cancels latched gas, springs back on lift and never releases a h
   pad.moveStick(.5,.5);
   assert.equal(pad.read().throttle,0);
   pad.moveStick(1,0);
-  assert.deepEqual(pad.read(),{steering:1,throttle:100,brake:0,generation:0});
+  assert.deepEqual(pad.read(),{steering:1,throttle:100,brake:0,generation:0,stickLocked:false});
   pad.moveStick(0,1);
-  assert.deepEqual(pad.read(),{steering:-1,throttle:0,brake:100,generation:0});
+  assert.deepEqual(pad.read(),{steering:-1,throttle:0,brake:100,generation:0,stickLocked:false});
   pad.releaseStick();
-  assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:0});
+  assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:0,stickLocked:false});
   pad.set("brake",55);
   pad.moveStick(1,0);
   assert.equal(pad.read().brake,55);
@@ -46,12 +46,13 @@ test("a direct brake locks out joystick gas through pedal release, steering and 
   pad.set("brake",90);
   pad.set("brake",0);
   pad.moveStick(0,0);
-  assert.deepEqual(pad.read(),{steering:-1,throttle:0,brake:0,generation:0});
+  assert.deepEqual(pad.read(),{steering:-1,throttle:0,brake:0,generation:0,stickLocked:true});
   pad.moveStick(.5,1);
   assert.equal(pad.read().brake,100);
   pad.moveStick(.5,0);
   assert.equal(pad.read().throttle,0);
   pad.releaseStick();
+  assert.equal(pad.read().stickLocked,false);
   pad.moveStick(.5,0);
   assert.equal(pad.read().throttle,100);
   // The keyboard brake uses this same command to cut power.
@@ -76,12 +77,58 @@ test("a direct throttle stays independent after lift, and either brake cancels i
   assert.equal(pad.read().throttle,0);
 });
 
+test("the same pedal pressure wins in either touch order, even if the stick is pushed fully forward",()=>{
+  for(const pedalFirst of [true,false]) {
+    const pad=roadPad();
+    if(!pedalFirst) pad.moveStick(.5,.5);
+    pad.throttleContact(true);
+    pad.set("throttle",47);
+    const previous=pad.read();
+    if(pedalFirst) pad.moveStick(.5,.5);
+    assert.equal(pad.read().stickLocked,true);
+    assert.equal(pad.read().throttle,47);
+    if(pedalFirst) assert.notEqual(previous,pad.read());
+    pad.moveStick(.8,0);
+    assert.ok(pad.read().steering>0);
+    assert.equal(pad.read().throttle,47);
+    pad.throttleContact(false);
+    pad.set("throttle",0);
+    pad.moveStick(.2,0);
+    assert.equal(pad.read().throttle,0);
+    assert.ok(pad.read().stickLocked);
+    pad.releaseStick();
+    assert.ok(!pad.read().stickLocked);
+    pad.moveStick(.5,0);
+    assert.equal(pad.read().throttle,100);
+  }
+});
+
+test("braking cuts a live accelerator and a new stick drag discards released pedal holds",()=>{
+  const pad=roadPad();
+  pad.throttleContact(true);
+  pad.set("throttle",60);
+  pad.moveStick(.5,.5);
+  pad.moveStick(.5,1);
+  assert.equal(pad.read().brake,100);
+  pad.moveStick(.5,0);
+  assert.equal(pad.read().throttle,0);
+  pad.releaseStick();
+  pad.set("throttle",60);
+  pad.throttleContact(false);
+  assert.equal(pad.read().throttle,60);
+  pad.moveStick(.5,.5);
+  assert.equal(pad.read().throttle,0);
+  assert.ok(!pad.read().stickLocked);
+});
+
 test("impact, overlays and interruptions discard the entire joystick gesture",()=>{
   const pad=roadPad();
-  const centered=()=>assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:pad.read().generation});
+  const centered=()=>assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:pad.read().generation,stickLocked:false});
   for(const cause of ["map","settings","impact","blur"] as const){
     const before=pad.read().generation;
     pad.moveStick(.9,0);
+    assert.equal(pad.read().throttle,100);
+    pad.throttleContact(true);
     pad.set("throttle",72);
     if(cause==="impact")pad.release(true);
     else if(cause==="blur")pad.clear();

@@ -182,6 +182,14 @@ The production build and 395 tests passed. The approach exposed a wrapped trim l
 
 Separate playback checked map pause and travel, reverse and stopping, both road routes, settings, an assisted climb to 36 ft at 75 kt, yoke takeover and a guided jet landing at 175 ft/min followed by manual shutdown. All inputs used Chromium emulation. Physical phone controls and sustained rendering speed still need hardware testing.
 
+## Joystick and gas pedal together
+
+Starting a joystick drag used to cancel the accelerator even with a finger still pressing the pedal. The stick now leaves that pedal in control and shows Gas pedal. When pressure returns to zero, Lift stick prompts a fresh drag before the joystick can supply power. Direct braking still cancels acceleration, and a new drag clears previously latched throttle.
+
+The production build and 397 tests passed. Chromium touch playback held 60% throttle in both contact orders at 390 × 844. The manual Integra retained pedal pressure across eight sizes with standard controls and the same eight with the larger joystick on the right. The 49 software WebGL captures show settings, diagonal steering, active pedal control and release. The driving test also covered hold settings, second-finger braking, cancellation, map braking and a return to the wheel.
+
+Separate playback covered reverse, stopping, both landscape map routes, a Skyhawk climb to 37 ft at 75 kt, camera changes and jet touchdown under guidance at 174 ft/min followed by manual shutdown. No HTTP errors were recorded. The checks used emulated touch. The settings test scrolls the checkbox above the fixed footer before tapping it.
+
 ## Next
 
-Preserve throttle pressure when a driver starts steering with the joystick while touching the gas pedal. Show when a direct pedal has taken control of acceleration and test both touch orders. Publication of the development branch still requires GitHub write access in the environment.
+Measure city resolution on high-density screens. Add shared graphics settings and verify that automatic changes respond to sustained frame intervals and preserve studio detail. Publication of the development branch still requires GitHub write access in the environment.

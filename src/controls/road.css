@@ -59,6 +59,7 @@
   text-transform:uppercase;
 }
 .road-stick b + b { top:auto; bottom:4px; color:#ff9481; }
+.road-stick[data-locked=true] b:first-child { color:#ffd183; }
 .road-stick i {
   position:absolute;
   transform:translate(-50%,-50%);
