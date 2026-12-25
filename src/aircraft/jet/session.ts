@@ -14,7 +14,7 @@ export function session(redraw:()=>void){
   const sim={
     state:jetFlight(),view:"Exterior" as View,seat:"10F" as Seat,opts:inspection(),
     volume:.68,muted:true,paused:false,rate:1,
-    input:{roll:0,pitch:0},
+    editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,brakes:0},
   };
   const resetView=()=>{
     display?.set(sim.state,sim.view,sim.seat,sim.opts);
@@ -37,10 +37,12 @@ export function session(redraw:()=>void){
     sim.view=v;sim.seat=seat;resetView();
   }
   function release(){
-    held.clear();sim.input.roll=sim.input.pitch=0;
+    held.clear();
+    sim.input.roll=sim.input.pitch=sim.input.yaw=sim.input.brakes=0;
   }
   function start(at:Start,v:View){
     release();
+    sim.generation++;
     if(!ctx && at!=="hangar")audio(true);
     sim.state=jetFlight(at);sim.paused=false;sim.rate=1;
     view(v);
@@ -96,6 +98,7 @@ export function session(redraw:()=>void){
     },options);
     window.addEventListener("keyup",e=>held.delete(e.code),options);
     window.addEventListener("blur",release,options);
+    window.addEventListener("pagehide",release,options);
     document.addEventListener("visibilitychange",()=>{
       release();last=performance.now();
       if(document.hidden)synth?.quiet();
@@ -109,19 +112,19 @@ export function session(redraw:()=>void){
       const s=sim.state;
       if(document.hidden)return;
       const inspect=sim.view==="Engine";
-      if(!sim.paused && !s.failed){
+      if(!sim.paused && !sim.editing && !s.failed){
         c.pitch=sim.input.pitch || down("ArrowDown")-down("ArrowUp");
         c.roll=sim.input.roll || down("KeyD","ArrowRight")-down("KeyA","ArrowLeft");
-        c.yaw=down("KeyE")-down("KeyQ");
+        c.yaw=sim.input.yaw || down("KeyE")-down("KeyQ");
         c.throttle=down("KeyW")-down("KeyS");
-        c.brakes=held.has("KeyX");
+        c.brakes=held.has("KeyX") ? 1 : sim.input.brakes;
         c.fine=!!down("ShiftLeft","ShiftRight");
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation);
       }
       scene.draw(s,sim.opts);
-      const play=!sim.muted && !sim.paused && !s.failed;
+      const play=!sim.muted && !sim.paused && !sim.editing && !s.failed;
       if(play)synth?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)synth?.quiet();
       active=play;
@@ -134,6 +137,6 @@ export function session(redraw:()=>void){
     };
   }
   return Object.assign(sim,{mount,viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
-    start,power,manual,toggle,held,audio,redraw});
+    start,power,manual,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

@@ -1,0 +1,67 @@
+.flight-stick, .flight-pedals [role=slider] {
+  position:relative;
+  border-radius:12px;
+  border:1px solid #536073;
+  background:#0d1420eb;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+.flight-stick:active, .flight-pedals [role=slider]:active { cursor:grabbing; border-color:var(--sim-hot); }
+.flight-stick {
+  grid-area:yoke;
+  height:145px;
+  background:
+    linear-gradient(#596575,#596575) center/1px 90% no-repeat,
+    linear-gradient(#596575,#596575) center/90% 1px no-repeat,
+    repeating-radial-gradient(circle,#ffffff09 0 1px,transparent 1px 24px),#0d1420e6;
+  box-shadow:inset 0 5px 15px #0004;
+}
+.flight-stick > *, .flight-pedals [role=slider] > * { pointer-events:none; }
+.flight-stick :is(span,i) {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  left:50%;
+}
+.flight-stick span {
+  font:500 10px var(--sim-mono);
+  white-space:nowrap;
+  color:#cad7e4;
+  background:#0d1420;
+  top:12%;
+}
+.flight-stick span:nth-child(2) { top:88%; }
+.flight-stick i {
+  display:grid;
+  width:33px;
+  aspect-ratio:1;
+  background:linear-gradient(#505967,#202936);
+  border:1px solid #738095;
+  border-radius:50%;
+  box-shadow:0 4px 9px #0008,inset 0 1px #fff4;
+  color:white;
+}
+.flight-stick i svg { width:100%; height:100%; }
+.flight-pedals { display:grid; gap:5px; }
+.flight-pedals [role=slider] {
+  display:grid;
+  place-items:center;
+  font:600 11px var(--sim-mono);
+  color:#edf3ff;
+  height:40px;
+  border-radius:8px;
+  overflow:hidden;
+}
+.flight-pedals span { z-index:1; text-shadow:0 1px 3px #111; }
+.flight-pedals i { position:absolute; bottom:0; }
+.flight-pedals .toe-brake i { left:0; background:#ff73534d; height:100%; box-shadow:0 3px #ff856b inset; }
+.flight-pedals .rudder-pedal i { width:11px; height:4px; transform:translateX(-50%); background:#80d8ff; border-radius:2px; }
+.flight-settings .engine-toggles { display:flex; gap:6px; margin:10px 0; }
+.flight-settings .engine-toggles button { flex:1; padding:4px; font-size:12px; }
+.flight-settings .engine-toggles button[aria-pressed=true] { color:#91e2b9; }
+.flight-settings footer { overflow:visible; }
+@media (max-height:580px) and (min-width:500px) {
+  .flight-pedals { gap:4px; }
+  .flight-pedals [role=slider] { height:33px; font-size:10px; }
+}

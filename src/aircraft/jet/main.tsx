@@ -1,3 +1,4 @@
+import { FlightSetup, useFlightControls } from "../../controls/FlightPad";
 import {useEffect,useReducer,useRef,useState,useSyncExternalStore} from "react";
 import {createRoot} from "react-dom/client";
 import {CameraBar,Icon,SceneHeading,Tool} from "../../components/SimulatorUI";
@@ -9,7 +10,7 @@ import type {View} from "./views";
 import {FlightControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
 
-function Guide({sim,close}:{sim:Session;close:()=>void}){
+function Guide({sim,close,inverted}:{sim:Session;close:()=>void;inverted:boolean}){
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     dialog.current?.showModal();
@@ -24,7 +25,7 @@ function Guide({sim,close}:{sim:Session;close:()=>void}){
     <div className="line"><h2>Flight guide</h2>
       <button onClick={()=>dialog.current?.close()}>Close</button></div>
     <p>Board flight follows a full circuit from runway 36 over the harbor and back. Choose 10A or 10F for the engines, 24A or 24F for the wings. Drag to look around. Scroll or pinch to zoom.</p>
-    <p>Fly manually starts on the brakes with flaps 5. Set full thrust and release Park. At 131 kt pull down for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the crosshair to fly by touch.</p>
+    <p>Fly manually starts on the brakes with flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
     <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. Ease the nose up just before touchdown. Idle the thrust, extend spoilers, reverse and brake.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
@@ -47,7 +48,12 @@ function App(){
   const [sim]=useState(()=>session(redraw));
   const [guide,showGuide]=useState(false);
   const [clean,hide]=useState(false);
+  const controls=useFlightControls();
   useEffect(()=>sim.mount(host.current!),[sim]);
+  useEffect(()=>{
+    sim.editing=controls.editing || guide;
+    if(sim.editing || clean) sim.release();
+  },[sim,controls.editing,guide,clean]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Cabin","Flyby"];
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
@@ -72,6 +78,14 @@ function App(){
           <button onClick={()=>sim.start("runway","Pilot")}>Fly manually</button>
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
+          <FlightSetup controls={controls}>
+            {!s.auto && <div className="engine-toggles">
+              {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled}
+                onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
+                {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
+              </button>)}
+            </div>}
+          </FlightSetup>
           <button onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>
           <button className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</button>
         </>}
@@ -86,13 +100,13 @@ function App(){
       <Glances sim={sim}/>
       <CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
         symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>
-      {!hangar && !s.auto && !s.failed && <Hands sim={sim}/>}
+      {!hangar && !s.auto && !s.failed && !clean && !sim.paused && !controls.editing && !guide && <Hands key={sim.generation} sim={sim} options={controls.options}/>}
       {clean && s.failed && <strong className="failure">{s.failed}</strong>}
     </div>
     <footer className="sim-console">
-      {!hangar ? <FlightControls sim={sim}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
+      {!hangar ? <FlightControls sim={sim} inverted={controls.options.inverted}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
     </footer>
-    {guide && <Guide sim={sim} close={()=>showGuide(false)}/>}
+    {guide && <Guide sim={sim} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<App/>);

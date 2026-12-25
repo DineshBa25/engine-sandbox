@@ -1,7 +1,6 @@
 # Known issues and outstanding checks
 
-- On small landscape screens the piston controls can scroll below the viewport. At 320 × 568 the jet route and pedal bars cover other actions.
-- The piston deck has a parking toggle but no touch equivalent of the momentary X wheel brake. Jet start/stop controls are absent from manual flight. The two yokes use different dead zones.
+- Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Verify real safe areas, keyboard and screen reader interactions, unusual aspect ratios and cockpit visibility on iOS and Android.
 - Browser audio policy can suspend the vehicle audio graph before the first interaction. Check lazy initialization and resume on gesture.
 - Vite warns about large shared bundles. Measure execution and GPU costs separately from transfer size.
 - Physical phones, motion sensors, hardware gamepads, haptics, sustained frame rates and long-session memory are unverified. Browser emulation cannot establish those results.

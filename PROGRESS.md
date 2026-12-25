@@ -10,6 +10,12 @@ Replaced digital road buttons with a spring-centered steering wheel and two prog
 
 The production build and all 316 tests passed. Chromium touch emulation registered steering at −40% with 41% throttle, a third touch applied 83% brake and canceled throttle, then wheel speed fell to zero. Reverse reached 50% throttle and came to a stop. Also exercised cancellation, settings storage, map, camera, hidden UI and blur. The scripted input run skipped GPU draw calls. Separate software WebGL captures cover the driving view from 320 × 568 through tablet and desktop sizes.
 
+## Touch flight
+
+The Skyhawk and 738 share an adjustable yoke, rudder, momentary wheel brake and saved layout. Controls include separate roll and pitch sensitivity, pitch inversion and a center dead zone. Both retain an independent parking brake. Manual jet pilots can start and stop each engine from flight settings. The short landscape Skyhawk deck stays in view, and the small jet layout separates the route and control surfaces.
+
+The production build and 320 tests passed. In Chromium touch emulation, simultaneous yoke, wheel brake and rudder input reached 73% brake and −49% rudder in the Skyhawk, then 73% and −50% in the jet. Checked cancellation, focus loss, saved settings after switching simulators, taxi, camera changes, assisted takeoff to 36 ft at 75 kt, jet flaps and trim, pause, guided final at 4×, a 175 fpm touchdown, takeover and engine shutdown. The interaction run suppressed GPU draws. Separate full WebGL captures cover each hangar and flight deck at the six baseline sizes. Manual end-to-end flights on real phones remain open.
+
 ## Current work
 
-Fix obstructed flight controls, add a common yoke and analog pedals, and repeat viewport and input checks for both aircraft. Profile the cost of entering Port Alder. See KNOWN_ISSUES.md for outstanding hardware verification.
+Measure Port Alder construction cost and verify the vehicle audio lifecycle. See KNOWN_ISSUES.md for hardware checks.

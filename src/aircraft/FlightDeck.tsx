@@ -1,9 +1,10 @@
-import type { PointerEvent } from "react";
+import { FlightStick, FlightPedals } from "../controls/FlightPad";
+import type { FlightOptions } from "../controls/flight";
 import { Instruments, Tachometer } from "./Instruments";
-import type { Flight, Control } from "./flight";
+import type { Flight } from "./flight";
 
 type Edit = (values: Partial<Flight>) => void;
-type Props = { data: Flight; edit: Edit; held: Set<Control> };
+type Props = { data: Flight; edit: Edit; options: FlightOptions };
 
 function Slider({ name, value, set, trim, keys }: {
   name: string; value: number; set: (n: number) => void; trim?: boolean; keys?: string;
@@ -19,37 +20,10 @@ function Slider({ name, value, set, trim, keys }: {
   );
 }
 
-function Yoke({ data, edit }: Pick<Props, "data" | "edit">) {
-  const steer = (e: PointerEvent<HTMLDivElement>) => {
-    const pad = e.currentTarget;
-    if (!pad.hasPointerCapture(e.pointerId)) return;
-    const rect = pad.getBoundingClientRect();
-    const axis = (n: number) => Math.sign(n) * Math.min(1, Math.max(0, Math.abs(n) - 0.06) / 0.74);
-    edit({ stickX: axis(2 * (e.clientX - rect.left) / rect.width - 1),
-      stickY: axis(2 * (e.clientY - rect.top) / rect.height - 1) });
-  };
-  return (
-    <div className="yoke">
-      <div className="section-label">Yoke <span>Drag</span></div>
-      <div className="stick" role="group" aria-label="Drag to steer or bank. Pull down for nose up, push up for nose down."
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); steer(e); }}
-        onPointerMove={steer} onLostPointerCapture={() => edit({ stickX: 0, stickY: 0 })}
-        onContextMenu={(e) => e.preventDefault()}>
-        <span>↑ Dive</span><span>A</span><span>D</span><span>↓ Climb</span>
-        <i style={{ left: `${50 + data.aileron * 39}%`, top: `${50 + data.elevator * 39}%` }}>
-          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-            <path d="M5 9v8q0 3 4 3l7-2 7 2q4 0 4-3V9M16 19v4" />
-          </svg>
-        </i>
-      </div>
-    </div>
-  );
-}
-
-export default function FlightDeck({ data, edit, held }: Props) {
+export default function FlightDeck({ data, edit, options }: Props) {
   const { ignition, brake } = data;
   return (
-    <section className="flight-deck sim-console" aria-label="Aircraft controls">
+    <section className="flight-deck sim-console" data-swap={options.swap} aria-label="Aircraft controls">
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />
         <div className="engine-info">
@@ -66,6 +40,10 @@ export default function FlightDeck({ data, edit, held }: Props) {
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg>
           {ignition ? "Stop engine" : !data.fuel ? "Empty tank" : data.mixture <= 5 ? "Mixture low" : "Start engine"}<kbd aria-hidden="true">I</kbd>
         </button>
+        <button className="brake" aria-label="Parking brake" title="Toggle parking brake (B)"
+          aria-keyshortcuts="B" aria-pressed={brake} onClick={() => edit({ brake: !brake })}>
+          Park <kbd>B</kbd><span>{brake ? "On" : "Off"}</span>
+        </button>
       </div>
       <div className="levers">
         <Slider name="Throttle" value={data.throttle} set={(throttle) => edit({ throttle })} keys="W / S" />
@@ -79,23 +57,11 @@ export default function FlightDeck({ data, edit, held }: Props) {
           {[0, 10, 20, 30].map((flaps) =>
             <button key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</button>)}
         </div>
-        <button className="brake" title="B toggles parking brake. Hold X to brake, Shift+X for light braking."
-          aria-keyshortcuts="B" aria-pressed={brake} onClick={() => edit({ brake: !brake })}>
-          Brake <kbd aria-hidden="true">B / X</kbd><span>{brake ? "Park" : data.pedal>.03 ? Math.round(data.pedal*100)+"%":"Off"}</span>
-        </button>
-        <div className="pedals" role="group" aria-label="Rudder">
-          {(["yawLeft", "yawRight"] as const).map((id, i) =>
-            <button key={id} aria-label={i ? "Right rudder" : "Left rudder"} aria-pressed={held.has(id)}
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                held.add(id);
-              }} onLostPointerCapture={() => held.delete(id)} onContextMenu={(e) => e.preventDefault()}>
-              {i ? "E ›" : "‹ Q"}
-            </button>)}
-          <span>Rudder</span>
-        </div>
+        <FlightPedals yaw={data.yawInput} brake={data.brakeInput}
+          setYaw={yawInput=>edit({yawInput})} setBrake={brakeInput=>edit({brakeInput})}/>
       </div>
-      <Yoke data={data} edit={edit} />
+      <FlightStick options={options} roll={data.aileron} pitch={data.elevator}
+        change={(stickX,stickY)=>edit({stickX,stickY})}/>
     </section>
   );
 }

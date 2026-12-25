@@ -1,9 +1,27 @@
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { travel } from "./analog";
 
 /** One owner per surface, allowing other fingers to operate other axes or the camera. */
 export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=>void) {
   const owner = useRef<number>();
+  const interrupt = useRef(end);
+  interrupt.current = end;
+  useEffect(() => {
+    const cancel = () => {
+      if (owner.current === undefined) return;
+      owner.current = undefined;
+      interrupt.current(true);
+    };
+    const visibility = () => { if (document.hidden) cancel(); };
+    window.addEventListener("blur",cancel);
+    window.addEventListener("pagehide",cancel);
+    document.addEventListener("visibilitychange",visibility);
+    return () => {
+      window.removeEventListener("blur",cancel);
+      window.removeEventListener("pagehide",cancel);
+      document.removeEventListener("visibilitychange",visibility);
+    };
+  },[]);
   function sample(e:PointerEvent<HTMLDivElement>) {
     if (owner.current !== e.pointerId) return;
     const box = e.currentTarget.getBoundingClientRect();
@@ -34,17 +52,18 @@ type Props = {
   value:number;
   change:(value:number)=>void;
   horizontal?:boolean;
+  unsigned?:boolean;
   shape?:(n:number)=>number;
   hold?:boolean;
   className:string;
   children:ReactNode;
 };
 
-export function AxisSlider({label, value, change, horizontal, shape, hold, className, children}:Props) {
-  const min = horizontal ? -100 : 0;
+export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, className, children}:Props) {
+  const min = horizontal && !unsigned ? -100 : 0;
   const end = (cancelled:boolean) => { if (!hold || cancelled) change(0); };
   const drag = useDrag((x,y) => {
-    const level = horizontal ? x * 2 - 1 : 1 - y;
+    const level = horizontal ? unsigned ? x : x * 2 - 1 : 1 - y;
     change(Math.round((shape ? shape(level) : level) * 100));
   }, end);
   const steps:Record<string,number> = {ArrowLeft:-5, ArrowRight:5, ArrowUp:5, ArrowDown:-5};

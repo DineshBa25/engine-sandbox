@@ -1,0 +1,21 @@
+import { loadPreferences, response, setting } from "./analog";
+
+export const flightKey = "sim.flight-controls.v1";
+export const defaultFlightControls = { deadZone:6, pitch:1, roll:1, inverted:false, swap:false };
+export type FlightOptions = typeof defaultFlightControls;
+
+export function loadFlightControls() {
+  return loadPreferences(flightKey, defaultFlightControls, raw => ({
+    deadZone:setting(raw.deadZone,0,25,6), pitch:setting(raw.pitch,.5,2,1), roll:setting(raw.roll,.5,2,1),
+    inverted:raw.inverted === true, swap:raw.swap === true,
+  }));
+}
+
+/** Curves adjust the precision near center while keeping full travel at the stops. */
+export function yokePosition(x:number, y:number, options:FlightOptions) {
+  const dead = options.deadZone / 100;
+  return {
+    roll:response(x * 2 - 1, dead, 1 / options.roll),
+    pitch:response((options.inverted ? 1 - y : y) * 2 - 1, dead, 1 / options.pitch),
+  };
+}

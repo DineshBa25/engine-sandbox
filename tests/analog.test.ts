@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {response, savePreferences, travel} from "../src/controls/analog";
+import {defaultFlightControls, flightKey, loadFlightControls, yokePosition} from "../src/controls/flight";
 import {roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
 
 test("finger travel leaves reachable endpoints and a proportional center", () => {
@@ -59,4 +60,26 @@ test("preferences persist separately from live controls and tolerate storage fai
   Object.assign(globalThis,{localStorage:undefined});
   assert.doesNotThrow(()=>savePreferences(roadKey,roadDefaults));
   assert.deepEqual(roadSettings(),roadDefaults);
+});
+
+test("flight controls preserve full travel, center and independent pitch/roll sensitivity", () => {
+  const options = {...defaultFlightControls, roll:2, pitch:.5, deadZone:10};
+  assert.deepEqual(yokePosition(.46,.54,options), {roll:0,pitch:0});
+  const stick = yokePosition(.775,.775,options);
+  assert.ok(Math.abs(stick.roll - Math.sqrt(.5)) < 1e-10);
+  assert.ok(Math.abs(stick.pitch - .25) < 1e-10);
+  assert.deepEqual(yokePosition(0,1,options), {roll:-1,pitch:1});
+  assert.deepEqual(yokePosition(1,1,{...options,inverted:true}), {roll:1,pitch:-1});
+  assert.deepEqual(yokePosition(.5,.5,{...options,inverted:true}), {roll:0,pitch:0});
+});
+
+test("flight settings reject corrupt data and round trip across aircraft", () => {
+  const values = new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
+  const options = {...defaultFlightControls, inverted:true, swap:true, roll:.75};
+  savePreferences(flightKey,options);
+  assert.deepEqual(loadFlightControls(),options);
+  savePreferences(flightKey,{inverted:"false", swap:1, deadZone:99, roll:0, pitch:8});
+  assert.deepEqual(loadFlightControls(),defaultFlightControls);
+  Object.assign(globalThis,{localStorage:undefined});
 });

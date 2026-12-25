@@ -5,6 +5,7 @@ export const feet = 3.28084;
 export const degrees = 180 / Math.PI;
 export const strip = { start: 60, end: -1540, halfWidth: 16 };
 
+export const released = {stickX:0, stickY:0, yawInput:0, brakeInput:0};
 export function newFlight() {
   return {
     runway: false, autoClimb: false, ignition: false, brake: true, throttle: 0, mixture: 100,
@@ -12,7 +13,7 @@ export function newFlight() {
     fuel: 53, flow: 0, flowPhase: 0, elapsed: 0, touchdown: 0, landingTime: -10,
     x: 0, z: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
     elevator: 0, aileron: 0, rudder: 0, stalled: false, ias: 0, alpha: 0,
-    stickX: 0, stickY: 0, pitchRate:0, rollRate:0, yawRate:0, slip:0,
+    ...released, pitchRate:0, rollRate:0, yawRate:0, slip:0,
     keyRoll:0, keyPitch:0, keyYaw:0, pedal:0, noseWheel:0, stallWarning:false, load:1,
   };
 }
@@ -175,13 +176,13 @@ export function advance(s: Flight, controls: Set<Control>, dt: number, animation
   s.keyYaw=keyTravel(s.keyYaw,pedal*throwLimit,dt);
   const bank=deflection(s.keyRoll) || s.stickX;
   const manual=deflection(s.keyPitch) || s.stickY;
-  const yaw=deflection(s.keyYaw) || (!s.height ? bank:0);
+  const yaw=deflection(s.keyYaw) || s.yawInput || (!s.height ? bank:0);
   if (manual || s.height >= 35 || !s.ignition || s.throttle < 70 || s.brake) s.autoClimb = false;
   const assist=s.ias<53 ? 0:!s.height ? .94:clamp((70-s.ias)/16,0,.86);
   s.aileron=follow(s.aileron,bank,11,dt);
   s.elevator=follow(s.elevator,s.autoClimb ? assist:manual,10,dt);
   s.rudder=follow(s.rudder,yaw,10,dt);
-  s.pedal=s.brake ? 1:follow(s.pedal,controls.has("brakes") ? fine ? .3:1:0,9,dt);
+  s.pedal=s.brake ? 1:follow(s.pedal,Math.max(s.brakeInput, controls.has("brakes") ? fine ? .3:1:0),9,dt);
   s.flapAngle += clamp(s.flaps - s.flapAngle, -5 * dt, 5 * dt);
   if (!s.runway) return;
   attitude(s, dt);

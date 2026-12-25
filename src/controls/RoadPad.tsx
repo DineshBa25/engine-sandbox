@@ -1,9 +1,11 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AxisSlider } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
+import "./settings.css";
 
 function Settings({options, change, close}:{
   options:RoadSettings; change:(next:RoadSettings)=>void; close:()=>void;
@@ -76,9 +78,9 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
         </AxisSlider>;
       })}
     </div>
-    {editing && <Settings options={options} close={()=>setEditing(false)} change={next=>{
+    {editing && createPortal(<Settings options={options} close={()=>setEditing(false)} change={next=>{
       setOptions(next);
       savePreferences(roadKey,next);
-    }}/>}
+    }}/>,document.body)}
   </div>;
 }

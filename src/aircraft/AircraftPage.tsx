@@ -3,6 +3,7 @@ import { destinations } from "../city/plan";
 import { useState } from "react";
 import { CameraBar, Icon, SceneHeading, Tool } from "../components/SimulatorUI";
 import SimulatorNav from "../components/SimulatorNav";
+import { FlightSetup, useFlightControls } from "../controls/FlightPad";
 import FlightDeck from "./FlightDeck";
 import { EngineTools, PilotTools } from "./Inspection";
 import { useSimulator } from "./useSimulator";
@@ -13,7 +14,7 @@ const cameras: Record<View, string> = {
   exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit",
 };
 
-function flightHint(s: Flight) {
+function flightHint(s: Flight, inverted:boolean, keyboard:boolean) {
   if (s.stalled) return "Stall · Lower nose, add power";
   if (s.ias > 163) return "Overspeed · Reduce power";
   if (s.flapAngle > 0 && s.ias > (s.flapAngle > 10 ? 85 : 110)) return "Flap overspeed · Slow down";
@@ -24,17 +25,22 @@ function flightHint(s: Flight) {
   if (s.autoClimb) return "Assisted takeoff · Pitch to take control";
   if (!s.fuel) return "Fuel exhausted · Glide at 68 kt";
   if (s.mixture <= 5) return "Mixture cutoff · Increase to restart";
-  if (!s.ignition) return s.height ? "Engine off · Glide at 68 kt" : "Start engine · I";
-  if (!s.height && s.brake) return "B release parking brake · Hold X to brake";
-  if (s.height) return "A/D bank · Q/E rudder · ↓/↑ pitch · Shift fine";
-  return s.ias > 54 ? "Pull back to lift off · ↓" : "Full throttle · Rotate at 55 kt";
+  if (!s.ignition) return s.height ? "Engine off · Glide at 68 kt" : keyboard ? "Start engine · I" : "Start engine";
+  if (!s.height && s.brake) return keyboard ? "B release parking brake · Hold X to brake" : "Release Park to taxi";
+  if (s.height && keyboard) return "A/D bank · Q/E rudder · ↓/↑ pitch · Shift fine";
+  if (s.height) return inverted ? "Push up to climb · Drag sideways to bank" : "Pull down to climb · Drag sideways to bank";
+  if (s.ias <= 54) return "Full throttle · Rotate at 55 kt";
+  if (keyboard) return "Pull back to lift off · ↓";
+  return inverted ? "Push up to lift off" : "Pull down to lift off";
 }
 
 export default function AircraftPage() {
-  const { mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, held, failed,
-    glance, inspection, inspect, labels } = useSimulator();
-  const { runway } = data;
+  const controls = useFlightControls();
+  const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const [clean, setClean] = useState(false);
+  const { generation, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, failed,
+    glance, inspection, inspect, labels } = useSimulator(controls.editing, clean);
+  const { runway } = data;
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
   return (
@@ -62,6 +68,7 @@ export default function AircraftPage() {
                 <Icon name="flow"/>{inspection.mounted ? "Flow" : "Smoke"}
               </button>
             </>}
+            <FlightSetup controls={controls}/>
             {runway ? <button onClick={() => changeMode(true)}>Reset flight</button> : <>
               <button onClick={() => travel(destinations[2])} title="Start in flight over Port Alder">Fly city</button>
               <button onClick={() => changeMode(true)} title="Start on runway with manual controls">Runway</button>
@@ -75,12 +82,12 @@ export default function AircraftPage() {
           {view === "engine" &&
             <EngineTools data={data} settings={inspection} labels={labels} inspect={inspect} edit={edit} />}
           {runway && <div role="status" className={`flight-hint ${data.stallWarning ? "alert" : ""}`}>
-            {flightHint(data)}
+            {flightHint(data,controls.options.inverted,keyboard)}
           </div>}
           <CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
             symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>
         </section>
-        <FlightDeck data={data} edit={edit} held={held.current} />
+        <FlightDeck key={`${generation}-${clean}-${controls.editing}`} data={data} edit={edit} options={controls.options} />
       </main>
     </div>
   );

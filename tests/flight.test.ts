@@ -186,3 +186,16 @@ test("momentary braking and nosewheel response follow speed without toggling par
   fly(slow,1);
   assert.ok(slow.pedal<.01);
 });
+
+test("Skyhawk rudder and toe brake override steering without latching the parking brake", () => {
+  const s = {...newFlight(), runway:true, brake:false, stickX:.8, yawInput:-.4, brakeInput:.35};
+  fly(s, 1);
+  assert.ok(Math.abs(s.rudder + .4) < .001 && Math.abs(s.pedal - .35) < .001);
+  assert.ok(s.aileron > .79 && !s.brake);
+  s.yawInput = s.brakeInput = 0;
+  fly(s,1);
+  assert.ok(s.rudder > .79 && s.pedal < .001);
+  s.brake = true;
+  fly(s,.1);
+  assert.equal(s.pedal,1);
+});

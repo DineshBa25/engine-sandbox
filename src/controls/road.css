@@ -62,28 +62,6 @@
 .road-pedal :is(b,span,em) { position:relative; text-shadow:0 1px 4px #000; }
 .road-pedal b { color:white; font-size:13px; }
 .road-pedal em { color:#c4ceda; font:550 10px var(--sim-mono); }
-.pad-settings {
-  color:var(--sim-ink);
-  font:600 14px var(--sim-font);
-  background:var(--sim-panel);
-  width:min(360px,94vw);
-  max-height:92dvh;
-  border:var(--sim-border);
-  border-radius:18px;
-  padding:16px;
-  overscroll-behavior:contain;
-}
-.pad-settings::backdrop { background:#050b15a8; }
-.pad-settings :is(header,footer,label) { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
-.pad-settings h2 { font-size:18px; margin:0; }
-.pad-settings p { font-size:12px; color:var(--sim-dim); margin:8px 0 12px; }
-.pad-settings label { border-top:var(--sim-border); padding:9px 0; min-height:44px; }
-.pad-settings input { accent-color:var(--sim-hot); margin:0; }
-.pad-settings input[type=range] { flex:0 0 100%; height:26px; }
-.pad-settings input[type=checkbox] { width:21px; height:21px; }
-.pad-settings output { font:550 13px var(--sim-mono); color:var(--sim-hot); }
-.road-actions .pad-settings button { width:auto; padding-inline:13px; background:#273343; font:650 13px var(--sim-font); }
-.road-actions .pad-settings footer button:last-child { background:#ce3928; }
 @media (any-pointer:coarse), (max-width:760px) {
   .drive-guide { display:none; }
   .drive-mode .road-actions {

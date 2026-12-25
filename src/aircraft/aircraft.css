@@ -124,7 +124,7 @@ b { color: #596470; font-weight: 400; margin: 0 5px; }
 .tach, .horizon { font: 500 12px var(--flight-mono); width: 100%; max-width: 128px; }
 .engine-stats { display: grid; gap: 5px; margin-top: 9px; color: #d2dbe7; font-size: 12px; }
 .digital-rpm { display: none; }
-.engine-block .ignition { grid-column: 1 / -1; background: #252831; font-weight: 600; }
+.engine-block .ignition { padding-inline:4px; background: #252831; font-weight: 600; }
 .ignition svg { color: #ff6559; }
 .levers { grid-area: levers; display: grid; gap: 6px; }
 .flight-slider {
@@ -186,54 +186,10 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
 .switches button { padding: 0 3px; font-family: var(--flight-mono); }
 .switches output, .section-label span, .brake span { margin-left: auto; }
 .flaps { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; }
-.flaps button[aria-pressed=true], .pedals button[aria-pressed=true] { color: white; background: #354154; border-color: #8192aa; }
+.flaps button[aria-pressed=true] { color: white; background: #354154; border-color: #8192aa; }
 .flight-deck .brake { padding-inline: 10px; gap: 3px; }
 .brake span { text-transform: uppercase; font-size: 10px; }
 .brake[aria-pressed=true] span { color: #ffb575; }
-.pedals { display: flex; align-items: center; gap: 6px; justify-content: space-between; font-size: 12px; }
-.pedals button { flex: 1; max-width: 60px; touch-action: none; user-select: none; }
-.pedals button:last-of-type { order: 1; }
-.yoke { grid-area: yoke; }
-.yoke .section-label span { font-size: 10px; letter-spacing: 0; text-transform: none; }
-.stick {
-  position: relative;
-  margin-top: 8px;
-  height: 122px;
-  border-radius: 13px;
-  border: 1px solid #38414e;
-  background:
-    linear-gradient(#38414e,#38414e) center / 1px 100% no-repeat,
-    linear-gradient(#38414e,#38414e) center / 100% 1px no-repeat,
-    repeating-radial-gradient(circle,#ffffff05 0 1px,transparent 1px 24px), #0a0f16;
-  box-shadow: inset 0 5px 15px #0006;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.stick:active { cursor: grabbing; }
-.stick span, .stick i {
-  position: absolute;
-  transform: translate(-50%,-50%);
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-}
-.stick span { background: #0a0f16; font: 500 10px var(--flight-mono); white-space: nowrap; color: #aebacb; }
-.stick span:first-child { top: 12%; }
-.stick span:nth-child(2) { left: 10%; }
-.stick span:nth-child(3) { left: 90%; }
-.stick span:nth-child(4) { top: 88%; }
-.stick i {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  padding: 4px;
-  border-radius: 50%;
-  background: linear-gradient(#505967, #202936);
-  border: 1px solid #738095;
-  box-shadow: 0 5px 9px #0009, inset 0 1px #ffffff40, inset 0 -3px #080a12;
-  color: white;
-}
 @media (max-width: 1180px) {
   .flight-deck { --space: 12px; grid-template-columns: 1fr 1fr 1.05fr 1fr .85fr; }
   .horizon { width: 62px; }
@@ -272,8 +228,7 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-deck .levers::before { display: none; }
   .flight-deck button, .flight-slider, output { font-size: 11px; }
   .flight-deck .switches button { padding: 0; }
-  .pedals { gap: 3px; font-size: 10px; }
-  .flight-deck .switches .brake { padding-inline: 6px; }
+  .flight-deck .brake { padding-inline: 6px; }
   .instruments dd { font-size: 14px; }
   .instruments dt, .instruments small { font-size: 9px; letter-spacing: .02em; }
   .horizon { width: 43px; }
@@ -281,16 +236,15 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .instruments { gap: 1px; }
 }
 @media (max-width: 510px) {
-  .flight-slider, .pedals, .flaps button { font-size: 10px; }
-  .stick i { width: 33px; height: 33px; }
+  .flight-slider, .flaps button { font-size: 10px; }
 }
 @media (max-width: 375px) {
-  .yoke .section-label span, .engine-stats span:nth-child(3) { display: none; }
+  .engine-stats span:nth-child(3) { display: none; }
   .flight-deck { --space: 5px; }
-  .flight-slider, output, .pedals, .flight-deck .switches button { font-size: 9px; }
+  .flight-slider, output, .flight-deck .switches button { font-size: 9px; }
 }
-@media (max-height: 580px) and (min-width: 620px) {
-  .flight-stage { min-height: 170px; }
+@media (max-height: 580px) and (min-width: 500px) {
+  .flight-stage { min-height: 0; }
   .engine-block .tach, .engine-info .section-label, .horizon, kbd { display: none; }
   .flight-deck {
     grid-template-areas: "engine levers gauges switches yoke";
@@ -308,6 +262,50 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .instruments dd { font-size: 12px; }
   .flight-deck button { min-height: 30px; }
   .switches { gap: 3px; }
-  .stick { height: 97px; }
+  .flight-deck .flight-stick { height:118px; }
   .levers { gap: 0; }
+}
+
+.flight-deck[data-swap=true] .flight-stick { grid-area:levers; }
+.flight-deck[data-swap=true] .levers { grid-area:yoke; }
+.engine-block button { white-space:nowrap; }
+.engine-block .brake[aria-pressed=true] { background:#41251f; border-color:#915345; }
+@media (max-width:1180px) {
+  .engine-block button { font-size:11px; gap:4px; }
+  .engine-block kbd { display:none; }
+}
+@media (max-width:960px) {
+  .engine-block .ignition, .engine-block .brake { grid-column:1/-1; }
+  .engine-block { gap:5px; }
+}
+@media (max-width:710px) {
+  .engine-block .ignition { margin-left:auto; }
+  .flight-deck .brake { min-width:64px; }
+  .in-flight .sim-actions { gap:4px; flex-wrap:nowrap; }
+}
+@media (max-width:375px) {
+  .in-flight .sim-actions button { padding-inline:4px; }
+  .in-flight .sim-actions button[aria-label] { width:30px; }
+  .engine-block .ignition { font-size:10px; }
+}
+@media (max-height:580px) and (min-width:500px) {
+  .flight-deck {
+    --space:5px;
+    grid-template-columns:1fr 1fr 1.12fr 1fr .95fr;
+    padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+  }
+  .flight-deck .engine-block { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; }
+  .flight-deck .engine-block button { width:100%; padding-inline:3px; font-size:10px; margin:0; }
+  .flight-deck .engine-stats { gap:1px; font-size:10px; margin:0; }
+  .flight-deck .engine-stats span:last-child { display:none; }
+  .flight-deck .gauges { display:block; }
+  .flight-deck .instruments { grid-template-columns:1fr; text-align:left; gap:6px; }
+  .flight-deck .instruments div { display:flex; gap:2px; align-items:baseline; justify-content:space-between; }
+  .flight-deck .instruments dt, .flight-deck .instruments small { font-size:8px; letter-spacing:0; }
+  .flight-deck .instruments dd { font-size:11px; }
+  .flight-deck :is(.flight-slider,output,.flaps button) { font-size:10px; }
+  .flight-stage.in-flight .city-map:not(.expanded) { top:5px; }
+  .flight-stage.in-flight .city-map:not(.expanded) .city-toggle { height:32px; padding-inline:9px; font-size:11px; }
+  .flight-stage .look-tools { bottom:44px; }
+  .flight-stage .flight-hint { top:43px; right:12px; left:auto; }
 }

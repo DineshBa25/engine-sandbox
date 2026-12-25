@@ -1,0 +1,89 @@
+import { useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Icon, Tool } from "../components/SimulatorUI";
+import { AxisSlider, useDrag } from "./AxisSlider";
+import { response, savePreferences } from "./analog";
+import { defaultFlightControls, flightKey, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
+import "./flight.css";
+import "./settings.css";
+
+export function useFlightControls() {
+  const [options, setOptions] = useState(loadFlightControls);
+  const [editing, setEditing] = useState(false);
+  function change(next:FlightOptions) {
+    setOptions(next);
+    savePreferences(flightKey,next);
+  }
+  return {options, change, editing, setEditing};
+}
+
+export function FlightSetup({controls, children}:{
+  controls:ReturnType<typeof useFlightControls>; children?:ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const {options, change, setEditing} = controls;
+  return <>
+    <Tool label="Flight control settings" icon="adjust" action={()=>{
+      setEditing(true);
+      dialog.current?.showModal();
+    }}/>
+    {createPortal(<dialog className="pad-settings flight-settings" aria-label="Flight control settings"
+      ref={dialog} onClose={()=>setEditing(false)} onKeyDown={e=>e.stopPropagation()}>
+      <header><h2>Flight controls</h2>
+        <button type="button" aria-label="Close flight controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
+      </header>
+      <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
+      {children}
+      {([["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
+        <label key={key}>{label}
+          <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
+        </label>)}
+      {([["roll","Roll sensitivity"], ["pitch","Pitch sensitivity"], ["deadZone","Center dead zone"]] as const)
+        .map(([key,label])=><label key={key}>{label}
+          <output>{key==="deadZone" ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>
+          <input type="range" aria-label={label} min={key==="deadZone" ? 0 : .5}
+            max={key==="deadZone" ? 25 : 2} step={key==="deadZone" ? 1 : .05} value={options[key]}
+            onChange={e=>change({...options,[key]:+e.target.value})}/>
+        </label>)}
+      <footer>
+        <button type="button" onClick={()=>change(defaultFlightControls)}>Reset defaults</button>
+        <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
+      </footer>
+    </dialog>, document.body)}
+  </>;
+}
+
+export function FlightStick({roll,pitch,options,change}:{
+  roll:number; pitch:number; options:FlightOptions; change:(roll:number,pitch:number)=>void;
+}) {
+  const drag = useDrag((x,y)=>{
+    const target = yokePosition(x,y,options);
+    change(target.roll, target.pitch);
+  },()=>change(0,0));
+  const up = options.inverted ? "Climb" : "Dive";
+  const down = options.inverted ? "Dive" : "Climb";
+  return <div className="flight-stick" role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>
+    <span>↑ {up}</span><span>↓ {down}</span>
+    <i style={{left:50 + roll*38+"%", top:50 + pitch*(options.inverted ? -38:38)+"%"}}>
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+        <path d="M5 9v8q0 3 4 3l7-2 7 2q4 0 4-3V9M16 19v4"/>
+      </svg>
+    </i>
+  </div>;
+}
+
+export function FlightPedals({yaw,brake,setYaw,setBrake}:{
+  yaw:number; brake:number; setYaw:(n:number)=>void; setBrake:(n:number)=>void;
+}) {
+  return <div className="flight-pedals">
+    <AxisSlider className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
+      horizontal unsigned change={n=>setBrake(n/100)}>
+      <span>{brake ? Math.round(brake*100)+"%" : "Brake ›"}</span>
+      <i style={{width:brake*100+"%"}}/>
+    </AxisSlider>
+    <AxisSlider className="rudder-pedal" label="Rudder" value={Math.round(yaw*100)}
+      horizontal shape={n=>response(n,.06,1.2)} change={n=>setYaw(n/100)}>
+      <span>‹ Rudder ›</span><i style={{left:50 + yaw*44+"%"}}/>
+    </AxisSlider>
+  </div>;
+}

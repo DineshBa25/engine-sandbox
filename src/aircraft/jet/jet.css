@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 body,h1,h2,p,dl,dd{margin:0}
 main{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.line,.strip,.weather,.routes,.tools,.stages,.instruments,.step,.lesson,.pedals {
+.line,.strip,.weather,.routes,.tools,.stages,.instruments,.step,.lesson {
   display:flex;align-items:center;gap:7px;
 }
 .line,.lesson {justify-content:space-between}
@@ -53,11 +53,11 @@ small{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--lo
 .glances, .routes, .failure { position:absolute; z-index:2; }
 .viewport .sim-hint { color:#edf2f8; }
 .sim-header .jet-volume { width: 76px; margin-inline: 8px; }
-.strip,.routes,.hands>* {
+.strip,.routes {
   background:#0b121eef;border:var(--sim-border);box-shadow:0 4px 18px #01071629;
   padding:4px;gap:3px;border-radius:10px
 }
-.strip button,.routes button,.pedals button { background:transparent;border-color:transparent; }
+.strip button,.routes button { background:transparent;border-color:transparent; }
 .strip button[aria-pressed=true] { background:#313c4c; }
 .glances { left:50%; transform:translateX(-50%); bottom:calc(60px + clamp(16px,3.1vh,38px)); max-width:100%; }
 .glances button { text-transform:capitalize; }
@@ -110,11 +110,6 @@ em{color:var(--low);font:500 11px var(--mono);margin-left:4px}
 .step button{padding:0 9px;font-size:15px}
 .hands{position:absolute;inset:auto 18px calc(60px + clamp(16px,3.1vh,38px));z-index:4;pointer-events:none;display:flex;align-items:end;justify-content:space-between}
 .hands>*{pointer-events:auto;touch-action:none;user-select:none}
-.yoke{display:grid;place-items:center;width:110px;height:84px;cursor:crosshair;
-  background:linear-gradient(#647585,#647585) center/1px 80% no-repeat,linear-gradient(#647585,#647585) center/80% 1px no-repeat,#0b121ebd}
-.yoke div{width:19px;height:19px;border-radius:50%;background:var(--sim-hot);box-shadow:0 0 0 5px #ff735937}
-.pedals button{touch-action:none;min-height:43px}
-.pedals button[aria-pressed=true]{background:#20424c}
 dialog{width:min(435px,96vw);max-height:87dvh;background:#111a25;border:1px solid var(--line);border-radius:16px;padding:18px}
 dialog::backdrop{background:#0407139e}
 dialog p,dialog dl{margin:14px 0}
@@ -145,8 +140,6 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .jet-engine .instruments b {font-size:12px;}
   .jet-engine .instruments em {font-size:9px;}
   .hands {inset-inline:7px;}
-  .pedals {gap:3px;}
-  .pedals button {font-size:10px;padding:0 6px}
   .routes {top:74px;left:auto;right:14px}
 }
 @media (max-width:760px),(max-height:540px) {
@@ -159,7 +152,6 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .tools .sim-slider {font-size:11px;}
   .hands {bottom:69px}
   .glances~.hands {bottom:117px}
-  .yoke {height:75px;width:92px}
   .lesson{display:grid;gap:8px;padding:8px 11px}
   .lesson p{font-size:12px;margin-top:3px}
   .lesson strong{font-size:13px}
@@ -201,12 +193,11 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .flight .instruments>div:nth-child(5),.flight .instruments>div:nth-child(7){display:none}
   .instruments b {font-size:11px}
 }
-@media (max-height:580px) {
+@media (max-height:580px) and (min-width:500px) {
   .glances,.hands {bottom:48px}
   .glances~.hands {bottom:48px}
   .glances {left:136px;transform:none;}
   .glances button,.routes button { min-height:26px; font-size:10px; padding:0 4px; }
-  .yoke {height:66px;width:90px}
   .jet-engine .sim-dial,.lesson .instruments {display:none}
   .jet-deck {display:flex;padding:4px 8px;gap:8px}
   .jet-deck .sim-slider {width:120px;display:grid;gap:0}
@@ -238,4 +229,56 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .workshop .tools {gap:4px; padding:5px}
   .workshop .tools button {min-height:32px; padding-inline:6px; font-size:10px;}
   .workshop .sim-slider {width:96px;gap:0;}
+}
+
+.hands[data-swap=true] { flex-direction:row-reverse; }
+.hands .flight-stick { width:124px; height:96px; }
+.hands .flight-pedals { width:126px; }
+@media (max-width:760px) {
+  .hands .flight-stick { width:106px; height:90px; }
+  .hands .flight-pedals { width:110px; }
+}
+@media (max-width:499px) and (max-height:580px) {
+  .viewport:has(.routes) .sim-heading { top:5px; }
+  .routes { top:43px; }
+  .hands, .glances { bottom:48px; }
+  .glances~.hands { bottom:94px; }
+  .flight .tools { gap:4px; padding:4px; }
+  .flight .tools button { padding-inline:5px; }
+  .flight .sim-slider { width:92px; gap:0; }
+  .flight .sim-slider span { gap:4px; }
+  .flight .sim-slider output { font-size:10px; }
+}
+@media (max-height:580px) and (min-width:500px) {
+  .hands .flight-stick { width:104px; height:70px; }
+  .hands .flight-pedals { width:110px; }
+  .hands { inset-inline:9px; bottom:45px; }
+  .glances~.hands { bottom:45px; }
+  .glances { left:50%; transform:translateX(-50%); }
+  .routes { top:5px; }
+  .viewport:has(.routes) .sim-heading { top:5px; }
+}
+
+/* Reserve rows for the two groups so that Reverse never sits on a row by itself. */
+@media (max-width:480px), (min-width:560px) and (max-width:720px) and (max-height:400px) {
+  .flight .tools:has(.step) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px 54px;
+    gap:4px;
+    padding:5px 4px max(5px, env(safe-area-inset-bottom));
+  }
+  .flight .tools .step { font-size:10px; justify-content:space-between; gap:0; padding:0; white-space:nowrap; }
+  .flight .tools .step button { padding:0; font-size:14px; width:24px; }
+  .flight .tools button { font-size:10px; padding-inline:2px; }
+  .flight .tools .status { margin:0; }
+  .flight .tools .sim-slider { width:100%; min-width:0; gap:0; }
+  .flight .tools .sim-slider span { gap:2px; }
+  .flight .tools .sim-slider output { font-size:10px; }
+}
+@media (min-width:560px) and (max-width:720px) and (max-height:400px) {
+  .flight .tools:has(.step) {
+    grid-template-columns:1fr 1.12fr 38px 52px 1.24fr 1.24fr 54px 33px;
+    gap:3px;
+  }
+  .flight .status strong { font-size:10px; }
 }

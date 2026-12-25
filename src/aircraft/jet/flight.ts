@@ -7,8 +7,8 @@ export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
-export type Controls={roll:number;pitch:number;yaw:number;throttle:number;brakes:boolean;fine:boolean};
-export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,throttle:0,brakes:false,fine:false});
+export type Controls={roll:number;pitch:number;yaw:number;throttle:number;brakes:number;fine:boolean};
+export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,throttle:0,brakes:0,fine:false});
 
 export function jetFlight(start:Start="hangar"){
   const final=start==="final",air=start==="city" || final;
@@ -69,7 +69,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   s.rudder=follow(s.rudder,fine*(c.yaw || (ground ? c.roll:0)),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll*fine,.158,dt);
   s.elevator=follow(s.elevator,guidance?.pull??c.pitch*fine,.209,dt);
-  s.pedal=follow(s.pedal,s.brake ? 1:c.brakes ? fine:guidance?.brakes??0,.24,dt);
+  s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes)*fine,.24,dt);
   s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
   s.flapAngle+=clamp(s.flaps-s.flapAngle,-dt*1.92,dt*1.78);
   s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:.48:0,.374,dt);

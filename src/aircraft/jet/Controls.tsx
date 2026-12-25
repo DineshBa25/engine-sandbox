@@ -1,7 +1,7 @@
-import {useRef,type PointerEvent} from "react";
+import { FlightStick, FlightPedals } from "../../controls/FlightPad";
+import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {feet,degrees} from "../flight";
-import {clamp} from "./engines";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
@@ -84,30 +84,11 @@ export function Workshop({sim}:Props){
     </div>
   </section>;
 }
-function Yoke({sim}:Props){
-  const point=useRef<HTMLDivElement>(null);
-  function drag(e:PointerEvent<HTMLDivElement>){
-    if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
-    const rect=e.currentTarget.getBoundingClientRect();
-    const x=clamp((e.clientX-rect.left)/rect.width*2-1,-1,1);
-    const y=clamp((e.clientY-rect.top)/rect.height*2-1,-1,1);
-    sim.input.roll=Math.abs(x)>.09 ? x:0;
-    sim.input.pitch=Math.abs(y)>.09 ? y:0;
-    point.current!.style.transform="translate("+x*38+"px,"+y*27+"px)";
-  }
-  return <div className="yoke" aria-label="Drag left or right to roll, pull down to climb"
-    onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag(e);}} onPointerMove={drag}
-    onLostPointerCapture={()=>{
-      sim.input.pitch=sim.input.roll=0;
-      point.current!.style.transform="";
-    }}><div ref={point}/></div>;
-}
-
-export function FlightControls({sim}:Props){
+export function FlightControls({sim,inverted}:Props & {inverted:boolean}){
   const s=sim.state;
   const info=s.failed || (s.stalled ? "Stall":s.warning ? "High angle of attack":s.overspeed ? "Overspeed":
     s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
-    s.brake ? "B to release brake":s.height===0 && s.ias>=vRotate ? "Rotate / pull back":
+    s.brake ? "Release Park":s.height===0 && s.ias>=vRotate ? (inverted ? "Rotate / push up" : "Rotate / pull down"):
     s.height===0 ? "Rotate at "+vRotate+" kt":"Hand flying");
   const measures=[
     ["IAS",Math.round(s.ias),"kt"],["Height",Math.round(s.height*feet),"ft"],
@@ -145,13 +126,13 @@ export function FlightControls({sim}:Props){
   </section>;
 }
 
-export function Hands({sim}:Props){
-  return <div className="hands">
-      <Yoke sim={sim}/>
-      <div className="pedals">
-        {["KeyQ","KeyX","KeyE"].map((key,i)=><button key={key} aria-pressed={sim.held.has(key)}
-          onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);sim.held.add(key);}}
-          onLostPointerCapture={()=>sim.held.delete(key)}>{["Yaw L","Brake","Yaw R"][i]}</button>)}
-      </div>
+export function Hands({sim,options}:Props & {options:FlightOptions}){
+  const axes = sim.input;
+  return <div className="hands" data-swap={options.swap}>
+    <FlightStick pitch={axes.pitch} roll={axes.roll} options={options}
+      change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; sim.redraw(); }}/>
+    <FlightPedals yaw={axes.yaw} brake={axes.brakes}
+      setYaw={yaw=>{ axes.yaw=yaw; sim.redraw(); }}
+      setBrake={brake=>{ axes.brakes=brake; sim.redraw(); }}/>
   </div>;
 }

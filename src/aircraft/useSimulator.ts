@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cityEntry, positions } from "../city/traffic";
 import { destinations, inWater } from "../city/plan";
 import { tireGrip } from "../city/weather/conditions";
-import { advance, depart, flyover, newFlight, type Control, type Flight, type View } from "./flight";
+import { advance, depart, flyover, newFlight, released, type Control, type Flight, type View } from "./flight";
 import { createScene } from "./scene";
 import type { Glance } from "./pilotLook";
 import { newInspection, type Inspection } from "./engineCycle";
@@ -60,12 +60,21 @@ function engineSound() {
   };
 }
 
-export function useSimulator() {
+export function useSimulator(editing:boolean, clean:boolean) {
+  const paused = useRef(editing);
   const mount = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createScene>>();
   const sound = useRef<ReturnType<typeof engineSound>>();
   const state = useRef<Flight>(cityEntry ? flyover(260,-555) : newFlight());
   const held = useRef(new Set<Control>());
+  const generation = useRef(0);
+  useEffect(() => {
+    paused.current = editing;
+    if (editing || clean) {
+      held.current.clear();
+      Object.assign(state.current,released);
+    }
+  }, [editing,clean]);
   const [data, setData] = useState({ ...state.current });
   const slow = useRef(false);
   const labels = useRef<HTMLDivElement>(null);
@@ -93,18 +102,20 @@ export function useSimulator() {
   };
   const changeMode = (runway: boolean, assist = false) => {
     held.current.clear();
+    generation.current++;
     if (state.current.runway === runway) {
       settings.current = newInspection();
       setInspection(settings.current);
     }
     const taxi = !state.current.runway && runway && !assist;
-    state.current = taxi ? { ...state.current, runway, stickX: 0, stickY: 0 }
+    state.current = taxi ? { ...state.current, runway, ...released }
       : assist ? depart() : { ...newFlight(), runway };
     setData({ ...state.current });
     camera(runway ? view === "cockpit" ? "cockpit" : "chase" : "exterior");
   };
   const travel = (p: typeof destinations[number]) => {
     held.current.clear();
+    generation.current++;
     const runwayStart = p.name === "Airfield";
     const spawn = runwayStart ? { ...newFlight(), runway:true } :
       flyover(p.x + 595*Math.cos(p.heading), p.z + 595*Math.sin(p.heading), p.heading,p.z>2100 ? 655:325);
@@ -141,7 +152,7 @@ export function useSimulator() {
     const controls = held.current;
     const physical=new Set<string>();
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (paused.current || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target instanceof HTMLElement && event.target.isContentEditable ||
           event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
           event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
@@ -172,8 +183,11 @@ export function useSimulator() {
     const clear = () => {
       physical.clear();
       controls.clear();
-      edit({ stickX: 0, stickY: 0 });
+      edit(released);
     };
+    const onVisibility = () => { if (document.hidden) clear(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", clear);
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", release);
     window.addEventListener("blur", clear);
@@ -184,13 +198,15 @@ export function useSimulator() {
       const s = state.current;
       let dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
       prev = now;
-      while (dt > 0) {
+      while (dt > 0 && !paused.current) {
         const step = Math.min(dt, 1 / 90);
         advance(s, controls, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
         dt -= step;
       }
       if (s.runway && (display.obstructed(s) || (!s.height && inWater(s.x,s.z)))) {
         // Recover above the skyline rather than letting a low pass clip through it.
+        held.current.clear();
+        generation.current++;
         Object.assign(s,flyover(260,-555));
         display.resetCamera("chase",s);
         setView("chase");
@@ -207,6 +223,8 @@ export function useSimulator() {
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", clear);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", release);
       window.removeEventListener("blur", clear);
@@ -214,6 +232,6 @@ export function useSimulator() {
       display.dispose();
     };
   }, []);
-  return { mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, held, failed,
+  return { generation:generation.current, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit, failed,
     glance, labels, inspection, inspect };
 }

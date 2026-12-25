@@ -21,3 +21,5 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 ## Touch input
 
 `controls/AxisSlider.tsx` captures one pointer per surface. `controls/road.ts` holds a separate input snapshot for each road session. The pad subscribes for immediate feedback and the simulation reads the same snapshot without routing movement through the React scene. Brakes take precedence and clear latched throttle. A hard reset advances the generation so captured fingers cannot reapply a previous command. Only preferences persist. The keyboard, walking and driver touch states are independent.
+
+`controls/FlightPad.tsx` supplies the shared yoke, wheel brake, rudder and settings dialog. The two aircraft use the same saved preferences. Roll and pitch have independent response curves and a common center dead zone. Positive pitch represents pulling back regardless of display inversion. Momentary pedal inputs range from 0 to 1 for brakes and −1 to 1 for yaw. Each aircraft applies its own control response, ground steering fallback and parking brake. A new flight invalidates captured pointers. Settings suspend the flight model until closed.

@@ -94,7 +94,7 @@ test("manual rotation, coordinated banking, trim, inversion of control and brake
   advanceJet(a,c,4);advanceJet(b,c,4);
   assert.ok(a.climb>b.climb+2);
   const hold=jetFlight("departure");
-  c.brakes=true;
+  c.brakes=1;
   advanceJet(hold,c,.1);
   assert.ok(!hold.auto && hold.pedal>0);
 });
@@ -161,4 +161,21 @@ test("final approach, reverser interlock, rejected gear-up landings and runway e
   off.z=strip.halfWidth;
   advanceJet(off,c,.01);
   assert.equal(off.failed,"Runway excursion");
+});
+
+test("jet pedals apply progressive braking and rudder separately from parking and roll",()=>{
+  const s=jetFlight("runway"),c={...sticks(),roll:.8,yaw:-.4,brakes:.35};
+  s.brake=false;
+  advanceJet(s,c,2);
+  assert.ok(Math.abs(s.rudder+.4)<.001 && Math.abs(s.pedal-.35)<.001);
+  assert.ok(s.aileron>.79 && !s.brake);
+  c.yaw=c.brakes=0;
+  advanceJet(s,c,2);
+  assert.ok(s.rudder>.79 && s.pedal<.001);
+  s.brake=true;
+  advanceJet(s,c,2);
+  assert.ok(s.pedal>.999);
+  const approach=jetFlight("final");
+  advanceJet(approach,{...sticks(),brakes:.1},.1);
+  assert.equal(approach.auto,false);
 });
