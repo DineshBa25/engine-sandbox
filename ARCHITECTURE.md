@@ -165,3 +165,9 @@ Run `python scripts/check-readings.py --port 4173` for both transmissions in the
 `SimulatorNav` uses a noninteractive current page marker for the live vehicle, Skyhawk and jet. The fleet browser keeps the Vehicle link back to the studio. The other links retain their existing city selection. The shared full screen button reads the document state for each request and synchronizes on `fullscreenchange`. A rejected promise keeps the correct direction, exposes a status message to assistive technology and shows Retry inside the button.
 
 Run `python scripts/check-navigation.py --port 4173 --capture .cache/nav-final` for active tab taps, simulated denials, native browser retries, the fleet link and unsupported full screen. Run `python scripts/check-insets.py --port 4173 --headers` for navigation spacing, including display cutouts.
+
+## Braking when the driver switches windows
+
+Drive treats loss of focus, a hidden document and page suspension as the same brake request. `roadPad` holds a separate reason for each of the map, settings and background state. The hold discards the current gesture, clutch, tilt, gamepad and keyboard state. The normal drivetrain applies the brakes. The window must be both visible and focused before the background hold releases. An open map or settings panel continues to hold the car.
+
+Run `python scripts/check-background-brake.py --port 4173 --capture .cache/focus-layout` to switch tabs at idle, driving forwards, on the map and reversing. The script turns off Playwright focus emulation after navigation and checks trusted window events. It advances the simulator on controlled timestamps, including while the second tab has focus.

@@ -23,6 +23,7 @@ export function roadSettings() {
 }
 
 export type RoadAxis = "throttle" | "brake" | "steering";
+type BrakeHold = "map" | "settings" | "away";
 const neutral = { throttle:0, brake:0, steering:0, generation:0, stickLocked:false };
 
 /** The shorter vertical throw needs a little slack for lateral steering. */
@@ -42,7 +43,7 @@ export function roadPad() {
   // disables stick acceleration until lift, but either hand can still brake.
   let grip:{throttle:number; brake:number; power:number}|undefined;
   let throttleTouched=false;
-  const panels = new Set<"map" | "settings">();
+  const holds = new Set<BrakeHold>();
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
@@ -75,20 +76,21 @@ export function roadPad() {
   return {
     tilt, controller, release,
     configure(next:RoadSettings) { options = next; },
-    held: () => panels.size > 0,
-    hold(panel:"map" | "settings") {
-      panels.add(panel);
-      if (panel === "map") {
+    held: () => holds.size > 0,
+    away: () => holds.has("away"),
+    hold(reason:BrakeHold) {
+      holds.add(reason);
+      if (reason !== "settings") {
         controller.stop();
         tilt.stop();
       }
       release();
       return () => {
-        if (panels.delete(panel)) release();
+        if (holds.delete(reason)) release();
       };
     },
     poll() {
-      if (panels.size) return;
+      if (holds.size) return;
       const frame = controller.poll();
       if (!frame) return;
       const steering = Math.round(response(frame.x,options.deadZone/100,options.curve)*100)/100;
@@ -101,7 +103,7 @@ export function roadPad() {
     read: () => state,
     throttleContact(active:boolean) { throttleTouched=active; },
     moveStick(x:number,y:number) {
-      if(panels.size)return;
+      if(holds.size)return;
       let locked=state.stickLocked;
       if(!grip) {
         controller.stop();
@@ -126,7 +128,7 @@ export function roadPad() {
       return () => { listeners.delete(listener); };
     },
     set(axis:RoadAxis, value:number) {
-      if (panels.size) return;
+      if (holds.size) return;
       const limit = axis === "steering" ? 1 : 100;
       const level = Number.isFinite(value) ? Math.max(axis === "steering" ? -1 : 0, Math.min(limit, value)) : 0;
       // A brake application cancels latched power. Releasing it must never

@@ -135,13 +135,14 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
     <div className="road-pedals" key={generation}>
       {(["brake","throttle"] as const).map(axis=>{
         const hold = axis === "throttle" ? options.holdThrottle : options.holdBrake;
-        const value = axes[axis];
+        const away = axis === "brake" && pad.away();
+        const value = away ? 100 : axes[axis];
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
           contact={axis==="throttle" ? pad.throttleContact : undefined}
           value={value} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
           <i style={{height:value+"%"}}/>
           <b>{value}%</b><span>{axis === "brake" ? "Brake" : "Gas"}</span>
-          <em>{hold ? "Hold" : "↑"}</em>
+          <em>{away ? "Held" : hold ? "Hold" : "↑"}</em>
         </AxisSlider>;
       })}
     </div>

@@ -230,6 +230,12 @@ Tapping the current simulator keeps the session active. A failed full screen req
 
 The production build, 407 tests and 80 header layouts passed. Chromium retained manual driving, the flying Skyhawk and manual jet controls through 18 tab taps, 36 simulated denials and 36 successful native retries. The 18 WebGL captures include 320 px, portrait and landscape phones, tablet and desktop sizes. Playback covered braking, reversing, map routes, camera changes, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min with manual shutdown. The build server recorded no HTTP errors.
 
+## Braking when the driver switches windows
+
+Switching away from Drive applies the brakes and clears held controls. Returning while the map or settings remain open keeps the car stopped. The touch brake shows Held during the interruption.
+
+The production build and 409 automated tests passed. Chromium switched tabs four times and generated trusted focus events. The car stayed at rest from idle, stopped from 6.67 m/s forward and 5.23 m/s in reverse, retained the map hold and required fresh accelerator input. Eight emulated WebGL views show the hold from 320 × 480 through desktop. Separate playback verified braking, routes, camera changes, a Skyhawk climb to 36 ft at 75 kt and a guided jet landing at 174 ft/min followed by manual shutdown. No HTTP errors were recorded.
+
 ## Next
 
-Keep a car braked while its page is away and pause the aircraft clocks on focus loss. Publication of the development branch still requires GitHub write access.
+Keep both aircraft at the same position during interruptions. Verify manual final approaches, guided flight and existing pause controls. Publication of the development branch still requires GitHub write access.

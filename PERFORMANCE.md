@@ -291,3 +291,9 @@ The button reads list dimensions only on activation. CSS handles resizing and sc
 The earlier header replaced all three documents when their current tab was tapped. A simulated full screen denial produced an unhandled rejection on each page. In the new build, all 18 simulator and viewport combinations retained the same controls and URL through tab taps, both denied transitions and successful retries. The original warning covered the toolbar at 320 × 568. The inline label stays within the existing button and no longer needs a timer.
 
 JS totaled 2,863,226 B (+623), CSS 145,167 B (+181) and individually compressed JS and CSS 1,091,784 B (+265 at gzip level 6).
+
+## Braking when the driver switches windows · 2026-12-25
+
+After a simulated blur, the old Integra released the brake at idle and reached 1.14 m/s in 100 steps of 50 ms. After the fix, switching Chromium tabs kept the same idling car at 0 m/s and 100% brake through the 100 steps and eight viewport changes. Braking from 6.67 m/s forward and 5.23 m/s in reverse brought it to rest within 50 steps in both cases. The reverse run started with a 50% touch throttle latch. The driver had to touch the pedal again for power.
+
+The listeners run on focus and page events. The existing brake hold handles the input loop. JS totaled 2,863,593 B (+367) and CSS stayed at 145,167 B. Individually compressed JS and CSS reached 1,091,931 B (+147 at gzip level 6).

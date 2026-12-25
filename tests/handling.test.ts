@@ -329,6 +329,9 @@ test("keyboard inputs yield to braking, fine control, and loss of focus",()=>{
   touch.set("brake",16);
   assert.deepEqual(controls.read(),{throttle:0,brake:16,steering:-.23,reset:false});
   events.dispatchEvent(new Event("blur"));
+  assert.deepEqual(controls.read(),{throttle:0,brake:100,steering:0,reset:false});
+  events.dispatchEvent(new Event("focus"));
+  press("W",true);
   assert.deepEqual(controls.read(),{throttle:0,brake:0,steering:0,reset:false});
   controls.dispose();
   press("w");
