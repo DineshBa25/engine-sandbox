@@ -525,7 +525,7 @@ export function usePowertrainScene({
       if (showLabels || labelsActive)
         positionLabels(annotations, camera, mount, labelsVisibleRef.current, hoveredAnnotation);
       labelsActive = showLabels;
-      if(draw) renderer.render(scene, camera);
+      if(draw) driveEnvironment.render(renderer,scene,camera);
       garageView.restore();
       if(street.album.shutter) shoot(street,renderer.domElement);
       frameId = requestAnimationFrame(animate);

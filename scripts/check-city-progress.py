@@ -10,7 +10,8 @@ cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
 layout = cycles["layout"]
 STAGES = ["Preparing the city"] + ["Loading " + area.lower() for area in (
     "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate",
-    "Garages", "Buildings", "Vehicles", "Lighting")] + ["Drawing the city"]
+    "Garages", "Buildings", "Vehicles", "Lighting")] + [
+    "Preparing materials", "Loading textures", "Drawing the city"]
 # Step actual page callbacks. The native frames used to settle React and the
 # display time between callbacks are excluded, as is GPU rasterization.
 SAMPLE = """
@@ -85,6 +86,23 @@ def run(browser, args, mode):
         print(mode, "cancelled at Estate, no model requests or storage listener leaks", flush=True)
 
     tap(enter)
+    if args.materials:
+        for _ in range(4096):
+            _, draws, label, listeners = page.evaluate("citySample()")
+            assert label and not draws, (mode, label, draws)
+            if label == "Loading textures":
+                break
+        else:
+            raise AssertionError("Never started texture upload")
+        _, draws, label, _ = page.evaluate("citySample()")
+        assert label == "Loading textures" and not draws
+        tap("Back to studio" if mode == "drive" else "Back to hangar")
+        _, _, label, _ = page.evaluate("citySample()")
+        assert not label and not busy.count()
+        assert page.get_by_role("button", name=enter, exact=True).is_visible()
+        tap(enter)
+        print(mode, "left during uploads, checking a fresh view of the resident city", flush=True)
+
     samples, labels = [], []
     for i in range(4096):
         ms, draws, label, _ = page.evaluate("citySample()")
@@ -104,7 +122,12 @@ def run(browser, args, mode):
             labels.append(label)
     else:
         raise AssertionError("City did not open")
-    assert labels == (["Preparing Port Alder"] if args.baseline else STAGES), labels
+    expected = [STAGES[0], *STAGES[-3:]] if args.materials else STAGES
+    assert labels == (["Preparing Port Alder"] if args.baseline else expected), labels
+    if args.materials:
+        _, _, _, current = page.evaluate("citySample()")
+        assert current == listeners, (mode, listeners, current)
+        assert len(downloads) == len(set(downloads)), downloads
     tap(leave)
     page.evaluate("citySample()")
     tap(enter)
@@ -124,6 +147,7 @@ if __name__ == "__main__":
     options = cli.add_mutually_exclusive_group()
     options.add_argument("--baseline", action="store_true", help="Time the former one-step loader")
     options.add_argument("--cancel", action="store_true", help="Leave during the first visit before retrying")
+    options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")
     args = cli.parse_args()
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=shutil.which("chromium"),

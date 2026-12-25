@@ -487,3 +487,13 @@ The city can finish building before the browser has a chance to show it. `create
 Some touch browsers drop the active style on a held button and deliver a click in a separate task after release. The dialog tracks touch and pen contacts until release, cancellation, lost capture or window blur. A click ends the wait. A release without a click expires after 350 ms so a drag cannot strand the player. An abort controller removes the temporary handlers on exit, failure and disposal.
 
 `python scripts/check-city-back.py --port 4173` sends a trusted tap at the start of the first WebGL clear on a 400 × 320 viewport. It compares the input timestamp to the draw interval, checks the destination of each event, and verifies the return to the studio or hangar. Use `--hold` to keep a finger on Back across four frames and `--render` to include rasterization. `scripts/check-city-progress.py --cancel` checks a partial build, the protected draw and a warm visit in every simulator.
+
+## Prepare Port Alder materials before the first draw
+
+The first city visit has two phases of work. The city builder constructs and attaches the shared world. Each simulator then positions its scene and camera once. Its render call gives `createCityEntry` the view to prepare on subsequent animation callbacks. The usual render path remains in place in the hangar, studio and after the first visit.
+
+`drawFirstView` checks visibility, layers, instance count and the camera frustum. A temporary list of leaf objects lets Three.js prepare shaders with the original scene lighting and parents intact. Texture references from visible materials are deduplicated. The loader yields after compilation and checks a 12 ms budget between texture uploads. Dynamic targets, video and grouped materials remain with the regular renderer. A traffic model can arrive between these steps. Instance batches stay hidden until their first update supplies the transforms and lamp colors.
+
+Back drops the pending view and keeps the completed city. Re-entry poses the new camera. A failure releases the dialog and reaches graphics recovery. After drawing, the next callback starts a 16 ms wait. This protects the queued press when the browser runs two overdue callbacks together. A finger still on the dialog or a pending compatibility click can hold the dialog longer. Warm visits skip the entire handoff.
+
+Use `python scripts/check-city-progress.py --materials` to leave after an upload batch and check re-entry, storage listeners and model requests. Use `--cancel` to test an earlier exit during construction.

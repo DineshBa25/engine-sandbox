@@ -83,8 +83,10 @@ for(const kind of ["sierra","integra"] as const) test(kind+" traffic GLB keeps t
   draw([car],viewer,0);
   const start=world.children.length;
   draw.register(kind,root);
-  draw([car],viewer,1);
   const batch=world.children.slice(start) as T.InstancedMesh[];
+  assert.ok(batch.every(m=>!m.visible && m.count===0));
+  draw([car],viewer,1);
+  assert.ok(batch.every(m=>m.visible===(m.count>0)));
   assert.equal(batch.length,10);
   assert.equal(batch.filter(m=>m.count===1).length,8);
   const tris=batch.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);

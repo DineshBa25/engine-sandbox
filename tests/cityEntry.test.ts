@@ -1,6 +1,8 @@
-import {test} from "node:test";
+import {test, type TestContext} from "node:test";
 import assert from "node:assert/strict";
 import {buildNow,createCityEntry} from "../src/city/entry";
+import * as T from "three";
+import type {ViewRenderer} from "../src/city/firstView";
 import {watchGraphics} from "../src/components/graphics";
 
 function fixture(build:()=>Generator<string|void,void>) {
@@ -23,7 +25,54 @@ function fixture(build:()=>Generator<string|void,void>) {
     status:()=>{assert.equal(modal,visible);return {busy,visible,failures};}};
 }
 
-test("the first city frame announces the build and the resident city needs no later delay",()=>{
+function renderer(log:string[]):ViewRenderer {
+  return {
+    compile(){log.push("compile");return new Set();},
+    initTexture(){log.push("upload");},
+    render(){log.push("draw");}
+  };
+}
+
+function present(view:ReturnType<typeof fixture>) {
+  const log:string[]=[];
+  view.render(renderer(log),new T.Scene(),new T.PerspectiveCamera());
+  assert.equal(view.message.textContent,"Preparing materials");
+  assert.equal(view.prepare(true),false);
+  assert.equal(view.message.textContent,"Loading textures");
+  assert.equal(view.prepare(true),false);
+  assert.deepEqual(log,["compile","draw"]);
+}
+
+function inputClock(t:TestContext) {
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  return (ms=17)=>{now+=ms;};
+}
+
+test("back-to-back animation callbacks cannot dismiss Back before queued input arrives",t=>{
+  const advance=inputClock(t);
+  const view=fixture(function*(){});
+  assert.equal(view.prepare(true),false);
+  assert.ok(view.prepare(true));
+  present(view);
+  advance(2500);
+  assert.equal(view.prepare(true),false);
+  advance(1);
+  assert.equal(view.prepare(true),false);
+  assert.deepEqual(view.status(),{busy:true,visible:true,failures:0});
+  const touch={pointerType:"touch",pointerId:2};
+  view.dialog.dispatchEvent(Object.assign(new Event("pointerdown"),touch));
+  advance(150);
+  assert.equal(view.prepare(true),false);
+  view.dialog.dispatchEvent(Object.assign(new Event("pointerup"),touch));
+  view.dialog.dispatchEvent(new Event("click"));
+  assert.ok(view.prepare(false));
+  assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
+  view.stop();
+});
+
+test("the first city frame announces the build and the resident city needs no later delay",t=>{
+  const advance=inputClock(t);
   let count=0;
   const view=fixture(function*(){count++;});
   assert.ok(view.prepare(false));
@@ -31,10 +80,12 @@ test("the first city frame announces the build and the resident city needs no la
   assert.deepEqual(view.status(),{busy:true,visible:true,failures:0});
   assert.equal(count,0);
   assert.ok(view.prepare(true));
+  present(view);
   assert.equal(view.message.textContent,"Drawing the city");
   assert.deepEqual(view.status(),{busy:true,visible:true,failures:0});
   assert.equal(view.prepare(true),false);
   assert.deepEqual(view.status(),{busy:true,visible:true,failures:0});
+  advance();
   assert.ok(view.prepare(true));
   assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
   for(const requested of [true,false,true,false,true])assert.ok(view.prepare(requested));
@@ -47,6 +98,7 @@ test("Back still owns a press on the first draw and releases the ready city with
   const view=fixture(function*(){builds++;});
   assert.equal(view.prepare(true),false);
   assert.ok(view.prepare(true));
+  present(view);
   view.press(true);
   assert.equal(view.prepare(true),false);
   assert.equal(view.prepare(true),false);
@@ -66,6 +118,7 @@ test("a delayed click stays inside the loading dialog and an abandoned tap can e
     const view=fixture(function*(){});
     assert.equal(view.prepare(true),false);
     assert.ok(view.prepare(true));
+    present(view);
     assert.equal(view.prepare(true),false);
     const touch={pointerType:"touch",pointerId:3};
     view.dialog.dispatchEvent(Object.assign(new Event("pointerdown"),touch));
@@ -82,7 +135,8 @@ test("a delayed click stays inside the loading dialog and an abandoned tap can e
   }
 });
 
-test("cancelled fingers, lost capture and blur release the opening dialog",()=>{
+test("cancelled fingers, lost capture and blur release the opening dialog",t=>{
+  const advance=inputClock(t);
   for(const blur of [false,true]) {
     const view=fixture(function*(){});
     assert.equal(view.prepare(true),false);
@@ -91,7 +145,9 @@ test("cancelled fingers, lost capture and blur release the opening dialog",()=>{
     touch("pointerdown",1);
     touch("pointerdown",2);
     assert.ok(view.prepare(true));
+    present(view);
     assert.equal(view.prepare(true),false);
+    advance();
     touch("pointercancel",1);
     assert.equal(view.prepare(true),false);
     if(blur)view.canvas.ownerDocument.defaultView.dispatchEvent(new Event("blur"));
@@ -102,16 +158,19 @@ test("cancelled fingers, lost capture and blur release the opening dialog",()=>{
   }
 });
 
-test("releasing a press outside Back or disposing during the first draw clears the modal",()=>{
+test("releasing a press outside Back or disposing during the first draw clears the modal",t=>{
+  const advance=inputClock(t);
   for(const dispose of [false,true]){
     const view=fixture(function*(){});
     assert.equal(view.prepare(true),false);
     view.press(true);
     assert.ok(view.prepare(true));
+    present(view);
     assert.equal(view.prepare(true),false);
     assert.equal(view.prepare(true),false);
     if(dispose)view.dispose();
     else {
+      advance();
       view.press(false);
       assert.ok(view.prepare(true));
     }
@@ -161,14 +220,17 @@ test("budgeted work yields between pieces and publishes only the completed city"
   assert.equal(now,24);
   assert.equal(attached,false);
   assert.equal(view.prepare(true),true);
+  present(view);
   assert.equal(attached,true);
   assert.equal(view.prepare(true),false);
+  now+=17;
   assert.equal(view.prepare(true),true);
   assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
   view.stop();
 });
 
-test("leaving or unmounting during construction runs cleanup once and can restart",()=>{
+test("leaving or unmounting during construction runs cleanup once and can restart",t=>{
+  const advance=inputClock(t);
   const events:string[]=[];
   const view=fixture(function*(){
     events.push("opening");
@@ -186,7 +248,9 @@ test("leaving or unmounting during construction runs cleanup once and can restar
     if(action==="dispose")view.dispose();
     if(action==="complete") {
       assert.ok(view.prepare(true));
+      present(view);
       assert.equal(view.prepare(true),false);
+      advance();
       assert.ok(view.prepare(true));
     }
     assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
@@ -206,4 +270,44 @@ test("synchronous fixtures run the same ordered work to completion",()=>{
   });
   assert.equal(build("city"),2);
   assert.deepEqual(pieces,["city","blocks"]);
+});
+
+test("leaving during uploads keeps the city, discards the old view and prepares a new one",t=>{
+  const advance=inputClock(t);
+  let builds=0;
+  const view=fixture(function*(){builds++;});
+  const log:string[]=[],old=renderer(log);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera();
+  assert.equal(view.prepare(true),false);
+  assert.ok(view.prepare(true));
+  view.render(old,scene,camera);
+  assert.equal(view.prepare(true),false);
+  assert.deepEqual(log,["compile"]);
+  assert.ok(view.prepare(false));
+  assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
+  view.render(old,scene,camera);
+  assert.deepEqual(log,["compile","draw"]);
+  assert.equal(view.prepare(true),false);
+  assert.ok(view.prepare(true));
+  present(view);
+  assert.equal(view.prepare(true),false);
+  advance();
+  assert.ok(view.prepare(true));
+  assert.equal(builds,1);
+  assert.deepEqual(log,["compile","draw"]);
+  view.stop();
+});
+
+test("failure in first-frame preparation reports once, releases input and never retries",()=>{
+  const view=fixture(function*(){});
+  const log:string[]=[];
+  const failing=renderer(log);
+  failing.compile=()=>{log.push("error");throw Error("lost material");};
+  assert.equal(view.prepare(true),false);
+  assert.ok(view.prepare(true));
+  view.render(failing,new T.Scene(),new T.PerspectiveCamera());
+  for(let i=0;i<3;i++)assert.equal(view.prepare(true),false);
+  assert.deepEqual(log,["error"]);
+  assert.deepEqual(view.status(),{busy:false,visible:false,failures:1});
+  view.stop();
 });

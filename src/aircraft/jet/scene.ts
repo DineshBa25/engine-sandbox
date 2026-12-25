@@ -132,7 +132,7 @@ export function jetScene(host:HTMLElement){
       landing.intensity=s.gear*field.light.lamps.value*15000;
       if(!s.failed && s.height<500 && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
     }
-    renderer.render(scene,camera);
+    entry.render(renderer,scene,camera);
     if(view==="Engine" && cutaway){
       if(station!==opts.selected){
         station=opts.selected;

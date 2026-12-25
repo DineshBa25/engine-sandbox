@@ -554,6 +554,12 @@ A tap at the visible Back button during the first draw could open the simulator 
 
 The production build and 467 tests passed. The loading dialog fit 192 combinations of layout, simulator, progress state and control settings. Full WebGL checks covered the loading screen, recovery from a texture failure, the 738 cockpit and Nose camera at 400 × 320 and switching to the Skyhawk. Touch gameplay included reverse, braking, cameras, settings, routes, climbing to 39 ft at 75 kt in the Skyhawk, switching to the 738, touchdown at 174 ft/min and shutdown. No HTTP or console errors were reported. These are emulation results.
 
+## Prepare Port Alder materials before the first draw
+
+Drive and both aircraft now prepare visible shaders and batch texture uploads before the first city draw. In three alternating pairs on the same host, the median longest 738 first view callback fell from 1,946 to 608 ms. This came with 236 ms more work in that phase. The dialog now waits through consecutive callbacks that arrive before a queued touch. Three held presses and a separate fully rendered 738 tap returned to the hangar.
+
+The production build and 472 tests passed. In each simulator the browser left during construction and again during texture uploads, returned and revisited the completed city. The 24 WebGL captures cover eight layouts from 320 px to desktop. Touch gameplay covered reverse, braking, camera and settings changes, routes, climbing to 39 ft at 75 kt in the Skyhawk, switching to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared in these final checks. These are emulation results. GitHub write access to the development branch is working again.
+
 ## Next
 
-Measure which shader compilation and texture upload work can move ahead of the first render while keeping cancellation reliable. Publication of the development branch still requires GitHub write access.
+Check the Skyhawk yoke side and saved spacing across Flight view, Full panel and simulated screen cutouts.

@@ -50,6 +50,9 @@ function batch(world:T.Group, geometry:T.BufferGeometry, material:T.Material, co
   mesh.receiveShadow = true;
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   world.add(mesh);
+  // A model can arrive between preparation and the first draw. Its light
+  // shaders need the instance colors that the next traffic update provides.
+  mesh.visible = false;
   mesh.count = 0;
   return mesh;
 }

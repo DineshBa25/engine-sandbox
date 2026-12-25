@@ -1,3 +1,6 @@
+import type { Camera,Scene } from "three";
+import { drawFirstView, type ViewRenderer } from "./firstView";
+
 /** Synchronous consumers (benchmarks, fixtures and standalone scenery) use the
  * same builders and the same order as the browser's incremental first visit. */
 export function buildNow<Args extends unknown[], T>(start:(...args:Args)=>Generator<unknown,T>) {
@@ -12,11 +15,12 @@ export function buildNow<Args extends unknown[], T>(start:(...args:Args)=>Genera
 /** The simulator owns the animation loop and pauses physics until prepare
  * succeeds. A step can name the next area or simply offer a place to yield. */
 export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<string|void,void>) {
-  let ready=false, failed=false;
+  let phase:"building"|"view"|"presenting"|"input"|"ready"|"failed"="building";
+  let drawing:ReturnType<typeof drawFirstView>|undefined;
   let dialog:HTMLDialogElement|undefined;
   let message:HTMLElement|undefined;
   let work:ReturnType<typeof build>|undefined;
-  let presenting=false, clickDeadline=0, events:AbortController|undefined;
+  let releaseAfter=0, clickDeadline=0, events:AbortController|undefined;
   const contacts=new Set<number>();
   function watchInput(panel:HTMLDialogElement) {
     events=new AbortController();
@@ -50,26 +54,29 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
   function cancel() {
     const pending=work;
     work=undefined;
+    // A finished city stays attached. On return, prepare the new camera
+    // from scratch if the player left before seeing the first draw.
+    drawing?.return();
+    drawing=undefined;
+    if(phase==="presenting" || phase==="input")phase="ready";
     clear();
     pending?.return();
   }
-  function prepare(requested:boolean) {
-    if(ready) {
-      if(message) {
-        // The first draw may block for seconds. Chromium can run another
-        // animation callback before delivering input queued during the draw.
-        if(requested && presenting) {
-          presenting=false;
-          return false;
-        }
-        if(requested && (contacts.size || dialog?.matches(":active") || performance.now()<clickDeadline))return false;
-        clear();
-      }
-      return true;
+  function render(renderer:ViewRenderer,scene:Scene,camera:Camera) {
+    if(phase==="view" && message) {
+      // The simulator has now posed the scene and camera. Keep that pose
+      // through the uploads without advancing physics on every batch.
+      drawing=drawFirstView(renderer,scene,camera);
+      message.textContent="Preparing materials";
+      return;
     }
-    if(failed)return false;
+    renderer.render(scene,camera);
+  }
+  function prepare(requested:boolean) {
+    if(phase==="ready")return true;
+    if(phase==="failed")return false;
     if(!requested) {
-      cancel();
+      if(message)cancel();
       return true;
     }
     try {
@@ -86,31 +93,53 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
         dialog?.showModal();
         return false;
       }
-      work??=build();
-      // A single model may need longer. Check after each completed piece,
-      // without introducing a frame of latency for every building or tile.
-      const deadline=performance.now()+12;
-      do {
-        const step=work.next();
-        if(step.done) {
-          work=undefined;
+      if(phase==="presenting") {
+        // A busy browser can run two overdue animation callbacks almost
+        // together before dispatching a touch queued during the first draw.
+        // Give that input one normal display interval after presentation.
+        releaseAfter=performance.now()+16;
+        phase="input";
+        return false;
+      }
+      if(phase==="input") {
+        if(contacts.size || dialog?.matches(":active") || performance.now()<Math.max(releaseAfter,clickDeadline))return false;
+        clear();
+        phase="ready";
+        return true;
+      }
+      if(drawing) {
+        if(drawing.next().done) {
+          drawing=undefined;
           message.textContent="Drawing the city";
-          ready=true;
-          presenting=true;
-          return true;
-        }
-        if(step.value) {
-          message.textContent="Loading "+step.value.toLowerCase();
-          return false;
-        }
-      } while(performance.now()<deadline);
-      return false;
+          phase="presenting";
+        } else if(message.textContent!=="Loading textures")message.textContent="Loading textures";
+        return false;
+      }
+      if(phase==="building") {
+        work??=build();
+        const deadline=performance.now()+12;
+        do {
+          const step=work.next();
+          if(step.done) {
+            work=undefined;
+            phase="view";
+            break;
+          }
+          if(step.value) {
+            message.textContent="Loading "+step.value.toLowerCase();
+            return false;
+          }
+        } while(performance.now()<deadline);
+        if(phase==="building")return false;
+      }
+      // Allow the first scene update to set the current view.
+      return true;
     } catch(error) {
-      failed=true;
+      phase="failed";
       cancel();
       canvas.dispatchEvent(new CustomEvent("engine:city-error",{bubbles:true,detail:error}));
       return false;
     }
   }
-  return {prepare,dispose:cancel};
+  return {prepare,render,dispose:cancel};
 }

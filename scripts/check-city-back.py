@@ -37,6 +37,8 @@ async def check(browser, args, mode):
     page = await browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
                                   is_mobile=True, reduced_motion="reduce")
     page.set_default_timeout(180000)
+    # Attach before loading so debugger setup cannot delay the held press.
+    cdp = await page.context.new_cdp_session(page) if args.hold else None
     started = asyncio.Event()
     await page.expose_function("drawing", started.set)
     errors = []
@@ -57,14 +59,13 @@ async def check(browser, args, mode):
       return b.contains(document.elementFromPoint(32,32));
     }""")
     await asyncio.wait_for(started.wait(), timeout=180)
-    if args.hold:
-        cdp = await page.context.new_cdp_session(page)
+    if cdp:
         await cdp.send("Input.dispatchTouchEvent", {
             "type": "touchStart", "touchPoints": [{"x": 32, "y": 32}]})
         await page.evaluate("""async()=>{
           for(let i=0;i<4;i++) await new Promise(requestAnimationFrame);
         }""")
-        assert await back.is_visible(), "Back disappeared while pressed"
+        assert await back.is_visible(), ("Back disappeared while pressed", await page.evaluate("probe"))
         await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     else:
         await page.touchscreen.tap(32, 32)

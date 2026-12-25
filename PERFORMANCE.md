@@ -657,3 +657,22 @@ The corrected real-time test at 400 × 320 captured the following input events i
 In a separate SwiftShader run with rasterization enabled on the 738, the old build dispatched the press and click outside Back. On the new build the initial draw task took 10,419 ms and the tap waited 26,518 ms to reach Back. All three events stayed inside the button. In the stepped cancellation checks, the single warm return callback took 114 ms in Drive, 73 ms in the Skyhawk and 39 ms in the 738.
 
 The extra handoff skips one animation callback on first entry. Warm return took one callback for all three simulators. Production JS was 2,895,658 B (+761), CSS 170,213 B (unchanged) and total individual gzip level 6 sizes were 1,109,480 B (+262).
+
+## Prepare Port Alder materials before the first draw · 2026-12-25
+
+The 738 entered Port Alder at 400 × 320 from a fresh Chromium process per sample. Three pairs alternated the order of the previous build and the staged uploads on an otherwise idle host. The comparison measured the upload change before the final 16 ms input guard. Browser emulation counted draw submissions without rasterization. `python scripts/bench-first-view.py --port PORT --compare PREVIOUS --runs 3` uses native frame intervals. The first view includes the last build callback and ends when controls are available.
+
+| Median | Previous | Staged |
+| --- | ---: | ---: |
+| Whole entry | 14,126 ms | 13,298 ms |
+| First view elapsed | 3,647 ms | 3,906 ms |
+| First view callback work | 1,984 ms | 2,220 ms |
+| Longest first view callback | 1,946 ms | 608 ms |
+| Time after first clear in the draw task | 2,137 ms | 360 ms |
+| Time from tap to pointer down delivery | 3,801 ms | 2,055 ms |
+
+The last two rows come from a second set of three alternating pairs with real-time input. The longest first view callback fell 68.8% and the median wait for a tap fell 45.9%. The first view used 236 ms more callback time. Whole entry varied across runs. These figures do not predict a hardware frame rate.
+
+One held press exposed a timing gap under load. Chromium ran callbacks 1 ms apart and delivered the press 134 ms later. Back had already closed. After adding a minimum display interval and testing the same sequence with a controlled clock, three consecutive held 738 presses returned to the hangar. The final fully rasterized 738 check took 26,307 ms to dispatch pointer down under concurrent load on SwiftShader. Back received the press, release and click. Across three city visits per simulator, each page retained one canvas and made two distinct model requests. The first and third city samples had 357.26 and 357.31 MB of backing storage in Drive, 352.01 and 352.05 MB in the Skyhawk and 348.03 and 348.03 MB in the 738. Heap use rose by 1.08–1.51 MB across these visits. Listener counts remained constant per simulator. These short runs cannot establish long-session stability. All eight street captures matched the preceding development build pixel for pixel. An earlier comparison with the build before the input handoff showed traffic and pedestrians one simulation update apart.
+
+The production build measured 2,897,737 B of JS (+2,079), 170,213 B of CSS (unchanged) and 1,110,185 B across individually gzipped JS and CSS files at level 6 (+705).

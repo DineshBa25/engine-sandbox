@@ -227,7 +227,7 @@ export function createScene(mount: HTMLDivElement) {
       rim.intensity=.38-.24*field.light.lamps.value;
       landing.intensity=field.light.lamps.value*640;
     }
-    renderer.render(scene, camera);
+    entry.render(renderer,scene,camera);
     if (view === "engine" && inspection.labels && labels) projectLabels(labels, camera, s.propAngle, inspection.cutaway);
   }
 
