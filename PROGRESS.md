@@ -218,6 +218,12 @@ Switching to the Skyhawk and back used to restore the vehicle but erase its cust
 
 The production build and 407 tests passed. Three new tests cover saved selections, explicit links, malformed data and blocked storage. In Chromium the fleet browser’s Cobalt Miata remained blue in the street and studio after a visit to the Skyhawk. A new stock link rendered the red factory finish. The ten software WebGL captures include both finishes and the eight baseline and short-screen sizes. Separate playback checked reversing, braking, map routes, cameras, simulator switching, a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 175 ft/min with manual shutdown. No HTTP errors were recorded.
 
+## Whole drivetrain readings
+
+Short vehicle displays keep complete readings visible. Drivers can swipe the strip or tap Next readings to see all eight values, then return to Speed and Gear. A shorter shifter and single camera row leave the car visible in the 400 × 320 studio.
+
+The production build and 407 tests passed. Chromium checked 162 layout states and captured 36 software WebGL views. Both gearboxes passed touch paging, swipe, wraparound and panel restoration at 320 × 480 and 400 × 320 in all three scenes. Separate playback covered reversing, braking, two routes, cameras, a Skyhawk climb to 36 ft at 75 kt, a guided jet landing at 175 ft/min and manual shutdown. The build server recorded no HTTP errors.
+
 ## Next
 
-Fit whole drivetrain readings into short screens and keep the studio shifter clear of the car. Guard active simulator sessions against unintended resets. Publication of the development branch still requires GitHub write access.
+Protect live sessions when the current tab is tapped or full screen is unavailable. Keep the car from rolling away during an interruption. Development branch publication needs GitHub write access.

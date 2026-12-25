@@ -17,6 +17,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 - [x] Preserve the selected vehicle paint when switching to flight and back.
+- Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.
 
 ## P1 · Touch controls
@@ -36,7 +37,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add progressive clutch travel to the manual cars and check simultaneous steering, throttle and gear selection.
 - Evaluate finer control placement, vibration intensity and thumb reach on compact screens.
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
-- Keep all drivetrain readings and the manual selector usable on short phones.
+- [x] Keep whole drivetrain readings and the manual selector usable on short phones. Verify touch paging, swiping and restoring the instrument strip.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 
 ## P2 · Product and performance

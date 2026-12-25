@@ -279,3 +279,9 @@ The first correction removed the inset violations but crowded the navigation. At
 The previous return link saved an empty finish on the Miata immediately after a flight page visit. Chromium now retained the Cobalt finish 1f467f in both Drive and the studio. The WebGL test detected the selected linear color in the returned city and studio and the factory color c32132 on a fresh stock link. Ten captures cover the two appearances. The finish is resolved at selection rather than on each render or delayed city checkout.
 
 JS totaled 2,861,974 B (+126). CSS stayed at 142,770 B. Individually compressed JS and CSS reached 1,090,990 B (+50 at gzip level 6).
+
+## Vehicle instruments · 2026-12-25
+
+Before paging, 24 of the 54 Miata studio layouts showed a fragment of a reading. Only 6 of 36 px of Torque were visible at 320 × 480 in automatic mode. The same sweep now has zero partial fields. Both cars and the Integra in Drive passed 162 checks across 27 viewport sizes and two transmissions. A first version crowded the Integra controls by 20 px at 400 × 320 and 420 × 320. The final camera row clears the shifter at those sizes.
+
+The button reads list dimensions only on activation. CSS handles resizing and scroll snapping. This build contains 2,862,603 B of JS (+629), 144,986 B of CSS (+2,216) and 1,091,519 B of individually compressed JS and CSS (+529 at gzip level 6).

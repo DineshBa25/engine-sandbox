@@ -7,7 +7,8 @@
 - Manual cars still have an anti-stall and shift assist. The clutch uses a smooth coupling curve. It does not model heat, wear, stalls or the different forces of real pedals. Check the upward thumb movement and feedback on hardware.
 - The browser remembers the latest model and finish together. Storage restrictions can prevent a cross-page return from restoring a custom finish. A fleet link with an explicit vehicle and no color requests stock paint.
 - Tapping the selected simulator can reload the page and reset progress. A browser denial of full screen can raise an unhandled error.
-- The vehicle studio can show only a fragment of a reading on short phones. The shifter can cover part of the car at 400 × 320.
+- Short vehicle displays show one, two or four readings at a time. Check the small labels at speed, real thumb swipes, large system text and longer suspension readings over uneven terrain.
+- Leaving a driving window clears the pedals and lets a running car roll. An idling automatic reached 1.14 m/s after a simulated blur. Keep the engine stopped when leaving a parked car unattended.
 - In the tightest landscape layouts, individual shift and indicator buttons can be 28 CSS pixels wide. Check thumb accuracy, cutouts and system gesture areas on real phones. The landscape sweep starts at 400 × 320.
 - The flight deck checks include 320 × 480 and tall tablets up to 960 × 1440. On the shortest phones the smallest gauge labels are 8 CSS pixels. Check daylight legibility, browser toolbar changes, large system text, safe areas and thumb clearance on real devices. The jet instrument strip scrolls horizontally for longer values.
 - Larger flight controls adapt to the available space. At 400 × 320 the yoke gains only two pixels of height and each pedal gains one. The jet thrust slider keeps its normal height below 480 pixels. Check grip and simultaneous finger clearance on hardware.

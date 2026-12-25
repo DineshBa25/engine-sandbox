@@ -11,7 +11,7 @@ import { cycleParking } from "../city/cycling/dispatch";
 import { destinations, type Point } from "../city/plan";
 import { weather } from "../city/weather/conditions";
 import { parkingAt } from "../city/architecture/trail";
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { CameraBar, Dial, Icon, PowerSlider, SceneHeading, Tool } from "./SimulatorUI";
 import { testDrives } from "./powertrain/testDrives";
 import type { DrivetrainTelemetry } from "../engine";
@@ -20,6 +20,23 @@ import { stoppedTelemetry } from "./powertrain/layout";
 import { usePowertrainScene } from "./powertrain/usePowertrainScene";
 import type { PowertrainSceneMode, VehicleReadout } from "./powertrain/usePowertrainScene";
 import { isTestDrive, vehicles, type VehicleModel } from "./powertrain/vehicles";
+
+function Readings({label,children}:{label:string;children:ReactNode}) {
+  const list=useRef<HTMLDListElement>(null);
+  function next() {
+    const row=list.current;
+    if(!row)return;
+    const end=row.scrollLeft+row.clientWidth>=row.scrollWidth-1;
+    row.scrollLeft=end ? 0 : row.scrollLeft+row.clientWidth;
+  }
+  return <div className="reading-window">
+    <dl id="vehicle-readings" ref={list} aria-label={label} tabIndex={0}>{children}</dl>
+    <button className="more-readings" type="button" onClick={next}
+      aria-controls="vehicle-readings" aria-label="Next readings" title="Next readings">
+      <Icon name="down"/>
+    </button>
+  </div>;
+}
 
 function SuspensionReadings({trail}:{trail:NonNullable<VehicleReadout["trail"]>}) {
   return <>
@@ -275,14 +292,14 @@ export default function PowertrainExplorer({ model, paint, driving, setDriving, 
                 max={testDrive ? testDrives[model].redline : model === "integra" ? 6500 : 6100} unit="RPM" />
               <div className="engine-switch">
                 <span className="engine-state" data-on={readout.running}>Engine {readout.status ?? "Off"}</span>
-                <button className="ignition" type="button" aria-pressed={readout.running}
+                <button className="ignition" type="button" aria-label={readout.running ? "Stop engine" : "Start engine"} aria-pressed={readout.running}
                   onClick={() => document.getElementById("engineStart")?.click()}>
-                  <Icon name="ignition"/>{readout.running ? "Stop engine" : "Start engine"}
+                  <Icon name="ignition"/><span>{readout.running ? "Stop" : "Start"}<span className="engine-word"> engine</span></span>
                 </button>
               </div>
               {!driving && <PowerSlider name="Throttle" value={Math.round(readout.throttleTarget ?? 0)} change={throttle}/>}
             </div>
-            <dl aria-label={trail ? "Live suspension travel":"Live drivetrain readings"} tabIndex={0}>
+            <Readings label={trail ? "Live suspension travel":"Live drivetrain readings"}>
               <div><dt>Speed</dt><dd>{speedMph} <small>MPH</small></dd></div>
               <div><dt>Gear</dt><dd>{gearLabel(readout)}{!readout.manual && readout.transmission === "D" && (variable ? " CVT" : readout.gear)}</dd></div>
               {trail ? <SuspensionReadings trail={trail}/> : <>
@@ -293,7 +310,7 @@ export default function PowertrainExplorer({ model, paint, driving, setDriving, 
               <div><dt>{readout.manual ? "Overall":"Coupling"}</dt><dd>{readout.manual ? (readout.reduction ?? 0).toFixed(2)+":1":speedRatio+"%"}</dd></div>
               <div><dt>{readout.manual ? "Clutch":"Lock-up"}</dt><dd>{lockup}%</dd></div>
               </>}
-            </dl>
+            </Readings>
             <Tool label="Hide telemetry data panel" icon="close" action={() => setTelemetryHudVisible(false)}/>
           </div>
         ) : (

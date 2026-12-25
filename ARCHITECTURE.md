@@ -153,3 +153,9 @@ Run `python scripts/check-insets.py --headers` for the navigation sweep and `pyt
 The app passes the resolved finish to the vehicle mesh, road snapshot and garage checkout. Late scenery initialization uses the finish belonging to the mounted car, even if another tab has changed the stored selection. The aircraft companion reads the same validated selection when a live road snapshot is unavailable.
 
 Use `python scripts/check-paint.py --capture .cache/paint-layout` to select Cobalt in the fleet browser, visit the Skyhawk, return to the car and compare the studio with a stock link. This verifies both browser storage and diffuse colors supplied to WebGL.
+
+## Vehicle instrument strip
+
+The studio and Drive render the same definition list. On compact displays the available width after the ignition, controls and panel toggles determines whether the strip shows one, two or four columns. Rows snap to whole readings. A keyboard-accessible Next readings button advances by the list width and wraps from the end. The full desktop strip needs no paging. The short studio stacks the gear selector and keeps the camera buttons in one row.
+
+Run `python scripts/check-readings.py --port 4173` for both transmissions in the Miata and Integra. The test checks partial fields, text overflow, toolbar and camera clearance, target hits, touch swipes, button paging and restoring the panel. Add `--capture .cache/readings-layout` to draw selected WebGL frames.

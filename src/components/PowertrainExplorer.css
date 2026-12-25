@@ -243,6 +243,9 @@
   .vehicle-overlay { bottom: 5px; }
   @media (max-width: 760px) {
     .drawers-hidden .instrument-strip { padding: 2px 70px 2px 10px; }
+    .drawers-hidden .powertrain-viewport .restore-data { bottom:5px; right:64px; }
+    .drawers-hidden .powertrain-viewport:has(.restore-data) .sim-camera-row { bottom:48px; margin-bottom:0; }
+    .drawers-hidden .powertrain-viewport.drive-mode:has(.restore-data) .vehicle-overlay { bottom:52px; margin-bottom:0; }
     .drawers-hidden .sim-tools .drawer-rail-toggle { left: auto; right: calc(7px + var(--safe-right)); transform: none; width: 48px; }
   }
 }
@@ -261,4 +264,56 @@
   .explore-mode .sim-actions { flex-wrap:nowrap; }
   .drive-mode .sim-heading { flex-flow:row nowrap; }
   .drive-mode .sim-actions { flex-wrap:nowrap; }
+}
+
+/* Narrow strips page by whole instruments. Keep the wide dashboard grid. */
+.reading-window { display:contents; }
+.reading-window .more-readings { display:none; width:34px; padding:0; border:0; color:var(--sim-dim); }
+.more-readings svg { transform:rotate(-90deg); }
+@media (max-height:580px) {
+  .explore-mode .reading-window { display:flex; flex:1; min-width:0; container:readings / inline-size; align-items:center; }
+}
+@media (any-pointer:coarse), (max-width:760px), (max-height:580px) {
+  .drive-mode .reading-window { display:flex; flex:1; min-width:0; container:readings / inline-size; align-items:center; }
+  @container (max-width:465px) {
+    .drive-mode .instrument-strip { gap:4px; }
+    .drive-mode .ignition .engine-word { display:none; }
+  }
+}
+@container readings (max-width:650px) {
+  .instrument-strip .reading-window dl {
+    --columns:4;
+    display:flex;
+    gap:0;
+    padding-inline:0;
+    scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+  }
+  .reading-window dl div { flex:0 0 calc(100% / var(--columns)); min-width:0; }
+  .reading-window dt { font-size:9px; letter-spacing:.02em; }
+  .reading-window dd { font-size:12px; }
+  .reading-window dd small { font-size:8px; }
+  .reading-window .travel-track { max-width:95%; }
+  .reading-window .more-readings { display:inline-flex; }
+}
+@container readings (max-width:289px) {
+  .instrument-strip .reading-window dl { --columns:2; }
+}
+@container readings (max-width:137px) {
+  .instrument-strip .reading-window dl { --columns:1; }
+}
+
+/* A short landscape studio leaves a vertical gap beside the car. */
+@media (min-width:400px) and (max-height:460px) {
+  @container stage (max-width:760px) {
+    .explore-mode .sim-cameras:has(button:nth-child(7)) { display:flex; }
+    .explore-mode:has(.sim-cameras button:nth-child(7)) .vehicle-overlay { bottom:48px; }
+    .studio-shifter .gear-buttons {
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:96px; padding:2px; gap:1px;
+    }
+    .studio-shifter .gear-buttons :is(button,output) { grid-column:span 2; width:100%; min-width:0; text-align:center; }
+    .studio-shifter .gear-buttons button { height:34px; }
+    .studio-shifter .gear-buttons :is(.swap-box,.clutch) { grid-column:span 3; width:100%; font-size:11px; }
+    .studio-shifter .gear-buttons:not(:has(.clutch)) .swap-box { grid-column:1/-1; }
+  }
 }
