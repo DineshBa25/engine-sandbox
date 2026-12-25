@@ -46,6 +46,75 @@ def check(browser, args):
     def second(held, name):
         flight["tap_while_holding"](page, cdp, [held], button(name))
 
+    if args.walk:
+        action = page.locator(".street-actions > button").first
+        wheel = page.locator(".road-wheel")
+        walk = page.locator(".walk-pad")
+
+        def transition(name, frames):
+            # A resize between the draw and paint clears WebGL. Observe the
+            # just-submitted frame, then the result after layout has settled.
+            drawn, visible = page.evaluate("""async v=>{
+                const canvas=document.querySelector('.converter-stage canvas');
+                const size=()=>[canvas.width,canvas.height];
+                const rendering=advanceGraphics(v);
+                const drawn=size();
+                await rendering;
+                // Allow the resize observer to run after the header toggles.
+                await settle();
+                return [drawn,size()];
+            }""", [frames, 60, bool(args.capture)])
+            assert drawn == visible, (name, w, h, drawn, visible)
+            if args.capture:
+                page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")
+            advance(1)
+            assert page.locator(".converter-stage canvas").evaluate(
+                "e=>e.width===e.clientWidth && e.height===e.clientHeight"), (name, w, h)
+
+        for i, (w, h) in enumerate(flight["SIZES"]):
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            if i == 0:
+                hold(".road-pedal.throttle", .5, .25)
+                moving = advance(36)
+                assert moving[2] > .65 and action.is_disabled(), moving
+                touch("End")
+            pedal = hold(".road-pedal.brake", .5, .06)
+            stopped = advance(35 if i == 0 else 12)
+            assert stopped == [0, 100, 0] and action.is_enabled(), stopped
+            flight["tap_while_holding"](page, cdp, [pedal], action)
+            transition("walk", 12)
+            parked = page.evaluate("()=>[car.throttleTarget, car.brake, car.vehicleSpeed]")
+            on_foot = not wheel.count() and walk.is_visible()
+            print(w, h, "Walk with brake at", stopped[1], "entered", on_foot, "car", parked, flush=True)
+            if args.baseline:
+                assert not on_foot
+                touch("End")
+                break
+            assert on_foot and "Back to car" in action.text_content()
+            assert parked == [0, 100, 0]
+            # Return with the first contact still on the glass. On alternate
+            # runs, walk forward and return before lifting the walking finger.
+            held = pedal
+            if i%2:
+                touch("End")
+                held = hold(".walk-pad button:first-child", .5, .5)
+                assert advance(8) == [0, 100, 0]
+            flight["tap_while_holding"](page, cdp, [held], action)
+            transition("return", 5)
+            assert wheel.is_visible() and not walk.count()
+            touch("Move", dict(held, y=held["y"]+12))
+            assert advance(8)[:2] == [0, 0]
+            assert page.locator(".road-pedal.brake").get_attribute("aria-valuenow") == "0"
+            touch("End")
+            if i == 0:
+                button("Select Neutral").tap()
+                advance()
+                assert page.evaluate("car.transmission==='N'")
+        assert not errors, errors[:4]
+        page.close()
+        return
+
     gas = ".road-pedal.throttle"
     for i, (w, h) in enumerate(flight["SIZES"]):
         page.set_viewport_size({"width": w, "height": h})
@@ -101,6 +170,7 @@ def check(browser, args):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--walk", action="store_true", help="Check leaving and returning to the car")
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)

@@ -252,7 +252,10 @@ export function usePowertrainScene({
       else frameRef.current?.(view);
     };
     let seated=false;
-    const resizeObserver = new ResizeObserver(resize);
+    // Changing the drawing buffer erases the last frame. A layout change
+    // such as entering Walk can arrive after rendering, just before paint.
+    let resizePending = false;
+    const resizeObserver = new ResizeObserver(() => { resizePending = true; });
     resizeObserver.observe(mount);
     resize();
 
@@ -464,6 +467,10 @@ export function usePowertrainScene({
       }
       const state = telemetryRef.current;
       const dt = Math.min(elapsed,.1)*state.timeScale;
+      if (resizePending) {
+        resizePending = false;
+        resize();
+      }
       syncSceneMode();
       // A brake hold still needs the live drivetrain, contact checks and city.
       // Limit only the two camera passes, and only once the car has stopped.

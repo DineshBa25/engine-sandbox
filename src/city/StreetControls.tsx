@@ -14,6 +14,7 @@ import { latchLabels } from "../components/powertrain/integra/latches";
 import { TransitControls } from "./rail/TransitControls";
 import { BusControls } from "./bus/BusControls";
 import { WalkPad } from "./WalkPad";
+import { TouchButton } from "../controls/TouchButton";
 import {Buildings,IndoorControls} from "./inside/BuildingControls";
 import {shortcut as buildingKey} from "./inside/visit";
 import { parkingGuide,shortcutFloor } from "./parking/access";
@@ -245,13 +246,13 @@ export function StreetControls({street,speed,model}:{street:StreetSession;speed:
   return <>
     <AlbumViewer album={street.album}/>
     <div className={street.seat?.race ? "street-actions racing":"street-actions"}>
-      <button type="button" disabled={moving && !pose} onClick={()=>street.toggle=true}>
+      <TouchButton disabled={moving && !pose} onClick={()=>street.toggle=true}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {pose ? <path d="M2 18v-7l3-6h14l3 6v7h-3v-2H5v2zM2 11h20M5 13h3m8 0h3"/> :
             <><circle cx="14" cy="4" r="2"/><path d="m4 12 2-3 6-2 4 5h4M12 7l-2 7 5 3 1 5M10 14l-2 5-4 3"/></>}
         </svg>
         {pose ? "Back to car" : moving ? "Stop to walk":"Walk"}<kbd>F</kbd>
-      </button>
+      </TouchButton>
       {pose && <Buildings street={street}/>}
       {street.garageDoor && <button type="button" className="house-action" aria-keyshortcuts="G"
         disabled={street.garageDoor.blocked} onClick={()=>street.garageDoor?.use()}>

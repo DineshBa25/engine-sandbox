@@ -842,3 +842,9 @@ The production build measured 2,901,967 B of JS (+386), 172,343 B of CSS (+208) 
 At 400 × 320, the 27 px input ignored an upper drag on both aircraft. Increasing the outer height alone to 44 px still left power at 0%. After extending the inner track, a drag from 25% to 80% of the width changed the two power settings from 22% to 84% while each 51 px card retained its original height. The endpoints of the thumb travel are inset from the outer edges of the input. The other contacts stayed engaged. All eight sizes per aircraft kept the center of the horizon clear in Nose view.
 
 The production build measured 2,901,967 B of JS (unchanged), 172,663 B of CSS (+320) and 1,112,467 B across individually gzipped JS and CSS files at level 6 (+69).
+
+## Walk away from a braked car without losing the street · 2026-12-25
+
+At 400 × 320 the original Walk action did not respond when a separate touch was holding the brake at 100%. The first change allowed the switch, but displaying the header reduced the stage height from 320 to 276 CSS pixels. Resizing after a draw erased the rendered street. After deferring buffer changes to the next draw, the previous frame survived layout. With normal Chromium animation scheduling the observer found one cleared frame in each direction over 14 callbacks per transition. The revised build had zero over 15 callbacks going out and 14 going back. This measures WebGL draw and resize order. Separate rendered captures verified the street at eight viewport sizes.
+
+The production build measured 2,901,960 B of JS (−7), 172,663 B of CSS (unchanged) and 1,112,482 B across individually gzipped JS and CSS files at level 6 (+15).

@@ -607,3 +607,9 @@ The jet test holds one engine below each threshold in turn. `check-aircraft-star
 The direct range input retains native slider behavior. Its larger compact layout extends the transparent border upward into the readout. Chromium tests its inner range track separately, so that track spans the new height as well. Padding keeps the visible thumb aligned with the previous bar. Fine lever control keeps the existing relative drag handler.
 
 `check-power-reach.py` measures the input and its parent, drags near the top of the input and regrips near its lower edge. It alternates contact order, checks the other controls through a fourth touch on Camera views and Nose, and allows time for the Skyhawk aileron to center after release.
+
+## Walk away from a braked car without losing the street
+
+`StreetControls` uses `TouchButton` for both Walk and Back to car. The normal speed check, clear exit position and parking logic still run in the scene. The vehicle resize observer records a pending change. The next render reads the current mount size and updates resolution and camera projection before drawing. This keeps the previous image visible when a layout change would otherwise erase the drawing buffer between frames.
+
+`check-road-menus.py --walk` alternates returning with the original brake finger and returning while walking forward. It checks that buffer dimensions survive presentation and match the layout on the next draw. `check-walk-frames.py` observes normal browser animation callbacks, drawing buffer writes and WebGL draws across both transitions.

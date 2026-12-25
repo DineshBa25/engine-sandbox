@@ -668,6 +668,12 @@ Larger flight controls now gives the Skyhawk throttle and 738 thrust controls a 
 
 The production build and 486 tests passed. Chromium captured 16 views and tested direct and relative levers. Playback covered reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Walk away from a braked car without losing the street
+
+Walk and Back to car accept a second touch without lifting the brake or walking finger. The car stays braked on foot. The scene applies the new canvas size when it can draw a replacement frame.
+
+The production build and 486 tests passed. Chromium captured 16 transition frames and checked normal browser scheduling, the speed restriction, brake pressure and fresh input on return. Playback covered reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether a driver can stop, switch to Walk and return to the car while still holding the brake. Verify the old contact clears on return.
+Compare geometry memory and the rendered street when repeated parts of the city use identical static triangle lists. Keep dynamic room visibility independent.

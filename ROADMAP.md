@@ -41,6 +41,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - [x] Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.
 - [x] Keep arrow key changes on focused flight sliders. Protect jet guidance when adjusting volume and leave Space available for active flights.
+- [x] Accept Walk with the brake held. Keep the street visible when the header appears or disappears, clear old contacts and block exit at driving speed.
 - [x] Open the map and driving controls while holding a pedal. Retain steering through Vehicle tools and Road view. Clear old rudder and throttle input when the Skyhawk map opens.
 - [x] Pause the current flight or apply the brakes when opening the aircraft selector. Close it without losing a manual pause or restarting a pedal.
 - [x] Keep both aircraft at their last position during browser interruptions. Preserve intentional pauses and reset elapsed time on return.
