@@ -66,7 +66,7 @@ function App(){
     if(sim.editing || clean) sim.release();
   },[sim,controls.editing,guide,clean]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
-  const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Cabin","Flyby"];
+  const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const manual=!hangar && !s.auto && !s.failed && !sim.paused && !clean && !guide;
   useEffect(()=>{
     if(!manual) {
@@ -90,7 +90,7 @@ function App(){
             </div>}
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
-        symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;
+        symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Nose:"camera",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;
   const nav=<SimulatorNav active="jet" returnToView={!hangar && controls.expanded ? ()=>controls.expand(false) : undefined} city={!hangar} {...controls.navigation(manual)}>
       <Tool label="Guide" icon="help" action={()=>showGuide(true)}/>
       <input className="jet-volume" type="range" aria-label="Volume" value={volume}

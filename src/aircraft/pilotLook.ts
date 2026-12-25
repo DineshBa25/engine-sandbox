@@ -14,6 +14,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
   let yaw = 0;
   let pitch = 0;
   let enabled = false;
+  let nose: EyePoint["position"] | undefined;
   let preset: Glance | undefined;
 
   function zoom(fov: number) {
@@ -25,6 +26,14 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
 
   function glance(next: Glance) {
     if (!enabled) return;
+    if (nose) {
+      // A slight depression keeps the level horizon above mid-screen.
+      yaw = bearings[next];
+      pitch = -0.10;
+      zoom(camera.aspect < 1 ? 76 : 66);
+      preset = next;
+      return;
+    }
     if(eye){
       const [az,el,fov]=eye.angles(next);
       yaw=az;
@@ -64,15 +73,17 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
   return {
     glance,
     resize() { if (preset) glance(preset); },
-    enable(active: boolean) {
+    enable(active: boolean, noseMount?: EyePoint["position"]) {
       enabled = active;
+      nose = noseMount;
       gestures.clear();
       reset();
     },
     update(aircraft: T.Matrix4) {
       // Pan in the pilot's frame, not around the world's vertical axis.
       const lean = (1 - Math.cos(yaw)) / 2;
-      if(eye) camera.position.set(...eye.position);
+      if(nose) camera.position.set(...nose);
+      else if(eye) camera.position.set(...eye.position);
       else camera.position.set(-0.035 + 0.235 * lean ** 4, 1.78 + lean * 0.055, 0.195 - lean * 0.18);
       camera.position.applyMatrix4(aircraft);
       local.setFromEuler(rotation.set(pitch, Math.PI / 2 + yaw, 0));

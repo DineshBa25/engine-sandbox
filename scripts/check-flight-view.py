@@ -83,7 +83,11 @@ def check(browser, args, jet):
         assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
 
     tap("Fly manually" if jet else "Runway")
-    if not jet:
+    if args.nose:
+        tap("Camera views")
+        tap("Nose")
+        assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
+    elif not jet:
         if not args.baseline:
             tap("Camera views")
         tap("Cockpit")
@@ -121,6 +125,7 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--nose", action="store_true", help="Use the unobstructed forward camera")
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--mode", choices=["jet","aircraft"])
     args=cli.parse_args()

@@ -475,3 +475,9 @@ Built JS was 2,882,090 B (+8,958), CSS 159,213 B (+9,077) and individual gzip le
 At 400 × 320, the driving scene grew from 400 × 225 to 400 × 320. The unobstructed portion increased from 29.8% to 67.7% with the automatic transmission and from 28.1% to 65.8% with the manual. At 320 × 480 the equivalent figures were 42.9% to 68% and 43.9% to 68.7%. Touch Chromium sampled the available display every four CSS pixels. Across 37 size and inset combinations per transmission, the minimum clear area was 65%. With manual shifting and directions to Glasshouse, 58.6% of the 400 × 320 display remained clear and no control reached the central road.
 
 Built JS was 2,883,449 B (+1,359), CSS 162,764 B (+3,551) and individual gzip level 6 totals 1,103,588 B (+1,082). The larger scene still needs testing on mobile GPUs.
+
+## Offer an unobstructed forward camera · 2026-12-25
+
+Both aircraft retain a single camera and render pass when switching to Nose. The 260 touch layout checks retained a clear central view. At 400 × 320 with larger controls and swapped hands the jet retained 72.1% and the Skyhawk 69.4% of the available screen. This time the forward view also clears the cockpit, window frames and propeller. The 16 captured frames used Chromium software graphics.
+
+Built JS was 2,883,815 B (+366), CSS 162,764 B (unchanged) and individual gzip level 6 totals 1,103,727 B (+139).

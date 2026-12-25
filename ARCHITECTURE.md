@@ -339,3 +339,9 @@ The jet marks the view for redraw on camera setup, orbit changes, cockpit gestur
 Road view uses the existing scene, driving pad, transmission and live telemetry. `RoadHud` exposes the camera, engine switch and instrument strip. The city map and driving controls keep their original actions. The layout reserves the second row for short route directions and available street actions. `sim.road-panel.v1` records the choice of Road view or expanded Vehicle tools. The input pad stays mounted during a change, preserving active fingers and their release events. Opening settings or the map still applies the brakes.
 
 `python scripts/check-road-view.py --port 4173` checks control bounds and overlap in the automatic and manual layouts. It tests a held pedal during panel changes, opens both cameras and verifies directions to Glasshouse. Add `--capture .cache/road-view-photos` for rendered frames.
+
+## Offer an unobstructed forward camera
+
+Both aircraft expose Nose in the active flight camera menu and Full panel. `pilotLook` accepts a position just ahead of the spinner or radome. It transforms the local camera by the same world matrix as the aircraft and applies a ground-clearance limit. With the aircraft level the camera looks down by 0.1 radians. Drag, pinch, wheel and reset share the cockpit gesture implementation. Resizing recomputes the default 66° landscape or 76° portrait field of view until the pilot makes a manual adjustment.
+
+`tests/noseView.test.ts` checks camera placement and direction on a translated, banking and pitching airframe. It also switches back to the cabin eye point after a gesture. Use `python scripts/check-flight-view.py --port 4173 --nose --capture .cache/nose-views` to render the two forward views with the flight controls active.

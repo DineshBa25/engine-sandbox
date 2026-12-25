@@ -65,6 +65,10 @@ def check(browser, port, capture):
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
             sheet("Camera views",f"{mode}-cameras-{w}x{h}")
+            tap("Nose")
+            assert button("Camera views").get_attribute("aria-expanded")=="false"
+            sheet("Camera views",f"{mode}-nose-{w}x{h}")
+            assert button("Nose").get_attribute("aria-pressed")=="true"
             tap("Cockpit")
             sheet("Camera views",f"{mode}-look-{w}x{h}")
             tap("Forward" if not jet else "forward")
@@ -88,6 +92,17 @@ def check(browser, port, capture):
         assert page.get_by_role("button",name="Flight view",exact=True).is_visible()
         assert page.locator(".sim-console").is_visible()
         assert page.evaluate("localStorage.getItem('sim.flight-panel.v1')")== "full"
+        for w,h in [(320,480),(400,320),(568,320),(716,375),(768,1024),(1366,768)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            tap("Nose")
+            assert button("Nose").get_attribute("aria-pressed")=="true"
+            assert page.locator(".sim-cameras").evaluate("""e=>[...e.querySelectorAll('button')].every(b=>{
+              const r=b.getBoundingClientRect();
+              return r.left>=0 && r.right<=innerWidth && b.scrollWidth<=b.clientWidth+1 &&
+                b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+            })"""),(mode,w,h)
+            tap("Cockpit")
         tap("Flight view")
         assert page.locator(".flight-hud").is_visible()
         tap("Flight menu")

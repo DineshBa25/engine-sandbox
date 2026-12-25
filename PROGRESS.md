@@ -404,6 +404,12 @@ Driving now defaults to a clear road view with the camera, engine switch, speed 
 
 The production build, 445 tests, 74 layout checks, eight rendered views and directions at eight sizes passed. Touch Chromium playback covered starting, driving, braking, reversing, routes, settings, cameras, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Offer an unobstructed forward camera
+
+Both aircraft now have a Nose camera that keeps the runway in view without the propeller, dashboard or window pillars. It uses the existing camera gestures and follows the airframe through turns. The production build, 447 tests, 260 layout checks, both camera selectors and 16 rendered two-finger views passed.
+
+Touch Chromium playback covered starting, driving, reversing, braking, route guidance, settings, switching cameras, a Skyhawk climb to 37 ft at 75 kt, an aircraft switch, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Verify a forward camera on both aircraft with an unobstructed view of the approach and full control over zoom and look direction. Publication of the development branch still requires GitHub write access.
+Keep the runway clear during flap and trim changes in the compact view. Publication of the development branch still requires GitHub write access.

@@ -13,7 +13,7 @@ import { tailNumber } from "./fuselage";
 import type { Flight, View } from "./flight";
 
 const cameras: Record<View, string> = {
-  exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit",
+  exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit", nose: "Nose",
 };
 
 function flightWarning(s: Flight) {
@@ -72,10 +72,10 @@ export default function AircraftPage() {
     controller.rearm();
   },[generation,tilt,controller,mapOpen,frozen]);
   const outside = view !== "engine" && view !== "cockpit";
-  const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
+  const items: View[] = runway ? ["chase","exterior","side","cockpit","nose"] : ["exterior","side","engine","cockpit"];
   const hud=runway && controls.hud;
   const camerasBar=<CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
-            symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>;
+            symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit", nose:"camera"}}/>;
   const nav=<SimulatorNav active="aircraft" returnToView={runway && controls.expanded ? ()=>controls.expand(false) : undefined} city={runway} {...controls.navigation(runway)}>
         {runway ? hud ? null : <button type="button" className="pause-flight" onClick={togglePause} aria-keyshortcuts="Space"
           title={frozen ? "Resume flight (Space)" : "Pause flight (Space)"} aria-label={frozen ? "Resume" : "Pause"}>

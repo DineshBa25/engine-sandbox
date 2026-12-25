@@ -131,7 +131,8 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     state.current = taxi ? { ...state.current, runway, ...released }
       : assist ? depart() : { ...newFlight(), runway };
     setData({ ...state.current });
-    camera(runway ? view === "cockpit" ? "cockpit" : "chase" : "exterior");
+    const forward = view === "cockpit" || view === "nose";
+    camera(runway ? forward ? view : "chase" : "exterior");
   };
   const placeFlight = (spawn:Flight) => {
     setFrozen(false);

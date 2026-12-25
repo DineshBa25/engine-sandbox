@@ -1,4 +1,4 @@
-export type View = "exterior" | "side" | "engine" | "chase" | "cockpit";
+export type View = "exterior" | "side" | "engine" | "chase" | "cockpit" | "nose";
 export type Control = "left" | "right" | "up" | "down" | "more" | "less" | "yawLeft" | "yawRight" | "fine" | "brakes";
 export const knots = 1.94384;
 export const feet = 3.28084;

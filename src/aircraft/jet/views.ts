@@ -1,12 +1,12 @@
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {pilotLook,type Glance} from "../pilotLook";
-import {fanX,fanY,fanZ,windowX,type V} from "./shape";
+import {fanX,fanY,fanZ,nose,windowX,type V} from "./shape";
 import type {Jet} from "./flight";
 import type {Listener,Perspective} from "./sound";
 import {clamp} from "./engines";
 
-export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby";
+export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby"|"Nose";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
 
@@ -62,7 +62,8 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     view=v;seat=chair;mounted=attach;
     hangar=s.start==="hangar";last=s.heading;range=1;
     const pilot=v==="Pilot",passenger=v==="Cabin",cut=v==="Engine";
-    orbit.enabled=!pilot && !passenger && v!=="Flyby";
+    const front=v==="Nose";
+    orbit.enabled=!pilot && !passenger && !front && v!=="Flyby";
     camera.near=pilot || passenger || cut ? .018:hangar ? .057:.21;
     sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
@@ -70,7 +71,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       if(chair==="Aisle")position.splice(0,3,-8,4.247,0);
       else position.splice(0,3,windowX(parseInt(chair)-1),4.122,chair.endsWith("A") ? 1.638:-1.638);
     }
-    look.enable(pilot || passenger);
+    look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined);
     if(orbit.enabled){
       orbit.minDistance=cut ? .315:1;
       orbit.maxDistance=cut ? 14:hangar ? 42:350;
@@ -108,6 +109,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     }else{
       plane.updateWorldMatrix(true,false);
       look.update(plane.matrixWorld);
+      if(view==="Nose")camera.position.y=Math.max(camera.position.y,.3-s.height);
     }
     camera.getWorldDirection(direction);
     eye.x=s.x+camera.position.x;

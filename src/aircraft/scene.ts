@@ -90,11 +90,11 @@ export function createScene(mount: HTMLDivElement) {
   const resetCamera = (next: View, state: Flight, mounted = false) => {
     view = next;
     framing.reset();
-    orbit.enabled = view !== "cockpit";
+    orbit.enabled = view !== "cockpit" && view !== "nose";
     camera.fov = view === "cockpit" ? 72 : view === "chase" ? 54 : 32;
     camera.near = view === "cockpit" ? 0.025 : state.runway ? 0.22 : 0.055;
     camera.updateProjectionMatrix();
-    look.enable(!orbit.enabled);
+    look.enable(!orbit.enabled, view === "nose" ? [-2.31, 1.23, 0] : undefined);
     if (!orbit.enabled) return;
     lastHeading = state.heading;
     const fit = (width: number, height: number) =>
@@ -206,9 +206,10 @@ export function createScene(mount: HTMLDivElement) {
       rim.intensity=1.07;
       scene.environmentIntensity=.52;
     }
-    if (view === "cockpit") {
+    if (!orbit.enabled) {
       craft.plane.updateWorldMatrix(true, false);
       look.update(craft.plane.matrixWorld);
+      if (view === "nose") camera.position.y = Math.max(camera.position.y, 0.3 - s.height);
     } else if (s.runway) {
       const yaw = lastHeading - s.heading;
       camera.position.applyAxisAngle(up, yaw);
