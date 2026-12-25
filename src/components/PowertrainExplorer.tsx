@@ -2,7 +2,7 @@ import "./PowertrainExplorer.css";
 import { isPanelView, panelViews } from "./powertrain/integra/inspection";
 import { CityMap } from "../city/CityMap";
 import { StreetControls } from "../city/StreetControls";
-import { DriveActions } from "./DriveActions";
+import { DriveActions, RoadHud } from "./DriveActions";
 import { Shifter } from "./Shifter";
 import { gearLabel, sticks } from "./powertrain/manual";
 import type { StreetSession } from "../city/walk";
@@ -55,8 +55,10 @@ function SuspensionReadings({trail}:{trail:NonNullable<VehicleReadout["trail"]>}
   </>;
 }
 
-export default function PowertrainExplorer({ street, model, paint, driving, setDriving, choose, resetView, controlsHidden }: {
+export default function PowertrainExplorer({ street, model, paint, driving, setDriving, choose, resetView, controlsHidden, roadTools, expand }: {
   controlsHidden:boolean;
+  roadTools:boolean;
+  expand:()=>void;
   resetView: MutableRefObject<(() => void) | null>;
   choose: (model:VehicleModel,paint?:string) => void;
   street: StreetSession;
@@ -168,6 +170,16 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   const speedMph = Math.round(readout.vehicleSpeed * 2.23694);
 
   const exposed = !bodyVisible || cutawayEnabled;
+  const roadView = driving && !street.pose && !roadTools && !controlsHidden;
+  useEffect(()=>{
+    if(!driving || roadTools) return;
+    autoCutaway.current=false;
+    setLabelsVisible(false);
+    setBodyVisible(true);
+    setCutawayEnabled(false);
+    setPowertrainHudVisible(true);
+    setTelemetryHudVisible(true);
+  },[driving,roadTools]);
   const trail=driving && exposed ? readout.trail:undefined;
   const selectCamera = (view: Viewpoint) => {
     if (isPanelView(view)) {
@@ -224,7 +236,9 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
         <div className="converter-stage-labels" ref={labelsLayerRef} aria-hidden="true" />
         {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
         {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model} />}
-        {!street.pose && (powertrainHudVisible ? (
+        {roadView && <RoadHud state={readout} speed={speedMph} driver={driverView}
+          expand={expand} camera={()=>setDriverView(!driverView)}/>}
+        {!street.pose && !roadView && (powertrainHudVisible ? (
           <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}
             spec={driving ? undefined : vehicle.edition.split(" / ").join(" · ")}>
               {driving && !exposed && (

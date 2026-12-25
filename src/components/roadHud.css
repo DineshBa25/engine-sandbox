@@ -1,0 +1,78 @@
+/* Keep the original drive pad mounted across panel changes. It owns the
+   driver's active fingers and the live analog state. */
+#root .app:has(.road-hud) > .sim-header,
+#root .powertrain-viewport:has(.road-hud) > :is(.instrument-strip,.restore-data),
+#root .vehicle-scene:has(.road-hud) .drive-guide { display:none; }
+.vehicle-scene:has(.road-hud) {
+  --road-edge:clamp(9px,2vmin,22px);
+  --road-hit:clamp(36px,9vmin,44px);
+  --road-tint:rgba(7,18,28,.77);
+  --road-line:1px solid #d3edff4f;
+}
+.road-hud {
+  position:absolute; inset:var(--road-edge) var(--road-edge) auto;
+  z-index:4; pointer-events:none; display:flex; align-items:center; gap:6px;
+}
+.road-hud button, .road-tape, #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle {
+  border:var(--road-line); background:var(--road-tint); color:white; border-radius:12px;
+  text-shadow:0 1px 3px #050f20; box-shadow:0 2px 9px #04112123;
+  height:var(--road-hit); padding:0;
+}
+.road-hud button, #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle {
+  pointer-events:auto; display:grid; place-items:center; width:var(--road-hit);
+  min-width:var(--road-hit); min-height:var(--road-hit);
+}
+.road-hud button svg { width:20px; height:20px; }
+.road-hud button:first-child { margin-right:calc(var(--road-hit) + 6px); }
+.road-hud .road-ignition { color:#ffc2a2; }
+.road-hud .road-ignition[aria-pressed=true] { color:#93f2be; border-color:#77f0b099; }
+.road-tape {
+  margin-inline:auto; display:flex; align-items:center; justify-content:center;
+  white-space:nowrap; font:650 clamp(13px,2.6vmin,17px) var(--mono);
+}
+.road-tape span { padding-inline:clamp(8px,2vmin,16px); }
+.road-tape span+span { color:#ace5ff; border-left:1px solid #fff4; }
+.road-tape span:last-child { color:#fff; }
+.road-tape small { font:650 9px var(--sim-font); }
+#root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) {
+  top:var(--road-edge); left:calc(var(--road-edge) + var(--road-hit) + 6px);
+}
+#root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle :is(span,em),
+#root .vehicle-scene:has(.road-hud) .street-actions > button:first-child:disabled,
+#root .vehicle-scene:has(.road-hud) .street-actions .live-radio[aria-pressed=false] { display:none; }
+#root .vehicle-scene:has(.road-hud) .street-actions {
+  top:calc(var(--road-edge) + var(--road-hit) + 6px);
+  right:var(--road-edge); display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px;
+  max-width:calc(100% - 2 * var(--road-edge));
+}
+#root .vehicle-scene:has(.road-hud) .street-actions > button:first-child {
+  height:var(--road-hit); background:var(--road-tint); border:var(--road-line); border-radius:12px;
+}
+.vehicle-scene:has(.road-hud) .street-actions .live-radio[aria-pressed=true] {
+  width:var(--road-hit); height:var(--road-hit); font-size:0; gap:0; padding:0;
+}
+.vehicle-scene:has(.road-hud) .live-radio kbd { display:none; }
+/* Leave the row of buttons free even when a long route name is active. */
+.vehicle-scene:has(.road-hud) .route-cue {
+  position:absolute; top:100%; left:calc(-6px - var(--road-hit));
+  width:min(255px, calc(100cqw - 2 * var(--road-edge) - 124px)); gap:4px;
+  height:var(--road-hit); border-radius:10px; background:var(--road-tint);
+}
+.vehicle-scene:has(.road-hud) .route-cue div {
+  min-width:0; flex:1; gap:0; padding:0;
+}
+.vehicle-scene:has(.road-hud) .route-cue :is(span,strong) {
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.vehicle-scene:has(.road-hud) .route-cue strong { font-size:12px; }
+.vehicle-scene:has(.road-hud) .route-street { display:none; }
+.vehicle-scene:has(.road-hud) .route-cue button {
+  width:var(--road-hit); height:var(--road-hit); padding:0;
+}
+#root .vehicle-scene:has(.road-hud) .vehicle-overlay { margin:0; bottom:var(--road-edge); }
+#root .vehicle-scene:has(.road-hud) .drive-pad :is(.road-wheel:not(.road-stick),.road-pedal) {
+  background-color:var(--road-tint); border:var(--road-line); border-radius:14px;
+}
+@container (max-width:459px) {
+  .road-tape span:last-child { display:none; }
+}

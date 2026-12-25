@@ -15,11 +15,12 @@ type HeaderProps = {
   clean?: boolean;
   restoreLabel?: string;
   onClean?: (clean: boolean) => void;
-  returnToFlight?: ()=>void;
+  returnToView?: ()=>void;
 };
 
-export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToFlight}: HeaderProps) {
+export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToView}: HeaderProps) {
   const picker = useRef<HTMLDialogElement>(null);
+  const viewName=active==="vehicle" ? "Road view" : "Flight view";
   const flying = active==="aircraft" || active==="jet";
   const car = <><Icon name="vehicle"/><span>Vehicle</span></>;
   const [full, setFull] = useState(!!document.fullscreenElement);
@@ -45,8 +46,8 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
   const fullscreenLabel = full ? "Exit full screen" : "Full screen";
   return <>
     <header className="sim-header">
-      {returnToFlight ? <button className="sim-return" aria-label="Flight view" title="Flight view"
-        onClick={returnToFlight}><Icon name="fly"/><span>Flight view</span></button> : <div className="sim-brand">
+      {returnToView ? <button className="sim-return" aria-label={viewName} title={viewName}
+        onClick={returnToView}><Icon name={active==="vehicle" ? "drive" : "fly"}/><span>{viewName}</span></button> : <div className="sim-brand">
         <svg viewBox="0 0 31 20" width="31" height="20" fill="currentColor" aria-hidden="true">
           <path d="M0 19 8 1h6L6 19zm9 0 8-18h6l-8 18zm9 0 8-18h5l-8 18z" />
         </svg>

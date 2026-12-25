@@ -91,7 +91,7 @@ function App(){
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
         symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;
-  const nav=<SimulatorNav active="jet" returnToFlight={!hangar && controls.expanded ? ()=>controls.expand(false) : undefined} city={!hangar} {...controls.navigation(manual)}>
+  const nav=<SimulatorNav active="jet" returnToView={!hangar && controls.expanded ? ()=>controls.expand(false) : undefined} city={!hangar} {...controls.navigation(manual)}>
       <Tool label="Guide" icon="help" action={()=>showGuide(true)}/>
       <input className="jet-volume" type="range" aria-label="Volume" value={volume}
         style={{backgroundSize:volume+"% 100%"}}

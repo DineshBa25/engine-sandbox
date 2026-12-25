@@ -1,7 +1,9 @@
 import {useSyncExternalStore} from "react";
+import { Icon } from "./SimulatorUI";
+import { gearLabel, sticks } from "./powertrain/manual";
+import "./roadHud.css";
 import { RoadControls } from "../controls/RoadPad";
 import { Shifter } from "./Shifter";
-import { sticks } from "./powertrain/manual";
 import type { VehicleModel } from "./powertrain/vehicles";
 import type { StreetSession } from "../city/walk";
 import type { DrivetrainTelemetry } from "../engine";
@@ -11,6 +13,27 @@ const signals = [
   ["hazards","Hazard lights","X","M12 3 2 21h20ZM12 9v5m0 3v.2"],
   ["right","Right signal","V","M3 9h11V5l8 7-8 7v-4H3Z"]
 ] as const;
+
+export function RoadHud({state,speed,driver,expand,camera}:{
+  state:DrivetrainTelemetry; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
+}) {
+  const ignition=state.running ? "Stop engine" : "Start engine";
+  return <div className="road-hud">
+    <button type="button" aria-label="Vehicle tools" title="Vehicle tools" onClick={expand}><Icon name="menu"/></button>
+    <div className="road-tape">
+      <span>{speed} <small>MPH</small></span>
+      <span aria-label="Gear">{gearLabel(state)}</span>
+      <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
+    </div>
+    <button type="button" onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
+      <Icon name="camera"/>
+    </button>
+    <button type="button" className="road-ignition" aria-label={ignition} title={ignition}
+      aria-pressed={state.running} onClick={()=>document.getElementById("engineStart")?.click()}>
+      <Icon name="ignition"/>
+    </button>
+  </div>;
+}
 
 export function DriveActions({street,state,driverView,model}:{
   model:VehicleModel;street:StreetSession;state:DrivetrainTelemetry;driverView:boolean

@@ -76,7 +76,7 @@ export default function AircraftPage() {
   const hud=runway && controls.hud;
   const camerasBar=<CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
             symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>;
-  const nav=<SimulatorNav active="aircraft" returnToFlight={runway && controls.expanded ? ()=>controls.expand(false) : undefined} city={runway} {...controls.navigation(runway)}>
+  const nav=<SimulatorNav active="aircraft" returnToView={runway && controls.expanded ? ()=>controls.expand(false) : undefined} city={runway} {...controls.navigation(runway)}>
         {runway ? hud ? null : <button type="button" className="pause-flight" onClick={togglePause} aria-keyshortcuts="Space"
           title={frozen ? "Resume flight (Space)" : "Pause flight (Space)"} aria-label={frozen ? "Resume" : "Pause"}>
           <Icon name={frozen ? "play" : "pause"}/>

@@ -74,7 +74,7 @@ def check(browser, args):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + PROBE)
+    page.add_init_script(layout["DRIVER"] + layout["ROAD_PANEL"] + quality["PROBE"] + PROBE)
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-wheel").wait_for(state="visible")
     page.evaluate("document.fonts.ready")

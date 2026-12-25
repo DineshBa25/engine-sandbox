@@ -19,7 +19,7 @@ def check(browser, port, baseline, capture, drive):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + """
+    page.add_init_script(layout["DRIVER"] + layout["ROAD_PANEL"] + quality["PROBE"] + """
       window.addEventListener('engine:drivetrain',e=>window.car=e.detail);
     """)
     route = "/?vehicle=integra" + ("&city" if drive else "")

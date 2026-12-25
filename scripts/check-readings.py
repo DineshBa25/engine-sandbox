@@ -55,7 +55,7 @@ def run(browser, port, model, drive, capture):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.add_init_script(layout["DRIVER"] + layout["ROAD_PANEL"] + quality["PROBE"])
     page.goto(f"http://127.0.0.1:{port}/?vehicle={model}" + ("&city" if drive else ""))
     page.locator(".instrument-strip dl").wait_for(state="attached")
     page.evaluate("document.fonts.ready")

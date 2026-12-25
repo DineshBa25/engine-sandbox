@@ -65,7 +65,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P2 · Product and performance
 
 - [x] Group Skyhawk and Alder Air under Aircraft. Share a compact menu, camera selector, instrument strip and flight controls. Keep Full panel available.
-- Apply the same visibility checks to the road controls.
+- [x] Keep the street clear with both transmissions. Use a small road overlay by default and put the complete engineering tools one tap away. Verify held pedals and route directions.
 - [x] Reduce peak memory during scenery construction and verify instance data against the original.
 - [x] Skip hidden city transforms and exercise repeated visits from the studio and both hangars.
 - [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.

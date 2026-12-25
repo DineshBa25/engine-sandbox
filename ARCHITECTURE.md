@@ -333,3 +333,9 @@ The jet marks the view for redraw on camera setup, orbit changes, cockpit gestur
 `FlightHud` places instruments, a menu, a camera selector and pause inside the safe area. `HudInputs` reuses the active flight stick, pedals, lever and controller mapping along the lower edge. The canvas fills the entire viewport. The menu exposes the routes, weather where available, settings, hangar and Full panel. Both aircraft share `sim.flight-panel.v1`. A panel change clears held axes before the new controls paint. A map pauses the Skyhawk and takes priority over the overlay.
 
 `SimulatorNav` owns a single Aircraft dialog with links to the two existing aircraft entry points. Selecting the aircraft in use closes the dialog without resetting the session. `python scripts/check-flight-view.py --port 4173` measures both layouts of the controls. Add `--capture .cache/flight-view-photos` for rendered multi-touch frames. `python scripts/check-flight-menu.py --port 4173` exercises both panels, camera menus, the selector and a held rudder during a panel change.
+
+## Make the road visible with the driving controls active
+
+Road view uses the existing scene, driving pad, transmission and live telemetry. `RoadHud` exposes the camera, engine switch and instrument strip. The city map and driving controls keep their original actions. The layout reserves the second row for short route directions and available street actions. `sim.road-panel.v1` records the choice of Road view or expanded Vehicle tools. The input pad stays mounted during a change, preserving active fingers and their release events. Opening settings or the map still applies the brakes.
+
+`python scripts/check-road-view.py --port 4173` checks control bounds and overlap in the automatic and manual layouts. It tests a held pedal during panel changes, opens both cameras and verifies directions to Glasshouse. Add `--capture .cache/road-view-photos` for rendered frames.

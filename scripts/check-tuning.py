@@ -56,6 +56,7 @@ def check(page, base):
     tap("Done")
     print("phone sliders and engineering readouts agree", flush=True)
 
+    tap("Vehicle tools")
     tap("Show simulator panels")
     page.locator("summary", has_text="Advanced settings").tap()
     engineering.press("End")

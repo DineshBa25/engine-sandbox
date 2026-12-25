@@ -46,7 +46,7 @@ def check(browser, mode, port, directory, large=None):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    page.add_init_script(layout["DRIVER"] + (FAULT if large is None else cycles["PROBE"]))
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + (FAULT if large is None else cycles["PROBE"]))
     if large:
         page.add_init_script("""
           localStorage.setItem('sim.flight-controls.v1',JSON.stringify({large:true,swap:true}));

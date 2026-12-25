@@ -398,6 +398,12 @@ Both aircraft open into a full-screen world when flying. Secondary controls live
 
 The production build, 445 tests, 260 layout checks and 16 rendered multi-touch views passed. Menu checks included both directions of switching, pausing, changing camera and releasing a held rudder on a panel change. Touch Chromium playback covered driving, reversing, braking, routes, settings, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors. Physical phones remain unverified.
 
+## Make the road visible with the driving controls active
+
+Driving now defaults to a clear road view with the camera, engine switch, speed and gear at the top. The menu opens the complete vehicle tools. The 400 × 320 view more than doubled its unobstructed area on both transmissions. A held accelerator remained at 87% while switching panels and returned to zero when released.
+
+The production build, 445 tests, 74 layout checks, eight rendered views and directions at eight sizes passed. Touch Chromium playback covered starting, driving, braking, reversing, routes, settings, cameras, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Check the default road view with both transmissions, including active route guidance and a held pedal during panel changes. Publication of the development branch still requires GitHub write access.
+Verify a forward camera on both aircraft with an unobstructed view of the approach and full control over zoom and look direction. Publication of the development branch still requires GitHub write access.

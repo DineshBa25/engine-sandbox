@@ -469,3 +469,9 @@ Built JS was 2,873,132 B (+363), CSS 150,136 B (unchanged) and individual gzip l
 In touch Chromium at 400 × 320, the jet canvas grew from 400 × 162 to 400 × 320 and the Skyhawk canvas from 400 × 147 to 400 × 320. With enlarged, swapped controls, the unobstructed portion of the screen rose from 14.4% to 72.1% on the jet and 21.7% to 69.4% on the Skyhawk. At 320 × 480 it rose from 23.2% to 77.8% and from 20.5% to 76.9% respectively. The check samples the usable display every four CSS pixels, counting instrument and control rectangles as fully opaque. These percentages include cockpit geometry. Across 260 checks no overlay covered the central half of the screen between 28% and 60% of screen height.
 
 Built JS was 2,882,090 B (+8,958), CSS 159,213 B (+9,077) and individual gzip level 6 totals 1,102,506 B (+4,803). A larger canvas can increase GPU load. Device frame rate and touch comfort still need hardware testing.
+
+## Make the road visible with the driving controls active · 2026-12-25
+
+At 400 × 320, the driving scene grew from 400 × 225 to 400 × 320. The unobstructed portion increased from 29.8% to 67.7% with the automatic transmission and from 28.1% to 65.8% with the manual. At 320 × 480 the equivalent figures were 42.9% to 68% and 43.9% to 68.7%. Touch Chromium sampled the available display every four CSS pixels. Across 37 size and inset combinations per transmission, the minimum clear area was 65%. With manual shifting and directions to Glasshouse, 58.6% of the 400 × 320 display remained clear and no control reached the central road.
+
+Built JS was 2,883,449 B (+1,359), CSS 162,764 B (+3,551) and individual gzip level 6 totals 1,103,588 B (+1,082). The larger scene still needs testing on mobile GPUs.

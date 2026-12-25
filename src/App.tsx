@@ -53,6 +53,14 @@ function Simulator({model, paint, choose, driving, setDriving}: {
   const [clean, setClean] = useState(false);
   const resetView = useRef<(() => void) | null>(null);
   const [drawersOpen, setDrawersOpen] = useState(false);
+  const [roadTools, setRoadTools] = useState(()=>{
+    try { return localStorage.getItem("sim.road-panel.v1")==="full"; } catch { return false; }
+  });
+  function showRoadTools(open:boolean) {
+    setRoadTools(open);
+    if (!open) setDrawersOpen(false);
+    try { localStorage.setItem("sim.road-panel.v1",open ? "full":"compact"); } catch { /* Session only. */ }
+  }
   const [panelBrake, setPanelBrake] = useState(false);
   useLayoutEffect(() => {
     if (!driving || !drawersOpen || street.pose) return;
@@ -98,7 +106,8 @@ function Simulator({model, paint, choose, driving, setDriving}: {
   return (
     <TuningContext.Provider value={tuning}>
     <div className={`app sim-shell ${drawersOpen ? "drawers-visible" : "drawers-hidden"}${clean ? " clean" : ""}`}>
-      <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}>
+      <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}
+        returnToView={driving && roadTools ? ()=>showRoadTools(false) : undefined}>
         <button id="muteToggle" className="mute-button" type="button" aria-label="Mute">
           <span className="icon-on"><Icon name="volume" /></span>
           <span className="icon-off"><Icon name="muted" /></span>
@@ -122,7 +131,8 @@ function Simulator({model, paint, choose, driving, setDriving}: {
         </button>
       </SimulatorNav>
       <main className="workspace" data-panel-brake={panelBrake}>
-        <PowertrainExplorer street={street} controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint} driving={driving} setDriving={setDriving} choose={choose} />
+        <PowertrainExplorer street={street} controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint}
+          driving={driving} setDriving={setDriving} choose={choose} roadTools={roadTools} expand={()=>showRoadTools(true)}/>
         <aside
           id="simulator-drawers"
           className={`dashboard-drawers ${drawersOpen ? "is-open" : "is-collapsed"}`}

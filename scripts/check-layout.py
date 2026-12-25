@@ -17,7 +17,8 @@ SCENES = {
 # produce frames on demand and holds the same controller state through resizes.
 # Full instrument-panel regressions explicitly select the saved expanded mode.
 # Default visibility and touch behavior are covered by check-flight-view.
-FULL_PANEL = """localStorage.setItem('sim.flight-panel.v1','full');"""
+ROAD_PANEL = """localStorage.setItem('sim.road-panel.v1','full');"""
+FULL_PANEL = ROAD_PANEL + """localStorage.setItem('sim.flight-panel.v1','full');"""
 DRIVER = """
 const pad = {axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false})),
              connected:true,index:0,mapping:"standard"};
