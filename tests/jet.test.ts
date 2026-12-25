@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,jetFlight,polar,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,enginePrompt,jetFlight,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {strip} from "../src/aircraft/flight";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
@@ -9,6 +9,68 @@ import {overflight,lap} from "../src/city/aviation/liner";
 import {divide} from "../src/city/highlands/shore";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
+
+test("manual departures keep independent hangar switches and leave test thrust behind",()=>{
+  const hangar=jetFlight();
+  hangar.throttle=1;
+  for(const [left,right,label] of [[true,true,undefined],[true,false,"Start right"],
+    [false,true,"Start left"],[false,false,"Start engines"]] as const){
+    hangar.engines[0].enabled=left;
+    hangar.engines[1].enabled=right;
+    const s=jetFlight("runway",hangar);
+    assert.equal(s.throttle,0);
+    assert.ok(s.brake);
+    assert.deepEqual(s.engines.map(e=>e.n1),[left?21:0,right?21:0]);
+    assert.equal(enginePrompt(s)?.text,label);
+    startParkedEngines(s);
+    assert.ok(s.engines.every(e=>e.enabled));
+    assert.deepEqual(hangar.engines.map(e=>e.enabled),[left,right]);
+  }
+  for(const mode of ["departure","city","final","hangar"] as const)
+    assert.ok(jetFlight(mode,hangar).engines.every(e=>e.lit && e.enabled));
+});
+
+test("a parked twin start spins the cores before light-off and holds the jet until manual takeoff",()=>{
+  const hangar=jetFlight();
+  for(const engine of hangar.engines)engine.enabled=false;
+  const s=jetFlight("runway",hangar), c=sticks();
+  advanceJet(s,c,3);
+  assert.ok(s.engines.every(e=>!e.lit && e.n2===0 && e.thrust===0 && e.flow===0));
+  startParkedEngines(s);
+  advanceJet(s,c,1);
+  assert.equal(enginePrompt(s)?.text,"Starting");
+  assert.ok(s.engines.every(e=>e.n2>0 && e.n1===0 && !e.lit && e.flow===0));
+  advanceJet(s,c,2);
+  assert.ok(s.engines.every(e=>e.lit && e.n1>0 && e.n1<19 && e.flow>0));
+  assert.equal(enginePrompt(s)?.text,"Starting");
+  advanceJet(s,c,14);
+  assert.ok(s.engines.every(e=>e.n1>20 && e.n1<=21));
+  assert.equal(enginePrompt(s),undefined);
+  assert.equal(s.speed,0);
+  s.throttle=1;
+  advanceJet(s,c,6);
+  s.brake=false;
+  for(let i=0;s.ias<vRotate && i<300;i++)advanceJet(s,c,.1);
+  assert.ok(s.ias>=vRotate && !s.failed);
+  c.pitch=1;
+  advanceJet(s,c,3);
+  c.pitch=0;
+  s.gearDown=false;
+  advanceJet(s,c,9);
+  assert.ok(s.height>33 && s.gear===0 && !s.failed);
+});
+
+test("the parked shortcut waits for idle, forward thrust, fuel and the parking brake",()=>{
+  const s=jetFlight("runway");
+  s.engines[0].enabled=false;
+  for(const patch of [{fuel:0},{reverse:true},{throttle:.3},{brake:false},{speed:5},{height:42},
+    {failed:"Runway excursion"},{auto:true}]){
+    const trial={...s,...patch};
+    startParkedEngines(trial);
+    assert.equal(trial.engines[0].enabled,false);
+    assert.ok(!enginePrompt(trial)?.start);
+  }
+});
 
 test("the cockpit strip follows the actual gear, flap travel and flight mode",()=>{
   const state=jetFlight("final");

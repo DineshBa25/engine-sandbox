@@ -1,5 +1,5 @@
 import {strip,knots} from "../flight";
-import {clamp,rad,follow,atmosphere,turbofan,spool,spin} from "./engines";
+import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
 import {director,type Leg} from "./guidance";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
@@ -10,14 +10,17 @@ export type Start="hangar"|"runway"|"departure"|"city"|"final";
 export type Controls={roll:number;pitch:number;yaw:number;throttle:number;brakes:number;fine:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,throttle:0,brakes:0,fine:false});
 
-export function jetFlight(start:Start="hangar"){
+export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
   const final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
   const angle=final ? -.05236:0;
   const pitch=final ? .027:air ? .106:0;
   const throttle=final ? .337:air ? .3:start==="runway" ? 0:start==="hangar" ? .31:1;
-  const engines=[turbofan(throttle),turbofan(throttle)];
+  // A manual departure keeps the hangar switches. Leave the inspection
+  // power setting behind so the jet always arrives on the runway at idle.
+  const switches=start==="runway" && previous?.start==="hangar" ? previous.engines:undefined;
+  const engines=[turbofan(throttle,switches?.[0]?.enabled),turbofan(throttle,switches?.[1]?.enabled)];
   return {
     start,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps:final ? 30:air || start==="hangar" ? 0:5,flapAngle:final ? 30:air || start==="hangar" ? 0:5,
@@ -33,6 +36,26 @@ export function jetFlight(start:Start="hangar"){
   };
 }
 export type Jet=ReturnType<typeof jetFlight>;
+
+/** A parked start uses the existing starter, fuel and spool dynamics.
+ * The independent switches remain available in flight control settings. */
+export function enginePrompt(s:Jet) {
+  if(s.start==="hangar" || s.auto || s.failed || s.height>0 || s.speed>.5)return;
+  if(!s.fuel)return {text:"No fuel"};
+  const [left,right]=s.engines;
+  if(!left.enabled || !right.enabled) {
+    if(!s.brake)return {text:"Set Park"};
+    if(s.reverse)return {text:"Exit reverse"};
+    if(s.throttle>0)return {text:"Idle thrust"};
+    return {text:left.enabled ? "Start right":right.enabled ? "Start left":"Start engines",start:true};
+  }
+  if(!left.lit || !right.lit || left.n1<19 || right.n1<19)return {text:"Starting"};
+}
+
+export function startParkedEngines(s:Jet) {
+  if(!enginePrompt(s)?.start)return;
+  for(const engine of s.engines)engine.enabled=true;
+}
 
 // Slats increase critical incidence; Fowler flaps add camber and drag.
 // Smooth changes at the detents keep pitch response continuous in transit.

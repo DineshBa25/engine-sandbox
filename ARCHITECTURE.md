@@ -16,6 +16,10 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 `aircraft/useSimulator.ts` steps the piston model in `flight.ts` and exposes snapshots for the deck. The jet session in `aircraft/jet/session.ts` owns the flight state, camera and sound. Its flight model consumes pilot commands or the director in `guidance.ts`. Hangar inspection, manual flight and guided flight share the detailed airframes.
 
+The jet session passes the preceding state to `jetFlight`. Only a transfer from the hangar to a manual runway start reads the old engine switches. Each enabled engine initializes at idle, each disabled one at rest. A parked start enables the switches and leaves light-off, RPM, fuel flow and thrust to `spool`. The prompt waits for both engines to light and reach 19% N1 before suggesting brake release. The individual switches are still available in Flight control settings.
+
+Run `python scripts/check-jet-start.py --port 4173` for a touch-only cold start and manual departure with stepped time and rasterization disabled. Add `--sweep` for both single-engine cases and the layout check at 57 sizes. Use `--capture .cache/jet-start-layout` for software WebGL images of cutoff in the hangar and the parked aircraft.
+
 For short views from 400 CSS pixels wide, the shared pedal block and both flight decks switch layouts together. The Skyhawk stacks each gauge label above its reading on the smallest widths. The compact grid reserves 112 pixels for the flaps and touch takeover. The jet places route and flight actions side by side above the yoke and pedals. The six cabin view buttons wrap into two rows when necessary.
 
 In narrower portrait views, the Skyhawk keeps the three control columns. Below 559 CSS pixels of height it reduces spacing and lets the runway give up some height. The map shares the top row in the cockpit. Outside, engine inspection actions need that row, so the map shares the next row with the wrapping flight prompt. From 761 through 960 pixels wide the jet route strip follows the height-dependent position of the top toolbar.

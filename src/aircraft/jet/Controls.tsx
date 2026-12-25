@@ -9,7 +9,7 @@ import {feet,degrees} from "../flight";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
-import {vRotate} from "./flight";
+import {enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
@@ -93,9 +93,10 @@ export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; ti
   const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
     : (inverted ? "Rotate / push up" : "Rotate / pull down");
   const s=sim.state;
+  const prompt=enginePrompt(s);
   const info=s.failed || (s.stalled ? "Stall":s.warning ? "High angle of attack":s.overspeed ? "Overspeed":
     s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
-    s.brake ? "Release Park":s.height===0 && s.ias>=vRotate ? pull:
+    prompt ? prompt.text:s.brake ? "Release Park":s.height===0 && s.ias>=vRotate ? pull:
     s.height===0 ? "Rotate at "+vRotate+" kt":"Hand flying");
   const measures=[
     ["IAS",Math.round(s.ias),"kt"],["Height",Math.round(s.height*feet),"ft"],
@@ -110,8 +111,11 @@ export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; ti
     </div>
     <div className="tools">
       <div className="status">
-        <small>{s.auto ? "Auto flight":"Manual"}</small>
-        <strong className={s.failed || s.warning || s.overspeed ? "alarm":""}>{info}</strong>
+        {prompt?.start ? <button className="primary" disabled={sim.paused}
+          onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button> : <>
+          <small>{s.auto ? "Auto flight":"Manual"}</small>
+          <strong className={s.failed || s.warning || s.overspeed ? "alarm":""}>{info}</strong>
+        </>}
       </div>
       {s.failed ? <button onClick={()=>sim.start(s.start,sim.view)}>Try again</button>:s.auto ?
         <>

@@ -26,7 +26,8 @@ function Guide({sim,close,inverted}:{sim:Session;close:()=>void;inverted:boolean
     <div className="line"><h2>Flight guide</h2>
       <button onClick={()=>dialog.current?.close()}>Close</button></div>
     <p>Board flight follows a full circuit from runway 36 over the harbor and back. Choose 10A or 10F for the engines, 24A or 24F for the wings. Drag to look around. Scroll or pinch to zoom.</p>
-    <p>Fly manually starts on the brakes with flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
+    <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
+    <p>You start with Park on and flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
     <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. Ease the nose up just before touchdown. Idle the thrust, extend spoilers, reverse and brake.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>

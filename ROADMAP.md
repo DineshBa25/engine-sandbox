@@ -15,7 +15,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
-- Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
+- [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 
 ## P1 · Touch controls
 
@@ -29,6 +29,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Offer vibration for touch stops and centering where supported. Check opt-in, denial, missing browser support and reset with simulated input.
 - [x] Share an optional larger control size between the Skyhawk and jet. Keep either yoke position and the central camera controls reachable.
 - [x] Offer a saved two-axis driving joystick with independent steering and pedal takeover, including manual shifting in both hand layouts.
+- Offer a repeatable short final in the Skyhawk map and verify a touch-only flare, landing, stop and shutdown.
 - Evaluate finer control placement, vibration intensity and thumb reach on compact screens.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 

@@ -219,3 +219,9 @@ Measured the visible chart height in CSS pixels between the sticky map header an
 | 768 × 1024 | 260 | 260 |
 
 Minified JS grew by 604 B and CSS by 146 B. Aggregate JS and CSS at gzip level 6 increased by 310 B to 1,088,502 B. Two builds differed only in the order of the companions and studioGrid stylesheet links on the aircraft page. The flight deck, expanded map and settings screenshots matched byte for byte with either order at all ten sizes. This separate CSS comparison suppressed rasterization of the 3D scene.
+
+## Manual jet engine starts · 2026-12-25
+
+The runway prompt reads the same engine state as the flight instruments. It uses the existing cockpit refresh and adds no new timers or scene resources. Minified JS grew by 1,135 B and CSS was unchanged. Aggregate JS and CSS compressed separately at gzip level 6 reached 1,088,957 B, an increase of 455 B.
+
+In 57 emulated layouts the smallest start button measured 77 × 30 CSS pixels. For the input run, Chromium advanced the jet in 100 ms animation frames with the usual physics substeps. Both fans read 0% after one simulated second, 3% at three seconds and 21% by 17 seconds. The separate parked screenshots included full software WebGL rendering. The timed input run suppressed rasterization and cannot measure display frame rate.

@@ -166,6 +166,14 @@ The production build and 390 tests passed. Chromium touch playback checked held 
 
 Separate playback covered reverse, braking, cameras, both road routes, assisted Skyhawk takeoff to 36 ft at 75 kt and manual takeover. The jet landed under guidance at 175 fpm followed by manual engine shutdown. No HTTP errors were recorded. These runs used emulated touch and a simulated controller.
 
+## Manual jet departure
+
+Fly manually used to restart both engines at 21% N1 even when the pilot had switched one or both off. It now respects each switch. For a cold start, stop both engines in the hangar, choose Fly manually and tap Start engines. The parked action starts only the stopped engines. The cockpit shows Starting until both fans are near idle.
+
+The production build and 393 tests passed. Chromium verified the left and right switches separately and exercised a two-engine cold start through rotation using touch alone. The jet held at zero speed under full power with Park set, rotated at 131 kt and climbed to 201 ft at 182 kt with gear up. All 57 size checks passed. Nine software WebGL images show the hangar after cutoff and the stopped jet on the runway at eight sizes.
+
+Separate input playback covered reverse, stopping, both map routes, settings, assisted Skyhawk takeoff to 37 ft at 75 kt and guided jet touchdown at 174 fpm followed by shutdown. The local server recorded no HTTP errors. Hardware touch comfort and performance still require device testing.
+
 ## Next
 
-Keep the jet engine switches set in the hangar when choosing Fly manually. Verify starting stopped engines and manual rotation with touch. Publication of the development branch still requires GitHub write access in the environment.
+Add a repeatable manual landing approach to the Skyhawk map. Measure runway alignment, touchdown and stopping distance in the flight model and test flare and braking with touch. Publication of the development branch still requires GitHub write access in the environment.

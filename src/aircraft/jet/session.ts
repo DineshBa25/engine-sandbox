@@ -49,7 +49,7 @@ export function session(redraw:()=>void,controller:PilotController){
     release();
     sim.generation++;
     if(!output.current && !sim.audioUnavailable && at!=="hangar")audio(true);
-    sim.state=jetFlight(at);sim.paused=false;sim.rate=1;
+    sim.state=jetFlight(at,sim.state);sim.paused=false;sim.rate=1;
     view(v);
   }
   function manual(){
