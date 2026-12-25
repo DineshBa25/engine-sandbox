@@ -122,7 +122,7 @@ export function session(redraw:()=>void,controller:PilotController){
       const dt=clamp((now-last)/1000,0,.125);
       last=now;
       const s=sim.state;
-      if(document.hidden || graphicsPaused())return;
+      if(document.hidden || graphicsPaused() || !scene.prepare(s.start!=="hangar"))return;
       const inspect=sim.view==="Engine";
       if(!sim.paused && !sim.editing && !s.failed){
         const pad=s.auto || s.start==="hangar" ? undefined : controller.flight();

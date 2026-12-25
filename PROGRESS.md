@@ -148,6 +148,16 @@ When two placements shared a flat panel, the second paint and transform replaced
 
 The production build and 385 tests passed. All 36 software WebGL captures across six sizes matched the prior build pixel for pixel. Three trips per simulator left the same backing storage as before. The separate input check covered driving, reverse, braking, route selection, Skyhawk takeoff to 36 ft at 75 kt and guided jet touchdown at 175 fpm followed by manual takeover and engine shutdown. The local server recorded no HTTP errors.
 
+## First visit to Port Alder
+
+Drive, Skyhawk and jet now show a brief loading message before building the shared city. Returning to the studio or hangar during that first frame cancels the work. Once loaded, Port Alder remains available immediately on repeat visits. A construction exception opens a recovery dialog with a reload action.
+
+The production build and 388 tests passed. All 96 placement checks passed at 16 sizes in standard and larger swapped layouts. At 320 × 480 there are only 11 pixels between the largest jet yoke and the route strip, so the hands appear as the loading message clears. The 27 software WebGL captures show loading at eight sizes plus a forced texture failure on each simulator. All three pages accepted a fresh entry after reload. Repeated visits used one canvas and stable backing storage on return.
+
+Input playback covered reverse, stopping for the map, route selection, camera changes, Skyhawk assisted takeoff to 36 ft at 75 kt and jet touchdown at 175 fpm under guidance. Both jet engines shut down after takeover. The local server recorded no HTTP errors.
+
+All four pages recovered from a simulated WebGL startup denial and a forced context loss. The single-density Skyhawk captures differed in nine gauge pixels, matching the previous checkpoint pixel for pixel at each stage. At double density the full parked vehicle and Skyhawk screenshots also matched before and after recovery.
+
 ## Next
 
-Show a loading state before the first visit to Port Alder and offer recovery if construction fails. Publication of the development branch still requires GitHub write access in the environment.
+Hold the Skyhawk steady during map use and keep the chart visible on short touchscreens. Publication of the development branch still requires GitHub write access in the environment.

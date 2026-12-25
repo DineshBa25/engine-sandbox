@@ -444,7 +444,7 @@ export function usePowertrainScene({
       const elapsed = (now-lastFrame)/1000;
       const realDt = Math.min(elapsed, 0.05);
       lastFrame = now;
-      if (graphicsPaused()) {
+      if (graphicsPaused() || !driveEnvironment.prepare(sceneModeRef.current==="drive")) {
         frameId = requestAnimationFrame(animate);
         return;
       }

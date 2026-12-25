@@ -1,6 +1,7 @@
 import * as T from "three";
 import { studioEnvironment } from "../../components/studioEnvironment";
 import {createCity} from "../../city/world";
+import {createCityEntry} from "../../city/entry";
 import {scenePixelRatio} from "../../city/resolution";
 import {roadCompanion} from "../../city/companions";
 import {tireGrip} from "../../city/weather/conditions";
@@ -49,6 +50,11 @@ export function jetScene(host:HTMLElement){
   let cutaway:ReturnType<typeof section>|undefined;
   let seats:T.Group|undefined,deck:ReturnType<typeof flightDeck>|undefined;
   let field:ReturnType<typeof createCity>|undefined,car:ReturnType<typeof roadCompanion>|undefined;
+  const entry=createCityEntry(renderer.domElement,()=>{
+    car=roadCompanion();
+    field=createCity("plane",car.root,car.update);
+    scene.add(field.world);
+  });
   let flying=false,view:View="Exterior";
   function resize(){
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
@@ -66,11 +72,6 @@ export function jetScene(host:HTMLElement){
   function set(s:Jet,next:View,seat:Seat,opts:Inspection){
     view=next;
     flying=s.start!=="hangar";
-    if(flying && !field){
-      car=roadCompanion();
-      field=createCity("plane",car.root,car.update);
-      scene.add(field.world);
-    }
     if(field){
       if(!flying && field.world.visible)field.pause();
       field.world.visible=flying;
@@ -132,6 +133,7 @@ export function jetScene(host:HTMLElement){
     }
   }
   function dispose(){
+    entry.dispose();
     observer.disconnect();
     field?.dispose();car?.dispose();lens.dispose();
     const materials=new Set<T.Material>(),textures=new Set<T.Texture>();
@@ -148,6 +150,6 @@ export function jetScene(host:HTMLElement){
     textures.forEach(t=>t.dispose());
     key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
   }
-  return {set,draw,dispose,lens,get grip(){return tireGrip(field?.light.front.wet.value??0);},
+  return {prepare:entry.prepare,set,draw,dispose,lens,get grip(){return tireGrip(field?.light.front.wet.value??0);},
     get rain(){return flying ? field?.light.front.rain.value??0:0;}};
 }

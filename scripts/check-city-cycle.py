@@ -53,7 +53,9 @@ def run(browser, mode, port, cycles, capture):
         page.evaluate("settle()")
 
     def record(state, visit, start):
-        page.evaluate("stepFrame()")
+        opening = page.evaluate("stepFrame()")
+        assert opening == (state == "city" and visit == 1), (state, visit, opening)
+        assert not page.locator(".city-loading").count()
         load = round((perf_counter() - start) * 1000)
         page.wait_for_load_state("networkidle")
         page.evaluate("stepFrame()")

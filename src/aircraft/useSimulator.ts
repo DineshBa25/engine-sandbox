@@ -206,7 +206,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       const s = state.current;
       let dt = Math.max(0, Math.min(0.1, (now - prev) / 1000));
       prev = now;
-      if (document.hidden || graphicsPaused()) {
+      if (document.hidden || graphicsPaused() || !display.prepare(s.runway)) {
         frame = requestAnimationFrame(loop);
         return;
       }

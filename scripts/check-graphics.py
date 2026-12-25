@@ -38,7 +38,10 @@ class LocalBuild(SimpleHTTPRequestHandler):
 
 
 def verify(browser, base, name, path, output):
-    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    # Resolve half-pixel SVG gauge edges consistently when the browser
+    # repaints the whole page after the recovery dialog closes.
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
+                            has_touch=True, device_scale_factor=2, reduced_motion="reduce")
     page.set_default_timeout(120000)
     failures = []
     page.on("pageerror", lambda exc: failures.append(str(exc)))

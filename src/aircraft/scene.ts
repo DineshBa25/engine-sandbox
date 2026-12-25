@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { studioEnvironment } from "../components/studioEnvironment";
 import { createAirframe } from "./airframe";
 import { createCity } from "../city/world";
+import { createCityEntry } from "../city/entry";
 import { scenePixelRatio } from "../city/resolution";
 import { roadCompanion } from "../city/companions";
 import { studioGrid } from "../components/studioGrid";
@@ -52,6 +53,11 @@ export function createScene(mount: HTMLDivElement) {
   scene.add(studio, heading);
   let field: ReturnType<typeof createCity> | undefined;
   let car: ReturnType<typeof roadCompanion> | undefined;
+  const entry=createCityEntry(renderer.domElement,()=>{
+    car = roadCompanion();
+    field = createCity("plane",car.root,car.update);
+    scene.add(field.world);
+  });
   const haze = new T.FogExp2("#c1d9ed", 0.00034);
   const skyLight = new T.HemisphereLight("#ebf2ff", "#9da9c0", 1.08);
   const sun = new T.DirectionalLight("#fff6ea", 1.96);
@@ -163,11 +169,6 @@ export function createScene(mount: HTMLDivElement) {
       previous = parts;
     }
     dirty = false;
-    if (s.runway && !field) {
-      car = roadCompanion();
-      field = createCity("plane",car.root,car.update);
-      scene.add(field.world);
-    }
     const display = engineDisplay(view, inspection);
     studio.visible = !s.runway && display.showPlane;
     landing.visible=s.runway;
@@ -216,6 +217,7 @@ export function createScene(mount: HTMLDivElement) {
   }
 
   function dispose() {
+    entry.dispose();
     observer.disconnect();
     renderer.domElement.removeEventListener("webglcontextrestored",invalidate);
     field?.dispose();
@@ -243,7 +245,7 @@ export function createScene(mount: HTMLDivElement) {
     renderer.domElement.remove();
   }
   const obstructed = (s: Flight) => field?.blocked(s.x,s.z,s.height,2);
-  return { draw, resetCamera, glance: look.glance, dispose, obstructed,
+  return { prepare:entry.prepare, draw, resetCamera, glance: look.glance, dispose, obstructed,
     get wet(){return field?.light.front.wet.value??0;},
     get rain(){return field?.light.front.rain.value??0;} };
 }

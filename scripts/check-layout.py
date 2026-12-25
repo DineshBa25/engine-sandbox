@@ -24,12 +24,20 @@ let next=0, frames=new Map();
 window.requestAnimationFrame=fn=>{frames.set(++next,fn);return next};
 window.cancelAnimationFrame=id=>frames.delete(id);
 window.settle=()=>new Promise(resolve=>raf(()=>raf(resolve)));
-window.stepFrame=()=>new Promise(resolve=>raf(now=>{
+window.renderFrame=()=>new Promise(resolve=>raf(now=>{
   const batch=frames;
   frames=new Map();
   batch.forEach(fn=>fn(now));
   raf(()=>raf(resolve));
 }));
+// First entry shows a loading message before building Port Alder. Existing
+// gameplay checks need the first playable frame, including that extra step.
+window.stepFrame=async()=>{
+  await renderFrame();
+  const opening=!!document.querySelector('.city-loading');
+  if(opening)await renderFrame();
+  return opening;
+};
 """
 
 METRICS = """panel=>{

@@ -189,3 +189,17 @@ Compared the indexed builder at `e072e23` with a version that copies caller-supp
 The revised median was 12.8% lower, with one slower pair. Median peak process memory changed from 840 to 842 MB. A focused construction check with 2,048 boxes and 256 spans per batch used four warmup pairs, then 15 alternating pairs in each of three runs. The median of the run medians fell from 82.11 to 61.00 ms. All index, position, normal and paint bytes matched for those batches.
 
 After three Port Alder visits, Chromium backing storage on return was unchanged at 444.24 MB in the vehicle studio, 438.97 MB in the Skyhawk hangar and 434.94 MB in the jet hangar. The production build added 31 B of minified JavaScript and 6 B at gzip level 6. Total compressed JS and CSS reached 1,087,338 B.
+
+## First-frame feedback · 2026-12-25
+
+Each simulator yielded one frame for the loading message on its first visit. None of the six subsequent entries needed that extra frame. The city still builds synchronously. In the concurrent software test run, with draw submission counted and rasterization suppressed, first entries took 47.7–55.4 seconds and later entries took 179–692 ms. These figures include contention from other builds and browser checks on the four-core runner. They do not establish a speedup or a mobile load time.
+
+| After three trips at 390 × 844 | Backing storage | Listeners on first and third returns | Unique GLB requests per page |
+| --- | ---: | ---: | ---: |
+| Vehicle studio | 444.24 MB | 342 | 2 |
+| Skyhawk hangar | 438.97 MB | 368 | 2 |
+| Jet hangar | 434.94 MB | 335 | 2 |
+
+All three retained a single live scene canvas. The listener for city failure adds one per page. No trip downloaded the same model twice. Minified JavaScript grew by 1,302 B and CSS by 1,218 B. Total JS and CSS compressed separately at gzip level 6 rose by 854 B to 1,088,192 B.
+
+The single-density graphics restoration check reproduced a difference of at most two color levels in nine pixels around the 43-pixel SVG attitude gauge. Its position and markup were unchanged. Both the initial image and the restored image matched their counterpart from `e26286f`. At double density the unpowered Skyhawk and parked car matched before and after restoration, including their controls.

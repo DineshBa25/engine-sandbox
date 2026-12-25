@@ -1,5 +1,6 @@
 import * as T from "three";
 import { createCity } from "../../city/world";
+import { createCityEntry } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
 import { parkedPlane } from "../../city/companions";
 import { home, inWater } from "../../city/plan";
@@ -37,14 +38,14 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   const bumper=model==="sierra" ? 2.32 : roadBodies[model].length/2+.06;
   scene.add(sky,sun,sun.target,lowBeam,lowBeam.target);
 
+  const entry=createCityEntry(canvas,()=>{
+    city = createCity("truck",parkedPlane());
+    city.garages.checkOut(model,selectedPaint());
+    city.world.scale.setScalar(scale);
+    city.world.position.y = ground;
+    scene.add(city.world);
+  });
   function setVisible(driving: boolean) {
-    if (driving && !city) {
-      city = createCity("truck",parkedPlane());
-      city.garages.checkOut(model,selectedPaint());
-      city.world.scale.setScalar(scale);
-      city.world.position.y = ground;
-      scene.add(city.world);
-    }
     if (city) {
       city.world.visible = driving;
       if (!driving) city.pause();
@@ -125,12 +126,12 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     session.valet.clear();
     return false;
   }
-  return { setVisible, update, blocked, enter, handOver, exit:walk.exit,
+  return { prepare:entry.prepare, setVisible, update, blocked, enter, handOver, exit:walk.exit,
     bay:(rig:T.Group)=>city?.homes.nearby(pose(rig))?.entrance,
     paving:(x:number,z:number,r:number)=>city?.world.visible ? city.paving(x,z,r):undefined,
     get front() { return city?.world.visible ? city.light.front:undefined; },
     get wet() { return city?.light.front.wet.value??0; },
     get surroundings() { return city?.surroundings; },
     get station() { return session.radio ? city?.broadcast:undefined; },
-    dispose() { walk.dispose(); city?.dispose(); sun.shadow.dispose(); } };
+    dispose() { entry.dispose(); walk.dispose(); city?.dispose(); sun.shadow.dispose(); } };
 }

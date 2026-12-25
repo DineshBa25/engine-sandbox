@@ -25,3 +25,53 @@ dialog.graphics-recovery {
   font:700 14px var(--sim-font);
   cursor:pointer;
 }
+
+.sim-stage .city-loading {
+  position:absolute;
+  z-index:30;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px 18px;
+  border:1px solid #ffffff40;
+  border-radius:14px;
+  color:var(--sim-ink);
+  background:var(--sim-panel);
+  box-shadow:0 4px 24px #0006;
+  font:650 14px var(--sim-font);
+  white-space:nowrap;
+  pointer-events:none;
+}
+.city-loading::before {
+  content:"";
+  box-sizing:border-box;
+  width:18px;
+  height:18px;
+  border:2px solid #ffffff42;
+  border-top-color:var(--sim-hot);
+  border-right-color:var(--sim-hot);
+  border-radius:50%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .city-loading::before { animation:city-turn .9s linear infinite; }
+}
+@keyframes city-turn { to { transform:rotate(360deg); } }
+@media (max-height:540px) {
+  .sim-stage .city-loading { padding:6px 12px; gap:8px; font-size:12px; }
+  .city-loading::before { width:15px; height:15px; }
+  .vehicle-scene .city-loading { top:45%; }
+  .viewport .city-loading { top:41%; }
+}
+@media (max-height:580px) and (max-width:499px) {
+  .viewport .city-loading { padding:5px 8px; font-size:11px; gap:6px; }
+  .viewport .city-loading::before { height:12px; width:12px; }
+}
+@media (max-height:580px) and (max-width:399px) {
+  /* On the shortest portrait screens the large yoke starts just 11px below
+     the routes. Show the controls once the first playable frame is ready. */
+  .viewport:has(.city-loading) .hands { visibility:hidden; }
+  .viewport .city-loading { top:calc(50% + 16px); }
+}
