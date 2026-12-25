@@ -94,12 +94,14 @@
     .road-actions:has(.clutch) .signal-buttons button { width:27px; }
   }
 }
-@media (max-height:540px) and (min-width:500px) and (any-pointer:coarse),
-       (max-height:540px) and (min-width:500px) and (max-width:760px) {
+@media (max-height:540px) and (min-width:400px) and (any-pointer:coarse),
+       (max-height:540px) and (min-width:400px) and (max-width:760px) {
   .drive-mode .road-actions {
-    --pad-width:min(23cqw,155px);
+    --pad-width:clamp(94px,23cqw,155px);
     --pad-height:96px;
-    grid-template-columns:var(--pad-width) auto auto var(--pad-width);
+    /* Keep both hands in view. The shifter needs more space in manual,
+       so the preferred pad width is an upper bound on each outer track. */
+    grid-template-columns:minmax(0,var(--pad-width)) auto auto minmax(0,var(--pad-width));
     justify-content:space-between;
     align-items:end;
     gap:4px;
@@ -117,6 +119,12 @@
   .road-actions:not(:has(.swap-box)) .pad-tools { grid-area:1/2/2/4; pointer-events:none; }
   @container stage (max-width:550px) {
     .road-actions :is(.gear-buttons,.signal-buttons) button { width:33px; }
+  }
+  @container stage (max-width:469px) {
+    .road-actions :is(.gear-buttons,.signal-buttons) { gap:0; padding:1px; }
+    .road-actions :is(.gear-buttons,.signal-buttons) button { width:28px; }
+    .road-actions .gear-buttons :is(.swap-box,.clutch) { width:43px; font-size:11px; }
+    .road-wheel .wheel-face { height:60px; }
   }
   @container stage (min-width:690px) {
     .road-actions:has(.swap-box) .signal-buttons { grid-area:2/2; }

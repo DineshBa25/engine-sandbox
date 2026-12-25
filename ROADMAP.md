@@ -10,6 +10,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.
 - [x] Brake automatically while reading the road map or changing driving controls. Discard held commands and require new input after closing.
 - [x] Restore the full-size Port Alder chart in Drive. Verify category controls and destination selection after scrolling on short screens.
+- [x] Keep the steering wheel, clutch, shifter, pedals and signals reachable in short landscape layouts with either hand preference and control size.
 
 ## P1 · Touch controls
 

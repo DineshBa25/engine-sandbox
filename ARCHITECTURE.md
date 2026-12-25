@@ -10,6 +10,8 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 `controls/TuningPanel.tsx` reads the store through React context. Only its slider groups subscribe to tuning updates. The dashboard keeps its existing input IDs. The driving dialog uses distinct inputs and its own Reset tuning action. Paint changes reload the same model's tuning. The separate touch preferences are shared across vehicles. Run `python scripts/check-tuning.py --port 4173` for a Chromium check of both panels, vehicle isolation, paint changes and reset.
 
+`controls/road.css` reserves the middle of a short landscape stage for the shifter and secondary actions. The two outer grid tracks share the remaining space up to their preferred width. Changing hands swaps the wheel and pedals. Run `python scripts/check-shifter.py --port 4173` on a served build for automatic and manual layouts, hit testing, gear changes and simultaneous clutch, throttle and steering input.
+
 ## Flight
 
 `aircraft/useSimulator.ts` steps the piston model in `flight.ts` and exposes snapshots for the deck. The jet session in `aircraft/jet/session.ts` owns the flight state, camera and sound. Its flight model consumes pilot commands or the director in `guidance.ts`. Hangar inspection, manual flight and guided flight share the detailed airframes.

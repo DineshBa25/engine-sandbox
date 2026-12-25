@@ -82,6 +82,12 @@ Driving controls now opens 13 vehicle adjustments, including a separate return-s
 
 The production build and 363 tests passed. At 390 × 844 Chromium touch emulation verified changes in both directions, separate Sierra and Integra settings, a paint change, a reload and a reset that preserved first-touch centering. All 13 sliders were reachable at the six standard sizes. A 1366 × 768 desktop run checked each engineering label and value, then moved five sliders by mouse and keyboard. The road checks covered brake hold, reverse, forward, cameras, route selection, tilt, gamepad and touch takeover. A Skyhawk takeoff and map check led into a manual jet session, guided landing at 175 fpm and shutdown. The gameplay tests used simulated input with GPU drawing suppressed. Separate Chromium captures show 19 software WebGL views, including the desktop engineering drawer.
 
+## Short landscape driving
+
+The larger left-pedal layout put the steering wheel 68 pixels off the right edge at 568 × 320, and street actions covered Upshift at 480 × 320. The wheel and pedals now share space around the controls needed for the current transmission. On narrow landscape screens the extra actions move out of the way.
+
+The production build and all 363 tests passed. Chromium checked 28 viewports at both sizes and both hand preferences for the Integra in manual and automatic and the automatic Sierra. All 336 combinations passed. Simulated touch operated the hazard lights and both gear buttons at 480 × 320. At 568 × 320 the clutch held the car stationary at 57% throttle while steering with a third finger. Separate software WebGL captures show steering and braking together at 11 sizes. The gameplay runs suppressed GPU draws. They covered the driving brake and routes, Skyhawk takeoff, map and manual control, jet pause and resume, a guided 174 fpm landing and both engine stops.
+
 ## Next
 
-The manual shift audit found that the large left-hand layout pushed the right edge of the steering wheel to x = 636 at 568 × 320. Street buttons also covered the upshift control at 480 × 320. Correct the layout and check both gearboxes, both hand preferences and both sizes. Publication of the development branch still requires GitHub write access in the environment.
+Add optional tactile feedback for full travel and a return to neutral. Check rejected and unavailable vibration alongside normal touch. Publication of the development branch still requires GitHub write access in the environment.
