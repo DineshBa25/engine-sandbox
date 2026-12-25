@@ -20,7 +20,7 @@ def check(browser, mode, port, capture):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + """
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"] + """
       window.interruptions=0;
       window.addEventListener('blur',e=>{if(e.isTrusted)interruptions++});
       window.bufferClears=0;

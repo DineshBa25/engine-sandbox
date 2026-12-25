@@ -19,7 +19,7 @@ def check(browser, args, jet):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.set_default_timeout(300000)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"])
     mode = "jet" if jet else "aircraft"
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")

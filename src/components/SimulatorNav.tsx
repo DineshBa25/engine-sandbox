@@ -1,23 +1,27 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./SimulatorUI";
 import "./SimulatorNav.css";
 
-const pages = [
-  { name: "Vehicle", id: "vehicle", href: "./" },
-  { name: "Aircraft", id: "aircraft", href: "./aircraft.html" },
-  { name: "Jet", id: "jet", href: "./jet.html" },
+const aircraft = [
+  { name: "Cessna 172S", type: "Skyhawk · Single piston", id: "aircraft", href: "./aircraft.html" },
+  { name: "Alder Air 738", type: "Airliner · Twin jet", id: "jet", href: "./jet.html" },
 ] as const;
 
 type HeaderProps = {
-  active: typeof pages[number]["id"] | "fleet";
+  active: typeof aircraft[number]["id"] | "vehicle" | "fleet";
   city: boolean;
   children?: ReactNode;
   clean?: boolean;
   restoreLabel?: string;
   onClean?: (clean: boolean) => void;
+  returnToFlight?: ()=>void;
 };
 
-export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean}: HeaderProps) {
+export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToFlight}: HeaderProps) {
+  const picker = useRef<HTMLDialogElement>(null);
+  const flying = active==="aircraft" || active==="jet";
+  const car = <><Icon name="vehicle"/><span>Vehicle</span></>;
   const [full, setFull] = useState(!!document.fullscreenElement);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -41,22 +45,21 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
   const fullscreenLabel = full ? "Exit full screen" : "Full screen";
   return <>
     <header className="sim-header">
-      <div className="sim-brand">
+      {returnToFlight ? <button className="sim-return" aria-label="Flight view" title="Flight view"
+        onClick={returnToFlight}><Icon name="fly"/><span>Flight view</span></button> : <div className="sim-brand">
         <svg viewBox="0 0 31 20" width="31" height="20" fill="currentColor" aria-hidden="true">
           <path d="M0 19 8 1h6L6 19zm9 0 8-18h6l-8 18zm9 0 8-18h5l-8 18z" />
         </svg>
         <span>ENGINE SIM</span>
-      </div>
+      </div>}
       <nav className="sim-nav" aria-label="Simulator">
-        {pages.map(({name,id,href}) => {
-          const label = <><Icon name={id} /><span>{name}</span></>;
-          // The current page is a marker. Tapping it must not restart a drive
-          // or flight. The fleet browser still links back to the vehicle studio.
-          if (id === active) return <span key={id} className="sim-tab" aria-current="page">{label}</span>;
-          const fleet = active === "fleet" && id === "vehicle";
-          return <a key={id} className="sim-tab" href={href + (city && !fleet && id !== "jet" ? "?city" : "")}
-            aria-current={fleet ? "location" : undefined} aria-label={name} title={name}>{label}</a>;
-        })}
+        {active==="vehicle" ? <span className="sim-tab" aria-current="page">{car}</span> :
+          <a className="sim-tab" href={"./"+(city && active!=="fleet" ? "?city":"")}
+            aria-current={active==="fleet" ? "location" : undefined}>{car}</a>}
+        <button type="button" className="sim-tab sim-aircraft" aria-haspopup="dialog"
+          aria-current={flying ? "page" : undefined} onClick={()=>picker.current?.showModal()}>
+          <Icon name="aircraft"/><span>Aircraft</span><Icon name="down"/>
+        </button>
       </nav>
       <div className="sim-tools">
         {children}
@@ -72,6 +75,17 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
       </div>
       <span id="screen-status" role="status">{notice}</span>
     </header>
+    {createPortal(<dialog ref={picker} className="aircraft-picker" aria-label="Choose aircraft"
+      onKeyDown={e=>e.stopPropagation()} onClick={e=>{if(e.target===e.currentTarget)picker.current?.close();}}>
+      <div>
+        <header>Choose aircraft<button aria-label="Close aircraft selector" onClick={()=>picker.current?.close()}><Icon name="close"/></button></header>
+        {aircraft.map(({id,name,type,href})=>{
+          const label=<><Icon name={id}/><span>{name}<small>{type}</small></span></>;
+          return active===id ? <button key={id} aria-current="page" onClick={()=>picker.current?.close()}>{label}<em>Current</em></button> :
+            <a key={id} href={href+(city && id==="aircraft" ? "?city" : "")}>{label}</a>;
+        })}
+      </div>
+    </dialog>,document.body)}
     {clean && <button className="sim-restore" type="button" onClick={() => onClean?.(false)}>
       <Icon name="show" /> {restoreLabel}
     </button>}

@@ -1,0 +1,138 @@
+"""Measure the open view and fly with simultaneous inputs on both aircraft."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+from playwright.sync_api import sync_playwright
+
+insets = runpy.run_path(str(Path(__file__).with_name("check-insets.py")))
+deck = insets["flight"]
+quality = insets["quality"]
+layout = deck["layout"]
+SIZES = [(400, 320), (320, 480)] + layout["VIEWS"]
+# The projected scene, with a conservative rectangular mask over each
+# instrument, control and text label, regardless of transparency.
+SIGHT = """safe=>{
+  const rect=e=>e.getBoundingClientRect(), canvas=rect(document.querySelector('.sim-stage canvas'));
+  const [t,r,b,l]=safe, w=innerWidth, h=innerHeight;
+  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height);
+  const masks=items.map(rect), errors=[];
+  for(const e of items) {
+    const box=rect(e), x=box.x+box.width*.5, y=box.y+box.height*.5;
+    if(box.left<l-.5 || box.right>w-r+.5 || box.top<t-.5 || box.bottom>h-b+.5)
+      errors.push(['outside',e.className, e.textContent.slice(0,30)]);
+    if(e.matches('button,input,[role=slider],.flight-stick') && !e.closest('.fine-lever') && !e.contains(document.elementFromPoint(x,y)))
+      errors.push(['covered',e.className,e.ariaLabel]);
+    if(e.matches('button,.sim-slider') && e.scrollWidth>e.clientWidth+1)
+      errors.push(['overflow',e.textContent,e.scrollWidth,e.clientWidth]);
+  }
+  let open=0, total=0, horizon=0;
+  for(let y=t+2;y<h-b;y+=4)for(let x=l+2;x<w-r;x+=4) {
+    total++;
+    if(x>=canvas.left&&x<canvas.right&&y>=canvas.top&&y<canvas.bottom&&
+       masks.every(m=>x<m.left||x>=m.right||y<m.top||y>=m.bottom)) open++;
+    else if(x>w*.25 && x<w*.75 && y>h*.28 && y<h*.6) horizon++;
+  }
+  return {canvas:[canvas.width,canvas.height],open:Math.round(1000*open/total)/10,horizon,errors};
+}"""
+
+
+def check(browser, args, jet):
+    mode = "jet" if jet else "aircraft"
+    page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
+                            is_mobile=True, reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    cdp = page.context.new_cdp_session(page)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
+    page.locator(".sim-stage canvas").wait_for(state="attached")
+    page.evaluate("document.fonts.ready")
+
+    def tap(name):
+        page.get_by_role("button", name=name, exact=True).tap(timeout=18000)
+        page.evaluate("settle()")
+
+    def advance(render=False, n=3):
+        page.evaluate("v=>advanceGraphics(v)", [n, 80, render])
+
+    def resize(w, h, safe):
+        page.set_viewport_size({"width": w, "height": h})
+        cdp.send("Emulation.setSafeAreaInsetsOverride", {
+            "insets": dict(zip(["top", "right", "bottom", "left"], safe))})
+        page.evaluate("settle()")
+
+    def exercise(w, h):
+        def point(selector, index):
+            box = page.locator(selector).bounding_box()
+            return {"x": box["x"] + box["width"]*.82, "id": index,
+                    "y": box["y"] + box["height"]*(.8 if index == 1 else .5)}
+        points = [point(".flight-stick", 1), point(".rudder-pedal", 2)]
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": points})
+        advance(True, 5)
+        x, y = page.locator(".flight-stick i").evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
+        yaw = page.locator(".rudder-pedal").get_attribute("aria-valuenow")
+        print(mode,w,h,"axes",x,y,yaw,flush=True)
+        page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
+        assert min(x,y)>55 and int(yaw)>40
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        advance()
+        assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
+
+    tap("Fly manually" if jet else "Runway")
+    if not jet:
+        if not args.baseline:
+            tap("Camera views")
+        tap("Cockpit")
+    if args.capture:
+        page.evaluate("stepFrame()")
+    sizes = SIZES if args.capture else [*deck["VIEWS"], *insets["VIEWS"]]
+    for large in ([True] if args.capture else [False, True]):
+        if large:
+            if not args.baseline:
+                tap("Flight menu")
+            tap("Flight control settings")
+            for key in ["Larger flight controls", "Swap yoke side"]:
+                page.get_by_role("checkbox", name=key, exact=True).check()
+            if jet:
+                page.get_by_role("slider", name="Distance from edges").press("End")
+            tap("Done")
+        seen = []
+        for w, h, *safe in sizes:
+            safe = safe or [0]*4
+            resize(w, h, safe)
+            view = page.evaluate(SIGHT, safe)
+            if (w,h) in SIZES or view["errors"]:
+                print(mode, large, w, h, safe, view, flush=True)
+            if not args.baseline and (view["errors"] or view["canvas"] != [w,h] or view["horizon"] or view["open"]<60):
+                errors.append((mode, large, w,h,safe,view))
+            seen.append(view["open"])
+            if args.capture:
+                exercise(w, h)
+        print(mode,large,"checked",len(seen),"minimum",min(seen),"errors",len(errors),flush=True)
+    page.close()
+    assert not errors,errors[:5]
+
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--capture", type=Path)
+    cli.add_argument("--mode", choices=["jet","aircraft"])
+    args=cli.parse_args()
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
+            args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
+        try:
+            for mode in [args.mode] if args.mode else ["jet","aircraft"]:
+                check(browser,args,mode=="jet")
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

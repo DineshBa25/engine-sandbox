@@ -15,6 +15,9 @@ SCENES = {
 
 # Keep actual GPU draw calls. Stepping the animation queue lets software WebGL
 # produce frames on demand and holds the same controller state through resizes.
+# Full instrument-panel regressions explicitly select the saved expanded mode.
+# Default visibility and touch behavior are covered by check-flight-view.
+FULL_PANEL = """localStorage.setItem('sim.flight-panel.v1','full');"""
 DRIVER = """
 const pad = {axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false})),
              connected:true,index:0,mapping:"standard"};
@@ -66,7 +69,7 @@ def check(browser, mode, port, directory):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(DRIVER)
+    page.add_init_script(DRIVER + FULL_PANEL)
 
     def click(name):
         page.get_by_role("button", name=name, exact=True).evaluate("el=>el.click()")

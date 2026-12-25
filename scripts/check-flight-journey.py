@@ -74,10 +74,14 @@ def check(browser, port):
     tap("Cockpit")
     tap("Take off")
     page.evaluate("stepFrame()")
-    gauges = page.locator(".gauges dd")
+    gauges = page.locator(".hud-tape span")
 
     def readings():
-        return gauges.evaluate_all("a=>a.map(e=>parseInt(e.textContent))")
+        values = gauges.evaluate_all("a=>a.map(e=>parseInt(e.textContent))")
+        if page.locator(".flight-hud").count():
+            speed, heading, altitude, climb = values
+            return [speed, altitude, heading, climb]
+        return values
 
     for _ in range(18):
         advance(20)
@@ -86,20 +90,31 @@ def check(browser, port):
     speed, height, _, climb = readings()
     assert speed > 60 and height > 35 and climb > 0, readings()
     print("Skyhawk", height, "ft", speed, "kt", climb, "ft/min", flush=True)
+    assert page.locator(".flight-hud").is_visible()
+    tap("Camera views")
     tap("Chase")
     tap("Open city map")
     before = readings()
     advance(5)
     assert readings() == before
     tap("Close city map")
+    tap("Flight menu")
+    tap("Full panel")
+    gauges = page.locator(".gauges dd")
     yoke(False)
     tap("Reset flight")
     advance(2)
     assert readings()[1] == 0
-    page.get_by_role("link", name="Jet", exact=True).tap()
+    tap("Flight view")
+    tap("Flight menu")
+    tap("Aircraft")
+    page.get_by_role("link", name="Alder Air 738").tap()
     page.wait_for_url("**/jet.html*")
     tap("Fly manually")
     page.evaluate("stepFrame()")
+    assert page.locator(".flight-hud").is_visible()
+    tap("Flight menu")
+    tap("Full panel")
     yoke(True)
     tap("Pause")
     assert not page.locator(".flight-stick").count()

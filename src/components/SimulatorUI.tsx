@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { LeverLabel } from "../controls/LeverLabel";
 
 const icons = {
+  menu:"M3 5h18M3 12h18M3 19h18",
+  camera:"M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
   adjust:"M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6h4V4zM12 14v6h4v-6z",
   horn:"M3 10h4l8-5v14l-8-5H3zM7 14l2 6H6l-2-6M19 8q4 4 0 8",
   vehicle: "m4 10 2-5h12l2 5m-16 0h16l2 3v5H2v-5zM5 14h2m10 0h2M4 18v2m16-2v2",

@@ -1,0 +1,125 @@
+"""Check compact flight menus, the saved panel and switching aircraft without a keyboard."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+from playwright.sync_api import sync_playwright
+
+quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
+layout = quality["layout"]
+
+
+def check(browser, port, capture):
+    page = browser.new_page(viewport={"width":400,"height":320},is_mobile=True,has_touch=True,
+                            reduced_motion="reduce")
+    page.set_default_timeout(45000)
+    cdp=page.context.new_cdp_session(page)
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status>=400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type=="error" else None)
+    page.add_init_script(layout["DRIVER"]+quality["PROBE"])
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def tap(name):
+        button(name).tap(timeout=14000)
+        page.evaluate("settle()")
+
+    def snap(name):
+        if capture:
+            page.screenshot(path=capture/f"{name}.png")
+
+    def sheet(target, name):
+        tap(target)
+        pane=page.locator(".hud-sheet:visible")
+        assert pane.count()==1
+        snap(name)
+        assert pane.evaluate("""e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<=innerHeight"""), name
+        assert not page.locator(".city-map:not(.expanded)").is_visible()
+        assert pane.evaluate("""e=>[...e.querySelectorAll('a,button')].every(b=>{
+          const r=b.getBoundingClientRect();
+          if(!r.width||!r.height)return true;
+          if(r.height<31 || r.right>innerWidth+.5 || r.left<-.5)return false;
+          return r.bottom>e.getBoundingClientRect().bottom ||
+            b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        })"""), name
+
+    def ready():
+        page.locator(".sim-stage canvas").wait_for(state="attached")
+        page.evaluate("document.fonts.ready")
+
+    page.goto(f"http://127.0.0.1:{port}/jet.html")
+    ready()
+    tap("Fly manually")
+    for jet in [True,False]:
+        mode="jet" if jet else "skyhawk"
+        ready()
+        page.locator(".flight-hud").wait_for()
+        tap("Pause")
+        assert not page.locator(".flight-stick").count()
+        tap("Resume")
+        assert page.locator(".flight-stick").is_visible()
+        for w,h in [(400,320),(320,480),(844,390),(390,844),(768,1024),(1366,768)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            sheet("Camera views",f"{mode}-cameras-{w}x{h}")
+            tap("Cockpit")
+            sheet("Camera views",f"{mode}-look-{w}x{h}")
+            tap("Forward" if not jet else "forward")
+            sheet("Flight menu",f"{mode}-menu-{w}x{h}")
+            tap("Flight control settings")
+            tap("Done")
+            print(mode,w,h,"menus passed",flush=True)
+        # Keep the rudder down while changing panels with a second pointer.
+        # The new control must come up neutral before any release event.
+        rect=page.locator(".rudder-pedal").bounding_box()
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{
+            "id":1,"x":rect["x"]+rect["width"]*.91,"y":rect["y"]+rect["height"]*.5}]})
+        page.evaluate("settle()")
+        assert int(page.locator(".rudder-pedal").get_attribute("aria-valuenow"))>45
+        button("Flight menu").click()
+        button("Full panel").click()
+        page.evaluate("settle()")
+        assert page.locator(".rudder-pedal").get_attribute("aria-valuenow")=="0"
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        print(mode,"panel cleared held rudder",flush=True)
+        assert page.get_by_role("button",name="Flight view",exact=True).is_visible()
+        assert page.locator(".sim-console").is_visible()
+        assert page.evaluate("localStorage.getItem('sim.flight-panel.v1')")== "full"
+        tap("Flight view")
+        assert page.locator(".flight-hud").is_visible()
+        tap("Flight menu")
+        tap("Hide UI")
+        assert not page.locator(".flight-hud").count()
+        tap("Show controls")
+        tap("Flight menu")
+        tap("Aircraft")
+        dialog=page.get_by_role("dialog",name="Choose aircraft")
+        assert dialog.is_visible()
+        snap(f"{mode}-picker")
+        dialog.locator("[aria-current=page]").tap()
+        assert page.locator(".flight-hud").is_visible()
+        if not button("Aircraft").is_visible():
+            tap("Flight menu")
+        tap("Aircraft")
+        dialog.get_by_role("link",name="Cessna 172S" if jet else "Alder Air 738").tap()
+        page.wait_for_url("**/aircraft.html?city" if jet else "**/jet.html")
+    print("panel, current aircraft, switch and return passed",flush=True)
+    page.close()
+    assert not errors,errors[:5]
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port",type=int,default=4173)
+    cli.add_argument("--capture",type=Path)
+    args=cli.parse_args()
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
+            args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
+        try:
+            check(browser,args.port,args.capture)
+        finally:
+            browser.close()

@@ -32,7 +32,7 @@ def check(browser, args):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"])
 
     def tap(name):
         page.get_by_role("button", name=name, exact=True).tap(timeout=25000)

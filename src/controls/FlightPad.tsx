@@ -20,6 +20,13 @@ export function useFlightControls() {
   useEffect(()=>tilt.stop,[tilt]);
   const [options, setOptions] = useState(loadFlightControls);
   const [editing, setEditing] = useState(false);
+  const [expanded,setExpanded] = useState(()=>{
+    try { return localStorage.getItem("sim.flight-panel.v1")==="full"; } catch { return false; }
+  });
+  function expand(full:boolean) {
+    setExpanded(full);
+    try { localStorage.setItem("sim.flight-panel.v1",full ? "full" : "compact"); } catch { /* Session only. */ }
+  }
   const [layout, setLayout] = useState<ReturnType<typeof flightLayout>>("normal");
   useEffect(()=>controller.configure(options),[controller,options]);
   useEffect(()=>{ if(editing) controller.rearm(); },[controller,editing]);
@@ -35,7 +42,8 @@ export function useFlightControls() {
     };
   }
   const shell=layout==="normal" ? "sim-shell" : "sim-shell "+layout;
-  return {options, change, editing, setEditing, tilt, controller, navigation, shell,
+  return {options, change, editing, setEditing, tilt, controller, navigation, shell, expanded, expand,
+    hud:!expanded && layout==="normal",
     clean:layout==="clean", focus:layout==="flight-focus"};
 }
 

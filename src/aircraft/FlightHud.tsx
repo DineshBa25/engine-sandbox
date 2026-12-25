@@ -1,0 +1,93 @@
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Icon } from "../components/SimulatorUI";
+import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
+import { FlightPedals, FlightStick, type useFlightControls } from "../controls/FlightPad";
+import { feet, degrees } from "./flight";
+import "./flightHud.css";
+
+type Controls = ReturnType<typeof useFlightControls>;
+type HudProps = {
+  controls: Controls;
+  data: {ias:number; height:number; heading:number; climb:number};
+  paused: boolean;
+  pause: ()=>void;
+  warning?: string;
+  nav: ReactNode;
+  menu: ReactNode;
+  cameras: ReactNode;
+  children?: ReactNode;
+};
+
+export function FlightHud({controls, data, paused, pause, warning, nav, menu, cameras, children}: HudProps) {
+  const [open, setOpen] = useState<"tools" | "views" | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if (!open) return;
+    const dismiss = (e:PointerEvent) => {
+      if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
+          !e.target.closest(".hud-button,.hud-sheet")) setOpen(null);
+    };
+    const escape = (e:KeyboardEvent) => { if(e.key==="Escape") setOpen(null); };
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("keydown", escape);
+    return ()=>{
+      document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("keydown", escape);
+    };
+  },[open]);
+  const course = (Math.round(data.heading*degrees)%360+360)%360;
+  return <div ref={root} className="flight-hud">
+    <div className="hud-bar">
+      <button className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
+        onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></button>
+      <div className="hud-tape" aria-label="Flight instruments">
+        <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
+        <span aria-label="Heading">{String(course).padStart(3,"0")}°</span>
+        <span aria-label="Altitude">{Math.round(data.height*feet)}<small>FT</small></span>
+        <span aria-label="Vertical speed">{Math.round(data.climb*feet*60)}<small>FPM</small></span>
+      </div>
+      <button className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
+        onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></button>
+      <button className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
+        aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></button>
+    </div>
+    {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
+    <section hidden={open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
+      {nav}
+      <div className="hud-options" onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>
+        <button onClick={()=>controls.expand(true)}><Icon name="layers"/>Full panel</button>
+        {menu}
+      </div>
+    </section>
+    <section hidden={open!=="views"} aria-label="View options" className="hud-sheet hud-views"
+      onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>
+      {cameras}
+    </section>
+    {children}
+  </div>;
+}
+
+type Inputs = {
+  controls: Controls;
+  roll:number; pitch:number; yaw:number; brake:number; held:boolean;
+  yoke:(roll:number,pitch:number)=>void;
+  rudder:(n:number,held:boolean)=>void;
+  stop:(n:number)=>void;
+  inset?:number;
+  children: ReactNode;
+};
+
+/** Only primary controls share the viewport with the runway. Keep the
+ * simulator's existing axis mapping, calibration and input ownership. */
+export function HudInputs({controls, roll,pitch,yaw,brake,held,yoke,rudder,stop,inset=0,children}:Inputs) {
+  const {options,controller,tilt} = controls;
+  const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
+  return <div className="hud-inputs" data-swap={options.swap} data-large={options.large}
+    data-compact={compact} style={{"--inset":inset+"px"} as CSSProperties}>
+    {compact ? <TouchTakeover controller={controller}/> :
+      <FlightStick controller={controller} tilt={tilt} options={options} roll={roll} pitch={pitch} change={yoke}/>}
+    <div className="hud-power">{children}</div>
+    {!compact && <FlightPedals options={options} takeover={controller.stop} held={held}
+      yaw={yaw} brake={brake} setYaw={rudder} setBrake={stop}/>}
+  </div>;
+}

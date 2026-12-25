@@ -35,6 +35,7 @@ def check(browser, base, name, path):
     page.on("pageerror", lambda exc: failures.append(str(exc)))
     page.on("response", lambda r: failures.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda msg: failures.append(msg.text) if msg.type == "error" else None)
+    page.add_init_script("localStorage.setItem('sim.flight-panel.v1','full');")
     page.add_init_script(DRIVER)
     page.goto(base + path)
     page.wait_for_selector(".sim-stage canvas")

@@ -46,7 +46,7 @@ def check(browser, mode, args):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.set_default_timeout(240000)
-    page.add_init_script(layout["DRIVER"] + "let clock, present=false;" + PROBE)
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + "let clock, present=false;" + PROBE)
     route = "/jet.html" if jet else "/aircraft.html?city"
     page.goto(f"http://127.0.0.1:{args.port}{route}")
     canvas = page.locator(".sim-stage canvas").first

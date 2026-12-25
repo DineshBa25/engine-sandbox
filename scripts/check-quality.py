@@ -66,7 +66,7 @@ def check(browser, port, mode, capture, timing):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + PROBE + TIMING)
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + PROBE + TIMING)
     page.goto(f"http://127.0.0.1:{port}{route}")
     canvas = page.locator(".sim-stage canvas").first
     canvas.wait_for(state="attached")
@@ -183,7 +183,7 @@ def persistence(browser, port):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"])
     page.set_default_timeout(120000)
     for url, expected, change in [("/?city","Auto","Performance"), ("/aircraft.html","Performance","High"),
                                   ("/jet.html","High","Auto"), ("/?city","Auto",None)]:

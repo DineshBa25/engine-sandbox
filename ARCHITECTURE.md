@@ -327,3 +327,9 @@ The jet and car share the Distance from edges slider. Each saves its own prefere
 The jet marks the view for redraw on camera setup, orbit changes, cockpit gestures, viewport resize and restored graphics. Reallocating the drawing buffer wakes either aircraft. A paused flight without an open dialog skips the aircraft, city and render passes when the picture is current. The shared lighting state signals pending time, rain and fog transitions so a weather change can finish during pause.
 
 `python scripts/check-covered.py --port 4173 --mode jet --paused-capture .cache/jet-idle-views` counts WebGL calls during quiet frames, camera input, rotation, weather transitions and resume. It retains the checks for settings and the guide.
+
+## Keep the runway clear and group both aircraft together
+
+`FlightHud` places instruments, a menu, a camera selector and pause inside the safe area. `HudInputs` reuses the active flight stick, pedals, lever and controller mapping along the lower edge. The canvas fills the entire viewport. The menu exposes the routes, weather where available, settings, hangar and Full panel. Both aircraft share `sim.flight-panel.v1`. A panel change clears held axes before the new controls paint. A map pauses the Skyhawk and takes priority over the overlay.
+
+`SimulatorNav` owns a single Aircraft dialog with links to the two existing aircraft entry points. Selecting the aircraft in use closes the dialog without resetting the session. `python scripts/check-flight-view.py --port 4173` measures both layouts of the controls. Add `--capture .cache/flight-view-photos` for rendered multi-touch frames. `python scripts/check-flight-menu.py --port 4173` exercises both panels, camera menus, the selector and a held rudder during a panel change.

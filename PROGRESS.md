@@ -392,6 +392,12 @@ Pausing the jet now stops idle redraws while keeping the camera and scene contro
 
 Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Keep the runway clear and group both aircraft together
+
+Both aircraft open into a full-screen world when flying. Secondary controls live in the flight and camera menus. The Aircraft selector groups the Cessna 172S Skyhawk and the Alder Air 738. At 400 × 320 with enlarged, swapped controls, the clear area rose from 14.4% to 72.1% on the jet and from 21.7% to 69.4% on the Skyhawk.
+
+The production build, 445 tests, 260 layout checks and 16 rendered multi-touch views passed. Menu checks included both directions of switching, pausing, changing camera and releasing a held rudder on a panel change. Touch Chromium playback covered driving, reversing, braking, routes, settings, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors. Physical phones remain unverified.
+
 ## Next
 
-Verify the default flight view and shared aircraft selector. Measure how much of the runway stays visible in the 400 × 320 cockpit with simultaneous yoke and rudder. Publication of the development branch still requires GitHub write access.
+Check the default road view with both transmissions, including active route guidance and a held pedal during panel changes. Publication of the development branch still requires GitHub write access.

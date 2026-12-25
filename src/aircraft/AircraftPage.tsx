@@ -1,7 +1,8 @@
 import { CityMap } from "../city/CityMap";
 import { destinations } from "../city/plan";
 import { useEffect, useState } from "react";
-import { CameraBar, Icon, SceneHeading, SoundTool, Tool } from "../components/SimulatorUI";
+import { FlightHud, HudInputs } from "./FlightHud";
+import { PowerSlider, CameraBar, Icon, SceneHeading, SoundTool, Tool } from "../components/SimulatorUI";
 import SimulatorNav from "../components/SimulatorNav";
 import { useTiltActive } from "../controls/TiltPanel";
 import { FlightSetup, useFlightControls } from "../controls/FlightPad";
@@ -54,7 +55,7 @@ export default function AircraftPage() {
   const [mapOpen, setMapOpen] = useState(false);
   const covered = controls.editing || mapOpen;
   const { generation, mount, moveYoke, travel, approach, data, view, frozen, togglePause, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
-    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller);
+    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller, controls.expanded);
   const paused = covered || frozen;
   const { runway } = data;
   const warning=flightWarning(data);
@@ -72,10 +73,11 @@ export default function AircraftPage() {
   },[generation,tilt,controller,mapOpen,frozen]);
   const outside = view !== "engine" && view !== "cockpit";
   const items: View[] = runway ? ["chase","exterior","side","cockpit"] : ["exterior","side","engine","cockpit"];
-  return (
-    <div className={"aircraft-app "+controls.shell}>
-      <SimulatorNav active="aircraft" city={runway} {...controls.navigation(runway)}>
-        {runway ? <button type="button" className="pause-flight" onClick={togglePause} aria-keyshortcuts="Space"
+  const hud=runway && controls.hud;
+  const camerasBar=<CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
+            symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>;
+  const nav=<SimulatorNav active="aircraft" returnToFlight={runway && controls.expanded ? ()=>controls.expand(false) : undefined} city={runway} {...controls.navigation(runway)}>
+        {runway ? hud ? null : <button type="button" className="pause-flight" onClick={togglePause} aria-keyshortcuts="Space"
           title={frozen ? "Resume flight (Space)" : "Pause flight (Space)"} aria-label={frozen ? "Resume" : "Pause"}>
           <Icon name={frozen ? "play" : "pause"}/>
         </button> : <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
@@ -83,11 +85,38 @@ export default function AircraftPage() {
         </button>}
         <SoundTool unavailable={audioUnavailable} muted={!audible} action={toggleSound}/>
         <Tool label="Reset view" icon="reset" action={() => camera(view)}/>
-      </SimulatorNav>
+      </SimulatorNav>;
+  return (
+    <div className={"aircraft-app "+controls.shell+(hud ? " flying-hud" : "")}>
+      {!hud && nav}
       <main className="flight-workspace">
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
           {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
+          {hud ? <FlightHud controls={controls} data={data} paused={frozen} pause={togglePause}
+            warning={warning || (data.landingPractice && !data.height && data.elapsed-data.landingTime<6 ?
+              flightHint(data,controls.options.inverted,keyboard,tiltActive) : undefined)}
+            nav={nav} cameras={<>{camerasBar}{view==="cockpit" && <PilotTools glance={glance}/>}</>}
+            menu={<>
+              <FlightSetup controls={controls}/>
+              {data.landingPractice ? <button onClick={approach}>Retry final</button> :
+                <button onClick={()=>changeMode(true)}>Reset flight</button>}
+              <button onClick={()=>changeMode(false)}>Hangar</button>
+              <button onClick={()=>changeMode(true,true)}>Take off</button>
+              <button onClick={()=>travel(destinations[2])}>Fly city</button>
+            </>}>
+            {!paused && <HudInputs key={generation} controls={controls} roll={data.aileron} pitch={data.elevator}
+              yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput} yoke={moveYoke}
+              rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
+              {!data.ignition ? <button disabled={data.mixture<=5 || !data.fuel} onClick={()=>edit({ignition:true})}>
+                {!data.fuel ? "Empty tank" : data.mixture<=5 ? "Mixture low" : "Start engine"}</button> :
+                !data.height && data.ias<3 ? <button aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
+                  {data.brake ? "Release park" : "Park"}</button> :
+                <span>{data.autoClimb ? "Auto climb" : !data.height ? "Rotate 55 kt" : Math.round(data.rpm)+" RPM"}</span>}
+              <PowerSlider name="Throttle" value={Math.round(data.throttle)} change={throttle=>edit({throttle})}
+                fine={controls.options.fineLevers}/>
+            </HudInputs>}
+          </FlightHud> : <>
           {view !== "engine" && <SceneHeading context={"Hangar  /  " + tailNumber}
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">
@@ -116,11 +145,11 @@ export default function AircraftPage() {
           {runway && (!focus || warning || frozen) && <div role="status" className={`flight-hint ${frozen ? "paused" : warning ? "alert" : ""}`}>
             {frozen ? "Paused" : warning ?? flightHint(data,controls.options.inverted,keyboard,tiltActive)}
           </div>}
-          <CameraBar items={items} view={view} select={camera} labels={cameras} hint={!runway && outside}
-            symbols={{exterior:"orbit", side:"side", engine:"engine", chase:"chase", cockpit:"cockpit"}}/>
+          {camerasBar}
+          </>}
         </section>
-        <FlightDeck key={`${generation}-${clean}-${paused}`} locked={mapOpen || frozen} data={data} edit={edit} options={controls.options}
-          controller={controller} moveYoke={moveYoke} tilt={clean || paused || view==="engine" ? undefined : tilt} />
+        {!hud && <FlightDeck key={`${generation}-${clean}-${paused}`} locked={mapOpen || frozen} data={data} edit={edit} options={controls.options}
+          controller={controller} moveYoke={moveYoke} tilt={clean || paused || view==="engine" ? undefined : tilt} />}
       </main>
     </div>
   );

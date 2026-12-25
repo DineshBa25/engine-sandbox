@@ -42,7 +42,7 @@ def check(browser, port, capture, sweep):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + DRIVER)
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + DRIVER)
     page.goto(f"http://127.0.0.1:{port}/aircraft.html?city")
     page.wait_for_selector(".sim-stage canvas", state="attached")
     page.evaluate("document.fonts.ready")

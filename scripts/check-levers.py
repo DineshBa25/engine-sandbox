@@ -20,7 +20,7 @@ def check(browser, args):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"])
     cdp = page.context.new_cdp_session(page)
     page.goto(f"http://127.0.0.1:{args.port}/aircraft.html")
 
@@ -147,7 +147,8 @@ def check(browser, args):
             print("Mixture 100 90 80, trim 0 1.25 1.5, interrupted by rotation", flush=True)
             if args.skyhawk_only:
                 break
-            page.get_by_role("link", name="Jet", exact=True).tap()
+            page.get_by_role("button", name="Aircraft", exact=True).tap()
+            page.get_by_role("link", name="Alder Air 738").tap()
             page.wait_for_url("**/jet.html*")
     page.close()
     assert not errors, errors[:5]

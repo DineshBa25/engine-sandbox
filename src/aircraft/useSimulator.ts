@@ -56,7 +56,7 @@ function engineSound(context:AudioContext) {
   };
 }
 
-export function useSimulator(editing:boolean, clean:boolean, controller:PilotController) {
+export function useSimulator(editing:boolean, clean:boolean, controller:PilotController, expanded:boolean) {
   const [frozen,setFrozen] = useState(false);
   const togglePause = () => setFrozen(value=>!value);
   const covered = useRef(editing);
@@ -69,6 +69,15 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
   const generation = useRef(0);
   const [data, setData] = useState({ ...state.current });
   const slow = useRef(false);
+  // Changing panels unmounts the active touch targets before pointerup.
+  useLayoutEffect(()=>{
+    const s=state.current;
+    if(s.stickX || s.stickY || s.yawInput || s.rudderHeld || s.brakeInput) {
+      Object.assign(s,released);
+      setData({...s});
+    }
+    controller.rearm();
+  },[expanded,controller]);
   const labels = useRef<HTMLDivElement>(null);
   const settings = useRef(newInspection());
   const [inspection, setInspection] = useState(settings.current);

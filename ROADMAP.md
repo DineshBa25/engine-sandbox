@@ -54,7 +54,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let pilots hide menus and camera tools while retaining the flight controls and instruments. Verify saved settings, live yoke gestures, both hangars and simulated safe areas.
 - [x] Set roll and pitch travel separately for motion flight. Center either axis independently and keep the other input live. Migrate saved tilt preferences.
 - [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
-- Prioritize an unobstructed view of the runway with controls active. Check compact controls and thumb reach on real phones.
+- [x] Make flight fill the screen. Keep the horizon clear in both cockpits with simultaneous yoke and rudder input, including 400 × 320 and 320 × 480.
+- Check compact controls and thumb reach on real phones.
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
 - [x] Keep the Skyhawk fuel quantity and rate in view. Show both jet engines’ fan speed, core speed, temperature, fuel flow and thrust on short phones.
 - [x] Show all seven jet flight readings on narrow screens. Verify long values, live flight and stable instrument positions without increasing console height.
@@ -63,7 +64,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## P2 · Product and performance
 
-- Unify compact navigation, camera actions, focus mode and simulator switching. Preserve the expanded engineering panels.
+- [x] Group Skyhawk and Alder Air under Aircraft. Share a compact menu, camera selector, instrument strip and flight controls. Keep Full panel available.
+- Apply the same visibility checks to the road controls.
 - [x] Reduce peak memory during scenery construction and verify instance data against the original.
 - [x] Skip hidden city transforms and exercise repeated visits from the studio and both hangars.
 - [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.

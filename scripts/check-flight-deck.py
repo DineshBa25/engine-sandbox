@@ -143,7 +143,7 @@ def check(browser, port, scene, capture, large):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     # Use full software WebGL for captures. The larger geometry sweep steps the
     # same simulation with GPU draws suppressed.
-    page.add_init_script(layout["DRIVER"] + ("" if capture else touch["DRIVER"]))
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + ("" if capture else touch["DRIVER"]))
     page.goto(f"http://127.0.0.1:{port}{layout['SCENES'][scene][0]}")
     page.wait_for_selector(".sim-stage canvas", state="attached")
 

@@ -41,6 +41,7 @@ def check(browser, base, mode, route, output):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda e: errors.append(e.text) if e.type == "error" else None)
+    page.add_init_script("localStorage.setItem('sim.flight-panel.v1','full');")
     page.add_init_script(DRIVER + SENSORS)
     page.goto(base + route)
     page.wait_for_selector(".sim-stage canvas")

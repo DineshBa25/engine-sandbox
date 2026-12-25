@@ -1,0 +1,140 @@
+/* Keep the horizon and runway clear. The canvas spans the entire display,
+   but instruments and gestures sit inside the device's safe rectangle. */
+#root .sim-shell.flying-hud { padding:0; }
+.flying-hud .sim-stage::before { display:none; }
+.flying-hud .sim-stage { min-height:0; }
+.flight-hud {
+  --edge:clamp(9px,2vmin,22px);
+  --tint:rgba(7,18,28,.76);
+  --line:1px solid #d3edff4f;
+  --hit:clamp(36px,9vmin,44px);
+  position:absolute; z-index:3; pointer-events:none;
+  inset:calc(var(--safe-top) + var(--edge)) calc(var(--safe-right) + var(--edge))
+    calc(var(--safe-bottom) + var(--edge)) calc(var(--safe-left) + var(--edge));
+  color:#fff; font:600 12px var(--sim-font);
+}
+.flight-hud button { min-height:var(--hit); padding:0 10px; font:600 12px var(--sim-font); color:white; cursor:pointer; }
+.flight-hud :is(.hud-button,.hud-sheet,.hud-auto), .hud-inputs>* { pointer-events:auto; }
+.hud-bar { display:flex; align-items:center; gap:6px; }
+.flight-hud :is(.hud-button,.hud-tape,.hud-auto,.hud-power>button,.hud-power>span,.sim-slider,.flight-pedals [role=slider]) {
+  color:white; background:var(--tint); border:var(--line); border-radius:12px;
+  box-shadow:0 2px 9px #04112123; text-shadow:0 1px 3px #050f20;
+}
+.flight-hud .hud-button {
+  display:grid; place-items:center; width:var(--hit); height:var(--hit); padding:0; flex:none;
+}
+.hud-button svg { width:20px; height:20px; }
+.flight-hud .hud-button:first-child { margin-right:auto; }
+.flight-hud .hud-button:is([data-paused=true],[aria-expanded=true]) { color:#ffb08d; background:#18222f; }
+.hud-tape {
+  display:flex; gap:0; align-items:center; justify-content:center;
+  position:absolute; left:50%; transform:translateX(-50%); padding:0 2px;
+  font:650 clamp(13px,2.6vmin,17px) var(--sim-mono);
+  font-variant-numeric:tabular-nums; height:var(--hit); white-space:nowrap;
+}
+.hud-tape span { display:flex; align-items:baseline; padding:0 clamp(7px,2vmin,16px); }
+.hud-tape span+span { border-left:1px solid #fff4; }
+.hud-tape span:nth-child(2) { color:#ace5ff; }
+.hud-tape small { margin-left:4px; font:650 9px var(--sim-font); color:#e2f0fa; }
+.hud-message { display:block; width:fit-content; background:#1c1114ce; padding:6px 12px; border-radius:12px; margin:6px auto; text-align:center; color:#ffb087; }
+.hud-inputs {
+  --pad:clamp(88px,22vmin,146px);
+  position:absolute; left:0; right:0; bottom:0;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:6px;
+  padding-inline:clamp(0px,calc((100% - 2 * var(--pad) - 110px) / 2),var(--inset));
+}
+.hud-inputs[data-large=true] { --pad:min(33%,clamp(100px,27vmin,178px)); }
+.hud-inputs[data-swap=true] { flex-direction:row-reverse; }
+.hud-inputs[data-compact=true] { justify-content:center; }
+.flight-hud .hud-inputs { --tint:rgba(7,18,28,.86); }
+.flight-hud .flight-stick {
+  width:var(--pad); height:auto; aspect-ratio:1; flex:none;
+  background:linear-gradient(#e6f4ff61,#e6f4ff61) center/1px 86% no-repeat,
+    linear-gradient(#e6f4ff61,#e6f4ff61) center/86% 1px no-repeat,
+    radial-gradient(circle at center,#101f2c80 48%,#091424bd 49%,#0a182fc9);
+  border-radius:50%; border:1px solid #e1f3ffa6;
+  box-shadow:0 2px 8px #0312203d, inset 0 0 22px #1019285c;
+}
+.flight-hud .flight-stick span {
+  font:600 9px var(--sim-font); color:#fff; text-shadow:0 1px 3px black;
+  background:transparent; text-transform:uppercase; letter-spacing:.035em;
+}
+.flight-hud .flight-stick i { width:clamp(28px,7vmin,42px); background:#152b3bcc; border-color:#d3efffc2; }
+.flight-hud .flight-pedals {
+  width:var(--pad); flex:none;
+  --pedal-height:clamp(38px,10vmin,53px);
+}
+.flight-hud .hud-inputs[data-large=true] .flight-pedals { --pedal-height:clamp(44px,12vmin,64px); }
+.flight-hud .flight-pedals [role=slider] { font:600 clamp(11px,2.6vmin,14px) var(--sim-font); }
+.flight-hud .hud-power {
+  width:clamp(90px,30vw,206px); min-width:0; display:grid; gap:5px;
+  grid-template-columns:minmax(0,1fr); pointer-events:none;
+}
+.hud-power>* {pointer-events:auto;}
+.flight-hud .hud-power>button, .flight-hud .hud-power>span {
+  padding:0 4px; white-space:normal; text-align:center;
+  display:grid; place-items:center; min-height:calc(var(--hit) - 2px); font-size:12px;
+}
+.flight-hud .hud-power>button[aria-pressed=true] { background:#532618c9; color:#ffd1b9; border-color:#ff9a6a99; }
+.flight-hud .sim-slider { padding:6px 10px 1px; gap:0; min-width:0; grid-template-columns:minmax(0,1fr); }
+.flight-hud .sim-slider span, .flight-hud .sim-slider output { font:600 11px var(--sim-font); gap:2px; }
+.flight-hud .sim-slider input { height:27px; border-block-width:11px; }
+.flight-hud .hud-auto {
+  display:flex; align-items:center; justify-content:center; gap:6px; padding:5px 5px 5px 12px;
+  position:absolute; bottom:0; left:50%; max-width:100%; width:max-content; transform:translateX(-50%);
+}
+.flight-hud .hud-sheet {
+  position:absolute; z-index:4; top:calc(var(--hit) + 6px);
+  width:min(388px,100%); max-height:calc(100% - var(--hit) - 6px);
+  border:var(--line); border-radius:16px; background:#0e1723f7; padding:8px;
+  overflow:auto; box-shadow:0 14px 38px #0005; overscroll-behavior:contain;
+}
+.hud-sheet[hidden] { display:none; }
+.flight-hud .hud-menu { left:0; }
+.hud-menu .sim-header { height:auto; display:flex; flex-wrap:wrap; gap:5px; padding:0 0 8px; background:none; }
+.hud-menu .sim-brand { display:none; }
+.hud-menu .sim-header .sim-nav { flex:1; gap:4px; min-height:36px; }
+.hud-menu .sim-header .sim-tab { width:auto; min-width:0; padding-inline:9px; gap:6px; font-size:12px; flex-direction:row; }
+.hud-menu .sim-header .sim-tools { flex:1; display:flex; justify-content:space-around; gap:2px; }
+.hud-menu .sim-tools button { padding:0; flex:none; width:36px; }
+.hud-menu .jet-volume { max-width:74px; }
+.hud-options, .hud-views .sim-cameras {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(107px,1fr)); gap:6px; margin-top:8px;
+}
+.hud-options button { padding-inline:5px; display:flex; justify-content:center; gap:6px; align-items:center; border:var(--sim-border); background:#ffffff0b; border-radius:8px; }
+.hud-options button[aria-label="Flight control settings"]::after { content:"Controls"; }
+.hud-options .weather { display:contents; }
+.flight-hud .hud-views { right:0; }
+.flight-hud .hud-views :is(.sim-camera-row,.glances,.look-tools) {
+  position:static; transform:none; width:100%; max-width:none; display:block; padding:0; background:none; border:0;
+}
+.flight-hud .hud-views :is(.sim-cameras,.glances,.look-tools>div) {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:0; margin:0;
+  width:100%; border:0; background:none; box-shadow:none; animation:none;
+}
+.flight-hud .hud-views .look-tools>span {display:none;}
+.flight-hud .hud-views button {flex:1; padding-inline:6px; min-height:38px; height:auto; white-space:nowrap;}
+.flight-hud .hud-views :is(.glances,.look-tools>div) {margin-top:6px;}
+#root .flying-hud .in-flight .city-map:not(.expanded) {
+  z-index:2;
+  left:calc(var(--safe-left) + clamp(9px,2vmin,22px));
+  top:calc(var(--safe-top) + clamp(9px,2vmin,22px) + clamp(36px,9vmin,44px) + 6px);
+}
+#root .flying-hud .city-map:not(.expanded) .city-toggle {
+  padding:0; width:clamp(36px,9vmin,44px); height:clamp(36px,9vmin,44px);
+  justify-content:center; border-radius:12px; background:#07121caa; color:white;
+}
+.flying-hud .city-map:not(.expanded) .city-toggle :is(span,em) { display:none; }
+.flying-hud .city-map.expanded ~ .flight-hud { display:none; }
+.flying-hud .sim-stage:has(.hud-sheet:not([hidden])) .city-map:not(.expanded) { visibility:hidden; }
+@media(max-width:620px) {
+  .hud-tape span:last-child { display:none; }
+  .hud-tape { position:static; transform:none; margin-right:auto; }
+}
+@media(max-width:380px) {
+  .flight-hud .hud-tape { font-size:12px; }
+  .hud-tape span { padding:0 5px; }
+  .hud-tape small { font-size:8px; margin-left:2px; }
+  .flight-hud .sim-slider {padding-inline:6px;}
+  .flight-hud .hud-power>button, .flight-hud .hud-power>span, .flight-hud .sim-slider span, .flight-hud .sim-slider output {font-size:10px;}
+}

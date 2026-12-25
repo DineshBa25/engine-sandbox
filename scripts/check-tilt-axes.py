@@ -19,7 +19,7 @@ def check(browser, args):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + motion["SENSORS"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"] + motion["SENSORS"])
     root = f"http://127.0.0.1:{args.port}"
     panel = page.locator(".tilt-panel")
     roll = panel.get_by_role("slider", name="Full roll angle")
@@ -42,7 +42,8 @@ def check(browser, args):
     for mode in ["skyhawk", "jet"]:
         jet = mode == "jet"
         if jet:
-            page.get_by_role("link", name="Jet", exact=True).tap()
+            page.get_by_role("button", name="Aircraft", exact=True).tap()
+            page.get_by_role("link", name="Alder Air 738").tap()
             page.wait_for_url("**/jet.html*")
             tap("Fly manually")
         else:

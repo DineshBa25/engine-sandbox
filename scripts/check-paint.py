@@ -44,7 +44,7 @@ def check(browser, port, capture):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + PAINT)
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"] + PAINT)
 
     def selection(model, paint):
         page.locator(".vehicle-selector").wait_for(state="attached")
@@ -66,7 +66,8 @@ def check(browser, port, capture):
     page.get_by_role("button", name="Cobalt paint").tap()
     page.get_by_role("link", name="Test drive").tap()
     selection("miata", "1f467f")
-    page.get_by_role("link", name="Aircraft", exact=True).tap()
+    page.get_by_role("button", name="Aircraft", exact=True).tap()
+    page.get_by_role("link", name="Cessna 172S").tap()
     page.locator(".flight-stage.in-flight").wait_for(state="attached")
     page.get_by_role("link", name="Vehicle", exact=True).tap()
     selection("miata", "1f467f")

@@ -73,7 +73,7 @@ def headers(browser, port):
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         session = page.context.new_cdp_session(page)
-        page.add_init_script(layout["DRIVER"])
+        page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"])
         page.goto(f"http://127.0.0.1:{port}{url}")
         page.locator(".sim-header").wait_for(state="attached")
         page.evaluate("document.fonts.ready")
@@ -104,7 +104,7 @@ def check(browser, mode, port, capture):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"])
     route = "/?city&vehicle=integra" if mode == "drive" else layout["SCENES"][mode][0]
     page.goto(f"http://127.0.0.1:{port}{route}")
     page.locator(".sim-stage canvas").first.wait_for(state="attached")

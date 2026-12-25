@@ -463,3 +463,9 @@ Built JS was 2,872,769 B (+333), CSS 150,136 B (unchanged) and individual gzip l
 On the runway the paused jet submitted 28,385 WebGL draw calls over 60 idle frames. With redraws tied to scene changes it submitted zero. Zoom, cockpit, panel, side glance, cabin, seat 24A, Look in and Chase each produced one frame and then went quiet. All eight resizes rendered once. Both the time of day and weather changes woke the scene and settled. Resume drew three frames out of three. The probe counts calls using a synthetic clock and skips rasterization outside captured frames. It measures neither device frame rate nor battery savings.
 
 Built JS was 2,873,132 B (+363), CSS 150,136 B (unchanged) and individual gzip level 6 totals 1,097,703 B (+201).
+
+## Keep the runway clear and group both aircraft together · 2026-12-25
+
+In touch Chromium at 400 × 320, the jet canvas grew from 400 × 162 to 400 × 320 and the Skyhawk canvas from 400 × 147 to 400 × 320. With enlarged, swapped controls, the unobstructed portion of the screen rose from 14.4% to 72.1% on the jet and 21.7% to 69.4% on the Skyhawk. At 320 × 480 it rose from 23.2% to 77.8% and from 20.5% to 76.9% respectively. The check samples the usable display every four CSS pixels, counting instrument and control rectangles as fully opaque. These percentages include cockpit geometry. Across 260 checks no overlay covered the central half of the screen between 28% and 60% of screen height.
+
+Built JS was 2,882,090 B (+8,958), CSS 159,213 B (+9,077) and individual gzip level 6 totals 1,102,506 B (+4,803). A larger canvas can increase GPU load. Device frame rate and touch comfort still need hardware testing.

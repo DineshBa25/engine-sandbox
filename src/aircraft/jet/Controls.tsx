@@ -4,7 +4,8 @@ import type { PilotController } from "../../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../../controls/ControllerPanel";
 import { useTiltActive } from "../../controls/TiltPanel";
 import type { Tilt } from "../../controls/tilt";
-import { FlightStick, FlightPedals } from "../../controls/FlightPad";
+import { HudInputs } from "../FlightHud";
+import { FlightStick, FlightPedals, type useFlightControls } from "../../controls/FlightPad";
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {feet,degrees} from "../flight";
@@ -156,4 +157,27 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
       setYaw={(yaw,held)=>{ axes.yaw=yaw; axes.rudderHeld=held; sim.redraw(); }}
       setBrake={brake=>{ axes.brakes=brake; sim.redraw(); }}/>
   </div>;
+}
+
+export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeof useFlightControls>}) {
+  const s=sim.state, axes=sim.input;
+  if(s.failed) return <div className="hud-auto"><button onClick={()=>sim.start(s.start,sim.view)}>Try again</button></div>;
+  if(s.auto) return <div className="hud-auto">
+    <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}</span>
+    <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>{sim.rate}x speed</button>
+    <button className="primary" onClick={()=>{sim.manual();sim.viewAs("Pilot");}}>Take controls</button>
+  </div>;
+  const prompt=enginePrompt(s);
+  return <HudInputs controls={controls} roll={axes.roll} pitch={axes.pitch} inset={controls.options.jetInset}
+    yaw={axes.yaw} brake={axes.brakes} held={axes.rudderHeld}
+    yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
+    rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
+    stop={brake=>{axes.brakes=brake;sim.redraw();}}>
+    {s.reverse ? <button onClick={()=>sim.toggle("KeyV")}>Exit reverse</button> :
+      prompt && s.brake ? <button disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button> :
+      s.height>0 ? <button aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button> :
+      s.ias<3 ? <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</button> :
+      <span>{s.ias>=vRotate ? "Rotate" : "Rotate "+vRotate+" kt"}</span>}
+    <Power sim={sim} fine={controls.options.fineLevers}/>
+  </HudInputs>;
 }

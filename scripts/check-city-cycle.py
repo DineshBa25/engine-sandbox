@@ -43,7 +43,7 @@ def run(browser, mode, port, cycles, capture):
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("request", lambda r: urls.append(r.url) if r.url.endswith(".glb") else None)
-    page.add_init_script(layout["DRIVER"] + ("" if capture else PROBE))
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + ("" if capture else PROBE))
     page.goto(f"http://127.0.0.1:{port}{route}")
     page.wait_for_selector(".sim-stage canvas", state="attached")
     page.evaluate("document.fonts.ready")

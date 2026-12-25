@@ -22,7 +22,7 @@ def open_page(browser, errors):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"])
     return page
 
 
@@ -45,7 +45,7 @@ def check(page, base, mode, capture):
     page.locator(deck).wait_for(state="visible")
     page.locator(deck).evaluate("e => { window.originalDeck=e }")
     marker = page.locator(".sim-nav [aria-current=page]")
-    assert marker.count() == 1 and page.locator(".sim-nav a").count() == 2
+    assert marker.count() == 1 and page.locator(".sim-nav .sim-tab").count() == 2
     assert not marker.get_attribute("href")
 
     def session():
@@ -56,6 +56,11 @@ def check(page, base, mode, capture):
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
         marker.tap()
+        if mode != "drive":
+            picker = page.get_by_role("dialog", name="Choose aircraft")
+            assert picker.is_visible()
+            assert picker.get_by_role("link").count() == 1
+            picker.locator("[aria-current=page]").tap()
         page.evaluate("advanceGraphics([2,16,false])")
         session()
         if capture:
