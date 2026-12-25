@@ -9,6 +9,7 @@ import { home, type Point } from "../../city/plan";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { garageCamera } from "../../city/parking/camera";
+import { chaseFraming } from "./chaseFraming";
 import { positions, cityEntry } from "../../city/traffic";
 import { captureRoad } from "../../city/roadFrame";
 import { tireGrip, weather } from "../../city/weather/conditions";
@@ -118,6 +119,7 @@ export function usePowertrainScene({
 
     const orbit = new OrbitControls(camera, renderer.domElement);
     const garageView=garageCamera(camera,orbit.target);
+    const chase = chaseFraming(camera, mount);
     orbit.enableDamping = true;
     orbit.dampingFactor = 0.07;
     orbit.minDistance = integra || test ? 4.6 : 9;
@@ -492,6 +494,7 @@ export function usePowertrainScene({
         lastReadout = now;
       }
       if (orbit.enabled) orbit.update();
+      chase.update(sceneModeRef.current === "drive" && orbit.enabled && !street.pose && !inSeat);
       const front=driveEnvironment.front;
       const wash=front ? street.parking?.wash:undefined;
       const spray=detail(wash,elapsed);
@@ -528,6 +531,7 @@ export function usePowertrainScene({
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
       resizeObserver.disconnect();
+      chase.dispose();
       cancelAnimationFrame(frameId);
       car.cutaway(false);
       orbit.dispose();

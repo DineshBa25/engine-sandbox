@@ -296,6 +296,12 @@ The open engineering panel shares the screen with the live model. On taller phon
 
 The build and 419 tests passed. In Chromium the drawer cleared the center of the model in 14 layouts. Eight rendered views and six two-pedal trials passed. The browser reached the advanced time control and restored the instrument strip. Gameplay covered settings, reversing, braking, cameras, routing, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min followed by shutdown. There were no HTTP errors.
 
+## Keeping the car above the touch controls
+
+The default chase camera now keeps the car above the middle driving buttons on short touch screens. All four affected reference layouts cleared the rear bumper in Chromium. The four larger layouts kept the original lens. Switching to Driver, Hide UI or the studio and back restored the correct projection.
+
+The production build, 421 tests, the manual and automatic control checks and eight rendered views passed. Driving, reverse, braking, settings, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown completed without HTTP errors.
+
 ## Next
 
-Keep the car in view above the shifter and signal buttons on short phones. Measure the projected rear bumper and restore the original lens when the controls are hidden. Publication of the development branch still requires GitHub write access.
+Protect the driver when opening the mobile engineering panel. Check the road view, a held accelerator key, latched reverse throttle and direct panel pedal input. Publication of the development branch still requires GitHub write access.

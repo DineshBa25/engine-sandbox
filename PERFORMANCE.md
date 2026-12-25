@@ -357,3 +357,9 @@ JS measured 2,862,707 B (−19), CSS 146,803 B (+105) and individual gzip level 
 With the drawer open, 10 of 14 Chromium layouts obscured the center of the vehicle. All 14 now had zero drawer overlap and a clear center, including six simulated safe areas. At 320 × 480 the visible canvas measured 320 × 192. At 400 × 320 it measured 400 × 98. At 568 × 320 it measured 260 × 276, or 172 × 255 with 44 px side insets and a 21 px bottom inset. Brake and throttle faces previously extended 8.7–8.9 px beyond the housing at full travel. Across six sizes they now finished 5.1–7.3 px inside with 15.1–17.3 px to the readout.
 
 Built JS stayed at 2,862,707 B. CSS measured 148,067 B (+1,264). Individual gzip level 6 totals were 1,093,199 B (+282).
+
+## Keeping the car above the touch controls · 2026-12-25
+
+Using the same projected low point on the Integra bumper in Chromium, the previous gaps to the touch controls were −28, −29, −1 and −30 CSS pixels at 320 × 480, 400 × 320, 320 × 568 and 568 × 320. The new gaps were 26, 12, 31 and 16 px. The large left-pedal layout in manual gave 23, 12, 29 and 14 px. At 844 × 390, 390 × 844, 768 × 1024 and 1366 × 768 the projection was unchanged. Thirty steady frames made zero wheel bounds queries. Unit checks projected both sides of all 12 vehicle profiles in six layouts.
+
+Built JS measured 2,863,942 B (+1,235). CSS stayed at 148,067 B. Individual gzip level 6 totals reached 1,093,646 B (+447).

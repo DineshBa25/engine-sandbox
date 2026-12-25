@@ -231,3 +231,9 @@ The vehicle simulator creates one street session for the current vehicle and fin
 On phones up to 760 CSS pixels wide the open engineering drawer has its own region in the studio. A short or narrow window reserves the bottom portion and leaves 4 px between the regions. Tall phones give the camera row a separate track below the model. In landscape with at least 468 available pixels the drawer sits beside the model. Closing it restores the previous toolbar, shifter and instrument visibility. The existing canvas resize observer fits the current camera. The brake and throttle faces start at the top of their flex containers so vertical travel stays within the case.
 
 `python scripts/check-studio-panel.py --port 4173 --capture .cache/studio-views` measures both regions, exercises the pedals, opens the advanced settings and restores the console. The `--baseline` flag checks the previous overlay.
+
+## Keeping the car above the touch controls
+
+`chaseFraming` observes the stage and control groups only during the exterior drive view. A layout change triggers a measurement of the central buttons. The default framing of all 12 vehicles fits within 18% of canvas height on either side of center and extends at most 24% below the target. The lens shifts up when an obstacle enters that region. On the shortest screens a wider projection keeps the road horizon near the bottom of the toolbar. The offset leaves the orbit, zoom and collision pose intact and clears for the driver, the studio, a walk or hidden controls.
+
+`python scripts/check-chase.py --port 4173 --capture .cache/chase-views` samples the projection matrix of the active shader at draw time, including cached uniforms. It compares the projected Integra bumper against button bounds, checks camera transitions and repeats the small layouts with larger controls and the manual shifter. Use `--baseline` against the build without lens adjustment.
