@@ -363,3 +363,9 @@ The compact instrument strip acts as a toggle during manual flight. `FlightAdjus
 The shared `groundCue` checks throttle, indicated speed and the last landing time to distinguish taxi, rollout and takeoff. It withholds rotation advice below 75% power. The Skyhawk practice approach uses the existing power control area to prompt the pilot at 10 feet and after contact. The compact status line reports the touchdown rate, parking brake and shutdown.
 
 `python scripts/check-landing.py --port 4173 --compact --capture .cache/rollout-photos` flies a manual approach, checks the instruments, moves the throttle to idle and flares. It then brakes, parks and shuts down without opening Full panel. The driver skips rasterization between photos while running the simulator and input code.
+
+## Show the two aircraft together in one chooser
+
+`SimulatorNav` uses a single Aircraft button from the vehicle and aircraft screens. Each model has a name, engine type, route and an image reference resolved by Vite. The first open adds both images to the dialog. The dialog stays mounted after closing. Its own available width determines whether the two choices fit side by side.
+
+Run `python scripts/render-aircraft.py` with Chromium, Playwright and the normal project dependencies to update the two WebP files. The offline renderer uses the simulator airframes, shared environment and orthographic framing from visible vertices. `check-picker.py` checks deferred requests, decoded sizes, reopening, bounds, tap targets and simulated safe areas.

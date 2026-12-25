@@ -4,8 +4,10 @@ import { Icon } from "./SimulatorUI";
 import "./SimulatorNav.css";
 
 const aircraft = [
-  { name: "Cessna 172S", type: "Skyhawk · Single piston", id: "aircraft", href: "./aircraft.html" },
-  { name: "Alder Air 738", type: "Airliner · Twin jet", id: "jet", href: "./jet.html" },
+  { name: "Cessna 172S", type: "Skyhawk · Single piston", id: "aircraft", href: "./aircraft.html",
+    image:new URL("./skyhawk.webp",import.meta.url).href },
+  { name: "Alder Air 738", type: "Airliner · Twin jet", id: "jet", href: "./jet.html",
+    image:new URL("./alder-air-738.webp",import.meta.url).href },
 ] as const;
 
 type HeaderProps = {
@@ -22,6 +24,7 @@ type HeaderProps = {
 
 export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToView, onPickerChange, pickerStatus}: HeaderProps) {
   const picker = useRef<HTMLDialogElement>(null);
+  const [previews,setPreviews] = useState(false);
   const viewName=active==="vehicle" ? "Road view" : "Flight view";
   const flying = active==="aircraft" || active==="jet";
   const car = <><Icon name="vehicle"/><span>Vehicle</span></>;
@@ -62,6 +65,7 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
         <button type="button" className="sim-tab sim-aircraft" aria-haspopup="dialog"
           aria-current={flying ? "page" : undefined} onClick={()=>{
             if (!picker.current) return;
+            setPreviews(true);
             picker.current.showModal();
             onPickerChange?.(true);
           }}>
@@ -89,10 +93,13 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
         <header><span>Choose aircraft{city && pickerStatus && <small role="status">{pickerStatus}</small>}</span>
           <button aria-label="Close aircraft selector" onClick={()=>picker.current?.close()}><Icon name="close"/></button>
         </header>
-        {aircraft.map(({id,name,type,href})=>{
-          const label=<><Icon name={id}/><span>{name}<small>{type}</small></span></>;
-          return active===id ? <button key={id} aria-current="page" onClick={()=>picker.current?.close()}>{label}<em>Current</em></button> :
-            <a key={id} href={href+(city && id==="aircraft" ? "?city" : "")}>{label}</a>;
+        {aircraft.map(({id,name,type,href,image})=>{
+          const label=<>
+            {previews && <img width="480" height="240" alt="" src={image}/>}
+            <span>{name}<small>{type}</small>{active===id && <em>Current</em>}</span>
+          </>;
+          return active===id ? <button key={id} className="aircraft-choice" aria-current="page" onClick={()=>picker.current?.close()}>{label}</button> :
+            <a key={id} className="aircraft-choice" href={href+(city && id==="aircraft" ? "?city" : "")}>{label}</a>;
         })}
       </div>
     </dialog>,document.body)}

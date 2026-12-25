@@ -497,3 +497,9 @@ Built JS was 2,885,266 B (+376), CSS 163,798 B (unchanged) and individual gzip l
 ## Land and park the Skyhawk from the compact view · 2026-12-25
 
 Landing cues reuse the existing instrument updates and controls. Built JS was 2,885,880 B (+614), CSS 163,798 B (unchanged) and individual gzip level 6 totals 1,104,755 B (+231). The 400 × 320 touch run started at 65 kt and 127 ft. The flare image shows 64 kt at 10 ft. The model measured 151 ft/min on contact.
+
+## Show the two aircraft together in one chooser · 2026-12-25
+
+The chooser loads 13,926 B for the Skyhawk and 14,440 B for the 738, both 480 × 240 WebP. Browser tests observed zero preview requests before the first open, two on first open and none on reopening in each simulator. The chooser uses no additional live WebGL scene.
+
+Built JS was 2,886,155 B (+275), CSS 164,532 B (+734) and individual gzip level 6 totals 1,105,028 B (+273). The separate 28,366 B of WebP files are excluded from those totals.

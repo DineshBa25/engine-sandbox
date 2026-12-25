@@ -428,6 +428,12 @@ The Skyhawk now guides the pilot through the flare and braking using the power c
 
 Touch Chromium playback also covered reversing, braking, road routes, camera changes, settings, a Skyhawk climb to 38 ft at 75 kt, an aircraft switch and a guided jet landing at 174 ft/min followed by shutdown. There were no HTTP errors.
 
+## Show the two aircraft together in one chooser
+
+The shared Aircraft chooser now shows both simulator models and identifies the current aircraft. The initial 568 × 320 jet dialog overflowed by 9 px. Tighter spacing on short displays and a width check inside the dialog resolved the issue. The production build, 449 tests, 45 chooser layouts including simulated insets, and 12 WebGL views passed.
+
+Touch Chromium playback covered reverse, braking, camera changes, routes, settings, a Skyhawk climb to 37 ft at 75 kt, switching to the jet, a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Make the two choices under Aircraft visually distinct using the simulator’s own models. Publication of the development branch still requires GitHub write access.
+Keep the four glide path lamps readable during a daylight approach on a short screen. Publication of the development branch still requires GitHub write access.
