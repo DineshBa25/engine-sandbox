@@ -1,4 +1,5 @@
 import { CityLayer } from "./cityLayer";
+import { packCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
 import { createAirfield } from "../aircraft/airfield";
@@ -115,6 +116,7 @@ export function createCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   city.finish();
   const instruments=vehicle==="truck" ? dashboard(outside):undefined;
   const drawCars = fleet(world,[...city.parking,...bays.map(r=>({...r,cab:true})),...inventory,...garages.terraceCars],light.lamps,city.shade,city.view);
+  packCityShading(world);
   const cancelLoading=loadRoadCars(drawCars.register);
   const nearby: Motorist[]=[];
   let seconds=resume?.seconds??0;

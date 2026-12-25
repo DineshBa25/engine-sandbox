@@ -249,3 +249,9 @@ Only a command from an engineering pedal can override the panel brake, and only 
 Both aircraft store a rudder contact flag alongside yaw. `rudderCommand` uses bank as steering on the ground only when there is no rudder contact or yaw command. The contact survives a drag through neutral and clears on release, cancellation or flight reset. Airborne roll and yaw remain independent.
 
 `FlightPedals` applies the optional Center rudder on touch preference through the existing centered axis. Absolute travel remains the default and the yoke setting stays independent. `python scripts/check-rudder.py --port 4173 --capture .cache/taxi-views` checks two simultaneous fingers, both ends of travel, return to neutral, partial deflection, cancellation and the saved setting across simulators.
+
+## Smaller lighting and paint buffers for Port Alder
+
+`packCityShading` runs once after assembling the initial world and before the first GPU upload. It visits each geometry once. Static three-component Float32 normals in [−1, 1] become normalized signed 16-bit values. Linear RGB in [0, 1] becomes normalized unsigned 16-bit values. WebGL decodes the values before shading. Three’s attribute setters also encode later updates such as lamp colors. Highlights outside the representable range retain the original attribute. Geometry positions, indices, UVs, dynamic attributes, alpha channels and downloaded models retain their original storage.
+
+Use `npm run bench:geometry` to compare resident buffers and topology. Its raw byte digest includes encoded shading, so it changes across this conversion. `python scripts/check-city-shading.py --port 4173 --capture .cache/shading-views` seeds the scene, synchronizes the city and vehicle clocks and renders eight views. Capture both versions from separate builds for pixel comparisons.

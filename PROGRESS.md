@@ -314,6 +314,12 @@ The Skyhawk and jet now honor a centered rudder under a finger even with the yok
 
 The production build, 425 tests and 16 rendered two-finger views passed. Playback covered driving, reverse, braking, cameras, settings, a Skyhawk climb to 37 ft at 75 kt, switching to the jet, a guided touchdown at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Smaller lighting and paint buffers for Port Alder
+
+Port Alder uses 87 MB less memory for resident mesh buffers. Both aircraft and the vehicle retained a single canvas after three visits to the city. Compact shading preserved all triangle positions, indices and the original high-intensity paint values. The median offline build used about half a second more CPU.
+
+The production build, 427 tests, eight rendered comparisons and three round trips per simulator passed. Browser playback included reversing, braking, settings, routes, cameras, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min with shutdown. No HTTP errors were reported.
+
 ## Next
 
-Check whether compact normals and paint data can reduce resident city memory. Compare geometry, lighting, construction cost, rendered frames and repeated visits. Publication of the development branch still requires GitHub write access.
+Offer finer control for the short power and trim sliders. Keep lever position on initial contact, preserve keyboard operation and check multitouch with the yoke in both aircraft. Publication of the development branch still requires GitHub write access.

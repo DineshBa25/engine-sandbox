@@ -1,0 +1,68 @@
+"""Render the same Port Alder street with repeatable lighting, traffic and camera timing."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
+layout = quality["layout"]
+SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
+# Keep the city and the drivetrain clocks together after the loading frame.
+# Suppress only the warm-up draws, then finish each comparison frame on WebGL.
+CLOCK = """
+let seed=421;
+Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+window.streetFrame=async()=>{
+  if(!clock) {
+    clock=performance.now()+1000;
+    performance.now=()=>clock;
+  }
+  await advanceGraphics([3,50,true]);
+  const gl=document.querySelector('.converter-stage canvas').getContext('webgl2');
+  if(gl.isContextLost() || gl.getError()!==gl.NO_ERROR)throw Error("Street render failed");
+};
+"""
+
+
+def capture(browser, args):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
+                            has_touch=True, reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + CLOCK)
+    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
+    page.locator(".road-wheel").wait_for(state="visible")
+    page.evaluate("document.fonts.ready")
+    page.evaluate("stepFrame()")
+    page.wait_for_load_state("networkidle")
+    for w, h in SIZES:
+        page.set_viewport_size({"width": w, "height": h})
+        page.evaluate("settle()")
+        page.evaluate("streetFrame()")
+        page.screenshot(path=args.capture/f"street-{w}x{h}.png")
+        print("street", w, h, flush=True)
+        assert not errors, errors[:5]
+    page.close()
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--capture", type=Path, default=Path(".cache/shading-views"))
+    args = cli.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            capture(browser, args)
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

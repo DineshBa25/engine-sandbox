@@ -375,3 +375,19 @@ Built JS measured 2,864,669 B (+727), CSS 148,586 B (+519) and individual gzip l
 With a starting speed of 4 m/s, 80% right bank input and a centered rudder held for two seconds at 90 Hz, the Skyhawk previously steered 12.93° and changed heading 53.94°. The jet steered 22.18° and changed heading 8.74°. Both now measure 0° for steering and heading while retaining more than 79% aileron. Both still respond to a slide or a release.
 
 The touch checks held the roll marker at 71–79% across the yoke and swept the rudder from −100% to +100% in eight sizes per aircraft. These are Chromium emulations. Built JS measured 2,865,471 B (+802). CSS stayed at 148,586 B. Individual gzip level 6 totals reached 1,094,290 B (+226).
+
+## Smaller lighting and paint buffers for Port Alder · 2026-12-25
+
+Three alternating fresh-process pairs of `npm run bench:geometry` on the shared host retained 1,328 geometries, 7,577,050 vertices and 3,825,015 triangles. Unique attribute and index storage fell from 303,409,196 to 216,447,590 B (−86,961,606 B, 28.7%). The median CPU cost rose from 25.540 to 26.077 s. Median peak RSS was 873 and 887 MB. The conversion alone took 697 ms of CPU in a separate run. These are construction measurements, with other jobs active on the host.
+
+A direct before and after comparison on the same seeded world preserved all position and index objects. Across 22,706,256 normal components and 20,774,547 color components converted, the largest absolute errors were 0.00001526 and 0.00000761. Across 3,138,960 pixels in eight paired street views, 241 differed in any channel and 27 differed by more than two levels. The largest difference was 178 levels. The outliers occurred in two small patches at 320 × 568 and 768 × 1024. Six views differed by at most one level per channel. Mean absolute error over RGB channels was 0.000532 on a 0–255 scale. These software WebGL captures include moving objects and do not isolate shader effects.
+
+The third return from Port Alder to each studio or hangar in Chromium at 390 × 844 measured the following backing storage compared with the prior indexed reference. One canvas and two model requests remained per page. The measurement covers browser backing storage and excludes driver and GPU memory. Draw submissions were counted without rasterization during the cycling test.
+
+| Simulator | Indexed reference | Compact shading |
+| --- | ---: | ---: |
+| Vehicle | 444.24 MB | 357.29 MB |
+| Skyhawk | 438.97 MB | 352.03 MB |
+| Jet | 434.94 MB | 348.00 MB |
+
+Built JS measured 2,866,026 B (+555). CSS stayed at 148,586 B. Individual gzip level 6 totals reached 1,094,506 B (+216).
