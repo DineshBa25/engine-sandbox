@@ -415,3 +415,9 @@ Built JS was 2,868,178 B (+668), CSS 149,058 B (unchanged) and individual gzip l
 Before the adjustment, 61 of 114 emulated Orbit and Side frames had less than four pixels of clearance. At 320 × 480 the upper edge of the default orbit overlapped the toolbar by 20 px. At 400 × 320 the wheels extended 9 px under the camera row. The new projection passed all 114 checks with 6 px above and 5 px below in both cases. It kept the normal scale at 390 × 844 and 1366 × 768. With the observer settled, 30 animation steps produced no further toolbar measurements.
 
 Built JS was 2,869,593 B (+1,415), CSS 149,058 B (unchanged) and individual gzip level 6 totals 1,096,053 B (+549).
+
+## Engine readings on small flight decks · 2026-12-25
+
+In Chromium emulation, 57 of 70 Skyhawk layouts and 24 of 70 jet hangars had missing or clipped readings. The new decks passed all 140 checks, including 2700 RPM, 53.0 GAL, 15.8 GPH, 101.5% core speed and 3220 kg/h fuel flow. The Skyhawk deck stayed 237 px high at 320 × 480 and 129 px at 400 × 320. The jet hangar deck grew from 50 to 84 px at 568 × 320 to show both fan dials and all eight other readings.
+
+Built JS stayed at 2,869,593 B. CSS was 149,768 B (+710) and individual gzip level 6 totals 1,096,153 B (+100).

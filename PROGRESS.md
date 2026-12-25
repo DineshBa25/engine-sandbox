@@ -344,6 +344,12 @@ The Skyhawk now fits between the top actions and camera buttons in the parked Or
 
 The production build, 436 tests, 114 framing checks and 16 rendered views passed. Playback covered driving, reverse, braking, routes, settings, cameras, a Skyhawk climb to 37 ft at 75 kt, a guided jet touchdown at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Engine readings on small flight decks
+
+The Skyhawk shows remaining fuel and hourly consumption together on small screens. Short landscape jet hangars now show fan speed, core speed, temperature, fuel flow and thrust for both engines.
+
+The production build, 436 tests, 140 engine-display checks and 18 rendered views passed. Browser playback covered driving, reverse, braking, settings, routes, cameras, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Restore fuel and engine readings on narrow Skyhawk screens and in the jet hangar on short landscape screens. Check under power and with long values. Publication of the development branch still requires GitHub write access.
+Give the Skyhawk a touch pause control while flying. Test a manual approach through camera changes, a map visit and a return from the background. Publication of the development branch still requires GitHub write access.

@@ -279,3 +279,9 @@ The driver stores a factor of the model’s normal field angle so a resize keeps
 `hangarDistance` keeps the distance beyond each fitted aircraft view in metres during a resize. `fitHangar` uses measured toolbar positions and the projected upper and lower bounds of the default model. It shifts the lens when possible and scales down only when needed. A ResizeObserver marks layout changes. Cockpit, engine and runway cameras clear the lens adjustment.
 
 `python scripts/check-hangar.py --port 4173` projects the gear, nose, wing tips, antenna and fin through the active WebGL view and projection matrices. It also checks the original framing after hiding tools or returning from another camera. Use `--capture .cache/hangar-views` for rendered views.
+
+## Engine readings on small flight decks
+
+The Skyhawk reuses the same four engine values in a compact two-column grid on narrow portrait screens and one column on short landscape screens. The jet hangar keeps both fan dials, the separate engine switches and four readings per engine in one deck. The flight and cutaway layouts remain independent.
+
+`python scripts/check-engine-readings.py --port 4173` starts the Skyhawk and cycles the right jet engine before checking both decks under power. It substitutes only the numeric nodes to test long readings and restores the live numbers. Add `--capture .cache/engine-views` to record both aircraft at nine sizes each.

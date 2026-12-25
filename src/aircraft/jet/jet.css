@@ -215,13 +215,28 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .glances~.hands {bottom:48px}
   .glances {left:136px;transform:none;}
   .glances button,.routes button { min-height:26px; font-size:10px; padding:0 4px; }
-  .jet-engine .sim-dial,.lesson .instruments {display:none}
-  .jet-deck {display:flex;padding:4px 8px;gap:8px}
-  .jet-deck .sim-slider {width:120px;display:grid;gap:0}
-  .jet-engine {display:flex; flex-wrap:nowrap;}
-  .jet-engine .instruments {display:flex; border:0; padding:0; flex-basis:auto}
-  .jet-engine button {flex:none; min-width:92px}
-  .jet-engine .instruments div:not(:first-child) {display:none}
+  .lesson .instruments {display:none}
+  .jet-deck {display:flex; padding:4px 6px; gap:6px}
+  .jet-deck .sim-slider {width:clamp(88px,16vw,132px);display:grid;gap:0}
+  .jet-engine {display:grid; grid-template-columns:auto 1fr; gap:3px 6px; padding-left:6px; border-left:1px solid var(--sim-line)}
+  .jet-engine .sim-dial {width:46px;justify-self:center}
+  .jet-engine .sim-dial strong {font-size:11px}
+  .jet-engine .sim-dial span {font-size:8px}
+  .jet-engine button {grid-row:2; min-width:92px; min-height:32px; padding:0 4px; font-size:11px}
+  .jet-engine .instruments {
+    display:grid; grid-column:2; grid-row:1/3;
+    grid-template-columns:1fr 1.25fr; border:0; padding:0; gap:5px;
+  }
+  .jet-engine .instruments>div {gap:1px}
+  .jet-engine .instruments b {font-size:12px}
+  .jet-engine .instruments small,.jet-engine .instruments em {font-size:9px; letter-spacing:0; margin-left:0}
+  @media (max-width:639px) {
+    .jet-deck .sim-slider span {gap:3px; font-size:10px}
+    .jet-engine button {font-size:10px; min-width:76px; padding:0 1px}
+    .jet-engine button svg {display:none}
+    .jet-engine .instruments {gap:5px 3px}
+    .jet-engine .instruments b {font-size:11px}
+  }
   .flight .tools {gap:4px; flex-wrap:wrap}
   .flight .tools button {padding-inline:5px; min-height:30px}
   .flight .tools .status {margin-right:0;}
