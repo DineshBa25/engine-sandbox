@@ -101,3 +101,33 @@ test("changing one garage lamp updates all its faces without recoloring its neig
     assert.deepEqual(new T.Color().fromBufferAttribute(colors,i).toArray(),i<36 ? [0,1,0]:[0,0,1]);
   }
 });
+
+test("reusing a flat panel leaves the source and each painted placement independent",()=>{
+  const parts=model(), panel=new T.PlaneGeometry(2,1).toNonIndexed();
+  const saved=panel.attributes.position.array.slice();
+  parts.add(panel,"red",[5,0,0]);
+  parts.add(panel,"blue",[9,0,0]);
+  const g=parts.finish();
+  assert.deepEqual(panel.attributes.position.array,saved);
+  assert.ok(panel.attributes.uv);
+  assert.equal(panel.attributes.color,undefined);
+  const {position,color}=g.attributes;
+  assert.equal(position.count,12);
+  for(let i=0;i<12;i++) {
+    const offset=i<6 ? 5:9;
+    assert.equal(position.getX(i),panel.attributes.position.getX(i%6)+offset);
+    assert.equal(new T.Color().fromBufferAttribute(color,i).getHexString(),i<6 ? "ff0000":"0000ff");
+  }
+});
+
+test("builder-owned boxes and spans keep original positions and face counts",()=>{
+  const parts=model();
+  parts.box("white",[2,1,0],4,2,1);
+  parts.span("blue",[5,0,0],[7,0,0],.5);
+  const g=parts.finish();
+  assert.equal(g.index?.count,72);
+  assert.equal(g.attributes.position.count,48);
+  g.computeBoundingBox();
+  assert.deepEqual(g.boundingBox!.min.toArray(),[0,-.25,-.5]);
+  assert.deepEqual(g.boundingBox!.max.toArray(),[7,2,.5]);
+});

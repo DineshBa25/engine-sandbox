@@ -35,6 +35,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reduce peak memory during scenery construction and verify instance data against the original.
 - [x] Skip hidden city transforms and exercise repeated visits from the studio and both hangars.
 - [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.
+- [x] Reuse flat mesh templates safely and avoid copying parts created exclusively for one model.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - Add measured, reversible quality adaptation and graphics presets. Profile district loading and asset disposal before changing scene detail.
 

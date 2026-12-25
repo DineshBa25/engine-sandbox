@@ -174,3 +174,18 @@ Each indexed page had the same backing size on its first and third returns. JS h
 The optional stick shares the wheel's update subscription and existing pointer handlers. It measures the control once per gesture, with no new frame loop. On the production build, minified JavaScript grew by 2,079 B and CSS by 984 B. Aggregate JS and CSS at gzip level 6 went from 1,086,376 B to 1,087,332 B, a 956 B increase.
 
 The manual Integra capture measured eight emulated viewports with standard controls, then the same eight with larger controls and the pedals on the left. The narrowest stick was 94 CSS pixels and the narrowest pedal was 44 CSS pixels at 400 × 320. The 390 × 844 stick measured 148 pixels across in both layouts. At 844 × 390 the larger layout increased width from 155 to 196 pixels. These are hit target sizes. Actual grip comfort and touch latency need device testing.
+
+## Reusing mesh templates · 2026-12-25
+
+Compared the indexed builder at `e072e23` with a version that copies caller-supplied templates but consumes its own boxes, spans and triangles directly. Three fresh-process pairs used the same offline geometry fixture, alternating the build order. Each run retained 303,409,196 bytes of mesh attributes and indices and the same expanded geometry digest as above.
+
+| Node construction in seconds | Earlier | Revised |
+| --- | ---: | ---: |
+| Pair 1 | 20.535 | 13.134 |
+| Pair 2, reversed order | 14.065 | 14.955 |
+| Pair 3 | 15.066 | 12.360 |
+| Median | 15.066 | 13.134 |
+
+The revised median was 12.8% lower, with one slower pair. Median peak process memory changed from 840 to 842 MB. A focused construction check with 2,048 boxes and 256 spans per batch used four warmup pairs, then 15 alternating pairs in each of three runs. The median of the run medians fell from 82.11 to 61.00 ms. All index, position, normal and paint bytes matched for those batches.
+
+After three Port Alder visits, Chromium backing storage on return was unchanged at 444.24 MB in the vehicle studio, 438.97 MB in the Skyhawk hangar and 434.94 MB in the jet hangar. The production build added 31 B of minified JavaScript and 6 B at gzip level 6. Total compressed JS and CSS reached 1,087,338 B.

@@ -31,9 +31,14 @@ export function model() {
   const pieces:T.BufferGeometry[]=[];
   let vertices=0;
   function add(geometry:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
+    // Callers can reuse the same part with different paint and placement.
     // Without authored normals each triangle needs its own flat normal.
-    const g=!geometry.index ? geometry : geometry.attributes.normal
-      ? new T.BufferGeometry().copy(geometry) : geometry.toNonIndexed();
+    const g=geometry.index && !geometry.attributes.normal
+      ? geometry.toNonIndexed() : new T.BufferGeometry().copy(geometry);
+    append(g,paint,at,rotation);
+  }
+  // Parts created here belong to the builder and can be baked in place.
+  function append(g:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
     g.deleteAttribute("uv");
     if (!g.attributes.normal) g.computeVertexNormals();
     if (rotation) g.applyQuaternion(rotation);
@@ -47,18 +52,18 @@ export function model() {
     vertices+=count;
   }
   function box(paint:string,at:V,l:number,h:number,w:number) {
-    add(new T.BoxGeometry(l,h,w),paint,at);
+    append(new T.BoxGeometry(l,h,w),paint,at);
   }
   function span(paint:string,a:V,b:V,width:number) {
     const diff=new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a));
     const at=diff.clone().multiplyScalar(.5).add(new T.Vector3().fromArray(a));
     const shape=new T.BoxGeometry(width,diff.length(),width);
-    add(shape,paint,at.toArray(),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),diff.normalize()));
+    append(shape,paint,at.toArray(),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),diff.normalize()));
   }
   function faces(paint:string,points:V[]) {
     const g=new T.BufferGeometry();
     g.setAttribute("position",new T.Float32BufferAttribute(points.flat(),3));
-    add(g,paint,[0,0,0]);
+    append(g,paint,[0,0,0]);
   }
   function finish() {
     const indices=joinIndices(pieces,vertices);

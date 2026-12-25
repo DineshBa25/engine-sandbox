@@ -142,6 +142,12 @@ Touch playback restored the setting after reload and checked spring return with 
 
 The production build and 383 tests passed, including gamepad takeover with a fully pressed trigger. The separate wheel, reverse, camera, route and settings checks passed. The Skyhawk took off to 37 ft at 75 kt under assistance. The jet loaded the saved controls, paused and resumed, landed at 175 fpm under guidance and shut down both engines after manual takeover. There were no HTTP errors in the final local playback.
 
+## Independent paint and placement
+
+When two placements shared a flat panel, the second paint and transform replaced the first. The builder now copies external geometry, including flat meshes, and uses internally created boxes, spans and triangles directly. All expanded position, normal and color bytes in the full offline city fixture stayed equal. The focused box and span benchmark fell from 82.11 to 61.00 ms per batch. The complete city built faster in two of three pairs.
+
+The production build and 385 tests passed. All 36 software WebGL captures across six sizes matched the prior build pixel for pixel. Three trips per simulator left the same backing storage as before. The separate input check covered driving, reverse, braking, route selection, Skyhawk takeoff to 36 ft at 75 kt and guided jet touchdown at 175 fpm followed by manual takeover and engine shutdown. The local server recorded no HTTP errors.
+
 ## Next
 
-Fix the case where reusing a flat mesh overwrites its original paint and placement. Measure whether skipping redundant copies of newly created boxes reduces construction work. Publication of the development branch still requires GitHub write access in the environment.
+Show a loading state before the first visit to Port Alder and offer recovery if construction fails. Publication of the development branch still requires GitHub write access in the environment.

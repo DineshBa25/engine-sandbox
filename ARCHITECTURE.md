@@ -90,6 +90,8 @@ Painted details use `city/harbor/model.ts`. Indexed shapes with normals keep the
 
 `npm run bench:geometry` measures unique mesh attribute and index buffers in the same offline city fixture as the traversal benchmark. It also expands indexed geometry for a byte comparison of triangle positions, normals and colors. This comparison covers the static fixture at construction time. Exercise room changes, paint updates and interactive rendering separately.
 
+Treat geometry passed to `model.add` as borrowed. The builder copies it before transforming or painting it, even for flat unindexed panels. Boxes, spans and individual faces constructed by the model itself go directly to the private `append` function. Those shapes belong to the builder and are safe to modify in place.
+
 ## Sound and recovery
 
 `engineAudio.ts` creates its Web Audio graph on demand, separately from the drivetrain. The engine can publish telemetry before a browser audio device is available. A vehicle swap releases the old graph. A missing or rejected audio context leaves the controls and physics usable.
