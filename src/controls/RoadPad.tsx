@@ -1,0 +1,84 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AxisSlider } from "./AxisSlider";
+import { response, savePreferences } from "./analog";
+import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
+import { Icon } from "../components/SimulatorUI";
+import "./road.css";
+
+function Settings({options, change, close}:{
+  options:RoadSettings; change:(next:RoadSettings)=>void; close:()=>void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  return <dialog className="pad-settings" ref={dialog} onClose={close} aria-label="Driving controls"
+    onKeyDown={e=>e.stopPropagation()}>
+    <header><h2>Driving controls</h2>
+      <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
+    </header>
+    <p>Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
+    {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
+       ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
+      <label key={key}>{label}
+        <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
+      </label>)}
+    <label>Steering dead zone <output>{options.deadZone}%</output>
+      <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
+        onChange={e=>change({...options,deadZone:+e.target.value})}/>
+    </label>
+    <label>Steering curve <output>{options.curve.toFixed(2)}</output>
+      <input type="range" aria-label="Steering curve" min=".6" max="2" step=".05" value={options.curve}
+        onChange={e=>change({...options,curve:+e.target.value})}/>
+    </label>
+    <p>A higher curve gives finer control near the center.</p>
+    <footer>
+      <button type="button" onClick={()=>change(roadDefaults)}>Reset defaults</button>
+      <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
+    </footer>
+  </dialog>;
+}
+
+export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
+  const [options,setOptions] = useState(roadSettings);
+  const [editing,setEditing] = useState(false);
+  const axes = useSyncExternalStore(pad.subscribe, pad.read);
+  const {generation,steering} = axes;
+  const turn = Math.round(steering * 100);
+  useEffect(() => {
+    const media = matchMedia("(any-pointer: coarse), (max-width: 760px)");
+    media.addEventListener("change",pad.clear);
+    return () => {
+      media.removeEventListener("change",pad.clear);
+      pad.clear();
+    };
+  },[pad]);
+  return <div className="drive-pad" data-left={options.leftHanded} data-large={options.large}>
+    <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn}
+      shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>pad.set("steering", n / 100)}>
+      <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
+      <div className="wheel-track"><i style={{left:(50 + steering * 50)+"%"}}/></div>
+      <span>‹</span><span>›</span>
+    </AxisSlider>
+    <div className="pad-tools">
+      <button type="button" onClick={()=>{pad.clear();setEditing(true);}} aria-label="Driving controls" title="Driving controls">
+        <Icon name="adjust"/>
+      </button>
+      <button type="button" aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></button>
+    </div>
+    <div className="road-pedals" key={generation}>
+      {(["brake","throttle"] as const).map(axis=>{
+        const hold = axis === "throttle" ? options.holdThrottle : options.holdBrake;
+        const value = axes[axis];
+        return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
+          value={value} hold={hold} change={n=>pad.set(axis,n)}>
+          <i style={{height:value+"%"}}/>
+          <b>{value}%</b><span>{axis === "brake" ? "Brake" : "Gas"}</span>
+          <em>{hold ? "Hold" : "↑"}</em>
+        </AxisSlider>;
+      })}
+    </div>
+    {editing && <Settings options={options} close={()=>setEditing(false)} change={next=>{
+      setOptions(next);
+      savePreferences(roadKey,next);
+    }}/>}
+  </div>;
+}

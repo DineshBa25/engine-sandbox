@@ -1,3 +1,4 @@
+import { RoadControls } from "../controls/RoadPad";
 import { Shifter } from "./Shifter";
 import { sticks } from "./powertrain/manual";
 import type { VehicleModel } from "./powertrain/vehicles";
@@ -13,7 +14,7 @@ const signals = [
 export function DriveActions({street,state,driverView,model}:{
   model:VehicleModel;street:StreetSession;state:DrivetrainTelemetry;driverView:boolean
 }) {
-  const {indicators,driveKeys:keys}=street;
+  const {indicators,drivePad}=street;
   return <div className="road-actions">
     <div role="group" aria-label="Turn signals" className="signal-buttons">
       {signals.map(([mode,label,key,path])=>{
@@ -27,16 +28,7 @@ export function DriveActions({street,state,driverView,model}:{
       })}
     </div>
     <span className="drive-guide">W gas · S brake · A/D steer · Shift fine · {state.manual ? "1–"+sticks[model]!.gears.length+" shift · N neutral · B reverse · Q clutch" : "1/2/3 R/N/D · H horn · R reset · "+(driverView ? "Drag to look":"Drag to orbit")}</span>
-    <div className="drive-pad">
-      {(["a","d","s","w"] as const).map((key,i)=>
-        <button key={key} type="button" aria-label={["Steer left","Steer right","Brake","Throttle"][i]}
-          onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);keys.add(key);}}
-          onLostPointerCapture={()=>keys.delete(key)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d={["M15 5l-7 7 7 7","M9 5l7 7-7 7","M7 5v14m10-14v14","M5 16l7-7 7 7"][i]}/>
-          </svg>
-        </button>)}
-    </div>
+    <RoadControls pad={drivePad} honk={()=>street.horn=true}/>
     <Shifter model={model} state={state}/>
   </div>;
 }

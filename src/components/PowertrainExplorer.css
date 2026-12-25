@@ -146,22 +146,8 @@
 .signal-buttons button[data-lit=true] { color:#ffc854; }
 .signal-buttons button[data-lit=true]:not(:nth-child(2)) svg { fill:currentColor; }
 .signal-buttons button[data-lit=true]:nth-child(2) { background:#cd3529; color:white; }
-.drive-pad, .driver-view .drive-guide { display:none; }
+.driver-view .drive-guide { display:none; }
 @container (max-width:850px) { .drive-guide { display:none; } }
-@media (pointer:coarse), (max-width:760px) {
-  .drive-guide { display:none; }
-  .road-actions { display:grid; grid-template-columns:1fr auto; gap:6px; }
-  .drive-pad { display:flex; grid-area:2 / 1 / 3 / 3; gap:6px; }
-  .powertrain-viewport .drive-pad button:has(svg:only-child) {
-    touch-action:none; user-select:none; -webkit-touch-callout:none;
-    width:clamp(46px,14cqw,66px); height:52px; background:#101820d9; border:var(--rule);
-  }
-  .drive-pad button:nth-child(3) { margin-left:auto; color:#ff978a; }
-  .drive-pad button:last-child { color:#94fbd0; }
-  .drive-pad svg { stroke-width:3; width:24px; height:24px; }
-  .powertrain-viewport .drive-pad button:active { background-color:#ad3429; }
-  .signal-buttons { justify-self:start; }
-}
 
 @container (max-width: 1170px) {
   .vehicle-power, .instrument-strip { gap: 12px; }
@@ -244,11 +230,14 @@
 @media (max-height: 580px) {
   .instrument-strip { display: flex; padding: 3px 10px; gap: 10px; }
   .vehicle-power { padding-right: 0; }
-  .instrument-strip .sim-dial, .instrument-strip .engine-state, .instrument-strip .sim-slider { display: none; }
+  .instrument-strip .sim-dial, .instrument-strip .engine-state { display: none; }
+  .vehicle-power .sim-slider { width:clamp(86px,17cqw,150px); flex:none; font-size:10px; gap:0; }
+  .vehicle-power .sim-slider span { gap:2px; }
+  .vehicle-power .sim-slider output { font-size:10px; }
   .instrument-strip dl { display: flex; border: 0; padding: 4px 0; gap: 13px; }
   .instrument-strip > button { position: static; }
   .drive-mode .sim-heading { top: 5px; }
-  .drive-mode .sim-identity { display: none; }
+  .drive-mode .sim-heading { flex-wrap:nowrap; }
   .explore-mode .vehicle-overlay:not(:empty) { bottom: 48px; }
   .vehicle-overlay .converter-legend { display: none; }
   .vehicle-overlay { bottom: 5px; }
@@ -256,4 +245,20 @@
     .drawers-hidden .instrument-strip { padding: 2px 70px 2px 10px; }
     .drawers-hidden .sim-tools .drawer-rail-toggle { left: auto; right: 7px; transform: none; width: 48px; }
   }
+}
+
+@media (max-height:580px) and (max-width:420px) {
+  .explore-mode .instrument-strip { display:grid; grid-template-columns:1fr auto; gap:2px; }
+  .explore-mode .vehicle-power { grid-column:1/-1; padding-right:26px; }
+  .explore-mode .vehicle-power .sim-slider { flex:1; }
+  .explore-mode .instrument-strip dl { padding-block:2px; }
+  .explore-mode .instrument-strip > button { position:absolute; top:1px; right:63px; }
+}
+@media (max-height:420px) {
+  .explore-mode .sim-identity h1 { display:flex; margin:0; }
+  .explore-mode .model-picker { font-size:0; gap:0; }
+  .explore-mode .sim-heading { gap:5px; flex-flow:row nowrap; align-items:center; inset-inline:10px; }
+  .explore-mode .sim-actions { flex-wrap:nowrap; }
+  .drive-mode .sim-heading { flex-flow:row nowrap; }
+  .drive-mode .sim-actions { flex-wrap:nowrap; }
 }

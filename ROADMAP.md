@@ -4,13 +4,13 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## P0 · Reliable entry and input
 
-- Make clean installs, the full regression suite and production build reproducible on Linux.
+- [x] Restore Linux clean install, test discovery and production build.
 - Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
 - Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
 
 ## P1 · Touch controls
 
-- Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
+- [x] Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
 - Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
 - Add opt-in motion steering and flight with calibration, per-axis curves, fallback and recentering. Test standard gamepads, control placement, scale and optional haptics.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.

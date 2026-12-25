@@ -1,3 +1,4 @@
+import type { RoadPad } from "../../controls/road";
 import { shift } from "./manual";
 
 export type DriveInput = {
@@ -10,7 +11,7 @@ export type DriveInput = {
 type DriveControlsOptions = {
   isEnabled: () => boolean;
   manual?: () => boolean;
-  touch: Set<string>;
+  touch: RoadPad;
 };
 
 function isEditableTarget(target: EventTarget | null) {
@@ -18,8 +19,7 @@ function isEditableTarget(target: EventTarget | null) {
     target instanceof HTMLElement && target.isContentEditable;
 }
 
-/** Keyboard input is kept independent of the simulation so it can later be
- * replaced by controller input without changing the vehicle rig. */
+/** Combine independent input sources before applying chassis and engine response. */
 export function createDriveControls({ isEnabled, touch, manual }: DriveControlsOptions) {
   const keys = new Set<string>();
   let resetRequested = false;
@@ -66,22 +66,27 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     resetRequested=false;
     if(manual?.()) shift("release");
   };
-  const pressed=(key:string)=>keys.has(key) || touch.has(key);
+  const pressed=(key:string)=>keys.has(key);
+  const onVisibility = () => { if (document.hidden) onBlur(); };
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
+  window.addEventListener("pagehide", onBlur);
+  document.addEventListener("visibilitychange", onVisibility);
 
   return {
     clear:onBlur,
     read(): DriveInput {
       const fine=pressed("shift");
-      const brake = pressed("s") || pressed("arrowdown") ? fine ? 32:100 : 0;
-      // Braking always wins over throttle. This prevents W + S from sending
-      // conflicting commands into the engine model.
-      const throttle = brake > 0 ? 0 : pressed("w") || pressed("arrowup") ? fine ? 30:100 : 0;
-      const steering = (Number(pressed("d") || pressed("arrowright")) -
-        Number(pressed("a") || pressed("arrowleft")))*(fine ? .5:1);
+      const keyBrake = pressed("s") || pressed("arrowdown");
+      if (keyBrake && touch.read().throttle) touch.set("throttle", 0);
+      const pad = touch.read();
+      const brake = Math.max(pad.brake, keyBrake ? fine ? 32 : 100 : 0);
+      const keyGas = pressed("w") || pressed("arrowup");
+      const throttle = brake > 0 ? 0 : Math.max(pad.throttle, keyGas ? fine ? 30 : 100 : 0);
+      const turn = Number(pressed("d") || pressed("arrowright")) - Number(pressed("a") || pressed("arrowleft"));
+      const steering = turn ? turn * (fine ? .5 : 1) : pad.steering;
       const reset = resetRequested;
       resetRequested = false;
       return { throttle, brake, steering, reset };
@@ -91,6 +96,9 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pagehide", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
+      touch.clear();
     },
   };
 }

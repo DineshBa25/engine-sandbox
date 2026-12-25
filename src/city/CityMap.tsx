@@ -114,7 +114,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
     <aside className={`city-map ${open ? "expanded" : ""}`} aria-label="Port Alder" ref={panel}>
       <div className="city-head">
       <button className="city-toggle" ref={toggle} aria-expanded={open} type="button"
-        aria-label={open ? "Close city map" : "Open city map"} onClick={() => setOpen(!open)}>
+        aria-label={open ? "Close city map" : "Open city map"} onClick={() => { if (!open) street?.drivePad.clear(); setOpen(!open); }}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
           <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"} />
         </svg>

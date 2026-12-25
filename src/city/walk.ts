@@ -1,3 +1,4 @@
+import { roadPad } from "../controls/road";
 import * as T from "three";
 import {explore,type Explorer} from "./inside/visit";
 import { accessible, edge, groundAt, lodge } from "./highlands/route";
@@ -95,7 +96,7 @@ type State={
 export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
   // Parking-brake resets must not release a held walking key or walk pad.
-  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new Set<string>(),driveKeys:new Set<string>(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
+  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new Set<string>(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
     taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false};
 }
 export type StreetSession=ReturnType<typeof streetSession>;

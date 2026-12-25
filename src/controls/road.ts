@@ -1,0 +1,50 @@
+import { loadPreferences, setting } from "./analog";
+
+export const roadKey = "sim.road-controls.v1";
+export const roadDefaults = {
+  leftHanded:false, holdThrottle:false, holdBrake:false, large:false, deadZone:5, curve:1.15,
+};
+export type RoadSettings = typeof roadDefaults;
+
+export function roadSettings() {
+  return loadPreferences(roadKey, roadDefaults, raw => ({
+    leftHanded:raw.leftHanded === true, large:raw.large === true,
+    holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
+    deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
+    curve:setting(raw.curve, .6, 2, roadDefaults.curve),
+  }));
+}
+
+export type RoadAxis = "throttle" | "brake" | "steering";
+const neutral = { throttle:0, brake:0, steering:0, generation:0 };
+
+/** Shared by the touch surface and simulation. No work on idle frames. */
+export function roadPad() {
+  let state = neutral;
+  const listeners = new Set<() => void>();
+  function publish(next:typeof state) {
+    state = next;
+    listeners.forEach(listener => listener());
+  }
+  return {
+    read: () => state,
+    subscribe(listener:() => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    set(axis:RoadAxis, value:number) {
+      const limit = axis === "steering" ? 1 : 100;
+      const level = Number.isFinite(value) ? Math.max(axis === "steering" ? -1 : 0, Math.min(limit, value)) : 0;
+      // A brake application cancels latched power. Releasing it must never
+      // restart the car until the driver deliberately asks for power again.
+      if ((axis === "throttle" && state.brake > 0) || level === state[axis]) return;
+      if (axis === "brake" && level > 0) publish({...state, throttle:0, brake:level});
+      else publish({...state, [axis]:level});
+    },
+    clear() {
+      // A finger still down during a reset must start a new gesture.
+      publish({...neutral, generation:state.generation + 1});
+    },
+  };
+}
+export type RoadPad = ReturnType<typeof roadPad>;

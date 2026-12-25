@@ -205,25 +205,34 @@ test("planetary gear teeth satisfy the speed constraint even in reverse",()=>{
 
 test("keyboard inputs yield to braking, fine control, and loss of focus",()=>{
   const street=streetSession();
-  const events=new EventTarget(),touch=street.driveKeys;
+  const events=new EventTarget(),touch=street.drivePad;
   const gears:string[]=[];
   Object.assign(globalThis,{window:events,HTMLElement:class {},HTMLInputElement:class {},
     HTMLTextAreaElement:class {},HTMLSelectElement:class {},
-    document:{querySelector:(q:string)=>({click:()=>gears.push(q)})}});
+    document:Object.assign(new EventTarget(),{querySelector:(q:string)=>({click:()=>gears.push(q)})})});
   const controls=createDriveControls({touch,isEnabled:()=>true});
   const press=(key:string,repeat=false)=>events.dispatchEvent(Object.assign(new Event("keydown"),{key,repeat}));
   press("1");press("1",true);press("2");press("3");
   assert.deepEqual(gears,["R","N","D"].map(g=>'[data-group="trans"] [data-value="'+g+'"]'));
   press("Shift");press("W");press("ArrowLeft");
   assert.deepEqual(controls.read(),{throttle:30,brake:0,steering:-.5,reset:false});
-  touch.add("s");press("r");
+  touch.set("brake",17);press("s");press("r");
   assert.deepEqual(controls.read(),{throttle:0,brake:32,steering:-.5,reset:true});
   assert.equal(controls.read().reset,false);
   street.keys.add("w");
   controls.clear();
   assert.ok(street.keys.has("w"),"the parking brake must not release a walking key");
   assert.equal(controls.read().throttle,0);
+  touch.set("throttle",42);
+  touch.set("steering",-.23);
+  assert.deepEqual(controls.read(),{throttle:42,brake:0,steering:-.23,reset:false});
+  press("s");
+  assert.deepEqual(controls.read(),{throttle:0,brake:100,steering:-.23,reset:false});
+  events.dispatchEvent(Object.assign(new Event("keyup"),{key:"s"}));
+  assert.equal(controls.read().throttle,0);
   press("W");
+  touch.set("brake",16);
+  assert.deepEqual(controls.read(),{throttle:0,brake:16,steering:-.23,reset:false});
   events.dispatchEvent(new Event("blur"));
   assert.deepEqual(controls.read(),{throttle:0,brake:0,steering:0,reset:false});
   controls.dispose();

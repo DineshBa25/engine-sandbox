@@ -38,7 +38,8 @@ function SuspensionReadings({trail}:{trail:NonNullable<VehicleReadout["trail"]>}
   </>;
 }
 
-export default function PowertrainExplorer({ model, driving, setDriving, choose, resetView }: {
+export default function PowertrainExplorer({ model, driving, setDriving, choose, resetView, controlsHidden }: {
+  controlsHidden:boolean;
   resetView: MutableRefObject<(() => void) | null>;
   choose: (model:VehicleModel,paint?:string) => void;
   model: VehicleModel; driving: boolean; setDriving: (on: boolean) => void;
@@ -47,6 +48,9 @@ export default function PowertrainExplorer({ model, driving, setDriving, choose,
   const testDrive=isTestDrive(model);
   const variable=model==="integra" || ("gears" in vehicle && !vehicle.gears.length);
   const [street] = useState(streetSession);
+  useEffect(() => {
+    if (controlsHidden) street.drivePad.clear();
+  },[controlsHidden,street]);
   const [view, setView] = useState<Viewpoint>("Overview");
   const travelRef = useRef<((p: Point & {heading: number}) => void) | null>(null);
   const frameRef = useRef<((view: Viewpoint) => void) | null>(null);

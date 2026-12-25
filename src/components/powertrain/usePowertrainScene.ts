@@ -120,7 +120,7 @@ export function usePowertrainScene({
     orbit.target.set(layout.chassisFrameCenterX, -0.3, 0);
     const driveControls = createDriveControls({
       manual:()=>!!telemetryRef.current.manual,
-      touch:street.driveKeys,
+      touch:street.drivePad,
       isEnabled: () => sceneModeRef.current === "drive" && !street.pose,
     });
 
@@ -282,7 +282,11 @@ export function usePowertrainScene({
     const driveRearAxleAfterTurn = new THREE.Vector3();
     const lastPosition = new THREE.Vector3();
     let start = cityEntry || sceneModeRef.current === "drive" ? positions.truck : home.truck;
-    const stop = () => window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset: true } }));
+    const stop = () => {
+      driveControls.clear();
+      window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake:0 } }));
+      lastDriveThrottle=lastDriveBrake=-1;
+    };
     function parkingBrake(held:boolean) {
       window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{reset:true,throttle:0,brake:held?100:0}}));
       driveControls.clear();

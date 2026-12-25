@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 const icons = {
+  adjust:"M4 7h4m4 0h8M4 17h8m4 0h4M8 4v6h4V4zM12 14v6h4v-6z",
+  horn:"M3 10h4l8-5v14l-8-5H3zM7 14l2 6H6l-2-6M19 8q4 4 0 8",
   vehicle: "m4 10 2-5h12l2 5m-16 0h16l2 3v5H2v-5zM5 14h2m10 0h2M4 18v2m16-2v2",
   aircraft: "M10 8V4a2 2 0 0 1 4 0v4l8 5v2l-8-2v5l3 2v2l-5-1-5 1v-2l3-2v-5l-8 2v-2z",
   jet: "M3 16v-6l2 1 2 3h4L8 4h3l6 10h2q3 0 3 3H5zM13 17l-2 4H9l1-4M8 10h5",

@@ -1,0 +1,150 @@
+.drive-pad { display:none; }
+.drive-pad [role=slider], .pad-tools, .pad-settings {
+  pointer-events:auto;
+}
+.drive-pad [role=slider] {
+  touch-action:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  cursor:grab;
+  position:relative;
+  display:grid;
+  place-items:center;
+  align-content:center;
+  border:1px solid #ffffff45;
+  border-radius:14px;
+  background:linear-gradient(155deg,#232f3bec,#09101cef);
+  box-shadow:0 3px 12px #0003, inset 0 1px #ffffff10;
+}
+.drive-pad [role=slider]:active { cursor:grabbing; border-color:var(--sim-hot); }
+.drive-pad [role=slider] > * { pointer-events:none; }
+.road-wheel { width:min(42%,var(--pad-width)); }
+.road-wheel .wheel-face {
+  display:grid;
+  place-items:center;
+  height:calc(var(--pad-height) - 26px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,#536274 0 11%,#151d29 12% 17%,transparent 18%);
+  margin-bottom:9px;
+}
+.wheel-face:before {
+  content:"";
+  position:absolute;
+  top:6%;
+  width:8%;
+  height:14%;
+  background:var(--sim-hot);
+  border-radius:2px;
+}
+.wheel-face .sim-icon { height:100%; width:100%; }
+.road-wheel > span { position:absolute; top:calc(50% - 20px); color:#acbdcf; font:600 21px var(--sim-mono); }
+.road-wheel > span:first-of-type { left:8px; }
+.road-wheel > span:last-of-type { right:8px; }
+.wheel-track { position:absolute; bottom:11px; inset-inline:15px; height:3px; background:#adbbd448; border-radius:4px; }
+.wheel-track i { position:absolute; top:50%; transform:translate(-50%,-50%); width:12px; height:6px; border-radius:3px; background:var(--sim-hot); }
+.pad-tools { display:flex; flex-direction:column; justify-content:space-between; gap:4px; }
+.road-actions .pad-tools button { background:#101720e6; border:var(--rule); width:44px; height:44px; }
+.road-pedals { width:min(39%,var(--pad-width)); display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.road-pedal {
+  --tone:#8af1c3;
+  overflow:hidden;
+  color:var(--tone);
+  font:650 11px var(--sim-mono);
+  text-transform:uppercase;
+  gap:3px;
+}
+.road-pedal.brake { --tone:#ff9481; }
+.road-pedal i {
+  position:absolute; inset:auto 0 0; background:color-mix(in srgb,var(--tone) 26%,transparent);
+  box-shadow:0 -3px var(--tone);
+}
+.road-pedal :is(b,span,em) { position:relative; text-shadow:0 1px 4px #000; }
+.road-pedal b { color:white; font-size:13px; }
+.road-pedal em { color:#c4ceda; font:550 10px var(--sim-mono); }
+.pad-settings {
+  color:var(--sim-ink);
+  font:600 14px var(--sim-font);
+  background:var(--sim-panel);
+  width:min(360px,94vw);
+  max-height:92dvh;
+  border:var(--sim-border);
+  border-radius:18px;
+  padding:16px;
+  overscroll-behavior:contain;
+}
+.pad-settings::backdrop { background:#050b15a8; }
+.pad-settings :is(header,footer,label) { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+.pad-settings h2 { font-size:18px; margin:0; }
+.pad-settings p { font-size:12px; color:var(--sim-dim); margin:8px 0 12px; }
+.pad-settings label { border-top:var(--sim-border); padding:9px 0; min-height:44px; }
+.pad-settings input { accent-color:var(--sim-hot); margin:0; }
+.pad-settings input[type=range] { flex:0 0 100%; height:26px; }
+.pad-settings input[type=checkbox] { width:21px; height:21px; }
+.pad-settings output { font:550 13px var(--sim-mono); color:var(--sim-hot); }
+.road-actions .pad-settings button { width:auto; padding-inline:13px; background:#273343; font:650 13px var(--sim-font); }
+.road-actions .pad-settings footer button:last-child { background:#ce3928; }
+@media (any-pointer:coarse), (max-width:760px) {
+  .drive-guide { display:none; }
+  .drive-mode .road-actions {
+    --pad-width:clamp(138px,23cqw,178px);
+    --pad-height:clamp(92px,14dvh,112px);
+    display:grid; grid-template-columns:1fr auto; gap:7px;
+  }
+  .road-actions:has(.drive-pad[data-large=true]) { --pad-width:196px; --pad-height:clamp(104px,17dvh,134px); }
+  .road-actions .signal-buttons { justify-self:start; }
+  .drive-pad { display:flex; grid-column:1/-1; grid-row:2; justify-content:space-between; height:var(--pad-height); }
+  .drive-pad[data-left=true] { flex-direction:row-reverse; }
+  .drive-mode .vehicle-overlay {
+    left:max(10px,env(safe-area-inset-left)); right:max(10px,env(safe-area-inset-right));
+  }
+  .drive-mode .instrument-strip { display:flex; padding:6px 10px max(6px,env(safe-area-inset-bottom)); }
+  .drive-mode .instrument-strip .sim-dial, .drive-mode .engine-state { display:none; }
+  .drive-mode .vehicle-power { padding:0; }
+  .drive-mode .instrument-strip dl { display:flex; border:0; padding:2px; gap:15px; }
+  .drive-mode .instrument-strip > button { position:static; }
+  @media (max-width:760px) {
+    .drawers-hidden .drive-mode .instrument-strip { padding-right:64px; padding-bottom:max(6px,env(safe-area-inset-bottom)); }
+    .drawers-hidden:has(.drive-mode) .sim-tools .drawer-rail-toggle {
+      right:7px; left:auto; transform:none; width:48px; bottom:max(5px,env(safe-area-inset-bottom));
+    }
+  }
+  @container stage (max-width:400px) {
+    .road-wheel { width:40%; }
+    .road-wheel .wheel-face { height:min(27cqw, var(--pad-height) - 26px); }
+    .road-actions:has(.clutch) .signal-buttons button { width:27px; }
+  }
+}
+@media (max-height:540px) and (min-width:500px) and (any-pointer:coarse),
+       (max-height:540px) and (min-width:500px) and (max-width:760px) {
+  .drive-mode .road-actions {
+    --pad-width:min(23cqw,155px);
+    --pad-height:96px;
+    grid-template-columns:var(--pad-width) auto auto var(--pad-width);
+    justify-content:space-between;
+    align-items:end;
+    gap:4px;
+  }
+  .drive-mode .road-actions:has(.drive-pad[data-large=true]) { --pad-height:min(30dvh,112px); }
+  .drive-pad { display:contents; }
+  .drive-pad :is(.road-wheel,.road-pedals) { grid-row:1/3; width:100%; height:var(--pad-height); }
+  .drive-pad .road-wheel, .drive-pad[data-left=true] .road-pedals { grid-column:1; }
+  .drive-pad .road-pedals, .drive-pad[data-left=true] .road-wheel { grid-column:4; }
+  .road-actions .gear-buttons { grid-area:2/2/3/4; justify-self:center; }
+  .road-actions .signal-buttons { grid-area:1/2; justify-self:end; }
+  .pad-tools { grid-area:1/3; flex-direction:row; }
+  .road-actions:not(:has(.swap-box)) .signal-buttons { grid-area:2/2; }
+  .road-actions:not(:has(.swap-box)) .gear-buttons { grid-area:2/3; }
+  .road-actions:not(:has(.swap-box)) .pad-tools { grid-area:1/2/2/4; pointer-events:none; }
+  @container stage (max-width:550px) {
+    .road-actions :is(.gear-buttons,.signal-buttons) button { width:33px; }
+  }
+  @container stage (min-width:690px) {
+    .road-actions:has(.swap-box) .signal-buttons { grid-area:2/2; }
+    .road-actions:has(.swap-box) .gear-buttons { grid-area:2/3; }
+    .road-actions:has(.swap-box) .pad-tools { grid-area:1/2/2/4; pointer-events:none; }
+  }
+  .drive-mode .street-actions:not(.racing) { display:flex; flex-wrap:wrap; justify-content:end; gap:4px; max-width:68%; }
+  .drive-mode .vehicle-scene :is(.city-map:not(.expanded),.street-actions:not(.racing)) { top:44px; }
+  .drive-mode .street-actions button { height:32px; font-size:11px; padding-inline:8px; }
+}

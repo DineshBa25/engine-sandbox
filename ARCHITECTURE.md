@@ -17,3 +17,7 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 ## Tests
 
 `scripts/test.mjs` bundles each `tests/*.test.ts` separately with esbuild, preserving the repository working directory for model fixtures. Node runs at most two suites at once to bound city memory use. Generated suites live outside `node_modules` so Node 24 can discover them. Use `npm test -- --test-name-pattern="…"` for focused regressions.
+
+## Touch input
+
+`controls/AxisSlider.tsx` captures one pointer per surface. `controls/road.ts` holds a separate input snapshot for each road session. The pad subscribes for immediate feedback and the simulation reads the same snapshot without routing movement through the React scene. Brakes take precedence and clear latched throttle. A hard reset advances the generation so captured fingers cannot reapply a previous command. Only preferences persist. The keyboard, walking and driver touch states are independent.

@@ -96,7 +96,7 @@ function Simulator({model, choose, driving, setDriving}: {
         </button>
       </SimulatorNav>
       <main className="workspace">
-        <PowertrainExplorer resetView={resetView} model={model} driving={driving} setDriving={setDriving} choose={choose} />
+        <PowertrainExplorer controlsHidden={clean || drawersOpen} resetView={resetView} model={model} driving={driving} setDriving={setDriving} choose={choose} />
         <aside
           id="simulator-drawers"
           className={`dashboard-drawers ${drawersOpen ? "is-open" : "is-collapsed"}`}
