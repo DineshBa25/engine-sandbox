@@ -71,7 +71,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       if(chair==="Aisle")position.splice(0,3,-8,4.247,0);
       else position.splice(0,3,windowX(parseInt(chair)-1),4.122,chair.endsWith("A") ? 1.638:-1.638);
     }
-    look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined);
+    look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined,pilot && !hangar);
     if(orbit.enabled){
       orbit.minDistance=cut ? .315:1;
       orbit.maxDistance=cut ? 14:hangar ? 42:350;

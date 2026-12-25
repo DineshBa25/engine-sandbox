@@ -94,7 +94,7 @@ export function createScene(mount: HTMLDivElement) {
     camera.fov = view === "cockpit" ? 72 : view === "chase" ? 54 : 32;
     camera.near = view === "cockpit" ? 0.025 : state.runway ? 0.22 : 0.055;
     camera.updateProjectionMatrix();
-    look.enable(!orbit.enabled, view === "nose" ? [-2.31, 1.23, 0] : undefined);
+    look.enable(!orbit.enabled, view === "nose" ? [-2.31, 1.23, 0] : undefined, view === "cockpit" && state.runway);
     if (!orbit.enabled) return;
     lastHeading = state.heading;
     const fit = (width: number, height: number) =>

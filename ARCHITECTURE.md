@@ -517,3 +517,9 @@ The powertrain stores a nonnegative road speed and tracks direction separately f
 The shared header includes a Camera views button for aircraft using Full panel. At heights up to 580 CSS pixels the existing camera, cockpit and passenger controls replace the top scene controls on demand. Selecting a view, clicking elsewhere, pressing Escape or resizing closes the choices. Escape and selection return focus to the camera button. The listener subscriptions exist only while the choices are open. Flight view, the hangars and taller decks retain their existing camera controls.
 
 The jet pads stay at the bottom of the stage. On 400–439 px wide phones the seat choices fit above both pads in one line. The separate hangar layout can still wrap the buttons. `python scripts/check-panel-views.py` checks visibility, placement, touch selection, focus, rotation and button access on both aircraft. `python scripts/check-jet-reach.py` also compares the control offsets with the camera choices visible and hidden.
+
+## Enlarge the runway in wide cockpit views
+
+`pilotLook` fits the forward cockpit preset to the actual canvas aspect ratio when flying. As the canvas widens, a vertical field of 72° yields to a horizontal target of 100°. A minimum vertical field of 44° leaves room for the approach on very shallow decks. The forward pitch changes with the focal length so the horizon in level flight stays at the same proportion of the canvas. Aircraft pitch, roll, position and eye position remain unchanged.
+
+The Skyhawk and 738 opt in for the flying cockpit only. Other directions, passenger seats, nose and hangar cameras use their own presets. Manual look and zoom clear the current preset until recentering. `python scripts/check-forward-view.py` samples the WebGL view and projection matrices on the parked aircraft. It checks the center of the horizon against the controls and exercises zoom and double-click reset in both layouts.

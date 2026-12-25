@@ -719,3 +719,19 @@ The table reports the share of the entire viewport occupied by the 3D cockpit af
 The first layout moved a large, swapped 738 yoke by 55 px when the seat choices opened with 64 px edge spacing at 400 × 320. Keeping the seat choices on one line removed this jump. The expanded check includes 390 jet layouts, comparing open and closed positions on short cockpit and cabin screens. These are browser measurements. Thumb accuracy and device latency still need hardware testing.
 
 The production build measured 2,898,920 B of JS (+848), 171,580 B of CSS (+1,005) and 1,110,910 B across individually gzipped JS and CSS files at level 6 (+499).
+
+## Enlarge the runway in wide cockpit views · 2026-12-25
+
+Touch Chromium measured 32 parked cockpit views on runway 36. Each scale compares the rendered focal length in pixels with the previous 72° vertical lens at the same canvas size. A scale of 1.50× makes an object near the center approximately 50% larger in each dimension.
+
+| Screen | Flight view, both aircraft | Skyhawk Full panel | 738 Full panel |
+| --- | ---: | ---: | ---: |
+| 320 × 568 | 1.00× | 1.00× | 1.00× |
+| 400 × 320 | 1.00× | 1.66× | 1.51× |
+| 568 × 320 | 1.08× | 1.80× | 1.80× |
+| 844 × 390 | 1.32× | 1.80× | 1.80× |
+| 1366 × 768 | 1.08× | 1.69× | 1.47× |
+
+At 400 × 320 the expanded 738 field narrowed from 121.7° to 100° horizontally. The Skyhawk went from 126.3° to 100°. At 844 × 390, the vertical limit left 107.1° in the 738 and 115.1° in the Skyhawk. All 32 horizon positions matched the previous build to one thousandth of the canvas height. The level horizon remained at 39.7% of canvas height in the jet and 34.2% in the landscape Skyhawk. All three sampled points across the center of the horizon landed on the canvas in each view. These measurements are from emulated viewports, with no physical device or hardware frame rate data.
+
+The production build measured 2,899,185 B of JS (+265), 171,580 B of CSS (unchanged) and 1,111,012 B across individually gzipped JS and CSS files at level 6 (+102).

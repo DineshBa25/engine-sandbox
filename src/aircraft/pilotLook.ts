@@ -14,6 +14,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
   let yaw = 0;
   let pitch = 0;
   let enabled = false;
+  let flightDeck = false;
   let nose: EyePoint["position"] | undefined;
   let preset: Glance | undefined;
 
@@ -24,31 +25,33 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
     invalidate();
   }
 
+  function aim(next:Glance, azimuth:number, elevation:number, fov:number) {
+    yaw = azimuth;
+    pitch = elevation;
+    if (flightDeck && next === "forward") {
+      // Limit the horizontal field to 100° on wide decks. Leave enough
+      // vertical room to see the approach even on the shortest screens.
+      const half = Math.tan(T.MathUtils.degToRad(fov / 2));
+      const fit = Math.tan(T.MathUtils.degToRad(50)) / camera.aspect;
+      if (fit < half) {
+        fov = Math.max(44, 2 * T.MathUtils.radToDeg(Math.atan(fit)));
+        // The level horizon projects at tan(pitch) / tan(fov / 2).
+        const scale = Math.tan(T.MathUtils.degToRad(fov / 2)) / half;
+        pitch = Math.atan(Math.tan(elevation) * scale);
+      }
+    }
+    zoom(fov);
+    preset = next;
+  }
+
   function glance(next: Glance) {
     if (!enabled) return;
-    if (nose) {
-      // A slight depression keeps the level horizon above mid-screen.
-      yaw = bearings[next];
-      pitch = -0.10;
-      zoom(camera.aspect < 1 ? 76 : 66);
-      preset = next;
-      return;
-    }
-    if(eye){
-      const [az,el,fov]=eye.angles(next);
-      yaw=az;
-      pitch=el;
-      zoom(fov);
-      preset=next;
-      return;
-    }
-    yaw = bearings[next];
+    if (nose) return aim(next, bearings[next], -0.10, camera.aspect < 1 ? 76 : 66);
+    if (eye) return aim(next, ...eye.angles(next));
     const pitches = { panel: -0.66, forward: camera.aspect < 1 ? -0.31 : -0.225, rear: -0.38, left: -0.09, right: -0.09 };
-    pitch = pitches[next];
     // Keep the full panel in the horizontal field of view in portrait.
     const panelFov = T.MathUtils.radToDeg(2 * Math.atan(0.765 / camera.aspect));
-    zoom(next === "panel" ? Math.max(61, panelFov) : 72);
-    preset = next;
+    aim(next, bearings[next], pitches[next], next === "panel" ? Math.max(61, panelFov) : 72);
   }
 
   function reset() { glance("forward"); }
@@ -73,8 +76,9 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
   return {
     glance,
     resize() { if (preset) glance(preset); },
-    enable(active: boolean, noseMount?: EyePoint["position"]) {
+    enable(active: boolean, noseMount?: EyePoint["position"], inFlightCockpit=false) {
       enabled = active;
+      flightDeck = inFlightCockpit;
       nose = noseMount;
       gestures.clear();
       reset();

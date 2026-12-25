@@ -578,6 +578,12 @@ Both aircraft now keep the camera and seat choices behind the camera button in F
 
 The production build and 475 tests passed. Touch Chromium checked 71 layouts per aircraft, 390 jet control placements, focus, camera selection, rotation, hidden tools, simultaneous yoke and rudder input and 27 rendered views. Gameplay included reverse, braking, cameras, settings, routes, a Skyhawk climb to 39 ft at 75 kt, switching aircraft, a 738 touchdown at 174 ft/min and shutdown. The final emulated runs recorded no console or HTTP errors.
 
+## Enlarge the runway in wide cockpit views
+
+The forward cockpit camera now brings the runway closer on wide screens. At 400 × 320 in Full panel the focal length in pixels grew by 51% for the 738 and 66% for the Skyhawk. The level horizon stayed in the same place. The flight deck, engine inspection, passenger seats, nose view and manual zoom remain available.
+
+The production build and 477 tests passed. Chromium measured and captured 32 cockpit views and exercised manual zoom and reset. A Skyhawk short final ended in a 154 ft/min touchdown, stop, shutdown and retry. Touch gameplay covered reversing, braking, camera changes, settings, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the jet, touchdown at 174 ft/min and shutdown. The final emulated runs recorded no console or HTTP errors.
+
 ## Next
 
-Inspect forward cockpit framing on wide decks. Compare the rendered field of view and horizon position and preserve manual zoom and the other camera presets.
+Check manual starts on the Ridge Highway slope. A fully pressed clutch should permit a downhill roll with first gear or reverse selected. Releasing the clutch with power should arrest the roll before driving uphill.
