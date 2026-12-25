@@ -99,6 +99,14 @@ export function JetAdjustments({sim}:Props){
     moveTrim={dir=>sim.toggle(dir<0 ? "BracketLeft" : "BracketRight")}/>;
 }
 
+function TakeControls({sim}:Props) {
+  return <button className="primary" onClick={()=>{
+    sim.manual();
+    if (sim.view==="Nose") sim.redraw();
+    else sim.viewAs("Pilot");
+  }}>Take controls</button>;
+}
+
 export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:boolean; tilt:Tilt; fineLevers:boolean}){
   const tilting = useTiltActive(tilt);
   const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
@@ -134,7 +142,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:
         <>
           <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>
             {sim.rate}x speed</button>
-          <button className="primary" onClick={()=>{sim.manual();sim.viewAs("Pilot");}}>Take controls</button>
+          <TakeControls sim={sim}/>
         </>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
           <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</button>
@@ -164,25 +172,47 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
   </div>;
 }
 
+function GroundControls({sim}:Props) {
+  const s=sim.state;
+  const deployed=s.spoiler || s.reverse;
+  const park=<button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</button>;
+  if (s.ias<3) {
+    if (deployed) return <div className="jet-rollout stopped">
+      <button aria-label="Stow spoilers and reverse thrust" onClick={()=>{
+        if(s.reverse) sim.toggle("KeyV");
+        if(s.spoiler) sim.toggle("KeyZ");
+      }}>Stow</button>
+      {park}
+    </div>;
+    const prompt=enginePrompt(s);
+    return prompt && s.brake
+      ? <button disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button>
+      : park;
+  }
+  if (deployed || (s.landingTime>=0 && s.throttle<.75)) {
+    return <div className="jet-rollout">
+      <button aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</button>
+      <button aria-pressed={s.reverse} aria-label="Reverse thrust" onClick={()=>sim.toggle("KeyV")}>Rev</button>
+    </div>;
+  }
+  return <span>{groundCue(s,s.throttle,vRotate)}</span>;
+}
+
 export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeof useFlightControls>}) {
   const s=sim.state, axes=sim.input;
   if(s.failed) return <div className="hud-auto"><button onClick={()=>sim.start(s.start,sim.view)}>Try again</button></div>;
   if(s.auto) return <div className="hud-auto">
     <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}</span>
     <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>{sim.rate}x speed</button>
-    <button className="primary" onClick={()=>{sim.manual();sim.viewAs("Pilot");}}>Take controls</button>
+    <TakeControls sim={sim}/>
   </div>;
-  const prompt=enginePrompt(s);
   return <HudInputs controls={controls} roll={axes.roll} pitch={axes.pitch} inset={controls.options.jetInset}
     yaw={axes.yaw} brake={axes.brakes} held={axes.rudderHeld}
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
     rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
     stop={brake=>{axes.brakes=brake;sim.redraw();}}>
-    {s.reverse ? <button onClick={()=>sim.toggle("KeyV")}>Exit reverse</button> :
-      prompt && s.brake ? <button disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button> :
-      s.height>0 ? <button aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button> :
-      s.ias<3 ? <button aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</button> :
-      <span>{groundCue(s,s.throttle,vRotate)}</span>}
+    {s.height>0 ? <button aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</button> :
+      <GroundControls sim={sim}/>}
     <Power sim={sim} fine={controls.options.fineLevers}/>
   </HudInputs>;
 }

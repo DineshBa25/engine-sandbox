@@ -27,10 +27,10 @@ function Guide({sim,close,inverted}:{sim:Session;close:()=>void;inverted:boolean
     <div className="line"><h2>Flight guide</h2>
       <button onClick={()=>dialog.current?.close()}>Close</button></div>
     <p>Board flight follows a full circuit from runway 36 over the harbor and back. Choose 10A or 10F for the engines, 24A or 24F for the wings. Drag to look around. Scroll or pinch to zoom.</p>
-    <p>Tap the camera to change seats or look at the instrument panel. For flaps, trim, spoilers and reverse, open the flight menu and choose Full panel. The plane button returns to the wide view.</p>
+    <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
     <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
     <p>You start with Park on and flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
-    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. Ease the nose up just before touchdown. Idle the thrust, extend spoilers, reverse and brake.</p>
+    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. Ease the nose up just before touchdown. Idle the thrust. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
     <button onClick={()=>{sim.start("runway","Pilot");dialog.current?.close();}}>Fly manually</button>

@@ -446,6 +446,12 @@ Selecting the jet from the city goes directly to Chase over Port Alder. Both air
 
 Touch Chromium playback covered the Skyhawk climb to 37 ft at 75 kt, switching directly to the jet at 1,575 ft and 188 kt, returning to the runway, a guided jet landing at 174 ft/min and shutdown. It also covered driving, reverse, braking, settings, cameras and routes. There were no HTTP errors.
 
+## Brake the jet from the compact controls
+
+The landing gear row now switches to Spoilers and Rev after touchdown, then Park and Stow at walking speed. Taking control in Nose preserves the pilot’s view. A touch run took over during the flare at 4 ft, touched down, deployed both devices, canceled reverse at 55 kt, stopped, parked and stowed the spoilers. The production build, 449 tests, 16 moving and stationary layouts and nine rendered views passed.
+
+Separate Chromium playback covered driving, reversing, braking, settings, routes, cameras, a Skyhawk climb to 38 ft at 75 kt, direct city transfer, a guided jet touchdown at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Keep jet spoilers and reverse accessible after touchdown. Correct the Chase camera framing on short screens. Publication of the development branch still requires GitHub write access.
+Use the shared Aircraft chooser on the driving map. Check both same-tab and second-tab entry, then improve the Chase framing. Publication of the development branch still requires GitHub write access.

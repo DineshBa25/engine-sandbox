@@ -515,3 +515,9 @@ Built JS was 2,886,671 B (+516), CSS 164,532 B (unchanged) and individual gzip l
 The direct city entry reuses the same jet session and city construction path, skipping the hangar selection. The measured city flight in Chromium showed 188 kt and 1,575 ft after the initial frames. On 400 × 320 with enlarged, swapped controls the UI left 70.6% of the jet view and 68.2% of the Skyhawk view clear. That screen-area measure excludes the controls and does not check occlusion of model parts.
 
 Built JS was 2,886,693 B (+22), CSS 164,532 B (unchanged) and individual gzip level 6 totals 1,105,242 B (+6).
+
+## Brake the jet from the compact controls · 2026-12-25
+
+At 400 × 320 the compact manual landing controls left 73.2% of the measured view clear. The touch run transferred control at 132 kt and 4 ft. Reverse was canceled at 55 kt. Both controls were reachable and clear of the horizon across eight sizes, including after the aircraft stopped.
+
+Built JS was 2,887,327 B (+634), CSS 164,964 B (+432) and individual gzip level 6 totals 1,105,538 B (+296).

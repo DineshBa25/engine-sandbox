@@ -1,0 +1,136 @@
+"""Take control in the flare, deploy spoilers and reverse, brake and park by touch."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+deck=runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
+layout,quality=deck["layout"],deck["quality"]
+
+
+def check(browser,args):
+    page=browser.new_page(viewport={"width":400,"height":320},is_mobile=True,
+                          has_touch=True,reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
+    page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
+    page.add_init_script(layout["DRIVER"]+quality["PROBE"])
+    page.goto(f"http://127.0.0.1:{args.port}/jet.html")
+    page.locator(".sim-stage canvas").wait_for(state="attached")
+    page.evaluate("document.fonts.ready")
+    cdp=page.context.new_cdp_session(page)
+
+    def button(name):
+        return page.get_by_role("button",name=name,exact=True)
+
+    def tap(name):
+        button(name).tap()
+        page.evaluate("settle()")
+
+    def advance(n=1,photo=None):
+        page.evaluate("args=>advanceGraphics(args)",[n,100,bool(args.capture and photo)])
+        if args.capture and photo:
+            page.screenshot(path=args.capture/f"{photo}.png")
+
+    def readings():
+        return page.locator(".hud-tape span").evaluate_all("items=>items.map(e=>parseInt(e.textContent))")
+
+    def check_view(w,h):
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        area=page.evaluate(deck["SIGHT"],[0]*4)
+        assert not area["errors"] and not area["horizon"] and area["open"]>60,(w,h,area)
+        assert page.locator(".jet-rollout button").evaluate_all("""buttons=>
+            buttons.length===2 && buttons.every(b=>b.offsetHeight>=34 && b.offsetWidth>=34)"""),(w,h)
+        return area["open"]
+
+    tap("Fly manually")
+    page.evaluate("stepFrame()")
+    assert button("Release park").is_visible() and not button("Reverse thrust").count()
+    tap("Camera views")
+    tap("Nose")
+    tap("Flight menu")
+    tap("Final")
+    tap("1x speed")
+    tap("2x speed")
+    # The director brings the airplane into the flare. Give the pilot
+    # control while the wheels are still off the runway.
+    advance(94)
+    for _ in range(10):
+        if readings()[2]<=4:
+            break
+        advance()
+    print("handoff",readings(),flush=True)
+    assert 1<=readings()[2]<=4
+    tap("Take controls")
+    assert button("Gear DN").is_visible() and not button("Reverse thrust").count()
+    assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
+    advance(15)
+    assert readings()[2]==0 and readings()[0]>115 and not page.locator(".hud-message").count()
+    tap("Spoilers")
+    tap("Reverse thrust")
+    thrust=page.get_by_role("slider",name="Thrust",exact=True)
+    assert thrust.is_disabled()
+    tap("Pause")
+    assert not page.locator(".jet-rollout").count()
+    tap("Resume")
+    for name in ["Spoilers","Reverse thrust"]:
+        assert button(name).get_attribute("aria-pressed")=="true"
+    print("rollout",readings(),flush=True)
+    for w,h in deck["SIZES"]:
+        opened=check_view(w,h)
+        advance(1,f"rollout-{w}x{h}")
+        print(w,h,opened,"percent clear",flush=True)
+    check_view(400,320)
+    brake=page.locator(".toe-brake").bounding_box()
+    def pedal(down):
+        contact={"x":brake["x"]+.99*brake["width"],"y":brake["y"]+.5*brake["height"],"id":1}
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart" if down else "touchEnd",
+                                             "touchPoints":[contact] if down else []})
+        page.evaluate("settle()")
+    pedal(True)
+    for _ in range(20):
+        advance(5)
+        if readings()[0]<=56:
+            break
+    print("braking",readings(),flush=True)
+    assert 40<=readings()[0]<=56
+    pedal(False)
+    tap("Reverse thrust")
+    assert thrust.is_enabled()
+    pedal(True)
+    assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100"
+    for _ in range(18):
+        advance(5)
+        if readings()[0]==0:
+            break
+    assert readings()[0]==0
+    pedal(False)
+    tap("Park")
+    advance(2,"parked")
+    for w,h in deck["SIZES"]:
+        check_view(w,h)
+    tap("Stow spoilers and reverse thrust")
+    assert not page.locator(".jet-rollout").count() and button("Release park").is_visible()
+    assert not page.locator(".sim-console").count()
+    print("parked with spoilers stowed",readings(),flush=True)
+    page.close()
+    assert not errors,errors[:5]
+
+
+if __name__=="__main__":
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port",type=int,default=4173)
+    cli.add_argument("--capture",type=Path)
+    args=cli.parse_args()
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
+            args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
+        try:
+            check(browser,args)
+        finally:
+            browser.close()

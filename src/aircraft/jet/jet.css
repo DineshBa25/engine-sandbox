@@ -358,3 +358,15 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
 @media (min-height:480px) {
   main[data-large=true] .flight .sim-slider input {height:35px;border-block-width:15px;}
 }
+
+/* Use the gear row on touchdown. Retain the full width of the thrust lever. */
+.jet-rollout { display:grid; grid-template-columns:1.35fr 1fr; gap:4px; }
+.jet-rollout.stopped { grid-template-columns:1fr 1.2fr; }
+.flight-hud .jet-rollout button {
+  padding:0 2px; min-height:calc(var(--hit) - 2px); min-width:0; white-space:normal;
+  background:var(--tint); border:var(--line); border-radius:10px;
+  font-size:clamp(10px,2.8vw,12px);
+}
+.flight-hud .jet-rollout button[aria-pressed=true] {
+  background:#623422ee; border-color:#ffa071; color:#fff6ea;
+}

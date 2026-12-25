@@ -381,3 +381,9 @@ The four Precision Approach Path Indicator (PAPI) lamps retain their geographic 
 Both aircraft links now carry `?city` while the current session is in Port Alder. The jet session reads the same city entry flag as the Skyhawk. It selects the existing city preset and Chase camera, with sound off until a user gesture. Direct entry without that flag retains the hangar and its engine controls.
 
 `check-flight-view.py --city` exercises the two entry routes. `check-flight-menu.py` verifies Chase in both directions. `check-flight-journey.py` reads the jet instruments and gear after switching from a Skyhawk flight, then selects Runway and checks idle speed, zero height and the parking brake.
+
+## Brake the jet from the compact controls
+
+`GroundControls` reuses the space above Thrust. After touchdown at less than 75% thrust it offers separate spoiler and reverse controls. The full-width thrust lever stays in place and locks while reverse is active. Below 3 kt, Park remains available alongside Stow while either system is deployed. Both views share the same control commands. `TakeControls` preserves Nose on handoff and returns other passenger views to the cockpit.
+
+`python scripts/check-jet-rollout.py --port 4173 --capture .cache/jet-rollout-views` starts a guided final and switches to manual in the flare. From that point the simulation uses touch for the stopping sequence. The test also pauses and resumes with both deceleration devices deployed.
