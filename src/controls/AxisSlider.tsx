@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { centeredAxis, travel } from "./analog";
+import { haptics } from "./haptics";
 
 export function TouchCenterSetting({control, checked, change}:{
   control:"wheel" | "yoke"; checked:boolean; change:(enabled:boolean)=>void;
@@ -16,11 +17,32 @@ export function TouchCenterSetting({control, checked, change}:{
   </label>;
 }
 
+export function TouchFeedbackSetting({checked,change}:{checked:boolean;change:(on:boolean)=>void}) {
+  const hint = useId();
+  const [blocked,setBlocked] = useState(false);
+  if (!haptics.available() || !matchMedia("(any-pointer:coarse)").matches) return null;
+  return <label className="touch-setting touch-center">
+    <span>Touch vibration
+      <small id={hint} aria-live="polite">{blocked ? "This browser blocked vibration. You can keep using touch."
+        : "Feel a short pulse at full travel and when you drag back to neutral."}</small>
+    </span>
+    <input type="checkbox" aria-label="Touch vibration" aria-describedby={hint} checked={checked}
+      onChange={e=>{
+        const next = e.target.checked;
+        const failed = next && !haptics.preview();
+        setBlocked(failed);
+        change(next && !failed);
+      }}/>
+  </label>;
+}
+
 type Axis = ReturnType<typeof centeredAxis>;
-type Drag = { id:number; axes?:{x:Axis; y:Axis} };
+type Feedback = ReturnType<typeof haptics.start>;
+type Drag = { id:number; axes?:{x:Axis; y:Axis}; feedback?:Feedback };
 
 /** One owner per surface, allowing other fingers to operate other axes or the camera. */
-export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=>void, centerOnTouch=false) {
+export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(cancelled:boolean)=>void,
+  centerOnTouch=false, vibrate=false) {
   const owner = useRef<Drag>();
   const interrupt = useRef(end);
   interrupt.current = end;
@@ -46,10 +68,10 @@ export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=
   },[centerOnTouch]);
   function sample(e:PointerEvent<HTMLDivElement>) {
     if (owner.current?.id !== e.pointerId) return;
-    const {axes} = owner.current;
-    if (axes) return move(axes.x(e.clientX), axes.y(e.clientY));
+    const {axes,feedback} = owner.current;
+    if (axes) return move(axes.x(e.clientX), axes.y(e.clientY), feedback);
     const box = e.currentTarget.getBoundingClientRect();
-    move(travel(e.clientX - box.left, box.width), travel(e.clientY - box.top, box.height));
+    move(travel(e.clientX - box.left, box.width), travel(e.clientY - box.top, box.height), feedback);
   }
   function finish(e:PointerEvent<HTMLDivElement>) {
     if (owner.current?.id !== e.pointerId) return;
@@ -61,6 +83,7 @@ export function useDrag(move:(x:number,y:number)=>void, end:(cancelled:boolean)=
       if (owner.current !== undefined || e.button !== 0) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       owner.current = {id:e.pointerId};
+      if (vibrate && e.pointerType==="touch" && haptics.available()) owner.current.feedback=haptics.start();
       if (centerOnTouch) {
         const box = e.currentTarget.getBoundingClientRect();
         owner.current.axes = {
@@ -86,6 +109,7 @@ type Props = {
   unsigned?:boolean;
   tiltActive?:boolean;
   centerOnTouch?:boolean;
+  vibrate?:boolean;
   takeover?:()=>void;
   shape?:(n:number)=>number;
   hold?:boolean;
@@ -93,14 +117,16 @@ type Props = {
   children:ReactNode;
 };
 
-export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, takeover, className, children}:Props) {
+export function AxisSlider({label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
   const end = (cancelled:boolean) => { if (!hold || cancelled) change(0); };
-  const drag = useDrag((x,y) => {
+  const drag = useDrag((x,y,feedback) => {
     takeover?.();
     const level = horizontal ? unsigned ? x : x * 2 - 1 : 1 - y;
-    change(Math.round((shape ? shape(level) : level) * 100));
-  }, end, centerOnTouch);
+    const result = Math.round((shape ? shape(level) : level) * 100);
+    change(result);
+    feedback?.(result/100);
+  }, end, centerOnTouch, vibrate);
   const steps:Record<string,number> = {ArrowLeft:-5, ArrowRight:5, ArrowUp:5, ArrowDown:-5};
   return <div className={className} data-tilt={tiltActive} role="slider" tabIndex={0} aria-label={label}
     aria-orientation={horizontal ? "horizontal" : "vertical"}

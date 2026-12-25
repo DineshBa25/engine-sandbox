@@ -140,7 +140,7 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
   return <div className="hands" data-swap={options.swap}>
     <FlightStick controller={controller} tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
       change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>
-    <FlightPedals takeover={controller.stop} yaw={axes.yaw} brake={axes.brakes}
+    <FlightPedals vibrate={options.vibrate} takeover={controller.stop} yaw={axes.yaw} brake={axes.brakes}
       setYaw={yaw=>{ axes.yaw=yaw; sim.redraw(); }}
       setBrake={brake=>{ axes.brakes=brake; sim.redraw(); }}/>
   </div>;

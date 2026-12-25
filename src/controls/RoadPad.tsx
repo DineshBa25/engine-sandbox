@@ -3,7 +3,7 @@ import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus }
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AxisSlider, TouchCenterSetting } from "./AxisSlider";
+import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
@@ -39,6 +39,7 @@ function Settings({options, change, close, pad}:{
       <TiltPanel tilt={tilt} onStart={controller.stop}/>
       <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
         setCompact={compactGamepad=>change({...options,compactGamepad})}/>
+      <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>
       {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
          ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
         <label key={key} className="touch-setting">{label}
@@ -86,7 +87,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
     data-left={options.leftHanded} data-large={options.large}>
     {compact && <TouchTakeover controller={pad.controller}/>}
     <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active} takeover={pad.controller.stop}
-      centerOnTouch={options.centerOnTouch}
+      centerOnTouch={options.centerOnTouch} vibrate={options.vibrate}
       shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
       <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
       <div className="wheel-track"><i style={{left:(50 + steering * 50)+"%"}}/></div>
@@ -105,7 +106,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
         const hold = axis === "throttle" ? options.holdThrottle : options.holdBrake;
         const value = axes[axis];
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
-          value={value} hold={hold} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
+          value={value} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
           <i style={{height:value+"%"}}/>
           <b>{value}%</b><span>{axis === "brake" ? "Brake" : "Gas"}</span>
           <em>{hold ? "Hold" : "↑"}</em>

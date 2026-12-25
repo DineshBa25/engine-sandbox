@@ -92,3 +92,7 @@ Minified JS fell by 1,044 B and CSS grew by 543 B. Combined gzip increased by 81
 ## Short landscape driving · 2026-12-25
 
 The layout adjustment added 310 B of minified CSS and 43 B compressed, bringing combined gzip to 1,084,655 B. The JavaScript size was unchanged. At 568 × 320 the right edge of the large right-hand wheel with the Integra in manual moved from 636 to 558 CSS pixels. The narrowest throttle in the 336-case Chromium sweep measured 44 CSS pixels. The sweep checked bounds, intersections and hit targets with GPU draws suppressed.
+
+## Touch vibration · 2026-12-25
+
+Adding the option increased minified JavaScript by 1,628 B and compressed JavaScript by 641 B. Combined gzip reached 1,085,296 B with unchanged CSS. Enabled gestures track two flags each and a single timestamp across fingers. The device check runs on touch start, with no motor polling in the render loop. In a simulated timing test, a second finger reaching full travel after 99 ms made no extra motor request.

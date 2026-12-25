@@ -62,7 +62,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
             <button key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</button>)}
         </div>
         {compact ? <TouchTakeover controller={controller}/> :
-          <FlightPedals takeover={controller.stop} yaw={data.yawInput} brake={data.brakeInput}
+          <FlightPedals vibrate={options.vibrate} takeover={controller.stop} yaw={data.yawInput} brake={data.brakeInput}
             setYaw={yawInput=>edit({yawInput})} setBrake={brakeInput=>edit({brakeInput})}/>}
       </div>
       {!compact && <FlightStick controller={controller} tilt={tilt} options={options} roll={data.aileron}

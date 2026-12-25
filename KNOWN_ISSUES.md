@@ -2,6 +2,7 @@
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Verify real safe areas, keyboard and screen reader interactions, unusual aspect ratios and cockpit visibility on iOS and Android.
 - With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
+- Touch vibration appears on secure pages when the browser exposes the Vibration API and reports a coarse pointer. A successful request can still be silent on a device without a motor or with vibration disabled by the OS. Verify intensity and comfort on hardware.
 - In the tightest landscape layouts, individual shift and indicator buttons can be 28 CSS pixels wide. Check thumb accuracy, cutouts and system gesture areas on real phones. The landscape sweep starts at 400 × 320.
 - The brake hold uses the normal brakes. A moving car needs stopping distance, particularly in poor grip. Closing the map or driving settings releases the brake and automatic transmissions can creep again. Check steep descents and wet trails.
 - The map is an overview. Small labels and narrow roads are harder to read in the full highlands view, especially on short phones. Destination names and distances are also in the scrollable list.

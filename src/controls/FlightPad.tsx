@@ -5,7 +5,7 @@ import { tiltDevice, type Tilt } from "./tilt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
-import { AxisSlider, TouchCenterSetting, useDrag } from "./AxisSlider";
+import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, loadFlightControls, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
@@ -51,6 +51,7 @@ export function FlightSetup({controls, children, manual=true}:{
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
           setCompact={compactGamepad=>change({...options,compactGamepad})}/>
       </>}
+      {controls.editing && <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>}
       {([["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
         <label key={key}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
@@ -80,12 +81,13 @@ export function FlightStick({roll,pitch,options,change,tilt,controller}:{
     const target = yokePosition((x+1)/2,(y+1)/2,options);
     change(target.roll,target.pitch);
   });
-  const drag = useDrag((x,y)=>{
+  const drag = useDrag((x,y,feedback)=>{
     controller.stop();
     tilt?.stop();
     const target = yokePosition(x,y,options);
     change(target.roll, target.pitch);
-  },()=>change(0,0),options.centerOnTouch);
+    feedback?.(target.roll, target.pitch);
+  },()=>change(0,0),options.centerOnTouch,options.vibrate);
   const up = options.inverted ? "Climb" : "Dive";
   const down = options.inverted ? "Dive" : "Climb";
   return <div className="flight-stick" data-tilt={active} data-controller={status} role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>
@@ -99,17 +101,17 @@ export function FlightStick({roll,pitch,options,change,tilt,controller}:{
   </div>;
 }
 
-export function FlightPedals({yaw,brake,setYaw,setBrake,takeover}:{
-  takeover:()=>void;
+export function FlightPedals({yaw,brake,setYaw,setBrake,takeover,vibrate}:{
+  takeover:()=>void; vibrate:boolean;
   yaw:number; brake:number; setYaw:(n:number)=>void; setBrake:(n:number)=>void;
 }) {
   return <div className="flight-pedals">
-    <AxisSlider takeover={takeover} className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
+    <AxisSlider vibrate={vibrate} takeover={takeover} className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
       horizontal unsigned change={n=>setBrake(n/100)}>
       <span>{brake ? Math.round(brake*100)+"%" : "Brake ›"}</span>
       <i style={{width:brake*100+"%"}}/>
     </AxisSlider>
-    <AxisSlider takeover={takeover} className="rudder-pedal" label="Rudder" value={Math.round(yaw*100)}
+    <AxisSlider vibrate={vibrate} takeover={takeover} className="rudder-pedal" label="Rudder" value={Math.round(yaw*100)}
       horizontal shape={n=>response(n,.06,1.2)} change={n=>setYaw(n/100)}>
       <span>‹ Rudder ›</span><i style={{left:50 + yaw*44+"%"}}/>
     </AxisSlider>

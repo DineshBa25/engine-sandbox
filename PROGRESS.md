@@ -88,6 +88,14 @@ The larger left-pedal layout put the steering wheel 68 pixels off the right edge
 
 The production build and all 363 tests passed. Chromium checked 28 viewports at both sizes and both hand preferences for the Integra in manual and automatic and the automatic Sierra. All 336 combinations passed. Simulated touch operated the hazard lights and both gear buttons at 480 × 320. At 568 × 320 the clutch held the car stationary at 57% throttle while steering with a third finger. Separate software WebGL captures show steering and braking together at 11 sizes. The gameplay runs suppressed GPU draws. They covered the driving brake and routes, Skyhawk takeoff, map and manual control, jet pause and resume, a guided 174 fpm landing and both engine stops.
 
+## Optional touch vibration
+
+Driving controls and Flight controls offer Touch vibration on supported touch browsers. The option starts off. Turning it on requests a short preview. A browser refusal leaves the box unchecked and shows an explanation. The wheel, gas, brake, yokes, wheel brakes and rudders can request a pulse at full deflection and another when dragged back to neutral. Releasing a finger stays silent. Flight and driving settings save the preference separately.
+
+The production build and all 368 tests passed. Chromium simulated both an accepted and a rejected vibration request on each simulator. The gesture checks recorded a 20 ms request at the stop, 12 ms at neutral and 20 ms on the pedal. The default state, a subsequent mouse click and reset were silent. The setting disappeared when the API was absent. Touch emulation verified the requests only. No physical vibration motor was tested.
+
+Chromium rendered the enabled setting at all six standard sizes on all three pages with software WebGL. All 18 screenshots passed checks for scrolling, horizontal overflow and a reachable checkbox above the footer. The jet's instrument styling also capitalizes the hint text. The gameplay run with GPU draws suppressed checked reversing, braking, cameras, routing, Skyhawk takeoff and map access, switching to the manual jet, pause and resume, a guided 175 fpm landing and engine shutdown.
+
 ## Next
 
-Add optional tactile feedback for full travel and a return to neutral. Check rejected and unavailable vibration alongside normal touch. Publication of the development branch still requires GitHub write access in the environment.
+At 480 × 320 the Skyhawk ignition starts below the viewport and the jet pedals cover the header. Check the full flight deck, cockpit and cabin views, both hand positions and concurrent controls in short landscape. Publication of the development branch still requires GitHub write access in the environment.

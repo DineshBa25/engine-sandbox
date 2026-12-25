@@ -2,7 +2,7 @@ import { loadPreferences, response, setting } from "./analog";
 
 export const flightKey = "sim.flight-controls.v1";
 export const defaultFlightControls = {
-  deadZone:6, pitch:1, roll:1, inverted:false, swap:false, compactGamepad:false, centerOnTouch:false,
+  deadZone:6, pitch:1, roll:1, inverted:false, swap:false, compactGamepad:false, centerOnTouch:false, vibrate:false,
 };
 export type FlightOptions = typeof defaultFlightControls;
 
@@ -12,6 +12,7 @@ export function loadFlightControls() {
     inverted:raw.inverted === true, swap:raw.swap === true,
     compactGamepad:raw.compactGamepad === true,
     centerOnTouch:raw.centerOnTouch === true,
+    vibrate:raw.vibrate === true,
   }));
 }
 
