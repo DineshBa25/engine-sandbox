@@ -160,7 +160,11 @@
 .route-cue span { font-size:11px; color:#d1e0e6; }
 .route-cue .route-street { font-size:14px; color:#fff; }
 .city-map .route-cue button { border:0; background:transparent; font-size:21px; color:#bed2de; }
-.city-map a { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.city-map button:is(.city-switch,.city-pair) {
+  width:100%; min-height:44px; border:0; font:inherit; cursor:pointer;
+}
+.city-map button.city-pair { background:transparent; font-size:12px; }
+.city-map :is(a,.city-switch,.city-pair) { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .city-switch { background: #d6322c; color: white; margin: 10px 0; height: 39px; gap: 12px; border-radius: 7px; }
 .city-switch:hover { background: #e14436; }
 .city-pair { color: #b1c8db; font-size: 12px; padding-block: 5px; }

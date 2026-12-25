@@ -4,6 +4,7 @@ import { conditions, setWeather, watchWeather, weather } from "./weather/conditi
 import { destinations, district, harbor, paws, pier, river, roads, soundPier } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
 import "./city.css";
+import { AircraftPicker } from "../components/AircraftPicker";
 import { selectedModel, vehicles } from "../components/powertrain/vehicles";
 import type { StreetSession } from "./walk";
 import { pitch } from "./ballpark/shootout";
@@ -123,7 +124,6 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   const other = driving ? "plane" : "truck";
   const range = Math.hypot(current.x-positions[other].x, current.z-positions[other].z);
   const live = Date.now()-lastSeen[other]<2200;
-  const link = driving ? "./aircraft.html?city" : "./?city";
   function choose(d:typeof destinations[number]) {
     if(street && routing && !street.pose) {
       street.guidance=directions(d.name,d===call || d===stop ? d:undefined);
@@ -320,8 +320,19 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           </button>
           </>}
         </div>
-        <a className="city-switch" href={link}>{driving ? "Fly the Skyhawk" : "Drive the " + carName} <span aria-hidden="true">&rarr;</span></a>
-        <a className="city-pair" href={link} target="_blank" rel="noopener">Open {driving ? "plane" : carName} in a second tab</a>
+        {driving ? <AircraftPicker active="vehicle" city status={inCar ? "Brakes on" : undefined}>
+          {show=><>
+            <button className="city-switch" type="button" aria-haspopup="dialog" onClick={()=>show("here")}>
+              Choose aircraft <span aria-hidden="true">&rarr;</span>
+            </button>
+            <button className="city-pair" type="button" aria-haspopup="dialog" onClick={()=>show("newTab")}>
+              Open aircraft in a second tab
+            </button>
+          </>}
+        </AircraftPicker> : <>
+          <a className="city-switch" href="./?city">Drive the {carName} <span aria-hidden="true">&rarr;</span></a>
+          <a className="city-pair" href="./?city" target="_blank" rel="noopener">Open {carName} in a second tab</a>
+        </>}
         <a className="city-pair" href="./fleet.html">Inspect traffic models</a>
       </>}
     </aside>

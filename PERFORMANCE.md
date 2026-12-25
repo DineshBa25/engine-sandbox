@@ -521,3 +521,9 @@ Built JS was 2,886,693 B (+22), CSS 164,532 B (unchanged) and individual gzip le
 At 400 × 320 the compact manual landing controls left 73.2% of the measured view clear. The touch run transferred control at 132 kt and 4 ft. Reverse was canceled at 55 kt. Both controls were reachable and clear of the horizon across eight sizes, including after the aircraft stopped.
 
 Built JS was 2,887,327 B (+634), CSS 164,964 B (+432) and individual gzip level 6 totals 1,105,538 B (+296).
+
+## Choose either aircraft from the driving map · 2026-12-25
+
+The map shares the chooser module and existing preview files. The eight viewport tests verified two 44 px minimum map actions inside the scrollable panel. The second-tab test opened the jet with no opener reference and checked that the map in the original tab stayed open. Sustained rendering in two simultaneous sessions still needs testing on phones.
+
+Built JS was 2,888,070 B (+743), CSS 165,167 B (+203) and individual gzip level 6 totals 1,105,903 B (+365).

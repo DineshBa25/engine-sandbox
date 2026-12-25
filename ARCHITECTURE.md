@@ -387,3 +387,9 @@ Both aircraft links now carry `?city` while the current session is in Port Alder
 `GroundControls` reuses the space above Thrust. After touchdown at less than 75% thrust it offers separate spoiler and reverse controls. The full-width thrust lever stays in place and locks while reverse is active. Below 3 kt, Park remains available alongside Stow while either system is deployed. Both views share the same control commands. `TakeControls` preserves Nose on handoff and returns other passenger views to the cockpit.
 
 `python scripts/check-jet-rollout.py --port 4173 --capture .cache/jet-rollout-views` starts a guided final and switches to manual in the flare. From that point the simulation uses touch for the stopping sequence. The test also pauses and resumes with both deceleration devices deployed.
+
+## Choose either aircraft from the driving map
+
+`AircraftPicker` owns the aircraft catalog, links, preview images and modal. The navigation header and the vehicle map supply their own triggers. Each opening chooses either normal navigation or a new tab with `noopener`. Closing the chooser restores focus to the original trigger. Escape reaches the topmost dialog first. The map keeps its own brake hold until the map itself closes.
+
+`python scripts/check-map-aircraft.py --port 4173 --capture .cache/map-aircraft-views` checks both choices, actual second-tab jet entry and same-tab Skyhawk entry. `check-driving.py` dismisses the chooser with the accelerator held and checks the brake before closing the map.

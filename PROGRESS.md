@@ -452,6 +452,12 @@ The landing gear row now switches to Spoilers and Rev after touchdown, then Park
 
 Separate Chromium playback covered driving, reversing, braking, settings, routes, cameras, a Skyhawk climb to 38 ft at 75 kt, direct city transfer, a guided jet touchdown at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Choose either aircraft from the driving map
+
+The driving map now offers both aircraft, in this tab or a second one. Opening the jet separately kept the map open. Opening the Skyhawk in the same tab moved directly into flight. A browser harness issue that tried to install the test gamepad twice in the new tab was corrected before rerunning. The production build, 449 tests, eight map layouts, 45 chooser layouts and ten rendered views passed.
+
+Touch Chromium playback confirmed that dismissing the chooser alone kept the brake applied with the accelerator held. It also covered reverse, routes, cameras, settings, a Skyhawk climb to 37 ft at 75 kt, switching to the jet, a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Use the shared Aircraft chooser on the driving map. Check both same-tab and second-tab entry, then improve the Chase framing. Publication of the development branch still requires GitHub write access.
+Keep the wings and tail clear of the controls when banking in Chase on short screens. Publication of the development branch still requires GitHub write access.
