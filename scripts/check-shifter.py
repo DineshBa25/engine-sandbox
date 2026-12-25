@@ -34,13 +34,16 @@ MEASURE = """() => {
     }
   }
   const wheel=document.querySelector('.road-wheel').getBoundingClientRect();
+  const pedals=document.querySelector('.road-pedals').getBoundingClientRect();
+  const panel=document.querySelector('.drive-mode .road-actions').getBoundingClientRect();
   const gas=document.querySelector('.road-pedal.throttle').getBoundingClientRect();
   if(wheel.width<88 || gas.width<44)errors.push("narrow axis");
-  return {errors,left:gas.left<wheel.left,pedal:Math.round(gas.width),wheel:Math.round(wheel.width)};
+  const gaps=[Math.min(wheel.left,pedals.left)-panel.left,panel.right-Math.max(wheel.right,pedals.right)];
+  return {errors,left:gas.left<wheel.left,pedal:Math.round(gas.width),wheel:Math.round(wheel.width),gaps};
 }"""
 
 
-def check(browser, port, model):
+def check(browser, port, model, inset=0):
     page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
                             has_touch=True, device_scale_factor=1)
     page.set_default_timeout(180000)
@@ -69,6 +72,8 @@ def check(browser, port, model):
             assert page.locator(".gear-buttons .clutch").count() == (mode == "manual")
         for large, left in [(False, False), (False, True), (True, True), (True, False)]:
             click("Driving controls")
+            if inset:
+                page.get_by_role("slider", name="Distance from edges").fill(str(inset))
             for name, desired in [("Larger controls", large), ("Pedals on left", left)]:
                 box = page.get_by_role("checkbox", name=name)
                 if box.is_checked() != desired:
@@ -79,6 +84,9 @@ def check(browser, port, model):
                 page.set_viewport_size({"width": w, "height": h})
                 page.evaluate("settle()")
                 result = page.evaluate(MEASURE)
+                near, far = result["gaps"]
+                if abs(near-far) > 1 or near < -1 or far > inset+1 or (w >= 760 and near < inset-1):
+                    result["errors"].append("unexpected edge distance")
                 narrowest = min(narrowest, result["pedal"])
                 if result["errors"] or result["left"] != left:
                     print("failed", model, mode, large, left, w, result, flush=True)
@@ -139,13 +147,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--model", choices=["integra", "sierra"])
+    parser.add_argument("--inset", type=int, choices=range(0, 65, 4), default=0)
     args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
             for model in [args.model] if args.model else ["integra", "sierra"]:
-                check(browser, args.port, model)
+                check(browser, args.port, model, args.inset)
                 if model == "integra":
                     check_clutch(browser, args.port)
         finally:

@@ -177,3 +177,9 @@ Run `python scripts/check-background-brake.py --port 4173 --capture .cache/focus
 `watchPageFocus` handles focus, visibility and page history for Drive and both aircraft. The road pad uses its brake hold. Each aircraft uses a `flightClock` that drops flight steps, input polling and drawing until the window is visible and focused again. The interruption releases held input and quiets audio. The first frame back gets zero elapsed time. Later frames keep the existing 100 ms Skyhawk and 125 ms jet limits. The clock leaves map, settings, guidance and pause state alone.
 
 Run `python scripts/check-flight-interruptions.py --port 4173 --capture .cache/flight-interruptions` to switch tabs in Chromium during approaches and verify the first frame back. The script checks real focus events and WebGL buffer clears with a controlled animation clock.
+
+## Adjustable reach for steering and pedals
+
+`Distance from edges` stores a requested extra margin of 0 to 64 CSS pixels in the road control preferences. The default and compact controller layout keep their existing geometry. With an inset, the left and right grid columns reserve room for the wheel or stick and both pedals. The middle holds tools and, on short screens, the gear and signal buttons. CSS caps the margin at the available space on each rotation. The driver keeps the same saved request across both hand layouts.
+
+Run `python scripts/check-shifter.py --port 4173 --inset 64` for the bounds sweep and `python scripts/check-reach.py --port 4173 --capture .cache/reach-layout` for reload, rotation, simultaneous steering and throttle, and reset.

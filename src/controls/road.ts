@@ -3,9 +3,10 @@ import { tiltDevice } from "./tilt";
 import { loadPreferences, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
+export const maxRoadInset = 64;
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
-  centerOnTouch:false, joystick:false, vibrate:false, deadZone:5, curve:1.15,
+  centerOnTouch:false, joystick:false, vibrate:false, inset:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
@@ -17,6 +18,7 @@ export function roadSettings() {
     joystick:raw.joystick === true,
     vibrate:raw.vibrate === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
+    inset:setting(raw.inset, 0, maxRoadInset, roadDefaults.inset),
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
     curve:setting(raw.curve, .6, 2, roadDefaults.curve),
   }));

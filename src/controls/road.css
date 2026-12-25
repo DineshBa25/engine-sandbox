@@ -214,3 +214,34 @@
 .driving-settings .tuning-title { color:#a8dff1; font-size:13px; margin:18px 0 8px; }
 .driving-settings .vehicle-response { gap:0 6px; padding:9px 0 2px; }
 .driving-settings .vehicle-response input { height:38px; width:100%; min-width:0; }
+
+/* Reserve the middle controls before applying the driver's requested inset.
+   On short screens the pad children use the shifter's four-column grid. */
+@media (any-pointer:coarse), (max-width:760px) {
+  .drive-pad[data-inset=true] {
+    --far-column:3;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);
+    gap:6px;
+  }
+  .drive-pad[data-inset=true] :is(.road-wheel,.road-pedals) {
+    --offset:clamp(0px,var(--road-inset),100% - 110px);
+    grid-area:1/1;
+    justify-self:start;
+    width:min(var(--pad-width),100% - var(--offset));
+    margin-inline-start:var(--offset);
+  }
+  .drive-pad[data-inset=true][data-left=true] .road-wheel,
+  .drive-pad[data-inset=true][data-left=false] .road-pedals {
+    grid-column:var(--far-column);
+    justify-self:end;
+    margin-inline:0 var(--offset);
+  }
+  @media (max-height:540px) and (min-width:400px) {
+    .drive-pad[data-inset=true] { --far-column:4; display:contents; }
+    .drive-mode .road-actions:has(.drive-pad[data-inset=true]) {
+      grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);
+    }
+    .drive-pad[data-inset=true] :is(.road-wheel,.road-pedals) { grid-row:1/3; }
+  }
+}

@@ -36,7 +36,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Offer a repeatable short final in the Skyhawk map and verify a touch-only flare, landing, stop and shutdown.
 - [x] Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
 - [x] Add progressive clutch travel to the manual cars and check simultaneous steering, throttle and gear selection.
-- Evaluate finer control placement, vibration intensity and thumb reach on compact screens.
+- [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
+- Evaluate flight control placement, vibration intensity and thumb reach on compact screens.
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
 - [x] Keep whole drivetrain readings and the manual selector usable on short phones. Verify touch paging, swiping and restoring the instrument strip.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.

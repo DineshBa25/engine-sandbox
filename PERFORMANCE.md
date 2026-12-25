@@ -303,3 +303,9 @@ The listeners run on focus and page events. The existing brake hold handles the 
 In 30 simulated 100 ms steps with a different tab focused, the old manual approaches lost 16 ft in the Skyhawk and 35 ft in the jet. The same test held 125 ft at 65 kt and 450 ft at 136 kt through the first return frame. The guided jet held 451 ft at 136 kt. Five interruptions including the map and an intentional jet pause produced no WebGL clears while away. Chromium emulation cannot establish battery savings or behavior during OS suspension.
 
 The production build totaled 2,863,434 B JS (−159) and 145,167 B CSS (unchanged). Individual gzip level 6 totals reached 1,091,961 B (+30).
+
+## Adjustable reach for steering and pedals · 2026-12-25
+
+At the maximum requested distance, 336 touch layouts covered 28 sizes, left and right pedals, both control sizes, manual and automatic Integra and automatic Sierra. Minimum individual pedal width was 44 CSS pixels. The standard manual Integra gained 12 px on each side at 320 × 480 and 320 × 568, 47 px at 390 × 844 and 568 × 320, and 64 px at 844 × 390, tablet and desktop. At 400 × 320 it used no extra space. Steering and throttle held together at 60–61% pedal pressure in ten emulated views.
+
+The layout uses CSS without a resize listener or frame polling. The build measured 2,864,029 B JS (+595), 146,048 B CSS (+881) and 1,092,324 B individually gzipped at level 6 (+363).

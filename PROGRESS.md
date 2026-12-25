@@ -242,6 +242,12 @@ Switching windows holds both aircraft in position and releases active inputs. Re
 
 The production build, 411 tests and five Chromium tab switches passed. Both manual approaches held altitude and speed through the first frame back. Twelve emulated WebGL views cover the next frames at six sizes from 320 × 568 through desktop. Gameplay checks included driving, braking, camera changes, two routes, a Skyhawk takeoff to 37 ft at 75 kt and a guided jet touchdown at 174 ft/min followed by engine shutdown. The local server recorded no HTTP errors.
 
+## Adjustable reach for steering and pedals
+
+Drivers can move the wheel or joystick and pedals inward together. Both hand layouts adapt to the room left beside the shifter. The saved 32 px distance survived a reload, and Reset defaults returned it to zero.
+
+The build and 412 automated tests passed. A Chromium sweep checked 336 touch layouts and a three-finger clutch, steering and pedal gesture. Eleven emulated screenshots cover settings and two-finger driving from 320 × 480 to desktop. Gameplay checks included road braking and routes, camera changes, a Skyhawk takeoff to 37 ft at 75 kt and a guided jet touchdown at 175 ft/min followed by shutdown. The server logged no HTTP errors.
+
 ## Next
 
-Give drivers a saved adjustment for thumb distance from the screen edges. Check the wheel, joystick, shifter and pedals in both hand layouts. Publication of the development branch still requires GitHub write access.
+Offer an unobstructed flight view while keeping the yoke, pedals and instruments available on both aircraft. Publication of the development branch still requires GitHub write access.

@@ -125,6 +125,22 @@ test("preferences persist separately from live controls and tolerate storage fai
   assert.deepEqual(roadSettings(),roadDefaults);
 });
 
+test("road inset preserves the default and rejects out-of-range preferences", t => {
+  const prior=globalThis.localStorage;
+  let raw="{}";
+  Object.assign(globalThis,{localStorage:{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v}});
+  t.after(()=>Object.assign(globalThis,{localStorage:prior}));
+  assert.equal(roadSettings().inset,0);
+  for(const inset of [0,4,32,64]) {
+    savePreferences(roadKey,{inset,leftHanded:true});
+    assert.deepEqual(roadSettings(),{...roadDefaults,inset,leftHanded:true});
+  }
+  for(const inset of [-1,65,"32",null]) {
+    raw=JSON.stringify({inset,large:true});
+    assert.deepEqual(roadSettings(),{...roadDefaults,large:true});
+  }
+});
+
 test("flight controls preserve full travel, center and independent pitch/roll sensitivity", () => {
   const options = {...defaultFlightControls, roll:2, pitch:.5, deadZone:10};
   assert.deepEqual(yokePosition(.46,.54,options), {roll:0,pitch:0});

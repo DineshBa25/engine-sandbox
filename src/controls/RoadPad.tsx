@@ -4,10 +4,10 @@ import { setCityQuality } from "../city/quality";
 import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus } from "./ControllerPanel";
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
-import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
+import { maxRoadInset, roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import "./settings.css";
@@ -57,6 +57,12 @@ function Settings({options, change, close, pad, manual}:{
         <label key={key} className="touch-setting">{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
+      <label className="touch-setting">Distance from edges <output>+{options.inset} px</output>
+        <input type="range" aria-label="Distance from edges" min="0" max={maxRoadInset} step="4" value={options.inset}
+          aria-valuetext={options.inset ? options.inset+" extra pixels" : "Default"}
+          onChange={e=>change({...options,inset:+e.target.value})}/>
+      </label>
+      <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
       <label>Steering dead zone <output>{options.deadZone}%</output>
         <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
           onChange={e=>change({...options,deadZone:+e.target.value})}/>
@@ -113,6 +119,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
   },[pad]);
   const compact = options.compactGamepad && controller==="active";
   return <div className="drive-pad" data-controller={controller} data-compact={compact}
+    data-inset={!compact && options.inset>0} style={{"--road-inset":options.inset+"px"} as CSSProperties}
     data-left={options.leftHanded} data-large={options.large}>
     {compact && <TouchTakeover controller={pad.controller}/>}
     {options.joystick
