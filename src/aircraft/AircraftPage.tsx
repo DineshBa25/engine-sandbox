@@ -133,7 +133,7 @@ export default function AircraftPage() {
             menu={<>
               <FlightSetup controls={controls}/>
               {data.ignition && data.brake && !data.height && data.ias<1 &&
-                <button disabled={paused} onClick={()=>edit({ignition:false})}>Stop engine</button>}
+                <TouchButton disabled={paused} onClick={()=>edit({ignition:false})}>Stop engine</TouchButton>}
               {data.landingPractice ? <button onClick={approach}>Retry final</button> :
                 <button onClick={()=>changeMode(true)}>Reset flight</button>}
               <button onClick={()=>changeMode(false)}>Hangar</button>

@@ -153,8 +153,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
         from Take controls and consume the next Space press. */}
     <fieldset key={s.auto ? "guided":"manual"} className="tools" disabled={sim.paused && !s.failed} aria-label="Flight controls">
       <div className="status">
-        {prompt?.start ? <button className="primary" disabled={sim.paused}
-          onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button> : <>
+        {prompt?.start ? <TouchButton className="primary" disabled={sim.paused}
+          onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton> : <>
           <small>{s.auto ? "Auto flight":"Manual"}</small>
           <strong className={s.failed || s.warning || s.overspeed ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
         </>}
@@ -207,7 +207,7 @@ function GroundControls({sim}:Props) {
     </div>;
     const prompt=enginePrompt(s);
     return prompt && s.brake
-      ? <button disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button>
+      ? <TouchButton disabled={!prompt.start} onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton>
       : park;
   }
   if (deployed || (s.landingTime>=0 && s.throttle<.75)) {

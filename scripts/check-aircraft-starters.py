@@ -1,0 +1,126 @@
+"""Operate the runway starters with one finger still on the wheel brake."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
+
+
+def check(browser, args, mode):
+    jet = mode == "jet"
+    page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
+                            is_mobile=True, reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    cdp = page.context.new_cdp_session(page)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
+    page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
+    page.locator(".sim-stage canvas").wait_for(state="attached")
+    page.evaluate("document.fonts.ready")
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def tap(name):
+        button(name).tap(timeout=20000)
+        page.evaluate("settle()")
+
+    def advance(n=3, photo=False):
+        page.evaluate("v=>advanceGraphics(v)", [n, 100, photo])
+
+    def jet_off():
+        tap("Stop left engine")
+        tap("Stop right engine")
+
+    page.evaluate("stepFrame()")
+    if jet:
+        jet_off()
+    tap("Fly manually" if jet else "Runway")
+    page.evaluate("stepFrame()")
+    advance()
+    pedal = page.locator(".toe-brake")
+    starter = "Start engines" if jet else "Start engine"
+    for compact in [True, False]:
+        if not compact:
+            tap("Flight menu")
+            tap("Full panel")
+            advance()
+        for w, h in flight["SIZES"] if compact else [(400, 320), (1366, 768)]:
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            advance()
+            box = pedal.bounding_box()
+            brake = {"x": box["x"] + box["width"]*.88, "y": box["y"] + box["height"]*.5, "id": 1}
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [brake]})
+            advance()
+            pressure = int(pedal.get_attribute("aria-valuenow"))
+            assert pressure >= 80, (mode, w, h, pressure, box)
+
+            def second(name):
+                flight["tap_while_holding"](page, cdp, [brake], button(name))
+                assert int(pedal.get_attribute("aria-valuenow")) == pressure
+
+            second(starter)
+            advance(4, bool(args.capture))
+            active = not button(starter).count()
+            print(mode, w, h, "compact", compact, "pressure", pressure, "started", active, flush=True)
+            if args.baseline:
+                assert not active and not errors, errors[:4]
+                page.close()
+                return
+            assert active and int(pedal.get_attribute("aria-valuenow")) == pressure
+            if args.capture:
+                name = mode if compact else mode+"-panel"
+                page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")
+            if compact:
+                view = page.evaluate(flight["SIGHT"], [0]*4)
+                assert not view["errors"] and not view["horizon"], view
+            if jet:
+                if compact:
+                    assert button("Starting").is_disabled()
+                else:
+                    assert "Starting" in page.locator(".flight .status").inner_text()
+            else:
+                if compact:
+                    assert button("Release park").is_visible()
+                    second("Flight menu")
+                second("Stop engine")
+                assert button(starter).is_visible()
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            advance()
+            assert pedal.get_attribute("aria-valuenow") == "0"
+            if jet:
+                if compact:
+                    tap("Flight menu")
+                tap("Flight control settings")
+                jet_off()
+                tap("Done")
+                advance()
+                assert button(starter).is_visible()
+    assert not errors, errors[:5]
+    page.close()
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--mode", choices=["aircraft", "jet"])
+    cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--capture", type=Path)
+    args = cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            for mode in [args.mode] if args.mode else ["aircraft", "jet"]:
+                check(browser, args, mode)
+        finally:
+            browser.close()

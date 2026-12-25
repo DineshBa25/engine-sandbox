@@ -812,3 +812,9 @@ Before the change the automatic Integra stayed still in Drive and Reverse for 2.
 The 60 Hz drivetrain test covered 12 vehicles in both directions. It checked negative turbine speed, positive creep torque, zero lockup, acceleration through rest and a final stop. The Chromium checks used emulated touch and a controlled clock.
 
 The production build measured 2,900,958 B of JS (−4), 171,814 B of CSS (unchanged) and 1,111,852 B across individually gzipped JS and CSS files at level 6 (−10).
+
+## Start aircraft while pressing the wheel brakes · 2026-12-25
+
+On both aircraft the original starter failed to respond at 400 × 320 with the wheel brake pressed to 100%. After the change, both aircraft started in all 16 compact cases and the four expanded cases. Every wheel brake retained its original value until release. The Skyhawk also supported shutdown with the pedal held in each emulated view.
+
+The production build measured 2,900,930 B of JS (−28), 171,814 B of CSS (unchanged) and 1,111,856 B across individually gzipped JS and CSS files at level 6 (+4).

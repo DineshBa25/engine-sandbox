@@ -638,6 +638,12 @@ With the engine running in Drive or Reverse, a steep grade can overcome idle cre
 
 The production build and 484 tests passed. Chromium captured 16 views of rollback on Ridge Highway and checked manual and Neutral runs. Playback included reversing, braking, routes, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Start aircraft while pressing the wheel brakes
+
+A second touch now starts the Skyhawk and 738 with the wheel brakes held. The Skyhawk also shuts down from the flight menu with the original pedal contact still down. Both layouts keep the existing startup checks.
+
+The production build and 484 tests passed. Chromium captured 20 views and checked jet spool-up, departure and Skyhawk mixture recovery. Playback covered reversing, braking, routes, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Check both aircraft starters with the wheel brake held. Exercise the compact controls, the expanded panel, Skyhawk mixture reset and jet spool-up.
+Verify map and settings taps while driving with a pedal held. Test whether the map also opens while holding the Skyhawk rudder and whether closing a panel can restore old inputs.

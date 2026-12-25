@@ -577,3 +577,9 @@ The ignition in Road view and the expanded instrument strip uses `TouchButton`. 
 `initEngine` uses the actual travel direction for automatic gearbox rotation. When a slope exceeds idle creep the wheels can drive the turbine backwards. The turbine reading and slip retain that sign. The fluid coupling uses its stall characteristics until the wheels turn with the selected gear again. Idle creep tapers with motion in the selected direction. The simulation still passes through zero speed before reversing.
 
 The drivetrain tests dispatch the automatic selector through the same event handling as the dashboard. `check-neutral-grade.py --automatic` uses saved Ridge Highway positions and the sampled terrain, starts on the brake, lets the car roll against the selected gear, accelerates uphill and stops. The Neutral and manual checks use the same stretch of road.
+
+## Start aircraft while pressing the wheel brakes
+
+The Skyhawk uses `TouchButton` for the shared engine action on both decks and for Stop engine in the compact menu. On the 738 the runway starter forwards one tap to `startParkedEngines` from either flight layout. The aircraft retain their existing fuel, mixture and engine logic.
+
+`check-aircraft-starters.py` opens the runway, waits for the first playable frame and holds the wheel brake through startup. It checks the pressure during and after the separate contact, shuts down the Skyhawk without lifting the brake and verifies the jet’s starting indication. Releasing the original finger must return the brake to zero.

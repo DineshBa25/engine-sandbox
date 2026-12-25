@@ -30,13 +30,13 @@ function Slider({ name, value, set, trim, keys, fine }: {
 export function EngineSwitch({ data, edit, deck }: Pick<Props,"data"|"edit"> & {deck?:boolean}) {
   const {label,change}=engineAction(data);
   const ignition = change && "ignition" in change;
-  return <button className={deck ? "ignition" : undefined} disabled={!change}
+  return <TouchButton className={deck ? "ignition" : undefined} disabled={!change}
     aria-keyshortcuts={ignition ? "I" : undefined}
     title={change && !ignition ? "Restore a full rich mixture before starting the engine" : undefined}
     onClick={()=>{ if(change) edit(change); }}>
     {deck && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" /></svg>}
     {label}{deck && ignition && <kbd aria-hidden="true">I</kbd>}
-  </button>;
+  </TouchButton>;
 }
 
 export default function FlightDeck({ data, edit, options, tilt, moveYoke, controller, locked }: Props) {
