@@ -639,3 +639,9 @@ Leaving the driver’s seat applies a temporary pedal hold independent of the pa
 Port Alder reports the start and end of the loading dialog to the driving environment, including cancellation and failure. The scene and drivetrain run on separate animation callbacks. While the first scene is being posed and its materials and textures prepared, the drivetrain keeps wheel speed at zero. A transition clears studio wheel speed, converter lockup and old accelerator commands. The gear, ignition and any deliberate parking brake remain selected. The temporary hold ends when the view is ready for input. The engine resets its timestamp on release so the first live tick cannot integrate the last loading interval.
 
 Automatic transmissions allow motion against the selected direction with no drive torque, including when the engine is off or starting. The running converter still supplies creep. The existing manual clutch and neutral logic remain independent. The grade regression checks wheel speed on entry and through release, startup, a change in rolling direction, the uphill pull and service braking.
+
+## Restore flight tools and pause with both hands on the controls
+
+The compact Show tools button and shared navigation restore action use the same touch handler as Hide UI and the camera buttons. Restoring tools keeps the original yoke and rudder elements mounted. Both expanded panels also use the touch handler for Pause and Resume. Those controls invoke the existing pause logic, which deliberately clears the flight inputs.
+
+`check-restore-tools.py` uses two contacts on the primary axes and a third to restore the tools. It compares the yoke element, both axes and rudder before and after the tap. It then lifts the rudder first and repeats with Pause and Resume, keeping both original contacts down until the controls have returned to neutral. The Skyhawk checks include time for control surface travel.

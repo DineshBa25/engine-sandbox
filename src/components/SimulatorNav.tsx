@@ -109,8 +109,8 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
       </div>
       <span id="screen-status" role="status">{notice}</span>
     </header>
-    {clean && <button className="sim-restore" type="button" onClick={() => onClean?.(false)}>
+    {clean && <TouchButton className="sim-restore" onClick={() => onClean?.(false)}>
       <Icon name="show" /> {restoreLabel}
-    </button>}
+    </TouchButton>}
   </>;
 }

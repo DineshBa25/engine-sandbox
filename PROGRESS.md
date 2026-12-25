@@ -698,6 +698,12 @@ An automatic stays still while the first street view loads. Once the driver has 
 
 The production build and 492 tests passed. The city entry tests checked release, cancellation and failed loading. The emulated Chromium checks covered 16 slope views, reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Restore flight tools and pause with both hands on the controls
+
+Pilots can restore the flight tools while steering with two hands. Pause and Resume accept the third touch on the full panel in both aircraft. Restoring tools preserves deflection. Pausing clears it and requires fresh input.
+
+The production build and 492 tests passed. Chromium captured 32 emulated views across eight sizes, both aircraft and both layouts. Playback included reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether pilots holding the yoke and rudder can restore the menu and camera buttons, then pause and resume without leaving a control stuck.
+Check the chase camera on Ridge Highway. Measure where the road appears relative to the speed strip, and preserve orbit distance and zoom on both climbs and descents.

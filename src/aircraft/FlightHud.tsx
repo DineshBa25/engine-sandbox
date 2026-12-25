@@ -53,8 +53,8 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
   </>;
   return <div ref={root} className="flight-hud">
     <div className="hud-bar">
-      {controls.focus ? <button className="hud-button" aria-label="Show tools" title="Show tools"
-        onClick={()=>{setOpen(null);controls.showTools();}}><Icon name="show"/></button> :
+      {controls.focus ? <TouchButton className="hud-button" aria-label="Show tools" title="Show tools"
+        onClick={()=>{setOpen(null);controls.showTools();}}><Icon name="show"/></TouchButton> :
         <TouchButton className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
           onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></TouchButton>}
       {adjustable ? <TouchButton className="hud-tape" aria-expanded={adjusting}

@@ -1,3 +1,4 @@
+import { TouchButton } from "../../controls/TouchButton";
 import { jetRunwayView } from "../runwayView";
 import { CityOpening } from "../../components/CityOpening";
 import { GraphicsGuard } from "../../components/GraphicsGuard";
@@ -139,8 +140,8 @@ function App(){
           <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
         </>:<>
           {setup}
-          {!s.failed && <button aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}
-            onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>}
+          {!s.failed && <TouchButton aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}
+            onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</TouchButton>}
           <button className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</button>
         </>}
       </SceneHeading>

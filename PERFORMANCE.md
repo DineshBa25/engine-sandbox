@@ -878,3 +878,9 @@ The production build measured 2,903,639 B of JS (+1,250), 174,390 B of CSS (+213
 The engine-off reference on Ridge Highway stayed still for 2.8 simulated seconds in either opposing gear at a sampled grade of ±0.12. A first pass allowing rollback revealed a separate timing issue. The first playable frame in Drive already showed 0.901 m/s and 26.71 wheel rpm on a slow software render. The next pass held the car through material and texture setup, but the first active tick applied the last loading interval. That run showed 0.058 m/s and 1.73 wheel rpm. Resetting the clock at release gave 0 m/s and 0 wheel rpm on entry in both directions. With the parking brake off, gravity then moved the car 3.11 m in 2.8 simulated seconds to 2.603 m/s downhill. After braking and starting, the car climbed at 16.07 m/s in Drive and 8.75 m/s in Reverse at the end of the test.
 
 The production build measured 2,904,039 B of JS (+400), 174,390 B of CSS (unchanged) and 1,113,457 B across individually gzipped JS and CSS files at level 6 (+100).
+
+## Restore flight tools and pause with both hands on the controls · 2026-12-25
+
+At 400 × 320 with the yoke and rudder held, neither aircraft responded to Show tools in Flight view or Full panel. Both responded to Pause in Flight view. Neither responded to Pause in Full panel. All 32 combinations of aircraft, layout and emulated screen size now preserve both yoke coordinates and rudder input on restore. Each returned to neutral on pause and stayed neutral on resume with both contacts still on the screen. The check used Chromium touch events. Reach and operating system gestures still need a physical phone.
+
+The production build measured 2,903,984 B of JS (−55), 174,390 B of CSS (unchanged) and 1,113,460 B across individually gzipped JS and CSS files at level 6 (+3).
