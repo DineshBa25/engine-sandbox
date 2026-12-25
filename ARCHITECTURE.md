@@ -273,3 +273,9 @@ The jet flight strip reserves a column for each reading in the same order as the
 `lookGestures` manages camera contacts on the canvas for Driver and both pilot views. One pointer pans. Two change the field angle from the original separation, even after reaching a stop. Other surfaces retain their own inputs. A local double tap or double click resets the seat. Rotation, lost focus, context loss and seat changes discard contacts.
 
 The driver stores a factor of the model’s normal field angle so a resize keeps the same relative zoom. The pilot keeps its cockpit presets and 28° to 103° limits. `python scripts/check-seat-cameras.py --port 4173 --capture .cache/seat-views` inspects the rendered perspective and direction, tests steering during a pinch, and checks drag, double tap, scroll and re-entry.
+
+## A clear view of the parked Skyhawk
+
+`hangarDistance` keeps the distance beyond each fitted aircraft view in metres during a resize. `fitHangar` uses measured toolbar positions and the projected upper and lower bounds of the default model. It shifts the lens when possible and scales down only when needed. A ResizeObserver marks layout changes. Cockpit, engine and runway cameras clear the lens adjustment.
+
+`python scripts/check-hangar.py --port 4173` projects the gear, nose, wing tips, antenna and fin through the active WebGL view and projection matrices. It also checks the original framing after hiding tools or returning from another camera. Use `--capture .cache/hangar-views` for rendered views.

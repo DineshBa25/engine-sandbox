@@ -338,6 +338,12 @@ The driver can pinch while steering and use a single drag to look around. Double
 
 The build, 433 tests, 12 rendered cockpit views and chase camera checks passed. Browser playback exercised reverse, braking, routes, settings, a Skyhawk climb to 37 ft at 75 kt, switching aircraft, a guided jet touchdown at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## A clear view of the parked Skyhawk
+
+The Skyhawk now fits between the top actions and camera buttons in the parked Orbit and Side views. Rotating a phone preserves the pilot’s zoom relative to the normal view.
+
+The production build, 436 tests, 114 framing checks and 16 rendered views passed. Playback covered driving, reverse, braking, routes, settings, cameras, a Skyhawk climb to 37 ft at 75 kt, a guided jet touchdown at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Keep the parked Skyhawk’s wing, tail and wheels visible between the scene tools and camera buttons in short portrait and landscape layouts. Publication of the development branch still requires GitHub write access.
+Restore fuel and engine readings on narrow Skyhawk screens and in the jet hangar on short landscape screens. Check under power and with long values. Publication of the development branch still requires GitHub write access.

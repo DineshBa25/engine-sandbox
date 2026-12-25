@@ -14,6 +14,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Preserve steering, pedals, signals and transmission controls when closing the vehicle toolbar. Check held gestures and the space above the map.
 - [x] Keep the steering wheel, clutch, shifter, pedals and signals reachable in short landscape layouts with either hand preference and control size.
 - [x] Fit Skyhawk controls below the runway and separate jet pedals from route buttons on short phones. Check both yoke positions, the hangars and compact gamepad mode.
+- [x] Frame the Skyhawk between the hangar controls in Orbit and Side. Keep manual zoom through rotation and clear the adjustment in the cockpit and engine views.
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.

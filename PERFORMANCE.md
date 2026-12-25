@@ -409,3 +409,9 @@ Built JS remained 2,867,510 B. CSS was 149,058 B (+34) and individual gzip level
 On the previous build, spreading two fingers from 50 to 90 CSS pixels left the driver’s vertical field at 84° and changed the view direction by about 4.5°. The shared gesture changed it to 46.67° in portrait and from 72° to 40° in landscape. Both aircraft changed from 72° to 40°. The direction vector changed by less than 0.001 in all 12 browser checks. The driver now refreshes the projection when field or clipping changes.
 
 Built JS was 2,868,178 B (+668), CSS 149,058 B (unchanged) and individual gzip level 6 totals 1,095,504 B (+253).
+
+## A clear view of the parked Skyhawk · 2026-12-25
+
+Before the adjustment, 61 of 114 emulated Orbit and Side frames had less than four pixels of clearance. At 320 × 480 the upper edge of the default orbit overlapped the toolbar by 20 px. At 400 × 320 the wheels extended 9 px under the camera row. The new projection passed all 114 checks with 6 px above and 5 px below in both cases. It kept the normal scale at 390 × 844 and 1366 × 768. With the observer settled, 30 animation steps produced no further toolbar measurements.
+
+Built JS was 2,869,593 B (+1,415), CSS 149,058 B (unchanged) and individual gzip level 6 totals 1,096,053 B (+549).

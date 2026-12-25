@@ -12,6 +12,7 @@ import type { Flight, View } from "./flight";
 import { pilotLook } from "./pilotLook";
 import { engineDisplay, type Inspection } from "./engineCycle";
 import { projectLabels } from "./engineLabels";
+import { fitHangar, hangarDistance } from "./hangarFraming";
 
 function studioFloor() {
   const floor = new T.Group();
@@ -86,9 +87,37 @@ export function createScene(mount: HTMLDivElement) {
   renderer.domElement.addEventListener("webglcontextrestored",restore);
   const look = pilotLook(camera, renderer.domElement, invalidate);
   let engineAspect = 1;
+  let layoutChanged = true;
+  const tools = new ResizeObserver(() => { layoutChanged = dirty = true; });
+  let headingBar: Element | null = null;
+  let cameraBar: Element | null = null;
+  function frameOutside(angle: "side" | "exterior") {
+    // The engine view unmounts the heading. Bind after React restores it.
+    if (!headingBar?.isConnected || !cameraBar?.isConnected) {
+      tools.disconnect();
+      headingBar = mount.parentElement?.querySelector(".sim-heading") ?? null;
+      cameraBar = mount.parentElement?.querySelector(".sim-camera-row") ?? null;
+      if (!headingBar || !cameraBar) return;
+      tools.observe(headingBar);
+      tools.observe(cameraBar);
+    }
+    const stage = mount.getBoundingClientRect();
+    if (!stage.width || !stage.height) return;
+    const heading = headingBar.getBoundingClientRect();
+    const cameras = cameraBar.getBoundingClientRect();
+    fitHangar(camera, angle, stage.width, stage.height,
+      heading.height ? heading.bottom-stage.top : 0,
+      cameras.height ? cameras.top-stage.top : stage.height);
+    layoutChanged = false;
+  }
   const resetCamera = (next: View, state: Flight, mounted = false) => {
     view = next;
-    dirty = true;
+    layoutChanged = dirty = true;
+    if (camera.view?.enabled) camera.clearViewOffset();
+    if (state.runway || (view !== "side" && view !== "exterior")) {
+      tools.disconnect();
+      headingBar = cameraBar = null;
+    }
     orbit.enabled = view !== "cockpit";
     camera.fov = view === "cockpit" ? 72 : view === "chase" ? 54 : 32;
     camera.near = view === "cockpit" ? 0.025 : state.runway ? 0.22 : 0.055;
@@ -107,7 +136,7 @@ export function createScene(mount: HTMLDivElement) {
     switch (view) {
       case "side":
         pivot.set(1.88, 1.35, 0);
-        offset.set(0, 0.025, 1).setLength(fit(10.8, 5.9) + 1);
+        offset.set(0, 0.025, 1).setLength(hangarDistance(view,camera.aspect));
         break;
       case "engine":
         if (mounted) {
@@ -126,7 +155,7 @@ export function createScene(mount: HTMLDivElement) {
         break;
       case "exterior":
         pivot.set(1.57, 1.31, 0);
-        offset.set(-0.78, 0.087, 1).setLength(fit(9.7, 5.8) + 1.5);
+        offset.set(-0.78, 0.087, 1).setLength(hangarDistance(view,camera.aspect));
         break;
     }
     pivot.applyAxisAngle(up, -state.heading);
@@ -143,14 +172,16 @@ export function createScene(mount: HTMLDivElement) {
     const aspect = w / h;
     if (orbit.enabled && camera.aspect !== aspect && camera.position.lengthSq() > 1) {
       const fitAspect = view === "engine" ? engineAspect : view === "exterior" ? 9.7 / 5.8 : 1.8;
-      const scale = Math.min(fitAspect, camera.aspect) / Math.min(fitAspect, aspect);
+      const scale = !inCity && (view === "exterior" || view === "side")
+        ? hangarDistance(view,aspect) / hangarDistance(view,camera.aspect)
+        : Math.min(fitAspect, camera.aspect) / Math.min(fitAspect, aspect);
       camera.position.sub(orbit.target).multiplyScalar(scale).add(orbit.target);
     }
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     look.resize();
     resolution.resize(w,h,window.devicePixelRatio,inCity);
-    dirty = true;
+    layoutChanged = dirty = true;
   };
   const observer = new ResizeObserver(resize);
   observer.observe(mount);
@@ -164,6 +195,7 @@ export function createScene(mount: HTMLDivElement) {
       resize();
     }
     if (!resolution.frame(now,covered)) return;
+    if (layoutChanged && !s.runway && (view==="exterior" || view==="side")) frameOutside(view);
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
     if (!s.runway && s.rpm === 0 && !s.ignition) {
@@ -221,6 +253,7 @@ export function createScene(mount: HTMLDivElement) {
 
   function dispose() {
     entry.dispose();
+    tools.disconnect();
     observer.disconnect();
     renderer.domElement.removeEventListener("webglcontextrestored",restore);
     field?.dispose();
