@@ -1,0 +1,103 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import {model} from "../src/city/harbor/model";
+import {roomView} from "../src/city/highlands/interiors/visibility";
+import {kit} from "../src/city/parking/kit";
+import {garages} from "../src/city/parking/sites";
+
+test("painted parts reuse vertices and preserve every rotated, flat and repainted triangle",()=>{
+  const parts=model(), original=new T.BoxGeometry(2,3,4);
+  const saved=original.attributes.position.array.slice();
+  const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.7);
+  const points:[number,number,number][]=[[0,0,0],[1,0,0],[0,1,0]];
+  parts.add(original,"red",[2,3,4],turn);
+  parts.faces("blue",points);
+  parts.add(original,"green",[5,0,0]);
+  assert.equal(parts.vertices,51);
+  const result=parts.finish();
+  assert.equal(parts.vertices,0);
+  assert.equal(result.index?.count,75);
+  assert.ok(result.index?.array instanceof Uint16Array);
+  assert.equal(result.attributes.position.count,51);
+  assert.equal(result.attributes.uv,undefined);
+  assert.ok(original.attributes.uv && original.index);
+  assert.deepEqual(original.attributes.position.array,saved);
+  const face=new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(...p)));
+  face.computeVertexNormals();
+  const reference=[original.toNonIndexed().applyQuaternion(turn).translate(2,3,4),face,
+    original.toNonIndexed().translate(5,0,0)];
+  const expanded=result.toNonIndexed();
+  for(const key of ["position","normal"]) {
+    const expected=reference.flatMap(g=>Array.from(g.attributes[key].array));
+    assert.deepEqual(expanded.attributes[key].array,new Float32Array(expected));
+  }
+  const colors=reference.flatMap((g,i)=>{
+    const color=new T.Color(["red","blue","green"][i]);
+    return Array.from({length:g.attributes.position.count},()=>color.toArray()).flat();
+  });
+  assert.deepEqual(expanded.attributes.color.array,new Float32Array(colors));
+});
+
+test("an indexed crease without authored normals stays flat on both sides",()=>{
+  const panels=new T.BufferGeometry();
+  panels.setAttribute("position",new T.Float32BufferAttribute([0,0,0,1,0,0,0,1,0,0,0,1],3));
+  panels.setIndex([0,1,2,0,3,1]);
+  const parts=model();
+  parts.add(panels,"white",[0,0,0]);
+  const mesh=parts.finish();
+  assert.equal(mesh.index,null);
+  const normal=mesh.attributes.normal;
+  for(let i=0;i<6;i++) {
+    assert.deepEqual(new T.Vector3().fromBufferAttribute(normal,i).toArray(),i<3 ? [0,0,1]:[0,1,0]);
+  }
+});
+
+test("indices can cross the 16-bit boundary between parts without wrapping",()=>{
+  const parts=model();
+  parts.add(new T.PlaneGeometry(2,2,255,255),"white",[0,0,0]);
+  parts.faces("red",[[2,0,0],[3,1,0],[4,0,0]]);
+  const indices=parts.finish().index!.array;
+  assert.ok(indices instanceof Uint32Array);
+  assert.deepEqual(Array.from(indices.slice(-3)),[65536,65537,65538]);
+});
+
+test("room visibility filters whole indexed triangles and restores hidden furniture",()=>{
+  const parts=model();
+  parts.box("blue",[0,0,0],1,1,1);
+  parts.box("red",[100,0,0],1,1,1);
+  const root=new T.Group(), rooms=roomView(root);
+  const mesh=rooms.track(new T.Mesh(parts.finish()));
+  root.add(mesh);
+  const g=mesh.geometry;
+  const both=g.index!.array.slice();
+  assert.equal(both.length,72);
+  const camera=new T.PerspectiveCamera(45,1,.1,20);
+  for(const x of [0,100,50,0]){
+    camera.position.set(x,0,4);
+    rooms.prepare(camera);
+    const expected=Array.from(both).filter(i=>Math.abs(g.attributes.position.getX(i)-x)<1);
+    assert.equal(g.drawRange.count,x===50 ? 0:36);
+    assert.equal(mesh.visible,x!==50);
+    assert.deepEqual(Array.from(g.index!.array.slice(0,g.drawRange.count)),expected);
+  }
+  rooms.prepare();
+  assert.equal(g.drawRange.count,72);
+  assert.deepEqual(g.index!.array,both);
+});
+
+test("changing one garage lamp updates all its faces without recoloring its neighbor",()=>{
+  const brush=new Proxy({},{get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const floor=kit(garages[0],0);
+  floor.b.box("grey",[0,0,0],1,1,1);
+  const change=floor.lamp([0,1,0],[1,.1,.1],"red");
+  floor.lamp([2,1,0],[1,.1,.1],"blue");
+  const lights=floor.finish().children.at(-1) as T.Mesh;
+  assert.equal(lights.geometry.index?.count,72);
+  change("lime");
+  const colors=lights.geometry.toNonIndexed().attributes.color;
+  for(let i=0;i<72;i++){
+    assert.deepEqual(new T.Color().fromBufferAttribute(colors,i).toArray(),i<36 ? [0,1,0]:[0,0,1]);
+  }
+});

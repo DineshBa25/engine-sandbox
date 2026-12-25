@@ -126,6 +126,12 @@ The studio and both hangars skip world-matrix updates for the hidden city. Insid
 
 The production build and all 372 tests passed. Each simulator completed three visits to Port Alder at 390 × 844. A separate software WebGL run captured 36 studio, hangar and return views from 320 × 568 to 1366 × 768. There were no page errors, console errors or HTTP errors in the cycle checks. Input playback with draw calls suppressed covered driving, reverse, braking, a route change, assisted Skyhawk takeoff to 37 ft at 75 kt, switching settings and guided jet touchdown at 175 fpm followed by shutdown.
 
+## Sharing vertices in Port Alder
+
+The painted model builder retains the triangle indices on shapes with normals and still produces flat faces where required. Garage lamps keep independent paint ranges. The mansion now culls indexed furniture by complete triangles and restores them when the camera returns. The offline flight fixture kept every expanded position, normal and color byte across 3,825,015 triangles while saving 103.67 MB of mesh buffers.
+
+The production build and 377 tests passed, including five new regressions for painted geometry, flat normals, large index ranges, room visibility and lamps. All 36 software WebGL captures matched the earlier build pixel for pixel at six sizes from 320 × 568 to 1366 × 768. Chromium returned from Port Alder three times per simulator and retained 104–107 MB less backing storage. Driving playback covered reverse, braking, camera changes and two routes. The Skyhawk took off under assistance to 37 ft at 75 kt and accepted manual control. The jet landed under guidance at 175 fpm and shut down both engines after takeover.
+
 ## Next
 
-Reduce the memory retained by Port Alder's painted geometry and verify the resulting triangle data and interactive interiors. Publication of the development branch still requires GitHub write access in the environment.
+Test an optional one-thumb driving joystick, including pedal takeover and safe cancellation. Measure whether the model builder can avoid redundant copies of newly created boxes. Publication of the development branch still requires GitHub write access in the environment.

@@ -96,8 +96,8 @@ export function kit(g:Garage,level:number) {
   root.rotation.y=g.private ? 0:-Math.PI/2;
   const labels=signs(g.accent,g.above);
   let lights:T.BufferGeometry;
-  // Keep the LEDs in the existing light batch. The builder appends
-  // non-indexed vertices in order, so ranges survive the merge.
+  // Each part keeps a contiguous color range even when faces share vertices.
+  // This lets the LEDs change independently within one light batch.
   function lamp(position:[number,number,number],size:[number,number,number],initial:string) {
     const first=lit.vertices;
     lit.box(initial,position,...size);

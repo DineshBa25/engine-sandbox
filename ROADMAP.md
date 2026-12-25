@@ -33,7 +33,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - Unify compact navigation, camera actions, focus mode and simulator switching. Preserve the expanded engineering panels.
 - [x] Reduce peak memory during scenery construction and verify instance data against the original.
 - [x] Skip hidden city transforms and exercise repeated visits from the studio and both hangars.
-- Reduce retained geometry memory while preserving every drawn triangle, paint color and room visibility rule.
+- [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - Add measured, reversible quality adaptation and graphics presets. Profile district loading and asset disposal before changing scene detail.
 

@@ -79,7 +79,7 @@ test("the fleet is full-scale, shares the same apron in both modes and leaves ta
     shape.computeBoundingBox();
     const {min,max}=shape.boundingBox!;
     assert.ok(Math.abs(min.y)<.001 && max.y>3 && max.z-min.z>10 && max.x-min.x>8);
-    assert.ok(shape.attributes.position.count>3700);
+    assert.ok((shape.index?.count ?? shape.attributes.position.count)>3700);
     assert.equal(shape.attributes.position.count,shape.attributes.color.count);
   }
   for(const x of stands) assert.ok(city.solids.blocked(x,-100));

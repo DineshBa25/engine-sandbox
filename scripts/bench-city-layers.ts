@@ -1,16 +1,9 @@
 // Compare the same resident Port Alder graph with stock Three.js traversal.
 // Canvas drawing, WebGL and the two asynchronously loaded traffic models are excluded.
 import {Group, Scene} from "three";
+import {buildCity} from "./bench-city-fixture";
 
-const brush=new Proxy({},{get:()=>()=>brush});
-Object.assign(globalThis,{
-  document:{createElement:()=>({getContext:()=>brush})},
-  window:{addEventListener(){},removeEventListener(){}},
-  Path2D:class{},location:{search:""},BroadcastChannel:undefined,
-  fetch:()=>new Promise(()=>{}),
-});
-const {createCity}=await import("../src/city/world");
-const field=createCity("plane",new Group());
+const field=buildCity();
 const {world}=field;
 const outside=world.children[0];
 const scene=new Scene().add(world);

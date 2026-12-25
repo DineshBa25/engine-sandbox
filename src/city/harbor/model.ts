@@ -3,13 +3,37 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type V = [number,number,number];
 
+// Three's mergeGeometries cannot mix indexed and unindexed parts. Write
+// triangle references into one preallocated buffer and merge the attributes
+// separately so we don't also allocate a large array of JS numbers.
+function joinIndices(pieces:T.BufferGeometry[],vertices:number) {
+  if (!pieces.some(g=>g.index)) return null;
+  const count=pieces.reduce((sum,g)=>sum+(g.index?.count ?? g.attributes.position.count),0);
+  const indices=vertices<65535 ? new Uint16Array(count):new Uint32Array(count);
+  let at=0,offset=0;
+  for(const g of pieces) {
+    const n=g.attributes.position.count;
+    const source=g.index?.array;
+    if(source) {
+      for(let i=0;i<source.length;i++)indices[at++]=offset+source[i];
+      g.setIndex(null);
+    } else {
+      for(let i=0;i<n;i++)indices[at++]=offset+i;
+    }
+    offset+=n;
+  }
+  return new T.BufferAttribute(indices,1);
+}
+
 // Build each moving object once, baking its small parts and paint into a
 // single geometry. Instance transforms then move boats, birds, and gondolas.
 export function model() {
   const pieces:T.BufferGeometry[]=[];
   let vertices=0;
   function add(geometry:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
-    const g=geometry.index ? geometry.toNonIndexed():geometry;
+    // Without authored normals each triangle needs its own flat normal.
+    const g=!geometry.index ? geometry : geometry.attributes.normal
+      ? new T.BufferGeometry().copy(geometry) : geometry.toNonIndexed();
     g.deleteAttribute("uv");
     if (!g.attributes.normal) g.computeVertexNormals();
     if (rotation) g.applyQuaternion(rotation);
@@ -37,7 +61,9 @@ export function model() {
     add(g,paint,[0,0,0]);
   }
   function finish() {
+    const indices=joinIndices(pieces,vertices);
     const combined=mergeGeometries(pieces);
+    if(indices)combined.setIndex(indices);
     pieces.length=0;
     vertices=0;
     return combined;

@@ -43,7 +43,7 @@ test("Market has actual recessed stock and glazing, with an open exchange door a
   life.update(eye,0,eye,false);
   assert.equal(stock.length,12);
   assert.ok(stock.reduce((n,m)=>n+m.instanceMatrix.count,0)>900);
-  assert.ok(stock.some(m=>m.count>0 && m.geometry.attributes.position.count>1200));
+  assert.ok(stock.some(m=>m.count>0 && (m.geometry.index?.count ?? m.geometry.attributes.position.count)>1200));
   life.update({...eye,x:-2070},0,eye,false);
   assert.ok(stock.every(m=>!m.count));
   const glass=local(3,store.front);

@@ -143,3 +143,28 @@ Run `python scripts/check-city-cycle.py --port 4173` against a locally served bu
 | Jet | 9.23 | 542.40 | 542.40 | 102.47 |
 
 Each page retained one scene canvas and fetched two traffic models once each. The number of listeners at each return was unchanged. The first-to-third return heap increase was under 0.6 MB per page. This short run cannot establish long-session stability or device FPS. Add `--capture .cache/return-views` to exercise actual software WebGL separately at six sizes.
+
+## Painted geometry · 2026-12-25
+
+Three paired offline runs of `npm run bench:geometry` on Node 24.22.3 compared Port Alder at `bab3d83` with shared vertices. The order was original then indexed, indexed then original, original then indexed. Each run used a fresh process. Measurements of build time and peak resident memory end before expanding the geometry for comparison.
+
+| Flight fixture | Original | Indexed |
+| --- | ---: | ---: |
+| Unique mesh geometries | 1,328 | 1,328 |
+| Stored vertices | 10,900,035 | 7,577,050 |
+| Triangles across unique geometries | 3,825,015 | 3,825,015 |
+| Attribute and index storage | 407,078,582 B | 303,409,196 B |
+| Median process peak | 975 MB | 860 MB |
+| Median construction | 14.47 s | 15.49 s |
+
+Storage fell by 25.5%. Every run produced the same SHA-256 digest of expanded positions, normals and colors, `38e33c5852b2ca70c60100e06405abd90647a0ac103d88ba8d7faeae6a6b7533`. The counts exclude instance transforms, textures and streamed traffic. Construction time ranged from 13.76 to 21.89 s before and 14.59 to 16.63 s after. The indexed median was higher. Repeat on target hardware before drawing conclusions about loading speed.
+
+Chromium at 390 × 844 used the same three-visit test as above. The table compares backing storage in decimal MB on the third return. The final column gives the median draw submissions per sampled studio or hangar frame on both builds.
+
+| Page | Original | Indexed | Saved | Draws |
+| --- | ---: | ---: | ---: | ---: |
+| Vehicle | 549.83 | 444.24 | 105.59 | 1,021 |
+| Skyhawk | 542.64 | 438.97 | 103.67 | 864 |
+| Jet | 542.40 | 434.94 | 107.46 | 141 |
+
+Each indexed page had the same backing size on its first and third returns. JS heap on the third return rose by at most 0.16 MB compared with the earlier build. The build added 623 B of minified JS, no CSS and 242 B total at gzip level 6, bringing JS and CSS across entry points to 1,086,376 B compressed.

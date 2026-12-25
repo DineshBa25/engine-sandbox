@@ -82,6 +82,10 @@ On a locally served build run `python3 scripts/check-layout.py --port 4173` with
 
 `city/scenery.ts` assigns scenery parts to spatial tiles by shape and detail range. `city/instanceBatch.ts` stores matrix and linear RGB data in blocks of 256 instances until the final count is known. Each tile produces an exact-sized Three.js instanced mesh. Doors and other movable fixtures retain sparse matrix updates at their original indices and the same bounds margin. The temporary blocks and shared color cache are released after finalization. Run `npm run bench:scenery` to compare construction time, memory and buffer contents.
 
+Painted details use `city/harbor/model.ts`. Indexed shapes with normals keep their shared vertices. Shapes without normals get separate corners so creases stay flat. Each piece owns a consecutive range of colors, allowing a single garage lamp to change independently. The builder writes one 16- or 32-bit index buffer in triangle order for mixed batches. In the mansion, `highlands/interiors/visibility.ts` follows those triangle references before building the dynamic index for visible rooms. Use index count when measuring drawn detail and position count when measuring stored vertices.
+
+`npm run bench:geometry` measures unique mesh attribute and index buffers in the same offline city fixture as the traversal benchmark. It also expands indexed geometry for a byte comparison of triangle positions, normals and colors. This comparison covers the static fixture at construction time. Exercise room changes, paint updates and interactive rendering separately.
+
 ## Sound and recovery
 
 `engineAudio.ts` creates its Web Audio graph on demand, separately from the drivetrain. The engine can publish telemetry before a browser audio device is available. A vehicle swap releases the old graph. A missing or rejected audio context leaves the controls and physics usable.
