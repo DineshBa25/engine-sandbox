@@ -85,6 +85,9 @@ def check(browser, base, mode, route, output):
     tap("Done")
     wait_for_axes("right")
 
+    if mode == "skyhawk":
+        assert page.get_by_role("button", name="Controls", exact=True).get_attribute("aria-expanded") == "true"
+        assert control.is_visible()
     # A pedal touch must not switch off motion. Touching the wheel or yoke must.
     page.locator(".road-pedal.throttle" if road else ".rudder-pedal").tap()
     wait_for_axes("right")

@@ -409,3 +409,43 @@ input::-moz-range-thumb { background: var(--accent); width: 12px; height: 19px; 
   .flight-deck[data-large=true] .switches { gap:2px; }
   .flight-deck[data-large=true] button { min-height:clamp(30px,20dvh - 34px,38px); }
 }
+
+/* Keep the parked Skyhawk visible. Flight and engine inspection always use
+   their normal instruments, regardless of the hangar switch. */
+.sim-actions .hangar-panel { display:none; }
+@media (max-width:710px) and (max-height:580px) {
+  .sim-actions .hangar-panel { display:flex; }
+  .sim-actions .hangar-panel[aria-expanded=true] { color:#ffc192; border-color:#a96142; }
+  [data-hangar-panel=false] .flight-deck {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 8px;
+  }
+  [data-hangar-panel=false] .flight-deck .engine-block { display:contents; }
+  [data-hangar-panel=false] .flight-deck .engine-stats { display:block; min-width:9ch; font-size:11px; white-space:nowrap; }
+  [data-hangar-panel=false] .flight-deck .ignition { min-width:108px; }
+  [data-hangar-panel=false] .flight-deck .levers { flex:1; }
+  [data-hangar-panel=false] .flight-deck .engine-block button {
+    width:auto;
+    min-height:39px;
+    margin:0;
+    padding:0 7px;
+    font-size:11px;
+  }
+  [data-hangar-panel=false] .flight-deck :is(.flight-slider,output) { font-size:11px; }
+  [data-hangar-panel=false] .flight-deck :is(.switches,.flight-stick,.gauges,.flight-slider:not(:first-child),.engine-stats span:not(.digital-rpm)) {
+    display:none;
+  }
+}
+@media (max-width:499px) and (max-height:580px) {
+  .flight-workspace[data-hangar-panel] .sim-actions { gap:4px; }
+  .flight-workspace[data-hangar-panel] .sim-actions button { padding-inline:3px; font-size:10px; }
+  .flight-workspace[data-hangar-panel] .sim-actions .inspection-tool { font-size:0; gap:0; min-width:30px; }
+  .flight-workspace[data-hangar-panel] .sim-actions .inspection-tool svg { display:block; }
+  .flight-workspace[data-hangar-panel] .sim-launch svg { display:none; }
+  [data-hangar-panel=false] .flight-deck { gap:5px; padding-inline:5px; }
+  [data-hangar-panel=false] .flight-deck .engine-block button { padding-inline:4px; }
+  [data-hangar-panel=false] .flight-deck .ignition { min-width:82px; }
+  [data-hangar-panel=false] .flight-deck .ignition svg { display:none; }
+}

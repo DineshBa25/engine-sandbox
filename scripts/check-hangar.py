@@ -118,6 +118,11 @@ def check(browser, args):
             box = measure()
             if min(box["above"], box["below"], box["sides"]) < 4:
                 failures.append((view, w, h, box))
+            if not args.baseline and not safe:
+                if (w, h) == (400, 320):
+                    assert box["space"] >= 135 and box["span"] >= 75, (view, box)
+                if (w, h) == (320, 480):
+                    assert box["space"] >= 250, (view, box)
             if args.capture:
                 page.screenshot(path=args.capture / f"{view.lower()}-{w}x{h}.png")
             if not args.baseline and (w, h) in [(390, 844), (1366, 768)]:

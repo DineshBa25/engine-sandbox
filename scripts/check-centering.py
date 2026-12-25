@@ -54,6 +54,8 @@ def check(browser, base, mode):
 
     if mode == "jet":
         tap("Fly manually")
+    elif mode == "skyhawk":
+        tap("Controls")
     surface.wait_for()
     # The old absolute mode is the default, even for an off-center grab.
     touch("Start", point(surface, .25, .3))

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FlightAdjustments, FlightHud, HudInputs } from "./FlightHud";
 import { PowerSlider, CameraBar, Icon, SceneHeading, SoundTool, Tool } from "../components/SimulatorUI";
 import SimulatorNav from "../components/SimulatorNav";
+import { useControllerStatus } from "../controls/ControllerPanel";
 import { useTiltActive } from "../controls/TiltPanel";
 import { FlightSetup, useFlightControls } from "../controls/FlightPad";
 import FlightDeck from "./FlightDeck";
@@ -72,6 +73,7 @@ function landingResult(s:Flight) {
 
 export default function AircraftPage() {
   const controls = useFlightControls();
+  const [panel,showPanel] = useState(false);
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const {clean,focus}=controls;
   const [mapOpen, setMapOpen] = useState(false);
@@ -83,6 +85,11 @@ export default function AircraftPage() {
   const warning=flightWarning(data);
   const { tilt,controller } = controls;
   const tiltActive = useTiltActive(tilt);
+  const gamepad = useControllerStatus(controller);
+  useEffect(()=>{
+    // Expose the yoke and touch takeover as soon as a pilot enables another input.
+    if (!runway && (tiltActive || gamepad==="centering" || gamepad==="active")) showPanel(true);
+  },[tiltActive,gamepad,runway]);
   useEffect(()=>{
     if (clean || view==="engine") {
       tilt.stop();
@@ -111,7 +118,7 @@ export default function AircraftPage() {
   return (
     <div className={"aircraft-app "+controls.shell+(hud ? " flying-hud" : "")}>
       {!hud && nav}
-      <main className="flight-workspace">
+      <main className="flight-workspace" data-hangar-panel={runway || view==="engine" ? undefined : panel}>
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <CityOpening backTo="hangar" leave={()=>changeMode(false)}/>
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
@@ -148,16 +155,20 @@ export default function AircraftPage() {
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">
             {outside && <>
-              <button aria-pressed={inspection.mounted} onClick={() => inspect({ mounted: !inspection.mounted })}>
+              <button className="inspection-tool" title={inspection.mounted ? "Close cowling" : "Open cowling"}
+                aria-pressed={inspection.mounted} onClick={() => inspect({ mounted: !inspection.mounted })}>
                 <Icon name="engine" />{inspection.mounted ? "Close cowling" : "Open cowling"}
               </button>
-              <button aria-pressed={inspection.flow} onClick={() => inspect({flow: !inspection.flow})}>
+              <button className="inspection-tool" title={inspection.mounted ? "Flow" : "Smoke"}
+                aria-pressed={inspection.flow} onClick={() => inspect({flow: !inspection.flow})}>
                 <Icon name="flow"/>{inspection.mounted ? "Flow" : "Smoke"}
               </button>
             </>}
             <FlightSetup controls={controls}/>
             {runway ? data.landingPractice ? <button onClick={approach}>Retry final</button>
               : <button onClick={() => changeMode(true)}>Reset flight</button> : <>
+              <button className="hangar-panel" aria-expanded={panel} aria-controls="skyhawk-deck"
+                onClick={()=>showPanel(open=>!open)}>Controls</button>
               <button onClick={() => travel(destinations[2])} title="Start in flight over Port Alder">Fly city</button>
               <button onClick={() => changeMode(true)} title="Start on runway with manual controls">Runway</button>
             </>}

@@ -34,7 +34,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
   const { ignition, brake } = data;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return (
-    <section ref={deck} className="flight-deck sim-console" aria-label="Aircraft controls"
+    <section ref={deck} id="skyhawk-deck" className="flight-deck sim-console" aria-label="Aircraft controls"
       data-swap={options.swap} data-compact={compact} data-large={options.large && !compact}>
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />

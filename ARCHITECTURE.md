@@ -443,3 +443,9 @@ Each positive axis-aligned box contributes its dimensions, position and linear p
 On small phones the 738 hangar uses the second Engine shortcut in the header for Gauges. The camera strip retains Engine. A single `EngineDeck` keeps both engine buttons and the thrust input mounted. The disclosure drives CSS for narrow, short views only. Moving to a larger screen shows all readings. On return, the disclosure retains its current state while the page remains open. The flight panel preference is independent.
 
 `python scripts/check-engine-readings.py --mode jet --port 4173` tests both switches, the cutaway, rotation and readings under power. It measures the open and closed panels and substitutes long values to stress the labels. The flight deck test checks that the closed panel leaves at least 118 CSS pixels for the aircraft.
+
+## Open up the Skyhawk hangar
+
+The Skyhawk hangar keeps one `FlightDeck` mounted. The Controls disclosure sets `data-hangar-panel` on the workspace and only affects the parked exterior and cockpit views on short phones. The engine cutaway and runway always use their own layouts. The disclosure expands on tilt or gamepad activation to expose touch takeover. The smaller panel retains the throttle, RPM, ignition and Park. The RPM readout reserves room for letter spacing as well as digits.
+
+`python scripts/check-engine-readings.py --mode skyhawk --port 4173` checks both states, the switches, engine inspection, rotation and a stable throttle position. `scripts/check-hangar.py` now checks the usable vertical gap at 320 × 480 and 400 × 320 in both hangars. The motion, centering and fine lever scripts exercise the yoke with the deck open.

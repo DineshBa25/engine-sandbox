@@ -82,9 +82,10 @@ def check(browser, args, jet):
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
 
+    label = "Gauges" if jet else "Controls"
+    toggle = page.get_by_role("button", name=label, exact=True)
     if jet:
         resize(400, 320)
-        toggle = page.get_by_role("button", name="Gauges", exact=True)
         assert toggle.get_attribute("aria-expanded") == "false"
         assert page.locator(".jet-engine .instruments:visible").count() == 0
         tap("Stop left engine")
@@ -110,7 +111,26 @@ def check(browser, args, jet):
         tap("Gauges")
         resize(568, 320)
     else:
+        assert toggle.get_attribute("aria-expanded") == "false"
         tap("Start engine")
+        tap("Parking brake")
+        tap("Controls")
+        assert page.get_by_role("button", name="Parking brake").get_attribute("aria-pressed") == "false"
+        tap("Parking brake")
+        tap("Controls")
+        tap("Open cowling")
+        tap("Flow")
+        tap("Flow")
+        tap("Close cowling")
+        tap("Engine")
+        assert not toggle.is_visible()
+        assert page.get_by_role("slider", name="Mixture").is_visible()
+        tap("Orbit")
+        assert toggle.get_attribute("aria-expanded") == "false"
+        resize(390, 844)
+        assert not toggle.is_visible() and page.locator(".flight-stick").is_visible()
+        resize(320, 480)
+        assert toggle.get_attribute("aria-expanded") == "false"
     page.get_by_role("slider", name="Thrust" if jet else "Throttle", exact=True).tap()
     advance(40)
     if jet:
@@ -118,25 +138,43 @@ def check(browser, args, jet):
         assert float(page.locator(".sim-dial").first.get_attribute("aria-valuenow")) > 40
     else:
         assert int(page.locator(".digital-rpm").text_content().split()[0]) > 600
+        tap("Controls")
     targets = VIEWS if args.capture else list(dict.fromkeys(VIEWS+deck["VIEWS"]+EXTRA+(JET_EXTRA if jet else [])))
     if jet and args.capture:
         targets = [*targets, (320, 320)]
     failures = []
     for w, h in targets:
         resize(w, h)
-        if jet:
-            compact = w < 500 and h <= 580
-            assert toggle.is_visible() == compact, (w, h)
-            if compact:
-                tap("Gauges")
-                assert toggle.get_attribute("aria-expanded") == "false"
+        compact = w <= (499 if jet else 710) and h <= 580
+        assert toggle.is_visible() == compact, (w, h)
+        if compact:
+            tap(label)
+            assert toggle.get_attribute("aria-expanded") == "false"
+            if jet:
                 assert page.locator(".jet-deck .sim-slider:visible").count() == 1
                 assert page.locator(".jet-engine button:visible").count() == 2
-                issues = page.evaluate(deck["MEASURE"])
-                if issues:
-                    failures.append((w, h, "folded", issues))
-                tap("Gauges")
-                assert toggle.get_attribute("aria-expanded") == "true"
+            else:
+                assert page.get_by_role("slider", name="Throttle").is_visible()
+                assert page.locator(".engine-block button:visible").count() == 2
+                assert page.locator(".digital-rpm").is_visible()
+                assert not page.locator(".flight-stick").is_visible()
+                assert page.locator(".flight-slider:visible").count() == 1
+                # Starting the engine changes the RPM digit count while a
+                # pilot may already be holding the throttle.
+                assert page.evaluate("""()=>{
+                  const rpm=document.querySelector('.digital-rpm').firstChild;
+                  const slider=document.querySelector('.levers input');
+                  const original=rpm.textContent;
+                  const x=value=>{rpm.textContent=value; return slider.getBoundingClientRect().x};
+                  const stable=x('0')===x('2700');
+                  rpm.textContent=original;
+                  return stable;
+                }"""), (w, h, "throttle moved with RPM")
+            issues = page.evaluate(deck["MEASURE"])
+            if issues:
+                failures.append((w, h, "folded", issues))
+            tap(label)
+            assert toggle.get_attribute("aria-expanded") == "true"
         if args.capture:
             advance(2, True)
             page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")

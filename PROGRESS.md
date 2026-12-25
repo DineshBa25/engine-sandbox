@@ -512,6 +512,12 @@ In the 738 hangar the 400 × 320 view now leaves 141 px clear for the aircraft, 
 
 The production build, 457 tests, 77 engine layouts, 65 camera checks and 18 software WebGL captures passed. Touch Chromium also exercised startup, reverse, braking, route and camera changes, settings, enlarged and swapped controls, a Skyhawk climb to 38 ft at 75 kt, aircraft switching, 738 touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared. Phone tests used emulation.
 
+## Open up the Skyhawk hangar
+
+The parked Skyhawk at 400 × 320 now has 141 px of usable height, up from 64. The Controls button opens the whole deck and turning on tilt or a gamepad also opens it. A test exposed a small shift in the throttle as RPM reached four digits. The final layout keeps it still.
+
+The production build, 457 tests, 70 engine layouts, 114 Skyhawk and 65 jet camera checks and 25 captures passed. Touch Chromium covered centering, simultaneous yoke and lever drags, settings, simulated tilt and gamepad, startup, reverse, braking, routes, a Skyhawk climb to 38 ft at 75 kt, aircraft switching, 738 touchdown at 174 ft/min and shutdown. No console or HTTP errors were observed. Tests used browser emulation.
+
 ## Next
 
-Increase Skyhawk hangar clearance while keeping ignition, throttle, engine speed and the parking brake visible. Publication of the development branch still requires GitHub write access.
+Apply the saved fine lever setting to the 738 hangar and engine inspection. An off-center touch still changed thrust from 31% to 68% immediately in this build. Publication of the development branch still requires GitHub write access.

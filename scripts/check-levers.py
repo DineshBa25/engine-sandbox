@@ -77,6 +77,9 @@ def check(browser, args):
             native(power)
             if args.baseline:
                 break
+            tap("Controls")
+            assert yoke.is_visible()
+            native(power)
         tap("Flight control settings")
         assert option.is_checked() == jet
         if not jet:
