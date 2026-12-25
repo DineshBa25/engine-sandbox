@@ -440,6 +440,12 @@ The glide path lamps were disappearing in daylight on small screens. The revised
 
 Touch Chromium playback covered driving, reversing, braking, routes, cameras, settings, a Skyhawk climb to 37 ft at 75 kt, switching aircraft, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Start both aircraft over Port Alder from the city
+
+Selecting the jet from the city goes directly to Chase over Port Alder. Both aircraft retain hangar access. The production build, 449 tests, 260 flight layouts, 45 chooser checks and 16 rendered views passed. The images revealed that banking can put the tail under the controls on short screens.
+
+Touch Chromium playback covered the Skyhawk climb to 37 ft at 75 kt, switching directly to the jet at 1,575 ft and 188 kt, returning to the runway, a guided jet landing at 174 ft/min and shutdown. It also covered driving, reverse, braking, settings, cameras and routes. There were no HTTP errors.
+
 ## Next
 
-Keep pilots over Port Alder when selecting the jet from another live simulator. Publication of the development branch still requires GitHub write access.
+Keep jet spoilers and reverse accessible after touchdown. Correct the Chase camera framing on short screens. Publication of the development branch still requires GitHub write access.

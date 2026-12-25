@@ -138,7 +138,11 @@ def check(browser, port, capture):
             tap("Flight menu")
         tap("Aircraft")
         dialog.get_by_role("link",name="Cessna 172S" if jet else "Alder Air 738").tap()
-        page.wait_for_url("**/aircraft.html?city" if jet else "**/jet.html")
+        page.wait_for_url("**/aircraft.html?city" if jet else "**/jet.html?city")
+        page.locator(".flight-hud").wait_for()
+        tap("Camera views")
+        assert button("Chase").get_attribute("aria-pressed")=="true"
+        tap("Chase")
     print("panel, current aircraft, switch and return passed",flush=True)
     page.close()
     assert not errors,errors[:5]

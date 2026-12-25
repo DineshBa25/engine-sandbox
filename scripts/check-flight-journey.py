@@ -74,10 +74,9 @@ def check(browser, port):
     tap("Cockpit")
     tap("Take off")
     page.evaluate("stepFrame()")
-    gauges = page.locator(".hud-tape span")
 
     def readings():
-        values = gauges.evaluate_all("a=>a.map(e=>parseInt(e.textContent))")
+        values = page.locator(".hud-tape span,.gauges dd").evaluate_all("a=>a.map(e=>parseInt(e.textContent))")
         if page.locator(".flight-hud").count():
             speed, heading, altitude, climb = values
             return [speed, altitude, heading, climb]
@@ -111,7 +110,6 @@ def check(browser, port):
     tap("Close city map")
     tap("Flight menu")
     tap("Full panel")
-    gauges = page.locator(".gauges dd")
     yoke(False)
     tap("Reset flight")
     advance(2)
@@ -120,10 +118,21 @@ def check(browser, port):
     tap("Flight menu")
     tap("Aircraft")
     page.get_by_role("link", name="Alder Air 738").tap()
-    page.wait_for_url("**/jet.html*")
-    tap("Fly manually")
+    page.wait_for_url("**/jet.html?city")
+    page.locator(".flight-hud").wait_for()
     page.evaluate("stepFrame()")
-    assert page.locator(".flight-hud").is_visible()
+    advance(5)
+    speed,height,*_=readings()
+    assert 170 < speed < 215 and 1450 < height < 1650, (speed,height)
+    assert page.get_by_role("button",name="Gear UP").is_visible()
+    tap("Camera views")
+    assert page.get_by_role("button",name="Chase",exact=True).get_attribute("aria-pressed")=="true"
+    tap("Chase")
+    print("Jet city transfer",height,"ft",speed,"kt",flush=True)
+    tap("Flight menu")
+    tap("Runway")
+    advance(3)
+    assert readings()[:2]==[0,0] and page.get_by_role("button",name="Release park").is_visible()
     tap("Flight menu")
     tap("Full panel")
     yoke(True)

@@ -69,6 +69,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P2 · Product and performance
 
 - [x] Show the two aircraft with model previews and the current selection. Load the pictures only when needed.
+- [x] From the city, start either aircraft in Chase over Port Alder. From the studio, go to the chosen hangar.
 - [x] Group Skyhawk and Alder Air under Aircraft. Share a compact menu, camera selector, instrument strip and flight controls. Keep Full panel available.
 - [x] Keep the street clear with both transmissions. Use a small road overlay by default and put the complete engineering tools one tap away. Verify held pedals and route directions.
 - [x] Reduce peak memory during scenery construction and verify instance data against the original.

@@ -375,3 +375,9 @@ Run `python scripts/render-aircraft.py` with Chromium, Playwright and the normal
 The four Precision Approach Path Indicator (PAPI) lamps retain their geographic positions and per-lamp red and white transition angles. Their shader uses the active viewport, pixel ratio and projection to keep daylight lamps from disappearing between samples on a short screen. The minimum apparent radius is 1.25 CSS pixels, subject to a 4 m radius limit. A polygon offset avoids depth ties at the lamp housing. Scenery still participates in the depth test.
 
 `python scripts/check-glide-lights.py` renders both approaches on an isolated backdrop and samples actual WebGL pixels at each lens. The 2°, 3° and 4° checks expect four red, two white and two red, and four white respectively. Use `check-landing.py --compact --capture .cache/glide-views` to inspect the full city at night and in daylight.
+
+## Start both aircraft over Port Alder from the city
+
+Both aircraft links now carry `?city` while the current session is in Port Alder. The jet session reads the same city entry flag as the Skyhawk. It selects the existing city preset and Chase camera, with sound off until a user gesture. Direct entry without that flag retains the hangar and its engine controls.
+
+`check-flight-view.py --city` exercises the two entry routes. `check-flight-menu.py` verifies Chase in both directions. `check-flight-journey.py` reads the jet instruments and gear after switching from a Skyhawk flight, then selects Runway and checks idle speed, zero height and the parking brake.

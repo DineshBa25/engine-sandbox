@@ -55,7 +55,8 @@ def check(browser, args, jet):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(layout["DRIVER"] + quality["PROBE"])
-    page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
+    suffix = "?city" if args.city else ""
+    page.goto(f"http://127.0.0.1:{args.port}/{mode}.html{suffix}")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
 
@@ -110,12 +111,18 @@ def check(browser, args, jet):
         advance()
         assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
 
-    tap("Fly manually" if jet else "Runway")
+    if args.city:
+        page.locator(".flight-hud").wait_for()
+        tap("Camera views")
+        assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Chase"
+        tap("Chase")
+    else:
+        tap("Fly manually" if jet else "Runway")
     if args.nose:
         tap("Camera views")
         tap("Nose")
         assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
-    elif not jet:
+    elif not jet and not args.city:
         if not args.baseline:
             tap("Camera views")
         tap("Cockpit")
@@ -163,11 +170,14 @@ def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--city", action="store_true", help="Start in the air over Port Alder")
     cli.add_argument("--nose", action="store_true", help="Use the unobstructed forward camera")
     cli.add_argument("--adjust", action="store_true", help="Exercise flaps and trim in flight view")
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--mode", choices=["jet","aircraft"])
     args=cli.parse_args()
+    if args.city and (args.adjust or args.baseline):
+        cli.error("--adjust and --baseline require a runway start")
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
             args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])

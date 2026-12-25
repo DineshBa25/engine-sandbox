@@ -99,7 +99,7 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
             <span>{name}<small>{type}</small>{active===id && <em>Current</em>}</span>
           </>;
           return active===id ? <button key={id} className="aircraft-choice" aria-current="page" onClick={()=>picker.current?.close()}>{label}</button> :
-            <a key={id} className="aircraft-choice" href={href+(city && id==="aircraft" ? "?city" : "")}>{label}</a>;
+            <a key={id} className="aircraft-choice" href={href+(city ? "?city" : "")}>{label}</a>;
         })}
       </div>
     </dialog>,document.body)}

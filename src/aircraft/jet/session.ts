@@ -1,3 +1,4 @@
+import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
 import { flightShortcut } from "../flightKeys";
@@ -15,8 +16,11 @@ export function session(redraw:()=>void,controller:PilotController){
   let display:ReturnType<typeof jetScene>|undefined;
   let active=false;
   const held=new Set<string>(),c=sticks();
+  // A page load has no user gesture for audio. Start silently as in
+  // the Skyhawk and reserve audio startup for a pilot action.
   const sim={
-    state:jetFlight(),view:"Exterior" as View,seat:"10F" as Seat,opts:inspection(),
+    state:jetFlight(cityEntry ? "city":"hangar"),view:(cityEntry ? "Chase":"Exterior") as View,
+    seat:"10F" as Seat,opts:inspection(),
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };

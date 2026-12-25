@@ -50,7 +50,9 @@ def inspect(browser, mode, args):
     print(mode,"loaded two previews on first open",flush=True)
     assert picker.get_by_role("status").inner_text()==("Brakes on" if drive else "Flight paused")
     assert picker.locator("[aria-current=page]").count()==(0 if drive else 1)
-    assert picker.locator("a").count()==(2 if drive else 1)
+    links=picker.locator("a")
+    assert links.count()==(2 if drive else 1)
+    assert links.evaluate_all('links=>links.every(a=>a.search==="?city")')
 
     cases=[(w,h,0,0,0) for w,h in sizes]
     cases.extend([(568,320,44,0,21),(480,320,47,0,21),(390,844,0,47,34)])
