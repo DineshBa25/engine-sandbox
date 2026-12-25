@@ -1,4 +1,5 @@
 import type { PilotController } from "../../controls/pilotController";
+import { TouchTakeover, useControllerStatus } from "../../controls/ControllerPanel";
 import { useTiltActive } from "../../controls/TiltPanel";
 import type { Tilt } from "../../controls/tilt";
 import { FlightStick, FlightPedals } from "../../controls/FlightPad";
@@ -134,6 +135,8 @@ export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; ti
 
 export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptions; tilt:Tilt; controller:PilotController}){
   const axes = sim.input;
+  const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
+  if (compact) return <div className="hands" data-swap={options.swap}><TouchTakeover controller={controller}/></div>;
   return <div className="hands" data-swap={options.swap}>
     <FlightStick controller={controller} tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
       change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>

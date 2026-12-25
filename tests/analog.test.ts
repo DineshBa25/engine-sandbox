@@ -83,3 +83,27 @@ test("flight settings reject corrupt data and round trip across aircraft", () =>
   assert.deepEqual(loadFlightControls(),defaultFlightControls);
   Object.assign(globalThis,{localStorage:undefined});
 });
+
+test("compact controls require an explicit preference and never persist a live connection", () => {
+  const values = new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
+  try {
+    savePreferences(roadKey,{compactGamepad:"true",leftHanded:true});
+    savePreferences(flightKey,{compactGamepad:1,swap:true});
+    assert.equal(roadSettings().compactGamepad,false);
+    assert.equal(loadFlightControls().compactGamepad,false);
+    savePreferences(roadKey,{...roadSettings(),compactGamepad:true});
+    assert.equal(roadSettings().compactGamepad,true);
+    assert.equal(roadSettings().leftHanded,true);
+    assert.equal(loadFlightControls().compactGamepad,false);
+    assert.equal(roadPad().controller.read(),"off");
+    savePreferences(flightKey,{...loadFlightControls(),compactGamepad:true});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,swap:true,compactGamepad:true});
+    savePreferences(roadKey,roadDefaults);
+    savePreferences(flightKey,defaultFlightControls);
+    assert.equal(roadSettings().compactGamepad,false);
+    assert.equal(loadFlightControls().compactGamepad,false);
+  } finally {
+    Object.assign(globalThis,{localStorage:undefined});
+  }
+});

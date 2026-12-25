@@ -46,7 +46,8 @@ export function FlightSetup({controls, children, manual=true}:{
       {children}
       {manual && controls.editing && <>
         <TiltPanel tilt={tilt} onStart={controller.stop}/>
-        <ControllerPanel controller={controller} tilt={tilt}/>
+        <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
+          setCompact={compactGamepad=>change({...options,compactGamepad})}/>
       </>}
       {([["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
         <label key={key}>{label}

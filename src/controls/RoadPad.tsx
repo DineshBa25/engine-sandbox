@@ -1,4 +1,4 @@
-import { ControllerNotice, ControllerPanel, useControllerStatus } from "./ControllerPanel";
+import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus } from "./ControllerPanel";
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -23,7 +23,8 @@ function Settings({options, change, close, pad}:{
     </header>
     <p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
     <TiltPanel tilt={tilt} onStart={controller.stop}/>
-    <ControllerPanel controller={controller} tilt={tilt}/>
+    <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
+      setCompact={compactGamepad=>change({...options,compactGamepad})}/>
     {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
        ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
       <label key={key} className="touch-setting">{label}
@@ -65,7 +66,10 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
       pad.clear();
     };
   },[pad]);
-  return <div className="drive-pad" data-controller={controller} data-left={options.leftHanded} data-large={options.large}>
+  const compact = options.compactGamepad && controller==="active";
+  return <div className="drive-pad" data-controller={controller} data-compact={compact}
+    data-left={options.leftHanded} data-large={options.large}>
+    {compact && <TouchTakeover controller={pad.controller}/>}
     <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active} takeover={pad.controller.stop}
       shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
       <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>

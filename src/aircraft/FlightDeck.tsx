@@ -1,4 +1,5 @@
 import type { PilotController } from "../controls/pilotController";
+import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import type { Tilt } from "../controls/tilt";
 import { FlightStick, FlightPedals } from "../controls/FlightPad";
 import type { FlightOptions } from "../controls/flight";
@@ -24,8 +25,9 @@ function Slider({ name, value, set, trim, keys }: {
 
 export default function FlightDeck({ data, edit, options, tilt, moveYoke, controller }: Props) {
   const { ignition, brake } = data;
+  const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return (
-    <section className="flight-deck sim-console" data-swap={options.swap} aria-label="Aircraft controls">
+    <section className="flight-deck sim-console" data-swap={options.swap} data-compact={compact} aria-label="Aircraft controls">
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />
         <div className="engine-info">
@@ -59,11 +61,12 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
           {[0, 10, 20, 30].map((flaps) =>
             <button key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</button>)}
         </div>
-        <FlightPedals takeover={controller.stop} yaw={data.yawInput} brake={data.brakeInput}
-          setYaw={yawInput=>edit({yawInput})} setBrake={brakeInput=>edit({brakeInput})}/>
+        {compact ? <TouchTakeover controller={controller}/> :
+          <FlightPedals takeover={controller.stop} yaw={data.yawInput} brake={data.brakeInput}
+            setYaw={yawInput=>edit({yawInput})} setBrake={brakeInput=>edit({brakeInput})}/>}
       </div>
-      <FlightStick controller={controller} tilt={tilt} options={options} roll={data.aileron} pitch={data.elevator}
-        change={moveYoke}/>
+      {!compact && <FlightStick controller={controller} tilt={tilt} options={options} roll={data.aileron}
+        pitch={data.elevator} change={moveYoke}/>}
     </section>
   );
 }

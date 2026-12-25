@@ -142,3 +142,27 @@
   border-color:currentColor;
 }
 .drive-pad[data-controller=active] .road-wheel { border-color:#95dfff; }
+
+@media (any-pointer:coarse), (max-width:760px) {
+  .drive-mode .road-actions:has(.drive-pad[data-compact=true]) {
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:5px;
+  }
+  .drive-pad[data-compact=true] {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    height:auto;
+  }
+  .drive-pad[data-compact=true] :is(.road-wheel,.road-pedals) { display:none; }
+  .drive-pad[data-compact=true] .pad-tools { flex-direction:row; }
+  @container stage (max-width:535px) {
+    .drive-pad[data-compact=true] { order:1; width:100%; }
+  }
+}
+@media (min-width:761px) and (not (any-pointer:coarse)) {
+  .drive-mode .drive-pad button.use-touch { display:none; }
+}

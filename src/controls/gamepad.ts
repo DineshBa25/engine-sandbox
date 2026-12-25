@@ -41,6 +41,7 @@ export function gameController() {
   const listeners = new Set<()=>void>();
   const frame = commands();
   let status:ControllerStatus = "off";
+  let neutral = false;
   let index = -1, previous = 0;
   let events:AbortController|undefined;
 
@@ -99,8 +100,9 @@ export function gameController() {
       close("disconnected");
       return;
     }
+    neutral = centered(pad);
     if (status==="centering") {
-      if (!centered(pad)) return;
+      if (!neutral) return;
       publish("active");
     }
     const {axes,buttons} = pad;
@@ -121,6 +123,7 @@ export function gameController() {
   return {
     start,stop,rearm,poll,
     read:()=>status,
+    isCentered:()=>status==="active" && neutral,
     subscribe(notify:()=>void) {
       listeners.add(notify);
       return ()=>{ listeners.delete(notify); };

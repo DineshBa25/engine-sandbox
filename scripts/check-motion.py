@@ -5,6 +5,8 @@ import shutil
 
 from playwright.sync_api import sync_playwright
 
+SCENES = {"skyhawk": "/aircraft.html", "drive": "/?city", "jet": "/jet.html"}
+
 # Keep scene construction and physics, but skip GPU draws in this input check.
 DRIVER = """
 for (const name of ["drawElements","drawArrays","drawElementsInstanced","drawArraysInstanced"]) {
@@ -141,6 +143,52 @@ def check(browser, base, mode, route, output):
     stopped = page.evaluate("padReads")
     page.wait_for_timeout(300)
     assert page.evaluate("padReads") == stopped
+
+    # A saved compact layout must always leave a way back to touch. Keep the
+    # pads visible through centering and restore them on both kinds of exit.
+    if road:
+        # Isolate layout changes from traffic during the two reconnect sequences.
+        tap("Select Neutral")
+        page.locator('button[aria-label="Select Neutral"][aria-pressed="true"]').wait_for()
+    checkbox = page.get_by_role("checkbox", name="Hide touch pads with gamepad")
+    takeover = page.get_by_role("button", name="Use touch controls")
+    pedal = page.locator(".road-pedal.throttle" if road else ".rudder-pedal")
+    for disconnect in [False, True]:
+        tap(settings)
+        page.evaluate("""()=>{
+          connected=true;pad.axes.fill(0);pad.axes[0]=1;
+          pad.buttons.forEach(button=>{button.value=0;button.pressed=false});
+        }""")
+        tap("Connect gamepad")
+        if disconnect:
+            assert checkbox.is_checked()
+        else:
+            assert not checkbox.is_checked()
+            checkbox.check()
+        tap("Done")
+        page.locator('[data-controller="centering"]').wait_for()
+        assert control.is_visible() and pedal.is_visible()
+        page.evaluate("pad.axes[0]=0")
+        takeover.wait_for()
+        assert not control.is_visible() and not pedal.is_visible()
+        page.evaluate("pad.axes[0]=.6;pad.buttons[7].value=.48")
+        if road:
+            page.wait_for_function("document.querySelector('.road-pedal.throttle').ariaValueNow==='46'")
+        if disconnect:
+            page.evaluate("connected=false")
+            page.locator('[data-controller="disconnected"]').wait_for()
+        else:
+            takeover.tap()
+        wait_for_axes("neutral")
+        assert pedal.is_visible() and not takeover.is_visible()
+        page.wait_for_function("""()=>Array.from(document.querySelectorAll(
+          '.flight-pedals [role=slider],.drive-pad [role=slider]')).every(el=>el.ariaValueNow==='0')""")
+    tap(settings)
+    tap("Reset defaults")
+    tap("Done")
+    if road:
+        tap("Select Drive")
+        page.locator('button[aria-label="Select Drive"][aria-pressed="true"]').wait_for()
     if mode == "jet":
         tap("Final")
         tap(settings)
@@ -154,6 +202,7 @@ def check(browser, base, mode, route, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
+    parser.add_argument("--mode", choices=SCENES)
     parser.add_argument("--output", type=Path, default=Path(".cache/motion"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -161,8 +210,8 @@ def main():
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
-            for mode, route in [("skyhawk", "/aircraft.html"), ("drive", "/?city"), ("jet", "/jet.html")]:
-                check(browser, f"http://127.0.0.1:{args.port}", mode, route, args.output)
+            for mode in [args.mode] if args.mode else SCENES:
+                check(browser, f"http://127.0.0.1:{args.port}", mode, SCENES[mode], args.output)
         finally:
             browser.close()
 

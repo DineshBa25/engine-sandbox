@@ -46,3 +46,18 @@ The controller changes added 7,061 B of minified JS and 2,290 B of minified CSS 
 ## Optional aircraft and street audio · 2026-12-25
 
 The recovery changes added 987 B of minified JS and 65 B of minified CSS across the entries. Aggregate gzip size at level 6 rose by 376 B to 1,081,915 B. A test with the street soundscape denied counted one attempted allocation over two pointer presses and a key press. The driving check saw no additional attempts while changing cameras. Both aircraft retried only when asked.
+
+## Compact gamepad layouts · 2026-12-25
+
+Chromium touch emulation, DPR 1, with full software WebGL. The table records the height of the road action group, the entire piston aircraft console and the jet yoke and pedal overlay. All values are CSS pixels, rounded to the nearest pixel. A smaller overlay exposes more of the existing 3D view. The piston console changes the height of the viewport itself.
+
+| Viewport | Road | Skyhawk | Jet |
+| --- | --- | --- | --- |
+| 320 × 568 | 145 → 95 | 275 → 256 | 90 → 44 |
+| 568 × 320 | 96 → 46 | 129 → 129 | 70 → 44 |
+| 844 × 390 | 96 → 46 | 129 → 129 | 70 → 44 |
+| 390 × 844 | 165 → 95 | 275 → 259 | 90 → 44 |
+| 768 × 1024 | 165 → 46 | 261 → 228 | 96 → 44 |
+| 1366 × 768 | 161 → 46 | 210 → 210 | 96 → 44 |
+
+The initial compact Skyhawk panel grew to 282 px at 768 × 1024. Limiting tachometer growth and placing the engine and parking switches side by side reduced it to 228 px. The layout check also samples widths from 711 to 1180 px across the tablet breakpoints. These stepped frames measure geometry only. With controller recovery included, minified JS and CSS grew by 1,487 B and 2,100 B respectively. Combined per-file gzip at level 6 rose by 955 B to 1,082,870 B.

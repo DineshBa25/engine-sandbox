@@ -4,13 +4,14 @@ import { loadPreferences, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
-  leftHanded:false, holdThrottle:false, holdBrake:false, large:false, deadZone:5, curve:1.15,
+  leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
 export function roadSettings() {
   return loadPreferences(roadKey, roadDefaults, raw => ({
     leftHanded:raw.leftHanded === true, large:raw.large === true,
+    compactGamepad:raw.compactGamepad === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
     curve:setting(raw.curve, .6, 2, roadDefaults.curve),
@@ -31,10 +32,13 @@ export function roadPad() {
     state = next;
     listeners.forEach(listener => listener());
   }
-  function release(preserveTilt=false) {
+  function release(afterImpact=false) {
+    // A moving obstacle can overlap a stopped car for several frames. Once
+    // the driver has released every control, don't restart centering each frame.
+    if (afterImpact && controller.isCentered()) return;
     // A finger still down during a reset must start a new gesture.
     controller.rearm();
-    const steering = preserveTilt && tilt.read().status==="active" ? state.steering : 0;
+    const steering = afterImpact && tilt.read().status==="active" ? state.steering : 0;
     publish({...neutral, steering, generation:state.generation + 1});
   }
   let active = false;

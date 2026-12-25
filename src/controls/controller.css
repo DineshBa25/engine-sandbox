@@ -61,3 +61,20 @@
   text-align:center;
   pointer-events:none;
 }
+
+:is(.drive-pad,.hands,.flight-deck .switches) button.use-touch {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:auto;
+  min-height:44px;
+  padding:0 10px;
+  background:#102435ed;
+  color:#bce9ff;
+  border:1px solid #77cbf3;
+  border-radius:10px;
+  font:650 12px var(--sim-font);
+  white-space:nowrap;
+}
+:is(.drive-pad,.hands,.flight-deck .switches) button.use-touch:active { background:#245274; }

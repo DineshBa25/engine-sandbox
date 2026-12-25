@@ -141,6 +141,36 @@ test("interruption and loss of focus stop the session until another opt-in",()=>
   }
 });
 
+test("stationary contact cannot trap a neutral gamepad in centering or restart held power",()=>{
+  const {selected}=install();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.controller.start();
+  controls.read();
+  selected.buttons[7].value=.52;
+  assert.equal(controls.read().throttle,50);
+  controls.impact();
+  assert.equal(touch.controller.read(),"centering");
+  assert.equal(controls.read().throttle,0);
+  selected.buttons[7].value=0;
+  // A moving obstacle can stay against a stopped car over many frames.
+  for (let i=0;i<12;i++) {
+    assert.equal(controls.read().throttle,0);
+    controls.impact();
+    assert.equal(touch.controller.read(),"active");
+  }
+  // Opening settings still requires a new neutral sample.
+  touch.release();
+  assert.equal(touch.controller.read(),"centering");
+  selected.buttons[7].value=.52;
+  assert.equal(controls.read().throttle,0);
+  selected.buttons[7].value=0;
+  controls.read();
+  selected.buttons[7].value=.52;
+  assert.equal(controls.read().throttle,50);
+  controls.dispose();
+});
+
 test("actual road input combines triggers with braking priority and will not relaunch after impact",()=>{
   const {selected,devices,doc}=install();
   const touch=roadPad();

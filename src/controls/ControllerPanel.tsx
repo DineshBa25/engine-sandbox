@@ -22,7 +22,20 @@ export function ControllerNotice({status}:{status:ControllerStatus}) {
   </div>;
 }
 
-export function ControllerPanel({controller,tilt}:{controller:Controller;tilt:Tilt}) {
+export function TouchTakeover({controller}:{controller:Controller}) {
+  return <button type="button" className="use-touch" aria-label="Use touch controls"
+    title="Disconnect gamepad and show touch controls" onClick={controller.stop}>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 10a5 5 0 1 1 9-3M9 16V7a1.6 1.6 0 0 1 3.2 0v5l5.5 1.1a3 3 0 0 1 2.3 3.4l-1 5H9l-5-6a1.6 1.6 0 0 1 2.2-2.3L9 16Z"/>
+    </svg>
+    Use touch
+  </button>;
+}
+
+export function ControllerPanel({controller,tilt,compact,setCompact}:{
+  controller:Controller; tilt:Tilt; compact:boolean; setCompact:(value:boolean)=>void;
+}) {
   const status = useControllerStatus(controller);
   const enabled = status==="centering" || status==="active";
   const flight = tilt.profile==="flight";
@@ -30,25 +43,31 @@ export function ControllerPanel({controller,tilt}:{controller:Controller;tilt:Ti
     controller.start();
     if (controller.read()==="centering") tilt.stop();
   };
-  return <section className="controller-panel" data-enabled={enabled}>
-    <div>
-      <strong>Gamepad</strong>
-      <button type="button" aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}
-        onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</button>
-    </div>
-    <p role="status">{enabled
-      ? <>Center the sticks and release the buttons to begin. <span className="touch-help">Touch
-        the {flight ? "yoke" : "wheel"} or pedals to disconnect.</span></>
-      : help[status]}</p>
-    {enabled && <dl>
-      <div><dt>Left stick</dt><dd>{flight ? "Roll and pitch" : "Steer"}</dd></div>
-      <div><dt>Triggers</dt><dd>{flight ? "Left / right rudder" : "Left brake · Right gas"}</dd></div>
-      {flight && <>
-        <div><dt>Right stick</dt><dd>Throttle up / down</dd></div>
-        <div><dt>A / ×</dt><dd>Wheel brake</dd></div>
-        <div><dt>B / ○</dt><dd>Parking brake</dd></div>
-      </>}
-      <div><dt>LB / RB</dt><dd>{flight ? "Flaps up / down" : "R / D or shift − / +"}</dd></div>
-    </dl>}
-  </section>;
+  return <>
+    <section className="controller-panel" data-enabled={enabled}>
+      <div>
+        <strong>Gamepad</strong>
+        <button type="button" aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}
+          onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</button>
+      </div>
+      <p role="status">{enabled
+        ? <>Center the sticks and release the buttons to begin. <span className="touch-help">{compact
+          ? "Select Use touch to disconnect and restore the controls."
+          : "Touch the "+(flight ? "yoke" : "wheel")+" or pedals to disconnect."}</span></>
+        : help[status]}</p>
+      {enabled && <dl>
+        <div><dt>Left stick</dt><dd>{flight ? "Roll and pitch" : "Steer"}</dd></div>
+        <div><dt>Triggers</dt><dd>{flight ? "Left / right rudder" : "Left brake · Right gas"}</dd></div>
+        {flight && <>
+          <div><dt>Right stick</dt><dd>Throttle up / down</dd></div>
+          <div><dt>A / ×</dt><dd>Wheel brake</dd></div>
+          <div><dt>B / ○</dt><dd>Parking brake</dd></div>
+        </>}
+        <div><dt>LB / RB</dt><dd>{flight ? "Flaps up / down" : "R / D or shift − / +"}</dd></div>
+      </dl>}
+    </section>
+    {(enabled || compact) && <label className="touch-setting">Hide touch pads with gamepad
+      <input type="checkbox" checked={compact} onChange={event=>setCompact(event.target.checked)}/>
+    </label>}
+  </>;
 }

@@ -34,7 +34,7 @@ Run `python3 scripts/check-motion.py` with Python Playwright and Chromium after 
 
 ## Standard gamepads
 
-`controls/gamepad.ts` owns one controller per session. The player first wakes the device, then selects Connect in the driving or manual flight settings. No hardware identifier or authorization persists. The first standard mapped controller must return to neutral before it can issue commands. A disconnect, invalid sample, visibility loss, page exit or lost graphics context releases the axes and stops polling. Returning from settings or a collision requires neutral sticks and triggers again.
+`controls/gamepad.ts` owns one controller per session. The player first wakes the device, then selects Connect in the driving or manual flight settings. No hardware identifier or authorization persists. The first standard mapped controller must return to neutral before it can issue commands. A disconnect, invalid sample, visibility loss, page exit or lost graphics context releases the axes and stops polling. Returning from settings or a collision requires neutral sticks and triggers. The road input checks the last raw sample so persistent contact cannot keep rearming a controller that is already neutral. The collision handler still stops the drivetrain on every blocked step.
 
 Each simulator samples the device from its existing frame loop. Button actions fire once on the rising edge. The vehicle uses its existing direction interlock, transmission, steering curve and brake priority. `controls/pilotController.ts` maps the same flight settings for both aircraft. The right stick changes the position of the throttle lever and releasing the stick leaves that position unchanged. The manual jet ignores gamepad input while guided flight is active. Connecting a controller stops tilt. Enabling tilt or touching a control surface takes over from the controller.
 
@@ -45,6 +45,12 @@ Each simulator samples the device from its existing frame loop. Button actions f
 | Left and right bumpers | Reverse and drive, or shift down and up in manual | Retract and extend flaps |
 | Right stick up and down | Unassigned | Increase and decrease power |
 | Bottom and right face buttons | Unassigned | Wheel brake and parking brake |
+
+### Compact gamepad layout
+
+Both aircraft share one `compactGamepad` preference and driving has its own. The default keeps touch controls visible. A player can opt in after connecting a gamepad. Only an active, centered controller can hide the wheel or yoke and pedals. During initial connection, rearming or disconnection the pads stay available. The shared Use touch button disconnects the gamepad, returning steering and momentary axes to neutral. The aircraft throttle lever keeps its setting. Controller connections never persist.
+
+On a locally served build run `python3 scripts/check-layout.py --port 4173` with Python Playwright and Chromium. The script steps real WebGL frames, measures the normal and compact layouts and checks control hit targets. It saves screenshots in `.cache/layout`. For a single simulator pass `--mode skyhawk`, `--mode jet` or `--mode drive`. Run `scripts/check-motion.py` separately for the live touch takeover and unplug sequences.
 
 ## Static city scenery
 

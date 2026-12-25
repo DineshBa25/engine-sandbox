@@ -15,6 +15,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
+- [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.
+- Add optional steering and yoke centering at first touch to avoid snapping on an off-center grab. Check reach at both ends of the available travel, simultaneous pedals and interruption.
 - Improve control placement and scale on compact screens. Keep the vehicle or runway visible during simultaneous inputs. Evaluate optional haptics on compatible hardware.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 

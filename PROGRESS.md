@@ -50,6 +50,14 @@ Reproduced a blocked audio device preventing manual jet entry and throwing on Sk
 
 The production build and all 349 tests passed. Chromium touch emulation verified jet entry and flap extension, Skyhawk ignition and car startup with both camera changes under a denied audio constructor. Both aircraft recovered after an additional rejected resume and a subsequent retry with the browser audio device. The interaction runs suppressed GPU draws. Separate software WebGL screenshots and hit tests covered both aircraft at six sizes and the manual jet at 390 × 844. Physical audio equipment remains unverified.
 
+## Compact gamepad controls and collision recovery
+
+After connecting a gamepad, enable Hide touch pads with gamepad in driving or flight settings. The touch pads stay visible during centering. Once the gamepad is active, Use touch restores them with one tap. Loss of the gamepad also restores them. Driving has its own preference and the two aircraft share theirs.
+
+In a live road test an obstacle repeatedly reset the car after impact and the gamepad stayed in centering even after the driver released it. Fixed the loop and added a regression. A fresh Chromium drive reached 8.52 m/s before hitting an obstruction. The gamepad cut power with the trigger still held, returned to active after the sticks and triggers centered, and handed control back to touch during continuing contact. The reconnect test runs separately in neutral to isolate layout changes from traffic.
+
+The production build and all 351 tests passed. Chromium touch emulation exercised both takeover and disconnection in all three simulators. Input assertions used simulated devices with GPU draw calls suppressed. The full software WebGL layout check passed 23 scene and viewport combinations, including extra tablet widths after a Skyhawk sizing correction. The check measures control reachability and panel height. See PERFORMANCE.md for the results.
+
 ## Next
 
-Let players using a gamepad hide touch controls while keeping a clear way back if the controller drops out. Continue improving mobile control placement. Publication of development checkpoints still requires GitHub write access in the environment.
+Give the wheel and yoke an optional center at first contact. The current absolute response maps a first touch one quarter of the way across a 120 px wheel to −56% steering. On a 96 px yoke, the same placement commands −65% roll. Keep absolute input available. Continue testing on physical devices when available. Publication of the development branch still requires GitHub write access in the environment.
