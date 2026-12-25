@@ -505,3 +505,9 @@ The two aircraft share the Distance from edges control. The Skyhawk reads `skyha
 The default yoke is left of the throttle in both aircraft. Swap yoke side puts it on the right. The Skyhawk previously reversed that preference in Full panel. The short full panel now calculates control heights using the available height after system insets.
 
 `python scripts/check-skyhawk-reach.py` checks position, readable labels, touch targets, rotation and saved settings. With `--capture DIR` it banks and holds rudder while dragging the throttle in both layouts, alternating which contact comes first.
+
+## Let gravity start a car rolling in Neutral
+
+The powertrain stores a nonnegative road speed and tracks direction separately from the shifter. A car in Neutral keeps its current direction as it slows. Once stopped, it uses the sign of the grade for the next force calculation. If braking prevents motion it keeps the previous direction. The direction changes only when the wheels start to turn. The reverse gear limit applies only with a gear engaged. Neutral still respects the selected speed limit.
+
+`python scripts/check-neutral-grade.py` loads the standard saved vehicle pose on the straight section of Ridge Highway, releases the brake, selects Neutral and reads wheel speed and the position shared with the other simulators. It checks uphill and downhill headings, opposite gear lockout, stopping and selection at rest.

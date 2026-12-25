@@ -694,3 +694,9 @@ A maximum request of 64 px with larger controls and the yoke on the right produc
 The check covered 76 combinations of viewport and safe areas with both control sizes and yoke sides in each layout, 608 in total. In 16 simultaneous three-finger runs the throttle started at 50%, rose to 78–81% and fell to 19–22%. Rudder and roll stayed active. At 812 × 375 with a 21 px home indicator, the first version left 137 px for the flight view. The corrected layout passes the 140 px minimum. These are software browser checks. Hardware touch latency and thumb reach remain unmeasured.
 
 The production build measured 2,897,956 B of JS (+219), 170,575 B of CSS (+362) and 1,110,367 B across individually gzipped JS and CSS files at level 6 (+182).
+
+## Let gravity start a car rolling in Neutral · 2026-12-25
+
+In touch Chromium the unpowered Integra on the measured 12% grade stayed still for 2.4 simulated seconds before the fix, even after releasing the brake. With the change, it covered 2.17 m along the road and descended 0.27 m, reaching 2.18 m/s and 64.63 wheel rpm in either orientation. Holding the brake stopped it. Two regressions failed on the old code and passed on the new code. The tests include both directions on a 16% slope for all five manual cars and a running Integra changing direction at zero speed. These checks use the simulator clock and do not measure real vehicle performance.
+
+The production build measured 2,898,072 B of JS (+116), 170,575 B of CSS (unchanged) and 1,110,411 B across individually gzipped JS and CSS files at level 6 (+44).

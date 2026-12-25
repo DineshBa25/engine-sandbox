@@ -1,0 +1,119 @@
+"""Roll down the straight grade on Ridge Highway, brake and select an uphill gear."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
+layout = quality["layout"]
+SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
+# Start from a saved vehicle pose on the highway. The production terrain
+# sampler supplies the grade. Observe the same position sent to aircraft.
+ROAD = """
+window.startOnHill=uphill=>{
+  localStorage.setItem('port-alder.v1.truck',JSON.stringify({
+    x:-1003,z:1455,height:13.5,heading:(uphill ? -1:1)*Math.PI/2,pitch:0,bank:0,
+  }));
+};
+window.addEventListener("engine:drivetrain",e=>window.car=e.detail);
+window.addEventListener("engine:drive-input",e=>{
+  if(e.detail.tuning?.grade!=null)window.grade=e.detail.tuning.grade;
+});
+window.route=new BroadcastChannel('port-alder.v1');
+route.onmessage=({data})=>{if(data.vehicle==='truck')window.pose=data.pose;};
+window.roll=async ([steps,draw])=>{
+  if(!clock) {
+    clock=performance.now()+1000;
+    performance.now=()=>clock;
+  }
+  await advanceGraphics([steps,50,draw]);
+  return {speed:car.vehicleSpeed,gear:car.transmission,direction:car.rollingGear,
+          rpm:car.outputRpm,brake:car.brake,grade,pose};
+};
+"""
+
+
+def check(browser, args, uphill):
+    page = browser.new_page(viewport={"width": 400, "height": 320}, is_mobile=True,
+                            has_touch=True, reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    cdp = page.context.new_cdp_session(page)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + ROAD +
+                         ("startOnHill(true)" if uphill else "startOnHill(false)"))
+    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
+    page.locator(".road-wheel").wait_for()
+    page.evaluate("document.fonts.ready")
+
+    def roll(steps, draw=False):
+        return page.evaluate("v=>roll(v)", [steps, draw])
+
+    def brake(held):
+        b = page.locator(".road-pedal.brake").bounding_box()
+        contact = {"x": b["x"] + b["width"] / 2, "y": b["y"] + 5, "id": 1}
+        cdp.send("Input.dispatchTouchEvent", {
+            "type": "touchStart" if held else "touchEnd",
+            "touchPoints": [contact] if held else []})
+        page.evaluate("settle()")
+        assert page.locator(".road-pedal.brake").get_attribute("aria-valuenow") == ("100" if held else "0")
+
+    opposite = "Drive" if uphill else "Reverse"
+    selector = page.get_by_role("button", name="Select " + opposite, exact=True)
+    if not uphill:
+        selector.tap()
+    page.evaluate("stepFrame()")
+    brake(True)
+    parked = roll(16)
+    assert parked["speed"] == 0 and parked["brake"] == 100, parked
+    assert parked["gear"] == opposite[0] and parked["grade"] * (1 if uphill else -1) > .09, parked
+    # Release the captured finger before the tap. Both inputs precede the
+    # next physics step, so the selector changes while the wheels are stopped.
+    brake(False)
+    page.get_by_role("button", name="Select Neutral", exact=True).tap()
+    coast = roll(48)
+    assert coast["brake"] == 0 and coast["gear"] == "N", coast
+    moved = parked["pose"]["z"] - coast["pose"]["z"]
+    print(opposite, "to Neutral", "grade", coast["grade"], "moved", round(moved, 2),
+          "m in 2.4s", coast, flush=True)
+    if not args.baseline:
+        assert coast["gear"] == "N" and coast["direction"] == ("R" if uphill else "D")
+        assert moved > 1 and coast["speed"] > 1 and coast["rpm"] > 0, coast
+        assert coast["pose"]["height"] < parked["pose"]["height"]
+        assert selector.is_disabled(), "Opposite gear available while coasting"
+    if args.capture and uphill:
+        for w, h in SIZES:
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            state = roll(3, True)
+            assert state["gear"] == "N" and state["direction"] == "R" and selector.is_disabled()
+            page.screenshot(path=args.capture / f"coast-{w}x{h}.png")
+    brake(True)
+    stopped = roll(25)
+    assert stopped["speed"] == 0 and stopped["brake"] == 100 and selector.is_enabled(), stopped
+    brake(False)
+    selector.tap()
+    engaged = roll(6)
+    assert engaged["speed"] == 0 and engaged["gear"] == opposite[0], engaged
+    assert not errors, errors[:5]
+    page.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=4173)
+    parser.add_argument("--capture", type=Path)
+    parser.add_argument("--baseline", action="store_true")
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            for uphill in [True, False]:
+                check(browser, args, uphill)
+        finally:
+            browser.close()

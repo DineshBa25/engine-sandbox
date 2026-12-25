@@ -454,8 +454,13 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const reverse=rollingGear==="R";
     let reduction=0;
     function roll(thrust=0,overrun=0) {
-      const a=acceleration(car,state.driveTuning,state.vehicleSpeed,reverse,thrust,state.brake/100,overrun);
+      // Speed is unsigned. A free wheel keeps its direction until it stops,
+      // then the slope decides which way it can start rolling.
+      const freeAtRest=!state.inGear && state.vehicleSpeed===0;
+      const backward=freeAtRest ? state.driveTuning.grade>0 : reverse;
+      const a=acceleration(car,state.driveTuning,state.vehicleSpeed,backward,thrust,state.brake/100,overrun,state.inGear);
       state.vehicleSpeed=Math.max(0,state.vehicleSpeed+a*dt);
+      if(freeAtRest && state.vehicleSpeed>0)rollingGear=backward ? "R":"D";
     }
 
     if (!state.running) {

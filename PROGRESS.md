@@ -566,6 +566,12 @@ Skyhawk pilots can now save their own edge distance. A layout check found that s
 
 The production build, 473 tests and 608 spacing checks passed. Touch Chromium captured 16 three-finger combinations of yoke, rudder and power plus eight cockpit views. In a separate short final the Skyhawk touched down at 130 ft/min, stopped, shut down and retried. The driving and flight checks covered reverse, braking, cameras, settings, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared in the final runs. These results come from browser emulation.
 
+## Let gravity start a car rolling in Neutral
+
+The last gear used to keep a stopped car in Neutral from rolling downhill when gravity pulled the other way. The car now changes direction at rest. On Ridge Highway, the Integra rolled 2.17 m downhill from either orientation. The opposing gear stayed locked out until braking brought the wheels to rest.
+
+The production build and 475 tests passed. Chromium produced 16 WebGL captures of the hill and the 738 cockpit across eight sizes. Touch checks covered shifting, reverse, progressive braking, settings, cameras, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared in the final runs. These are emulated inputs.
+
 ## Next
 
-Check neutral coasting on the highland grade in both directions. Compare the shifter with actual wheel speed and hold the brakes on the slope.
+Clear the runway on short screens for pilots using Full panel. Check access to camera and seat controls on both aircraft and compare the visible area at the same resolution.

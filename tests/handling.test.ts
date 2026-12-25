@@ -29,8 +29,8 @@ function bench(model:VehicleModel,hz:number,grip=1) {
     requestAnimationFrame:(cb:FrameRequestCallback)=>{frame=cb;return 1;},cancelAnimationFrame:()=>{},
   });
   events.addEventListener("engine:drivetrain",e=>state=(e as CustomEvent).detail);
-  const drive=(throttle:number,brake:number)=>events.dispatchEvent(
-    new CustomEvent("engine:drive-input",{detail:{throttle,brake,tuning:{grip}}}));
+  const drive=(throttle:number,brake:number,grade=0)=>events.dispatchEvent(
+    new CustomEvent("engine:drive-input",{detail:{throttle,brake,tuning:{grip,grade}}}));
   const tuning=vehicleTuning(model);
   const stop=initEngine(model,tuning);
   let tick=1;
@@ -59,6 +59,64 @@ function run(model:VehicleModel,hz:number,grip=1) {
   stop();
   return {to60,peak,gear,stopping,creep,stopped};
 }
+
+test("in neutral, gravity starts the wheels downhill regardless of the previous gear",()=>{
+  for(const model of Object.keys(sticks) as VehicleModel[]) {
+    const slopes:number[]=[];
+    for(const grade of [-.16,.16]) {
+      const {step,drive,stop}=bench(model,60);
+      try {
+        shift("toggle");
+        if(grade<0)shift(-1);
+        shift(0);
+        drive(0,100);
+        for(let n=0;n<60;n++)step();
+        drive(0,100,grade);
+        for(let n=0;n<60;n++)assert.equal(step().vehicleSpeed,0);
+        drive(0,0,grade);
+        for(let n=0;n<480;n++)step();
+        const car=step();
+        assert.equal(car.transmission,"N");
+        assert.equal(car.rollingGear,grade>0 ? "R":"D",model+" grade "+grade);
+        assert.ok(car.vehicleSpeed>10 && car.outputRpm>0);
+        assert.ok(Math.abs(car.outputRpm*vehicles[model].radius*Math.PI/30-car.vehicleSpeed)<1e-6);
+        assert.equal(car.outputTorque,0);
+        slopes.push(car.vehicleSpeed);
+        shift(grade>0 ? 1:-1);
+        assert.equal(step().transmission,"N","reject the opposing gear in motion");
+        drive(0,100,grade);
+        for(let n=0;n<180;n++)step();
+        assert.equal(step().vehicleSpeed,0);
+      } finally { stop(); }
+    }
+    assert.ok(Math.abs(slopes[0]-slopes[1])<.001,model+" neutral speed depends on direction");
+  }
+});
+
+test("neutral coasting slows to a stop before reversing on a hill",()=>{
+  const {step,drive,stop}=bench("integra",60);
+  try {
+    shift("toggle");
+    shift(0);
+    drive(15,0,-.12);
+    for(let n=0;n<120;n++)step();
+    let previous=step();
+    assert.ok(previous.running && previous.vehicleSpeed>1.5);
+    drive(0,0,.12);
+    let reversed=false;
+    for(let n=0;n<240;n++) {
+      const car=step();
+      if(car.rollingGear!==previous.rollingGear) {
+        assert.ok(!reversed && previous.vehicleSpeed<.04 && car.vehicleSpeed<.04);
+        reversed=true;
+      }
+      previous=car;
+    }
+    assert.ok(reversed && previous.rollingGear==="R" && previous.vehicleSpeed>1);
+    assert.equal(previous.transmission,"N");
+    assert.equal(previous.outputTorque,0);
+  } finally { stop(); }
+});
 
 test("clutch pressure limits launch torque across every manual gearbox",()=>{
   for(const model of Object.keys(sticks) as VehicleModel[]) {

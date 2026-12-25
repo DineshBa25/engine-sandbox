@@ -22,14 +22,15 @@ export function converterTarget(idle:number,turbine:number,load:number,lock:numb
 // Force at the contact patch in SI units. Speed is a magnitude; in reverse
 // the sign of longitudinal load transfer changes, not the sign of drag.
 export function acceleration(c:Chassis,t:RoadTuning,speed:number,reverse:boolean,
-  thrust:number,brake:number,overrun:number) {
+  thrust:number,brake:number,overrun:number,inGear:boolean) {
   const cap=c.mu*t.grip*9.81;
   const grip=Math.sqrt(Math.max(0,cap**2-Math.min(.98*cap,t.lateral)**2));
   const staticLoad=c.frontDrive ? c.front:1-c.front;
   // Solve F = mu * (static load +/- F*h/L) for the driven axle.
   const transfer=(reverse===c.frontDrive ? 1:-1)*c.cg/c.wheelbase;
   const traction=grip*staticLoad/(1-grip*transfer/9.81);
-  const limit=reverse ? Math.min(9,t.speedLimit):t.speedLimit;
+  // Rolling backward in neutral does not engage the reverse gear governor.
+  const limit=reverse && inGear ? Math.min(9,t.speedLimit):t.speedLimit;
   const governor=sat((limit-speed)/1.2);
   const drive=Math.min(traction,thrust*governor*t.launchGain/c.mass);
   const brakes=brake*10.4*t.brakeForce;
