@@ -64,6 +64,12 @@ Driving controls and Flight controls now offer Center on first touch. It starts 
 
 All 355 tests and the production build passed. Chromium touch emulation verified both response modes, simultaneous pedals, full travel, cancellation, rotation, reset and the flight preference across simulator switches. The 390 × 844 drive logged −37% steering at 41% power, brake takeover at 83%, then +40% steering in reverse at 50% power. After a Skyhawk takeoff at 75 kt, the test moved and recentered the yoke, switched to manual jet flight, paused, resumed, flew a guided final to a 175 fpm landing and stopped both engines. These input runs suppressed GPU drawing. A separate software WebGL run rendered 36 settings and control views at six sizes from 320 × 568 through 1366 × 768 with no reported page, console or HTTP errors.
 
+## Brake hold during map and settings use
+
+The truck could roll in reverse or accelerate behind the map and driving settings. Both now show a brake notice, apply the normal service brake and cancel active steering and accelerator commands. Closing a panel releases the brake only when no other panel is holding it. Normal automatic creep can resume. A held key or gamepad trigger must be released before applying power again.
+
+The production build and all 357 tests passed. Chromium confirmed a complete stop with 0% throttle and 100% brake at idle, with a new keypress and with a key held across a settings change. Camera switching, reverse to forward, Escape, a latched touch accelerator and both dismissal buttons passed. The Skyhawk flew to 37 ft at 75 kt and used the flight map without road braking. The jet responded to manual yoke input, paused, resumed, completed a guided landing at 175 fpm and shut down both engines. GPU drawing was suppressed for gameplay. All 12 map and settings frames from 320 × 568 to 1366 × 768 used software WebGL and showed reachable close controls with no horizontal overflow.
+
 ## Next
 
-Stop the vehicle moving while the driver uses the map or control settings. The test found idle creep and retained keyboard input in reverse. Then restore saved per-vehicle tuning across reloads. Publication of the development branch still requires GitHub write access in the environment.
+The road screenshots exposed an 18 × 18 px city chart caused by an icon rule. Restore the chart, check short landscape views, then save model-specific tuning across reloads. Publication of the development branch still requires GitHub write access in the environment.

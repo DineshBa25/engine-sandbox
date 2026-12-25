@@ -8,6 +8,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
 - [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
 - [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.
+- [x] Brake automatically while reading the road map or changing driving controls. Discard held commands and require new input after closing.
 
 ## P1 · Touch controls
 

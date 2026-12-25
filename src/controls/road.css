@@ -1,4 +1,5 @@
 .drive-pad { display:none; }
+.driving-settings .road-hold { color:#ffbf8e; }
 .drive-pad [role=slider], .pad-tools, .pad-settings {
   pointer-events:auto;
 }

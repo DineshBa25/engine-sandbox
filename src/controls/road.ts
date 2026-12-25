@@ -28,7 +28,8 @@ export function roadPad() {
   let state = neutral;
   const tilt = tiltDevice("road");
   const controller = gameController();
-  let options = roadSettings(), editing = false;
+  let options = roadSettings();
+  const panels = new Set<"map" | "settings">();
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
@@ -50,12 +51,21 @@ export function roadPad() {
   });
   return {
     tilt, controller, release,
-    configure(next:RoadSettings,open:boolean) {
-      options = next;
-      editing = open;
+    configure(next:RoadSettings) { options = next; },
+    held: () => panels.size > 0,
+    hold(panel:"map" | "settings") {
+      panels.add(panel);
+      if (panel === "map") {
+        controller.stop();
+        tilt.stop();
+      }
+      release();
+      return () => {
+        if (panels.delete(panel)) release();
+      };
     },
     poll() {
-      if (editing) return;
+      if (panels.size) return;
       const frame = controller.poll();
       if (!frame) return;
       const steering = Math.round(response(frame.x,options.deadZone/100,options.curve)*100)/100;
@@ -71,6 +81,7 @@ export function roadPad() {
       return () => { listeners.delete(listener); };
     },
     set(axis:RoadAxis, value:number) {
+      if (panels.size) return;
       const limit = axis === "steering" ? 1 : 100;
       const level = Number.isFinite(value) ? Math.max(axis === "steering" ? -1 : 0, Math.min(limit, value)) : 0;
       // A brake application cancels latched power. Releasing it must never

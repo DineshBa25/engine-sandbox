@@ -68,6 +68,7 @@
 }
 .city-map .city-toggle:hover { background: #283747; }
 .city-map .city-toggle em { font: 500 11px "JetBrains Mono",monospace; color: #a6dcdf; }
+.city-map .map-brake { margin-left:10px; color:#ffbf8e; font-size:12px; }
 .city-map.expanded .city-toggle { justify-content: space-between; flex-direction: row-reverse; width: 100%; border: 0; font-size: 17px; padding-inline: 4px; }
 .city-map svg.city-chart {
   display: block;

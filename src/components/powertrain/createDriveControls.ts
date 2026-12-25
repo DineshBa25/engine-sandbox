@@ -26,8 +26,9 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   let resetRequested = false;
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (graphicsPaused() || !isEnabled() || event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) return;
+    if (touch.held() || graphicsPaused() || !isEnabled() || event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) return;
     const key = event.key.toLowerCase();
+    if (event.repeat && !keys.has(key)) return;
     if(key==="m") {
       if(!event.repeat) shift("toggle");
       return;
@@ -72,6 +73,9 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   };
   const pressed=(key:string)=>keys.has(key);
   const onVisibility = () => { if (document.hidden) onBlur(); };
+  // A panel can open and close between two physics frames. Clear held keys
+  // on entry, including a pending clutch or reset, even in that case.
+  const unsubscribe = touch.subscribe(()=>{ if (touch.held()) releaseKeys(); });
 
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
@@ -88,6 +92,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       touch.release(true);
     },
     read(): DriveInput {
+      if (touch.held()) return {throttle:0, brake:100, steering:0, reset:false};
       const padInput = touch.poll();
       if (padInput && padInput.down!==padInput.up) {
         if (manual?.()) shift(padInput.up ? "up" : "down");
@@ -110,6 +115,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       return { throttle, brake, steering, reset };
     },
     dispose() {
+      unsubscribe();
       keys.clear();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);

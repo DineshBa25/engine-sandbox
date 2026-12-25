@@ -202,14 +202,70 @@ test("actual road input combines triggers with braking priority and will not rel
   controls.dispose();
 });
 
+test("brake hold cancels latched controls and keys across overlapping panels and rapid close",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {}, HTMLInputElement:class {}, HTMLTextAreaElement:class {},
+    HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const key=(key:string,repeat=false)=>win.dispatchEvent(Object.assign(new Event("keydown"),{key,repeat}));
+  const braking={throttle:0,brake:100,steering:0,reset:false};
+  const idle={...braking,brake:0};
+  key("w"); key("r"); key("a");
+  touch.set("throttle",68);
+  const closeMap=touch.hold("map");
+  key("d");
+  touch.set("throttle",100);
+  touch.set("steering",1);
+  assert.deepEqual(controls.read(),braking);
+  assert.equal(touch.read().throttle,0);
+  assert.equal(touch.read().steering,0);
+  const closeSettings=touch.hold("settings");
+  closeMap();
+  assert.deepEqual(controls.read(),braking);
+  closeSettings();
+  key("w",true);
+  assert.deepEqual(controls.read(),idle);
+  key("w");
+  assert.equal(controls.read().throttle,100);
+  touch.hold("settings")();
+  assert.deepEqual(controls.read(),idle);
+  controls.dispose();
+});
+
+test("a held trigger cannot resume acceleration behind a panel or immediately after closing it",()=>{
+  const {selected}=install();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.controller.start();
+  controls.read();
+  selected.buttons[7].value=1;
+  assert.equal(controls.read().throttle,100);
+  const close=touch.hold("settings");
+  assert.equal(controls.read().brake,100);
+  close();
+  assert.equal(controls.read().throttle,0);
+  selected.buttons[7].value=0;
+  controls.read();
+  selected.buttons[7].value=.76;
+  assert.equal(controls.read().throttle,75);
+  const exit=touch.hold("map");
+  assert.equal(touch.controller.read(),"off");
+  assert.equal(controls.read().brake,100);
+  exit();
+  assert.equal(controls.read().throttle,0);
+  controls.dispose();
+});
+
 test("settings inhibit gamepad movement and touch takeover keeps full manual authority",()=>{
   const {selected}=install();
   const touch=roadPad();
-  touch.configure(roadDefaults,true);
+  const close=touch.hold("settings");
   touch.controller.start();
   touch.poll();
   assert.equal(touch.controller.read(),"centering");
-  touch.configure({...roadDefaults,curve:1,deadZone:0},false);
+  touch.configure({...roadDefaults,curve:1,deadZone:0});
+  close();
   touch.poll();
   selected.axes[0]=.56;
   selected.buttons[7].value=.76;

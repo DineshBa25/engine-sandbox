@@ -1,7 +1,7 @@
 import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus } from "./ControllerPanel";
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AxisSlider, TouchCenterSetting } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
@@ -15,12 +15,14 @@ function Settings({options, change, close, pad}:{
 }) {
   const {tilt, controller} = pad;
   const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>pad.hold("settings"),[pad]);
   useEffect(() => { dialog.current?.showModal(); }, []);
   return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label="Driving controls"
     onKeyDown={e=>e.stopPropagation()}>
     <header><h2>Driving controls</h2>
       <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
     </header>
+    <p className="road-hold">Brakes applied while settings are open.</p>
     <p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
     <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
       change={centerOnTouch=>change({...options,centerOnTouch})}/>
@@ -53,7 +55,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
   const [editing,setEditing] = useState(false);
   const active = useTiltActive(pad.tilt);
   const controller = useControllerStatus(pad.controller);
-  useEffect(()=>pad.configure(options,editing),[pad,options,editing]);
+  useEffect(()=>pad.configure(options),[pad,options]);
   useTiltOutput(editing ? undefined : pad.tilt, x=>{
     pad.set("steering",response(x,options.deadZone/100,options.curve));
   });
@@ -82,7 +84,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
     </AxisSlider>
     <div className="pad-tools">
       <ControllerNotice status={controller}/>
-      <button type="button" onClick={()=>{pad.release();setEditing(true);}} aria-label="Driving controls" title="Driving controls">
+      <button type="button" onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">
         <Icon name="adjust"/>
       </button>
       <button type="button" aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></button>

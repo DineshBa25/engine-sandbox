@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
 import { destinations, district, harbor, paws, pier, river, roads, soundPier } from "./plan";
@@ -91,6 +91,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
     };
   },[open,guide]);
   const driving = vehicle === "truck";
+  const inCar = driving && !street?.pose;
+  useLayoutEffect(()=>{
+    if (open && inCar) return street?.drivePad.hold("map");
+  },[open,inCar,street]);
   const carName = vehicles[selectedModel()].label;
   const current = street?.pose ?? positions[vehicle];
   const ferry=crossing(timetable.seconds);
@@ -114,11 +118,11 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street }: Props)
     <aside className={`city-map ${open ? "expanded" : ""}`} aria-label="Port Alder" ref={panel}>
       <div className="city-head">
       <button className="city-toggle" ref={toggle} aria-expanded={open} type="button"
-        aria-label={open ? "Close city map" : "Open city map"} onClick={() => { if (!open) street?.drivePad.clear(); setOpen(!open); }}>
+        aria-label={open ? "Close city map" : "Open city map"} onClick={() => setOpen(!open)}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
           <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"} />
         </svg>
-        {open ? "Port Alder" : <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
+        {open ? <span>Port Alder{inCar && <small className="map-brake">Brakes on</small>}</span> : <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
           "River Walk":district(current.x,current.z)}</em></>}
       </button>
       {open && driving && <>

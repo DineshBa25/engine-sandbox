@@ -65,3 +65,7 @@ The initial compact Skyhawk panel grew to 282 px at 768 × 1024. Limiting tachom
 ## First-touch centering · 2026-12-25
 
 The build grew by 1,421 B of minified JS and 188 B of CSS. Gzip at level 6 over each file totals 1,083,418 B, up 548 B. The centered mapping reads the surface bounds once per drag. At 320 × 568 in Chromium a quarter-width press on the wheel went from −56% to 0% steering. Both yokes also returned 0% on both axes for an off-center press. Moving the captured finger reached at least 98% in both directions on all three controls with a pedal held down. GPU draw calls were suppressed during these input measurements.
+
+## Road brake hold · 2026-12-25
+
+The production build added 554 B of minified JS and 110 B of CSS. Combined gzip grew by 205 B to 1,083,623 B. With the Sierra in reverse on the starting street, the open map previously allowed 0.48 m/s of idle creep and 100% throttle on a new keypress. Settings allowed 0.63 m/s at idle and 100% throttle on a held key. After the fix, Chromium measured 0 m/s, 0% throttle and 100% braking once stopped in both panels. These are telemetry samples at 390 × 844 with GPU draws suppressed. They do not establish braking distances under other road conditions.
