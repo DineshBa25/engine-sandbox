@@ -645,3 +645,9 @@ Automatic transmissions allow motion against the selected direction with no driv
 The compact Show tools button and shared navigation restore action use the same touch handler as Hide UI and the camera buttons. Restoring tools keeps the original yoke and rudder elements mounted. Both expanded panels also use the touch handler for Pause and Resume. Those controls invoke the existing pause logic, which deliberately clears the flight inputs.
 
 `check-restore-tools.py` uses two contacts on the primary axes and a third to restore the tools. It compares the yoke element, both axes and rudder before and after the tap. It then lifts the rudder first and repeats with Pause and Resume, keeping both original contacts down until the controls have returned to neutral. The Skyhawk checks include time for control surface travel.
+
+## Keep the road in view on climbs and descents
+
+The chase camera follows the change in pitch of the tire contact plane. A new rear view uses the current incline immediately. During driving, `chaseSlope` damps the change at 5 per second, caps tilt at ±0.16 radians and rotates the eye around the orbit target on the car's lateral axis. The axis follows steering. Using the change since the previous frame keeps the driver's orbit and zoom. The driver camera and the lens shift for short screens stay separate.
+
+The hill check projects the local road direction from the actual WebGL camera and the reported road pitch. It measures the gap below the speed display in CSS pixels, checks the vehicle against the buttons and repeats the measurement after switching to Driver and back.

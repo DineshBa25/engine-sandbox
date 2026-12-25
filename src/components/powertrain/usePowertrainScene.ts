@@ -9,7 +9,7 @@ import { home, type Point } from "../../city/plan";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { garageCamera } from "../../city/parking/camera";
-import { chaseFraming } from "./chaseFraming";
+import { chaseFraming, chaseSlope } from "./chaseFraming";
 import { shifterChanged } from "./driveReadings";
 import { positions, cityEntry } from "../../city/traffic";
 import { captureRoad } from "../../city/roadFrame";
@@ -229,10 +229,15 @@ export function usePowertrainScene({
     renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerleave", onPointerLeave);
 
+    const followSlope=chaseSlope(camera.position,orbit.target,vehicleRig.quaternion);
+    function frameChase() {
+      frameDrive(camera, orbit, vehicleRig, layout);
+      followSlope(incline.rotation.z);
+    }
     let view: Viewpoint = "Overview";
     frameRef.current = (next) => {
       if (sceneModeRef.current === "drive") {
-        if (!street.pose) frameDrive(camera, orbit, vehicleRig, layout);
+        if (!street.pose) frameChase();
         return;
       }
       view = next;
@@ -248,7 +253,7 @@ export function usePowertrainScene({
     const resize = () => {
       sizeBuffer();
       if (street.pose || seated) return;
-      if (sceneModeRef.current === "drive") frameDrive(camera, orbit, vehicleRig, layout);
+      if (sceneModeRef.current === "drive") frameChase();
       else frameRef.current?.(view);
     };
     let seated=false;
@@ -307,14 +312,14 @@ export function usePowertrainScene({
       driveEnvironment.exit();
       holdWhileAway(false);
       orbit.enabled=true;
-      frameDrive(camera,orbit,vehicleRig,layout);
+      frameChase();
     }
     const place = (p: Point & { heading: number; height?:number }) => {
       leaveStreet();
       vehicleRig.position.set(p.x * unitsPerMetre, (p.height??groundAt(p.x,p.z)) * unitsPerMetre, p.z * unitsPerMetre);
       vehicleRig.rotation.set(0,-p.heading,0);
       level();
-      frameDrive(camera, orbit, vehicleRig, layout);
+      frameChase();
       street.indicators.select(null);
     };
     function relocate(p:Point & {heading:number;height?:number}) {
@@ -449,6 +454,7 @@ export function usePowertrainScene({
       // Rotate the chase offset along with the vehicle; preserve manual orbit.
       const turn = vehicleRig.rotation.y - lastYaw;
       if (turn) camera.position.sub(orbit.target).applyAxisAngle(vehicleRig.up,turn).add(orbit.target);
+      if (orbit.enabled) followSlope(incline.rotation.z,dt);
       driveFocus.copy(vehicleRig.position).addScaledVector(driveForward, -layout.chassisFrameCenterX);
       driveFocus.y += driveHeight(layout);
       // Translate the existing orbit camera by the target delta. This retains
@@ -488,7 +494,7 @@ export function usePowertrainScene({
         orbit.enabled=!seated && !street.pose;
         if(!seated && orbit.enabled && sceneModeRef.current==="drive") {
           camera.near=.55;
-          frameDrive(camera,orbit,vehicleRig,layout);
+          frameChase();
         }
       }
       street.indicators.tick(elapsed,motion.steer);

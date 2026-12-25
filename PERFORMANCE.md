@@ -884,3 +884,9 @@ The production build measured 2,904,039 B of JS (+400), 174,390 B of CSS (unchan
 At 400 × 320 with the yoke and rudder held, neither aircraft responded to Show tools in Flight view or Full panel. Both responded to Pause in Flight view. Neither responded to Pause in Full panel. All 32 combinations of aircraft, layout and emulated screen size now preserve both yoke coordinates and rudder input on restore. Each returned to neutral on pause and stayed neutral on resume with both contacts still on the screen. The check used Chromium touch events. Reach and operating system gestures still need a physical phone.
 
 The production build measured 2,903,984 B of JS (−55), 174,390 B of CSS (unchanged) and 1,113,460 B across individually gzipped JS and CSS files at level 6 (+3).
+
+## Keep the road in view on climbs and descents · 2026-12-25
+
+On a climb in the previous build the local road direction projected 35 CSS px inside the speed display at 400 × 320 and 29 px inside at 320 × 480. The camera looked down 21.5° relative to the road. On the revised camera the angle measured 14.5° on both grades at all eight sizes. The road projected 8 px below the display at 400 × 320 and 36 px below at 320 × 480. The smallest clearance was 5 px at 568 × 320. Switching to Driver and back reproduced the measurements. The steady camera had zero additional layout reads over 50 frames in either direction.
+
+The production build measured 2,904,240 B of JS (+256), 174,390 B of CSS (unchanged) and 1,113,580 B across individually gzipped JS and CSS files at level 6 (+120).

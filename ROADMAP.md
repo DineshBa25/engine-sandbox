@@ -101,6 +101,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Clear the camera and seat rows in Full panel on short screens for both aircraft. Keep the touch pads stationary when the camera selector opens.
 - [x] Group Skyhawk and Alder Air under Aircraft. Share a compact menu, camera selector, instrument strip and flight controls. Keep Full panel available.
 - [x] Keep the simulator panel toggle clear of conversations while walking. Verify access to nearby actions, walking, map, panels and return to car in short and narrow views.
+- [x] Tilt the chase camera with the road in both directions and preserve the driver's chosen zoom. Check the road against the speed display on Ridge Highway.
 - [x] Keep the street clear with both transmissions. Use a small road overlay by default and put the complete engineering tools one tap away. Verify held pedals and route directions.
 - [x] Reduce peak memory during scenery construction and verify instance data against the original.
 - [x] Skip hidden city transforms and exercise repeated visits from the studio and both hangars.

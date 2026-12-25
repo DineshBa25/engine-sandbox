@@ -704,6 +704,12 @@ Pilots can restore the flight tools while steering with two hands. Pause and Res
 
 The production build and 492 tests passed. Chromium captured 32 emulated views across eight sizes, both aircraft and both layouts. Playback included reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep the road in view on climbs and descents
+
+The chase camera follows the road on hills. It tilts at the start of a climb without changing the driver's zoom and eases back as the road levels out.
+
+The production build and 494 tests passed. The Chromium checks covered 16 emulated hill views, level roads with automatic and manual transmissions, camera switching and repeated frames. Gameplay included reversing, braking, route and settings controls, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the chase camera on Ridge Highway. Measure where the road appears relative to the speed strip, and preserve orbit distance and zoom on both climbs and descents.
+Check whether opening the map on foot while holding a walking arrow lets the player keep moving behind it. Test a fresh press after closing the map.

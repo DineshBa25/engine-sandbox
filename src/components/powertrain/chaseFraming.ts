@@ -1,4 +1,22 @@
-import type { PerspectiveCamera } from "three";
+import { MathUtils, Vector3, type PerspectiveCamera, type Quaternion } from "three";
+
+// Rotate the existing orbit about the car's lateral axis. The user keeps
+// their distance and look direction relative to the road as the hill turns.
+export function chaseSlope(eye:Vector3, target:Vector3, heading:Quaternion) {
+  const lateral=new Vector3();
+  let applied=0;
+  return (pitch:number, dt?:number)=>{
+    // A fresh default orbit has no tilt yet. During travel smooth out short
+    // suspension movements and limit the tilt at abrupt ramps.
+    const desired=MathUtils.clamp(pitch,-.16,.16);
+    if (dt===undefined) applied=0;
+    const next=dt===undefined ? desired : MathUtils.damp(applied,desired,5,dt);
+    if (Math.abs(next-applied)<.00001) return;
+    lateral.set(0,0,1).applyQuaternion(heading);
+    eye.sub(target).applyAxisAngle(lateral,next-applied).add(target);
+    applied=next;
+  };
+}
 
 // Projected extents of the fleet in the default 53° view, in viewport heights.
 // The road horizon sits 0.26 above the target. Leave room above it for tools.
