@@ -21,6 +21,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Make Skyhawk hangar controls collapsible on short phones. Keep throttle steady as RPM rises and reveal the yoke when tilt or a gamepad is enabled.
 - [x] Frame the Skyhawk between the hangar controls in Orbit and Side. Keep manual zoom through rotation and clear the adjustment in the cockpit and engine views.
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.
+- [x] Keep Back in control during the first city draw and a delayed click. Exercise a held finger, a cancelled touch and an immediate return.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Recover from Skyhawk mixture cutoff in the hangar and both flight panels. Preserve the existing throttle, brake and separate ignition command.
 - [x] Let the pilot pause and resume the Skyhawk from the flight header or with Space. Keep camera access and discard held commands when flight pauses.

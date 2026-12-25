@@ -548,6 +548,12 @@ Painted city objects now skip unused texture data and write their colors into th
 
 The production build, 463 tests and geometry comparison passed. Emulated Chromium touch covered reverse, braking, cameras, settings, routing, a Skyhawk climb to 38 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. Eight full WebGL runway captures kept the horizon clear under simultaneous yoke and rudder input. No HTTP or console errors were reported.
 
+## Keep Back active through the first city draw
+
+A tap at the visible Back button during the first draw could open the simulator menu underneath. Port Alder now keeps that button active while the browser delivers input. Emulated Chromium sent real-time taps during the first city render from Drive, the Skyhawk and the 738. All returned to their starting screen. A held 738 press also stayed on Back through four animation frames. The first render can still delay input.
+
+The production build and 467 tests passed. The loading dialog fit 192 combinations of layout, simulator, progress state and control settings. Full WebGL checks covered the loading screen, recovery from a texture failure, the 738 cockpit and Nose camera at 400 × 320 and switching to the Skyhawk. Touch gameplay included reverse, braking, cameras, settings, routes, climbing to 39 ft at 75 kt in the Skyhawk, switching to the 738, touchdown at 174 ft/min and shutdown. No HTTP or console errors were reported. These are emulation results.
+
 ## Next
 
-Keep Back usable during the first city render. In a 400 × 320 test, a tap on Back to hangar during shader compilation reached the underlying Flight menu. Publication of the development branch still requires GitHub write access.
+Measure which shader compilation and texture upload work can move ahead of the first render while keeping cancellation reliable. Publication of the development branch still requires GitHub write access.

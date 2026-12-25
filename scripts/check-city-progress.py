@@ -10,7 +10,7 @@ cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
 layout = cycles["layout"]
 STAGES = ["Preparing the city"] + ["Loading " + area.lower() for area in (
     "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate",
-    "Garages", "Buildings", "Vehicles", "Lighting")]
+    "Garages", "Buildings", "Vehicles", "Lighting")] + ["Drawing the city"]
 # Step actual page callbacks. The native frames used to settle React and the
 # display time between callbacks are excluded, as is GPU rasterization.
 SAMPLE = """
@@ -94,7 +94,12 @@ def run(browser, args, mode):
         if not label:
             assert draws > 0 and not busy.count() and not page.locator(".city-opening[open]").count()
             break
-        assert draws == 0
+        # The loading dialog still owns input during the first render.
+        if label == "Drawing the city":
+            assert busy.count() and page.locator(".city-opening[open]").count()
+            assert (draws > 0) == (label not in labels)
+        else:
+            assert draws == 0
         if not labels or labels[-1] != label:
             labels.append(label)
     else:

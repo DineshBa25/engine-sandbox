@@ -640,3 +640,20 @@ Four alternating pairs of fresh Chromium runs used `scripts/bench-city-steps.py`
 | Steps | 2,791 | 2,791 |
 
 A separate Node fixture combined 2,048 boxes, 256 spans, 256 triangles and 768 shared meshes. Median CPU times for three batches of 15 warmed pairs went from 32.30 to 26.27 ms, 20.35 to 12.40 ms and 17.42 to 12.50 ms. All positions, normals, colors and indices matched. The city fixture retained 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles, 216,447,590 B of buffers and the digest of expanded attributes. Production JS was 2,894,897 B (+314), CSS 170,213 B (unchanged) and total individual gzip level 6 sizes were 1,109,218 B (+196).
+
+## Keep Back active through the first city draw · 2026-12-25
+
+In real-time Chromium on the test host, the earlier 738 dialog closed before the first city render. A touch at (32, 32) during that render hit the flight menu. The first revision held the dialog for one frame, but input could arrive later. A separate held-touch test reached Back on press and release, then clicked through. The final check requires all three events to reach Back.
+
+The corrected real-time test at 400 × 320 captured the following input events in Chromium. It counts draw submissions and omits rasterization. Other test processes ran at the same time. Delays show that the page can still be busy for seconds. The test checks event delivery, and these timings cannot predict phone responsiveness.
+
+| Visit | Time from first clear to end of draw task | Wait for pointer down | Click target |
+| --- | ---: | ---: | --- |
+| Drive | 6,399 ms | 7,360 ms | Back to studio |
+| Skyhawk | 5,604 ms | 6,852 ms | Back to hangar |
+| 738 | 3,958 ms | 7,379 ms | Back to hangar |
+| 738 held for four frames | 3,899 ms | 7,544 ms | Back to hangar |
+
+In a separate SwiftShader run with rasterization enabled on the 738, the old build dispatched the press and click outside Back. On the new build the initial draw task took 10,419 ms and the tap waited 26,518 ms to reach Back. All three events stayed inside the button. In the stepped cancellation checks, the single warm return callback took 114 ms in Drive, 73 ms in the Skyhawk and 39 ms in the 738.
+
+The extra handoff skips one animation callback on first entry. Warm return took one callback for all three simulators. Production JS was 2,895,658 B (+761), CSS 170,213 B (unchanged) and total individual gzip level 6 sizes were 1,109,480 B (+262).

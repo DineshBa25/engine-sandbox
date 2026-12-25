@@ -16,8 +16,31 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
   let dialog:HTMLDialogElement|undefined;
   let message:HTMLElement|undefined;
   let work:ReturnType<typeof build>|undefined;
+  let presenting=false, clickDeadline=0, events:AbortController|undefined;
+  const contacts=new Set<number>();
+  function watchInput(panel:HTMLDialogElement) {
+    events=new AbortController();
+    const {signal}=events;
+    // Touch can lose :active while the button still owns the pointer.
+    panel.addEventListener("pointerdown",e=>{
+      if(e.pointerType!=="mouse")contacts.add(e.pointerId);
+    },{signal});
+    panel.addEventListener("pointercancel",e=>contacts.delete(e.pointerId),{signal});
+    panel.addEventListener("lostpointercapture",e=>contacts.delete(e.pointerId),{signal});
+    // A compatibility click may arrive in a later task. Let abandoned taps
+    // expire even if the browser suppresses their click after a drag.
+    panel.addEventListener("pointerup",e=>{
+      if(contacts.delete(e.pointerId))clickDeadline=performance.now()+350;
+    },{signal});
+    panel.addEventListener("click",()=>{clickDeadline=0;},{signal});
+    canvas.ownerDocument.defaultView?.addEventListener("blur",()=>contacts.clear(),{signal});
+  }
   function clear() {
     if(!message)return;
+    events?.abort();
+    events=undefined;
+    contacts.clear();
+    clickDeadline=0;
     message.remove();
     message=undefined;
     dialog?.close();
@@ -31,7 +54,19 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
     pending?.return();
   }
   function prepare(requested:boolean) {
-    if(ready)return true;
+    if(ready) {
+      if(message) {
+        // The first draw may block for seconds. Chromium can run another
+        // animation callback before delivering input queued during the draw.
+        if(requested && presenting) {
+          presenting=false;
+          return false;
+        }
+        if(requested && (contacts.size || dialog?.matches(":active") || performance.now()<clickDeadline))return false;
+        clear();
+      }
+      return true;
+    }
     if(failed)return false;
     if(!requested) {
       cancel();
@@ -47,6 +82,7 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
         message.textContent="Preparing the city";
         canvas.setAttribute("aria-busy","true");
         (dialog??stage)?.append(message);
+        if(dialog)watchInput(dialog);
         dialog?.showModal();
         return false;
       }
@@ -58,8 +94,9 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
         const step=work.next();
         if(step.done) {
           work=undefined;
-          clear();
+          message.textContent="Drawing the city";
           ready=true;
+          presenting=true;
           return true;
         }
         if(step.value) {
