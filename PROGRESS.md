@@ -734,6 +734,12 @@ The street map fits its height to the space inside the phone's safe areas. On sh
 
 The production build and 496 tests passed. Chromium captured 30 emulated views, including destination lists, simulated cutouts and the on-foot map. Playback covered reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Zoom the Port Alder chart to the current position
+
+A magnifier on the city map centers the view on the player. Use it in the car, on foot or in the Skyhawk to read nearby streets and track the aircraft. Tap it again for the overview. The city zoom is 3× and the wider highlands zoom is 6×.
+
+The production build and 498 tests passed. Chromium captured 20 emulated views across eight sizes and checked zoom, category changes and reopening. Playback covered reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Make small streets and the approach easier to see by adding a closer map view centered on the current position. Measure the marker position and avoid moving the destinations during zoom.
+Review first visits to Port Alder for avoidable memory use and work that blocks the first drive or flight.

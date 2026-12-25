@@ -23,6 +23,7 @@ import { parkingAt, trail } from "./architecture/trail";
 import { stops as deliveries } from "./cycling/orders";
 import { course, edge, stops as ridge, summit, trailStart } from "./highlands/route";
 import { sections, type Section } from "./directory";
+import { MapChart } from "./MapChart";
 import { DestinationList } from "./DestinationList";
 
 const ridgeMarkers = ridge.slice(1).map((d,i)=><g key={d.name}>
@@ -61,9 +62,11 @@ const chart = (
 function Marker({ vehicle }: { vehicle: Vehicle }) {
   const p = positions[vehicle];
   return <g transform={`translate(${-p.z} ${p.x}) rotate(${p.heading*180/Math.PI})`}>
-    <circle r="123" fill="#131b21" strokeWidth="12" stroke={vehicle === "plane" ? "#75deff" : "#ff6756"}/>
-    <path fill={vehicle === "plane" ? "#75deff" : "#ff6756"}
-      d={vehicle === "plane" ? "M-12 -72Q0 -106 12 -72L16 -26 91 12V31L16 11 12 58 40 77V92L0 80 -40 92V77L-12 58 -16 11 -91 31V12L-16 -26Z" : "M0 -94L74 70 0 41 -74 70Z"} />
+    <g className="map-symbol">
+      <circle r="123" fill="#131b21" strokeWidth="12" stroke={vehicle === "plane" ? "#75deff" : "#ff6756"}/>
+      <path fill={vehicle === "plane" ? "#75deff" : "#ff6756"}
+        d={vehicle === "plane" ? "M-12 -72Q0 -106 12 -72L16 -26 91 12V31L16 11 12 58 40 77V92L0 80 -40 92V77L-12 58 -16 11 -91 31V12L-16 -26Z" : "M0 -94L74 70 0 41 -74 70Z"} />
+    </g>
   </g>;
 }
 
@@ -184,7 +187,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           <strong>Runway 36 final</strong><small>Manual · 65 kt</small>
         </button>}
         {(!driving || section==="All") && <div className="city-overview">
-        <svg viewBox={highlands ? "-6960 -2850 8640 3750":"-1410 -2850 3060 3750"} className="city-chart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Port Alder streets, runway, plane and car">
+        <MapChart current={current} highlands={!!highlands} place={district(current.x,current.z)}>
           {chart}
           {highlands && ridgeMarkers}
           {drop && job && <>
@@ -201,9 +204,9 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           <text x="1555" y="-1975" fontSize="90" fill="#9edaee" transform="rotate(90 1555 -1975)">ALDER BAY</text>
           {destinations.map((d,i) => <g key={d.name} transform={`translate(${-d.z} ${d.x})`}>
             <circle r="64" fill="#f6d299" />
-            <text y="35" fontSize="108" textAnchor="middle" fontWeight="bold" fill="#182125">{i+1}</text>
+            <text className="map-index" y="35" fontSize="108" textAnchor="middle" fontWeight="bold" fill="#182125">{i+1}</text>
           </g>)}
-          <Marker vehicle={other} /><Marker vehicle={vehicle} />
+          <Marker vehicle={other} />
           <rect x={-ferry.z-35} y={ferry.x-69} width="70" height="138" rx="26" fill="#fff7d8" stroke="#133246" strokeWidth="11">
             <title>F1 / {ferry.from.name} to {ferry.to.name}</title>
           </rect>
@@ -227,11 +230,11 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
               .map(p=>-p.z+","+p.x).join(" ")} fill="none" stroke="#ffd15b" strokeWidth="30" strokeLinejoin="round"/>
             <circle cx={-trip.to.z} cy={trip.to.x} r="48" fill="#111e26" stroke="#ffd15b" strokeWidth="20"/>
           </>}
+          {/* Keep the player visible where the train or bus route crosses the road. */}
+          <Marker vehicle={vehicle} />
           {street?.pose && <circle cx={-current.z} cy={current.x} r="43" fill={trip?"#ffd15b":"#98f6b4"}
             stroke="#0f1924" strokeWidth="14"/>}
-          <text x="-1310" y="-2560" fontSize="148" fill="white">N</text>
-          <path d="M-1252 -2810l-51 91h102Z" fill="white"/>
-        </svg>
+        </MapChart>
         <div className="city-key"><span>{carName}</span><span>Plane</span>
           <small>{live ? "Live" : "Last position"} · {range < 1000 ? Math.round(range)+" m" : (range/1000).toFixed(1)+" km"}</small>
         </div>

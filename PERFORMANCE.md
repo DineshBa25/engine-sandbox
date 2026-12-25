@@ -914,3 +914,9 @@ The production build measured 2,904,770 B of JS (unchanged), 174,784 B of CSS (+
 With a 400 × 320 viewport the bottom 37 CSS px of the chart fell below the visible panel in Road view. With Vehicle tools open the deficit reached 132 px. At 540 × 320 and 568 × 320 with side insets of 38 and 18 px the two-column layout also overflowed horizontally by 38 and 12 px. At 400 × 320 in Road view, the whole 342 × 212 px chart fit before scrolling. The simulated cutouts left a 290 × 135 px chart with the header and full tools, all visible. With the cutouts the layout changed from one column at 595 px to two at 596 px, corresponding to 539 and 540 px of usable width. No horizontal overflow was detected in the sweep.
 
 The production build measured 2,904,770 B of JS (unchanged), 175,787 B of CSS (+1,003) and 1,114,108 B across individually gzipped JS and CSS files at level 6 (+219).
+
+## Zoom the Port Alder chart to the current position · 2026-12-25
+
+The city chart scaled by 3× on the road, on foot and in the Skyhawk. The highlands chart scaled by 6× on Ridge Highway. In 20 emulated views the distance between the player and chart center rounded to 0.000 CSS px. The zoom button retained at least 44 × 44 px, the chart kept its original bounds, and the active marker remained on top. The first highlands image showed a clipped Glasshouse label. The repeated tests confirmed that the closer view retains the numbered stops and hides all overview names, including the highlands.
+
+The production build measured 2,905,792 B of JS (+1,022), 176,479 B of CSS (+692) and 1,114,672 B across individually gzipped JS and CSS files at level 6 (+564).

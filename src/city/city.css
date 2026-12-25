@@ -70,6 +70,37 @@
 .city-map .city-toggle em { font: 500 11px "JetBrains Mono",monospace; color: #a6dcdf; }
 .city-map .map-hold { margin-left:10px; color:#ffbf8e; font-size:12px; }
 .city-map.expanded .city-toggle { justify-content: space-between; flex-direction: row-reverse; width: 100%; border: 0; font-size: 17px; padding-inline: 4px; }
+.city-map .map-window { position:relative; display:flow-root; }
+.city-map .map-window[data-nearby=true] .map-symbol { transform:scale(.5); }
+.city-map .map-window[data-nearby=true] .city-chart text:not(.map-index) { display:none; }
+.city-map .map-place {
+  position:absolute;
+  top:9px;
+  left:7px;
+  max-width:calc(100% - 66px);
+  padding:5px 8px;
+  border-radius:7px;
+  background:#07121cd9;
+  color:#eef9f6;
+  font:650 12px var(--sim-font);
+  pointer-events:none;
+}
+.city-map .map-zoom {
+  position:absolute;
+  top:8px;
+  right:6px;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:1px solid #b5dae04d;
+  border-radius:12px;
+  background:#07121cd9;
+  color:#d2f4ff;
+  touch-action:manipulation;
+}
+.city-map .map-zoom:hover { background:#223b4c; }
 .city-map svg.city-chart {
   display: block;
   width: 100%;

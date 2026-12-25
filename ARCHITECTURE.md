@@ -673,3 +673,9 @@ In short landscape layouts with the transmission switch, the shifter occupies th
 In the vehicle simulator, an expanded map on a short screen takes its height from the viewport that contains the scene and instruments. The canvas keeps its usual size. The chart uses the inside height of the map after allowing for the sticky header. On a stage between 320 and 540 CSS px wide, Fast travel and Directions sit next to the title. From 540 px of available stage width, controls sit beside the chart. The stage width already excludes safe areas.
 
 The browser checks measure the entire chart against the open panel, check button hit targets, scroll to the first and last destinations and repeat with simulated safe areas on both sides of the layout change.
+
+## Zoom the Port Alder chart to the current position
+
+`MapChart` owns the zoom state while the chart is mounted. It receives the current position from the vehicle, the walking session or the Skyhawk. The overview uses the previous city and highlands bounds. The closer view centers on (−z, x) and retains the proportions of the overview to keep the chart and the controls below it in place. The vehicle symbols scale down inside their heading transforms to avoid hiding nearby roads. The active vehicle is drawn above transit so a train or bus cannot cover it. A district label replaces overview names, including nested highlands labels, when zoomed in. The numbered stops remain visible.
+
+Closing the map or switching to a destination category unmounts the chart. The map still owns braking, pausing, the destination list and travel mode. The zoom button is available only when the current position is inside the chart's drawn extent.
