@@ -928,3 +928,9 @@ A Node CPU profile of the seeded city fixture showed repeated polyhedron constru
 The initial and revised builders produced identical buffers for the sampled lake shore and bouquets. With seed 421, both full city fixtures had 1,328 geometries, 7,577,050 vertices, 3,825,015 triangles and 211,245,398 B of unique buffers. The digest of expanded positions, normals and colors matched. All 3,138,960 RGB pixels matched across eight emulated view sizes after fast travel to the Glasshouse.
 
 The production build measured 2,905,898 B of JS (+106), 176,479 B of CSS (unchanged) and 1,114,740 B across individually gzipped JS and CSS files at level 6 (+68).
+
+## Switch aircraft while holding the controls · 2026-12-25
+
+At 400 × 320 the original chooser missed all seven multi-touch openings. These covered the two aircraft in both layouts, the vehicle header and both map entry points. After the change, all 32 flight attempts and 24 road attempts succeeded at eight emulated sizes. One initial driving check sampled the 260 percentage points per second brake release before completion. At 400 × 320 all three road entry points showed 6.4% brake pressure at 0.36 s and zero by 0.72 s. Requested throttle stayed at zero. A drag away and back left the chooser open. A deliberate tap opened one Skyhawk tab with the car still braked, then a separate tap with a pedal held switched the original tab to the 738.
+
+The production build measured 2,905,959 B of JS (+61), 176,479 B of CSS (unchanged) and 1,114,796 B across individually gzipped JS and CSS files at level 6 (+56).

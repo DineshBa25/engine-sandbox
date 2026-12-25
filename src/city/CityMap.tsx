@@ -1,4 +1,4 @@
-import { useTouchButton } from "../controls/TouchButton";
+import { TouchButton, useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
@@ -335,12 +335,12 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
         </div>
         {driving ? <AircraftPicker active="vehicle" city status={inCar ? "Brakes on" : undefined}>
           {show=><>
-            <button className="city-switch" type="button" aria-haspopup="dialog" onClick={()=>show("here")}>
+            <TouchButton className="city-switch" aria-haspopup="dialog" onClick={()=>show("here")}>
               Choose aircraft <span aria-hidden="true">&rarr;</span>
-            </button>
-            <button className="city-pair" type="button" aria-haspopup="dialog" onClick={()=>show("newTab")}>
+            </TouchButton>
+            <TouchButton className="city-pair" aria-haspopup="dialog" onClick={()=>show("newTab")}>
               Open aircraft in a second tab
-            </button>
+            </TouchButton>
           </>}
         </AircraftPicker> : <>
           <a className="city-switch" href="./?city">Drive the {carName} <span aria-hidden="true">&rarr;</span></a>

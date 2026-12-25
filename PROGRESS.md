@@ -746,6 +746,12 @@ The scenery builder reuses the same flower, shoreline and campsite shapes before
 
 The production build and 499 tests passed. Chromium covered eight emulated views after fast travel to the Glasshouse, driving, reversing, braking, directions, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Switch aircraft while holding the controls
+
+The aircraft chooser accepts another finger while holding the yoke and rudder or the accelerator. Closing the selector keeps the old contacts from commanding a flight or adding throttle.
+
+The production build and 499 tests passed. Chromium captured 24 emulated views and checked the chooser in both flight layouts and on the road. Playback covered reversing, braking, settings, directions, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Recheck the short mobile controls in motion, including opening a menu while braking and changing views during a takeoff.
+Check whether engaging a gear while rolling slowly on a hill changes wheel speed without braking. Compare automatics and manuals in both directions.

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { TouchButton, TouchLink } from "../controls/TouchButton";
 import { Icon } from "./SimulatorUI";
 
 const aircraft = [
@@ -45,7 +46,7 @@ export function AircraftPicker({active,city,status,onChange,children}:Props) {
         <header><span>Choose aircraft
           {city && (status || newTab) && <small role="status">{[status,newTab && "New tab"].filter(Boolean).join(" · ")}</small>}
         </span>
-          <button aria-label="Close aircraft selector" onClick={close}><Icon name="close"/></button>
+          <TouchButton aria-label="Close aircraft selector" onClick={close}><Icon name="close"/></TouchButton>
         </header>
         {aircraft.map(({id,name,type,href,image})=>{
           const label=<>
@@ -53,10 +54,10 @@ export function AircraftPicker({active,city,status,onChange,children}:Props) {
             <span>{name}<small>{type}</small>{active===id && <em>Current</em>}</span>
           </>;
           return active===id ?
-            <button key={id} className="aircraft-choice" aria-current="page" onClick={close}>{label}</button> :
-            <a key={id} className="aircraft-choice" href={href+(city ? "?city" : "")}
+            <TouchButton key={id} className="aircraft-choice" aria-current="page" onClick={close}>{label}</TouchButton> :
+            <TouchLink key={id} className="aircraft-choice" href={href+(city ? "?city" : "")}
               target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}
-              onClick={newTab ? close : undefined}>{label}</a>;
+              onClick={newTab ? close : undefined}>{label}</TouchLink>;
         })}
       </div>
     </dialog>,document.body)}

@@ -683,3 +683,7 @@ Closing the map or switching to a destination category unmounts the chart. The m
 ## Reuse planted and shoreline geometry during city construction
 
 Three’s polyhedron subclasses rebuild their faces in the constructor before copying the source attributes on clone. The lake banks keep two plain geometry templates with just the positions and normals the paint builder uses. Each crag and crown gets a mutable copy for its own scale and rotation. The builder snapshots geometry at placement, so the cattails, lily centers, flower shapes and stones around the campsite can reuse unmodified geometry directly. These templates are local to their builders and are never attached to the scene.
+
+## Switch aircraft while holding the controls
+
+Aircraft selectors in the simulator header and the Port Alder map use the same release gesture as the other cockpit buttons. A second or third finger can open and dismiss the chooser while the first contact stays down. The current model closes the selector and the other models remain ordinary links. `TouchLink` listens for a tap starting with multiple contacts, retaining native single-touch link handling, mouse actions, keyboard navigation, addresses and tab targets. The existing flight pause and vehicle brake owners handle interruption and return.

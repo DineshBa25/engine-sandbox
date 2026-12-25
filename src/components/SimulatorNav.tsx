@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { TouchButton, useTouchButton } from "../controls/TouchButton";
+import { TouchButton, TouchLink, useTouchButton } from "../controls/TouchButton";
 import { AircraftPicker, type Simulator } from "./AircraftPicker";
 import { Icon } from "./SimulatorUI";
 import "./SimulatorNav.css";
@@ -85,13 +85,13 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
       </div>}
       <nav className="sim-nav" aria-label="Simulator">
         {active==="vehicle" ? <span className="sim-tab" aria-current="page">{car}</span> :
-          <a className="sim-tab" href={"./"+(city && active!=="fleet" ? "?city":"")}
-            aria-current={active==="fleet" ? "location" : undefined}>{car}</a>}
+          <TouchLink className="sim-tab" href={"./"+(city && active!=="fleet" ? "?city":"")}
+            aria-current={active==="fleet" ? "location" : undefined}>{car}</TouchLink>}
         <AircraftPicker active={active} city={city} status={pickerStatus} onChange={onPickerChange}>
-          {open=><button type="button" className="sim-tab sim-aircraft" aria-haspopup="dialog"
+          {open=><TouchButton className="sim-tab sim-aircraft" aria-haspopup="dialog"
             aria-current={flying ? "page" : undefined} onClick={()=>open("here")}>
             <Icon name="aircraft"/><span>Aircraft</span><Icon name="down"/>
-          </button>}
+          </TouchButton>}
         </AircraftPicker>
       </nav>
       <div className="sim-tools">

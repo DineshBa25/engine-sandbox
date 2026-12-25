@@ -45,6 +45,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Stop on foot when the city map opens. Clear movement and looking gestures, block walk and return shortcuts behind the map and require a new press to move again.
 - [x] Accept Walk with the brake held. Keep the street visible when the header appears or disappears, clear old contacts and block exit at driving speed.
 - [x] Open the map and driving controls while holding a pedal. Retain steering through Vehicle tools and Road view. Clear old rudder and throttle input when the Skyhawk map opens.
+- [x] Open and close the aircraft selector with the yoke and rudder or a pedal held. Release the old contacts without reapplying power or deflecting the yoke.
 - [x] Pause the current flight or apply the brakes when opening the aircraft selector. Close it without losing a manual pause or restarting a pedal.
 - [x] Keep both aircraft at their last position during browser interruptions. Preserve intentional pauses and reset elapsed time on return.
 

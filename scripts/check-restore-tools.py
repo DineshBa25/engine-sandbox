@@ -68,6 +68,45 @@ def check(browser, args, mode):
             cdp.send("Emulation.setSafeAreaInsetsOverride", {
                 "insets": dict(zip(["top", "right", "bottom", "left"], safe))})
             page.evaluate("settle()")
+            if args.selector:
+                points = [point(".flight-stick", 1), point(".rudder-pedal", 2)]
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": points})
+                advance(draw=bool(args.capture and compact), settle_stick=True)
+                assert min(axes()) > 40 and axes()[0] > 55
+                if compact:
+                    flight["tap_while_holding"](page, cdp, points, button("Flight menu"))
+                flight["tap_while_holding"](page, cdp, points, button("Aircraft"))
+                picker = page.get_by_role("dialog", name="Choose aircraft")
+                opened = picker.is_visible()
+                print(mode, "compact" if compact else "full", w, h, "selector with stick and rudder", opened)
+                assert opened != args.baseline
+                if opened:
+                    assert picker.get_by_role("status").inner_text() == "Flight paused"
+                    if compact or mode == "jet":
+                        assert not page.locator(".flight-stick").is_visible()
+                    if args.capture and compact:
+                        page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
+                    # Count the real link activation without leaving this running flight.
+                    link = picker.get_by_role("link")
+                    link.evaluate("""e=>{
+                      window.transfers=0;
+                      e.addEventListener('click', event=>{ event.preventDefault(); transfers++ });
+                    }""")
+                    flight["tap_while_holding"](page, cdp, points, link)
+                    assert page.evaluate("transfers") == 1
+                    close = button("Close aircraft selector") if compact else picker.locator("[aria-current=page]")
+                    flight["tap_while_holding"](page, cdp, points, close)
+                    picker.wait_for(state="detached", timeout=10000)
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [
+                        dict(contact, x=contact["x"]-16) for contact in points]})
+                    advance(settle_stick=True)
+                    assert axes() == [50, 50, 0], axes()
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                if compact and button("Aircraft").is_visible():
+                    tap("Flight menu")
+                advance(settle_stick=True)
+                assert axes() == [50, 50, 0]
+                continue
             if compact:
                 tap("Flight menu")
             tap("Hide UI")
@@ -127,6 +166,7 @@ def check(browser, args, mode):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--selector", action="store_true", help="Check the aircraft chooser with other contacts held")
     cli.add_argument("--mode", choices=["jet", "aircraft"])
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)

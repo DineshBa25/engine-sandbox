@@ -2,12 +2,15 @@ import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
 
 /** A simulator action that can be tapped while another finger holds an axis.
  * Browsers can omit the click for every finger in a multi-touch gesture. */
-export function useTouchButton() {
-  const ref = useRef<HTMLButtonElement>(null);
+export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement = HTMLButtonElement>() {
+  const ref = useRef<T>(null);
   useLayoutEffect(()=>{
-    const button = ref.current!;
+    const button:HTMLElement = ref.current!;
+    const link = button instanceof HTMLAnchorElement;
     let finger:{id:number; x:number; y:number} | undefined;
     function start(event:TouchEvent) {
+      // Preserve native single-finger link gestures such as long press.
+      if (link && event.touches.length===1) return;
       if (finger || button.matches(":disabled")) return;
       const touch=event.changedTouches[0];
       finger={id:touch.identifier, x:touch.clientX, y:touch.clientY};
@@ -22,6 +25,7 @@ export function useTouchButton() {
       }
     }
     function finish(event:TouchEvent) {
+      if (link && !finger) return;
       // Claim the tap before dispatching a click so single taps also fire once.
       // React delegates passive touch events, so this listener is local.
       if (!event.cancelable) return cancel();
@@ -50,4 +54,9 @@ export function useTouchButton() {
 export function TouchButton(props:ComponentPropsWithoutRef<"button">) {
   const ref=useTouchButton();
   return <button type="button" {...props} ref={ref}/>;
+}
+
+export function TouchLink(props:ComponentPropsWithoutRef<"a">) {
+  const ref=useTouchButton<HTMLAnchorElement>();
+  return <a {...props} ref={ref}/>;
 }
