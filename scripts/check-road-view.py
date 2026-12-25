@@ -13,7 +13,7 @@ SIZES=[(400,320),(320,480)]+layout["VIEWS"]
 SIGHT="""safe=>{
   const rect=e=>e.getBoundingClientRect(), canvas=rect(document.querySelector('.converter-stage'));
   const [t,r,b,l]=safe, w=innerWidth, h=innerHeight;
-  const items=[...document.querySelectorAll('.vehicle-scene :is(button,select,.road-stick,[role=slider],.gear-buttons,.signal-buttons,.road-tape,.route-cue)')].filter(e=>rect(e).width && rect(e).height);
+  const items=[...document.querySelectorAll('.vehicle-scene :is(button,select,.road-stick,[role=slider],.gear-buttons,.signal-buttons,.road-tape,.route-cue)')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility==="visible");
   const masks=items.map(rect), errors=[];
   for(const e of items){
     const box=rect(e), x=box.x+box.width*.5, y=box.y+box.height*.5;

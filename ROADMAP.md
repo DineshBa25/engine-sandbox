@@ -64,6 +64,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
 - [x] Add progressive clutch travel to the manual cars and check simultaneous steering, throttle and gear selection.
 - [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
+- [x] Give drivers the option to hide tools while retaining speed, gear, ignition, the wheel or joystick, shifter and pedals. Check returning without losing input.
 - [x] Let pilots hide menus and camera tools while retaining the flight controls and instruments. Verify saved settings, live yoke gestures, both hangars and simulated safe areas.
 - [x] Set roll and pitch travel separately for motion flight. Center either axis independently and keep the other input live. Migrate saved tilt preferences.
 - [x] Let Skyhawk pilots move controls in from the screen edge. Keep the chosen hand on the yoke in both flight layouts and test the throttle with the yoke and rudder held.

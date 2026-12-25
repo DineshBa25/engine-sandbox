@@ -67,6 +67,25 @@ test("centered yoke preserves the dead zone, pitch inversion and diagonal travel
   assert.equal(yokePosition(roll(293),pitch(541),options).pitch,0);
 });
 
+test("keeping touch controls through Hide UI is a separate, opt-in driving preference",()=>{
+  const values = new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
+  try {
+    savePreferences(roadKey,{keepControls:"true"});
+    assert.equal(roadSettings().keepControls,false);
+    savePreferences(roadKey,{...roadDefaults,keepControls:true});
+    const pad=roadPad();
+    assert.equal(pad.keepControls(),true);
+    pad.set("steering",.5);
+    pad.configure(roadDefaults);
+    assert.equal(pad.keepControls(),false);
+    assert.equal(pad.read().steering,.5);
+    assert.equal(loadFlightControls().keepDeck,false);
+  } finally {
+    Object.assign(globalThis,{localStorage:undefined});
+  }
+});
+
 test("first-touch centering is opt-in, saved by simulator type and safe with older preferences", () => {
   const values = new Map<string,string>();
   Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});

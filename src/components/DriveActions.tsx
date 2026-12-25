@@ -16,21 +16,23 @@ const signals = [
   ["right","Right signal","V","M3 9h11V5l8 7-8 7v-4H3Z"]
 ] as const;
 
-export function RoadHud({state,speed,driver,expand,camera}:{
+export function RoadHud({state,speed,driver,expand,camera,focused}:{
+  focused:boolean;
   state:DrivetrainTelemetry; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
 }) {
   const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
+  const tools=focused ? "Show tools" : "Vehicle tools";
   return <div className="road-hud">
-    <TouchButton aria-label="Vehicle tools" title="Vehicle tools" onClick={expand}><Icon name="menu"/></TouchButton>
+    <TouchButton aria-label={tools} title={tools} onClick={expand}><Icon name={focused ? "show" : "menu"}/></TouchButton>
     <div className="road-tape">
       <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
       <span aria-label="Gear">{gearLabel(state)}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
-    <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
+    {!focused && <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
       <Icon name="camera"/>
-    </TouchButton>
+    </TouchButton>}
     <TouchButton className="road-ignition" aria-label={ignition} title={ignition}
       aria-pressed={state.running} onClick={()=>document.getElementById("engineStart")?.click()}>
       <Icon name="ignition"/>

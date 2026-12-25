@@ -824,3 +824,9 @@ The production build measured 2,900,930 B of JS (−28), 171,814 B of CSS (uncha
 In emulated Chromium at 400 × 320, the original controls ignored a second finger on the map at 4.46 m/s and Driving controls at 6.15 m/s. Both taps left the car under power. After the change, each panel accepted taps in eight layouts. The first approach began in motion, with the remaining pressure checks in Neutral. Throttle went to zero and brake pressure reached 100%. After closing, the original accelerator contact could not restore power. Vehicle tools and Road view retained the same steering value through both changes.
 
 The production build measured 2,900,852 B of JS (−78), 171,814 B of CSS (unchanged) and 1,111,890 B across individually gzipped JS and CSS files at level 6 (+34).
+
+## Keep driving controls when hiding tools · 2026-12-25
+
+In Chromium at 400 × 320, the share of usable screen area free of road controls increased from 67.7% to 77.5%. At 320 × 480 it went from 68.0% to 78.2%. The manual layout with larger controls, pedals on the left and simulated safe areas improved from 73.1% to 78.6% at 844 × 390 and from 77.5% to 82.1% at 390 × 844. The sample grid used a 4 CSS pixel step inside the safe area. All eight layouts kept the center clear, steering engaged and braking at 100% until release.
+
+The production build measured 2,901,581 B of JS (+729), 172,135 B of CSS (+321) and 1,112,172 B across individually gzipped JS and CSS files at level 6 (+282).

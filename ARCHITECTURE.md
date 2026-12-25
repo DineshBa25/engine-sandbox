@@ -589,3 +589,9 @@ The Skyhawk uses `TouchButton` for the shared engine action on both decks and fo
 The road controls dialog, map toggle, Vehicle tools and the return to the compact view use the same contact tracking as the shifter. `CityMap` retains its button reference through `useTouchButton`, including for keyboard focus on Escape. The map and settings own their existing brake or pause behavior. Changing the instrument layout alone keeps the same wheel and pedals active.
 
 `check-road-menus.py` opens panels with a pedal contact still down, checks actual throttle and braking, then moves the original contact after closing. `check-flight-map.py` opens the chart with a second finger while the rudder and a throttle key are held.
+
+## Keep driving controls when hiding tools
+
+`roadSettings` saves the driving preference separately from flight. During a city drive, the optional layout keeps the existing `RoadControls`, `Shifter` and instrument strip mounted. The surrounding tools lose visibility and pointer access while preserving the space that determines the position of the controls. Opening the tools again keeps the current steering and pedal contacts. The default clean view, walking and the engineering studio retain their existing behavior.
+
+`check-road-focus.py` checks the default behavior, persisted choice and reset. It compares the sampled canvas area outside the visible controls before and after the change. It also checks the actual wheel node and service brake through both transitions.

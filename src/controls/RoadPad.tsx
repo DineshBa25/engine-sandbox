@@ -48,6 +48,13 @@ function Settings({options, change, close, pad, manual}:{
         : <><p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
           <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
             change={centerOnTouch=>change({...options,centerOnTouch})}/></>}
+      <label className="touch-setting touch-center">
+        <span>Keep driving controls visible
+          <small>In Vehicle tools, Hide UI keeps the wheel, pedals, shifter and speed in view. Tap Show tools to restore the panels.</small>
+        </span>
+        <input type="checkbox" aria-label="Keep driving controls visible" checked={options.keepControls}
+          onChange={e=>change({...options,keepControls:e.target.checked})}/>
+      </label>
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop}/>
       <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}

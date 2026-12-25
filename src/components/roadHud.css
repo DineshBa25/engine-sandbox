@@ -24,6 +24,10 @@
 }
 .road-hud button svg { width:20px; height:20px; }
 .road-hud button:first-child { margin-right:calc(var(--road-hit) + 6px); }
+.vehicle-scene[data-driving-focus=true] .road-hud button:first-child { margin-right:0; }
+/* Preserve the grid tracks under active fingers while the extra tools are hidden. */
+.vehicle-scene[data-driving-focus=true] :is(.pad-tools,.signal-buttons) { visibility:hidden; }
+#root .vehicle-scene[data-driving-focus=true] :is(.city-map:not(.expanded),.street-actions,.converter-legend,.converter-stage-labels) { display:none; }
 .road-hud .road-ignition { color:#ffc2a2; }
 .road-hud .road-ignition[aria-pressed=true] { color:#93f2be; border-color:#77f0b099; }
 .road-tape {

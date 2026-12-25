@@ -50,7 +50,8 @@ function Simulator({model, paint, choose, driving, setDriving}: {
   const preset = isTestDrive(model) ? testDrives[model] : undefined;
   const [street] = useState(streetSession);
   const [tuning] = useState(()=>vehicleTuning(model));
-  const [clean, setClean] = useState(false);
+  const [layout, setLayout] = useState<"normal" | "clean" | "drive">("normal");
+  const clean = layout==="clean";
   const resetView = useRef<(() => void) | null>(null);
   const [drawersOpen, setDrawersOpen] = useState(false);
   const [roadTools, setRoadTools] = useState(()=>{
@@ -60,6 +61,10 @@ function Simulator({model, paint, choose, driving, setDriving}: {
     setRoadTools(open);
     if (!open) setDrawersOpen(false);
     try { localStorage.setItem("sim.road-panel.v1",open ? "full":"compact"); } catch { /* Session only. */ }
+  }
+  function setClean(hide:boolean) {
+    const keep = driving && !street.pose && !drawersOpen && street.drivePad.keepControls();
+    setLayout(!hide ? "normal" : keep ? "drive" : "clean");
   }
   const [panelBrake, setPanelBrake] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -137,6 +142,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
       </SimulatorNav>
       <main className="workspace" data-panel-brake={panelBrake}>
         <PowertrainExplorer street={street} controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint}
+          restoreRoadTools={layout==="drive" ? ()=>setClean(false) : undefined}
           driving={driving} setDriving={setDriving} choose={choose} roadTools={roadTools} expand={()=>showRoadTools(true)}/>
         <aside
           id="simulator-drawers"

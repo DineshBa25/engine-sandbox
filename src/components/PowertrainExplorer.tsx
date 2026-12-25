@@ -58,9 +58,10 @@ function SuspensionReadings({trail}:{trail:NonNullable<VehicleReadout["trail"]>}
   </>;
 }
 
-export default function PowertrainExplorer({ street, model, paint, driving, setDriving, choose, resetView, controlsHidden, roadTools, expand }: {
+export default function PowertrainExplorer({ street, model, paint, driving, setDriving, choose, resetView, controlsHidden, roadTools, expand, restoreRoadTools }: {
   controlsHidden:boolean;
   roadTools:boolean;
+  restoreRoadTools?:()=>void;
   expand:()=>void;
   resetView: MutableRefObject<(() => void) | null>;
   choose: (model:VehicleModel,paint?:string) => void;
@@ -174,7 +175,8 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   const direction = travelCue(readout);
 
   const exposed = !bodyVisible || cutawayEnabled;
-  const roadView = driving && !street.pose && !roadTools && !controlsHidden;
+  const roadView = driving && !street.pose && (!roadTools || !!restoreRoadTools) && !controlsHidden;
+  const focused = roadView && !!restoreRoadTools;
   useEffect(()=>{
     if(!driving || roadTools) return;
     autoCutaway.current=false;
@@ -234,7 +236,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
 
   return (
     <section className={`powertrain-viewport ${driving ? "drive-mode" : "explore-mode"}${driverView ? " driver-view":""}`}>
-      <div className="vehicle-scene sim-stage">
+      <div className="vehicle-scene sim-stage" data-driving-focus={focused}>
         <CityOpening backTo="studio" leave={()=>{if(driving)toggleMode();}}/>
         <div className="converter-stage" ref={mountRef} role="img"
           aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive inline-four drivetrain`} />
@@ -242,7 +244,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
         {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
         {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model} />}
         {roadView && <RoadHud state={readout} speed={speedMph} driver={driverView}
-          expand={expand} camera={()=>setDriverView(!driverView)}/>}
+          expand={restoreRoadTools ?? expand} focused={focused} camera={()=>setDriverView(!driverView)}/>}
         {!street.pose && !roadView && (powertrainHudVisible ? (
           <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}
             spec={driving ? undefined : vehicle.edition.split(" / ").join(" · ")}>

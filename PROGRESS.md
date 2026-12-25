@@ -650,6 +650,12 @@ The city map and driving settings now respond to a second finger with the pedal 
 
 The production build and 484 tests passed. Chromium captured eight road menus and checked live steering, gas and rudder contacts. Gameplay included reversing, braking, directions, settings, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Keep driving controls when hiding tools
+
+Keep driving controls visible is a saved option in Driving controls. Hide UI then leaves the essentials in place while hiding the surrounding menus. At 400 × 320 it increased the unobstructed share of the screen by 9.8 percentage points. Returning to the tools preserved both steering and braking in all eight captured layouts.
+
+The production build and 485 tests passed. Chromium checked both transmissions, simulated cutouts, route guidance and hiding the flight tools. Playback covered reversing, braking, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Give drivers the option to retain essential controls through Hide UI. Measure how much road becomes visible and check held steering and pedals through both layout changes.
+Give pilots feedback during a cold jet start. Check both engine speeds, the switch between starter and fan readings, and the space used at 320 px.

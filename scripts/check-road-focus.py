@@ -1,0 +1,129 @@
+"""Compare visible road area and preserve touch inputs through Hide UI."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+folder = Path(__file__).parent
+road = runpy.run_path(str(folder / "check-road-view.py"))
+tap_held = runpy.run_path(str(folder / "check-flight-view.py"))["tap_while_holding"]
+margins = {(390, 844): [47, 0, 34, 0], (844, 390): [0, 47, 21, 47]}
+
+
+def check(browser, args):
+    page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
+                            is_mobile=True, reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    cdp = page.context.new_cdp_session(page)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(road["layout"]["DRIVER"] + road["quality"]["PROBE"] + """
+        window.addEventListener("engine:drivetrain", e=>window.car=e.detail);
+    """)
+    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
+    page.locator(".road-wheel").wait_for()
+    page.evaluate("document.fonts.ready")
+    page.evaluate("stepFrame()")
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def tap(name):
+        button(name).tap(timeout=20000)
+        page.evaluate("settle()")
+
+    def frame(photo=False):
+        page.evaluate("v=>advanceGraphics([10,60,v])", photo)
+
+    def point(selector, x, y, index):
+        rect = page.locator(selector).bounding_box()
+        return {"id": index, "x": rect["x"]+x*rect["width"], "y": rect["y"]+y*rect["height"]}
+
+    def pressure():
+        return page.evaluate("""()=>[...document.querySelectorAll(".road-wheel,.road-pedal.brake")]
+            .map(e=>+e.getAttribute("aria-valuenow"))""")
+
+    def held(action):
+        tap_held(page, cdp, points, button(action))
+        assert pressure() == levels, (action, pressure(), levels)
+
+    tap("Vehicle tools")
+    tap("Hide UI")
+    assert button("Show controls").is_visible() and not page.locator(".road-wheel").is_visible()
+    tap("Show controls")
+    tap("Road view")
+    tap("Driving controls")
+    setting = page.get_by_role("checkbox", name="Keep driving controls visible")
+    assert not setting.is_checked()
+    setting.check()
+    tap("Done")
+    assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).keepControls")
+    for i, (w, h) in enumerate(road["SIZES"]):
+        page.set_viewport_size({"width": w, "height": h})
+        safe = margins.get((w, h), [0]*4)
+        cdp.send("Emulation.setSafeAreaInsetsOverride", {
+            "insets": dict(zip(["top", "right", "bottom", "left"], safe))})
+        page.evaluate("settle()")
+        if i == 4:
+            tap("Switch to manual")
+            tap("Driving controls")
+            for name in ["Pedals on left", "Larger controls"]:
+                page.get_by_role("checkbox", name=name).check()
+            tap("Done")
+        frame()
+        initial = page.evaluate(road["SIGHT"], safe)
+        assert not initial["errors"], initial
+        points = [point(".road-wheel", .8, .5, 1), point(".road-pedal.brake", .5, .07, 2)]
+        cdp.send("Input.dispatchTouchEvent", {"type":"touchStart", "touchPoints":points})
+        frame()
+        levels = pressure()
+        assert levels[0] > 35 and levels[1] >= 95, levels
+        page.evaluate("window.wheel=document.querySelector('.road-wheel')")
+        held("Vehicle tools")
+        held("Hide UI")
+        assert button("Show tools").is_visible()
+        assert not button("Open city map").is_visible() and not button("Driving controls").is_visible()
+        assert page.get_by_role("group", name="Gear selector").is_visible()
+        assert page.locator(".clutch").is_visible() == (i >= 4)
+        frame(bool(args.capture))
+        assert page.evaluate("car.brake>=95 && wheel===document.querySelector('.road-wheel')")
+        focused = page.evaluate(road["SIGHT"], safe)
+        print(w, h, initial["open"], "to", focused["open"], "percent clear", levels, flush=True)
+        assert not focused["errors"] and not focused["center"] and focused["open"] > initial["open"], focused
+        if args.capture:
+            page.screenshot(path=args.capture / f"focus-{w}x{h}.png")
+        held("Show tools")
+        held("Road view")
+        cdp.send("Input.dispatchTouchEvent", {"type":"touchEnd", "touchPoints":[]})
+        frame()
+        assert pressure() == [0, 0] and page.evaluate("car.brake===0")
+    tap("Driving controls")
+    tap("Reset defaults")
+    assert not setting.is_checked()
+    tap("Done")
+    tap("Vehicle tools")
+    tap("Hide UI")
+    assert button("Show controls").is_visible() and not page.locator(".road-wheel").is_visible()
+    tap("Show controls")
+    assert not errors, errors[:5]
+    page.close()
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--capture", type=Path)
+    args = cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            check(browser, args)
+        finally:
+            browser.close()

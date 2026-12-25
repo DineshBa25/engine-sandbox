@@ -103,9 +103,9 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
           <Icon name={full ? "minimize" : "maximize"} />
           {notice && <span aria-hidden="true">Retry</span>}
         </button>}
-        {onClean && <button type="button" aria-label="Hide UI" title="Hide UI" onClick={() => onClean(true)}>
+        {onClean && <TouchButton aria-label="Hide UI" title="Hide UI" onClick={() => onClean(true)}>
           <Icon name="hide" />
-        </button>}
+        </TouchButton>}
       </div>
       <span id="screen-status" role="status">{notice}</span>
     </header>
