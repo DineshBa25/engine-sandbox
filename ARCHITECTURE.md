@@ -535,3 +535,9 @@ Wheel speed remains a magnitude for the instruments. The manual gearbox uses sig
 `driveReadings` uses the same rounded mph in the road display, instrument strip and driver’s cluster. When the car coasts in Neutral or rolls against the selected gear, a direction label accompanies the speed. The label clears when the rounded speed is zero or travel matches the gear. Selected gear and direction remain independent.
 
 `usePowertrainScene` compares each drivetrain reading with the last reading it showed. A different gear, transmission mode, clutch contact or direction label triggers a refresh on the next scene update. Steady RPM and speed changes still use the existing 100 ms sampling interval.
+
+## Shift gears with a pedal held
+
+`TouchButton` handles discrete driving commands when another finger owns a continuous control. A multi-touch sequence in Chromium can omit the usual click. A local non-passive touchend listener cancels the default activation and dispatches one button click on a valid release. Each button tracks its own contact. Cancellation, blur, a drag beyond 14 CSS pixels or a release outside the button discards that tap. Native mouse and keyboard activation still use the same click handler.
+
+The gear selector, turn signals, horn and compact camera switch use this path. The clutch and other analog controls retain their original pointer capture. `check-touch-shift.py` sends individual contact releases through Chromium and samples the drivetrain before releasing the pedal.

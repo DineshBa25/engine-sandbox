@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from "react";
+import { TouchButton } from "../controls/TouchButton";
 import { Icon } from "./SimulatorUI";
 import { gearLabel, sticks } from "./powertrain/manual";
 import { travelCue } from "./powertrain/driveReadings";
@@ -27,9 +28,9 @@ export function RoadHud({state,speed,driver,expand,camera}:{
       <span aria-label="Gear">{gearLabel(state)}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
-    <button type="button" onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
+    <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
       <Icon name="camera"/>
-    </button>
+    </TouchButton>
     <button type="button" className="road-ignition" aria-label={ignition} title={ignition}
       aria-pressed={state.running} onClick={()=>document.getElementById("engineStart")?.click()}>
       <Icon name="ignition"/>
@@ -47,11 +48,11 @@ export function DriveActions({street,state,driverView,model}:{
       {signals.map(([mode,label,key,path])=>{
         const lit=mode==="left" ? indicators.left:mode==="right" ? indicators.right:
           indicators.left && indicators.right;
-        return <button key={mode} type="button" title={label+" ("+key+")"}
+        return <TouchButton key={mode} title={label+" ("+key+")"}
           aria-label={label} aria-pressed={indicators.mode===mode} aria-keyshortcuts={key}
           data-lit={lit} onClick={()=>indicators.select(mode)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path}/></svg>
-        </button>;
+        </TouchButton>;
       })}
     </div>
     <span className="drive-guide">W gas · S brake · A/D steer · Shift fine · {state.manual ? "1–"+sticks[model]!.gears.length+" shift · N neutral · B reverse · Q clutch" : "1/2/3 R/N/D · H horn · R reset · "+(driverView ? "Drag to look":"Drag to orbit")}</span>

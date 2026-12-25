@@ -5,6 +5,7 @@ import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus }
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { TouchButton } from "./TouchButton";
 import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
@@ -133,7 +134,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
       <button type="button" onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">
         <Icon name="adjust"/>
       </button>
-      <button type="button" aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></button>
+      <TouchButton aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></TouchButton>
     </div>
     <div className="road-pedals" key={generation}>
       {(["brake","throttle"] as const).map(axis=>{

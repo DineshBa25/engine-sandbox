@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { TouchButton } from "../controls/TouchButton";
 import { useDrag } from "../controls/AxisSlider";
 import type { DrivetrainTelemetry } from "../engine";
 import { gearLabel, opposesMotion, shift, sticks } from "./powertrain/manual";
@@ -42,25 +43,25 @@ export function Shifter({model,state}:{model:VehicleModel;state:DrivetrainTeleme
   const gear=state.transmission==="R" ? -1:state.transmission==="N" ? 0:state.gear;
   const canSwap=state.vehicleSpeed<=.15;
   return <div role="group" aria-label="Gear selector" className="gear-buttons">
-    {box && <button type="button" className="swap-box" disabled={!canSwap}
+    {box && <TouchButton className="swap-box" disabled={!canSwap}
       aria-keyshortcuts="M" aria-label={state.manual ? "Switch to automatic":"Switch to manual"}
       title={canSwap ? "Switch transmission (M)":"Stop to switch transmission"}
-      onClick={()=>shift("toggle")}>{state.manual ? "Auto":box.gears.length+"MT"}</button>}
+      onClick={()=>shift("toggle")}>{state.manual ? "Auto":box.gears.length+"MT"}</TouchButton>}
     {state.manual && box ? <>
       <Clutch pressure={state.clutchPressure ?? 0}/>
-      <button type="button" aria-label="Downshift" title="Downshift (comma)" disabled={gear<0 || blocked(gear-1)}
-        onClick={()=>shift("down")}>−</button>
+      <TouchButton aria-label="Downshift" title="Downshift (comma)" disabled={gear<0 || blocked(gear-1)}
+        onClick={()=>shift("down")}>−</TouchButton>
       <output aria-label="Selected gear">{gearLabel(state)}</output>
-      <button type="button" aria-label="Upshift" title="Upshift (period)" disabled={gear===box.gears.length || blocked(gear+1)}
-        onClick={()=>shift("up")}>+</button>
+      <TouchButton aria-label="Upshift" title="Upshift (period)" disabled={gear===box.gears.length || blocked(gear+1)}
+        onClick={()=>shift("up")}>+</TouchButton>
     </> : (["R","N","D"] as const).map((g,i)=>{
       const label=["Reverse","Neutral","Drive"][i];
       const locked=blocked(i-1);
-      return <button key={g} type="button" aria-pressed={state.transmission===g}
+      return <TouchButton key={g} aria-pressed={state.transmission===g}
         aria-keyshortcuts={String(i+1)} aria-label={"Select "+label} title={locked ? "Stop to change direction":label+" ("+(i+1)+")"} disabled={locked}
         onClick={()=>document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+g+'"]')?.click()}>
         {g}
-      </button>;
+      </TouchButton>;
     })}
   </div>;
 }

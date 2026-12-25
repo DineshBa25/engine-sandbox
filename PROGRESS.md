@@ -596,6 +596,12 @@ The speedometer now shows Forward or Backward while coasting in Neutral or rolli
 
 The production build and 481 tests passed. Touch Chromium verified both hill starts, coasting in both directions, the Driver instrument texture, 23 captures, road and expanded panel layout, and keyboard and touch clutch operation. Gameplay covered reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. These are emulated screens.
 
+## Shift gears with a pedal held
+
+A second finger can now change gears while braking or holding the clutch. A continuous clutch press survived an upshift and a downshift. Steering remained active while operating turn signals, hazards, the horn and the compact camera switch. A cancelled touch or a drag away and back produced no shift. Single taps, mouse clicks, Enter and Space each produced one upshift.
+
+The production build and 481 tests passed. Chromium exercised eight emulated touch layouts with screenshots, 74 road layout checks, clutch pressure, keyboard takeover, both uphill starts, reversing, braking, routes, cameras, settings, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-A secondary touch on the shifter can fail to produce a click while another finger holds a pedal. Check both contact orders and keep single taps, slide cancellation, keyboard and mouse behavior intact.
+The Skyhawk and 738 both missed the tap on Flaps and trim with two flight controls held. Enable a third finger on the flight buttons and check continuous braking during the landing roll.

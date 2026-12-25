@@ -756,3 +756,11 @@ The previous production build missed the change to the manual selector after two
 With Backward showing during a roll in Neutral, the compact driving layout kept 69.3% of the canvas free of controls at 400 × 320 and 69.6% at 320 × 480. The center stayed clear at all eight sizes. All eight expanded displays showed Forward and Gear together without clipping. The automatic and manual layouts also passed the 37-size and safe-area sweeps, with minimum open areas of 66.8% and 65.0% respectively before route guidance.
 
 The production build measured 2,900,031 B of JS (+619), 171,814 B of CSS (+234) and 1,111,469 B across individually gzipped JS and CSS files at level 6 (+338).
+
+## Shift gears with a pedal held · 2026-12-25
+
+In the previous build, tapping Reverse with 100% brake and Upshift with 100% clutch produced zero clicks. The car stayed in Drive and first respectively. The same two sequences each produced one activation on the updated build. Both pedals were still at 100% after the other finger lifted. Across eight screen sizes, 16 upshifts and downshifts produced one command each, alternating which finger landed first on the upshift.
+
+The road controls passed the 37 layout and safe-area combinations for each transmission. Measurements used Chromium touch emulation. The tests cover input order and command counts, with no real-device latency data.
+
+The production build measured 2,900,863 B of JS (+832), 171,814 B of CSS (unchanged) and 1,111,740 B across individually gzipped JS and CSS files at level 6 (+271).
