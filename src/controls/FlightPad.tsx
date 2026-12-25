@@ -1,4 +1,6 @@
-import { useRef, useState, type ReactNode } from "react";
+import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
+import { tiltDevice, type Tilt } from "./tilt";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, useDrag } from "./AxisSlider";
@@ -8,20 +10,22 @@ import "./flight.css";
 import "./settings.css";
 
 export function useFlightControls() {
+  const [tilt] = useState(()=>tiltDevice("flight"));
+  useEffect(()=>tilt.stop,[tilt]);
   const [options, setOptions] = useState(loadFlightControls);
   const [editing, setEditing] = useState(false);
   function change(next:FlightOptions) {
     setOptions(next);
     savePreferences(flightKey,next);
   }
-  return {options, change, editing, setEditing};
+  return {options, change, editing, setEditing, tilt};
 }
 
-export function FlightSetup({controls, children}:{
-  controls:ReturnType<typeof useFlightControls>; children?:ReactNode;
+export function FlightSetup({controls, children, allowTilt=true}:{
+  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; allowTilt?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const {options, change, setEditing} = controls;
+  const {options, change, setEditing, tilt} = controls;
   return <>
     <Tool label="Flight control settings" icon="adjust" action={()=>{
       setEditing(true);
@@ -34,6 +38,7 @@ export function FlightSetup({controls, children}:{
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
+      {allowTilt && controls.editing && <TiltPanel tilt={tilt}/>}
       {([["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
         <label key={key}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
@@ -46,23 +51,29 @@ export function FlightSetup({controls, children}:{
             onChange={e=>change({...options,[key]:+e.target.value})}/>
         </label>)}
       <footer>
-        <button type="button" onClick={()=>change(defaultFlightControls)}>Reset defaults</button>
+        <button type="button" onClick={()=>{resetTilt(tilt);change(defaultFlightControls);}}>Reset defaults</button>
         <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
       </footer>
     </dialog>, document.body)}
   </>;
 }
 
-export function FlightStick({roll,pitch,options,change}:{
-  roll:number; pitch:number; options:FlightOptions; change:(roll:number,pitch:number)=>void;
+export function FlightStick({roll,pitch,options,change,tilt}:{
+  tilt?:Tilt; roll:number; pitch:number; options:FlightOptions; change:(roll:number,pitch:number)=>void;
 }) {
+  const active = useTiltActive(tilt);
+  useTiltOutput(tilt,(x,y)=>{
+    const target = yokePosition((x+1)/2,(y+1)/2,options);
+    change(target.roll,target.pitch);
+  });
   const drag = useDrag((x,y)=>{
+    tilt?.stop();
     const target = yokePosition(x,y,options);
     change(target.roll, target.pitch);
   },()=>change(0,0));
   const up = options.inverted ? "Climb" : "Dive";
   const down = options.inverted ? "Dive" : "Climb";
-  return <div className="flight-stick" role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>
+  return <div className="flight-stick" data-tilt={active} role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>
     <span>↑ {up}</span><span>↓ {down}</span>
     <i style={{left:50 + roll*38+"%", top:50 + pitch*(options.inverted ? -38:38)+"%"}}>
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">

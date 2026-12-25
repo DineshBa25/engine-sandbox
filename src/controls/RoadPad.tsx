@@ -1,3 +1,4 @@
+import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AxisSlider } from "./AxisSlider";
@@ -7,7 +8,8 @@ import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import "./settings.css";
 
-function Settings({options, change, close}:{
+function Settings({options, change, close, tilt}:{
+  tilt:RoadPad["tilt"];
   options:RoadSettings; change:(next:RoadSettings)=>void; close:()=>void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -18,6 +20,7 @@ function Settings({options, change, close}:{
       <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
     </header>
     <p>Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
+    <TiltPanel tilt={tilt}/>
     {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
        ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
       <label key={key}>{label}
@@ -33,7 +36,7 @@ function Settings({options, change, close}:{
     </label>
     <p>A higher curve gives finer control near the center.</p>
     <footer>
-      <button type="button" onClick={()=>change(roadDefaults)}>Reset defaults</button>
+      <button type="button" onClick={()=>{resetTilt(tilt);change(roadDefaults);}}>Reset defaults</button>
       <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
     </footer>
   </dialog>;
@@ -42,6 +45,10 @@ function Settings({options, change, close}:{
 export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
   const [options,setOptions] = useState(roadSettings);
   const [editing,setEditing] = useState(false);
+  const active = useTiltActive(pad.tilt);
+  useTiltOutput(editing ? undefined : pad.tilt, x=>{
+    pad.set("steering",response(x,options.deadZone/100,options.curve));
+  });
   const axes = useSyncExternalStore(pad.subscribe, pad.read);
   const {generation,steering} = axes;
   const turn = Math.round(steering * 100);
@@ -54,14 +61,14 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
     };
   },[pad]);
   return <div className="drive-pad" data-left={options.leftHanded} data-large={options.large}>
-    <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn}
-      shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>pad.set("steering", n / 100)}>
+    <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active}
+      shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
       <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
       <div className="wheel-track"><i style={{left:(50 + steering * 50)+"%"}}/></div>
       <span>‹</span><span>›</span>
     </AxisSlider>
     <div className="pad-tools">
-      <button type="button" onClick={()=>{pad.clear();setEditing(true);}} aria-label="Driving controls" title="Driving controls">
+      <button type="button" onClick={()=>{pad.release();setEditing(true);}} aria-label="Driving controls" title="Driving controls">
         <Icon name="adjust"/>
       </button>
       <button type="button" aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></button>
@@ -78,7 +85,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
         </AxisSlider>;
       })}
     </div>
-    {editing && createPortal(<Settings options={options} close={()=>setEditing(false)} change={next=>{
+    {editing && createPortal(<Settings tilt={pad.tilt} options={options} close={()=>setEditing(false)} change={next=>{
       setOptions(next);
       savePreferences(roadKey,next);
     }}/>,document.body)}

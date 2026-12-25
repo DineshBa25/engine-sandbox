@@ -283,8 +283,9 @@ export function usePowertrainScene({
     const driveRearAxleAfterTurn = new THREE.Vector3();
     const lastPosition = new THREE.Vector3();
     let start = cityEntry || sceneModeRef.current === "drive" ? positions.truck : home.truck;
-    const stop = () => {
-      driveControls.clear();
+    const stop = (impact=false) => {
+      if (impact) driveControls.impact();
+      else driveControls.clear();
       window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake:0 } }));
       lastDriveThrottle=lastDriveBrake=-1;
     };
@@ -449,7 +450,7 @@ export function usePowertrainScene({
         vehicleRig.rotation.y = lastYaw;
         level();
         driveForward.set(-1,0,0).applyQuaternion(vehicleRig.quaternion);
-        stop();
+        stop(true);
       }
       settle(dt,false);
       // Rotate the chase offset along with the vehicle; preserve manual orbit.

@@ -1,0 +1,250 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {screenPose, tiltDefaults, tiltDevice, tiltTargets, tiltTuning} from "../src/controls/tilt";
+import {createDriveControls} from "../src/components/powertrain/createDriveControls";
+import {roadPad} from "../src/controls/road";
+
+const closeTo=(actual:number,expected:number)=>assert.ok(Math.abs(actual-expected)<1e-8,actual+" ≠ "+expected);
+
+test("screen-relative roll and pitch follow both landscape orientations, portrait and upside down",()=>{
+  for(const [angle,beta,gamma,roll,pitch] of [
+    [0,0,20,20,0],[0,12,0,0,12],[90,20,0,20,0],[90,0,15,0,-15],
+    [-90,20,0,-20,0],[270,0,15,0,15],[180,20,0,0,-20],
+  ]){
+    const pose=screenPose(beta,gamma,angle)!;
+    closeTo(pose.roll,roll);
+    closeTo(pose.pitch,pitch);
+  }
+  for(const invalid of [NaN,Infinity,null]) {
+    assert.equal(screenPose(invalid,0,90),undefined);
+    assert.equal(screenPose(0,invalid,0),undefined);
+  }
+  assert.equal(screenPose(0,0,NaN),undefined);
+});
+
+test("calibrated tilt saturates at the limit, inverts and wraps safely past vertical",()=>{
+  const center={roll:12,pitch:178};
+  const input={roll:-3,pitch:-176};
+  assert.deepEqual(tiltTargets(input,center,tiltDefaults),{x:-.5,y:.2});
+  assert.deepEqual(tiltTargets(input,center,{...tiltDefaults,range:15,invertRoll:true}),{x:1,y:.4});
+  assert.deepEqual(tiltTargets({roll:80,pitch:80},center,tiltDefaults),{x:1,y:-1});
+});
+
+function phone(permission?:()=>Promise<string>) {
+  const orientation=Object.assign(new EventTarget(),{angle:0});
+  const win=Object.assign(new EventTarget(),{
+    DeviceOrientationEvent:{requestPermission:permission} as object|undefined,
+    DeviceMotionEvent:{} as object|undefined,
+    screen:{orientation},isSecureContext:true,
+  });
+  const doc=Object.assign(new EventTarget(),{hidden:false});
+  Object.assign(globalThis,{window:win,document:doc});
+  const tilt=tiltDevice("flight");
+  tilt.tune({...tiltDefaults,smoothing:0});
+  const pose=(beta:number|null,gamma:number|null)=>win.dispatchEvent(Object.assign(
+    new Event("deviceorientation"),{beta,gamma}));
+  const motion=(x:number,y:number,z:number)=>win.dispatchEvent(Object.assign(
+    new Event("devicemotion"),{accelerationIncludingGravity:{x,y,z}}));
+  const axes=()=>[tilt.read().x,tilt.read().y];
+  return {tilt,win,doc,orientation,pose,motion,axes};
+}
+
+test("gesture starts a session, centers the first valid reading and resets on rotation",async()=>{
+  const {tilt,orientation,pose,axes}=phone();
+  pose(0,20);
+  assert.equal(tilt.read().status,"off");
+  await tilt.start();
+  pose(0,null);
+  assert.equal(tilt.read().status,"waiting");
+  pose(0,-15);
+  assert.deepEqual(axes(),[0,0]);
+  pose(12,0);
+  assert.deepEqual(axes(),[.5,.4]);
+  tilt.recenter();
+  assert.deepEqual(axes(),[0,0]);
+  pose(0,0);
+  assert.deepEqual(axes(),[0,-.4]);
+  orientation.angle=90;
+  orientation.dispatchEvent(new Event("change"));
+  assert.equal(tilt.read().status,"waiting");
+  assert.deepEqual(axes(),[0,0]);
+  pose(0,0);
+  pose(15,0);
+  assert.deepEqual(axes(),[.5,0]);
+  orientation.angle=270;
+  pose(15,0);
+  assert.deepEqual(axes(),[0,0]);
+  tilt.stop();
+  pose(0,5);
+  assert.equal(tilt.read().status,"off");
+});
+
+test("denied, failed, insecure and unsupported requests keep touch available",async()=>{
+  for(const request of [async()=>"denied",async()=>{throw new Error("blocked");}]){
+    const {tilt,pose,motion}=phone(request);
+    await tilt.start();
+    pose(0,0);motion(0,0,9.81);
+    assert.equal(tilt.read().status,"denied");
+  }
+  const {win,tilt}=phone();
+  win.isSecureContext=false;
+  await tilt.start();
+  assert.equal(tilt.read().status,"unavailable");
+  win.isSecureContext=true;
+  win.DeviceOrientationEvent=win.DeviceMotionEvent=undefined;
+  await tilt.start();
+  assert.equal(tilt.read().status,"unavailable");
+});
+
+test("late grants cannot override touch takeover or a new session",async()=>{
+  let resolve!:(value:string)=>void;
+  const {tilt,pose}=phone(()=>new Promise<string>(yes=>{resolve=yes;}));
+  const pending=tilt.start();
+  assert.equal(tilt.read().status,"requesting");
+  tilt.stop();
+  resolve("granted");
+  await pending;
+  pose(0,0);
+  assert.equal(tilt.read().status,"off");
+  const first=tilt.start(),denyOld=resolve;
+  const second=tilt.start();
+  resolve("granted");
+  await second;
+  pose(0,0);
+  denyOld("denied");
+  await first;
+  assert.equal(tilt.read().status,"active");
+  tilt.stop();
+});
+
+test("loss of visibility, focus, graphics or the page never leaves a deflected yoke",async()=>{
+  const {tilt,win,doc,pose,axes}=phone();
+  for(const [target,name] of [[win,"blur"],[win,"pagehide"],[doc,"webglcontextlost"],[doc,"visibilitychange"]] as const) {
+    await tilt.start();
+    pose(0,0);
+    pose(30,0);
+    assert.deepEqual(axes(),[0,1]);
+    if(name==="visibilitychange") doc.hidden=true;
+    target.dispatchEvent(new Event(name));
+    pose(20,20);
+    assert.equal(tilt.read().status,"off");
+    assert.deepEqual(axes(),[0,0]);
+  }
+});
+
+test("invalid samples never keep a silent sensor alive and stale output returns to neutral",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  const {tilt,pose,axes}=phone();
+  await tilt.start();
+  pose(null,null);
+  t.mock.timers.tick(3500);
+  assert.equal(tilt.read().status,"unavailable");
+  await tilt.start();
+  pose(0,0);
+  now+=1400;
+  t.mock.timers.tick(1400);
+  pose(0,15);
+  now+=400;
+  t.mock.timers.tick(400);
+  assert.deepEqual(axes(),[.5,0]);
+  pose(null,null);
+  now+=1400;
+  t.mock.timers.tick(1400);
+  assert.equal(tilt.read().status,"lost");
+  assert.deepEqual(axes(),[0,0]);
+});
+
+test("smoothing is elapsed-time based and suppresses duplicate notifications",async t=>{
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  const {tilt,pose,axes}=phone();
+  tilt.tune({...tiltDefaults,smoothing:100});
+  await tilt.start();
+  pose(0,0);
+  let changes=0;
+  const release=tilt.subscribe(()=>changes++);
+  now=100;
+  pose(0,30);
+  pose(0,30);
+  assert.deepEqual(axes(),[.63,0]);
+  assert.equal(changes,1);
+  release();
+  now+=100;
+  pose(0,30);
+  assert.deepEqual(axes(),[.86,0]);
+  assert.equal(changes,1);
+  tilt.stop();
+});
+
+test("acceleration fallback accepts either gravity sign and ignores invalid samples",async t=>{
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  for(const direction of [1,-1]){
+    const {tilt,win,pose,motion,axes}=phone();
+    if(direction<0) win.DeviceOrientationEvent=undefined;
+    await tilt.start();
+    motion(0,0,0);
+    motion(NaN,0,9.81);
+    assert.equal(tilt.read().status,"waiting");
+    if(direction>0){
+      motion(0,0,9.81);
+      assert.equal(tilt.read().status,"waiting");
+      now+=410;
+    }
+    motion(0,0,9.81*direction);
+    motion(-4.905*direction,0,Math.sqrt(3)*4.905*direction);
+    assert.deepEqual(axes(),[1,0]);
+    pose(-15,0);
+    motion(0,0,20);
+    assert.deepEqual(axes(),[1,0]);
+    tilt.stop();
+  }
+});
+
+test("road settings persist independently and road reset stops the sensor",async t=>{
+  const stored=new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>stored.get(k),setItem:(k:string,v:string)=>stored.set(k,v)}});
+  t.after(()=>Object.assign(globalThis,{localStorage:undefined}));
+  const {pose}=phone();
+  const pad=roadPad();
+  const tuning={range:50,smoothing:0,invertRoll:true};
+  pad.tilt.tune(tuning);
+  await pad.tilt.start();
+  pose(0,0);
+  pose(20,0);
+  assert.equal(pad.tilt.read().y,0);
+  pose(0,25);
+  pad.release();
+  assert.equal(pad.tilt.read().x,-.5);
+  pad.clear();
+  assert.deepEqual(pad.tilt.read(),{x:0,y:0,status:"off",tuning});
+  assert.deepEqual(tiltDevice("road").read(),pad.tilt.read());
+  assert.equal(tiltTuning("flight").invertRoll,false);
+  stored.set("sim.tilt.road.v1",JSON.stringify({range:0,smoothing:-1,invertRoll:"yes"}));
+  assert.deepEqual(tiltTuning("road"),tiltDefaults);
+});
+
+test("an impact cuts driving power and releases fingers but preserves calibrated steering for reverse",async()=>{
+  const {pose}=phone();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.tilt.tune({...tiltDefaults,smoothing:0});
+  await touch.tilt.start();
+  pose(0,0);
+  pose(0,12);
+  touch.set("steering",.4);
+  touch.set("throttle",56);
+  controls.impact();
+  assert.deepEqual(controls.read(),{steering:.4,throttle:0,brake:0,reset:false});
+  assert.equal(touch.read().generation,1);
+  assert.equal(touch.tilt.read().status,"active");
+  controls.clear();
+  assert.equal(touch.tilt.read().status,"off");
+  assert.equal(controls.read().steering,0);
+  touch.set("steering",-.45);
+  controls.impact();
+  assert.equal(controls.read().steering,0);
+  controls.dispose();
+});

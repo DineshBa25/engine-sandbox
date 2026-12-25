@@ -26,3 +26,15 @@ Run `npm run bench:scenery` on Node 24.22.3, Linux x64. The fixture builds the s
 | Median array buffers before finalization | 108 MB | 177 MB |
 
 The median elapsed time dropped 32% and median peak RSS dropped 29%. The 572 meshes with 853,567 instances yielded the same SHA-256 digest of their matrix and color buffers in every run. These measurements cover a reproducible subset of city startup. Browser texture and GPU costs, frame rates and retained memory after long sessions need separate measurements.
+
+## Motion input · 2026-12-25
+
+Measured all emitted JS and CSS files before and after adding motion input using Python gzip level 6 per file. The earlier files were compared byte for byte with the graphics recovery site archive. This is an aggregate footprint across all entry points. A single visit can load fewer assets.
+
+| Output | Before | With tilt | Change |
+| --- | ---: | ---: | ---: |
+| JS, minified | 2,831,753 B | 2,839,249 B | +7,496 B |
+| CSS, minified | 126,602 B | 128,383 B | +1,781 B |
+| JS and CSS, gzip | 1,074,932 B | 1,078,573 B | +3,641 B |
+
+No motion sensor listener runs before opt-in. The input publisher skips duplicate percentage readings. The yokes feed the existing physics state and the normal instrument refresh displays the result. Sensor events add no animation loop. Verify real event rates, latency and battery use on hardware.

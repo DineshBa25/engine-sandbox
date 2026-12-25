@@ -1,0 +1,47 @@
+.tilt-panel {
+  border:var(--sim-border);
+  background:#0b131e;
+  padding:10px;
+  border-radius:12px;
+  margin-block:10px;
+}
+.tilt-panel[data-active=true] { border-color:#5b9e90; }
+.tilt-title, .tilt-readings { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+.tilt-panel strong { font:700 14px var(--sim-font); }
+.tilt-panel p { margin:5px 0 1px; line-height:1.45; }
+.tilt-panel button { padding-inline:10px; font-size:12px; }
+.tilt-panel[data-active=false] button { background:#1b4359; color:#b6ecff; }
+.tilt-panel label { font-size:13px; }
+.tilt-panel label:last-child { padding-bottom:0; }
+.tilt-readings { margin:10px 0; }
+.tilt-readings > div { flex:1; }
+.tilt-meter {
+  display:grid;
+  grid-template-columns:36px 1fr 38px;
+  gap:5px;
+  align-items:center;
+  color:#a7e4d6;
+  font:500 11px/2 var(--sim-mono);
+}
+.tilt-meter span:last-child { text-align:right; }
+.tilt-meter > div { position:relative; height:4px; background:#354455; border-radius:4px; }
+.tilt-meter i { position:absolute; transform:translate(-50%,-3px); background:#98f2d6; width:7px; height:10px; border-radius:3px; }
+.tilt-meter > div::after { content:""; position:absolute; left:50%; top:-4px; background:#fff6; height:12px; width:1px; }
+.flight-stick[data-tilt=true], .drive-pad .road-wheel[data-tilt=true] {
+  border-color:#82e0c4;
+  box-shadow:inset 0 0 13px #64ebba31;
+}
+.flight-stick[data-tilt=true]::after, .road-wheel[data-tilt=true]::after {
+  content:"Tilt";
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  position:absolute;
+  right:5px;
+  top:5px;
+  color:#98f2d6;
+  font:650 9px var(--sim-mono);
+  pointer-events:none;
+}
+@media (max-width:710px), (max-height:580px) {
+  .flight-stick[data-tilt=true]::after { top:30%; right:4px; }
+}

@@ -32,6 +32,12 @@ The Chromium gameplay run verified that a held throttle returned to zero on grap
 
 The production build and all 325 tests passed. With Chromium software WebGL 2, all four entry points recovered from a rejected startup and a later forced context loss. The parked vehicle, Skyhawk and fleet view produced identical pixels before and after recovery. The jet continued animating. The browser check saves matching screenshots and enforces equality for the parked vehicle and Skyhawk.
 
+## Optional tilt steering and flight
+
+Added calibrated motion input for touch driving, the Skyhawk and the manually piloted jet. Enable it from the adjustment button. The settings show live travel, recentering, smoothing, inversion and the angle for full input. Touching the wheel or yoke immediately returns to manual control. Settings persist across visits, and the sensor session ends on interruption. Missing or denied readings leave touch controls usable. After an impact the car releases the pedals and retains calibrated steering so the driver can back away.
+
+The production build and all 336 tests passed. Chromium emulation verified denial, activation, calibration, inversion, screen rotation, sensor loss, simultaneous control and touch takeover. The road test applied −42% steering and 41% throttle, stopped with 83% brake, switched cameras and reversed at 25% steering and 50% throttle. Opening the map cleared all three inputs. The Skyhawk retained 55% rudder and the jet 56% while applying both motion axes. The Skyhawk started at 720 RPM, reached 37 ft at 75 kt on assisted departure, banked and pitched with motion, then centered on reset. Switched to a manually piloted jet, checked tilt release on pause, landed on guided final at 175 fpm, took over and shut down both engines. The input runs suppressed GPU draws. Separate screenshots use full software WebGL and synthetic orientation. Physical sensor accuracy remains open.
+
 ## Next
 
-Add opt-in motion input, calibration, recentering and a clear sensor-unavailable fallback. Keep manual inputs available. Check gamepad mapping and measure sustained performance on hardware. Verify branch publication separately from local build and test results.
+Support a standard gamepad in each simulator and verify the handoff between inputs. Continue checking hardware performance separately. Publication of development checkpoints still requires GitHub write access in the environment.

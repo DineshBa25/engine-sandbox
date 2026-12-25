@@ -61,11 +61,14 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     if(key==="q" && manual?.()) shift("release");
     keys.delete(key);
   };
-  const onBlur = () => {
+  const releaseKeys = () => {
     keys.clear();
-    touch.clear();
     resetRequested=false;
     if(manual?.()) shift("release");
+  };
+  const onBlur = () => {
+    releaseKeys();
+    touch.clear();
   };
   const pressed=(key:string)=>keys.has(key);
   const onVisibility = () => { if (document.hidden) onBlur(); };
@@ -79,6 +82,11 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
 
   return {
     clear:onBlur,
+    impact() {
+      // Cut power and release captured fingers without disarming calibrated steering.
+      releaseKeys();
+      touch.release(true);
+    },
     read(): DriveInput {
       const fine=pressed("shift");
       const keyBrake = pressed("s") || pressed("arrowdown");

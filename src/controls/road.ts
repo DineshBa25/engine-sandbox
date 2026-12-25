@@ -1,3 +1,4 @@
+import { tiltDevice } from "./tilt";
 import { loadPreferences, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
@@ -21,12 +22,19 @@ const neutral = { throttle:0, brake:0, steering:0, generation:0 };
 /** Shared by the touch surface and simulation. No work on idle frames. */
 export function roadPad() {
   let state = neutral;
+  const tilt = tiltDevice("road");
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
     listeners.forEach(listener => listener());
   }
+  function release(preserveTilt=false) {
+    // A finger still down during a reset must start a new gesture.
+    const steering = preserveTilt && tilt.read().status==="active" ? state.steering : 0;
+    publish({...neutral, steering, generation:state.generation + 1});
+  }
   return {
+    tilt, release,
     read: () => state,
     subscribe(listener:() => void) {
       listeners.add(listener);
@@ -42,8 +50,8 @@ export function roadPad() {
       else publish({...state, [axis]:level});
     },
     clear() {
-      // A finger still down during a reset must start a new gesture.
-      publish({...neutral, generation:state.generation + 1});
+      tilt.stop();
+      release();
     },
   };
 }

@@ -12,7 +12,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 - [x] Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
-- Add opt-in motion steering and flight with calibration, per-axis curves, fallback and recentering. Test standard gamepads, control placement, scale and optional haptics.
+- [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
+- Add standard gamepad support for driving and manual flight. Test disconnection, focus changes, touch priority and guided flight safety. Then revisit control placement, scale and optional haptics.
 - Verify on physical iOS and Android devices. Include device rotation, notches, edge gestures and interrupted input.
 
 ## P2 · Product and performance

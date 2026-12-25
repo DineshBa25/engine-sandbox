@@ -24,6 +24,14 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 `controls/FlightPad.tsx` supplies the shared yoke, wheel brake, rudder and settings dialog. The two aircraft use the same saved preferences. Roll and pitch have independent response curves and a common center dead zone. Positive pitch represents pulling back regardless of display inversion. Momentary pedal inputs range from 0 to 1 for brakes and −1 to 1 for yaw. Each aircraft applies its own control response, ground steering fallback and parking brake. A new flight invalidates captured pointers. Settings suspend the flight model until closed.
 
+## Motion input
+
+Each road or flight session owns one `controls/tilt.ts` device. Access starts only from the settings button in a secure context. When required, the browser permission prompt runs directly in the button gesture. The device prefers fused orientation. If no valid reading arrives within 400 ms, it accepts gravity from the accelerometer. It keeps the same source until the player turns tilt off or a session ends. Browser gravity signs can differ, so the accelerometer fallback assumes an initially upward-facing screen.
+
+The device projects gravity onto the current screen axes, centers on the first valid sample after activation or rotation, and applies user range, inversion and elapsed-time smoothing. The setup meters show travel before the wheel or yoke response curve. Touching the wheel or yoke stops tilt. Pedals and camera controls remain independent. The controller clears commands on focus loss, invalidation and sensor silence. It saves only tuning, with separate road and flight keys. Both aircraft share flight tuning. The jet only accepts motion in manual flight.
+
+Run `python3 scripts/check-motion.py` with Python Playwright and Chromium after serving the build on loopback port 4173. Override the port with `--port`. This regression sends synthetic orientation and touch events and suppresses GPU draws. Use full WebGL separately for visual checks.
+
 ## Static city scenery
 
 `city/scenery.ts` assigns scenery parts to spatial tiles by shape and detail range. `city/instanceBatch.ts` stores matrix and linear RGB data in blocks of 256 instances until the final count is known. Each tile produces an exact-sized Three.js instanced mesh. Doors and other movable fixtures retain sparse matrix updates at their original indices and the same bounds margin. The temporary blocks and shared color cache are released after finalization. Run `npm run bench:scenery` to compare construction time, memory and buffer contents.

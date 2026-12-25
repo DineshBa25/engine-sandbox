@@ -8,6 +8,8 @@
   border-radius:18px;
   padding:16px;
   overscroll-behavior:contain;
+  overflow:auto;
+  scroll-padding-bottom:66px;
 }
 .pad-settings::backdrop { background:#050b15a8; }
 .pad-settings :is(header,footer,label) { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
@@ -20,3 +22,12 @@
 .pad-settings output { font:550 13px var(--sim-mono); color:var(--sim-hot); }
 .pad-settings button { width:auto; border:0; min-height:38px; border-radius:8px; color:white; cursor:pointer; padding-inline:13px; background:#273343; font:650 13px var(--sim-font); }
 .pad-settings footer button:last-child { background:#ce3928; }
+.pad-settings footer {
+  position:sticky;
+  z-index:2;
+  bottom:-16px;
+  padding:9px 16px max(10px,env(safe-area-inset-bottom));
+  margin:0 -16px -16px;
+  background:#111924;
+  border-top:var(--sim-border);
+}

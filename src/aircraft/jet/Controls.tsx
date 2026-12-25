@@ -1,3 +1,5 @@
+import { useTiltActive } from "../../controls/TiltPanel";
+import type { Tilt } from "../../controls/tilt";
 import { FlightStick, FlightPedals } from "../../controls/FlightPad";
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
@@ -84,11 +86,14 @@ export function Workshop({sim}:Props){
     </div>
   </section>;
 }
-export function FlightControls({sim,inverted}:Props & {inverted:boolean}){
+export function FlightControls({sim,inverted,tilt}:Props & {inverted:boolean; tilt:Tilt}){
+  const tilting = useTiltActive(tilt);
+  const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
+    : (inverted ? "Rotate / push up" : "Rotate / pull down");
   const s=sim.state;
   const info=s.failed || (s.stalled ? "Stall":s.warning ? "High angle of attack":s.overspeed ? "Overspeed":
     s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
-    s.brake ? "Release Park":s.height===0 && s.ias>=vRotate ? (inverted ? "Rotate / push up" : "Rotate / pull down"):
+    s.brake ? "Release Park":s.height===0 && s.ias>=vRotate ? pull:
     s.height===0 ? "Rotate at "+vRotate+" kt":"Hand flying");
   const measures=[
     ["IAS",Math.round(s.ias),"kt"],["Height",Math.round(s.height*feet),"ft"],
@@ -126,11 +131,11 @@ export function FlightControls({sim,inverted}:Props & {inverted:boolean}){
   </section>;
 }
 
-export function Hands({sim,options}:Props & {options:FlightOptions}){
+export function Hands({sim,options,tilt}:Props & {options:FlightOptions; tilt:Tilt}){
   const axes = sim.input;
   return <div className="hands" data-swap={options.swap}>
-    <FlightStick pitch={axes.pitch} roll={axes.roll} options={options}
-      change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; sim.redraw(); }}/>
+    <FlightStick tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
+      change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>
     <FlightPedals yaw={axes.yaw} brake={axes.brakes}
       setYaw={yaw=>{ axes.yaw=yaw; sim.redraw(); }}
       setBrake={brake=>{ axes.brakes=brake; sim.redraw(); }}/>

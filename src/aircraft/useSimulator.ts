@@ -100,6 +100,11 @@ export function useSimulator(editing:boolean, clean:boolean) {
     Object.assign(state.current, patch);
     setData({ ...state.current });
   };
+  // The yoke follows the simulated surfaces on the existing instrument refresh.
+  const moveYoke = (roll:number,pitch:number) => {
+    state.current.stickX = roll;
+    state.current.stickY = pitch;
+  };
   const camera = (next: View) => {
     slow.current = next === "engine";
     scene.current?.resetCamera(next, state.current, settings.current.mounted);
@@ -240,6 +245,6 @@ export function useSimulator(editing:boolean, clean:boolean) {
       display.dispose();
     };
   }, []);
-  return { generation:generation.current, mount, travel, data, view, audible, toggleSound, camera, changeMode, edit,
+  return { generation:generation.current, mount, moveYoke, travel, data, view, audible, toggleSound, camera, changeMode, edit,
     glance, labels, inspection, inspect };
 }

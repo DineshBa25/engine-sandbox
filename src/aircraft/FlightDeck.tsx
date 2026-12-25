@@ -1,10 +1,11 @@
+import type { Tilt } from "../controls/tilt";
 import { FlightStick, FlightPedals } from "../controls/FlightPad";
 import type { FlightOptions } from "../controls/flight";
 import { Instruments, Tachometer } from "./Instruments";
 import type { Flight } from "./flight";
 
 type Edit = (values: Partial<Flight>) => void;
-type Props = { data: Flight; edit: Edit; options: FlightOptions };
+type Props = { moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
 
 function Slider({ name, value, set, trim, keys }: {
   name: string; value: number; set: (n: number) => void; trim?: boolean; keys?: string;
@@ -20,7 +21,7 @@ function Slider({ name, value, set, trim, keys }: {
   );
 }
 
-export default function FlightDeck({ data, edit, options }: Props) {
+export default function FlightDeck({ data, edit, options, tilt, moveYoke }: Props) {
   const { ignition, brake } = data;
   return (
     <section className="flight-deck sim-console" data-swap={options.swap} aria-label="Aircraft controls">
@@ -60,8 +61,8 @@ export default function FlightDeck({ data, edit, options }: Props) {
         <FlightPedals yaw={data.yawInput} brake={data.brakeInput}
           setYaw={yawInput=>edit({yawInput})} setBrake={brakeInput=>edit({brakeInput})}/>
       </div>
-      <FlightStick options={options} roll={data.aileron} pitch={data.elevator}
-        change={(stickX,stickY)=>edit({stickX,stickY})}/>
+      <FlightStick tilt={tilt} options={options} roll={data.aileron} pitch={data.elevator}
+        change={moveYoke}/>
     </section>
   );
 }
