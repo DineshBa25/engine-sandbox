@@ -60,6 +60,7 @@ export function session(redraw:()=>void,controller:PilotController){
     sim.state.auto=false;
   }
   function power(lever:number){
+    if(sim.paused)return;
     manual();
     sim.state.reverse=false;
     sim.state.throttle=clamp(lever);
@@ -70,6 +71,7 @@ export function session(redraw:()=>void,controller:PilotController){
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{
+      if(sim.paused)return;
       manual();
       switch(code){
         case "KeyF":s.flaps=detents[clamp(detents.indexOf(s.flaps)+(back ? -1:1),0,detents.length-1)];break;
@@ -101,7 +103,7 @@ export function session(redraw:()=>void,controller:PilotController){
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
       if(e.code==="Space" && sim.state.start==="hangar")return;
       e.preventDefault();
-      if(e.repeat)return;
+      if(e.repeat || (sim.paused && e.code!=="Space"))return;
       if(keys.includes(e.code))held.add(e.code);
       else toggle(e.code,e.shiftKey);
     },options);
@@ -149,7 +151,7 @@ export function session(redraw:()=>void,controller:PilotController){
       if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)output.current?.quiet();
       active=play;
-      if(now-hud>86){redraw();hud=now;}
+      if(!sim.paused && now-hud>86){redraw();hud=now;}
     }
     raf=requestAnimationFrame(step);
     return ()=>{

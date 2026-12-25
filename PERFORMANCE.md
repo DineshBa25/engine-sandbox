@@ -439,3 +439,9 @@ Built JS was 2,871,014 B (+678), CSS 149,953 B (unchanged) and individual gzip l
 On the old jet build, Arrow Up left the focused thrust at 31%. With the volume slider focused during a guided departure, it left volume at 68% and disconnected auto flight. The new build stepped thrust to 32% and volume to 69% with guidance still engaged. The Skyhawk retained 1% power and mixture steps and 0.25° trim steps. The browser also verified normal manual takeover after leaving the volume slider.
 
 Built JS was 2,870,903 B (−111), CSS 149,953 B (unchanged) and individual gzip level 6 totals 1,096,745 B (−1).
+
+## Keep the jet’s flight settings steady while paused · 2026-12-25
+
+On the previous runway build, tapping Park and the thrust slider while paused released the brake and raised power to 74%. F moved the flaps from 5° to 10°. On a paused final, B disconnected guidance. Repeating these steps left the brake engaged, power at zero, flaps at 5° and automatic guidance engaged. An additional keyboard test confirmed Space pauses flight immediately after Take controls.
+
+Built JS was 2,871,194 B (+291), CSS 150,136 B (+183) and individual gzip level 6 totals 1,096,907 B (+162).

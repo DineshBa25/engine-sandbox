@@ -109,12 +109,14 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:
       {measures.map(([name,value,unit])=><div key={name}><small>{name}</small>
         <b>{value}<em>{unit}</em></b></div>)}
     </div>
-    <div className="tools">
+    {/* Separate the two control sets so that Park cannot inherit focus
+        from Take controls and consume the next Space press. */}
+    <fieldset key={s.auto ? "guided":"manual"} className="tools" disabled={sim.paused && !s.failed} aria-label="Flight controls">
       <div className="status">
         {prompt?.start ? <button className="primary" disabled={sim.paused}
           onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</button> : <>
           <small>{s.auto ? "Auto flight":"Manual"}</small>
-          <strong className={s.failed || s.warning || s.overspeed ? "alarm":""}>{info}</strong>
+          <strong className={s.failed || s.warning || s.overspeed ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
         </>}
       </div>
       {s.failed ? <button onClick={()=>sim.start(s.start,sim.view)}>Try again</button>:s.auto ?
@@ -133,7 +135,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:
           <button aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</button>
           <button disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</button>
         </>}
-    </div>
+    </fieldset>
   </section>;
 }
 

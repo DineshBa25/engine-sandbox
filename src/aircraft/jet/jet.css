@@ -68,6 +68,10 @@ input{accent-color:var(--sim-hot);width:85px;margin:0;cursor:pointer}
 .failure { top:20px;left:20px;background:var(--dark);padding:10px; }
 footer { max-height:43dvh;overflow:auto;scrollbar-width:thin; }
 .tools,.stages { justify-content:center;flex-wrap:wrap; }
+fieldset.tools { border:0; margin:0; min-width:0; }
+.tools:disabled .sim-slider { opacity:.55; }
+.tools:disabled input { cursor:default; }
+.sim-actions .resume-flight { background:#42291f; color:#ffc192; }
 .tools { padding:11px 18px; gap:8px; }
 .tools button,.step { font-size:12px; }
 .jet-deck, .jet-engine, .jet-engine button { display:flex; align-items:center; }

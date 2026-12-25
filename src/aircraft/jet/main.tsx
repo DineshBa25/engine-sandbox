@@ -93,13 +93,14 @@ function App(){
         </>:<>
           <FlightSetup controls={controls} manual={manual}>
             {!s.auto && <div className="engine-toggles">
-              {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled}
+              {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled} disabled={sim.paused}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </button>)}
             </div>}
           </FlightSetup>
-          <button onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>
+          <button aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}
+            onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</button>
           <button className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</button>
         </>}
       </SceneHeading>
@@ -118,7 +119,7 @@ function App(){
     </div>
     <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted}
-        fineLevers={controls.options.fineLevers && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
+        fineLevers={controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim}/>}
     </footer>
     {guide && <Guide sim={sim} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;

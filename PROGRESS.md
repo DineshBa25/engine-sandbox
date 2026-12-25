@@ -368,6 +368,12 @@ The jet and Skyhawk now share a keyboard focus check. Arrow keys adjust the focu
 
 The production build, 440 tests, keyboard checks and 16 rendered views passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Keep the jet’s flight settings steady while paused
+
+Pausing the jet now protects flight settings, engine switches and guidance while leaving camera controls available. Fixed keyboard focus after Take controls so Space can pause flight without toggling Park.
+
+The production build, 440 tests and eight views of a paused final passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Protect the paused jet’s control settings and auto flight from stray touches and key presses. Preserve camera movement and deliberate route changes. Publication of the development branch still requires GitHub write access.
+Give the jet’s yoke and rudder pedals a saved distance from the screen edges. Keep the seat and camera buttons clear with either yoke position. Publication of the development branch still requires GitHub write access.

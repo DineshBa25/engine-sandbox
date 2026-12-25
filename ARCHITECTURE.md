@@ -303,3 +303,9 @@ Switching the engine off clears startup stages, scheduled starter sources and bo
 `flightShortcut` guards the jet and Skyhawk keyboard handlers. Native sliders own their arrow keys, focused buttons retain Space activation and text fields, selectors, system shortcuts and consumed events stay outside flight handling. Key releases still clear the held set regardless of focus. The jet ignores the flight pause shortcut in the hangar.
 
 `python scripts/check-flight-keys.py --port 4173` checks both aircraft and holds Arrow Up over Volume during a guided departure. It then verifies a deliberate override with focus off the slider, runway thrust and pause. Add `--capture .cache/key-views` to render the two hangars at eight sizes each.
+
+## Keep the jet’s flight settings steady while paused
+
+The jet session ignores aircraft commands while paused, including direct thrust changes, the parking brake and engine switches. Resume and scenario changes rearm input. The disabled flight control fieldset still exposes the instrument readings. Switching from automatic to manual guidance replaces the fieldset so the Take controls button cannot pass keyboard focus to Park. The camera, navigation, route buttons and settings stay available.
+
+`python scripts/check-jet-pause.py --port 4173 --capture .cache/jet-pause-views` tests both touch and keyboard on the runway and on final. It checks guidance, takeover, a held key, flap detents, disabled switches, camera changes, rotation and restarting on the runway.
