@@ -145,3 +145,11 @@ The four HTML entries allow the browser to use the full display. `SimulatorNav.c
 Fixed controls, the engineering drawer, top-layer dialogs and Show controls use viewport coordinates. These elements account for the safe area themselves. Hide UI lets the camera fill the screen and takes priority over compact display rules. Loading and failure messages remain available.
 
 Run `python scripts/check-insets.py --headers` for the navigation sweep and `python scripts/check-insets.py --capture .cache/inset-layout` for live, dialog and hidden views. Chromium supplies synthetic insets through its emulation protocol. Include both orientations on the same page so a change of inset can expose stale styles.
+
+## Vehicle finish across simulator pages
+
+`selectedVehicle` resolves a model and a validated six-digit finish when opening Drive or the studio. A link with an explicit vehicle defaults to its factory finish, so a stock fleet selection clears a previous custom color. Without an explicit vehicle or paint the saved pair is used. A stored finish is only applied to its matching model.
+
+The app passes the resolved finish to the vehicle mesh, road snapshot and garage checkout. Late scenery initialization uses the finish belonging to the mounted car, even if another tab has changed the stored selection. The aircraft companion reads the same validated selection when a live road snapshot is unavailable.
+
+Use `python scripts/check-paint.py --capture .cache/paint-layout` to select Cobalt in the fleet browser, visit the Skyhawk, return to the car and compare the studio with a stock link. This verifies both browser storage and diffuse colors supplied to WebGL.

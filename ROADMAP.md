@@ -16,7 +16,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Pause the Skyhawk while its map covers the flight view. Clear held commands and verify returning to the flight or choosing a new destination.
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
-- Preserve the selected vehicle paint when switching to flight and back.
+- [x] Preserve the selected vehicle paint when switching to flight and back.
 - Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.
 
 ## P1 · Touch controls

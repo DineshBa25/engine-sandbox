@@ -17,7 +17,7 @@ import { galleryPickup } from "../../city/parking/keys";
 import type { StreetSession } from "../../city/walk";
 import { integraLayout, vehicleLayout, unitsPerMetre } from "./layout";
 import { positionLabels, type ComponentAnnotation } from "./annotations";
-import { isTestDrive, selectedPaint, type VehicleModel } from "./vehicles";
+import { isTestDrive, type VehicleModel } from "./vehicles";
 import { paintwork } from "../../city/fleet/controls";
 import { driveHeight, frameDrive, frameVehicle, studio, type Viewpoint } from "./studio";
 import { createDriveControls } from "./createDriveControls";
@@ -41,6 +41,7 @@ export type PowertrainSceneOptions = {
   choose: (model:VehicleModel,paint?:string) => void;
   street:StreetSession;
   model: VehicleModel;
+  paint: string;
   travelRef: MutableRefObject<((p: Point & { heading: number }) => void) | null>;
   frameRef: MutableRefObject<((view: Viewpoint) => void) | null>;
   mountRef: RefObject<HTMLDivElement>;
@@ -60,6 +61,7 @@ export function usePowertrainScene({
   choose,
   street,
   model,
+  paint,
   frameRef,
   travelRef,
   mountRef,
@@ -89,7 +91,7 @@ export function usePowertrainScene({
     renderer.shadowMap.type = THREE.PCFShadowMap;
     mount.appendChild(renderer.domElement);
 
-    const test = isTestDrive(model) ? createTestCar(model) : undefined;
+    const test = isTestDrive(model) ? createTestCar(model,paint) : undefined;
     const layout = test?.layout ?? (integra ? integraLayout : vehicleLayout);
     const motion = roadMotion(layout.rearAxleX-layout.frontAxleX, layout.wheelCenterZ,
       test?.preset.frontDrive ?? integra, test?.preset.lock);
@@ -128,7 +130,7 @@ export function usePowertrainScene({
       isEnabled: () => sceneModeRef.current === "drive" && !street.pose,
     });
 
-    const driveEnvironment = createDriveEnvironment(scene, model,camera,renderer.domElement,street);
+    const driveEnvironment = createDriveEnvironment(scene, model,camera,renderer.domElement,street,paint);
 
     const vehicleRig = new THREE.Group();
     vehicleRig.name = model + "-rig";
@@ -173,11 +175,11 @@ export function usePowertrainScene({
     level();
     const wipers=automaticWipers(body);
     const detail=autoDetail(body);
-    const road=captureRoad(model,selectedPaint(),car.wheels,motion,street);
+    const road=captureRoad(model,paint,car.wheels,motion,street);
     const capture=()=>road(telemetryRef.current,wipers?.phase);
     const cup=takeaway(body,model,street);
     const movePanels=test ? undefined:inspection(body);
-    if(!test) paintwork(body,selectedPaint());
+    if(!test) paintwork(body,paint);
     assembly.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       object.castShadow = true;
@@ -544,6 +546,6 @@ export function usePowertrainScene({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [model,street,tuning]);
+  }, [model,paint,street,tuning]);
 
 }

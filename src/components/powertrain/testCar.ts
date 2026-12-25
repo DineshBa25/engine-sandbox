@@ -9,10 +9,9 @@ import { driverCamera } from "./driverCamera";
 import type { RoadMotion } from "./roadMotion";
 import { optics, type Indicators } from "./roadLights";
 import { testDrives } from "./testDrives";
-import { selectedPaint } from "./vehicles";
 import { fleetPowertrain } from "./fleetPowertrain";
 
-export function createTestCar(kind:Model,paint=selectedPaint()) {
+export function createTestCar(kind:Model,paint:string) {
   const preset=testDrives[kind];
   const root=fleetModels[kind].make();
   paintwork(root,paint);

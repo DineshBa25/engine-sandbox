@@ -7,7 +7,7 @@ import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
 import { unitsPerMetre as scale, vehicleLayout } from "./layout";
-import { isTestDrive, selectedPaint, type VehicleModel } from "./vehicles";
+import { isTestDrive, type VehicleModel } from "./vehicles";
 import { bodies, roadBodies } from "../../city/fleet/specs";
 import { walkingCamera, type StreetSession } from "../../city/walk";
 import { roadVelocity, type RoadFrame } from "../../city/roadFrame";
@@ -17,7 +17,7 @@ import { busSpeaker } from "../../city/bus/ride";
 import { ferrySpeaker } from "../../city/ferry/ride";
 import type { DrivetrainTelemetry } from "../../engine";
 
-export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, camera:T.PerspectiveCamera, canvas:HTMLCanvasElement, session:StreetSession) {
+export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, camera:T.PerspectiveCamera, canvas:HTMLCanvasElement, session:StreetSession, paint:string) {
   scene.add(camera);
   const walk=walkingCamera(session,camera,canvas,model);
   const size=isTestDrive(model) ? bodies[model]:undefined;
@@ -40,7 +40,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
 
   const entry=createCityEntry(canvas,()=>{
     city = createCity("truck",parkedPlane());
-    city.garages.checkOut(model,selectedPaint());
+    city.garages.checkOut(model,paint);
     city.world.scale.setScalar(scale);
     city.world.position.y = ground;
     scene.add(city.world);

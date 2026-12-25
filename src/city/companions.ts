@@ -7,7 +7,7 @@ import { createIntegra } from "../components/powertrain/integra";
 import { installBay } from "../components/powertrain/integra/bay";
 import { inspection } from "../components/powertrain/integra/inspection";
 import { optics, updateLights } from "../components/powertrain/roadLights";
-import { isTestDrive, selectedModel, type VehicleModel } from "../components/powertrain/vehicles";
+import { isTestDrive, selectedVehicle, type VehicleModel } from "../components/powertrain/vehicles";
 import { fleetModels } from "./fleet/catalog";
 import { paintwork } from "./fleet/controls";
 import { seatedDriver } from "./fleet/driver";
@@ -116,10 +116,8 @@ export function roadCompanion() {
     paintwork(car.root,paint);
   }
   function saved() {
-    let hex="";
-    try { hex=localStorage.getItem("sim.paint") ?? ""; }
-    catch { /* Stock finish without storage. */ }
-    show(selectedModel(),hex);
+    const {model,paint}=selectedVehicle();
+    show(model,paint);
   }
   function update(s:RoadFrame|undefined,dt:number,front?:WeatherFront) {
     if(s) show(s.kind,s.paint);

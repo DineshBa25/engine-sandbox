@@ -15,8 +15,8 @@ function isVehicle(key:string|null):key is VehicleModel {
   return !!key && Object.prototype.hasOwnProperty.call(vehicles,key);
 }
 
-export function selectedModel(): VehicleModel {
-  const requested = new URLSearchParams(location.search).get("vehicle");
+export function selectedModel(params=new URLSearchParams(location.search)): VehicleModel {
+  const requested = params.get("vehicle");
   if (isVehicle(requested)) return requested;
   try {
     const saved=localStorage.getItem("sim.model");
@@ -24,9 +24,18 @@ export function selectedModel(): VehicleModel {
   } catch { return "sierra"; }
 }
 
-export function selectedPaint() {
-  const hex=new URLSearchParams(location.search).get("paint");
-  return hex && /^[0-9a-f]{6}$/i.test(hex) ? hex.toLowerCase() : "";
+/** Bare simulator links return to the previous car. An explicit vehicle
+ * link selects its factory paint unless the link specifies a finish. */
+export function selectedVehicle() {
+  const params=new URLSearchParams(location.search);
+  const model=selectedModel(params);
+  let hex=params.get("paint");
+  if(hex===null && !isVehicle(params.get("vehicle"))) {
+    try {
+      if(localStorage.getItem("sim.model")===model)hex=localStorage.getItem("sim.paint");
+    } catch { /* The factory finish also works without storage. */ }
+  }
+  return {model,paint:hex && /^[0-9a-f]{6}$/i.test(hex) ? hex.toLowerCase() : ""};
 }
 
 // A-Spec CVT: published limits, SI torque and final drive. Target rpm and

@@ -273,3 +273,9 @@ The production scripts total 2,861,806 B (+1,068), CSS stayed at 142,413 B and a
 Before the fix, 200 control or dialog bounds crossed simulated insets across 72 layout states. This counts repeat appearances of the same control. The three simulators accounted for 60, 42 and 98 instances respectively. At 844 × 390 the jet's yoke, brake and rudder extended 38 px into side insets and the restore button extended 33 px into the right inset. At 390 × 844 the driving dialog started 13 px above the usable area.
 
 The first correction removed the inset violations but crowded the navigation. At 812 × 375 the Jet tab overlapped Mute or Guide by 21 px. Selecting the header layout by container width cleared the overlap. The header sweep covers 80 combinations of route and viewport. CSS handles the change without a new per-frame layout read. The build contains 2,861,848 B of JS (+42), 142,770 B of CSS (+357) and 1,090,940 B of individually compressed JS and CSS (+136 at gzip level 6).
+
+## Returning to a painted car · 2026-12-25
+
+The previous return link saved an empty finish on the Miata immediately after a flight page visit. Chromium now retained the Cobalt finish 1f467f in both Drive and the studio. The WebGL test detected the selected linear color in the returned city and studio and the factory color c32132 on a fresh stock link. Ten captures cover the two appearances. The finish is resolved at selection rather than on each render or delayed city checkout.
+
+JS totaled 2,861,974 B (+126). CSS stayed at 142,770 B. Individually compressed JS and CSS reached 1,090,990 B (+50 at gzip level 6).

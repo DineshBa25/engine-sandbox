@@ -7,14 +7,14 @@ import EngineStartButton from "./components/EngineStartButton";
 import PowertrainExplorer from "./components/PowertrainExplorer";
 import { Icon, Tool } from "./components/SimulatorUI";
 import SimulatorNav from "./components/SimulatorNav";
-import { isTestDrive, selectedModel, selectedPaint, type VehicleModel } from "./components/powertrain/vehicles";
+import { isTestDrive, selectedVehicle, type VehicleModel } from "./components/powertrain/vehicles";
 import { engineLabel, testDrives } from "./components/powertrain/testDrives";
 import { sticks } from "./components/powertrain/manual";
 
 type DrawerPanel = "controls" | "telemetry" | "about" | "advanced";
 
 export default function App() {
-  const [{model,paint}, setCar] = useState(()=>({model:selectedModel(),paint:selectedPaint()}));
+  const [{model,paint}, setCar] = useState(selectedVehicle);
   const [driving, setDriving] = useState(cityEntry);
   useEffect(() => {
     try {
@@ -34,11 +34,12 @@ export default function App() {
   };
   // Remount the engine controls and scene together, never carry rpm or
   // transmission settings from one drivetrain into the other.
-  return <Simulator key={model+paint} model={model} choose={choose} driving={driving} setDriving={setDriving} />;
+  return <Simulator key={model+paint} model={model} paint={paint} choose={choose} driving={driving} setDriving={setDriving} />;
 }
 
-function Simulator({model, choose, driving, setDriving}: {
+function Simulator({model, paint, choose, driving, setDriving}: {
   model: VehicleModel;
+  paint: string;
   choose: (model: VehicleModel, paint?:string) => void;
   driving: boolean;
   setDriving: (on: boolean) => void;
@@ -99,7 +100,7 @@ function Simulator({model, choose, driving, setDriving}: {
         </button>
       </SimulatorNav>
       <main className="workspace">
-        <PowertrainExplorer controlsHidden={clean || drawersOpen} resetView={resetView} model={model} driving={driving} setDriving={setDriving} choose={choose} />
+        <PowertrainExplorer controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint} driving={driving} setDriving={setDriving} choose={choose} />
         <aside
           id="simulator-drawers"
           className={`dashboard-drawers ${drawersOpen ? "is-open" : "is-collapsed"}`}

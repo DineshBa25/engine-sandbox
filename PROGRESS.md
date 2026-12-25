@@ -212,6 +212,12 @@ The production build and 404 tests passed. The same 72 states that exposed 200 i
 
 Playback included reversing, brake holds, two map routes, camera changes, a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 175 ft/min, followed by manual shutdown. No HTTP errors were recorded.
 
+## Return to a painted car
+
+Switching to the Skyhawk and back used to restore the vehicle but erase its custom paint. The previous selection now stays together. Explicit vehicle links can still select factory paint or a new color. The same resolved finish follows the car into garage checkout and its live road snapshot.
+
+The production build and 407 tests passed. Three new tests cover saved selections, explicit links, malformed data and blocked storage. In Chromium the fleet browser’s Cobalt Miata remained blue in the street and studio after a visit to the Skyhawk. A new stock link rendered the red factory finish. The ten software WebGL captures include both finishes and the eight baseline and short-screen sizes. Separate playback checked reversing, braking, map routes, cameras, simulator switching, a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 175 ft/min with manual shutdown. No HTTP errors were recorded.
+
 ## Next
 
-Keep the chosen paint on return from flight, then check short-screen drivetrain readings and accidental simulator resets. The development branch still needs GitHub write access to publish.
+Fit whole drivetrain readings into short screens and keep the studio shifter clear of the car. Guard active simulator sessions against unintended resets. Publication of the development branch still requires GitHub write access.
