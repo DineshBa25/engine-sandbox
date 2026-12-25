@@ -34,6 +34,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.
+- [x] Pinch to zoom without turning the driver’s head, drag to look around and double-tap to reset. Check all three seat cameras and simultaneous steering.
 - [x] Keep the wheels straight when a pilot holds neutral rudder with the yoke banked. Let pilots center the rudder at first touch independently of the yoke in both aircraft.
 - [x] Add optional steering and yoke centering at first touch. Check both ends of the available travel, simultaneous pedals and interruption.
 - [x] Make steering response, wheel return, throttle and brake tuning accessible from the driving controls. Save adjustments separately for each vehicle and synchronize the engineering panel.

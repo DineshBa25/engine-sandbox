@@ -267,3 +267,9 @@ Use `npm run bench:geometry` to compare resident buffers and topology. Its raw b
 The jet flight strip reserves a column for each reading in the same order as the instrument markup. Widths measured in monospace characters allow for signed vertical speed and two three-digit N1 readings. Short phones use two compact lines in the existing space.
 
 `python scripts/check-jet-instruments.py --port 4173` checks live and long readings, overlap, overflow and changes in column position. Adding `--capture .cache/gauge-views` flies over Port Alder and records eight layouts. The script restores the live text after measuring the longer values.
+
+## Pinch to zoom from the driver and pilot seats
+
+`lookGestures` manages camera contacts on the canvas for Driver and both pilot views. One pointer pans. Two change the field angle from the original separation, even after reaching a stop. Other surfaces retain their own inputs. A local double tap or double click resets the seat. Rotation, lost focus, context loss and seat changes discard contacts.
+
+The driver stores a factor of the model’s normal field angle so a resize keeps the same relative zoom. The pilot keeps its cockpit presets and 28° to 103° limits. `python scripts/check-seat-cameras.py --port 4173 --capture .cache/seat-views` inspects the rendered perspective and direction, tests steering during a pinch, and checks drag, double tap, scroll and re-entry.

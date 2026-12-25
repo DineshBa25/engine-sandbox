@@ -403,3 +403,9 @@ Built JS measured 2,867,510 B (+1,484), CSS 149,024 B (+438) and individual gzip
 Before the change, 28 of 69 emulated layouts hid readings or exceeded the visible width. The 320 px strip hid bank and fuel. At 400 × 320 the shortest strip overflowed by 7 px at rest and 122 px with long readings. A column moved up to 115 px. The new grid had no such failures and zero measured horizontal movement. Heights stayed at 43 px on 320 × 480 and 25 px on 400 × 320.
 
 Built JS remained 2,867,510 B. CSS was 149,058 B (+34) and individual gzip level 6 totals were 1,095,251 B (+22).
+
+## Pinch to zoom from the driver and pilot seats · 2026-12-25
+
+On the previous build, spreading two fingers from 50 to 90 CSS pixels left the driver’s vertical field at 84° and changed the view direction by about 4.5°. The shared gesture changed it to 46.67° in portrait and from 72° to 40° in landscape. Both aircraft changed from 72° to 40°. The direction vector changed by less than 0.001 in all 12 browser checks. The driver now refreshes the projection when field or clipping changes.
+
+Built JS was 2,868,178 B (+668), CSS 149,058 B (unchanged) and individual gzip level 6 totals 1,095,504 B (+253).

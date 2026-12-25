@@ -1,3 +1,4 @@
+import { lookGestures } from "../../controls/lookGestures";
 import * as T from "three";
 import { roads, river, harbor, bridges, district } from "../../city/plan";
 import { metric, type Guidance } from "../../city/navigation";
@@ -226,25 +227,16 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
   } else remember(car.m.glass);
   if("kind" in car || sierra) cluster.lcd.visible=nav.lcd.visible=false;
   let active=false, yaw=0, pitch=0, lastUpdate=-Infinity;
-  let drag:{x:number;y:number;id:number}|undefined;
-  function grab(e:PointerEvent) {
-    if (!active) return;
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId};
-    canvas.setPointerCapture(e.pointerId);
-  }
-  function look(e:PointerEvent) {
-    if (!active || !drag || e.pointerId!==drag.id) return;
-    yaw=T.MathUtils.clamp(yaw-(e.clientX-drag.x)*.004,-1.51,1.51);
-    pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-.73,integra ? 1.735:.49);
-    drag.x=e.clientX;
-    drag.y=e.clientY;
-  }
-  function center() { yaw=pitch=0; }
-  function release() { drag=undefined; }
-  canvas.addEventListener("pointerdown",grab);
-  canvas.addEventListener("pointermove",look);
-  canvas.addEventListener("lostpointercapture",release);
-  canvas.addEventListener("dblclick",center);
+  let field = 1;
+  function center() { yaw=pitch=0; field=1; }
+  const gestures = lookGestures(canvas,{
+    active:()=>active, field:()=>field, reset:center,
+    zoom:value=>{ field=T.MathUtils.clamp(value,.4,1); },
+    pan(dx,dy) {
+      yaw=T.MathUtils.clamp(yaw-dx*.004*field,-1.51,1.51);
+      pitch=T.MathUtils.clamp(pitch-dy*.004*field,-.73,integra ? 1.735:.49);
+    },
+  });
 
   function setActive(on:boolean) {
     if(active===on) return;
@@ -260,7 +252,7 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
       m.opacity=on ? .095:opacity;
       m.envMapIntensity=on ? .02:reflection;
     });
-    release();
+    gestures.clear();
     center();
   }
 
@@ -268,9 +260,12 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
   function update(rig:T.Group,state:DrivetrainTelemetry,time:number,renderer:T.WebGLRenderer,scene:T.Scene,
     signals:Indicators,near?:Surroundings,curvature=0,guide?:Guidance,station?:SetTime) {
     if(!active) return;
-    camera.near=.056;
-    camera.fov=camera.aspect<1 ? 84:"kind" in car ? 78:sierra ? 76:72;
-    camera.updateProjectionMatrix();
+    const fov=field*(camera.aspect<1 ? 84:"kind" in car ? 78:sierra ? 76:72);
+    if (camera.near!==.056 || camera.fov!==fov) {
+      camera.near=.056;
+      camera.fov=fov;
+      camera.updateProjectionMatrix();
+    }
     camera.position.copy(eye);
     car.root.localToWorld(camera.position);
     camera.rotation.set(pitch-("kind" in car ? .235:.19),Math.PI/2+yaw,0,"YXZ");
@@ -306,10 +301,7 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
   function dispose() {
     setActive(false);
     rear.dispose();
-    canvas.removeEventListener("pointerdown",grab);
-    canvas.removeEventListener("pointermove",look);
-    canvas.removeEventListener("lostpointercapture",release);
-    canvas.removeEventListener("dblclick",center);
+    gestures.dispose();
   }
   return {setActive,update,dispose};
 }

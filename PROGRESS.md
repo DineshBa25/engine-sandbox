@@ -332,6 +332,12 @@ Bank and fuel are visible on 320 px screens. Jet flight readings keep their posi
 
 The production build, 430 tests, 69 layout checks and eight rendered views passed. Driving, braking, reverse, settings, routes, cameras, a Skyhawk climb to 38 ft at 75 kt, switching aircraft, a guided jet touchdown at 174 ft/min and shutdown completed without HTTP errors.
 
+## Pinch to zoom from the driver and pilot seats
+
+The driver can pinch while steering and use a single drag to look around. Double-tapping the scene restores the forward view and normal zoom in the car, Skyhawk and jet.
+
+The build, 433 tests, 12 rendered cockpit views and chase camera checks passed. Browser playback exercised reverse, braking, routes, settings, a Skyhawk climb to 37 ft at 75 kt, switching aircraft, a guided jet touchdown at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Make the Driver view support pinch zoom without changing the heading. Check the gesture with steering held and use the same reset gesture in both cockpits. Publication of the development branch still requires GitHub write access.
+Keep the parked Skyhawk’s wing, tail and wheels visible between the scene tools and camera buttons in short portrait and landscape layouts. Publication of the development branch still requires GitHub write access.

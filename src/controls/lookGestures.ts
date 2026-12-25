@@ -1,0 +1,89 @@
+type Point = { x:number; y:number };
+type Tap = Point & { time:number };
+type Look = {
+  active:()=>boolean;
+  pan:(dx:number,dy:number)=>void;
+  field:()=>number;
+  zoom:(field:number)=>void;
+  reset:()=>void;
+};
+
+function distance(a:Point,b:Point) {
+  return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+/** Seat cameras zoom about the line of sight. Fingers on other surfaces
+ * remain free to steer, move the yoke or work a pedal during a pinch. */
+export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
+  const pointers = new Map<number,Point>();
+  let spread = 0, field = 0;
+  let tap:Tap | undefined, previous:Tap | undefined;
+
+  function clear() {
+    pointers.clear();
+    tap = previous = undefined;
+  }
+  function down(e:PointerEvent) {
+    if (!look.active() || e.button !== 0 || pointers.size >= 2) return;
+    canvas.setPointerCapture(e.pointerId);
+    const p = {x:e.clientX,y:e.clientY};
+    pointers.set(e.pointerId,p);
+    if (pointers.size === 2) {
+      tap = previous = undefined;
+      const [a,b] = pointers.values();
+      spread = distance(a,b);
+      field = look.field();
+    } else if (e.pointerType === "touch") {
+      tap = {...p,time:e.timeStamp};
+    }
+  }
+  function move(e:PointerEvent) {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX-p.x, dy = e.clientY-p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (pointers.size === 2) {
+      // Keep the initial separation as the reference even at a zoom limit.
+      const [a,b] = pointers.values();
+      const current = distance(a,b);
+      if (spread > 5) look.zoom(field * spread / Math.max(5,current));
+      else spread = current;
+      return;
+    }
+    if (tap && distance(tap,p)>10) tap = previous = undefined;
+    look.pan(dx,dy);
+  }
+  function end(e:PointerEvent) {
+    if (!pointers.delete(e.pointerId)) return;
+    if (e.type === "pointerup" && tap && e.timeStamp-tap.time<300) {
+      if (previous && tap.time-previous.time<350 && distance(tap,previous)<24) {
+        look.reset();
+        previous = undefined;
+      } else previous = tap;
+    } else previous = undefined;
+    tap = undefined;
+  }
+  function wheel(e:WheelEvent) {
+    if (!look.active()) return;
+    e.preventDefault();
+    const amount = e.deltaY * (e.deltaMode ? .03 : .001);
+    look.zoom(look.field() * Math.exp(Math.max(-.22,Math.min(.22,amount))));
+  }
+
+  const events = new AbortController();
+  const options = {signal:events.signal};
+  canvas.addEventListener("pointerdown",down,options);
+  canvas.addEventListener("pointermove",move,options);
+  canvas.addEventListener("pointerup",end,options);
+  canvas.addEventListener("pointercancel",end,options);
+  canvas.addEventListener("lostpointercapture",end,options);
+  canvas.addEventListener("wheel",wheel,{...options,passive:false});
+  canvas.addEventListener("dblclick",()=>{ if (look.active()) look.reset(); },options);
+  canvas.addEventListener("webglcontextlost",clear,options);
+  window.addEventListener("blur",clear,options);
+  window.addEventListener("pagehide",clear,options);
+  window.addEventListener("resize",clear,options);
+  document.addEventListener("visibilitychange",()=>{ if (document.hidden) clear(); },options);
+  return {clear, dispose:()=>events.abort()};
+}

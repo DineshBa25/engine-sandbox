@@ -15,15 +15,19 @@ PROBE = """
 const gl=WebGL2RenderingContext.prototype;
 const locate=gl.getUniformLocation, upload=gl.uniformMatrix4fv, use=gl.useProgram;
 const projections=new WeakMap(), matrices=new WeakMap(), active=new WeakMap();
+const views=new WeakMap(), bearings=new WeakMap();
 gl.getUniformLocation=function(program,name) {
   const id=locate.call(this,program,name);
   if(id && name==='projectionMatrix')projections.set(id,program);
+  if(id && name==='viewMatrix')views.set(id,program);
   return id;
 };
 gl.uniformMatrix4fv=function(id,transpose,m) {
   const program=projections.get(id);
-  if(program && m[11]===-1 && this.canvas.closest('.converter-stage'))
+  if(program && m[11]===-1 && this.canvas.closest('.sim-stage'))
     matrices.set(program,[m[5],m[9]]);
+  const view=views.get(id);
+  if(view)bearings.set(view,[m[2],m[6],m[10]]);
   return upload.apply(this,arguments);
 };
 // Three reuses the previous program's matrix when a camera returns to its
@@ -35,8 +39,9 @@ gl.useProgram=function(program) {
 for (const name of ["drawElements","drawArrays","drawElementsInstanced","drawArraysInstanced"]) {
   const draw=gl[name];
   gl[name]=function() {
-    const matrix=matrices.get(active.get(this));
+    const program=active.get(this), matrix=matrices.get(program);
     if(matrix)window.projection=matrix;
+    if(matrix && bearings.has(program))window.bearing=bearings.get(program);
     return draw.apply(this,arguments);
   };
 }

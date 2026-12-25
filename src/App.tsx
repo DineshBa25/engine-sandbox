@@ -753,7 +753,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
           <Icon name="down" />
         </summary>
         <div className="summary-body">
-          {preset ? "Select Driver or press C in Drive for the view from the seat. Drag to look around and double-click to face forward."
+          {preset ? "Select Driver or press C in Drive for the view from the seat. Drag to look around. Pinch or scroll to zoom. Double-tap or double-click to face forward and reset zoom."
             : "Control throttle and brake, start/stop the engine, and watch the 4-stroke cycle in real time. Choose Engine for a close-up of the working parts."}
           {" In Drive, press Z or V to signal left or right, X for hazards, H to honk and R to reset. Stop before switching direction."}
           {" Use WASD or the arrow keys. Hold Shift for fine control. In automatic select reverse, neutral or drive with 1, 2 or 3."}
