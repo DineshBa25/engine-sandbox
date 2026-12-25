@@ -61,6 +61,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fly the Skyhawk short final, flare, brake, park and shut down from the compact flight controls. Remove the rotation prompt on rollout in both aircraft.
 - [x] Keep spoilers, reverse, wheel brakes and parking within reach on the jet landing roll. Preserve the Nose camera on manual takeover.
 - [x] Keep both aircraft clear of the large touch controls in Chase. Check the wingtips and tail through ordinary bank angles and after rotating the phone.
+- [x] Retain the compact flight view, yoke and quick adjustments when hiding the menu and camera tools.
 - Check compact controls and thumb reach on real phones.
 - [x] Test the primary controls, settings and Show controls with simulated cutouts, home indicators and orientation changes.
 - [x] Keep the Skyhawk fuel quantity and rate in view. Show both jet engines’ fan speed, core speed, temperature, fuel flow and thrust on short phones.

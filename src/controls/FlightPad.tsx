@@ -46,7 +46,7 @@ export function useFlightControls() {
   }
   const shell=layout==="normal" ? "sim-shell" : "sim-shell "+layout;
   return {options, change, editing:editing || choosing, setEditing, tilt, controller, navigation, shell, expanded, expand,
-    hud:!expanded && layout==="normal",
+    hud:!expanded && layout!=="clean", showTools:()=>setLayout("normal"),
     clean:layout==="clean", focus:layout==="flight-focus"};
 }
 

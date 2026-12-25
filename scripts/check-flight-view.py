@@ -111,6 +111,15 @@ def check(browser, args, jet):
         advance()
         assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
 
+    def hide_tools():
+        page.locator(".flight-stick").evaluate("e=>window.yokeBeforeHide=e")
+        tap("Flight menu")
+        tap("Hide UI")
+        assert page.get_by_role("button",name="Show tools").is_visible()
+        assert not page.get_by_role("button",name="Camera views").is_visible()
+        assert not page.locator(".sim-console").is_visible()
+        assert page.locator(".flight-stick").evaluate("e=>e===window.yokeBeforeHide")
+
     if args.city:
         page.locator(".flight-hud").wait_for()
         tap("Camera views")
@@ -130,15 +139,20 @@ def check(browser, args, jet):
         page.evaluate("stepFrame()")
     sizes = SIZES if args.capture else [*deck["VIEWS"], *insets["VIEWS"]]
     for large in ([True] if args.capture else [False, True]):
-        if large:
+        if large or args.focus:
             if not args.baseline:
                 tap("Flight menu")
             tap("Flight control settings")
-            for key in ["Larger flight controls", "Swap yoke side"]:
-                page.get_by_role("checkbox", name=key, exact=True).check()
-            if jet:
-                page.get_by_role("slider", name="Distance from edges").press("End")
+            if large:
+                for key in ["Larger flight controls", "Swap yoke side"]:
+                    page.get_by_role("checkbox", name=key, exact=True).check()
+                if jet:
+                    page.get_by_role("slider", name="Distance from edges").press("End")
+            if args.focus:
+                page.get_by_role("checkbox", name="Keep flight controls visible").check()
             tap("Done")
+            if args.focus:
+                hide_tools()
         seen = []
         for w, h, *safe in sizes:
             safe = safe or [0]*4
@@ -161,6 +175,17 @@ def check(browser, args, jet):
             seen.append(view["open"])
             if args.capture:
                 exercise(w, h)
+        if args.focus:
+            tap("Show tools")
+            assert page.locator(".flight-stick").evaluate("e=>e===window.yokeBeforeHide")
+            assert page.get_by_role("button",name="Camera views").is_visible()
+            assert not page.locator(".hud-menu").is_visible()
+            hide_tools()
+            tap("Pause")
+            assert not page.locator(".flight-stick").is_visible()
+            tap("Resume")
+            assert page.locator(".flight-stick").is_visible()
+            tap("Show tools")
         print(mode,large,"checked",len(seen),"minimum",min(seen),"errors",len(errors),flush=True)
     page.close()
     assert not errors,errors[:5]
@@ -173,9 +198,12 @@ def main():
     cli.add_argument("--city", action="store_true", help="Start in the air over Port Alder")
     cli.add_argument("--nose", action="store_true", help="Use the unobstructed forward camera")
     cli.add_argument("--adjust", action="store_true", help="Exercise flaps and trim in flight view")
+    cli.add_argument("--focus", action="store_true", help="Hide tools and keep the compact flight controls")
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--mode", choices=["jet","aircraft"])
     args=cli.parse_args()
+    if args.focus and args.baseline:
+        cli.error("--focus requires the compact flight view")
     if args.city and (args.adjust or args.baseline):
         cli.error("--adjust and --baseline require a runway start")
     with sync_playwright() as pw:

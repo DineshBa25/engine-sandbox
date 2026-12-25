@@ -50,22 +50,24 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
   </>;
   return <div ref={root} className="flight-hud">
     <div className="hud-bar">
-      <button className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
-        onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></button>
+      {controls.focus ? <button className="hud-button" aria-label="Show tools" title="Show tools"
+        onClick={()=>{setOpen(null);controls.showTools();}}><Icon name="show"/></button> :
+        <button className="hud-button" aria-label="Flight menu" aria-expanded={open==="tools"}
+          onClick={()=>setOpen(open==="tools" ? null : "tools")}><Icon name={open==="tools" ? "close" : "menu"}/></button>}
       {adjustable ? <button type="button" className="hud-tape" aria-expanded={adjusting}
         aria-label="Flaps and trim" aria-describedby="flight-readings" title="Flaps and trim"
         onClick={()=>setOpen(adjusting ? null : "adjust")}>
         <b id="flight-readings">{readings}</b><Icon name="down"/>
       </button> : <div className="hud-tape" aria-label="Flight instruments">{readings}</div>}
-      <button className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
-        onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></button>
+      {!controls.focus && <button className="hud-button" aria-label="Camera views" aria-expanded={open==="views"}
+        onClick={()=>setOpen(open==="views" ? null : "views")}><Icon name={open==="views" ? "close" : "camera"}/></button>}
       <button className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
         aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></button>
     </div>
     {adjusting && <section className="hud-sheet hud-adjust" aria-label="Landing controls">{adjustments}</section>}
     {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
-    <section hidden={open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
-      {nav}
+    <section hidden={controls.focus || open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
+      {!controls.focus && nav}
       <div className="hud-options" onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>
         <button onClick={()=>controls.expand(true)}><Icon name="layers"/>Full panel</button>
         {menu}

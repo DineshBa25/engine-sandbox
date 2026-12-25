@@ -539,3 +539,9 @@ Built JS was 2,888,941 B (+871), CSS 165,167 B (unchanged) and individual gzip l
 At 390 × 844 and DPR 2, a controlled second of 60 callbacks used to submit four frames behind each stationary dialog. The Skyhawk submitted 5,410 WebGL draw calls behind settings or the map and 5,411 behind the aircraft chooser. The jet submitted 1,230 behind settings or the chooser and 1,235 behind the guide. All six cases fell to zero submissions. Both aircraft drew once on each quality change or resize, then resumed on all three active frames. A night transition under the map also settled to zero. These Chromium checks count WebGL calls with rasterization enabled for the captures. Phone frame rates and battery use remain unmeasured.
 
 Built JS was 2,888,971 B (+30), CSS 165,167 B (unchanged) and individual gzip level 6 totals 1,106,150 B (+6).
+
+## Keep the compact controls when hiding flight tools · 2026-12-25
+
+At 400 × 320 with enlarged controls and the yoke on the opposite side, hiding tools previously reduced the jet canvas to 400 × 206 and the Skyhawk to 400 × 191. Both now retain 400 × 320. The area clear of UI rectangles changed from 47.6% to 72.6% for the jet and 56.1% to 71.0% for the Skyhawk. The control strip can stay mounted. Opening flaps and trim still leaves the center of the horizon free of controls.
+
+Built JS was 2,889,187 B (+216), CSS 165,179 B (+12) and individual gzip level 6 totals 1,106,201 B (+51).

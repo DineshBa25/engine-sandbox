@@ -470,6 +470,12 @@ A stationary flight under the chooser, guide, settings or map now reuses its las
 
 Touch Chromium also covered driving, reverse, braking, settings, routes, cameras, a Skyhawk climb to 37 ft at 75 kt and a switch to the jet for a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Keep the compact controls when hiding flight tools
+
+Hide UI with Keep flight controls visible no longer replaces the compact controls with a full panel. The eye restores the tools. Both aircraft retained their yoke element and full-height view. The production build, 451 tests, 260 compact layouts with and without the adjustment strip, 16 captures with simultaneous inputs and the independent Full panel checks passed.
+
+Touch playback covered startup, camera and settings changes, routes, reverse, braking, a Skyhawk climb to 38 ft at 75 kt and a switch to the jet for a guided landing at 174 ft/min and shutdown. There were no HTTP errors.
+
 ## Next
 
-Keep the compact yoke and instruments in place when hiding tools with Keep flight controls visible enabled. Publication of the development branch still requires GitHub write access.
+Reduce temporary disk and compiler memory during repeat verification while preserving suite isolation. Publication of the development branch still requires GitHub write access.

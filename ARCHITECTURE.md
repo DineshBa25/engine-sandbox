@@ -405,3 +405,9 @@ Both aircraft links now carry `?city` while the current session is in Port Alder
 Flight dialogs already hold the simulation clock. The renderers now retain the last WebGL image while covered, as during manual pause. A changed view, new drawing surface, quality update or ongoing lighting transition can request another frame. `sceneResolution.frame` retains the four-per-second limit for ordinary covered transitions. The jet session also skips its periodic readout update while editing. The first active frame resumes normal rendering.
 
 `python scripts/check-covered.py --port 4173 --capture .cache/covered-aircraft` counts scene submissions while covered, switches quality and time, rotates each screen, and checks the first three frames after closing. `--covered-baseline` checks the earlier periodic refresh. The chooser screenshot test presents its background before opening the dialog.
+
+## Keep the compact controls when hiding flight tools
+
+The choice of Flight view or Full panel is independent of the decision to hide tools. With Keep flight controls visible enabled in Flight view, `FlightHud` keeps its input subtree mounted while suppressing the menu, map and cameras. The eye restores the toolbar. Pause, alerts and the instruments with flaps and trim stay available. A normal Hide UI without this preference still clears the view.
+
+`python scripts/check-flight-view.py --port 4173 --focus --adjust` checks screen coverage, safe areas, pause, resume, quick adjustments and the original yoke element through hiding and restoring the tools. `--focus --capture .cache/compact-focus` records the two simultaneous touches. `check-flight-focus.py` still exercises Full panel independently.
