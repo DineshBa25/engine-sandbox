@@ -16,7 +16,7 @@ VIEWS = layout["VIEWS"] + [
 ]
 
 MEASURE = """() => {
-  const items=[...document.querySelectorAll('.road-actions button,.road-actions [role=slider]')];
+  const items=[...document.querySelectorAll('.road-actions button,.road-actions [role=slider],.road-actions .road-stick')];
   const errors=[];
   const boxes=items.map(e=>e.getBoundingClientRect());
   const label=e=>e.ariaLabel || e.textContent;

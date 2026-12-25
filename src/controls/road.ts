@@ -5,7 +5,7 @@ import { loadPreferences, response, setting } from "./analog";
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
-  centerOnTouch:false, vibrate:false, deadZone:5, curve:1.15,
+  centerOnTouch:false, joystick:false, vibrate:false, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
@@ -14,6 +14,7 @@ export function roadSettings() {
     leftHanded:raw.leftHanded === true, large:raw.large === true,
     compactGamepad:raw.compactGamepad === true,
     centerOnTouch:raw.centerOnTouch === true,
+    joystick:raw.joystick === true,
     vibrate:raw.vibrate === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
@@ -24,23 +25,42 @@ export function roadSettings() {
 export type RoadAxis = "throttle" | "brake" | "steering";
 const neutral = { throttle:0, brake:0, steering:0, generation:0 };
 
+/** The shorter vertical throw needs a little slack for lateral steering. */
+export function stickPosition(x:number,y:number,options:RoadSettings) {
+  const steering=response(Number.isFinite(x) ? 2*x-1:0,options.deadZone/100,options.curve);
+  const power=response(Number.isFinite(y) ? 1-2*y:0,.16,1.2);
+  return {steering:Math.round(100*steering)/100, power:Math.round(100*power)};
+}
+
 /** Shared by the touch surface and simulation. No work on idle frames. */
 export function roadPad() {
   let state = neutral;
   const tilt = tiltDevice("road");
   const controller = gameController();
   let options = roadSettings();
+  // Keep direct pedal pressure separate during a drag. A pedal takeover
+  // disables stick acceleration until lift, but either hand can still brake.
+  let grip:{throttle:number; brake:number; power:number; locked:boolean}|undefined;
   const panels = new Set<"map" | "settings">();
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
     listeners.forEach(listener => listener());
   }
+  function mixGrip(steering:number) {
+    if(!grip)return;
+    const brake=Math.max(grip.brake,-grip.power,0);
+    if(brake)grip.throttle=0;
+    const throttle=brake ? 0 : grip.locked ? grip.throttle : Math.max(0,grip.power);
+    if(steering!==state.steering || throttle!==state.throttle || brake!==state.brake)
+      publish({steering,throttle,brake,generation:state.generation});
+  }
   function release(afterImpact=false) {
     // A moving obstacle can overlap a stopped car for several frames. Once
     // the driver has released every control, don't restart centering each frame.
     if (afterImpact && controller.isCentered()) return;
     // A finger still down during a reset must start a new gesture.
+    grip=undefined;
     controller.rearm();
     const steering = afterImpact && tilt.read().status==="active" ? state.steering : 0;
     publish({...neutral, steering, generation:state.generation + 1});
@@ -77,6 +97,23 @@ export function roadPad() {
       return frame;
     },
     read: () => state,
+    moveStick(x:number,y:number) {
+      if(panels.size)return;
+      if(!grip) {
+        controller.stop();
+        tilt.stop();
+        grip={throttle:0,brake:state.brake,power:0,locked:state.brake>0};
+      }
+      const target=stickPosition(x,y,options);
+      grip.power=target.power;
+      mixGrip(target.steering);
+    },
+    releaseStick() {
+      if(!grip)return;
+      const {throttle,brake}=grip;
+      grip=undefined;
+      publish({steering:0,throttle,brake,generation:state.generation});
+    },
     subscribe(listener:() => void) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
@@ -87,7 +124,14 @@ export function roadPad() {
       const level = Number.isFinite(value) ? Math.max(axis === "steering" ? -1 : 0, Math.min(limit, value)) : 0;
       // A brake application cancels latched power. Releasing it must never
       // restart the car until the driver deliberately asks for power again.
-      if ((axis === "throttle" && state.brake > 0) || level === state[axis]) return;
+      if (axis === "throttle" && state.brake > 0) return;
+      if (grip && axis!=="steering") {
+        if(level || grip[axis] || (axis==="throttle" && state.throttle))grip.locked=true;
+        grip[axis]=level;
+        mixGrip(state.steering);
+        return;
+      }
+      if (level === state[axis]) return;
       if (axis === "brake" && level > 0) publish({...state, throttle:0, brake:level});
       else publish({...state, [axis]:level});
     },

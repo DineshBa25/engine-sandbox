@@ -1,0 +1,98 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {roadDefaults, roadPad, roadSettings, stickPosition} from "../src/controls/road";
+
+test("one-thumb driving is opt-in, with two independent analog axes and vertical slack",()=>{
+  const options=roadDefaults;
+  assert.equal(options.joystick,false);
+  for(const [raw,enabled] of [[true,true],["true",false],[1,false]] as const) {
+    Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({joystick:raw})}});
+    assert.equal(roadSettings().joystick,enabled);
+  }
+  assert.deepEqual(stickPosition(.5,.5,options),{steering:0,power:0});
+  assert.deepEqual(stickPosition(.51,.44,options),{steering:0,power:0});
+  assert.deepEqual(stickPosition(NaN,Infinity,options),{steering:0,power:0});
+  assert.deepEqual(stickPosition(-1,0,options),{steering:-1,power:100});
+  assert.deepEqual(stickPosition(1,1.5,options),{steering:1,power:-100});
+  const {steering,power}=stickPosition(.75,.25,options);
+  assert.ok(steering>0 && steering<1 && power>0 && power<100);
+  assert.equal(stickPosition(.6,.5,{...options,deadZone:25}).steering,0);
+  assert.ok(stickPosition(.75,.25,{...options,curve:2}).steering<steering);
+});
+
+test("the stick cancels latched gas, springs back on lift and never releases a held brake",()=>{
+  const pad=roadPad();
+  pad.set("throttle",82);
+  pad.moveStick(.5,.5);
+  assert.equal(pad.read().throttle,0);
+  pad.moveStick(1,0);
+  assert.deepEqual(pad.read(),{steering:1,throttle:100,brake:0,generation:0});
+  pad.moveStick(0,1);
+  assert.deepEqual(pad.read(),{steering:-1,throttle:0,brake:100,generation:0});
+  pad.releaseStick();
+  assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:0});
+  pad.set("brake",55);
+  pad.moveStick(1,0);
+  assert.equal(pad.read().brake,55);
+  pad.moveStick(1,1);
+  assert.equal(pad.read().brake,100);
+  pad.releaseStick();
+  assert.equal(pad.read().brake,55);
+});
+
+test("a direct brake locks out joystick gas through pedal release, steering and further movement",()=>{
+  const pad=roadPad();
+  pad.moveStick(.5,0);
+  pad.set("brake",90);
+  pad.set("brake",0);
+  pad.moveStick(0,0);
+  assert.deepEqual(pad.read(),{steering:-1,throttle:0,brake:0,generation:0});
+  pad.moveStick(.5,1);
+  assert.equal(pad.read().brake,100);
+  pad.moveStick(.5,0);
+  assert.equal(pad.read().throttle,0);
+  pad.releaseStick();
+  pad.moveStick(.5,0);
+  assert.equal(pad.read().throttle,100);
+  // The keyboard brake uses this same command to cut power.
+  pad.set("throttle",0);
+  pad.moveStick(1,0);
+  assert.equal(pad.read().throttle,0);
+});
+
+test("a direct throttle stays independent after lift, and either brake cancels it",()=>{
+  const pad=roadPad();
+  pad.moveStick(.5,0);
+  pad.set("throttle",42);
+  pad.moveStick(.8,0);
+  assert.equal(pad.read().throttle,42);
+  pad.releaseStick();
+  assert.equal(pad.read().throttle,42);
+  pad.moveStick(.5,.5);
+  pad.set("throttle",50);
+  pad.moveStick(0,1);
+  pad.set("throttle",80);
+  pad.releaseStick();
+  assert.equal(pad.read().throttle,0);
+});
+
+test("impact, overlays and interruptions discard the entire joystick gesture",()=>{
+  const pad=roadPad();
+  const centered=()=>assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:pad.read().generation});
+  for(const cause of ["map","settings","impact","blur"] as const){
+    const before=pad.read().generation;
+    pad.moveStick(.9,0);
+    pad.set("throttle",72);
+    if(cause==="impact")pad.release(true);
+    else if(cause==="blur")pad.clear();
+    else {
+      const close=pad.hold(cause);
+      pad.moveStick(.5,0);
+      centered();
+      close();
+    }
+    pad.releaseStick();
+    centered();
+    assert.ok(pad.read().generation>before);
+  }
+});

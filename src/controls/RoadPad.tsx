@@ -3,7 +3,7 @@ import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus }
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting } from "./AxisSlider";
+import { AxisSlider, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
@@ -32,9 +32,18 @@ function Settings({options, change, close, pad}:{
         <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       </header>
       <p className="road-hold">Brakes applied while settings are open.</p>
-      <p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
-      <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
-        change={centerOnTouch=>change({...options,centerOnTouch})}/>
+      <label className="touch-setting touch-center">
+        <span>One-thumb driving
+          <small>Use a joystick to steer, push up for gas and pull down to brake. Lift to coast.</small>
+        </span>
+        <input type="checkbox" aria-label="One-thumb driving" checked={options.joystick}
+          onChange={e=>change({...options,joystick:e.target.checked})}/>
+      </label>
+      {options.joystick
+        ? <p className="touch-help">The stick starts centered. Using a pedal cuts stick power until you lift your thumb. Hold settings apply to pedals only.</p>
+        : <><p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
+          <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
+            change={centerOnTouch=>change({...options,centerOnTouch})}/></>}
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop}/>
       <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
@@ -62,6 +71,21 @@ function Settings({options, change, close, pad}:{
   </dialog>;
 }
 
+function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltActive:boolean}) {
+  const {steering,throttle,brake}=pad.read();
+  const drag=useDrag((x,y,feedback)=>{
+    pad.moveStick(x,y);
+    const next=pad.read();
+    feedback?.(next.steering,(next.throttle-next.brake)/100);
+  },pad.releaseStick,true,vibrate);
+  return <div className="road-wheel road-stick" data-tilt={tiltActive} role="group" tabIndex={0}
+    aria-label="Driving joystick. Slide sideways to steer, up for gas or down to brake" {...drag}>
+    <b>↑ Gas</b><b>↓ Brake</b>
+    <i style={{left:50+steering*34+"%",top:50+(brake-throttle)*.32+"%"}}/>
+    <ControllerNotice status={pad.controller.read()}/>
+  </div>;
+}
+
 export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
   const [options,setOptions] = useState(roadSettings);
   const [editing,setEditing] = useState(false);
@@ -86,14 +110,16 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
   return <div className="drive-pad" data-controller={controller} data-compact={compact}
     data-left={options.leftHanded} data-large={options.large}>
     {compact && <TouchTakeover controller={pad.controller}/>}
-    <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active} takeover={pad.controller.stop}
-      centerOnTouch={options.centerOnTouch} vibrate={options.vibrate}
-      shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
-      <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
-      <div className="wheel-track"><i style={{left:(50 + steering * 50)+"%"}}/></div>
-      <span>‹</span><span>›</span>
-      <ControllerNotice status={controller}/>
-    </AxisSlider>
+    {options.joystick
+      ? <RoadStick key={"stick"+generation} pad={pad} vibrate={options.vibrate} tiltActive={active}/>
+      : <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active} takeover={pad.controller.stop}
+          centerOnTouch={options.centerOnTouch} vibrate={options.vibrate}
+          shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
+          <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
+          <div className="wheel-track"><i style={{left:(50 + steering * 50)+"%"}}/></div>
+          <span>‹</span><span>›</span>
+          <ControllerNotice status={controller}/>
+        </AxisSlider>}
     <div className="pad-tools">
       <ControllerNotice status={controller}/>
       <button type="button" onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">

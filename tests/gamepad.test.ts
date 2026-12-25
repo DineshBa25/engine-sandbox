@@ -233,6 +233,29 @@ test("brake hold cancels latched controls and keys across overlapping panels and
   controls.dispose();
 });
 
+test("a fresh driving stick gesture takes over without inheriting a gamepad trigger",()=>{
+  const {selected,count}=install();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.configure({...roadDefaults,joystick:true});
+  touch.controller.start();
+  controls.read();
+  selected.buttons[7].value=1;
+  selected.axes[0]=-1;
+  assert.equal(controls.read().throttle,100);
+  touch.moveStick(.5,.5);
+  const reads=count();
+  assert.equal(touch.controller.read(),"off");
+  assert.deepEqual(controls.read(),{steering:0,throttle:0,brake:0,reset:false});
+  touch.moveStick(1,.25);
+  assert.equal(controls.read().steering,1);
+  assert.ok(controls.read().throttle>0 && controls.read().throttle<100);
+  touch.releaseStick();
+  assert.deepEqual(controls.read(),{steering:0,throttle:0,brake:0,reset:false});
+  assert.equal(count(),reads);
+  controls.dispose();
+});
+
 test("a held trigger cannot resume acceleration behind a panel or immediately after closing it",()=>{
   const {selected}=install();
   const touch=roadPad();

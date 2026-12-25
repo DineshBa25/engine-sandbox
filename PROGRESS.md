@@ -132,6 +132,16 @@ The painted model builder retains the triangle indices on shapes with normals an
 
 The production build and 377 tests passed, including five new regressions for painted geometry, flat normals, large index ranges, room visibility and lamps. All 36 software WebGL captures matched the earlier build pixel for pixel at six sizes from 320 × 568 to 1366 × 768. Chromium returned from Port Alder three times per simulator and retained 104–107 MB less backing storage. Driving playback covered reverse, braking, camera changes and two routes. The Skyhawk took off under assistance to 37 ft at 75 kt and accepted manual control. The jet landed under guidance at 175 fpm and shut down both engines after takeover.
 
+## One-thumb driving
+
+Driving controls offers a saved joystick alongside the default wheel. Each fresh contact starts centered. Slide sideways to steer, up to accelerate or down to brake. Lifting the stick releases its own commands, including when hold is enabled for the pedals. A separate pedal can take over at any point. The stick can still brake after takeover, but it requires a new drag to accelerate again.
+
+Chromium on a manual Integra checked the standard and swapped larger layouts at eight sizes, including 320 × 480 and 400 × 320. The 17 software WebGL screenshots include the setting and a diagonal drag in each layout. Every visible driving target passed the overlap and center hit checks. The smallest measured pedal was 44 CSS pixels wide.
+
+Touch playback restored the setting after reload and checked spring return with both pedal holds on. An off-center grab started at zero. The first diagonal input gave 61% gas with partial steering. A second finger braked to a stop and releasing that brake did not restart the car. A fresh drag reached full throttle, pulled back to a stop, then cancelled successfully. The map held the car, and Reset defaults restored the wheel. The regression steps animation frames while exercising each command so traffic doesn't keep advancing between assertions. Input playback suppresses rasterization. Physical thumb clearance remains unverified.
+
+The production build and 383 tests passed, including gamepad takeover with a fully pressed trigger. The separate wheel, reverse, camera, route and settings checks passed. The Skyhawk took off to 37 ft at 75 kt under assistance. The jet loaded the saved controls, paused and resumed, landed at 175 fpm under guidance and shut down both engines after manual takeover. There were no HTTP errors in the final local playback.
+
 ## Next
 
-Test an optional one-thumb driving joystick, including pedal takeover and safe cancellation. Measure whether the model builder can avoid redundant copies of newly created boxes. Publication of the development branch still requires GitHub write access in the environment.
+Fix the case where reusing a flat mesh overwrites its original paint and placement. Measure whether skipping redundant copies of newly created boxes reduces construction work. Publication of the development branch still requires GitHub write access in the environment.

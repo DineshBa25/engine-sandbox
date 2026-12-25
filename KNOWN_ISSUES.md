@@ -2,6 +2,7 @@
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Verify real safe areas, keyboard and screen reader interactions, unusual aspect ratios and cockpit visibility on iOS and Android.
 - With Center on first touch, starting near a screen edge shortens travel in that direction. Check fine steering and pitch control near system gesture areas on physical phones.
+- One-thumb driving always centers on contact. Taking over with a separate pedal requires lifting the stick before it can accelerate again. Check the vertical dead zone, simultaneous brake reach and thumb clearance with real hands, especially on the shortest screens.
 - Touch vibration appears on secure pages when the browser exposes the Vibration API and reports a coarse pointer. A successful request can still be silent on a device without a motor or with vibration disabled by the OS. Verify intensity and comfort on hardware.
 - In the tightest landscape layouts, individual shift and indicator buttons can be 28 CSS pixels wide. Check thumb accuracy, cutouts and system gesture areas on real phones. The landscape sweep starts at 400 × 320.
 - The flight deck checks include 320 × 480 and tall tablets up to 960 × 1440. On the shortest phones the smallest gauge labels are 8 CSS pixels. Check daylight legibility, browser toolbar changes, large system text, safe areas and thumb clearance on real devices. The jet instrument strip scrolls horizontally for longer values.

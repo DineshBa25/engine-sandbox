@@ -168,3 +168,9 @@ Chromium at 390 × 844 used the same three-visit test as above. The table compar
 | Jet | 542.40 | 434.94 | 107.46 | 141 |
 
 Each indexed page had the same backing size on its first and third returns. JS heap on the third return rose by at most 0.16 MB compared with the earlier build. The build added 623 B of minified JS, no CSS and 242 B total at gzip level 6, bringing JS and CSS across entry points to 1,086,376 B compressed.
+
+## One-thumb driving · 2026-12-25
+
+The optional stick shares the wheel's update subscription and existing pointer handlers. It measures the control once per gesture, with no new frame loop. On the production build, minified JavaScript grew by 2,079 B and CSS by 984 B. Aggregate JS and CSS at gzip level 6 went from 1,086,376 B to 1,087,332 B, a 956 B increase.
+
+The manual Integra capture measured eight emulated viewports with standard controls, then the same eight with larger controls and the pedals on the left. The narrowest stick was 94 CSS pixels and the narrowest pedal was 44 CSS pixels at 400 × 320. The 390 × 844 stick measured 148 pixels across in both layouts. At 844 × 390 the larger layout increased width from 155 to 196 pixels. These are hit target sizes. Actual grip comfort and touch latency need device testing.
