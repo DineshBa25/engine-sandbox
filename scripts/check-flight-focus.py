@@ -102,7 +102,12 @@ def check(browser, port, capture):
             print(mode,w,h,"stage height",normal,expanded,flush=True)
             tap("Show tools")
             assert stick.evaluate("e=>e===window.activeYoke")
+            if h <= 580:
+                assert not page.locator(".sim-camera-row").is_visible()
+                layout["show_panel_cameras"](page)
             assert page.locator(".sim-camera-row").is_visible()
+            if h <= 580:
+                tap("Camera views")
         resize(390,844)
         if jet:
             tap("Flight control settings")

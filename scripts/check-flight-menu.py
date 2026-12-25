@@ -113,7 +113,9 @@ def check(browser, port, capture):
         for w,h in [(320,480),(400,320),(568,320),(716,375),(768,1024),(1366,768)]:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
+            layout["show_panel_cameras"](page)
             tap("Nose")
+            layout["show_panel_cameras"](page)
             assert button("Nose").get_attribute("aria-pressed")=="true"
             assert page.locator(".sim-cameras").evaluate("""e=>[...e.querySelectorAll('button')].every(b=>{
               const r=b.getBoundingClientRect();

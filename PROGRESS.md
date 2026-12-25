@@ -572,6 +572,12 @@ The last gear used to keep a stopped car in Neutral from rolling downhill when g
 
 The production build and 475 tests passed. Chromium produced 16 WebGL captures of the hill and the 738 cockpit across eight sizes. Touch checks covered shifting, reverse, progressive braking, settings, cameras, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. No console or HTTP errors appeared in the final runs. These are emulated inputs.
 
+## Clear the runway in Full panel on short screens
+
+Both aircraft now keep the camera and seat choices behind the camera button in Full panel at heights up to 580 px. At 400 × 320, the share of the entire screen showing the 3D cockpit rose from 15.5% to 29.3% on the 738 and from 21.7% to 39.3% on the Skyhawk. Flight view remains the default. The cabin seat selector no longer moves a large yoke when the requested edge distance is 64 px.
+
+The production build and 475 tests passed. Touch Chromium checked 71 layouts per aircraft, 390 jet control placements, focus, camera selection, rotation, hidden tools, simultaneous yoke and rudder input and 27 rendered views. Gameplay included reverse, braking, cameras, settings, routes, a Skyhawk climb to 39 ft at 75 kt, switching aircraft, a 738 touchdown at 174 ft/min and shutdown. The final emulated runs recorded no console or HTTP errors.
+
 ## Next
 
-Clear the runway on short screens for pilots using Full panel. Check access to camera and seat controls on both aircraft and compare the visible area at the same resolution.
+Inspect forward cockpit framing on wide decks. Compare the rendered field of view and horizon position and preserve manual zoom and the other camera presets.

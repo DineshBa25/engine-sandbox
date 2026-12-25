@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AircraftPicker, type Simulator } from "./AircraftPicker";
 import { Icon } from "./SimulatorUI";
 import "./SimulatorNav.css";
@@ -14,6 +14,39 @@ type HeaderProps = {
   onPickerChange?: (open:boolean)=>void;
   pickerStatus?: string;
 };
+
+// On short screens the full flight decks share a temporary camera strip.
+// The camera and seat buttons live in each simulator's stage.
+function PanelViews() {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function close() { setOpen(false); }
+    function escape(e:KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      close();
+      trigger.current?.focus();
+    }
+    function dismiss(e:MouseEvent) {
+      if (!(e.target instanceof Element) || trigger.current?.contains(e.target)) return;
+      close();
+      if (e.target.closest(".sim-cameras,.glances,.look-tools")) trigger.current?.focus();
+    }
+    document.addEventListener("keydown", escape);
+    document.addEventListener("click", dismiss);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("click", dismiss);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+  return <button ref={trigger} type="button" className="panel-views" title="Camera views"
+    aria-label="Camera views" aria-expanded={open} onClick={()=>setOpen(!open)}>
+    <Icon name={open ? "close" : "camera"}/>
+  </button>;
+}
 
 export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToView, onPickerChange, pickerStatus}: HeaderProps) {
   const viewName=active==="vehicle" ? "Road view" : "Flight view";
@@ -61,6 +94,7 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
         </AircraftPicker>
       </nav>
       <div className="sim-tools">
+        {flying && returnToView && <PanelViews/>}
         {children}
         {(full || document.fullscreenEnabled) && <button type="button" aria-label={fullscreenLabel}
           title={notice || fullscreenLabel} className={notice ? "screen-retry" : undefined}

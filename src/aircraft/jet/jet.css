@@ -307,7 +307,10 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .flight .tools button { min-height:30px; }
 }
 @media (min-width:400px) and (max-width:439px) and (max-height:580px) {
-  .glances:has(button:nth-child(5)) { display:grid; grid-template-columns:repeat(3,1fr); }
+  /* In flight the seats open above the pads. Keep them on one line so
+     opening the tray cannot push a held yoke back toward the edge. */
+  .viewport:has(.routes) > .glances { padding-block:2px; }
+  .viewport:not(:has(.routes)) > .glances:has(button:nth-child(5)) { display:grid; grid-template-columns:repeat(3,1fr); }
 }
 @media (max-width:499px) and (max-height:450px) {
   .jet-deck { padding:3px 8px; gap:2px 10px; }

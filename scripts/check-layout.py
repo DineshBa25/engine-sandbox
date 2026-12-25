@@ -64,6 +64,14 @@ METRICS = """panel=>{
 }"""
 
 
+def show_panel_cameras(page):
+    toggle = page.locator(".sim-tools .panel-views")
+    if toggle.is_visible() and toggle.get_attribute("aria-expanded") == "false":
+        toggle.tap()
+        page.evaluate("settle()")
+        assert page.locator(".sim-cameras").is_visible()
+
+
 def check(browser, mode, port, directory):
     route, selector = SCENES[mode]
     sizes = VIEWS + TABLETS if mode == "skyhawk" else VIEWS

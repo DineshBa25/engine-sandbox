@@ -45,7 +45,7 @@ MEASURE = """() => {
   if (document.querySelector('.flight-stick,.use-touch') && stage.height<140)
     errors.push(['flight viewport',Math.round(stage.height)]);
   const look=document.querySelector('.glances');
-  if (look?.offsetWidth && look.childElementCount===4 && innerWidth>=400 && innerWidth<500 && innerHeight<=580) {
+  if (look?.offsetWidth && document.querySelector('.sim-actions')?.offsetWidth && look.childElementCount===4 && innerWidth>=400 && innerWidth<500 && innerHeight<=580) {
     const gap=rect(look).top-rect(document.querySelector('.sim-actions')).bottom;
     if (gap<44) errors.push(['forward view',Math.round(gap)]);
   }
@@ -153,6 +153,8 @@ def check(browser, port, scene, capture, large):
     page.wait_for_selector(".sim-stage canvas", state="attached")
 
     def click(label):
+        if label in ("Cockpit", "Chase", "Cabin"):
+            layout["show_panel_cameras"](page)
         page.get_by_role("button", name=label, exact=True).evaluate("e=>e.click()")
         page.evaluate("settle()")
 

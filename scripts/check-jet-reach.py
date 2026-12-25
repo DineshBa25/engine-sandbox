@@ -102,12 +102,18 @@ def check(browser, args):
         if args.capture:
             page.evaluate("stepFrame()")
         for seat in ["Cockpit"] if args.capture else ["Chase", "Cockpit", "Cabin"]:
+            layout["show_panel_cameras"](page)
             tap(seat)
             data = []
             for w, h, *safe in sizes:
                 resize(w, h, safe or (0, 0, 0, 0))
                 space = verify(w, h, safe)
                 data.append(space)
+                if h <= 580 and seat != "Chase" and not args.baseline and not args.capture:
+                    layout["show_panel_cameras"](page)
+                    opened = verify(w, h, safe)
+                    assert opened[:4] == space[:4], (seat, w, h, space, opened)
+                    tap("Camera views")
                 if (w, h) in SIZES:
                     print(large, seat, w, h, safe, space, flush=True)
                 if args.capture:

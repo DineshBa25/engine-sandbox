@@ -3,6 +3,25 @@
 #root .sim-shell.flying-hud { padding:0; }
 .flying-hud .sim-stage::before { display:none; }
 .flying-hud .sim-stage { min-height:0; }
+/* In Full panel the short viewport has space for one toolbar.
+   Exchange the scene buttons for cameras, keeping the flight pads in place. */
+@media (max-height:580px) {
+  .sim-header .sim-tools .panel-views { display:flex; }
+  .sim-tools .panel-views[aria-expanded=true] { color:var(--sim-hot); background:#ff70421f; }
+  @container simulator (max-width:395px) {
+    .sim-tools:has(.panel-views) button { width:clamp(30px,8.6cqw,33px); }
+  }
+  .sim-shell:has(> .sim-header .panel-views) .sim-stage > .hands { bottom:6px; }
+  .sim-shell:has(> .sim-header .panel-views[aria-expanded=false]) .sim-stage > :is(.sim-camera-row,.glances,.look-tools) {
+    display:none;
+  }
+  .sim-shell:has(> .sim-header .panel-views[aria-expanded=true]) .sim-stage > :is(.sim-heading,.routes,.city-map:not(.expanded)) {
+    display:none;
+  }
+  .sim-shell:has(> .sim-header .panel-views) .sim-stage > .sim-camera-row { top:5px; bottom:auto; }
+  .sim-shell:has(> .sim-header .panel-views) .sim-stage > :is(.glances,.look-tools) { top:45px; bottom:auto; }
+  .sim-shell:has(> .sim-header .panel-views[aria-expanded=true]) .flight-hint { top:auto; bottom:6px; }
+}
 .flight-hud {
   --edge:clamp(9px,2vmin,22px);
   --tint:rgba(7,18,28,.76);

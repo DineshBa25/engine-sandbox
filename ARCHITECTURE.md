@@ -511,3 +511,9 @@ The default yoke is left of the throttle in both aircraft. Swap yoke side puts i
 The powertrain stores a nonnegative road speed and tracks direction separately from the shifter. A car in Neutral keeps its current direction as it slows. Once stopped, it uses the sign of the grade for the next force calculation. If braking prevents motion it keeps the previous direction. The direction changes only when the wheels start to turn. The reverse gear limit applies only with a gear engaged. Neutral still respects the selected speed limit.
 
 `python scripts/check-neutral-grade.py` loads the standard saved vehicle pose on the straight section of Ridge Highway, releases the brake, selects Neutral and reads wheel speed and the position shared with the other simulators. It checks uphill and downhill headings, opposite gear lockout, stopping and selection at rest.
+
+## Clear the runway in Full panel on short screens
+
+The shared header includes a Camera views button for aircraft using Full panel. At heights up to 580 CSS pixels the existing camera, cockpit and passenger controls replace the top scene controls on demand. Selecting a view, clicking elsewhere, pressing Escape or resizing closes the choices. Escape and selection return focus to the camera button. The listener subscriptions exist only while the choices are open. Flight view, the hangars and taller decks retain their existing camera controls.
+
+The jet pads stay at the bottom of the stage. On 400–439 px wide phones the seat choices fit above both pads in one line. The separate hangar layout can still wrap the buttons. `python scripts/check-panel-views.py` checks visibility, placement, touch selection, focus, rotation and button access on both aircraft. `python scripts/check-jet-reach.py` also compares the control offsets with the camera choices visible and hidden.

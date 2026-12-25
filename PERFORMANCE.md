@@ -700,3 +700,22 @@ The production build measured 2,897,956 B of JS (+219), 170,575 B of CSS (+362) 
 In touch Chromium the unpowered Integra on the measured 12% grade stayed still for 2.4 simulated seconds before the fix, even after releasing the brake. With the change, it covered 2.17 m along the road and descended 0.27 m, reaching 2.18 m/s and 64.63 wheel rpm in either orientation. Holding the brake stopped it. Two regressions failed on the old code and passed on the new code. The tests include both directions on a 16% slope for all five manual cars and a running Integra changing direction at zero speed. These checks use the simulator clock and do not measure real vehicle performance.
 
 The production build measured 2,898,072 B of JS (+116), 170,575 B of CSS (unchanged) and 1,110,411 B across individually gzipped JS and CSS files at level 6 (+44).
+
+## Clear the runway in Full panel on short screens · 2026-12-25
+
+The table reports the share of the entire viewport occupied by the 3D cockpit after masking overlaid controls. The physical instrument panel remains part of the scene. Measurements use the same four-pixel sampling grid in emulated Chromium before and after this change.
+
+| Viewport | 738 before | 738 after | Skyhawk before | Skyhawk after |
+| --- | ---: | ---: | ---: | ---: |
+| 400 × 320 | 15.5% | 29.3% | 21.7% | 39.3% |
+| 320 × 480 | 31.1% | 40.9% | 23.2% | 36.1% |
+| 320 × 568 | 41.7% | 50.0% | 28.6% | 38.9% |
+| 568 × 320 | 27.9% | 40.8% | 24.6% | 40.3% |
+| 844 × 390 | 46.7% | 56.3% | 40.9% | 52.2% |
+| 390 × 844 | 57.2% | 57.2% | 48.2% | 48.2% |
+| 768 × 1024 | 70.7% | 70.7% | 59.8% | 59.8% |
+| 1366 × 768 | 62.0% | 62.0% | 53.8% | 53.8% |
+
+The first layout moved a large, swapped 738 yoke by 55 px when the seat choices opened with 64 px edge spacing at 400 × 320. Keeping the seat choices on one line removed this jump. The expanded check includes 390 jet layouts, comparing open and closed positions on short cockpit and cabin screens. These are browser measurements. Thumb accuracy and device latency still need hardware testing.
+
+The production build measured 2,898,920 B of JS (+848), 171,580 B of CSS (+1,005) and 1,110,910 B across individually gzipped JS and CSS files at level 6 (+499).
