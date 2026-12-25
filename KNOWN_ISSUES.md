@@ -19,6 +19,7 @@
 - Tuning is saved by model on this browser. If site storage is blocked, changes last until the simulator remounts. Gear ratios, shift timing and audio settings remain separate from vehicle tuning.
 - Chromium supports the test extension for deliberate WebGL context loss. Check real backgrounding and GPU eviction on iOS and Android. A manual reload from the recovery screen restarts the simulator.
 - After rebuilding, serve tests from an immutable build directory. Replacing files under live pages can cause transient requests for missing models.
+- The scene behind flight settings, the Skyhawk map or the jet guide can wait up to 250 ms between redraws. Interactive jet pause still supports normal camera updates. Check graphics restoration, dialog scrolling and power use on hardware.
 - City resolution can only reduce supersampling above 1×. A CPU bottleneck, a slow 1× device or a frame interval above one second will need other improvements. Check resolution changes in motion and battery use on high-density phones.
 - Vite warns about large shared bundles. Measure execution and GPU costs separately from transfer size.
 - A clean rebuild once reversed the order of the pilotLook and companions stylesheet links in the jet page. Both stylesheet files and all other assets matched. Check stylesheet order if a future shared control looks different between builds.

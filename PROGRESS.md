@@ -254,6 +254,12 @@ Keep flight controls visible lets a pilot hide the menus while continuing to use
 
 The production build and 413 automated tests passed. Chromium checked eight sizes per aircraft, both hangars, simulated cutouts, two-finger input and preference reset. Nineteen WebGL screenshots show the results. Replaying driving, camera changes, flight settings and switching included a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 175 ft/min followed by shutdown. The test server recorded no HTTP errors.
 
+## Fewer redraws behind flight dialogs
+
+Flight settings, the Skyhawk map and the jet guide refresh their backdrops at most four times per second between changes. A resize, graphics change or dismissal redraws immediately. Camera changes during manual jet pause retain their normal behavior.
+
+The production build, 415 automated tests, the three city quality checks and the flight dialog counts passed. Chromium submitted about 93% fewer WebGL draw calls behind settings. Twelve rendered views cover 320 px portrait through desktop. Gameplay checks included driving, reversing, braking, settings, cameras, a Skyhawk climb to 36 ft at 75 kt and a guided jet touchdown at 174 ft/min followed by shutdown. There were no HTTP errors.
+
 ## Next
 
-Measure unnecessary redraws under flight settings, the Skyhawk map and the jet guide. Preserve immediate input, resizing and camera changes after a pause. Publication of the development branch still requires GitHub write access.
+Separate tilt calibration for roll and pitch in both aircraft. Verify saved ranges and that centering one axis keeps the other live. Publication of the development branch still requires GitHub write access.

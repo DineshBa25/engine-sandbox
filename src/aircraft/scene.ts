@@ -82,7 +82,8 @@ export function createScene(mount: HTMLDivElement) {
   let dirty = true;
   // An idle, parked aircraft normally skips drawing until something changes.
   const invalidate = () => { dirty = true; };
-  renderer.domElement.addEventListener("webglcontextrestored",invalidate);
+  const restore = () => { invalidate(); resolution.invalidate(); };
+  renderer.domElement.addEventListener("webglcontextrestored",restore);
   const look = pilotLook(camera, renderer.domElement, invalidate);
   let engineAspect = 1;
   const resetCamera = (next: View, state: Flight, mounted = false) => {
@@ -157,12 +158,12 @@ export function createScene(mount: HTMLDivElement) {
 
   let previous: number[] = [];
   let lastInspection: Inspection | undefined;
-  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null, now:number|undefined) {
+  function draw(s: Flight, inspection: Inspection, labels: HTMLDivElement | null, now:number, covered:boolean) {
     if (inCity !== s.runway) {
       inCity = s.runway;
       resize();
     }
-    resolution.frame(now);
+    if (!resolution.frame(now,covered)) return;
     if (inspection !== lastInspection) dirty = true;
     lastInspection = inspection;
     if (!s.runway && s.rpm === 0 && !s.ignition) {
@@ -221,7 +222,7 @@ export function createScene(mount: HTMLDivElement) {
   function dispose() {
     entry.dispose();
     observer.disconnect();
-    renderer.domElement.removeEventListener("webglcontextrestored",invalidate);
+    renderer.domElement.removeEventListener("webglcontextrestored",restore);
     field?.dispose();
     car?.dispose();
     look.dispose();

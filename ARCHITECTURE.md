@@ -189,3 +189,9 @@ Run `python scripts/check-shifter.py --port 4173 --inset 64` for the bounds swee
 Both aircraft take their navigation props from `useFlightControls`. At the time of a Hide UI gesture, `flightLayout` selects the fully hidden view or a flight view that keeps the live instruments and touch controls. The latter requires an eligible flight and a saved opt-in. Keeping the deck mounted avoids interrupting the yoke, tilt or controller. The Skyhawk still shows flight warnings and the jet keeps its status strip. Show tools brings back navigation and camera controls. The saved setting does not hide anything on startup.
 
 Run `python scripts/check-flight-focus.py --port 4173 --capture .cache/pilot-view` to check both flight views, return to both hangars and verify a reset. The script follows the Jet link without seeding preferences on the destination page.
+
+## Fewer redraws behind flight dialogs
+
+`sceneResolution.frame` reports whether the scene needs a draw. Both aircraft pass a covered flag during flight settings, the Skyhawk map or the jet guide. The simulation already pauses under these panels. The renderer skips scene and camera work between backdrop updates, up to 250 ms apart. A resize, graphics change, restored WebGL context or return to flight allows an immediate draw. Covered intervals do not enter Auto quality samples. A manual jet pause leaves the camera interactive.
+
+Run `python scripts/check-covered.py --port 4173 --capture .cache/modal-views` for both aircraft. The same script with `--baseline` expects the previous full redraw rate. `python scripts/check-quality.py --port 4173` checks Auto, High and Performance in all three simulators.

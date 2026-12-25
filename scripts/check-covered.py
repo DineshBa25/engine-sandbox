@@ -1,0 +1,121 @@
+"""Count scene draws behind flight dialogs and check the first frame after closing."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
+layout = quality["layout"]
+# Count calls into the WebGL API. As in check-quality, rasterize only screenshots.
+PROBE = """
+let calls=0;
+for(const name of ["drawElements","drawArrays","drawElementsInstanced","drawArraysInstanced"]){
+  const draw=WebGL2RenderingContext.prototype[name];
+  WebGL2RenderingContext.prototype[name]=function(...args){
+    calls++;
+    if(present)return draw.apply(this,args);
+  };
+}
+window.measure=async ([length,render])=>{
+  clock??=performance.now()+1500;
+  let scenes=0;
+  calls=0;
+  for(let i=0;i<length;i++){
+    const before=calls;
+    present=render && i===length-1;
+    clock+=1000/60;
+    const batch=frames;
+    frames=new Map();
+    batch.forEach(fn=>fn(clock));
+    if(calls>before)scenes++;
+  }
+  await settle();
+  return [scenes,calls];
+};
+"""
+
+
+def check(browser, mode, args):
+    jet = mode == "jet"
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True,
+                            device_scale_factor=2, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.set_default_timeout(240000)
+    page.add_init_script(layout["DRIVER"] + "let clock, present=false;" + PROBE)
+    route = "/jet.html" if jet else "/aircraft.html?city"
+    page.goto(f"http://127.0.0.1:{args.port}{route}")
+    canvas = page.locator(".sim-stage canvas").first
+    canvas.wait_for(state="attached")
+    page.evaluate("document.fonts.ready")
+
+    def tap(label):
+        page.get_by_role("button", name=label, exact=True).tap()
+        page.evaluate("settle()")
+
+    def measure(label, steps=1, expected=None, render=False):
+        count, calls = page.evaluate("args=>measure(args)", [steps, render])
+        print(mode, label, count, "of", steps, "frames", calls, "draw calls", flush=True)
+        assert count == (steps if expected is None else expected) and calls > 0, (label, count, calls)
+
+    if jet:
+        tap("Fly manually")
+    page.evaluate("stepFrame()")
+    measure("active", 3)
+    tap("Flight control settings")
+    covered = 60 if args.baseline else 4
+    measure("settings", 60, covered)
+    measure("new interval", 15, 15 if args.baseline else 1)
+    panel = page.get_by_role("group", name="City resolution")
+    panel.evaluate("e=>e.scrollIntoView({block:'center'})")
+    panel.get_by_role("button", name="Performance", exact=True).tap()
+    page.evaluate("settle()")
+    measure("quality changed")
+    assert canvas.evaluate("e=>e.width===e.clientWidth && e.height===e.clientHeight")
+    if args.capture:
+        for w, h in layout["VIEWS"]:
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            measure(f"resize {w}x{h}", render=True)
+            page.screenshot(path=args.capture / f"{mode}-dialog-{w}x{h}.png", scale="css")
+    tap("Done")
+    measure("resumed", 3)
+    tap("Guide" if jet else "Open city map")
+    measure("guide" if jet else "map", 60, covered)
+    tap("Close" if jet else "Close city map")
+    measure("resumed", 3)
+    if jet:
+        tap("Pause")
+        tap("Chase")
+        measure("paused camera", 4)
+        tap("Resume")
+        measure("resumed")
+    page.close()
+    assert not errors, errors[:5]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=4173)
+    parser.add_argument("--mode", choices=["skyhawk", "jet"])
+    parser.add_argument("--baseline", action="store_true", help="Expect the original full-rate redraws")
+    parser.add_argument("--capture", type=Path)
+    args = parser.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            for mode in [args.mode] if args.mode else ["skyhawk", "jet"]:
+                check(browser, mode, args)
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

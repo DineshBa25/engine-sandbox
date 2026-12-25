@@ -52,6 +52,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reuse flat mesh templates safely and avoid copying parts created exclusively for one model.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.
 - [x] Adapt city resolution to sustained frame intervals. Share Auto, Performance and High across all three simulators.
+- [x] Limit repeated redraws behind flight settings, the Skyhawk chart and the jet guide. Keep quality changes and the first frame back responsive.
 - Profile district loading and asset disposal before changing scene detail.
 
 ## P3–P5 · Simulation, city and art

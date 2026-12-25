@@ -96,6 +96,39 @@ test("rotation respects the full-HD ceiling and starts a fresh measurement windo
   assert.equal(scale(),.8);
 });
 
+test("covered scenes refresh at 4 Hz without holding back the first visible or paused camera frame",()=>{
+  const {view,scale}=probe();
+  for(let t=0;t<5000;t+=10)assert.equal(view.frame(t,true),t%250===0);
+  assert.equal(view.frame(4990),true);
+  assert.equal(view.frame(4991,true),true);
+  assert.equal(view.frame(4992,true),false);
+  assert.equal(view.frame(undefined),true);
+  assert.equal(view.frame(undefined),true);
+  for(let i=0;i<60;i++)assert.ok(view.frame(5000+50*i));
+  assert.equal(scale(),2);
+  assert.ok(view.frame(8000));
+  assert.equal(scale(),1.5);
+});
+
+test("rotation, restoration, quality changes and a new clock invalidate a covered frame",()=>{
+  const {view,scale}=probe();
+  assert.ok(view.frame(1000,true));
+  assert.equal(view.frame(1010,true),false);
+  view.resize(844,390,2,true);
+  assert.ok(view.frame(1020,true));
+  assert.equal(view.frame(1030,true),false);
+  view.invalidate();
+  assert.ok(view.frame(1040,true));
+  setCityQuality("Performance");
+  assert.ok(view.frame(1050,true));
+  assert.equal(scale(),1);
+  assert.equal(view.frame(1060,true),false);
+  assert.ok(view.frame(0,true));
+  view.resize(844,390,2,false);
+  assert.ok(view.frame(10,true));
+  assert.equal(view.frame(20,true),false);
+});
+
 test("only valid graphics settings persist, and unavailable storage still allows a session change",()=>{
   let saved="";
   Object.assign(globalThis,{localStorage:{

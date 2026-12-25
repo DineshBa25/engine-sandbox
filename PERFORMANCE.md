@@ -315,3 +315,9 @@ The layout uses CSS without a resize listener or frame polling. The build measur
 With menus hidden and flight controls visible, both aircraft gained 44 CSS pixels of scene height on compact phones, 56 px at 390 × 844 and 768 × 1024, and 66 px at 1366 × 768. At 568 × 320 the Skyhawk went from 147 to 191 px and the jet went from 180 to 224 px. Yoke elements retained their identity across all sixteen round trips. Simultaneous yoke and rudder input passed on both aircraft at 320 × 480 and 844 × 390, the latter with simulated safe areas.
 
 The build totaled 2,864,792 B JS (+763) and 146,341 B CSS (+293). Individually gzipped JS and CSS measured 1,092,702 B (+378 at level 6).
+
+## Fewer redraws behind flight dialogs · 2026-12-25
+
+At 390 × 844 with a 2× emulated display, 60 animation callbacks spaced 1/60 s apart produced four scene draws under settings on both aircraft, down from 60. Skyhawk WebGL draw calls fell from 81,399 to 5,426 (93.3%). Jet calls fell from 18,345 to 1,231 (93.3%). The Skyhawk map and jet guide each drew four frames per 60 callbacks. Active views drew all three frames after each close, and the manually paused jet drew all four camera frames. Quality changes and all twelve resizes drew on the next callback.
+
+Chromium counted attempted WebGL submissions without rasterizing the timed sequences. The screenshots use separate software WebGL draws. These counts do not estimate hardware frame rates or battery life. JS increased 346 B to 2,865,138 B and CSS stayed at 146,341 B. Individually gzipped JS and CSS measured 1,092,815 B (+113 at level 6).

@@ -14,14 +14,19 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
   let width=0, height=0, dpr=0, inCity=false;
   let mode=cityQuality(), maximum=1, scale=1;
   let last:number|undefined;
+  let lastCovered:number|undefined;
   let warmup=12, frames=0, slow=0, fast=0, headroom=0;
 
+  function invalidate() {
+    lastCovered=undefined;
+  }
   function reset() {
     last=undefined;
     warmup=12;
     frames=slow=fast=headroom=0;
   }
   function apply(next:number, resized=false) {
+    invalidate();
     if(resized || next!==scale) {
       scale=next;
       renderer.setDrawingBufferSize(width,height,scale);
@@ -41,7 +46,7 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     apply(Math.min(limit,maximum),resized);
   }
 
-  function frame(now:number|undefined) {
+  function sample(now:number|undefined) {
     if(!inCity)return;
     if(mode!==cityQuality()) {
       mode=cityQuality();
@@ -70,5 +75,15 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     else if(headroom>=3 && scale<maximum)apply(Math.min(maximum,scale+.5));
     frames=slow=fast=0;
   }
-  return {resize,frame};
+
+  // A modal blocks camera and flight input. Refresh its backdrop at most
+  // four times a second, but redraw on the first resized or uncovered frame.
+  function frame(now:number|undefined,covered=false) {
+    sample(covered ? undefined : now);
+    if(covered && now!==undefined && lastCovered!==undefined &&
+       now>=lastCovered && now-lastCovered<250)return false;
+    lastCovered=covered ? now : undefined;
+    return true;
+  }
+  return {resize,frame,invalidate};
 }

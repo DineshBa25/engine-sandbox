@@ -17,6 +17,7 @@ import {views,type View,type Seat} from "./views";
 export function jetScene(host:HTMLElement){
   const renderer=new T.WebGLRenderer({antialias:true});
   const resolution=sceneResolution(renderer);
+  renderer.domElement.addEventListener("webglcontextrestored",resolution.invalidate);
   renderer.toneMapping=T.NeutralToneMapping;
   renderer.toneMappingExposure=1.1;
   renderer.shadowMap.enabled=true;
@@ -106,8 +107,8 @@ export function jetScene(host:HTMLElement){
     resize();
     lens.set(s,next,seat,opts.mounted);
   }
-  function draw(s:Jet,opts:Inspection,now:number|undefined){
-    resolution.frame(now);
+  function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean){
+    if(!resolution.frame(now,covered))return;
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
     lens.update(s,craft.plane);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
@@ -134,6 +135,7 @@ export function jetScene(host:HTMLElement){
     }
   }
   function dispose(){
+    renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
     entry.dispose();
     observer.disconnect();
     field?.dispose();car?.dispose();lens.dispose();
