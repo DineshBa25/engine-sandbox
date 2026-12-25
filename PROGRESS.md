@@ -416,6 +416,12 @@ Tap the compact flight instruments to extend or retract flaps and trim the nose.
 
 Touch Chromium playback covered driving, reversing, braking, cameras, settings, routes, a Skyhawk climb to 37 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. There were no HTTP errors.
 
+## Hold the simulation while choosing an aircraft
+
+The aircraft selector pauses both flights and brakes the active car. Its heading shows what is being held, and closing it preserves an earlier manual pause. The production build, 447 tests, 24 selector layouts and 12 rendered views passed.
+
+Touch Chromium playback covered reverse, braking, routes, camera and control changes, a Skyhawk climb to 38 ft at 75 kt, an aircraft switch, a guided jet landing at 174 ft/min and shutdown. The climb and approach held while the selector was open and continued after dismissal. There were no HTTP errors.
+
 ## Next
 
-Hold the active flight or brake the moving car while the aircraft selector is open. Preserve any existing pause on dismissal. Publication of the development branch still requires GitHub write access.
+Verify short final, flare, braking, parking and shutdown without leaving compact flight view. Publication of the development branch still requires GitHub write access.

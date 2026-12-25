@@ -91,6 +91,17 @@ def check(browser, port):
     assert speed > 60 and height > 35 and climb > 0, readings()
     print("Skyhawk", height, "ft", speed, "kt", climb, "ft/min", flush=True)
     assert page.locator(".flight-hud").is_visible()
+    picker = page.get_by_role("dialog", name="Choose aircraft")
+    tap("Flight menu")
+    tap("Aircraft")
+    assert picker.get_by_role("status").inner_text()=="Flight paused"
+    before = readings()
+    advance(9)
+    assert readings()==before
+    tap("Close aircraft selector")
+    advance(8)
+    assert readings()[1]>before[1],readings()
+    print("selector held the Skyhawk climb and resumed",flush=True)
     tap("Camera views")
     tap("Chase")
     tap("Open city map")
@@ -118,12 +129,28 @@ def check(browser, port):
     yoke(True)
     tap("Pause")
     assert not page.locator(".flight-stick").count()
+    tap("Aircraft")
+    page.keyboard.press("Escape")
+    page.evaluate("settle()")
+    assert page.get_by_role("button",name="Resume",exact=True).is_visible()
     tap("Resume")
     assert page.locator(".flight-stick").get_attribute("data-tilt") == "false"
     tap("Chase")
     tap("Final")
     tap("1x speed")
     tap("2x speed")
+    advance(4)
+    tap("Aircraft")
+    assert picker.get_by_role("status").inner_text()=="Flight paused"
+    instruments = page.locator(".instruments")
+    before = instruments.text_content()
+    advance(9)
+    assert instruments.text_content()==before
+    picker.locator("[aria-current=page]").tap()
+    page.evaluate("settle()")
+    advance(5)
+    assert instruments.text_content()!=before
+    print("selector preserved manual pause and held the jet approach",flush=True)
     status = page.locator(".status")
     for _ in range(12):
         advance(20)

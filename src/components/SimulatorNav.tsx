@@ -16,9 +16,11 @@ type HeaderProps = {
   restoreLabel?: string;
   onClean?: (clean: boolean) => void;
   returnToView?: ()=>void;
+  onPickerChange?: (open:boolean)=>void;
+  pickerStatus?: string;
 };
 
-export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToView}: HeaderProps) {
+export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToView, onPickerChange, pickerStatus}: HeaderProps) {
   const picker = useRef<HTMLDialogElement>(null);
   const viewName=active==="vehicle" ? "Road view" : "Flight view";
   const flying = active==="aircraft" || active==="jet";
@@ -58,7 +60,11 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
           <a className="sim-tab" href={"./"+(city && active!=="fleet" ? "?city":"")}
             aria-current={active==="fleet" ? "location" : undefined}>{car}</a>}
         <button type="button" className="sim-tab sim-aircraft" aria-haspopup="dialog"
-          aria-current={flying ? "page" : undefined} onClick={()=>picker.current?.showModal()}>
+          aria-current={flying ? "page" : undefined} onClick={()=>{
+            if (!picker.current) return;
+            picker.current.showModal();
+            onPickerChange?.(true);
+          }}>
           <Icon name="aircraft"/><span>Aircraft</span><Icon name="down"/>
         </button>
       </nav>
@@ -77,9 +83,12 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
       <span id="screen-status" role="status">{notice}</span>
     </header>
     {createPortal(<dialog ref={picker} className="aircraft-picker" aria-label="Choose aircraft"
+      onClose={()=>onPickerChange?.(false)}
       onKeyDown={e=>e.stopPropagation()} onClick={e=>{if(e.target===e.currentTarget)picker.current?.close();}}>
       <div>
-        <header>Choose aircraft<button aria-label="Close aircraft selector" onClick={()=>picker.current?.close()}><Icon name="close"/></button></header>
+        <header><span>Choose aircraft{city && pickerStatus && <small role="status">{pickerStatus}</small>}</span>
+          <button aria-label="Close aircraft selector" onClick={()=>picker.current?.close()}><Icon name="close"/></button>
+        </header>
         {aircraft.map(({id,name,type,href})=>{
           const label=<><Icon name={id}/><span>{name}<small>{type}</small></span></>;
           return active===id ? <button key={id} aria-current="page" onClick={()=>picker.current?.close()}>{label}<em>Current</em></button> :

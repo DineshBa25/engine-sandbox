@@ -20,6 +20,7 @@ export function useFlightControls() {
   useEffect(()=>tilt.stop,[tilt]);
   const [options, setOptions] = useState(loadFlightControls);
   const [editing, setEditing] = useState(false);
+  const [choosing,setChoosing] = useState(false);
   const [expanded,setExpanded] = useState(()=>{
     try { return localStorage.getItem("sim.flight-panel.v1")==="full"; } catch { return false; }
   });
@@ -37,12 +38,14 @@ export function useFlightControls() {
   function navigation(piloting:boolean) {
     return {
       clean:layout!=="normal",
+      onPickerChange:setChoosing,
+      pickerStatus:"Flight paused",
       restoreLabel:layout==="flight-focus" ? "Show tools" : "Show controls",
       onClean:(hide:boolean)=>setLayout(flightLayout(hide,piloting,options)),
     };
   }
   const shell=layout==="normal" ? "sim-shell" : "sim-shell "+layout;
-  return {options, change, editing, setEditing, tilt, controller, navigation, shell, expanded, expand,
+  return {options, change, editing:editing || choosing, setEditing, tilt, controller, navigation, shell, expanded, expand,
     hud:!expanded && layout==="normal",
     clean:layout==="clean", focus:layout==="flight-focus"};
 }

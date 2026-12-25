@@ -24,7 +24,7 @@ export function roadSettings() {
 }
 
 export type RoadAxis = "throttle" | "brake" | "steering";
-type BrakeHold = "map" | "settings" | "away" | "panel";
+type BrakeHold = "map" | "settings" | "away" | "panel" | "picker";
 const neutral = { throttle:0, brake:0, steering:0, generation:0, stickLocked:false };
 
 /** The shorter vertical throw needs a little slack for lateral steering. */

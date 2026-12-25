@@ -62,6 +62,10 @@ function Simulator({model, paint, choose, driving, setDriving}: {
     try { localStorage.setItem("sim.road-panel.v1",open ? "full":"compact"); } catch { /* Session only. */ }
   }
   const [panelBrake, setPanelBrake] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  useLayoutEffect(()=>{
+    if (driving && choosing && !street.pose) return street.drivePad.hold("picker");
+  },[driving, choosing, street]);
   useLayoutEffect(() => {
     if (!driving || !drawersOpen || street.pose) return;
     const compact = matchMedia("(max-width: 760px), (any-pointer: coarse)");
@@ -107,6 +111,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
     <TuningContext.Provider value={tuning}>
     <div className={`app sim-shell ${drawersOpen ? "drawers-visible" : "drawers-hidden"}${clean ? " clean" : ""}`}>
       <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}
+        onPickerChange={setChoosing} pickerStatus={street.pose ? undefined : "Brakes on"}
         returnToView={driving && roadTools ? ()=>showRoadTools(false) : undefined}>
         <button id="muteToggle" className="mute-button" type="button" aria-label="Mute">
           <span className="icon-on"><Icon name="volume" /></span>

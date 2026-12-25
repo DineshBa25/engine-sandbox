@@ -124,7 +124,7 @@ test("braking cuts a live accelerator and a new stick drag discards released ped
 test("impact, overlays and interruptions discard the entire joystick gesture",()=>{
   const pad=roadPad();
   const centered=()=>assert.deepEqual(pad.read(),{steering:0,throttle:0,brake:0,generation:pad.read().generation,stickLocked:false});
-  for(const cause of ["map","settings","impact","blur"] as const){
+  for(const cause of ["map","settings","picker","impact","blur"] as const){
     const before=pad.read().generation;
     pad.moveStick(.9,0);
     assert.equal(pad.read().throttle,100);

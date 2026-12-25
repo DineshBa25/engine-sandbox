@@ -61,7 +61,7 @@ function App(){
     // Refresh the new panel before paint, even if the HUD clock is stopped.
     if(roll || pitch || yaw || brakes || rudderHeld)sim.redraw();
   },[sim,controller,controls.expanded]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     sim.editing=controls.editing || guide;
     if(sim.editing || clean) sim.release();
   },[sim,controls.editing,guide,clean]);

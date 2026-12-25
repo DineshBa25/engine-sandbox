@@ -487,3 +487,9 @@ Built JS was 2,883,815 B (+366), CSS 162,764 B (unchanged) and individual gzip l
 The 400 × 320 checks with enlarged, swapped controls left 71.7% of the jet screen and 69.1% of the Skyhawk screen clear with the strip closed. Opening the controls left 61.6% and 60% respectively, with no controls on the measured central horizon. The check covered two aircraft, two control configurations and 65 sizes and safe-area combinations in each state.
 
 Built JS was 2,884,890 B (+1,075), CSS 163,798 B (+1,034) and individual gzip level 6 totals 1,104,365 B (+638).
+
+## Hold the simulation while choosing an aircraft · 2026-12-25
+
+The active flight uses its existing covered-scene render limit while the selector is open. Browser probes saw no change to flight readings through nine controlled frames during the climb and approach. With reverse selected, the selector produced zero speed, zero throttle and 100% brake demand. Closing it with Escape released the brake without restoring the previous throttle.
+
+Built JS was 2,885,266 B (+376), CSS 163,798 B (unchanged) and individual gzip level 6 totals 1,104,524 B (+159).

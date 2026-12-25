@@ -351,3 +351,9 @@ Both aircraft expose Nose in the active flight camera menu and Full panel. `pilo
 The compact instrument strip acts as a toggle during manual flight. `FlightAdjustments` provides the same four actions in both aircraft and the expanded jet controls. The jet uses its existing flap detents and half-degree trim commands. The Skyhawk uses ten-degree flap increments and quarter-degree trim. Pause, a change of mode or another menu dismisses the strip.
 
 `python scripts/check-flight-view.py --port 4173 --adjust` checks both open and closed states. Add `--nose --capture .cache/flight-adjust-views` to exercise the two adjustments while holding both touch axes. The capture uses touch for the axes and a separate pointer for the adjustments. `check-flight-menu.py` also taps each control using a touch screen.
+
+## Hold the simulation while choosing an aircraft
+
+`SimulatorNav` reports opening the modal and listens for the native close event, which also covers Escape and the system back action. The flight hook treats the selector as a cover over the simulation. It leaves the manual pause flag alone. The road input pad has a separate hold reason for the selector. This clears the current gesture, including a latched throttle, and cannot release a settings or panel hold.
+
+`python scripts/check-picker.py --port 4173 --capture .cache/picker-views` exercises both choices and their hit targets at eight sizes in three simulators. `check-driving.py` opens the selector while accelerating in reverse. `check-flight-journey.py` opens it during a climb, a manually paused jet session and a guided approach.
