@@ -96,6 +96,14 @@ The production build and all 368 tests passed. Chromium simulated both an accept
 
 Chromium rendered the enabled setting at all six standard sizes on all three pages with software WebGL. All 18 screenshots passed checks for scrolling, horizontal overflow and a reachable checkbox above the footer. The jet's instrument styling also capitalizes the hint text. The gameplay run with GPU draws suppressed checked reversing, braking, cameras, routing, Skyhawk takeoff and map access, switching to the manual jet, pause and resume, a guided 175 fpm landing and engine shutdown.
 
+## Short landscape flight
+
+At 480 × 320 the Skyhawk ignition and yoke originally sat below the visible page. The jet pedals covered the header and blocked flight controls. Both flight decks now use the short pedal layout from 400 pixels wide. The Skyhawk keeps the instrument readings and controls in one row, including a reserved space for the 30° flap and Use touch buttons. The jet keeps flight settings and route controls above the yoke. Cabin views wrap when space is tight. The short hangar fits both engines' readings. Jet instrument capitalization now stays inside the console.
+
+The production build and all 368 tests passed. The driving checks covered speed, direction, brake hold, camera changes and routes. In touch emulation the Skyhawk took off, reached 75 kt and opened the map. The test then exercised manual aircraft controls, switched to the jet, paused, resumed, landed under guidance at 175 fpm and shut down both engines. GPU draws were suppressed for these gameplay checks. Browser checks have yet to be repeated on physical phones.
+
+Chromium passed 300 flight layout checks. These covered two views and both yoke positions at 32 sizes for each aircraft, plus hangar and compact gamepad checks at 11 narrow widths per aircraft. Both flights registered concurrent pitch, roll and rudder input at 400 × 320, then released the rudder on cancellation. A software WebGL screenshot revealed that the jet view buttons covered the runway despite passing hit tests. Lowering that row by 22 pixels restored the forward view. A second build with freshly installed dependencies matched all 43 output files byte for byte.
+
 ## Next
 
-At 480 × 320 the Skyhawk ignition starts below the viewport and the jet pedals cover the header. Check the full flight deck, cockpit and cabin views, both hand positions and concurrent controls in short landscape. Publication of the development branch still requires GitHub write access in the environment.
+Check how much room is available for larger flight touch targets in portrait and tablet layouts. Keep the camera view and engine controls usable with either hand. Investigate memory retained through repeated city entry before adding more scenery. Publication of the development branch still requires GitHub write access in the environment.

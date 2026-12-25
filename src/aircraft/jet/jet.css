@@ -30,8 +30,8 @@ button.primary{color:white;background:#e7462d;border-color:transparent}
 button.primary:hover:not(:disabled){background:var(--sim-accent)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--sim-hot);outline-offset:2px}
 input{accent-color:var(--sim-hot);width:85px;margin:0;cursor:pointer}
-small,.status,.step{font:500 11px var(--mono)}
-small{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--low)}
+.sim-console small,.status,.step{font:500 11px var(--mono)}
+.sim-console small{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--low)}
 .viewport{flex:1;position:relative;min-height:0;isolation:isolate}
 .canvas,.canvas canvas,.viewport::before{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .canvas canvas{display:block}
@@ -238,7 +238,7 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .hands .flight-stick { width:106px; height:90px; }
   .hands .flight-pedals { width:110px; }
 }
-@media (max-width:499px) and (max-height:580px) {
+@media (max-width:399px) and (max-height:580px) {
   .viewport:has(.routes) .sim-heading { top:5px; }
   .routes { top:43px; }
   .hands, .glances { bottom:48px; }
@@ -249,18 +249,39 @@ dt{width:113px;font:500 12px var(--mono);color:var(--sim-hot)}
   .flight .sim-slider span { gap:4px; }
   .flight .sim-slider output { font-size:10px; }
 }
-@media (max-height:580px) and (min-width:500px) {
+@media (max-height:580px) and (min-width:400px) {
   .hands .flight-stick { width:104px; height:70px; }
   .hands .flight-pedals { width:110px; }
   .hands { inset-inline:9px; bottom:45px; }
   .glances~.hands { bottom:45px; }
-  .glances { left:50%; transform:translateX(-50%); }
+  .glances { left:50%; transform:translateX(-50%); bottom:48px; }
   .routes { top:5px; }
   .viewport:has(.routes) .sim-heading { top:5px; }
 }
 
+@media (min-width:400px) and (max-width:559px) and (max-height:580px) {
+  .viewport:has(.routes) .sim-actions { width:auto; flex-wrap:nowrap; gap:4px; }
+  .viewport:has(.routes) .sim-actions button { padding-inline:5px; font-size:10px; }
+  .viewport:has(.routes) .sim-launch svg { display:none; }
+  .routes { left:6px; right:auto; transform:none; }
+  .glances button,.routes button { min-height:26px; font-size:10px; padding-inline:3px; }
+  .flight .instruments { padding:4px 8px; }
+  .flight .instruments>div { display:flex; align-items:baseline; gap:3px; }
+  .flight .tools button { min-height:30px; }
+}
+@media (min-width:400px) and (max-width:439px) and (max-height:580px) {
+  .glances:has(button:nth-child(5)) { display:grid; grid-template-columns:repeat(3,1fr); }
+}
+@media (min-width:400px) and (max-width:499px) and (max-height:440px) {
+  .jet-deck { padding:3px 8px max(3px,env(safe-area-inset-bottom)); gap:2px 10px; }
+  .jet-engine { gap:2px; }
+  .jet-engine .sim-dial { width:44px; }
+  .jet-engine .sim-dial strong { font-size:10px; }
+  .jet-engine .instruments { gap:2px 4px; padding:2px 0 0; }
+}
+
 /* Reserve rows for the two groups so that Reverse never sits on a row by itself. */
-@media (max-width:480px), (min-width:560px) and (max-width:720px) and (max-height:400px) {
+@media (max-width:480px), (max-width:559px) and (max-height:580px), (min-width:560px) and (max-width:720px) and (max-height:400px) {
   .flight .tools:has(.step) {
     display:grid;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px 54px;

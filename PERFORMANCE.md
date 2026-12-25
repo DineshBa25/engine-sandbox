@@ -96,3 +96,9 @@ The layout adjustment added 310 B of minified CSS and 43 B compressed, bringing 
 ## Touch vibration · 2026-12-25
 
 Adding the option increased minified JavaScript by 1,628 B and compressed JavaScript by 641 B. Combined gzip reached 1,085,296 B with unchanged CSS. Enabled gestures track two flags each and a single timestamp across fingers. The device check runs on touch start, with no motor polling in the render loop. In a simulated timing test, a second finger reaching full travel after 99 ms made no extra motor request.
+
+## Short flight decks · 2026-12-25
+
+At 480 × 320 the Skyhawk previously placed the yoke at y = 403 and the ignition at y = 351. A single row of instruments and controls leaves 147 CSS pixels for the runway, with the panel visible at the same time. At 400 × 320 the jet's manual flight viewport grew from 142 to 162 pixels. The previous 90-pixel yoke could block the header and the 70-pixel version now sits below the route buttons. These are layout measurements from Chromium touch emulation.
+
+In the jet cockpit at 400 × 320 and 480 × 320, the clear vertical gap between the flight actions and the glance buttons measured 45 pixels after lowering the buttons by 22 pixels. Minified CSS grew by 1,704 B across the production entries. JavaScript byte count was unchanged. Aggregate gzip grew by 260 B to 1,085,556 B.

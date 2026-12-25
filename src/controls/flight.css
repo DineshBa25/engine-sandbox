@@ -61,7 +61,7 @@
 .flight-settings .engine-toggles button { flex:1; padding:4px; font-size:12px; }
 .flight-settings .engine-toggles button[aria-pressed=true] { color:#91e2b9; }
 .flight-settings footer { overflow:visible; }
-@media (max-height:580px) and (min-width:500px) {
+@media (max-height:580px) and (min-width:400px) {
   .flight-pedals { gap:4px; }
   .flight-pedals [role=slider] { height:33px; font-size:10px; }
 }
