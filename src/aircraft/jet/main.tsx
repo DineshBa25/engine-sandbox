@@ -85,6 +85,7 @@ function App(){
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
   const hud=!hangar && controls.hud;
+  const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled} disabled={sim.paused}
@@ -157,8 +158,9 @@ function App(){
       </>}
     </div>
     {!hud && <footer className="sim-console">
-      {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted}
-        fineLevers={controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean}/>:cut ? <Workshop sim={sim}/>:<EngineDeck sim={sim} gauges={gauges}/>}
+      {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted} fineLevers={fineLevers}/>
+        : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>
+        : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}
     {guide && <Guide fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;

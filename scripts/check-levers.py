@@ -62,6 +62,45 @@ def check(browser, args):
         touch("End")
         assert int(power.input_value()) == 0
 
+    def hangar_thrust(power):
+        for camera in ("Orbit", "Engine"):
+            tap(camera)
+            for w, h in [(400, 320), (320, 480)]:
+                resize(w, h)
+                before = int(power.input_value())
+                grip = contact(power, .66, 1)
+                touch("Start", grip)
+                assert int(power.input_value()) == before, (camera, w, h, "thrust jumped", before, power.input_value())
+                touch("Move", slide(grip, 24), render=bool(args.capture))
+                assert int(power.input_value()) == before + 10
+                if args.capture:
+                    page.screenshot(path=args.capture/f"hangar-{camera.lower()}-{w}x{h}.png")
+                touch("Move", grip)
+                touch("End")
+                assert int(power.input_value()) == before
+                power.focus()
+                page.keyboard.press("ArrowRight")
+                assert int(power.input_value()) == before + 1
+                page.keyboard.press("ArrowLeft")
+                assert int(power.input_value()) == before
+                print(camera, w, h, "thrust", before, before + 10, before, flush=True)
+        tap("Orbit")
+        resize(400, 320)
+        origin = contact(power, .42, 1)
+        touch("Start", origin)
+        resize(320, 480)
+        touch("Move", slide(origin, 24))
+        touch("End")
+        assert int(power.input_value()) == before
+        tap("Flight control settings")
+        assert option.is_checked()
+        option.uncheck()
+        tap("Done")
+        native(power)
+        tap("Flight control settings")
+        option.check()
+        tap("Done")
+
     option = page.get_by_role("checkbox", name="Fine lever control", exact=True)
     yoke = page.locator(".flight-stick")
     for jet in [False] if args.skyhawk_only else [False, True]:
@@ -69,6 +108,7 @@ def check(browser, args):
         page.locator(".sim-stage canvas").wait_for(state="attached")
         page.evaluate("document.fonts.ready")
         if jet:
+            hangar_thrust(lever("Thrust"))
             tap("Fly manually")
             page.evaluate("stepFrame()")
         power = lever("Thrust" if jet else "Throttle")

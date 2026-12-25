@@ -43,6 +43,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.
+- [x] Honor fine thrust in the 738 hangar and engine cutaway. Keep the five workshop actions and seven stages accessible on a small touchscreen.
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.
 - [x] Pinch to zoom without turning the driver’s head, drag to look around and double-tap to reset. Check all three seat cameras and simultaneous steering.
 - [x] Keep the wheels straight when a pilot holds neutral rudder with the yoke banked. Let pilots center the rudder at first touch independently of the yoke in both aircraft.

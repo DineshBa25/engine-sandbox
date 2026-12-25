@@ -596,3 +596,7 @@ At 400 × 320 in touch Chromium the gap between the hangar actions and cameras g
 ## Open up the Skyhawk hangar · 2026-12-25
 
 At 400 × 320, the usable Skyhawk hangar height increased from 64 to 141 CSS pixels. The projected aircraft height in Orbit grew from 52 to 101 px. At 320 × 480 the gap increased from 79 to 265 px. With eight characters reserved for RPM, increasing the number from zero to 2700 moved the throttle 2.67 px in Chromium. Reserving nine character widths removed the shift on all compact sizes tested. Production JS was 2,893,352 B (+434), CSS 168,192 B (+1,699) and total individual gzip level 6 sizes were 1,108,221 B (+374).
+
+## Keep thrust and cutaway controls in reach · 2026-12-25
+
+At 400 × 320 the previous cutaway thrust input began at y = 375, below the screen. Reaching all controls required 85 px of panel scrolling. At 320 × 480 it required 51 px. All 67 sizes in the new Chromium sweep fit with no panel scroll. JS was 2,894,112 B (+760), CSS 169,457 B (+1,265) and individual gzip level 6 sizes summed to 1,108,664 B (+443).

@@ -449,3 +449,9 @@ On small phones the 738 hangar uses the second Engine shortcut in the header for
 The Skyhawk hangar keeps one `FlightDeck` mounted. The Controls disclosure sets `data-hangar-panel` on the workspace and only affects the parked exterior and cockpit views on short phones. The engine cutaway and runway always use their own layouts. The disclosure expands on tilt or gamepad activation to expose touch takeover. The smaller panel retains the throttle, RPM, ignition and Park. The RPM readout reserves room for letter spacing as well as digits.
 
 `python scripts/check-engine-readings.py --mode skyhawk --port 4173` checks both states, the switches, engine inspection, rotation and a stable throttle position. `scripts/check-hangar.py` now checks the usable vertical gap at 320 × 480 and 400 × 320 in both hangars. The motion, centering and fine lever scripts exercise the yoke with the deck open.
+
+## Keep thrust and cutaway controls in reach
+
+The 738 passes the same fine lever flag to the hangar, cutaway and full flight panel. The existing `PowerSlider` keeps direct control as the default. During a fine drag the control measures the change from the initial contact, including in the engine workshop.
+
+Short cutaway views use a native stage picker beside the thrust lever and five actions below. The picker and the wider button row both write to `opts.selected`. The native Details dialog shows the same station explanation and live readings as the full workshop. Opening it releases held inputs. The shortcuts already respect open dialogs and native select elements. `scripts/check-workshop.py` exercises all seven stages, Escape, focus return, changing fan speed, animation, fuel and engine placement.

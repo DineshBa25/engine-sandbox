@@ -518,6 +518,12 @@ The parked Skyhawk at 400 × 320 now has 141 px of usable height, up from 64. Th
 
 The production build, 457 tests, 70 engine layouts, 114 Skyhawk and 65 jet camera checks and 25 captures passed. Touch Chromium covered centering, simultaneous yoke and lever drags, settings, simulated tilt and gamepad, startup, reverse, braking, routes, a Skyhawk climb to 38 ft at 75 kt, aircraft switching, 738 touchdown at 174 ft/min and shutdown. No console or HTTP errors were observed. Tests used browser emulation.
 
+## Keep thrust and cutaway controls in reach
+
+An off-center touch with Fine lever control enabled moved the hangar thrust lever from 31% to 68% before dragging. It now stays at 31%. A 24 px drag in the 400 × 320 and 320 × 480 tests produced 41% in the hangar and cutaway and returning the finger restored 31%. Thrust, fuel and animation controls fit on the screen. The new picker exposes all seven stages with live readings in Details.
+
+The production build, 457 tests, 67 cutaway layouts and 33 captures passed. Touch Chromium also covered direct sliders, keyboard steps, rotation, simultaneous yoke and lever inputs, reverse, braking, camera and route changes, settings, a Skyhawk climb to 39 ft at 75 kt, switching to the 738, touchdown at 174 ft/min and shutdown. The checks reported no console or HTTP errors. Hardware testing remains open.
+
 ## Next
 
-Apply the saved fine lever setting to the 738 hangar and engine inspection. An off-center touch still changed thrust from 31% to 68% immediately in this build. Publication of the development branch still requires GitHub write access.
+Let Skyhawk pilots restore mixture after cutoff from Flight view without having to switch panels or reset the flight. Publication of the development branch still requires GitHub write access.

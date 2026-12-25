@@ -35,10 +35,12 @@ function Power({sim,fine}:Props & {fine?:boolean}){
     change={level=>sim.power(level/100)}/>;
 }
 
-export function EngineDeck({sim,gauges}:Props & {gauges:boolean}){
+type PowerProps=Props & {fineLevers:boolean};
+
+export function EngineDeck({sim,gauges,fineLevers}:PowerProps & {gauges:boolean}){
   const engines=sim.state.engines;
   return <section className="jet-deck" id="jet-engines" data-gauges={gauges} aria-label="Engine controls">
-    <Power sim={sim}/>
+    <Power sim={sim} fine={fineLevers}/>
     {engines.map((e,i)=>{
       const side=i ? "Right":"Left";
       return <div className="jet-engine" key={side}>
@@ -57,20 +59,19 @@ export function EngineDeck({sim,gauges}:Props & {gauges:boolean}){
     })}
   </section>;
 }
-export function Workshop({sim}:Props){
+export function Workshop({sim,fineLevers}:PowerProps){
   const opts=sim.opts,active=stations[opts.selected];
   const e=sim.state.engines[0];
   const measures=[
     ["N1 / Fan",e.n1.toFixed(1),"%"],["N2 / Core",e.n2.toFixed(1),"%"],
     ["EGT",Math.round(e.egt),"C"],["Fuel",Math.round(e.flow),"kg/h"],["Net thrust",(e.thrust/1000).toFixed(1),"kN"]
   ];
-  return <section className="workshop">
-    <div className="stages">
-      {stations.map((st,i)=><button key={st.name} aria-pressed={i===opts.selected}
-        onClick={()=>{opts.selected=i;sim.redraw();}}>
-        <i style={{background:st.tone}}/>{st.name}</button>)}
-    </div>
-    <div className="lesson">
+  const details=useRef<HTMLDialogElement>(null);
+  function selectStage(index:number) {
+    opts.selected=index;
+    sim.redraw();
+  }
+  const lesson=<div className="lesson">
       <div>
         <strong style={{color:"color-mix(in srgb, "+active.tone+" 66%, white)"}}>0{opts.selected+1} &nbsp; {active.title}</strong>
         <p>{active.text}</p>
@@ -79,9 +80,28 @@ export function Workshop({sim}:Props){
         {measures.map(([name,value,unit])=><div key={name}><small>{name}</small>
           <b>{value}<em>{unit}</em></b></div>)}
       </div>
+    </div>;
+  return <section className="workshop">
+    <div className="stages">
+      {stations.map((st,i)=><button key={st.name} aria-pressed={i===opts.selected}
+        onClick={()=>selectStage(i)}>
+        <i style={{background:st.tone}}/>{st.name}</button>)}
     </div>
+    {lesson}
+    <div className="stage-picker">
+      <select aria-label="Engine stage" value={opts.selected} onChange={event=>selectStage(+event.target.value)}
+        style={{borderLeftColor:active.tone}}>
+        {stations.map((st,i)=><option key={st.name} value={i}>{st.name}</option>)}
+      </select>
+      <button aria-haspopup="dialog" onClick={()=>{sim.release();details.current?.showModal();}}>Details</button>
+    </div>
+    <dialog ref={details} aria-label="Engine details" className="engine-details">
+      <div className="line"><h2>{active.name}</h2>
+        <button onClick={()=>details.current?.close()}>Close</button></div>
+      {lesson}
+    </dialog>
     <div className="tools">
-      <Power sim={sim}/>
+      <Power sim={sim} fine={fineLevers}/>
       <button aria-pressed={e.enabled} onClick={()=>sim.toggle("Digit1")}>
         {e.enabled ? e.lit ? "Cut fuel":"Starting":"Start L"}</button>
       <button aria-pressed={opts.flow} onClick={()=>{opts.flow=!opts.flow;sim.redraw();}}>Airflow</button>
@@ -107,7 +127,7 @@ function TakeControls({sim}:Props) {
   }}>Take controls</button>;
 }
 
-export function FlightControls({sim,inverted,tilt,fineLevers}:Props & {inverted:boolean; tilt:Tilt; fineLevers:boolean}){
+export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inverted:boolean; tilt:Tilt}){
   const tilting = useTiltActive(tilt);
   const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
     : (inverted ? "Rotate / push up" : "Rotate / pull down");
