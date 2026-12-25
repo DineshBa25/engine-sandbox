@@ -1,7 +1,33 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import { advance, flyover } from "../src/aircraft/flight";
-import { flightKeys } from "../src/aircraft/flightKeys";
+import { flightKeys, flightShortcut } from "../src/aircraft/flightKeys";
+
+test("slider arrows and native editing keys do not control either aircraft",()=>{
+  class Element {
+    isContentEditable=false;
+    focused=false;
+    matches() {return this.focused;}
+  }
+  class Input extends Element {type="range";}
+  class Select extends Element {}
+  class TextArea extends Element {}
+  Object.assign(globalThis,{HTMLElement:Element,HTMLInputElement:Input,HTMLSelectElement:Select,HTMLTextAreaElement:TextArea});
+  const range=new Input(), stage=new Element();
+  const accepts=(code:string,target:Element,options={})=>flightShortcut({code,target,...options} as unknown as KeyboardEvent);
+  for (const code of ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"]) {
+    assert.equal(accepts(code,range),false);
+    assert.equal(accepts(code,stage),true);
+  }
+  assert.ok(accepts("KeyW",range));
+  range.type="text";
+  for (const target of [new Select(),new TextArea(),range,Object.assign(new Element(),{isContentEditable:true})])
+    assert.equal(accepts("KeyW",target),false);
+  assert.equal(accepts("Space",Object.assign(new Element(),{focused:true})),false);
+  for (const modifier of ["defaultPrevented","altKey","metaKey","ctrlKey"])
+    assert.equal(accepts("KeyF",stage,{[modifier]:true}),false);
+  assert.ok(accepts("KeyF",stage,{shiftKey:true}));
+});
 
 test("opening a chart drops captured flight inputs and repeated keys, preserving the aircraft",()=>{
   const keys=flightKeys();

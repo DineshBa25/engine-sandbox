@@ -10,7 +10,7 @@ import { advance, depart, flyover, newFlight, released, shortFinal, type Flight,
 import { createScene } from "./scene";
 import type { Glance } from "./pilotLook";
 import { newInspection, type Inspection } from "./engineCycle";
-import { flightKeys } from "./flightKeys";
+import { flightKeys, flightShortcut } from "./flightKeys";
 
 function engineSound(context:AudioContext) {
   const gain = context.createGain();
@@ -156,18 +156,13 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       if (controller.read()!=="active") Object.assign(state.current,released);
     });
     const onKey = (event: KeyboardEvent) => {
-      if (covered.current || clock.away() || graphicsPaused() || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (covered.current || clock.away() || graphicsPaused() || !flightShortcut(event)) return;
       if (state.current.runway && event.code==="Space") {
-        const target = event.target;
-        if (target instanceof HTMLElement && target.matches("input,select,button:focus-visible,a:focus-visible")) return;
         event.preventDefault();
         if (!event.repeat) togglePause();
         return;
       }
       if (paused.current) return;
-      if (event.target instanceof HTMLElement && event.target.isContentEditable ||
-          event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement ||
-          event.target instanceof HTMLInputElement && (event.target.type!=="range" || event.code.startsWith("Arrow"))) return;
       if (keys.press(event.code,event.repeat)) {
         if (event.code!=="ShiftLeft" && event.code!=="ShiftRight") event.preventDefault();
         if (event.code!=="BracketLeft" && event.code!=="BracketRight") return;

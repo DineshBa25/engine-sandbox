@@ -362,6 +362,12 @@ Stop engine now cancels live and held accelerator input, including an interrupte
 
 The production build, 439 tests and eight ignition views passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
 
+## Keep flight commands out of focused sliders
+
+The jet and Skyhawk now share a keyboard focus check. Arrow keys adjust the focused slider without steering or changing pitch. Space no longer puts the jet hangar into a hidden pause.
+
+The production build, 440 tests, keyboard checks and 16 rendered views passed. Browser playback covered driving, reverse, braking, settings, cameras, routes, a Skyhawk climb to 38 ft at 75 kt, a guided jet landing at 174 ft/min and shutdown. No HTTP errors were reported.
+
 ## Next
 
-Check the jet’s keyboard commands when a range slider has focus. Verify that adjusting volume during auto flight leaves guidance engaged. Publication of the development branch still requires GitHub write access.
+Protect the paused jet’s control settings and auto flight from stray touches and key presses. Preserve camera movement and deliberate route changes. Publication of the development branch still requires GitHub write access.

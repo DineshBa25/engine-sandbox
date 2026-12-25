@@ -1,5 +1,6 @@
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
+import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
@@ -96,11 +97,9 @@ export function session(redraw:()=>void,controller:PilotController){
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","Space"];
     window.addEventListener("keydown",e=>{
-      if(clock.away() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]"))return;
-      const target=e.target;
-      if(target instanceof HTMLSelectElement || (target instanceof HTMLInputElement && ["ArrowLeft","ArrowRight"].includes(e.code)) ||
-        (target instanceof HTMLButtonElement && e.code==="Space" && target.matches(":focus-visible")))return;
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
+      if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
+      if(e.code==="Space" && sim.state.start==="hangar")return;
       e.preventDefault();
       if(e.repeat)return;
       if(keys.includes(e.code))held.add(e.code);

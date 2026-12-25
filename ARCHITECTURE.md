@@ -297,3 +297,9 @@ The Skyhawk tracks manual pause separately from the map and flight settings. Eit
 Switching the engine off clears startup stages, scheduled starter sources and both applied and requested throttle. The `engine:shutdown` event clears the scene’s last throttle value, accelerator keys and held pedal pressure. The road pad tracks the active pedal contact, stick and right trigger independently until the driver releases them. It preserves steering, clutch, braking and any panel brake hold.
 
 `python scripts/check-throttle-shutdown.py --port 4173 --capture .cache/shutdown-views` drives the real ignition and accelerator in Neutral. It checks a latched pedal, movement during shutdown, new input between frames and repeated W events. The gamepad and stick tests cover mixed inputs.
+
+## Keep flight commands out of focused sliders
+
+`flightShortcut` guards the jet and Skyhawk keyboard handlers. Native sliders own their arrow keys, focused buttons retain Space activation and text fields, selectors, system shortcuts and consumed events stay outside flight handling. Key releases still clear the held set regardless of focus. The jet ignores the flight pause shortcut in the hangar.
+
+`python scripts/check-flight-keys.py --port 4173` checks both aircraft and holds Arrow Up over Volume during a guided departure. It then verifies a deliberate override with focus off the slider, runway thrust and pause. Add `--capture .cache/key-views` to render the two hangars at eight sizes each.

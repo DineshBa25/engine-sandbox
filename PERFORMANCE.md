@@ -433,3 +433,9 @@ Built JS was 2,870,336 B (+743), CSS 149,953 B (+185) and individual gzip level 
 On the preceding production build a latched 50% pedal still indicated 50% after Stop engine. The engine target was zero. Tapping at the same pressure left the engine off. Moving a finger already in contact from 75% to 25% restarted the engine. In the new build the indicator and target both reset to zero, moving the original finger had no effect and a fresh 50% touch restarted the engine at all eight test sizes.
 
 Built JS was 2,871,014 B (+678), CSS 149,953 B (unchanged) and individual gzip level 6 totals 1,096,746 B (+248).
+
+## Keep flight commands out of focused sliders · 2026-12-25
+
+On the old jet build, Arrow Up left the focused thrust at 31%. With the volume slider focused during a guided departure, it left volume at 68% and disconnected auto flight. The new build stepped thrust to 32% and volume to 69% with guidance still engaged. The Skyhawk retained 1% power and mixture steps and 0.25° trim steps. The browser also verified normal manual takeover after leaving the volume slider.
+
+Built JS was 2,870,903 B (−111), CSS 149,953 B (unchanged) and individual gzip level 6 totals 1,096,745 B (−1).
