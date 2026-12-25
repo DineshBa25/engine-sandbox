@@ -326,6 +326,12 @@ Pilots can now use Fine lever control in Flight control settings. It preserves t
 
 The production build, 430 tests, 16 rendered two-finger views and gesture regressions passed. Playback exercised driving, reverse, braking, routes, settings, camera changes, a Skyhawk climb to 38 ft at 75 kt and a guided jet landing at 174 ft/min with shutdown. No HTTP errors were reported.
 
+## Seven steady jet readings on short screens
+
+Bank and fuel are visible on 320 px screens. Jet flight readings keep their positions as the numbers change, including long descent rates and three-digit fan speeds.
+
+The production build, 430 tests, 69 layout checks and eight rendered views passed. Driving, braking, reverse, settings, routes, cameras, a Skyhawk climb to 38 ft at 75 kt, switching aircraft, a guided jet touchdown at 174 ft/min and shutdown completed without HTTP errors.
+
 ## Next
 
-Restore the jet’s bank angle and fuel displays on narrow phones. Check all seven readings with long values without reducing the view ahead. Publication of the development branch still requires GitHub write access.
+Make the Driver view support pinch zoom without changing the heading. Check the gesture with steering held and use the same reset gesture in both cockpits. Publication of the development branch still requires GitHub write access.

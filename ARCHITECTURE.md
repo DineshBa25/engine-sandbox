@@ -261,3 +261,9 @@ Use `npm run bench:geometry` to compare resident buffers and topology. Its raw b
 `usePointerDrag` owns one pointer per surface and handles interruptions for the wheel, yoke, pedals, shifter and optional relative flight sliders. `LeverLabel` keeps the native input for keyboard access. With Fine lever control enabled, the enclosing label captures the initial pointer and setting. Moving relative to that position changes the Skyhawk throttle, mixture or pitch trim, or the jet’s manual flight thrust. Release and cancellation leave these mechanical settings in place. Screen rotation ends the current drag.
 
 `leverPosition` maps 240 CSS pixels or the usable length of a wider track to the full range. It rounds to integer percentages or quarter degrees and clamps both limits. The two aircraft share the saved preference. `python scripts/check-levers.py --port 4173 --capture .cache/lever-views` checks grip changes, two touch orders, rotation, cancellation, simultaneous mixture and trim adjustment, jet reverse lockout and keyboard input.
+
+## Seven steady jet readings on short screens
+
+The jet flight strip reserves a column for each reading in the same order as the instrument markup. Widths measured in monospace characters allow for signed vertical speed and two three-digit N1 readings. Short phones use two compact lines in the existing space.
+
+`python scripts/check-jet-instruments.py --port 4173` checks live and long readings, overlap, overflow and changes in column position. Adding `--capture .cache/gauge-views` flies over Port Alder and records eight layouts. The script restores the live text after measuring the longer values.
