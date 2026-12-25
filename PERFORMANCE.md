@@ -836,3 +836,9 @@ The production build measured 2,901,581 B of JS (+729), 172,135 B of CSS (+321) 
 With both 738 engine switches off at entry, emulated Chromium at 400 × 320 showed N2 5/5% after four simulated 100 ms advances and N1 3/3% after a further 28 advances. The wheel brake remained at 100%. All eight compact layouts kept the indication inside the existing card and left the central horizon clear. Release park returned by the end of the 16 second idle check at 1366 × 768. The two Full panel sizes retained the existing starting prompt.
 
 The production build measured 2,901,967 B of JS (+386), 172,343 B of CSS (+208) and 1,112,398 B across individually gzipped JS and CSS files at level 6 (+226).
+
+## Use the whole height of the larger flight power control · 2026-12-25
+
+At 400 × 320, the 27 px input ignored an upper drag on both aircraft. Increasing the outer height alone to 44 px still left power at 0%. After extending the inner track, a drag from 25% to 80% of the width changed the two power settings from 22% to 84% while each 51 px card retained its original height. The endpoints of the thumb travel are inset from the outer edges of the input. The other contacts stayed engaged. All eight sizes per aircraft kept the center of the horizon clear in Nose view.
+
+The production build measured 2,901,967 B of JS (unchanged), 172,663 B of CSS (+320) and 1,112,467 B across individually gzipped JS and CSS files at level 6 (+69).

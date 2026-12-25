@@ -601,3 +601,9 @@ The road controls dialog, map toggle, Vehicle tools and the return to the compac
 `enginePrompt` reads the two jet engine states and identifies the shaft to show while starting. The compact controls render the two speeds inside the space normally used for a ground action. While starting, the readout is a labelled group with the left and right values and no button action. Full panel continues to use the shared prompt and its own gauges.
 
 The jet test holds one engine below each threshold in turn. `check-aircraft-starters.py` follows a cold start into fan acceleration and checks the speed text, accessible description, fit and eventual return of the park control.
+
+## Use the whole height of the larger flight power control
+
+The direct range input retains native slider behavior. Its larger compact layout extends the transparent border upward into the readout. Chromium tests its inner range track separately, so that track spans the new height as well. Padding keeps the visible thumb aligned with the previous bar. Fine lever control keeps the existing relative drag handler.
+
+`check-power-reach.py` measures the input and its parent, drags near the top of the input and regrips near its lower edge. It alternates contact order, checks the other controls through a fourth touch on Camera views and Nose, and allows time for the Skyhawk aileron to center after release.

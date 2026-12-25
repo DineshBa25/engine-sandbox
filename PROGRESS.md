@@ -662,6 +662,12 @@ Pilots can follow a cold start from core rotation through fan acceleration in th
 
 The production build and 486 tests passed. Chromium captured 11 views and checked cold starts, braking and jet departure. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
 
+## Use the whole height of the larger flight power control
+
+Larger flight controls now gives the Skyhawk throttle and 738 thrust controls a 44 px touch area in Flight view. The surrounding card, default layout and fine lever option keep their existing size. In both aircraft, a fourth touch selected Nose without releasing power, the yoke or the rudder.
+
+The production build and 486 tests passed. Chromium captured 16 views and tested direct and relative levers. Playback covered reversing, braking, routes, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final emulated runs logged no console or HTTP errors.
+
 ## Next
 
-Check the touch area of the compact power control with Larger flight controls enabled. Verify starting a drag above the track while holding the yoke and rudder and switching cameras.
+Check whether a driver can stop, switch to Walk and return to the car while still holding the brake. Verify the old contact clears on return.

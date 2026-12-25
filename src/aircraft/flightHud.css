@@ -102,6 +102,15 @@
 .flight-hud .sim-slider { padding:6px 10px 1px; gap:0; min-width:0; grid-template-columns:minmax(0,1fr); }
 .flight-hud .sim-slider span, .flight-hud .sim-slider output { font:600 11px var(--sim-font); gap:2px; }
 .flight-hud .sim-slider input { height:27px; border-block-width:11px; }
+/* Include the readout in the larger touch target without moving the visible track. */
+.flight-hud .hud-inputs[data-large=true] .sim-slider:not(.fine-lever) input {
+  position:relative; height:44px; margin-top:-17px; border-top-width:28px;
+}
+/* Blink tests the inner track on touch. Extend it over the label too.
+   Offset the 18px thumb to keep it centered over the same 5px bar. */
+.flight-hud .hud-inputs[data-large=true] .sim-slider:not(.fine-lever) input::-webkit-slider-runnable-track {
+  height:44px; margin-top:-17px; box-sizing:border-box; padding-top:22px;
+}
 .flight-hud .hud-auto {
   display:flex; align-items:center; justify-content:center; gap:6px; padding:5px 5px 5px 12px;
   position:absolute; bottom:0; left:50%; max-width:100%; width:max-content; transform:translateX(-50%);
