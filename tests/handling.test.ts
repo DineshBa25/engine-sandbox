@@ -13,7 +13,7 @@ import { fleetPowertrain } from "../src/components/powertrain/fleetPowertrain";
 import { createDriveControls } from "../src/components/powertrain/createDriveControls";
 import {streetSession} from "../src/city/walk";
 import {initEngine,type DrivetrainTelemetry} from "../src/engine";
-import { shift, sticks } from "../src/components/powertrain/manual";
+import { clutchCapacity, shift, sticks } from "../src/components/powertrain/manual";
 import { stickModel } from "../src/components/powertrain/stickModel";
 import {isTestDrive,vehicles,type VehicleModel} from "../src/components/powertrain/vehicles";
 function bench(model:VehicleModel,hz:number,grip=1) {
@@ -59,6 +59,59 @@ function run(model:VehicleModel,hz:number,grip=1) {
   stop();
   return {to60,peak,gear,stopping,creep,stopped};
 }
+
+test("clutch pressure limits launch torque across every manual gearbox",()=>{
+  for(const model of Object.keys(sticks) as VehicleModel[]) {
+    for(const pressure of [1,.75,.5,.25,0]) {
+      const {step,drive,stop}=bench(model,60);
+      shift("toggle");
+      shift({clutch:1});
+      drive(60,0);
+      for(let i=0;i<180;i++)step();
+      assert.equal(step().vehicleSpeed,0);
+      shift({clutch:pressure});
+      let s=step();
+      for(let frame=0;frame<36;frame++){
+        if(frame)s=step();
+        assert.equal(s.clutchPressure,pressure);
+        assert.ok(s.lockup<=clutchCapacity(pressure));
+        assert.ok(s.engineRpm>700,model+" locked to a shaft below idle");
+        if(s.turbineRpm<700)assert.ok(s.lockup<1);
+      }
+      if(pressure===1)assert.equal(s.outputTorque,0);
+      else assert.ok(s.vehicleSpeed>0 && s.outputTorque>0);
+      if(pressure===.5)assert.ok(Math.abs(s.outputTorque/s.inputTorque-.5)<.001);
+      stop();
+    }
+  }
+});
+
+test("a partial clutch survives keyboard input, cuts torque on press and clears on interruption",()=>{
+  const {step,drive,stop}=bench("integra",60);
+  shift("toggle");
+  drive(60,0);
+  for(let i=0;i<300;i++)step();
+  assert.equal(step().lockup,1);
+  shift({clutch:.5});
+  const slipped=step();
+  assert.ok(slipped.clutchDown && slipped.lockup===.5 && slipped.outputTorque>0);
+  shift("press");
+  assert.equal(step().outputTorque,0);
+  shift({clutch:.75});
+  assert.equal(step().clutchPressure,1);
+  shift("release");
+  assert.equal(step().clutchPressure,.75);
+  shift({clutch:NaN});
+  assert.equal(step().clutchPressure,.75);
+  shift({clutch:1.2});
+  assert.equal(step().clutchPressure,1);
+  window.dispatchEvent(new Event("blur"));
+  assert.equal(step().clutchPressure,0);
+  shift({clutch:.65});
+  shift("clearClutch");
+  assert.ok(!step().clutchDown);
+  stop();
+});
 
 test("manual cars hold the selected gear, obey clutch, reject unsafe shifts and return to automatic",()=>{
   for(const model of Object.keys(sticks) as VehicleModel[]) {

@@ -42,7 +42,7 @@ type Drag = { id:number; axes?:{x:Axis; y:Axis}; feedback?:Feedback };
 
 /** One owner per surface, allowing other fingers to operate other axes or the camera. */
 export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(cancelled:boolean)=>void,
-  centerOnTouch=false, vibrate=false) {
+  centerOnTouch=false, vibrate=false, verticalThrow?:number) {
   const owner = useRef<Drag>();
   const interrupt = useRef(end);
   interrupt.current = end;
@@ -66,20 +66,20 @@ export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(
       document.removeEventListener("webglcontextlost",cancel,true);
     };
   },[centerOnTouch]);
-  function sample(e:PointerEvent<HTMLDivElement>) {
+  function sample(e:PointerEvent<HTMLElement>) {
     if (owner.current?.id !== e.pointerId) return;
     const {axes,feedback} = owner.current;
     if (axes) return move(axes.x(e.clientX), axes.y(e.clientY), feedback);
     const box = e.currentTarget.getBoundingClientRect();
     move(travel(e.clientX - box.left, box.width), travel(e.clientY - box.top, box.height), feedback);
   }
-  function finish(e:PointerEvent<HTMLDivElement>) {
+  function finish(e:PointerEvent<HTMLElement>) {
     if (owner.current?.id !== e.pointerId) return;
     owner.current = undefined;
     end(e.type !== "pointerup");
   }
   return {
-    onPointerDown(e:PointerEvent<HTMLDivElement>) {
+    onPointerDown(e:PointerEvent<HTMLElement>) {
       if (owner.current !== undefined || e.button !== 0) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       owner.current = {id:e.pointerId};
@@ -88,7 +88,7 @@ export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(
         const box = e.currentTarget.getBoundingClientRect();
         owner.current.axes = {
           x:centeredAxis(e.clientX, box.width, window.innerWidth),
-          y:centeredAxis(e.clientY, box.height, window.innerHeight),
+          y:centeredAxis(e.clientY, box.height, window.innerHeight,verticalThrow),
         };
       }
       sample(e);

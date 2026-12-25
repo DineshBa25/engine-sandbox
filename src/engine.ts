@@ -27,6 +27,7 @@ export type DrivetrainTelemetry = {
   gear: number;
   manual?: boolean;
   clutchDown?: boolean;
+  clutchPressure?: number;
   reduction?: number;
   inGear: boolean;
   transmission: "N" | "D" | "R";
@@ -260,7 +261,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       variableRatio=cvt.low;
       rollingGear="D";
     } else if(!manual || !stick.select(command,state.outputRpm,state.vehicleSpeed,rollingGear)) return;
-    if(command==="press" || command==="release") return;
+    if(command==="press" || command==="release" || command==="clearClutch" || typeof command==="object")return;
     const n=stick.selected;
     state.transmission=n<0 ? "R":n ? "D":"N";
     if(state.transmission!=="N" && state.transmission!==rollingGear) {
@@ -273,7 +274,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     setActive("trans",state.transmission);
   }
   window.addEventListener("engine:shift",e=>changeGear((e as CustomEvent<ShiftCommand>).detail),{signal:listeners.signal});
-  window.addEventListener("blur",()=>changeGear("release"),{signal:listeners.signal});
+  window.addEventListener("blur",()=>changeGear("clearClutch"),{signal:listeners.signal});
 
   function handleToggleGroup() {
     document.querySelectorAll(".toggle-group").forEach((group) => {
@@ -604,7 +605,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
           outputTorque: state.converterOutputTorque,
           gear: state.gear,
           manual,
-          clutchDown: manual && stick?.pedal,
+          clutchDown: manual && !!stick?.pedal,
+          clutchPressure: manual && stick ? stick.pedal : 0,
           reduction,
           inGear: state.inGear,
           transmission: state.transmission,

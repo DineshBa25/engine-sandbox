@@ -1,6 +1,40 @@
+import { useEffect, useRef } from "react";
+import { useDrag } from "../controls/AxisSlider";
 import type { DrivetrainTelemetry } from "../engine";
 import { gearLabel, shift, sticks } from "./powertrain/manual";
 import type { VehicleModel } from "./powertrain/vehicles";
+
+function Clutch({pressure}:{pressure:number}) {
+  const touch=useRef(0), key=useRef(false);
+  const update=()=>shift({clutch:key.current ? 1 : touch.current});
+  // Capture from the existing button, with enough travel for a controlled
+  // release even on the smallest landscape shifter.
+  const drag=useDrag((_,y)=>{
+    touch.current=Math.min(1,Math.round(y*200)/100);
+    update();
+  },()=>{
+    touch.current=0;
+    update();
+  },true,false,88);
+  function releaseKey() {
+    if(!key.current)return;
+    key.current=false;
+    update();
+  }
+  useEffect(()=>()=>{if(touch.current || key.current)shift({clutch:0});},[]);
+  const value=Math.round(pressure*100);
+  return <button type="button" className="clutch" aria-pressed={value>0} aria-label="Clutch"
+    aria-description="Hold to disengage. Slide up to engage gradually. Lift for clutch assist."
+    aria-keyshortcuts="Q" title="Hold clutch (Q) · Slide up to engage gradually"
+    {...drag}
+    onKeyDown={e=>{
+      if((e.key===" " || e.key==="Enter") && !e.repeat) {key.current=true;update();}
+    }}
+    onKeyUp={e=>{if(e.key===" " || e.key==="Enter")releaseKey();}}
+    onBlur={releaseKey}>
+    {value ? "↑"+value+"%" : "Clutch"}
+  </button>;
+}
 
 export function Shifter({model,state}:{model:VehicleModel;state:DrivetrainTelemetry}) {
   const box=sticks[model];
@@ -13,13 +47,7 @@ export function Shifter({model,state}:{model:VehicleModel;state:DrivetrainTeleme
       title={canSwap ? "Switch transmission (M)":"Stop to switch transmission"}
       onClick={()=>shift("toggle")}>{state.manual ? "Auto":box.gears.length+"MT"}</button>}
     {state.manual && box ? <>
-      <button type="button" className="clutch" aria-pressed={!!state.clutchDown}
-        aria-keyshortcuts="Q" title="Hold clutch (Q)"
-        onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);shift("press");}}
-        onLostPointerCapture={()=>shift("release")}
-        onKeyDown={e=>{if(e.key===" " || e.key==="Enter") shift("press");}}
-        onKeyUp={e=>{if(e.key===" " || e.key==="Enter") shift("release");}}
-        onBlur={()=>shift("release")}>Clutch</button>
+      <Clutch pressure={state.clutchPressure ?? 0}/>
       <button type="button" aria-label="Downshift" title="Downshift (comma)" disabled={gear<0 || (gear===0 && !stopped && state.rollingGear==="D")}
         onClick={()=>shift("down")}>−</button>
       <output aria-label="Selected gear">{gearLabel(state)}</output>

@@ -12,8 +12,8 @@ import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import "./settings.css";
 
-function Settings({options, change, close, pad}:{
-  pad:RoadPad;
+function Settings({options, change, close, pad, manual}:{
+  pad:RoadPad; manual:boolean;
   options:RoadSettings; change:(next:RoadSettings)=>void; close:()=>void;
 }) {
   const {tilt, controller} = pad;
@@ -34,6 +34,7 @@ function Settings({options, change, close, pad}:{
         <button type="button" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       </header>
       <p className="road-hold">Brakes applied while settings are open.</p>
+      {manual && <p>Hold Clutch to disconnect the engine. Slide up to engage it gradually, slide back down to disengage. Lift to return to clutch assist.</p>}
       <label className="touch-setting touch-center">
         <span>One-thumb driving
           <small>Use a joystick to steer, push up for gas and pull down to brake. Lift to coast.</small>
@@ -90,7 +91,7 @@ function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltA
   </div>;
 }
 
-export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
+export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; manual:boolean}) {
   const [options,setOptions] = useState(roadSettings);
   const [editing,setEditing] = useState(false);
   const active = useTiltActive(pad.tilt);
@@ -144,7 +145,7 @@ export function RoadControls({pad, honk}:{pad:RoadPad; honk:()=>void}) {
         </AxisSlider>;
       })}
     </div>
-    {editing && createPortal(<Settings pad={pad} options={options} close={()=>setEditing(false)} change={next=>{
+    {editing && createPortal(<Settings pad={pad} manual={manual} options={options} close={()=>setEditing(false)} change={next=>{
       setOptions(next);
       savePreferences(roadKey,next);
     }}/>,document.body)}

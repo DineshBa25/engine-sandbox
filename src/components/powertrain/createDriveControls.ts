@@ -65,7 +65,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   const releaseKeys = () => {
     keys.clear();
     resetRequested=false;
-    if(manual?.()) shift("release");
+    if(manual?.()) shift("clearClutch");
   };
   const onBlur = () => {
     releaseKeys();

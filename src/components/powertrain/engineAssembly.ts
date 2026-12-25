@@ -963,7 +963,7 @@ export function engineAssembly(
       gearLever.rotation.z=state.manual && gear ? (gear%2 ? .255:-.255):0;
       gearLever.rotation.x=state.manual && gear ? (1-Math.floor((gear-1)/2))*.155:0;
       pedal.visible=!!state.manual;
-      pedal.position.x=-.511-(state.clutchDown ? .041:0);
+      pedal.position.x=-.511-.041*(state.clutchPressure ?? Number(!!state.clutchDown));
     }
     if(!exposed) return;
     const impellerSpeed = (state.engineRpm / 60) * Math.PI * 2;

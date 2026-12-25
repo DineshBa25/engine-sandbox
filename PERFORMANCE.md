@@ -259,3 +259,11 @@ At 390 × 844 CSS pixels and emulated device scale 2, Performance reduced each c
 On this host, Chromium software WebGL took a median 8,329 ms at High and 5,071 ms at Performance for a Drive frame including synchronous one-pixel readback, a 39% reduction. Samples ranged from 6,829 to 9,234 ms and 3,482 to 7,132 ms respectively. Four batches ran in High, Performance, Performance, High order with one warmup then three timed frames per batch. These slow and variable software timings include GPU synchronization. Actual mobile frame rates remain unmeasured.
 
 The minified build contains 2,860,738 B of JS (+1,768) and 142,413 B of CSS (+468). The aggregate with each file gzip compressed at level 6 is 1,090,402 B (+727).
+
+## Progressive clutch · 2026-12-25
+
+The 60 Hz drivetrain check held 60% throttle with the clutch down for three seconds, then measured first gear after 36 frames at each of five pressures. All five cars delivered zero torque with the clutch fully pressed. The Integra transferred 14.4 of 156 N·m at 75% pressure and 78 of 156 N·m at 50%. Half-pressure speed ranged from 1.23 m/s in the Miata to 1.95 m/s in the Carrera.
+
+An immediate full release in the Integra had dropped the engine from 2,572 to 312 rpm on frame 14. Preventing full lock below rolling speed changed that pair to 2,573 and 2,406 rpm. In Chromium at 390 × 844, a 44 px upward slide during a turn produced 0.50 coupling, 77.6 N·m at the clutch output and 0.93 m/s after 450 ms of simulated travel.
+
+The production scripts total 2,861,806 B (+1,068), CSS stayed at 142,413 B and aggregate individually compressed JS and CSS reached 1,090,804 B (+402 at gzip level 6). The new input uses the existing drivetrain updates and HUD cadence.

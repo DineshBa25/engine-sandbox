@@ -11,8 +11,7 @@ export function travel(offset:number, length:number, inset = 12) {
 
 /** Keep the usual throw except near a screen edge, where a thumb needs
  * room to reach the stop without crossing into the system gesture area. */
-export function centeredAxis(origin:number, length:number, viewport:number) {
-  const radius = Math.max(1, length / 2 - 12);
+export function centeredAxis(origin:number, length:number, viewport:number, radius=Math.max(1,length/2-12)) {
   const reach = (room:number) => Math.max(1, Math.min(radius, room * .75));
   const negative = reach(origin), positive = reach(viewport - origin);
   return (position:number) => {

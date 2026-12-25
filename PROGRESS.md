@@ -196,6 +196,14 @@ Drive, Skyhawk and the jet now share a saved City graphics setting. Auto reduces
 
 The production build and 402 tests passed. Emulated 2× Chromium verified changes in both directions, exactly four drawing buffer updates for four automatic steps per scene, saved choices across all three pages, reset and full detail on return to each studio or hangar. The 24 graphics captures cover all six baseline layouts and two render scales in each simulator. A separate 12 captures cover WebGL failure, recovery and restoration. Playback included reversing, braking, map routes, cameras, a Skyhawk climb to 37 ft at 75 kt and a guided jet touchdown at 175 ft/min followed by manual shutdown.
 
+## Progressive manual clutch
+
+Manual cars now accept partial clutch pressure. Hold to disengage, slide up to feed in torque, and lift to return to assist. The button reports pedal pressure and the physical pedal follows it. A separate Q press temporarily overrides touch. A revved launch no longer locks the engine to a shaft turning below idle.
+
+The production build and 404 tests passed, including 25 launches across the Integra, Miata, Mustang, Mini and Carrera. Emulated touch in Chromium verified three simultaneous contacts, half pressure, full release, keyboard override, cancellation, map interruption and the return to assist. The eight rendered launches and one settings view include 320 × 480 and 400 × 320. Separate shifter checks covered 336 combinations of vehicle, gearbox, size, handedness and viewport.
+
+Playback covered reversing, brake hold, camera changes, map routes, a Skyhawk climb to 37 ft at 75 kt, switching simulators and a guided jet touchdown at 175 ft/min before shutting both engines down. No HTTP errors were recorded. Physical clutch ergonomics remain unverified.
+
 ## Next
 
-Add progressive clutch control and verify half engagement, launch RPM and touch interruption on the manual cars. Publication of the development branch still requires GitHub write access in the environment.
+Keep touch controls and settings out of screen cutouts and home indicator areas, then check navigation after rotation. Restore a vehicle's paint when returning from flight. The development branch still needs GitHub write access to publish.

@@ -129,3 +129,11 @@ For a browser regression run, build the site, then run `python3 scripts/check-gr
 Auto uses unscaled animation timestamps. It skips 12 intervals, then counts windows of 48. At least 30 intervals over 34 ms lower the scale by 0.5 down to 1×. Three successive windows with at least 42 intervals below 22 ms restore one step. Resizing, pausing, a long gap or a scale change restarts sampling. The feedback loop never increases the rendering density beyond the High limit.
 
 With the built site on port 4173, run `python scripts/check-quality.py` for controlled slow and fast frames. Run it separately with `--preferences` for shared storage, `--capture .cache/graphics-layout` for WebGL screenshots or `--mode drive --timing` for a readback benchmark.
+
+## Manual clutch
+
+The manual shifter uses the same captured drag as the driving controls. A press disengages the clutch. Moving up by 88 CSS pixels releases it through the friction zone, moving back down depresses it again, and lifting returns to assist. Travel shortens near the top edge. The button reports pedal pressure. Space and Enter work when it has focus. Holding Q separately overrides touch until key release.
+
+`stickShift` limits coupling using a smoothstep between 10% and 90% pedal travel. Full pressure cuts drive and engine braking. The launch assist can request up to 95% coupling. Wheel speed determines when the shafts can lock. The same pressure drives the clutch readout and the pedal animation. Input interruption clears both sources and the road pad generation invalidates captured touches, including a finger held across a visit to the map.
+
+Run `python scripts/check-clutch.py` against a build on port 4173 to check a three-finger launch, keyboard override, cancellation and map use. Add `--capture .cache/clutch-layout` to render the settings and partial launches at eight sizes.

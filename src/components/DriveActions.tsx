@@ -1,3 +1,4 @@
+import {useSyncExternalStore} from "react";
 import { RoadControls } from "../controls/RoadPad";
 import { Shifter } from "./Shifter";
 import { sticks } from "./powertrain/manual";
@@ -15,6 +16,7 @@ export function DriveActions({street,state,driverView,model}:{
   model:VehicleModel;street:StreetSession;state:DrivetrainTelemetry;driverView:boolean
 }) {
   const {indicators,drivePad}=street;
+  const generation=useSyncExternalStore(drivePad.subscribe,()=>drivePad.read().generation);
   return <div className="road-actions">
     <div role="group" aria-label="Turn signals" className="signal-buttons">
       {signals.map(([mode,label,key,path])=>{
@@ -28,7 +30,7 @@ export function DriveActions({street,state,driverView,model}:{
       })}
     </div>
     <span className="drive-guide">W gas · S brake · A/D steer · Shift fine · {state.manual ? "1–"+sticks[model]!.gears.length+" shift · N neutral · B reverse · Q clutch" : "1/2/3 R/N/D · H horn · R reset · "+(driverView ? "Drag to look":"Drag to orbit")}</span>
-    <RoadControls pad={drivePad} honk={()=>street.horn=true}/>
-    <Shifter model={model} state={state}/>
+    <RoadControls pad={drivePad} manual={!!state.manual} honk={()=>street.horn=true}/>
+    <Shifter key={generation} model={model} state={state}/>
   </div>;
 }
