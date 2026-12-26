@@ -143,7 +143,25 @@ def check(browser, args, jet):
             pad.axes[3]=pad.buttons[7].value=0;
         }""")
         assert step() == resumed
-        page.evaluate("navigator.getGamepads()[0].buttons[5].pressed=false")
+        page.evaluate("""()=>{
+            const pad=navigator.getGamepads()[0];
+            pad.buttons[5].pressed=false;
+            pad.axes[1]=.16;
+        }""")
+        assert step() == resumed
+        page.evaluate("""()=>{
+            const pad=navigator.getGamepads()[0];
+            pad.axes[1]=0;
+            pad.axes[3]=-.19;
+        }""")
+        assert step() == resumed
+        page.evaluate("""()=>{
+            const pad=navigator.getGamepads()[0];
+            pad.axes[3]=0;
+            pad.buttons[0]={pressed:true,value:1};
+        }""")
+        assert step() == resumed
+        page.evaluate("navigator.getGamepads()[0].buttons[0]={pressed:false,value:0}")
         assert step() == ("active", 0, 0)
         page.evaluate("""()=>{
             const pad=navigator.getGamepads()[0];

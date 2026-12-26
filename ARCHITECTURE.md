@@ -1119,3 +1119,7 @@ sharedShapes allocates identical geometry once per assembly. Boxes use all three
 ## Use B or circle to set and release the car parking brake
 
 The road loop consumes the same single parking press as both flight models. It sends a toggle request to the engine before reading the combined steering and pedal command. The engine resolves the toggle against the current brake state, applies the existing speed check on engagement and cuts power on either accepted transition. Explicit boolean requests from touch and from leaving the road still use the same handler. The engine can release the brake even if the car has started sliding.
+
+## Check only the controls mapped to driving when centering a gamepad
+
+gameController takes a road or flight profile at construction. Both profiles check steering, triggers, shoulder buttons and parking. The flight profile also validates the two vertical axes and wheel brake, requires them to return to neutral before accepting input and maps them to pitch, lever and brake. A driving frame leaves these three values at zero throughout its lifetime. This same filter applies on connection and when a hold ends.

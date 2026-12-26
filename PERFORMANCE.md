@@ -1744,3 +1744,9 @@ Production JS measured 2,948,683 B (+320), CSS 193,638 B (unchanged) and JS and 
 In Chromium with a synthetic standard controller, the previous build ignored B through 21 polls at rest on a 12% grade with full service brake. The updated build applied Park once and the car held its position through 4.8 simulated seconds at idle with no service brake. After release with the gas trigger at 65%, the car rolled back 1.823 m in 2.8 s with zero power request. Holding a rejected parking request through the stop left the brake off. A fresh squeeze after parking and releasing again reached 10.254 m/s uphill. The eight compact layouts left 76.3% to 95.8% of the sampled road view unobstructed and all button centers reachable.
 
 Production JS measured 2,948,814 B (+131), CSS 193,638 B (unchanged) and JS and CSS compressed individually at gzip level 6 totaled 1,140,473 B (+43).
+
+## Check only the controls mapped to driving when centering a gamepad · 2026-12-26
+
+A synthetic controller with the left stick 16% down, right stick −19% and A held remained in centering in the prior Chromium build. The updated road controller resumed with these inputs unchanged. It stayed neutral through the hold while a trigger and shoulder button were still down. Eight viewports measured 46% power, 74% left steering and no brake on a fresh command in neutral. Both aircraft kept the centering prompt for pitch drift, thrust drift and wheel brake tested individually. After release a new command produced 84% left rudder with power and flaps in each aircraft.
+
+Production JS measured 2,948,921 B (+107), CSS 193,638 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,140,544 B (+71).

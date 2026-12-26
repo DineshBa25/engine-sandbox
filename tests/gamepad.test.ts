@@ -20,7 +20,7 @@ function install() {
   Object.assign(globalThis,{window:win,document:doc});
   const input={getGamepads(){reads++;return devices;}};
   Object.defineProperty(globalThis,"navigator",{value:input,configurable:true});
-  const controller=gameController();
+  const controller=gameController("flight");
   return {controller,selected,devices,win,doc,input,count:()=>reads};
 }
 
@@ -138,6 +138,64 @@ test("interruption and loss of focus stop the session until another opt-in",()=>
     target.dispatchEvent(new Event(name));
     assert.equal(controller.read(),"off");
     assert.equal(controller.poll(),undefined);
+  }
+});
+
+test("unmapped stick drift and aircraft brake cannot strand a road controller at Center pad",()=>{
+  const {selected}=install();
+  const road=roadPad();
+  const {controller}=road;
+  for(const [x,y,a] of [[.16,0,0],[0,-.19,0],[0,0,1],[1,-1,.8]]) {
+    selected.axes[1]=x;
+    selected.axes[3]=y;
+    selected.buttons[0].value=a;
+    selected.buttons[0].pressed=!!a;
+    controller.start();
+    const frame=road.poll();
+    assert.equal(controller.read(),"active");
+    assert.equal(controller.isCentered(),true);
+    assert.deepEqual([frame!.y,frame!.lever,frame!.brake],[0,0,0]);
+    assert.equal(road.command().throttle,0);
+    const close=road.hold("map");
+    selected.buttons[7].value=.52;
+    close();
+    assert.equal(road.poll(),undefined);
+    assert.equal(controller.read(),"centering");
+    selected.buttons[7].value=0;
+    road.poll();
+    assert.equal(controller.read(),"active");
+    selected.buttons[7].value=.52;
+    road.poll();
+    assert.equal(road.command().throttle,50);
+    selected.buttons[7].value=0;
+    controller.stop();
+  }
+});
+
+test("driving still checks every mapped control and the pilot still checks pitch, thrust and brakes",()=>{
+  const {selected}=install();
+  const road=roadPad();
+  const flight=pilotController();
+  for(const [controls,axes,buttons] of [
+    [road.controller,[0],[1,4,5,6,7]],
+    [flight,[0,1,3],[0,1,4,5,6,7]],
+  ] as const) {
+    for(const n of axes) {
+      selected.axes[n]=.19;
+      controls.start();
+      assert.equal(controls.poll(),undefined);
+      selected.axes[n]=0;
+      assert.ok(controls.poll());
+      controls.stop();
+    }
+    for(const n of buttons) {
+      selected.buttons[n]={pressed:true,value:1};
+      controls.start();
+      assert.equal(controls.poll(),undefined);
+      selected.buttons[n]={pressed:false,value:0};
+      assert.ok(controls.poll());
+      controls.stop();
+    }
   }
 });
 

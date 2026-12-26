@@ -52,7 +52,7 @@ export function ControllerPanel({controller,tilt,compact,setCompact}:{
           onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</TouchButton>
       </div>
       <p role="status">{enabled
-        ? <>Center the sticks and release the buttons to begin. <span className="touch-help">{compact
+        ? <>{flight ? "Center the sticks and release the buttons to begin." : "Center steering and release both triggers, B / ○ and the shoulder buttons."} <span className="touch-help">{compact
           ? "Select Use touch to disconnect and restore the controls."
           : "Touch the "+(flight ? "yoke" : "wheel")+" or pedals to disconnect."}</span></>
         : help[status]}</p>

@@ -5,7 +5,7 @@ export type PilotController = ReturnType<typeof pilotController>;
 
 /** Share the manual aircraft mapping and sensitivity with both flight models. */
 export function pilotController() {
-  const controller=gameController();
+  const controller=gameController("flight");
   let options=defaultFlightControls;
   const axes={roll:0,pitch:0,yaw:0,brake:0,lever:0,park:false,flaps:0};
   function flight() {

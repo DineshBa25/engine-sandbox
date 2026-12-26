@@ -50,7 +50,7 @@ export function roadPad() {
   // A key can override an axis without moving or latching the touch slider.
   let command = neutral, keyGas=0, keyBrake=0, keyTurn=0;
   const tilt = tiltDevice("road");
-  const controller = gameController();
+  const controller = gameController("road");
   let options = roadSettings();
   // Keep direct pedal pressure separate during a drag. A pedal takeover
   // disables stick acceleration until lift, but either hand can still brake.

@@ -84,7 +84,16 @@ def check(browser, args):
     tap("Start engine")
     assert advance(40)[:3] == [0, 0, "N"]
     page.evaluate("permission='granted'")
-    for tilt in (False, True):
+    if args.drift:
+        # Neither stick's vertical travel nor the aircraft wheel brake is
+        # mapped while driving. Leave them displaced through all three holds.
+        page.evaluate("""()=>{
+            const pad=navigator.getGamepads()[0];
+            pad.axes[1]=.16;
+            pad.axes[3]=-.19;
+            pad.buttons[0]={pressed:true,value:1};
+        }""")
+    for tilt in ((False,) if args.drift else (False, True)):
         name = "tilt" if tilt else "gamepad"
         for action in ("map", "picker", "panel"):
             page.set_viewport_size({"width": 390, "height": 844})
@@ -100,6 +109,14 @@ def check(browser, args):
                     tap("Connect gamepad")
                 tap("Done")
                 advance()
+            if args.drift:
+                print("Unmapped drift", action, device(False), flush=True)
+                if args.baseline:
+                    assert device(False) == "centering"
+                    page.close()
+                    assert not errors, errors[:5]
+                    return
+                assert device(False) == "active"
             page.evaluate("pose(0,18)" if tilt else "steer(.83,.55)")
             initial = advance(18)
             assert initial[3] > 40 and (tilt or initial[0] >= 45), initial
@@ -112,7 +129,7 @@ def check(browser, args):
                 assert status == ("false" if tilt else "off")
             else:
                 assert status == ("true" if tilt else "centering")
-                if args.capture and action == "map":
+                if args.capture and not args.drift and action == "map":
                     for w, h in road["SIZES"]:
                         page.set_viewport_size({"width": w, "height": h})
                         page.evaluate("settle()")
@@ -136,6 +153,16 @@ def check(browser, args):
                     page.evaluate("steer(-.81,.48)")
                     fresh = advance()
                     assert fresh[0] > 35 and fresh[3] < -50, fresh
+                    if args.drift and args.capture and action == "map":
+                        for w,h in road["SIZES"]:
+                            page.set_viewport_size({"width": w, "height": h})
+                            page.evaluate("settle()")
+                            axes = advance(4, True)
+                            view = page.evaluate(road["SIGHT"], [0]*4)
+                            print("Fresh steering",w,h,axes,view,flush=True)
+                            assert axes[0] > 35 and axes[1] == 0 and axes[3] < -50
+                            assert not view["errors"] and not view["center"], view
+                            page.screenshot(path=args.capture / f"drift-{w}x{h}.png")
                 page.evaluate("steer(0,0)")
                 advance()
     page.close()
@@ -147,7 +174,10 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--drift", action="store_true")
     args = cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])

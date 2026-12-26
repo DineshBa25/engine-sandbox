@@ -1384,6 +1384,12 @@ Press B or circle to park or release the brake while driving. A held button togg
 
 The production build and 615 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Check only the controls mapped to driving when centering a gamepad
+
+A road controller could stay at Center pad indefinitely because of drift on either stick’s vertical axis. Driving now checks only the mapped controls. The settings instructions describe the controls to release. Both aircraft keep the full centering check.
+
+The production build and 617 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Keep unused stick drift and the flight wheel brake from blocking a driving controller. Verify every mapped control on return from the map and the aircraft picker.
+Measure the largest textures held by Port Alder during initial entry. Preserve the artwork and verify clear views before and after any changes.

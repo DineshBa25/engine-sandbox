@@ -5,8 +5,6 @@ export type Controller = ReturnType<typeof gameController>;
 export type PadFrame = ReturnType<typeof commands>;
 const stickZone = .12;
 const triggerZone = .04;
-const usedAxes = [0,1,3];
-const usedButtons = [0,1,4,5,6,7];
 
 function commands() {
   return {x:0,y:0,left:0,right:0,lever:0,brake:0,park:false,up:false,down:false};
@@ -16,7 +14,7 @@ function supported(pad:Gamepad) {
   return pad.mapping==="standard" && pad.axes.length>=4 && pad.buttons.length>=8;
 }
 
-function valid(pad:Gamepad) {
+function valid(pad:Gamepad, usedAxes:number[], usedButtons:number[]) {
   for (const n of usedAxes) {
     const axis = pad.axes[n];
     if (!Number.isFinite(axis) || Math.abs(axis)>1) return false;
@@ -28,16 +26,22 @@ function valid(pad:Gamepad) {
   return true;
 }
 
-function centered(pad:Gamepad) {
-  return Math.abs(pad.axes[0])<=stickZone && Math.abs(pad.axes[1])<=stickZone &&
-    Math.abs(pad.axes[3])<=stickZone && pad.buttons[6].value<=triggerZone &&
-    pad.buttons[7].value<=triggerZone && !pad.buttons[0].pressed &&
-    pad.buttons[0].value<=triggerZone && !pad.buttons[1].pressed &&
-    !pad.buttons[4].pressed && !pad.buttons[5].pressed;
+function centered(pad:Gamepad, flight:boolean) {
+  const {axes,buttons}=pad;
+  if (flight && (Math.abs(axes[1])>stickZone || Math.abs(axes[3])>stickZone ||
+      buttons[0].pressed || buttons[0].value>triggerZone)) return false;
+  return Math.abs(axes[0])<=stickZone && buttons[6].value<=triggerZone &&
+    buttons[7].value<=triggerZone && !buttons[1].pressed &&
+    !buttons[4].pressed && !buttons[5].pressed;
 }
 
 /** Opt in per session. Read only the selected standard device in the simulation loop. */
-export function gameController() {
+export function gameController(profile:"road"|"flight") {
+  // Pitch, thrust and wheel brake belong to flight only. Drift on an
+  // unused axis must not block driving after centering or a map visit.
+  const flight=profile==="flight";
+  const axesUsed=flight ? [0,1,3] : [0];
+  const buttonsUsed=flight ? [0,1,4,5,6,7] : [1,4,5,6,7];
   const listeners = new Set<()=>void>();
   const frame = commands();
   let status:ControllerStatus = "off";
@@ -75,7 +79,7 @@ export function gameController() {
     for (const pad of pads) {
       if (!pad?.connected) continue;
       found = true;
-      if (!supported(pad) || !valid(pad)) continue;
+      if (!supported(pad) || !valid(pad,axesUsed,buttonsUsed)) continue;
       index = pad.index;
       break;
     }
@@ -96,22 +100,24 @@ export function gameController() {
     let pad;
     try { pad = navigator.getGamepads()[index]; }
     catch { close("blocked"); return; }
-    if (!pad?.connected || pad.index!==index || !supported(pad) || !valid(pad)) {
+    if (!pad?.connected || pad.index!==index || !supported(pad) || !valid(pad,axesUsed,buttonsUsed)) {
       close("disconnected");
       return;
     }
-    neutral = centered(pad);
+    neutral = centered(pad,flight);
     if (status==="centering") {
       if (!neutral) return;
       publish("active");
     }
     const {axes,buttons} = pad;
     frame.x = response(axes[0],stickZone,1);
-    frame.y = response(axes[1],stickZone,1);
     frame.left = response(buttons[6].value,triggerZone,1);
     frame.right = response(buttons[7].value,triggerZone,1);
-    frame.lever = -response(axes[3],stickZone,1);
-    frame.brake = response(buttons[0].value,triggerZone,1);
+    if (flight) {
+      frame.y = response(axes[1],stickZone,1);
+      frame.lever = -response(axes[3],stickZone,1);
+      frame.brake = response(buttons[0].value,triggerZone,1);
+    }
     const pressed = +buttons[1].pressed | +buttons[4].pressed<<1 | +buttons[5].pressed<<2;
     const tapped = pressed & ~previous;
     frame.park = !!(tapped&1);
