@@ -1438,6 +1438,12 @@ A player moving the 738 camera can now adjust the speed of guided flight, take t
 
 The production build and 635 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## See the whole car when parked under a porch
+
+The chase view now clears the porch over a car parked directly beneath it. Zoom and near clipping revert after the frame, preserving the selected orbit and other camera views.
+
+The production build and 636 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Keep a car parked under porch eaves in sight. Check the full vehicle envelope and the original lens settings when the camera clears the roof. Then address the in-flight guide action that restarts the jet.
+Stop the 738 guide from starting a new flight when the pilot wants to take over an approach. Check the handoff, paused state and landing instructions on small screens.

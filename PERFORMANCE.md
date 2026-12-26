@@ -1812,3 +1812,9 @@ Production JS measured 2,952,646 B (+1,119), CSS 197,531 B (unchanged) and indiv
 In the old cabin view, holding a one-finger camera pan and tapping 1x speed or Take controls with a second finger produced zero clicks. With the update each action fired once. The browser repeated the 1x, 2x and 4x cycle and switched to manual on final in eight layouts. It also took over in Full panel, opened and closed the flight guide and closed a flight map while the script download was deliberately delayed. A separate run raised the gear on final, checked the stationary failed flight, panned the chase camera and retried the approach. Pause checks verified the controls stayed disabled.
 
 Production JS measured 2,952,441 B (−205), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,722 B (−11).
+
+## See the whole car when parked under a porch · 2026-12-26
+
+The previous close view put a strip of porch roof across the rear of the Integra at 61 Airport Road. The same parking position at 400 × 320 and 320 × 480 now shows the rear bumper above the controls. The close parking check covered eight touch layouts. A projection test placed all 12 vehicles under the same roof. A roof point at 2.9 m was outside the view, the four corners 20 cm above each vehicle’s specified height stayed inside the near plane and restoring the lens reproduced its original projection matrix.
+
+Production JS measured 2,952,655 B (+214), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,827 B (+105).

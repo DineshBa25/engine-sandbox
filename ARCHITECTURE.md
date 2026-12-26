@@ -1163,3 +1163,7 @@ The car scene passes this query to the chase camera. The protected garage and ho
 ## Take control of the 738 while panning the camera
 
 The 738 uses one GuidedActions component for its automatic flight buttons and retry action. The compact view mounts it per flight. Full panel also resets the buttons on a pause change, so an old touch cannot apply to another flight or carry through a suspension. The controls, guide buttons and the loading state of the map use the same TouchButton event handling as the other flight actions.
+
+## See the whole car when parked under a porch
+
+The shortened chase camera uses the projected distance to the nearest upper corner of the car to set its near clipping plane. The car’s footprint radius bounds that distance for any heading. A 25 cm allowance keeps roof fittings in view. The correction starts at 2.5 m of horizontal separation from the orbit target and reaches its full value at 1 m. After rendering, the camera restores its near plane and zoom together.

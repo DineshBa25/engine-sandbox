@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {obstacles} from "../src/city/plan";
 import {roadBodies} from "../src/city/fleet/specs";
-import {unitsPerMetre as scale} from "../src/components/powertrain/layout";
+import {unitsPerMetre as scale,vehicleLayout} from "../src/components/powertrain/layout";
 import {garageCamera} from "../src/city/parking/camera";
 
 test("front porches stop the camera before the roof without extending collision bounds",()=>{
@@ -75,4 +75,32 @@ test("the street camera renders outside the house and restores the exact orbit a
   view.restore();
   assert.ok(camera.position.equals(start) && camera.quaternion.equals(orientation));
   assert.ok(camera.projectionMatrix.equals(lens));
+});
+
+test("a close overhead view clears the porch roof but keeps every vehicle in front of the near plane",()=>{
+  const {add,cameraReach}=obstacles();
+  add(-2678.6,-183.185,14,15,7).overhang=-1.75;
+  for(const body of Object.values(roadBodies)){
+    const camera=new T.PerspectiveCamera(53,1.25,.55,500);
+    const rig=new T.Group();
+    rig.position.set(-2678.6*scale,.127*scale,-193.28*scale);
+    const target=rig.position.clone().add(new T.Vector3(0,.35,0));
+    camera.position.copy(target).add(new T.Vector3(-.77,2.19,8.4).multiplyScalar(scale));
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    const lens=camera.projectionMatrix.clone();
+    const view=garageCamera(camera,target,body);
+    view.frame(rig,undefined,cameraReach);
+    const ground=rig.position.y+vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
+    const roof=new T.Vector3(target.x,ground+2.9*scale,target.z+1.5*scale);
+    assert.ok(roof.project(camera).z< -1);
+    for(const x of [-.5,.5])for(const z of [-.5,.5]){
+      const high=new T.Vector3(target.x+x*body.width*scale,
+        ground+(body.height+.2)*scale,target.z+z*body.length*scale);
+      assert.ok(high.project(camera).z> -1);
+    }
+    view.restore();
+    assert.equal(camera.near,.55);
+    assert.ok(camera.projectionMatrix.equals(lens));
+  }
 });

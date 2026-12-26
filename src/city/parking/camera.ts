@@ -10,11 +10,11 @@ const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
 
 // Constrain the render pose, not the orbit controls. A different angle or
 // zoom selected outside comes back intact as soon as the car clears the roof.
-export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{length:number;width:number}) {
+export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{length:number;width:number;height:number}) {
   const saved=new T.Vector3(),rotation=new T.Quaternion(),offset=new T.Vector3();
   let adjusted=false;
   const radius=Math.hypot(body.length,body.width)*scale/2;
-  let zoom:number|undefined;
+  let zoom:number|undefined,near:number|undefined;
   function shorten(rig:T.Group,t:number) {
     saved.copy(camera.position);rotation.copy(camera.quaternion);
     adjusted=true;
@@ -40,8 +40,20 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{l
     if(limit<camera.zoom){
       zoom=camera.zoom;
       camera.zoom=limit;
-      camera.updateProjectionMatrix();
     }
+    // Straight above a car parked under a canopy, the roof is closer to
+    // the lens than the entire vehicle. Project its nearest possible body
+    // corner onto the view axis and leave 25 cm above it for roof fittings.
+    if(height>0 && distance<2.5*scale){
+      const top=height+drop-body.height*scale;
+      const closest=(distance*(distance-radius)+height*top)/Math.hypot(height,distance);
+      const cut=(closest-.25*scale)*T.MathUtils.smoothstep(2.5-distance/scale,0,1.5);
+      if(cut>camera.near){
+        near=camera.near;
+        camera.near=cut;
+      }
+    }
+    if(zoom!==undefined || near!==undefined)camera.updateProjectionMatrix();
   }
   function frame(rig:T.Group,bay?:Entrance,clearance?:ReturnType<typeof obstacles>["cameraReach"]) {
     const x=rig.position.x/scale,z=rig.position.z/scale,y=rig.position.y/scale;
@@ -133,10 +145,11 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{l
   function restore(){
     if(!adjusted)return;
     camera.position.copy(saved);camera.quaternion.copy(rotation);camera.updateMatrixWorld();
-    if(zoom!==undefined){
-      camera.zoom=zoom;
+    if(zoom!==undefined || near!==undefined){
+      camera.zoom=zoom??camera.zoom;
+      camera.near=near??camera.near;
       camera.updateProjectionMatrix();
-      zoom=undefined;
+      zoom=near=undefined;
     }
     adjusted=false;
   }
