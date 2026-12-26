@@ -1,4 +1,5 @@
 import { TouchButton } from "../controls/TouchButton";
+import { watchHeldScroll } from "../controls/heldScroll";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, PowerSlider } from "../components/SimulatorUI";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
@@ -25,6 +26,13 @@ type HudProps = {
 export function FlightHud({controls, data, paused, pause, warning, advisory, nav, menu, cameras, adjustments, mixture, children}: HudProps) {
   const [open, setOpen] = useState<"tools" | "views" | "adjust" | "mixture" | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const options = useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if (open!=="tools" || controls.focus) return;
+    const panel = options.current!;
+    panel.scrollTop = 0;
+    return watchHeldScroll(panel);
+  },[open,controls.focus]);
   const adjustable = !!adjustments && !paused;
   const adjusting = adjustable && open === "adjust";
   const canMix = !!mixture && !paused;
@@ -82,7 +90,7 @@ export function FlightHud({controls, data, paused, pause, warning, advisory, nav
       <TouchButton className="hud-button" aria-label="Close mixture" onClick={()=>setOpen(null)}><Icon name="close"/></TouchButton>
     </section>}
     {message && <strong className="hud-message" role="status" data-advisory={!paused && !warning}>{message}</strong>}
-    <section hidden={controls.focus || open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
+    <section ref={options} hidden={controls.focus || open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
       {!controls.focus && nav}
       <div className="hud-options" onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>
         <TouchButton onClick={()=>controls.expand(true)}><Icon name="layers"/>Full panel</TouchButton>

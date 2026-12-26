@@ -1181,3 +1181,7 @@ The city directory, cabin shuttle and floor list share the same modal. When the 
 The two aircraft share FlightGuide and its styles. That component handles the dialog, section buttons, scrolling, key list and footer. Each aircraft provides three pages, its keyboard bindings, the initial topic and a context-specific action. Neither guide subscribes to the simulation outside the open dialog.
 
 The Skyhawk treats the guide like its map. The flight clock and inputs suspend while it is open. On exit a manual pause and an open settings dialog still apply. Only a hangar launch can change the aircraft’s starting state. The Skyhawk’s full instrument panel offers its guide within the existing flight settings so the camera and pause buttons stay in the small toolbar.
+
+## Reach the last flight menu action with two fingers on the controls
+
+FlightHud resets its menu to the first row on open and watches the scroll container for a swipe while a separate contact is held. Closing the menu ends that listener. A single finger still uses the browser’s own scrolling. Short layouts tighten the spaces between actions and the padding around them, preserving the size of each button.

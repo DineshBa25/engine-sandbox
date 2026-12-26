@@ -1462,6 +1462,12 @@ The Skyhawk has touch instructions for pitch direction, mixture, flaps and trim,
 
 The production build and 637 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Reach the last flight menu action with two fingers on the controls
+
+Both aircraft show every flight menu action at 400 × 320 with large controls. A pilot holding the yoke and rudder can swipe the list on a shorter or inset screen, tap the final action and get back to the first row on reopening. The regression sends actual touch coordinates without scrolling a button into view for the player.
+
+The production build and 637 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Use real swipes to reach the last flight menu action with the yoke and rudder held. Check a short viewport with a simulated display cutout, both aircraft and the return to the top.
+Measure how many Port Alder bus display textures survive scene cleanup. Compare destination names, arrival messages and the passenger view while reducing canvas storage.

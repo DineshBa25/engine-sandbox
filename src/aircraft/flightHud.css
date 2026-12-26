@@ -220,6 +220,12 @@
 .hud-options button { padding-inline:5px; display:flex; justify-content:center; gap:6px; align-items:center; border:var(--sim-border); background:#ffffff0b; border-radius:8px; }
 .hud-options button[aria-label="Flight control settings"]::after { content:"Controls"; }
 .hud-options .weather { display:contents; }
+@media (max-height:360px) {
+  /* Leave room for the fourth row on short screens without shrinking taps. */
+  .flight-hud .hud-menu { padding:6px; }
+  .hud-menu .sim-header { padding-bottom:4px; }
+  .hud-options { margin-top:4px; row-gap:4px; }
+}
 .flight-hud .hud-views {
   --row:clamp(38px,9vmin,44px);
   right:0; top:calc(var(--hit) + 4px); width:min(100%,510px);

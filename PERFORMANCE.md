@@ -1840,3 +1840,9 @@ Production JS measured 2,954,095 B (+5), CSS 200,068 B (+451) and individually c
 The Skyhawk’s flight guide held a manual approach at 65 kt, 126 ft and −343 ft/min through a simultaneous pan and 76 CSS pixels of scrolling, closing the guide and checking a manual pause. The test reopened the guide through Full panel, returned to settings, then closed settings. The next eight frames lowered the aircraft to 123 ft. The 738 retained 136 kt and 453 ft through handoff and descended to 446 ft. Each aircraft’s four sections were checked at eight touch viewport sizes. Captures now rasterize the first frame after a resize, because a suspended flight can skip the following draw.
 
 Production JS measured 2,957,885 B (+3,790), CSS 200,975 B (+907) and individually compressed JS and CSS at gzip level 6 totaled 1,145,384 B (+1,620).
+
+## Reach the last flight menu action with two fingers on the controls · 2026-12-26
+
+With larger targets on a 400 × 320 viewport the 738 menu originally overflowed by 13 CSS px. A 104 px swipe while holding the yoke and rudder moved it by zero. Both menus now fit at all eight standard sizes. With 34 px side insets and 21 px at the bottom, overflow fell from 34 to 16 px in the Skyhawk and 76 to 56 px in the 738. In both, a third contact reached the bottom without selecting an action. The final press registered once and the next opening started at the top. The sweep also covered 320 × 320 and 360 × 300 for 22 cases total.
+
+Production JS measured 2,958,022 B (+137), CSS 201,117 B (+142) and the per-file gzip level 6 total for both was 1,145,459 B (+75).
