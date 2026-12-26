@@ -836,6 +836,12 @@ A repeated key could restart the engine after a shutdown from the focused accele
 
 The production build and 511 tests passed. Chromium checked touch and keyboard handoffs, starter interruption, the engineering pedals in the studio and during a drive, reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Extend Larger flight controls to ignition, parking and rollout
+
+Larger flight controls now extends the engine, landing gear and parking buttons as well as the jet’s spoiler and reverse controls. The smallest rollout buttons measure 44 × 44 CSS pixels at 320 px wide. The default layout is unchanged.
+
+The production build and 511 tests passed. Chromium checked the power slider, yoke, rudder and camera together, then braking with the edges of the new landing buttons. Separate gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the size of the flight buttons above power with Larger flight controls enabled. Protect the view and keep both rollout controls reachable on a 320 px screen.
+Check whether the reversing camera can be seen from the driver’s seat on a phone. Keep ordinary chase and dashboard operation available.

@@ -63,6 +63,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.
 - [x] Honor fine thrust in the 738 hangar and engine cutaway. Keep the five workshop actions and seven stages accessible on a small touchscreen.
+- [x] Include ignition, gear, spoiler, reverse and parking actions in Larger flight controls. Check target edges, simultaneous braking and the clear view in both aircraft.
 - [x] Extend the direct power control to 44 CSS pixels tall with Larger flight controls. Test both edges with yoke and rudder held and a fourth finger on camera selection.
 - [x] Keep direct thrust, throttle, mixture and trim at the last setting when rotating during a drag. Verify fresh touch, focus and keyboard steps after the turn.
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.

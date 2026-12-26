@@ -1032,3 +1032,11 @@ The production build measured 2,919,591 B of JS (+213), 178,376 B of CSS (unchan
 In Chromium at 400 × 320, holding End on the focused gas pedal, tapping Stop engine and repeating the held key restarted the Integra at 100% throttle. A finger holding 100% brake lost all pressure on Tab or an arrow key. With the change, the engine stayed off at zero throttle. A new Arrow Up press requested 5% and a repeat requested 10%. Each of the three simulators kept the brake at 100% through both focus movement and an arrow key on eight emulated screens. Each pedal returned to zero on lift.
 
 The production build measured 2,919,794 B of JS (+203), 178,376 B of CSS (unchanged) and 1,126,394 B across individually gzipped JS and CSS files at level 6 (+63).
+
+## Extend Larger flight controls to ignition, parking and rollout · 2026-12-25
+
+With Larger flight controls and a 320 × 480 emulated display, the jet’s Rev target grew from 36.89 × 34 to 44 × 44 CSS pixels. Stow grew from 39.39 × 34 to 44 × 44. The yoke changed from 99.66 to 99 pixels across. A separate layout fixture sampled five actions at 50 widths from 320 through 1,366 pixels with 36 px of extra edge distance requested. All 250 targets met 44 × 44 with no text overflow after the change.
+
+With the largest requested edge distance and larger controls, the jet rollout left 70.8% of the scene clear at 400 × 320 and 76.5% at 320 × 480. The horizon remained clear. A second finger operated the extended edges while braking. With standard controls and the default edge distance the same scenes left 73.2% and 79.3% clear.
+
+The production build measured 2,919,794 B of JS (unchanged), 178,580 B of CSS (+204) and 1,126,444 B across individually gzipped JS and CSS files at level 6 (+50).

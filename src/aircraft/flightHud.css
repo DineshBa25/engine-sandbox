@@ -62,11 +62,16 @@
 .hud-message { display:block; width:fit-content; background:#1c1114ce; padding:6px 12px; border-radius:12px; margin:6px auto; text-align:center; color:#ffb087; }
 .hud-inputs {
   --pad:clamp(88px,22vmin,146px);
+  --command-height:calc(var(--hit) - 2px);
   position:absolute; left:0; right:0; bottom:0;
   display:flex; align-items:flex-end; justify-content:space-between; gap:6px;
   padding-inline:clamp(0px,calc((100% - 2 * var(--pad) - 110px) / 2),var(--inset));
 }
-.hud-inputs[data-large=true] { --pad:min(33%,clamp(100px,27vmin,178px)); }
+.hud-inputs[data-large=true] {
+  /* Reserve two 44px controls, their 4px gap and both 6px side gaps. */
+  --pad:min(33%,calc((100% - 104px) / 2),clamp(100px,27vmin,178px));
+  --command-height:44px;
+}
 .hud-inputs[data-swap=true] { flex-direction:row-reverse; }
 .hud-inputs[data-compact=true] { justify-content:center; }
 .flight-hud .hud-inputs { --tint:var(--control-fill,rgba(7,18,28,.86)); }
@@ -96,10 +101,11 @@
   width:clamp(90px,30vw,206px); min-width:0; display:grid; gap:5px;
   grid-template-columns:minmax(0,1fr); pointer-events:none;
 }
+.hud-inputs[data-large=true] .hud-power { min-width:92px; }
 .hud-power>* {pointer-events:auto;}
 .flight-hud .hud-power>button, .flight-hud .hud-power>span {
   padding:0 4px; white-space:normal; text-align:center;
-  display:grid; place-items:center; min-height:calc(var(--hit) - 2px); font-size:12px;
+  display:grid; place-items:center; min-height:var(--command-height); font-size:12px;
 }
 .flight-hud .hud-power>button[aria-pressed=true] { background:#532618c9; color:#ffd1b9; border-color:#ff9a6a99; }
 .flight-hud .sim-slider { padding:6px 10px 1px; gap:0; min-width:0; grid-template-columns:minmax(0,1fr); }

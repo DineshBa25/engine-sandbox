@@ -19,6 +19,9 @@ def check(browser,args):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
     page.add_init_script(layout["DRIVER"]+quality["PROBE"])
+    if args.large:
+        page.add_init_script("""localStorage.setItem("sim.flight-controls.v1",
+            JSON.stringify({large:true,jetInset:64}))""")
     page.goto(f"http://127.0.0.1:{args.port}/jet.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -44,8 +47,15 @@ def check(browser,args):
         page.evaluate("settle()")
         area=page.evaluate(deck["SIGHT"],[0]*4)
         assert not area["errors"] and not area["horizon"] and area["open"]>60,(w,h,area)
-        assert page.locator(".jet-rollout button").evaluate_all("""buttons=>
-            buttons.length===2 && buttons.every(b=>b.offsetHeight>=34 && b.offsetWidth>=34)"""),(w,h)
+        boxes=page.locator(".jet-rollout button").evaluate_all("""buttons=>buttons.map(b=>{
+            const r=b.getBoundingClientRect();
+            const reachable=[2,r.height-2].every(y=>b.contains(document.elementFromPoint(r.x+r.width/2,r.y+y)));
+            return [r.width,r.height,reachable,b.scrollWidth<=b.clientWidth,b.scrollHeight<=b.clientHeight];
+        })""")
+        minimum=44 if args.large else 34
+        assert len(boxes)==2 and all(min(box[:2])>=minimum and all(box[2:]) for box in boxes),(w,h,boxes)
+        if w in (320,400):
+            print(w,h,"rollout buttons",[box[:2] for box in boxes],flush=True)
         return area["open"]
 
     tap("Fly manually")
@@ -73,6 +83,7 @@ def check(browser,args):
         # A single touch on the gear control must not become a native click
         # on the reverse button that replaces it at touchdown.
         gear=button("Gear DN").bounding_box()
+        assert gear["height"]>=(44 if args.large else 34)
         point={"x":gear["x"]+.83*gear["width"],"y":gear["y"]+.5*gear["height"],"id":1}
         cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
         page.evaluate("settle()")
@@ -101,7 +112,16 @@ def check(browser,args):
         page.evaluate("settle()")
 
     def tap_with_brake(name):
-        deck["tap_while_holding"](page,cdp,[held],button(name))
+        if args.large:
+            r=button(name).bounding_box()
+            # Touch the extra strip above or below the original 34px target.
+            dy=2 if name=="Spoilers" else r["height"]-2
+            contact={"x":r["x"]+r["width"]/2,"y":r["y"]+dy,"id":2}
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[held,contact]})
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[contact]})
+            page.evaluate("settle()")
+        else:
+            deck["tap_while_holding"](page,cdp,[held],button(name))
         assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100",name
 
     pedal(True)
@@ -159,6 +179,7 @@ def check(browser,args):
         return
     assert not parked and button("Park").is_visible() and thrust.is_enabled()
     tap_with_brake("Park")
+    assert button("Release park").is_visible()
     pedal(False)
     advance(2,"parked-400x320")
     for w,h in deck["SIZES"]:
@@ -177,6 +198,7 @@ if __name__=="__main__":
     cli.add_argument("--capture",type=Path)
     cli.add_argument("--baseline",action="store_true")
     cli.add_argument("--touchdown-baseline",action="store_true")
+    cli.add_argument("--large",action="store_true")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

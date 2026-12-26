@@ -745,3 +745,7 @@ The shared touch button records the explicit accessible label, or plain text whe
 ## Keep the brake held while keyboard focus moves
 
 AxisSlider records the pointer or key currently making an adjustment. A pointer can take over from a key. An unrelated key release or a change of keyboard focus leaves the drag alone. A key that loses focus must start a fresh press. Touch, mouse and keyboard use the same contact callback, so a repeated throttle key respects the existing power cutoff until release. The driving and engineering pedals, steering wheel, rudder and wheel brake share this component.
+
+## Extend Larger flight controls to ignition, parking and rollout
+
+The compact flight controls share a command height above the power lever. The default size follows the existing screen rule. With Larger flight controls, each action and its replacement prompt receive 44 CSS pixels of height. Two rollout actions need 92 pixels of width with their gap. The adjacent yoke and pedals reserve that space and both side gaps before applying any extra edge distance. The compact display keeps the same number of rows.

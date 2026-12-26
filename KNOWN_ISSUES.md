@@ -1,6 +1,7 @@
 # Known issues and outstanding checks
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
+- The larger option in Flight view makes the row above power 44 CSS pixels high, including the landing buttons. At 320 px wide, each rollout button has 44 px of width. Check separation and labels on phones with enlarged system text.
 - In Flight view, Larger flight controls extends the direct throttle or thrust slider over the power readout. A touch there sets power immediately. The height was checked with Chromium touch events. After rotating during a direct lever drag, lift and touch again to adjust the last setting. Verify native slider behavior and thumb placement in Safari and Firefox on hardware.
 - Fine lever control starts a drag at the current setting. Lift and drag again near a screen edge. The 738 hangar and cutaway honor the same setting as flight. On a short cutaway screen use the stage picker and Details for the selected part and live readings. Browser touch thresholds can delay the start of a short movement. Check small trim corrections and full travel with real hands.
 - With Center rudder on touch enabled, touching anywhere on the rudder starts at neutral. Lift to restore yoke steering on the ground. Thumb travel shrinks at the screen edges. Verify simultaneous bank and steering on physical phones.

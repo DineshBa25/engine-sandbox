@@ -64,6 +64,14 @@ def check(browser, args, mode):
     for i, (w, h) in enumerate(flight["SIZES"]):
         page.set_viewport_size({"width":w, "height":h})
         page.evaluate("settle()")
+        if not args.baseline:
+            command = page.locator(".hud-power > button")
+            assert command.count() == 1
+            assert command.evaluate("""b=>{
+              const r=b.getBoundingClientRect();
+              return r.height>=44 && r.width>=44 && b.scrollHeight<=b.clientHeight &&
+                [2,r.height-2].every(y=>b.contains(document.elementFromPoint(r.x+r.width/2,r.y+y)));
+            }"""), (mode,w,h,command.bounding_box())
         axes = [point(yoke, 1, .8), point(rudder, 2, .8)]
         target = power.bounding_box()
         face = card.bounding_box()

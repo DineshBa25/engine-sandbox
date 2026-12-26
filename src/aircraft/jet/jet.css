@@ -395,10 +395,11 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
 .jet-rollout { display:grid; grid-template-columns:1.35fr 1fr; gap:4px; }
 .jet-rollout.stopped { grid-template-columns:1fr 1.2fr; }
 .flight-hud .jet-rollout button {
-  padding:0 2px; min-height:calc(var(--hit) - 2px); min-width:0; white-space:normal;
+  padding:0 2px; min-height:var(--command-height); min-width:0; white-space:normal;
   background:var(--tint); border:var(--line); border-radius:10px;
   font-size:clamp(10px,2.8vw,12px);
 }
+.hud-inputs[data-large=true] .jet-rollout button { min-width:44px; }
 .flight-hud .jet-rollout button[aria-pressed=true] {
   background:#623422ee; border-color:#ffa071; color:#fff6ea;
 }
