@@ -1385,3 +1385,9 @@ Body heading, bank and pitch orient the lights. Each active lamp tests the exist
 ## Give each vehicle a distinct dual-tone horn
 
 The [Acura parts catalog](https://www.acuraautomotiveparts.org/v/2025/acura/integra/electrical--horn) identifies separate high and low horn hardware. [HELLA’s S98 data sheet](https://www.hella.com/horns/assets/documents/2245_Product-Information-Sheets_Horns_CSA_HELLA_EN_S98.pdf) provides an example of paired diaphragm horns. The game models the Integra with a short 400/500 Hz pair and the Sierra with a lower 345/425 Hz pair. Both frequencies are estimates. The street sound graph caches three harmonic profiles. The two voices have different attack and release times. Driver view reduces gain and lowers the filter cutoff. Traffic uses the same bank with lateral position and distance.
+
+## Follow five stops on the Harbor drive
+
+Select City and Directions on the map and start Harbor drive. The map and dashboard share the current route points. Each intermediate waypoint starts the next leg from the car’s actual position, following the [waypoint and leg distinction](https://docs.mapbox.com/ios/navigation/api/latest/navigation/documentation/mapboxdirections/waypoint/separateslegs/). The car stays under driver control. Only the Ridge Highway arrival ends the trip. Choosing another destination or ending directions cancels it.
+
+At Alder Fuel a northbound driver exits toward Union Square and a southbound driver toward Library Street. Both paths use the eastbound lane of the chosen road, then the ordinary street planner takes over. That avoids routing via a shortcut across the pump island or through the market. The fuel approach uses the sine of the heading so a complete revolution preserves the turn direction.

@@ -12,7 +12,7 @@ import { selectedModel, vehicles } from "../components/powertrain/vehicles";
 import type { StreetSession } from "./walk";
 import { pitch } from "./ballpark/shootout";
 import { crown } from "./crown/visit";
-import { directions, metric } from "./navigation";
+import { directions, harborDrive, metric, scenicStops } from "./navigation";
 import { line, passage, timetable, stops, railStops, nextBoarding } from "./rail/line";
 import { club } from "./harbor/course";
 import { passage as crossing, ports, quay } from "./ferry/line";
@@ -179,7 +179,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
       {!open && street && guide && <div className="route-cue">
         <div><strong>{guide.instruction}{guide.next>0 && " "+metric(guide.next)}</strong>
           {guide.street && <span className="route-street">{guide.street}</span>}
-          <span>{guide.destination}{guide.metres>0 && " · "+metric(guide.metres)}</span>
+          <span>{guide.stage && guide.stage+"/"+scenicStops.length+" · "}{guide.destination}{guide.metres>0 && " · "+metric(guide.metres)}</span>
         </div>
         <TouchButton aria-label="End directions" onClick={()=>{
           street.guidance=undefined;
@@ -272,6 +272,13 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
         </div>
         </div>}
         <div className="city-travel">
+          {inCar && street && routing && (section==="City" || section==="All") &&
+            <TouchButton className="club-stop" title={scenicStops.join(" → ")} onClick={()=>{
+              street.guidance=harborDrive();
+              setOpen(false);
+            }}>
+              <span>Harbor drive</span><small>Pine Hills → Ridge Hwy</small>
+            </TouchButton>}
           {driving ? <DestinationList section={section} position={current} choose={choose} target={guide?.destination}/>:<>
             <div className="line-title">Alder Heights <small>Ridge Highway</small></div>
             {ridge.map(d=><TouchButton key={d.name} className="club-stop" onClick={()=>choose(d)}>

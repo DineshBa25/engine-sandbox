@@ -6,7 +6,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 - [x] Align the two opposing travel lanes, route matching, turns, signals and stop bars. Inspect the Integra on Market Street, the Sierra in Pine Hills and the rainy approach to Ridge Highway.
 - [x] Build Alder Fuel on Library Street and test arrival, parking, metered refueling, pause, resume and ignition cutoff for both reference vehicles.
-- [ ] Connect the residential district, downtown, a working fuel stop, the waterfront and Ridge Highway in a continuous drive.
+- [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
+- [ ] Drive the entire Harbor drive in traffic, then repeat in changing light and weather. Inspect turns, gaps, slopes, scenery and signals from both reference vehicles.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [ ] Check each vehicle in the opposite conditions. Tune light spill near moving vehicles and building edges. Add independent high beams and fog lights.
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.

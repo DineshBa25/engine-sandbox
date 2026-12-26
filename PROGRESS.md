@@ -1714,6 +1714,12 @@ Listened to the previous shared horn and four new Chromium renders. Fourier peak
 
 The production build and 697 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Follow five stops on the Harbor drive
+
+The path test sampled the trip from Pine Hills to Ridge Highway at most four metres apart. It advanced through all five stops, avoided the runway and water and completed the final leg. The browser started on Pine Avenue and automatically selected stop two. The Sierra drove 24.07 m and stopped before the Central Avenue turn as its cue counted down from 50 to 26 m. The eight screenshots show the first turn and do not represent a continuous drive in traffic.
+
+The production build and 699 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Connect the five reference stops with continuous guidance and check the departure from Pine Hills.
+Separate the Integra and Sierra engine voices and correct the firing order, crank throws, rods and cam motion in their engine views.

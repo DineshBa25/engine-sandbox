@@ -1,6 +1,6 @@
 import { lanes, turnSign, type Lane } from "./junctions";
 import { forecourt, station as fuelStation } from "./fuel";
-import { soundPier, type Point, type Pose } from "./plan";
+import { laneCenter, soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
 import { club } from "./harbor/course";
@@ -15,7 +15,7 @@ type Driver=Pick<Pose,"x"|"z"|"heading">;
 export type Guidance={
   destination:string; points:Point[]; metres:number;
   instruction:"Turn left"|"Turn right"|"Continue"|"Arrive"|"Arrived"|"Rejoin road";
-  next:number; street?:string;
+  next:number; street?:string; stage?:number;
 };
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
 const onLane=(lane:Lane,d:number)=>({
@@ -104,6 +104,10 @@ export function directions(name:string,stop?:Driver & {name:string}) {
   return {state,update};
 }
 
+function onForecourt(p:Point) {
+  return Math.abs(p.x-fuelStation.x)<47 && Math.abs(p.z-fuelStation.z)<16;
+}
+
 function streetDirections(name:string,stop?:Driver & {name:string}) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
   const fuel=name===fuelStation.name;
@@ -121,7 +125,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     state.street=undefined;
     // Route to the actual curb cut, then onto the forecourt. Off-road
     // matching would otherwise send a driver at a pump back to the grid.
-    const inside=fuel && Math.abs(p.x-fuelStation.x)<47 && Math.abs(p.z-fuelStation.z)<16;
+    const inside=fuel && onForecourt(p);
     if(inside || (!fuel && distance(goal,p)<(station ? 3:18))) {
       state.instruction="Arrived";
       state.metres=state.next=0;
@@ -130,7 +134,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     }
     if(fuel && Math.abs(p.x-goal.x)<12 && Math.abs(p.z-goal.z)<18) {
       state.points=[p,goal,forecourt];
-      state.instruction=Math.abs(Math.sin(p.heading))<.5 ? "Arrive":p.heading<0 ? "Turn right":"Turn left";
+      state.instruction=Math.abs(Math.sin(p.heading))<.5 ? "Arrive":Math.sin(p.heading)<0 ? "Turn right":"Turn left";
       state.next=Math.round(Math.abs(p.z-goal.z));
       state.street=forecourt.name;
       state.metres=state.next+Math.round(distance(goal,forecourt));
@@ -165,4 +169,54 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
   }
   return {state,update};
 }
+// The map, dash screen and standalone destinations share one lane planner.
+// Intermediate arrivals advance the trip without pausing or moving the car.
+export const scenicStops=["Pine Hills","Crown Center",fuelStation.name,"Harbor Pier",gateway.name];
+export function harborDrive() {
+  let index=0;
+  let leg=directions(scenicStops[index]);
+  let exit:{north:boolean;turn:Driver;remaining:number;path:Point[]}|undefined;
+  const state:Guidance={...leg.state,stage:1};
+
+  function leaveStation(p:Driver) {
+    // Drive out of the opposite driveway. Until the driver is back on the
+    // street, a nearest-lane match can cross the pump islands or the store.
+    const north=Math.cos(p.heading)>0;
+    if(!exit || north!==exit.north) {
+      const axis=north ? -1110:-1000;
+      const turn={x:axis+laneCenter(false,axis),z:p.z,heading:Math.PI/2};
+      const onward=directions(scenicStops[index]);
+      onward.update(turn);
+      exit={north,turn,remaining:onward.state.metres,path:onward.state.points};
+    }
+    const next=Math.round(Math.abs(exit.turn.x-p.x));
+    state.street=north ? "Union Sq":"Library St";
+    state.instruction=north ? "Turn right":"Turn left";
+    state.next=next;
+    state.metres=next+exit.remaining;
+    state.points=[{x:p.x,z:p.z},...exit.path];
+  }
+
+  function update(p:Driver) {
+    if(state.instruction==="Arrived")return;
+    if(scenicStops[index-1]===fuelStation.name && onForecourt(p)) {
+      leaveStation(p);
+      return;
+    }
+    leg.update(p);
+    if(leg.state.instruction==="Arrived" && index<scenicStops.length-1) {
+      leg=directions(scenicStops[++index]);
+      state.destination=leg.state.destination;
+      state.stage=index+1;
+      if(scenicStops[index-1]===fuelStation.name && onForecourt(p)) {
+        leaveStation(p);
+        return;
+      }
+      leg.update(p);
+    }
+    Object.assign(state,leg.state);
+  }
+  return {state,update};
+}
+
 export const metric=(m:number)=>m>=1000 ? (m/1000).toFixed(1)+" km" : m+" m";

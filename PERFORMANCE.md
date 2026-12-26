@@ -2036,3 +2036,7 @@ The 128 × 128 RGBA profile occupies 64 KiB before driver overhead and is shared
 ## Give each vehicle a distinct dual-tone horn · 2026-12-26
 
 Each honk starts two oscillators with separate gain nodes, one filter and one panner. The output graph releases them after both envelopes finish. The first horn of a given type computes its periodic wave. The two cabin and two outside renders were 48 kHz stereo, 38,400 frames apiece. The largest absolute sample measured 0.12746 at unity street gain. The live check switched cameras, honked, muted and restored audio while retaining six lifetime requests and two closed contexts. Production JS measured 2,987,503 B (+1,951), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,157,821 B (+728).
+
+## Follow five stops on the Harbor drive · 2026-12-26
+
+One active route supplies the map and instrument display. At the pumps the onward path is computed only on arrival or a direction change. The identical 844 × 390 Pine Hills starting position submitted 892 draws with both single-stop and Harbor drive guidance. The automatic trip showed 1,773,570 triangles and the direct route showed 1,773,084. Production JS measured 2,988,697 B (+1,194), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,158,232 B (+411).
