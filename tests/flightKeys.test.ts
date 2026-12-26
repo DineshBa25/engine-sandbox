@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import { advance, flyover } from "../src/aircraft/flight";
+import { advance, flyover, skyhawkPedals } from "../src/aircraft/flight";
 import { flightKeys, flightShortcut } from "../src/aircraft/flightKeys";
 
 test("slider arrows and native editing keys do not control either aircraft",()=>{
@@ -39,7 +39,7 @@ test("opening a chart drops captured flight inputs and repeated keys, preserving
   assert.ok(s.keyRoll && s.keyPitch && s.keyYaw);
   const saved={...s};
   keys.reset(s);
-  assert.deepEqual(s,{...saved,stickX:0,stickY:0,yawInput:0,brakeInput:0,keyRoll:0,keyPitch:0,keyYaw:0});
+  assert.deepEqual(s,{...saved,stickX:0,stickY:0,yawInput:0,brakeInput:0,keyRoll:0,keyPitch:0,keyYaw:0,keyBrake:0});
   assert.equal(keys.held.size,0);
   for(const code of ["KeyW","KeyX","BracketRight","ArrowLeft"])assert.ok(!keys.press(code,true));
   advance(s,keys.held,1/60);
@@ -47,6 +47,29 @@ test("opening a chart drops captured flight inputs and repeated keys, preserving
   assert.ok(keys.press("KeyW",false));
   advance(s,keys.held,1/60);
   assert.ok(s.throttle>saved.throttle);
+});
+
+test("Skyhawk pedals show pilot commands and preserve the individual slider settings",()=>{
+  const keys=flightKeys();
+  const s=flyover(260,-555);
+  Object.assign(s,{rudderHeld:true,yawInput:-.6,brakeInput:.05});
+  for(const key of ["KeyX","KeyE","ShiftLeft"])keys.press(key,false);
+  for(let i=0;i<36;i++)advance(s,keys.held,1/60);
+  const command=skyhawkPedals(s);
+  assert.equal(command.brake,.3);
+  assert.equal(Math.round(command.yaw*100),24);
+  assert.equal(command.brakeInput,.05);
+  assert.equal(command.yawInput,-.6);
+  s.brakeInput=.8;
+  assert.equal(skyhawkPedals(s).brake,.8);
+  for(const key of ["KeyX","KeyE","ShiftLeft"])keys.release(key);
+  for(let i=0;i<14;i++)advance(s,keys.held,1/60);
+  assert.equal(skyhawkPedals(s).yaw,-.6);
+  keys.reset(s);
+  s.brake=true;
+  s.stickX=1;
+  advance(s,keys.held,1/60);
+  assert.deepEqual(skyhawkPedals(s),{brake:0,yaw:0,held:false,yawInput:0,brakeInput:0});
 });
 
 test("the Skyhawk keeps a shared key axis until both keys are up and allows deliberate trim repeat",()=>{

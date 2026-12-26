@@ -13,7 +13,7 @@ import FlightDeck, { EngineSwitch } from "./FlightDeck";
 import { EngineTools, PilotTools } from "./Inspection";
 import { useSimulator } from "./useSimulator";
 import { tailNumber } from "./fuselage";
-import { mixtureCutoff, type Flight, type View } from "./flight";
+import { mixtureCutoff, skyhawkPedals, type Flight, type View } from "./flight";
 import { landingWarning, practiceCall, touchdownReport } from "./landing";
 import { groundCue } from "./groundCue";
 
@@ -144,7 +144,7 @@ export default function AircraftPage() {
             </>}>
             {!paused && <HudInputs key={generation} controls={controls} inset={controls.options.skyhawkInset}
               roll={data.aileron} pitch={data.elevator}
-              yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput} yoke={moveYoke}
+              pedals={skyhawkPedals(data)} yoke={moveYoke}
               rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
               {!data.ignition ? <EngineSwitch data={data} edit={edit}/> :
                 !data.height && data.ias<3 ? <TouchButton aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>

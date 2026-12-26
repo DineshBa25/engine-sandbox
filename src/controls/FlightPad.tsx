@@ -171,23 +171,29 @@ export function FlightStick({roll,pitch,options,change,tilt,controller}:{
   </div>;
 }
 
-export function FlightPedals({yaw,brake,setYaw,setBrake,takeover,options,held}:{
-  takeover:()=>void; options:FlightOptions; held:boolean;
-  yaw:number; brake:number; setYaw:(n:number,contact:boolean)=>void; setBrake:(n:number)=>void;
+/** Keyboard shortcuts can override a slider without moving its own setting. */
+export type PedalReadings = {
+  yaw:number; brake:number; held:boolean; yawInput:number; brakeInput:number;
+};
+
+export function FlightPedals({pedals,setYaw,setBrake,takeover,options}:{
+  takeover:()=>void; options:FlightOptions; pedals:PedalReadings;
+  setYaw:(n:number,contact:boolean)=>void; setBrake:(n:number)=>void;
 }) {
+  const {yaw,brake,held,yawInput,brakeInput}=pedals;
   const contact = useRef(false);
   const value = Math.round(yaw*100);
   const pressure = value ? (value < 0 ? "L " : "R ") + Math.abs(value) + "%" : "Neutral";
   return <div className="flight-pedals">
     <AxisSlider vibrate={options.vibrate} takeover={takeover} className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
-      horizontal unsigned change={n=>setBrake(n/100)}>
+      stepFrom={Math.round(brakeInput*100)} horizontal unsigned change={n=>setBrake(n/100)}>
       <span>{brake ? Math.round(brake*100)+"%" : "Brake ›"}</span>
       <i style={{width:brake*100+"%"}}/>
     </AxisSlider>
     <AxisSlider vibrate={options.vibrate} takeover={takeover} className="rudder-pedal" label="Rudder" value={value}
-      horizontal centerOnTouch={options.centerRudder} contact={active=>{contact.current=active;}}
+      stepFrom={Math.round(yawInput*100)} horizontal centerOnTouch={options.centerRudder} contact={active=>{contact.current=active;}}
       shape={n=>rudderPosition(n,options)} change={n=>setYaw(n/100,contact.current)}>
-      <span>{held ? pressure : "‹ Rudder ›"}</span><i style={{left:50 + yaw*44+"%"}}/>
+      <span>{held || value ? pressure : "‹ Rudder ›"}</span><i style={{left:50 + yaw*44+"%"}}/>
     </AxisSlider>
   </div>;
 }

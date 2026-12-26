@@ -7,7 +7,7 @@ import { FlightStick, FlightPedals } from "../controls/FlightPad";
 import { LeverLabel } from "../controls/LeverLabel";
 import type { FlightOptions } from "../controls/flight";
 import { Instruments, Tachometer } from "./Instruments";
-import { engineAction, type Flight } from "./flight";
+import { engineAction, skyhawkPedals, type Flight } from "./flight";
 
 type Edit = (values: Partial<Flight>) => void;
 type Props = { locked:boolean; controller:PilotController; moveYoke:(roll:number,pitch:number)=>void; tilt?:Tilt; data: Flight; edit: Edit; options: FlightOptions };
@@ -80,7 +80,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
             <TouchButton key={flaps} aria-pressed={flaps === data.flaps} onClick={() => edit({ flaps })}>{flaps}°</TouchButton>)}
         </div>
         {compact ? <TouchTakeover controller={controller}/> :
-          <FlightPedals options={options} takeover={controller.stop} yaw={data.yawInput} held={data.rudderHeld} brake={data.brakeInput}
+          <FlightPedals options={options} takeover={controller.stop} pedals={skyhawkPedals(data)}
             setYaw={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} setBrake={brakeInput=>edit({brakeInput})}/>}
       </div>
       {!compact && <FlightStick controller={controller} tilt={tilt} options={options} roll={data.aileron}

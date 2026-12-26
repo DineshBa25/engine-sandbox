@@ -913,3 +913,7 @@ Driving controls stores relativeThrottle with the existing road preferences. It 
 ## Keep full 738 braking during keyboard shortcuts
 
 The 738 combines keyboard, touch, tilt and controller axes once before advancing the flight model. Shift gives the keys 34% travel and one quarter of the normal thrust lever speed. The stronger brake wins. An analog request keeps its full range even when the pilot presses Shift for a different task. The input function reuses the controls object and preserves the pilot’s flare assist preference across frames.
+
+## Show keyboard brake and rudder commands in both aircraft
+
+Flight view and Full panel use the same pedal readings. The Skyhawk combines its progressive keyboard yaw with the separate rudder setting and takes the higher brake pressure. The 738 reads the same combined inputs for the yoke and pedals as for the flight model. A key can override a slider without changing the slider’s next five-point step. The numeric rudder label appears for any nonzero command or a held neutral touch.

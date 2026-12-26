@@ -168,7 +168,9 @@ export function session(redraw:()=>void,controller:PilotController){
       display=undefined;
     };
   }
-  return Object.assign(sim,{mount,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
+  // Read touch updates between physics frames without changing either source.
+  const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
+  return Object.assign(sim,{mount,command,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
     start,power,manual,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

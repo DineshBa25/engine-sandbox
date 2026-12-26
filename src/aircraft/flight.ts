@@ -25,7 +25,7 @@ export function newFlight() {
     x: 0, z: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
     elevator: 0, aileron: 0, rudder: 0, stalled: false, ias: 0, alpha: 0,
     ...released, pitchRate:0, rollRate:0, yawRate:0, slip:0,
-    keyRoll:0, keyPitch:0, keyYaw:0, pedal:0, noseWheel:0, stallWarning:false, load:1,
+    keyRoll:0, keyPitch:0, keyYaw:0, keyBrake:0, pedal:0, noseWheel:0, stallWarning:false, load:1,
   };
 }
 
@@ -97,6 +97,15 @@ function keyTravel(value:number,input:number,dt:number) {
   return value+clamp(input-value,-dt*rate,dt*rate);
 }
 function deflection(x:number) {return x*(.43+.57*x*x);}
+
+// The pedal shows what the pilot requested. Automatic nosewheel steering
+// and the parking brake remain independent of the rudder and toe brake.
+function pilotYaw(s:Flight) {return deflection(s.keyYaw) || s.yawInput;}
+function pilotBrake(s:Flight) {return Math.max(s.brakeInput,s.keyBrake);}
+export function skyhawkPedals(s:Flight) {
+  return {yaw:pilotYaw(s),brake:pilotBrake(s),held:s.rudderHeld,
+    yawInput:s.yawInput,brakeInput:s.brakeInput};
+}
 
 function attitude(s:Flight,dt:number) {
   const ground=s.height===0;
@@ -215,13 +224,14 @@ export function advance(s: Flight, controls: Set<Control>, dt: number, animation
   s.keyYaw=keyTravel(s.keyYaw,pedal*throwLimit,dt);
   const bank=deflection(s.keyRoll) || s.stickX;
   const manual=deflection(s.keyPitch) || s.stickY;
-  const yaw=rudderCommand(deflection(s.keyYaw) || s.yawInput, s.rudderHeld, bank, !s.height);
+  const yaw=rudderCommand(pilotYaw(s), s.rudderHeld, bank, !s.height);
   if (manual || s.height >= 35 || !s.ignition || s.throttle < 70 || s.brake) s.autoClimb = false;
   const assist=s.ias<53 ? 0:!s.height ? .94:clamp((70-s.ias)/16,0,.86);
   s.aileron=follow(s.aileron,bank,11,dt);
   s.elevator=follow(s.elevator,s.autoClimb ? assist:manual,10,dt);
   s.rudder=follow(s.rudder,yaw,10,dt);
-  s.pedal=s.brake ? 1:follow(s.pedal,Math.max(s.brakeInput, controls.has("brakes") ? fine ? .3:1:0),9,dt);
+  s.keyBrake=controls.has("brakes") ? fine ? .3:1:0;
+  s.pedal=s.brake ? 1:follow(s.pedal,pilotBrake(s),9,dt);
   s.flapAngle += clamp(s.flaps - s.flapAngle, -5 * dt, 5 * dt);
   if (!s.runway) return;
   attitude(s, dt);

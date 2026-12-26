@@ -189,8 +189,15 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
   </section>;
 }
 
+function pilotInputs(sim:Session) {
+  const {roll,pitch,yaw,brakes,rudderHeld}=sim.command();
+  return {roll,pitch,pedals:{yaw,brake:brakes,held:rudderHeld,
+    yawInput:sim.input.yaw,brakeInput:sim.input.brakes}};
+}
+
 export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptions; tilt:Tilt; controller:PilotController}){
   const axes = sim.input;
+  const {roll,pitch,pedals}=pilotInputs(sim);
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -198,9 +205,9 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
   },[sim.view,options.jetInset,compact]);
   if (compact) return <div className="hands" data-swap={options.swap}><TouchTakeover controller={controller}/></div>;
   return <div ref={row} className="hands" data-swap={options.swap}>
-    <FlightStick controller={controller} tilt={tilt} pitch={axes.pitch} roll={axes.roll} options={options}
+    <FlightStick controller={controller} tilt={tilt} pitch={pitch} roll={roll} options={options}
       change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>
-    <FlightPedals options={options} takeover={controller.stop} yaw={axes.yaw} held={axes.rudderHeld} brake={axes.brakes}
+    <FlightPedals options={options} takeover={controller.stop} pedals={pedals}
       setYaw={(yaw,held)=>{ axes.yaw=yaw; axes.rudderHeld=held; sim.redraw(); }}
       setBrake={brake=>{ axes.brakes=brake; sim.redraw(); }}/>
   </div>;
@@ -247,8 +254,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
     <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>{sim.rate}x speed</button>
     <TakeControls sim={sim}/>
   </div>;
-  return <HudInputs controls={controls} roll={axes.roll} pitch={axes.pitch} inset={controls.options.jetInset}
-    yaw={axes.yaw} brake={axes.brakes} held={axes.rudderHeld}
+  return <HudInputs controls={controls} {...pilotInputs(sim)} inset={controls.options.jetInset}
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
     rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
     stop={brake=>{axes.brakes=brake;sim.redraw();}}>

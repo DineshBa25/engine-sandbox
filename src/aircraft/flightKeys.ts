@@ -41,7 +41,7 @@ export function flightKeys() {
   function reset(s:Flight) {
     physical.clear();
     held.clear();
-    Object.assign(s,released,{keyRoll:0,keyPitch:0,keyYaw:0});
+    Object.assign(s,released,{keyRoll:0,keyPitch:0,keyYaw:0,keyBrake:0});
   }
   return {held,press,release,reset};
 }

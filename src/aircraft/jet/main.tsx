@@ -64,7 +64,7 @@ function App(){
   useLayoutEffect(()=>sim.assistFlare(controls.options.jetFlareAssist),[sim,controls.options.jetFlareAssist]);
   useEffect(()=>sim.mount(host.current!),[sim]);
   useLayoutEffect(()=>{
-    const {roll,pitch,yaw,brakes,rudderHeld}=sim.input;
+    const {roll,pitch,yaw,brakes,rudderHeld}=sim.command();
     sim.release();
     controller.rearm();
     // Refresh the new panel before paint, even if the HUD clock is stopped.

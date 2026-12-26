@@ -2,7 +2,7 @@ import { TouchButton } from "../controls/TouchButton";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon, PowerSlider } from "../components/SimulatorUI";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
-import { FlightPedals, FlightStick, type useFlightControls } from "../controls/FlightPad";
+import { FlightPedals, FlightStick, type PedalReadings, type useFlightControls } from "../controls/FlightPad";
 import { feet, degrees } from "./flight";
 import "./flightHud.css";
 
@@ -121,7 +121,7 @@ export function FlightAdjustments({flaps,trim,flapLimit,trimLimits,moveFlaps,mov
 
 type Inputs = {
   controls: Controls;
-  roll:number; pitch:number; yaw:number; brake:number; held:boolean;
+  roll:number; pitch:number; pedals:PedalReadings;
   yoke:(roll:number,pitch:number)=>void;
   rudder:(n:number,held:boolean)=>void;
   stop:(n:number)=>void;
@@ -131,7 +131,7 @@ type Inputs = {
 
 /** Only primary controls share the viewport with the runway. Keep the
  * simulator's existing axis mapping, calibration and input ownership. */
-export function HudInputs({controls, roll,pitch,yaw,brake,held,yoke,rudder,stop,inset,children}:Inputs) {
+export function HudInputs({controls, roll,pitch,pedals,yoke,rudder,stop,inset,children}:Inputs) {
   const {options,controller,tilt} = controls;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return <div className="hud-inputs" data-swap={options.swap} data-large={options.large}
@@ -139,7 +139,7 @@ export function HudInputs({controls, roll,pitch,yaw,brake,held,yoke,rudder,stop,
     {compact ? <TouchTakeover controller={controller}/> :
       <FlightStick controller={controller} tilt={tilt} options={options} roll={roll} pitch={pitch} change={yoke}/>}
     <div className="hud-power">{children}</div>
-    {!compact && <FlightPedals options={options} takeover={controller.stop} held={held}
-      yaw={yaw} brake={brake} setYaw={rudder} setBrake={stop}/>}
+    {!compact && <FlightPedals options={options} takeover={controller.stop} pedals={pedals}
+      setYaw={rudder} setBrake={stop}/>}
   </div>;
 }

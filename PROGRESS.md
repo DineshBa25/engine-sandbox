@@ -1084,6 +1084,12 @@ The 738 now retains full analog input while the pilot uses Shift. The rejected t
 
 The production build and 558 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Show keyboard brake and rudder commands in both aircraft
+
+Keyboard pedals now move the indicators in both layouts of the Skyhawk and 738. The flight check used left and right rudder, gentle and full braking and a focused slider under a held key. Sixteen cockpit captures covered narrow phones through desktop emulation. Separate checks exercised release on interruption.
+
+The production build and 559 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Make keyboard brake and rudder commands visible to pilots in both layouts while keeping the individual touch settings intact.
+Measure first entry to the city. Examine dense mountain road geometry and the texture painting that can delay a response to Back.

@@ -1322,3 +1322,9 @@ The production build measured 2,938,478 B of JS (+1,014), 189,189 B of CSS (unch
 At 60 kt with idle engines on a dry runway, a full brake request in the model stopped the 738 in 126.9 m. Holding Shift used to extend that to 360.9 m. The updated regression gives exactly the same distance in both cases. In a separate Chromium touch run, the pilot cut thrust at 59 kt after 11 seconds of acceleration. After six seconds of full wheel braking with Shift held, the old build read 54 kt and the new build read 24 kt. The clear area at 400 × 320 was 73.3% with the brake held. These measurements describe the simulation.
 
 The production build measured 2,938,582 B of JS (+104), 189,189 B of CSS (unchanged) and 1,135,445 B across individually gzipped JS and CSS files at level 6 (+51).
+
+## Show keyboard brake and rudder commands in both aircraft · 2026-12-26
+
+In touch Chromium, both aircraft initially reported 0% braking and 0% rudder with Shift, X and E held. The new readings were 34% and 34% right in the 738 and 30% and 24% right in the Skyhawk. Both reached 100% on release of Shift. A single arrow step remained 5% when X was released, followed by zero pressure on arrow release. The compact views retained an unobstructed central runway in sixteen captures.
+
+The production build measured 2,938,956 B of JS (+374), 189,189 B of CSS (unchanged) and 1,135,589 B across individually gzipped JS and CSS files at level 6 (+144).
