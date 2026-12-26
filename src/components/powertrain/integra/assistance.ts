@@ -44,11 +44,15 @@ export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse
 
 // Follow a point on the rear bumper through the same rear-axle arc as
 // roadMotion. Curvature is per metre, not per renderer unit.
-export function guidePoint(k:number,distance:number,side:number) {
+export function bumperArc(out:Point,k:number,distance:number,side:number,overhang:number) {
   const yaw=k*distance,s=Math.sin(yaw),c=Math.cos(yaw);
-  const overhang=reverseLens.x-axle;
-  const x=(k ? s/k:distance)+overhang*(c-1)+side*s;
-  const z=(k ? (c-1)/k:0)-overhang*s+side*c;
+  out.x=(k ? s/k:distance)+overhang*(c-1)+side*s;
+  out.z=(k ? (c-1)/k:0)-overhang*s+side*c;
+  return out;
+}
+
+export function guidePoint(k:number,distance:number,side:number) {
+  const {x,z}=bumperArc({x:0,z:0},k,distance,side,reverseLens.x-axle);
   const {pitch,y,fov,aspect}=reverseLens;
   const depth=x*Math.cos(pitch)+y*Math.sin(pitch);
   const height=2*depth*Math.tan(fov*Math.PI/360);

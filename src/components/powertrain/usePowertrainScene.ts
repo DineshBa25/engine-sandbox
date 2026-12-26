@@ -9,6 +9,7 @@ import { home, type Point } from "../../city/plan";
 import { studioRedraw } from "./studioRedraw";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
+import { parkingGuides } from "./parkingGuides";
 import { roadBodies } from "../../city/fleet/specs";
 import { garageCamera } from "../../city/parking/camera";
 import { chaseFraming, chaseSlope } from "./chaseFraming";
@@ -181,6 +182,7 @@ export function usePowertrainScene({
     const car = test ? test.install(assembly, motion, camera, renderer.domElement,addAnnotation)
       : engineAssembly(integra, assembly, layout, motion, camera, renderer, addAnnotation);
     const {body,cockpit} = car;
+    const guides=parkingGuides(scene,model,layout.rearAxleX);
     const vapor=tailVapor(scene,assembly,model);
     const dynamics=handling(chassis,motion,layout.wheelCenterZ/unitsPerMetre);
     const applyRide=suspension(assembly,car.wheels.map(w=>test ? w:w.parent!),layout,chassis);
@@ -514,6 +516,7 @@ export function usePowertrainScene({
       const inSeat=!!cockpit && driverViewRef.current && sceneModeRef.current==="drive" && !street.pose;
       const rearCamera=inSeat && state.transmission==="R" && street.drivePad.rearCamera();
       vehicleRig.visible=!rearCamera && !(inSeat && street.drivePad.clearDriver());
+      guides(rearCamera && street.drivePad.parkingGuides(),incline,motion.curvature*unitsPerMetre);
       if(car.driver) car.driver.visible=sceneModeRef.current==="drive" && !street.pose && !inSeat;
       if(seated!==inSeat) {
         seated=inSeat;

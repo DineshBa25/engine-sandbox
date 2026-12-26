@@ -1309,3 +1309,9 @@ The vehicle scene positions the driver and mirror cameras before updating Port A
 ## See the road from the seat without the dashboard
 
 The clear option changes visibility of the driver’s vehicle rig only while the driver camera is in use. The car still moves, collides and responds to controls. Both forward modes use the original seat location, zoom and orientation. The camera skips dashboard drawing and the mirror pass when the car is hidden. Returning to the cabin resets the dashboard timer so the next frame refreshes its displays. The existing rear camera takes over in Reverse without overwriting the saved rear preference. Chase, walking, the cutaway and the studio retain the vehicle model.
+
+## Trace the bumper path in the full-screen rear camera
+
+The dashboard and full-screen camera share the rear-axle arc calculation in `bumperArc`. The dashboard projects a sample onto its existing mirror feed. `parkingGuides` draws the full-screen overlay at each vehicle’s actual width using rear axle position and rear lens distance in metres. The mesh follows the road pivot separately from the hidden vehicle. The actual lens projects it with the rest of the road, including display mirroring. Distances of 1.4, 2.9 and 5.6 m are measured along the axle path.
+
+The first active frame creates the overlay. Static color and index buffers are shared across steering changes. The position buffer changes only with curvature. The scene’s regular disposal pass releases the geometry and material.

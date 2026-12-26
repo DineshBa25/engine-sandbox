@@ -1968,3 +1968,7 @@ Injected triggers at 7.5% and 8.5% kept the controller waiting at the default 4%
 ## See the road from the seat without the dashboard · 2026-12-26
 
 The seeded street benchmark uses the same scene as the eight live mirror captures. With Clear driver view enabled, no 512 × 224 mirror pass was submitted. Across eight sizes, instanced draw calls fell from 3,195 to 1,472 (53.93%) and instanced triangles from 25,664,058 to 10,874,560 (57.63%). The test reads camera direction and projection in WebGL and checks that they recover after reversing. These counts measure graphics commands in emulation. Production JS measured 2,968,204 B (+564), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,149,376 B (+137).
+
+## Trace the bumper path in the full-screen rear camera · 2026-12-26
+
+The optional reverse overlay uses 180 vertices and 156 triangles in one draw. The automated test checks that the mesh is absent before activation, has no position upload on an unchanged steering angle and reuses the same geometry after switching off and on. The browser check counts the actual depth-independent WebGL submission while reversing, then checks that it disappears on returning to Drive and after disabling the preference. Production JS measured 2,970,229 B (+2,025), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,150,218 B (+842).

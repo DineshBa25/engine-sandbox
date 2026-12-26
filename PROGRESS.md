@@ -1612,6 +1612,12 @@ The optional Clear driver view keeps the camera at the driver’s seat and remov
 
 The production build and 670 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Trace the bumper path in the full-screen rear camera
+
+Manual steering now curves the optional guide lines in the full-screen rear view. Tests compare each rear corner to an independent rotation about the turning center for all 12 vehicles. In touch emulation, both Clear driver view and the standard rear camera support the guides. The separate dashboard display keeps its existing proximity system.
+
+The production build and 672 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Project the rear bumper’s path onto the full-screen rear view. Check all twelve vehicle widths and rear axle positions, curve direction and the cost of drawing the guides.
+Review low-speed reverse visibility around active street traffic and pedestrians. Check that parked and moving hazards remain available to the dashboard even when outside the main camera.

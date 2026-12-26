@@ -42,6 +42,12 @@ def check(browser, args):
         if(w===512 && h===224)window.mirrorRefresh=true;
         return originalViewport.call(this,x,y,w,h);
       };
+      const submitElements=gl.drawElements;
+      gl.drawElements=function(mode,count){
+        if(mode===this.TRIANGLES && count===468 && !this.isEnabled(this.DEPTH_TEST))
+          window.guideDraws++;
+        return submitElements.apply(this,arguments);
+      };
     """)
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={args.model}")
     canvas = page.locator(".converter-stage canvas")
@@ -57,7 +63,7 @@ def check(browser, args):
         page.evaluate("settle()")
 
     def frame(photo=None, steps=3):
-        page.evaluate("args=>{window.mirrorRefresh=false;return advanceGraphics(args)}",
+        page.evaluate("args=>{window.mirrorRefresh=false;window.guideDraws=0;return advanceGraphics(args)}",
                       [steps, 100, bool(photo and args.capture)])
         view = page.evaluate(POSE)
         if photo and args.capture:
@@ -87,6 +93,49 @@ def check(browser, args):
     assert not checkbox.is_checked()
     clear = page.get_by_role("checkbox", name="Clear driver view", exact=True)
     assert not clear.is_checked()
+    if args.guides:
+        guides = page.get_by_role("checkbox", name="Parking guides", exact=True)
+        assert not guides.count()
+        (clear if args.clear else checkbox).check()
+        assert not guides.is_checked()
+        guides.check()
+        tap("Done")
+        assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).parkingGuides")
+        rear(frame())
+        assert page.evaluate("guideDraws") > 0
+        tap("Select Drive")
+        same(ahead,frame())
+        # The first callback can still render the previous gear. Sample
+        # a separate settled frame before checking for a stale overlay.
+        same(ahead,frame(steps=1))
+        assert page.evaluate("guideDraws") == 0
+        tap("Select Reverse")
+        wheel = page.locator(".road-wheel")
+        for i,(w,h) in enumerate(chase["SIZES"] if args.capture else [(400,320),(320,480)]):
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            rear(frame())
+            rect=wheel.bounding_box()
+            sign=1 if i%2 else -1
+            finger={"id":1,"x":rect["x"]+rect["width"]*(.5+sign*.24),"y":rect["y"]+rect["height"]/2}
+            touch("Start",finger)
+            rear(frame(steps=12))
+            steering=int(wheel.get_attribute("aria-valuenow"))
+            assert steering*sign>30,steering
+            photo=f"{args.model}-guides-{w}x{h}" if args.capture else None
+            rear(frame(photo,1))
+            assert page.evaluate("guideDraws")==1
+            touch("End")
+            print(args.model,w,h,"steer",steering,"one guide pass",flush=True)
+        tap("Driving controls")
+        guides.uncheck()
+        tap("Done")
+        rear(frame())
+        rear(frame(steps=1))
+        assert page.evaluate("guideDraws")==0
+        page.close()
+        assert not errors,errors[:5]
+        return
     if args.clear:
         clear.check()
         assert checkbox.is_disabled() and checkbox.is_checked()
@@ -168,6 +217,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--model", default="integra", choices=["integra","miata","sierra"])
+    cli.add_argument("--guides", action="store_true", help="Check parking guides at both steering angles")
     cli.add_argument("--clear", action="store_true", help="Hide the cabin and check mirror restoration")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()

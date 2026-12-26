@@ -90,6 +90,13 @@ function Settings({options, change, close, pad, manual}:{
           checked={options.rearCamera || options.clearDriver}
           onChange={e=>change({...options,rearCamera:e.target.checked})}/>
       </TouchCheckboxLabel>
+      {(options.clearDriver || options.rearCamera) && <TouchCheckboxLabel className="touch-center">
+        <span>Parking guides
+          <small>Trace the rear corners as you steer. Lines assume a flat road and do not detect obstacles.</small>
+        </span>
+        <input type="checkbox" aria-label="Parking guides" checked={options.parkingGuides}
+          onChange={e=>change({...options,parkingGuides:e.target.checked})}/>
+      </TouchCheckboxLabel>}
       <p className="touch-help">When stopped, tap the circled P to park. Tap again to release, then press the gas.</p>
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}

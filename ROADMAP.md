@@ -133,6 +133,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.
 - [x] Match seat magnification to the pinch ratio. Measure the actual camera projection in both cockpits and Driver view while holding a pedal or steering.
 - [x] Add an optional unobstructed camera from the driver’s seat. Keep head movement, lens and zoom, automatic rear view in Reverse and a return to the original interior.
+- [x] Draw optional steering guides in the full-screen rear camera. Check both corners of all twelve vehicles, reversing and restoring the forward camera, and steering in both directions.
 - [x] Offer a full-screen rear camera in Driver view. Restore the previous look and zoom after manual and automatic shifts. Check braking and camera switches at phone sizes.
 - [x] Pinch to zoom without turning the driver’s head, drag to look around and double-tap to reset. Check all three seat cameras and simultaneous steering.
 - [x] Adjust aircraft brake pressure at half travel. Keep the end stops, separate road preferences and preserve a held rudder through braking and release.

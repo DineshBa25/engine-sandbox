@@ -1,19 +1,28 @@
 import * as T from "three";
 import { unitsPerMetre } from "../layout";
 import { reverseLens } from "./assistance";
-import { bodies, type Model } from "../../../city/fleet/specs";
+import { bodies, type Model, type RoadModel } from "../../../city/fleet/specs";
 import { driverAnchor } from "../../../city/fleet/interiors";
 
 export type DriverCar={root:T.Group;kind:Model} | {
   root:T.Group;body:T.Group;detail:T.Group;m:{glass:T.MeshStandardMaterial};sierra?:true;
 };
 
+const sierraLensX=17.35;
+// Distance from the vehicle origin to the rear lens, in metres. The
+// Sierra uses the truck's chassis coordinates instead of a body midpoint.
+export function rearLensX(model:RoadModel) {
+  if(model==="sierra")return sierraLensX/unitsPerMetre;
+  if(model==="integra")return reverseLens.x;
+  return bodies[model].length/2;
+}
+
 /** The dashboard and the full-screen view use the same physical lens. */
 function rearPosition(car:DriverCar, position:T.Vector3, reverse:boolean) {
   if("kind" in car) {
     const {length,height}=bodies[car.kind];
     position.set(length/2-(reverse ? 0:.34),height*(reverse ? .49:.76),0);
-  } else if(car.sierra) position.set(reverse ? 17.35:16.1,reverse ? 1.1:3.75,0);
+  } else if(car.sierra) position.set(reverse ? sierraLensX:16.1,reverse ? 1.1:3.75,0);
   else position.set(reverse ? reverseLens.x:1.91,reverse ? reverseLens.y:1.08,0);
   car.root.localToWorld(position);
 }
