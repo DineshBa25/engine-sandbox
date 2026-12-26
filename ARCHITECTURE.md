@@ -1045,3 +1045,7 @@ The low-speed turn rate now uses the same lateral grip limit as the tire model. 
 ## Keep the service brake applied through a collision
 
 On impact the control layer returns the current brake request to the drive scene. If pressure is nonzero it keeps the input contacts, including steering, cancels pending reset and clutch actions and cuts power. Reapplying power requires a fresh accelerator input. A collision without a brake request releases the controls as before. The scene sends the returned brake request in the same event that stops the drivetrain. Ordinary relocation clears all the controls.
+
+## Clear the road and shoulder under Cedar Pass firs
+
+Ridge Highway and Cedar Pass share an instanced fir with four tiers of staggered tips. The underside of each tier rises toward the trunk. Crown width scales with height and clearance from the road. The builder projects each near tree onto nearby terrain row segments along its side of the road and caps the crown radius at 72% of the nearest distance. This accounts for sharp bends where the centerline changes across the span of a single tree. Distant trees skip the distance check. The existing seeds, instance batches, collision sites, terrain and visibility thresholds remain unchanged.

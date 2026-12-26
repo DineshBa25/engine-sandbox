@@ -4,7 +4,7 @@ import { canvasMap } from "../../aircraft/geometry";
 import { model } from "../harbor/model";
 import { seeded } from "../plan";
 import type { City } from "../scenery";
-import { center, edge, groundAt, roadWidth, summit, trailStart } from "./route";
+import { center, edge, groundAt, roadWidth, rowAt, stride, summit, trailStart } from "./route";
 
 const ink="#283640",timber="#84583b",iron="#697785",white="#f6f1db",yellow="#ffb834";
 const matte=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -26,14 +26,48 @@ export function placard(group:T.Group,x:number,y:number,z:number,title:string,su
   face.rotation.y=rotation;
   group.add(face);
 }
+
+const crownRadius=.197;
+
+// The shoulders can turn sharply over a few metres. Measure to the actual
+// road edge segments, since a setback along X alone can overlap the next bend.
+function treeSpread(x:number,z:number,side:number,h:number) {
+  const reach=h*crownRadius/.72;
+  let distance2=reach*reach;
+  const low=Math.max(edge,z-reach),step=stride(low);
+  let a=rowAt(edge+step*Math.floor((low-edge)/step));
+  while(a.z<z+reach) {
+    const b=rowAt(a.z+stride(a.z));
+    const offset=x-(a.x+side*a.w),along=z-a.z;
+    const dx=b.x-a.x+side*(b.w-a.w),dz=b.z-a.z;
+    const t=Math.max(0,Math.min(1,(offset*dx+along*dz)/(dx*dx+dz*dz)));
+    distance2=Math.min(distance2,(offset-t*dx)**2+(along-t*dz)**2);
+    a=b;
+  }
+  return Math.min(h,.72*Math.sqrt(distance2)/crownRadius);
+}
+
 function tree() {
   const p=model();
   p.add(new T.CylinderGeometry(.011,.024,.89,5),"#644331",[0,.345,0]);
+  // Keep seven pairs of triangles per tier. The lower face slopes back
+  // towards the trunk, leaving a view under the lowest branches.
+  type Point=[number,number,number];
+  const greens=["#2e5f47","#386e50","#48805a","#588f61"];
   for(let i=0;i<4;i++) {
-    const r=.248-.039*i;
-    const leaf=new T.ConeGeometry(r,.417-i*.027,7);
-    leaf.rotateY(i*1.23);
-    p.add(leaf,["#285644","#34664b","#41795a","#528760"][i],[0,.379+i*.157,0]);
+    const r=crownRadius-.034*i,y=.37+i*.12;
+    const tips:Point[]=[];
+    for(let j=0;j<7;j++) {
+      const angle=j*2*Math.PI/7+i*1.23;
+      const length=r*(j%2 ? .79:1);
+      tips.push([Math.sin(angle)*length,y+(j%2 ? .061:0),Math.cos(angle)*length]);
+    }
+    const top:Point=[0,y+.333-i*.021,0],base:Point=[0,y+.123,0];
+    for(let j=0;j<7;j++) {
+      const a=tips[j],b=tips[(j+1)%7];
+      p.faces(greens[i],[a,b,top]);
+      p.faces(j%2 ? "#274c3b":"#315c45",[b,a,base]);
+    }
   }
   return p.finish();
 }
@@ -79,7 +113,10 @@ export function* buildWilderness(city:City) {
           Math.abs(z-trailStart)<49 && d<22 || Math.abs(z-5730)<24 && d<24) continue;
         const x=center(z)+side*d,y=groundAt(x,z);
         const h=trees ? 6+random()*17:geometry===rock ? .29+random()**2*2.53:.61+random()*.97;
-        anchor.scale.set(h,trees ? h:h*.84,trees ? h:h*.81);
+        if(trees) {
+          const spread=parent===far ? h:treeSpread(x,z,side,h);
+          anchor.scale.set(spread,h,spread);
+        } else anchor.scale.set(h,h*.84,h*.81);
         anchor.rotation.y=random()*6.28;
         anchor.position.set(x,y+(trees ? -.26:h*.19),z);
         anchor.updateMatrix();

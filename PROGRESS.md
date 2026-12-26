@@ -1276,6 +1276,12 @@ A roadside impact now preserves applied braking while cutting power. Regressions
 
 The production build and 597 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Clear the road and shoulder under Cedar Pass firs
+
+The Cedar Pass drive now has a clearer view under the trees along the road. The updated geometry kept the tree count, triangles and collision map. The regression checks the actual transformed tips against the road and terrain. Chromium emulation exercised the same wet downhill turn and recorded eight views.
+
+The production build and 598 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Open the view along Cedar Pass where low branches extend over the road. Compare actual clearances and the same downhill stop before and after adjusting the trees.
+Release the brake on the downhill side of a tree. Stop repeated collision resets, check free movement when an obstruction goes away and reverse uphill by touch.

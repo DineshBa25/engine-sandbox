@@ -119,6 +119,40 @@ test("the ridge yields during painting and between rows of every detailed tile",
   }
 });
 
+test("Cedar Pass branches clear the road and terrain across the playable shoulders",()=>{
+  const m=new T.Matrix4(),p=new T.Vector3();
+  let trees=0,near=0,batches=0,gap=Infinity,clearance=Infinity;
+  for(const group of city.world.children) {
+    if(!group.name.startsWith("Cedar Pass / "))continue;
+    for(const mesh of group.children) {
+      if(!(mesh instanceof T.InstancedMesh) || !mesh.material.vertexColors)continue;
+      batches++;
+      assert.ok(mesh.geometry.index.count<=76*3);
+      const points=mesh.geometry.attributes.position;
+      const tips=[];
+      for(let j=0;j<points.count;j++) {
+        if(Math.hypot(points.getX(j),points.getZ(j))>.03)tips.push(j);
+      }
+      assert.ok(tips.length);
+      trees+=mesh.count;
+      for(let i=0;i<mesh.count;i++) {
+        mesh.getMatrixAt(i,m);
+        p.setFromMatrixPosition(m);
+        if(Math.abs(p.x-center(p.z))-roadWidth(p.z)>54)continue;
+        near++;
+        for(const j of tips) {
+          p.fromBufferAttribute(points,j).applyMatrix4(m);
+          gap=Math.min(gap,Math.abs(p.x-center(p.z))-roadWidth(p.z));
+          clearance=Math.min(clearance,p.y-groundAt(p.x,p.z));
+        }
+      }
+    }
+  }
+  assert.deepEqual({trees,batches,near},{trees:5250,batches:48,near:2365});
+  assert.ok(gap>=1,`road edge gap ${gap} m`);
+  assert.ok(clearance>0,`lowest branch ${clearance} m above ground`);
+});
+
 test("cancelling the highway atlas never exposes unfinished terrain",()=>{
   const target=scenery(new T.Group()),count=target.world.children.length;
   const work=buildTerrain(target);

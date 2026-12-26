@@ -1610,3 +1610,11 @@ The production build measured 2,945,052 B of JS (+223), 192,580 B of CSS (unchan
 The longer turn in check-wet-turn.py reached 6.43 m/s on wet gravel before the driver pressed the brake. Both builds reached 34.5% pressure at 150 ms. The previous build dropped to 0% despite the held contact and sent 72 resets by the final sample. Its speed at that point was 0.0755 m/s. The updated build sent one reset, kept the pedal and brake pressure at 100% and settled at 0 m/s and 0 wheel RPM on a grade of −0.155. The pedal returned to zero on release. The parking brake held for eight viewport captures. Open area ranged from 63.1% at 400 × 320 to 92.6% at 1366 × 768.
 
 The production build measured 2,945,144 B of JS (+92), 192,580 B of CSS (unchanged) and 1,138,672 B across individually gzipped JS and CSS files at level 6 (+31).
+
+## Clear the road and shoulder under Cedar Pass firs · 2026-12-26
+
+Across 2,365 trees rooted within 54 m of the road edge, 181 previously had branch tips inside the road. Of those, 151 reached below 3.5 m above the road. The worst tip extended 3.27 m into the driving surface measured along X. In addition, 473 trees had tips below the terrain. The new survey found zero in each case. The smallest horizontal X gap from a sampled tip to the road was 1.116 m and the lowest tip was 0.141 m above the terrain. Near the stopped 4Runner the lowest sampled tip rose from 0.82 to 2.72 m.
+
+Both versions had 5,250 trees, 48 instanced batches and 76 triangles per tree. All 2,809 collision entries matched exactly. An isolated forest build used 1,598 ms of process CPU time before and 1,403 ms after on a shared host. These single runs do not establish a speedup. The vehicle stopped in the same place with the same pitch, bank and heading in the touch browser comparison.
+
+The production build measured 2,945,767 B of JS (+623), 192,580 B of CSS (unchanged) and 1,138,999 B across individually gzipped JS and CSS files at level 6 (+327).

@@ -199,6 +199,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reuse matching static triangle lists during city construction. Check complete geometry, street frames, room visibility and storage over three visits.
 - [x] Reduce the memory used by city normals and paint. Check geometry, quantization error, rendered lighting and retained storage after three visits in each simulator.
 - [x] Reuse painted box corners, normals and triangle order during city construction. Compare CPU time and the complete expanded city geometry.
+- [x] Keep Cedar Pass branch tips out of the road and above the shoulder terrain. Preserve forest density, triangle counts and collisions, and check the same downhill camera views.
 - [x] Let the city loader yield while painting Ridge Highway and building detailed Cedar Pass tiles. Check the shared road material, elevation, interrupted entry and wet slope behavior.
 - [x] Split rock, tree and aquatic plant construction at Lake Alder into smaller steps. Check cancellation, the shape and color of both banks and the cost of each step.
 - [x] Divide the Glasshouse murals, paintings and billiards cloth into smaller loading steps. Check the first two frames, fast travel and cancellation.
