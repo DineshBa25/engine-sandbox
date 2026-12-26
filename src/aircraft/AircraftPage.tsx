@@ -15,7 +15,7 @@ import { useSimulator } from "./useSimulator";
 import { tailNumber } from "./fuselage";
 import { mixtureCutoff, showParkingBrake, skyhawkPedals, type Flight, type View } from "./flight";
 import { landingWarning, practiceCall, touchdownReport } from "./landing";
-import { groundCue } from "./groundCue";
+import { brakingOnRoll, groundCue } from "./groundCue";
 
 const cameras: Record<View, string> = {
   exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit", nose: "Nose",
@@ -50,7 +50,9 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
   if (s.height && tilt) return pull+" top edge to climb · Tilt to bank";
   if (s.height && keyboard) return "A/D bank · Q/E rudder · ↓/↑ pitch · Shift fine";
   if (s.height) return inverted ? "Push up to climb · Drag sideways to bank" : "Pull down to climb · Drag sideways to bank";
+  if (brakingOnRoll(s)) return "Braking";
   if (s.throttle<75 && s.landingTime>=0) return s.ias>20 ? "Rollout · Brake to slow" : "Taxi or stop to park";
+  if (s.throttle<75 && s.ias>20) return "Ground roll · Brake to slow";
   if (s.ias <= 54) return "Full throttle · Rotate at 55 kt";
   if (tilt) return pull+" top edge to lift off";
   if (keyboard) return "Pull back to lift off · ↓";

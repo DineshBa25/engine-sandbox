@@ -231,12 +231,13 @@ export function advance(s: Flight, controls: Set<Control>, dt: number, animation
   const bank=deflection(s.keyRoll) || s.stickX;
   const manual=deflection(s.keyPitch) || s.stickY;
   const yaw=rudderCommand(pilotYaw(s), s.rudderHeld, bank, !s.height);
-  if (manual || s.height >= 35 || !s.ignition || s.throttle < 70 || s.brake) s.autoClimb = false;
+  s.keyBrake=controls.has("brakes") ? fine ? .3:1:0;
+  if (manual || s.height >= 35 || !s.ignition || s.throttle < 70 || s.brake ||
+      (!s.height && pilotBrake(s)>0)) s.autoClimb = false;
   const assist=s.ias<53 ? 0:!s.height ? .94:clamp((70-s.ias)/16,0,.86);
   s.aileron=follow(s.aileron,bank,11,dt);
   s.elevator=follow(s.elevator,s.autoClimb ? assist:manual,10,dt);
   s.rudder=follow(s.rudder,yaw,10,dt);
-  s.keyBrake=controls.has("brakes") ? fine ? .3:1:0;
   s.pedal=s.brake ? 1:follow(s.pedal,pilotBrake(s),9,dt);
   s.flapAngle += clamp(s.flaps - s.flapAngle, -5 * dt, 5 * dt);
   if (!s.runway) return;

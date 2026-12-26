@@ -1017,3 +1017,7 @@ The Port Alder map and destination list use the shared TouchButton and TouchLink
 ## Limit 738 turns by the runway grip left after braking
 
 The 738 ground model now bounds the turn rate by the grip remaining after wheel braking. Its assumed dry friction coefficient is 0.45. The existing maximum braking coefficient of 0.423 consumes 94% of that force along the runway. The remaining lateral acceleration follows the friction circle, scaled by weight carried on the gear and the wet pavement factor. Spoilers restore some wheel loading by reducing lift. Reverse thrust and rolling resistance are handled separately. Ground yaw is also bounded by the 15.6 m wheelbase and maximum steer angle. At zero ground speed, wheel steering remains animated and the heading stays fixed. The airborne turn model is unchanged.
+
+## Bring the 738 stopping controls into reach during a rejected takeoff
+
+The 738 uses the existing landing controls after an aborted departure. With the wheels down on the runway, the compact power row exposes Spoilers and Rev above 20 kt when the thrust lever is at 10% or less, even without a recorded landing. Deployed equipment, touch-and-go power, automatic flight, parking and the full control panel keep their existing actions. Both aircraft use applied wheel pressure to suppress takeoff cues once moving. They distinguish a ground roll before departure from a landing rollout and low-speed taxi. A Skyhawk brake command cancels the takeoff assist on the ground, before the next automatic elevator input.

@@ -66,13 +66,16 @@ def check(browser,args):
     assert button("Release park").is_visible() and not button("Reverse thrust").count()
     tap("Camera views")
     tap("Nose")
-    if args.wet_turn:
+    if args.wet_turn or args.reject:
         # Accelerate on the wet runway, abort the takeoff and steer with
         # full wheel brakes. Measure the heading on the actual instruments.
         thrust=page.get_by_role("slider",name="Thrust",exact=True)
         def set_thrust(high):
             box=thrust.bounding_box()
-            thrust.tap(position={"x":box["width"]-3 if high else 3,"y":box["height"]*.5})
+            # Use viewport coordinates. The large slider includes a 28 px
+            # transparent top border above the visible track.
+            x=box["x"]+(box["width"]-3 if high else 3)
+            page.touchscreen.tap(x,box["y"]+box["height"]*.5)
             page.evaluate("settle()")
             assert thrust.input_value()==("100" if high else "0"),thrust.input_value()
 
@@ -93,10 +96,56 @@ def check(browser,args):
 
         tap("Release park")
         set_thrust(True)
+        print("Full thrust on runway",flush=True)
         advance(110)
         speed,heading=readings()[:2]
         assert 55<=speed<=64 and heading==0,readings()
         set_thrust(False)
+        if args.reject:
+            advance(3)
+            if args.baseline:
+                assert not button("Reverse thrust").count() and not button("Spoilers").count()
+                assert page.locator(".hud-power > span").first.inner_text().lower()=="taxi"
+                print("No stopping controls at",readings(),"kt",flush=True)
+            else:
+                # Use one finger to keep braking and the other to configure the jet.
+                def brake():
+                    box=page.locator(".toe-brake").bounding_box()
+                    point={"id":1,"x":box["x"]+box["width"]-6,"y":box["y"]+.5*box["height"]}
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+                    page.evaluate("settle()")
+                    assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100"
+                    return point
+
+                def lift():
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+                    page.evaluate("settle()")
+
+                held=brake()
+                for name in ["Spoilers","Reverse thrust"]:
+                    deck["tap_while_holding"](page,cdp,[held],button(name))
+                    assert button(name).get_attribute("aria-pressed")=="true"
+                    assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100"
+                assert thrust.is_disabled()
+                lift()
+                for w,h in deck["SIZES"]:
+                    opened=check_view(w,h)
+                    brake()
+                    advance(1,f"stop-{w}x{h}")
+                    assert thrust.is_disabled() and button("Spoilers").get_attribute("aria-pressed")=="true"
+                    print(w,h,"reverse and brake",readings(),opened,flush=True)
+                    lift()
+                held=brake()
+                advance(110)
+                assert readings()[0]==0 and button("Park").is_visible(),readings()
+                deck["tap_while_holding"](page,cdp,[held],button("Park"))
+                lift()
+                tap("Stow spoilers and reverse thrust")
+                assert button("Release park").is_visible() and thrust.is_enabled()
+                print("Aborted takeoff, stopped, parked and stowed",flush=True)
+            page.close()
+            assert not errors,errors[:5]
+            return
         pedals(True)
         advance(20)
         print("Wet runway",speed,"kt, two seconds braking and right rudder",readings(),flush=True)
@@ -328,6 +377,7 @@ if __name__=="__main__":
     cli.add_argument("--touchdown-baseline",action="store_true")
     cli.add_argument("--mixed-brake",action="store_true")
     cli.add_argument("--wet-turn",action="store_true")
+    cli.add_argument("--reject",action="store_true")
     cli.add_argument("--large",action="store_true")
     args=cli.parse_args()
     if args.capture:

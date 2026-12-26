@@ -107,6 +107,15 @@ export function jetLandingCue(s:Jet) {
   if (inFlare(s)) return s.flareActive ? "Flare assist":"Idle · Flare";
 }
 
+// An aborted departure has no touchdown time. Offer the same controls
+// when the thrust lever returns near idle above taxi speed. Leave any
+// deployed device accessible all the way to the separate Park and Stow row.
+export function showRolloutControls(s:Jet) {
+  if (s.height>0 || s.ias<3) return false;
+  return s.spoiler || s.reverse || (s.landingTime>=0 && s.throttle<.75) ||
+    (s.ias>20 && s.throttle<=.1);
+}
+
 /** A parked start uses the existing starter, fuel and spool dynamics.
  * The independent switches remain available in flight control settings. */
 export function enginePrompt(s:Jet) {

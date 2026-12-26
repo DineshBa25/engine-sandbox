@@ -1560,3 +1560,11 @@ A 10 kt taxi turn retained its 8.899°/s rate, including on a wet strip with ful
 In touch Chromium a wet takeoff run reached 59 kt. Closing thrust and holding the right rudder and wheel brake for two seconds produced a displayed heading of 007° before and 004° after at the same 57 kt. At 400 × 320, 73.3% of the view remained clear. The central runway view passed at all eight sizes.
 
 The production build measured 2,942,467 B of JS (+196), 192,580 B of CSS (unchanged) and 1,137,752 B across individually gzipped JS and CSS files at level 6 (+69).
+
+## Bring the 738 stopping controls into reach during a rejected takeoff · 2026-12-26
+
+On the previous build, a 738 pilot returning to idle during a takeoff run at 61 kt saw Taxi and no direct stopping controls in Flight view. The updated test presses the wheel brake, taps Spoilers and Rev with the other hand and confirms the reverse selection locks out forward thrust. At 400 × 320 the buttons measured 50 × 44 and 44 × 44 CSS px. All eight layouts kept the center clear with Larger flight controls and 64 px of requested inset. At the stop the same row offered Park and Stow.
+
+The first large-control run targeted an offset from the native slider’s padding edge. That placed the touch outside the larger track. The test now uses the center height of the full control in viewport coordinates, including its transparent top border.
+
+The production build measured 2,942,902 B of JS (+435), 192,580 B of CSS (unchanged) and 1,137,886 B across individually gzipped JS and CSS files at level 6 (+134).

@@ -1234,6 +1234,12 @@ The 738 has less steering authority when braking hard on a wet runway or when th
 
 The production build and 588 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Bring the 738 stopping controls into reach during a rejected takeoff
+
+A pilot can now use spoilers and reverse to stop a 738 before its first takeoff without changing panels. A second finger selected both devices while braking in touch Chromium. The jet stopped, parked and stowed the devices. The Skyhawk now cancels assisted rotation when either touch or keyboard wheel braking starts on the runway. An airborne brake input leaves the assist alone.
+
+The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Give the 738's compact flight controls access to spoilers and reverse when the pilot aborts a takeoff. Check both aircraft for conflicting rotation prompts during braking. Then fix scrolling with another finger on a pedal.
+Allow vertical map scrolling with the original pedal finger still on the screen. Preserve native one-finger scrolling and ensure interrupted gestures never choose a destination.

@@ -14,7 +14,7 @@ import {groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
-import {detents,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
+import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
@@ -155,8 +155,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
   const alert=jetAlert(s);
   const landing=jetLandingCue(s);
   const info=alert || landing || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
-    prompt ? prompt.text:s.brake ? "Release Park":s.height===0 && s.ias>=vRotate && s.throttle>=.75 ? pull:
-    s.height===0 ? groundCue(s,s.throttle,vRotate):"Hand flying");
+    prompt ? prompt.text:s.brake ? "Release Park":
+    s.height===0 ? groundCue(s,s.throttle,vRotate,pull):"Hand flying");
   const measures=[
     ["IAS",Math.round(s.ias),"kt"],["Height",Math.round(s.height*feet),"ft"],
     ["V/S",Math.round(s.climb*196.85),"fpm"],["HDG",String((Math.round(s.heading*degrees)%360+360)%360).padStart(3,"0"),"°"],
@@ -243,7 +243,7 @@ function GroundControls({sim}:Props) {
       {prompt.text}<b>{shaft.toUpperCase()} {left}/{right}%</b>
     </span>;
   }
-  if (deployed || (s.landingTime>=0 && s.throttle<.75)) {
+  if (showRolloutControls(s)) {
     return <div className="jet-rollout">
       <TouchButton aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</TouchButton>
       <TouchButton aria-pressed={s.reverse} aria-label="Reverse thrust" onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
