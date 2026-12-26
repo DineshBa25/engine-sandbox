@@ -69,6 +69,21 @@ gl.deleteSync=function(sync) {
 """
 
 
+# Let the real driver answer the first query, then advance the clock past
+# the frame budget so we can cancel between programs even on fast hardware.
+PROGRAMS = """
+const inspect=WebGL2RenderingContext.prototype.getProgramInfoLog;
+const clock=performance.now.bind(performance);
+window.programChecks=0;
+WebGL2RenderingContext.prototype.getProgramInfoLog=function(...args) {
+  const result=inspect.apply(this,args);
+  if(document.querySelector('.city-loading')?.textContent==='Preparing materials' && ++programChecks===1)
+    performance.now=()=>clock()+16;
+  return result;
+};
+"""
+
+
 def run(browser, args, mode):
     route, enter, leave = cycles["MODES"][mode]
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -79,7 +94,7 @@ def run(browser, args, mode):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("request", lambda r: downloads.append(r.url) if r.url.endswith(".glb") else None)
     page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + cycles["PROBE"] + SAMPLE
-                         + (PENDING if args.shaders else ""))
+                         + (PENDING if args.shaders else PROGRAMS if args.programs else ""))
     page.goto(f"http://127.0.0.1:{args.port}{route}")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -120,9 +135,9 @@ def run(browser, args, mode):
         print(mode, f"cancelled at {area}, no model requests or storage listener leaks", flush=True)
 
     tap(enter)
-    retry = args.materials or args.shaders
+    retry = args.materials or args.shaders or args.programs
     if retry:
-        stage = "Preparing materials" if args.shaders else "Loading textures"
+        stage = "Loading textures" if args.materials else "Preparing materials"
         for _ in range(4096):
             _, draws, label, listeners = page.evaluate("citySample()")
             assert label and not draws, (mode, label, draws)
@@ -132,6 +147,13 @@ def run(browser, args, mode):
             raise AssertionError("Never reached " + stage)
         _, draws, label, _ = page.evaluate("citySample()")
         assert label == stage and not draws
+        if args.programs:
+            for _ in range(4096):
+                if page.evaluate("programChecks"):
+                    break
+                _, draws, label, _ = page.evaluate("citySample()")
+                assert label == stage and not draws, (draws, label)
+            assert page.evaluate("programChecks") == 1
         if args.shaders:
             assert page.evaluate("syncCheck") == {"polls": 1, "releases": 0}
         tap("Back to studio" if mode == "drive" else "Back to hangar")
@@ -167,6 +189,10 @@ def run(browser, args, mode):
     if retry:
         _, _, _, current = page.evaluate("citySample()")
         assert current == listeners, (mode, listeners, current)
+        if args.programs:
+            checked = page.evaluate("programChecks")
+            assert checked > 1
+            print(mode, checked, "programs checked before drawing", flush=True)
         assert len(downloads) == len(set(downloads)), downloads
     tap(leave)
     page.evaluate("citySample()")
@@ -192,6 +218,7 @@ if __name__ == "__main__":
     options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
     options.add_argument("--lakeside", dest="area", action="store_const", const="lakeside", help="Leave during shoreline construction, then retry")
     options.add_argument("--shaders", action="store_true", help="Leave with shader work pending and retry")
+    options.add_argument("--programs", action="store_true", help="Leave after the first shader log check and retry")
     options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")
     args = cli.parse_args()
     with sync_playwright() as pw:

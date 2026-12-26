@@ -59,6 +59,52 @@ test("first view compiles visible leaves with scene lighting and never reparents
   target.dispose();
 });
 
+test("first use of linked programs yields before uploads and retries after cancellation",t=>{
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera();
+  const mesh=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({map:texture()}));
+  mesh.position.z=-3;
+  scene.add(mesh);
+  const events:string[]=[];
+  const info={programs:[]} as T.WebGLInfo;
+  const renderer:ViewRenderer={
+    info,
+    compile(){
+      events.push("compile");
+      if(!info.programs?.length) {
+        for(const name of ["a","b","c","d","e"]) {
+          let cached=false;
+          info.programs?.push({getUniforms(){
+            if(!cached) {
+              now+=7;
+              events.push(name);
+              cached=true;
+            }
+            return {};
+          }} as T.WebGLProgram);
+        }
+      }
+      return new Set();
+    },
+    initTexture(){events.push("upload");},
+    render(){events.push("draw");},
+  };
+  const interrupted=drawFirstView(renderer,scene,camera);
+  assert.deepEqual(interrupted.next(),{done:false,value:"materials"});
+  interrupted.return();
+  assert.deepEqual(events,["compile","a","b"]);
+  const retry=drawFirstView(renderer,scene,camera);
+  now+=100;
+  assert.deepEqual(retry.next(),{done:false,value:"materials"});
+  assert.deepEqual(events,["compile","a","b","compile","c","d"]);
+  now+=100;
+  assert.deepEqual(retry.next(),{done:false,value:undefined});
+  assert.equal(events.at(-1),"e");
+  assert.ok(retry.next().done);
+  assert.deepEqual(events.slice(-2),["upload","draw"]);
+});
+
 test("expensive texture uploads yield between calls and a cancelled view never draws",t=>{
   let now=0;
   t.mock.method(performance,"now",()=>now);

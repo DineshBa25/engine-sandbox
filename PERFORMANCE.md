@@ -1392,3 +1392,38 @@ With default controls in Road view at 400 × 320, the Integra’s signal buttons
 The first trial left the automatic buttons at 42 px when the driver requested a 64 px inset at 470, 480 and 496 px of stage width. Applying the 44 px minimum to both rows protects Reverse, Neutral and Drive as well as the signals. The shifter passed 48 sizes with both steering positions, both control sizes and both transmissions. The map and sightline checks covered 57 combinations per transmission, including simulated safe areas. The minimum clear area was 61.3% for both. The touch sweep now includes a 480 × 320 layout.
 
 The production build measured 2,940,494 B of JS (unchanged), 189,834 B of CSS (+397) and 1,136,292 B across individually gzipped JS and CSS files at level 6 (+37).
+
+## Spread shader checks across city loading frames · 2026-12-26
+
+A 390 × 844 Drive trace recorded 1,068 submissions in the first draw. The callback took 3,836 ms. WebGL spent 1,618 ms reading 71 program logs, 978 ms reading 142 shader logs and 311 ms querying program parameters. Uploading 24,054,640 bytes across 866 buffers took 122 ms inside bufferData. Of the 71 programs, 67 had already been linked before drawing. This trace counted submissions without rasterizing them.
+
+Three alternating pairs ran at 400 × 320 using fresh Chromium processes, simulated touch and software WebGL. Each used native frames and counted submissions without rasterization. Times below are medians in milliseconds.
+
+| Drive entry | Previous | Updated |
+| --- | ---: | ---: |
+| First draw callback | 3,487 | 426 |
+| Longest first view callback | 3,492 | 1,075 |
+| Longest material callback | 1,591 | 1,075 |
+| Longest upload callback | 1,535 | 784 |
+| Time inside first view callbacks | 10,012 | 7,070 |
+| Elapsed first view | 17,200 | 15,246 |
+| Elapsed whole entry | 74,231 | 65,304 |
+
+All three pairs shortened the first draw and the longest first view callback. Median material preparation callbacks rose from 61 to 200. One whole entry took longer and elapsed times varied widely under concurrent load. The results show shorter uninterrupted work on this machine. They do not predict startup time or FPS on a phone.
+
+The first comparison with rasterization enabled ran alongside other tests. The first draw fell from 4,446 to 1,339 ms, but total entry took 147,057 ms versus 85,322 ms previously. A second series used three alternating pairs under lighter load. The first previous-build sample overlapped the end of a flight test. No other browser tests ran during the remaining five samples.
+
+| Drive with rasterization, median ms | Previous | Updated |
+| --- | ---: | ---: |
+| First draw callback | 2,497 | 467 |
+| Longest first view callback | 2,497 | 648 |
+| Longest upload callback | 172 | 550 |
+| Time inside first view callbacks | 4,614 | 4,306 |
+| Elapsed first view | 26,897 | 21,383 |
+| Elapsed whole entry | 48,184 | 39,024 |
+
+All three pairs shortened the first draw and longest first view callback. The longest upload grew in all three. Whole entry time improved twice and regressed once, with the update taking 36,751–53,775 ms. This supports a responsiveness improvement on software WebGL. A single call can still block for hundreds of milliseconds. Check on mobile GPUs before drawing conclusions about overall startup.
+
+Leaving after one log check and returning to the resident city finished 67 checks before the first driving frame. With a held touch on Back in the 738, the dialog received all three events even when pointer down arrived 2,609 ms late. The eight rendered road layouts had a clear center.
+
+The production build measured 2,940,658 B of JS (+164), 189,834 B of CSS (unchanged) and 1,136,315 B across individually gzipped JS and CSS files at level 6 (+23).

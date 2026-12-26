@@ -1,7 +1,7 @@
 import * as T from "three";
 
 export type ViewRenderer=Pick<T.WebGLRenderer,"compile"|"initTexture"|"render"> &
-  Partial<Pick<T.WebGLRenderer,"getContext">>;
+  Partial<Pick<T.WebGLRenderer,"getContext"|"info">>;
 
 // A large canvas upload can block the UI behind queued shader work. Give
 // the driver time to finish while the normal frame loop can still take Back.
@@ -50,8 +50,19 @@ export function* drawFirstView(renderer:ViewRenderer,scene:T.Scene,camera:T.Came
   });
   renderer.compile(visible,camera,scene);
   yield* waitForMaterials(renderer);
-  yield;
+  // Three checks shader logs and caches uniform and attribute locations
+  // on first use. Spread those synchronous queries across loading frames.
+  // Include programs from an interrupted attempt. Warm ones return immediately.
   let deadline=performance.now()+12;
+  for(const program of renderer.info?.programs??[]) {
+    program.getUniforms();
+    if(performance.now()>=deadline) {
+      yield "materials" as const;
+      deadline=performance.now()+12;
+    }
+  }
+  yield;
+  deadline=performance.now()+12;
   for(const texture of maps) {
     renderer.initTexture(texture);
     if(performance.now()>=deadline) {

@@ -1132,6 +1132,12 @@ Road view now fits 44 px turn signals and hazards above the automatic or manual 
 
 The production build and 570 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Spread shader checks across city loading frames
+
+Port Alder checks linked programs in batches before uploading textures. Leaving after the first shader log and reopening finished all 67 checks on the driving route. The Skyhawk returned from a cancelled texture upload and the 738 released a pending shader fence. Across three paired Chromium runs, the median first draw callback fell from 3,487 ms to 426 ms with rasterization suppressed. In three additional rendered pairs the median fell from 2,497 to 467 ms. Texture upload peaks grew and total entry time varied.
+
+The production build and 571 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Trace delays during the first draw of Port Alder. Check the time spent uploading buffers, finishing shader work and using textures.
+Count UI updates in the Skyhawk hangar with the engine stopped. Confirm that keyboard, touch and controller commands still reach the instruments.

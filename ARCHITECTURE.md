@@ -947,3 +947,7 @@ The Skyhawk checks ground contact, indicated airspeed, parking state and ignitio
 ## Give turn signals room on short phones
 
 On short screens in Road view, the shifter shares its width with the signals and tools in the row above. When the car can switch transmissions and the stage is 400 to 496 CSS pixels wide, Driving controls moves above the left pad. Its 44 px width and 4 px gap are divided between the three signal buttons. Horn stays in the row. The same rule covers either steering position. Compact controls, Full panel and vehicles without the transmission switch keep their own layouts.
+
+## Spread shader checks across city loading frames
+
+Three compiles the visible shader programs first. On the first use of each program it reads the link log and both shader logs and caches active uniforms and attributes. After the WebGL fence, the city entry generator calls getUniforms on the renderer’s program list, yielding to input after 12 ms of work and keeping Preparing materials visible. A retry walks the list again so an interrupted program batch can finish. Already initialized programs return their cached uniforms. The renderer retains ownership of programs and their diagnostics. Texture initialization and the single scene draw still use the original objects, camera and lights.
