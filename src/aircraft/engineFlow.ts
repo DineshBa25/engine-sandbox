@@ -66,7 +66,7 @@ function exhaustMist(engine: T.Group) {
   };
 }
 
-export function addEngineFlow(engine: T.Group, cowling: T.Group, model: T.Group, shapes: Shapes) {
+export function addEngineFlow(engine: T.Group, model: T.Group, shapes: Shapes) {
   const { rod } = shapes;
   const maps = { air: streamMap(), fuel: streamMap(), exhaust: streamMap() };
   const steel = paint("#9da9b4", 0.64);
@@ -103,9 +103,6 @@ export function addEngineFlow(engine: T.Group, cowling: T.Group, model: T.Group,
     conduit("exhaust", 0.04, [[-1.21,0.909,side*0.243], [-1.15,0.84,side*0.18],
       [-1.14,0.755,side*0.15], [-1.02,0.61,side*0.15]]);
     rod(engine, dark, [-1.021,0.611,side*0.15],[-1.017,0.606,side*0.15],0.032);
-    // The exposed ends are still visible with the cowling closed.
-    rod(cowling, steel, [-1.14,0.768,side*0.15],[-1.02,0.61,side*0.15],0.039);
-    rod(cowling, dark, [-1.02,0.61,side*0.15],[-1.017,0.606,side*0.15],0.031);
     for (let i = 0; i < 4; i++) {
       const z = side * (0.2 + i * 0.066);
       const stream = path([[-2.5-i*0.064,1.26+i*0.028,z*1.28], [-2.03,1.31,z],

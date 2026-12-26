@@ -48,7 +48,7 @@ function hinged(parent: T.Group, material: T.Material, ribs: Rib[], side: number
 // for drivers and can give the browser control between assemblies.
 export const createAirframe = buildNow(buildAirframe);
 
-export function* buildAirframe() {
+export function* buildAirframe(mode:"interactive"|"parked"="interactive") {
   const shapes = sharedShapes();
   const { box, oval, rod } = shapes;
   const plane = new T.Group();
@@ -68,7 +68,7 @@ export function* buildAirframe() {
   const panel = cockpit(plane, finishes, shapes);
   yield;
   const engine = new T.Group();
-  const powerplant = createPowerplant(plane, cowling, engine, shapes);
+  const powerplant = createPowerplant(plane, cowling, mode==="parked" ? undefined : engine, shapes);
   yield;
 
   const wheels: { hub: T.Group; radius: number }[] = [];

@@ -1,5 +1,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import * as T from "three";
+import {createAirframe} from "../src/aircraft/airframe";
+import {engineDisplay,newInspection} from "../src/aircraft/engineCycle";
+import {newFlight} from "../src/aircraft/flight";
 import {buildCabinFinishes} from "../src/aircraft/upholstery";
 import {buildParkedPlane} from "../src/city/companions";
 import {buildNow} from "../src/city/entry";
@@ -68,16 +72,51 @@ test("interrupted upholstery stays private and a fresh cabin gets all four origi
   }
 });
 
-test("a fresh parked Skyhawk finishes the airframe and hidden engine after cancellation",()=>{
+test("a fresh parked Skyhawk finishes every visible assembly after cancellation",()=>{
   const painted=installCanvas();
   const loading=buildParkedPlane();
   assert.equal(loading.next().done,false);
   loading.return(undefined!);
   assert.equal(painted.length,0);
-  const model=buildNow(buildParkedPlane)();
-  const [plane,engine]=model.children;
-  assert.equal(model.children.length,2);
+  const plane=buildNow(buildParkedPlane)();
   assert.ok(plane.visible && plane.children.length>100);
-  assert.ok(engine.children.length>0 && !engine.children[0].visible);
   assert.equal(painted.length,4);
+});
+
+test("the parked Skyhawk matches the closed aircraft and omits the inspection engine",()=>{
+  installCanvas();
+  const parked=buildNow(buildParkedPlane)();
+  const full=createAirframe(),state=newFlight();
+  full.update(state,engineDisplay("chase",newInspection()),false);
+  const live=new T.Group().add(full.plane,full.engine);
+  function visible(root:T.Group) {
+    const items:T.Mesh[]=[];
+    root.updateMatrixWorld(true);
+    root.traverseVisible(part=>{if(part instanceof T.Mesh)items.push(part);});
+    return items;
+  }
+  const reference=visible(live),actual=visible(parked);
+  assert.ok(reference.length>100);
+  assert.equal(actual.length,reference.length);
+  for(const [i,mesh] of actual.entries()) {
+    const match=reference[i];
+    assert.ok(mesh.matrixWorld.equals(match.matrixWorld));
+    for(const key of ["position","normal","uv"])
+      assert.deepEqual(mesh.geometry.attributes[key]?.array,match.geometry.attributes[key]?.array);
+    assert.deepEqual(mesh.geometry.index?.array,match.geometry.index?.array);
+    assert.equal(mesh.castShadow,match.castShadow);
+    const {color,metalness,roughness,opacity}=mesh.material;
+    const mat=match.material;
+    assert.deepEqual([color,metalness,roughness,opacity],[mat.color,mat.metalness,mat.roughness,mat.opacity]);
+  }
+  function count(root:T.Group) {
+    let meshes=0;
+    root.traverse(part=>{if(part instanceof T.Mesh)meshes++;});
+    return meshes;
+  }
+  assert.ok(count(live)-count(parked)>100);
+  // The real aircraft must still expose its engine and moving cutaway.
+  assert.equal(visible(full.engine).length,0);
+  full.update(state,engineDisplay("engine",newInspection()),false);
+  assert.ok(visible(full.engine).length>100);
 });

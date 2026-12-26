@@ -5,7 +5,7 @@ import { addEngineFlow } from "./engineFlow";
 import { cylinders, shaftY, type EngineDisplay } from "./engineCycle";
 import type { Flight } from "./flight";
 
-export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Group, shapes: Shapes) {
+export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Group | undefined, shapes: Shapes) {
   const { box, oval, rod } = shapes;
   const graphite = paint("#141c27", 0.36);
   const steel = paint("#9da9b4", 0.64, 0.24);
@@ -40,6 +40,19 @@ export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Grou
     mesh(blades, loft(ribs.slice(4, 6)), graphite);
     mesh(blades, loft(ribs.slice(5)), red);
   }
+  // These exhaust tips remain visible under a closed cowling. The
+  // parked companion needs them and the real blades, but never spins
+  // up, opens its cowling or displays the internal flow paths.
+  const exhaust=paint("#9da9b4",.64);
+  const outlet=paint("#151c23",.42);
+  for(const side of [-1,1]) {
+    rod(cowling, exhaust, [-1.14,0.768,side*0.15],[-1.02,0.61,side*0.15],0.039);
+    rod(cowling, outlet, [-1.02,0.61,side*0.15],[-1.017,0.606,side*0.15],0.031);
+  }
+  function turn(s:Flight) {
+    prop.rotation.x = 0.39 - s.propAngle;
+  }
+  if(!model)return turn;
   const disc = mesh(prop, new T.CircleGeometry(0.955, 80), new T.MeshBasicMaterial({
     color: "#263039", transparent: true, opacity: 0.17, side: T.DoubleSide, depthWrite: false,
   }));
@@ -115,9 +128,9 @@ export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Grou
       [-1.17, 1.34, (0.225 + i * 0.02) * side]);
   }
   const updateCylinders = createCylinders(engine, casing, section, shapes);
-  const updateFlow = addEngineFlow(engine, cowling, model, shapes);
+  const updateFlow = addEngineFlow(engine, model, shapes);
   return (s: Flight, display: EngineDisplay) => {
-    prop.rotation.x = 0.39 - s.propAngle;
+    turn(s);
     blades.visible = display.inspecting || s.rpm < 420;
     disc.visible = tips.visible = !blades.visible;
     engine.visible = display.exposed;

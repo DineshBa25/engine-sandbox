@@ -64,6 +64,12 @@ def capture(browser, args):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(layout["DRIVER"] + quality["PROBE"] + CLOCK)
+    if args.parked:
+        # Look across the Skyhawk's nose from the driver's seat on Runway 36.
+        args.clear=True
+        page.add_init_script("""localStorage.setItem('port-alder.v1.truck',JSON.stringify({
+            x:-10,z:-4,height:0,heading:Math.atan2(-4,-10),pitch:0,bank:0
+        }))""")
     if args.driver or args.clear:
         preference = "clearDriver" if args.clear else "rearCamera"
         page.add_init_script(f'localStorage.setItem("sim.road-controls.v1", JSON.stringify({{{preference}:true}}))')
@@ -86,7 +92,7 @@ def capture(browser, args):
             if rear:
                 page.get_by_role("button", name="Select Reverse", exact=True).tap()
                 page.evaluate("settle()")
-            scene = "rear" if rear else "clear" if args.clear else "driver"
+            scene = "parked" if args.parked else "rear" if rear else "clear" if args.clear else "driver"
             for w, h in SIZES:
                 page.set_viewport_size({"width": w, "height": h})
                 page.evaluate("settle()")
@@ -127,6 +133,7 @@ def main():
     view = cli.add_mutually_exclusive_group()
     view.add_argument("--walk", action="store_true", help="Leave the car before capturing street views")
     view.add_argument("--driver", action="store_true", help="Test active mirrors and full-screen reverse")
+    view.add_argument("--parked", action="store_true", help="Inspect the parked Skyhawk from a car on the runway")
     view.add_argument("--clear", action="store_true", help="Test the saved clear seat view without a mirror pass")
     destination=cli.add_mutually_exclusive_group()
     destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")

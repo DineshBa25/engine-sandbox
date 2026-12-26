@@ -16,11 +16,9 @@ import { automaticWipers } from "../components/powertrain/wipers";
 import type { WeatherFront } from "./weather/conditions";
 
 export function* buildParkedPlane() {
-  const craft = yield* buildAirframe();
+  const craft = yield* buildAirframe("parked");
   craft.update(newFlight(),engineDisplay("chase",newInspection()),false);
-  const model = new T.Group();
-  model.add(craft.plane,craft.engine);
-  return model;
+  return craft.plane;
 }
 
 function rollingCar(kind:VehicleModel) {

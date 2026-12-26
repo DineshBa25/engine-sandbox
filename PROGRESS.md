@@ -1642,6 +1642,12 @@ The Larger flight controls setting now includes cockpit directions and cabin sea
 
 The production build and 678 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Build only the visible powerplant parts for the parked Skyhawk
+
+Entering Port Alder by road now skips 288 hidden meshes in the parked aircraft. The detailed flyable Skyhawk still has its moving engine, cutaway and flow visualization. The regression checks compare the closed models, exercise the open engine and verify cancellation during entry.
+
+The production build and 679 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure how much geometry the parked Skyhawk needs when entering Port Alder by road, preserving every visible part and the complete interactive aircraft.
+Check how much work the city spends updating the connected car or plane when it is behind the current camera and outside the shadow area.

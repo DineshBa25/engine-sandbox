@@ -1331,3 +1331,7 @@ The fleet keeps references to parked vehicles within 10 m and reuses the list on
 ## Keep cockpit directions and cabin seats above the pedals
 
 Flight view groups cockpit directions and cabin choices at the sides on short screens. The central camera row uses the space above the horizon. With Larger flight controls on, short landscape screens pair window seats by side. The Skyhawk pairs the rear and instrument views to leave room for the brake and yoke. The column width accounts for the wider of the two screen cutouts. Narrow square windows reserve space for live flight inputs before dividing the remaining height among three rows.
+
+## Build only the visible powerplant parts for the parked Skyhawk
+
+Driving loads the same airframe builder as flight with the parked option. Both paths assemble the cowling, exhaust outlets and physical propeller blades. Only the interactive aircraft needs the spinning disc, cylinders and flow paths. It retains the complete engine group. The parked aircraft takes the same initial propeller angle and control surface pose as a fresh Skyhawk.

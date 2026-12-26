@@ -1988,3 +1988,7 @@ A 40 ms fine keyboard correction adds 0.312% jet thrust. Both direct and fine co
 ## Keep cockpit directions and cabin seats above the pedals · 2026-12-26
 
 On a 400 × 320 screen, Larger flight controls previously left the secondary camera buttons at 35.3 CSS pixels high. They now measure 44 px. The browser suite tested 75 combinations of viewport and safe areas in the Skyhawk cockpit, 738 cockpit and cabin, at two control sizes. All 450 cases kept the camera buttons outside the sampled center of the scene and clear of other input surfaces. At 320 × 320, three rows of cabin choices use about 36 px per button. Production JS measured 2,971,314 B (+11), CSS 204,704 B (+1,839) and the per-file gzip level 6 sum was 1,150,997 B (+267).
+
+## Build only the visible powerplant parts for the parked Skyhawk · 2026-12-26
+
+All 425 visible meshes retained their geometry, transforms, shadow settings and material properties in the regression test. The parked model fell from 715 to 427 total meshes and from 812 to 464 scene nodes. Unique vertex and index buffers fell from 3,281,536 to 1,840,400 B. In 12 alternating pairs on Node with a simulated canvas, median model construction took 124.05 then 96.46 ms of thread CPU time. A batch of 100 matrix updates took 9.15 then 7.41 ms. These measurements exclude browser graphics, textures, network and the rest of city entry. All eight paired runway images were pixel identical. Production JS measured 2,971,422 B (+108), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,098 B (+101).
