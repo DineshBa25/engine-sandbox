@@ -1174,3 +1174,11 @@ Across eight pairs of fresh Node processes in alternating order, the median long
 Every run matched the original 18 meshes, 232,694 vertices, 94,988 triangles and 12 collision shapes. The comparison covered positions, normals, colors, indices and solid coordinates. The production build measured 2,930,097 B of JS (+215), 185,645 B of CSS (unchanged) and 1,131,552 B across individually gzipped JS and CSS files at level 6 (+82).
 
 In the 390 × 844 Chromium cancellation and retry check, the drive retry took 535 batches of animation callbacks. On this heavily shared host, batches totaled 59,800 ms with a longest batch of 4,860 ms. The first batch on returning to the loaded scene took 247 ms. These figures cover the whole scene, exclude time between callbacks and GPU rasterization, and are not phone load times.
+
+## Responsive airfield painting during first entry · 2026-12-25
+
+The previous airfield builder performed 64,595 rectangle and text operations in one step. Chromium measured 80 generator steps including completion and a peak of 1,801 operations. The total stayed at 64,595. The loader can run more than one step in its 12 ms budget. The paint counter excludes texture uploads and rendering.
+
+The before and after comparison read all 5,373,952 RGBA pixels across four canvases and compared 81 geometry buffers, including the colors for the 13,456 mountain vertices. Every value matched. The production build measured 2,930,457 B of JS (+360), 185,645 B of CSS (unchanged) and 1,131,693 B across individually gzipped JS and CSS files at level 6 (+141).
+
+In the 390 × 844 Chromium cancellation and retry check, the Skyhawk retry took 557 batches of animation callbacks. On this heavily shared host, batches totaled 69,737 ms with a longest batch of 7,410 ms. The first batch on returning to the loaded scene took 426 ms. These figures cover the whole scene, exclude time between callbacks and GPU rasterization, and are not phone load times.

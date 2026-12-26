@@ -1,15 +1,15 @@
 import * as T from "three";
-import { box, canvasMap, mesh, paint, rod } from "./geometry";
+import { box, buildCanvasMap, canvasMap, mesh, paint, rod } from "./geometry";
 import { strip } from "./flight";
 import { approachLights } from "./approach";
 import type { WeatherFront } from "../city/weather/conditions";
 import { wetPavement } from "../city/weather/pavement";
 
-function pavement(random: () => number) {
+function* pavement(random: () => number) {
   const asphalt = paint("#ffffff", 0, 0.97);
   // Bake paint into the surface so the lines never fight the pavement for
   // depth, even looking down the entire strip from the pilot seat.
-  asphalt.map = canvasMap(8192, 512, c => {
+  asphalt.map = yield* buildCanvasMap(8192, 512, function* (c) {
     c.scale(8192 / (strip.start - strip.end), 512 / (strip.halfWidth * 2));
     c.translate(-strip.end, strip.halfWidth);
     c.fillStyle = "#50555b";
@@ -25,6 +25,7 @@ function pavement(random: () => number) {
       }
     }
     for (let i = 0; i < 37000; i++) {
+      if (i % 1024 === 0) yield;
       c.fillStyle = i % 2 ? "#fff1" : "#0001";
       c.fillRect(strip.end + random() * 1600, random() * 32 - 16, 0.21, 0.12);
     }
@@ -61,8 +62,9 @@ function pavement(random: () => number) {
   return asphalt;
 }
 
-export function addRunway(world: T.Group, random: () => number, lamps:{value:number}, front:WeatherFront) {
-  const surface=pavement(random);
+export function* buildRunway(world: T.Group, random: () => number, lamps:{value:number}, front:WeatherFront) {
+  const surface=yield* pavement(random);
+  yield;
   wetPavement(surface,front,true);
   const runway = mesh(world, new T.PlaneGeometry(strip.start - strip.end, 2 * strip.halfWidth),
     surface, [(strip.end + strip.start) / 2, 0, 0]);

@@ -829,3 +829,7 @@ Rudder sensitivity and Rudder dead zone are stored with the existing flight pref
 ## Shorter pauses while building the Glasshouse balcony
 
 The Glasshouse yields during work on the rose baskets, both borders and the pergola. Each group keeps its original merge order. The builder copies four sizes of petal and a single flower center before applying each transform. The completed balcony keeps its twelve collision shapes. The synchronous entry point still runs the same generator to completion.
+
+## Responsive airfield painting during first entry
+
+Loading airfield precedes Loading streets. The field generator owns the seeded random stream across yields. A canvas stays private until painting finishes, when it becomes a texture with the same color space and filtering as earlier maps. Grass and pavement noise yield in groups of 1,024. Each group of 1,024 mountain vertices writes colors straight into a typed array from three reusable colors. Abandoning a flight returns through the generator chain and releases the companion’s storage subscription.

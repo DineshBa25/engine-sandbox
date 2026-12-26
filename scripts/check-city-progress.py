@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
 layout = cycles["layout"]
 STAGES = ["Preparing the city", "Loading city files"] + ["Loading " + area.lower() for area in (
-    "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate", "Lakeside",
+    "Airfield", "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate", "Lakeside",
     "Garages", "Buildings", "Vehicles", "Lighting")] + [
     "Preparing materials", "Loading textures", "Drawing the city"]
 # Step actual page callbacks. The native frames used to settle React and the
@@ -61,8 +61,8 @@ def run(browser, args, mode):
         page.evaluate("settle()")
 
     _, _, _, initial = page.evaluate("citySample()")
-    if args.cancel or args.lakeside:
-        area = "lakeside" if args.lakeside else "estate"
+    if args.cancel or args.lakeside or args.airfield:
+        area = "airfield" if args.airfield else "lakeside" if args.lakeside else "estate"
         page.wait_for_load_state("networkidle")
         before = downloads.copy()
         tap(enter)
@@ -79,10 +79,10 @@ def run(browser, args, mode):
                 break
         else:
             raise AssertionError("Never reached " + area)
-        if args.lakeside:
-            # Advance past the area announcement into the actual bank build.
+        if args.lakeside or args.airfield:
+            # Advance past the announcement into the actual texture or bank build.
             _, draws, label, listeners = page.evaluate("citySample()")
-            assert label == "Loading lakeside" and not draws, (mode,label,draws)
+            assert label == "Loading " + area and not draws, (mode,label,draws)
         assert busy.count() == 1 and listeners == widgets + int(mode != "drive"), (mode, widgets, listeners)
         tap("Back to studio" if mode == "drive" else "Back to hangar")
         _, _, label, remaining = page.evaluate("citySample()")
@@ -152,6 +152,7 @@ if __name__ == "__main__":
     options = cli.add_mutually_exclusive_group()
     options.add_argument("--baseline", action="store_true", help="Time the former one-step loader")
     options.add_argument("--cancel", action="store_true", help="Leave during the first visit before retrying")
+    options.add_argument("--airfield", action="store_true", help="Leave during runway and terrain preparation, then retry")
     options.add_argument("--lakeside", action="store_true", help="Leave during shoreline construction, then retry")
     options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")
     args = cli.parse_args()

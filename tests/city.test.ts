@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { advance, depart, flyover, strip } from "../src/aircraft/flight";
-import { createAirfield } from "../src/aircraft/airfield";
+import { buildAirfield, createAirfield } from "../src/aircraft/airfield";
 import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
 import { blocks, bridges, destinations, district, harbor, inWater, river, roads } from "../src/city/plan";
 import { scenery } from "../src/city/scenery";
@@ -14,7 +14,9 @@ import { taxiStands } from "../src/city/taxi/stands";
 import { bays } from "../src/city/taxi/routes";
 
 // The geometry builders only need a drawing surface, not a WebGL context.
-const brush = new Proxy({}, { get: () => () => brush });
+let paintCalls=0;
+const brush = new Proxy({}, { get: (_,key) => key==="fillRect" || key==="fillText"
+  ? () => {paintCalls++;} : () => brush });
 Object.assign(globalThis, { Path2D: class {}, document: { createElement: () => ({ getContext: () => brush }) } });
 function generate(steps?:number[]) {
   const { world } = createAirfield();
@@ -35,6 +37,27 @@ function generate(steps?:number[]) {
 }
 const lobbySteps:number[]=[];
 const city = generate(lobbySteps);
+
+test("airfield painting can stop early and yields between batches of grass and tarmac",()=>{
+  const start=paintCalls;
+  const partial=buildAirfield();
+  assert.equal(partial.next().done,false);
+  const first=paintCalls-start;
+  assert.ok(first>0 && first<=2048, String(first));
+  partial.return(undefined as never);
+  assert.ok(partial.next().done);
+  assert.equal(paintCalls-start,first);
+
+  const complete=buildAirfield(), before=paintCalls;
+  let last=before;
+  for(;;) {
+    const step=complete.next();
+    assert.ok(paintCalls-last<=2048, String(paintCalls-last));
+    last=paintCalls;
+    if(step.done)break;
+  }
+  assert.ok(paintCalls-before>=62000, "both noise layers were painted");
+});
 
 test("downtown construction yields after each newly placed lobby",()=>{
   assert.ok(lobbySteps.length>1);

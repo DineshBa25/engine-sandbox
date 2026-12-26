@@ -3,7 +3,7 @@ import { CityLayer } from "./cityLayer";
 import { buildPackCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
-import { createAirfield } from "../aircraft/airfield";
+import { buildAirfield } from "../aircraft/airfield";
 import { scenery } from "./scenery";
 import { groundAt } from "./highlands/route";
 import { buildParking } from "./parking";
@@ -83,7 +83,8 @@ export const createCity=buildNow(buildCity);
 export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront)=>void) {
   const resume=vehicle==="truck" ? handoff:undefined;
   const light=lighting();
-  const { world:outside, sky } = createAirfield(light);
+  yield "Airfield";
+  const { world:outside, sky } = yield* buildAirfield(light);
   const world=new CityLayer();
   world.add(outside);
   yield "Streets";

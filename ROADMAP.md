@@ -31,6 +31,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.
 - [x] Keep Back in control during the first city draw and a delayed click. Exercise a held finger, a cancelled touch and an immediate return.
 - [x] Split the longest measured Glasshouse balcony step and reuse rose geometry. Compare every mesh and obstacle and leave during construction.
+- [x] Allow Back while painting the airfield. Compare every grass and runway pixel and the mountain geometry with the previous city.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Read vertical speed and altitude on the same small-screen instrument strip. Check both manual approaches, long values, edges and the center of the runway.
 - [x] Adjust Skyhawk mixture from Flight view with the yoke and rudder held. Show fuel flow and RPM and verify the throttle and mixture tracks stay visible.

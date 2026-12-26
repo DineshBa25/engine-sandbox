@@ -31,15 +31,32 @@ export function rod(parent: T.Object3D, material: T.Material, a: Point, b: Point
   return obj;
 }
 
-export function canvasMap(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+function drawingSurface(width:number,height:number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  draw(canvas.getContext("2d")!);
+  return canvas;
+}
+
+function canvasTexture(canvas:HTMLCanvasElement) {
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   return map;
+}
+
+export function canvasMap(width:number,height:number,draw:(ctx:CanvasRenderingContext2D)=>void) {
+  const canvas=drawingSurface(width,height);
+  draw(canvas.getContext("2d")!);
+  return canvasTexture(canvas);
+}
+
+/** Keep the canvas local until every layer is painted. An interrupted
+ * builder never exposes a half-painted texture to the renderer. */
+export function* buildCanvasMap(width:number,height:number,draw:(ctx:CanvasRenderingContext2D)=>Generator<void>) {
+  const canvas=drawingSurface(width,height);
+  yield* draw(canvas.getContext("2d")!);
+  return canvasTexture(canvas);
 }
 
 // Stitch successive cross sections. Duplicate the seam to keep the texture

@@ -956,6 +956,12 @@ Port Alder can return control to the browser while assembling the Glasshouse bal
 
 The production build and 526 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Responsive airfield painting during first entry
+
+The first trip to Port Alder can yield to input while the runway and terrain are being painted. Chromium left a partially prepared Skyhawk scene, checked for extra requests and storage listeners, started again and returned to the loaded city. The Nose camera and large flight controls were checked at eight sizes per aircraft.
+
+The production build and 527 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Split the large drawing pass at the start of airfield construction and compare every texture and geometry buffer.
+Compare landing guidance in both panels. Give the jet a manual flare cue and report the touchdown rate without covering the runway.
