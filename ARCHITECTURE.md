@@ -1279,3 +1279,7 @@ The touch regression sets a known neutral pose after each rotation and uses a se
 ## Prevent overlapping controller shifts and flap inputs
 
 The shared controller tests each new shoulder press against the current held state of the other shoulder. This covers presses that arrive on different polls as well as simultaneous presses. The edge history still records both buttons, so releasing either one cannot submit a second action. The existing Neutral override for driving and the independent trim, ignition, steering and trigger channels remain intact.
+
+## Restore the 738 thrust lever when reverse loses ground contact
+
+Each jet physics step now stores the effective ground-only reverse request only if the wheels are still on the runway at the end of that step. This keeps the physical interlock, switch and thrust slider in agreement even on the first airborne frame. The turbofan model retains its progressive door motion and forward-thrust interlock. An airborne request cannot wait in the background and engage on a later touchdown. A fresh ground command still works.

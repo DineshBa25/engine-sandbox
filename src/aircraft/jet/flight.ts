@@ -264,6 +264,9 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const angle=gamma+dt*(normal/mass-gravity*Math.cos(gamma))/Math.max(16,s.speed);
   s.climb=s.speed*Math.sin(clamp(angle,-1.46,1.46));
   s.height=Math.max(0,s.height+s.climb*dt);
+  // Drop the ground-only command on wheel separation. The engine doors
+  // stow at their normal rate, and the pilot regains the thrust lever.
+  s.reverse=reverse && s.height===0;
   if(s.height===0){
     s.flareActive=false;
     if(!ground){

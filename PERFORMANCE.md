@@ -1940,3 +1940,7 @@ In Chromium touch emulation, compact tilt steering increased the control-free ar
 ## Prevent overlapping controller shifts and flap inputs · 2026-12-26
 
 A regression reproduced an unexpected up command when the opposite shoulder was already down. It now checks both orders on both profiles, including a simultaneous pair, releasing a held pair and a fresh single press. The check uses the existing button snapshot and two held-state comparisons. No extra gamepad poll is required. Production JS measured 2,966,260 B (+30), CSS 202,251 B (unchanged) and the per-file gzip level 6 sum was 1,148,641 B (−8).
+
+## Restore the 738 thrust lever when reverse loses ground contact · 2026-12-26
+
+Three tests reproduced a stale reverse switch before the change and passed afterward. The simulation covered rotation with reverse selected, a stale request present just before contact and a normal guided landing. At 26 seconds of simulated acceleration the test jet reached 156.5 kt. It was 1.39 m above the runway after 0.3 seconds at idle and 3.2 seconds under the test pitch input. The switch cleared as the wheels left the strip. The animation continued stowing the doors. In a separate Chromium run, the touch lever was enabled at 5 ft and accepted full power. The jet climbed to 52 ft. This is an artificial simulator stress test. Production JS measured 2,966,286 B (+26), CSS 202,251 B (unchanged) and the per-file gzip level 6 sum was 1,148,647 B (+6).

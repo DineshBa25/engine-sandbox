@@ -66,7 +66,7 @@ def check(browser,args):
     assert button("Release park").is_visible() and not button("Reverse thrust").count()
     tap("Camera views")
     tap("Nose")
-    if args.wet_turn or args.reject or args.asymmetric:
+    if args.wet_turn or args.reject or args.asymmetric or args.liftoff:
         # Accelerate on the wet runway, abort the takeoff and steer with
         # full wheel brakes. Measure the heading on the actual instruments.
         thrust=page.get_by_role("slider",name="Thrust",exact=True)
@@ -78,6 +78,47 @@ def check(browser,args):
             page.touchscreen.tap(x,box["y"]+box["height"]*.5)
             page.evaluate("settle()")
             assert thrust.input_value()==("100" if high else "0"),thrust.input_value()
+
+        if args.liftoff:
+            # Stress the ground-only switch at the point where the wheels
+            # leave the strip. Recover the power lever using only touch.
+            tap("Release park")
+            set_thrust(True)
+            advance(260)
+            assert readings()[0]>150,readings()
+            set_thrust(False)
+            advance(3)
+            tap("Reverse thrust")
+            assert thrust.is_disabled()
+            yoke=page.locator(".flight-stick").bounding_box()
+            point={"id":1,"x":yoke["x"]+yoke["width"]/2,"y":yoke["y"]+yoke["height"]-2}
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+            advance(32)
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+            page.evaluate("settle()")
+            print("Wheels up",readings(),"thrust enabled",thrust.is_enabled(),flush=True)
+            assert button("Gear DN").is_visible() and not button("Reverse thrust").count()
+            if args.baseline:
+                assert thrust.is_disabled()
+            else:
+                assert thrust.is_enabled()
+                set_thrust(True)
+                advance(24)
+                altitude=readings()[2]
+                assert altitude>10 and thrust.input_value()=="100",readings()
+                print("Full power after liftoff",readings(),flush=True)
+                for w,h in deck["SIZES"] if args.capture else [(400,320)]:
+                    page.set_viewport_size({"width":w,"height":h})
+                    page.evaluate("settle()")
+                    advance(1)
+                    assert thrust.is_enabled() and thrust.input_value()=="100"
+                    sight=page.evaluate(deck["SIGHT"],[0]*4)
+                    assert not sight["errors"] and not sight["horizon"],sight
+                    if args.capture:
+                        advance(1,f"recovery-{w}x{h}")
+            page.close()
+            assert not errors,errors[:5]
+            return
 
         if args.asymmetric:
             # Cut one side with the other engine still at idle, then roll
@@ -460,6 +501,7 @@ if __name__=="__main__":
     cli.add_argument("--wet-turn",action="store_true")
     cli.add_argument("--asymmetric",action="store_true",help="Roll with one engine and correct with rudder")
     cli.add_argument("--reject",action="store_true")
+    cli.add_argument("--liftoff",action="store_true",help="Recover thrust after the wheels leave the strip")
     cli.add_argument("--large",action="store_true")
     args=cli.parse_args()
     if args.capture:

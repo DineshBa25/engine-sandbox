@@ -500,6 +500,47 @@ test("the decorative ice divide clears the base turn and glide path without flat
   assert.equal(ray.intersectObject(mesh).length,0);
 });
 
+test("lifting off during reverse clears the switch and lets the reverser doors stow progressively",()=>{
+  const s=jetFlight("runway"), c=sticks();
+  s.brake=false;
+  s.throttle=1;
+  advanceJet(s,c,26);
+  assert.ok(s.ias>150 && !s.height && !s.failed);
+  s.throttle=0;
+  advanceJet(s,c,.3);
+  s.reverse=true;
+  c.pitch=.95;
+  for(let i=0;i<480 && !s.height;i++)advanceJet(s,c,1/120);
+  assert.ok(s.height>0 && !s.failed);
+  assert.equal(s.reverse,false);
+  assert.equal(s.throttle,0);
+  assert.ok(s.engines.every(e=>e.reverse>.8));
+  const door=s.engines[0].reverse;
+  advanceJet(s,c,.1);
+  assert.ok(s.engines[0].reverse<door && s.engines[0].reverse>0);
+  c.throttle=1;
+  advanceJet(s,c,1.1);
+  assert.ok(s.throttle>.3 && s.height>0);
+  assert.ok(s.engines.every(e=>e.reverse===0));
+});
+
+test("a stale reverse request cannot deploy on touchdown",()=>{
+  const s=jetFlight("final"), c=sticks();
+  s.auto=false;
+  s.height=.02;
+  s.x=-320;
+  s.climb=-1;
+  s.reverse=true;
+  advanceJet(s,c,.5);
+  assert.equal(s.height,0);
+  assert.equal(s.failed,"");
+  assert.equal(s.reverse,false);
+  assert.ok(s.engines.every(e=>e.reverse===0));
+  s.reverse=true;
+  advanceJet(s,c,1.5);
+  assert.ok(s.reverse && s.engines.every(e=>e.reverse===1));
+});
+
 test("final approach, reverser interlock, rejected gear-up landings and runway excursions",()=>{
   const c=sticks(),s=jetFlight("final");
   advanceJet(s,c,68);
@@ -510,6 +551,7 @@ test("final approach, reverser interlock, rejected gear-up landings and runway e
   airborne.reverse=true;
   advanceJet(airborne,c,2);
   assert.equal(airborne.engines[0].reverse,0);
+  assert.equal(airborne.reverse,false);
   const gear=jetFlight("final");
   gear.auto=false;gear.gear=0;gear.gearDown=false;gear.height=1;gear.x=-320;
   advanceJet(gear,c,1);

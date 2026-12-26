@@ -1570,6 +1570,12 @@ An overlapping press of the opposite shoulder no longer changes gear or flaps. W
 
 The production build and 660 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Restore the 738 thrust lever when reverse loses ground contact
+
+The 738 no longer leaves the thrust lever disabled after the wheels lift with reverse selected. A touch test recovered the lever and a separate rejected takeoff retained braking, parking and stowing. A fresh ground request is required to engage reverse again.
+
+The production build and 662 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the 738 thrust lever when a high-speed ground roll turns into a brief liftoff with reverse selected. Verify progressive stowing and normal runway stopping.
+Expose the 738 airborne spoilers from the compact flight menu and provide a stow control beside the gear when deployed. Check the handoff from Full panel, gear travel and simultaneous yoke input.
