@@ -987,3 +987,7 @@ The runway camera choices, city resolution buttons and flight dialog actions use
 ## Adjust vehicle tuning while holding a pedal
 
 Driving controls and Vehicle tuning share a single modal dialog. Their navigation, reset and exit buttons use TouchButton. Switching between the two pages keeps the driving hold in place and retains each slider’s normal range behavior. The tuning store still publishes the same vehicle-specific values to both the dialog and the engineering drawer.
+
+## Change layout and input devices with fingers still on the controls
+
+TouchCheckboxLabel renders an ordinary label around the native checkbox and its help text. The shared touch handler leaves a single finger to the browser. When a second or third finger arrives on a setting, a valid release activates the label once, forwarding the click to the checkbox. A swipe or interruption cancels the activation. Keyboard and mouse events retain their normal paths. Tilt and gamepad actions share TouchButton with the other dialog actions.

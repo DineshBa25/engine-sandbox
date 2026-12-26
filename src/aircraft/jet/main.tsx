@@ -1,4 +1,4 @@
-import { TouchButton } from "../../controls/TouchButton";
+import { TouchButton, TouchCheckboxLabel } from "../../controls/TouchButton";
 import { jetRunwayView } from "../runwayView";
 import { CityOpening } from "../../components/CityOpening";
 import { GraphicsGuard } from "../../components/GraphicsGuard";
@@ -100,13 +100,13 @@ function App(){
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </TouchButton>)}
             </div>}
-            <label className="touch-center" data-setting="Flare assist">
+            <TouchCheckboxLabel className="touch-center" data-setting="Flare assist">
               <span>Flare assist
                 <small>On manual final, set thrust to idle and center the yoke. Below 39 ft the jet eases its nose up. Move the yoke or add power to take over.</small>
               </span>
               <input type="checkbox" aria-label="Flare assist" checked={controls.options.jetFlareAssist}
                 onChange={e=>controls.change({...controls.options,jetFlareAssist:e.target.checked})}/>
-            </label>
+            </TouchCheckboxLabel>
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
         symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Nose:"camera",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;

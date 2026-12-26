@@ -1,3 +1,4 @@
+import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { tiltDefaults, type Tilt } from "./tilt";
 import "./tilt.css";
@@ -49,9 +50,9 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
   return <section className="tilt-panel" data-setting="Tilt" aria-label="Motion input" data-active={active}>
     <div className="tilt-title">
       <strong>{flight ? "Tilt flight" : "Tilt steering"}</strong>
-      <button type="button" onClick={active || pending ? tilt.stop : ()=>{onStart(); void tilt.start();}}>
+      <TouchButton onClick={active || pending ? tilt.stop : ()=>{onStart(); void tilt.start();}}>
         {active ? "Turn off tilt" : pending ? "Cancel" : "Enable tilt"}
-      </button>
+      </TouchButton>
     </div>
     <p role="status">{active ? hint : hints[status]}</p>
     {active && <>
@@ -61,10 +62,10 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
           {flight && <Meter label="Pitch" value={y}/>}
         </div>
         <div className="tilt-center" role="group" aria-label="Set the current position as neutral">
-          <button type="button" onClick={()=>tilt.recenter()}>Recenter</button>
+          <TouchButton onClick={()=>tilt.recenter()}>Recenter</TouchButton>
           {flight && <>
-            <button type="button" onClick={()=>tilt.recenter("roll")}>Roll only</button>
-            <button type="button" onClick={()=>tilt.recenter("pitch")}>Pitch only</button>
+            <TouchButton onClick={()=>tilt.recenter("roll")}>Roll only</TouchButton>
+            <TouchButton onClick={()=>tilt.recenter("pitch")}>Pitch only</TouchButton>
           </>}
         </div>
       </div>
@@ -80,10 +81,10 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
         <input type="range" min="0" max="250" step="10" aria-label="Tilt smoothing"
           value={tuning.smoothing} onChange={e=>tilt.tune({...tuning,smoothing:+e.target.value})}/>
       </label>
-      <label>{flight ? "Invert roll tilt" : "Invert steering tilt"}
+      <TouchCheckboxLabel>{flight ? "Invert roll tilt" : "Invert steering tilt"}
         <input type="checkbox" checked={tuning.invertRoll}
           onChange={e=>tilt.tune({...tuning,invertRoll:e.target.checked})}/>
-      </label>
+      </TouchCheckboxLabel>
     </>}
   </section>;
 }

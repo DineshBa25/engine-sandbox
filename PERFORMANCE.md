@@ -1483,3 +1483,9 @@ The production build measured 2,941,799 B of JS (−96), 190,172 B of CSS (uncha
 At 400 × 320, opening Driving controls at 55% brake applied the full hold. The second finger could move Brake force to 160% but six taps on Reset defaults, Vehicle tuning, Reset tuning, Back, Vehicle tuning and Done produced zero clicks. The diagnostic used Enter after missed taps. In the updated touch Chromium check, all eight sizes completed that sequence by touch. The engineering slider matched the new brake force, reset returned it to 100% and moving the original pedal contact after Done left brake pressure at zero.
 
 The production build measured 2,941,699 B of JS (−100), 190,172 B of CSS (unchanged) and 1,137,019 B across individually gzipped JS and CSS files at level 6 (+4).
+
+## Change layout and input devices with fingers still on the controls · 2026-12-26
+
+At 400 × 320, holding both flight axes prevented clicks on Keep flight controls visible, Center rudder on touch, Larger flight controls, Enable tilt and Connect gamepad in each aircraft. The initial touch Chromium check recorded 10 missed taps. The updated check exercises the checkbox and its label at eight sizes in each of the three simulators. It also swipes off and back, activates with Space, resets the layout and checks storage. Simulated calibration, connection and disconnection run at 400 × 320. Separate device checks cover touch takeover, loss of input, a 40° roll range and a 20° pitch range.
+
+The production build measured 2,941,651 B of JS (−48), 190,172 B of CSS (unchanged) and 1,137,007 B across individually gzipped JS and CSS files at level 6 (−12).

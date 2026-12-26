@@ -1,3 +1,4 @@
+import { TouchCheckboxLabel } from "./TouchButton";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { centeredAxis, maxControlInset, relativePressure, travel } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
@@ -7,7 +8,7 @@ export function TranslucentSetting({checked,change,flight=false}:{
   checked:boolean; change:(value:boolean)=>void; flight?:boolean;
 }) {
   const hint=useId();
-  return <label className="touch-setting touch-center" data-setting="Translucent controls">
+  return <TouchCheckboxLabel className="touch-setting touch-center" data-setting="Translucent controls">
     <span>Translucent controls
       <small id={hint}>{flight
         ? "See through the yoke, pedals and power control in Flight view."
@@ -15,7 +16,7 @@ export function TranslucentSetting({checked,change,flight=false}:{
     </span>
     <input type="checkbox" aria-label="Translucent controls" aria-describedby={hint}
       checked={checked} onChange={e=>change(e.target.checked)}/>
-  </label>;
+  </TouchCheckboxLabel>;
 }
 
 export function PedalResponseSetting({label,value,section,change}:{
@@ -40,7 +41,7 @@ export function TouchCenterSetting({control, checked, change}:{
   control:"wheel" | "yoke"; checked:boolean; change:(enabled:boolean)=>void;
 }) {
   const hint = useId();
-  return <label className="touch-setting touch-center" data-setting={control==="yoke" ? "Yoke and rudder" : undefined}>
+  return <TouchCheckboxLabel className="touch-setting touch-center" data-setting={control==="yoke" ? "Yoke and rudder" : undefined}>
     <span>Center on first touch
       <small id={hint}>{control==="wheel"
         ? "Start each drag with the wheel straight, then slide to steer."
@@ -48,14 +49,14 @@ export function TouchCenterSetting({control, checked, change}:{
     </span>
     <input type="checkbox" aria-label="Center on first touch" aria-describedby={hint}
       checked={checked} onChange={e=>change(e.target.checked)}/>
-  </label>;
+  </TouchCheckboxLabel>;
 }
 
 export function TouchFeedbackSetting({checked,change}:{checked:boolean;change:(on:boolean)=>void}) {
   const hint = useId();
   const [blocked,setBlocked] = useState(false);
   if (!haptics.available() || !matchMedia("(any-pointer:coarse)").matches) return null;
-  return <label className="touch-setting touch-center">
+  return <TouchCheckboxLabel className="touch-setting touch-center">
     <span>Touch vibration
       <small id={hint} aria-live="polite">{blocked ? "This browser blocked vibration. You can keep using touch."
         : "Feel a short pulse at full travel and when you drag back to neutral."}</small>
@@ -67,7 +68,7 @@ export function TouchFeedbackSetting({checked,change}:{checked:boolean;change:(o
         setBlocked(failed);
         change(next && !failed);
       }}/>
-  </label>;
+  </TouchCheckboxLabel>;
 }
 
 type Axis = ReturnType<typeof centeredAxis>;

@@ -1,3 +1,4 @@
+import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { useSyncExternalStore } from "react";
 import type { Controller, ControllerStatus } from "./gamepad";
 import type { Tilt } from "./tilt";
@@ -23,14 +24,14 @@ export function ControllerNotice({status}:{status:ControllerStatus}) {
 }
 
 export function TouchTakeover({controller}:{controller:Controller}) {
-  return <button type="button" className="use-touch" aria-label="Use touch controls"
+  return <TouchButton className="use-touch" aria-label="Use touch controls"
     title="Disconnect gamepad and show touch controls" onClick={controller.stop}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M6 10a5 5 0 1 1 9-3M9 16V7a1.6 1.6 0 0 1 3.2 0v5l5.5 1.1a3 3 0 0 1 2.3 3.4l-1 5H9l-5-6a1.6 1.6 0 0 1 2.2-2.3L9 16Z"/>
     </svg>
     Use touch
-  </button>;
+  </TouchButton>;
 }
 
 export function ControllerPanel({controller,tilt,compact,setCompact}:{
@@ -47,8 +48,8 @@ export function ControllerPanel({controller,tilt,compact,setCompact}:{
     <section className="controller-panel" data-setting="Gamepad" data-enabled={enabled}>
       <div>
         <strong>Gamepad</strong>
-        <button type="button" aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}
-          onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</button>
+        <TouchButton aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}
+          onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</TouchButton>
       </div>
       <p role="status">{enabled
         ? <>Center the sticks and release the buttons to begin. <span className="touch-help">{compact
@@ -66,8 +67,8 @@ export function ControllerPanel({controller,tilt,compact,setCompact}:{
         <div><dt>LB / RB</dt><dd>{flight ? "Flaps up / down" : "R / D or shift − / +"}</dd></div>
       </dl>}
     </section>
-    {(enabled || compact) && <label className="touch-setting">Hide touch pads with gamepad
+    {(enabled || compact) && <TouchCheckboxLabel className="touch-setting">Hide touch pads with gamepad
       <input type="checkbox" checked={compact} onChange={event=>setCompact(event.target.checked)}/>
-    </label>}
+    </TouchCheckboxLabel>}
   </>;
 }

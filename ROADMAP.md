@@ -86,6 +86,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep 738 analog braking at the requested pressure during Shift shortcuts. Check steering, thrust and full touch braking after a rejected takeoff.
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
+- [x] Change touch preferences, calibrate tilt and connect and disconnect a gamepad with the brake or both flight axes held. Keep single taps, labels, keyboard input and swipe cancellation working.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
 - [x] Go directly to available settings in the three simulators and vehicle tuning. Check short dialogs, opening the picker by touch and keyboard, and switching between mouse and touch layouts.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.

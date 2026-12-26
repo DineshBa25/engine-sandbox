@@ -5,7 +5,7 @@ import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus }
 import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { TouchButton } from "./TouchButton";
+import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { pedalPressure, response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
@@ -37,13 +37,13 @@ function Settings({options, change, close, pad, manual}:{
       </header>
       <p className="road-hold">Brakes applied while settings are open.</p>
       {manual && <p>Hold Clutch to disconnect the engine. Slide up to engage it gradually, slide back down to disengage. Lift to return to clutch assist.</p>}
-      <label className="touch-setting touch-center" data-setting="One-thumb driving">
+      <TouchCheckboxLabel className="touch-setting touch-center" data-setting="One-thumb driving">
         <span>One-thumb driving
           <small>Use a joystick to steer, push up for gas and pull down to brake. Lift to coast.</small>
         </span>
         <input type="checkbox" aria-label="One-thumb driving" checked={options.joystick}
           onChange={e=>change({...options,joystick:e.target.checked})}/>
-      </label>
+      </TouchCheckboxLabel>
       {options.joystick
         ? <><p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>
           <label className="touch-setting">Gas and brake dead zone <output>{options.stickDeadZone}%</output>
@@ -55,20 +55,20 @@ function Settings({options, change, close, pad, manual}:{
         : <><p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
           <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
             change={centerOnTouch=>change({...options,centerOnTouch})}/></>}
-      <label className="touch-setting touch-center">
+      <TouchCheckboxLabel className="touch-setting touch-center">
         <span>Keep driving controls visible
           <small>In Vehicle tools, Hide UI keeps the wheel, pedals, shifter and speed in view. Tap Show tools to restore the panels.</small>
         </span>
         <input type="checkbox" aria-label="Keep driving controls visible" checked={options.keepControls}
           onChange={e=>change({...options,keepControls:e.target.checked})}/>
-      </label>
-      <label className="touch-center" data-setting="Rear camera">
+      </TouchCheckboxLabel>
+      <TouchCheckboxLabel className="touch-center" data-setting="Rear camera">
         <span>Rear camera in Reverse
           <small>In Driver view, show a full-screen mirror image behind the car. Shift out of Reverse to look forward again.</small>
         </span>
         <input type="checkbox" aria-label="Rear camera in Reverse" checked={options.rearCamera}
           onChange={e=>change({...options,rearCamera:e.target.checked})}/>
-      </label>
+      </TouchCheckboxLabel>
       <p className="touch-help">When stopped, tap the circled P to park. Tap again to release, then press the gas.</p>
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop}/>
@@ -77,21 +77,21 @@ function Settings({options, change, close, pad, manual}:{
       <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>
       {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
          ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
-        <label key={key} className="touch-setting" data-setting={
+        <TouchCheckboxLabel key={key} className="touch-setting" data-setting={
           key==="leftHanded" ? "Layout and size" : key==="holdThrottle" ? "Pedal hold" : undefined}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
-        </label>)}
+        </TouchCheckboxLabel>)}
       {([["gasMidpoint","Gas at half travel"],["brakeMidpoint","Brake at half travel"]] as const).map(([key,label])=>
         <PedalResponseSetting key={key} label={label} value={options[key]}
           section={key==="gasMidpoint" ? "Pedal response":undefined} change={value=>change({...options,[key]:value})}/>)}
       <p className="touch-help">Lower values give finer control near the bottom of each pedal. Both pedals still reach 100%. The default is 50%.</p>
-      <label className="touch-setting touch-center">
+      <TouchCheckboxLabel className="touch-setting touch-center">
         <span>Drag from current gas pressure
           <small>Touch anywhere on Gas without changing power. Slide up to accelerate or down to ease off. After braking, lift and touch Gas again.</small>
         </span>
         <input type="checkbox" aria-label="Drag from current gas pressure" checked={options.relativeThrottle}
           onChange={e=>change({...options,relativeThrottle:e.target.checked})}/>
-      </label>
+      </TouchCheckboxLabel>
       <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>

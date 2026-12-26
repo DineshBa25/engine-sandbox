@@ -3,19 +3,19 @@ import { watchControlInterruptions } from "./pageFocus";
 
 /** A simulator action that can be tapped while another finger holds an axis.
  * Browsers can omit the click for every finger in a multi-touch gesture. */
-export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement = HTMLButtonElement>() {
+export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement | HTMLLabelElement = HTMLButtonElement>() {
   const ref = useRef<T>(null);
   useLayoutEffect(()=>{
     const button:HTMLElement = ref.current!;
-    const link = button instanceof HTMLAnchorElement;
+    const nativeTap = button instanceof HTMLAnchorElement || button instanceof HTMLLabelElement;
     // Rev can become Park during rollout. Compare action labels rather
     // than live readings inside buttons such as the flight instruments.
     const action=()=>button.getAttribute("aria-label") ?? (button.childElementCount ? null : button.textContent);
     let finger:{id:number; x:number; y:number; action:string|null} | undefined;
     let stopWatching:(()=>void) | undefined;
     function start(event:TouchEvent) {
-      // Preserve native single-finger link gestures such as long press.
-      if (link && event.touches.length===1) return;
+      // Keep native checkbox focus and long presses on links for single touches.
+      if (nativeTap && event.touches.length===1) return;
       if (finger || button.matches(":disabled")) return;
       const touch=event.changedTouches[0];
       finger={id:touch.identifier, x:touch.clientX, y:touch.clientY, action:action()};
@@ -46,7 +46,7 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement =
       }
     }
     function finish(event:TouchEvent) {
-      if (link && !finger) return;
+      if (nativeTap && !finger) return;
       // Claim the tap before dispatching a click so single taps also fire once.
       // React delegates passive touch events, so this listener is local.
       if (!event.cancelable) return cancel();
@@ -78,6 +78,12 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement =
 export function TouchButton(props:ComponentPropsWithoutRef<"button">) {
   const ref=useTouchButton();
   return <button type="button" {...props} ref={ref}/>;
+}
+
+/** Let the label activate its native checkbox, including taps on the help text. */
+export function TouchCheckboxLabel(props:ComponentPropsWithoutRef<"label">) {
+  const ref=useTouchButton<HTMLLabelElement>();
+  return <label {...props} ref={ref}/>;
 }
 
 export function TouchLink(props:ComponentPropsWithoutRef<"a">) {

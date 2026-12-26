@@ -1192,6 +1192,12 @@ A second finger can open, adjust, reset and close Vehicle tuning while the brake
 
 The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Change layout and input devices with fingers still on the controls
+
+Touch settings accept a second finger in Drive and a third finger in both aircraft. Emulated checks covered checkbox activation, storage and reset on 24 layouts, plus tilt calibration and a simulated gamepad. The first combined check defined the simulated gamepad twice, blocking its sensor setup. The corrected check uses the layout fixture’s existing controller. Physical-device verification is still open.
+
+The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check simultaneous input on layout checkboxes, tilt calibration and gamepad connections. Preserve native checkbox focus, scrolling, keyboard activation and single taps.
+Check the top row of Larger flight controls. Measure edge taps on the menu, instruments, camera and pause, including long altitude and descent readings on short screens.

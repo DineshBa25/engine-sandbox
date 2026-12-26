@@ -1,0 +1,153 @@
+"""Use layout, tilt and controller settings without releasing held simulator controls."""
+import argparse
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+folder = Path(__file__).parent
+flight = runpy.run_path(str(folder / "check-flight-view.py"))
+motion = runpy.run_path(str(folder / "check-motion.py"))
+
+
+def check(browser, args, mode):
+    road = mode == "drive"
+    page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
+                            is_mobile=True, reduced_motion="reduce")
+    page.set_default_timeout(240000)
+    cdp = page.context.new_cdp_session(page)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"] + motion["SENSORS"])
+    page.goto(f"http://127.0.0.1:{args.port}" + motion["SCENES"][mode])
+    page.locator(".sim-stage canvas").wait_for(state="attached")
+    page.evaluate("document.fonts.ready")
+    dialog = page.locator(".pad-settings[open]")
+    key = "sim.road-controls.v1" if road else "sim.flight-controls.v1"
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def checkbox(name):
+        return dialog.get_by_role("checkbox", name=name, exact=True)
+
+    def touch(kind, *points):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touch"+kind, "touchPoints": list(points)})
+        page.evaluate("settle()")
+
+    def point(target, index, x=.5):
+        box = target.bounding_box()
+        return {"x": box["x"] + box["width"]*x, "y": box["y"] + box["height"]*.5, "id": index}
+
+    def center(target):
+        target.evaluate("e=>e.scrollIntoView({block:'center'})")
+        page.evaluate("settle()")
+        assert target.evaluate("""e=>{const r=e.getBoundingClientRect();
+            return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}"""), target
+
+    def press(target):
+        center(target)
+        flight["tap_while_holding"](page, cdp, owners, target)
+
+    def toggle(name, field, text=False):
+        box = checkbox(name)
+        assert not box.is_checked()
+        press(box.locator("..") if text else box)
+        assert box.is_checked(), (mode, name)
+        assert page.evaluate("([k,f])=>JSON.parse(localStorage.getItem(k))[f]", [key, field]), name
+
+    if not road:
+        button("Fly manually" if mode == "jet" else "Runway").tap()
+        page.evaluate("settle()")
+    page.evaluate("stepFrame()")
+    page.evaluate("permission='granted'")
+    for i, (w, h) in enumerate(flight["SIZES"]):
+        page.set_viewport_size({"width":w, "height":h})
+        page.evaluate("v=>advanceGraphics([4,60,v])", bool(args.capture))
+        owners = [point(page.locator(".road-pedal.brake"), 1)] if road else [
+            point(page.locator(".flight-stick"), 1, .75), point(page.locator(".rudder-pedal"), 2, .25)]
+        touch("Start", *owners)
+        if not road:
+            press(button("Flight menu"))
+        press(button("Driving controls" if road else "Flight control settings"))
+        assert dialog.is_visible()
+        layout = "Larger controls" if road else "Larger flight controls"
+        box = checkbox(layout)
+        if i == 0:
+            # A swipe back to the same checkbox must not activate it.
+            center(box)
+            finger = point(box, 7)
+            touch("Start", *owners, finger)
+            touch("Move", *owners, dict(finger, x=finger["x"]-40))
+            touch("Move", *owners, finger)
+            touch("End", finger)
+            assert not box.is_checked()
+            toggle("Center on first touch", "centerOnTouch", text=True)
+            toggle("Keep driving controls visible" if road else "Keep flight controls visible",
+                   "keepControls" if road else "keepDeck")
+            if road:
+                toggle("One-thumb driving", "joystick")
+            else:
+                toggle("Center rudder on touch", "centerRudder")
+                if mode == "jet":
+                    toggle("Flare assist", "jetFlareAssist", text=True)
+        toggle(layout, "large", text=i % 2 == 1)
+        if i == 0:
+            press(button("Enable tilt"))
+            button("Recenter").wait_for(timeout=15000)
+            page.evaluate("pose(13,15)")
+            page.wait_for_function("!document.querySelector('.tilt-meter span:last-child').textContent.startsWith('0%')",
+                                   polling=50, timeout=10000)
+            if not road:
+                press(button("Roll only"))
+                press(button("Pitch only"))
+            press(button("Recenter"))
+            assert all(v == "0%" for v in dialog.locator(".tilt-meter span:last-child").all_text_contents())
+            press(button("Turn off tilt"))
+            assert button("Enable tilt").is_visible()
+            press(button("Connect gamepad"))
+            toggle("Hide touch pads with gamepad", "compactGamepad")
+            press(button("Disconnect gamepad"))
+            assert button("Connect gamepad").is_visible()
+        center(box)
+        if args.capture:
+            page.screenshot(path=args.capture/f"{mode}-layout-{w}x{h}.png")
+        press(button("Reset defaults"))
+        assert not box.is_checked()
+        if i == 0:
+            touch("End")
+            center(box)
+            box.tap()
+            assert box.is_checked()
+            box.press("Space")
+            assert not box.is_checked()
+            button("Done").tap()
+            page.evaluate("settle()")
+        else:
+            press(button("Done"))
+            touch("End")
+        assert not dialog.is_visible()
+        print(mode, w, h, "layout saved, reset and closed", flush=True)
+    assert not errors, errors[:5]
+    page.close()
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--mode", choices=motion["SCENES"])
+    cli.add_argument("--capture", type=Path)
+    args = cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        try:
+            for scene in [args.mode] if args.mode else motion["SCENES"]:
+                check(browser, args, scene)
+        finally:
+            browser.close()

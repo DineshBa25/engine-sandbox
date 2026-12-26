@@ -12,7 +12,7 @@ import { pedalPressure, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
-import { TouchButton } from "./TouchButton";
+import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import "./settings.css";
 
 export function useFlightControls() {
@@ -80,27 +80,27 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>
-      <label className="touch-center">
+      <TouchCheckboxLabel className="touch-center">
         <span>Center rudder on touch
           <small>Start each drag at neutral. On the ground, lift your finger to steer with the yoke again.</small>
         </span>
         <input type="checkbox" aria-label="Center rudder on touch" checked={options.centerRudder}
           onChange={e=>change({...options,centerRudder:e.target.checked})}/>
-      </label>
-      <label className="touch-center" data-setting="Fine lever control">
+      </TouchCheckboxLabel>
+      <TouchCheckboxLabel className="touch-center" data-setting="Fine lever control">
         <span>Fine lever control
           <small>Drag from anywhere on a flight slider to adjust power, mixture or trim from its current value. Lift and drag again for more travel.</small>
         </span>
         <input type="checkbox" aria-label="Fine lever control" checked={options.fineLevers}
           onChange={e=>change({...options,fineLevers:e.target.checked})}/>
-      </label>
-      <label className="touch-center">
+      </TouchCheckboxLabel>
+      <TouchCheckboxLabel className="touch-center">
         <span>Keep flight controls visible
           <small>While piloting, Hide UI keeps the yoke, pedals and instruments on screen. Tap Show tools to bring back the menus.</small>
         </span>
         <input type="checkbox" aria-label="Keep flight controls visible" checked={options.keepDeck}
           onChange={e=>change({...options,keepDeck:e.target.checked})}/>
-      </label>
+      </TouchCheckboxLabel>
       {manual && controls.editing && <>
         <TiltPanel tilt={tilt} onStart={controller.stop}/>
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
@@ -108,9 +108,9 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       </>}
       {controls.editing && <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>}
       {([["large","Larger flight controls"],["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
-        <label key={key} data-setting={key==="large" ? "Layout and size" : undefined}>{label}
+        <TouchCheckboxLabel key={key} data-setting={key==="large" ? "Layout and size" : undefined}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
-        </label>)}
+        </TouchCheckboxLabel>)}
       <TranslucentSetting flight checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options[insetKey]} change={value=>change({...options,[insetKey]:value})}/>
       <p className="touch-help">{jet
