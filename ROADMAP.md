@@ -72,6 +72,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Cancel walking and looking during rotation and aircraft selection. Check the map and aircraft chooser independently and verify a fresh press can resume walking.
 - [x] Stop on foot when the city map opens. Clear movement and looking gestures, block walk and return shortcuts behind the map and require a new press to move again.
 - [x] Accept Walk with the brake held. Keep the street visible when the header appears or disappears, clear old contacts and block exit at driving speed.
+- [x] Scroll the Port Alder map with a second finger in the car, Skyhawk and 738. Keep one-finger scrolling native and prevent a swipe from choosing a trip.
 - [x] Route to Glasshouse, end directions, change the weather and choose a runway approach with a second finger. Preserve brake pressure and check that swipes do not activate actions.
 - [x] Open the map and driving controls while holding a pedal. Retain steering through Vehicle tools and Road view. Clear old rudder and throttle input when the Skyhawk map opens.
 - [x] Open and close the aircraft selector with the yoke and rudder or a pedal held. Release the old contacts without reapplying power or deflecting the yoke.

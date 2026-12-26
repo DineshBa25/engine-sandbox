@@ -1,3 +1,4 @@
+import { watchHeldScroll } from "../controls/heldScroll";
 import { TouchButton, TouchLink, useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
@@ -88,6 +89,9 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   const guide=!street?.pose ? street?.guidance?.state:undefined;
   const [, tick] = useState(0);
   const toggle = useTouchButton();
+  useLayoutEffect(()=>{
+    if (open && panel.current) return watchHeldScroll(panel.current);
+  },[open]);
   useEffect(() => {
     const timer = window.setInterval(() => tick(t => t+1),open || guide ? 150 : 600);
     const close = (e: KeyboardEvent) => {

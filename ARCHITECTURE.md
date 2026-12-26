@@ -1021,3 +1021,7 @@ The 738 ground model now bounds the turn rate by the grip remaining after wheel 
 ## Bring the 738 stopping controls into reach during a rejected takeoff
 
 The 738 uses the existing landing controls after an aborted departure. With the wheels down on the runway, the compact power row exposes Spoilers and Rev above 20 kt when the thrust lever is at 10% or less, even without a recorded landing. Deployed equipment, touch-and-go power, automatic flight, parking and the full control panel keep their existing actions. Both aircraft use applied wheel pressure to suppress takeoff cues once moving. They distinguish a ground roll before departure from a landing rollout and low-speed taxi. A Skyhawk brake command cancels the takeoff assist on the ground, before the next automatic elevator input.
+
+## Scroll the Port Alder map while holding a pedal
+
+The open CityMap attaches a touch listener to its scrollable panel. A new contact can move that panel when another finger is outside it, for example on a pedal. The gesture uses the same 14 CSS px tolerance as a button tap and checks the primary drag direction. Crossing that threshold vertically moves the list, cancels the button press and suppresses native scrolling for that drag. Ordinary single touches stay native. A second contact inside the panel, an interruption, an orientation change or teardown stops the gesture.

@@ -1568,3 +1568,9 @@ On the previous build, a 738 pilot returning to idle during a takeoff run at 61 
 The first large-control run targeted an offset from the native slider’s padding edge. That placed the touch outside the larger track. The test now uses the center height of the full control in viewport coordinates, including its transparent top border.
 
 The production build measured 2,942,902 B of JS (+435), 192,580 B of CSS (unchanged) and 1,137,886 B across individually gzipped JS and CSS files at level 6 (+134).
+
+## Scroll the Port Alder map while holding a pedal · 2026-12-26
+
+The previous build scrolled 0 px in all three maps when a pedal gesture was already in progress. In touch Chromium at 400 × 320 the same swipe now moves the list 128 CSS px on the road, 89 in the Skyhawk and 120 in the 738. One-finger distances were unchanged at 110, 76 and 107 px respectively. Simulating a rotation between first contact and movement prevented all three drags. No swipe registered a destination click. Road map captures include eight viewport sizes.
+
+The production build measured 2,943,982 B of JS (+1,080), 192,580 B of CSS (unchanged) and 1,138,261 B across individually gzipped JS and CSS files at level 6 (+375).

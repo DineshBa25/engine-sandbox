@@ -1240,6 +1240,12 @@ A pilot can now use spoilers and reverse to stop a 738 before its first takeoff 
 
 The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Scroll the Port Alder map while holding a pedal
+
+With a finger still on a pedal, a second finger can now scroll the map in all three simulators. The browser checks exercised single touches, interrupted swipes, route and weather selection and runway 36 practice. Physical phone behavior still needs verification.
+
+The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Allow vertical map scrolling with the original pedal finger still on the screen. Preserve native one-finger scrolling and ensure interrupted gestures never choose a destination.
+Check swipes in Driving controls, Vehicle tuning and Flight control settings with one or two other fingers on the controls.

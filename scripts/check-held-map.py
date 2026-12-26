@@ -72,6 +72,62 @@ def check(browser, args, mode):
     page.evaluate("document.fonts.ready")
     if args.capture:
         page.evaluate("stepFrame()")
+    if args.scroll:
+        def moved():
+            return panel.evaluate("e=>e.scrollTop")
+
+        def swipe(held, interrupted=False):
+            box = panel.bounding_box()
+            x = box["x"]+box["width"]*.73
+            y = box["y"]+box["height"]*.91
+            point = {"id": 4, "x": x, "y": y}
+            count = page.evaluate("clicks.length")
+            dispatch("Start", *held, point)
+            if interrupted:
+                page.evaluate("screen.orientation.dispatchEvent(new Event('change'))")
+            for j in range(1, 9):
+                point = dict(point, y=y-j*box["height"]*.05)
+                dispatch("Move", *held, point)
+            dispatch("End", point)
+            assert panel.is_visible() and page.evaluate("clicks.length") == count
+            return moved()
+
+        sizes = flight["SIZES"] if args.capture else [(400, 320)]
+        for i, (width, height) in enumerate(sizes):
+            if i:
+                page.set_viewport_size({"width": width, "height": height})
+                page.evaluate("settle()")
+            if args.capture:
+                step(True)
+            owner = hold()
+            second("Open city map")
+            panel.wait_for()
+            assert moved()==0, (mode, width, height, moved())
+            distance = swipe([owner])
+            if args.baseline:
+                assert distance==0, distance
+            else:
+                extent = panel.evaluate("e=>e.scrollHeight-e.clientHeight")
+                assert distance>=min(50, extent), (mode, width, height, distance, extent)
+            if args.capture:
+                page.screenshot(path=args.capture/f"scroll-{mode}-{width}x{height}.png")
+            print(mode, width, height, "second finger", distance, flush=True)
+            if not i:
+                panel.evaluate("e=>e.scrollTop=0")
+                assert swipe([owner], True)==0
+                dispatch("End")
+                normal = swipe([])
+                assert normal>30, normal
+                print(mode, "single finger", normal, flush=True)
+                button("Close city map").tap()
+            else:
+                second("Close city map")
+                dispatch("End")
+            page.evaluate("settle()")
+            assert not panel.count()
+        page.close()
+        assert not errors, errors[:4]
+        return
     owner = hold()
     second("Open city map")
     panel.wait_for()
@@ -142,6 +198,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
+    cli.add_argument("--scroll", action="store_true")
     cli.add_argument("--mode", choices=["drive", "skyhawk", "jet"])
     args = cli.parse_args()
     if args.capture:

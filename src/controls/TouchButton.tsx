@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
 import { watchControlInterruptions } from "./pageFocus";
 
+export const tapSlop=14;
+
 /** A simulator action that can be tapped while another finger holds an axis.
  * Browsers can omit the click for every finger in a multi-touch gesture. */
 export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement | HTMLLabelElement = HTMLButtonElement>() {
@@ -41,7 +43,7 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement |
       if (!finger) return;
       for (const point of event.changedTouches) {
         if (point.identifier!==finger.id) continue;
-        if (Math.hypot(point.clientX-finger.x,point.clientY-finger.y)>14) return cancel();
+        if (Math.hypot(point.clientX-finger.x,point.clientY-finger.y)>tapSlop) return cancel();
         return point;
       }
     }
