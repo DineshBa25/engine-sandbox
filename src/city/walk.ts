@@ -1,3 +1,4 @@
+import { WalkKeys } from "./walkKeys";
 import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
 import * as T from "three";
@@ -99,7 +100,7 @@ export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
   const holds=new Set<"map"|"picker">();
   // Parking-brake resets must not release a held walking key or walk pad.
-  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new Set<string>(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
+  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
     taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false,
     get walkBlocked() { return holds.size>0; },
     resetWalkInput() {
@@ -211,13 +212,15 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     if (!e || session.lookDrag?.id===e.pointerId) session.lookDrag=undefined;
   }
   function key(e:KeyboardEvent) {
-    if (!session.pose || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.type==="keydown" && (session.walkBlocked || session.explore.menu || session.album.reviewing!==undefined || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) return;
-    const k=e.key.toLowerCase();
+    const k=e.key.toLowerCase(), source=e.code || k;
+    // The modifier state can change between keydown and keyup.
+    if (e.type==="keyup") return session.keys.release(source);
+    if (!session.pose || e.metaKey || e.ctrlKey || e.altKey || session.walkBlocked ||
+        session.explore.menu || session.album.reviewing!==undefined ||
+        e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
     if (["w","s","a","d","arrowleft","arrowright","arrowup","arrowdown","shift"].includes(k)) {
       e.preventDefault();
-      if (e.type==="keyup") session.keys.delete(k);
-      else if (!e.repeat) session.keys.add(k);
+      if (!e.repeat) session.keys.press(source,k);
     }
   }
   function reset() { session.resetWalkInput(); }

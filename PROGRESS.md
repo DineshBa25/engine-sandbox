@@ -1048,6 +1048,12 @@ Holding Forward no longer prevents the player from joining a conversation and ch
 
 The production build and 547 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Release walking inputs independently
+
+Forward, Backward and the two side steps now stay engaged until the last finger or matching key lifts. The map, chooser, focus and rotation resets discard the held inputs. A separate regression covers releasing W with Ctrl held. Touch tests in Chromium checked three handoffs per size, a complete stop, the return trip and getting back in the car.
+
+The production build and 549 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Keep the walker moving when one of two inputs for the same direction ends. Clear all held inputs on opening the map, changing orientation or leaving the walking pad.
+Prevent a surge when a driver holds both Shift keys and releases one. Check the commands against the drivetrain while in Neutral.

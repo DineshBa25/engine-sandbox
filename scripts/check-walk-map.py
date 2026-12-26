@@ -48,9 +48,71 @@ def check(browser, args):
         cdp.send("Input.dispatchTouchEvent", {"type": "touch"+action, "touchPoints": list(points)})
         page.evaluate("settle()")
 
+    if args.contacts:
+        # A passerby can block the return step at the downtown curb. The
+        # Glasshouse driveway is level, clear of foot traffic and reproducible.
+        tap("Open city map")
+        tap("Fast travel")
+        page.locator("button.map-stop", has_text="Glasshouse").first.tap()
+        page.evaluate("settle()")
+        advance(8)
     action = page.locator(".street-actions > button").first
     action.tap()
     advance(12)
+    if args.contacts:
+        for w, h in ([(400, 320)] if args.baseline else flight["SIZES"]):
+            page.set_viewport_size({"width":w, "height":h})
+            page.evaluate("settle()")
+            for release in ("finger", "key", "second finger"):
+                tap("Open city map")
+                before = marker()
+                tap("Close city map")
+                pad = button("Forward").bounding_box()
+                a = {"x":pad["x"]+pad["width"]*.35, "y":pad["y"]+pad["height"]/2, "id":3}
+                b = dict(a, x=a["x"]+14, id=5)
+                touch("Start", a)
+                if release == "second finger":
+                    touch("Start", a, b)
+                    touch("End", b)
+                else:
+                    page.keyboard.down("w")
+                    if release == "finger":
+                        touch("End")
+                    else:
+                        page.keyboard.up("w")
+                # Only the surviving input can move the walker after this point.
+                advance(6, bool(args.capture and release == "second finger"))
+                if args.capture and release == "second finger":
+                    page.screenshot(path=args.capture / f"walking-{w}x{h}.png")
+                if release == "finger":
+                    page.keyboard.up("w")
+                else:
+                    touch("End")
+                # Check for drift before opening the map resets input.
+                advance(8)
+                tap("Open city map")
+                after = marker()
+                delta = dist(before, after)
+                print(w, h, "released", release, round(delta,3), "m", flush=True)
+                tap("Close city map")
+                if args.baseline:
+                    assert not delta
+                else:
+                    assert abs(delta-2.35*.3) < .02, (before, after)
+                    # Retrace those six steps and stop for another eight.
+                    page.keyboard.down("s")
+                    advance(6)
+                    page.keyboard.up("s")
+                    advance(8)
+                    tap("Open city map")
+                    returned = marker()
+                    assert dist(before, returned) < .02, (before, after, returned)
+                    tap("Close city map")
+        action.tap()
+        advance()
+        assert page.locator(".road-wheel").is_visible() and not errors, errors[:4]
+        page.close()
+        return
     if args.interrupt:
         for w, h in ([(400, 320)] if args.baseline else flight["SIZES"]):
             page.set_viewport_size({"width": w, "height": h})
@@ -172,6 +234,7 @@ if __name__ == "__main__":
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--interrupt", action="store_true", help="Check aircraft selection and rotation")
+    cli.add_argument("--contacts", action="store_true", help="Release one of two inputs for the same direction")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

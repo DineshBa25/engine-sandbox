@@ -1282,3 +1282,11 @@ The production build measured 2,936,122 B of JS (+362), 187,836 B of CSS (unchan
 In Chromium touch emulation, holding Forward blocked Listen in before the change. With the same gesture the second finger now opens the chat, asks both questions, saves the Alder Motors route and dismisses the answer. With the updated reply and layout the unobstructed share at 400 × 320 rose from 44.1% to 59.9%. At 320 × 480 it rose from 54.3% to 62.6%. The 4 px sampling grid found no controls in the center of the view for that reply in all eight sizes. At 320 × 480 the old Forward and Backward buttons were more than 150 px apart. They now occupy two adjacent 44 px rows with a 4 px gap.
 
 The production build measured 2,936,159 B of JS (+37), 189,189 B of CSS (+1,353) and 1,134,522 B across individually gzipped JS and CSS files at level 6 (+270).
+
+## Release walking inputs independently · 2026-12-26
+
+In a Chromium touch run at 400 × 320 the previous walker stopped as soon as either the matching key or the finger was released. Lifting just one of two contacts on Forward also stopped movement. Tests on the Glasshouse driveway cover all three cases across eight sizes. After one input ended, six 50 ms frames at 2.35 m/s moved the player 0.705 m. Eight additional frames with no inputs left the distance unchanged. The return check requires a final position within 2 cm of the start. The original downtown test sometimes encountered an obstruction on the return path. The driveway isolates movement from downtown traffic.
+
+A separate 24-case test measured zero displacement over 1.2 seconds after opening the aircraft chooser by touch, opening it with a held walking key or changing orientation. Opening the map also stopped the walker in all eight sizes.
+
+The production build measured 2,936,835 B of JS (+676), 189,189 B of CSS (unchanged) and 1,134,837 B across individually gzipped JS and CSS files at level 6 (+315).

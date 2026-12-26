@@ -83,6 +83,42 @@ test("each handle opens only its own door and keeps the swing clear of people an
   }
 });
 
+test("holding a direction twice keeps it active until both inputs release",()=>{
+  const {keys}=streetSession();
+  keys.press(4,"w");
+  keys.press(7,"w");
+  keys.press("KeyW","w");
+  keys.release(7);
+  keys.release(7);
+  keys.release("KeyW");
+  assert.deepEqual([...keys],["w"]);
+  keys.press(4,"d");
+  assert.deepEqual([...keys],["d"]);
+  keys.press("KeyD","d");
+  keys.press(8,"s");
+  keys.releasePad();
+  assert.deepEqual([...keys],["d"]);
+  keys.release("KeyD");
+  assert.equal(keys.size,0);
+});
+
+test("clearing directions discards old owners before a new gesture",()=>{
+  const session=streetSession(), {keys}=session;
+  for(const clear of [()=>keys.clear(),()=>session.holdWalking("map")(),()=>session.resetWalkInput()]) {
+    keys.press("KeyW","w");
+    keys.press(3,"w");
+    clear();
+    keys.press(9,"w");
+    keys.release(9);
+    assert.equal(keys.size,0);
+    keys.press("KeyW","w");
+    keys.release(3);
+    assert.ok(keys.has("w"));
+    keys.release("KeyW");
+    assert.equal(keys.size,0);
+  }
+});
+
 test("map and aircraft picker release walking controls independently",()=>{
   const session=streetSession();
   for (const first of ["map","picker"] as const) {
@@ -135,6 +171,9 @@ test("the street map cancels a held direction and drag until a fresh press",()=>
   try {
     assert.ok(walk.enter(sim,driver));
     const pose=session.pose!;
+    forward();
+    events.dispatchEvent(Object.assign(new Event("keyup"),{key:"w",ctrlKey:true}));
+    assert.equal(session.keys.size,0,"modifier pressed before releasing W");
     forward();
     pointer("pointerdown",12);
     pointer("pointermove",25);

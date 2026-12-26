@@ -889,3 +889,7 @@ The Glasshouse registers eight interior textures as it builds the rooms. Each ca
 ## Ask for directions while walking
 
 Street prompts and local conversations use TouchButton to register taps alongside a held movement or camera gesture. Each choice belongs to a specific conversation, place and route state. A changed option gets its own button. Switching the topic, walking beyond earshot or closing the conversation discards a queued action without clearing an established route. This keeps a pending Set GPS from activating a new encounter. The walking pad stays aligned to the bottom edge. On screens narrower than 370 CSS pixels the reply sits above the arrows and the two choices occupy the adjacent column.
+
+## Release walking inputs independently
+
+WalkKeys keeps one entry per pointer identifier or physical key code. The walking, swimming and transit calculations still read a set of active directions. Lifting a finger or releasing a key removes the direction when the last input for it ends. Clearing the set also clears every input, including those active on entry to a ride or a menu. A removed pad releases its captured fingers while leaving keyboard input intact. Keyup always releases the physical key, even after a modifier changed.
