@@ -866,6 +866,12 @@ Lake Alder now builds the rocks, trees and water plants in small groups. Canceli
 
 The build and 516 tests passed. Chromium canceled at the lakeside stage with the car and both aircraft, checked storage listeners and model requests, retried and returned. The camera test parked on the flat ground four meters back from the steep path and checked the view at eight sizes. Driving and flight checks covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Mixture, RPM and fuel flow in Skyhawk Flight view
+
+Tap the mixture percentage in the Skyhawk flight menu to adjust mixture while keeping the primary controls visible. RPM and fuel flow update beside the lever. The throttle and mixture tracks are now visible in compact flight.
+
+The build and 516 tests passed. Chromium exercised direct mixture changes with both axes held, fine adjustment, cutoff and recovery, separate ignition, pause, the full panel and the compact view on both aircraft. Driving and flight checks covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Give pilots mixture control, RPM and fuel flow in compact Skyhawk flight while leaving the normal view clear.
+Make every flight menu command respond with the yoke and rudder held.

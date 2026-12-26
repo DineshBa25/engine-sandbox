@@ -125,6 +125,7 @@ export default function AircraftPage() {
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
           {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
           {hud ? <FlightHud controls={controls} data={data} paused={frozen} pause={togglePause}
+            mixture={paused ? undefined : {value:data.mixture,rpm:data.rpm,flow:data.flow,change:mixture=>edit({mixture})}}
             adjustments={!paused && <FlightAdjustments flaps={data.flaps} trim={data.trim} flapLimit={30}
               trimLimits={[-10,10]} moveFlaps={dir=>edit({flaps:data.flaps+10*dir})}
               moveTrim={dir=>edit({trim:data.trim+.25*dir})}/>}

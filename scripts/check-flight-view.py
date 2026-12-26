@@ -15,7 +15,7 @@ SIZES = [(400, 320), (320, 480)] + layout["VIEWS"]
 SIGHT = """safe=>{
   const rect=e=>e.getBoundingClientRect(), canvas=rect(document.querySelector('.sim-stage canvas'));
   const [t,r,b,l]=safe, w=innerWidth, h=innerHeight;
-  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-adjust .step,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility!=="hidden");
+  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-adjust .step,.hud-mixture,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility!=="hidden");
   const masks=items.map(rect), errors=[];
   for(const e of items) {
     const box=rect(e), x=box.x+box.width*.5, y=box.y+box.height*.5;
@@ -23,6 +23,12 @@ SIGHT = """safe=>{
       errors.push(['outside',e.className, e.textContent.slice(0,30)]);
     if(e.matches('button,input,[role=slider],.flight-stick') && !e.closest('.fine-lever') && !e.contains(document.elementFromPoint(x,y)))
       errors.push(['covered',e.className,e.ariaLabel]);
+    if(e.matches('.sim-slider input,.flight-slider input')) {
+      const style=getComputedStyle(e);
+      if(style.backgroundImage==='none' || style.backgroundColor==='rgba(0, 0, 0, 0)' ||
+         box.height-parseFloat(style.borderTopWidth)-parseFloat(style.borderBottomWidth)<3)
+        errors.push(['missing slider track', e.ariaLabel]);
+    }
     if(e.matches('button,.sim-slider,.step') && e.scrollWidth>e.clientWidth+1)
       errors.push(['overflow',e.textContent,e.scrollWidth,e.clientWidth]);
   }

@@ -767,3 +767,7 @@ In Road view the speed display includes the selected gear. With a narrow manual 
 The Glasshouse hands city construction to a Lakeside stage. The bank generator yields after adding at least 2,048 vertices across both meshes, and before final assembly. It finishes each rock or grove in order so seeded randomness, placement and collisions stay deterministic. The loader can pause or discard this work before any partial mesh becomes visible. After assembly the existing distance thresholds still select the granite and trees below 708 m and the aquatic plants below 195 m.
 
 The model builder can take ownership of newly allocated parts with addOwned. A part with plain three-component Float32 positions and normals can be placed directly. Do not reuse the transferred geometry. Shared shapes go through add, which snapshots their buffers. Other attribute layouts keep the copying path.
+
+## Mixture, RPM and fuel flow in Skyhawk Flight view
+
+FlightHud accepts an optional mixture control from the Skyhawk. Opening it replaces the menu with one row below the flight instruments. It uses the shared PowerSlider in direct or fine mode and reads RPM and gallons per hour from the same flight state as Full panel. It closes on pause, Escape, a tap on the scene or the close button. Regripping the primary controls leaves the row in place. The full deck's range styles now apply only to its own flight sliders. The shared throttle and mixture sliders use their own track color and grid placement.

@@ -1,6 +1,6 @@
 import { TouchButton } from "../controls/TouchButton";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Icon } from "../components/SimulatorUI";
+import { Icon, PowerSlider } from "../components/SimulatorUI";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import { FlightPedals, FlightStick, type useFlightControls } from "../controls/FlightPad";
 import { feet, degrees } from "./flight";
@@ -17,21 +17,24 @@ type HudProps = {
   menu: ReactNode;
   cameras: ReactNode;
   adjustments?: ReactNode;
+  mixture?: {value:number; rpm:number; flow:number; change:(value:number)=>void};
   children?: ReactNode;
 };
 
-export function FlightHud({controls, data, paused, pause, warning, nav, menu, cameras, adjustments, children}: HudProps) {
-  const [open, setOpen] = useState<"tools" | "views" | "adjust" | null>(null);
+export function FlightHud({controls, data, paused, pause, warning, nav, menu, cameras, adjustments, mixture, children}: HudProps) {
+  const [open, setOpen] = useState<"tools" | "views" | "adjust" | "mixture" | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const adjustable = !!adjustments && !paused;
   const adjusting = adjustable && open === "adjust";
+  const canMix = !!mixture && !paused;
   useEffect(()=>{
-    if (!adjustable && open==="adjust") setOpen(null);
-  },[adjustable,open]);
+    if ((!adjustable && open==="adjust") || (!canMix && open==="mixture")) setOpen(null);
+  },[adjustable,canMix,open]);
   useEffect(()=>{
     if (!open) return;
     const dismiss = (e:PointerEvent) => {
       // Regripping the flight controls should keep open views and adjustments in reach.
+      if (open==="mixture" && e.target instanceof Element && e.target.closest(".hud-inputs")) return;
       if ((open==="adjust" || open==="views") && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals")) return;
       if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
           !e.target.closest(".hud-button,.hud-sheet,button.hud-tape")) setOpen(null);
@@ -68,11 +71,23 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
         aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></TouchButton>}
     </div>
     {adjusting && <section className="hud-sheet hud-adjust" aria-label="Landing controls">{adjustments}</section>}
+    {open==="mixture" && !paused && mixture && <section className="hud-sheet hud-mixture" aria-label="Engine mixture">
+      <PowerSlider name="Mixture" value={Math.round(mixture.value)} change={mixture.change} fine={controls.options.fineLevers}/>
+      <div className="mixture-readings">
+        <span>{Math.round(mixture.rpm)} RPM</span>
+        <span>{mixture.flow.toFixed(1)} GPH</span>
+      </div>
+      <TouchButton className="hud-button" aria-label="Close mixture" onClick={()=>setOpen(null)}><Icon name="close"/></TouchButton>
+    </section>}
     {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
     <section hidden={controls.focus || open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
       {!controls.focus && nav}
       <div className="hud-options" onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>
         <TouchButton onClick={()=>controls.expand(true)}><Icon name="layers"/>Full panel</TouchButton>
+        {canMix && mixture && <TouchButton aria-label="Adjust mixture" onClick={event=>{
+          event.stopPropagation();
+          setOpen("mixture");
+        }}>Mixture {Math.round(mixture.value)}%</TouchButton>}
         {menu}
       </div>
     </section>

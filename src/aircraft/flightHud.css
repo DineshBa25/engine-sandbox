@@ -147,7 +147,25 @@
 }
 .hud-adjust .step button:disabled { opacity:.42; }
 .hud-adjust .step button:active { background:#ffffff32; }
-.hud-adjust + .hud-message { margin-top:calc(var(--hit) + 10px); }
+.flight-hud .hud-mixture {
+  left:50%; transform:translateX(-50%); width:min(100%,370px);
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px;
+  padding:0; border:0; background:none; overflow:visible; box-shadow:none;
+}
+.hud-mixture .sim-slider {
+  grid-template-columns:auto minmax(0,1fr); align-items:center; gap:10px;
+  padding:0 10px; background:#0d1c2cea;
+}
+.hud-mixture .sim-slider span { flex-direction:column; align-items:flex-start; gap:0; }
+.hud-mixture .sim-slider input { height:calc(var(--hit) - 2px); border-block-width:calc((var(--hit) - 7px) / 2); }
+.hud-mixture .sim-slider input:focus-visible { outline-offset:1px; }
+.mixture-readings {
+  display:grid; align-content:center; text-align:right; padding:0 9px;
+  border:var(--line); background:#0d1c2cea; border-radius:11px;
+  color:#ace5ff; font:650 11px/1.25 var(--sim-mono);
+}
+.mixture-readings span:first-child { color:white; }
+:is(.hud-adjust,.hud-mixture) + .hud-message { margin-top:calc(var(--hit) + 10px); }
 .flight-hud .hud-menu { left:0; }
 .hud-menu .sim-header { height:auto; display:flex; flex-wrap:wrap; gap:5px; padding:0 0 8px; background:none; }
 .hud-menu .sim-brand { display:none; }
