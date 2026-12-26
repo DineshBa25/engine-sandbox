@@ -43,7 +43,11 @@ export function useFlightControls() {
   function navigation(piloting:boolean) {
     return {
       clean:layout!=="normal",
-      onPickerChange:setChoosing,
+      onPickerChange:(open:boolean)=>{
+        // Set neutral at the current grip before the flight controls return.
+        if(!open) tilt.recenter();
+        setChoosing(open);
+      },
       pickerStatus:"Flight paused",
       restoreLabel:layout==="flight-focus" ? "Show tools" : "Show controls",
       onClean:(hide:boolean)=>setLayout(flightLayout(hide,piloting,options)),

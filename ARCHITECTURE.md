@@ -1065,3 +1065,7 @@ The FlightHud pointer handler treats a touch on the power slider like a yoke or 
 ## Wait for a neutral gamepad after closing the aircraft selector
 
 Opening Choose aircraft and editing the flight controls now both call the pilot controller’s rearm method. Polling resumes on return to the flight. The existing centering state suppresses held axes, triggers and button edges until a neutral sample arrives. The controller stays connected. The regression in check-flight-picker-pad.py deflects the rudder, moves the power stick and presses the flap button while the flight is paused, then releases them separately.
+
+## Resume tilt flight at the angle held when the aircraft picker closes
+
+Both flight pages use the same picker callback. Closing the selector recenters the active tilt device before the flight controls mount and read its output. The live neutral angle stays in memory. Saved tuning and permission behavior are unchanged. Calling recenter has no effect without a live reading. The --tilt mode in check-flight-picker-pad.py supplies a different phone angle while the selector is open and checks the first settled control position, subsequent movement and takeover by touch.

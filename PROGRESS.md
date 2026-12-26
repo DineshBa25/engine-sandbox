@@ -1306,6 +1306,12 @@ Closing Choose aircraft with a deflected gamepad now displays Center pad. Both a
 
 The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Resume tilt flight at the angle held when the aircraft picker closes
+
+After moving a phone to read Choose aircraft, the pilot can resume at that grip without commanding bank or pitch. Tilt stays active and moving the phone again steers. The yoke still accepts an immediate touch takeover.
+
+The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Change the phone angle while the aircraft selector is open. Check both tilt axes on return to the flight and after a fresh movement.
+Measure the cost of creating many tiny groups of painted triangles in Port Alder. Compare the complete city attributes and views of the Glasshouse before keeping a change.

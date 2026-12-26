@@ -1,4 +1,4 @@
-"""Return from Choose aircraft with a simulated gamepad still deflected."""
+"""Return from Choose aircraft with a deflected gamepad or a tilted phone."""
 import argparse
 from pathlib import Path
 import runpy
@@ -7,6 +7,56 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
+
+
+def check_tilt(page, args, mode, tap):
+    def yoke(draw=False):
+        page.evaluate("v=>advanceGraphics([12,70,v])", draw)
+        assert page.locator(".flight-stick").get_attribute("data-tilt") == "true"
+        return page.locator(".flight-stick i").evaluate(
+            "e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
+
+    page.evaluate("permission='granted'")
+    tap("Enable tilt")
+    page.get_by_role("slider", name="Tilt smoothing").press("Home")
+    page.evaluate("pose(0,0)")
+    tap("Recenter")
+    tap("Done")
+    assert all(abs(v-50)<1 for v in yoke())
+    page.evaluate("pose(-13,-16)")
+    original = yoke()
+    assert max(original) < 40, original
+    tap("Flight menu")
+    tap("Aircraft")
+    # The pilot holds the phone at another angle while reading the selector.
+    page.evaluate("pose(15,17)")
+    page.evaluate("advanceGraphics([4,70,false])")
+    tap("Close aircraft selector")
+    if page.locator(".hud-menu").is_visible():
+        tap("Flight menu")
+    resumed = yoke()
+    print(mode, "tilt before selector", original, "resumed", resumed, flush=True)
+    if args.baseline:
+        assert min(resumed) > 60, resumed
+        return
+    assert all(abs(v-50)<1 for v in resumed), resumed
+    for w, h in flight["SIZES"] if args.capture else [(400, 320)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.evaluate("settle()")
+        page.evaluate("pose(15,17)")
+        held = yoke(bool(args.capture))
+        assert all(abs(v-50)<1 for v in held), held
+        sight = page.evaluate(flight["SIGHT"], [0]*4)
+        assert not sight["errors"] and not sight["horizon"], sight
+        if args.capture:
+            page.screenshot(path=args.capture / f"{mode}-tilt-{w}x{h}.png")
+    page.evaluate("pose(2,1)")
+    moved = yoke()
+    print(mode, "fresh movement", moved, flush=True)
+    assert max(moved) < 40, moved
+    page.locator(".flight-stick").tap()
+    page.evaluate("advanceGraphics([12,70,false])")
+    assert page.locator(".flight-stick").get_attribute("data-tilt") == "false"
 
 
 def check(browser, args, jet):
@@ -19,6 +69,9 @@ def check(browser, args, jet):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
+    if args.tilt:
+        motion = runpy.run_path(str(Path(__file__).with_name("check-motion.py")))
+        page.add_init_script(motion["SENSORS"])
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -43,6 +96,11 @@ def check(browser, args, jet):
     page.evaluate("stepFrame()")
     tap("Flight menu")
     tap("Flight control settings")
+    if args.tilt:
+        check_tilt(page, args, mode, tap)
+        page.close()
+        assert not errors, errors[:5]
+        return
     tap("Connect gamepad")
     tap("Done")
     assert step() == ("active", 0, 0)
@@ -106,6 +164,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--tilt", action="store_true", help="Use simulated motion sensors")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

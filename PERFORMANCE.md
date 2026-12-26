@@ -1644,3 +1644,9 @@ The production build measured 2,946,295 B of JS (+23), 193,032 B of CSS (unchang
 Before the change, returning to the runway with a simulated controller held gave both aircraft 84% right rudder. The Skyhawk applied 9% throttle and the 738 applied 7% thrust. Both selected Flaps 10. With the neutral check, rudder and power stayed at zero and the original flap selections of 0 and 5 held across eight viewport sizes per aircraft. Leaving only the flap button held still prevented input. After neutral, the tests measured 84% left rudder, 9% and 7% power respectively and a new flap step. These were synthetic Gamepad API readings in Chromium.
 
 The production build measured 2,946,302 B of JS (+7), 193,032 B of CSS (unchanged) and 1,139,245 B across individually gzipped JS and CSS files at level 6 (+3).
+
+## Resume tilt flight at the angle held when the aircraft picker closes · 2026-12-26
+
+In Chromium, changing the simulated phone orientation during selection left the yoke at 69.8% across and 68.6% down in both aircraft. After recentering, the marker settled within 0.01 percentage points of the middle on each axis. At all eight viewport sizes per aircraft the marker stayed within one percentage point of center. The next deliberate tilt moved it to about 31.8% across and 33.8% down in both aircraft. Tapping the stick disabled tilt. These samples cover control behavior under simulated orientation events. Physical sensor latency and drift remain unmeasured.
+
+The production build measured 2,946,326 B of JS (+24), 193,032 B of CSS (unchanged) and 1,139,260 B across individually gzipped JS and CSS files at level 6 (+15).
