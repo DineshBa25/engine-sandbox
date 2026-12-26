@@ -1025,3 +1025,7 @@ The 738 uses the existing landing controls after an aborted departure. With the 
 ## Scroll the Port Alder map while holding a pedal
 
 The open CityMap attaches a touch listener to its scrollable panel. A new contact can move that panel when another finger is outside it, for example on a pedal. The gesture uses the same 14 CSS px tolerance as a button tap and checks the primary drag direction. Crossing that threshold vertically moves the list, cancels the button press and suppresses native scrolling for that drag. Ordinary single touches stay native. A second contact inside the panel, an interruption, an orientation change or teardown stops the gesture.
+
+## Scroll Driving controls, Vehicle tuning and Flight controls with other fingers down
+
+The same touch handler used by the city chart watches the driving settings dialog, including its tuning page, and the open flight settings dialog. It accepts a vertical swipe from one new finger when all prior contacts started outside the panel. No other touches inside that panel participate. The initial contact count must stay the same during movement. Single touches use native scrolling and form behavior. Closing a dialog releases its listeners. The existing settings hold still interrupts the brake, yoke or rudder input when focus moves into the panel.

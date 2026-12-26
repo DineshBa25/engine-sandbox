@@ -1,3 +1,4 @@
+import { watchHeldScroll } from "./heldScroll";
 import { TuningLink, TuningPanel } from "./TuningPanel";
 import { CityGraphics } from "./CityGraphics";
 import { setCityQuality } from "../city/quality";
@@ -28,7 +29,12 @@ function Settings({options, change, close, pad, manual}:{
     panel.querySelector<HTMLButtonElement>(tuning ? "header button" : ".tuning-link")?.focus({preventScroll:true});
   },[tuning]);
   useLayoutEffect(()=>pad.hold("settings"),[pad]);
-  useEffect(() => { dialog.current?.showModal(); }, []);
+  useEffect(()=>{
+    const panel=dialog.current;
+    if (!panel) return;
+    panel.showModal();
+    return watchHeldScroll(panel);
+  },[]);
   return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
     onKeyDown={e=>e.stopPropagation()}>
     {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>

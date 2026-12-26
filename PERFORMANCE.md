@@ -1574,3 +1574,9 @@ The production build measured 2,942,902 B of JS (+435), 192,580 B of CSS (unchan
 The previous build scrolled 0 px in all three maps when a pedal gesture was already in progress. In touch Chromium at 400 × 320 the same swipe now moves the list 128 CSS px on the road, 89 in the Skyhawk and 120 in the 738. One-finger distances were unchanged at 110, 76 and 107 px respectively. Simulating a rotation between first contact and movement prevented all three drags. No swipe registered a destination click. Road map captures include eight viewport sizes.
 
 The production build measured 2,943,982 B of JS (+1,080), 192,580 B of CSS (unchanged) and 1,138,261 B across individually gzipped JS and CSS files at level 6 (+375).
+
+## Scroll Driving controls, Vehicle tuning and Flight controls with other fingers down · 2026-12-26
+
+In Chromium at 400 × 320 the original lists moved 0 px in all four cases. With one finger still on the brake the Driving controls and Vehicle tuning lists now move 91 CSS px. With two fingers on the flight controls the same swipe moves the settings list 91 px in both aircraft. Across 32 swipes on eight screen sizes, movement ranged from 91 to 294 px. No checkbox or range value changed and Done was still reachable. A separate 400 × 320 touch check moved Distance from edges from 0 to 48 px and back to 16 in all three simulators. Steering response moved from 8 to 11 to 5 in Vehicle tuning.
+
+The production build measured 2,944,126 B of JS (+144), 192,580 B of CSS (unchanged) and 1,138,282 B across individually gzipped JS and CSS files at level 6 (+21).

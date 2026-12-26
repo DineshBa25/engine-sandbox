@@ -2,13 +2,14 @@ import { watchControlInterruptions } from "./pageFocus";
 import { tapSlop } from "./TouchButton";
 
 /** A pedal can disable native scrolling for the entire touch sequence.
- * Handle only a second finger that starts in the panel. Keep single-finger
- * scrolling and gestures that start entirely inside the panel native. */
+ * Handle one finger inside the panel while other fingers hold controls. Keep
+ * single-finger scrolling and gestures inside the panel native. */
 export function watchHeldScroll(panel:HTMLElement) {
   let stop:(()=>void)|undefined;
   function start(e:TouchEvent) {
     stop?.();
-    if (e.touches.length!==2 || e.changedTouches.length!==1) return;
+    const contacts=e.touches.length;
+    if (contacts<2 || e.changedTouches.length!==1) return;
     const first=e.changedTouches[0];
     for(const touch of e.touches) {
       if (touch.identifier!==first.identifier && touch.target instanceof Node && panel.contains(touch.target)) return;
@@ -23,7 +24,7 @@ export function watchHeldScroll(panel:HTMLElement) {
     }
     stop=cancel;
     panel.addEventListener("touchmove",event=>{
-      if (event.touches.length!==2) return cancel();
+      if (event.touches.length!==contacts) return cancel();
       for(const point of event.changedTouches) {
         if (point.identifier!==first.identifier) continue;
         const dy=y-point.clientY;

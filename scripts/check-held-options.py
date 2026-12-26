@@ -62,6 +62,58 @@ def check(browser, args, mode):
     if not road:
         button("Fly manually" if mode == "jet" else "Runway").tap()
         page.evaluate("settle()")
+    if args.scroll:
+        if args.capture:
+            page.evaluate("stepFrame()")
+        def swipe(label):
+            box = dialog.bounding_box()
+            start = dialog.evaluate("e=>e.scrollTop")
+            # Start in the panel padding to leave any native slider under
+            # the other fingers alone, including in the tuning panel.
+            x=box["x"]+10
+            y=box["y"]+box["height"]*.69
+            p={"x":x,"y":y,"id":7}
+            before=dialog.evaluate("e=>Array.from(e.querySelectorAll('input'),i=>[i.value,i.checked])")
+            touch("Start",*owners,p)
+            for j in range(1,8):
+                p=dict(p,y=y-box["height"]*.045*j)
+                touch("Move",*owners,p)
+            touch("End",p)
+            moved=dialog.evaluate("e=>e.scrollTop")-start
+            print(mode,w,h,label,len(owners)+1,"fingers, moved",moved,flush=True)
+            assert dialog.is_visible()
+            assert dialog.evaluate("e=>Array.from(e.querySelectorAll('input'),i=>[i.value,i.checked])")==before
+            if args.baseline:
+                assert moved==0
+            else:
+                assert moved>40,(mode,w,h,label,moved)
+
+        for w,h in ([(400,320)] if args.baseline else flight["SIZES"]):
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            if args.capture:
+                page.evaluate("advanceGraphics([2,80,true])")
+            owners = [point(page.locator(".road-pedal.brake"), 1)] if road else [
+                point(page.locator(".flight-stick"), 1, .75), point(page.locator(".rudder-pedal"), 2, .25)]
+            touch("Start", *owners)
+            if not road:
+                press(button("Flight menu"))
+            press(button("Driving controls" if road else "Flight control settings"))
+            assert dialog.is_visible()
+            dialog.evaluate("e=>e.scrollTop=0")
+            swipe("settings")
+            if args.capture:
+                page.screenshot(path=args.capture/f"{mode}-swipe-{w}x{h}.png")
+            if road:
+                press(button("Vehicle tuning"))
+                assert dialog.get_attribute("aria-label")=="Vehicle tuning"
+                swipe("tuning")
+            press(button("Done"))
+            touch("End")
+            assert not dialog.is_visible()
+        page.close()
+        assert not errors,errors[:4]
+        return
     page.evaluate("stepFrame()")
     page.evaluate("permission='granted'")
     for i, (w, h) in enumerate(flight["SIZES"]):
@@ -139,6 +191,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--mode", choices=motion["SCENES"])
+    cli.add_argument("--scroll", action="store_true")
+    cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
     if args.capture:

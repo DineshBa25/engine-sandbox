@@ -1,3 +1,4 @@
+import { watchHeldScroll } from "./heldScroll";
 import { ControllerNotice, ControllerPanel, useControllerStatus } from "./ControllerPanel";
 import { CityGraphics } from "./CityGraphics";
 import { setCityQuality } from "../city/quality";
@@ -58,6 +59,9 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
   const dialog = useRef<HTMLDialogElement>(null);
   const {options, change, setEditing, tilt, controller} = controls;
   const insetKey = jet ? "jetInset" : "skyhawkInset";
+  useEffect(()=>{
+    if (controls.editing && dialog.current?.open) return watchHeldScroll(dialog.current);
+  },[controls.editing]);
   return <>
     <Tool label="Flight control settings" icon="adjust" action={()=>{
       setEditing(true);

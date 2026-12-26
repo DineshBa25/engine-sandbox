@@ -1246,6 +1246,12 @@ With a finger still on a pedal, a second finger can now scroll the map in all th
 
 The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Scroll Driving controls, Vehicle tuning and Flight controls with other fingers down
+
+The car settings, tuning page and flight settings accept vertical swipes after a multi-touch opening gesture. All 32 combinations of settings page and screen size scrolled without editing controls. A separate check repeated map scrolling, route selection and landing practice. Browser touch emulation does not test the system gestures on phones.
+
+The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check swipes in Driving controls, Vehicle tuning and Flight control settings with one or two other fingers on the controls.
+Restore the native Go to picker during a multi-touch settings session. Check opening, landing on the requested control and keyboard access.
