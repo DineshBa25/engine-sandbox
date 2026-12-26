@@ -42,10 +42,10 @@ def capture(browser, args):
     page.evaluate("document.fonts.ready")
     page.evaluate("stepFrame()")
     page.wait_for_load_state("networkidle")
-    if args.glasshouse or args.hotel:
+    if args.glasshouse or args.hotel or args.parkade:
         page.get_by_role("button", name="Open city map", exact=True).tap()
         page.get_by_role("button", name="Fast travel", exact=True).tap()
-        destination="Cassia Grand" if args.hotel else "Glasshouse"
+        destination="Exchange Parkade" if args.parkade else "Cassia Grand" if args.hotel else "Glasshouse"
         page.locator("button.map-stop", has_text=destination).first.tap()
         page.evaluate("settle()")
         assert not page.locator(".city-map.expanded,.route-cue").count()
@@ -65,6 +65,7 @@ def main():
     cli.add_argument("--capture", type=Path, default=Path(".cache/shading-views"))
     destination=cli.add_mutually_exclusive_group()
     destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
+    destination.add_argument("--parkade", action="store_true", help="Fast travel to the Exchange Parkade")
     destination.add_argument("--hotel", action="store_true", help="Fast travel to the Cassia Grand valet entrance")
     args = cli.parse_args()
     with sync_playwright() as pw:

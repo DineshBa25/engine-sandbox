@@ -992,6 +992,12 @@ Port Alder paints a single copy of each identical gallery landscape, lettering p
 
 The production build and 533 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Prepare outdoor parking signs as the player approaches
+
+The 16 hidden outdoor levels now wait until the player approaches before painting signs. Tests covered the distant facade, overhead flight, partly prepared signs, a jump to the parking structure and bay changes before and after the first draw. Chromium also captured the approach to Exchange Parkade in eight sizes.
+
+The production build and 535 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure how much sign artwork is prepared for hidden levels in the three open parking structures. Check first display and bay updates in WebGL.
+Keep the runway clear while pilots choose a view. Check cockpit and cabin choices with both aircraft and with the flight controls held.

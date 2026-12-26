@@ -1,6 +1,6 @@
 import * as T from "three";
 import {model} from "../harbor/model";
-import {canvasMap} from "../../aircraft/geometry";
+import {canvasMap,pendingCanvasMap} from "../../aircraft/geometry";
 import {floorY,floorName,type Garage} from "./sites";
 import {paintMural} from "./murals";
 
@@ -53,22 +53,32 @@ export function signs(accent:string,above=false) {
       uv.needsUpdate=true;
     };
   }
-  function finish() {
-    const rows=Math.ceil(labels.length/3);
-    const map=canvasMap(3*384,rows*96,c=>{
-      c.fillStyle="#142126";c.fillRect(0,0,1152,rows*96);
-      c.textAlign="center";
-      labels.forEach(({title,line,tone,mural,paint},i)=>{
+  let advance:((limit:number)=>void)|undefined;
+  function prepareSigns() {
+    if(!advance)return false;
+    advance(8);
+    return true;
+  }
+  function finish(defer=false) {
+    const rows=Math.ceil(labels.length/3),width=3*384,height=rows*96;
+    let drawn=0;
+    function draw(c:CanvasRenderingContext2D,end=labels.length) {
+      if(!drawn) {
+        c.fillStyle="#142126";c.fillRect(0,0,width,height);
+        c.textAlign="center";
+      }
+      for(;drawn<end;drawn++){
+        const i=drawn,{title,line,tone,mural,paint}=labels[i];
         const x=i%3*384,y=Math.floor(i/3)*96;
         if(paint) {
           c.save();c.translate(x,y);
           c.beginPath();c.rect(0,0,384,96);c.clip();
           paint(c);c.restore();
-          return;
+          continue;
         }
         if(mural) {
           c.save();c.translate(x,y);paintMural(c,mural,above);c.restore();
-          return;
+          continue;
         }
         c.fillStyle=tone;c.fillRect(x+3,y+3,9,90);c.fillRect(x+371,y+10,4,76);
         const mark=title==="P";
@@ -77,16 +87,35 @@ export function signs(accent:string,above=false) {
           c.save();c.translate(x+192,y+80);c.scale(4,1);c.fillText("P",0,0);c.restore();
         } else c.fillText(title,x+192,y+(line ? 49:61),335);
         c.fillStyle="#ffdfa2";c.font="bold 19px sans-serif";c.fillText(line,x+192,y+77,326);
-      });
-    });
+      }
+    }
     const geo=new T.BufferGeometry();
     geo.setIndex(indices);
     geo.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
     uv=new T.Float32BufferAttribute(coords.map((n,i)=>i%2 ? 1-n/rows:n/3),2);
     geo.setAttribute("uv",uv);
-    return new T.Mesh(geo,new T.MeshBasicMaterial({map}));
+    // Hidden levels still update their UVs when the player parks. Keep a
+    // texture on the material and paint it as the player approaches.
+    const map=defer ? pendingCanvasMap() : canvasMap(width,height,draw);
+    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map}));
+    mesh.name="Deck signs";
+    if(defer) {
+      advance=limit=>{
+        const canvas=map.image;
+        if(!drawn){canvas.width=width;canvas.height=height;}
+        draw(canvas.getContext("2d")!,Math.min(drawn+limit,labels.length));
+        if(drawn===labels.length){
+          map.needsUpdate=true;
+          mesh.onBeforeRender=T.Mesh.prototype.onBeforeRender;
+          advance=undefined;
+        }
+      };
+      // Fast travel can skip the approach. Finish before the first upload.
+      mesh.onBeforeRender=()=>advance?.(labels.length);
+    }
+    return mesh;
   }
-  return {sign,board,finish};
+  return {sign,board,finish,prepareSigns};
 }
 
 export function kit(g:Garage,level:number) {
@@ -110,7 +139,8 @@ export function kit(g:Garage,level:number) {
     };
   }
   function finish(surface?:string,uniforms?:Record<string,T.IUniform<number>>) {
-    root.add(labels.finish());
+    // The rooftop stays visible from the air even with the facade in use.
+    root.add(labels.finish(g.above && level>0 && level<g.levels));
     const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:.67,side:T.DoubleSide});
     // The enclosed floors never see the sun. Bake the repetitive downlight
     // pools into the finish rather than adding a light for every fitting.
@@ -141,6 +171,6 @@ export function kit(g:Garage,level:number) {
     root.add(shell,new T.Mesh(lights,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
     return root;
   }
-  return {root,g,b,lit,level,sign:labels.sign,board:labels.board,lamp,finish};
+  return {root,g,b,lit,level,sign:labels.sign,board:labels.board,lamp,finish,prepareSigns:labels.prepareSigns};
 }
 export type Kit=ReturnType<typeof kit>;

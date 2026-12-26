@@ -28,6 +28,7 @@ import {point as studioPoint,landing as officeLanding,upFace,studios,subjects} f
 import {leafName} from "../src/city/parking/slidingDoors";
 import {archiveBays,exhibits,plinth} from "../src/city/parking/exhibits";
 import {rack,control,platformName} from "../src/city/parking/service";
+import {deck} from "../src/city/parking/deck";
 import {buildLobbyDecor,lobbyStyles} from "../src/city/parking/salon";
 import {hotels,arrivals,hotelLift,hotelFloor,hotelGuide} from "../src/city/parking/hotels";
 import {regatta} from "../src/city/hotels/race";
@@ -90,6 +91,31 @@ city.finish();
 function blocked(x:number,z:number,y:number,r:number) {
   return parkingLot.blocked(x,z,y,r)??city.solids.blocked(x,z,y,r);
 }
+
+test("only visible rooftops and entrances paint immediately and the approach prepares one deck at a time",()=>{
+  const g=terraces[0];
+  const signs=(site:typeof g,n:number)=>{
+    const root=world.getObjectByName(site.name+" / "+(n ? floorName(site,n):"entrance"))!;
+    return (root.getObjectByName("Deck signs") as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>).material.map!;
+  };
+  for(const site of terraces)for(let n=0;n<=site.levels;n++){
+    assert.equal(signs(site,n).image.width,n===0 || n===site.levels ? 1152:1);
+  }
+  const p={...home.truck,x:g.x-240,z:g.z,height:0};
+  const first=signs(g,1),second=signs(g,2);
+  const version=first.version;
+  assert.equal(version,0,"hold the texture out of the initial city upload");
+  parkingLot.update({...p,height:400},p,0,false);
+  assert.equal(first.image.width,1);
+  parkingLot.update(p,p,0,false);
+  assert.equal(first.image.width,1152);
+  assert.equal(first.version,version);
+  assert.equal(second.image.width,1);
+  for(let i=1;i<=50;i++)parkingLot.update(p,p,i*.05,false);
+  for(let n=1;n<g.levels;n++)assert.ok(signs(g,n).version>version);
+  assert.equal(signs(terraces[1],1).image.width,1);
+  parkingLot.update(home.truck,home.truck,3,false);
+});
 
 test("hotel lobby templates can be abandoned and rebuilt before reuse",()=>{
   const h=hotels.find(hotel=>hotel.name==="Cassia Grand")!;
@@ -288,6 +314,31 @@ test("stadium parking relays the match on the facade and the roof, with a clear 
   fc.update(p,6.24);
   assert.ok(fc.scoreboard.map!.version>version);
   assert.equal(parkingLot.terraceCars.filter(c=>Math.abs(c.x-founders.x)<40).length,182);
+});
+
+test("hidden deck signs keep their occupancy through first paint and never repaint on a bay change",()=>{
+  const get=(root:T.Object3D)=>root.getObjectByName("Deck signs") as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
+  const g=terraces[1],n=2;
+  const floor=deck(g,n),mesh=get(floor.root),map=mesh.material.map!;
+  const uv=mesh.geometry.getAttribute("uv");
+  const empty=uv.array.slice();
+  const bay=stalls(g,n).find(b=>!b.model)!;
+  floor.occupy({g,n,bay});
+  const busy=uv.array.slice();
+  assert.notDeepEqual(busy,empty);
+  assert.equal(map.image.width,1);
+  const version=map.version;
+  assert.equal(version,0);
+  Reflect.apply(mesh.onBeforeRender,mesh,[]);
+  assert.equal(map.image.width,1152);
+  assert.ok(map.image.height>=96 && map.version>version);
+  assert.deepEqual(uv.array,busy);
+  const painted=map.version;
+  floor.occupy();
+  Reflect.apply(mesh.onBeforeRender,mesh,[]);
+  assert.deepEqual(uv.array,empty);
+  assert.equal(mesh.material.map,map);
+  assert.equal(map.version,painted);
 });
 
 test("distant garages switch rendered decks and cars together but keep the roof, gates and collisions",()=>{

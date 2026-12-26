@@ -125,6 +125,7 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
       }
     }
     const occupied=vehicleBay(car);
+    let prepared=false;
     for(const {g,facade,mouth,gate,floors,rows} of entries){
       const d=Math.hypot(p.x-g.x,p.z-g.z);
       const driver=gate.update(car,time,walking,p);
@@ -143,7 +144,12 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
       for(const [n,floor] of floors){
         if(facade){
           floor.root.visible=n===g.levels || !facade.root.visible;
-          if(!floor.root.visible)continue;
+          if(!floor.root.visible){
+            // Paint at most eight tiles across the entire city per update
+            // while a nearby facade is still covering the lower decks.
+            if(!prepared && d<360 && p.height<g.levels*rise+110)prepared=floor.prepareSigns();
+            continue;
+          }
         }
         floor.lift.update(atLift(floor),u,v,dt);
         floor.occupy(parked);

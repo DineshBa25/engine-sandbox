@@ -208,5 +208,5 @@ export function deck(g:Garage,level:number) {
   const wash=hasWash(g,level) ? autoWash(k):undefined;
   const terminal=g.private ? undefined:payStation(k);
   const lift=liftCab(k);
-  return {root:k.finish(g.private ? stone:undefined),occupy,terminal,gallery,wash,lift};
+  return {root:k.finish(g.private ? stone:undefined),occupy,terminal,gallery,wash,lift,prepareSigns:k.prepareSigns};
 }

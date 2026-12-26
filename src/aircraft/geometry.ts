@@ -38,17 +38,22 @@ function drawingSurface(width:number,height:number) {
   return canvas;
 }
 
-function canvasTexture(canvas:HTMLCanvasElement) {
-  const map = new T.CanvasTexture(canvas);
+function configureCanvas<TMap extends T.Texture>(map:TMap) {
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   return map;
 }
 
+// A regular Texture starts at version zero, so the opening view skips
+// its upload until the painter marks the completed canvas ready.
+export function pendingCanvasMap() {
+  return configureCanvas(new T.Texture(drawingSurface(1,1)));
+}
+
 export function canvasMap(width:number,height:number,draw:(ctx:CanvasRenderingContext2D)=>void) {
   const canvas=drawingSurface(width,height);
   draw(canvas.getContext("2d")!);
-  return canvasTexture(canvas);
+  return configureCanvas(new T.CanvasTexture(canvas));
 }
 
 /** Keep the canvas local until every layer is painted. An interrupted
@@ -56,7 +61,7 @@ export function canvasMap(width:number,height:number,draw:(ctx:CanvasRenderingCo
 export function* buildCanvasMap(width:number,height:number,draw:(ctx:CanvasRenderingContext2D)=>Generator<void>) {
   const canvas=drawingSurface(width,height);
   yield* draw(canvas.getContext("2d")!);
-  return canvasTexture(canvas);
+  return configureCanvas(new T.CanvasTexture(canvas));
 }
 
 // Stitch successive cross sections. Duplicate the seam to keep the texture

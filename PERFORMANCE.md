@@ -1220,3 +1220,11 @@ A Chromium comparison of 254 lobbies and four suites checked 738 lettering plate
 At the Cassia Grand driveway, all eight street captures matched the earlier hotel checkpoint below the top 55 pixels. Four screens matched across the entire frame. On the other four the only differences were confined to the updated RPM strip.
 
 The production build measured 2,933,065 B of JS (+189), 186,263 B of CSS (unchanged) and 1,132,827 B across individually gzipped JS and CSS files at level 6 (+83).
+
+## Prepare outdoor parking signs as the player approaches · 2026-12-25
+
+Across the 19 outdoor levels, the sign canvases required 181,370,880 raw RGBA bytes at construction before the change and 25,657,408 after it. This defers 155,713,472 B. After visiting every level the total returns to the original size. Entrances and underground garages are outside this measurement.
+
+Chromium compared the original and updated atlas pixels, UVs, occupied and vacant WebGL frames and the second draw. All 19 levels matched. The normal approach finished in 136 steps. Median time per preparation step was 0.2 ms and the longest was 89.5 ms on a shared host. The longest first-draw callback then took 0.1 ms. A jump after one step per lower level had a 40.4 ms maximum first-draw callback. Direct jumps with no preparation reached 452.4 ms. These measurements cover JavaScript callbacks, excluding GPU upload, frame completion and other city work. They do not establish a phone frame rate.
+
+The production build measured 2,933,662 B of JS (+597), 186,263 B of CSS (unchanged) and 1,133,197 B across individually gzipped JS and CSS files at level 6 (+370).

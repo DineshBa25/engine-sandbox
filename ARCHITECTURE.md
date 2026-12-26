@@ -853,3 +853,7 @@ The 738 pilot can enable Flare assist in Flight control settings. The stored fla
 ## Share identical artwork across the city’s hotels and offices
 
 Each city’s lobby builder owns a set of read-only prints. Landscape images use the style index, lettering uses both wood color and title, and the valet sign has a single design. Suites borrow the matching landscape when first entered. The materials and meshes still belong to their original templates. A fresh city creates fresh textures.
+
+## Prepare outdoor parking signs as the player approaches
+
+The city builds all outdoor sign meshes and their UVs up front. The three roofs and entrances retain their artwork. The other 16 levels have a one-pixel canvas on a texture at version zero, which keeps the initial city upload from consuming incomplete images. Within 360 m of a garage and below 110 m above its roof, a hidden level can prepare up to eight tiles per update. The budget is shared across the city. On a sudden approach the first draw finishes any missing tiles before upload. Bay occupancy changes only UVs and indicator colors. The canvas stays in place after that first visit.

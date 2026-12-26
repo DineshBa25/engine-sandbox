@@ -34,6 +34,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Allow Back while painting the airfield. Compare every grass and runway pixel and the mountain geometry with the previous city.
 - [x] Yield between groups of hotel fittings. Reuse repeated parts and compare the meshes, transforms and colors of all four lobbies.
 - [x] Reuse identical lobby and suite artwork within each city. Compare the canvas pixels, UVs, transforms and texture settings for every placement.
+- [x] Defer painting the 16 levels hidden by the parking facades. Compare the first frame on arrival, partway through the approach and after preparation, including occupied bays.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Read vertical speed and altitude on the same small-screen instrument strip. Check both manual approaches, long values, edges and the center of the runway.
 - [x] Adjust Skyhawk mixture from Flight view with the yoke and rudder held. Show fuel flow and RPM and verify the throttle and mixture tracks stay visible.
