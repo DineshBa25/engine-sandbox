@@ -1497,3 +1497,26 @@ At 400 × 320, the three top icons measured 36 × 36 px and the flight instrumen
 Across both aircraft at eight sizes, the measured area clear of visible controls stayed the same to 0.1 percentage point with flaps and trim open or closed. At 400 × 320 with larger controls at the default inset and the adjustment panel open, 58.9% of the scene stayed clear. Masking the full buttons including transparent margins gives 57.4%. The horizon remained clear. These estimates use the same four-pixel grid in touch Chromium.
 
 The production build measured 2,941,651 B of JS (unchanged), 190,923 B of CSS (+751) and 1,137,153 B across individually gzipped JS and CSS files at level 6 (+146).
+
+## Keep shared vertices in Port Alder traffic · 2026-12-26
+
+In two full-city Node profiles, all 16 steps of the Vehicles phase exceeded the 12 ms loading budget. After separating model creation from registration the phase has 31 steps including completion. The fleet fixture counts 15 generated models and the two decoded traffic GLBs, including nearby and distant batches. Timing excludes decoding, canvas work and WebGL. The flight and driving scenes share this fleet.
+
+| Geometry measurement | Before | After |
+| --- | ---: | ---: |
+| Traffic vertices before lighting preparation | 790,591 | 303,958 |
+| Traffic buffer bytes before lighting preparation | 26,463,464 | 11,815,094 |
+| Triangle corners across the 174 traffic batches | 790,605 | 790,605 |
+| Resident city vertices | 7,577,050 | 7,158,943 |
+| Resident city buffer bytes | 202,289,782 | 194,097,818 |
+| Resident city triangles | 3,825,015 | 3,825,015 |
+
+The traffic buffers shrank by 55.4% and the complete resident city fixture by 4.05%. The latter counts shared buffers once after packing and excludes the two asynchronously loaded models. These measurements overlap. Both comparisons matched the corresponding previous expanded geometry. Rendered street frames matched pixel for pixel across all eight sizes.
+
+Six alternating pairs in fresh Node processes with browser tests running gave median CPU times of 1,049.31 and 1,281.43 ms for model construction, 208.00 and 180.16 ms for the longest step and 45.11 and 22.53 ms to register the two GLBs. In six more pairs after the browser runs, the same measurements were 1,006.42 and 2,527.92 ms, 141.84 and 1,279.53 ms, and 51.75 and 23.25 ms. The slowest step ranged from 71 to 2,559 ms on the updated build.
+
+To isolate these spikes, another 12 paired runs alternated the two builds within one Node process per pair, model by model, reversing the order for every other pair. The sum of both new steps had a lower median for each model. Median total construction CPU time went from 1,051.93 to 969.29 ms and the median longest uninterrupted CPU step went from 215.70 to 202.39 ms. The worst updated model took 888 ms, including 872 ms creating the unchanged source object and 16 ms registering its parts. Both the previous and updated builds had isolated long steps across different models. The memory saving is reproducible. These variable timings leave the effect on phone entry time open.
+
+On a 390 × 844 emulated display, Back during vehicle loading restored the storage listener count with no new model requests. The retry took 779 callback batches on the shared host, with 63,493 ms spent in callbacks, a longest batch of 2,614 ms and a 604 ms first callback on return. This timing excludes rasterization and the gaps between callbacks.
+
+The production build measured 2,942,325 B of JS (+674), 190,923 B of CSS (unchanged) and 1,137,357 B across individually gzipped JS and CSS files at level 6 (+204).

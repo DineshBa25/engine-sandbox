@@ -217,6 +217,7 @@ if __name__ == "__main__":
                          help="Leave during Ridge Highway construction, then retry")
     options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
     options.add_argument("--lakeside", dest="area", action="store_const", const="lakeside", help="Leave during shoreline construction, then retry")
+    options.add_argument("--vehicles", dest="area", action="store_const", const="vehicles", help="Leave while preparing the traffic models, then retry")
     options.add_argument("--shaders", action="store_true", help="Leave with shader work pending and retry")
     options.add_argument("--programs", action="store_true", help="Leave after the first shader log check and retry")
     options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")

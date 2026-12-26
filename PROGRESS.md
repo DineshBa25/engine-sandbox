@@ -1204,6 +1204,12 @@ In both aircraft, Larger flight controls now extends the menu, camera, pause and
 
 The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep shared vertices in Port Alder traffic
+
+Port Alder reuses vertices within traffic models. The resident city fixture retained 8,191,964 fewer bytes across 1,328 geometries. Two GLB checks initially counted stored positions as triangle corners. Their original detail limits now use the index count when present. The tests also compare the near models against the exact source triangle counts. Eight seeded street views matched the earlier render and Back interrupted vehicle loading before the model downloads.
+
+The production build and 583 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure the work to build the city’s traffic models. Preserve the paint, windows, lamps, wheels and drivers while reducing duplicated geometry. Check cold entry, cancellation and street views.
+Check the top row of Road view on short and narrow phones. Measure tap targets around the speed display, vehicle tools, map, parking brake, camera and ignition with Larger controls selected.

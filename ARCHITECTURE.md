@@ -995,3 +995,9 @@ TouchCheckboxLabel renders an ordinary label around the native checkbox and its 
 ## Expand flight menu and camera tap areas into clear space
 
 Larger flight controls gives the top buttons 44 × 44 CSS px of touch area. The background and border use an inset pseudo-element, preserving the original visible tile sizes. Spacing keeps adjacent centers at least 46 px apart. A transparent extension to the instrument button increases its touch height without moving the flaps and trim controls. The default layout keeps its original spacing.
+
+## Keep shared vertices in Port Alder traffic
+
+Traffic model preparation copies each part’s position and normal attributes before applying its world and wheel transforms. It reads the original indices without editing the source model. Parts missing normals are expanded before normal calculation to keep faces separate. Each material batch gets a single index buffer when needed. The merger adds vertex offsets, writes consecutive indices for unindexed pieces and switches to 32-bit indices above 65,535 vertices. A batch made entirely of unindexed parts stays unindexed. Lamp identifiers, glass opacity, per-instance vehicle colors, moving wheel pivots and distant silhouettes retain their existing paths.
+
+The city loader can now yield between creating a vehicle and registering it. Its existing cancellation path discards the partially built scene. The fleet benchmark measures construction independently from registering the decoded Integra and Sierra traffic models, then compares every expanded attribute, including lamp identifiers and window color.

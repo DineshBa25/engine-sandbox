@@ -1,6 +1,6 @@
 import { buildNow } from "../entry";
 import * as T from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { copyPart, mergeParts } from "./geometry";
 import { fleetModels, modelFor, type Model } from "./catalog";
 import { isTaxi, parkedId, trafficBodies, roadModel, type RoadModel, type TrafficModel } from "./specs";
 import { streetModels } from "./streetModels";
@@ -72,10 +72,9 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     let pivot=child.parent;
     while (pivot && !wheels.has(pivot)) pivot=pivot.parent;
     const source=child.geometry as T.BufferGeometry;
-    const geo=source.index ? source.toNonIndexed() : source.clone();
+    const geo=copyPart(source);
     geo.applyMatrix4(child.matrixWorld);
     if (pivot) geo.translate(-pivot.position.x,-pivot.position.y,-pivot.position.z);
-    for (const attr of Object.keys(geo.attributes)) if (attr!=="position" && attr!=="normal") geo.deleteAttribute(attr);
     if (!geo.attributes.normal) geo.computeVertexNormals();
     const lens=["brake","signal","sequential","led"].indexOf(child.material.name.toLowerCase());
     const set = pivot ? wheels.get(pivot)! : child.material.name==="paint" ? paint :
@@ -99,12 +98,12 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
   shade?.receive(enamel,.45);
   shade?.receive(metal,.3);
   const capacity=128;
-  const shell=batch(world,mergeGeometries(paint),enamel,capacity);
-  const cabin=batch(world,mergeGeometries(fixed),metal,capacity);
-  const tail=batch(world,mergeGeometries(lamps),lightMaterial(lighting),capacity);
+  const shell=batch(world,mergeParts(paint),enamel,capacity);
+  const cabin=batch(world,mergeParts(fixed),metal,capacity);
+  const tail=batch(world,mergeParts(lamps),lightMaterial(lighting),capacity);
   const tires=Array.from(wheels,([pivot,parts])=>({
     at:pivot.position,
-    mesh:batch(world,mergeGeometries(parts),metal,capacity)
+    mesh:batch(world,mergeParts(parts),metal,capacity)
   }));
   const reduced=silhouette(kind,car);
   const distantBody=batch(world,reduced.shell,new T.MeshLambertMaterial({side:T.DoubleSide}),2000);
@@ -125,7 +124,7 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     const tint=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.87,
       roughness:.18,metalness:.1,side:T.DoubleSide,depthWrite:false});
     tint.forceSinglePass=true;
-    windows=batch(world,mergeGeometries(glass),tint,capacity);
+    windows=batch(world,mergeParts(glass),tint,capacity);
     near.push(windows);
   }
   const all=[...near,distantBody,distantTrim];
@@ -185,10 +184,13 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     anchor.set(kind,transform.setPosition(...driverAnchor[kind]));
   }
   for(const kind of Object.keys(fleetModels) as Model[]) {
-    register(kind,fleetModels[kind].make());
+    const root=fleetModels[kind].make();
+    yield;
+    register(kind,root);
     yield;
   }
   for(const [kind,root] of streetModels()) {
+    yield;
     register(kind,root);
     yield;
   }

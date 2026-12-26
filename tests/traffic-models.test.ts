@@ -82,6 +82,11 @@ for(const kind of ["sierra","integra"] as const) test(kind+" traffic GLB keeps t
   const viewer={...home.truck,x:0,z:0};
   draw([car],viewer,0);
   const start=world.children.length;
+  const triangles=(g:T.BufferGeometry)=>(g.index?.count ?? g.attributes.position.count)/3;
+  let original=0;
+  root.traverse(part=>{
+    if(part instanceof T.Mesh) original+=triangles(part.geometry);
+  });
   draw.register(kind,root);
   const batch=world.children.slice(start) as T.InstancedMesh[];
   assert.ok(batch.every(m=>!m.visible && m.count===0));
@@ -89,7 +94,10 @@ for(const kind of ["sierra","integra"] as const) test(kind+" traffic GLB keeps t
   assert.ok(batch.every(m=>m.visible===(m.count>0)));
   assert.equal(batch.length,10);
   assert.equal(batch.filter(m=>m.count===1).length,8);
-  const tris=batch.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0);
+  const near=batch.filter(m=>m.count);
+  assert.equal(near.reduce((n,m)=>n+triangles(m.geometry),0),original);
+  assert.ok(near.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<original*3);
+  const tris=batch.reduce((n,m)=>n+triangles(m.geometry),0);
   assert.ok(tris<20000 && tris>10000);
   const lamps=batch.find(m=>m.geometry.attributes.lens)!;
   assert.deepEqual(new Set(lamps.geometry.attributes.lens.array),new Set([0,1,3]));
