@@ -93,6 +93,54 @@ def check(browser, args):
         assert released["clutch"] == 0 and released["clicks"] == state["clicks"], released
         return state
 
+    if args.gear_keys:
+        page.evaluate("""()=>{
+          window.gearKeys=[];
+          addEventListener('keydown',e=>gearKeys.push([e.code,e.key]));
+        }""")
+        page.keyboard.down("Shift")
+        page.keyboard.down("s")
+        advance(10)
+        selected=[]
+        for code in ("Digit1", "Digit2", "Digit3"):
+            page.keyboard.press(code)
+            selected.append(advance(6)["gear"])
+        print("Automatic with Shift",page.evaluate("gearKeys"),selected,flush=True)
+        assert selected == (["D"]*3 if args.baseline else ["R","N","D"])
+        page.keyboard.up("s")
+        page.keyboard.up("Shift")
+        button("Switch to manual").tap()
+        page.evaluate("settle()")
+        assert advance(8)["manual"]
+        for w,h in ([(320,480),(400,320),*layout["VIEWS"]] if args.capture else [(400,320)]):
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            assert not page.evaluate(shifter["MEASURE"])["errors"]
+            page.keyboard.down("Shift")
+            page.keyboard.down("s")
+            touch("Start", point(button("Clutch"), 1))
+            advance(12)
+            page.evaluate("gearKeys.length=commands.length=0")
+            gears=[]
+            for code in ("Period", "Comma", "Digit3", "Digit1"):
+                page.keyboard.press(code)
+                state=advance(6, bool(args.capture and code=="Digit3"))
+                gears.append(state["index"])
+                assert state["clutch"]==1 and state["brake"]==32, state
+                if args.capture and code=="Digit3":
+                    page.screenshot(path=args.capture/f"manual-{w}x{h}.png")
+            print(w,h,"held clutch and fine brake",page.evaluate("gearKeys"),gears,flush=True)
+            assert gears == ([1]*4 if args.baseline else [2,1,3,1]), state
+            assert state["commands"] == ([] if args.baseline else ["up","down",3,1])
+            touch("End")
+            page.keyboard.up("s")
+            page.keyboard.up("Shift")
+            state=advance(12)
+            assert state["clutch"]==0 and state["brake"]==0, state
+        page.close()
+        assert not errors, errors[:5]
+        return
+
     if args.model == "sierra" and args.baseline:
         for width in [400, 470, 568]:
             page.set_viewport_size({"width": width, "height": 320})
@@ -209,8 +257,11 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--model", choices=["integra", "sierra"], default="integra")
+    parser.add_argument("--gear-keys", action="store_true", help="Change gear while holding Shift and Brake")
     parser.add_argument("--baseline", action="store_true")
     args = parser.parse_args()
+    if args.gear_keys and args.model != "integra":
+        parser.error("--gear-keys needs the manual transmission in the Integra")
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:

@@ -921,3 +921,7 @@ Flight view and Full panel use the same pedal readings. The Skyhawk combines its
 ## Shorten the longest Ridge Highway loading steps
 
 The Highlands loader builds the repeating road atlas before exposing the material, using the same seeded paint order. It reuses a local palette of linear colors. Detailed tiles yield after groups of 32 cross sections and before preparing the buffers and normals. Only finished meshes join the city. The 19 near and 19 distant tiles, their switching distances and the terrain used by the tires remain unchanged.
+
+## Change gear while keeping fine braking
+
+Driving bindings read the typed character where possible. When Shift changes the character to a symbol, the number row through 7, comma and period fall back to their physical key codes. The existing transmission actions keep their shift limits, keyboard repeat handling and direction checks. Browser modifiers and editable fields stay outside these bindings.

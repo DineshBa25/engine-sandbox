@@ -279,6 +279,51 @@ test("keyboard steering can cover a trigger or a stick without changing its posi
   controls.dispose();
 });
 
+test("fine brake and clutch stay held during shifted manual gear shortcuts",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},HTMLTextAreaElement:class {},
+    HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true,manual:()=>true});
+  const commands:unknown[]=[];
+  win.addEventListener("engine:shift",e=>commands.push((e as CustomEvent).detail));
+  const press=(code:string,key:string,extra={})=>win.dispatchEvent(
+    Object.assign(new Event("keydown"),{code,key,shiftKey:true,...extra}));
+  press("ShiftRight","Shift");
+  press("KeyS","S");
+  press("KeyQ","Q");
+  press("Period",">");
+  press("Period",">",{repeat:true});
+  press("Comma","<");
+  for(const [n,key] of [...")!@#$%^&"].entries())press("Digit"+n,key);
+  assert.deepEqual(commands,["press","up","down",0,1,2,3,4,5,6,7]);
+  assert.equal(controls.read().brake,32);
+  commands.length=0;
+  // Preserve literal layout mappings and leave browser shortcuts alone.
+  press("Period",",");
+  press("Digit4","5");
+  press("Digit1","!",{shiftKey:false});
+  press("Digit2","@",{ctrlKey:true});
+  press("Period",">",{altKey:true});
+  press("Comma","<",{metaKey:true});
+  press("Digit8","*");
+  assert.deepEqual(commands,["down",5]);
+  controls.dispose();
+});
+
+test("automatic gear numbers remain available with the left Shift held",()=>{
+  const {win,doc}=install();
+  const selectors:string[]=[];
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},HTMLTextAreaElement:class {},
+    HTMLSelectElement:class {}});
+  Object.assign(doc,{querySelector:(selector:string)=>({click:()=>selectors.push(selector)})});
+  const controls=createDriveControls({touch:roadPad(),isEnabled:()=>true});
+  for(const [code,key] of [["ShiftLeft","Shift"],["Digit1","!"],["Digit2","@"],["Digit3","#"],["Digit4","$"]])
+    win.dispatchEvent(Object.assign(new Event("keydown"),{code,key,shiftKey:true}));
+  assert.deepEqual(selectors,["R","N","D"].map(gear=>'[data-group="trans"] [data-value="'+gear+'"]'));
+  controls.dispose();
+});
+
 test("releasing one Shift key keeps fine gas, brake and steering until both lift",()=>{
   const {win}=install();
   Object.assign(globalThis,{HTMLElement:class {}, HTMLInputElement:class {}, HTMLTextAreaElement:class {},

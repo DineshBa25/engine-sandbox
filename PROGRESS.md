@@ -1096,6 +1096,12 @@ Ridge Highway now paints and builds in smaller steps. The loader can return cont
 
 The production build and 561 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Change gear while keeping fine braking
+
+Drivers can use the gear shortcuts during gentle braking without releasing Shift. Checks covered both transmissions, both Shift keys, the clutch, touch gear changes and a held steering wheel during signals and camera changes. Eight emulated sizes recorded the same manual shift sequence.
+
+The production build and 563 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Test changing gears while holding Shift for gentle braking. Include physical key codes, touch clutch pressure and transmission feedback.
+Measure what a pinch does to the projected size of a landmark in Driver view and each aircraft. Keep the existing camera limits and allow simultaneous steering.

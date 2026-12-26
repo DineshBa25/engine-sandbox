@@ -24,7 +24,16 @@ function isEditableTarget(target: EventTarget | null) {
 // Both Shift keys request fine control. Keep the left key as the fallback
 // for keyboards that report only the logical key name.
 function drivingKey(event:KeyboardEvent) {
-  return event.code==="ShiftRight" ? "rightShift" : event.key.toLowerCase();
+  const {key,code,shiftKey}=event;
+  if(code==="ShiftRight")return "rightShift";
+  // While driving gently, a number or punctuation key may produce a
+  // shifted symbol. Prefer the typed gear label on other keyboard layouts.
+  if(shiftKey && !/^[0-9.,]$/.test(key)) {
+    if(code==="Comma")return ",";
+    if(code==="Period")return ".";
+    if(/^Digit[0-7]$/.test(code))return code[5];
+  }
+  return key.toLowerCase();
 }
 
 /** Combine independent input sources before applying chassis and engine response. */

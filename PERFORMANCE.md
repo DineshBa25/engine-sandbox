@@ -1338,3 +1338,9 @@ In Chromium, the peak number of rectangle fills between yields fell from 76,072 
 On a 390 × 844 emulated phone, leaving during the Highlands stage issued no new vehicle downloads and restored the original storage listener count. Retrying Drive took 526 callback batches. On the shared test host the batches totaled 39,501 ms with a longest batch of 6,587 ms. The first callback after returning to the loaded city took 1,896 ms. These timings include host contention and exclude time between callbacks and GPU rasterization.
 
 The production build measured 2,939,104 B of JS (+148), 189,189 B of CSS (unchanged) and 1,135,664 B across individually gzipped JS and CSS files at level 6 (+75).
+
+## Change gear while keeping fine braking · 2026-12-26
+
+With Shift held in Chromium, the browser reported !, @ and # for the first three number keys. The previous automatic stayed in Drive. The updated version selected Reverse, Neutral and Drive in order. With a finger holding the clutch at 100% and fine braking at 32%, period, comma, 3 and 1 changed the manual gears from 1 to 2, 1, 3 and 1. Earlier all four presses left the transmission in first. Eight emulated sizes kept both controls engaged throughout.
+
+The production build measured 2,939,254 B of JS (+150), 189,189 B of CSS (unchanged) and 1,135,736 B across individually gzipped JS and CSS files at level 6 (+72).
