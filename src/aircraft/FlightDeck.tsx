@@ -5,6 +5,7 @@ import type { PilotController } from "../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import type { Tilt } from "../controls/tilt";
 import { FlightStick, FlightPedals } from "../controls/FlightPad";
+import { leverPercent } from "../controls/analog";
 import { LeverLabel } from "../controls/LeverLabel";
 import type { FlightOptions } from "../controls/flight";
 import { Instruments, Tachometer } from "./Instruments";
@@ -17,12 +18,15 @@ function Slider({ name, value, set, trim, keys, fine }: {
   fine:boolean;
   name: string; value: number; set: (n: number) => void; trim?: boolean; keys?: string;
 }) {
+  const reading=trim ? value : leverPercent(value);
+  const position=reading==="<1" ? 1 : value;
   return (
-    <LeverLabel className="flight-slider" fine={fine} value={value} change={set} trim={trim}>
+    <LeverLabel className="flight-slider" fine={fine} value={position} change={set} trim={trim}>
       <span>{trim ? <><span className="trim-prefix">Pitch </span>trim</> : name} {keys && <kbd>{keys}</kbd>}</span>
-      <output>{trim && value > 0 ? "+" : ""}{trim ? value : Math.round(value)}{trim ? "°" : "%"}</output>
+      <output>{trim && value > 0 ? "+" : ""}{reading}{trim ? "°" : "%"}</output>
       <input type="range" aria-label={name} min={trim ? -10 : 0} max={trim ? 10 : 100} step={trim ? 0.25 : 1}
-        value={value} style={{ backgroundSize: `${trim ? 50 + value * 5 : value}% 100%` }}
+        value={position} aria-valuetext={reading==="<1" ? "Less than 1%" : undefined}
+        style={{ backgroundSize: `${trim ? 50 + value * 5 : value}% 100%` }}
         onChange={(e) => set(Number(e.target.value))} onPointerUp={(e) => e.currentTarget.blur()} />
     </LeverLabel>
   );

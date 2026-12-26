@@ -1323,3 +1323,7 @@ The dashboard and the rear camera use `observe` with the current road users. The
 ## Detect parked vehicles behind the car on the current floor
 
 The fleet keeps references to parked vehicles within 10 m and reuses the list on each draw. It collects them after filtering departures and hidden decks, before testing camera visibility. Each parking space has the same chosen model in the renderer and proximity check. An elevation difference of 1.4 m excludes a lifted car or a different deck. Active traffic stays on the street level. The dashboard and Road view use the same rectangle overlap check when reversing. Parked cars cannot trigger a moving cross traffic or blind spot alert.
+
+## Let pilots reach true idle after fractional thrust
+
+`leverPercent` keeps a positive reading below one percent distinct from zero. The Skyhawk and 738 use it for their power labels. The hangar compares the same value when deciding whether its gauges need to repaint. The software keeps the true throttle position in the simulation and uses step one on the physical range for a fractional reading, leaving a downward input available. The 738 start procedure still checks exact idle before enabling either engine.

@@ -52,6 +52,12 @@ export function relativePressure(start:number, change:number, shape?:(n:number)=
   return Math.round(Math.max(0,Math.min(100,start+100*delta)));
 }
 
+/** Keep exact idle distinct from positive travel below the first step.
+ * A brief key press or a controller axis can leave a fractional percent. */
+export function leverPercent(value:number) {
+  return value>0 && value<1 ? "<1" : Math.round(value);
+}
+
 /** In fine mode a tap holds the lever. Three CSS pixels give one trim detent
  * on a compact track. A wider desktop lever keeps its full usable length. */
 export function leverPosition(initial:number, delta:number, width:number, trim=false) {

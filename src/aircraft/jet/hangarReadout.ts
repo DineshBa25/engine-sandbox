@@ -1,3 +1,4 @@
+import { leverPercent } from "../../controls/analog";
 import { turbofan, type Turbofan } from "./engines";
 import type { Jet } from "./flight";
 
@@ -15,7 +16,7 @@ function sameGauges(a:Turbofan,b:Turbofan) {
  * Each needs its own last displayed values. Flight always updates. */
 export function hangarReadout() {
   let last:Jet | undefined;
-  let lever=0;
+  let lever=leverPercent(0);
   const left=turbofan(), right=turbofan();
   function invalidate() { last=undefined; }
   function changed(s:Jet) {
@@ -23,7 +24,7 @@ export function hangarReadout() {
       invalidate();
       return true;
     }
-    const power=Math.round(s.throttle*100);
+    const power=leverPercent(s.throttle*100);
     if (s===last && power===lever && sameGauges(s.engines[0],left) && sameGauges(s.engines[1],right))
       return false;
     last=s;

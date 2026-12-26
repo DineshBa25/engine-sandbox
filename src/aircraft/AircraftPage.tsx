@@ -161,7 +161,7 @@ export default function AircraftPage() {
               pedals={skyhawkPedals(data)} yoke={moveYoke}
               rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
               <FlightAction data={data} edit={edit}/>
-              <PowerSlider name="Throttle" value={Math.round(data.throttle)} change={throttle=>edit({throttle})}
+              <PowerSlider name="Throttle" value={data.throttle} change={throttle=>edit({throttle})}
                 fine={controls.options.fineLevers}/>
             </HudInputs>}
           </FlightHud> : <>

@@ -20,6 +20,8 @@ def check(browser, args, mode):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
+    if args.idle=="fine":
+        page.add_init_script("localStorage.setItem('sim.flight-controls.v1',JSON.stringify({fineLevers:true}))")
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -68,6 +70,46 @@ def check(browser, args, mode):
             page.set_viewport_size({"width": w, "height": h})
             page.evaluate("settle()")
             advance()
+            if jet and args.idle:
+                # One small keyboard correction leaves 0.312% thrust.
+                # The starter still requires actual idle, even in fine mode.
+                power = page.get_by_role("slider", name="Thrust", exact=True)
+                reading = page.locator(".sim-slider output").first
+                assert button(starter).is_visible() and power.input_value()=="0"
+                page.keyboard.down("Shift")
+                page.keyboard.down("w")
+                page.evaluate("advanceGraphics([1,40,false])")
+                page.keyboard.up("w")
+                page.keyboard.up("Shift")
+                advance(3, bool(compact and args.capture))
+                prompt = page.get_by_text("Idle thrust", exact=True)
+                print("idle",args.idle,w,h,power.input_value(),reading.text_content(),prompt.count(),flush=True)
+                assert prompt.is_visible() and not button(starter).count()
+                if compact and args.capture:
+                    page.screenshot(path=args.capture/f"{args.idle}-{w}x{h}.png")
+                if args.baseline:
+                    assert power.input_value()=="0" and reading.text_content()=="0%"
+                else:
+                    assert power.input_value()=="1" and reading.text_content()=="<1%"
+                    assert power.get_attribute("aria-valuetext")=="Less than 1%"
+                track=power.bounding_box()
+                y=track["y"]+track["height"]/2
+                if args.idle=="fine":
+                    grip={"x":track["x"]+track["width"]/2,"y":y,"id":2}
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[grip]})
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{**grip,"x":grip["x"]-22}]})
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+                else:
+                    page.touchscreen.tap(track["x"]+2,y)
+                advance()
+                if args.baseline:
+                    assert not button(starter).count() and prompt.is_visible()
+                    print("known idle lock reproduced",args.idle,flush=True)
+                    assert not errors,errors[:5]
+                    page.close()
+                    return
+                assert power.input_value()=="0" and reading.text_content()=="0%"
+                assert button(starter).is_visible() and not prompt.count()
             box = pedal.bounding_box()
             brake = {"x": box["x"] + box["width"]*.88, "y": box["y"] + box["height"]*.5, "id": 1}
             cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [brake]})
@@ -80,7 +122,7 @@ def check(browser, args, mode):
                 assert int(pedal.get_attribute("aria-valuenow")) == pressure
 
             second(starter)
-            advance(4, bool(args.capture))
+            advance(4, bool(args.capture and not args.idle))
             active = not button(starter).count()
             print(mode, w, h, "compact", compact, "pressure", pressure, "started", active, flush=True)
             if args.baseline:
@@ -88,7 +130,7 @@ def check(browser, args, mode):
                 page.close()
                 return
             assert active and int(pedal.get_attribute("aria-valuenow")) == pressure
-            if args.capture:
+            if args.capture and not args.idle:
                 name = mode if compact else mode+"-panel"
                 page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")
             if compact:
@@ -99,10 +141,10 @@ def check(browser, args, mode):
                     phase, left, right = speeds()
                     if (w, h) == (400, 320):
                         assert phase == "N2" and 0 < left == right < 20
-                        advance(28, bool(args.capture))
+                        advance(28, bool(args.capture and not args.idle))
                         phase, left, right = speeds()
                         assert phase == "N1" and 0 < left == right < 19
-                        if args.capture:
+                        if args.capture and not args.idle:
                             page.screenshot(path=args.capture / f"jet-fans-{w}x{h}.png")
                     if (w, h) == (1366, 768):
                         advance(160)
@@ -135,6 +177,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--mode", choices=["aircraft", "jet"])
+    cli.add_argument("--idle", choices=["direct","fine"], help="Restore true idle from fractional thrust")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()

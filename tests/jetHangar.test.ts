@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { advanceJet, jetFlight, sticks } from "../src/aircraft/jet/flight";
+import { leverPercent, leverPosition } from "../src/controls/analog";
+import { advanceJet, enginePrompt, jetFlight, startParkedEngines, sticks } from "../src/aircraft/jet/flight";
 import { hangarReadout } from "../src/aircraft/jet/hangarReadout";
 
 test("a steady 738 keeps spinning while independent hangar displays wait for changed readings",()=>{
@@ -40,6 +41,32 @@ test("both engine switches, light-off and each hangar reading can wake the panel
       assert.equal(display.changed(jet),false);
     }
   }
+});
+
+test("only true idle reads zero and permits a parked 738 start",()=>{
+  const jet=jetFlight("runway");
+  for(const engine of jet.engines)engine.enabled=false;
+  advanceJet(jet,{...sticks(),throttle:.25},.04);
+  assert.ok(Math.abs(jet.throttle*100-.312)<1e-6);
+  assert.equal(Math.round(jet.throttle*100),0);
+  assert.equal(leverPercent(jet.throttle*100),"<1");
+  assert.equal(enginePrompt(jet)?.text,"Idle thrust");
+  startParkedEngines(jet);
+  assert.ok(jet.engines.every(e=>!e.enabled));
+  jet.throttle=leverPosition(1,-22,112)/100;
+  assert.equal(leverPercent(jet.throttle*100),0);
+  assert.ok(enginePrompt(jet)?.start);
+  startParkedEngines(jet);
+  assert.ok(jet.engines.every(e=>e.enabled));
+});
+
+test("the hangar tracks transitions between zero, fractional thrust and one percent",()=>{
+  const s=jetFlight(),display=hangarReadout();
+  for(const [percent,changed] of [[0,true],[.001,true],[.8,false],[1,true],[1.4,false],[.9,true],[0,true]] as const) {
+    s.throttle=percent/100;
+    assert.equal(display.changed(s),changed);
+  }
+  assert.deepEqual([0,.001,.75,.999,1,1.499,1.51,67.86,100].map(leverPercent),[0,"<1","<1","<1",1,1,2,68,100]);
 });
 
 test("repeat visits repaint the hangar and every flight sample remains live",()=>{

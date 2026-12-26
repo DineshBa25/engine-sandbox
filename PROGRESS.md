@@ -1630,6 +1630,12 @@ An occupied parking space could block the driver without triggering the rear war
 
 The production build and 676 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Let pilots reach true idle after fractional thrust
+
+The 738 could ask for idle while showing 0% thrust, leaving no room to lower the lever. The display now shows <1% and the pilot can move one step down to zero. The control uses the full simulation value when deciding whether the aircraft can start. The Skyhawk uses the same indication for low throttle.
+
+The production build and 678 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Reproduce and resolve a 738 startup lock after a small keyboard power correction that leaves the displayed thrust at zero.
+Enlarge the cockpit direction buttons and cabin seat choices while keeping the runway in view and both hands on the controls.

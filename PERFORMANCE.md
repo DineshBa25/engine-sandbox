@@ -1980,3 +1980,7 @@ All three heading regressions reproduced the missed bus before the fix. The test
 ## Detect parked vehicles behind the car on the current floor · 2026-12-26
 
 The parking list reuses the existing fleet traversal and its squared distances. Adding a second camera does not require another spatial query. At a point 6 m from the taxi on Market Street the old version showed Rear and the new one showed Stop in eight emulated layouts. In the paired screenshots every changed pixel fell within the first 69 rows. At 320 × 480, changes were confined to a 42 × 15 px box around the indicator. Production JS measured 2,971,112 B (+321), CSS 202,865 B (unchanged) and the per-file gzip level 6 sum was 1,150,672 B (+138).
+
+## Let pilots reach true idle after fractional thrust · 2026-12-26
+
+A 40 ms fine keyboard correction adds 0.312% jet thrust. Both direct and fine controls previously showed 0% and could leave the parked starter locked at the lower stop. The browser checks return to idle at eight Flight view sizes and two Full panel sizes per lever mode. The hangar test checks its independent 0%, <1% and 1% refresh thresholds. Production JS measured 2,971,303 B (+191), CSS 202,865 B (unchanged) and the per-file gzip level 6 sum was 1,150,730 B (+58).

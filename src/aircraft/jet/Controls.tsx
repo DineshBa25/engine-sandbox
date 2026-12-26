@@ -32,7 +32,7 @@ export function Glances({sim}:Props){
 
 function Power({sim,fine}:Props & {fine?:boolean}){
   const s=sim.state;
-  return <PowerSlider name="Thrust" fine={fine} value={Math.round(s.throttle*100)} disabled={s.reverse}
+  return <PowerSlider name="Thrust" fine={fine} value={s.throttle*100} disabled={s.reverse}
     change={level=>sim.power(level/100)}/>;
 }
 

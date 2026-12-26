@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { TouchButton } from "../controls/TouchButton";
+import { leverPercent } from "../controls/analog";
 import { LeverLabel } from "../controls/LeverLabel";
 
 const icons = {
@@ -90,9 +91,14 @@ export function PowerSlider({name, value, change, disabled, fine}: {
   fine?:boolean;
   name: string; value: number; change: (level: number) => void; disabled?: boolean;
 }) {
-  return <LeverLabel className="sim-slider" fine={fine && !disabled} value={value} change={change}>
-    <span>{name}<output>{value}%</output></span>
-    <input type="range" min="0" max="100" step="1" aria-label={name} value={value} disabled={disabled}
+  const reading=leverPercent(value);
+  // Keep one downward step available. A native range already at zero
+  // cannot emit a change when the pilot tries to return to idle.
+  const position=reading==="<1" ? 1 : reading;
+  return <LeverLabel className="sim-slider" fine={fine && !disabled} value={position} change={change}>
+    <span>{name}<output>{reading}%</output></span>
+    <input type="range" min="0" max="100" step="1" aria-label={name} value={position} disabled={disabled}
+      aria-valuetext={reading==="<1" ? "Less than 1%" : undefined}
       style={{backgroundSize: value + "% 100%"}} onPointerUp={e => e.currentTarget.blur()}
       onChange={e => change(+e.currentTarget.value)} />
   </LeverLabel>;
