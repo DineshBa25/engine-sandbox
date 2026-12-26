@@ -184,7 +184,8 @@ def run(browser, args, mode):
             labels.append(label)
     else:
         raise AssertionError("City did not open")
-    expected = [STAGES[0], *STAGES[-3:]] if retry else STAGES
+    stages = [*STAGES[:2], "Loading parked aircraft", *STAGES[2:]] if mode=="drive" else STAGES
+    expected = [STAGES[0], *STAGES[-3:]] if retry else stages
     assert labels == (["Preparing Port Alder"] if args.baseline else expected), labels
     if retry:
         _, _, _, current = page.evaluate("citySample()")
@@ -215,6 +216,8 @@ if __name__ == "__main__":
     options.add_argument("--cancel", dest="area", action="store_const", const="estate", help="Leave during the first visit before retrying")
     options.add_argument("--highlands", dest="area", action="store_const", const="highlands",
                          help="Leave during Ridge Highway construction, then retry")
+    options.add_argument("--parked", dest="area", action="store_const", const="parked aircraft",
+                         help="Leave while building the parked Skyhawk in Drive, then retry")
     options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
     options.add_argument("--downtown", dest="area", action="store_const", const="downtown",
                          help="Leave during the construction of city blocks and retry")
@@ -228,6 +231,10 @@ if __name__ == "__main__":
     options.add_argument("--programs", action="store_true", help="Leave after the first shader log check and retry")
     options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")
     args = cli.parse_args()
+    if args.area == "parked aircraft":
+        if args.mode not in (None,"drive"):
+            cli.error("--parked is only available in drive mode")
+        args.mode = "drive"
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])

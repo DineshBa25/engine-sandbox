@@ -38,10 +38,12 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   scene.add(sky,sun,sun.target,lowBeam,lowBeam.target);
 
   const entry=createCityEntry(canvas,function*(){
-    const [{buildCity},{parkedPlane}] = yield* waitForCityFiles(Promise.all([
+    const [{buildCity},{buildParkedPlane}] = yield* waitForCityFiles(Promise.all([
       import("../../city/world"), import("../../city/companions")
     ]));
-    city = yield* buildCity("truck",parkedPlane());
+    yield "parked aircraft";
+    const plane = yield* buildParkedPlane();
+    city = yield* buildCity("truck",plane);
     city.garages.checkOut(model,paint);
     city.world.scale.setScalar(scale);
     city.world.position.y = ground;

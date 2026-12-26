@@ -1105,3 +1105,9 @@ DriveActions owns the saved RoadSettings used by the whole row and the Driving c
 ## Raise the yoke, pedals and power lever together in Flight view
 
 FlightSetup stores the requested flight control height in jetLift or skyhawkLift alongside the existing horizontal distance. These settings share the distance slider and Go to setting menu with the car. Invalid or missing values fall back to zero. The compact manual view offsets the entire input row by a margin that respects the safe area, power controls and maximum yoke height. A fixed allowance above the row keeps the controls stationary when a landing warning appears, camera views open or the pilot adjusts flaps, trim or mixture.
+
+## Interrupt the parked Skyhawk build during driving entry
+
+Driving entry labels the parked aircraft separately and delegates to buildParkedPlane. The Skyhawk hangar and the parked companion use the same airframe generator. The hangar consumes it synchronously through buildNow. During driving entry the generator yields between fuselage, upholstery, cabin, instruments, engine, gear, wings and tail. Only a complete aircraft joins Port Alder. The city owns no partially assembled aircraft on cancellation.
+
+The grain, weave and quilt share one pass through the seeded noise in 32-row strips. Each diagonal of the quilt has a precomputed phase. Plain leather and the stitched edges start from the same image and have separate canvases for the overlays. Keeping full precision until each sample is written preserves the bump maps and colors.

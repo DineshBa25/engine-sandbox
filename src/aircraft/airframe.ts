@@ -4,7 +4,8 @@ import { box, loft, mesh, oval, paint, rod, type Point } from "./geometry";
 import { createPowerplant } from "./powerplant";
 import { cockpit } from "./cockpit";
 import { addCabin } from "./cabin";
-import { cabinFinishes } from "./upholstery";
+import { buildCabinFinishes } from "./upholstery";
+import { buildNow } from "../city/entry";
 import type { Flight } from "./flight";
 import type { EngineDisplay } from "./engineCycle";
 
@@ -43,7 +44,11 @@ function hinged(parent: T.Group, material: T.Material, ribs: Rib[], side: number
   return (angle: number) => pivot.setRotationFromAxisAngle(axis, angle);
 }
 
-export function createAirframe() {
+// The hangar needs its model now. City entry also builds a Skyhawk
+// for drivers and can give the browser control between assemblies.
+export const createAirframe = buildNow(buildAirframe);
+
+export function* buildAirframe() {
   const plane = new T.Group();
   const cowling = new T.Group();
   plane.add(cowling);
@@ -53,11 +58,16 @@ export function createAirframe() {
   const alloy = paint("#9fa8b6", 0.62);
   const rubber = paint("#171b21", 0.05, 0.72);
   const glass = addFuselage(plane, cowling);
-  const finishes = cabinFinishes();
+  yield;
+  const finishes = yield* buildCabinFinishes();
+  yield;
   addCabin(plane, finishes);
+  yield;
   const panel = cockpit(plane, finishes);
+  yield;
   const engine = new T.Group();
   const powerplant = createPowerplant(plane, cowling, engine);
+  yield;
 
   const wheels: { hub: T.Group; radius: number }[] = [];
   function wheel(x: number, z: number, radius: number) {
@@ -86,7 +96,8 @@ export function createAirframe() {
   rod(plane, alloy, [-1.52, 0.807, 0], [-1.04, 0.835, 0], 0.027);
   rod(plane, white, [-1.52, 0.84, 0], [-1.54, 0.53, 0], 0.065);
 
-  const surfaces = [-1, 1].map((side) => {
+  yield;
+  function wing(side:number) {
     wheel(0.32, 1.27 * side, 0.2);
     const gear = rod(plane, white, [0.08, 0.76, 0.38 * side], [0.32, 0.24, 1.25 * side], 0.046);
     gear.scale.x = 1.65;
@@ -126,7 +137,11 @@ export function createAirframe() {
     foil(plane, red, [tail[1], [1.71, 5.09, 0.66, 1.26]], side);
     const elevator = hinged(plane, white, tail, side, 0.66);
     return { side, flap, aileron, elevator, strobe };
-  });
+  }
+  const surfaces = [wing(-1)];
+  yield;
+  surfaces.push(wing(1));
+  yield;
 
   const fin = new T.Group();
   fin.rotation.x = -Math.PI / 2;

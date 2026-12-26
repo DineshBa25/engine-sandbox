@@ -1366,6 +1366,12 @@ Raise flight controls lets the pilot move both hands and the power lever up toge
 
 The production build and 609 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Interrupt the parked Skyhawk build during driving entry
+
+The first drive now has a separate Loading parked aircraft stage where Back can interrupt construction. The upholstery textures share their grain calculation. All four maps and all eight cabin renders matched their previous pixels. The flight model, working cockpit and inspectable powerplant still use the complete aircraft.
+
+The production build and 611 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Shorten the first driving pause during construction of the parked Skyhawk. Compare the upholstery pixels and test Back before the aircraft is ready.
+Share identical Skyhawk geometry within each assembly. Compare positions, normals, texture coordinates, moving engine parts and visible cutaway views before and after.

@@ -1720,3 +1720,13 @@ Chromium touch emulation checked 65 layouts per aircraft and size with maximum r
 With the larger yoke, a request for 64 px moved both aircraft’s lower controls 64 px at 390 × 844, 27.7 px at 844 × 390 and 6.7 px with a simulated 21 px home indicator on the same landscape screen. At 400 × 320 the row moved 1 px. The jet gear and missed approach warnings stayed clear of the controls. The tests covered independent settings, reload and reset, focus through Go to setting, and simultaneous yoke, rudder and toolbar touches.
 
 Production JS measured 2,947,936 B (−28), CSS 193,638 B (+189) and individually gzipped JS and CSS totaled 1,140,029 B at level 6 (+63).
+
+## Interrupt the parked Skyhawk build during driving entry · 2026-12-26
+
+A drive callback that previously built the entire parked companion before announcing the airfield took 1,292 ms in one shared-host trace. In six alternating pairs of Chromium builds, the median time for the four upholstery finishes fell from 795.4 to 239.6 ms. The median longest step fell from 795.4 to 54.2 ms across 17 steps. The three temporary 512 × 512 RGBA images occupy 3 MiB together. The four finished canvas textures remain separate and matched all four reference pixel hashes.
+
+For the complete plane including its first update, the median longest call fell from 2,517.8 to 539.2 ms and total work from 2,522.8 to 1,641.7 ms. One of six pairs was slower overall and one new step reached 898.5 ms. These are isolated construction runs under varying CPU load. Eight fixed views from the cockpit looking aft matched every previous RGB pixel. Both scenes contained 715 meshes, 275,308 vertices and 212,844 triangles including hidden components.
+
+In a separate driving run with other tests active, leaving during Loading parked aircraft caused no model requests and left no storage listeners. The same page retried successfully. The longest parked step in that run was 1,768 ms and the first city draw took 2,035 ms. Neither is a measure of physical phone performance.
+
+Production JS measured 2,948,363 B (+427), CSS 193,638 B (unchanged) and individual JS and CSS files totaled 1,140,243 B with gzip level 6 (+214).

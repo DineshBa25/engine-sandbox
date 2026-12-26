@@ -1,5 +1,5 @@
 import * as T from "three";
-import { createAirframe } from "../aircraft/airframe";
+import { buildAirframe } from "../aircraft/airframe";
 import { engineDisplay, newInspection } from "../aircraft/engineCycle";
 import { newFlight } from "../aircraft/flight";
 import { rollingSierra } from "../components/powertrain/pickup/complete";
@@ -15,8 +15,8 @@ import { corner, type RoadFrame } from "./roadFrame";
 import { automaticWipers } from "../components/powertrain/wipers";
 import type { WeatherFront } from "./weather/conditions";
 
-export function parkedPlane() {
-  const craft = createAirframe();
+export function* buildParkedPlane() {
+  const craft = yield* buildAirframe();
   craft.update(newFlight(),engineDisplay("chase",newInspection()),false);
   const model = new T.Group();
   model.add(craft.plane,craft.engine);

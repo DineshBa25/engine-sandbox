@@ -211,6 +211,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reuse painted box corners, normals and triangle order during city construction. Compare CPU time and the complete expanded city geometry.
 - [x] Keep Cedar Pass branch tips out of the road and above the shoulder terrain. Preserve forest density, triangle counts and collisions, and check the same downhill camera views.
 - [x] Let the city loader yield while painting Ridge Highway and building detailed Cedar Pass tiles. Check the shared road material, elevation, interrupted entry and wet slope behavior.
+- [x] Build the parked Skyhawk in steps during driving entry. Share the upholstery calculation across the four fabrics. Check every texture, the close cabin views, Back and retry.
 - [x] Paint the four pitch board designs once per stadium. Split construction into smaller steps and compare the complete city, eight pitch views and eight roof garden views.
 - [x] Let Back interrupt Market Loop and storefront construction. Check the coach, stops, storefronts, painted walls, pedestrian activity, complete geometry and eight street views.
 - [x] Break up roof garden and pond construction. Verify interruption, retry, static geometry, animated fish and shade, and eight close views of the koi pond.
