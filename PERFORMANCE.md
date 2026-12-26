@@ -1580,3 +1580,9 @@ The production build measured 2,943,982 B of JS (+1,080), 192,580 B of CSS (unch
 In Chromium at 400 × 320 the original lists moved 0 px in all four cases. With one finger still on the brake the Driving controls and Vehicle tuning lists now move 91 CSS px. With two fingers on the flight controls the same swipe moves the settings list 91 px in both aircraft. Across 32 swipes on eight screen sizes, movement ranged from 91 to 294 px. No checkbox or range value changed and Done was still reachable. A separate 400 × 320 touch check moved Distance from edges from 0 to 48 px and back to 16 in all three simulators. Steering response moved from 8 to 11 to 5 in Vehicle tuning.
 
 The production build measured 2,944,126 B of JS (+144), 192,580 B of CSS (unchanged) and 1,138,282 B across individually gzipped JS and CSS files at level 6 (+21).
+
+## Open the native Go to picker while other fingers stay on the controls · 2026-12-26
+
+On the previous build at 400 × 320 Chromium had user activation but neither opened nor focused the Go to list in any of the four panels. With the new handler all 32 combinations of panel and viewport opened and focused the native picker with the other fingers down. The test used End and Enter to choose the last entry in the browser popup. It verified focus, visibility above the footer and no preference writes. A 35 px drag out and back in each panel did not open the picker. The native popup is outside the captured page. The screenshots show the selected section after confirmation.
+
+The production build measured 2,944,284 B of JS (+158), 192,580 B of CSS (unchanged) and 1,138,316 B across individually gzipped JS and CSS files at level 6 (+34).

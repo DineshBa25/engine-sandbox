@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import { useTouchButton } from "./TouchButton";
 import { Icon } from "../components/SimulatorUI";
 
 /** List the sections in the current dialog, including only available controls. */
 export function SettingsJump() {
-  const picker=useRef<HTMLSelectElement>(null);
+  const picker=useTouchButton<HTMLSelectElement>();
   const [names,setNames]=useState<string[]>([]);
   useLayoutEffect(()=>{
     const panel=picker.current?.closest("dialog");
@@ -20,7 +21,7 @@ export function SettingsJump() {
     for(const section of sections) observer.observe(section);
     update();
     return ()=>observer.disconnect();
-  },[]);
+  },[picker]);
 
   function jump(select:HTMLSelectElement) {
     const panel=select.closest("dialog");

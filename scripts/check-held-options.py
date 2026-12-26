@@ -62,6 +62,58 @@ def check(browser, args, mode):
     if not road:
         button("Fly manually" if mode == "jet" else "Runway").tap()
         page.evaluate("settle()")
+    if args.picker:
+        if args.capture:
+            page.evaluate("stepFrame()")
+        picker = dialog.get_by_role("combobox", name="Go to setting")
+        jump = runpy.run_path(str(folder / "check-settings-jump.py"))
+        for w, h in ([(400, 320)] if args.baseline else flight["SIZES"]):
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            if args.capture:
+                page.evaluate("advanceGraphics([1,80,true])")
+            owners = [point(page.locator(".road-pedal.brake"), 1)] if road else [
+                point(page.locator(".flight-stick"), 1, .75), point(page.locator(".rudder-pedal"), 2, .25)]
+            touch("Start", *owners)
+            if not road:
+                press(button("Flight menu"))
+            press(button("Driving controls" if road else "Flight control settings"))
+            assert dialog.is_visible()
+            for label in (["City graphics", "Throttle response"] if road else ["City graphics"]):
+                if label == "Throttle response":
+                    press(button("Vehicle tuning"))
+                before = page.evaluate("JSON.stringify(localStorage)")
+                if w == 400:
+                    p = point(picker, 7)
+                    touch("Start", *owners, p)
+                    touch("Move", *owners, dict(p, x=p["x"]+35))
+                    touch("Move", *owners, p)
+                    touch("End", p)
+                    assert not picker.evaluate("s=>s.matches(':open')")
+                flight["tap_while_holding"](page, cdp, owners, picker)
+                state = picker.evaluate("""s=>[s.matches(':open'),s===document.activeElement,navigator.userActivation.isActive]""")
+                print(mode, w, h, label, "held picker open, focus and activation", state, flush=True)
+                if args.baseline:
+                    assert not state[0]
+                else:
+                    assert state[0], (mode, label, w, h, state)
+                    # Headless Chromium owns the popup. Confirm its last
+                    # entry with keys and check focus in the actual panel.
+                    page.keyboard.press("End")
+                    page.keyboard.press("Enter")
+                    page.evaluate("settle()")
+                    result = dialog.evaluate(jump["TARGET"],label)
+                    assert result["visible"], result
+                    assert before == page.evaluate("JSON.stringify(localStorage)")
+                if args.capture:
+                    section = "tuning" if label == "Throttle response" else mode
+                    page.screenshot(path=args.capture/f"{section}-jump-{w}x{h}.png")
+            press(button("Done"))
+            touch("End")
+            assert not dialog.is_visible()
+        page.close()
+        assert not errors, errors[:4]
+        return
     if args.scroll:
         if args.capture:
             page.evaluate("stepFrame()")
@@ -191,6 +243,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--mode", choices=motion["SCENES"])
+    cli.add_argument("--picker", action="store_true")
     cli.add_argument("--scroll", action="store_true")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)

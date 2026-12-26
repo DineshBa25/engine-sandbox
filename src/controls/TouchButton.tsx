@@ -5,18 +5,20 @@ export const tapSlop=14;
 
 /** A simulator action that can be tapped while another finger holds an axis.
  * Browsers can omit the click for every finger in a multi-touch gesture. */
-export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement | HTMLLabelElement = HTMLButtonElement>() {
+export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement | HTMLLabelElement | HTMLSelectElement = HTMLButtonElement>() {
   const ref = useRef<T>(null);
   useLayoutEffect(()=>{
     const button:HTMLElement = ref.current!;
-    const nativeTap = button instanceof HTMLAnchorElement || button instanceof HTMLLabelElement;
+    const picker = button instanceof HTMLSelectElement ? button : undefined;
+    if (picker && !picker.showPicker) return;
+    const nativeTap = picker || button instanceof HTMLAnchorElement || button instanceof HTMLLabelElement;
     // Rev can become Park during rollout. Compare action labels rather
     // than live readings inside buttons such as the flight instruments.
     const action=()=>button.getAttribute("aria-label") ?? (button.childElementCount ? null : button.textContent);
     let finger:{id:number; x:number; y:number; action:string|null} | undefined;
     let stopWatching:(()=>void) | undefined;
     function start(event:TouchEvent) {
-      // Keep native checkbox focus and long presses on links for single touches.
+      // Keep native select, checkbox and long-press behavior for single touches.
       if (nativeTap && event.touches.length===1) return;
       if (finger || button.matches(":disabled")) return;
       const touch=event.changedTouches[0];
@@ -57,7 +59,12 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement |
       if (!last) return;
       if (finger?.action!==action()) return cancel();
       cancel();
-      if (button.contains(document.elementFromPoint(last.clientX,last.clientY))) button.click();
+      if (!button.contains(document.elementFromPoint(last.clientX,last.clientY))) return;
+      if (!picker) return button.click();
+      // click() cannot open a native list. Use the touch's activation while
+      // it's still available and leave keyboard access if the browser declines.
+      picker.focus({preventScroll:true});
+      try { picker.showPicker(); } catch { /* User activation can expire. */ }
     }
     button.addEventListener("touchstart",start,{passive:true});
     button.addEventListener("touchmove",track,{passive:true});

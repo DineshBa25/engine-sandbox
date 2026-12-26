@@ -1029,3 +1029,7 @@ The open CityMap attaches a touch listener to its scrollable panel. A new contac
 ## Scroll Driving controls, Vehicle tuning and Flight controls with other fingers down
 
 The same touch handler used by the city chart watches the driving settings dialog, including its tuning page, and the open flight settings dialog. It accepts a vertical swipe from one new finger when all prior contacts started outside the panel. No other touches inside that panel participate. The initial contact count must stay the same during movement. Single touches use native scrolling and form behavior. Closing a dialog releases its listeners. The existing settings hold still interrupts the brake, yoke or rudder input when focus moves into the panel.
+
+## Open the native Go to picker while other fingers stay on the controls
+
+SettingsJump uses the existing touch action ref to recognize a second or third finger tapping the native select. A confirmed touch ending over the picker focuses it without scrolling and calls showPicker in the same event. The single-touch path stays native. A missing showPicker leaves the select untouched. If a browser denies the call the user still has a focused select. A movement beyond the button threshold cancels the tap. The existing change handler focuses and reveals the first control of the selected section.

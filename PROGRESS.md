@@ -1252,6 +1252,12 @@ The car settings, tuning page and flight settings accept vertical swipes after a
 
 The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Open the native Go to picker while other fingers stay on the controls
+
+A multi-touch tap now opens Go to in Driving controls, Vehicle tuning and both aircraft settings panels in Chromium. The test used a real browser popup and confirmed the last item with keys. A separate check exercised ordinary touch, keyboard and mouse navigation. The emulator cannot establish iOS or Android picker behavior on hardware.
+
+The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Restore the native Go to picker during a multi-touch settings session. Check opening, landing on the requested control and keyboard access.
+Measure repeated vertices in painted city objects. Compare exact triangle data, memory, loading cost and rendered views before changing how those parts are stored.
