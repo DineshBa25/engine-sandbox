@@ -58,6 +58,30 @@ test("gamepad polling is opt-in and waits for neutrals on activation and rearm",
   assert.equal(count(),total);
 });
 
+test("overlapping shoulder buttons cannot shift or change flaps until a fresh single press",()=>{
+  for(const profile of ["road","flight"] as const)for(const first of [4,5]){
+    const {selected}=install();
+    const controller=gameController(profile);
+    controller.start();
+    function press(...buttons:number[]) {
+      for(const n of [4,5])selected.buttons[n].pressed=buttons.includes(n);
+      const frame=controller.poll()!;
+      return [frame.down,frame.up];
+    }
+    const other=9-first;
+    assert.deepEqual(press(),[false,false]);
+    assert.deepEqual(press(first),[first===4,first===5]);
+    assert.deepEqual(press(first,other),[false,false]);
+    assert.deepEqual(press(other),[false,false]);
+    assert.deepEqual(press(),[false,false]);
+    assert.deepEqual(press(first,other),[false,false]);
+    assert.deepEqual(press(first),[false,false]);
+    assert.deepEqual(press(),[false,false]);
+    assert.deepEqual(press(other),[other===4,other===5]);
+    controller.stop();
+  }
+});
+
 test("held parking and shoulder buttons invoke exactly one action per press",()=>{
   const {controller,selected}=install();
   controller.start();

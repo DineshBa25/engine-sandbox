@@ -121,13 +121,23 @@ def check(browser, args, uphill):
                 page.screenshot(path=args.capture / f"pad-{width}x{height}.png")
 
         assert drive(4,keys=[4])["gear"]=="R"
+        assert drive(4,keys=[4,5])["gear"]=="R"
+        assert drive(4,keys=[5])["gear"]=="R"
         drive(4)
         assert drive(4,keys=[5])["gear"]=="D"
+        assert drive(4,keys=[4,5])["gear"]=="D"
+        assert drive(4,keys=[4])["gear"]=="D"
         drive(4)
         press("Switch to manual")
         assert page.evaluate("car.manual && car.parkingBrake")
         assert drive(12,keys=[2])["gear"]=="N"
         assert page.locator('output[aria-label="Selected gear"]').text_content()=="N"
+        drive(4)
+        assert drive(4,keys=[5])["gear"]=="D"
+        assert drive(4,keys=[4,5])["gear"]=="D"
+        assert drive(4,keys=[4])["gear"]=="D"
+        drive(4)
+        assert drive(4,keys=[4])["gear"]=="N"
         drive(4)
         assert drive(4,keys=[5])["gear"]=="D"
         drive(4)

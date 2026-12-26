@@ -141,10 +141,10 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
       +neutralHeld<<3 | +ignitionHeld<<4 | +trimUp<<5 | +trimDown<<6;
     const tapped = pressed & ~previous;
     frame.park = !!(tapped&1);
-    // A simultaneous shoulder cannot put the car back in gear while
-    // Neutral is held. Require a fresh shift press after release.
-    frame.down = !neutralHeld && !!(tapped&2);
-    frame.up = !neutralHeld && !!(tapped&4);
+    // Test both held states as well as the new press. Overlapping buttons
+    // cannot reverse a shift or flap command, even on different frames.
+    frame.down = !neutralHeld && !buttons[5].pressed && !!(tapped&2);
+    frame.up = !neutralHeld && !buttons[4].pressed && !!(tapped&4);
     frame.selectNeutral = !!(tapped&8);
     frame.ignition = !!(tapped&16);
     // One detent per press. Opposing directions cannot queue a step on release.

@@ -1936,3 +1936,7 @@ Compared with the original eight reference views before the walking camera chang
 ## Recenter tilt steering from the road view · 2026-12-26
 
 In Chromium touch emulation, compact tilt steering increased the control-free area from 62.3% to 66.3% at 400 × 320 with the wheel, and from 62.5% to 66.3% with the larger joystick on the right. At 320 × 480 these figures were 66.9% to 70.8% and 65.2% to 70.0%. Both buttons stayed at least 44 CSS px in each dimension across 16 views. A second finger could recenter and return to touch with 87% or 85% brake pressure still applied. Test using `scripts/check-stick-only.py --tilt --capture` with a directory. Production JS measured 2,966,230 B (+573), CSS 202,251 B (+171) and the per-file gzip level 6 sum was 1,148,649 B (+247).
+
+## Prevent overlapping controller shifts and flap inputs · 2026-12-26
+
+A regression reproduced an unexpected up command when the opposite shoulder was already down. It now checks both orders on both profiles, including a simultaneous pair, releasing a held pair and a fresh single press. The check uses the existing button snapshot and two held-state comparisons. No extra gamepad poll is required. Production JS measured 2,966,260 B (+30), CSS 202,251 B (unchanged) and the per-file gzip level 6 sum was 1,148,641 B (−8).

@@ -1275,3 +1275,7 @@ The same camera queue handles static prop batches. Cars and aircraft with a read
 `TiltTools` and `TiltPanel` share the motion indicator, Center button and touch takeover across driving and both flight controls. Each simulator keeps its existing subscription, calibration and saved preferences. The driver saves `compactTilt` with the road settings separately from the flight preference. The indicator uses steering after the chosen dead zone and response curve. Center recalibrates without pausing the drive. Wheel or Stick ends the sensor session without remounting the brake or throttle.
 
 The touch regression sets a known neutral pose after each rotation and uses a second finger to recenter while holding the brake. The flight test uses the simulated frame clock during screenshots, then stops sensor samples explicitly to check automatic fallback.
+
+## Prevent overlapping controller shifts and flap inputs
+
+The shared controller tests each new shoulder press against the current held state of the other shoulder. This covers presses that arrive on different polls as well as simultaneous presses. The edge history still records both buttons, so releasing either one cannot submit a second action. The existing Neutral override for driving and the independent trim, ignition, steering and trigger channels remain intact.

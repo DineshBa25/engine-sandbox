@@ -1564,6 +1564,12 @@ Driving controls now offers Compact tilt controls after the driver enables motio
 
 The production build and 659 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Prevent overlapping controller shifts and flap inputs
+
+An overlapping press of the opposite shoulder no longer changes gear or flaps. With a simulated controller, both aircraft kept flaps at 10° through the overlapping press and release. A fresh press restored 0° on the Skyhawk and 5° on the 738. Automatic and manual car shifts also held their previous selection. Physical controller timing remains open.
+
+The production build and 660 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Stop opposing shoulder buttons from sending an unintended gear shift or flap command on successive frames. Check both driving transmissions and both aircraft.
+Check the 738 thrust lever when a high-speed ground roll turns into a brief liftoff with reverse selected. Verify progressive stowing and normal runway stopping.

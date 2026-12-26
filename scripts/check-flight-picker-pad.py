@@ -169,6 +169,45 @@ def check_tilt(page, args, mode, tap):
     assert page.locator(".flight-stick").get_attribute("data-tilt") == "false"
 
 
+def check_shoulders(page,args,mode,tap,step):
+    tap("Flaps and trim")
+    label=page.locator(".hud-adjust .step").first
+
+    def shoulders(*keys):
+        page.evaluate("""keys=>{
+            const {buttons}=navigator.getGamepads()[0];
+            for(const n of [4,5]){
+                buttons[n].pressed=keys.includes(n);
+                buttons[n].value=+buttons[n].pressed;
+            }
+        }""",list(keys))
+        assert step()[0]=="active"
+        return label.text_content()
+
+    original=shoulders()
+    changed=shoulders(5)
+    assert original!=changed
+    assert shoulders(4,5)==changed
+    for w,h in flight["SIZES"] if args.capture else [(400,320)]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        step(bool(args.capture))
+        if not page.locator(".hud-adjust").is_visible():
+            tap("Flaps and trim")
+        assert label.text_content()==changed
+        sight=page.evaluate(flight["SIGHT"],[0]*4)
+        assert not sight["errors"] and not sight["horizon"],sight
+        if args.capture:
+            page.screenshot(path=args.capture/f"{mode}-flaps-{w}x{h}.png")
+    assert shoulders(4)==changed
+    assert shoulders()==changed
+    assert shoulders(4)==original
+    assert shoulders(4,5)==original
+    assert shoulders(5)==original
+    assert shoulders()==original
+    print(mode,"opposing shoulders held",changed,"then fresh input restored",original,flush=True)
+
+
 def check_trim(page,args,mode,tap,step):
     panel=page.locator(".controller-panel dl")
     row=panel.locator("div",has_text="D-pad")
@@ -306,6 +345,11 @@ def check(browser, args, jet):
         return
     tap("Done")
     assert step() == ("active", 0, 0)
+    if args.shoulders:
+        check_shoulders(page,args,mode,tap,step)
+        page.close()
+        assert not errors,errors[:5]
+        return
     original = flaps()
     page.evaluate("navigator.getGamepads()[0].buttons[7].value=.85")
     assert step()[1] > 55
@@ -385,6 +429,7 @@ if __name__ == "__main__":
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--trim", action="store_true", help="Check D-pad trim and the bindings list")
+    cli.add_argument("--shoulders",action="store_true",help="Check overlapping flap inputs")
     cli.add_argument("--compact-tilt", action="store_true", help="Recenter with the rudder held")
     cli.add_argument("--tilt", action="store_true", help="Use simulated motion sensors")
     args = cli.parse_args()
