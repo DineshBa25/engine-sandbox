@@ -791,3 +791,7 @@ The vehicle heading, Next readings and both restore buttons now share TouchButto
 ## Hangar actions with one finger on power
 
 The Skyhawk hangar, cowling, combustion and engine illustration commands and the 738 hangar, engine switches and workshop actions share TouchButton. Each uses the same simulation actions as a mouse click. The Skyhawk keeps its current throttle for a manual move to the runway. The jet uses the runway’s idle thrust setting and carries both switch positions forward.
+
+## A clear Skyhawk engine view on short screens
+
+The Skyhawk Engine camera and the rest of the hangar remember separate instrument panel choices. On compact screens, Engine starts with the same folded deck as Orbit. The toolbar exposes Controls for the full deck. In short landscape views the air, fuel and exhaust key shares the row above the cameras with the four stroke readings. The canvas and its label layer use identical insets to keep the projected parts aligned. Hiding the interface restores the full canvas. Flying still uses the existing Flight view or Full panel preference.

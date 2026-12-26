@@ -429,8 +429,8 @@ output { color: #dbe6f5; font: 500 12px var(--flight-mono); }
     clamp(0px,(100% - var(--deck-width)) / 2,var(--deck-inset,0px)));
 }
 
-/* Keep the parked Skyhawk visible. Flight and engine inspection always use
-   their normal instruments, regardless of the hangar switch. */
+/* Flight always uses its own instruments. The hangar and engine inspection
+   each remember whether the pilot opened the full controls. */
 .sim-actions .hangar-panel { display:none; }
 @media (max-width:960px) and (max-height:700px) {
   .sim-actions .hangar-panel { display:flex; }

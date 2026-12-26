@@ -20,13 +20,15 @@ export function PilotTools({ glance }: { glance: (next: Glance) => void }) {
 
 type Props = {
   data: Flight;
+  expanded: boolean;
+  togglePanel: () => void;
   settings: Inspection;
   labels: RefObject<HTMLDivElement>;
   inspect: (patch: Partial<Inspection>) => void;
   edit: (patch: Partial<Flight>) => void;
 };
 
-export function EngineTools({ data, settings, labels, inspect, edit }: Props) {
+export function EngineTools({ data, settings, labels, inspect, edit, expanded, togglePanel }: Props) {
   const { cutaway, paused } = settings;
   const running = data.rpm > 0;
   const step = () => {
@@ -48,6 +50,8 @@ export function EngineTools({ data, settings, labels, inspect, edit }: Props) {
       <div role="group" aria-label="Engine placement" className="engine-placement">
         <TouchButton aria-pressed={!settings.mounted} onClick={() => inspect({ mounted: false })}>Isolated</TouchButton>
         <TouchButton aria-pressed={settings.mounted} onClick={() => inspect({ mounted: true })}>On plane</TouchButton>
+        <TouchButton className="engine-panel" aria-expanded={expanded} aria-controls="skyhawk-deck"
+          onClick={togglePanel}>Controls</TouchButton>
       </div>
       <div role="group" aria-label="Engine illustration">
         <TouchButton aria-pressed={cutaway} onClick={() => inspect({ cutaway: !cutaway })}>Cutaway</TouchButton>

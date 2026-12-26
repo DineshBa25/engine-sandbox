@@ -1110,3 +1110,11 @@ The production build measured 2,925,626 B of JS (−180), 182,259 B of CSS (unch
 With the power lever held in Chromium at 400 × 320, none of seven hangar taps registered in the original test. The missed actions were Open cowling, Smoke, Runway, both jet engine switches, Gauges and Fly manually. The revised checks exercised the switches and inspection controls with the lever held at 50% at eight sizes on each aircraft. Each tested action produced one click. Both manual departures completed, the jet entered the runway at idle with its right engine off and the Skyhawk retained 50% throttle.
 
 The production build measured 2,925,423 B of JS (−203), 182,259 B of CSS (unchanged) and 1,129,022 B across individually gzipped JS and CSS files at level 6 (−38).
+
+## A clear Skyhawk engine view on short screens · 2026-12-25
+
+At 400 × 320, only one CSS pixel separated the Skyhawk engine tools and color key from the stroke readings. All six part labels and four numbered cylinders overlapped controls or readouts. After folding the instruments, fitting the label layer to the canvas and rearranging the key, the gap measured 122 px with zero label conflicts. At 320 × 480 the gap grew from 29 to 207 px. The 568 × 320 case with simulated 44 px side insets and a 21 px home indicator had 101 px of clearance.
+
+Across 36 Chromium layouts, all ten labels were present and clear of the reserved controls at the default angle. Cylinder badge centers differed from their projected WebGL coordinates by at most 0.30 CSS pixels. The check uses the camera matrices uploaded to the active shader, including the final canvas position after resizing.
+
+The production build measured 2,925,621 B of JS (+198), 183,998 B of CSS (+1,739) and 1,129,359 B across individually gzipped JS and CSS files at level 6 (+337).

@@ -902,6 +902,12 @@ Stop and restart either jet engine, open the Skyhawk cowling or select an inspec
 
 The build and 517 tests passed. Chromium checked simultaneous touches, the 738 engine switch handoff, start prompts and the inspection controls. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors. The Skyhawk captures showed a separate obstruction in the short engine view.
 
+## A clear Skyhawk engine view on short screens
+
+The Skyhawk Engine view now starts with the flight instruments folded on short screens. RPM, ignition and throttle remain visible. Controls restores all instruments. The labels and the close-up respond together to screen rotation and hiding the tools.
+
+The build and 517 tests passed. Chromium checked projected labels, touch targets, independent panel choices, engine placement, both aircraft in the hangar and manual departures. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Uncover the Skyhawk engine and separate labels, instruments and controls on narrow screens.
+Protect the throttle and other direct levers from a gesture that continues after leaving and returning to the tab.

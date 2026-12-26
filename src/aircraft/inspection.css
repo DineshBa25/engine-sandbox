@@ -141,3 +141,52 @@
 @media (max-height: 580px) {
   .look-tools, .engine-phases { bottom: 44px; }
 }
+
+.engine-panel { display:none; }
+@media (min-width:821px) {
+  .engine-phases { flex-direction:row; }
+}
+@media (min-height:581px) and (max-height:610px) {
+  .engine-phases { bottom:72px; }
+  .flow-key { top:98px; }
+}
+@media (min-height:581px) and (max-width:820px) {
+  /* The toolbar and legend occupy about 120px at each end. Reserve room
+     for the outer cylinders until the stage is tall enough for the labels. */
+  .aircraft-app:not(.clean) .flight-stage.engine :is(.flight-canvas,.engine-callouts) {
+    inset-block:clamp(0px,260px - 42%,72px);
+  }
+}
+@media (max-width:389px) and (max-height:580px) {
+  .aircraft-app:not(.clean) .flight-stage.engine :is(.flight-canvas,.engine-callouts) { top:62px; bottom:12px; }
+}
+@media (max-width:960px) and (max-height:700px) {
+  .engine-panel { display:inline-flex; }
+  .engine-panel[aria-expanded=true] { color:#ffc192; border-color:#a96142; }
+  .engine-toolbar { top:5px; inset-inline:4px; gap:4px; justify-content:center; }
+  .engine-caption { display:none; }
+  .engine-placement { margin:0; }
+  .engine-toolbar button { min-height:32px; height:auto; white-space:nowrap; }
+  .engine-phases > span { display:none; }
+}
+
+/* Keep the color key and stroke order in one line above the camera bar.
+   The label layer and the WebGL viewport share the same center. */
+@media (max-width:960px) and (max-height:580px) {
+  .engine-toolbar button { font-size:11px; padding-inline:6px; }
+  .engine-phases { bottom:44px; font-size:9px; }
+  .engine-phases div { padding:3px 5px; gap:6px; }
+  .engine-phases b { margin-right:3px; }
+  .flow-key { top:94px; right:auto; align-self:center; padding:3px 5px; font-size:9px; }
+  .flow-key span::before { width:9px; margin:0 4px 2px 0; }
+}
+@media (min-width:390px) and (max-width:960px) and (max-height:580px) {
+  .engine-toolbar { flex-direction:row; top:3px; }
+  .engine-toolbar [role=group] { padding-block:1px; }
+  .flow-key { top:auto; bottom:44px; right:calc(50% + 38px); gap:7px; }
+  .engine-phases { left:calc(50% - 34px); }
+  .aircraft-app:not(.clean) .flight-stage.engine :is(.flight-canvas,.engine-callouts) { top:18px; bottom:36px; }
+}
+@media (min-width:390px) and (max-width:510px) and (max-height:580px) {
+  .engine-toolbar button { font-size:10px; padding-inline:3px; }
+}

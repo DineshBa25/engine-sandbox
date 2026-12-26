@@ -88,6 +88,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
 - [x] Offer translucent backgrounds behind touch controls in driving and Flight view. Keep the labels, moving indicators and flight warnings legible. Test multi-touch and Reset defaults.
 - [x] Give drivers the option to hide tools while retaining speed, gear, ignition, the wheel or joystick, shifter and pedals. Check returning without losing input.
+- [x] Uncover the Skyhawk engine, preserve the full deck behind Controls and check the projected cylinder badges against the model on small screens.
 - [x] Operate the engine switches, inspect both engines and launch from the hangar with a finger on the power lever. Verify the 738 retains a stopped engine on the runway.
 - [x] Select tools, settings and destinations in both flight menus with the yoke and rudder held. Check drag cancellation and a single action per tap.
 - [x] Restore tools and pause either aircraft while holding the yoke and rudder. Keep flight inputs when tools return and clear them on pause.

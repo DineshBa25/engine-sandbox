@@ -75,6 +75,7 @@ function landingResult(s:Flight) {
 export default function AircraftPage() {
   const controls = useFlightControls();
   const [panel,showPanel] = useState(false);
+  const [enginePanel,showEnginePanel] = useState(false);
   const [keyboard] = useState(() => matchMedia("(pointer: fine)").matches);
   const {clean,focus}=controls;
   const [mapOpen, setMapOpen] = useState(false);
@@ -119,7 +120,7 @@ export default function AircraftPage() {
   return (
     <div className={"aircraft-app "+controls.shell+(hud ? " flying-hud" : "")}>
       {!hud && nav}
-      <main className="flight-workspace" data-hangar-panel={runway || view==="engine" ? undefined : panel}>
+      <main className="flight-workspace" data-hangar-panel={runway ? undefined : view==="engine" ? enginePanel : panel}>
         <section className={`flight-stage sim-stage ${runway ? "in-flight" : ""} ${view === "cockpit" ? "pilot" : view}`} aria-label="Aircraft simulator">
           <CityOpening backTo="hangar" leave={()=>changeMode(false)}/>
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
@@ -181,7 +182,8 @@ export default function AircraftPage() {
           </SceneHeading>}
           {view === "cockpit" && <PilotTools glance={glance} />}
           {view === "engine" &&
-            <EngineTools data={data} settings={inspection} labels={labels} inspect={inspect} edit={edit} />}
+            <EngineTools data={data} settings={inspection} labels={labels} inspect={inspect} edit={edit}
+              expanded={enginePanel} togglePanel={()=>showEnginePanel(open=>!open)} />}
           {runway && (!focus || warning || frozen) && <div role="status" className={`flight-hint ${frozen ? "paused" : warning ? "alert" : ""}`}>
             {frozen ? "Paused" : warning ?? flightHint(data,controls.options.inverted,keyboard,tiltActive)}
           </div>}
