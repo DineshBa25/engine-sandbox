@@ -803,3 +803,7 @@ Direct levers and pointer drags share interruption handling for orientation chan
 ## Reuse the parked studio image
 
 The vehicle studio remembers the camera position, orientation and projection of the last stationary exterior image. It compares drivetrain state, including the brake, clutch and gear, before skipping a render. Camera changes, resizing, quality and finish changes, context restoration and moving panels or exhaust wake the renderer. The city, active engines, hidden body, cutaway and close inspection views keep rendering. The animation callback still processes simulation input and camera damping. The studio framing check now presents the resize frame before waiting for the controls to settle.
+
+## Vertical speed on a small flight display
+
+Both aircraft share the flight instrument strip. A two-row CSS grid at widths up to 620 CSS pixels places altitude and vertical speed in the third column. Airspeed, heading and the adjustment arrow span both rows. The same readings and accessible names serve both arrangements. The single tap target still opens flaps and trim. No extra flight state or instrument update loop is needed.

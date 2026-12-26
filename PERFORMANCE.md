@@ -1132,3 +1132,11 @@ In a 390 × 844 emulated touch viewport with the engine off, Chromium recorded 6
 After 60 idle callbacks, all 3,138,960 RGB pixels of eight presented Integra screenshots matched the previous studio. Preset changes, zoom, recentering, cutaway and starting the engine drew new frames on each model. The Integra also redrew for panel motion, clutch and shift input. This measures submitted work and image retention in emulation. Frame pacing, energy and thermal behavior still need device measurements.
 
 The production build measured 2,926,800 B of JS (+833), 183,998 B of CSS (unchanged) and 1,129,722 B across individually gzipped JS and CSS files at level 6 (+277).
+
+## Vertical speed on a small flight display · 2026-12-25
+
+The previous instrument strip hid vertical speed in five of eight reference viewports on each aircraft. With the new layout both aircraft passed 70 geometry cases apiece, including simulated cutouts and values of 358 kt, heading 359°, 39,000 ft and −12,000 ft/min. At 400 × 320 the instrument height stayed at 36 CSS pixels. The runway check left 72.5% of the Skyhawk view and 73.5% of the jet view clear with standard controls.
+
+Across 260 Flight view checks with standard and larger controls, the smallest clear area was 70.1%. No checked layout placed a control across the middle of the horizon. At 400 × 320 on final, the instruments showed a Skyhawk descent of 343 ft/min and a jet descent of 723 ft/min.
+
+The production build measured 2,926,800 B of JS (unchanged), 184,374 B of CSS (+376) and 1,129,794 B across individually gzipped JS and CSS files at level 6 (+72).

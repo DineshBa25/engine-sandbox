@@ -920,6 +920,12 @@ The parked studio stops redrawing an unchanged exterior once the vehicle, camera
 
 The production build and 519 tests passed. Chromium exercised camera movement, cutaway, controls, ignition and studio framing. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Vertical speed on a small flight display
+
+Both aircraft now display vertical speed on narrow screens. The new layout keeps the same instrument height and leaves room for the flight menu, cameras and pause. Chromium checked the instrument bounds and controls, then captured the Skyhawk and jet on manual final in eight sizes each.
+
+The production build and 519 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Bring vertical speed back to both aircraft on small screens. Check the usable view and the instruments during real simulated descents.
+Distinguish the jet’s gear selection from the position of the wheels and warn of an unsafe low approach.
