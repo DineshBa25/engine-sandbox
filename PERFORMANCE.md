@@ -1730,3 +1730,11 @@ For the complete plane including its first update, the median longest call fell 
 In a separate driving run with other tests active, leaving during Loading parked aircraft caused no model requests and left no storage listeners. The same page retried successfully. The longest parked step in that run was 1,768 ms and the first city draw took 2,035 ms. Neither is a measure of physical phone performance.
 
 Production JS measured 2,948,363 B (+427), CSS 193,638 B (unchanged) and individual JS and CSS files totaled 1,140,243 B with gzip level 6 (+214).
+
+## Share repeated geometry within each Skyhawk · 2026-12-26
+
+On a complete Skyhawk, unique geometries fell from 687 to 290. Their vertex and index arrays fell from 8,416,640 to 3,281,536 B (−61.0%). Both builds had 715 mesh placements, 275,308 vertices and 212,844 triangles counting hidden parts. The hash of the placed geometry, transforms and visibility matched through three poses. The engine inspection matched every previous RGB pixel in all eight Chromium renders. Six alternating pairs of Node builds with simulated canvas drawing gave a median of 1,320 versus 985.5 ms elapsed and 793.5 versus 615 ms CPU. Elapsed time improved in five pairs and CPU time in four.
+
+The full seeded city check retained 28,334,351 placed vertices, 18,389,761 triangles, 302 canvases and the same geometry hash. Sharing at the airfield saved 576 B across three fewer geometries. These figures exclude renderer memory and do not measure phone frame rates.
+
+Production JS measured 2,948,683 B (+320), CSS 193,638 B (unchanged) and JS and CSS compressed individually at gzip level 6 totaled 1,140,430 B (+187).

@@ -1,5 +1,5 @@
 import * as T from "three";
-import { box, mesh, rod, type Point, paint } from "./geometry";
+import { mesh, type Point, paint, type Shapes } from "./geometry";
 import { crankRadius, cylinderPose, cylinders, rodLength, shaftY, strokes } from "./engineCycle";
 
 // The fin stack is a single turned profile. Leave its upper half open in
@@ -25,7 +25,8 @@ function spring() {
   return new T.TubeGeometry(new T.CatmullRomCurve3(points), 90, 0.0025, 6, false);
 }
 
-export function createCylinders(engine: T.Group, casing: T.Group, section: T.Group) {
+export function createCylinders(engine: T.Group, casing: T.Group, section: T.Group, shapes: Shapes) {
+  const { box, rod } = shapes;
   const steel = paint("#d4ddeb", 0.61, 0.26);
   const iron = paint("#465269", 0.64, 0.38);
   const dark = paint("#121d2e", 0.46, 0.32);

@@ -1,6 +1,6 @@
 import { CityLayer } from "../city/cityLayer";
 import * as T from "three";
-import { box, buildCanvasMap, mesh, paint } from "./geometry";
+import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { buildNow } from "../city/entry";
 import { buildRunway } from "./runway";
 import { harbor, river, seeded } from "../city/plan";
@@ -11,6 +11,7 @@ import { garages, lane, run } from "../city/parking/sites";
 export const createAirfield=buildNow(buildAirfield);
 
 export function* buildAirfield(light=lighting()) {
+  const { box } = sharedShapes();
   const world = new CityLayer();
   const random = seeded(732);
   const sky = skyDome(light);

@@ -1372,6 +1372,12 @@ The first drive now has a separate Loading parked aircraft stage where Back can 
 
 The production build and 611 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Share repeated geometry within each Skyhawk
+
+Repeated Skyhawk parts now share immutable geometry within one plane. The detailed cabin, working instruments and engine inspection keep their individual moving parts. The airfield and runway also reuse matching shapes locally.
+
+The production build and 613 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Share identical Skyhawk geometry within each assembly. Compare positions, normals, texture coordinates, moving engine parts and visible cutaway views before and after.
+Bring the controller parking brake to the road. Verify one action per press, hill starts and rejection while moving.

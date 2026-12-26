@@ -1,5 +1,5 @@
 import * as T from "three";
-import { box, buildCanvasMap, canvasMap, mesh, paint, rod } from "./geometry";
+import { buildCanvasMap, canvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { strip } from "./flight";
 import { approachLights } from "./approach";
 import type { WeatherFront } from "../city/weather/conditions";
@@ -63,6 +63,7 @@ function* pavement(random: () => number) {
 }
 
 export function* buildRunway(world: T.Group, random: () => number, lamps:{value:number}, front:WeatherFront) {
+  const { box, rod } = sharedShapes();
   const surface=yield* pavement(random);
   yield;
   wetPavement(surface,front,true);

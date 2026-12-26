@@ -1111,3 +1111,7 @@ FlightSetup stores the requested flight control height in jetLift or skyhawkLift
 Driving entry labels the parked aircraft separately and delegates to buildParkedPlane. The Skyhawk hangar and the parked companion use the same airframe generator. The hangar consumes it synchronously through buildNow. During driving entry the generator yields between fuselage, upholstery, cabin, instruments, engine, gear, wings and tail. Only a complete aircraft joins Port Alder. The city owns no partially assembled aircraft on cancellation.
 
 The grain, weave and quilt share one pass through the seeded noise in 32-row strips. Each diagonal of the quilt has a precomputed phase. Plain leather and the stitched edges start from the same image and have separate canvases for the overlays. Keeping full precision until each sample is written preserves the bump maps and colors.
+
+## Share repeated geometry within each Skyhawk
+
+sharedShapes allocates identical geometry once per assembly. Boxes use all three dimensions and the corner radius. Rods use the radius and exact endpoint distance. Ovals scale a single unit sphere per assembly. Meshes keep separate transforms and material choices, including the moving parts in the cylinders and the engine flow display. The airplane, airfield and runway each own their geometry. No cache spans different scenes or survives on a module global.

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { addFuselage } from "./fuselage";
-import { box, loft, mesh, oval, paint, rod, type Point } from "./geometry";
+import { loft, mesh, paint, type Point, sharedShapes } from "./geometry";
 import { createPowerplant } from "./powerplant";
 import { cockpit } from "./cockpit";
 import { addCabin } from "./cabin";
@@ -49,6 +49,8 @@ function hinged(parent: T.Group, material: T.Material, ribs: Rib[], side: number
 export const createAirframe = buildNow(buildAirframe);
 
 export function* buildAirframe() {
+  const shapes = sharedShapes();
+  const { box, oval, rod } = shapes;
   const plane = new T.Group();
   const cowling = new T.Group();
   plane.add(cowling);
@@ -61,12 +63,12 @@ export function* buildAirframe() {
   yield;
   const finishes = yield* buildCabinFinishes();
   yield;
-  addCabin(plane, finishes);
+  addCabin(plane, finishes, shapes);
   yield;
-  const panel = cockpit(plane, finishes);
+  const panel = cockpit(plane, finishes, shapes);
   yield;
   const engine = new T.Group();
-  const powerplant = createPowerplant(plane, cowling, engine);
+  const powerplant = createPowerplant(plane, cowling, engine, shapes);
   yield;
 
   const wheels: { hub: T.Group; radius: number }[] = [];

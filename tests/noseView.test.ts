@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
 import { advance, newFlight } from "../src/aircraft/flight";
+import { sharedShapes } from "../src/aircraft/geometry";
 import { createPowerplant } from "../src/aircraft/powerplant";
 import { engineDisplay, newInspection } from "../src/aircraft/engineCycle";
 import { pilotLook } from "../src/aircraft/pilotLook";
@@ -27,7 +28,7 @@ test("a parked Skyhawk leaves the centerline visible from the pilot seat",()=>{
   look.enable(true,undefined,true);
   look.update(new T.Matrix4());
   const plane=new T.Group();
-  const update=createPowerplant(plane,new T.Group(),new T.Group());
+  const update=createPowerplant(plane,new T.Group(),new T.Group(),sharedShapes());
   const state={...newFlight(),runway:true};
   const rays=new T.Raycaster();
   const blocked=(phase:number)=>{

@@ -1,8 +1,9 @@
 import * as T from "three";
-import { box, canvasMap, mesh, oval, paint, rod } from "./geometry";
+import { canvasMap, mesh, paint, type Shapes } from "./geometry";
 import type { CabinFinishes } from "./upholstery";
 
-export function addCabin(body: T.Group, finishes: CabinFinishes) {
+export function addCabin(body: T.Group, finishes: CabinFinishes, shapes: Shapes) {
+  const { box, oval, rod } = shapes;
   const { saddle, inlay, trim, dash: panel, fabric: headliner, armrest, carpet, belt } = finishes;
   const metal = paint("#b0b9c6", 0.55, 0.35);
   const latch = paint("#cc3f33");

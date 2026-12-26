@@ -1,11 +1,12 @@
 import * as T from "three";
-import { box, loft, mesh, oval, paint, rod, type Point } from "./geometry";
+import { loft, mesh, paint, type Point, type Shapes } from "./geometry";
 import { createCylinders } from "./cylinders";
 import { addEngineFlow } from "./engineFlow";
 import { cylinders, shaftY, type EngineDisplay } from "./engineCycle";
 import type { Flight } from "./flight";
 
-export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Group) {
+export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Group, shapes: Shapes) {
+  const { box, oval, rod } = shapes;
   const graphite = paint("#141c27", 0.36);
   const steel = paint("#9da9b4", 0.64, 0.24);
   const white = paint("#f6f6f6");
@@ -113,8 +114,8 @@ export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Grou
       [x + 0.045, 1.438, 0.332 * side], [-1.215, 1.42, (0.22 + i * 0.02) * side],
       [-1.17, 1.34, (0.225 + i * 0.02) * side]);
   }
-  const updateCylinders = createCylinders(engine, casing, section);
-  const updateFlow = addEngineFlow(engine, cowling, model);
+  const updateCylinders = createCylinders(engine, casing, section, shapes);
+  const updateFlow = addEngineFlow(engine, cowling, model, shapes);
   return (s: Flight, display: EngineDisplay) => {
     prop.rotation.x = 0.39 - s.propAngle;
     blades.visible = display.inspecting || s.rpm < 420;

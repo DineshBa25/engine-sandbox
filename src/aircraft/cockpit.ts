@@ -1,10 +1,11 @@
 import * as T from "three";
-import { box, canvasMap, mesh, paint, rod } from "./geometry";
+import { canvasMap, mesh, paint, type Shapes } from "./geometry";
 import { newFlight, type Flight } from "./flight";
 import { drawPanel } from "./panelArt";
 import type { CabinFinishes } from "./upholstery";
 
-export function cockpit(body: T.Group, finishes: CabinFinishes) {
+export function cockpit(body: T.Group, finishes: CabinFinishes, shapes: Shapes) {
+  const { box, rod } = shapes;
   const graphite = paint("#18222c", 0.2, 0.7);
   const aluminum = paint("#748393", 0.64, 0.32);
   const red = paint("#da3730");

@@ -1,5 +1,5 @@
 import * as T from "three";
-import { canvasMap, mesh, paint, rod, type Point } from "./geometry";
+import { canvasMap, mesh, paint, type Point, type Shapes } from "./geometry";
 import { cycle, cylinderPose, cylinders, type EngineDisplay } from "./engineCycle";
 import type { Flight } from "./flight";
 
@@ -66,7 +66,8 @@ function exhaustMist(engine: T.Group) {
   };
 }
 
-export function addEngineFlow(engine: T.Group, cowling: T.Group, model: T.Group) {
+export function addEngineFlow(engine: T.Group, cowling: T.Group, model: T.Group, shapes: Shapes) {
+  const { rod } = shapes;
   const maps = { air: streamMap(), fuel: streamMap(), exhaust: streamMap() };
   const steel = paint("#9da9b4", 0.64);
   const dark = paint("#151c23", 0.42);

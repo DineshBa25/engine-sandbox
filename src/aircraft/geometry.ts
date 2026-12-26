@@ -12,24 +12,44 @@ export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, material: T
   return obj;
 }
 
-export function box(parent: T.Object3D, material: T.Material, at: Point, size: Point, rounding = 0) {
-  return mesh(parent, rounding ? new RoundedBoxGeometry(...size, 2, rounding) : new T.BoxGeometry(...size), material, at);
+// Only immutable vertex buffers belong to the assembly. Every placement
+// gets its own mesh, material choice and transform. Keep this map local so
+// a second aircraft never reuses geometry owned by a disposed renderer.
+export function sharedShapes() {
+  const geometries = new Map<string, T.BufferGeometry>();
+  function geometry(key:string, build:()=>T.BufferGeometry) {
+    let shape = geometries.get(key);
+    if (!shape) {
+      shape = build();
+      geometries.set(key, shape);
+    }
+    return shape;
+  }
+  function box(parent: T.Object3D, material: T.Material, at: Point, size: Point, rounding = 0) {
+    const shape = geometry(`box:${size}:${rounding}`, () => rounding
+      ? new RoundedBoxGeometry(...size, 2, rounding) : new T.BoxGeometry(...size));
+    return mesh(parent, shape, material, at);
+  }
+  function oval(parent: T.Object3D, material: T.Material, at: Point, radii: Point) {
+    const sphere = geometry("sphere", () => new T.SphereGeometry(1, 28, 16));
+    const obj = mesh(parent, sphere, material, at);
+    obj.scale.set(...radii);
+    return obj;
+  }
+  function rod(parent: T.Object3D, material: T.Material, a: Point, b: Point, radius: number) {
+    const start = new T.Vector3(...a);
+    const delta = new T.Vector3(...b).sub(start);
+    const length = delta.length();
+    const cylinder = geometry(`rod:${radius}:${length}`, () => new T.CylinderGeometry(radius, radius, length, 16));
+    const obj = mesh(parent, cylinder, material);
+    obj.position.copy(start).addScaledVector(delta, 0.5);
+    obj.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize());
+    return obj;
+  }
+  return { box, oval, rod };
 }
 
-export function oval(parent: T.Object3D, material: T.Material, at: Point, radii: Point) {
-  const obj = mesh(parent, new T.SphereGeometry(1, 28, 16), material, at);
-  obj.scale.set(...radii);
-  return obj;
-}
-
-export function rod(parent: T.Object3D, material: T.Material, a: Point, b: Point, radius: number) {
-  const start = new T.Vector3(...a);
-  const delta = new T.Vector3(...b).sub(start);
-  const obj = mesh(parent, new T.CylinderGeometry(radius, radius, delta.length(), 16), material);
-  obj.position.copy(start).addScaledVector(delta, 0.5);
-  obj.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize());
-  return obj;
-}
+export type Shapes = ReturnType<typeof sharedShapes>;
 
 function drawingSurface(width:number,height:number) {
   const canvas = document.createElement("canvas");
