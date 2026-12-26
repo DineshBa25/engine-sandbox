@@ -31,7 +31,7 @@ def check(browser, args):
         if(button)clicks.push(button.ariaLabel);
       },true);
     """)
-    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
+    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={args.model}")
     page.locator(".road-wheel").wait_for()
     page.evaluate("document.fonts.ready")
     page.evaluate("stepFrame()")
@@ -84,6 +84,18 @@ def check(browser, args):
         assert released["clutch"] == 0 and released["clicks"] == state["clicks"], released
         return state
 
+    if args.model == "sierra" and args.baseline:
+        for width in [400, 470, 568]:
+            page.set_viewport_size({"width": width, "height": 320})
+            page.evaluate("settle()")
+            measure = page.evaluate(shifter["MEASURE"])
+            print(width, measure)
+            assert len(measure["errors"]) == 6
+            assert all(e[1] in ("narrow signal", "narrow shift") for e in measure["errors"])
+        page.close()
+        assert not errors, errors[:5]
+        return
+
     selected = chord("Select Reverse")
     print("Brake and Reverse", selected, flush=True)
     button("Select Drive").tap()
@@ -101,6 +113,16 @@ def check(browser, args):
                 assert state["gear"] == gear and state["clicks"] == [label], state
             print(width, height, "automatic, pedal and wheel widths",
                   button("Select Reverse").bounding_box()["width"], measure["pedal"], measure["wheel"])
+            if args.model == "sierra":
+                for name in ["Left signal", "Right signal", "Hazard lights", "Horn"]:
+                    state = chord(name)
+                    assert state["clicks"] == [name] and state["gear"] == "D", state
+                    if name != "Horn":
+                        assert button(name).get_attribute("aria-pressed") == "true"
+        if args.model == "sierra":
+            assert not errors, errors[:5]
+            page.close()
+            return
     button("Switch to manual").tap()
     assert advance()["manual"]
     shifted = chord("Upshift", ".clutch")
@@ -176,6 +198,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--model", choices=["integra", "sierra"], default="integra")
     parser.add_argument("--baseline", action="store_true")
     args = parser.parse_args()
     if args.capture:

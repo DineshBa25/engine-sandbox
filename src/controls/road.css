@@ -154,6 +154,16 @@
     .road-actions .gear-buttons :is(.swap-box,.clutch) { width:43px; font-size:11px; }
     .road-wheel .wheel-face { height:60px; }
   }
+  @container stage (min-width:400px) and (max-width:689px) {
+    /* Cars with just R, N and D can stack the two groups of three and
+       keep the horn and settings together in the remaining column. */
+    .road-actions:has(.drive-pad[data-compact=false]):not(:has(.swap-box)) {
+      & .signal-buttons { grid-area:1/2; }
+      & .gear-buttons { grid-area:2/2; }
+      & .pad-tools { grid-area:1/3/3/4; flex-direction:column; }
+      & :is(.signal-buttons,.gear-buttons) button { width:44px; }
+    }
+  }
   @container stage (max-width:689px) {
     /* Share the width of the signals and tools above the shifter without
        taking space from the steering wheel or the pedals. */

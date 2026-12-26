@@ -976,3 +976,9 @@ The production build measured 2,906,922 B of JS (+239), 176,479 B of CSS (unchan
 In the Skyhawk hangar at 400 × 320, rotating to 320 × 480 and moving the existing contact 3 px changed direct throttle from 45% to 96%. The same gesture in the 738 hangar changed thrust from 48% to 67%. With the fix the two settings remained at 45% and 48% through the move and release. The expanded Skyhawk controls held 60% throttle, 60% mixture and 2° of trim in separate runs. The controls accepted a fresh press followed by a keyboard step and kept focus when rotated with no active touch. In both aircraft, direct runway power held its setting during all eight turns apiece. The initial values ranged from 44% to 58%. In a separate check the fine levers still reached 0%, 10%, 5%, 20% and 0% while the pilot controlled the yoke. Lifting and touching again at 20% preserved the existing setting.
 
 The production build measured 2,907,241 B of JS (+319), 176,479 B of CSS (unchanged) and 1,115,277 B across individually gzipped JS and CSS files at level 6 (+101).
+
+## Widen turn signals and gear buttons on automatic vehicles · 2026-12-25
+
+Before the change, Chromium measured each of the Sierra’s three signal buttons and three gear buttons at 28, 33 and 38 CSS pixels wide on 400 × 320, 470 × 320 and 568 × 320 screens respectively. All six reached 44 px at those sizes after the layout change. At 400 × 320 the steering wheel remained 94 px wide and each pedal remained 44 px wide. The 224 layout checks covered 28 sizes, two control sizes, both pedal sides and requested edge distances of 0 and 64 px. The narrowest measured accelerator was 44 px. In a separate eight-size run, all 56 selections of gear, turn signal, hazard lights or horn registered once with 100% brake held.
+
+The production build measured 2,907,241 B of JS (unchanged), 176,983 B of CSS (+504) and 1,115,332 B across individually gzipped JS and CSS files at level 6 (+55).

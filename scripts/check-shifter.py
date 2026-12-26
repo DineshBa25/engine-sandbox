@@ -41,7 +41,13 @@ MEASURE = """() => {
   const shifter=document.querySelector('.road-actions .gear-buttons');
   const stage=document.querySelector('.vehicle-scene').getBoundingClientRect();
   const manual=!!shifter.querySelector('.clutch');
-  if (shifter.querySelector('.swap-box') && innerHeight<=540 && stage.width>=400 && stage.width<690) {
+  if (document.querySelector('.drive-pad[data-compact=false]') && innerHeight<=540 && stage.width>=400 && stage.width<690) {
+    if (!shifter.querySelector('.swap-box')) {
+      for (const button of document.querySelectorAll('.road-actions .signal-buttons button')) {
+        const target=button.getBoundingClientRect();
+        if (target.width<44) errors.push([label(button),"narrow signal",target.width]);
+      }
+    }
     for (const button of shifter.querySelectorAll("button:not(.clutch,.swap-box)")) {
       const target=button.getBoundingClientRect();
       if (target.width < (manual ? 32 : 44)) errors.push([label(button),"narrow shift",target.width]);

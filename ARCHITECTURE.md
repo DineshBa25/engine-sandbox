@@ -713,3 +713,7 @@ Before the first city upload, `buildPackCityShading` pools indices, ordinary sta
 ## Keep direct throttle, thrust, mixture and trim steady through rotation
 
 `LeverLabel` keeps the native range for direct changes, keyboard input and assistive technology. The direct control records touches on its input. On rotation it replaces just the active label and slider with a new control at the existing value. This ends browser tracking of the old contact. Releasing pointer capture and blurring the input on their own both allowed the drag to continue in touch Chromium. Inactive sliders keep their DOM nodes and focus. Fine levers use the relative drag hook and cancel while retaining the selected value.
+
+## Widen turn signals and gear buttons on automatic vehicles
+
+On a short touch screen with a stage 400–689 px wide, vehicles without a transmission switch put the turn signals and the gear selector in one column. The settings and horn buttons stack beside them. The middle columns fit six 44 px wide buttons plus both tools while the outer tracks continue to size the steering wheel and pedals. Compact controller mode, the manual transmission layout and cars with a transmission switch retain their existing grid.
