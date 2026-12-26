@@ -59,9 +59,15 @@ export function studioFraming(camera:PerspectiveCamera,mount:HTMLElement,layout:
     extent=undefined;
     if(camera.view?.enabled)camera.clearViewOffset();
   }
-  function frame() {
+  function frame(engineDistance?:number) {
     clear();
-    extent=parkedExtent(camera,layout);
+    if(engineDistance) {
+      // The transverse inspection window spans the four cylinders and
+      // both shafts. Fit that area between the keys and camera strip.
+      const scale=unit*.129*camera.projectionMatrix.elements[5]/engineDistance;
+      const x=2.15*scale/camera.aspect;
+      extent={left:-x,right:x,top:-2.02*scale,bottom:1.94*scale};
+    } else extent=parkedExtent(camera,layout);
     mount.parentElement?.querySelectorAll(".vehicle-overlay,.sim-heading,.sim-camera-row")
       .forEach(el=>observer.observe(el));
     dirty=true;

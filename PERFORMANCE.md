@@ -2040,3 +2040,7 @@ Each honk starts two oscillators with separate gain nodes, one filter and one pa
 ## Follow five stops on the Harbor drive · 2026-12-26
 
 One active route supplies the map and instrument display. At the pumps the onward path is computed only on arrival or a direction change. The identical 844 × 390 Pine Hills starting position submitted 892 draws with both single-stop and Harbor drive guidance. The automatic trip showed 1,773,570 triangles and the direct route showed 1,773,084. Production JS measured 2,988,697 B (+1,194), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,158,232 B (+411).
+
+## Match the four-stroke cutaways and the two reference engine sounds · 2026-12-26
+
+The two reference engines reuse the existing oscillator count. Two fixed filter nodes shape the intake and exhaust. A 3.73 s mono noise buffer replaces one second, adding about 512 KiB at 48 kHz. The spectra are computed at graph creation. Shared coil and cheek geometry reduce allocations and the rod update no longer allocates vectors. Production JS measured 2,992,585 B (+3,888), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,159,918 B (+1,686). At 844 × 390 the previous Engine view submitted 448 draws and 366,548 triangles for the Integra and 962 draws and 225,000 triangles for the Sierra. The revised framing and geometry submitted 459 draws and 333,972 triangles and 732 draws and 184,510 triangles respectively. These figures include the change in camera position. They do not measure hardware frame rate.

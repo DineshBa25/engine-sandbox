@@ -35,17 +35,22 @@ export function frameVehicle(camera: T.PerspectiveCamera, orbit: OrbitControls, 
     return;
   }
   if (view === "Engine") {
-    const distance = compact ? Math.max(13, 14 / camera.aspect) : Math.max(16, 19 / camera.aspect);
+    const distance = size ? Math.max(13,14/camera.aspect) : compact
+      ? Math.max(6.9,8.2/camera.aspect)
+      : Math.max(11.3,13.2/camera.aspect);
     if (size) {
       const rearEngine=size===bodies.carrera;
       orbit.target.set(rearEngine ? layout.rearAxleX+.36*scale:layout.frontAxleX,layout.wheelCenterY+.46,0);
       camera.position.set(rearEngine ? .62:-.72,.77,1);
     } else if (compact) {
-      orbit.target.set(-7.1, -1.46, -.28);
-      camera.position.set(1, .72, -.52);
+      // The transverse block opens toward the firewall. Look along the
+      // axis of the car, above the axle and below the cam carrier.
+      orbit.target.set(-7.51, -.86, 1.01);
+      camera.position.set(1,.18,-.21);
     } else {
-      orbit.target.set(-4.4, -.12, 0);
-      camera.position.set(-.45, .38, 1);
+      // View the longitudinal block from behind the near front wheel.
+      orbit.target.set(-4.87,.24,0);
+      camera.position.set(.47,.24,1);
     }
     orbit.target.applyQuaternion(rig.quaternion).add(rig.position);
     camera.position.normalize().applyQuaternion(rig.quaternion).multiplyScalar(distance).add(orbit.target);

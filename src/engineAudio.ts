@@ -1,8 +1,13 @@
+import type { InlineFour } from "./inlineFour";
+import { timedEngine } from "./engineVoice";
 import { audioOutput } from "./audioOutput";
 
 type AudioUpdate = {
   rpm: number;
   cylinders: number;
+  load?: number;
+  boost?: number;
+  firing?: boolean;
   throttle: number;
   running: boolean;
   audioMode: "SYNTH" | "COMBUSTION";
@@ -18,9 +23,9 @@ type AudioUpdate = {
 };
 
 /** A silent page needs no audio device. Allow the simulation to run without Web Audio. */
-export function createAudioEngine() {
+export function createAudioEngine(model?:InlineFour) {
   let unavailable=false, disposed=false;
-  const output=audioOutput(buildGraph,()=>{unavailable=true;},graph=>graph.dispose());
+  const output=audioOutput(ctx=>buildGraph(ctx,model),()=>{unavailable=true;},graph=>graph.dispose());
   function activate() {
     if (!disposed && !unavailable) return output.start();
   }
@@ -44,7 +49,7 @@ export function createAudioEngine() {
   };
 }
 
-function buildGraph(audioContext:AudioContext) {
+function buildGraph(audioContext:AudioContext,model?:InlineFour) {
   const master = audioContext.createGain();
   const tone = audioContext.createOscillator();
   const tone2 = audioContext.createOscillator();
@@ -98,7 +103,8 @@ function buildGraph(audioContext:AudioContext) {
   drive.curve = makeDistortionCurve(11);
   drive.oversample = "4x";
 
-  const noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate, audioContext.sampleRate);
+  const voice=model && timedEngine(audioContext,model,tone,tone2,pulse,sub);
+  const noiseBuffer = audioContext.createBuffer(1, Math.round(audioContext.sampleRate*(voice ? 3.73:1)), audioContext.sampleRate);
   const data = noiseBuffer.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) {
     data[i] = Math.random() * 2 - 1;
@@ -106,13 +112,13 @@ function buildGraph(audioContext:AudioContext) {
   noise.buffer = noiseBuffer;
   noise.loop = true;
 
-  tone.connect(toneGain);
-  tone2.connect(tone2Gain);
+  (voice?.silencer??tone).connect(toneGain);
+  (voice?.duct??tone2).connect(tone2Gain);
   pulse.connect(pulseGain);
   sub.connect(subGain);
   toneGain.connect(driveGain);
   tone2Gain.connect(driveGain);
-  pulseGain.connect(driveGain);
+  pulseGain.connect(voice ? compressor:driveGain);
   subGain.connect(driveGain);
   noiseFilter.type = "bandpass";
   noiseFilter.frequency.value = 420;
@@ -166,10 +172,10 @@ function buildGraph(audioContext:AudioContext) {
 
     const pumpOsc = audioContext.createOscillator();
     const pumpGain = audioContext.createGain();
-    pumpOsc.type = "square";
-    pumpOsc.frequency.setValueAtTime(120, t);
+    pumpOsc.type = voice ? "sine":"square";
+    pumpOsc.frequency.setValueAtTime(voice ? (voice.truck ? 632:778):120, t);
     pumpGain.gain.setValueAtTime(0.0001, t);
-    pumpGain.gain.linearRampToValueAtTime(0.22, t + 0.05);
+    pumpGain.gain.linearRampToValueAtTime(voice ? .013:.22, t + 0.05);
     pumpGain.gain.exponentialRampToValueAtTime(0.0001, primeEnd);
     pumpOsc.connect(pumpGain);
     pumpGain.connect(driveGain);
@@ -177,10 +183,18 @@ function buildGraph(audioContext:AudioContext) {
     const starterOsc = audioContext.createOscillator();
     const starterGain = audioContext.createGain();
     starterOsc.type = "sawtooth";
-    starterOsc.frequency.setValueAtTime(105, primeEnd);
-    starterOsc.frequency.exponentialRampToValueAtTime(55, crankEnd);
+    starterOsc.frequency.setValueAtTime(voice ? (voice.truck ? 86:127):105, primeEnd);
+    if(voice) {
+      // The starter slows on each compression stroke.
+      const speed=voice.truck ? 173:227;
+      for(let i=1;i<=4;i++) {
+        const at=primeEnd+crankDuration*i/4;
+        starterOsc.frequency.exponentialRampToValueAtTime(speed*(.65+.09*i),at-.033);
+        starterOsc.frequency.exponentialRampToValueAtTime(speed*(.49+.065*i),at);
+      }
+    } else starterOsc.frequency.exponentialRampToValueAtTime(55, crankEnd);
     starterGain.gain.setValueAtTime(0.0001, primeEnd);
-    starterGain.gain.linearRampToValueAtTime(0.65, primeEnd + 0.05);
+    starterGain.gain.linearRampToValueAtTime(voice ? .127:.65, primeEnd + .05);
     starterGain.gain.exponentialRampToValueAtTime(0.0001, crankEnd + 0.08);
     starterOsc.connect(starterGain);
     starterGain.connect(driveGain);
@@ -190,9 +204,9 @@ function buildGraph(audioContext:AudioContext) {
     const starterNoiseFilter = audioContext.createBiquadFilter();
     starterNoise.buffer = noiseBuffer;
     starterNoiseFilter.type = "lowpass";
-    starterNoiseFilter.frequency.value = 380;
+    starterNoiseFilter.frequency.value = voice ? 1430:380;
     starterNoiseGain.gain.setValueAtTime(0.0001, primeEnd);
-    starterNoiseGain.gain.linearRampToValueAtTime(0.18, primeEnd + 0.04);
+    starterNoiseGain.gain.linearRampToValueAtTime(voice ? .46:.18, primeEnd + 0.04);
     starterNoiseGain.gain.exponentialRampToValueAtTime(0.0001, crankEnd + 0.1);
     starterNoise.connect(starterNoiseFilter);
     starterNoiseFilter.connect(starterNoiseGain);
@@ -264,6 +278,9 @@ function buildGraph(audioContext:AudioContext) {
   function update({
     rpm,
     cylinders,
+    boost=0,
+    firing=true,
+    load:shaftLoad,
     throttle,
     running,
     audioMode,
@@ -289,6 +306,33 @@ function buildGraph(audioContext:AudioContext) {
     const burbleLevel = clampValue((1 - load) * (rpm / 3500), 0, 1) * burble;
     const rumbleMix = 0.42 + rumble * 0.35;
     const growlMix = 0.4 + growl * 0.55;
+
+    if(voice && synthOn) {
+      const now=audioContext.currentTime;
+      const effort=shaftLoad??load;
+      const {truck}=voice;
+      const running=engineOn && firing;
+      const level=running ? .45+effort*.55:0;
+      const dump=Math.max(0,boost-effort);
+      voice.tune(rpm,boost);
+      toneGain.gain.setTargetAtTime(level*(.24+.19*growl)*exhaustFactor,now,.024);
+      // Compression and pumping continue on overrun even with injection cut.
+      const pumping=engineOn && !firing ? Math.min(1,rpm/1700):0;
+      tone2Gain.gain.setTargetAtTime(level*(.095+.32*effort)+pumping*.124,now,.042);
+      subGain.gain.setTargetAtTime((level+.28*pumping)*(truck ? .115:.045)*(.44+rumble),now,.032);
+      pulseGain.gain.setTargetAtTime(engineOn ? boost**1.8*(truck ? .009:.014):0,now,.064);
+      driveGain.gain.setTargetAtTime(.16+dirt*.25+effort*.16,now,.04);
+      noiseFilter.frequency.setTargetAtTime((truck ? 280:480)+rpm*.14+boost*310,now,.055);
+      noiseGain.gain.setTargetAtTime(engineOn ? (.025+noise*.1)*(.42+effort+burbleLevel):0,now,.043);
+      fireNoiseFilter.frequency.setTargetAtTime(1300+boost*1800,now,.024);
+      fireNoiseGain.gain.setTargetAtTime(engineOn ? dump*.17:0,now,.015);
+      fireThumpGain.gain.setTargetAtTime(0,now,.02);
+      nextFireTime=now;
+      filter.frequency.setTargetAtTime(((truck ? 320:530)+resonance*690+rpm*.16+effort*920)*exhaustFactor,now,.044);
+      filter.Q.setTargetAtTime(.58+resonance*.65,now,.05);
+      master.gain.setTargetAtTime(engineOn ? volume*(.41+.34*effort):0,now,.034);
+      return;
+    }
 
     tone.frequency.setTargetAtTime(base * rumbleMix, audioContext.currentTime, 0.06);
     tone2.frequency.setTargetAtTime(base * (0.92 + growlMix * 0.18), audioContext.currentTime, 0.06);

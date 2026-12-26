@@ -207,7 +207,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const downshiftCooldown = 0.2;
   const shiftDuration = 0.25;
 
-  const audio = createAudioEngine();
+  const audio = createAudioEngine(model==="integra" || model==="sierra" ? model:undefined);
   const listeners = new AbortController();
   let rollingGear:"D"|"R"="D";
   let blockedTravel:BlockedTravel|null=null;
@@ -721,6 +721,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     audio.update({
       rpm: state.rpm,
       cylinders: config.cylinders,
+      boost: state.induction==="TURBO" ? state.boost:0,
+      load: throttleFactor*(state.shiftBlend>0 ? .4:1),
+      firing: state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&
+        !(coasting && state.vehicleSpeed>2 && state.rpm>1550) && !state.limiterBounce,
       throttle: state.throttle,
       running: state.running || Boolean(state.startupStage),
       audioMode: state.audioMode,

@@ -11,6 +11,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [ ] Check each vehicle in the opposite conditions. Tune light spill near moving vehicles and building edges. Add independent high beams and fog lights.
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.
+- [x] Couple the two reference cutaways and default synth to a four-stroke firing sequence. Inspect crank motion, listen to the two engines under equal RPM traces and verify both live engine cameras.
 - [ ] Check engine and powertrain identity along the full drive before expanding to the rest of the fleet.
 
 ## P0 · Reliable entry and input

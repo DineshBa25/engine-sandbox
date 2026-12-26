@@ -1720,6 +1720,14 @@ The path test sampled the trip from Pine Hills to Ridge Highway at most four met
 
 The production build and 699 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Match the four-stroke cutaways and the two reference engine sounds
+
+The original pin throw and piston stroke disagreed and changed rod length. A sweep in one-degree increments through 720° verifies the corrected pair motion and fixed rod lengths on both engines. The cam tests check lobe orientation at peak lift. Chromium opened each Engine view, started the engine, detected the periodic waves, observed advancing crank angles and stopped the engine.
+
+Listened to the previous shared engine and both procedural replacements. A five-second 48 kHz trace covers startup, idle, acceleration to 3,900 rpm, throttle lift and shutdown. The final idle, pull and lift RMS values were 0.02665, 0.11973 and 0.01971 for the Integra and 0.04684, 0.16054 and 0.02990 for the Sierra. Peaks stayed below 0.31. These are controlled renders of the game graph. A full road mix and physical phone measurements remain open. The road and flight run preceded the final camera fit adjustment. The final browser run covers both engine cameras, removal and restoration of the shell and engine shutdown.
+
+The production build and 701 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Separate the Integra and Sierra engine voices and correct the firing order, crank throws, rods and cam motion in their engine views.
+Drive Harbor drive in live traffic, check each turn and the station exits, then compare nighttime road reach from the seat in clear weather and rain.

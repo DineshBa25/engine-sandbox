@@ -258,6 +258,7 @@ export function usePowertrainScene({
       view = next;
       frameVehicle(camera, orbit, vehicleRig, view, layout);
       if (view in viewpoints) parked?.frame();
+      else if(view==="Engine" && integra) parked?.frame(camera.position.distanceTo(orbit.target));
       else parked?.clear();
     };
     const sizeBuffer = () => {

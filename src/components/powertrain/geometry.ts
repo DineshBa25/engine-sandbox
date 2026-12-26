@@ -1,3 +1,4 @@
+import { cylinderPhase } from "../../inlineFour";
 import * as THREE from "three";
 
 export function cylinder(
@@ -191,8 +192,7 @@ export function getExternalTangent(
 }
 
 export function phaseToCamAngle(cylinderIndex: number, stroke: "intake" | "exhaust") {
-  const cylinderPhase = cylinderIndex * Math.PI * 0.5;
-  return cylinderPhase + (stroke === "intake" ? Math.PI * 0.75 : Math.PI * 1.25);
+  return cylinderPhase(cylinderIndex) * .5 + (stroke === "intake" ? Math.PI * 0.75 : Math.PI * 1.25);
 }
 
 export function createCamLobeGeometry() {

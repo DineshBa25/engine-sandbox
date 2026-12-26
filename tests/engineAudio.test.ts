@@ -6,6 +6,7 @@ test("audio stays dormant at startup and releases exactly one graph on vehicle s
   let created=0, closed=0, stopped=0;
   const sink:any=new Proxy(()=>sink,{get:(_,key)=>{
     if (key==="state") return "running";
+    if (key==="sampleRate") return 48000;
     if (key==="length" || key==="currentTime") return 0;
     if (key==="close") return async()=>{closed++;};
     if (key==="stop") return (when?:number)=>{if (when===undefined) stopped++;};
@@ -14,7 +15,7 @@ test("audio stays dormant at startup and releases exactly one graph on vehicle s
   globalThis.window=Object.assign(new EventTarget(),{
     AudioContext:class {constructor(){created++;return sink;}},
   }) as unknown as Window & typeof globalThis;
-  const audio=createAudioEngine();
+  const audio=createAudioEngine("integra");
   audio.cancelStartup();
   audio.update({rpm:0,cylinders:4,running:false,throttle:0,volume:0,audioMode:"SYNTH",
     resonance:0,rumble:0,growl:0,burble:0,dirt:0,noise:0,combustion:0,exhaust:""});
@@ -45,6 +46,7 @@ test("explicit unmute retries failed engine output without restarting a disposed
           if(attempts===2)throw Error("denied");
           return Promise.reject(Error("device disconnected"));
         };
+        if(key==="sampleRate")return 44100;
         if(key==="length" || key==="currentTime")return 0;
         if(key==="close")return async()=>{closed++;};
         return sink;
@@ -53,7 +55,7 @@ test("explicit unmute retries failed engine output without restarting a disposed
     }
   }};
   Object.assign(globalThis,{window:win});
-  const audio=createAudioEngine();
+  const audio=createAudioEngine("sierra");
   audio.retry();
   assert.equal(attempts,0);
   audio.triggerStartup(.45,.75,.9);

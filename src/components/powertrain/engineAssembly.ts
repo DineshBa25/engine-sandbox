@@ -1,3 +1,4 @@
+import { cylinderPhase, sliderCrank, pinRise, shaftY, wristOffset } from "../../inlineFour";
 import * as THREE from "three";
 import type { DrivetrainTelemetry } from "../../engine";
 import { type RoadLayout, vehicleLayout, unitsPerMetre } from "./layout";
@@ -185,6 +186,12 @@ export function engineAssembly(
     metalness: 0.35,
     roughness: 0.46,
   });
+
+  // Keep the engine structure legible behind the moving valve train and
+  // rods without writing its opaque depth into the inspection window.
+  registerCutawayMaterial(blockMaterial,.16);
+  registerCutawayMaterial(headMaterial,.22);
+  registerCutawayMaterial(gasketMaterial,.2);
 
   // The front face remains open so the working pistons are visible; these rails form the cast block around them.
   const blockRearWall = new THREE.Mesh(new THREE.BoxGeometry(4.18, 2.36, 0.18), blockMaterial);
@@ -436,12 +443,21 @@ export function engineAssembly(
     piston: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
     rod: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
     crankPin: THREE.Mesh;
+    cheeks: THREE.Group;
+    springs: THREE.Mesh[];
     valves: [THREE.Group, THREE.Group];
     exhaustMaterial: THREE.MeshStandardMaterial;
     exhaustProgress: number;
     x: number;
     phase: number;
   }[] = [];
+  const crank=sliderCrank(integra ? "integra":"sierra");
+  const coilPath=new THREE.CatmullRomCurve3(Array.from({length:73},(_,i)=>{
+    const angle=i*Math.PI/6;
+    return new THREE.Vector3(.098*Math.cos(angle),i/72*.32,.098*Math.sin(angle));
+  }));
+  const coilGeometry=new THREE.TubeGeometry(coilPath,72,.014,5,false);
+  const cheekGeometry=new THREE.BoxGeometry(.084,crank.radius+.26,.24);
   const pistonPositions = [-6.15, -5.32, -4.49, -3.66];
   const boreMaterial = new THREE.MeshStandardMaterial({
     color: "#3b414e",
@@ -451,6 +467,7 @@ export function engineAssembly(
     opacity: 0.55,
     side: THREE.DoubleSide,
   });
+  registerCutawayMaterial(boreMaterial,.15);
   const camLobeGeometry = createCamLobeGeometry();
   const camLobeMaterial = new THREE.MeshStandardMaterial({
     color: "#8f9baa",
@@ -495,6 +512,15 @@ export function engineAssembly(
       emissiveIntensity: 0,
     });
     const piston = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.28, 24), pistonMaterial);
+    const pin=cylinder(.052,.65,statorMetal,14);
+    pin.position.y=-wristOffset;
+    piston.add(pin);
+    for(const y of [.047,.094]) {
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.31,.011,5,24),darkMetal);
+      ring.rotation.x=Math.PI/2;
+      ring.position.y=y;
+      piston.add(ring);
+    }
     engine.add(piston);
 
     const rod = new THREE.Mesh(
@@ -503,8 +529,19 @@ export function engineAssembly(
     );
     engine.add(rod);
 
-    const crankPin = cylinder(0.17, 0.2, statorMetal, 18);
-    engine.add(crankPin);
+    rod.scale.y=crank.length;
+    const cheeks=new THREE.Group();
+    cheeks.position.set(x,shaftY,0);
+    for(const side of [-1,1]) {
+      const cheek=new THREE.Mesh(cheekGeometry,metal);
+      cheek.position.set(side*.145,crank.radius*.5,0);
+      cheeks.add(cheek);
+    }
+    const crankPin = cylinder(.12,.22,statorMetal,18);
+    crankPin.position.y=crank.radius;
+    cheeks.add(crankPin);
+    engine.add(cheeks);
+    const springs:THREE.Mesh[]=[];
 
     const valves: [THREE.Group, THREE.Group] = [] as unknown as [THREE.Group, THREE.Group];
     [-0.24, 0.24].forEach((z, valveIndex) => {
@@ -516,16 +553,19 @@ export function engineAssembly(
       const head = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.055, 16), darkMetal);
       head.position.y = -0.39;
       valve.add(head);
-      const spring = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 14), metal);
-      spring.rotation.x = Math.PI / 2;
-      spring.position.y = 0.07;
-      valve.add(spring);
+      const spring=new THREE.Mesh(coilGeometry,metal);
+      spring.position.set(x,1.01,z);
+      springs.push(spring);
+      engine.add(spring);
+      const retainer=new THREE.Mesh(new THREE.CylinderGeometry(.123,.123,.029,14),darkMetal);
+      retainer.position.y=.15;
+      valve.add(retainer);
       // Bucket tappet: the visible contact path between a cam lobe and its valve stem.
       const follower = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.24, 10), metal);
-      follower.position.y = 0.17;
+      follower.position.y = 0.19;
       valve.add(follower);
       const tappet = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.14, 16), darkMetal);
-      tappet.position.y = 0.31;
+      tappet.position.y = 0.375;
       valve.add(tappet);
 
       const lobePivot = new THREE.Group();
@@ -577,6 +617,7 @@ export function engineAssembly(
       emissive: "#1d0503",
       emissiveIntensity: 0.05,
     });
+    registerCutawayMaterial(exhaustMaterial,.18);
     const exhaustPort = new THREE.Mesh(
       new THREE.CylinderGeometry(0.1, 0.1, 0.28, 14),
       exhaustMaterial
@@ -608,11 +649,13 @@ export function engineAssembly(
       piston,
       rod,
       crankPin,
+      cheeks,
+      springs,
       valves,
       exhaustMaterial,
       exhaustProgress: 0,
       x,
-      phase: index * Math.PI,
+      phase: cylinderPhase(index),
     });
   });
 
@@ -987,35 +1030,33 @@ export function engineAssembly(
     turboColdMaterial.emissiveIntensity = state.running && state.turbo ? 0.22 + state.throttle / 100 * 0.35 : 0.08;
     intakeMaterial.emissiveIntensity = state.running ? 0.14 + state.throttle / 100 * 0.24 : 0.05;
     pistonData.forEach((cylinderState) => {
-      const { piston, rod, crankPin, valves, exhaustMaterial, x, phase } = cylinderState;
+      const { piston, rod, cheeks, valves, springs, exhaustMaterial, x, phase } = cylinderState;
       const angle = state.crankAngle + phase;
-      const pistonY = 0.22 + Math.cos(angle) * 0.63;
-      const pinY = -0.98 + Math.cos(angle) * 0.19;
-      const pinZ = Math.sin(angle) * 0.19;
-      const rodTop = new THREE.Vector3(x, pistonY - 0.16, 0);
-      const rodBottom = new THREE.Vector3(x, pinY, pinZ);
-      const rodVector = rodBottom.clone().sub(rodTop);
-
-      piston.position.set(x, pistonY, 0);
-      crankPin.position.set(x, pinY, pinZ);
-      rod.position.copy(rodTop.clone().add(rodBottom).multiplyScalar(0.5));
-      rod.scale.set(1, rodVector.length(), 1);
-      rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), rodVector.normalize());
+      const pinY = shaftY + Math.cos(angle) * crank.radius;
+      const pinZ = Math.sin(angle) * crank.radius;
+      const rise = pinRise(crank.length,pinZ);
+      cheeks.rotation.x=angle;
+      piston.position.set(x,pinY+rise+wristOffset,0);
+      rod.position.set(x,pinY+.5*rise,.5*pinZ);
+      rod.rotation.x=Math.atan2(-pinZ,rise);
 
       const cycleAngle = ((angle % (Math.PI * 4)) + Math.PI * 4) % (Math.PI * 4);
       const strokeIndex = Math.floor(cycleAngle / Math.PI);
       const strokePhase = (cycleAngle % Math.PI) / Math.PI;
       const intakeLift = strokeIndex === 0 ? Math.sin(strokePhase * Math.PI) : 0;
       const exhaustLift = strokeIndex === 3 ? Math.sin(strokePhase * Math.PI) : 0;
-      valves[0].position.y = 1.18 - intakeLift * 0.24;
-      valves[1].position.y = 1.18 - exhaustLift * 0.24;
+      for(let i=0;i<2;i++) {
+        const lift=.12*(i ? exhaustLift:intakeLift);
+        valves[i].position.y=1.18-lift;
+        springs[i].scale.y=1-lift/.32;
+      }
       cylinderState.exhaustProgress = strokeIndex === 3 ? strokePhase : -1;
 
       const exhaustHeat = exhaustLift * (0.3 + state.throttle * 0.007);
       exhaustMaterial.emissive.setRGB(0.48, 0.04, 0.01);
       exhaustMaterial.emissiveIntensity = 0.05 + exhaustHeat * 1.4;
 
-      const firing = strokeIndex === 2 && strokePhase < 0.13;
+      const firing = state.running && state.engineRpm>520 && strokeIndex === 2 && strokePhase < 0.13;
       piston.material.emissive.set(firing ? "#e64a19" : "#120807");
       piston.material.emissiveIntensity = firing ? 1.35 : 0;
     });
