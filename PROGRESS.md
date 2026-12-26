@@ -1540,6 +1540,12 @@ After enabling tilt, pilots can choose Compact tilt controls in Flight control s
 
 The production build and 655 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Skip offscreen shop displays and roof details on foot
+
+Window displays, fire escapes and rooftop equipment now wait for the final walking camera before submitting instances. The eight street comparisons showed 21.02% fewer instanced triangles with identical rendered images. A regression covers delayed updates, turning in place, repeated draws, mirrors and returning to a vehicle.
+
+The production build and 656 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Filter offscreen shop displays, fire escapes and rooftop equipment using the final walking camera. Compare the rendered street views and keep the mirror fallback.
+Apply the walking view to traffic rendering after collisions have been processed. Check parked cars, moving vehicles, the service lift and mirror fallback.

@@ -1251,3 +1251,9 @@ The wheel, tilt steering and gamepad keep their existing layouts. The first peda
 Flight control settings saves `compactTilt` separately from the motion session. The option appears once tilt is enabled. In manual Flight view, two buttons take the yoke’s place while leaving the tilt subscription, pedals and throttle in place. The indicator uses the same roll and pitch values and pitch inversion as the standard yoke. Center calibrates the current angle and Yoke ends the motion session. Signal loss restores the touch yoke through the same active status. The full panel keeps its original control surface.
 
 The sensor test drives the existing synthetic orientation stream. The Skyhawk instruments follow simulated surfaces, so the test allows 12 steps of 70 ms and checks a tolerance of 0.1 SVG units around neutral. It then requires movement in the opposite direction after calibration.
+
+## Skip offscreen shop displays and roof details on foot
+
+Walking now uses one city camera for static tiles and batches of shop displays, fire escapes and rooftop fixtures. The earlier separate tile cache has been removed. Distance checks still run on their own schedules. During the city step `view.defer()` queues each nearby batch once and remembers distance changes, even when two updates occur before a draw. `prepareWalkView` supplies the final camera after movement. Identical camera matrices and candidate lists keep their previous selection, and unchanged selections require no instance upload.
+
+Traffic and pedestrian tests during movement still see every direction. Mirrors, the Glasshouse reflection area and enclosed garages retain the distance-only behavior. Driving and flight continue to prepare their view before the simulation update.

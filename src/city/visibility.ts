@@ -5,9 +5,24 @@ import * as T from "three";
 export function cityView(world:T.Group) {
   const clip=new T.Matrix4(), next=new T.Matrix4();
   const frustum=new T.Frustum(), sphere=new T.Sphere();
-  let active=false, revision=0;
+  const pending:(()=>void)[]=[];
+  let active=false, deferred=false, revision=0;
+
+  // The walking camera depends on the simulation step. Gather nearby
+  // props now, then filter them once the final pose and lens are known.
+  function defer() {
+    deferred=true;
+  }
 
   function prepare(camera?:T.Camera) {
+    setCamera(camera);
+    if(!deferred) return;
+    deferred=false;
+    for(const flush of pending) flush();
+    pending.length=0;
+  }
+
+  function setCamera(camera?:T.Camera) {
     if(!camera) {
       if(active) revision++;
       active=false;
@@ -23,7 +38,7 @@ export function cityView(world:T.Group) {
   }
 
   function sees(x:number,y:number,z:number,radius:number) {
-    if(!active) return true;
+    if(deferred || !active) return true;
     sphere.center.set(x,y,z);
     sphere.radius=radius;
     return frustum.intersectsSphere(sphere);
@@ -38,9 +53,18 @@ export function cityView(world:T.Group) {
     if(!geometry.boundingSphere) geometry.computeBoundingSphere();
     mesh.frustumCulled=false;
     mesh.count=0;
-    let last=-1;
+    let last=-1,queued=false;
     function draw(refresh:boolean) {
-      if(!refresh && last===revision) return;
+      if(refresh) last=-1;
+      if(!deferred) return flush();
+      if(!queued) {
+        queued=true;
+        pending.push(flush);
+      }
+    }
+    function flush() {
+      queued=false;
+      if(last===revision) return;
       last=revision;
       let count=0, changed=false;
       for(const m of candidates) {
@@ -62,6 +86,6 @@ export function cityView(world:T.Group) {
     }
     return {candidates,draw};
   }
-  const intersects=(box:T.Box3)=>!active || frustum.intersectsBox(box);
-  return {prepare,sees,intersects,batch};
+  const intersects=(box:T.Box3)=>deferred || !active || frustum.intersectsBox(box);
+  return {defer,prepare,sees,intersects,batch};
 }

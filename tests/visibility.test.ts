@@ -54,6 +54,48 @@ test("turning in place refreshes static props and mirrors restore both direction
   assert.equal(mesh.count,0);
 });
 
+test("walking defers prop selection until the camera settles and preserves distance refreshes",()=>{
+  const view=cityView(new T.Group());
+  const camera=new T.PerspectiveCamera(60,1,.1,100);
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),3);
+  const batch=view.batch(mesh);
+  const at=(z:number)=>new T.Matrix4().makeTranslation(0,0,z);
+  batch.candidates.push(at(-10),at(10));
+  view.prepare(camera);
+  batch.draw(true);
+  const version=mesh.instanceMatrix.version;
+  view.defer();
+  batch.draw(false);
+  assert.ok(view.sees(0,0,10,1));
+  assert.ok(view.intersects(new T.Box3().setFromCenterAndSize(new T.Vector3(0,0,10),new T.Vector3(1,1,1))));
+  camera.rotation.y=Math.PI;
+  assert.equal(mesh.instanceMatrix.array[14],-10);
+  view.prepare(camera);
+  assert.equal(mesh.count,1);
+  assert.equal(mesh.instanceMatrix.array[14],10);
+  assert.equal(mesh.instanceMatrix.version,version+1);
+
+  view.defer();
+  batch.candidates.push(at(15));
+  batch.draw(true);
+  batch.draw(false);
+  assert.equal(mesh.count,1);
+  view.prepare(camera);
+  assert.equal(mesh.count,2);
+  assert.equal(mesh.instanceMatrix.version,version+2);
+  view.defer();
+  batch.draw(false);
+  view.prepare(camera);
+  assert.equal(mesh.instanceMatrix.version,version+2);
+  view.defer();
+  batch.draw(false);
+  view.prepare();
+  assert.equal(mesh.count,3);
+  view.prepare(camera);
+  batch.draw(false);
+  assert.equal(mesh.count,2);
+});
+
 test("city supersampling is budgeted without downscaling CSS pixels or the studio",()=>{
   assert.equal(scenePixelRatio(1440,900,2,false),2);
   assert.equal(scenePixelRatio(1440,900,2,true),Math.sqrt(1.6));

@@ -1918,3 +1918,7 @@ In Chromium touch emulation, the share of the screen clear of controls at 400 ×
 ## Recenter tilt without covering the runway · 2026-12-26
 
 Using `scripts/check-flight-picker-pad.py --compact-tilt --capture` with a capture directory, all 16 Chromium views had a clear horizon and two buttons at least 44 × 44 CSS px. At 400 × 320 the clear area rose from 72.5% to 75.5% in the Skyhawk and from 67.8% to 72.2% in the 738 with larger controls on the opposite side. At 320 × 480 it rose from 78.9% to 81.4% and from 75.6% to 79.3%. The sensor and rudder inputs were simulated. Production JS measured 2,965,023 B (+1,110), CSS 202,080 B (+542) and the per-file gzip level 6 sum was 1,148,109 B (+393).
+
+## Skip offscreen shop displays and roof details on foot · 2026-12-26
+
+Eight fully rasterized Chromium frames at the Roastery matched the previous walking build pixel for pixel. WebGL instanced submissions fell from 14,237,640 to 11,245,370 triangles (21.02%) and from 1,652 to 1,610 draws (2.54%). At 320 × 480 the counts fell from 1,726,552 to 1,318,336 triangles. Use `scripts/check-city-shading.py --walk --capture` with a directory for the views. Repeating the 512-view street tile benchmark confirmed the same box selections. No phone frame time was inferred from these counts. Production JS measured 2,965,171 B (+148), CSS 202,080 B (unchanged) and the per-file gzip level 6 sum was 1,148,162 B (+53).

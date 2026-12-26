@@ -69,7 +69,8 @@ if (process.argv.includes("--walk")) {
       frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
       city.detail(x,z,0);
       const earlier=tiles.filter(m=>m.visible && frustum.intersectsObject(m));
-      city.detail(x,z,0,camera);
+      city.view.prepare(camera);
+      city.detail(x,z,0);
       for(const mesh of earlier){
         const count=mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3;
         triangles[0]+=count;
@@ -80,6 +81,7 @@ if (process.argv.includes("--walk")) {
           draws[1]++;
         }
       }
+      city.view.prepare();
       city.detail(x,z,0);
       assert.ok(earlier.every(mesh=>mesh.visible));
     }
