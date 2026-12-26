@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advance, aero, depart, feet, flyover, newFlight, shortFinal, strip, type Control, type Flight } from "../src/aircraft/flight";
+import { landingWarning, practiceCall, touchdownReport } from "../src/aircraft/landing";
 import { cylinderPose, engineDisplay, newInspection, rodLength, stepCrank } from "../src/aircraft/engineCycle";
 
 test("mounting the cutaway exposes the same engine in exterior views, not the cockpit", () => {
@@ -137,6 +138,7 @@ test("runway 36 practice crosses near 50 feet and allows a manual flare and stop
     assert.ok(crossing>47 && crossing<57);
     assert.ok(s.x<strip.start-200 && s.x>strip.start-420 && Math.abs(s.z)<2);
     assert.ok(s.landingTime>20 && s.landingTime<30);
+    assert.ok(!s.landedOffRunway && touchdownReport(s).startsWith("Touchdown"));
     assert.ok(s.ias>57 && s.ias<66 && s.touchdown>70 && s.touchdown<255);
     s.stickY=0;
     s.brakeInput=1;
@@ -146,6 +148,51 @@ test("runway 36 practice crosses near 50 feet and allows a manual flare and stop
     assert.ok(touchdown-s.x>70 && touchdown-s.x<230);
     assert.ok(s.x>strip.end && Math.abs(s.z)<strip.halfWidth/2);
   }
+});
+
+test("a missed short final cannot prompt idle or a flare off either edge",()=>{
+  const s=shortFinal();
+  assert.equal(practiceCall(s),"approach");
+  const low={...s,x:strip.start-120,height:9/feet};
+  assert.equal(practiceCall(low),"flare");
+  for(const change of [{z:-strip.halfWidth},{z:strip.halfWidth},{x:strip.start+12},
+    {x:strip.end-1},{heading:Math.PI}]) {
+    const missed={...low,...change};
+    assert.equal(practiceCall(missed),"missed");
+    assert.equal(landingWarning(missed),"Go around");
+    for(const lostPower of [{ignition:false},{fuel:0},{mixture:0}])
+      assert.equal(landingWarning({...missed,...lostPower}),undefined);
+    assert.equal(practiceCall({...missed,throttle:75}),undefined);
+    assert.equal(practiceCall({...missed,landingPractice:false}),undefined);
+  }
+  assert.equal(landingWarning({...low,z:18,height:51/feet}),undefined);
+  assert.equal(landingWarning({...low,z:18,height:49/feet}),"Go around");
+});
+
+test("an off-runway practice contact records the surface and rate through rollout",()=>{
+  for(const yaw of [-.25,.25]){
+    const s=shortFinal(),keys=new Set<Control>();
+    let warned=false;
+    for(let frame=0;s.height>0 && frame<3600;frame++){
+      s.yawInput=frame<120 ? yaw:0;
+      advance(s,keys,1/120);
+      if(s.height && s.height*feet<=10){
+        assert.equal(landingWarning(s),"Go around");
+        warned=true;
+      }
+    }
+    assert.ok(warned && s.landedOffRunway && Math.abs(s.z)>strip.halfWidth && s.touchdown>0);
+    const result=touchdownReport(s);
+    assert.equal(result,"Off runway · "+Math.round(s.touchdown)+" fpm");
+    s.z=0;
+    advance(s,keys,1/120);
+    assert.equal(landingWarning(s),result);
+    assert.match(landingWarning({...s,touchdown:500}) ?? "",/Hard.*Off runway.*500 fpm/);
+    s.elapsed=s.landingTime+6.1;
+    assert.equal(landingWarning(s),undefined);
+  }
+  const retry=shortFinal();
+  assert.ok(!retry.landedOffRunway && !landingWarning(retry));
 });
 
 test("short final leaves the pilot in control and adding go-around power clears landing cues",()=>{

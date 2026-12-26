@@ -35,7 +35,7 @@ window.flyFrames=async ([steps,draw])=>{
 """
 
 
-def check(browser, port, capture, sweep, compact):
+def check(browser, port, capture, sweep, compact, missed):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     page.set_default_timeout(240000)
     errors = []
@@ -89,6 +89,49 @@ def check(browser, port, capture, sweep, compact):
     advance()
     print("short final", instruments(), hint(), flush=True)
     assert instruments()[0] == 65 and 123 < instruments()[1] < 130
+    if missed:
+        if compact:
+            tap("Camera views")
+            tap("Nose")
+        else:
+            tap("Cockpit")
+        # A brief steering error carries the aircraft outside the runway edge.
+        contact("Start", ".rudder-pedal", .70)
+        advance(11)
+        yaw=int(page.locator(".rudder-pedal").get_attribute("aria-valuenow"))
+        contact("End")
+        assert 20<=yaw<=55,yaw
+        for _ in range(52):
+            if "Go around" in hint() or instruments()[1]<12:
+                break
+            advance(4)
+        print("rudder",yaw,"warning",instruments(),hint(),flush=True)
+        assert "Go around" in hint() and 15<instruments()[1]<=51
+        if capture:
+            for w,h in views:
+                page.set_viewport_size({"width":w,"height":h})
+                page.evaluate("settle()")
+                advance(1,f"missed-{w}x{h}")
+                assert "Go around" in hint() and "Flare" not in hint(),(w,h,hint())
+            page.set_viewport_size({"width":390,"height":844})
+            page.evaluate("settle()")
+        saw_low=False
+        for _ in range(62):
+            advance(2)
+            height=instruments()[1]
+            if "Off runway" in hint():
+                break
+            if 1<=height<=9:
+                assert "Go around" in hint() and "Flare" not in hint(),hint()
+                saw_low=True
+        print("missed contact",instruments(),hint(),flush=True)
+        assert saw_low and "Off runway" in hint() and "fpm" in hint(),hint()
+        menu_action("Retry final")
+        advance()
+        assert instruments()[1]>120 and "Flare at 10 ft" in hint() and "Off runway" not in hint()
+        page.close()
+        assert not errors,errors
+        return
     if compact:
         assert "Flare at 10 ft" in hint()
         tap("Flaps and trim")
@@ -210,6 +253,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--sweep", action="store_true", help="Check the approach around map layout breakpoints")
+    parser.add_argument("--missed", action="store_true", help="Drift off the runway, check the warning and retry")
     parser.add_argument("--compact", action="store_true", help="Fly in Nose view using only the compact controls")
     parser.add_argument("--capture", type=Path, help="Render WebGL screenshots of the map, approach, landing and stop")
     args = parser.parse_args()
@@ -217,7 +261,7 @@ def main():
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
-            check(browser, args.port, args.capture, args.sweep, args.compact)
+            check(browser, args.port, args.capture, args.sweep, args.compact, args.missed)
         finally:
             browser.close()
 

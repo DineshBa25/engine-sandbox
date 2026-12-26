@@ -1004,6 +1004,12 @@ The camera picker no longer covers the runway center on short screens. The look 
 
 The production build and 535 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Skyhawk approach and landing surface
+
+Skyhawk landing practice now distinguishes the runway from its surroundings. Both the compact view and the full panel warned about drifting off the strip. Retrying cleared the touchdown result. The centered approach retained the flare prompt, landing rate and stop controls. Tests cover both edges, both ends, flying the wrong way and a power loss.
+
+The production build and 537 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check Skyhawk landing practice when the pilot drifts off the runway. Keep the flare cue and touchdown result consistent with the landing surface.
+Give touch drivers independent throttle and brake response settings, with a predictable midpoint and full pedal travel.

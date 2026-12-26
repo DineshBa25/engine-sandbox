@@ -861,3 +861,7 @@ The city builds all outdoor sign meshes and their UVs up front. The three roofs 
 ## Keep the runway in sight while choosing a camera
 
 Flight view shares one camera row between the Skyhawk and the 738. On screens up to 540 CSS pixels high, the secondary buttons use two columns at the edges. Left and right occupy the first row in both cockpits. Window seats keep the A and F sides together by row. The transparent space between buttons passes pointer input through to the scene. Tall screens keep the second row under the camera controls. The Full panel and hangar keep their own placement.
+
+## Skyhawk approach and landing surface
+
+The Skyhawk flight model and landing guidance use the same strip limits. Flight records whether the aircraft was off the strip at wheel contact. The touchdown message uses that saved value for the next six seconds, even if the aircraft crosses an edge on the ground. Landing practice checks track, the far end of the runway, lateral offset below 50 ft and the near threshold at the 10 ft flare cue. Both panel layouts use the result. A missed approach with power available prompts Go around. A power loss suppresses that instruction and advancing the throttle clears the practice calls.

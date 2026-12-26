@@ -1236,3 +1236,9 @@ With the 738 camera picker open at 400 × 320, the area from 25% to 75% of the w
 The updated picker covered zero sample points in that area over 390 layout cases. The sweep included both cockpits and the 738 cabin, 65 viewport and safe-area combinations per view and two control layouts. The second used large controls, swapped hands and the largest edge inset. It checked the centers of the visible buttons, label fit, overlap and a clear path to the scene center. The layout sweep ran before the first animation callback. Twenty-four separate WebGL captures checked the rendered views.
 
 The production build measured 2,933,773 B of JS (+111), 187,674 B of CSS (+1,411) and 1,133,487 B across individually gzipped JS and CSS files at level 6 (+290).
+
+## Skyhawk approach and landing surface · 2026-12-26
+
+In a fixed-step Skyhawk approach with one second of 25% rudder, the aircraft reached 10 ft at 24.1 m from the centerline. The runway extends 16 m to each side. The previous guidance still requested a flare. A Chromium touch run with 46% rudder showed Go around at 48 ft and 65 kt. Nine rendered sizes kept the prompt visible. Continuing down gave Off runway at 310 ft/min. A separate centered run in the compact layout touched down at 130 ft/min, braked to a stop and shut down.
+
+The production build measured 2,934,331 B of JS (+558), 187,674 B of CSS (unchanged) and 1,133,673 B across individually gzipped JS and CSS files at level 6 (+186).

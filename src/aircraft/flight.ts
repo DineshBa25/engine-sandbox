@@ -5,6 +5,10 @@ export const feet = 3.28084;
 export const degrees = 180 / Math.PI;
 export const strip = { start: 60, end: -1540, halfWidth: 16 };
 
+export function overRunway({x,z}:Pick<Flight,"x"|"z">) {
+  return Math.abs(z)<strip.halfWidth && x>strip.end && x<strip.start;
+}
+
 export const released = {stickX:0, stickY:0, yawInput:0, rudderHeld:false, brakeInput:0};
 
 /** On the ground a held, centered pedal explicitly requests straight wheels. */
@@ -15,7 +19,7 @@ export function newFlight() {
   return {
     runway: false, autoClimb: false, landingPractice:false, ignition: false, brake: true, throttle: 0, mixture: 100,
     flaps: 0, flapAngle: 0, trim: 0, rpm: 0, power: 0, propAngle: 0, groundRoll: 0,
-    fuel: 53, flow: 0, flowPhase: 0, elapsed: 0, touchdown: 0, landingTime: -10,
+    fuel: 53, flow: 0, flowPhase: 0, elapsed: 0, touchdown: 0, landingTime: -10, landedOffRunway: false,
     x: 0, z: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
     elevator: 0, aileron: 0, rudder: 0, stalled: false, ias: 0, alpha: 0,
     ...released, pitchRate:0, rollRate:0, yawRate:0, slip:0,
@@ -150,7 +154,7 @@ function motion(s: Flight, density: number, dt: number, grip:number) {
   const verticalLift = lift * Math.cos(s.bank);
   const forward = thrust * Math.cos(s.pitch) - drag * Math.cos(path) - verticalLift * Math.sin(path);
   const upward = thrust * Math.sin(s.pitch) + verticalLift * Math.cos(path) - drag * Math.sin(path);
-  const onStrip = Math.abs(s.z) < strip.halfWidth && s.x > strip.end && s.x < strip.start;
+  const onStrip = overRunway(s);
   const weight=clamp(1-upward/(mass*g),0,1);
   const friction=grounded ? weight*((onStrip ? .16:.65)+s.pedal*(onStrip ? 5.4:3.3)*grip):0;
   s.load=grounded ? 1:lift/(mass*g);
@@ -158,9 +162,10 @@ function motion(s: Flight, density: number, dt: number, grip:number) {
   s.climb += (upward / mass - g) * dt;
   s.height = Math.max(0, s.height + s.climb * dt);
   if (!s.height) {
-    if (!grounded && s.climb < -.2 && s.elapsed - s.landingTime > 6) {
+    if (!grounded && (s.climb < -.2 || s.landingPractice) && s.elapsed - s.landingTime > 6) {
       s.touchdown = -s.climb * feet * 60;
       s.landingTime = s.elapsed;
+      s.landedOffRunway = !onStrip;
     }
     s.climb = 0;
     s.stalled = s.stallWarning = false;

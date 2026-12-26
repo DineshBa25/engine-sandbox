@@ -13,25 +13,20 @@ import FlightDeck, { EngineSwitch } from "./FlightDeck";
 import { EngineTools, PilotTools } from "./Inspection";
 import { useSimulator } from "./useSimulator";
 import { tailNumber } from "./fuselage";
-import { feet, mixtureCutoff, type Flight, type View } from "./flight";
+import { mixtureCutoff, type Flight, type View } from "./flight";
+import { landingWarning, practiceCall, touchdownReport } from "./landing";
 import { groundCue } from "./groundCue";
 
 const cameras: Record<View, string> = {
   exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit", nose: "Nose",
 };
 
-const hardLandingRate=360;
-
 function flightWarning(s: Flight) {
   if (s.stalled) return "Stall · Lower nose, add power";
   if (s.ias > 163) return "Overspeed · Reduce power";
   if (s.flapAngle > 0 && s.ias > (s.flapAngle > 10 ? 85 : 110)) return "Flap overspeed · Slow down";
   if (s.stallWarning) return "High angle of attack · Lower nose";
-  if (!s.height && s.touchdown>hardLandingRate && s.elapsed-s.landingTime<6) return touchdownReport(s);
-}
-
-function flareNow(s:Flight) {
-  return s.height*feet<=10;
+  return landingWarning(s);
 }
 
 function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean) {
@@ -47,7 +42,9 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
   if (!s.fuel) return "Fuel exhausted · Glide at 68 kt";
   if (s.mixture <= mixtureCutoff) return "Mixture cutoff · Increase to restart";
   if (!s.ignition) return s.height ? "Engine off · Glide at 68 kt" : keyboard ? "Start engine · I" : "Start engine";
-  if (s.landingPractice) return flareNow(s) ? "Idle · Ease nose up" : "RWY 36 · Flare at 10 ft";
+  const call=practiceCall(s);
+  if (call==="flare") return "Idle · Ease nose up";
+  if (call==="approach") return "RWY 36 · Flare at 10 ft";
   if (!s.height && s.brake) return keyboard ? "B release parking brake · Hold X to brake" : "Release Park to taxi";
   const pull = inverted ? "Lower" : "Raise";
   if (s.height && tilt) return pull+" top edge to climb · Tilt to bank";
@@ -62,15 +59,11 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
 
 function compactCue(s:Flight) {
   if (s.autoClimb) return "Auto climb";
-  if (s.landingPractice) {
-    if (!s.height) return "Hold brake";
-    return flareNow(s) ? "Idle · Flare" : "Flare at 10 ft";
-  }
+  if (s.landingPractice && !s.height) return "Hold brake";
+  const call=practiceCall(s);
+  if (call==="flare") return "Idle · Flare";
+  if (call==="approach") return "Flare at 10 ft";
   return s.height ? Math.round(s.rpm)+" RPM" : groundCue(s,s.throttle/100,55);
-}
-
-function touchdownReport(s:Flight) {
-  return (s.touchdown>hardLandingRate ? "Hard landing" : "Touchdown")+" · "+Math.round(s.touchdown)+" fpm";
 }
 
 function landingResult(s:Flight) {
