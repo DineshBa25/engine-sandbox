@@ -1,11 +1,10 @@
 import * as T from "three";
-import {canvasMap} from "../../../aircraft/geometry";
 import {model} from "../../harbor/model";
 import {seeded} from "../../plan";
 import {brass,ink,walnut,type House} from "../houseKit";
 
 // Paint as a single panorama, then crop each panel at its brass reveal.
-function dusk(c:CanvasRenderingContext2D){
+function* dusk(c:CanvasRenderingContext2D){
   const rand=seeded(7184);
   function sky(top:string,bottom:string,y:number,h:number){
     const g=c.createLinearGradient(0,y,0,y+h);
@@ -33,6 +32,7 @@ function dusk(c:CanvasRenderingContext2D){
   }
   sky("#76ab9e","#124452",342,258);
   for(const [j,tone] of ["#9bb6a0","#728f84","#42767a","#255666","#183b46"].entries()){
+    yield;
     let noise=0;
     for(let x=0;x<1536;x+=2){
       const t=x/142+j*3.766;
@@ -70,7 +70,10 @@ function dusk(c:CanvasRenderingContext2D){
     for(let i=0;i<30;i++)mark(i%2 ? "#ffebbf66":"#f58b4944",-34+rand()*53,16+64*rand(),rand()*41,3);
     c.restore();
   }
-  for(let j=0;j<19000;j++)mark(j%2 ? "#29122b11":"#fff4d517",rand()*1536,rand()*600,rand()*7,rand()*2);
+  for(let j=0;j<19000;j++) {
+    if(j%4096===0)yield;
+    mark(j%2 ? "#29122b11":"#fff4d517",rand()*1536,rand()*600,rand()*7,rand()*2);
+  }
 }
 
 export function triptych(h:House){
@@ -100,8 +103,8 @@ export function triptych(h:House){
   geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geometry.computeVertexNormals();
-  const art=new T.Mesh(geometry,new T.MeshBasicMaterial({map:canvasMap(1536,600,dusk)}));
+  const art=new T.Mesh(geometry,new T.MeshBasicMaterial());
   art.name="Alder at dusk / lacquer triptych";
-  h.room.add(art);
+  h.artwork.add(art,1536,600,dusk);
   h.decor(b,"Dining / brass picture rails");
 }

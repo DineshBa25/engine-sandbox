@@ -1,7 +1,6 @@
 import * as T from "three";
 import {model} from "../../harbor/model";
 import {seeded} from "../../plan";
-import {canvasMap} from "../../../aircraft/geometry";
 import {ink,brass,walnut,oak,linen,white,type House} from "../houseKit";
 import {flowers,leaf,ring,rug,soft,turn,volumes} from "./decor";
 import {grand} from "./grand";
@@ -76,17 +75,18 @@ function sunset(c:CanvasRenderingContext2D,random:()=>number) {
 
 function mural(h:House,x:number,y:number,z:number,l:number,t:number,side:number) {
   const random=seeded(436);
-  const map=canvasMap(1280,576,c=>{
+  const art=new T.Mesh(new T.PlaneGeometry(l,t),new T.MeshStandardMaterial());
+  art.position.set(x,y,z);if(side<0) art.rotation.y=Math.PI;
+  art.receiveShadow=true;
+  h.artwork.add(art,1280,576,function* (c){
     if(side>0)cranes(c);
     else sunset(c,random);
     for(let i=0;i<23000;i++) {
+      if(i%4096===0)yield;
       c.fillStyle=i%2 ? "#ffe1a91e":"#18171819";
       c.fillRect(random()*1280,random()*576,1+random()*6,random()*3);
     }
   });
-  const art=new T.Mesh(new T.PlaneGeometry(l,t),new T.MeshStandardMaterial({map}));
-  art.position.set(x,y,z);if(side<0) art.rotation.y=Math.PI;
-  art.receiveShadow=true;h.room.add(art);
   h.inside.box(ink,[x,y,z-.072*side],l+.251,t+.25,.106);
   h.inside.box("#c8a168",[x,y,z-.024*side],l+.131,t+.131,.037);
   for(const s of [-1,1]) h.inside.box(brass,[x+s*l*.169,y,z+.012*side],.033,t+.159,.056);

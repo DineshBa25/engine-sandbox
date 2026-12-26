@@ -83,6 +83,58 @@ function assembleHouse() {
 }
 const house=assembleHouse();
 
+test("the entire Glasshouse collection is painted before the city is ready",()=>{
+  const art=["Study / plate 1","Study / plate 2","Study / plate 3",
+    "Billiards / combed baize","Alder at dusk / lacquer triptych","Alder Hillclimb / 1968"];
+  const pictures=house.room.children.filter((m):m is T.Mesh=>
+    m instanceof T.Mesh && (art.includes(m.name) || [4.877,-4.875].includes(m.position.z) && m.material.map));
+  const maps=pictures.map(m=>m.material.map);
+  assert.deepEqual(maps.map(m=>m.image.width).sort((a,b)=>a-b),[720,720,1024,1280,1280,1408,1420,1536]);
+  for(const m of maps) {
+    assert.equal(m.version,1);
+    assert.equal(m.colorSpace,T.SRGBColorSpace);
+    assert.equal(m.anisotropy,4);
+  }
+  assert.ok(house.artwork.paint().next().done);
+  for(const [n,m] of pictures.entries()) {
+    assert.equal(m.onBeforeRender,T.Mesh.prototype.onBeforeRender);
+    assert.equal(m.material.map,maps[n]);
+  }
+});
+
+test("interrupted room construction never publishes a half-painted texture",()=>{
+  for(const cancel of [true,false]) {
+    const kit=houseKit(scenery(new T.Group()));
+    const paper=new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial());
+    const layers:number[]=[];
+    kit.artwork.add(paper,48,32,function* (){
+      try {
+        layers.push(1); yield;
+        layers.push(2); yield;
+        layers.push(3);
+      } finally {layers.push(4);}
+    });
+    assert.ok(kit.room.children.includes(paper));
+    const job=kit.artwork.paint();
+    assert.equal(paper.material.map,null);
+    assert.ok(!job.next().done);
+    assert.deepEqual(layers,[1]);
+    assert.equal(paper.material.map,null);
+    if(cancel) {
+      job.return();
+      assert.deepEqual(layers,[1,4]);
+      assert.equal(paper.material.map,null);
+    } else {
+      assert.ok(!job.next().done);
+      assert.equal(paper.material.map,null);
+      assert.ok(!job.next().done);
+      assert.deepEqual(layers,[1,2,3,4]);
+      assert.equal(paper.material.map.image.width,48);
+      assert.ok(job.next().done);
+    }
+  }
+});
+
 test("estate and lakeside construction can be interrupted between large assemblies",()=>{
   assert.deepEqual([...builtAt.keys()],sections);
   assert.equal(new Set(builtAt.values()).size,sections.length);

@@ -1,4 +1,5 @@
-import {canvasMap} from "../../../aircraft/geometry";
+import type {House} from "../houseKit";
+import type {Picture} from "../interiors/artwork";
 import {seeded} from "../../plan";
 
 const lake="#98b6af",forest="#23434a",sun="#cd673c",pen="#55482d",sand="#eedebd";
@@ -85,9 +86,9 @@ function iris(c:Paper,flip:boolean){
   }
 }
 
-export function print(side:number){
+export function print(h:House,art:Picture,side:number){
   const width=side===0 ? 1420:720;
-  return canvasMap(width,830,c=>{
+  h.artwork.add(art,width,830,function* (c){
     c.fillStyle=sand;c.fillRect(0,0,width,830);
     c.save();c.beginPath();c.rect(38,39,width-76,620);c.clip();
     if(side===0)elevation(c);
@@ -95,6 +96,7 @@ export function print(side:number){
     c.restore();
     const rand=seeded(64);
     for(let i=0;i<21000;i++){
+      if(i%4096===0)yield;
       c.fillStyle=i%2 ? "#51331d19":"#fff9c339";
       c.fillRect(rand()*width,rand()*830,1+rand()*3,1+rand()*3);
     }

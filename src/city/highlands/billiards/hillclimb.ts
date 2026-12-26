@@ -1,12 +1,11 @@
 import * as T from "three";
-import {canvasMap} from "../../../aircraft/geometry";
 import {seeded} from "../../plan";
 import {upper as y} from "../floors";
 import {brass,ink,white,type House} from "../houseKit";
 import type {Builder} from "../interiors/decor";
 
 // A screen-printed souvenir of the climb from the lake to the summit.
-function summit(c:CanvasRenderingContext2D){
+function* summit(c:CanvasRenderingContext2D){
   const cream="#ffeabd",orange="#d34420",pine="#143939",blue="#217577";
   const rng=seeded(312);
   function disc(x:number,y:number,r:number,col:string){
@@ -59,6 +58,7 @@ function summit(c:CanvasRenderingContext2D){
   c.fillStyle=orange;c.font="bold 48px monospace";c.fillText("H I L L C L I M B",78,223);
   c.fillStyle=pine;c.font="bold 27px monospace";c.fillText("SUMMIT  /  1968",703,89);
   for(let j=0;j<36000;j++){
+    if(j%4096===0)yield;
     c.fillStyle=j%2 ? "#261c0e1c":"#fffac620";
     c.fillRect(rng()*1408,rng()*704,2,1.5);
   }
@@ -71,10 +71,10 @@ export function poster(h:House,b:Builder){
   b.box(brass,[x,y+2.293,5.299],3.488,1.835,.032);
   b.box(white,[x,y+2.293,5.324],3.414,1.781,.029);
   const print=new T.Mesh(new T.PlaneGeometry(3.354,1.677),
-    new T.MeshBasicMaterial({map:canvasMap(1408,704,summit)}));
+    new T.MeshBasicMaterial());
   print.name="Alder Hillclimb / 1968";
   print.position.set(x,y+2.293,5.343);
-  h.room.add(print);
+  h.artwork.add(print,1408,704,summit);
   for(const s of [-1,1]){
     const u=x+s*.742;
     b.span(brass,[u,y+3.272,5.224],[u,y+3.472,5.548],.042);

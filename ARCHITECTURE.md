@@ -881,3 +881,7 @@ One-thumb driving exposes a vertical dead zone from 0% to 40%. The stored defaul
 ## Keep pedal labels readable throughout their travel
 
 The fill in each Road pedal tracks the actual pressure. Two CSS pseudo-elements draw the bright leading edge inside the fill with a 36 px gap for centered labels. The pressure number, name and hold state stay above the tinted area. The control’s size, hit area, pressure curve, keyboard steps and haptic feedback are unchanged.
+
+## Paint Glasshouse interiors in smaller loading steps
+
+The Glasshouse registers eight interior textures as it builds the rooms. Each canvas is private to the builder while it is being painted. After the sky lounge, the city builder advances that work alongside the other loading steps. The grain pass yields every 4,096 flecks and the triptych yields between mountain ridges. The palette and seeded sequence of marks stay the same. The scene can be discarded while work is pending. Finishing the artwork before the first draw also keeps a direct map jump from triggering eight simultaneous paint jobs.

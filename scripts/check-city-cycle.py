@@ -19,6 +19,8 @@ MODES = {
 # submissions without rasterizing them. The timings exclude display and GPU time.
 PROBE = """
 let submitted=0;
+window.readSubmissions=()=>submitted;
+window.resetSubmissions=()=>{submitted=0};
 for(const key of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])
   WebGL2RenderingContext.prototype[key]=()=>submitted++;
 window.sample=()=>new Promise(resolve=>raf(now=>{
@@ -44,6 +46,11 @@ def run(browser, mode, port, cycles, capture):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("request", lambda r: urls.append(r.url) if r.url.endswith(".glb") else None)
     page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + ("" if capture else PROBE))
+    if not capture and mode=="drive":
+        page.add_init_script("""window.addEventListener('engine:drivetrain',e=>{
+          const car=e.detail;
+          window.parkedStudio=!car.running && !car.vehicleSpeed && !car.engineRpm;
+        });""")
     page.goto(f"http://127.0.0.1:{port}{route}")
     page.wait_for_selector(".sim-stage canvas", state="attached")
     page.evaluate("document.fonts.ready")
@@ -53,12 +60,14 @@ def run(browser, mode, port, cycles, capture):
         page.evaluate("settle()")
 
     def record(state, visit, start):
+        page.evaluate("resetSubmissions()")
         opening = page.evaluate("stepFrame()")
         assert opening == (state == "city" and visit == 1), (state, visit, opening)
         assert not page.locator(".city-loading").count()
         load = round((perf_counter() - start) * 1000)
         page.wait_for_load_state("networkidle")
         page.evaluate("stepFrame()")
+        entry_draws = page.evaluate("readSubmissions()")
         session.send("HeapProfiler.collectGarbage")
         memory = session.send("Runtime.getHeapUsage")
         counts = session.send("Memory.getDOMCounters")
@@ -70,9 +79,12 @@ def run(browser, mode, port, cycles, capture):
                     canvases=page.locator(".sim-stage canvas").count(),
                     nodes=counts["nodes"], listeners=counts["jsEventListeners"],
                     glb_requests=len(urls), median_callbacks_ms=round(median(elapsed), 2),
-                    median_draws=median(draws))
+                    entry_draws=entry_draws, median_draws=median(draws))
         print(json.dumps(line), flush=True)
-        assert line["canvases"] == 1 and median(draws) > 0, line
+        assert line["canvases"] == 1 and entry_draws > 0, line
+        # The stationary studio reuses its initial frame when the engine is off.
+        parked = mode=="drive" and state=="studio" and page.evaluate("window.parkedStudio")
+        assert (median(draws)==0 if parked else median(draws)>0), line
         if visit:
             assert urls and len(urls) == len(set(urls)), urls
 

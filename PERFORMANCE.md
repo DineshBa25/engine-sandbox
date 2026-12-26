@@ -1268,3 +1268,11 @@ The production build measured 2,935,760 B of JS (+601), 187,674 B of CSS (unchan
 A Chromium layout sweep measured the bounding boxes of all three text lines at every integer pressure from 0 to 100. Across two pedals and eight sizes that gave 1,616 positions. The previous full-width mark intersected the percentage 324 times, the name 276 times and the hold text 264 times. The new edge marks had zero intersections. This sweep sampled CSS geometry before the city started. Separate WebGL captures checked the gas pedal held at 25% during live simulation.
 
 The production build measured 2,935,760 B of JS (unchanged), 187,836 B of CSS (+162) and 1,134,088 B across individually gzipped JS and CSS files at level 6 (+31).
+
+## Paint Glasshouse interiors in smaller loading steps · 2026-12-26
+
+A Chromium comparison with the previous build counted the same 233,315 fillRect calls over 76 steps including assembly, up from five steps. The peak fell from 63,553 calls to 4,835 per step. Canvas pixels, UVs, transforms and the first two rendered frames matched. A touch jump to the house triggered no further 2D painting for the eight canvases. Waiting until the player approached caused all eight canvases to paint on arrival in a trial, so the final build finishes this work during loading.
+
+Three city visits per mode left one canvas and two model requests per page. On each return to the studio, Chromium reported 343.21 MB of backing storage for driving, 337.95 MB for the Skyhawk and 333.92 MB for the 738, matching the previous build. These are emulated browser measurements. The smaller steps do not guarantee a frame time or a reduction in memory on a phone.
+
+The production build measured 2,936,122 B of JS (+362), 187,836 B of CSS (unchanged) and 1,134,252 B across individually gzipped JS and CSS files at level 6 (+164).

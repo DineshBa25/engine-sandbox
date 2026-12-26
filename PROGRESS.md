@@ -1036,6 +1036,12 @@ Short marks on each side of the gas and brake pedals keep the pressure line out 
 
 The production build and 543 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Paint Glasshouse interiors in smaller loading steps
+
+The city loader now pauses between groups of paint strokes on eight Glasshouse textures. Tests cover complete and interrupted builds. A touch jump to the Glasshouse showed the finished scenery at eight screen sizes. A separate check compared texture pixels and both opening frames with the previous version.
+
+The production build and 545 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Profile repeated visits to Port Alder and check whether artwork for hidden rooms at the Glasshouse can wait until the player approaches.
+Allow a second finger to join a conversation and use directions while walking. Prevent a queued GPS request from being applied to the next encounter.

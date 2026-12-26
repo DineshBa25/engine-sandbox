@@ -6,6 +6,7 @@ import {model} from "../harbor/model";
 import {groundAt,lodge} from "./route";
 import {roomLighting,lightingShader} from "./interiors/lighting";
 import {planter} from "./interiors/decor";
+import {roomArtwork} from "./interiors/artwork";
 import {roomView} from "./interiors/visibility";
 
 export const ink="#1a2329",brass="#ba8850",white="#f7f0df",linen="#cec0a7",oak="#9c6945",
@@ -22,6 +23,7 @@ export function houseKit(city:City) {
   const outside=model(),inside=model(),glass=model(),glow=model(),cloth=model();
   const lighting=roomLighting();
   const view=roomView(root);
+  const artwork=roomArtwork(room);
   const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.74,side:T.DoubleSide});
   const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,side:T.DoubleSide});
   matte.addEventListener("dispose",()=>{lighting.field.value?.dispose();lighting.field.value=null;});
@@ -135,6 +137,6 @@ export function houseKit(city:City) {
     });
     bulbs.color.setHex(0xffdfac);
   }
-  return {outside,inside,glass,glow,cloth,root,room,solid,pot,lamp,movable,decor,action,prompt,actions,finish,lamps:city.lamps,cut:city.cut,lighting,view};
+  return {outside,inside,glass,glow,cloth,root,room,artwork,solid,pot,lamp,movable,decor,action,prompt,actions,finish,lamps:city.lamps,cut:city.cut,lighting,view};
 }
 export type House=ReturnType<typeof houseKit>;

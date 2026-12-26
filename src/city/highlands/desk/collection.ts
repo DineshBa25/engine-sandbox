@@ -34,10 +34,11 @@ export function collection(h:House,b:Builder){
     b.box(ink,[u,y+2.417,-5.26],w+.147,2.201,.082);
     b.box(brass,[u,y+2.417,-5.306],w+.092,2.152,.019);
     const art=new T.Mesh(new T.PlaneGeometry(w,2.051),new T.MeshStandardMaterial({
-      map:print(s),emissive:"#392911",roughness:.91,
+      emissive:"#392911",roughness:.91,
     }));
     art.name="Study / plate "+(s+2);
-    art.rotation.y=Math.PI;art.position.set(u,y+2.417,-5.321);h.room.add(art);
+    art.rotation.y=Math.PI;art.position.set(u,y+2.417,-5.321);
+    print(h,art,s);
     b.box(brass,[u,y+3.637,-5.429],.052,.051,.398);
     soft(b,brass,[u,y+3.627,-5.627],w*.52,.073,.068,.03);
     h.glow.box("#fff2c4",[u,y+3.586,-5.626],w*.507,.017,.044);

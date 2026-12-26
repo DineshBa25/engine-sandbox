@@ -6,7 +6,10 @@ import {upper as y} from "../floors";
 import {tableX,tableZ} from "./match";
 
 export function baize(h:House){
-  const map=canvasMap(1024,512,c=>{
+  const cloth=new T.Mesh(new T.PlaneGeometry(3.357,1.796).rotateX(-Math.PI/2),new T.MeshBasicMaterial());
+  cloth.name="Billiards / combed baize";
+  cloth.position.set(tableX,y+.873,tableZ);
+  h.artwork.add(cloth,1024,512,function* (c){
     c.fillStyle="#075245";c.fillRect(0,0,1024,512);
     const rng=seeded(94);
     for(const x of [202,512,822]){
@@ -15,6 +18,7 @@ export function baize(h:House){
       c.fillStyle=glow;c.fillRect(0,0,1024,512);
     }
     for(let i=0;i<56000;i++){
+      if(i%4096===0)yield;
       c.fillStyle=i%2 ? "#00231419":"#ffffff0f";
       c.fillRect(rng()*1024,rng()*512,.86,2);
     }
@@ -27,10 +31,6 @@ export function baize(h:House){
     c.strokeStyle="#11372e22";
     for(let i=0;i<14;i++)c.strokeRect(i*1.87,i*1.87,1024-i*3.74,512-i*3.74);
   });
-  const cloth=new T.Mesh(new T.PlaneGeometry(3.357,1.796).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map}));
-  cloth.name="Billiards / combed baize";
-  cloth.position.set(tableX,y+.873,tableZ);
-  h.room.add(cloth);
 }
 
 export function contacts(h:House){

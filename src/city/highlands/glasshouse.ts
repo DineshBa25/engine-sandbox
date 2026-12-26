@@ -130,6 +130,7 @@ export function* buildGlasshouse(city:City) {
   yield;
   const upstairs=yield* buildSkyLounge(house);
   yield;
+  yield* house.artwork.paint();
   const balcony=lakeTerrace(house);
   yield;
   const meridian=observatoryDeck(house);
