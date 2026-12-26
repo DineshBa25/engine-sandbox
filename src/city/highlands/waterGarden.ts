@@ -61,7 +61,7 @@ export function lotus(b:Builder,u:number,v:number,variant:number,surface=basin.s
   b.add(new T.IcosahedronGeometry(.053),"#fcca39",[u,surface+.171,v]);
 }
 
-export function waterGarden(h:House) {
+export function* buildWaterGarden(h:House) {
   const b=model(),rand=seeded(7514);
   const l=length/2,w=width/2;
   const ledge=z+w;
@@ -91,6 +91,7 @@ export function waterGarden(h:House) {
     lotus(b,x+sign*2.214,z-1.54,sign);
     h.lighting.light(x+sign*.636,ledge,2.671,y);
     h.lighting.light(x+sign*.437,z-w+.801,2.621,y);
+    yield;
   }
   h.solid(x,z,length+.329,width+.329,y+.715,y);
   // Cap stones, a recirculating spillway and a dry planting shelf.
@@ -103,7 +104,9 @@ export function waterGarden(h:House) {
     b.add(new T.IcosahedronGeometry(a).scale(1,1,.987),i%2 ? "#636654":"#728144",[u,y+.684,back]);
     for(let j=0;j<6;j++)leaf(b,[u,y+.825,back],j*2.4,.191+rand()*.312,.22+rand()*.416,.059,"#587736");
   }
+  yield;
   maple(b,x-1.229,back);
+  yield;
   for(let i=0;i<3;i++) b.box(i%2 ? "#848781":slate,[x,y+.774+i*.189,z-w],2.558-.402*i,.205,.968);
   b.box(teal,[x,y+1.218,z-w+.221],1.477,.079,.921);
   b.box(brass,[x,y+1.186,z-w+.684],1.52,.063,.051);
@@ -115,18 +118,23 @@ export function waterGarden(h:House) {
     spray.add(new T.IcosahedronGeometry(.035+.028*rand()),"#d9f6ef",[u-x,.012,z-w+.797+rand()*.104]);
     spray.add(new T.IcosahedronGeometry(.016+rand()*.016),"#bee9e8",[u-x,.018+.155*rand(),z-w+.716+rand()*.183]);
   }
+  yield;
   for(let i=0;i<482;i++){
+    if(i && i%48===0)yield;
     const u=rand()*(length-.31)-l+.155,v=rand()*(width-.362)-w+.181;
     const stone=new T.IcosahedronGeometry(.068+rand()*.129).scale(1,.478,.725);
-    b.add(stone,["#2d6866","#1e494e","#4e8277","#41635d"][i%4],[x+u,y+.234,z+v]);
+    b.addOwned(stone,["#2d6866","#1e494e","#4e8277","#41635d"][i%4],[x+u,y+.234,z+v]);
   }
+  yield;
   // Small ceramic feeding bowl on the coping.
   turn(b,teal,[x+.552,y+.714,ledge],[[.082,0],[.149,.115],[.146,.131],[.126,.119],[.079,.048],[0,.044]],18);
+  const pellet=new T.IcosahedronGeometry(.021);
   for(let j=0;j<42;j++){
     const r=.104*rand(),a=j*2.4;
-    b.add(new T.IcosahedronGeometry(.021),"#cf9657",[x+.552+r*sin(a),y+.824-r*.263+rand()*.026,ledge+r*cos(a)]);
+    b.add(pellet,"#cf9657",[x+.552+r*sin(a),y+.824-r*.263+rand()*.026,ledge+r*cos(a)]);
   }
   h.decor(b,"Koi garden / maple, stone lanterns and lily pond");
+  yield;
   const foam=h.movable(h.room,spray,"Waterfall / spray",new T.MeshBasicMaterial({vertexColors:true}));
   foam.position.set(x,surface,0);
   const swim=koi(h);

@@ -1660,3 +1660,11 @@ In an isolated model with 4,096 face groups and a box inserted every 37 groups, 
 With the browser checks stopped, four alternating pairs in fresh Node processes had median process CPU times of 21,504.5 and 20,130 ms and median calling thread CPU times of 12,446.5 and 11,732.7 ms. Median elapsed construction time changed from 13,024.5 to 12,010.5 ms. Two of the four pairs took longer. Median peak process memory rose from 864.5 to 873.0 MB. The offline fixture omits canvas painting, texture uploads and streamed vehicles. These timings do not predict first play on mobile hardware.
 
 The production build measured 2,946,816 B of JS (+490), 193,032 B of CSS (unchanged) and 1,139,469 B across individually gzipped JS and CSS files at level 6 (+209).
+
+## Let the browser respond while building the Glasshouse roof garden · 2026-12-26
+
+In the offline Glasshouse fixture the slowest call took 450.1 ms of calling thread CPU time. It built the entire roof garden. In six alternating pairs of isolated garden builds, the median longest call fell from 334.27 to 47.17 ms across 37 steps. Median total CPU time changed from 334.27 to 273.63 ms. Two longer runs used 991.5 and 920.8 ms for the complete garden. One step reached 440.8 ms. This measurement includes geometry assembly and omits canvas rasterization. It does not guarantee a frame budget.
+
+The comparison covered 16 meshes, 262,082 vertices, 102,033 triangles, 31 solid shapes and five animation times with the sail shade and fish feeding active. The attribute, index, transform and collision digest matched. The full city again used 191,698,172 B of resident geometry buffers with the same expanded attributes. Chromium rendered eight pixel-identical views from the edge of the roof pond. Leaving during Roof garden returned to the original number of storage listeners with no extra model requests. The driving retry took 748 sampled callbacks, with a maximum of 1,391 ms and a sum of 40,677 ms during concurrent checks. The return visit took 2,793 ms. The controlled callback check omits rasterization and time between callbacks. It cannot establish phone response time.
+
+The production build measured 2,946,994 B of JS (+178), 193,032 B of CSS (unchanged) and 1,139,584 B across individually gzipped JS and CSS files at level 6 (+115).

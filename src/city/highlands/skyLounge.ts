@@ -3,7 +3,7 @@ import {ink,brass,oak,linen,white,walnut,type House} from "./houseKit";
 import {billiards} from "./interiors/games";
 import {salon} from "./interiors/salon";
 import {study} from "./interiors/study";
-import {roofGarden} from "./roofGarden";
+import {buildRoofGarden} from "./roofGarden";
 
 function stairs(h:House) {
   const {start,end,z,width,steps}=flight;
@@ -126,9 +126,9 @@ function pavilion(h:House) {
 export function* buildSkyLounge(h:House) {
   stairs(h);
   pavilion(h);
-  yield;
-  const shade=roofGarden(h);
-  yield;
+  yield "Roof garden";
+  const shade=yield* buildRoofGarden(h);
+  yield "Sky lounge";
   const shoal=salon(h);
   yield;
   const rack=billiards(h);

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
 layout = cycles["layout"]
 STAGES = ["Preparing the city", "Loading city files"] + ["Loading " + area.lower() for area in (
-    "Airfield", "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate", "Lakeside",
+    "Airfield", "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate", "Roof garden", "Sky lounge", "Lakeside",
     "Garages", "Buildings", "Vehicles", "Lighting")] + [
     "Preparing materials", "Loading textures", "Drawing the city"]
 # Step actual page callbacks. The native frames used to settle React and the
@@ -124,7 +124,7 @@ def run(browser, args, mode):
         else:
             raise AssertionError("Never reached " + area)
         if area != "estate":
-            # Advance past the announcement into the actual texture or bank build.
+            # Advance past the announcement into the actual work.
             _, draws, label, listeners = page.evaluate("citySample()")
             assert label == "Loading " + area and not draws, (mode,label,draws)
         assert busy.count() == 1 and listeners == widgets + int(mode != "drive"), (mode, widgets, listeners)
@@ -216,6 +216,8 @@ if __name__ == "__main__":
     options.add_argument("--highlands", dest="area", action="store_const", const="highlands",
                          help="Leave during Ridge Highway construction, then retry")
     options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
+    options.add_argument("--roof", dest="area", action="store_const", const="roof garden",
+                         help="Leave during roof garden construction and retry")
     options.add_argument("--lakeside", dest="area", action="store_const", const="lakeside", help="Leave during shoreline construction, then retry")
     options.add_argument("--vehicles", dest="area", action="store_const", const="vehicles", help="Leave while preparing the traffic models, then retry")
     options.add_argument("--shaders", action="store_true", help="Leave with shader work pending and retry")

@@ -84,6 +84,8 @@ estates(city);
 // Reuse the gameplay fixture. Record when each group first appears without
 // depending on wall time, machine speed or a particular total step count.
 const sections=["Great room / flame","Infinity edge / rippling water","Cedar spa / steam",
+  "Roof garden / lavender beds","Roof garden / citrus","Garden pavilion / shade",
+  "Koi garden / maple, stone lanterns and lily pond","Waterfall / spray","Roof garden / lantern pavilion",
   "Sky lounge / shoal","Billiards / pendants","Glasshouse / garden wing",
   "Garden balcony / rose arbours and sun chairs","Garden balcony / pouring",
   "Alder / ice divide","Alder / boathouses",

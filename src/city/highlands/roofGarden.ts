@@ -6,7 +6,7 @@ import {skyFlight,roofEdge,upper,rooftop as y} from "./floors";
 import {walnut,teal,oak,ink,white,brass,slate,linen,type House} from "./houseKit";
 import {flowers,leaf,turn,ring,volumes,rug,soft,type Builder} from "./interiors/decor";
 import {sofa} from "./interiors/furnishings";
-import {waterGarden} from "./waterGarden";
+import {buildWaterGarden} from "./waterGarden";
 
 const {start,end,width,z,steps}=skyFlight;
 const {left,right,near,far}=roofEdge;
@@ -87,8 +87,9 @@ function deck(h:House) {
   for(const x of [3.39,11.37])for(const v of [-1.686,-7.954])h.lighting.light(x,v,2.21,y);
 }
 
-function terracePlants(h:House) {
+function* terracePlants(h:House) {
   const b=model(),rng=seeded(4174);
+  const bloom=new T.IcosahedronGeometry(.079);
   function planter(x:number,v:number,l:number,w:number) {
     soft(b,stone,[x,y+.301,v],l,.602,w,.071);
     b.box("#58422c",[x,y+.609,v],l-.218,.019,w-.211);
@@ -97,20 +98,30 @@ function terracePlants(h:House) {
     for(let i=0;i<l*w*6;i++){
       const u=x+(rng()-.5)*(l-.5),p=v+(rng()-.5)*(w-.53);
       const a=.18+rng()*.31;
-      b.add(new T.IcosahedronGeometry(a).scale(1,1.23,1),i%2 ? "#3b7146":"#639045",[u,y+a+.526,p]);
+      b.addOwned(new T.IcosahedronGeometry(a).scale(1,1.23,1),i%2 ? "#3b7146":"#639045",[u,y+a+.526,p]);
       for(let j=0;j<8;j++)leaf(b,[u,y+.629,p],j*2.4,.112+.266*rng(),a*2.3,.069,"#407040");
       if(i%2===0)for(let j=0;j<4;j++) {
         const g=p+.146*Math.sin(j),q=u+.104*Math.cos(j),t=y+1.06+rng()*.348;
         b.span("#536142",[u,y+.736,p],[q,t,g],.017);
-        b.add(new T.IcosahedronGeometry(.079),i%4 ? "#f5cf9a":"#b386c6",[q,t,g]);
+        b.add(bloom,i%4 ? "#f5cf9a":"#b386c6",[q,t,g]);
       }
     }
   }
-  for(const x of [4.41,10.829,17.731])planter(x,near+.803,5.457,1.341);
-  for(const x of [4.41,10.829,17.731])planter(x,far-.797,5.457,1.334);
-  for(const v of [-7.771,-2.514,2.517,7.769])planter(left+.898,v,1.358,3.416);
+  for(const [v,width] of [[near+.803,1.341],[far-.797,1.334]]) {
+    for(const x of [4.41,10.829,17.731]) {
+      planter(x,v,5.457,width);
+      yield;
+    }
+  }
+  for(const v of [-7.771,-2.514,2.517,7.769]) {
+    planter(left+.898,v,1.358,3.416);
+    yield;
+  }
   h.decor(b,"Roof garden / lavender beds");
+  yield;
   // Espalier citrus in tall planters, framing the open sight line.
+  const crown=new T.IcosahedronGeometry(.603).scale(1,.794,1);
+  const fruit=new T.IcosahedronGeometry(.078);
   for(const [x,v] of [[11.635,-9.214],[5.14,8.912],[13.573,2.387],[21.485,-8.874]]) {
     turn(b,sea,[x,y,v],[[.414,0],[.517,.067],[.677,.806],[.737,.955],[.686,1.023],[0,1.023]],22);
     ring(b,brass,[x,y+.95,v],.739,.024);
@@ -118,13 +129,14 @@ function terracePlants(h:House) {
     for(let i=0;i<18;i++){
       const a=i*2.409,r=.226+.643*rng(),u=x+r*Math.cos(a),p=v+r*Math.sin(a),t=y+2.421+rng()*.721;
       b.span(walnut,[x,y+1.591,v],[u,t,p],.078);
-      b.add(new T.IcosahedronGeometry(.603).scale(1,.794,1),["#306440","#54833b","#83a43e"][i%3],[u,t,p]);
+      b.add(crown,["#306440","#54833b","#83a43e"][i%3],[u,t,p]);
       for(let k=0;k<3;k++){
         const q=a+.275*(k-1);
-        b.add(new T.IcosahedronGeometry(.078),"#fb9c29",[u+.507*Math.cos(q),t-.221+.172*Math.sin(k),p+.486*Math.sin(q)]);
+        b.add(fruit,"#fb9c29",[u+.507*Math.cos(q),t-.221+.172*Math.sin(k),p+.486*Math.sin(q)]);
       }
     }
     h.solid(x,v,1.28,1.28,y+3.46,y);
+    yield;
   }
   h.decor(b,"Roof garden / citrus");
 }
@@ -175,11 +187,16 @@ function sunsetCanopy(h:House,b:Builder) {
   };
 }
 
-export function roofGarden(h:House) {
+export function* buildRoofGarden(h:House) {
   deck(h);
-  terracePlants(h);
+  yield;
+  yield* terracePlants(h);
+  yield;
   const b=model();
-  const move=sunsetCanopy(h,b),pond=waterGarden(h);
+  const move=sunsetCanopy(h,b);
+  yield;
+  const pond=yield* buildWaterGarden(h);
+  yield;
   const center=7.431;
   rug(h,center,-4.863,6.09,5.44,y+.012,"#256160","#503e38");
   for(const s of [-1,1]){

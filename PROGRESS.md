@@ -1318,6 +1318,12 @@ The painted model builder now groups adjacent flat triangles and computes their 
 
 The production build and 603 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Let the browser respond while building the Glasshouse roof garden
+
+The city loader can accept Back between sections of the Glasshouse roof garden. The loading screen identifies the garden and sky lounge. The same plants, pond, awning and animated fish remain in the completed city.
+
+The production build and 603 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Review Port Alder entry again with the reduced geometry work. Check which loading step still delays input and verify cancellation before changing another part.
+Check a brief S or Arrow Down press and release between simulation frames while the throttle is held. Preserve steering and prevent old pedal and joystick power from returning.
