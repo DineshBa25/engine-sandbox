@@ -1,13 +1,13 @@
 // Survey the tops of drivable slabs when their geometry is built. Heights
 // are in city metres; underground parking and ramps take priority over these.
-type Slab={x:number;z:number;halfX:number;halfZ:number;y:number};
+type Slab={x:number;z:number;halfX:number;halfZ:number;y:number;gradeX?:number};
 export const lawnHeight=.127,curbHeight=.06;
 export function pavement(){
   const cells=new Map<number,Slab[]>();
   const index=(v:number)=>Math.floor(v/32);
   const key=(x:number,z:number)=>x*1024+z;
-  function add(x:number,z:number,width:number,depth:number,y:number){
-    const slab={x,z,halfX:width/2,halfZ:depth/2,y};
+  function add(x:number,z:number,width:number,depth:number,y:number,gradeX?:number){
+    const slab={x,z,halfX:width/2,halfZ:depth/2,y,gradeX};
     // Include the tire's leading edge in the same bucket as its hub.
     for(let i=index(x-width/2-1);i<=index(x+width/2+1);i++)
       for(let j=index(z-depth/2-1);j<=index(z+depth/2+1);j++){
@@ -21,12 +21,13 @@ export function pavement(){
     if(!slabs)return;
     let best:number|undefined;
     for(const s of slabs){
-      if(best!==undefined && best>=s.y)continue;
+      const top=s.gradeX ? s.y+s.gradeX*Math.max(-s.halfX,Math.min(s.halfX,x-s.x)):s.y;
+      if(best!==undefined && best>=top)continue;
       const a=Math.max(0,Math.abs(x-s.x)-s.halfX),b=Math.max(0,Math.abs(z-s.z)-s.halfZ);
       const gap=a*a+b*b;
       if(gap>radius*radius)continue;
       // A rolling tire reaches the corner before the axle crosses a curb.
-      const y=gap ? s.y-radius+Math.sqrt(radius*radius-gap):s.y;
+      const y=gap ? top-radius+Math.sqrt(radius*radius-gap):top;
       if(best===undefined || y>best)best=y;
     }
     return best;

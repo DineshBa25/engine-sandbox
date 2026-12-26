@@ -111,7 +111,7 @@ function onForecourt(p:Point) {
 function streetDirections(name:string,stop?:Driver & {name:string}) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
   const fuel=name===fuelStation.name;
-  const station=stop??[...railStops,club,{...forecourt,x:-1000,z:fuelStation.z,heading:-Math.PI/2},soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
+  const station=stop??[...railStops,club,{...forecourt,x:-1000,heading:-Math.PI/2},soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
@@ -132,12 +132,18 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       state.points=[];
       return;
     }
-    if(fuel && Math.abs(p.x-goal.x)<12 && Math.abs(p.z-goal.z)<18) {
-      state.points=[p,goal,forecourt];
-      state.instruction=Math.abs(Math.sin(p.heading))<.5 ? "Arrive":Math.sin(p.heading)<0 ? "Turn right":"Turn left";
-      state.next=Math.round(Math.abs(p.z-goal.z));
-      state.street=forecourt.name;
-      state.metres=state.next+Math.round(distance(goal,forecourt));
+    // Keep the cue on the near edge of the inbound pump lane through
+    // the turn. Small overshoots are still inside the curb cut.
+    const east=Math.sin(p.heading)>0;
+    const ahead=(p.z-forecourt.z)*(east ? 1:-1);
+    if(fuel && Math.abs(p.x-goal.x)<12 && ahead>=-5 && ahead<18) {
+      const entered=Math.abs(Math.sin(p.heading))<.5;
+      const turn={x:p.x,z:forecourt.z};
+      state.points=entered ? [p,forecourt]:[p,turn,forecourt];
+      state.instruction=entered ? "Arrive":east ? "Turn left":"Turn right";
+      state.street=entered ? undefined:forecourt.name;
+      state.metres=Math.round(entered ? distance(p,forecourt):Math.max(0,ahead)+distance(turn,forecourt));
+      state.next=entered ? state.metres:Math.round(Math.max(0,ahead));
       return;
     }
     if(road===route[1]) route.shift();
@@ -158,8 +164,17 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
         state.instruction=turn>0 ? "Turn right":"Turn left";
       }
     }
-    state.metres=Math.round(metres+gap+(fuel ? distance(goal,forecourt):0));
-    if(state.instruction==="Arrive") state.next=state.metres;
+    const driveway=fuel ? distance(onLane(end,along(end,goal)),forecourt):0;
+    state.metres=Math.round(metres+gap+driveway);
+    if(state.instruction==="Arrive") {
+      // Library Street is the final public road. Give the driver the
+      // driveway turn as soon as it is the next manoeuvre.
+      if(fuel) {
+        state.instruction=end.dz>0 ? "Turn right":"Turn left";
+        state.street=forecourt.name;
+        state.next=Math.round(metres+gap);
+      }else state.next=state.metres;
+    }
     if(gap>12) {
       state.points.unshift({x:p.x,z:p.z});
       state.instruction="Rejoin road";

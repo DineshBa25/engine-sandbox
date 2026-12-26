@@ -35,6 +35,14 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
     assert.ok(!city.solids.blocked(station.x,z,0,.38));
   assert.ok(city.solids.blocked(station.x+3,station.z+16.1,0,.38));
   assert.ok(city.solids.blocked(station.x,station.z,5.2,.1));
+  // The level sidewalk continues across both cuts. A wheel climbs
+  // from the street and descends to the higher forecourt on either side.
+  for(const side of [-1,1])for(const lane of [-2.8,2.8]) {
+    for(const [offset,expected] of [[.3,.03],[1.5,.06],[2.75,.039],[3.5,.018]]) {
+      const y=city.pavingTops.height(station.x+side*(47-offset),station.z+lane);
+      assert.ok(y!==undefined && Math.abs(y-expected)<1e-6,`${offset} m from road: ${y}`);
+    }
+  }
   const navigation=directions(station.name);
   navigation.update(home.truck);
   assert.ok(navigation.state.metres>500);
@@ -42,6 +50,24 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
   assert.equal(navigation.state.instruction,"Turn right");
   navigation.update(forecourt);
   assert.equal(navigation.state.instruction,"Arrived");
+});
+
+test("Library Street guides both approaches to the inbound pump lane before reaching the curb cut",()=>{
+  for(const [direction,x,z,next,turn] of [[-1,-1003.55,-341,43,"Turn right"],[1,-996.45,-251,47,"Turn left"]] as const){
+    const nav=directions(station.name);
+    const approach={...car,x,z,heading:direction*Math.PI/2};
+    nav.update(approach);
+    assert.equal(nav.state.instruction,turn);
+    assert.equal(nav.state.next,next);
+    assert.equal(nav.state.street,station.name);
+    assert.equal(nav.state.points.at(-2)?.z,forecourt.z);
+    nav.update({...approach,z:forecourt.z+direction*5});
+    assert.equal(nav.state.next,5);
+    assert.equal(nav.state.instruction,turn);
+    nav.update({...approach,z:forecourt.z,heading:0});
+    assert.equal(nav.state.instruction,"Arrive");
+    assert.equal(nav.state.next,Math.round(Math.abs(x-forecourt.x)));
+  }
 });
 
 test("the pump meters actual litres, stops at capacity and cuts out on movement or ignition",t=>{

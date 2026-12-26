@@ -1734,6 +1734,12 @@ Added 261 signed approaches across 123 T junctions and 69 four-way intersections
 
 The production build and 703 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Give Alder Fuel a visible turn and level pedestrian crossings
+
+From the same point in the Sierra, the cue changed from “Arrive 71 m” to “Turn right 43 m” with 65 m left to the forecourt. The station name and price now face the approaching driver. The Integra and Sierra both drove over 24 m along the pump lane, stopped, shut down, dispensed fuel, paused, resumed and cut delivery on engine restart. Both ramps were sampled in both travel lanes.
+
+The production build and 704 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Give the driver advance directions to the inbound pump lane and carry the sidewalk across both Alder Fuel driveways. Continue the Harbor drive in live traffic.
+Test the station exit with a pedestrian already crossing. Verify that the driver can stop, let the pedestrian clear the lane and continue without a contact reset.

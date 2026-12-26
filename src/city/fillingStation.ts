@@ -1,6 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { station, price, pumps } from "./fuel";
+import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import type { Block } from "./plan";
 import type { City } from "./scenery";
@@ -10,15 +11,15 @@ const {x,z}=station;
 
 // All signs, pump faces and canopy lettering share a single atlas and draw.
 function lettering(city:City) {
-  const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED","1","2","3","4"];
-  const map=canvasMap(512,512,c=>{
+  const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED","1","2","3","4","YIELD TO PEDESTRIANS"];
+  const map=canvasMap(512,64*labels.length,c=>{
     c.textAlign="center";
     c.textBaseline="middle";
     labels.forEach((text,i)=>{
       c.fillStyle=i===1 || i===3 ? ink:i>=4 ? gold:green;
       c.fillRect(0,i*64,512,64);
       c.fillStyle=i>=4 ? ink:i===1 ? warm:"#fffdeb";
-      c.font="900 "+(i>=4 ? 51:43)+"px sans-serif";
+      c.font="900 "+(i===8 ? 42:i>=4 ? 51:43)+"px sans-serif";
       c.fillText(text,256,i*64+34,462);
     });
   });
@@ -27,7 +28,7 @@ function lettering(city:City) {
     const first=points.length/3;
     for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
       points.push(u+a*w*dz/2,y+b*h/2,v-a*w*dx/2);
-      uv.push(.5+a*(row>=4 ? .062:.49),1-(row+.5-b*.47)/8);
+      uv.push(.5+a*(row>=4 && row<8 ? .062:.49),1-(row+.5-b*.47)/labels.length);
     }
     index.push(first,first+1,first+2,first,first+2,first+3);
   }
@@ -161,6 +162,57 @@ function market(city:City,sign:Sign) {
   shade.pool(x,face,13,false,.8);
 }
 
+// Carry the public footpath across both entrances. Vehicle ramps meet
+// its level strip on the street side and the forecourt side.
+function driveway(city:City,side:number,edge:number,sign:Sign) {
+  const {box,part,solids,shade}=city;
+  const at=(distance:number)=>x+side*(edge-distance);
+  const concrete="#c9c4b6";
+  const ramp=(a:number,b:number,start:number,end:number)=>{
+    const width=b-a,grade=side*(start-end)/width;
+    const angle=Math.atan(grade);
+    const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),angle);
+    const mid=at((a+b)/2),top=(start+end)/2;
+    // Put the top face on the sampled grade, allowing for the rotated slab.
+    part("box",concrete,mid+.04*Math.sin(angle),top-.04*Math.cos(angle),z,
+      Math.hypot(width,start-end),.08,14,true,turn);
+    city.pavingTops.add(mid,z,width,14,top,grade);
+  };
+  ramp(0,.6,0,curbHeight);
+  part("sidewalk",concrete,at(1.55),curbHeight-.12,z,1.9,.24,14);
+  ramp(2.5,3,curbHeight,.018);
+
+  // Yield teeth point at exiting traffic. Leave the other lane open to
+  // cars turning in, and keep the narrow edge strips out of the footpath.
+  const teeth:number[]=[];
+  for(let j=0;j<7;j++) {
+    const v=z+side*(1.1+j*.65);
+    teeth.push(at(4.45),.031,v-side*.204,at(5.06),.031,v,at(4.45),.031,v+side*.204);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.Float32BufferAttribute(teeth,3));
+  g.computeVertexNormals();
+  const paint=new T.MeshStandardMaterial({color:panel,roughness:.82});
+  city.shade.receive(paint);
+  const marks=new T.Mesh(g,paint);
+  marks.receiveShadow=true;
+  city.world.add(marks);
+
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++)box(panel,at(7.03+i*3.06),.029,z+s*.103,2.24,.018,.085,true);
+    box("#3c4145",at(3.48),.024,z+s*3.54,.222,.009,6.85,true);
+    for(let i=0;i<15;i++)box(steel,at(3.48),.031,z+s*(.4+i*.45),.198,.008,.09,true);
+  }
+  const u=at(5.75),v=z+side*10.62;
+  box(steel,u,1.79,v,.093,3.58,.093,true);
+  solids.add(u,v,.105,.105,3.63);
+  box(ink,u,2.78,v,.149,.635,1.94,true);
+  sign(8,u-side*.078,2.78,v,-side,0,1.87,.54);
+  box(ink,u,3.55,v-side*1.12,.115,.114,2.34,true);
+  part("light",warm,u,3.46,v-side*2.16,.462,.101,.71,true);
+  shade.pool(u,v-side*4.5,12,true,.87);
+}
+
 export function fillingStation(city:City,b:Block) {
   const {box,part,solids}=city;
   const {sign,finish}=lettering(city);
@@ -176,23 +228,29 @@ export function fillingStation(city:City,b:Block) {
     const side=x+s*(edge-1.25);
     for(const [begin,end] of [[outer,z-7],[z+7,b.z]])
       part("sidewalk","#bbb8ab",side,-.06,(begin+end)/2,2.5,.24,end-begin);
-    pave(side,z,2.5,14);
-    for(const v of [-7,7])box(panel,x+s*29,.026,z+v,31,.014,.11,true);
+    driveway(city,s,edge,sign);
+    for(const v of [-7,7])box(panel,x+s*28.64,.026,z+v,30.28,.014,.11,true);
     for(const v of [-3,3]) {
       box(panel,x+s*26,.027,z+v,3.89,.016,.161,true);
       for(const a of [-1,1])
         city.beam(panel,[x+s*26+Math.sign(v)*1.94,.03,z+v],[x+s*26+Math.sign(v)*.68,.03,z+v+a*.64],.104);
     }
-    const u=x+s*37,v=outer+6;
-    box(ink,u,2.25,v,.53,4.5,.68);
-    box(ink,u,5,v,.58,2.38,4.6);
-    box(gold,u,5.154,v,.62,.106,4.6,true);
+    // Face both directions of street traffic. The canopy identifies
+    // the station from inside the lot.
+    const u=x+s*39.5,v=outer+6;
+    box(ink,u,2.25,v,.68,4.5,.53);
+    box(steel,u,.292,v,1.34,.552,1.16,true);
+    box(ink,u,5,v,4.6,2.38,.58);
+    box(gold,u,5.154,v,4.6,.106,.62,true);
     for(const dir of [-1,1]) {
-      sign(0,u+dir*.3,5.682,v,dir,0,4.52,.95);
-      sign(1,u+dir*.3,4.484,v,dir,0,4.47,.988);
+      sign(0,u,5.682,v+dir*.3,0,dir,4.52,.95);
+      sign(1,u,4.484,v+dir*.3,0,dir,4.47,.988);
+      part("light",warm,u,3.8,v+.235*dir,4.19,.069,.086,true);
     }
-    solids.add(u,v,.67,.78,4);
-    solids.add(u,v,.62,4.6,6.19,3.81);
+    city.shade.pool(u,v,10,true,.7);
+    solids.add(u,v,.78,.67,4);
+    solids.add(u,v,1.34,1.16,.57);
+    solids.add(u,v,4.6,.62,6.19,3.81);
     for(let n=0;n<4;n++) {
       const a=x+s*(18+n*4);
       box(panel,a,.026,outer+6.86,.107,.014,6.12,true);

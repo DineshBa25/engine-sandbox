@@ -2048,3 +2048,7 @@ The two reference engines reuse the existing oscillator count. Two fixed filter 
 ## Stop for through traffic at Port Alder intersections · 2026-12-26
 
 The signs and pavement legends use two instanced batches and two 256 × 256 maps. Corner street plates share the signal atlas. In matched 844 × 390 Chromium captures, all passes at Birch Lane rose from 1,025 draws and 1,528,754 triangles to 1,028 and 1,534,094. Harbor Pier in rain rose from 391 and 1,477,822 to 394 and 1,483,282. Driver views with mirrors changed from 1,187 to 1,192 draws at Birch and 862 to 868 at the pier. JavaScript grew by 3,092 bytes to 2,995,677. Combined JS and CSS grew by 1,235 bytes to 1,161,153 at gzip level 6. `scripts/check-stop-signs.py` captures 11 views from 320 × 480 through 1366 × 768. Software WebGL draw counts cannot establish phone frame rates.
+
+## Give Alder Fuel a visible turn and level pedestrian crossings · 2026-12-26
+
+Matched 844 × 390 daylight frames on Library Street rose from 892 to 893 draws and 1,536,186 to 1,537,421 triangles across all passes. The Sierra driver view with mirrors went from 1,119 to 1,120 draws. At the Union Square exit in rain the Integra chase view rose from 536 to 537 draws and the driver view from 1,348 to 1,350. The sign atlas gained one 512 × 64 strip. JavaScript grew 1,663 bytes to 2,997,340. Combined JS and CSS at gzip level 6 grew 735 bytes to 1,161,888. `scripts/check-fuel-driveways.py` covers eight viewport sizes and the Union Square exit. Chromium used software WebGL.
