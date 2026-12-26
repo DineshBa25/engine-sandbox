@@ -5,7 +5,7 @@ import { loadPreferences, maxControlInset, response, setting } from "./analog";
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
-  gasMidpoint:50, brakeMidpoint:50,
+  gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
   rearCamera:false, centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
@@ -23,6 +23,7 @@ export function roadSettings() {
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     gasMidpoint:setting(raw.gasMidpoint,25,75,roadDefaults.gasMidpoint),
     brakeMidpoint:setting(raw.brakeMidpoint,25,75,roadDefaults.brakeMidpoint),
+    stickDeadZone:setting(raw.stickDeadZone,0,40,roadDefaults.stickDeadZone),
     inset:setting(raw.inset, 0, maxControlInset, roadDefaults.inset),
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
     curve:setting(raw.curve, .6, 2, roadDefaults.curve),
@@ -42,7 +43,7 @@ const neutral = { throttle:0, brake:0, steering:0, generation:0, stickLocked:fal
 /** The shorter vertical throw needs a little slack for lateral steering. */
 export function stickPosition(x:number,y:number,options:RoadSettings) {
   const steering=response(Number.isFinite(x) ? 2*x-1:0,options.deadZone/100,options.curve);
-  const power=response(Number.isFinite(y) ? 1-2*y:0,.16,1.2);
+  const power=response(Number.isFinite(y) ? 1-2*y:0,options.stickDeadZone/100,1.2);
   return {steering:Math.round(100*steering)/100, power:Math.round(100*power)};
 }
 

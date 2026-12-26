@@ -45,7 +45,13 @@ function Settings({options, change, close, pad, manual}:{
           onChange={e=>change({...options,joystick:e.target.checked})}/>
       </label>
       {options.joystick
-        ? <p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>
+        ? <><p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>
+          <label className="touch-setting">Gas and brake dead zone <output>{options.stickDeadZone}%</output>
+            <input type="range" aria-label="Gas and brake dead zone" aria-valuetext={options.stickDeadZone+"%"}
+              min="0" max="40" value={options.stickDeadZone}
+              onChange={e=>change({...options,stickDeadZone:+e.target.value})}/>
+          </label>
+          <p className="touch-help">Increase this if you apply gas or brake by accident while steering. The pedals keep their own settings.</p></>
         : <><p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
           <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
             change={centerOnTouch=>change({...options,centerOnTouch})}/></>}

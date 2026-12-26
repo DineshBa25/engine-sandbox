@@ -873,3 +873,7 @@ Driving controls stores a midpoint from 25% to 75% for each Road pedal, defaulti
 ## A clear centerline before Skyhawk engine start
 
 A new manual Skyhawk starts one quarter turn into its crank cycle. The propeller, inspection display, connecting rods and valve motion read the same angle. Taxiing from the hangar carries that state onto the runway, including a manually advanced crank. The engine integrator alone advances the phase during spool-up and shutdown. Assisted departure and in-flight scenarios retain their original initial phase.
+
+## Vertical dead zone for one-thumb driving
+
+One-thumb driving exposes a vertical dead zone from 0% to 40%. The stored default of 16% preserves earlier saves. The joystick applies it to up and down travel around the first contact. It rescales the remaining travel to full pressure before applying the existing response curve. Steering keeps its own dead zone and curve. Direct pedals retain their midpoint settings. A deliberate brake input still overrides the accelerator.

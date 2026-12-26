@@ -9,6 +9,86 @@ from playwright.sync_api import sync_playwright
 road=runpy.run_path(str(Path(__file__).with_name("check-road-view.py")))
 
 
+def stick_drift(page,session,tap,advance,capture):
+    stick=page.locator(".road-stick")
+    zone=page.get_by_role("slider",name="Gas and brake dead zone",exact=True)
+
+    def touch(action,*points):
+        session.send("Input.dispatchTouchEvent",{"type":"touch"+action,"touchPoints":list(points)})
+        page.evaluate("settle()")
+
+    def center(element,finger):
+        box=element.bounding_box()
+        return dict(id=finger,x=box["x"]+box["width"]/2,y=box["y"]+box["height"]/2)
+
+    def pressure():
+        return page.evaluate("()=>[...document.querySelectorAll('.road-pedal')].map(e=>+e.ariaValueNow)")
+
+    def steer(w,h,wide):
+        gas=center(page.locator(".road-pedal.throttle"),1)
+        start=center(stick,2)
+        right=dict(start,x=start["x"]+25,y=start["y"]+10)
+        touch("Start",gas)
+        touch("Start",gas,start)
+        assert pressure()==[0,50],pressure()
+        touch("Move",gas,right)
+        assert stick.locator("i").evaluate("e=>parseFloat(e.style.left)>55")
+        brake,power=pressure()
+        state=advance(18,bool(capture and wide))
+        assert state[2]=="N" and abs(state[0]-power)<=2 and abs(state[1]-brake)<=2,state
+        print(w,h,"wide" if wide else "default","10 px drift",state,flush=True)
+        if wide:
+            assert [brake,power]==[0,50]
+            if capture:
+                view=page.evaluate(road["SIGHT"],[0]*4)
+                assert not view["errors"] and not view["center"],view
+                page.screenshot(path=capture/f"stick-{w}x{h}.png")
+        else:
+            assert brake>0 and power==0
+        down=dict(right,y=start["y"]+stick.bounding_box()["height"]/2-2)
+        touch("Move",gas,down)
+        assert pressure()==[100,0],pressure()
+        touch("Move",gas,start)
+        assert pressure()==[0,0],pressure()
+        touch("End")
+        assert pressure()==[0,0]
+        # With the pedal released the stick still has both full stops.
+        touch("Start",start)
+        touch("Move",dict(start,y=2*start["y"]-down["y"]))
+        assert pressure()==[0,100],pressure()
+        touch("End")
+
+    tap("Driving controls")
+    assert not zone.count()
+    joystick=page.get_by_role("checkbox",name="One-thumb driving",exact=True)
+    joystick.check()
+    assert zone.input_value()=="16"
+    tap("Done")
+    steer(400,320,False)
+    tap("Driving controls")
+    zone.evaluate("e=>e.scrollIntoView({block:'center'})")
+    page.evaluate("settle()")
+    b=zone.bounding_box()
+    page.touchscreen.tap(b["x"]+b["width"]-2,b["y"]+b["height"]/2)
+    page.evaluate("settle()")
+    assert zone.input_value()=="40"
+    tap("Done")
+    assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).stickDeadZone")==40
+    if capture:
+        capture.mkdir(parents=True,exist_ok=True)
+    for w,h in road["SIZES"]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        steer(w,h,True)
+    tap("Driving controls")
+    assert zone.input_value()=="40"
+    tap("Reset defaults")
+    assert not zone.count()
+    joystick.check()
+    assert zone.input_value()=="16"
+    tap("Done")
+
+
 def check(browser,args):
     page=browser.new_page(viewport={"width":400,"height":320},is_mobile=True,has_touch=True,reduced_motion="reduce")
     page.set_default_timeout(300000)
@@ -66,6 +146,11 @@ def check(browser,args):
     advance(4)
     tap("Start engine")
     assert advance(40)[3]>500
+    if args.stick:
+        stick_drift(page,session,tap,advance,args.capture)
+        page.close()
+        assert not errors,errors[:4]
+        return
     for axis in ("throttle","brake"):
         print("default",axis,slide(axis,50),flush=True)
     gas,brake=preferences()
@@ -109,6 +194,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
+    cli.add_argument("--stick",action="store_true",help="Measure joystick drift with the gas pedal held")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

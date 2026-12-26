@@ -1022,6 +1022,14 @@ The Skyhawk now starts with its parked propeller clear of the runway centerline.
 
 The production build and 541 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Vertical dead zone for one-thumb driving
+
+One-thumb driving now offers a separate gas and brake dead zone. The Chromium test covered two fingers, steering drift with the gas pedal down, full braking, release, fresh acceleration and resetting the setting. The existing joystick test checked both input orders and driving in gear.
+
+The first suite exposed a flaky flight clock comparison. The test now starts on a whole millisecond so subtracting successive timestamps gives an exact 16 ms. The simulation still accepts fractional timestamps.
+
+The production build and 543 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure unwanted brake input from vertical thumb drift while steering. Preserve separate pedal control and the existing joystick response for saved layouts.
+Keep the gas and brake labels readable at intermediate pressure. Measure the overlap of the bright fill marker with every line of text.

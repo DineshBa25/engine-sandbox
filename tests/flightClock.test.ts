@@ -14,7 +14,8 @@ test("a visible but unfocused aircraft neither advances nor catches up on return
   for(const limit of [.1,.125]) {
     let count=0;
     const clock=flightClock(limit,()=>count++);
-    const now=performance.now()+1000;
+    // Keep exact tick assertions independent of the host's fractional timestamp.
+    const now=Math.ceil(performance.now())+1000;
     assert.equal(clock.tick(now),limit);
     assert.equal(clock.tick(now+16),.016);
     doc.focused=false;

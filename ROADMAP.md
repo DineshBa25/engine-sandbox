@@ -92,6 +92,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Make steering response, wheel return, throttle and brake tuning accessible from the driving controls. Save adjustments separately for each vehicle and synchronize the engineering panel.
 - [x] Offer vibration for touch stops and centering where supported. Check opt-in, denial, missing browser support and reset with simulated input.
 - [x] Share an optional larger control size between the Skyhawk and jet. Keep either yoke position and the central camera controls reachable.
+- [x] Separate the gas and brake dead zone on the joystick from the steering dead zone. Check finger drift, pedal priority, full travel and reset.
 - [x] Offer a saved two-axis driving joystick with independent steering and pedal takeover, including manual shifting in both hand layouts.
 - [x] Open the shared Port Alder chart from either 738 panel. Zoom to the aircraft, keep a manually paused flight still and visit the ridge, harbor, airfield and guided final.
 - [x] Offer a repeatable short final in the Skyhawk map and verify a touch-only flare, landing, stop and shutdown.

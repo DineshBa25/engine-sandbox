@@ -1256,3 +1256,9 @@ From the Skyhawk pilot seat, ray tests sampled 13 horizontal directions across �
 Eight Chromium cockpit images sampled the vertical centerline between 32% and 36% of screen height. The blade’s dark color appeared at all 195 sampled pixels before the change and none afterward. The comparison used the same open camera menu, daylight and fresh start on runway 36.
 
 The production build measured 2,935,159 B of JS (+20), 187,674 B of CSS (unchanged) and 1,133,928 B across individually gzipped JS and CSS files at level 6 (+12).
+
+## Vertical dead zone for one-thumb driving · 2026-12-26
+
+With a centered touch on a 96 px stick, the available downward travel is 36 px. Moving down by 8 px while turning applied 4% brake and cleared a 60% gas pedal in the default model. With a 32% dead zone the same movement kept full pedal authority. Tests sampled 201 positions at each of four dead zones, including both stops. On a 400 × 320 Chromium viewport, steering 25 CSS pixels sideways and 10 down applied 9% brake and canceled a held pedal at the default dead zone. At 40% the same motion preserved 50% gas and 0% brake at all eight sizes. Moving to the bottom of the stick cut power and gave 100% brake in every layout.
+
+The production build measured 2,935,760 B of JS (+601), 187,674 B of CSS (unchanged) and 1,134,057 B across individually gzipped JS and CSS files at level 6 (+129).

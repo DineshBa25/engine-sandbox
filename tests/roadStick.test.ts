@@ -20,6 +20,53 @@ test("one-thumb driving is opt-in, with two independent analog axes and vertical
   assert.ok(stickPosition(.75,.25,{...options,curve:2}).steering<steering);
 });
 
+test("joystick power has an independent dead zone and still reaches both stops",()=>{
+  for (const stickDeadZone of [0,16,25,40]) {
+    Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({stickDeadZone})}});
+    const options=roadSettings();
+    assert.equal(options.stickDeadZone,stickDeadZone);
+    let previous=100;
+    for(let i=0;i<=200;i++) {
+      const {steering,power}=stickPosition(.77,i/200,options);
+      assert.equal(steering,stickPosition(.77,.5,roadDefaults).steering);
+      assert.ok(power<=previous && power>=-100);
+      if(Math.abs(i-100)<=stickDeadZone) assert.equal(Math.abs(power),0);
+      if(i===0 || i===200) assert.equal(power,100-i);
+      previous=power;
+    }
+  }
+  for(const stickDeadZone of [null,-1,41,"40",true,undefined]) {
+    Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({stickDeadZone})}});
+    assert.equal(roadSettings().stickDeadZone,16);
+  }
+});
+
+test("sideways steering can tolerate vertical drift without canceling a live gas pedal",()=>{
+  for (const stickDeadZone of [16,32]) {
+    const pad=roadPad();
+    pad.configure({...roadDefaults,joystick:true,stickDeadZone});
+    pad.throttleContact(true);
+    pad.set("throttle",60);
+    pad.moveStick(.5,.5);
+    pad.moveStick(.8,.64);
+    assert.ok(pad.read().steering>0);
+    if(stickDeadZone===16) {
+      assert.ok(pad.read().brake>0);
+      assert.equal(pad.read().throttle,0);
+    } else {
+      assert.equal(pad.read().brake,0);
+      assert.equal(pad.read().throttle,60);
+    }
+    pad.moveStick(.8,1);
+    assert.equal(pad.read().brake,100);
+    assert.equal(pad.read().throttle,0);
+    pad.moveStick(.8,.5);
+    assert.equal(pad.read().brake,0);
+    assert.equal(pad.read().throttle,0);
+    pad.releaseStick();
+  }
+});
+
 test("the stick cancels latched gas, springs back on lift and never releases a held brake",()=>{
   const pad=roadPad();
   pad.set("throttle",82);
