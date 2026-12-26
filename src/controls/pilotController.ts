@@ -7,7 +7,7 @@ export type PilotController = ReturnType<typeof pilotController>;
 export function pilotController() {
   let options=defaultFlightControls;
   const controller=gameController("flight",()=>options.gamepadZone);
-  const axes={roll:0,pitch:0,yaw:0,brake:0,lever:0,park:false,flaps:0};
+  const axes={roll:0,pitch:0,yaw:0,brake:0,lever:0,park:false,flaps:0,trim:0};
   function flight() {
     const frame=controller.poll();
     if (!frame) return;
@@ -18,6 +18,7 @@ export function pilotController() {
     axes.yaw=frame.right-frame.left;
     axes.lever=frame.lever;
     axes.park=frame.park;
+    axes.trim=frame.trim;
     axes.flaps=Number(frame.up)-Number(frame.down);
     return axes;
   }

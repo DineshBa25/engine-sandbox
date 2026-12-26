@@ -59,6 +59,90 @@ def check_tilt(page, args, mode, tap):
     assert page.locator(".flight-stick").get_attribute("data-tilt") == "false"
 
 
+def check_trim(page,args,mode,tap,step):
+    panel=page.locator(".controller-panel dl")
+    row=panel.locator("div",has_text="D-pad")
+    assert "Trim nose up / down" in row.inner_text()
+    if args.capture:
+        for w,h in flight["SIZES"]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            page.evaluate("advanceGraphics([3,70,true])")
+            panel.evaluate("e=>e.scrollIntoView({block:'center'})")
+            page.evaluate("settle()")
+            assert row.evaluate("""e=>{
+                const r=e.getBoundingClientRect(),dialog=e.closest("dialog");
+                return r.top>=dialog.getBoundingClientRect().top &&
+                  r.bottom<=dialog.querySelector("footer").getBoundingClientRect().top &&
+                  e.scrollWidth<=e.clientWidth+1;
+            }"""),(mode,w,h)
+            page.screenshot(path=args.capture/f"{mode}-mapping-{w}x{h}.png")
+        page.set_viewport_size({"width":400,"height":320})
+        page.evaluate("settle()")
+
+    def press(*keys):
+        page.evaluate("""keys=>{
+            const {buttons}=navigator.getGamepads()[0];
+            for(const n of [12,13]){
+                buttons[n].pressed=keys.includes(n);
+                buttons[n].value=+buttons[n].pressed;
+            }
+        }""",list(keys))
+        return step()[0]
+
+    def value():
+        label=page.locator(".hud-adjust .step").last.text_content()
+        return float(label.split("Trim")[1].split("+")[0])
+
+    page.evaluate("navigator.getGamepads()[0].buttons[12]={pressed:true,value:1}")
+    tap("Done")
+    assert step()[0]=="centering"
+    tap("Flaps and trim")
+    assert value()==0
+    assert press()=="active"
+    increment=.5 if mode=="jet" else .25
+    press(12)
+    assert value()==increment
+    for _ in range(3):
+        assert press(12)=="active" and value()==increment
+    press(12,13)
+    press(13)
+    assert value()==increment
+    press()
+    press(13)
+    assert value()==0
+    press()
+    press(13)
+    assert value()==-increment
+    print(mode,"trim detent",increment,"held input and opposing directions passed",flush=True)
+    for w,h in flight["SIZES"] if args.capture else [(400,320)]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        step(bool(args.capture))
+        if not page.locator(".hud-adjust").is_visible():
+            tap("Flaps and trim")
+        assert value()==-increment
+        sight=page.evaluate(flight["SIGHT"],[0]*4)
+        assert not sight["errors"] and not sight["horizon"],sight
+        if args.capture:
+            page.screenshot(path=args.capture/f"{mode}-trim-{w}x{h}.png")
+    tap("Flaps and trim")
+    press()
+    tap("Flight menu")
+    tap("Aircraft")
+    page.evaluate("navigator.getGamepads()[0].buttons[12]={pressed:true,value:1}")
+    tap("Close aircraft selector")
+    if page.locator(".hud-menu").is_visible():
+        tap("Flight menu")
+    assert step()[0]=="centering"
+    tap("Flaps and trim")
+    assert value()==-increment
+    assert press()=="active"
+    press(12)
+    assert value()==0
+    print(mode,"trim rearmed after aircraft selector",flush=True)
+
+
 def check(browser, args, jet):
     mode = "jet" if jet else "aircraft"
     page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
@@ -102,6 +186,11 @@ def check(browser, args, jet):
         assert not errors, errors[:5]
         return
     tap("Connect gamepad")
+    if args.trim:
+        check_trim(page,args,mode,tap,step)
+        page.close()
+        assert not errors,errors[:5]
+        return
     tap("Done")
     assert step() == ("active", 0, 0)
     original = flaps()
@@ -182,6 +271,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--trim", action="store_true", help="Check D-pad trim and the bindings list")
     cli.add_argument("--tilt", action="store_true", help="Use simulated motion sensors")
     args = cli.parse_args()
     if args.capture:

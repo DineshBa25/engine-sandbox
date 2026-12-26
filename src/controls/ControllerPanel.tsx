@@ -68,6 +68,7 @@ export function ControllerPanel({controller,tilt,compact,setCompact,zone,setZone
         {flight && <>
           <div><dt>Right stick</dt><dd>Throttle up / down</dd></div>
           <div><dt>A / ×</dt><dd>Wheel brake</dd></div>
+          {controller.hasTrim() && <div><dt>D-pad ↑ / ↓</dt><dd>Trim nose up / down</dd></div>}
         </>}
         {!flight && <>
           <div><dt>X / □</dt><dd>Neutral</dd></div>

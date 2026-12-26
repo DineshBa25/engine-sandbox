@@ -263,7 +263,7 @@ test("driving still checks every mapped control and the pilot still checks pitch
   const flight=pilotController();
   for(const [controls,axes,buttons] of [
     [road.controller,[0],[1,4,5,6,7]],
-    [flight,[0,1,3],[0,1,4,5,6,7]],
+    [flight,[0,1,3],[0,1,4,5,6,7,12,13]],
   ] as const) {
     for(const n of axes) {
       selected.axes[n]=.19;
@@ -389,6 +389,72 @@ test("road ignition and neutral require release on connect and after the map",()
   assert.deepEqual(shifts.filter(value=>value===0),[0]);
   assert.deepEqual(gears,["N","D"]);
   controls.dispose();
+});
+
+test("pilot D-pad trim is independent of inversion, stick movement and flap detents",()=>{
+  const {selected}=install();
+  const pilot=pilotController();
+  const up=selected.buttons[12],down=selected.buttons[13];
+  up.pressed=true;
+  pilot.configure({...defaultFlightControls,inverted:true});
+  pilot.start();
+  assert.ok(pilot.hasTrim());
+  assert.equal(pilot.flight(),undefined);
+  up.pressed=false;
+  const frame=pilot.flight()!;
+  assert.equal(frame.trim,0);
+  selected.axes[1]=.53;
+  up.pressed=selected.buttons[5].pressed=true;
+  assert.equal(pilot.flight()!.trim,1);
+  assert.equal(frame.flaps,1);
+  assert.ok(Math.abs(frame.pitch)>.1);
+  for(let i=0;i<20;i++)assert.equal(pilot.flight()!.trim,0);
+  down.pressed=true;
+  assert.equal(pilot.flight()!.trim,0);
+  up.pressed=false;
+  assert.equal(pilot.flight()!.trim,0);
+  down.pressed=selected.buttons[5].pressed=false;
+  selected.axes[1]=0;
+  pilot.flight();
+  up.pressed=down.pressed=true;
+  assert.equal(pilot.flight()!.trim,0);
+  up.pressed=down.pressed=false;
+  pilot.flight();
+  down.pressed=true;
+  assert.equal(pilot.flight()!.trim,-1);
+  assert.ok(!pilot.isCentered());
+  pilot.rearm();
+  assert.equal(pilot.flight(),undefined);
+  down.pressed=false;
+  assert.equal(pilot.flight()!.trim,0);
+  assert.ok(pilot.isCentered());
+  pilot.stop();
+  assert.ok(!pilot.hasTrim());
+});
+
+test("optional pilot trim leaves shorter pads and road controllers usable",()=>{
+  const {selected,controller}=install();
+  const road=gameController("road");
+  selected.buttons[12].pressed=true;
+  road.start();
+  assert.ok(!road.hasTrim());
+  assert.equal(road.poll()!.trim,0);
+  assert.ok(road.isCentered());
+  road.stop();
+  selected.buttons[12].pressed=false;
+  controller.start();
+  assert.ok(controller.hasTrim());
+  assert.ok(controller.poll());
+  selected.buttons[13].value=NaN;
+  assert.equal(controller.poll(),undefined);
+  assert.equal(controller.read(),"disconnected");
+  selected.buttons.length=8;
+  controller.start();
+  assert.ok(!controller.hasTrim());
+  assert.equal(controller.poll()!.trim,0);
+  selected.buttons[4].pressed=true;
+  assert.ok(controller.poll()!.down);
+  controller.stop();
 });
 
 test("flight controllers ignore road ignition and neutral while centering and polling",()=>{

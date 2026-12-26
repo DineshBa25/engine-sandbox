@@ -1217,3 +1217,9 @@ The mountains and runway start from the former post-grass random state. Changing
 The Glasshouse stores red contact shadows and green lamp footprints on a single linear canvas texture. The upload uses RG8, matching the channels read by the wood and fabric shaders. The original canvas remains available for context restoration and automatic resizing to device limits. The matte material still owns disposal of the texture.
 
 The lighting check renders the real Glasshouse with the candidate map and with a four-channel copy of the same canvas. It reads every mask texel through WebGL, compares room frames, exercises the foyer switch and verifies that disposing the shell releases the map.
+
+## Adjust pitch trim with the gamepad D-pad
+
+Flight checks the standard up and down buttons at indices 12 and 13 when connecting a gamepad. If both have valid values, they participate in centering and disconnection checks. A shorter device can still use the original axes, flaps, brakes and triggers. Road controls ignore the D-pad.
+
+A new press requests a single trim step. Opposing buttons cancel and lifting one cannot replay the other direction. The Skyhawk uses its quarter-degree touch step and the 738 calls the same half-degree adjustment as its instrument buttons. The aircraft apply their existing travel limits. Inverting yoke pitch leaves the direction of trim unchanged.

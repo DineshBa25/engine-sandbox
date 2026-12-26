@@ -7,9 +7,10 @@ export const defaultGamepadZone=12;
 export const maxGamepadZone=30;
 export const gamepadZone=(raw:unknown)=>setting(raw,0,maxGamepadZone,defaultGamepadZone);
 const triggerZone = .04;
+const trimButtons=[12,13];
 
 function commands() {
-  return {x:0,y:0,left:0,right:0,lever:0,brake:0,park:false,up:false,down:false,selectNeutral:false,ignition:false};
+  return {x:0,y:0,left:0,right:0,lever:0,brake:0,trim:0,park:false,up:false,down:false,selectNeutral:false,ignition:false};
 }
 
 function supported(pad:Gamepad) {
@@ -21,6 +22,10 @@ function valid(pad:Gamepad, usedAxes:number[], usedButtons:number[]) {
     const axis = pad.axes[n];
     if (!Number.isFinite(axis) || Math.abs(axis)>1) return false;
   }
+  return validButtons(pad,usedButtons);
+}
+
+function validButtons(pad:Gamepad, usedButtons:number[]) {
   for (const n of usedButtons) {
     const value = pad.buttons[n]?.value;
     if (!Number.isFinite(value) || value<0 || value>1) return false;
@@ -49,6 +54,7 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
   const frame = commands();
   let status:ControllerStatus = "off";
   let neutral = false;
+  let trimAvailable = false;
   let index = -1, previous = 0;
   let events:AbortController|undefined;
 
@@ -61,6 +67,7 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
     events?.abort();
     events = undefined;
     index = -1;
+    trimAvailable = false;
     previous = 0;
     Object.assign(frame,commands());
     publish(next);
@@ -83,6 +90,8 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
       if (!pad?.connected) continue;
       found = true;
       if (!supported(pad) || !valid(pad,axesUsed,buttonsUsed)) continue;
+      // Some otherwise usable controllers report only the first eight buttons.
+      trimAvailable = flight && validButtons(pad,trimButtons);
       index = pad.index;
       break;
     }
@@ -103,13 +112,16 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
     let pad;
     try { pad = navigator.getGamepads()[index]; }
     catch { close("blocked"); return; }
-    if (!pad?.connected || pad.index!==index || !supported(pad) || !valid(pad,axesUsed,buttonsUsed)) {
+    if (!pad?.connected || pad.index!==index || !supported(pad) ||
+        !valid(pad,axesUsed,buttonsUsed) || (trimAvailable && !validButtons(pad,trimButtons))) {
       close("disconnected");
       return;
     }
     // Activation and response must agree on which positions send no input.
     const stickZone=zone()/100;
-    neutral = centered(pad,flight,stickZone);
+    const trimUp = trimAvailable && pad.buttons[12].pressed;
+    const trimDown = trimAvailable && pad.buttons[13].pressed;
+    neutral = centered(pad,flight,stickZone) && !trimUp && !trimDown;
     if (status==="centering") {
       if (!neutral) return;
       publish("active");
@@ -126,7 +138,7 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
     const neutralHeld = !flight && buttons[2].pressed;
     const ignitionHeld = !flight && buttons[3].pressed;
     const pressed = +buttons[1].pressed | +buttons[4].pressed<<1 | +buttons[5].pressed<<2 |
-      +neutralHeld<<3 | +ignitionHeld<<4;
+      +neutralHeld<<3 | +ignitionHeld<<4 | +trimUp<<5 | +trimDown<<6;
     const tapped = pressed & ~previous;
     frame.park = !!(tapped&1);
     // A simultaneous shoulder cannot put the car back in gear while
@@ -135,12 +147,15 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
     frame.up = !neutralHeld && !!(tapped&4);
     frame.selectNeutral = !!(tapped&8);
     frame.ignition = !!(tapped&16);
+    // One detent per press. Opposing directions cannot queue a step on release.
+    frame.trim = tapped&96 ? Number(trimUp)-Number(trimDown) : 0;
     previous = pressed;
     return frame;
   }
   return {
     start,stop,rearm,poll,
     read:()=>status,
+    hasTrim:()=>trimAvailable,
     isCentered:()=>status==="active" && neutral,
     subscribe(notify:()=>void) {
       listeners.add(notify);

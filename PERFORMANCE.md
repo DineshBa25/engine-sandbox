@@ -1886,3 +1886,9 @@ Across eight interleaved Chromium runs per version, the median CPU time for pain
 In Chromium WebGL 2 the 1,024 × 2,304 map changed from RGBA8 to RG8. Storage for 12 requested mip levels went from 12,582,908 to 6,291,454 bytes. The base level went from 9,437,184 to 4,718,592 bytes. These figures exclude driver padding and the unchanged CPU canvas. The median of eight interleaved texture uploads followed by a one-pixel draw and readback was 93.1 ms for RGBA8 and 78.4 ms for RG8 under shared software rendering. This timing is specific to the test environment.
 
 All 2,359,296 mask texels matched in both used channels. All three floors contained both contacts and lamps. The 16 lit foyer and lounge comparisons had zero changed pixel channels. Switching the lights changed both views at every size. Disposing the outer material released one texture and cleared the uniform. Production JS measured 2,961,839 B (+36), CSS 201,319 B (unchanged) and the per-file gzip level 6 sum for both was 1,147,074 B (+39).
+
+## Adjust pitch trim with the gamepad D-pad · 2026-12-26
+
+All 35 targeted controller tests passed. The simulated controller delivered one 0.25° Skyhawk trim adjustment and one 0.5° 738 adjustment on separate flights. A 16-frame hold produced one step. Opposite buttons cancelled and a direction held through Choose aircraft stayed inactive until release. Each flight passed eight settings views and eight runway views. The mapping appeared at 320 px and the adjustment strip kept the central horizon clear.
+
+Production JS measured 2,962,307 B (+468), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,147,222 B (+148).

@@ -154,6 +154,7 @@ export function session(refresh:()=>void,controller:PilotController){
           sim.input.yaw=pad.yaw;
           sim.input.brakes=pad.brake;
           if(pad.park)toggle("KeyB");
+          if(pad.trim)toggle(pad.trim>0 ? "BracketRight":"BracketLeft");
           if(pad.flaps)toggle("KeyF",pad.flaps<0);
         }
         jetInputs(c,sim.input,held,pad?.lever);

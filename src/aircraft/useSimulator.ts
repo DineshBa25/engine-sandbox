@@ -222,6 +222,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
         s.yawInput = pad.yaw;
         s.brakeInput = pad.brake;
         if (pad.park) s.brake = !s.brake;
+        if (pad.trim) s.trim = Math.max(-10,Math.min(10,s.trim+pad.trim*.25));
         if (pad.flaps) s.flaps = Math.max(0,Math.min(30,s.flaps+pad.flaps*10));
         if (pad.lever) s.throttle = Math.max(0,Math.min(100,s.throttle+pad.lever*40*dt));
       }

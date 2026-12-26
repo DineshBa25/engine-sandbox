@@ -1504,6 +1504,12 @@ The three Glasshouse floors now use half the requested GPU texture storage for c
 
 The production build and 647 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Adjust pitch trim with the gamepad D-pad
+
+Manual pilots can trim the nose up and down using the D-pad. Both aircraft show the controls in Flight control settings when the connected pad supports them. Holding a direction, pressing both directions or returning from the aircraft selector cannot repeat a trim adjustment.
+
+The production build and 649 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Let pilots adjust pitch trim one step at a time with the gamepad D-pad. Check holding, opposing presses and returning from the aircraft selector with a direction still down.
+Account for unequal engine thrust in the 738 ground roll. Check each engine separately, rudder correction, parked thrust and reverse on dry and wet surfaces.
