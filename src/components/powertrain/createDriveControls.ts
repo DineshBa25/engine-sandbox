@@ -21,6 +21,12 @@ function isEditableTarget(target: EventTarget | null) {
     target instanceof HTMLElement && target.isContentEditable;
 }
 
+// Both Shift keys request fine control. Keep the left key as the fallback
+// for keyboards that report only the logical key name.
+function drivingKey(event:KeyboardEvent) {
+  return event.code==="ShiftRight" ? "rightShift" : event.key.toLowerCase();
+}
+
 /** Combine independent input sources before applying chassis and engine response. */
 export function createDriveControls({ isEnabled, touch, manual }: DriveControlsOptions) {
   const keys = new Set<string>();
@@ -28,7 +34,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (touch.held() || graphicsPaused() || !isEnabled() || event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) return;
-    const key = event.key.toLowerCase();
+    const key = drivingKey(event);
     if (event.repeat && !keys.has(key)) return;
     if(key==="m") {
       if(!event.repeat) shift("toggle");
@@ -49,8 +55,8 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       event.preventDefault();
       return;
     }
-    if (!["w","a","s","d","shift","arrowleft","arrowright","arrowup","arrowdown","r"].includes(key)) return;
-    if(key==="shift") {keys.add(key);return;}
+    if(key==="shift" || key==="rightShift") {keys.add(key);return;}
+    if (!["w","a","s","d","arrowleft","arrowright","arrowup","arrowdown","r"].includes(key)) return;
     event.preventDefault();
     if (key === "r") {
       if(!event.repeat) resetRequested = true;
@@ -59,7 +65,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     keys.add(key);
   };
   const onKeyUp = (event: KeyboardEvent) => {
-    const key = event.key.toLowerCase();
+    const key = drivingKey(event);
     if(key==="q" && manual?.()) shift("release");
     keys.delete(key);
   };
@@ -118,7 +124,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
           document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
         }
       }
-      const fine=pressed("shift");
+      const fine=pressed("shift") || pressed("rightShift");
       const keyBrake = pressed("s") || pressed("arrowdown");
       if (keyBrake && touch.read().throttle) touch.set("throttle", 0);
       const pad = touch.read();

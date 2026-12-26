@@ -1290,3 +1290,9 @@ In a Chromium touch run at 400 × 320 the previous walker stopped as soon as eit
 A separate 24-case test measured zero displacement over 1.2 seconds after opening the aircraft chooser by touch, opening it with a held walking key or changing orientation. Opening the map also stopped the walker in all eight sizes.
 
 The production build measured 2,936,835 B of JS (+676), 189,189 B of CSS (unchanged) and 1,134,837 B across individually gzipped JS and CSS files at level 6 (+315).
+
+## Keep fine driving control when changing Shift keys · 2026-12-26
+
+Recorded with an Integra in Neutral and touch emulation enabled in Chromium. Releasing one of two Shift keys while holding W previously gave 100% throttle, 6,483 rpm and 100% on the next brake request. In the same sequence with both release orders the engine reported 30% throttle, 2,475 rpm and 32% brake. Releasing the last Shift increased the held brake to 100%. A separate input test measured steering at −0.5 with either key held and −1 with both released. The touch pedal labels in this build show the separate touch requests.
+
+The production build measured 2,936,911 B of JS (+76), 189,189 B of CSS (unchanged) and 1,134,871 B across individually gzipped JS and CSS files at level 6 (+34).

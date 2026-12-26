@@ -9,6 +9,36 @@ from playwright.sync_api import sync_playwright
 road=runpy.run_path(str(Path(__file__).with_name("check-road-view.py")))
 
 
+def fine_keys(page,advance,args):
+    if args.capture:
+        args.capture.mkdir(parents=True,exist_ok=True)
+    sizes=[(400,320)] if args.baseline else road["SIZES"]
+    for i,(w,h) in enumerate(sizes):
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        first,second=("ShiftLeft","ShiftRight") if i%2==0 else ("ShiftRight","ShiftLeft")
+        page.keyboard.down(first)
+        page.keyboard.down("KeyW")
+        assert advance(18)[:3]==[30,0,"N"]
+        page.keyboard.down(second)
+        page.keyboard.up(first)
+        gas=advance(18,bool(args.capture))
+        if args.capture:
+            view=page.evaluate(road["SIGHT"],[0]*4)
+            assert not view["errors"] and not view["center"],view
+            page.screenshot(path=args.capture/f"fine-{w}x{h}.png")
+        page.keyboard.down("KeyS")
+        brake=advance(18)
+        print(w,h,"released",first,"gas",gas,"brake",brake,flush=True)
+        assert gas[:3]==[100 if args.baseline else 30,0,"N"],gas
+        assert brake[:3]==[0,100 if args.baseline else 32,"N"],brake
+        page.keyboard.up("KeyW")
+        page.keyboard.up(second)
+        assert advance(12)[:2]==[0,100]
+        page.keyboard.up("KeyS")
+        assert advance(8)[:2]==[0,0]
+
+
 def stick_drift(page,session,tap,advance,capture):
     stick=page.locator(".road-stick")
     zone=page.get_by_role("slider",name="Gas and brake dead zone",exact=True)
@@ -146,8 +176,11 @@ def check(browser,args):
     advance(4)
     tap("Start engine")
     assert advance(40)[3]>500
-    if args.stick:
-        stick_drift(page,session,tap,advance,args.capture)
+    if args.stick or args.fine_keys:
+        if args.stick:
+            stick_drift(page,session,tap,advance,args.capture)
+        else:
+            fine_keys(page,advance,args)
         page.close()
         assert not errors,errors[:4]
         return
@@ -194,7 +227,10 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
-    cli.add_argument("--stick",action="store_true",help="Measure joystick drift with the gas pedal held")
+    mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--stick",action="store_true",help="Measure joystick drift with the gas pedal held")
+    mode.add_argument("--fine-keys",action="store_true",help="Keep fine pressure while either Shift key is held")
+    cli.add_argument("--baseline",action="store_true",help="Expect the old two-Shift release fault")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

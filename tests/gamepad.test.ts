@@ -202,6 +202,40 @@ test("actual road input combines triggers with braking priority and will not rel
   controls.dispose();
 });
 
+test("releasing one Shift key keeps fine gas, brake and steering until both lift",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {}, HTMLInputElement:class {}, HTMLTextAreaElement:class {},
+    HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const key=(key:string,code:string,up=false,repeat=false)=>win.dispatchEvent(
+    Object.assign(new Event(up ? "keyup":"keydown"),{key,code,repeat}));
+  for (const side of ["Left","Right"]) {
+    const other=side==="Left"?"Right":"Left";
+    key("w","KeyW");
+    key("a","KeyA");
+    key("Shift","Shift"+side);
+    key("Shift","Shift"+other);
+    key("Shift","Shift"+side,true);
+    assert.deepEqual(controls.read(),{throttle:30,steering:-.5,brake:0,reset:false});
+    key("s","KeyS");
+    assert.deepEqual(controls.read(),{throttle:0,steering:-.5,brake:32,reset:false});
+    key("Shift","Shift"+other,true);
+    assert.deepEqual(controls.read(),{throttle:0,steering:-1,brake:100,reset:false});
+    key("s","KeyS",true);
+    assert.equal(controls.read().throttle,100);
+    key("Shift","Shift"+side);
+    touch.hold("map")();
+    key("Shift","Shift"+side,false,true);
+    key("w","KeyW",false,true);
+    assert.equal(controls.read().throttle,0);
+    key("w","KeyW");
+    assert.equal(controls.read().throttle,100);
+    controls.clear();
+  }
+  controls.dispose();
+});
+
 test("brake hold cancels latched controls and keys across overlapping panels and rapid close",()=>{
   const {win}=install();
   Object.assign(globalThis,{HTMLElement:class {}, HTMLInputElement:class {}, HTMLTextAreaElement:class {},

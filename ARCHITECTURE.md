@@ -893,3 +893,7 @@ Street prompts and local conversations use TouchButton to register taps alongsid
 ## Release walking inputs independently
 
 WalkKeys keeps one entry per pointer identifier or physical key code. The walking, swimming and transit calculations still read a set of active directions. Lifting a finger or releasing a key removes the direction when the last input for it ends. Clearing the set also clears every input, including those active on entry to a ride or a menu. A removed pad releases its captured fingers while leaving keyboard input intact. Keyup always releases the physical key, even after a modifier changed.
+
+## Keep fine driving control when changing Shift keys
+
+The drive keyboard handler identifies right Shift separately and uses the logical Shift name for the left key and keyboards without a physical code. Either key enables 30% power, 32% brake or half steering. A map hold clears both inputs. A repeat from the key that was held cannot restore fine control or power after the hold ends.

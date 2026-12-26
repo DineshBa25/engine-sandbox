@@ -1054,6 +1054,12 @@ Forward, Backward and the two side steps now stay engaged until the last finger 
 
 The production build and 549 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep fine driving control when changing Shift keys
+
+A driver who holds both Shift keys can now lift one without a jump in throttle, steering or braking. A regression covers both orders and ignoring repeated keys after closing the map. Chromium tested actual engine and brake readings at eight sizes. The screenshots also exposed a mismatch between the keyboard commands and the on-screen touch readings.
+
+The production build and 550 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Prevent a surge when a driver holds both Shift keys and releases one. Check the commands against the drivetrain while in Neutral.
+Make the wheel and pedal indicators display the driving command from all active inputs while retaining the individual slider positions.
