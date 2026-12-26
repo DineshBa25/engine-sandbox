@@ -705,3 +705,7 @@ The shared pointer drag hook listens to the Screen Orientation API and the earli
 ## Stop walking and looking when choosing an aircraft or rotating
 
 The street session tracks the map and aircraft chooser separately. Either can suppress movement, camera drags and street shortcuts. Taking or releasing a hold clears existing walking keys and captured look coordinates immediately. Vehicle braking remains separate. The pedestrian and the road and flight controls share an orientation listener. On foot, rotation and page hiding clear live input even when a captured pointer has yet to lift.
+
+## Share identical mesh positions and lighting normals within Port Alder
+
+Before the first city upload, `buildPackCityShading` pools indices, ordinary static mesh positions and freshly packed normals separately. Within each pool, candidates of the same size must use the same array type and match at every element, including the sign of zero. The pools expire at the end of city construction. The resulting attributes belong to the city. Mark geometry that changes after upload with `DynamicDrawUsage`. The packer keeps individual colors for the moving parking lights, independent UVs for signs, and separate indices for rooms whose visibility changes.

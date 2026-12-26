@@ -776,6 +776,12 @@ Opening Aircraft on foot or rotating the device clears walking and looking input
 
 The production build and 506 tests passed. Chromium checked eight emulated sizes with Forward held, keyboard movement and rotation. Playback covered reversing, braking, settings, directions, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Share identical mesh positions and lighting normals within Port Alder
+
+The city can reuse identical vertex positions and lighting normals even when the rest of the mesh is different. The seeded city used 8.96 MB less geometry storage. Independent parking lights and moving parts retain separate buffers.
+
+The production build and 508 tests passed. Chromium covered eight emulated street sizes, three visits from the vehicle studio, reversing, braking, directions, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Verify repeated scene changes and graphics resource use during a typical sequence from the city to a hangar and back. Check how much of the first load is spent on terrain, models and drawing.
+Recheck how the compact driving and flight controls handle touch targets, device rotation and held inputs with the larger control size. Measure remaining conflicts on the smallest screens.

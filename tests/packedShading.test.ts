@@ -67,6 +67,53 @@ test("only identical static triangle lists in the same city share an index buffe
   assert.notEqual(other.index, a.index);
 });
 
+test("static mesh positions and packed normals share storage without linking live lights", () => {
+  const a=new T.BoxGeometry(), b=a.clone(), shifted=a.clone(), tilted=a.clone();
+  const animated=a.clone(), other=a.clone();
+  const colors=()=>new T.BufferAttribute(new Float32Array(a.attributes.position.count*3),3);
+  a.setAttribute("color",colors());
+  b.setAttribute("color",colors());
+  const last=a.attributes.position.count-1;
+  shifted.attributes.position.setZ(last,42);
+  tilted.attributes.normal.setZ(last,.25);
+  animated.attributes.position.setUsage(T.DynamicDrawUsage);
+  animated.attributes.normal.setUsage(T.DynamicDrawUsage);
+  const world=new T.Group();
+  for(const g of [a,b,shifted,tilted,animated])world.add(new T.Mesh(g));
+  packCityShading(world);
+
+  assert.equal(a.attributes.position,b.attributes.position);
+  assert.equal(a.attributes.normal,b.attributes.normal);
+  assert.equal(shifted.attributes.normal,a.attributes.normal);
+  assert.equal(shifted.attributes.position.getZ(last),42);
+  assert.notEqual(shifted.attributes.position,a.attributes.position);
+  assert.equal(tilted.attributes.position,a.attributes.position);
+  assert.notEqual(tilted.attributes.normal,a.attributes.normal);
+  assert.ok(Math.abs(tilted.attributes.normal.getZ(last)-.25)<.00002);
+  a.attributes.color.setXYZ(0,1,0,0);
+  assert.equal(b.attributes.color.getX(0),0);
+  animated.attributes.position.setZ(last,23);
+  assert.notEqual(b.attributes.position.getZ(last),23);
+  assert.notEqual(animated.attributes.normal,b.attributes.normal);
+  packCityShading(new T.Mesh(other));
+  assert.notEqual(a.attributes.position,other.attributes.position);
+  assert.notEqual(a.attributes.normal,other.attributes.normal);
+});
+
+test("position pooling respects signed zero and leaves custom and instanced attributes alone",()=>{
+  const base=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute([0,0,0],3));
+  const negative=base.clone(), instance=base.clone(), tagged=base.clone();
+  negative.attributes.position.setX(0,-0);
+  instance.setAttribute("position",new T.InstancedBufferAttribute(new Float32Array(3),3));
+  tagged.attributes.position.name="custom";
+  const world=new T.Group();
+  for(const g of [base,negative,instance,tagged])world.add(new T.Mesh(g));
+  packCityShading(world);
+  assert.equal(negative.attributes.position.getX(0),-0);
+  assert.ok(instance.attributes.position instanceof T.InstancedBufferAttribute);
+  assert.equal(tagged.attributes.position.name,"custom");
+});
+
 test("terrain highlights, animated attributes, alpha and custom data retain full precision", () => {
   for (const outside of [1.18,-.1,NaN]) {
     const g=new T.BufferGeometry();

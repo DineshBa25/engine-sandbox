@@ -960,3 +960,13 @@ The production build measured 2,906,282 B of JS (+214), 176,479 B of CSS (unchan
 At 400 × 320 the avatar previously moved 2.82 m in 1.2 simulated seconds in each of three cases. These were holding Forward through aircraft selection, holding the W key through aircraft selection and rotating with Forward held. The new run measured zero displacement for all 24 combinations of interruption and emulated screen size. The car remained braked and stationary. A fresh keypress moved the player again.
 
 The production build measured 2,906,683 B of JS (+401), 176,479 B of CSS (unchanged) and 1,115,079 B across individually gzipped JS and CSS files at level 6 (+153).
+
+## Share identical mesh positions and lighting normals within Port Alder · 2026-12-25
+
+With seed 421 the Port Alder fixture used 202,288,166 B of geometry buffers compared with 211,245,398 B before. An initial inventory found 4,980,288 B of duplicated positions and 3,976,944 B of duplicated packed normals. The full 8,957,232 B saving leaves paint buffers independent. Both scenes contained 1,328 geometries, 7,577,050 vertices and 3,825,015 triangles. Expanded positions, normals and colors produced the same digest. All 3,138,960 pixels in the eight seeded Glasshouse street views matched the reference captured when the city began reusing flower and shoreline geometry.
+
+The packing pass ran on the same complete set of uncompressed city meshes with attributes and indices restored outside each timed interval. Two warm-up pairs preceded seven alternating pairs. Median process CPU time went from 713.0 ms to 734.7 ms. This one-time step gained about 22 ms in the median. The runs overlapped browser tests and varied substantially. These values do not predict player wait time on a phone.
+
+After garbage collection on each of three returns to the studio, touch Chromium at 390 × 844 reported 343.17 MB of backing storage. Before sharing it reported 352.11 MB on each return. On the third return the JS heap measured 112.21 MB compared with 112.31 MB before. Both checks retained one canvas and 379 listeners, with two GLB requests per session. This test counts draw calls without rasterization and excludes graphics driver and GPU memory.
+
+The production build measured 2,906,922 B of JS (+239), 176,479 B of CSS (unchanged) and 1,115,176 B across individually gzipped JS and CSS files at level 6 (+97).
