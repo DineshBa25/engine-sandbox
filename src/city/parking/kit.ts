@@ -139,8 +139,10 @@ export function kit(g:Garage,level:number) {
     };
   }
   function finish(surface?:string,uniforms?:Record<string,T.IUniform<number>>) {
-    // The rooftop stays visible from the air even with the facade in use.
-    root.add(labels.finish(g.above && level>0 && level<g.levels));
+    // Open structures expose their entrances and roofs even at a distance.
+    // Underground entrances use the same first-draw fallback as hidden decks.
+    const defer=g.above ? level>0 && level<g.levels : level===0;
+    root.add(labels.finish(defer));
     const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:.67,side:T.DoubleSide});
     // The enclosed floors never see the sun. Bake the repetitive downlight
     // pools into the finish rather than adding a light for every fitting.

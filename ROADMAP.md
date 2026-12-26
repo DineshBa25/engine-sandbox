@@ -41,6 +41,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Split the longest measured Glasshouse balcony step and reuse rose geometry. Compare every mesh and obstacle and leave during construction.
 - [x] Allow Back while painting the airfield. Compare every grass and runway pixel and the mountain geometry with the previous city.
 - [x] Yield between groups of hotel fittings. Reuse repeated parts and compare the meshes, transforms and colors of all four lobbies.
+- [x] Defer underground garage signs. Check entrance textures, live availability, direct arrival and the approach to each of the 11 sites.
 - [x] Hold off drawing hidden lobby prints until the player approaches. Check late arrivals, shared suite art, first render and return visits.
 - [x] Reuse identical lobby and suite artwork within each city. Compare the canvas pixels, UVs, transforms and texture settings for every placement.
 - [x] Defer painting the 16 levels hidden by the parking facades. Compare the first frame on arrival, partway through the approach and after preparation, including occupied bays.

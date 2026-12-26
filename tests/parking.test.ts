@@ -93,6 +93,38 @@ function blocked(x:number,z:number,y:number,r:number) {
   return parkingLot.blocked(x,z,y,r)??city.solids.blocked(x,z,y,r);
 }
 
+test("underground entrance boards paint on approach or first draw and retain their textures",()=>{
+  const boards=garages.map(g=>{
+    const root=world.getObjectByName(g.name+" / entrance")!;
+    const sign=root.getObjectByName("Deck signs") as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
+    const map=sign.material.map!;
+    assert.deepEqual([map.image.width,map.image.height,map.version],[1,1,0],g.name);
+    return {root,sign,map};
+  });
+  const door=boards[garages.indexOf(exchange)];
+  const p={...home.truck,x:exchange.x+481,z:exchange.z};
+  parkingLot.update(p,p,0,false);
+  assert.equal(door.root.visible,false);
+  assert.equal(boards.filter(({map})=>map.image.width>1).length,1);
+  assert.equal(door.map.image.width,1152);
+  assert.equal(door.map.version,0);
+  for(let i=1;i<8;i++)parkingLot.update(p,p,i/60,false);
+  assert.equal(door.map.version,1);
+  // From outside the preload distance jump straight to a different entrance.
+  const site=studio;
+  const second=boards[garages.indexOf(site)];
+  assert.equal(second.map.image.width,1);
+  const here={...p,x:site.x,z:site.z-10};
+  parkingLot.update(here,here,1,false);
+  assert.equal(second.root.visible,true);
+  Reflect.apply(second.sign.onBeforeRender,second.sign,[]);
+  assert.deepEqual([second.map.image.width,second.map.version],[1152,1]);
+  parkingLot.update(home.truck,home.truck,2,false);
+  Reflect.apply(second.sign.onBeforeRender,second.sign,[]);
+  assert.equal(second.sign.material.map,second.map);
+  assert.equal(second.map.version,1);
+});
+
 test("only visible rooftops and entrances paint immediately and the approach prepares one deck at a time",()=>{
   const g=terraces[0];
   const signs=(site:typeof g,n:number)=>{

@@ -193,6 +193,13 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
       }
       if(inside || incoming && gate.openness>.3 && !row)row=rows[level-1];
     }
+    // Use any unused sign budget as a hidden entrance approaches its
+    // 450 m visibility boundary. A direct arrival can skip this interval.
+    if(!prepared)for(const {g,mouth} of entries){
+      if(mouth.root.visible || Math.abs(p.height-g.base)>=110)continue;
+      const dx=p.x-g.x,dz=p.z-g.z;
+      if(dx*dx+dz*dz<520*520 && mouth.prepareSigns())break;
+    }
     return row;
   }
   function blocked(x:number,z:number,y:number,r:number) {

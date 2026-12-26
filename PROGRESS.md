@@ -1402,6 +1402,12 @@ Drivers and pilots can widen the gamepad stick dead zone when a resting stick dr
 
 The production build and 624 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Prepare underground garage entrance signs as the street comes into view
+
+Underground garages now prepare signs near the player. Visiting a garage directly fills in the sign before drawing it. Ticket and vacancy indicators keep the same artwork and states.
+
+The production build and 625 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the size and first draw of signs outside distant underground garages. Verify vacancy updates, direct arrival and normal approach.
+Clear the garage name and available parking count in short landscape views. Retain speed, gear, RPM and the parking brake and check touch sizes and motion warnings.

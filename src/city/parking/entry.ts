@@ -71,7 +71,7 @@ export function portal(city:City,g:Garage) {
   lamp.position.set(-4.526,3.123,0);
   root.add(lamp);
   city.world.add(k.finish());
-  return {root,lift,show(open:number,distance:number,dt:number,bay?:Stall,receipt?:Receipt,entering=false){
+  return {root,lift,prepareSigns:k.prepareSigns,show(open:number,distance:number,dt:number,bay?:Stall,receipt?:Receipt,entering=false){
     if(planting)planting.visible=distance<119;
     board?.(bay?.charging ? 2:bay ? 1:0);
     machines?.(receipt,dt,entering);
