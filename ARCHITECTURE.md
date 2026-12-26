@@ -1101,3 +1101,7 @@ District construction delegates to buildStadium. Each step creates at most one c
 ## Raise the driving controls while keeping the road in view
 
 DriveActions owns the saved RoadSettings used by the whole row and the Driving controls dialog. The lift preference adds up to 64 CSS pixels of bottom padding in Road view, independently of the horizontal inset. The limit accounts for the home indicator, screen edge, pad height and space for the gear and signal buttons. Short landscape layouts put those buttons between the pads. The chase camera observes the border box of the row, including the new padding, to update its projection without changing the driver’s orbit or zoom. The compact gamepad, expanded tools and wide mouse layouts retain their existing positions.
+
+## Raise the yoke, pedals and power lever together in Flight view
+
+FlightSetup stores the requested flight control height in jetLift or skyhawkLift alongside the existing horizontal distance. These settings share the distance slider and Go to setting menu with the car. Invalid or missing values fall back to zero. The compact manual view offsets the entire input row by a margin that respects the safe area, power controls and maximum yoke height. A fixed allowance above the row keeps the controls stationary when a landing warning appears, camera views open or the pilot adjusts flaps, trim or mixture.

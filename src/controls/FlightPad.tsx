@@ -65,6 +65,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
   const dialog = useRef<HTMLDialogElement>(null);
   const {options, change, setEditing, tilt, controller} = controls;
   const insetKey = jet ? "jetInset" : "skyhawkInset";
+  const liftKey = jet ? "jetLift" : "skyhawkLift";
   useEffect(()=>{
     if (controls.editing && dialog.current?.open) return watchHeldScroll(dialog.current);
   },[controls.editing]);
@@ -123,9 +124,8 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
         </TouchCheckboxLabel>)}
       <TranslucentSetting flight checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options[insetKey]} change={value=>change({...options,[insetKey]:value})}/>
-      <p className="touch-help">{jet
-        ? "Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons."
-        : "Move the Skyhawk controls inward. The distance adjusts to leave room for the throttle and instruments."}</p>
+      <EdgeDistanceSetting label="Raise flight controls" value={options[liftKey]} change={value=>change({...options,[liftKey]:value})}/>
+      <p className="touch-help">Move the {jet ? "jet" : "Skyhawk"} controls inward, or raise the yoke, pedals and power lever in Flight view. Small screens limit both distances to keep the runway clear.</p>
       {([
         ["roll","Roll sensitivity","Roll and pitch"],
         ["pitch","Pitch sensitivity"],

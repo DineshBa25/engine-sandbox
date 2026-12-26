@@ -1360,6 +1360,12 @@ Raise road controls moves steering, pedals, signals and shifting together above 
 
 The production build and 608 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Raise the yoke, pedals and power lever together in Flight view
+
+Raise flight controls lets the pilot move both hands and the power lever up together. Each aircraft remembers its own height and distance from the sides. The compact layout reserves room for the runway and landing warnings. The new position controls are available from Go to setting in all three simulators.
+
+The production build and 609 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Extend the height setting to both aircraft. Keep their settings independent, protect landing warnings and check the camera and flap buttons while both hands are on the controls.
+Shorten the first driving pause during construction of the parked Skyhawk. Compare the upholstery pixels and test Back before the aircraft is ready.

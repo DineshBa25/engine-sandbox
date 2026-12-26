@@ -81,6 +81,11 @@
 .hud-message[data-advisory=true] { background:var(--tint); color:#d6f3ff; }
 .hud-inputs {
   --pad:clamp(88px,22vmin,146px);
+  /* Keep the bottom row below the horizon, with room above it for a
+     landing alert. Reserve the taller of power and a full-size yoke.
+     This clearance stays constant when a warning or camera row opens. */
+  --row-height:max(104px,min(22vmin,146px));
+  margin-bottom:clamp(0px,40dvh - var(--safe-bottom) - var(--edge) - var(--row-height) - 14px,var(--lift));
   --command-height:calc(var(--hit) - 2px);
   position:absolute; left:0; right:0; bottom:0;
   display:flex; align-items:flex-end; justify-content:space-between; gap:6px;
@@ -90,6 +95,7 @@
   /* Reserve two 44px controls, their 4px gap and both 6px side gaps. */
   --pad:min(33%,calc((100% - 104px) / 2),clamp(100px,27vmin,178px));
   --command-height:44px;
+  --row-height:max(104px,min(27vmin,178px));
 }
 .hud-inputs[data-swap=true] { flex-direction:row-reverse; }
 .hud-inputs[data-compact=true] { justify-content:center; }

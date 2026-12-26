@@ -10,10 +10,10 @@ flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
 SAFE = {(w,h): values for w,h,*values in flight["insets"]["VIEWS"]}
 ROAD = ["Top", "One-thumb driving", "Rear camera", "Vehicle tuning", "Tilt", "Gamepad",
         "Layout and size", "Pedal hold", "Pedal response", "Translucent controls", "Distance from edges",
-        "Steering response", "City graphics"]
+        "Raise road controls", "Steering response", "City graphics"]
 FLIGHT = ["Top", "Runway camera", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
-          "Layout and size", "Translucent controls", "Distance from edges", "Roll and pitch", "Rudder response", "Brake response",
-          "City graphics"]
+          "Layout and size", "Translucent controls", "Distance from edges", "Raise flight controls",
+          "Roll and pitch", "Rudder response", "Brake response", "City graphics"]
 TUNING = ["Top", "Steering", "Power and braking", "Throttle response"]
 TARGET = """(panel,name)=>{
   const box=panel.getBoundingClientRect(), footer=panel.querySelector('footer').getBoundingClientRect();
@@ -163,8 +163,13 @@ def check(browser,args):
         start = int(slider.input_value())
         page.keyboard.press("ArrowRight")
         assert int(slider.input_value())==start+4
+        label = "Raise road controls" if road else "Raise flight controls"
+        jump(label)
+        height = dialog.get_by_role("slider", name=label)
+        page.keyboard.press("End")
+        assert height.input_value()=="64" and int(slider.input_value())==start+4
         tap("Reset defaults")
-        assert int(slider.input_value())==start
+        assert int(slider.input_value())==start and height.input_value()=="0"
         tap("Done")
         assert not dialog.count()
         print(mode,w,h,"jump",result["scroll"],"footer",m["row"],"height",m["height"],flush=True)

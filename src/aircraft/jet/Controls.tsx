@@ -260,7 +260,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
     <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>{sim.rate}x speed</button>
     <TakeControls sim={sim}/>
   </div>;
-  return <HudInputs controls={controls} {...pilotInputs(sim)} inset={controls.options.jetInset}
+  return <HudInputs controls={controls} {...pilotInputs(sim)} inset={controls.options.jetInset} lift={controls.options.jetLift}
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
     rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
     stop={brake=>{axes.brakes=brake;sim.redraw();}}>

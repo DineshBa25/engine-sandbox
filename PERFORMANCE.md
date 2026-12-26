@@ -1712,3 +1712,11 @@ With maximum lift and Larger controls, the center stayed clear in 57 automatic a
 In Chromium touch emulation the standard controls started at zero extra height. At 390 × 844 a requested 36 px upward and 32 px inward both survived reload. At a 64 px request in each direction the wheel rose 21.4 px at 400 × 320, 36.6 px at 320 × 480, 50.8 px at 844 × 390 and the full 64 px at 390 × 844. Simultaneous steering and gas worked with the wheel and the mirrored joystick. Gas returned to zero on release. Reset defaults restored the original position.
 
 Production JS measured 2,947,964 B (+484), CSS 193,449 B (+417) and individually gzipped JS and CSS at level 6 totaled 1,139,966 B (+211).
+
+## Raise the yoke, pedals and power lever together in Flight view · 2026-12-26
+
+Chromium touch emulation checked 65 layouts per aircraft and size with maximum requested height. All 260 layouts kept the central horizon clear. Without an open toolbar the smallest clear areas were 74.3% and 69.9% on the 738 and 73.2% and 68.9% on the Skyhawk with standard and larger buttons respectively. At 400 × 320 both aircraft left 59.5% open with the large flap and trim controls expanded. The test counts a four-pixel grid outside rectangular control bounds, including translucent backgrounds.
+
+With the larger yoke, a request for 64 px moved both aircraft’s lower controls 64 px at 390 × 844, 27.7 px at 844 × 390 and 6.7 px with a simulated 21 px home indicator on the same landscape screen. At 400 × 320 the row moved 1 px. The jet gear and missed approach warnings stayed clear of the controls. The tests covered independent settings, reload and reset, focus through Go to setting, and simultaneous yoke, rudder and toolbar touches.
+
+Production JS measured 2,947,936 B (−28), CSS 193,638 B (+189) and individually gzipped JS and CSS totaled 1,140,029 B at level 6 (+63).

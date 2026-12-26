@@ -103,6 +103,7 @@ def check_warning_tools(page, kind, expected, draw, capture=None):
             tap("Flight menu")
             tap("Flight control settings")
             page.get_by_role("checkbox", name="Larger flight controls").check()
+            page.get_by_role("slider", name="Raise flight controls").press("End")
             tap("Done")
         for w, h, *safe in [*SIZES, (812, 375, 0, 44, 21, 44), (852, 393, 0, 0, 24, 59)]:
             page.set_viewport_size({"width": w, "height": h})
@@ -278,7 +279,7 @@ def check(browser, args, jet):
         tap("Nose")
     sizes = SIZES if args.capture else [*deck["VIEWS"], *insets["VIEWS"]]
     for large in ([True] if args.capture else [False, True]):
-        if large or args.focus:
+        if large or args.focus or args.raised:
             if not args.baseline:
                 tap("Flight menu")
             tap("Flight control settings")
@@ -287,6 +288,14 @@ def check(browser, args, jet):
                     page.get_by_role("checkbox", name=key, exact=True).check()
                 if jet or not args.baseline:
                     page.get_by_role("slider", name="Distance from edges").press("End")
+            if args.raised:
+                setting=page.get_by_role("slider", name="Raise flight controls", exact=True)
+                if not large or args.capture:
+                    assert setting.input_value()=="0"
+                    setting.tap()
+                    assert 24 <= int(setting.input_value()) <= 40
+                    setting.fill("64")
+                assert setting.input_value()=="64"
             if args.focus:
                 page.get_by_role("checkbox", name="Keep flight controls visible").check()
             tap("Done")
@@ -297,6 +306,18 @@ def check(browser, args, jet):
             safe = safe or [0]*4
             resize(w, h, safe)
             view = page.evaluate(SIGHT, safe)
+            if not args.baseline:
+                lift=page.locator(".hud-inputs").evaluate("""row=>
+                    row.parentElement.getBoundingClientRect().bottom-row.getBoundingClientRect().bottom""")
+                view["lift"]=round(lift,1)
+                if args.raised:
+                    assert 0 <= lift <= 64.5 and (h>400 or lift<64), (w,h,safe,view)
+                    if h>=760:
+                        assert abs(lift-64)<1, (w,h,safe,view)
+                    if (w,h)==(400,320) and not any(safe):
+                        assert lift>0, (w,h,safe,view)
+                else:
+                    assert abs(lift)<1, (w,h,safe,view)
             if large and not args.baseline:
                 misses = page.evaluate(BAR)
                 if misses:
@@ -330,6 +351,20 @@ def check(browser, args, jet):
             assert page.locator(".flight-stick").is_visible()
             tap("Show tools")
         print(mode,large,"checked",len(seen),"minimum",min(seen),"errors",len(errors),flush=True)
+    if args.raised and not args.city:
+        resize(390,844,[0]*4)
+        page.reload()
+        page.locator(".sim-stage canvas").wait_for(state="attached")
+        tap("Fly manually" if jet else "Runway")
+        tap("Flight menu")
+        tap("Flight control settings")
+        setting=page.get_by_role("slider", name="Raise flight controls", exact=True)
+        assert setting.input_value()=="64"
+        tap("Reset defaults")
+        assert setting.input_value()=="0"
+        tap("Done")
+        row=page.locator(".hud-inputs")
+        assert row.evaluate("e=>getComputedStyle(e).marginBottom")=="0px"
     page.close()
     assert not errors,errors[:5]
 
@@ -342,14 +377,15 @@ def main():
     cli.add_argument("--nose", action="store_true", help="Use the unobstructed forward camera")
     cli.add_argument("--start-nose", action="store_true", help="Choose Nose in the hangar before manual entry")
     cli.add_argument("--adjust", action="store_true", help="Exercise flaps and trim in flight view")
+    cli.add_argument("--raised", action="store_true", help="Check the highest requested control position")
     cli.add_argument("--focus", action="store_true", help="Hide tools and keep the compact flight controls")
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--mode", choices=["jet","aircraft"])
     args=cli.parse_args()
     if args.start_nose and (args.city or args.nose or args.baseline):
         cli.error("--start-nose requires a manual runway start without a camera override")
-    if args.focus and args.baseline:
-        cli.error("--focus requires the compact flight view")
+    if (args.focus or args.raised) and args.baseline:
+        cli.error("--focus and --raised require the compact flight view")
     if args.city and (args.adjust or args.baseline):
         cli.error("--adjust and --baseline require a runway start")
     with sync_playwright() as pw:

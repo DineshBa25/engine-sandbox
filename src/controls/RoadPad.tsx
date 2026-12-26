@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
-import { maxControlInset, pedalPressure, response, savePreferences } from "./analog";
+import { pedalPressure, response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
@@ -100,11 +100,7 @@ function Settings({options, change, close, pad, manual}:{
       </TouchCheckboxLabel>
       <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
-      <label className="touch-setting">Raise road controls <output>+{options.lift} px</output>
-        <input type="range" aria-label="Raise road controls" min="0" max={maxControlInset} step="4" value={options.lift}
-          aria-valuetext={options.lift ? options.lift+" extra pixels" : "Default"}
-          onChange={e=>change({...options,lift:+e.target.value})}/>
-      </label>
+      <EdgeDistanceSetting label="Raise road controls" value={options.lift} change={lift=>change({...options,lift})}/>
       <p className="touch-help">Move steering and pedals inward, or raise the whole row in Road view. Small screens limit both distances to keep the road clear.</p>
       <label data-setting="Steering response">Steering dead zone <output>{options.deadZone}%</output>
         <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}

@@ -29,9 +29,11 @@ export function PedalResponseSetting({label,value,section,change}:{
   </label>;
 }
 
-export function EdgeDistanceSetting({value,change}:{value:number; change:(value:number)=>void}) {
-  return <label className="touch-setting" data-setting="Distance from edges">Distance from edges <output>+{value} px</output>
-    <input type="range" aria-label="Distance from edges" min="0" max={maxControlInset} step="4" value={value}
+export function EdgeDistanceSetting({label="Distance from edges",value,change}:{
+  label?:string; value:number; change:(value:number)=>void;
+}) {
+  return <label className="touch-setting" data-setting={label}>{label} <output>+{value} px</output>
+    <input type="range" aria-label={label} min="0" max={maxControlInset} step="4" value={value}
       aria-valuetext={value ? value+" extra pixels" : "Default"}
       onChange={e=>change(+e.target.value)}/>
   </label>;

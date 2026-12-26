@@ -126,16 +126,18 @@ type Inputs = {
   rudder:(n:number,held:boolean)=>void;
   stop:(n:number)=>void;
   inset:number;
+  lift:number;
   children: ReactNode;
 };
 
 /** Only primary controls share the viewport with the runway. Keep the
  * simulator's existing axis mapping, calibration and input ownership. */
-export function HudInputs({controls, roll,pitch,pedals,yoke,rudder,stop,inset,children}:Inputs) {
+export function HudInputs({controls, roll,pitch,pedals,yoke,rudder,stop,inset,lift,children}:Inputs) {
   const {options,controller,tilt} = controls;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return <div className="hud-inputs" data-swap={options.swap} data-large={options.large}
-    data-compact={compact} data-translucent={options.translucent} style={{"--inset":inset+"px"} as CSSProperties}>
+    data-compact={compact} data-translucent={options.translucent}
+    style={{"--inset":inset+"px","--lift":lift+"px"} as CSSProperties}>
     {compact ? <TouchTakeover controller={controller}/> :
       <FlightStick controller={controller} tilt={tilt} options={options} roll={roll} pitch={pitch} change={yoke}/>}
     <div className="hud-power">{children}</div>
