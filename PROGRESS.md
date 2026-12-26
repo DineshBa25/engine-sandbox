@@ -1606,6 +1606,12 @@ A worn trigger could prevent controller activation even with both sticks centere
 
 The production build and 669 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## See the road from the seat without the dashboard
+
+The optional Clear driver view keeps the camera at the driver’s seat and removes the dashboard and pillars from view. The detailed cabin is the default. The new setting turns on the rear camera when backing up. The touch checks include a held brake through the gear change, walking and returning to the car, camera reset and both manual and automatic shifts.
+
+The production build and 670 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check a driver’s unobstructed view at the current seat location, retaining steering, zoom, the rear camera and the original cabin as the default.
+Project the rear bumper’s path onto the full-screen rear view. Check all twelve vehicle widths and rear axle positions, curve direction and the cost of drawing the guides.

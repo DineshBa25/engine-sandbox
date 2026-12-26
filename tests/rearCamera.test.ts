@@ -28,6 +28,22 @@ test("the rear camera is opt-in and can change without releasing a pedal",()=>{
   }
 });
 
+test("clear driver view is opt-in and keeps the rear camera preference when disabled",t=>{
+  const original=globalThis.localStorage;
+  t.after(()=>Object.assign(globalThis,{localStorage:original}));
+  for(const rearCamera of [false,true]){
+    for(const clearDriver of [undefined,"true",null,1,false,true]){
+      Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({rearCamera,clearDriver})}});
+      const pad=roadPad();
+      assert.equal(pad.clearDriver(),clearDriver===true);
+      assert.equal(pad.rearCamera(),rearCamera || clearDriver===true);
+      pad.configure({...roadSettings(),clearDriver:false});
+      assert.equal(pad.clearDriver(),false);
+      assert.equal(pad.rearCamera(),rearCamera);
+    }
+  }
+});
+
 test("the full-screen lens looks behind every car and follows a tilted chassis",()=>{
   const root=new T.Group();
   const rig=new T.Group().add(root);

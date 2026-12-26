@@ -37,6 +37,11 @@ def check(browser, args):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(chase["layout"]["DRIVER"] + chase["quality"]["PROBE"] + chase["PROBE"] + """
       window.addEventListener("engine:drivetrain",e=>window.car=e.detail);
+      const originalViewport=gl.viewport;
+      gl.viewport=function(x,y,w,h){
+        if(w===512 && h===224)window.mirrorRefresh=true;
+        return originalViewport.call(this,x,y,w,h);
+      };
     """)
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={args.model}")
     canvas = page.locator(".converter-stage canvas")
@@ -52,7 +57,8 @@ def check(browser, args):
         page.evaluate("settle()")
 
     def frame(photo=None, steps=3):
-        page.evaluate("args=>advanceGraphics(args)", [steps, 100, bool(photo)])
+        page.evaluate("args=>{window.mirrorRefresh=false;return advanceGraphics(args)}",
+                      [steps, 100, bool(photo and args.capture)])
         view = page.evaluate(POSE)
         if photo and args.capture:
             page.screenshot(path=args.capture/f"{photo}.png")
@@ -73,22 +79,32 @@ def check(browser, args):
     frame()
     tap("Driver")
     ahead = frame()
-    assert ahead["bearing"][0] > .85, ahead
+    assert ahead["bearing"][0] > .85 and page.evaluate("mirrorRefresh"), ahead
     tap("Select Reverse")
     same(ahead, frame())
     tap("Driving controls")
     checkbox = page.get_by_role("checkbox", name="Rear camera in Reverse", exact=True)
     assert not checkbox.is_checked()
-    checkbox.check()
+    clear = page.get_by_role("checkbox", name="Clear driver view", exact=True)
+    assert not clear.is_checked()
+    if args.clear:
+        clear.check()
+        assert checkbox.is_disabled() and checkbox.is_checked()
+    else:
+        checkbox.check()
     tap("Done")
     rear(frame())
-    assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).rearCamera")
+    assert not page.evaluate("mirrorRefresh")
+    settings = page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1'))")
+    assert settings["clearDriver"] == args.clear
+    assert settings["rearCamera"] != args.clear
     tap("Chase")
     assert not frame()["reflected"]
     tap("Driver")
     rear(frame())
     tap("Select Drive")
     same(ahead, frame())
+    assert page.evaluate("mirrorRefresh") != args.clear
 
     # Zoom and turn before backing up. Keep a pedal down while shifting.
     page.mouse.move(180, 140)
@@ -143,6 +159,7 @@ def check(browser, args):
     assert not checkbox.is_checked()
     tap("Done")
     assert not frame()["reflected"]
+    assert page.evaluate("mirrorRefresh")
     page.close()
     assert not errors, errors[:5]
 
@@ -151,6 +168,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--model", default="integra", choices=["integra","miata","sierra"])
+    cli.add_argument("--clear", action="store_true", help="Hide the cabin and check mirror restoration")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
     with sync_playwright() as pw:

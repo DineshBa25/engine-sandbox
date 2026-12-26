@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
 SAFE = {(w,h): values for w,h,*values in flight["insets"]["VIEWS"]}
-ROAD = ["Top", "One-thumb driving", "Rear camera", "Vehicle tuning", "Tilt", "Gamepad",
+ROAD = ["Top", "One-thumb driving", "Driver cameras", "Vehicle tuning", "Tilt", "Gamepad",
         "Layout and size", "Pedal hold", "Pedal response", "Translucent controls", "Distance from edges",
         "Raise road controls", "Steering response", "City graphics"]
 FLIGHT = ["Top", "Runway camera", "Practice wind", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
@@ -99,10 +99,10 @@ def check(browser,args):
         for w,h in [(1366,768),(740,768),(1366,768)]:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
-            expected = ROAD if w==740 else ["Top","Rear camera","Vehicle tuning","Gamepad",
+            expected = ROAD if w==740 else ["Top","Driver cameras","Vehicle tuning","Gamepad",
                                            "Steering response","City graphics"]
             inspect(expected,[0]*4)
-            jump("Rear camera")
+            jump("Driver cameras")
             if w==1366:
                 photo(mode)
             print(mode,w,"available",options(),flush=True)
@@ -148,7 +148,7 @@ def check(browser,args):
         if i>0:
             jump(["City graphics","Distance from edges","Layout and size","Tilt",
                   "Gamepad","Translucent controls","Steering response" if road else "Roll and pitch",
-                  "Rear camera" if road else "Runway camera"][i])
+                  "Driver cameras" if road else "Runway camera"][i])
         photo(mode)
         if road and i<2:
             jump("Vehicle tuning")

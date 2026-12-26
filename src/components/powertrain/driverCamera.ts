@@ -301,11 +301,17 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     car.root.localToWorld(camera.position);
     camera.rotation.set(pitch-("kind" in car ? .235:.19),Math.PI/2+yaw,0,"YXZ");
     camera.quaternion.premultiply(car.root.getWorldQuaternion(bodyRotation));
+    // A clear view keeps the exact seat pose and look gestures. Skip
+    // the hidden mirror pass and refresh the dash as soon as it returns.
+    if(!rig.visible) {
+      lastUpdate=-Infinity;
+      return;
+    }
     return rear.pose(rig,reverse);
   }
   function update(rig:T.Group,state:DrivetrainTelemetry,time:number,renderer:T.WebGLRenderer,scene:T.Scene,
     signals:Indicators,near?:Surroundings,curvature=0,guide?:Guidance,station?:SetTime) {
-    if(!active || backing || time-lastUpdate<80) return;
+    if(!active || backing || !rig.visible || time-lastUpdate<80) return;
     lastUpdate=time;
     const reverse=state.transmission==="R";
     const warning=integra && near ? observe({x:rig.position.x/unitsPerMetre,

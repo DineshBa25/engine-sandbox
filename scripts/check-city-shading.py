@@ -64,8 +64,9 @@ def capture(browser, args):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(layout["DRIVER"] + quality["PROBE"] + CLOCK)
-    if args.driver:
-        page.add_init_script("""localStorage.setItem("sim.road-controls.v1",JSON.stringify({rearCamera:true}))""")
+    if args.driver or args.clear:
+        preference = "clearDriver" if args.clear else "rearCamera"
+        page.add_init_script(f'localStorage.setItem("sim.road-controls.v1", JSON.stringify({{{preference}:true}}))')
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-wheel").wait_for(state="visible")
     page.evaluate("document.fonts.ready")
@@ -78,19 +79,19 @@ def capture(browser, args):
         page.locator("button.map-stop", has_text=destination).first.tap()
         page.evaluate("settle()")
         assert not page.locator(".city-map.expanded,.route-cue").count()
-    if args.driver:
+    if args.driver or args.clear:
         page.get_by_role("button", name="Driver", exact=True).tap()
         page.evaluate("settle()")
-        for rear in [False, True]:
+        for rear in ([False] if args.clear else [False, True]):
             if rear:
                 page.get_by_role("button", name="Select Reverse", exact=True).tap()
                 page.evaluate("settle()")
-            scene = "rear" if rear else "driver"
+            scene = "rear" if rear else "clear" if args.clear else "driver"
             for w, h in SIZES:
                 page.set_viewport_size({"width": w, "height": h})
                 page.evaluate("settle()")
                 frame = page.evaluate("streetFrame(true)")
-                assert bool(frame["mirrorDraws"]) == (not rear), frame
+                assert bool(frame["mirrorDraws"]) == (not rear and not args.clear), frame
                 assert frame["triangles"] > 0
                 assert page.locator("canvas.rear-camera").count() == int(rear)
                 page.screenshot(path=args.capture / f"{scene}-{w}x{h}.png")
@@ -126,6 +127,7 @@ def main():
     view = cli.add_mutually_exclusive_group()
     view.add_argument("--walk", action="store_true", help="Leave the car before capturing street views")
     view.add_argument("--driver", action="store_true", help="Test active mirrors and full-screen reverse")
+    view.add_argument("--clear", action="store_true", help="Test the saved clear seat view without a mirror pass")
     destination=cli.add_mutually_exclusive_group()
     destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
     destination.add_argument("--parkade", action="store_true", help="Fast travel to the Exchange Parkade")

@@ -75,11 +75,19 @@ function Settings({options, change, close, pad, manual}:{
         <input type="checkbox" aria-label="Keep driving controls visible" checked={options.keepControls}
           onChange={e=>change({...options,keepControls:e.target.checked})}/>
       </TouchCheckboxLabel>
-      <TouchCheckboxLabel className="touch-center" data-setting="Rear camera">
+      <TouchCheckboxLabel className="touch-center" data-setting="Driver cameras">
+        <span>Clear driver view
+          <small>Keep the view from the seat. Hide the cabin and mirrors, and use the rear camera in Reverse.</small>
+        </span>
+        <input type="checkbox" aria-label="Clear driver view" checked={options.clearDriver}
+          onChange={e=>change({...options,clearDriver:e.target.checked})}/>
+      </TouchCheckboxLabel>
+      <TouchCheckboxLabel className="touch-center">
         <span>Rear camera in Reverse
           <small>In Driver view, show a full-screen mirror image behind the car. Shift out of Reverse to look forward again.</small>
         </span>
-        <input type="checkbox" aria-label="Rear camera in Reverse" checked={options.rearCamera}
+        <input type="checkbox" aria-label="Rear camera in Reverse" disabled={options.clearDriver}
+          checked={options.rearCamera || options.clearDriver}
           onChange={e=>change({...options,rearCamera:e.target.checked})}/>
       </TouchCheckboxLabel>
       <p className="touch-help">When stopped, tap the circled P to park. Tap again to release, then press the gas.</p>

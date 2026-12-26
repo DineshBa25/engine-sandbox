@@ -1964,3 +1964,7 @@ The Chromium test `scripts/check-city-shading.py --driver` uses a seeded city an
 ## Calibrate gamepad trigger drift separately from the sticks · 2026-12-26
 
 Injected triggers at 7.5% and 8.5% kept the controller waiting at the default 4%. A touch adjustment to 11% cleared both and still blocked a 17% reading. Both sides reached half and full command after scaling. The road profile controls brake and gas. The flight profile controls left and right rudder. Production JS measured 2,967,640 B (+305), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,149,239 B (+111).
+
+## See the road from the seat without the dashboard · 2026-12-26
+
+The seeded street benchmark uses the same scene as the eight live mirror captures. With Clear driver view enabled, no 512 × 224 mirror pass was submitted. Across eight sizes, instanced draw calls fell from 3,195 to 1,472 (53.93%) and instanced triangles from 25,664,058 to 10,874,560 (57.63%). The test reads camera direction and projection in WebGL and checks that they recover after reversing. These counts measure graphics commands in emulation. Production JS measured 2,968,204 B (+564), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,149,376 B (+137).

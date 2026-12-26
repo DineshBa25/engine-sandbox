@@ -6,7 +6,7 @@ export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, relativeThrottle:false, large:false, compactTilt:false,
   ...controllerDefaults, gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
-  rearCamera:false, centerOnTouch:false, joystick:false, stickOnly:false, vibrate:false, translucent:false, keepControls:false, inset:0, lift:0, deadZone:5, curve:1.15,
+  rearCamera:false, clearDriver:false, centerOnTouch:false, joystick:false, stickOnly:false, vibrate:false, translucent:false, keepControls:false, inset:0, lift:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
@@ -15,6 +15,7 @@ export function roadSettings() {
     leftHanded:raw.leftHanded === true, large:raw.large === true,
     compactTilt:raw.compactTilt === true,
     rearCamera:raw.rearCamera === true,
+    clearDriver:raw.clearDriver === true,
     centerOnTouch:raw.centerOnTouch === true,
     joystick:raw.joystick === true,
     stickOnly:raw.stickOnly === true,
@@ -121,7 +122,8 @@ export function roadPad() {
     },
     configure(next:RoadSettings) { options = next; },
     keepControls: () => options.keepControls,
-    rearCamera: () => options.rearCamera,
+    clearDriver: () => options.clearDriver,
+    rearCamera: () => options.rearCamera || options.clearDriver,
     held: () => holds.size > 0,
     panelPressure: () => panelOnly() && (state.throttle || state.brake) ? state : undefined,
     away: () => holds.has("away"),

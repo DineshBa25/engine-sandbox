@@ -1305,3 +1305,7 @@ The vehicle scene positions the driver and mirror cameras before updating Port A
 ## Calibrate gamepad trigger drift separately from the sticks
 
 `controllerDefaults` and `controllerSettings` keep the gamepad options in the existing road and flight preferences. The controller reads the selected profile once per poll. Left and right trigger responses use the same threshold as the initial centering check. The aircraft wheel brake on the face button keeps the original independent threshold. Settings changes do not store a live controller connection.
+
+## See the road from the seat without the dashboard
+
+The clear option changes visibility of the driver’s vehicle rig only while the driver camera is in use. The car still moves, collides and responds to controls. Both forward modes use the original seat location, zoom and orientation. The camera skips dashboard drawing and the mirror pass when the car is hidden. Returning to the cabin resets the dashboard timer so the next frame refreshes its displays. The existing rear camera takes over in Reverse without overwriting the saved rear preference. Chase, walking, the cutaway and the studio retain the vehicle model.

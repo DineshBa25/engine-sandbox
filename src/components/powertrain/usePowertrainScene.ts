@@ -513,7 +513,7 @@ export function usePowertrainScene({
       updateDriveMode(state, wheelAngularSpeed, dt);
       const inSeat=!!cockpit && driverViewRef.current && sceneModeRef.current==="drive" && !street.pose;
       const rearCamera=inSeat && state.transmission==="R" && street.drivePad.rearCamera();
-      vehicleRig.visible=!rearCamera;
+      vehicleRig.visible=!rearCamera && !(inSeat && street.drivePad.clearDriver());
       if(car.driver) car.driver.visible=sceneModeRef.current==="drive" && !street.pose && !inSeat;
       if(seated!==inSeat) {
         seated=inSeat;
