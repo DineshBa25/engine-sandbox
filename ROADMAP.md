@@ -91,6 +91,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Go directly to available settings in the three simulators and vehicle tuning. Check short dialogs, opening the picker by touch and keyboard, and switching between mouse and touch layouts.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.
 - [x] Honor fine thrust in the 738 hangar and engine cutaway. Keep the five workshop actions and seven stages accessible on a small touchscreen.
+- [x] Extend the top row of Larger flight controls to a 44 px touch area. Keep the visible backgrounds compact and the horizon open. Check long readings, camera and menu taps, pause and safe areas.
 - [x] Enlarge the four flap and trim buttons to 44 × 44 CSS pixels in the larger layout. Check taps near each edge with the rudder and yoke held and a clear horizon.
 - [x] Include ignition, gear, spoiler, reverse and parking actions in Larger flight controls. Check target edges, simultaneous braking and the clear view in both aircraft.
 - [x] Extend the direct power control to 44 CSS pixels tall with Larger flight controls. Test both edges with yoke and rudder held and a fourth finger on camera selection.

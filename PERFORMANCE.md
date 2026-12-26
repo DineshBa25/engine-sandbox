@@ -1489,3 +1489,11 @@ The production build measured 2,941,699 B of JS (−100), 190,172 B of CSS (unch
 At 400 × 320, holding both flight axes prevented clicks on Keep flight controls visible, Center rudder on touch, Larger flight controls, Enable tilt and Connect gamepad in each aircraft. The initial touch Chromium check recorded 10 missed taps. The updated check exercises the checkbox and its label at eight sizes in each of the three simulators. It also swipes off and back, activates with Space, resets the layout and checks storage. Simulated calibration, connection and disconnection run at 400 × 320. Separate device checks cover touch takeover, loss of input, a 40° roll range and a 20° pitch range.
 
 The production build measured 2,941,651 B of JS (−48), 190,172 B of CSS (unchanged) and 1,137,007 B across individually gzipped JS and CSS files at level 6 (−12).
+
+## Expand flight menu and camera tap areas into clear space · 2026-12-26
+
+At 400 × 320, the three top icons measured 36 × 36 px and the flight instrument strip was 36 px tall. The large setting missed 60 of 72 sample points in each aircraft. The probe checks each control at its center, edges and corners, then repeats with readings of 298 kt, 359°, 35,000 ft and −2,300 ft/min. With the fix, all 72 points reached their buttons. The layout sweep also covered simulated cutouts and the option to keep flight controls visible while hiding tools.
+
+Across both aircraft at eight sizes, the measured area clear of visible controls stayed the same to 0.1 percentage point with flaps and trim open or closed. At 400 × 320 with larger controls at the default inset and the adjustment panel open, 58.9% of the scene stayed clear. Masking the full buttons including transparent margins gives 57.4%. The horizon remained clear. These estimates use the same four-pixel grid in touch Chromium.
+
+The production build measured 2,941,651 B of JS (unchanged), 190,923 B of CSS (+751) and 1,137,153 B across individually gzipped JS and CSS files at level 6 (+146).

@@ -42,9 +42,27 @@
 .flight-hud .hud-button {
   display:grid; place-items:center; width:var(--hit); height:var(--hit); padding:0; flex:none;
 }
+/* Use the free space around the top row for touch. The glass tiles
+   keep their original size and distance from the flight instruments. */
+.flight-hud[data-large=true] .hud-bar {
+  --reach:calc((44px - var(--hit)) / 2);
+  gap:max(6px,46px - var(--hit));
+}
+.flight-hud[data-large=true] .hud-bar .hud-button {
+  position:relative; isolation:isolate; width:44px; height:44px;
+  margin:calc(-1 * var(--reach)); border:0; border-radius:0; background:none; box-shadow:none;
+}
+.flight-hud[data-large=true] .hud-bar .hud-button:first-child { margin-right:auto; }
+.flight-hud[data-large=true] .hud-bar .hud-button::before {
+  content:""; position:absolute; z-index:-1; inset:var(--reach);
+  border:var(--line); border-radius:12px; background:var(--tint); box-shadow:0 2px 9px #04112123;
+}
+.flight-hud[data-large=true] .hud-bar button.hud-tape::after {
+  content:""; position:absolute; inset-inline:0; top:50%; transform:translateY(-50%); height:44px;
+}
 .hud-button svg { width:20px; height:20px; }
 .flight-hud .hud-button:first-child { margin-right:auto; }
-.flight-hud .hud-button:is([data-paused=true],[aria-expanded=true]) { color:#ffb08d; background:#18222f; }
+.flight-hud .hud-button:is([data-paused=true],[aria-expanded=true]) { --tint:#18222f; color:#ffb08d; }
 .flight-hud .hud-tape {
   display:flex; gap:0; align-items:center; justify-content:center;
   position:absolute; left:50%; transform:translateX(-50%); padding:0 2px;
@@ -260,7 +278,7 @@
   /* Stack altitude and rate inside the existing instrument height. */
   .flight-hud .hud-tape {
     display:grid; grid-template-rows:1fr 1fr;
-    position:static; transform:none; margin-right:auto;
+    position:relative; left:auto; transform:none; margin-right:auto;
   }
   .hud-tape span:nth-child(-n+2), .hud-tape svg { grid-row:1/3; }
   .hud-tape span:nth-child(n+3) {

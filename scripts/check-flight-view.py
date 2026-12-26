@@ -52,6 +52,28 @@ SIGHT = """safe=>{
 }"""
 
 
+# Probe the hit areas independently of the visible background. Reserve space
+# for the largest readings even when the current flight is still at rest.
+BAR = """()=>{
+  const cells = Array.from(document.querySelectorAll('.hud-tape span'),s=>s.firstChild);
+  const old = cells.map(n=>n.data);
+  const errors=[];
+  for (const sample of [old,['298','359°','35000','-2300']]) {
+    cells.forEach((n,i)=>n.data=sample[i]);
+    for (const button of document.querySelectorAll('.hud-bar button')) {
+      const r=button.getBoundingClientRect(), name=button.ariaLabel;
+      if (button.scrollWidth>button.clientWidth+1) errors.push([name,'clipped']);
+      for (const dx of [-21,0,21]) for (const dy of [-21,0,21]) {
+        const hit=document.elementFromPoint(r.x+r.width/2+dx,r.y+r.height/2+dy);
+        if (!button.contains(hit)) errors.push([name,dx,dy]);
+      }
+    }
+  }
+  cells.forEach((n,i)=>n.data=old[i]);
+  return errors;
+}"""
+
+
 def tap_while_holding(page, cdp, points, button, offset=(0, 0)):
     """Release just the button finger. Keep all the other contacts down."""
     assert button.is_visible() and button.is_enabled(), button
@@ -113,7 +135,16 @@ def check(browser, args, jet):
                 stick = page.locator(".flight-stick i").evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
                 assert stick == [x, y], (name, stick, x, y)
 
-            third_finger("Flaps and trim")
+            if not args.focus:
+                third_finger("Flight menu", (-20, 0))
+                assert page.locator(".hud-menu").is_visible()
+                third_finger("Flight menu", (0, -20))
+                assert not page.locator(".hud-menu").is_visible()
+                third_finger("Camera views", (20, 0))
+                assert page.locator(".hud-views").is_visible()
+                third_finger("Camera views", (-20, 0))
+                assert not page.locator(".hud-views").is_visible()
+            third_finger("Flaps and trim", (0, 20))
             assert page.locator(".hud-adjust").is_visible(), "Third finger could not open flap controls"
             original = page.locator(".hud-adjust").text_content()
             # Regrip the rudder with the yoke still held.
@@ -136,12 +167,17 @@ def check(browser, args, jet):
             third_finger("Retract flaps", (-20, 0))
             third_finger("Nose down trim", (0, 20))
             assert page.locator(".hud-adjust").text_content() == original
-            third_finger("Flaps and trim")
+            third_finger("Flaps and trim", (0, -20))
             assert not page.locator(".hud-adjust").count()
         assert min(x,y)>55 and int(yaw)>40
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         advance()
         assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
+        if args.adjust:
+            for name, offset, paused in [("Pause", (20, 0), True), ("Resume", (0, -20), False)]:
+                target = page.get_by_role("button", name=name, exact=True)
+                tap_while_holding(page, cdp, [], target, offset)
+                assert page.locator(".flight-stick").is_visible() != paused, (w, h, name)
 
     def hide_tools():
         page.locator(".flight-stick").evaluate("e=>window.yokeBeforeHide=e")
@@ -207,6 +243,10 @@ def check(browser, args, jet):
             safe = safe or [0]*4
             resize(w, h, safe)
             view = page.evaluate(SIGHT, safe)
+            if large and not args.baseline:
+                misses = page.evaluate(BAR)
+                if misses:
+                    errors.append((mode,w,h,safe,"instruments or top buttons",misses[:4]))
             if (w,h) in SIZES or view["errors"]:
                 print(mode, large, w, h, safe, view, flush=True)
             if not args.baseline and (view["errors"] or view["canvas"] != [w,h] or view["horizon"] or view["open"]<60):

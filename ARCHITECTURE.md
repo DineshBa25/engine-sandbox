@@ -991,3 +991,7 @@ Driving controls and Vehicle tuning share a single modal dialog. Their navigatio
 ## Change layout and input devices with fingers still on the controls
 
 TouchCheckboxLabel renders an ordinary label around the native checkbox and its help text. The shared touch handler leaves a single finger to the browser. When a second or third finger arrives on a setting, a valid release activates the label once, forwarding the click to the checkbox. A swipe or interruption cancels the activation. Keyboard and mouse events retain their normal paths. Tilt and gamepad actions share TouchButton with the other dialog actions.
+
+## Expand flight menu and camera tap areas into clear space
+
+Larger flight controls gives the top buttons 44 × 44 CSS px of touch area. The background and border use an inset pseudo-element, preserving the original visible tile sizes. Spacing keeps adjacent centers at least 46 px apart. A transparent extension to the instrument button increases its touch height without moving the flaps and trim controls. The default layout keeps its original spacing.

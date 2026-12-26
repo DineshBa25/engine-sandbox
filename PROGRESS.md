@@ -1198,6 +1198,12 @@ Touch settings accept a second finger in Drive and a third finger in both aircra
 
 The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Expand flight menu and camera tap areas into clear space
+
+In both aircraft, Larger flight controls now extends the menu, camera, pause and instrument targets without enlarging the dark tiles. Touch Chromium exercised menu and camera taps while holding both axes, landing adjustments, pause and resume from the edges, long readings, hidden tools and simulated safe areas. The runway center remained free of controls.
+
+The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the top row of Larger flight controls. Measure edge taps on the menu, instruments, camera and pause, including long altitude and descent readings on short screens.
+Measure the work to build the city’s traffic models. Preserve the paint, windows, lamps, wheels and drivers while reducing duplicated geometry. Check cold entry, cancellation and street views.
