@@ -741,3 +741,7 @@ The studio and hangars import the city builders only after the player chooses to
 ## Keep a landing touch on the original command
 
 The shared touch button records the explicit accessible label, or plain text when there are no child elements, at first contact. A release on the same element checks that this action still matches before clicking. Controls with live readings such as the flight instrument strip retain a stable action label. When the original button is removed while pressed, a one-use touchend listener on that element cancels the browser’s compatibility click. These cases occur separately in the jet. The landing gear button disappears at touchdown, while the two rollout buttons are reused for Stow and Park below 3 kt.
+
+## Keep the brake held while keyboard focus moves
+
+AxisSlider records the pointer or key currently making an adjustment. A pointer can take over from a key. An unrelated key release or a change of keyboard focus leaves the drag alone. A key that loses focus must start a fresh press. Touch, mouse and keyboard use the same contact callback, so a repeated throttle key respects the existing power cutoff until release. The driving and engineering pedals, steering wheel, rudder and wheel brake share this component.

@@ -1026,3 +1026,9 @@ In each simulator, holding the world module request allowed testing the exit act
 Chromium reproduced both transitions on a 400 × 320 touch viewport. Holding the right side of Gear DN at a displayed 4 ft then lifting after touchdown engaged reverse. Pressing Rev during the last few knots of braking and lifting after the stop applied Park with the wheel brake held. The corrected build ignored both old presses. Deliberate presses still applied the spoilers, reverse thrust and parking brake. The toe brake stayed at 100% through the transition to Park. Across eight rollout sizes, the controls left at least 73% of the screen clear. The approach and rollout used the simulator’s Nose camera.
 
 The production build measured 2,919,591 B of JS (+213), 178,376 B of CSS (unchanged) and 1,126,331 B across individually gzipped JS and CSS files at level 6 (+74).
+
+## Keep the brake held while keyboard focus moves · 2026-12-25
+
+In Chromium at 400 × 320, holding End on the focused gas pedal, tapping Stop engine and repeating the held key restarted the Integra at 100% throttle. A finger holding 100% brake lost all pressure on Tab or an arrow key. With the change, the engine stayed off at zero throttle. A new Arrow Up press requested 5% and a repeat requested 10%. Each of the three simulators kept the brake at 100% through both focus movement and an arrow key on eight emulated screens. Each pedal returned to zero on lift.
+
+The production build measured 2,919,794 B of JS (+203), 178,376 B of CSS (unchanged) and 1,126,394 B across individually gzipped JS and CSS files at level 6 (+63).

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { centeredAxis, maxControlInset, travel } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 import { haptics } from "./haptics";
@@ -105,18 +105,28 @@ type Props = {
 
 export function AxisSlider({id, label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
-  const end = (cancelled:boolean) => { if (!hold || cancelled) change(0); };
+  // Moving keyboard focus or releasing an old key must not lift a finger
+  // from the brake. Treat key repeat as a continuation of the same press.
+  const owner = useRef<string>();
+  function begin(input:string) {
+    if (owner.current===input) return;
+    if (owner.current) contact?.(false);
+    owner.current=input;
+    contact?.(true);
+  }
+  function end(cancelled:boolean) {
+    owner.current=undefined;
+    contact?.(false);
+    if (!hold || cancelled) change(0);
+  }
   const drag = useDrag((x,y,feedback) => {
     takeover?.();
-    contact?.(true);
+    begin("pointer");
     const level = horizontal ? unsigned ? x : x * 2 - 1 : 1 - y;
     const result = Math.round((shape ? shape(level) : level) * 100);
     change(result);
     feedback?.(result/100);
-  }, cancelled => {
-    contact?.(false);
-    end(cancelled);
-  }, centerOnTouch, vibrate);
+  }, end, centerOnTouch, vibrate);
   const steps:Record<string,number> = {ArrowLeft:-5, ArrowRight:5, ArrowUp:5, ArrowDown:-5};
   return <div id={id} className={className} data-tilt={tiltActive} role="slider" tabIndex={0} aria-label={label}
     aria-orientation={horizontal ? "horizontal" : "vertical"}
@@ -127,11 +137,13 @@ export function AxisSlider({id, label, value, change, horizontal, unsigned, shap
       if (!step && e.key !== "Home" && e.key !== "End") return;
       e.preventDefault();
       e.stopPropagation();
+      if (owner.current==="pointer" || (e.repeat && owner.current!==e.key)) return;
       takeover?.();
+      begin(e.key);
       change(step ? Math.min(100, Math.max(min, value + step)) : e.key === "Home" ? min : 100);
     }}
-    onKeyUp={e => { if (steps[e.key] || e.key === "End" || e.key === "Home") end(false); }}
-    onBlur={() => end(false)}>
+    onKeyUp={e => { if (owner.current===e.key) end(false); }}
+    onBlur={() => { if (owner.current && owner.current!=="pointer") end(false); }}>
     {children}
   </div>;
 }

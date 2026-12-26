@@ -830,6 +830,12 @@ A finger held on Gear DN across touchdown could trigger reverse thrust. At the e
 
 The production build and 511 tests passed. Chromium checked manual takeover, gear, touchdown, braking, spoiler and reverse selection, parking, stowing and simultaneous contacts. Separate gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep the brake held while keyboard focus moves
+
+A repeated key could restart the engine after a shutdown from the focused accelerator. A change of focus could also cancel a finger braking the car or either aircraft. The active finger now keeps control until lift or cancellation, and a stopped engine requires a new power command.
+
+The production build and 511 tests passed. Chromium checked touch and keyboard handoffs, starter interruption, the engineering pedals in the studio and during a drive, reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Audit touch and keyboard control changes during car starts and stops. Verify handoffs leave the driver able to brake or resume deliberately.
+Check the size of the flight buttons above power with Larger flight controls enabled. Protect the view and keep both rollout controls reachable on a 320 px screen.
