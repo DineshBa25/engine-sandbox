@@ -130,7 +130,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
           <span className="icon-off"><Icon name="muted" /></span>
         </TouchButton>
         <Tool label="Reset view" icon="reset" action={() => resetView.current?.()} />
-        <button
+        <TouchButton
           className="drawer-rail-toggle"
           type="button"
           aria-controls="simulator-drawers"
@@ -145,7 +145,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
               <path className="panel-chevron" d="M2 11l6-6 6 6" />
             </svg>
           </span>
-        </button>
+        </TouchButton>
       </SimulatorNav>
       <main className="workspace" data-panel-brake={panelBrake}>
         <PowertrainExplorer street={street} controlsHidden={clean || drawersOpen} resetView={resetView} model={model} paint={paint}

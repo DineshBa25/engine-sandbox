@@ -55,6 +55,66 @@ def check(browser, args):
         print("releasing", partial, released, flush=True)
         assert partial[1] == 0 and 0 < partial[2] < 100 and released[1:3] == [0, 0]
 
+    if args.contacts:
+        tap_held = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))["tap_while_holding"]
+        cdp = page.context.new_cdp_session(page)
+
+        def touch(kind, *points):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touch"+kind, "touchPoints": list(points)})
+            page.evaluate("settle()")
+
+        def hold(selector, y):
+            target = page.locator(selector)
+            rect = target.bounding_box()
+            x, y = rect["x"] + rect["width"]*.5, rect["y"] + rect["height"]*y
+            assert target.evaluate("(e,[x,y])=>e.contains(document.elementFromPoint(x,y))", [x, y]), rect
+            point = {"x": x, "y": y, "id": 1}
+            touch("Start", point)
+            return point
+
+        for w, h in studio["SIZES"]:
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            gas = hold(".road-pedal.throttle", .25)
+            before = advance(8)
+            assert before[1] > 60, before
+            tap_held(page, cdp, [gas], drawer)
+            page.wait_for_timeout(300)
+            opened = drawer.get_attribute("aria-expanded")
+            state = advance(35)
+            print("road throttle", w, h, before, "panel", opened, state, flush=True)
+            if args.baseline:
+                assert opened == "false" and state[1] > 60 and not errors, (state, errors[:4])
+                page.close()
+                return
+            assert opened == "true" and state == [0, 0, 100, "D"]
+            touch("Move", dict(gas, y=gas["y"]-15))
+            assert advance(4) == state
+            touch("End")
+            scroll()
+            assert advance(1, bool(args.capture)) == state
+            view = page.evaluate(studio["MEASURE"], [0]*4)
+            assert not view["overlap"] and not view["errors"], view
+            if args.capture:
+                page.screenshot(path=args.capture/f"held-{w}x{h}.png")
+            # Close the panel with a second finger while its own pedal is live.
+            # A continuing drag over the road should no longer control either pedal.
+            pressure = hold("#brakePedal", .5)
+            assert abs(advance(15)[2]-50) <= 1
+            tap_held(page, cdp, [pressure], drawer)
+            page.wait_for_timeout(300)
+            assert drawer.get_attribute("aria-expanded") == "false"
+            touch("Move", dict(pressure, y=pressure["y"]-22))
+            assert advance(15)[1:3] == [0, 0]
+            touch("End")
+            hold(".road-pedal.brake", .06)
+            assert advance(15)[1:3] == [0, 100]
+            touch("End")
+            assert advance(15)[1:3] == [0, 0]
+        page.close()
+        assert not errors, errors[:5]
+        return
+
     page.keyboard.down("s")
     tap("Start engine")
     assert advance(55) == [0, 0, 100, "D"] and page.evaluate("car.running")
@@ -156,9 +216,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--contacts", action="store_true", help="Toggle panels while holding road and panel pedals")
     parser.add_argument("--desktop", action="store_true")
     parser.add_argument("--capture", type=Path)
     args = parser.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])

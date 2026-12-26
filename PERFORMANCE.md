@@ -2008,3 +2008,7 @@ A seeded comparison placed 6,000 parked vehicles at varied angles behind the 12 
 ## Retry road audio with Unmute while driving · 2026-12-26
 
 In Chromium the first two AudioContext constructions were denied. Camera changes made no additional requests. On Unmute, two rejected resumes closed both contexts. A second Unmute started both outputs. Repeating Mute and Unmute at eight sizes kept totals at six construction attempts and two closes while the car ran and the brake stayed at 100%. Production JS measured 2,972,266 B (−247), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,395 B (−251).
+
+## Open and close the engineering panel while holding a pedal · 2026-12-26
+
+In Chromium the panel previously stayed closed with a touch on the accelerator. The new test observes zero requested throttle and a 100% brake as the panel opens. Closing the panel during a 50% brake press and continuing that old drag left both pedals at zero. The check also measured unobstructed panel and scene bounds across eight viewports. Production JS measured 2,972,260 B (−6), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,393 B (−2).

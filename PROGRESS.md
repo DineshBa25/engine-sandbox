@@ -1672,6 +1672,12 @@ An audio failure previously silenced the car or street until a reload, and a sec
 
 The production build and 687 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Open and close the engineering panel while holding a pedal
+
+A second thumb can now open Vehicle tools’ engineering panel during acceleration and close it during a panel brake press. The driver can then make a fresh brake application. Tests check both transitions, continued finger movement, stopping, and desktop behavior.
+
+The production build and 687 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Try opening and closing the engineering panel without releasing a live pedal. Ensure an old finger cannot continue to accelerate when the controls change.
+Check tilt steering and flight after screen rotation when the phone keeps reporting gravity but stops sending orientation updates.
