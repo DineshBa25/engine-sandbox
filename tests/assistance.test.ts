@@ -36,6 +36,8 @@ for(const heading of [0,Math.PI*.5,-2.54]) {
     near.cars.push(bus(3.9,3.8));
     assert.equal(rearAlert(rig,"sierra",near),"Stop");
     assert.equal(sense(bus(3.9,5.01)).close,false);
+    assert.deepEqual(observe(car,{...near,height:-3.2},true),{blind:0,cross:0,close:false});
+    assert.deepEqual(observe(car,{...near,height:3.2},true),{blind:0,cross:0,close:false});
     // A rotated bus can overlap on both car axes and still miss the corner.
     assert.equal(sense(bus(6.7,3.1,-Math.PI/4)).close,false);
     assert.equal(sense(bus(6.7,3.1,Math.PI/4)).close,true);

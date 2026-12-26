@@ -1,9 +1,11 @@
 import type { Point, Pose } from "../../../city/plan";
 import type { Motorist } from "../../../city/mobility";
-import { roadBodies, trafficBody } from "../../../city/fleet/specs";
+import { roadBodies, trafficBody, type RoadModel } from "../../../city/fleet/specs";
 import { axle } from "./surfaces";
 
+type Parked=Point & {kind:RoadModel;heading:number};
 export type Surroundings={
+  parked?:readonly Parked[]; height?:number;
   cars:readonly Motorist[]; people:readonly Point[]; dogs:readonly Point[];
 };
 export const reverseLens={x:2.35,y:.84,pitch:.32,fov:48,aspect:512/224};
@@ -17,16 +19,21 @@ export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse
   bumper=reverseLens.x,half=roadBodies.integra.width/2) {
   const c=Math.cos(p.heading),s=Math.sin(p.heading);
   let blind=0,cross=0,close=false;
-  for(const car of near.cars) {
+  function inspect(car:Motorist|Parked) {
+    const parked="kind" in car;
+    const {length,width,height}=parked ? roadBodies[car.kind]:trafficBody(car);
+    // Traffic moves at street level. Parked bodies have already been
+    // filtered against the active deck, including any workshop lift.
+    const floor=near.height??0;
+    if(!parked && (floor<=-1.4 || floor>=height))return;
     const dx=car.x-p.x,dz=car.z-p.z;
     const x=dx*c+dz*s,z=dz*c-dx*s;
     const side=z>0 ? left:right;
     const angle=car.heading-p.heading;
     const vx=Math.cos(angle),vz=Math.sin(angle);
-    const {length,width}=trafficBody(car);
     const extent=(Math.abs(vx)*length+Math.abs(vz)*width)/2;
-    if(x+extent>-.2 && x-extent<5 && Math.abs(z)>1.3 && Math.abs(z)<5.3 && vx<-.6) blind|=side;
-    if(!reverse) continue;
+    if(!parked && x+extent>-.2 && x-extent<5 && Math.abs(z)>1.3 && Math.abs(z)<5.3 && vx<-.6) blind|=side;
+    if(!reverse) return;
     // Overlap the 2.6 m strip behind the bumper with the traffic body.
     // Test both axes of each rectangle so the end of a crossing bus
     // counts even at rest, while a diagonal near miss stays clear.
@@ -36,10 +43,15 @@ export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse
       Math.abs(z)<=half+(b*length+a*width)/2 &&
       Math.abs(along*vx+z*vz)<=length/2+reach*a+half*b &&
       Math.abs(z*vx-along*vz)<=width/2+reach*b+half*a) close=true;
-    if(car.speed<.5 || Math.abs(vz)<.5 || vz*z>=0) continue;
+    if(parked || car.speed<.5 || Math.abs(vz)<.5 || vz*z>=0) return;
     const eta=-z/(car.speed*vz);
     const crossing=x+vx*car.speed*eta;
     if(eta<3 && crossing>bumper-.75 && crossing<bumper+6.25) cross|=side;
+  }
+  for(const car of near.cars)inspect(car);
+  if(reverse && !close && near.parked)for(const car of near.parked) {
+    inspect(car);
+    if(close)break;
   }
   if(reverse) for(const group of [near.people,near.dogs]) for(const person of group) {
     const dx=person.x-p.x,dz=person.z-p.z;

@@ -41,7 +41,8 @@ function lightMaterial(lamps:{value:number}) {
   return m;
 }
 
-type Body = Motorist | (ParkingSpace & {id:number; braking:false; odometer:0; responder?:false});
+type Parked = ParkingSpace & {kind:RoadModel; id:number; braking:false; odometer:0; responder?:false};
+type Body = Motorist | Parked;
 export type ParkingSpace = Point & { heading:number; cab?:boolean; display?:RoadModel; floor?:number;paint?:string;outdoorDeck?:{visible:boolean};lift?:number };
 
 function batch(world:T.Group, geometry:T.BufferGeometry, material:T.Material, count:number) {
@@ -195,10 +196,12 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     yield;
   }
   // A taxi rank also has a lane. Only moving cars may carry that discriminator.
-  const space=({x,z,heading,cab,floor,display,paint,outdoorDeck,lift}:ParkingSpace,i:number):Body=>({
+  const space=({x,z,heading,cab,floor,display,paint,outdoorDeck,lift}:ParkingSpace,i:number):Parked=>({
     x,z,heading,cab,floor,display,paint,outdoorDeck,lift,id:parkedId(i),braking:false,odometer:0,
+    kind:display??modelFor(parkedId(i),false,!!cab),
   });
   const parked=parking.map(space);
+  const parkedNear:Parked[]=[];
   const finish=new T.Color();
   const matrix=new T.Matrix4();
   const lights=batch(world,new T.BoxGeometry(.27,.13,.55),new T.MeshBasicMaterial({toneMapped:false}),72);
@@ -229,10 +232,13 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     const display="display" in car ? car.display:undefined;
     const floor="floor" in car ? car.floor??0:0;
     const lift="lift" in car ? car.lift??0:0;
+    // Keep nearby parked bodies available to the reversing sensors even
+    // outside the camera. Skip other decks, lifted cars and reserved bays.
+    if(d2<100 && "kind" in car && Math.abs(floor+lift-eye.height)<1.4) parkedNear.push(car);
     // Include both the elevated car and its contact shadow on the floor.
     if(view && !view.sees(car.x,floor+1+lift/2,car.z,4+Math.abs(lift)/2)) return;
     matrix.makeRotationY(Math.PI-car.heading).setPosition(car.x,floor+lift+.009,car.z);
-    const planned="lane" in car ? roadModel(car):display??modelFor(car.id,false,cab);
+    const planned="lane" in car ? roadModel(car):car.kind;
     if(display && !models.has(display)) return;
     const kind=models.has(planned) ? planned:planned==="sierra" ? "pickup":"camry";
     const vehicle=models.get(kind)!;
@@ -260,6 +266,7 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     } else vehicle.far(matrix,paint,"lane" in car);
   }
   function draw(cars:Motorist[],eye:Pose,time:number,trip?:Trip,disabled?:number,seated?:ReadonlySet<number>,garage?:ParkingSpace[],outside=true) {
+    parkedNear.length=0;
     for (const mesh of all) mesh.count=0;
     if(garage) for(const [i,stall] of garage.entries())show(space(stall,i),eye,time);
     if(outside)for (const car of cars) if(!car.bus && !car.bike) show(car,eye,time);
@@ -281,5 +288,5 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
       }
     }
   }
-  return Object.assign(draw,{register});
+  return Object.assign(draw,{register,parkedNear});
 }

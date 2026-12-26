@@ -1624,6 +1624,12 @@ The previous center check missed the ends of stopped buses. The new traffic warn
 
 The production build and 675 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Detect parked vehicles behind the car on the current floor
+
+An occupied parking space could block the driver without triggering the rear warning. The check now includes waiting taxis, curbside vehicles and the current garage floor. Regression cases cover a cab leaving the rank, a car behind the camera, an empty bay, a workshop lift and decks above and below the driver.
+
+The production build and 676 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check parked cars and waiting taxis behind the bumper, including those outside the camera, while keeping other garage levels quiet.
+Reproduce and resolve a 738 startup lock after a small keyboard power correction that leaves the displayed thrust at zero.

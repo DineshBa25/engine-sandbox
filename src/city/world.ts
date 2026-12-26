@@ -192,6 +192,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   function update(vehiclePose: Pose, camera: T.Camera, events:RoadEvents={}) {
     const {walker,capture,chat,lights,order,speaker,radio}=events;
     const p=walker??vehiclePose;
+    surroundings.height=p.height;
     // Both driver cameras are ready. Walking still needs a simulation step
     // to determine the final camera position.
     walkView=walker;
@@ -326,7 +327,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     cue=encore(seconds,cue);
     return songs[cue.track].title;
   }
-  const surroundings={cars:nearby,people:life.near,dogs:life.dogs};
+  const surroundings={cars:nearby,people:life.near,dogs:life.dogs,parked:drawCars.parkedNear,height:0};
   function prepareWalkView(camera:T.Camera,launch?:import("./highlands/landing/cruise").Cruise,gondola?:import("./highlands/tram/ride").Gondola,balloon?:import("./highlands/balloons/ride").BalloonTrip) {
     if(house.root.visible)house.moveBoat(seconds,launch);
     if(house.root.visible)house.liftCar(gondola?.elapsed);

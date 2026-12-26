@@ -1976,3 +1976,7 @@ The optional reverse overlay uses 180 vertices and 156 triangles in one draw. Th
 ## Warn about traffic across the full reversing path · 2026-12-26
 
 All three heading regressions reproduced the missed bus before the fix. The test now covers both sides and the far edge of the 2.6 m strip on 12 vehicles. The Road view instrument check passed 69 screen and safe-area combinations with standard controls and 69 with larger controls. It includes a four-digit RPM, a motion warning and both rear alerts. Production JS measured 2,970,791 B (+562), CSS 202,865 B (+426) and the per-file gzip level 6 sum was 1,150,534 B (+316).
+
+## Detect parked vehicles behind the car on the current floor · 2026-12-26
+
+The parking list reuses the existing fleet traversal and its squared distances. Adding a second camera does not require another spatial query. At a point 6 m from the taxi on Market Street the old version showed Rear and the new one showed Stop in eight emulated layouts. In the paired screenshots every changed pixel fell within the first 69 rows. At 320 × 480, changes were confined to a 42 × 15 px box around the indicator. Production JS measured 2,971,112 B (+321), CSS 202,865 B (unchanged) and the per-file gzip level 6 sum was 1,150,672 B (+138).

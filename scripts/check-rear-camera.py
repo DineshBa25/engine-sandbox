@@ -51,12 +51,16 @@ def check(browser, args):
     """)
     if args.traffic:
         # Restore a real street position near the stopped bus at -420,-413.54,
-        # or the incoming westbound car on Market Street. Both start outside
-        # the 6.5 m spawn clearance circle. No synthetic sensor events.
-        x,z = (-424.62,-418.28) if args.traffic=="bus" else (-539.9,-427.65)
+        # the incoming car on Market Street or a taxi parked at the curb.
+        # Active vehicles start outside the 6.5 m spawn clearance circle.
+        x,z,heading = {
+            "bus":(-424.62,-418.28,"Math.PI/2"),
+            "cross":(-539.9,-427.65,"Math.PI/2"),
+            "taxi":(-395,-426.6,"0"),
+        }[args.traffic]
         page.add_init_script(f"""
           localStorage.setItem("port-alder.v1.truck",JSON.stringify({{
-            x:{x},z:{z},height:0,heading:Math.PI/2,pitch:0,bank:0
+            x:{x},z:{z},height:0,heading:{heading},pitch:0,bank:0
           }}));
           localStorage.setItem("sim.road-controls.v1",JSON.stringify({{
             rearCamera:true,large:true,parkingGuides:true
@@ -103,10 +107,10 @@ def check(browser, args):
     frame()
     tap("Driver")
     ahead = frame()
-    # The two traffic cases face east (-Z). Market Street starts facing north (-X).
-    assert ahead["bearing"][2 if args.traffic else 0] > .85 and page.evaluate("mirrorRefresh"), ahead
+    # The moving traffic lane and bus stop face east (-Z). The taxi faces north (-X).
+    assert ahead["bearing"][2 if args.traffic in ("bus","cross") else 0] > .85 and page.evaluate("mirrorRefresh"), ahead
     if args.traffic:
-        cue = "Stop" if args.traffic=="bus" else "Cross"
+        cue = "Cross" if args.traffic=="cross" else "Stop"
         spoken = "Stop, check behind" if cue=="Stop" else "Cross traffic"
         status = page.locator(".road-tape [role=status]")
         assert not status.text_content()
@@ -259,7 +263,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--model", default="integra", choices=["integra","miata","sierra"])
-    cli.add_argument("--traffic", choices=["bus","cross"], help="Check rear traffic warnings")
+    cli.add_argument("--traffic", choices=["bus","cross","taxi"], help="Check rear traffic warnings")
     cli.add_argument("--guides", action="store_true", help="Check parking guides at both steering angles")
     cli.add_argument("--clear", action="store_true", help="Hide the cabin and check mirror restoration")
     cli.add_argument("--capture", type=Path)

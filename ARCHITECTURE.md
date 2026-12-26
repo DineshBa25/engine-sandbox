@@ -1319,3 +1319,7 @@ The first active frame creates the overlay. Static color and index buffers are s
 ## Warn about traffic across the full reversing path
 
 The dashboard and the rear camera use `observe` with the current road users. The check tests overlap on the two axes of each vehicle. A bus can block the reversing path even when its center is several metres to the side. The full-screen camera uses the selected vehicle’s lens offset and width. It checks after Port Alder updates the street and samples alongside the existing readings. Entering and leaving the rear camera refreshes the reading immediately. A close hazard takes precedence over the crossing prediction. The alert shares the gear caption and provides a separate status region for assistive technology.
+
+## Detect parked vehicles behind the car on the current floor
+
+The fleet keeps references to parked vehicles within 10 m and reuses the list on each draw. It collects them after filtering departures and hidden decks, before testing camera visibility. Each parking space has the same chosen model in the renderer and proximity check. An elevation difference of 1.4 m excludes a lifted car or a different deck. Active traffic stays on the street level. The dashboard and Road view use the same rectangle overlap check when reversing. Parked cars cannot trigger a moving cross traffic or blind spot alert.

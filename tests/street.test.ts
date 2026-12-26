@@ -5,6 +5,7 @@ import { junctions, crossings, signalColor, walkTime, lanes } from "../src/city/
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { home, inWater } from "../src/city/plan";
 import { fleet } from "../src/city/fleet";
+import { observe } from "../src/components/powertrain/integra/assistance";
 import { cityView } from "../src/city/visibility";
 import { fleetModels, modelFor, type Model } from "../src/city/fleet/catalog";
 import { bodies, streetBodies, roadModel } from "../src/city/fleet/specs";
@@ -188,7 +189,13 @@ test("traffic batches each model with one glazing pass and shared accessories",(
   const waiting=batches.filter(m=>m.visible);
   assert.equal(waiting.length,13); // local cab, glass, driver, beacon, shadow and distant bays
   const counts=waiting.map(m=>m.count);
+  const nearby={cars:[],people:[],dogs:[],parked:draw.parkedNear};
+  const at={...home.truck,x:ranks[0].x-6,z:ranks[0].z};
+  draw([],at,0);
+  assert.ok(observe(at,nearby,true).close);
   const trip=flow.board(flow.options(ranks[0])[0]);
+  draw([],at,0,trip);
+  assert.ok(!observe(at,nearby,true).close);
   draw([trip.car],home.truck,0,trip);
   // The moving cab replaces the Market Street car, and its destination bay
   // is reserved. The other local cab at Market 45 is still parked.
@@ -197,6 +204,35 @@ test("traffic batches each model with one glazing pass and shared accessories",(
   for(const mesh of batches) {
     assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
     assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
+  }
+});
+
+test("the parking alert sees occupied bays behind the camera on the current deck only",()=>{
+  const world=new T.Group(),view=cityView(world);
+  const camera=new T.PerspectiveCamera(60,1,.1,100);
+  const driver={...home.truck,x:0,z:0,heading:0};
+  const rear={x:6,z:0,heading:Math.PI,cab:true};
+  const far={...rear,x:18};
+  const draw=fleet(world,[rear,far],undefined,undefined,view);
+  const near={cars:[],people:[],dogs:[],parked:draw.parkedNear};
+  camera.rotation.y=Math.PI/2;
+  view.prepare(camera);
+  assert.ok(!view.sees(6,1,0,4));
+  draw([],driver,0);
+  assert.equal(draw.parkedNear.length,1);
+  assert.deepEqual(observe(driver,near,true),{blind:0,cross:0,close:true});
+  assert.deepEqual(observe(driver,near,false),{blind:0,cross:0,close:false});
+  for(const floor of [-3.2,3.2]){
+    const parked={...rear,floor};
+    const deck={...driver,height:floor};
+    draw([],driver,0,undefined,undefined,undefined,[parked],false);
+    assert.ok(!observe(driver,near,true).close);
+    draw([],deck,0,undefined,undefined,undefined,[parked],false);
+    assert.ok(observe(deck,near,true).close);
+    draw([],deck,0,undefined,undefined,undefined,[{...parked,lift:1.8}],false);
+    assert.ok(!observe(deck,near,true).close);
+    draw([],deck,0,undefined,undefined,undefined,[{...parked,outdoorDeck:{visible:false}}],false);
+    assert.equal(draw.parkedNear.length,0);
   }
 });
 
