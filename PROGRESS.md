@@ -1264,6 +1264,12 @@ The city stores 107,495 fewer vertices in the offline scene. Expanded triangle d
 
 The production build and 593 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Limit tight turns by grip and distance traveled on wet gravel
+
+Tight turns on wet gravel now respect the same grip limit as the dynamic steering model. Checks covered the steering transition, front-drive travel, reverse, steering lock, the driven wheels and a downhill stop at Cedar Pass. The longer road-edge test identified a separate brake release after an impact.
+
+The production build and 595 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Compare low-speed turning on dry pavement, wet pavement and wet gravel across all drivetrains. Check the handoff from parking turns to the tire model and the distance covered per revolution.
+Keep service brake pressure through a roadside impact without reviving an old gas command. Check touch, keyboard and gamepad input and the stop after the longer turn on Cedar Pass.

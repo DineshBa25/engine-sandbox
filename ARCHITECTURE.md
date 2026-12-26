@@ -1037,3 +1037,7 @@ SettingsJump uses the existing touch action ref to recognize a second or third f
 ## Share painted cap centers without softening edges
 
 A cylinder cap has a separate center for each triangle so it can carry different texture coordinates. The painted model builder replaces those coordinates with a uniform color per part. It now folds consecutive equal positions with equal normals in indexed parts, preserving triangle order with a local index remap. Comparisons distinguish signed zeros. Separate parts, hard edges, unindexed triangles and meshes that still use their original texture coordinates remain separate. The builder operates on its own data after placement, leaving the source of a copied part intact.
+
+## Limit tight turns by grip and distance traveled on wet gravel
+
+The low-speed turn rate now uses the same lateral grip limit as the tire model. The car transitions from the parking curve into axle slip between 3.5 and 7.5 m/s. Both contributions must respect the available force. The wheel angle stays under driver control. On a front-driven car the mean rolling speed of the front wheels changes with yaw. Each wheel projection is a base speed plus a coefficient times yaw rate. Solving for the yaw limit using that mean before normalizing wheel speeds bounds the turn against the distance traveled. The two driven wheel rates still average to the transmission output. Reverse retains its kinematic steering limit.

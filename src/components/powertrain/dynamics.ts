@@ -73,7 +73,10 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
       const delta=-motion.steer;
       ax+=(accel-ax)*(1-Math.exp(-16*h));
       const u=speed*motion.travel;
-      const desired=u*Math.tan(delta)/L;
+      // The parking model also contributes through the low-speed blend.
+      // Keep that demand on the same surface as the axle forces.
+      const maxYaw=limit/Math.max(.01,Math.abs(u));
+      const desired=clamp(u*Math.tan(delta)/L,-maxYaw,maxYaw);
       const blend=clamp((u-3.5)/4,0,1);
       let lateral=u*desired;
       if(blend>0) {
@@ -93,7 +96,7 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
         side+=(sum-u*yaw)*h;
         yaw+=(a*f-b*r)/(.245*L*L)*h;
         // Stability control limits a developing spin under combined inputs.
-        yaw=clamp(yaw,-limit/u,limit/u);
+        yaw=clamp(yaw,-maxYaw,maxYaw);
         side=clamp(side,-.13*u,.13*u);
         lateral+=(sum-lateral)*blend;
       }
@@ -103,18 +106,27 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
         side+=(b*desired-side)*weight;
       }
       state.lateral=lateral;
-      const rearSlip=side-b*yaw;
-      // Integrate along each tire's rolling axis rather than spinning
-      // all four at the same rate while cornering.
+      // Project each hub velocity onto its wheel. Separate the contribution
+      // from yaw because it also changes front-drive distance per wheel turn.
       if(blend>0) {
-        const left=u+yaw*halfTrack,right=u-yaw*halfTrack;
-        const frontSpeed=(long:number,steer:number)=>long*Math.cos(steer)-(side+a*yaw)*Math.sin(steer);
-        const fl=frontSpeed(left,motion.left.steer),fr=frontSpeed(right,motion.right.steer);
+        const cl=Math.cos(motion.left.steer),sl=Math.sin(motion.left.steer);
+        const cr=Math.cos(motion.right.steer),sr=Math.sin(motion.right.steer);
+        const left=u*cl-side*sl,right=u*cr-side*sr;
+        const kLeft=halfTrack*cl-a*sl,kRight=-halfTrack*cr-a*sr;
+        if(c.frontDrive) {
+          // Road speed is speed*u/mean where mean=base+k*yaw. Solve
+          // |yaw| * road speed <= limit before normalizing wheel speeds.
+          const sign=Math.sign(yaw);
+          const denominator=speed*u-limit*sign*(kLeft+kRight)/2;
+          if(denominator>0)yaw=sign*Math.min(Math.abs(yaw),limit*(left+right)/(2*denominator));
+        }
+        const fl=left+kLeft*yaw,fr=right+kRight*yaw;
         const mean=c.frontDrive ? (fl+fr)/2:u;
         motion.left.front=fl/mean;motion.right.front=fr/mean;
-        motion.left.rear=left/mean;motion.right.rear=right/mean;
+        motion.left.rear=(u+yaw*halfTrack)/mean;motion.right.rear=(u-yaw*halfTrack)/mean;
         motion.travel=u/mean;
       }
+      const rearSlip=side-b*yaw;
       state.distance+=speed*motion.travel*h;
       state.drift+=rearSlip*h;
       state.rotation+=yaw*h;

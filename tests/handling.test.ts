@@ -6,7 +6,8 @@ import { chassisFor,handling } from "../src/components/powertrain/dynamics";
 import { roadMotion } from "../src/components/powertrain/roadMotion";
 import { suspension,bridgeJoint } from "../src/components/powertrain/suspension";
 import { createTestCar } from "../src/components/powertrain/testCar";
-import { planetSpeeds,truckTorque } from "../src/components/powertrain/tractiveForce";
+import {tireGrip} from "../src/city/weather/conditions";
+import { normalLoad,planetSpeeds,truckTorque } from "../src/components/powertrain/tractiveForce";
 import { stoppedTelemetry } from "../src/components/powertrain/layout";
 import { tailVapor,outlets } from "../src/components/powertrain/exhaust";
 import { fleetPowertrain } from "../src/components/powertrain/fleetPowertrain";
@@ -589,6 +590,46 @@ test("taps, reverse and steering at a standstill preserve the rear pivot",()=>{
   assert.ok(wheels.steer===0);
   d.step(1,-9,1,.65);
   assert.ok(Math.abs(d.lateral)<=chassisFor("sierra").mu*9.81*.65+.001);
+});
+
+test("wet-trail steering stays within tire grip as parking turns blend into cornering",()=>{
+  const wetDirt=.72*tireGrip(1)*normalLoad(.2);
+  const strong={lock:40,response:8,returnRate:1,authority:.8,gain:1.8};
+  const dt=1/150;
+  for(const id of Object.keys(vehicles) as VehicleModel[]) {
+    const {car,d,wheels}=rig(id);
+    const driven=car.frontDrive ? "front":"rear";
+    const limit=car.mu*9.81*wetDirt;
+    for(const speed of [-6,3.5,5.75,6.5,8,14]) for(const turn of [-1,1]) {
+      d.reset();
+      for(let i=0;i<180;i++) {
+        d.step(dt,speed,turn,wetDirt,turn<0 ? strong:undefined);
+        assert.ok(Math.abs(d.lateral)<=limit+1e-6,id+" lateral force at "+speed);
+        // Use the distance covered by the vehicle. The driven axle spins
+        // at a different rate during a tight front-wheel-drive turn.
+        const turning=Math.abs(d.rotation*d.distance)/(dt*dt);
+        assert.ok(turning<=limit+1e-6,id+" cornering at "+speed+" m/s reached "+turning);
+        assert.ok(Math.abs(wheels.left[driven]+wheels.right[driven]-2)<1e-6);
+      }
+      assert.ok(Math.sign(d.rotation)===Math.sign(turn*speed),id);
+    }
+  }
+});
+
+test("loose ground lowers turning rate without changing steering lock on the way into a bend",()=>{
+  function bend(id:VehicleModel,grip:number,speed:number) {
+    const {d,wheels}=rig(id);
+    for(let i=0;i<72;i++)d.step(1/60,speed,1,grip);
+    const state=d.step(.02,speed,1,grip);
+    return {wheel:wheels.steer,yaw:state.rotation/.02};
+  }
+  for(const id of ["runner","integra"] as const) {
+    const wet=.72*tireGrip(1);
+    const dryTurn=bend(id,1,5.75), wetTurn=bend(id,wet,5.75);
+    assert.equal(dryTurn.wheel,wetTurn.wheel);
+    assert.ok(wetTurn.yaw<dryTurn.yaw,id);
+    assert.deepEqual(bend(id,1,2),bend(id,wet,2));
+  }
 });
 
 test("lateral forces, springs and wheel speeds stay bounded through a highway bend",()=>{
