@@ -56,7 +56,7 @@ test("airfield painting can stop early and yields between batches of grass and t
     last=paintCalls;
     if(step.done)break;
   }
-  assert.ok(paintCalls-before>=62000, "both noise layers were painted");
+  assert.ok(paintCalls-before>=37000+1563, "runway noise and the repeated grass grain were painted");
 });
 
 test("downtown construction yields after each newly placed lobby",()=>{

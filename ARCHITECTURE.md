@@ -1205,3 +1205,9 @@ watchHeldScroll follows the identifier of the finger that touched the list. A ch
 Drive reads X or square and Y or triangle from buttons 2 and 3 of a standard gamepad. The first selects Neutral and the second operates the same ignition switch as Road view. The flight profile ignores these two buttons, including during controller centering. A held Neutral button suppresses simultaneous shoulder shifts. Both shoulder buttons must produce a new press to request another gear.
 
 Automatic Neutral uses the existing selector and manual Neutral uses the zero gear request. Ignition clears prior power through the same path as a parking brake change. This preserves braking and steering while requiring a fresh trigger press. Returning from an overlay still requires a neutral sample before accepting new commands.
+
+## Keep the fields continuous beneath both approaches
+
+Airfield grass uses an 8 × 8 grid of shared corners. Each cell gets a stable seed and splits into one to three parcels. The first and last row and column draw the same plots at both edges, including field margins and furrows. The painter yields after each row. A temporary 256 × 256 canvas stamps grain over the full 1,024 × 1,024 surface in 16 placements. Only the final surface becomes a texture.
+
+The mountains and runway start from the former post-grass random state. Changing the parcel layout or the number of grain marks can no longer move a ridge or alter runway weathering.

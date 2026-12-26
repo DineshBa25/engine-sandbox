@@ -2,6 +2,7 @@ import { CityLayer } from "../city/cityLayer";
 import * as T from "three";
 import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { buildNow } from "../city/entry";
+import { paintFields } from "./fields";
 import { buildRunway } from "./runway";
 import { harbor, river, seeded } from "../city/plan";
 import { lighting, skyDome } from "../city/lighting";
@@ -13,23 +14,12 @@ export const createAirfield=buildNow(buildAirfield);
 export function* buildAirfield(light=lighting()) {
   const { box } = sharedShapes();
   const world = new CityLayer();
-  const random = seeded(732);
+  // Keep the existing mountains and runway independent of field painting.
+  const random = seeded(2032459903);
   const sky = skyDome(light);
   world.add(sky);
   const grass = paint("#ffffff", 0, 1);
-  grass.map = yield* buildCanvasMap(1024, 1024, function* (ctx) {
-    ctx.fillStyle = "#778c59";
-    ctx.fillRect(0, 0, 1024, 1024);
-    for (let i = 0; i < 290; i++) {
-      ctx.fillStyle = ["#9a9e64", "#808f4d", "#ad9e67", "#637847", "#90a168"][i % 5];
-      ctx.fillRect(random() * 1024, random() * 1024, 30 + random() * 130, 30 + random() * 150);
-    }
-    for (let i = 0; i < 25000; i++) {
-      if (i % 1024 === 0) yield;
-      ctx.fillStyle = i % 2 ? "#ffffff10" : "#00000012";
-      ctx.fillRect(random() * 1024, random() * 1024, 3, 3);
-    }
-  });
+  grass.map = yield* buildCanvasMap(1024, 1024, paintFields);
   grass.map.wrapS = grass.map.wrapT = T.RepeatWrapping;
   // Cut a real opening for the runway instead of relying on depth precision
   // between two overlapping planes at shallow viewing angles.

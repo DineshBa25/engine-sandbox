@@ -39,6 +39,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fit the Skyhawk on a 320 × 480 screen without scrolling. Keep the Map and Open cowling actions separate and leave space for jet route buttons on tall tablets.
 - [x] Keep Back in control during the first city draw and a delayed click. Exercise a held finger, a cancelled touch and an immediate return.
 - [x] Split the longest measured Glasshouse balcony step and reuse rose geometry. Compare every mesh and obstacle and leave during construction.
+- [x] Remove the straight grass seams on approach. Check the texture edges, painting cost, runway markings and mountain geometry.
 - [x] Allow Back while painting the airfield. Compare every grass and runway pixel and the mountain geometry with the previous city.
 - [x] Yield between groups of hotel fittings. Reuse repeated parts and compare the meshes, transforms and colors of all four lobbies.
 - [x] Defer underground garage signs. Check entrance textures, live availability, direct arrival and the approach to each of the 11 sites.

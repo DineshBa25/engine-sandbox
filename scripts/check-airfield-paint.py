@@ -38,12 +38,31 @@ window.airfield=async()=>{
     for(const a of [index,attributes.position,attributes.normal,attributes.color,attributes.uv])
       if(a)geometry.push(hash(a.array));
   });
+  const grass=maps.find(c=>c.width===1024 && c.height===1024);
+  const data=grass.getContext("2d").getImageData(0,0,1024,1024).data;
+  // Compare neighbouring texels at each wrap with changes inside the tile.
+  function change(col,row) {
+    const a=(col+row*1024)*4;
+    const b=col===0 ? a+1023*4 : a-4;
+    const c=row===0 ? a+1023*4096 : a-4096;
+    return [Math.abs(data[a+1]-data[b+1]),Math.abs(data[a+1]-data[c+1])];
+  }
+  let left=0,top=0,x=0,y=0;
+  for(let i=0;i<1024;i++){
+    left+=change(0,i)[0];
+    top+=change(i,0)[1];
+    for(let j=1;j<1024;j+=16){
+      x+=change(j,i)[0];
+      y+=change(i,j)[1];
+    }
+  }
+  const edges=[left/1024,top/1024],interior=[x/65536,y/65536];
   const pixels=await Promise.all(maps.map(async canvas=>{
     const {width,height}=canvas;
     const image=canvas.getContext('2d').getImageData(0,0,width,height);
     return [width,height,await hash(image.data)];
   }));
-  return {pixels,geometry:await Promise.all(geometry),steps:calls.length,
+  return {pixels,edges,interior,geometry:await Promise.all(geometry),steps:calls.length,
     peak:Math.max(...calls),total:calls.reduce((a,b)=>a+b,0)};
 };
 """
@@ -69,6 +88,7 @@ def sample(browser,root,legacy):
     print("steps",result["steps"],"peak",result["peak"],"calls",result["total"],
           "maps",dims,"buffers",len(result["geometry"]),flush=True)
     assert [8192,512] in dims and [1024,1024] in dims
+    print("Grass edge and interior differences",result["edges"],result["interior"],flush=True)
     return result
 
 
@@ -76,13 +96,27 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--compare",type=Path,help="Prior checkout with installed dependencies")
     cli.add_argument("--baseline",action="store_true")
+    cli.add_argument("--fields",action="store_true",help="Check a revised ground texture against the existing runway and terrain")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),args=["--disable-dev-shm-usage"])
         try:
             old=sample(browser,args.compare.resolve(),True) if args.compare else None
             current=sample(browser,ROOT,args.baseline)
-            if old:
+            if args.fields:
+                mean=current["interior"]
+                assert all(.5<inner and outer<2*inner for outer,inner in zip(current["edges"],mean))
+                if old:
+                    assert old["geometry"]==current["geometry"]
+                    assert len(old["pixels"])==len(current["pixels"])
+                    for a,b in zip(old["pixels"],current["pixels"]):
+                        if a[:2]==[1024,1024]:
+                            assert a[:2]==b[:2]
+                        else:
+                            assert a==b
+                    assert max(current["edges"])<max(old["edges"])*.4
+                    print("Only the ground texture changed",flush=True)
+            elif old:
                 for key in ("pixels","geometry","total"):
                     assert current[key]==old[key],key
                 print("All canvas pixels, geometry buffers and call totals match",flush=True)

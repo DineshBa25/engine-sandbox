@@ -1492,6 +1492,12 @@ Drivers can now start or stop the engine with Y or triangle and select Neutral w
 
 The production build and 645 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep the fields continuous beneath both approaches
+
+Both aircraft now fly over fields with continuous boundaries and crop rows. The straight seam pointing down the runway centerline disappeared from the 738 approach. A small reusable grain tile cut median CPU time for painting grass by 43% in Chromium. The runway, mountains and controls stayed in place.
+
+The production build and 646 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Remove the straight seams in the grass beneath both approaches to runway 36. Compare the ground edges, runway textures, mountains, painting cost and mobile flight views.
+Measure the two unused channels of the Glasshouse lighting map. Compare contact shadows, lit rooms and texture disposal in WebGL.
