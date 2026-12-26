@@ -14,6 +14,10 @@ TRACE="""
 const create=URL.createObjectURL.bind(URL);
 let patch, config, values={}; window.recordMotor=false;
 window.pull=[];
+window.impacts=0;
+window.addEventListener('engine:drive-input',e=>{
+  if(window.recordMotor && e.detail.blockedTravel)window.impacts++;
+});
 URL.createObjectURL=obj=>{
   if(obj.type==='text/javascript')patch=obj;
   return create(obj);
@@ -37,11 +41,12 @@ window.AudioWorkletNode=class extends Worklet {
   }
 };
 window.addEventListener('engine:drivetrain',e=>{
-  const {gear,engineRpm,vehicleSpeed,transmission,brake}=e.detail;
-  if(window.recordMotor)pull.push({gear,engineRpm,vehicleSpeed,transmission,brake,settings:{...values}});
+  const {gear,engineRpm,vehicleSpeed,transmission,brake,reduction,turbineRpm,throttle}=e.detail;
+  if(window.recordMotor)pull.push({gear,engineRpm,vehicleSpeed,transmission,brake,reduction,turbineRpm,throttle,settings:{...values}});
 });
+// The long straight on runway 36 avoids intersections and cross traffic.
 localStorage.setItem("port-alder.v1.truck",JSON.stringify({
-  x:-1317,z:-214.15,heading:Math.PI,height:0,pitch:0,bank:0
+  x:-440,z:6,heading:0,height:0,pitch:0,bank:0
 }));
 window.renderDrive=async(cabin)=>{
   const hz=48000;
@@ -61,8 +66,8 @@ window.renderDrive=async(cabin)=>{
       engine.parameters.get(k).setValueAtTime(v,i/50);
       prev[k]=v;
     }
-    if(!i || !!s.rpm!==!!pull[i-1].settings.rpm)
-      master.gain.setTargetAtTime(s.rpm ? .55*(v8 ? .94:1.12):0,i/50,.024);
+    if(!i || !!(s.rpm || s.stage)!==!!(pull[i-1].settings.rpm || pull[i-1].settings.stage))
+      master.gain.setTargetAtTime(s.rpm || s.stage ? .55*(v8 ? .94:1.12):0,i/50,.024);
   }
   const data=(await ctx.startRendering()).getChannelData(0);
   const pcm=new Int16Array(data.length);
@@ -89,8 +94,10 @@ def check(browser,args,car):
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={car}")
     page.locator(".road-wheel").wait_for()
     page.evaluate("stepFrame()")
-    def advance(n):
-        page.evaluate("n=>advanceGraphics([n,20,false])",n)
+    def advance(n,frame=None):
+        page.evaluate("args=>advanceGraphics(args)",[n,20,bool(frame)])
+        if frame:
+            page.screenshot(path=args.capture/f"{car}-{frame}.png")
     advance(18)
     page.get_by_role("button",name="Start engine",exact=True).tap()
     page.wait_for_function("!!window.engineNode && engineNode.context.state==='running'",polling=70,timeout=20000)
@@ -99,25 +106,35 @@ def check(browser,args,car):
     print(car,"idle",page.evaluate("[pull.length,pull.at(-1)?.settings,engineNode.context.state]"),flush=True)
     assert page.evaluate("pull.length>100")
     page.keyboard.down("w")
-    for _ in range(7):
-        advance(50)
+    for second in range(1,8):
+        advance(50,"load" if second==5 else None)
     page.keyboard.up("w")
-    advance(86)
+    advance(48,"lift")
+    advance(38)
     page.keyboard.down("s")
     advance(176)
-    page.keyboard.up("s")
     advance(7)
     page.get_by_role("button",name="Stop engine",exact=True).tap()
     advance(20)
     page.evaluate("window.recordMotor=false")
+    page.keyboard.up("s")
     trip=page.evaluate("window.pull")
+    impacts=page.evaluate("impacts")
+    print(car,"obstructions",impacts,flush=True)
+    assert impacts==0
     out=args.capture
     (out/(car+".json")).write_text(json.dumps(trip))
     print(car,len(trip),"gears",sorted(set(r["gear"] for r in trip)),
           "max rpm",round(max(r["engineRpm"] for r in trip)),
           "mph",round(max(r["vehicleSpeed"] for r in trip)*2.237),
           "end speed",trip[-1]["vehicleSpeed"],"errors",errors[:2],flush=True)
-    assert len(trip)>700 and max(r["vehicleSpeed"] for r in trip)>10
+    assert len(trip)==763 and trip[474]["vehicleSpeed"]>20
+    high=[r for r in trip if r["throttle"]>98]
+    cuts=sum(not r["settings"]["ignition"] for r in high)
+    print("Cut frames under full pedal",cuts,flush=True)
+    if not args.before:
+        assert cuts==0
+        assert max(r["engineRpm"] for r in trip[29:60])>1050
     assert trip[-1]["vehicleSpeed"]<.1 and not trip[-1]["settings"]["rpm"]
     assert not errors,errors[:3]
     assert any(r["settings"]["load"]>.8 and r["engineRpm"]>2000 for r in trip)
@@ -140,6 +157,7 @@ def check(browser,args,car):
 
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--before",action="store_true")
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--model",choices=("integra","sierra"))
     cli.add_argument("--capture",type=Path,default=Path(".cache/engine-pulls"))

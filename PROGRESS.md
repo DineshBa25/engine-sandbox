@@ -1782,6 +1782,14 @@ In two 15.26-second stepped drives, the Sierra reached fifth gear and 64 mph, an
 
 The production build and 720 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Use Acura Step Shift under load and keep overrun audible
+
+The Integra formerly sat near its limiter on a hard pull. Over seven seconds of full accelerator input on runway 36 the new ratio control produced three RPM drops of roughly 1,000–1,140 rpm. Peak engine speed changed from 6,499 to 5,982 rpm. Neither car touched an obstacle. The Integra reached 65 mph and the Sierra reached 64 mph before braking to a stop.
+
+Across the same 10.55–11.12 second window after lift, exterior RMS increased from 0.021 to 0.038 for the Integra and 0.033 to 0.081 for the V8. The starter now turns the Integra at up to 248 rpm and the Sierra at 192 rpm in these runs. Both engines were still during prime. Both cabin and exterior renders settled to digital silence after shutdown. The measurements describe isolated 48 kHz browser renders at 55% master volume.
+
+The production build and 722 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Tune the Integra through sustained high load and on lift. Check the V8 on the full Harbor drive, including wet braking on the climb.
+Check the return from lane paint and markers in wet and dry conditions. Finish the V8 Harbor drive at night and revisit the cabin sound with the traffic and rain tracks playing.

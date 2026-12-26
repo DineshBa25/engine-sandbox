@@ -21,7 +21,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.
 - [x] Couple the two reference cutaways and default synth to a four-stroke firing sequence. Inspect crank motion, listen to the two engines under equal RPM traces and verify both live engine cameras.
 - [x] Fit the Sierra with the L84 V8 and a ten-speed automatic, preserve the 2.7 L option and compare both reference vehicles under load, on lift and in the cabin.
-- [ ] Refine sustained high revs and overrun on the Integra. Repeat Harbor drive under load with the V8 before expanding to the rest of the fleet.
+- [x] Model the Integra CVT’s full-throttle steps, fix crank speed during priming and keep pumping audible when the injectors cut on lift.
+- [ ] Repeat Harbor drive under load with the V8. Compare both engine tracks in the full road mix on mobile devices.
 
 ## P0 · Reliable entry and input
 

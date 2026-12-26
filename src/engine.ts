@@ -5,6 +5,7 @@ import {createAudioEngine} from "./engineAudio";
 import type { BlockedTravel } from "./components/powertrain/roadContact";
 import { chassisFor } from "./components/powertrain/dynamics";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
+import { integraVariator } from "./components/powertrain/integra/stepShift";
 import { cvt, integraTorque, isTestDrive, pulleyRatio, type VehicleModel } from "./components/powertrain/vehicles";
 import { parkingLimit } from "./components/powertrain/driveReadings";
 import { engineLabel, roadTorque, testDrives } from "./components/powertrain/testDrives";
@@ -50,6 +51,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const preset=isTestDrive(model) ? testDrives[model]:undefined;
   const variable=integra || preset?.gears.length===0;
   let variableRatio = cvt.low;
+  const variator=integra ? integraVariator():undefined;
   const rpmValue = document.getElementById("rpmValue");
   const rpmFill = document.getElementById("rpmFill") as HTMLDivElement | null;
   const throttleValue = document.getElementById("throttleValue");
@@ -242,7 +244,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     if (running && !wasRunning) {
       state.startupStage = "prime";
       state.startupStageTimer = startupPrimeDuration;
-      state.rpm = Math.max(state.rpm, 400);
+      if(!integra && !v8)state.rpm = Math.max(state.rpm,400);
       audio.triggerStartup(startupPrimeDuration, startupCrankDuration, startupFlareDuration);
     }
   }
@@ -431,7 +433,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       : 0;
 
     if (state.startupStage === "prime") {
-      baseTarget = Math.min(baseTarget, 120);
+      baseTarget = integra || v8 ? 0:Math.min(baseTarget,120);
     } else if (state.startupStage === "crank") {
       baseTarget = Math.min(baseTarget, v8 ? 185:integra ? 235:520);
     } else if (state.startupStage === "flare") {
@@ -444,7 +446,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const wobble =
       Math.sin(state.time * 6.2) * 0.6 + Math.sin(state.time * 13.1 + 1.4) * 0.4;
     const jitter = wobble * (idle * 0.03) * roughness;
-    const target = baseTarget + jitter;
+    const target = state.startupStage==="prime" && (integra || v8) ? 0:baseTarget+jitter;
     const throttleFactor = state.brake>1 || state.brakeTarget>1 ? 0:clamp(state.throttle / 100,0,1);
     const spool=state.running && state.induction==="TURBO" ? throttleFactor*clamp((state.rpm-850)/1250,0,1):0;
     state.boost+=(spool-state.boost)*(1-Math.exp(-dt*(spool>state.boost ? 4.5:8)));
@@ -463,6 +465,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const velocity=state.vehicleSpeed*(rollingGear==="R" ? -1:1);
     const openClutch=manual && stick && clutchCapacity(stick.pedal)===0;
     let reduction=0, clutchLocked=false;
+    if(!state.running || manual || state.transmission!=="D" || inStartup)variator?.reset();
     function roll(thrust=0,overrun=0) {
       if (state.openingRoad) return;
       // A stopped or cranking automatic has no drive torque. Selecting a
@@ -499,8 +502,15 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.converterInputTorque=drive.input;
       state.converterOutputTorque=drive.output;
     } else if (!state.inGear || inStartup) {
-      rpm += (target - rpm) * accel * dt * coastSlow;
-      rpm -= rpm * brake * dt * (1 - throttleFactor) * 0.06;
+      if(inStartup && (integra || v8)){
+        // Starter and combustion torque must not use the slow neutral-coast
+        // rate. The starter turns the crank only after priming is complete.
+        const response=state.startupStage==="crank" ? 23:target>rpm ? 14:8;
+        rpm+=(target-rpm)*(1-Math.exp(-dt*response));
+      }else{
+        rpm += (target - rpm) * accel * dt * coastSlow;
+        rpm -= rpm * brake * dt * (1 - throttleFactor) * 0.06;
+      }
       roll();
       state.turbineRpm += (0 - state.turbineRpm) * Math.min(dt * 5, 1);
       state.converterLockup += (0 - state.converterLockup) * Math.min(dt * 7, 1);
@@ -513,9 +523,13 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const wheelRpm=alongGear*30/(Math.PI*car.radius);
       if (variable) {
         const cruise = driveModes[state.driveMode].desiredRpm - 700;
-        const desired = pulleyRatio(wheelRpm, cruise + (redline-500-cruise) * throttleFactor, reverse, finalDrive);
-        variableRatio += (desired - variableRatio) * (1 - Math.exp(-6 * dt));
-        if (reverse) variableRatio = clamp(variableRatio, 1.265, 1.859);
+        if(variator && !reverse){
+          variableRatio=variator.advance(wheelRpm,variableRatio,throttleFactor,state.brake/100,cruise,dt);
+        }else{
+          const desired = pulleyRatio(wheelRpm, cruise + (redline-500-cruise) * throttleFactor, reverse, finalDrive);
+          variableRatio += (desired - variableRatio) * (1 - Math.exp(-6 * dt));
+          if (reverse) variableRatio = clamp(variableRatio, 1.265, 1.859);
+        }
       }
       const ratio = reverse && !variable ? preset?.reverse ?? (v8 ? l84.reverse:3.06) :
         variable ? variableRatio : gearRatios[state.gear-1];
@@ -527,7 +541,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const lockupTarget =
         !reverse && turbineRpm>idle+260 && (variable ? state.vehicleSpeed > 6 : state.gear > 1) &&
         speedRatio > 0.88 &&
-        throttleFactor < 0.76 &&
+        (throttleFactor < 0.76 || (integra && turbineRpm>3800)) &&
         state.shiftBlend === 0
           ? 1
           : 0;
@@ -540,7 +554,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const torqueRatio = fluidTorqueRatio * (1 - state.converterLockup) + state.converterLockup;
       // Launch multiplication decays toward direct coupling. Cut engine
       // torque briefly while the clutches exchange load on a ratio change.
-      const intervention=state.shiftBlend>0 ? 1-.65*Math.sin(Math.PI*state.shiftBlend/state.shiftBlendTotal):1;
+      const intervention=state.shiftBlend>0 ? 1-.65*Math.sin(Math.PI*state.shiftBlend/state.shiftBlendTotal):variator?.torque??1;
       const fuel=state.limiter ? clamp((redline-turbineRpm)/240,0,1):1;
       const engineTorque=torqueCurve(Math.max(rpm,idleTarget),throttleFactor)*intervention*fuel;
       const creep=state.driveTuning.creep;
@@ -719,7 +733,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       stage:state.startupStage,
       perspective,
       boost: state.induction==="TURBO" ? state.boost:0,
-      load: throttleFactor*(state.shiftBlend>0 ? .4:1),
+      load: throttleFactor*(state.shiftBlend>0 ? .4:variator?.torque??1),
       firing: state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&
         !(coasting && state.vehicleSpeed>2 && state.rpm>1550) && !state.limiterBounce,
       throttle: state.throttle,

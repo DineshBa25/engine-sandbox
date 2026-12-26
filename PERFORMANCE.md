@@ -2078,3 +2078,7 @@ Production JS grew 2,866 bytes to 3,010,870. Combined JS and CSS gzip grew 1,283
 ## Fit the Sierra with a 5.3 L V8 and rebuild the Integra engine sound · 2026-12-26
 
 Production JS increased by 10,693 bytes to 3,021,563. Combined JS and CSS gzip increased by 5,563 bytes to 1,173,368. At 844 × 390 the Sierra inspection recorded 858 draws and 228,854 triangles across all passes with the V8. A previous four-cylinder capture recorded 732 and 184,510 at a different camera angle. The V8 batches rigid pieces by material and pivot. The engine renderer allocates delay lines once and runs on the browser audio clock. Automated 44.1 and 48 kHz renders test level, fuel cut, cabin filtering and shutdown. Device audio latency and the cost of the ScriptProcessor fallback remain unmeasured.
+
+## Use Acura Step Shift under load and keep overrun audible · 2026-12-26
+
+The controller and acoustic changes added 1,409 bytes of production JS, for 3,022,972 in total. Gzip across JS and CSS rose by 654 bytes to 1,174,022. The new audio filters keep their state across render blocks. The drive bench repeated the pulley changes with 20, 50 and 120 Hz input. On a 50 Hz stepped Chromium drive, the Integra cut ignition on 12 full-pedal samples before the change and zero afterward. In the same test the Sierra stayed at zero. These are simulation rates. Device frame time and audio latency remain unmeasured.
