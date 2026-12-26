@@ -1534,6 +1534,12 @@ Under Driving controls, enable One-thumb driving and Hide separate pedals to ste
 
 The production build and 654 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Recenter tilt without covering the runway
+
+After enabling tilt, pilots can choose Compact tilt controls in Flight control settings. In both aircraft Center recalibrates without opening a panel and Yoke restores touch control. The browser tests verified a held rudder through both actions and fresh movement after centering.
+
+The production build and 655 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Let pilots recenter tilt or switch back to touch with a single tap in Flight view. Check both aircraft and keep the rudder available while changing input.
+Filter offscreen shop displays, fire escapes and rooftop equipment using the final walking camera. Compare the rendered street views and keep the mirror fallback.

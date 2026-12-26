@@ -1245,3 +1245,9 @@ The walk benchmark compares every selected tile with the corresponding box under
 Driving controls stores the optional `stickOnly` preference alongside `joystick` and the existing hand preference. The driver can choose Hide separate pedals after enabling One-thumb driving. The joystick keeps its full analog range, shows the active percentage and springs back on release. Shorter indicator travel leaves room for the labels. Removing the pedal buttons frees their area for camera gestures.
 
 The wheel, tilt steering and gamepad keep their existing layouts. The first pedal contact records the current input generation. This keeps both pedals mounted through a handoff until the next input reset, so changing the steering source cannot drop a held brake.
+
+## Recenter tilt without covering the runway
+
+Flight control settings saves `compactTilt` separately from the motion session. The option appears once tilt is enabled. In manual Flight view, two buttons take the yoke’s place while leaving the tilt subscription, pedals and throttle in place. The indicator uses the same roll and pitch values and pitch inversion as the standard yoke. Center calibrates the current angle and Yoke ends the motion session. Signal loss restores the touch yoke through the same active status. The full panel keeps its original control surface.
+
+The sensor test drives the existing synthetic orientation stream. The Skyhawk instruments follow simulated surfaces, so the test allows 12 steps of 70 ms and checks a tolerance of 0.1 SVG units around neutral. It then requires movement in the opposite direction after calibration.

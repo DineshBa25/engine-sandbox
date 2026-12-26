@@ -121,7 +121,15 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
           onChange={e=>change({...options,keepDeck:e.target.checked})}/>
       </TouchCheckboxLabel>
       {manual && controls.editing && <>
-        <TiltPanel tilt={tilt} onStart={controller.stop}/>
+        <TiltPanel tilt={tilt} onStart={controller.stop}>
+          <TouchCheckboxLabel className="touch-center">
+            <span>Compact tilt controls
+              <small>In Flight view, tap Center to set the current angle as neutral or Yoke to return to touch.</small>
+            </span>
+            <input type="checkbox" aria-label="Compact tilt controls" checked={options.compactTilt}
+              onChange={e=>change({...options,compactTilt:e.target.checked})}/>
+          </TouchCheckboxLabel>
+        </TiltPanel>
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
           zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
           setCompact={compactGamepad=>change({...options,compactGamepad})}/>
@@ -164,7 +172,14 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
   </>;
 }
 
-export function FlightStick({roll,pitch,options,change,tilt,controller}:{
+function YokeIcon() {
+  return <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+    <path d="M5 9v8q0 3 4 3l7-2 7 2q4 0 4-3V9M16 19v4"/>
+  </svg>;
+}
+
+export function FlightStick({roll,pitch,options,change,tilt,controller,hud=false}:{
+  hud?:boolean;
   controller:PilotController;
   tilt?:Tilt; roll:number; pitch:number; options:FlightOptions; change:(roll:number,pitch:number)=>void;
 }) {
@@ -181,14 +196,26 @@ export function FlightStick({roll,pitch,options,change,tilt,controller}:{
     change(target.roll, target.pitch);
     feedback?.(target.roll, target.pitch);
   },()=>change(0,0),options.centerOnTouch,options.vibrate);
+  // Keep the same motion subscription while replacing only the touch surface.
+  if(hud && options.compactTilt && active && tilt) {
+    return <div className="tilt-tools" role="group" aria-label="Tilt flight controls">
+      <TouchButton aria-label="Recenter tilt" onClick={()=>tilt.recenter()}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 0v5m0 14v5M0 12h5m14 0h5"/>
+          <circle cx={12+roll*6} cy={12+pitch*(options.inverted ? -6:6)} r="2.5" fill="currentColor" stroke="none"/>
+        </svg>
+        Center
+      </TouchButton>
+      <TouchButton aria-label="Use touch yoke" onClick={tilt.stop}><YokeIcon/>Yoke</TouchButton>
+    </div>;
+  }
   const up = options.inverted ? "Climb" : "Dive";
   const down = options.inverted ? "Dive" : "Climb";
   return <div className="flight-stick" data-tilt={active} data-controller={status} role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>
     <span>↑ {up}</span><span>↓ {down}</span>
     <i style={{left:50 + roll*38+"%", top:50 + pitch*(options.inverted ? -38:38)+"%"}}>
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-        <path d="M5 9v8q0 3 4 3l7-2 7 2q4 0 4-3V9M16 19v4"/>
-      </svg>
+      <YokeIcon/>
     </i>
     <ControllerNotice status={status}/>
   </div>;

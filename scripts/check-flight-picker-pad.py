@@ -9,6 +9,90 @@ from playwright.sync_api import sync_playwright
 flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
 
 
+def check_compact_tilt(page,args,mode,tap):
+    cdp=page.context.new_cdp_session(page)
+    tools=page.locator(".tilt-tools")
+    center=page.get_by_role("button",name="Recenter tilt",exact=True)
+    yoke=page.get_by_role("button",name="Use touch yoke",exact=True)
+    rudder=page.locator(".rudder-pedal")
+
+    def sample(draw=False):
+        page.evaluate("v=>advanceGraphics([12,70,v])",draw)
+        return tools.locator("circle").last.evaluate("e=>[+e.getAttribute('cx'),+e.getAttribute('cy')]")
+
+    def neutral():
+        # The Skyhawk yoke displays simulated surface motion. Its response
+        # approaches the new command smoothly, even after a sensor reset.
+        dot=sample()
+        assert max(abs(v-12) for v in dot)<.1,dot
+
+    def measure():
+        sight=page.evaluate(flight["SIGHT"],[0]*4)
+        assert not sight["errors"] and not sight["horizon"],sight
+        return sight["open"]
+
+    page.evaluate("permission='granted'")
+    tap("Enable tilt")
+    page.get_by_role("slider",name="Tilt smoothing").press("Home")
+    page.evaluate("pose(0,0)")
+    tap("Recenter")
+    if mode=="jet":
+        for name in ["Swap yoke side","Larger flight controls"]:
+            page.get_by_role("checkbox",name=name,exact=True).check()
+    tap("Done")
+    page.evaluate("advanceGraphics([4,70,false])")
+    assert page.locator(".flight-stick").get_attribute("data-tilt")=="true"
+    sizes=flight["SIZES"] if args.capture else [(400,320)]
+    open_area={}
+    for w,h in sizes:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        open_area[w,h]=measure()
+    tap("Flight menu")
+    tap("Flight control settings")
+    page.get_by_role("checkbox",name="Compact tilt controls",exact=True).check()
+    tap("Done")
+    assert page.evaluate("JSON.parse(localStorage.getItem('sim.flight-controls.v1')).compactTilt")
+    for w,h in sizes:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        page.evaluate("pose(0,0)")
+        tap("Recenter tilt")
+        neutral()
+        page.evaluate("pose(15,17)")
+        moved=sample(bool(args.capture))
+        assert min(moved)>13,moved
+        for button in [center,yoke]:
+            box=button.bounding_box()
+            assert min(box["width"],box["height"])>=44,box
+        assert (tools.bounding_box()["x"]>rudder.bounding_box()["x"])==(mode=="jet")
+        assert not page.locator(".flight-stick").count()
+        current=measure()
+        assert current>open_area[w,h],(w,h,current,open_area[w,h])
+        print(mode,w,h,open_area[w,h],current,flush=True)
+        if args.capture:
+            page.screenshot(path=args.capture/f"{mode}-tilt-{w}x{h}.png")
+    r=rudder.bounding_box()
+    contact={"id":1,"x":r["x"]+r["width"]*.91,"y":r["y"]+r["height"]*.5}
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[contact]})
+    sample()
+    pressure=int(rudder.get_attribute("aria-valuenow"))
+    assert pressure>60
+    flight["tap_while_holding"](page,cdp,[contact],center)
+    neutral()
+    assert int(rudder.get_attribute("aria-valuenow"))==pressure
+    page.evaluate("pose(0,0)")
+    assert max(sample())<11
+    flight["tap_while_holding"](page,cdp,[contact],yoke)
+    page.evaluate("advanceGraphics([8,60,false])")
+    assert not tools.count() and page.locator(".flight-stick").get_attribute("data-tilt")=="false"
+    assert int(rudder.get_attribute("aria-valuenow"))==pressure
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+    page.evaluate("advanceGraphics([5,60,false])")
+    assert int(rudder.get_attribute("aria-valuenow"))==0
+    print(mode,"recenter and touch handoff preserved",pressure,"% rudder",flush=True)
+
+
 def check_tilt(page, args, mode, tap):
     def yoke(draw=False):
         page.evaluate("v=>advanceGraphics([12,70,v])", draw)
@@ -153,7 +237,7 @@ def check(browser, args, jet):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
-    if args.tilt:
+    if args.tilt or args.compact_tilt:
         motion = runpy.run_path(str(Path(__file__).with_name("check-motion.py")))
         page.add_init_script(motion["SENSORS"])
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
@@ -180,8 +264,11 @@ def check(browser, args, jet):
     page.evaluate("stepFrame()")
     tap("Flight menu")
     tap("Flight control settings")
-    if args.tilt:
-        check_tilt(page, args, mode, tap)
+    if args.tilt or args.compact_tilt:
+        if args.compact_tilt:
+            check_compact_tilt(page,args,mode,tap)
+        else:
+            check_tilt(page,args,mode,tap)
         page.close()
         assert not errors, errors[:5]
         return
@@ -272,6 +359,7 @@ if __name__ == "__main__":
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--trim", action="store_true", help="Check D-pad trim and the bindings list")
+    cli.add_argument("--compact-tilt", action="store_true", help="Recenter with the rudder held")
     cli.add_argument("--tilt", action="store_true", help="Use simulated motion sensors")
     args = cli.parse_args()
     if args.capture:

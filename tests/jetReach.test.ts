@@ -5,6 +5,22 @@ import {loadFlightControls,defaultFlightControls,flightKey} from "../src/control
 import {roadSettings,roadKey} from "../src/controls/road";
 import {savePreferences} from "../src/controls/analog";
 
+test("compact tilt buttons are optional and independent of controller and road preferences",t=>{
+  const previous=globalThis.localStorage;
+  t.after(()=>Object.assign(globalThis,{localStorage:previous}));
+  const values=new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{
+    getItem:(k:string)=>values.get(k), setItem:(k:string,v:string)=>values.set(k,v),
+  }});
+  assert.equal(defaultFlightControls.compactTilt,false);
+  savePreferences(roadKey,{stickOnly:true});
+  for(const value of [1,"true",true,false,undefined,null]){
+    savePreferences(flightKey,{compactTilt:value,compactGamepad:true,swap:true});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,compactTilt:value===true,compactGamepad:true,swap:true});
+    assert.ok(roadSettings().stickOnly);
+  }
+});
+
 test("jet distance persists separately from the driver's preference and defaults safely", t=>{
   const previous=globalThis.localStorage;
   const values=new Map<string,string>();

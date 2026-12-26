@@ -16,7 +16,7 @@ export const defaultFlightControls = {
   rudderSensitivity:1, rudderDeadZone:6, brakeMidpoint:50,
   deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false, jetInset:0, skyhawkInset:0,
   jetLift:0, skyhawkLift:0,
-  gamepadZone:defaultGamepadZone,compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, translucent:false, keepDeck:false,
+  gamepadZone:defaultGamepadZone,compactGamepad:false, compactTilt:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, translucent:false, keepDeck:false,
 };
 export type FlightOptions = typeof defaultFlightControls;
 
@@ -36,6 +36,7 @@ export function loadFlightControls() {
     inverted:raw.inverted === true, swap:raw.swap === true, large:raw.large === true,
     gamepadZone:gamepadZone(raw.gamepadZone),
     compactGamepad:raw.compactGamepad === true,
+    compactTilt:raw.compactTilt === true,
     centerOnTouch:raw.centerOnTouch === true,
     centerRudder:raw.centerRudder === true,
     fineLevers:raw.fineLevers === true,

@@ -46,7 +46,7 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
     const dismiss = (e:PointerEvent) => {
       // Regripping the flight controls should keep open views and adjustments in reach.
       if (open==="mixture" && e.target instanceof Element && e.target.closest(".hud-inputs")) return;
-      if ((open==="adjust" || open==="views") && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals,.hud-power .sim-slider")) return;
+      if ((open==="adjust" || open==="views") && e.target instanceof Element && e.target.closest(".flight-stick,.tilt-tools,.flight-pedals,.hud-power .sim-slider")) return;
       if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
           !e.target.closest(".hud-button,.hud-sheet,button.hud-tape")) setOpen(null);
     };
@@ -152,7 +152,7 @@ export function HudInputs({controls, roll,pitch,pedals,yoke,rudder,stop,inset,li
     data-compact={compact} data-translucent={options.translucent}
     style={{"--inset":inset+"px","--lift":lift+"px"} as CSSProperties}>
     {compact ? <TouchTakeover controller={controller}/> :
-      <FlightStick controller={controller} tilt={tilt} options={options} roll={roll} pitch={pitch} change={yoke}/>}
+      <FlightStick hud controller={controller} tilt={tilt} options={options} roll={roll} pitch={pitch} change={yoke}/>}
     <div className="hud-power">{children}</div>
     {!compact && <FlightPedals options={options} takeover={controller.stop} pedals={pedals}
       setYaw={rudder} setBrake={stop}/>}

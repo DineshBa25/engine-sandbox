@@ -1914,3 +1914,7 @@ The eight Chromium captures at the Roastery matched the earlier build pixel for 
 ## Drive with a single joystick and hide both pedals · 2026-12-26
 
 In Chromium touch emulation, the share of the screen clear of controls at 400 × 320 rose from 62.3% to 68.9% with the stick on the left and 70.2% on the right. At 320 × 480 it rose from 66.9% to 73.4% and 74.2%. All 16 combinations of screen size and hand kept the center clear and left at least 2 CSS px between the thumb marker and its labels at full input. The tilt handoff retained 84% brake pressure until release. The screen checks use `scripts/check-stick-only.py --capture` with a directory for the captures. Production JS measured 2,963,913 B (+772), CSS 201,538 B (+219) and the per-file gzip level 6 sum was 1,147,716 B (+240).
+
+## Recenter tilt without covering the runway · 2026-12-26
+
+Using `scripts/check-flight-picker-pad.py --compact-tilt --capture` with a capture directory, all 16 Chromium views had a clear horizon and two buttons at least 44 × 44 CSS px. At 400 × 320 the clear area rose from 72.5% to 75.5% in the Skyhawk and from 67.8% to 72.2% in the 738 with larger controls on the opposite side. At 320 × 480 it rose from 78.9% to 81.4% and from 75.6% to 79.3%. The sensor and rudder inputs were simulated. Production JS measured 2,965,023 B (+1,110), CSS 202,080 B (+542) and the per-file gzip level 6 sum was 1,148,109 B (+393).

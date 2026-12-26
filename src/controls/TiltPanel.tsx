@@ -1,5 +1,5 @@
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { tiltDefaults, type Tilt } from "./tilt";
 import "./tilt.css";
 
@@ -38,7 +38,7 @@ export function useTiltActive(tilt?:Tilt) {
   return useSyncExternalStore(tilt?.subscribe ?? empty,()=>tilt?.read().status==="active");
 }
 
-export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
+export function TiltPanel({tilt,onStart,children}:{tilt:Tilt; onStart:()=>void; children?:ReactNode}) {
   const {status,x,y,tuning} = useSyncExternalStore(tilt.subscribe,tilt.read);
   const active = status==="active";
   const pending = status==="requesting" || status==="waiting";
@@ -69,6 +69,7 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
           </>}
         </div>
       </div>
+      {children}
       <label>{flight ? "Full roll at" : "Full input at"} <output>{tuning.range}°</output>
         <input type="range" min="15" max="60" step="1" aria-label={flight ? "Full roll angle" : "Full input angle"}
           value={tuning.range} onChange={e=>tilt.tune({...tuning,range:+e.target.value,pitchRange:flight ? pitchRange : undefined})}/>

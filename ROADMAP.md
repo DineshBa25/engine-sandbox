@@ -156,6 +156,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Restore tools and pause either aircraft while holding the yoke and rudder. Keep flight inputs when tools return and clear them on pause.
 - [x] Let pilots hide menus and camera tools while retaining the flight controls and instruments. Verify saved settings, live yoke gestures, both hangars and simulated safe areas.
 - [x] Recenter both active tilt axes at the current phone angle on return from Choose aircraft. Check a fresh tilt movement and touch takeover on both aircraft.
+- [x] Give pilots a compact option for tilt flight with a live indicator, one-tap recentering and a return to the touch yoke. Check both aircraft with rudder pressure held.
 - [x] Set roll and pitch travel separately for motion flight. Center either axis independently and keep the other input live. Migrate saved tilt preferences.
 - [x] Save the height of the primary flight controls separately for the Skyhawk and the jet. Verify simultaneous control of the yoke, rudder, cameras, flaps and trim. Protect the horizon and landing warnings.
 - [x] Let Skyhawk pilots move controls in from the screen edge. Keep the chosen hand on the yoke in both flight layouts and test the throttle with the yoke and rudder held.
