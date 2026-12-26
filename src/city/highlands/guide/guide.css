@@ -59,7 +59,8 @@
   border:1px solid #91b9b335;border-radius:8px;
   display:flex;flex-direction:column;justify-content:center;min-width:0;
 }
-.powertrain-viewport svg.estate-plan {width:100%;height:auto;stroke:none;margin:auto}
+.powertrain-viewport svg.estate-plan {width:100%;height:auto;max-height:325px;stroke:none;margin:auto}
+.estate-plan text { font:700 13px var(--mono); }
 .estate-plan .ink-water {fill:#31747b;stroke:#7fc0c1}
 .estate-guide footer {padding:10px 14px;border-top:1px solid #91b9b335;font-size:10px;color:#b2d3c7}
 .estate-guide footer i {margin-right:7px}
@@ -81,15 +82,28 @@
   .estate-guide nav {grid-template-columns:repeat(3,1fr);margin:10px 0;padding-block:4px}
   .estate-guide nav button {height:38px;flex-direction:row;padding:0 2px;font-size:12px;gap:5px}
   .estate-atlas {grid-template-columns:1fr;gap:9px}
-  .powertrain-viewport svg.estate-plan {max-height:25dvh}
   .estate-guide footer {font-size:9px;padding:6px 10px}
-  .estate-index {display:grid;grid-template-columns:1fr 1fr;column-gap:4px}
-  .estate-index button {height:36px;gap:5px;font-size:12px;padding:0 4px}
-  .estate-index span {font-size:10px}
+  .estate-index {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px}
+  .estate-index button {height:auto;min-height:40px;gap:5px;font-size:12px;padding:0 4px;white-space:normal;text-align:left;line-height:1.15}
+  .estate-index b {flex:none;text-align:center}
+  .estate-index span {font-size:10px;white-space:nowrap}
   .estate-caption {margin-top:9px;padding-top:9px;font-size:12px;gap:7px}
   .estate-caption button {font-size:12px;padding:0 8px}
   .estate-caption strong {font-size:18px}
 }
 @media(max-width:375px) {
   .estate-index span {display:none}
+}
+@media (max-height:460px) {
+  .estate-paper { padding:8px 10px; }
+  .estate-guide header p { display:none; }
+  .estate-guide h2 { font-size:22px; }
+  .estate-guide nav { margin:5px 0; padding-block:3px; }
+  .estate-guide nav button { height:40px; }
+  .estate-guide footer { padding:4px 7px; }
+  .powertrain-viewport svg.estate-plan { max-height:clamp(154px,100dvh - 155px,284px); }
+}
+@media (max-height:460px) and (min-width:390px) and (max-width:650px) {
+  .estate-guide nav { grid-template-columns:1fr 1fr 1.32fr 1fr 1fr .8fr; gap:2px; }
+  .estate-guide nav button { flex-direction:column; font-size:clamp(10px,2.55vw,12px); gap:2px; padding:0; }
 }

@@ -1780,3 +1780,11 @@ At the Orchard House entrance the original speed display covered the upper part 
 The original ticket button produced zero clicks when touched with the brake held. An initial fix registered the taps but exposed a floor plan rendered at the 18 × 18 px icon size. The revised diagram occupied a 180 × 108 px box at 320 × 480 and 128 × 92 px at 400 × 320. In Chromium touch emulation one tap issued ticket 001 and 16 more taps opened and closed the plan once per viewport with a held brake. The car stayed stopped. All eight views kept the plan clear of the gauges and tested controls. Single taps and P opened and closed the map. The 400 × 320 run recorded one request to open the floor list with a second contact, then selected B2 and returned to B1 through the DOM. The native picker itself still needs device testing.
 
 Production JS measured 2,950,614 B (+72), CSS 196,787 B (+3,149) and individually compressed JS and CSS at gzip level 6 totaled 1,141,666 B (+469).
+
+## Readable Glasshouse floor plans and stable walking controls · 2026-12-26
+
+In the earlier build a second contact on Estate guide with Forward held did nothing. The guide opened with one finger but its floor plan measured 18 × 18 px. With the fix, the position marker remained unchanged through 15 frames with the guide open and another 10 after closing it with Forward still held.
+
+Across eight Chromium viewports the six plans showed all 39 destinations with a matching list entry per marker. The 400 × 320 plan measured 346 × 165 px. At 320 × 480 the gardens measured 262 × 199 px and the house 262 × 148 px. On a 400 × 320 screen, a finger swipe on the drawing moved the list up by 182 px in the first run. No marker pair was closer than 1.1 diameters. The checks selected three destinations from the drawing and three from the list, ended all six routes, used I and Escape, and returned to the car.
+
+Production JS measured 2,950,706 B (+92), CSS 197,531 B (+744) and individually compressed JS and CSS at gzip level 6 totaled 1,141,886 B (+220).

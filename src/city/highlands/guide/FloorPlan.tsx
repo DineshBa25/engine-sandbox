@@ -7,6 +7,14 @@ const frames=[
   [-44,-55,96,63],[-11,-23.5,43,28],
 ];
 const pinX=(x:number,floor:number)=>floor===1 && x>39 ? 39+(x-39)*.319:x;
+// These stops are less than one marker diameter apart. Shift their
+// numbers in SVG units, keeping the true route endpoint inside each pin.
+const houseOffsets:Record<string,string>={
+  "Master suite":"translate(-6 0)",
+  "Watch collection":"translate(6 0)",
+  "Whirlpool":"translate(0 -6)",
+  "Supper terrace":"translate(5 3)",
+};
 function Steps({x,z,length}:{x:number;z:number;length:number}){
   return <g transform={`translate(${x} ${z})`}>
     <rect width={length} height={2.2} y={-1.1}/>
@@ -75,7 +83,7 @@ export function FloorPlan({floor,pose,preview,choose,focus}:Props){
     </g>
     <polyline points={pts(route)} fill="none" stroke="#ffcf81" strokeWidth={2.3*unit}/>
     {byFloor[floor].map((p,i)=><g key={p.name} onClick={()=>choose(p)} onPointerEnter={()=>focus(p)}
-      transform={`translate(${pinX(p.x,floor)} ${p.z}) scale(${unit})`} style={{cursor:"pointer"}}>
+      transform={`translate(${pinX(p.x,floor)} ${p.z}) scale(${unit}) ${floor===0 && p.name ? houseOffsets[p.name]??"":""}`} style={{cursor:"pointer"}}>
       <title>{p.name}</title>
       <circle r="11" stroke="#162f32" strokeWidth="2" fill={preview===p ? "#ffc174":"#f5edda"}/>
       <text textAnchor="middle" y="3.8" stroke="none" fill="#132f31" fontSize="11" fontWeight="700">{i+1}</text>

@@ -1414,6 +1414,12 @@ On short landscape screens the driving gauges covered the name and vacancy count
 
 The production build and 625 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Readable Glasshouse floor plans and stable walking controls
+
+The Glasshouse guide now shows all six floor plans at a readable size. Two pairs of crowded room numbers have separate markers. Opening the guide with a second finger cancels walking and looking, so the player can read and close it without drifting.
+
+The production build and 626 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the Glasshouse estate guide at every level. Verify the signposted destinations and cancel any held walking or camera input while reading the map.
+Check the residential garage door and Sound Pier radio in both driving layouts while holding the brake. Confirm that moving a finger away cancels the tap.

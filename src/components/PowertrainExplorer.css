@@ -36,7 +36,7 @@
   white-space: nowrap;
 }
 :where(.powertrain-viewport) button:hover { background: #333a45; color: white; }
-.powertrain-viewport svg:not(.sim-icon,.sim-dial svg,.city-chart,.deck-plan svg) {
+.powertrain-viewport svg:not(.sim-icon,.sim-dial svg,.city-chart,.deck-plan svg,.estate-plan) {
   width: 18px;
   height: 18px;
   fill: none;

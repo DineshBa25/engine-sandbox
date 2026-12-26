@@ -98,7 +98,8 @@ type State={
 };
 export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
-  const holds=new Set<"map"|"picker">();
+  type WalkHold="map"|"picker"|"estate";
+  const holds=new Set<WalkHold>();
   // Parking-brake resets must not release a held walking key or walk pad.
   return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
     taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false,
@@ -107,7 +108,7 @@ export function streetSession() {
       this.keys.clear();
       this.lookDrag=undefined;
     },
-    holdWalking(reason:"map"|"picker") {
+    holdWalking(reason:WalkHold) {
       holds.add(reason);
       this.resetWalkInput();
       return ()=>{

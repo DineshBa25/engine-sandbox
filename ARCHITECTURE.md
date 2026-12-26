@@ -1141,3 +1141,9 @@ Underground entrances join the existing queue for hidden parking signs. After gi
 In Road view up to 420 px tall with at least 380 px of available width, the speed display uses the same grid as the gear and RPM readings. Grid backgrounds cover only the two groups. An empty track in the middle leaves the street visible. The parking brake stays beside speed. Warning text can widen the reading. The controls, camera and event handling stay in place. The visibility probe measures each cell of the split display so that the transparent gap does not count as an obstruction.
 
 Garage ticket, wash and map actions share TouchButton with the driving controls. The ticket action label prevents a held tap from activating a different command. TouchSelect preserves a native select for single taps and asks the browser to open the floor chooser for a second touch when supported. The parking diagram is excluded from the viewport’s 18 px toolbar icon rule. In a short Road view the parking ticket and Walk occupy one column beside the floor plan. At heights up to 460 px, the level and ticket details sit to the right of the diagram.
+
+## Readable Glasshouse floor plans and stable walking controls
+
+The estate guide shares the walking input lock with the city map and aircraft chooser. Its own lock applies while a destination is being previewed. Opening the dialog cancels held directions and camera drags. Dismissing one of two overlays leaves the other lock in effect. A new press is required to move afterwards. The guide and its buttons use TouchButton so a tap can work while another finger is still on the walking pad.
+
+The estate plan opts out of the 18 px toolbar icon rule. At short heights the drawing scales to leave room for navigation and a caption. Four ground floor labels use small offsets in drawing coordinates. Their markers still include the real destinations, so the waypoints and walking distances stay unchanged.

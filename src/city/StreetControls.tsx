@@ -264,7 +264,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         {street.garageDoor.title}<kbd>G</kbd>
       </button>}
       {pose && exploring && !street.chat && !busy && !street.seat?.pool && !street.seat?.race && !watch && !street.swimming && !street.launch && !street.gondola && !street.balloon && estateFloor(pose)!==undefined &&
-        <EstateGuide pose={pose} keys={street.keys}/>}
+        <EstateGuide pose={pose} street={street}/>}
       {street.parking && !street.seat && !encounter?.throughScope && (!pose || street.parking.plan) && <ParkingPass key={street.parking.name} pass={street.parking} model={model}/>}
       {pose && street.valet.slip && !parking && exploring && !busy &&
         <ValetPass valet={street.valet} model={model}/>}
