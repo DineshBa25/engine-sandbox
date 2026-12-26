@@ -2086,3 +2086,7 @@ The controller and acoustic changes added 1,409 bytes of production JS, for 3,02
 ## Return headlight beams from lane paint and road markers · 2026-12-26
 
 The production build adds 2,418 bytes of JS for 3,025,390 in total. Combined JS and CSS gzip rose by 1,029 bytes to 1,175,051. The markings reuse the road UVs, the existing light maps and the existing traffic depth test. The six matching 844 × 390 reference views kept identical draw and triangle counts, including 216 calls and 1,152,500 triangles in the rainy Integra low-beam view and 922 calls and 1,360,265 in the dry Sierra low-beam view. The additional fragment arithmetic still needs measurement on mobile GPUs.
+
+## Give the player audible tire contact on pavement and gravel · 2026-12-26
+
+Production JS increased by 3,704 bytes to 3,029,094. Combined JS and CSS gzip rose by 1,586 bytes to 1,176,637. A 24 kHz texture allocates 707,520 bytes of sample data once the player rolls with sound enabled. The first drive on gravel adds 1,408,000 bytes for stone impacts. Control changes run at most once every 16 ms. Actual audio thread cost on phones remains unmeasured.

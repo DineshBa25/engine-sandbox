@@ -169,6 +169,8 @@ export function usePowertrainScene({
     const sampleTerrain=terrainRide(layout,chassis,driveEnvironment.paving);
     let grade=0;
     let travel:WheelLifts;
+    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false};
+    const previousTravel={fl:0,fr:0,rl:0,rr:0};
     function settle(dt=0,reset=true) {
       const scale=unitsPerMetre,yaw=vehicleRig.rotation.y;
       const x=vehicleRig.position.x/scale,z=vehicleRig.position.z/scale;
@@ -181,6 +183,10 @@ export function usePowertrainScene({
       vehicleRig.userData.pitch=-pitch;
       vehicleRig.userData.bank=-bank;
       travel=applyRide(dynamics.ride,road.lifts);
+      const compression=Math.max(travel.fl-previousTravel.fl,travel.fr-previousTravel.fr,
+        travel.rl-previousTravel.rl,travel.rr-previousTravel.rr,0);
+      tires.bump=!reset && dt>0 ? compression/dt:0;
+      Object.assign(previousTravel,travel);
     }
 
     const car = test ? test.install(assembly, motion, camera, renderer.domElement,addAnnotation)
@@ -566,7 +572,13 @@ export function usePowertrainScene({
       if (sceneModeRef.current === "drive") {
         if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig),driveEnvironment.cameraReach);
         const mirror=cockpit?.pose(vehicleRig,state.transmission==="R",rearCamera);
-        driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat);
+        tires.speed=state.vehicleSpeed;
+        tires.lateral=dynamics.lateral;
+        tires.slip=dynamics.slip;
+        tires.brake=state.brake/100;
+        tires.gravel=vehicleRig.position.z>=trailStart*unitsPerMetre;
+        tires.cabin=inSeat && !street.roofOpen;
+        driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat,tires);
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
         start = positions.truck;

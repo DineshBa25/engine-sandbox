@@ -41,11 +41,11 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
   const pitch=spring(),roll=spring(),heave=spring();
   const ride={pitch:0,roll:0,heave:0};
   let rack=0,side=0,yaw=0,ax=0,prevSpeed=0;
-  const state={ride,lateral:0,distance:0,drift:0,rotation:0,step,reset};
+  const state={ride,lateral:0,slip:0,distance:0,drift:0,rotation:0,step,reset};
   function reset() {
     pitch.reset();roll.reset();heave.reset();
     ride.pitch=ride.roll=ride.heave=0;
-    state.lateral=state.distance=state.drift=state.rotation=0;
+    state.slip=state.lateral=state.distance=state.drift=state.rotation=0;
     rack=side=yaw=ax=prevSpeed=0;
     motion.turn(0,1);
   }
@@ -79,10 +79,12 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
       const desired=clamp(u*Math.tan(delta)/L,-maxYaw,maxYaw);
       const blend=clamp((u-3.5)/4,0,1);
       let lateral=u*desired;
+      state.slip=0;
       if(blend>0) {
         const front=clamp(c.front-ax*c.cg/(L*g),.2,.83);
         const slipF=delta-Math.atan2(side+a*yaw,u);
         const slipR=-Math.atan2(side-b*yaw,u);
+        state.slip=blend*Math.max(Math.abs(slipF),Math.abs(slipR));
         // Force per unit mass; share the friction circle with the driven
         // axle under power, and both axles in proportion to load under ABS.
         const bias=ax<0 ? front:c.frontDrive ? 1:0;

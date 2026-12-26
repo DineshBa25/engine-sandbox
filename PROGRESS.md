@@ -1798,6 +1798,14 @@ The Sierra V8 also completed the full 7,924.35 m Harbor drive in night rain at e
 
 The production build and 723 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Give the player audible tire contact on pavement and gravel
+
+`scripts/check-road-mix.py` observed two tire sources during both drives and the additional gravel source on Cedar Pass. Moving from outside to the driver seat lowered the wheel filter cutoff from 8,900 to 1,360 Hz. Both cars measured zero wheel signal after braking to rest. Chromium also checked the mute and horn controls in eight layouts.
+
+`scripts/check-tire-sound.py` replayed both 15.26 s powertrain runs in stereo with tires at 55% master volume. The highest absolute sample in the engine and wheel mix was 0.518. At 20 m/s the isolated Integra tire RMS went from 0.0206 dry to 0.0262 wet and 0.0116 inside on the wet road. Sierra readings were 0.0227, 0.0278 and 0.0130. These are linear amplitudes on the same speed trace, with ambient weather and passing vehicles excluded.
+
+The production build and 725 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Evaluate the player’s tire noise on dry and wet pavement and the mountain trail. Compare both engine voices with the wheels rolling, including the driver camera.
+Compare starter, steady throttle, exhaust and cabin timbre against reference recordings. Listen for weak low-frequency notes on the V8 and buzz from the Integra at high load.

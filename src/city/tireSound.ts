@@ -1,0 +1,153 @@
+// Driven by the same wheel velocities, tire slip angles and damper travel
+// used by the chassis. Do not derive road speed from the engine or selector.
+export type TireContact={
+  speed:number;
+  radius:number;
+  lateral:number;
+  slip:number;
+  brake:number;
+  bump:number;
+  gravel:boolean;
+  cabin:boolean;
+};
+
+const unit=(v:number)=>Math.max(0,Math.min(1,v));
+export function rollingLevels(contact:TireContact,moisture:number) {
+  const speed=Math.min(65,Math.abs(contact.speed));
+  const wet=unit(moisture);
+  const truck=unit((contact.radius-.32)/.13);
+  const motion=unit((speed-.15)/4);
+  const load=motion*(speed/26)**1.08;
+  const gravel=Number(contact.gravel);
+  const slip=unit((contact.slip-.041)/.113);
+  const brake=unit((contact.brake-.6)/.4);
+  const scrub=motion*unit(slip+brake*.35)*(1-.49*wet)*(1-gravel);
+  // Ring and air-cavity resonances fall as the tire diameter increases.
+  const cavity=67/Math.max(.24,contact.radius);
+  const tread=load*(1+.25*truck);
+  return {
+    speed,cavity,truck,
+    low:tread*(.72+.26*gravel),
+    tread:tread*(.34-.12*gravel),
+    spray:load*wet*.27*(1-.63*gravel),
+    stones:motion*gravel*(.11+.24*load),
+    wind:motion*(speed/31)**2*.18,
+    squeal:scrub*1.03,
+    bump:motion*unit((contact.bump-.13)/.84),
+    pan:Math.max(-.32,Math.min(.32,contact.lateral*.045)),
+  };
+}
+
+// Two independent contact patches run at slightly different, speed-dependent
+// rates. Only noise is stored. No recorded tire or engine sample is required.
+export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
+  const rate=Math.min(24000,ctx.sampleRate);
+  const texture=ctx.createBuffer(1,Math.round(rate*7.37),rate);
+  const samples=texture.getChannelData(0);
+  let state=781;
+  for(let i=0;i<samples.length;i++) {
+    state=(Math.imul(state,1664525)+1013904223)>>>0;
+    samples[i]=state/2147483648-1;
+  }
+  const pair=ctx.createGain();
+  const mix=ctx.createGain();
+  mix.gain.value=0;
+  const shell=ctx.createBiquadFilter();
+  shell.type="lowpass";
+  shell.Q.value=-3;
+  mix.connect(shell).connect(output);
+  function wheel(side:number){
+    const noise=ctx.createBufferSource();
+    noise.buffer=texture;
+    noise.loop=true;
+    const pan=ctx.createStereoPanner(),level=ctx.createGain();
+    pan.pan.value=side*.62;
+    noise.connect(level).connect(pan).connect(pair);
+    noise.start(0,side<0 ? 0:2.351);
+    return {rate:noise.playbackRate,pressure:level.gain};
+  }
+  const left=wheel(-1),right=wheel(1);
+  function band(q:number) {
+    const f=ctx.createBiquadFilter(),env=ctx.createGain();
+    f.type="bandpass";
+    f.Q.value=q;
+    env.gain.value=0;
+    pair.connect(f).connect(env).connect(mix);
+    return (now:number,frequency:number,gain:number,rise=.064)=>{
+      f.frequency.setTargetAtTime(frequency,now,.052);
+      env.gain.setTargetAtTime(gain,now,rise);
+    };
+  }
+  const cavity=band(1.25),tread=band(.83),spray=band(.92),air=band(.61);
+  const scrub=band(21),stones=band(.62),jounce=band(1.73);
+  // Loose aggregate hits the wheel wells in short, uneven clusters.
+  // Store this texture only after leaving the paved road. Replaying it
+  // faster raises the rate of stone strikes as well as their pitch.
+  let grit:ReturnType<typeof wheelWell>|undefined;
+  function wheelWell(){
+    const rate=16000;
+    const bed=ctx.createBuffer(2,rate*11,rate);
+    const random=()=>(state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
+    for(let side=0;side<2;side++){
+      const channel=bed.getChannelData(side);
+      for(let i=0;i<channel.length-900;i+=Math.floor(27+random()**3*1280)){
+        const size=random()**2;
+        const amplitude=.18+.72*size;
+        const speed=2*Math.PI*(320+random()*1150)/rate;
+        const decay=1-1/(42+105*size);
+        const a=2*Math.cos(speed),b=2*Math.cos(2.38*speed);
+        let p=0,prev=-Math.sin(speed),q=0,prior=-Math.sin(2.38*speed);
+        let energy=amplitude;
+        for(let j=0;j<880 && energy>.001;j++){
+          channel[i+j]+=(p*.48+q*.25+random()-.5)*energy;
+          const next=a*p-prev,upper=b*q-prior;
+          prev=p;p=next;prior=q;q=upper;
+          energy*=decay;
+        }
+      }
+    }
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=bed;
+    source.loop=true;
+    gain.gain.value=0;
+    source.connect(gain).connect(mix);
+    source.start();
+    return {gain:gain.gain,rate:source.playbackRate};
+  }
+  let distance=0,last=-1;
+  return (contact:TireContact|undefined,wet:number)=>{
+    const now=ctx.currentTime;
+    if(!contact || Math.abs(contact.speed)<.15){
+      if(last>=0)mix.gain.setTargetAtTime(0,now,.043);
+      last=-1;
+      return;
+    }
+    // Cap automation density on high-refresh displays.
+    if(last>=0 && now-last<.016)return;
+    const v=rollingLevels(contact,wet);
+    if(last>=0)distance+=v.speed*Math.min(.15,now-last);
+    last=now;
+    const rough=Math.sin(distance*.67)+.51*Math.sin(distance*1.97);
+    const track=.88+v.speed*.009;
+    left.rate.setTargetAtTime(track+.013*rough,now,.09);
+    right.rate.setTargetAtTime(track*1.079-.017*rough,now,.08);
+    left.pressure.setTargetAtTime(.7*(1-v.pan),now,.045);
+    right.pressure.setTargetAtTime(.7*(1+v.pan),now,.045);
+    // The cabin attenuates airborne spray and hiss more than structure-borne
+    // vibration. A bump briefly excites the lower suspension resonance.
+    shell.frequency.setTargetAtTime(contact.cabin ? 1360:8900,now,.061);
+    mix.gain.setTargetAtTime(contact.cabin ? .69:.91,now,.048);
+    cavity(now,v.cavity+v.speed*1.4,v.low*(1+.075*rough));
+    tread(now,540+v.speed*(27-5*v.truck),v.tread);
+    spray(now,2850+v.speed*39,v.spray*(1+.13*rough));
+    air(now,545+v.speed*18,v.wind,.14);
+    scrub(now,835+v.speed*9+rough*31,v.squeal,.027);
+    stones(now,1050+rough*210,v.stones*(.59+.23*rough),.029);
+    if(contact.gravel)grit??=wheelWell();
+    if(grit){
+      grit.gain.setTargetAtTime(v.stones*1.81,now,.031);
+      grit.rate.setTargetAtTime(.59+Math.min(1,v.speed*.032)+.016*rough,now,.077);
+    }
+    jounce(now,87,v.bump*2.45,v.bump>.05 ? .012:.094);
+  };
+}

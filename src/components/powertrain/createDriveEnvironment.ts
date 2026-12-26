@@ -1,4 +1,5 @@
 import * as T from "three";
+import type { TireContact } from "../../city/tireSound";
 import type { createCity } from "../../city/world";
 import { createCityEntry, waitForCityFiles } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
@@ -76,7 +77,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     return {...home.truck,x:rig.position.x/scale,z:rig.position.z/scale,heading:-rig.rotation.y,
       height:rig.position.y/scale,pitch:rig.userData.pitch??0,bank:rig.userData.bank??0};
   }
-  function update(rig: T.Group,dt:number,bodyVisible:boolean,capture:()=>RoadFrame,state:DrivetrainTelemetry,mirror?:T.Camera,cabin=false) {
+  function update(rig: T.Group,dt:number,bodyVisible:boolean,capture:()=>RoadFrame,state:DrivetrainTelemetry,mirror?:T.Camera,cabin=false,tires?:TireContact) {
     if (!city) return;
     if(session.pose && session.valet.transfer) {
       session.keys.clear();
@@ -105,7 +106,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     if (session.horn) { city.honk(model,cabin); session.horn=false; }
     const beam=session.headlights.mode(model,state.running);
     session.encounter=city.update(driver,camera,{
-      mirror,
+      mirror,tires:walker ? undefined:tires,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,
       walker:session.pose,capture,chat:session.chat?.from,putting:session.seat?.golf?.sound,
       lights:bodyVisible ? {kind:model,beam,brake:state.brake>2 && !session.pose,velocity:session.pose ? 0:roadVelocity(state)}:undefined,

@@ -1,3 +1,4 @@
+import { tireSound, type TireContact } from "./tireSound";
 import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
 import { audioOutput } from "../audioOutput";
@@ -38,6 +39,7 @@ import {underwaterAudio,type Listening} from "./parking/tidewater/sound";
 import {jetSound,propagation} from "../aircraft/jet/sound";
 import type {Jet} from "../aircraft/jet/flight";
 type StreetSounds={
+  tires?:TireContact; wet:number;
   jet?:Jet;heading?:number;
   jazz?:Phrase;
   bowling?:LaneSounds;
@@ -135,6 +137,7 @@ function soundscape(context:AudioContext) {
     osc.stop(start+seconds+.01);
   }
   const honk=streetHorns(context,output);
+  let rolling:ReturnType<typeof tireSound>|undefined;
   function bell(distance=0) {
     const v=.048/(1+.13*distance);
     for(const t of [0,.139]) {
@@ -300,6 +303,8 @@ function soundscape(context:AudioContext) {
     }
     overhead(eye,sounds.aircraft,now);
     const gain=mute?.dataset.value==="OFF" || document.hidden ? 0 : Number(volume?.value??30)/100;
+    if(gain>0 && sounds.tires && sounds.tires.speed>.15)rolling??=tireSound(context,output);
+    rolling?.(gain && !walking ? sounds.tires:undefined,sounds.wet);
     if(sounds.jet && gain>0 && propagation(sounds.jet,eye,true).level>.01){
       liner??=jetSound(context,output);
       liner.update(sounds.jet,{...eye,heading:sounds.heading??eye.heading},"ground");
