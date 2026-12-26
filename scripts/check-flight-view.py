@@ -74,6 +74,60 @@ BAR = """()=>{
 }"""
 
 
+def check_warning_tools(page, kind, expected, draw, capture=None):
+    """Check a live approach warning with each toolbar open and both yoke sizes."""
+    def tap(name):
+        page.get_by_role("button", name=name, exact=True).tap()
+        page.evaluate("settle()")
+
+    session = page.context.new_cdp_session(page)
+    probe = """()=>{
+        const message=document.querySelector('.hud-message');
+        const box=message.getBoundingClientRect(), hud=document.querySelector('.flight-hud').getBoundingClientRect();
+        const overlaps=[];
+        for (const e of document.querySelectorAll('.flight-hud button,.hud-inputs>*,.hud-mixture,.hud-adjust,.hud-bar')) {
+            const b=e.getBoundingClientRect();
+            if(b.width && b.height && box.top<b.bottom-.5 && box.bottom>b.top+.5 &&
+               box.right>b.left+.5 && box.left<b.right-.5) overlaps.push(e.ariaLabel || e.className);
+        }
+        return {start:Math.round(box.top),end:Math.round(box.bottom),text:message.textContent,
+            over:box.top<innerHeight*.56 && box.bottom>innerHeight*.32,
+            outside:box.left<hud.left-.5 || box.right>hud.right+.5 || box.top<hud.top-.5 || box.bottom>hud.bottom+.5,
+            overlaps};
+    }"""
+    actions = [("Flaps and trim", ".hud-adjust"), ("Camera views", ".hud-views")]
+    if kind == "skyhawk":
+        actions.append(("Adjust mixture", ".hud-mixture"))
+    for large in [False, True]:
+        if large:
+            tap("Flight menu")
+            tap("Flight control settings")
+            page.get_by_role("checkbox", name="Larger flight controls").check()
+            tap("Done")
+        for w, h, *safe in [*SIZES, (812, 375, 0, 44, 21, 44), (852, 393, 0, 0, 24, 59)]:
+            page.set_viewport_size({"width": w, "height": h})
+            session.send("Emulation.setSafeAreaInsetsOverride", {
+                "insets": dict(zip(["top","right","bottom","left"], safe or [0]*4))})
+            page.evaluate("settle()")
+            pads = page.locator(".hud-inputs")
+            original = pads.bounding_box()
+            for action, selector in actions:
+                if action == "Adjust mixture":
+                    tap("Flight menu")
+                tap(action)
+                assert page.locator(selector).is_visible()
+                if capture and not large and not safe and action == "Flaps and trim":
+                    draw()
+                    page.screenshot(path=capture / f"{kind}-alert-{w}x{h}.png")
+                result = page.evaluate(probe)
+                print(kind, w, h, large, action, result, flush=True)
+                assert result["text"] == expected and not result["overlaps"], result
+                assert not result["over"] and not result["outside"], result
+                current = pads.bounding_box()
+                assert all(abs(original[k]-current[k]) < .5 for k in original), (original,current)
+                tap("Close mixture" if action == "Adjust mixture" else action)
+
+
 def tap_while_holding(page, cdp, points, button, offset=(0, 0)):
     """Release just the button finger. Keep all the other contacts down."""
     assert button.is_visible() and button.is_enabled(), button

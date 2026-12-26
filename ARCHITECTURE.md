@@ -1053,3 +1053,7 @@ Ridge Highway and Cedar Pass share an instanced fir with four tiers of staggered
 ## Let a vehicle rest against an obstacle and reverse away
 
 The scene remembers the rejected position and heading when rolling a vehicle back after an impact. At rest it checks that rejected pose against the active city. If the obstruction remains, there is no new impact. The drivetrain constrains the sign of the calculated wheel velocity into the obstacle, so the brake remains independent and the opposite direction is still available. An obstruction at a stationary pose blocks both directions. Moving away, clearing the obstruction, leaving the vehicle and relocation release the constraint. An ordinary reset also drops any old constraint.
+
+## Keep the center clear when adjusting an aircraft during a warning
+
+When a warning and a toolbar share the short flight layout, a flex column places the warning four pixels above the actual height of the live controls. The menu and instrument row keep their existing positions. Closing the toolbar returns the warning to the top. The selection uses the shared FlightHud structure. No new timers, input listeners or React state are required. The warning-tools runs of check-jet-gear.py and check-landing.py exercise the shared layout during real simulated approaches.

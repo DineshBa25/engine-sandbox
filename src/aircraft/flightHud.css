@@ -262,6 +262,16 @@
     margin-top:calc(var(--hit) + 12px); max-width:52%; text-align:center;
   }
 }
+/* A warning below two tool rows can cover the sightline on a short
+   phone. Rest it just above the live controls, using their actual height
+   so a larger yoke or longer label never collides with the message. */
+@media(max-height:400px) {
+  .flight-hud:has(.hud-message ~ .hud-inputs):has(.hud-adjust,.hud-mixture,.hud-views:not([hidden])) {
+    display:flex; flex-direction:column;
+    & .hud-message { margin:auto auto 4px; padding-block:3px; line-height:14px; }
+    & .hud-inputs { position:relative; }
+  }
+}
 #root .flying-hud .in-flight .city-map:not(.expanded) {
   z-index:2;
   left:calc(var(--safe-left) + clamp(9px,2vmin,22px));

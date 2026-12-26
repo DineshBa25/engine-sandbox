@@ -70,6 +70,11 @@ def check(browser, args):
     advance(8)
     status("Lower gear")
     travel("Gear UP","Retracting")
+    if args.warning_tools:
+        flight["check_warning_tools"](page, "jet", "Lower gear", lambda: advance(1, True), args.capture)
+        page.close()
+        assert not errors, errors[:4]
+        return
     if not args.baseline:
         for w,h in flight["SIZES"]:
             page.set_viewport_size({"width":w,"height":h})
@@ -117,6 +122,7 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture",type=Path)
+    cli.add_argument("--warning-tools", action="store_true", help="Check toolbars during a gear warning")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

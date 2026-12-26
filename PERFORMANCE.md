@@ -1624,3 +1624,11 @@ The production build measured 2,945,767 B of JS (+623), 192,580 B of CSS (unchan
 On a grade of −0.155 at Cedar Pass the stopped 4Runner previously registered 47 further resets over 3.25 seconds after the driver released the brake. It reported 0.0755 m/s of forward speed and 1.80 wheel RPM in the last sample. The revised truck stayed at its original pose with zero resets, zero speed, zero wheel RPM and no brake pressure. After the driver selected Reverse and pressed the accelerator, the truck moved 0.52 m uphill in 3.75 seconds, reaching 0.363 m/s in Reverse without another reset. The engine checks used 20, 60 and 120 Hz for neutral coasting in each direction and 60 Hz for powered departure, repeated contact and reset.
 
 The production build measured 2,946,272 B of JS (+505), 192,580 B of CSS (unchanged) and 1,139,172 B across individually gzipped JS and CSS files at level 6 (+173).
+
+## Keep the center clear when adjusting an aircraft during a warning · 2026-12-26
+
+The old message touched the middle band from 32% to 56% of screen height in 10 of 40 combinations of aircraft, tool and standard viewport. In the 400 × 320 case the gear warning occupied rows 91 through 119 with adjustments open and rows 93 through 121 with the camera list open. With adjustments it now occupies rows 197 through 216, or 187 through 206 with larger controls. The scene was visible through the center in both cases.
+
+The browser checked the 738 gear warning 40 times and the Skyhawk missed approach warning 60 times. These checks used eight ordinary viewports, two simulated phone cutouts and both control sizes. The warning stayed inside the safe layout and clear of the center band and of the controls in each case. The flight control group moved by less than 0.5 CSS pixels. Sixteen screenshots cover the two aircraft with landing controls open.
+
+The production build measured 2,946,272 B of JS (unchanged), 193,032 B of CSS (+452) and 1,139,230 B across individually gzipped JS and CSS files at level 6 (+58).

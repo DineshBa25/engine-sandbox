@@ -1288,6 +1288,12 @@ Stopped vehicles wait against an obstacle without repeated drivetrain resets. Th
 
 The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep the center clear when adjusting an aircraft during a warning
+
+On short screens the flight warning sits just above the controls while the pilot adjusts flaps, trim, mixture or the camera. Landing controls stayed visible during the 738 gear warning and Skyhawk missed approach. The pilot can still read the normal instruments at the top.
+
+The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check short-screen flight warnings when the pilot adjusts flaps, trim or mixture or opens the camera controls. Keep the alert readable and preserve a clear view of the runway.
+Test a new touch on throttle or thrust during a flap press or camera selection. Preserve the pending command and the other active axes.

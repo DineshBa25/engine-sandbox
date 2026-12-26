@@ -35,7 +35,7 @@ window.flyFrames=async ([steps,draw])=>{
 """
 
 
-def check(browser, port, capture, sweep, compact, missed):
+def check(browser, port, capture, sweep, compact, missed, warning_tools=False):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     page.set_default_timeout(240000)
     errors = []
@@ -107,6 +107,12 @@ def check(browser, port, capture, sweep, compact, missed):
             advance(4)
         print("rudder",yaw,"warning",instruments(),hint(),flush=True)
         assert "Go around" in hint() and 15<instruments()[1]<=51
+        if warning_tools:
+            chart["flight"]["check_warning_tools"](page, "skyhawk", "Go around",
+                lambda: page.evaluate("args=>flyFrames(args)", [1, True]), capture)
+            page.close()
+            assert not errors, errors[:4]
+            return
         if capture:
             for w,h in views:
                 page.set_viewport_size({"width":w,"height":h})
@@ -256,12 +262,15 @@ def main():
     parser.add_argument("--missed", action="store_true", help="Drift off the runway, check the warning and retry")
     parser.add_argument("--compact", action="store_true", help="Fly in Nose view using only the compact controls")
     parser.add_argument("--capture", type=Path, help="Render WebGL screenshots of the map, approach, landing and stop")
+    parser.add_argument("--warning-tools", action="store_true", help="Check compact toolbars during a missed approach")
     args = parser.parse_args()
+    if args.warning_tools:
+        args.compact = args.missed = True
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
-            check(browser, args.port, args.capture, args.sweep, args.compact, args.missed)
+            check(browser, args.port, args.capture, args.sweep, args.compact, args.missed, args.warning_tools)
         finally:
             browser.close()
 

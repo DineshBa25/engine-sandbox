@@ -43,6 +43,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reuse identical lobby and suite artwork within each city. Compare the canvas pixels, UVs, transforms and texture settings for every placement.
 - [x] Defer painting the 16 levels hidden by the parking facades. Compare the first frame on arrival, partway through the approach and after preparation, including occupied bays.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
+- [x] Keep flight warnings clear of the center and controls on short screens while adjusting flaps, trim, mixture or the camera. Exercise both yoke sizes.
 - [x] Read vertical speed and altitude on the same small-screen instrument strip. Check both manual approaches, long values, edges and the center of the runway.
 - [x] Adjust Skyhawk mixture from Flight view with the yoke and rudder held. Show fuel flow and RPM and verify the throttle and mixture tracks stay visible.
 - [x] Offer Park after Skyhawk cutoff below 3 kt in Flight view. Keep the wheel brake engaged through a second touch, preserve the throttle and check both restart orders.
