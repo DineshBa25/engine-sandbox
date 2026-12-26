@@ -1,5 +1,5 @@
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
-import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
+import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
 import {director,flareHeight,flarePull,type Leg} from "./guidance";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
@@ -11,6 +11,8 @@ const wheelbase=15.6, maxSteer=.584, maxCurvature=Math.tan(maxSteer)/wheelbase;
 // Simulation assumptions. Full wheel braking uses 94% of the available
 // tire force along the runway, leaving some authority for steering.
 const tireFriction=.45, brakeFriction=.423;
+// Estimated yaw radius of gyration (metres) and response time on the gear (seconds).
+const yawRadius=10.6, groundYawTime=.105;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
@@ -201,7 +203,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const notch=detents.findIndex(a=>a>=s.flapAngle-.01);
   s.overspeed=s.mach>.82 || s.ias>limits[notch] || (s.gear>.01 && s.ias>gearLimit);
   const authority=clamp((s.ias-34)/101,.08,1);
-  const delta=(s.engines[0].thrust-s.engines[1].thrust)/116000;
+  const thrustDifference=s.engines[0].thrust-s.engines[1].thrust;
   // Aerodynamic pitch stiffness about a trimmable incidence. On the
   // runway the nose gear carries the pitching moment until rotation.
   const target=s.trim*rad+.082+s.elevator*.219;
@@ -222,11 +224,15 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     s.rollRate=0;
   }
   const prevSlip=s.slip;
-  s.slip=follow(s.slip,ground ? 0:s.rudder*.123+delta*.098,.465,dt);
-  const turn=ground ? s.speed*Math.tan(s.steer)/wheelbase:
+  s.slip=follow(s.slip,ground ? 0:s.rudder*.123+thrustDifference/116000*.098,.465,dt);
+  // Left thrust turns the nose right. With yaw damping, a constant moment
+  // adds (moment / inertia) * response time to the steady turn rate.
+  // Blend out before stopping so the parked jet cannot pivot on its tires.
+  const engineYaw=thrustDifference*engineOffset/(mass*yawRadius*yawRadius)*groundYawTime*clamp(s.speed/3);
+  const turn=ground ? s.speed*Math.tan(s.steer)/wheelbase+engineYaw:
     (lift*Math.sin(s.bank)+q*.735*s.slip)/(mass*Math.max(20,s.speed*Math.cos(gamma)));
   s.steer=follow(s.steer,ground ? s.rudder*maxSteer/(1+(s.speed/9)**2):0,.24,dt);
-  s.yawRate=follow(s.yawRate,turn,ground ? .105:.234,dt);
+  s.yawRate=follow(s.yawRate,turn,ground ? groundYawTime:.234,dt);
   const braking=s.pedal*brakeFriction;
   if(ground){
     // The tire force circle shrinks as the wings unload the wheels.

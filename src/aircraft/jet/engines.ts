@@ -5,6 +5,7 @@ export const follow=(value:number,target:number,tau:number,dt:number)=>
 export const rad=Math.PI/180;
 export const rpm={fan:5175,core:14460};
 export const fanBlades=24;
+export const engineOffset=5.72; // lateral distance from centreline in metres
 export function atmosphere(height:number){
   const t=1-2.25577e-5*Math.min(height,11000);
   const sigma=t**4.25588*Math.exp(-Math.max(0,height-11000)/6342);

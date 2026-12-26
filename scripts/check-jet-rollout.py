@@ -66,7 +66,7 @@ def check(browser,args):
     assert button("Release park").is_visible() and not button("Reverse thrust").count()
     tap("Camera views")
     tap("Nose")
-    if args.wet_turn or args.reject:
+    if args.wet_turn or args.reject or args.asymmetric:
         # Accelerate on the wet runway, abort the takeoff and steer with
         # full wheel brakes. Measure the heading on the actual instruments.
         thrust=page.get_by_role("slider",name="Thrust",exact=True)
@@ -78,6 +78,58 @@ def check(browser,args):
             page.touchscreen.tap(x,box["y"]+box["height"]*.5)
             page.evaluate("settle()")
             assert thrust.input_value()==("100" if high else "0"),thrust.input_value()
+
+        if args.asymmetric:
+            # Cut one side with the other engine still at idle, then roll
+            # for twelve seconds. Runway resets use two running engines.
+            rudder=page.locator(".rudder-pedal")
+            for run,(side,correct) in enumerate([("left",False),("right",False),("left",True),("right",True)]):
+                if run:
+                    page.set_viewport_size({"width":400,"height":320})
+                    page.evaluate("settle()")
+                    tap("Flight menu")
+                    tap("Runway")
+                    advance(2)
+                    tap("Camera views")
+                    tap("Nose")
+                tap("Release park")
+                tap("Flight menu")
+                tap("Flight control settings")
+                tap(f"Stop {side} engine")
+                assert button(f"Start {side} engine").is_visible()
+                tap("Done")
+                if page.locator(".hud-menu").is_visible():
+                    tap("Flight menu")
+                set_thrust(True)
+                sign=1 if side=="left" else -1
+                if correct:
+                    r=rudder.bounding_box()
+                    # Invert the default dead zone and curve for a small correction.
+                    offset=(.06+.94*.065**(1/1.2))*(r["width"]/2-12)
+                    point={"id":1,"x":r["x"]+r["width"]/2+sign*offset,"y":r["y"]+r["height"]/2}
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+                advance(120)
+                speed,heading=readings()[:2]
+                angle=(heading+180)%360-180
+                pressure=int(rudder.get_attribute("aria-valuenow"))
+                print(side,"engine off",speed,"kt",angle,"degrees",pressure,"% rudder",flush=True)
+                assert 29<=speed<=34
+                if correct:
+                    assert 5<=sign*pressure<=8 and abs(angle)<=1
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+                    continue
+                assert pressure==0 and 4<=-sign*angle<=6
+                if args.capture:
+                    for w,h in deck["SIZES"]:
+                        page.set_viewport_size({"width":w,"height":h})
+                        page.evaluate("settle()")
+                        page.evaluate("advanceGraphics([1,5,true])")
+                        view=page.evaluate(deck["SIGHT"],[0]*4)
+                        assert not view["errors"] and not view["horizon"] and view["open"]>60,view
+                        page.screenshot(path=args.capture/f"{side}-off-{w}x{h}.png")
+            page.close()
+            assert not errors,errors[:5]
+            return
 
         def pedals(press):
             held=[]
@@ -377,6 +429,7 @@ if __name__=="__main__":
     cli.add_argument("--touchdown-baseline",action="store_true")
     cli.add_argument("--mixed-brake",action="store_true")
     cli.add_argument("--wet-turn",action="store_true")
+    cli.add_argument("--asymmetric",action="store_true",help="Roll with one engine and correct with rudder")
     cli.add_argument("--reject",action="store_true")
     cli.add_argument("--large",action="store_true")
     args=cli.parse_args()

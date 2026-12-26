@@ -254,6 +254,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P3–P5 · Simulation, city and art
 
 - [x] Limit turns between parking and highway speeds on all 12 vehicles. Check the front-drive wheel speed calculation, wet gravel, steep grades and a downhill turn followed by a touch brake stop.
+- [x] Apply unequal turbofan thrust to the 738 ground turn. Check the direction with either engine, rudder correction, reverse, parking and a wet stop.
 - [x] Limit jet steering under wheel braking by available tire grip, runway moisture and wing lift. Check wet and dry turns, taxiing, spoilers, straight stops, flight controls and heading at rest.
 - [x] Preserve all four glide path signals at the 738’s final approach distance. Verify the colors on both reciprocal approaches by day and by night and compare the city view.
 - [x] Check the four glide path lights for Runways 18 and 36 at three approach angles in daylight and darkness.

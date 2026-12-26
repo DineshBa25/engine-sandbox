@@ -486,6 +486,68 @@ test("final approach, reverser interlock, rejected gear-up landings and runway e
   assert.equal(off.failed,"Runway excursion");
 });
 
+function singleEngineRoll(off:number,yaw=0,grip=1) {
+  const hangar=jetFlight();
+  hangar.engines[off].enabled=false;
+  const s=jetFlight("runway",hangar);
+  s.brake=false;
+  s.throttle=1;
+  advanceJet(s,{...sticks(),yaw},12,grip);
+  return s;
+}
+
+test("unequal forward thrust turns the rolling jet toward the stopped engine",()=>{
+  for(const grip of [1,.68]){
+    const leftOut=singleEngineRoll(0,0,grip),rightOut=singleEngineRoll(1,0,grip);
+    assert.ok(!leftOut.failed && !rightOut.failed);
+    assert.equal(leftOut.heading,-rightOut.heading);
+    assert.equal(leftOut.z,-rightOut.z);
+    assert.equal(leftOut.groundRoll,rightOut.groundRoll);
+    assert.ok(leftOut.heading< -3*rad && leftOut.heading> -7*rad);
+    assert.ok(leftOut.z>3 && leftOut.z<5);
+    assert.ok(leftOut.speed*knots>30 && leftOut.speed*knots<34);
+    for(const side of [0,1]){
+      const corrected=singleEngineRoll(side,side ? -.065:.065,grip);
+      assert.ok(!corrected.failed && Math.abs(corrected.heading)<.5*rad);
+      assert.ok(Math.abs(corrected.z)<.4);
+    }
+  }
+  const matched=jetFlight("runway");
+  matched.brake=false;
+  matched.throttle=1;
+  advanceJet(matched,sticks(),12);
+  assert.equal(matched.heading,0);
+  assert.equal(matched.z,0);
+});
+
+test("asymmetric thrust respects parking, reverse and wheel braking to a stop",()=>{
+  for(const side of [0,1]){
+    const s=jetFlight("runway"),c=sticks();
+    s.engines[side].enabled=false;
+    s.throttle=1;
+    advanceJet(s,c,6);
+    assert.ok(s.engines[1-side].thrust>100000);
+    assert.equal(s.speed,0);
+    assert.equal(s.heading,0);
+    s.brake=false;
+    advanceJet(s,c,7);
+    const sign=side ? 1:-1;
+    assert.ok(sign*s.yawRate>0);
+    s.reverse=true;
+    advanceJet(s,c,4);
+    assert.ok(s.engines[1-side].thrust<0);
+    assert.ok(sign*s.yawRate<0);
+    c.brakes=1;
+    advanceJet(s,c,8,.68);
+    assert.ok(!s.failed);
+    assert.equal(s.speed,0);
+    assert.equal(s.yawRate,0);
+    const stopped=s.heading;
+    advanceJet(s,c,2,.68);
+    assert.equal(s.heading,stopped);
+  }
+});
+
 test("jet tires share runway grip between steering and brakes in either turn",()=>{
   for(const yaw of [-1,1]){
     function turn(kts:number,brakes:number,grip:number,spoilers=0) {

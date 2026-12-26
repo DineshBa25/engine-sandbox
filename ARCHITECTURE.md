@@ -1223,3 +1223,7 @@ The lighting check renders the real Glasshouse with the candidate map and with a
 Flight checks the standard up and down buttons at indices 12 and 13 when connecting a gamepad. If both have valid values, they participate in centering and disconnection checks. A shorter device can still use the original axes, flaps, brakes and triggers. Road controls ignore the D-pad.
 
 A new press requests a single trim step. Opposing buttons cancel and lifting one cannot replay the other direction. The Skyhawk uses its quarter-degree touch step and the 738 calls the same half-degree adjustment as its instrument buttons. The aircraft apply their existing travel limits. Inverting yoke pitch leaves the direction of trim unchanged.
+
+## Turn the 738 under unequal engine thrust on the runway
+
+The nacelles and flight model share a 5.72 m engine offset. Left thrust minus right thrust, including reverser travel and windmilling drag, times this offset gives yaw moment. The simulation divides by mass times an estimated squared radius of gyration (10.6 m) and applies the existing 0.105 s damping time to obtain a steady yaw rate. The contribution tapers below 3 m/s. It passes through the existing steering, wheel load and friction limits. At rest the heading remains fixed. Airborne sideslip retains the prior calculation.

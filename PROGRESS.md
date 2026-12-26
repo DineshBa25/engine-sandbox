@@ -1510,6 +1510,12 @@ Manual pilots can trim the nose up and down using the D-pad. Both aircraft show 
 
 The production build and 649 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Turn the 738 under unequal engine thrust on the runway
+
+The 738 now turns toward a stopped engine during the takeoff roll. In repeatable 12-second touch tests the uncorrected aircraft turned five degrees either way. A small opposite rudder input held the indicated heading at 000°. Parked thrust did not rotate the jet and a reversing engine changed the direction of the turn.
+
+The production build and 651 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Account for unequal engine thrust in the 738 ground roll. Check each engine separately, rudder correction, parked thrust and reverse on dry and wet surfaces.
+Remove the rotation prompt when a 738 engine is unavailable. Show the affected side on both panels and verify that stopping, restarting and resuming the roll restore the normal cue.

@@ -1892,3 +1892,9 @@ All 2,359,296 mask texels matched in both used channels. All three floors contai
 All 35 targeted controller tests passed. The simulated controller delivered one 0.25° Skyhawk trim adjustment and one 0.5° 738 adjustment on separate flights. A 16-frame hold produced one step. Opposite buttons cancelled and a direction held through Choose aircraft stayed inactive until release. Each flight passed eight settings views and eight runway views. The mapping appeared at 320 px and the adjustment strip kept the central horizon clear.
 
 Production JS measured 2,962,307 B (+468), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,147,222 B (+148).
+
+## Turn the 738 under unequal engine thrust on the runway · 2026-12-26
+
+With one engine off the previous 738 stayed on the centerline through 12 seconds at full thrust. At 31.99 kt the new model had drifted 4.06 m toward the stopped engine, turning 4.91° on either side. In this fixture an opposite 6.5% rudder command left 5.6 cm of drift. With both engines lit the same rollout reached 66.00 kt on the centerline. These are simulator measurements.
+
+The 29 targeted jet tests covered dry and wet correction, opposing reverse thrust, a stationary run and a stop under wheel braking. In Chromium the touch control reached 7% in either direction. It brought the indicated 355° and 005° headings back to 000° in paired 12-second runs. All 16 uncorrected views kept the central horizon clear. Production JS measured 2,962,362 B (+55), CSS 201,319 B (unchanged) and the per-file gzip level 6 sum for both was 1,147,245 B (+23).
