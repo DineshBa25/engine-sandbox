@@ -1,9 +1,10 @@
 import * as T from "three";
+import {normalSpread as spread,wideSpread as fogAngle} from "../../city/beamShadows";
 import {fogLayout,lampLayout,type BeamMode} from "../../city/fleet/lamps";
 import type {RoadModel} from "../../city/fleet/specs";
 import {unitsPerMetre as scale,vehicleLayout} from "./layout";
 
-const spread=.54, dip=.08;
+const dip=.08;
 const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
 const smooth=(x:number,a:number,b:number)=>T.MathUtils.smoothstep(x,a,b);
 
@@ -48,7 +49,7 @@ type Reach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>number;
 export function roadBeams(scene:T.Scene,model:RoadModel) {
   const root=new T.Group(), pattern=beamMap(distribution);
   const fog=fogLayout(model);
-  const fogAngle=.88,fogDip=.125;
+  const fogDip=.125;
   let highMap:T.DataTexture|undefined,fogMap:T.DataTexture|undefined;
   const auxiliary:T.SpotLight[]=[];
   const profile=lampLayout(model);

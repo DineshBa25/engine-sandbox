@@ -180,6 +180,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     audio?.dispose();
     traffic.dispose();
     city.shade.texture.dispose();
+    city.shade.blockers.map.dispose();
   }
   let walkView:Pose|undefined;
   let parkingRow:ReturnType<typeof garages.update>;
@@ -263,6 +264,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     parkingRow=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
     // Keep the full traffic simulation and collision list during a walk.
     // Only the vehicle instances depend on the final camera direction.
+    const lit=lights && (lights.beam!=="auto" || light.lamps.value>0);
+    city.shade.blockers.begin(driver,world.scale.x,lit ? lights.kind:undefined,lights?.beam);
     if(!walkView)renderTraffic(p);
     instruments?.(flow.trip,seconds);
     if(outside.visible){

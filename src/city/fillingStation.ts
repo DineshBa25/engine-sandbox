@@ -193,7 +193,7 @@ function driveway(city:City,side:number,edge:number,sign:Sign) {
   g.setAttribute("position",new T.Float32BufferAttribute(teeth,3));
   g.computeVertexNormals();
   const paint=new T.MeshStandardMaterial({color:panel,roughness:.82});
-  city.shade.receive(paint);
+  city.shade.receive(paint,1,true);
   const marks=new T.Mesh(g,paint);
   marks.receiveShadow=true;
   city.world.add(marks);

@@ -1,8 +1,10 @@
 import * as T from "three";
+import {trafficShadows} from "./beamShadows";
 
 // Bake the static sun once in city coordinates. This keeps long building shadows
 // available in flight without expanding the high-resolution vehicle shadow map.
 export function groundShade(lamps={value:0}) {
+  const blockers=trafficShadows();
   const posts:{x:number;z:number}[]=[];
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
@@ -48,8 +50,10 @@ export function groundShade(lamps={value:0}) {
     ctx.fillRect(x-r,z-r,r*2,r*2);
     ctx.restore();
   }
-  function receive(material: T.MeshStandardMaterial | T.MeshLambertMaterial, fill=1) {
+  function receive(material: T.MeshStandardMaterial | T.MeshLambertMaterial, fill=1, pavement=false) {
+    if(pavement)material.customProgramCacheKey=()=>"pavement-lit";
     material.onBeforeCompile = shader => {
+      if(pavement)blockers.apply(shader);
       shader.uniforms.cityShade = { value: texture };
       shader.uniforms.lamps = lamps;
       shader.uniforms.streetFill = {value:fill};
@@ -73,5 +77,5 @@ export function groundShade(lamps={value:0}) {
     pool(x,z,14);
     posts.push({x,z});
   }
-  return { building, foliage, pool, streetlight, posts, receive, texture };
+  return { blockers, building, foliage, pool, streetlight, posts, receive, texture };
 }

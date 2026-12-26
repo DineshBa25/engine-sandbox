@@ -149,7 +149,7 @@ export function facadeMaterial(lamps:{value:number},residential=false) {
 
 export function sidewalkMaterial(shade:ReturnType<typeof groundShade>) {
   const material=new T.MeshStandardMaterial({roughness:.94});
-  shade.receive(material);
+  shade.receive(material,1,true);
   const shadows=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     shadows.call(material,shader,renderer);

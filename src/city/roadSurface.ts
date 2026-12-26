@@ -139,7 +139,7 @@ export function roadSurface() {
 
 export function pavement({world,random,shade,front}:City) {
   const asphalt=new T.Mesh(roadSurface(),new T.MeshStandardMaterial({map:asphaltMap(random),roughness:.98}));
-  shade.receive(asphalt.material);
+  shade.receive(asphalt.material,1,true);
   wetPavement(asphalt.material,front);
   asphalt.receiveShadow=true;
   world.add(asphalt);

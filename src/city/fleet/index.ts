@@ -2,7 +2,7 @@ import { buildNow } from "../entry";
 import * as T from "three";
 import { copyPart, mergeParts } from "./geometry";
 import { fleetModels, modelFor, type Model } from "./catalog";
-import { isTaxi, parkedId, trafficBodies, roadModel, type RoadModel, type TrafficModel } from "./specs";
+import { busBody, isTaxi, parkedId, trafficBodies, roadModel, type RoadModel, type TrafficModel } from "./specs";
 import { streetModels } from "./streetModels";
 import { driverGeometry } from "./driver";
 import { driverAnchor } from "./interiors";
@@ -235,6 +235,12 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     // Keep nearby parked bodies available to the reversing sensors even
     // outside the camera. Skip other decks, lifted cars and reserved bays.
     if(d2<100 && "kind" in car && Math.abs(floor+lift-eye.height)<1.4) parkedNear.push(car);
+    // Include cars outside the camera too. Either beam can reach
+    // around the frame edge when the orbit faces across the street.
+    if(d2<40**2 && shade?.blockers.enabled) {
+      const body=trafficBodies["lane" in car ? roadModel(car):car.kind];
+      shade.blockers.add(car.x,car.z,car.heading,body.length,body.width,floor+lift);
+    }
     // Include both the elevated car and its contact shadow on the floor.
     if(view && !view.sees(car.x,floor+1+lift/2,car.z,4+Math.abs(lift)/2)) return;
     matrix.makeRotationY(Math.PI-car.heading).setPosition(car.x,floor+lift+.009,car.z);
@@ -269,12 +275,17 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     parkedNear.length=0;
     for (const mesh of all) mesh.count=0;
     if(garage) for(const [i,stall] of garage.entries())show(space(stall,i),eye,time);
-    if(outside)for (const car of cars) if(!car.bus && !car.bike) show(car,eye,time);
+    if(outside)for (const car of cars) {
+      if(!car.bus && !car.bike)show(car,eye,time);
+      else if(car.bus && shade?.blockers.enabled)
+        shade.blockers.add(car.x,car.z,car.heading,busBody.length,busBody.width);
+    }
     if(outside)for (const car of parked) {
       if (car.cab && trip && ((car.x===trip.from.x && car.z===trip.from.z) ||
         (car.x===trip.to.x && car.z===trip.to.z))) continue;
       show(car,eye,time,disabled,seated);
     }
+    shade?.blockers.upload();
     for (const mesh of all) {
       mesh.visible=mesh.count>0;
       if(!mesh.visible) continue;

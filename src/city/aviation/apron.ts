@@ -63,7 +63,7 @@ function ramp(city:City) {
     for(let i=0;i<22;i++) c.fillRect(-27,-178+i*5,.19,2);
   });
   const material=new T.MeshStandardMaterial({map,roughness:.92,side:T.DoubleSide});
-  city.shade.receive(material);
+  city.shade.receive(material,1,true);
   const ground=new T.PlaneGeometry(580,132).rotateX(-Math.PI/2).translate(-298,-.003,-112);
   const tarmac=new T.Mesh(ground,material);
   tarmac.receiveShadow=true;

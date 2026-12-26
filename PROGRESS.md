@@ -1766,6 +1766,14 @@ At a2df385, the Integra followed the five Harbor drive stages from Pine Hills th
 
 The production build and 716 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep headlight spill beside a parked taxi
+
+Moving and parked traffic now interrupt each forward lamp separately on the ground. On Airport Road a fixed 9 × 9 road sample beyond the taxi fell from 42 to 14 in the Sierra low beams and from 56 to 15 on high beams on a 0–255 luminance scale. A rear body sample stayed at 213 on low beams. In rain the Integra sample at (482, 31) fell from 19 to 6 on high beams. These comparisons used the same 844 × 390 camera in each build.
+
+At a2df385 the Sierra reached Ridge Highway on the fifth stage of Harbor drive in clear daylight, covering 7,924.53 m with zero contacts under emulated gamepad control. As in the Integra test, the city clock advanced in steps and selected views were rendered. On the deployed a2df385 build, the Sierra’s wet pavement samples behind each lamp went from mean red values of 113 and 117 to 211 and 219 under full braking. Chromium used production assets retrieved over HTTPS and checked against the local build.
+
+The production build and 718 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Inspect how a parked taxi interrupts each beam on Airport Road. Continue the Sierra run in daylight, then measure the shade on the road and at the curb.
+Inspect painted lines and reflectors from the driver’s seat on a dark straight, with a check for wet paint, traffic shadows and headlight direction.

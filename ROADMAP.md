@@ -12,10 +12,12 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Test automatic braking for a walker in the path of the Integra and Sierra and prevent pedestrians freezing when their next step would increase clearance.
 - [x] Reproduce conflicts with left-turning traffic on Airport Road. Check the opposing lane before admitting a turn and keep the player's velocity consistent across city substeps.
 - [x] Connect the two long airfield frontages to the road network with sidewalks, airfield fencing, public access and an overlook.
-- [ ] Drive the entire Harbor drive in traffic, then repeat in changing light and weather. Inspect turns, gaps, slopes, scenery and signals from both reference vehicles.
+- [x] Complete Harbor drive in active traffic with the Integra in night rain and the Sierra in clear daylight.
+- [ ] Check sunset transitions, wet braking and the Ridge Highway climb beyond the final navigation cue.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [x] Compare the Integra in rain and the Sierra in clear weather. Switch high and low beams and bumper fog lamps. Check that dipping brings the fog pair back.
-- [ ] Make nearby vehicles block the light on the road and refine light spill around buildings.
+- [x] Give cars and buses individual shadows in the left and right beams. Inspect a stationary taxi on Airport Road in clear weather and rain.
+- [ ] Refine headlamp spill around building edges and check retroreflective pavement markings after dark.
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.
 - [x] Couple the two reference cutaways and default synth to a four-stroke firing sequence. Inspect crank motion, listen to the two engines under equal RPM traces and verify both live engine cameras.
 - [ ] Check engine and powertrain identity along the full drive before expanding to the rest of the fleet.
