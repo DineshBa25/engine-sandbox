@@ -208,6 +208,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reuse painted box corners, normals and triangle order during city construction. Compare CPU time and the complete expanded city geometry.
 - [x] Keep Cedar Pass branch tips out of the road and above the shoulder terrain. Preserve forest density, triangle counts and collisions, and check the same downhill camera views.
 - [x] Let the city loader yield while painting Ridge Highway and building detailed Cedar Pass tiles. Check the shared road material, elevation, interrupted entry and wet slope behavior.
+- [x] Let Back interrupt Market Loop and storefront construction. Check the coach, stops, storefronts, painted walls, pedestrian activity, complete geometry and eight street views.
 - [x] Break up roof garden and pond construction. Verify interruption, retry, static geometry, animated fish and shade, and eight close views of the koi pond.
 - [x] Split rock, tree and aquatic plant construction at Lake Alder into smaller steps. Check cancellation, the shape and color of both banks and the cost of each step.
 - [x] Divide the Glasshouse murals, paintings and billiards cloth into smaller loading steps. Check the first two frames, fast travel and cancellation.

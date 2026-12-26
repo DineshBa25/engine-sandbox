@@ -97,7 +97,7 @@ function wallFrame(city:City,shop:Shop,dir:number) {
   return {shopfront,service,shutter,panel,at,glow};
 }
 
-export function sideStreets(city:City,windows:ReturnType<typeof shopWindows>) {
+export function* buildSideStreets(city:City,windows:ReturnType<typeof shopWindows>) {
   const art:T.Mesh[]=[];
   const prints=new Map<number,T.MeshLambertMaterial>();
   const surface=new T.PlaneGeometry(7.92,2.97);
@@ -160,6 +160,7 @@ export function sideStreets(city:City,windows:ReturnType<typeof shopWindows>) {
       for(let h=steps;h+steps<=height+.001;h+=steps)
         ladders.push(new T.Matrix4().makeRotationY(dir*Math.PI/2).setPosition(x,h,z));
     }
+    yield;
   }
   const rails=new T.InstancedMesh(landing(),new T.MeshStandardMaterial({vertexColors:true}),ladders.length);
   rails.name="Escape ladders";

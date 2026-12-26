@@ -1,7 +1,8 @@
 import * as T from "three";
 import { identity } from "./retail/identity";
 import { shopWindows } from "./retail/displays";
-import { sideStreets } from "./architecture/corners";
+import { buildNow } from "./entry";
+import { buildSideStreets } from "./architecture/corners";
 import { isBooks,store } from "./books/plan";
 import { seeded, type Point } from "./plan";
 import type { City } from "./scenery";
@@ -35,7 +36,9 @@ function patio(city:City,shop:Shop,center:number,meetings:Meeting[]) {
   meetings.push({x:center,z,seated:true,shop,offset:meetings.length});
 }
 
-export function market(city:City) {
+export const market=buildNow(buildMarket);
+
+export function* buildMarket(city:City) {
   const {part,box,solids}=city;
   const meetings:Meeting[]=[];
   const random=seeded(129032);
@@ -132,8 +135,10 @@ export function market(city:City) {
         solids.add(x-4.38,at(1.59),4.1,.93,1.22);
       }
     }
+    yield;
   }
-  const art=sideStreets(city,windows);
-  const displays=windows.finish();
+  const art=yield* buildSideStreets(city,windows);
+  yield;
+  const displays=yield* windows.finish();
   return {meetings,update(eye:Point & {height?:number}){ displays(eye); art(eye); }};
 }

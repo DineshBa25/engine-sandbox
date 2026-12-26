@@ -11,8 +11,8 @@ import { arrival, curb, doors, dwell, loop, nearestBus, onward, stops } from "..
 import { rideBus, stopNotice } from "../src/city/bus/ride";
 import { passengers } from "../src/city/bus/passengers";
 import { streetSession } from "../src/city/walk";
-import { motorPool } from "../src/city/bus/render";
-import { shelters } from "../src/city/bus/shelters";
+import { buildMotorPool } from "../src/city/bus/render";
+import { buildShelters } from "../src/city/bus/shelters";
 import { scenery } from "../src/city/scenery";
 import type { createCity } from "../src/city/world";
 import { streetNetwork } from "../src/city/streets";
@@ -48,11 +48,27 @@ test("the Market Loop follows 18 connected streets and five accessible curbs",()
     assert.ok(turnSign(l,onward(l))<=0);
   }
   const brush=new Proxy({},{get:()=>()=>brush});
-  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  let canvases=0;
+  Object.assign(globalThis,{document:{createElement:()=>{canvases++;return {getContext:()=>brush};}}});
   const city=scenery(new T.Group());
   streetNetwork(city);districts(city);market(city);viaduct(city);taxiStands(city);
   const f=cityTraffic(city.parking,true);
-  const render=motorPool(city,f.buses);
+  const pool=buildMotorPool(city,f.buses);
+  let step=pool.next(),bodySteps=0,signSteps=0;
+  while(!step.done) {
+    // Every stop has its own pair of on-board signs. Keep the finished
+    // coach out of the scene until the signs and seats are ready.
+    assert.equal(city.world.getObjectByName("Alder Transit / 7 / EV 41"),undefined);
+    const before=canvases;
+    step=pool.next();
+    const painted=canvases-before;
+    assert.ok(painted<=3);
+    if(painted===2)signSteps++;
+    if(!signSteps)bodySteps++;
+  }
+  assert.ok(bodySteps>=12);
+  assert.equal(signSteps,stops.length);
+  const render=step.value;
   for(const [i,b] of f.buses.entries()) {
     const stop=stops[i];
     const {dx,dz}=b.lane;
@@ -74,7 +90,15 @@ test("the Market Loop follows 18 connected streets and five accessible curbs",()
     const bounds=new T.Box3().setFromObject(root);
     assert.ok(bounds.max.y>3 && bounds.min.y>-.001);
   }
-  shelters(city);
+  const waiting=buildShelters(city);
+  for(const stop of stops) {
+    const before=canvases;
+    assert.ok(!waiting.next().done,stop.name);
+    assert.equal(canvases-before,2,stop.name);
+    const wall=stop.point(0,12.89);
+    assert.ok(city.solids.blocked(wall.x,wall.z,1,.1));
+  }
+  assert.ok(waiting.next().done);
   for(const s of stops) {
     assert.ok(!city.solids.blocked(s.x,s.z,0,.4));
     for(let j=-4;j<=4;j++) for(const v of [9.12,10.13,10.96]) {

@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { model } from "../harbor/model";
@@ -21,7 +22,7 @@ export function leafPosition(side:number,open:number):V {
     1.156+(.111+(side+1)*.038)*Math.min(1,open/.16)];
 }
 function round(shape:Builder,color:string,at:V,l:number,h:number,w:number,r:number) {
-  shape.add(new RoundedBoxGeometry(l,h,w,2,r),color,at);
+  shape.addOwned(new RoundedBoxGeometry(l,h,w,2,r),color,at);
 }
 
 function wheel() {
@@ -49,7 +50,14 @@ function wheel() {
 
 // Single seat module repeated on both sides. Two raised decks enclose the
 // wheel boxes; the accessible aisle runs at curb height through the cabin.
-function interior(m:Builder) {
+function* interior(m:Builder) {
+  // The same five rounded parts fit every passenger seat on both decks.
+  const base=new RoundedBoxGeometry(.51,.102,.575,2,.034);
+  const cushion=new RoundedBoxGeometry(.478,.085,.48,2,.037);
+  const back=new RoundedBoxGeometry(.097,.914,.566,2,.044);
+  const pad=new RoundedBoxGeometry(.071,.73,.488,2,.034);
+  const headrest=new RoundedBoxGeometry(.067,.187,.478,2,.032);
+  const strapRing=new T.TorusGeometry(.081,.014,7,14);
   const {box,span}=m;
   // Bridge the tires with hollow wheel boxes. Only the central aisle
   // runs the full length at low-floor level.
@@ -72,11 +80,11 @@ function interior(m:Builder) {
       const y=floor+seatBase(x);
       const accent=x===.27 ? "#9c493f":"#176b77";
       box(steel,[x,y+.173,z],.144,.36,.16);
-      round(m,ink,[x,y+.384,z],.51,.102,.575,.034);
-      round(m,accent,[x+.018,y+.436,z],.478,.085,.48,.037);
-      round(m,slate,[x-.223,y+.805,z],.097,.914,.566,.044);
-      round(m,accent,[x-.163,y+.835,z],.071,.73,.488,.034);
-      round(m,"#19405a",[x-.137,y+1.092,z],.067,.187,.478,.032);
+      m.add(base,ink,[x,y+.384,z]);
+      m.add(cushion,accent,[x+.018,y+.436,z]);
+      m.add(back,slate,[x-.223,y+.805,z]);
+      m.add(pad,accent,[x-.163,y+.835,z]);
+      m.add(headrest,"#19405a",[x-.137,y+1.092,z]);
       for(let i=-2;i<=2;i++) box("#7cc1bb",[x-.276,y+.996,z+i*.065],.01,.04,.03);
       box(gold,[x-.295,y+1.172,z],.037,.035,.326);
       for(const sign of [-1,1]) box(ink,[x-.283,y+1.172,z+.165*sign],.053,.05,.044);
@@ -87,7 +95,8 @@ function interior(m:Builder) {
       }
       const strap=x+.344;
       box(slate,[strap,2.189,side*.416],.036,.19,.026);
-      m.add(new T.TorusGeometry(.081,.014,7,14),gold,[strap,2.015,side*.416]);
+      m.add(strapRing,gold,[strap,2.015,side*.416]);
+      yield;
     }
   }
   // Driver, reader and the forward bulkhead.
@@ -158,7 +167,9 @@ function siding(m:Builder,windows:Builder,side:number) {
   }
 }
 
-export function coach() {
+export const coach=buildNow(buildCoach);
+
+export function* buildCoach() {
   const m=model(),cabin=model(),windows=model(),running=model(),brakes=model(),signal=model();
   const {box}=m;
   round(m,teal,[0,2.694,0],7.966,.244,2.375,.112);
@@ -170,6 +181,7 @@ export function coach() {
     for(let i=-5;i<=5;i++) box(ink,[x,3.072,i*.086],2*Math.sqrt(.28-(i*.086)**2),.014,.028);
   }
   for(const s of [-1,1]) {
+    yield;
     siding(m,windows,s);
     box(ink,[-.31,2.899,s*.933],4.82,.116,.013);
     running.box("#fffae6",[-.413,2.548,s*.596],6.98,.025,.084);
@@ -189,6 +201,7 @@ export function coach() {
     m.span(seal,[3.963,1.112,s*.484],[3.966,1.323,s*.678],.023);
     m.span(seal,[3.966,1.321,s*.411],[3.966,1.321,s*.924],.021);
   }
+  yield;
   box(ink,[3.86,2.507,0],.213,.333,2.16);
   box(ink,[3.727,1.471,1.145],.116,2.331,.081);
   box(ink,[doorX,2.602,1.11],1.29,.098,.147);
@@ -225,7 +238,9 @@ export function coach() {
   leaf.box(ink,[0,2.48,0],.611,.29,.066);
   leaf.box(gold,[0,1.14,0],.493,.032,.046);
   pane.box(ice,[0,1.526,0],.516,1.631,.015);
-  interior(cabin);
+  yield;
+  yield* interior(cabin);
+  yield;
   return {shell:m.finish(),windows:windows.finish(),cabin:cabin.finish(),wheel:wheel(),
     leaf:leaf.finish(),pane:pane.finish(),running:running.finish(),brakes:brakes.finish(),signal:signal.finish()};
 }

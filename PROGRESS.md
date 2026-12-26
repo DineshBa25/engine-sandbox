@@ -1336,6 +1336,12 @@ Opening the map, reading the flight guide or pausing the 738 no longer requires 
 
 The production build and 604 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep Back responsive during Market Loop and shop construction
+
+The city can respond to Back between bus seats, destination signs, shelters, storefronts and shop windows. The same buses, pedestrians, buildings and art remain visible on arrival. Leaving during construction and retrying worked on the same page.
+
+The production build and 605 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure individual phases of first city entry in a browser. Prioritize long steps that block Back or delay the first controllable frame.
+Check gamepad and tilt steering when returning to the car from the map, aircraft selector and engineering panel. Keep the brake hold and reject any inputs still held when the driver returns.

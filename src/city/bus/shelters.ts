@@ -1,3 +1,4 @@
+import { buildNow } from "../entry";
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import type { City } from "../scenery";
@@ -5,7 +6,9 @@ import { shopGlass } from "../weather/shopGlass";
 import { stops } from "./line";
 
 const dark="#153245",mint="#36dbbc",gold="#ffbd45";
-export function shelters(city:City) {
+export const shelters=buildNow(buildShelters);
+
+export function* buildShelters(city:City) {
   const glass=shopGlass(new T.MeshPhysicalMaterial({color:"#a1c6dc",transparent:true,
     opacity:.24,depthWrite:false,roughness:.18,side:T.DoubleSide}),city.front);
   for(const [i,stop] of stops.entries()) {
@@ -71,5 +74,6 @@ export function shelters(city:City) {
     for(const u of [-4.86,4.86]) slab(gold,u,.013,6.94,.102,.014,1.899);
     city.shade.pool(back.x,back.z,5.6,true);
     city.shade.building(back.x,back.z,lane.dx ? 5.4:2.26,lane.dx ? 2.26:5.4,2.84);
+    yield;
   }
 }

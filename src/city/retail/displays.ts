@@ -116,7 +116,7 @@ export function shopWindows(city:City) {
     windows.push({x,z,matrix:m.scale(new T.Vector3(width,2.61,1))
       .setPosition(x+(corner ? glass:0),1.714,z+(corner ? 0:glass))});
   }
-  function finish() {
+  function* finish() {
     const fittings=new T.MeshStandardMaterial({vertexColors:true,roughness:.7});
     // Tint the emitted light with the stock's own vertex colours.
     fittings.emissive.set(0xffffff);
@@ -142,11 +142,13 @@ export function shopWindows(city:City) {
         visible.draw(refresh);
       };
     }
-    const batches=Array.from(stock,([key,slots])=>{
+    const batches:ReturnType<typeof batch>[]=[];
+    for(const [key,slots] of stock) {
       const geometry=windowModel(Math.floor(key/2),key%2);
       geometry.name="Window display";
-      return batch(slots,geometry,fittings);
-    });
+      batches.push(batch(slots,geometry,fittings));
+      yield;
+    }
     batches.push(batch(windows,new T.PlaneGeometry(),glass));
     let last:Point & {height:number}|undefined;
     return (eye:Point & {height?:number})=>{

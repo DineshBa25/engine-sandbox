@@ -5,7 +5,8 @@ export { pedestrianRoute } from "./footpaths";
 import type { Crosswalks } from "./crosswalks";
 import { crowd, dogPosition, type Resident } from "./people";
 import type { RoadFrame } from "./roadFrame";
-import { market, type Meeting } from "./market";
+import { buildNow } from "./entry";
+import { buildMarket, type Meeting } from "./market";
 import type { City } from "./scenery";
 import { visitors } from "./harbor/visitors";
 import { commuters as ferryRiders } from "./ferry/passengers";
@@ -92,8 +93,11 @@ type StreetEvents={
   chat?:Locals; order?:Service; speaker?:number; broadcast?:SetTime;
 };
 
-export function sidewalks(city:City,pedestrians?:Crosswalks,service?:Roadside) {
-  const shops=market(city);
+export const sidewalks=buildNow(buildSidewalks);
+
+export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roadside) {
+  const shops=yield* buildMarket(city);
+  yield;
   const actors=crowd(city);
   const walks=sidewalkRoutes();
   const near:Resident[]=[];

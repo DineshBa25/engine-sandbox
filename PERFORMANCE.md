@@ -1680,3 +1680,13 @@ The production build measured 2,947,001 B of JS (+7), 193,032 B of CSS (unchange
 In the previous 738 build, the map, flight guide and pause each disabled a simulated gamepad and disabled tilt. The new checks change rudder, thrust and flap inputs or tilt the phone during each interruption. The 738 resumes with the stick centered and zero rudder. The gamepad requires a neutral reading before accepting the opposite rudder. Tilt accepts a fresh movement at the new grip. Thrust and flaps stayed at their runway settings. The map test covered eight viewport sizes for each input source in Chromium. The sensors and controller were synthetic.
 
 The production build measured 2,947,022 B of JS (+21), 193,032 B of CSS (unchanged) and 1,139,589 B across individually gzipped JS and CSS files at level 6 (+13).
+
+## Keep Back responsive during Market Loop and shop construction · 2026-12-26
+
+Two detailed Chromium samples showed that the bus fleet took 167.9 and 210.4 ms to assemble and the sidewalks took 140.4 and 177.5 ms. These figures include canvas painting without WebGL uploads. Across three alternating pairs using bench-city-steps.py, the longest transit step fell from 440.7, 817.1 and 116.7 ms to 231.9, 102 and 32.8 ms respectively. The median dropped 77%. There were 3,929 construction steps across the city, up from 3,555. The median total time in steps changed from 19,980 to 15,773.5 ms while the median longest step anywhere in the city rose from 817.1 to 909.9 ms. Other areas varied considerably during simultaneous browser checks. This result establishes a smaller transit step in those three pairs. Total loading time still needs isolated measurement on hardware.
+
+On a controlled driving visit, Back during transit returned to the original storage listener count with no further model requests. The retry spent 504 ms across 24 callbacks labeled Loading transit with a maximum of 62 ms. This included the change of loading message. The whole retry took 670 callbacks totaling 25,391 ms. The longest callback took 1,349 ms at the first full draw. A return visit took 325 ms of callback time. The run shared CPU with other checks and excludes rasterization and time between callbacks. It does not measure physical phone performance.
+
+The seeded city kept 1,328 geometries, 7,051,516 vertices, 3,825,015 triangles and 191,698,172 B of geometry buffers. Expanded positions, normals and paint matched the previous build. Eight fixed street views matched pixel for pixel in Chromium with software WebGL.
+
+The production build measured 2,947,309 B of JS (+287), 193,032 B of CSS (unchanged) and 1,139,684 B across individually gzipped JS and CSS files at level 6 (+95).

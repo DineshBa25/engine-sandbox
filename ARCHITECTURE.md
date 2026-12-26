@@ -1085,3 +1085,7 @@ The shared road pad clears stored pedal or joystick power when publishing an inp
 ## Keep the selected 738 controls through the map, guide and pause
 
 The 738 now distinguishes eligibility for manual input from temporary suspension. Leaving manual flight, entering the hangar, losing the flight or switching to a fully hidden interface ends the active device session. Opening Map, Guide or Pause suspends the flight loop and removes the control surfaces. On return, a layout effect sets tilt neutral and rearms the controller before the stick listens for input and the first frame runs. Existing focus and device loss handlers still apply. Neither permission nor live controller identity is stored.
+
+## Keep Back responsive during Market Loop and shop construction
+
+The Transit stage of buildCity offers the loader a chance to return to the browser after each rail or taxi assembly, each seat and sign pair on the Market Loop coach, and each bus shelter. The cabin reuses five rounded seat components and a strap ring. Only the placed copies are transformed. New buses enter the detached world after their common geometry and signs are ready. The market, side streets and shop window builders keep their own seeded state, placement lists and material batches while yielding per shop, per wall and per window design. The final street update still controls the people, shop displays, art visibility and ladders. Synchronous tests and model exports use buildNow. The --transit option in check-city-progress.py cancels an in-progress visit and retries entry on the same page.

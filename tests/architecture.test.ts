@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { scenery } from "../src/city/scenery";
 import { districts } from "../src/city/districts";
-import { market } from "../src/city/market";
+import { buildMarket } from "../src/city/market";
 import { streetNetwork } from "../src/city/streets";
 import { viaduct } from "../src/city/rail/viaduct";
 import { taxiStands } from "../src/city/taxi/stands";
@@ -22,11 +22,27 @@ const city=scenery(new T.Group());
 streetNetwork(city);
 const update=districts(city);
 viaduct(city);taxiStands(city);shelters(city);
-const shops=market(city);
+const marketWork=buildMarket(city);
+let marketStep=marketWork.next(),fronts=0;
+const displays:number[]=[];
+while(!marketStep.done) {
+  const count=city.world.children.length;
+  if(!displays.length)fronts++;
+  marketStep=marketWork.next();
+  const added=city.world.children.slice(count).filter(m=>m instanceof T.Mesh && m.geometry.name==="Window display");
+  if(added.length)displays.push(added.length);
+}
+const shops=marketStep.value;
 city.finish();
 const blocked=city.solids.blocked;
 const sim={blocked,seconds:0,cafes:city.storefronts.filter(s=>s.kind===0)} as unknown as ReturnType<typeof createCity>;
 const batch=(name:string)=>city.world.getObjectByName(name) as T.InstancedMesh;
+
+test("storefronts, side walls and each window display can yield during city entry",()=>{
+  assert.ok(fronts>=city.storefronts.length*3);
+  assert.ok(displays.length>1 && displays.every(n=>n===1));
+  assert.ok(shops.meetings.length>=city.storefronts.length);
+});
 
 test("Exchange Street has one continuous photo walk past six real painted panels",()=>{
   const session=streetSession();

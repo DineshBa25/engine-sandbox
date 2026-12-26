@@ -6,7 +6,7 @@ import type { Point } from "../plan";
 import type { City } from "../scenery";
 import { shopGlass } from "../weather/shopGlass";
 import { arrival, doors, stops, type Bus } from "./line";
-import { axles, coach, leafPosition, radius } from "./coach";
+import { axles, buildCoach, leafPosition, radius } from "./coach";
 
 const ink="#10222e",cream="#fff5de",yellow="#ffc34c";
 function display(title:string,sub?:string) {
@@ -40,8 +40,10 @@ function distant() {
   return m.finish();
 }
 
-export function motorPool(city:City,buses:Bus[]) {
-  const shape=coach(),far=distant();
+export function* buildMotorPool(city:City,buses:Bus[]) {
+  const shape=yield* buildCoach();
+  yield;
+  const far=distant();
   const paint=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.51});
   const trim=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,emissive:"#151e27"});
   const glass=shopGlass(new T.MeshPhysicalMaterial({color:"#90bdd3",roughness:.14,transparent:true,
@@ -50,7 +52,11 @@ export function motorPool(city:City,buses:Bus[]) {
   const dark=bulb.clone();
   dark.color.setScalar(.22);
   const panel=new T.PlaneGeometry(1,160/1024);
-  const onBoard=stops.map(s=>[display(s.name,"NEXT STOP"),display(s.name,"NOW AT")]);
+  const onBoard:T.MeshBasicMaterial[][]=[];
+  for(const stop of stops) {
+    onBoard.push([display(stop.name,"NEXT STOP"),display(stop.name,"NOW AT")]);
+    yield;
+  }
   const name=display("MARKET LOOP");
   const logo=display("Alder Transit","100% ELECTRIC");
   const poster=new T.MeshBasicMaterial({toneMapped:false,map:canvasMap(768,368,c=>{
@@ -65,6 +71,7 @@ export function motorPool(city:City,buses:Bus[]) {
       c.lineTo(768,368);c.lineTo(0,368);c.fill();
     }
   })});
+  yield;
   const proxy=new T.PlaneGeometry(9.82,3.83).rotateX(-Math.PI/2);
   const shade=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.49,
     map:canvasMap(128,64,c=>{
