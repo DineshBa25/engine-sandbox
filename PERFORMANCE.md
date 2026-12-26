@@ -970,3 +970,9 @@ The packing pass ran on the same complete set of uncompressed city meshes with a
 After garbage collection on each of three returns to the studio, touch Chromium at 390 × 844 reported 343.17 MB of backing storage. Before sharing it reported 352.11 MB on each return. On the third return the JS heap measured 112.21 MB compared with 112.31 MB before. Both checks retained one canvas and 379 listeners, with two GLB requests per session. This test counts draw calls without rasterization and excludes graphics driver and GPU memory.
 
 The production build measured 2,906,922 B of JS (+239), 176,479 B of CSS (unchanged) and 1,115,176 B across individually gzipped JS and CSS files at level 6 (+97).
+
+## Keep direct throttle, thrust, mixture and trim steady through rotation · 2026-12-25
+
+In the Skyhawk hangar at 400 × 320, rotating to 320 × 480 and moving the existing contact 3 px changed direct throttle from 45% to 96%. The same gesture in the 738 hangar changed thrust from 48% to 67%. With the fix the two settings remained at 45% and 48% through the move and release. The expanded Skyhawk controls held 60% throttle, 60% mixture and 2° of trim in separate runs. The controls accepted a fresh press followed by a keyboard step and kept focus when rotated with no active touch. In both aircraft, direct runway power held its setting during all eight turns apiece. The initial values ranged from 44% to 58%. In a separate check the fine levers still reached 0%, 10%, 5%, 20% and 0% while the pilot controlled the yoke. Lifting and touching again at 20% preserved the existing setting.
+
+The production build measured 2,907,241 B of JS (+319), 176,479 B of CSS (unchanged) and 1,115,277 B across individually gzipped JS and CSS files at level 6 (+101).

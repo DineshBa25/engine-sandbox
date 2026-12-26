@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useReducer, useRef, type ReactNode, type TouchEvent } from "react";
+import { watchOrientation } from "./pageFocus";
 import { leverPosition } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 
@@ -9,8 +10,27 @@ type Props = {
 
 /** The native slider handles keyboard and accessibility input in both modes. */
 export function LeverLabel(props:Props) {
-  if (!props.fine) return <label className={props.className}>{props.children}</label>;
+  if (!props.fine) return <DirectLever {...props}/>;
   return <FineLever {...props}/>;
+}
+
+function DirectLever({className,children}:Props) {
+  const touching = useRef(false);
+  const [revision, replace] = useReducer((n:number)=>n+1,0);
+  function track(e:TouchEvent<HTMLLabelElement>) {
+    if (e.target instanceof HTMLInputElement) touching.current = e.targetTouches.length > 0;
+  }
+  useLayoutEffect(()=>watchOrientation(()=>{
+    if (!touching.current) return;
+    touching.current = false;
+    // Blurring a native range leaves its drag active. Replace only the held
+    // slider with a fresh input at the same setting, preserving idle focus.
+    replace();
+  }),[]);
+  return <label key={revision} className={className}
+    onTouchStartCapture={track} onTouchEndCapture={track} onTouchCancelCapture={track}>
+    {children}
+  </label>;
 }
 
 function FineLever({className,children,value,change,trim}:Props) {

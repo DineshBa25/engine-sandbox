@@ -709,3 +709,7 @@ The street session tracks the map and aircraft chooser separately. Either can su
 ## Share identical mesh positions and lighting normals within Port Alder
 
 Before the first city upload, `buildPackCityShading` pools indices, ordinary static mesh positions and freshly packed normals separately. Within each pool, candidates of the same size must use the same array type and match at every element, including the sign of zero. The pools expire at the end of city construction. The resulting attributes belong to the city. Mark geometry that changes after upload with `DynamicDrawUsage`. The packer keeps individual colors for the moving parking lights, independent UVs for signs, and separate indices for rooms whose visibility changes.
+
+## Keep direct throttle, thrust, mixture and trim steady through rotation
+
+`LeverLabel` keeps the native range for direct changes, keyboard input and assistive technology. The direct control records touches on its input. On rotation it replaces just the active label and slider with a new control at the existing value. This ends browser tracking of the old contact. Releasing pointer capture and blurring the input on their own both allowed the drag to continue in touch Chromium. Inactive sliders keep their DOM nodes and focus. Fine levers use the relative drag hook and cancel while retaining the selected value.

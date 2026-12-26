@@ -782,6 +782,12 @@ The city can reuse identical vertex positions and lighting normals even when the
 
 The production build and 508 tests passed. Chromium covered eight emulated street sizes, three visits from the vehicle studio, reversing, braking, directions, settings, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep direct throttle, thrust, mixture and trim steady through rotation
+
+Rotating during a direct flight lever drag keeps the last setting. A finger at the old position cannot command a large power change. Lift and touch again to continue adjusting.
+
+The production build and 508 tests passed. Chromium exercised the native levers in both hangars, both runway power controls at eight emulated sizes and the separate fine controls. Playback covered reversing, braking, settings, directions, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Recheck how the compact driving and flight controls handle touch targets, device rotation and held inputs with the larger control size. Measure remaining conflicts on the smallest screens.
+Revisit flight controls on short phones with the larger setting and both hand preferences. Check the size of the remaining actions near the edges and the amount of clear runway in each camera.
