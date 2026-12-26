@@ -139,6 +139,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Offer vibration for touch stops and centering where supported. Check opt-in, denial, missing browser support and reset with simulated input.
 - [x] Share an optional larger control size between the Skyhawk and jet. Keep either yoke position and the central camera controls reachable.
 - [x] Separate the gas and brake dead zone on the joystick from the steering dead zone. Check finger drift, pedal priority, full travel and reset.
+- [x] Let drivers use the same compact tilt controls as pilots. Recenter or restore the wheel or joystick with a held brake and verify signal loss in flight.
 - [x] Offer a saved option to hide separate pedals during joystick driving. Show gas and brake pressure and protect a held pedal when leaving tilt steering.
 - [x] Offer a saved two-axis driving joystick with independent steering and pedal takeover, including manual shifting in both hand layouts.
 - [x] Open the shared Port Alder chart from either 738 panel. Zoom to the aircraft, keep a manually paused flight still and visit the ridge, harbor, airfield and guided final.

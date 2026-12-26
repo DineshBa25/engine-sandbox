@@ -1269,3 +1269,9 @@ Vehicles on a service lift use a sphere centered halfway between the original ce
 The sidewalk update still computes nearby residents, dog locations, collision checks and encounters before the walking movement step. A reusable list holds each resident together with the frame’s close-up and reaction flags. City visibility schedules a single callback per walking update. Once the camera is ready, that callback poses only visible residents and finishes the shared character buffers. The existing bounds include a larger margin for residents with dogs. The full nearby population stays available for mirrors.
 
 The same camera queue handles static prop batches. Cars and aircraft with a ready camera draw people immediately. A regression turns between two directions, restores the mirror view and compares collision lists, dog presence and the coffee order action.
+
+## Recenter tilt steering from the road view
+
+`TiltTools` and `TiltPanel` share the motion indicator, Center button and touch takeover across driving and both flight controls. Each simulator keeps its existing subscription, calibration and saved preferences. The driver saves `compactTilt` with the road settings separately from the flight preference. The indicator uses steering after the chosen dead zone and response curve. Center recalibrates without pausing the drive. Wheel or Stick ends the sensor session without remounting the brake or throttle.
+
+The touch regression sets a known neutral pose after each rotation and uses a second finger to recenter while holding the brake. The flight test uses the simulated frame clock during screenshots, then stops sensor samples explicitly to check automatic fallback.

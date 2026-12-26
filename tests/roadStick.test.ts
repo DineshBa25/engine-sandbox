@@ -20,6 +20,16 @@ test("one-thumb driving is opt-in, with two independent analog axes and vertical
   assert.ok(stickPosition(.75,.25,{...options,curve:2}).steering<steering);
 });
 
+test("compact tilt steering is a separate opt-in for the wheel and the joystick",t=>{
+  const previous=globalThis.localStorage;
+  t.after(()=>Object.assign(globalThis,{localStorage:previous}));
+  assert.equal(roadDefaults.compactTilt,false);
+  for(const joystick of [false,true])for(const compactTilt of [true,false,1,"true",null,undefined]){
+    Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({joystick,compactTilt,compactGamepad:true})}});
+    assert.deepEqual(roadSettings(),{...roadDefaults,joystick,compactTilt:compactTilt===true,compactGamepad:true});
+  }
+});
+
 test("a saved joystick-only layout keeps both axes progressive and springs back with pedal holds enabled",()=>{
   assert.equal(roadDefaults.stickOnly,false);
   for(const raw of [true,false,1,"true",undefined]){

@@ -16,8 +16,16 @@ def check_compact_tilt(page,args,mode,tap):
     yoke=page.get_by_role("button",name="Use touch yoke",exact=True)
     rudder=page.locator(".rudder-pedal")
 
+    # Use the frame clock for motion as well. A slow software raster can
+    # take longer than an entire sensor timeout between two rendered poses.
+    page.evaluate("""()=>{
+        clock=performance.now();
+        performance.now=()=>clock;
+    }""")
+
     def sample(draw=False):
         page.evaluate("v=>advanceGraphics([12,70,v])",draw)
+        assert tools.count()==1,("tilt unavailable",mode,page.viewport_size)
         return tools.locator("circle").last.evaluate("e=>[+e.getAttribute('cx'),+e.getAttribute('cy')]")
 
     def neutral():
@@ -91,6 +99,24 @@ def check_compact_tilt(page,args,mode,tap):
     page.evaluate("advanceGraphics([5,60,false])")
     assert int(rudder.get_attribute("aria-valuenow"))==0
     print(mode,"recenter and touch handoff preserved",pressure,"% rudder",flush=True)
+
+    # Check loss separately from the explicit handoff. A fresh session has
+    # to return to a centered touch yoke after the final sensor sample.
+    tap("Flight menu")
+    tap("Flight control settings")
+    tap("Enable tilt")
+    page.get_by_role("button",name="Recenter",exact=True).wait_for(timeout=15000)
+    tap("Done")
+    page.evaluate("pose(0,0)")
+    tap("Recenter tilt")
+    page.evaluate("pose(15,17)")
+    assert min(sample())>13
+    page.evaluate("clearInterval(samples);sendPose();clock+=2000")
+    page.locator('.flight-stick[data-tilt="false"]').wait_for(timeout=15000)
+    page.evaluate("advanceGraphics([12,70,false])")
+    position=page.locator(".flight-stick i").evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
+    assert all(abs(v-50)<1 for v in position),position
+    print(mode,"signal loss restored touch",position,flush=True)
 
 
 def check_tilt(page, args, mode, tap):

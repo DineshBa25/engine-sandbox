@@ -1932,3 +1932,7 @@ At 320 × 480 the street frame fell from 193 to 125 instanced draws and from 1,3
 The eight WebGL views at the Roastery matched the previous traffic build pixel for pixel. Total instanced triangles fell from 8,990,686 to 7,920,454 (11.90%). Instanced draws held at 1,162 because each visible crowd still used the same body part batches. The comparison checks for a triangle reduction and no increase in draws. At 320 × 480 the triangle count fell from 1,003,632 to 858,006.
 
 Compared with the original eight reference views before the walking camera changes, these four steps reduced instanced triangles by 48.34% and draws by 32.91%. These are submission counts in Chromium. Actual hardware frame time remains open. Production JS measured 2,965,657 B (+419), CSS 202,080 B (unchanged) and the per-file gzip level 6 sum was 1,148,402 B (+192).
+
+## Recenter tilt steering from the road view · 2026-12-26
+
+In Chromium touch emulation, compact tilt steering increased the control-free area from 62.3% to 66.3% at 400 × 320 with the wheel, and from 62.5% to 66.3% with the larger joystick on the right. At 320 × 480 these figures were 66.9% to 70.8% and 65.2% to 70.0%. Both buttons stayed at least 44 CSS px in each dimension across 16 views. A second finger could recenter and return to touch with 87% or 85% brake pressure still applied. Test using `scripts/check-stick-only.py --tilt --capture` with a directory. Production JS measured 2,966,230 B (+573), CSS 202,251 B (+171) and the per-file gzip level 6 sum was 1,148,649 B (+247).

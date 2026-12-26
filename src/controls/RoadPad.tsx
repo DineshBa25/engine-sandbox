@@ -3,7 +3,7 @@ import { TuningLink, TuningPanel } from "./TuningPanel";
 import { CityGraphics } from "./CityGraphics";
 import { setCityQuality } from "../city/quality";
 import { ControllerNotice, ControllerPanel, TouchTakeover, useControllerStatus } from "./ControllerPanel";
-import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
+import { resetTilt, TiltPanel, TiltTools, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
@@ -84,7 +84,8 @@ function Settings({options, change, close, pad, manual}:{
       </TouchCheckboxLabel>
       <p className="touch-help">When stopped, tap the circled P to park. Tap again to release, then press the gas.</p>
       <TuningLink open={()=>showTuning(true)}/>
-      <TiltPanel tilt={tilt} onStart={controller.stop}/>
+      <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
+        setCompact={compactTilt=>change({...options,compactTilt})}/>
       <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
         zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
         setCompact={compactGamepad=>change({...options,compactGamepad})}/>
@@ -180,7 +181,11 @@ export function RoadControls({pad, honk, manual, options, setOptions}:{
     data-inset={!compact && options.inset>0} style={{"--road-inset":options.inset+"px"} as CSSProperties}
     data-left={options.leftHanded} data-large={options.large} data-solo={solo}>
     {compact && <TouchTakeover controller={pad.controller}/>}
-    {options.joystick
+    {active && options.compactTilt
+      ? <TiltTools tilt={pad.tilt} x={steering} fallback={options.joystick ? "Stick":"Wheel"}>
+          <Icon name="drive"/>
+        </TiltTools>
+      : options.joystick
       ? <RoadStick key={"stick"+generation} pad={pad} vibrate={options.vibrate} tiltActive={active} solo={solo}/>
       : <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} stepFrom={Math.round(raw.steering*100)} tiltActive={active} takeover={pad.controller.stop}
           centerOnTouch={options.centerOnTouch} vibrate={options.vibrate}

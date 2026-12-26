@@ -38,7 +38,27 @@ export function useTiltActive(tilt?:Tilt) {
   return useSyncExternalStore(tilt?.subscribe ?? empty,()=>tilt?.read().status==="active");
 }
 
-export function TiltPanel({tilt,onStart,children}:{tilt:Tilt; onStart:()=>void; children?:ReactNode}) {
+export function TiltTools({tilt,x,y=0,fallback,children}:{
+  tilt:Tilt; x:number; y?:number; fallback:"Wheel"|"Stick"|"Yoke"; children:ReactNode;
+}) {
+  const flight=tilt.profile==="flight";
+  return <div className={flight ? "tilt-tools":"tilt-tools road-wheel"} role="group"
+    aria-label={flight ? "Tilt flight controls":"Tilt steering controls"}>
+    <TouchButton aria-label="Recenter tilt" onClick={()=>tilt.recenter()}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 0v5m0 14v5M0 12h5m14 0h5"/>
+        <circle cx={12+x*6} cy={12+y*6} r="2.5" fill="currentColor" stroke="none"/>
+      </svg>
+      Center
+    </TouchButton>
+    <TouchButton aria-label={"Use touch "+fallback.toLowerCase()} onClick={tilt.stop}>{children}{fallback}</TouchButton>
+  </div>;
+}
+
+export function TiltPanel({tilt,onStart,compact,setCompact}:{
+  tilt:Tilt; onStart:()=>void; compact:boolean; setCompact:(checked:boolean)=>void;
+}) {
   const {status,x,y,tuning} = useSyncExternalStore(tilt.subscribe,tilt.read);
   const active = status==="active";
   const pending = status==="requesting" || status==="waiting";
@@ -69,7 +89,15 @@ export function TiltPanel({tilt,onStart,children}:{tilt:Tilt; onStart:()=>void; 
           </>}
         </div>
       </div>
-      {children}
+      <TouchCheckboxLabel className="touch-center">
+        <span>Compact tilt controls
+          <small>{flight
+            ? "In Flight view, tap Center to set the current angle as neutral or Yoke to return to touch."
+            : "Tap Center to set the current angle as neutral. Tap Wheel or Stick to return to touch."}</small>
+        </span>
+        <input type="checkbox" aria-label="Compact tilt controls" checked={compact}
+          onChange={e=>setCompact(e.target.checked)}/>
+      </TouchCheckboxLabel>
       <label>{flight ? "Full roll at" : "Full input at"} <output>{tuning.range}°</output>
         <input type="range" min="15" max="60" step="1" aria-label={flight ? "Full roll angle" : "Full input angle"}
           value={tuning.range} onChange={e=>tilt.tune({...tuning,range:+e.target.value,pitchRange:flight ? pitchRange : undefined})}/>

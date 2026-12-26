@@ -21,6 +21,7 @@
 .drive-pad :is([role=slider],.road-stick):active { cursor:grabbing; border-color:var(--sim-hot); }
 .drive-pad :is([role=slider],.road-stick) > * { pointer-events:none; }
 .road-wheel { width:min(42%,var(--pad-width)); }
+.drive-pad .road-wheel.tilt-tools { height:44px; align-self:end; }
 .road-wheel .wheel-face {
   display:grid;
   place-items:center;

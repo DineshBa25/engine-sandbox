@@ -1558,6 +1558,12 @@ Walking now checks the final camera before posing nearby people. The eight stree
 
 The production build and 658 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Recenter tilt steering from the road view
+
+Driving controls now offers Compact tilt controls after the driver enables motion steering. A single tap sets the current phone angle as neutral or restores the regular wheel or joystick. The road and flight views share the same buttons. Tests cover both steering layouts, held brakes and the return to touch after loss of a simulated flight sensor.
+
+The production build and 659 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Offer a compact tilt control for the steering wheel and driving stick. Share the flight control buttons and check steering calibration while the brake stays pressed.
+Stop opposing shoulder buttons from sending an unintended gear shift or flap command on successive frames. Check both driving transmissions and both aircraft.

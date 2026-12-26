@@ -57,6 +57,93 @@ def check(browser,args):
         assert not result["errors"] and not result["center"],result
         return result["open"]
 
+    def tilt_layout(kind):
+        swapped=kind=="stick"
+        tap("Driving controls")
+        if swapped:
+            toggle("One-thumb driving")
+            toggle("Hide separate pedals")
+            toggle("Joystick on right")
+            toggle("Larger controls")
+        page.evaluate("permission='granted';pose(0,0)")
+        tap("Enable tilt")
+        page.get_by_role("slider",name="Tilt smoothing").press("Home")
+        tap("Recenter")
+        if swapped:
+            toggle("Compact tilt controls")
+        tap("Done")
+        sizes=road["SIZES"] if args.capture else [(400,320)]
+        original={}
+        for w,h in sizes:
+            resize(w,h)
+            assert page.locator(".road-wheel").get_attribute("data-tilt")=="true"
+            original[w,h]=view()
+        tap("Driving controls")
+        toggle("Compact tilt controls")
+        tap("Done")
+        assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).compactTilt")
+        center=page.get_by_role("button",name="Recenter tilt",exact=True)
+        restore=page.get_by_role("button",name="Use touch "+kind,exact=True)
+        brake=page.locator(".road-pedal.brake")
+
+        def dot():
+            return float(center.locator("circle").last.get_attribute("cx"))
+
+        for w,h in sizes:
+            resize(w,h)
+            # A screen rotation sets a new neutral angle. Establish the
+            # same starting pose in each orientation before steering.
+            page.evaluate("pose(0,0)")
+            tap("Recenter tilt")
+            assert dot()==12,(w,h,dot())
+            page.evaluate("pose(0,18)")
+            page.evaluate("render=>advanceGraphics([2,50,render])",bool(args.capture))
+            assert dot()>13,(w,h,dot())
+            assert (center.bounding_box()["x"]>brake.bounding_box()["x"])==swapped
+            for item in [center,restore]:
+                b=item.bounding_box()
+                assert min(b["width"],b["height"])>=44,b
+            after=view()
+            assert after>original[w,h],(w,h,after,original[w,h])
+            print(kind,w,h,original[w,h],after,flush=True)
+            if args.capture:
+                page.screenshot(path=args.capture/f"{kind}-{w}x{h}.png")
+
+        # One finger keeps the brake pressed while the other recalibrates
+        # and restores touch steering. Both pedals must stay mounted.
+        resize(320,480)
+        page.evaluate("pose(0,0)")
+        tap("Recenter tilt")
+        page.evaluate("pose(0,18)")
+        page.evaluate("settle()")
+        assert dot()>13
+        held=point(brake,.5,.23)
+        touch("Start",held)
+        pressure=int(brake.get_attribute("aria-valuenow"))
+        assert pressure>65
+        flight=runpy.run_path(str(scripts/"check-flight-view.py"))
+        flight["tap_while_holding"](page,cdp,[held],center)
+        assert dot()==12
+        assert int(brake.get_attribute("aria-valuenow"))==pressure
+        page.evaluate("pose(0,0)")
+        page.evaluate("settle()")
+        assert dot()<11
+        flight["tap_while_holding"](page,cdp,[held],restore)
+        assert not page.locator(".tilt-tools").count()
+        assert page.locator(".road-wheel").get_attribute("data-tilt")=="false"
+        assert bool(stick.count())==swapped
+        assert int(brake.get_attribute("aria-valuenow"))==pressure
+        touch("End")
+        assert brake.get_attribute("aria-valuenow")=="0"
+        print(kind,"center and touch steering kept",pressure,"% brake",flush=True)
+
+    if args.tilt:
+        for kind in ["wheel","stick"]:
+            tilt_layout(kind)
+        page.close()
+        assert not errors,errors[:5]
+        return
+
     tap("Driving controls")
     toggle("One-thumb driving")
     tap("Done")
@@ -142,6 +229,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
+    cli.add_argument("--tilt",action="store_true",help="Recenter tilt steering while holding the brake")
     args=cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True,exist_ok=True)

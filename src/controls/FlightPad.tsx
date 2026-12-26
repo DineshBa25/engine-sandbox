@@ -3,7 +3,7 @@ import { ControllerNotice, ControllerPanel, useControllerStatus } from "./Contro
 import { CityGraphics } from "./CityGraphics";
 import { setCityQuality } from "../city/quality";
 import { pilotController, type PilotController } from "./pilotController";
-import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel";
+import { resetTilt, TiltPanel, TiltTools, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { tiltDevice, type Tilt } from "./tilt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -121,15 +121,8 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
           onChange={e=>change({...options,keepDeck:e.target.checked})}/>
       </TouchCheckboxLabel>
       {manual && controls.editing && <>
-        <TiltPanel tilt={tilt} onStart={controller.stop}>
-          <TouchCheckboxLabel className="touch-center">
-            <span>Compact tilt controls
-              <small>In Flight view, tap Center to set the current angle as neutral or Yoke to return to touch.</small>
-            </span>
-            <input type="checkbox" aria-label="Compact tilt controls" checked={options.compactTilt}
-              onChange={e=>change({...options,compactTilt:e.target.checked})}/>
-          </TouchCheckboxLabel>
-        </TiltPanel>
+        <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
+          setCompact={compactTilt=>change({...options,compactTilt})}/>
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
           zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
           setCompact={compactGamepad=>change({...options,compactGamepad})}/>
@@ -198,17 +191,9 @@ export function FlightStick({roll,pitch,options,change,tilt,controller,hud=false
   },()=>change(0,0),options.centerOnTouch,options.vibrate);
   // Keep the same motion subscription while replacing only the touch surface.
   if(hud && options.compactTilt && active && tilt) {
-    return <div className="tilt-tools" role="group" aria-label="Tilt flight controls">
-      <TouchButton aria-label="Recenter tilt" onClick={()=>tilt.recenter()}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/>
-          <path d="M12 0v5m0 14v5M0 12h5m14 0h5"/>
-          <circle cx={12+roll*6} cy={12+pitch*(options.inverted ? -6:6)} r="2.5" fill="currentColor" stroke="none"/>
-        </svg>
-        Center
-      </TouchButton>
-      <TouchButton aria-label="Use touch yoke" onClick={tilt.stop}><YokeIcon/>Yoke</TouchButton>
-    </div>;
+    return <TiltTools tilt={tilt} x={roll} y={options.inverted ? -pitch:pitch} fallback="Yoke">
+      <YokeIcon/>
+    </TiltTools>;
   }
   const up = options.inverted ? "Climb" : "Dive";
   const down = options.inverted ? "Dive" : "Climb";
