@@ -14,7 +14,21 @@ SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
 CLOCK = """
 let seed=421;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+// Count instanced submissions on the last, fully rasterized frame only.
+const frame={draws:0,triangles:0};
+for(const name of ["drawElementsInstanced","drawArraysInstanced"]){
+  const submit=WebGL2RenderingContext.prototype[name];
+  WebGL2RenderingContext.prototype[name]=function(...args){
+    if(present && args[0]===this.TRIANGLES){
+      const count=args[name==="drawElementsInstanced" ? 1 : 2];
+      frame.draws++;
+      frame.triangles+=count*args.at(-1)/3;
+    }
+    return submit.apply(this,args);
+  };
+}
 window.streetFrame=async()=>{
+  frame.draws=frame.triangles=0;
   if(!clock) {
     clock=(Math.ceil(performance.now()/1000)+1)*1000;
     performance.now=()=>clock;
@@ -24,6 +38,7 @@ window.streetFrame=async()=>{
   await advanceGraphics([3,1000/32,true]);
   const gl=document.querySelector('.converter-stage canvas').getContext('webgl2');
   if(gl.isContextLost() || gl.getError()!==gl.NO_ERROR)throw Error("Street render failed");
+  return frame;
 };
 """
 
@@ -49,12 +64,23 @@ def capture(browser, args):
         page.locator("button.map-stop", has_text=destination).first.tap()
         page.evaluate("settle()")
         assert not page.locator(".city-map.expanded,.route-cue").count()
+    if args.walk:
+        page.get_by_role("button", name="Walk", exact=True).tap()
+        page.evaluate("""async()=>{
+            clock=(Math.ceil(performance.now()/1000)+1)*1000;
+            performance.now=()=>clock;
+            await advanceGraphics([12,1000/32,false]);
+        }""")
+        assert page.locator(".walk-pad").is_visible()
     for w, h in SIZES:
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
-        page.evaluate("streetFrame()")
-        page.screenshot(path=args.capture/f"street-{w}x{h}.png")
-        print("street", w, h, flush=True)
+        frame=page.evaluate("streetFrame()")
+        scene="walk" if args.walk else "street"
+        if args.walk:
+            assert page.locator(".walk-pad").is_visible()
+        page.screenshot(path=args.capture/f"{scene}-{w}x{h}.png")
+        print(scene,w,h,frame,flush=True)
         assert not errors, errors[:5]
     page.close()
 
@@ -63,6 +89,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path, default=Path(".cache/shading-views"))
+    cli.add_argument("--walk", action="store_true", help="Leave the car before capturing street views")
     destination=cli.add_mutually_exclusive_group()
     destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
     destination.add_argument("--parkade", action="store_true", help="Fast travel to the Exchange Parkade")

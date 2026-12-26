@@ -1522,6 +1522,12 @@ The 738 no longer asks for rotation with one engine switched off. The current wa
 
 The production build and 652 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Cull street tiles after positioning the walking camera
+
+Walking now checks the final camera before submitting street tiles. The eight rendered views at the Roastery were identical to the earlier build, with 7.13% fewer instanced triangles submitted. The mirror fallback and driving and flight views remain available.
+
+The production build and 653 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Filter street tiles using the final walking camera. Compare triangle counts, street scenes and the mirror fallback across portrait, landscape, tablet and desktop.
+Offer a one-thumb driving layout with pressure readouts on the stick and no separate pedals. Check both hands, full power, braking and taking over from tilt without losing a held pedal.

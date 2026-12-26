@@ -1233,3 +1233,9 @@ The nacelles and flight model share a 5.72 m engine offset. Left thrust minus ri
 The 738 warning check reports left, right or both engine switches off, exhausted fuel and a restart below fan idle. Failures, stall, angle of attack, overspeed, gear and a powered go-around keep their existing priority. A parked jet retains its start button and spool readout. Manual ground movement restores the warning. Both flight panels use the same engine state.
 
 During a warning, Flight view suppresses the generic rotation target and taxi hint. Wheel braking, spoilers, reverse, parking and stowing remain available. The guide describes the change in ground direction and the stopping and restart controls.
+
+## Cull street tiles after positioning the walking camera
+
+Driving and aircraft prepare their view before the city update. Walking chooses its final position, orientation and lens after that update. The city now delays the static street tile check until the walking view is ready. The test uses each tile’s existing padded bounds and draw range. A separate camera cache leaves traffic and shop display selection alone. The Glasshouse reflection area and rear camera keep the previous distance-only selection.
+
+The walk benchmark compares every selected tile with the corresponding box under the final camera. The street rendering probe counts instanced triangles and draws during the last rasterized frame. Seeded motion and fixed time steps make before and after screenshots comparable.

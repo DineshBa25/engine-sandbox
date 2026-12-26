@@ -81,6 +81,32 @@ test("both modes build the same city and batch the static geometry", () => {
   assert.ok(blocks.length > 350);
 });
 
+test("walking tiles follow the final scaled camera and keep nearby objects available for mirrors",()=>{
+  const world=new T.Group(),street=scenery(world);
+  world.scale.setScalar(4);
+  world.position.set(20,-2,30);
+  const start=world.children.length;
+  for(const z of [-50,50,350])street.box("#cccccc",0,1,z,3,2,3,true);
+  // The middle two corners of this wide building cross the view boundary.
+  street.box("#aaaaaa",-36,1,-50,26,2,3,true);
+  street.finish();
+  const tiles=world.children.slice(start);
+  const visible=()=>tiles.map(mesh=>mesh.visible);
+  const camera=new T.PerspectiveCamera(60,1,.1,5000);
+  camera.position.set(20,2,30);
+  street.detail(0,0,0,camera);
+  assert.deepEqual(visible(),[true,false,false,true]);
+  assert.ok(street.view.sees(0,1,50,1));
+  camera.rotation.y=Math.PI;
+  street.detail(0,0,0,camera);
+  assert.deepEqual(visible(),[false,true,false,false]);
+  street.detail(0,0,0);
+  assert.deepEqual(visible(),[true,true,false,true]);
+  street.view.prepare(camera);
+  street.detail(0,0,0);
+  assert.deepEqual(visible(),[false,true,false,false]);
+});
+
 test("each destination starts clear of structures and water, in its own district", () => {
   for (const {x,z,heading,name} of destinations) {
     assert.equal(district(x,z),name);

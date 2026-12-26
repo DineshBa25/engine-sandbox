@@ -162,11 +162,16 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     palette.clear();
   }
   const eye = new T.Vector3();
-  function detail(x: number, z: number, height: number) {
+  // Walking resolves its camera after traffic and retail have updated.
+  // Keep their cached visibility independent of this late tile pass.
+  const walkView=cityView(world);
+  function detail(x: number, z: number, height: number, camera?:T.Camera) {
+    if(camera) walkView.prepare(camera);
+    const clip=camera ? walkView:view;
     eye.set(x,height,z);
     for (const {mesh,range} of tiles) {
       const bounds=mesh.boundingBox!;
-      mesh.visible=view.intersects(bounds) && bounds.distanceToPoint(eye)<range;
+      mesh.visible=clip.intersects(bounds) && bounds.distanceToPoint(eye)<range;
     }
   }
   return { addresses, homes, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };

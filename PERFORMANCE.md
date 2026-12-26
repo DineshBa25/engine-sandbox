@@ -1904,3 +1904,9 @@ The 29 targeted jet tests covered dry and wet correction, opposing reverse thrus
 On the earlier build, a left-engine cut still prompted Rotate 131 kt at 32 kt and 355°. The new compact view identified the correct engine on each side without a rotation prompt at eight viewport sizes. The full panel showed the same warning. The touch test stopped the aircraft, parked, restarted the right engine, waited for idle and resumed the roll. The normal rotation target returned. The 30 targeted jet tests included startup, fuel exhaustion, a restart during motion and higher-priority gear and stall warnings.
 
 Production JS measured 2,962,945 B (+583), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,147,422 B (+177).
+
+## Cull street tiles after positioning the walking camera · 2026-12-26
+
+Across 512 synthetic walking views with a 72° lens, eight destinations, eight directions and eight aspect ratios, the bounding box check skipped 11.0–17.6% of the static street triangles that passed Three’s sphere test. The benchmark can be repeated with `npm run bench:scenery -- --walk`. A scaled-world test covered a building crossing the edge of the frame, turning around, a distant prop, camera independence and restoring the nearby tiles for a mirror.
+
+The eight Chromium captures at the Roastery matched the earlier build pixel for pixel. Across these frames instanced submissions fell from 1,732 to 1,652 draws (4.62%) and 15,331,280 to 14,237,640 triangles (7.13%). These counts include other instanced scenery in the frame. Hardware frame time remains unmeasured. Production JS measured 2,963,141 B (+196), CSS 201,319 B (unchanged) and the per-file gzip level 6 sum for both was 1,147,476 B (+54).

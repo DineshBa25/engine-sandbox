@@ -182,6 +182,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     traffic.dispose();
     city.shade.texture.dispose();
   }
+  let walkTiles:Pose|undefined;
   function update(vehiclePose: Pose, camera: T.Camera, events:RoadEvents={}) {
     const {walker,capture,chat,lights,order,speaker,radio}=events;
     const p=walker??vehiclePose;
@@ -253,8 +254,9 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const row=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
     drawCars(flow.cars,p,seconds,flow.trip,call && call.work<clearAt ? call.site.id:undefined,flow.service.seated,row,outside.visible);
     instruments?.(flow.trip,seconds);
+    walkTiles=outside.visible && !events.mirrors ? walker:undefined;
     if(outside.visible){
-      city.detail(p.x,p.z,p.height);
+      if(!walkTiles)city.detail(p.x,p.z,p.height);
       ridge(p.z);
       trail(p.z);
       labels(p.x,p.z,p.height,seconds);
@@ -320,6 +322,11 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(house.root.visible)house.liftCar(gondola?.elapsed);
     if(balloon)house.flyBalloon(balloon.elapsed);
     if(outside.visible && house.room.visible)house.view.prepare(camera);
+    if(walkTiles) {
+      // Include all nearby tiles around the house for its reflection camera.
+      const {x,z,height}=walkTiles;
+      city.detail(x,z,height,house.room.visible ? undefined:camera);
+    }
   }
   return { world, rooms, cameraReach:city.solids.cameraReach, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
     deckBlocked:life.blocked,crossing:flow.pedestrians.cue,ding,bell,throwBall,aircraft:tracks,get toss(){return toss;},

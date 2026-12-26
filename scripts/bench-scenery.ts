@@ -5,6 +5,7 @@ import * as T from "three";
 import assert from "node:assert/strict";
 import {computeTileBox} from "../src/city/instanceBatch";
 import {scenery} from "../src/city/scenery";
+import {destinations} from "../src/city/plan";
 import {streetNetwork} from "../src/city/streets";
 import {districts} from "../src/city/districts";
 import {viaduct} from "../src/city/rail/viaduct";
@@ -48,6 +49,44 @@ console.log(JSON.stringify({
   heapMB:Math.round(before.heapUsed/1e6), buffersMB:Math.round(before.arrayBuffers/1e6),
   rssMB:Math.round(before.rss/1e6), afterMB:Math.round(after.rss/1e6), peakMB:Math.round(peak*1024/1e6),
 }));
+
+// npm run bench:scenery -- --walk
+// Count static tiles surviving Three's usual sphere test in 64 walking
+// views per aspect ratio. Compare each rejection with the city-space box.
+if (process.argv.includes("--walk")) {
+  const tiles=world.children.slice(offset) as T.InstancedMesh[];
+  world.updateMatrixWorld();
+  const camera=new T.PerspectiveCamera(72,1,.1,4500);
+  const frustum=new T.Frustum();
+  for(const aspect of [400/320,320/480,320/568,568/320,390/844,844/390,768/1024,1366/768]){
+    camera.aspect=aspect;
+    camera.updateProjectionMatrix();
+    const triangles=[0,0],draws=[0,0];
+    for(const {x,z} of destinations)for(let i=0;i<8;i++){
+      camera.position.set(x,1.69,z);
+      camera.rotation.set(0,Math.PI/2-i*Math.PI/4,0,"YXZ");
+      camera.updateMatrixWorld();
+      frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      city.detail(x,z,0);
+      const earlier=tiles.filter(m=>m.visible && frustum.intersectsObject(m));
+      city.detail(x,z,0,camera);
+      for(const mesh of earlier){
+        const count=mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3;
+        triangles[0]+=count;
+        draws[0]++;
+        assert.equal(mesh.visible,frustum.intersectsBox(mesh.boundingBox!));
+        if(mesh.visible){
+          triangles[1]+=count;
+          draws[1]++;
+        }
+      }
+      city.detail(x,z,0);
+      assert.ok(earlier.every(mesh=>mesh.visible));
+    }
+    assert.ok(triangles[1]<triangles[0] && draws[1]<draws[0]);
+    console.log(JSON.stringify({aspect,triangles,draws,savedPercent:+(100*(1-triangles[1]/triangles[0])).toFixed(1)}));
+  }
+}
 
 // npm run bench:scenery -- --bounds
 // Use the same tiles for both paths. This check excludes the extra padding for
