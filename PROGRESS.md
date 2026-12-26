@@ -1552,6 +1552,12 @@ Walking now uses the final camera when filling traffic buffers. The eight street
 
 The production build and 657 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep street interactions active while skipping unseen pedestrian poses
+
+Walking now checks the final camera before posing nearby people. The eight street frames showed 11.90% fewer instanced triangles and the same number of draws. The tests kept conversations, dog positions and collision checks available when turning away.
+
+The production build and 658 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check whether pedestrians can wait for the final walking view before posing their models. Keep all nearby people, dogs, conversations and collision checks available throughout movement.
+Offer a compact tilt control for the steering wheel and driving stick. Share the flight control buttons and check steering calibration while the brake stays pressed.

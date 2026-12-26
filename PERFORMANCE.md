@@ -1926,3 +1926,9 @@ Eight fully rasterized Chromium frames at the Roastery matched the previous walk
 ## Draw traffic after placing the walking camera · 2026-12-26
 
 At 320 × 480 the street frame fell from 193 to 125 instanced draws and from 1,318,336 to 1,003,632 instanced triangles. Across the eight fully rendered Chromium views at the Roastery, draws fell from 1,610 to 1,162 (27.83%) and triangles from 11,245,370 to 8,990,686 (20.05%). Every image matched the preceding build pixel for pixel. These totals cover all instanced draws in the measured frame, with no extrapolation to hardware FPS. Production JS measured 2,965,238 B (+67), CSS 202,080 B (unchanged) and the per-file gzip level 6 sum was 1,148,210 B (+48).
+
+## Keep street interactions active while skipping unseen pedestrian poses · 2026-12-26
+
+The eight WebGL views at the Roastery matched the previous traffic build pixel for pixel. Total instanced triangles fell from 8,990,686 to 7,920,454 (11.90%). Instanced draws held at 1,162 because each visible crowd still used the same body part batches. The comparison checks for a triangle reduction and no increase in draws. At 320 × 480 the triangle count fell from 1,003,632 to 858,006.
+
+Compared with the original eight reference views before the walking camera changes, these four steps reduced instanced triangles by 48.34% and draws by 32.91%. These are submission counts in Chromium. Actual hardware frame time remains open. Production JS measured 2,965,657 B (+419), CSS 202,080 B (unchanged) and the per-file gzip level 6 sum was 1,148,402 B (+192).

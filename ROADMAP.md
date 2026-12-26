@@ -251,6 +251,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Group consecutive flat triangles with different paints. Compare every city triangle and eight views at the Glasshouse. Measure both the small parts and full city.
 - [x] Batch consecutive painted boxes and check the whole city mesh, street images, aircraft and a large mixed geometry fixture.
 - [x] Give each Market Loop bus one stop display and release its texture with the scene. Check every message, the aisle view and raw canvas pixel storage before and after all five buses approach.
+- [x] Test pedestrian visibility after walking movement while keeping offscreen collisions, dogs and conversations active. Compare images, draw counts and triangles.
 - [x] Limit parked and moving vehicle instances to the final walking view. Preserve traffic, trips, proximity and collision checks. Exercise a raised workshop car, a camera turn and the mirror fallback.
 - [x] Check nearby shop merchandise, fire escapes and rooftop fixtures against the final walking camera. Keep the previous reflection behavior and measure instanced geometry.
 - [x] Test the final walking camera against street tile bounds. Check distant objects, objects crossing the frame edge, reversing the camera, mirrors, submitted geometry and actual WebGL output.

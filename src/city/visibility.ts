@@ -14,6 +14,12 @@ export function cityView(world:T.Group) {
     deferred=true;
   }
 
+  function waitForCamera(draw:()=>void) {
+    if(!deferred) return false;
+    pending.push(draw);
+    return true;
+  }
+
   function prepare(camera?:T.Camera) {
     setCamera(camera);
     if(!deferred) return;
@@ -56,11 +62,9 @@ export function cityView(world:T.Group) {
     let last=-1,queued=false;
     function draw(refresh:boolean) {
       if(refresh) last=-1;
-      if(!deferred) return flush();
-      if(!queued) {
-        queued=true;
-        pending.push(flush);
-      }
+      if(queued) return;
+      queued=waitForCamera(flush);
+      if(!queued) flush();
     }
     function flush() {
       queued=false;
@@ -87,5 +91,5 @@ export function cityView(world:T.Group) {
     return {candidates,draw};
   }
   const intersects=(box:T.Box3)=>deferred || !active || frustum.intersectsBox(box);
-  return {defer,prepare,sees,intersects,batch};
+  return {defer,waitForCamera,prepare,sees,intersects,batch};
 }

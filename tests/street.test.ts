@@ -290,6 +290,45 @@ test("traffic indicates before turning into either direction, through cars never
   }
 });
 
+test("walking camera turns change the crowd without losing nearby conversations or collisions",()=>{
+  const brush=new Proxy({},{get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const world=new T.Group(),city=scenery(world);
+  streetNetwork(city);
+  districts(city);
+  const life=sidewalks(city);
+  const shop=city.storefronts.find(s=>s.kind===0 && s.x===-389 && s.z===-436)!;
+  const eye={...home.truck,x:shop.x,z:shop.z+shop.side*3.9};
+  const camera=new T.PerspectiveCamera(65,.7,.1,180);
+  camera.position.set(eye.x,1.7,eye.z);
+  const faces=world.getObjectByName("Faces") as T.InstancedMesh;
+  const update=()=>{
+    city.view.defer();
+    const action=life.update(eye,3,home.truck,true);
+    assert.equal(action?.action,"Order coffee");
+    assert.ok(life.dogs.length>0);
+    assert.ok(life.near.some(person=>person.barista));
+    assert.ok(life.near.every(p=>life.blocked(p.x,p.z,.2)));
+    return life.near.map(({id,x,z})=>[id,x,z]);
+  };
+  const people=update();
+  assert.equal(faces.count,0);
+  city.view.prepare(camera);
+  const front=faces.count;
+  assert.ok(front>0);
+  assert.deepEqual(update(),people);
+  camera.rotation.y=Math.PI;
+  city.view.prepare(camera);
+  const back=faces.count;
+  assert.ok(back>0);
+  assert.deepEqual(update(),people);
+  city.view.prepare();
+  assert.ok(faces.count>front && faces.count>back);
+  const both=faces.count;
+  life.update(eye,3,home.truck,true);
+  assert.equal(faces.count,both);
+});
+
 test("Market Street has a reachable café, dog walkers and animated conversations",()=>{
   const brush=new Proxy({},{get:()=>()=>brush});
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});

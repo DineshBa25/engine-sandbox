@@ -113,6 +113,7 @@
 - The first close view of a Market Loop bus and a change of stop or boarding state now paint the stop display. Check frame times on a physical phone during those transitions. The display stays attached until scene cleanup.
 - The grass pattern still repeats every 1,350 m. Adjacent parcels continue across the edges but the shapes can recur in high altitude views. Check the fine furrows on a physical phone in motion.
 - WebGL requested two channels for Glasshouse lighting in Chromium. The source canvas still stores four. Driver allocation, color conversion and upload times need measurement on real phones.
+- Pedestrian checks cover crowd visibility and nearby actions on Market Street. Verify fast camera turns among cyclists and dogs and test the viewing distance for conversations at the festival on a physical phone.
 - The traffic rendering check covers cars and pickups, including parked vehicles and the workshop lift. Buses and cyclists use separate models. Verify quick camera turns in busy parking areas and the workshop on a physical phone.
 - Walking near the Glasshouse keeps street tiles, shop displays, fire escapes and rooftop fixtures in every direction for the reflection camera. Measure the frame time there and on a busy downtown street on a physical phone.
 - After rebuilding, serve tests from an immutable build directory. Replacing files under live pages can cause transient requests for missing models.

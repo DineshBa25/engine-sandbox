@@ -106,9 +106,28 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
   let best:number;
   let pet:number|undefined;
   let excitedUntil=0;
+  // Collisions, dogs and conversations need every nearby resident during
+  // movement. Wait for the walking camera only to pose their models.
+  const pending:{person:Resident; close:boolean; alert:boolean}[]=[];
+  let count=0,queued=false,frameTime=0;
+  function draw(person:Resident,close:boolean,alert:boolean) {
+    if(city.view.sees(person.x,(person.height??0)+1,person.z,person.dog ? 4:2))
+      actors.draw(person,frameTime,close,alert);
+  }
+  function finish() {
+    for(let i=0;i<count;i++) {
+      const entry=pending[i];
+      draw(entry.person,entry.close,entry.alert);
+    }
+    queued=false;
+    actors.finish();
+  }
   function update(eye:Pose,time:number,driver:Point,walking:boolean,events:StreetEvents={}) {
     const {horn=false,match,toss,remote,chat,order,speaker,broadcast}=events;
     actors.begin();
+    frameTime=time;
+    count=0;
+    queued ||= city.view.waitForCamera(finish);
     near.length=dogs.length=0;
     best=walking ? 5.3 : 16;
     encounter=undefined;
@@ -139,8 +158,14 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       }
       const alert=((person.height??0)<2 && Math.hypot(person.x-driver.x,person.z-driver.z)<(horn ? 15:3.4)) ||
         (time<excitedUntil && pet===person.id);
-      if(city.view.sees(person.x,(person.height??0)+1,person.z,person.dog ? 4:2))
-        actors.draw(person,time,d<35,alert);
+      if(queued) {
+        const entry=pending[count++];
+        if(entry) {
+          entry.person=person;
+          entry.close=d<35;
+          entry.alert=alert;
+        } else pending.push({person,close:d<35,alert});
+      } else draw(person,d<35,alert);
       if (d<11 && Math.abs((person.height??0)-eye.height)<2) near.push(person);
       if (person.dog) {
         const {x,z}=dogPosition(person,time);
@@ -219,7 +244,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     if(remote && Math.hypot(remote.x-eye.x,remote.z-eye.z,remote.height-eye.height)<130) {
       actors.draw({...remote,id:203,shirt:"#27726f"},time,true);
     }
-    actors.finish();
+    if(!queued) actors.finish();
     return encounter;
   }
   function blocked(x:number,z:number,radius:number) {

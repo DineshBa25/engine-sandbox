@@ -1263,3 +1263,9 @@ Traffic and pedestrian tests during movement still see every direction. Mirrors,
 The city still advances all traffic, resolves garage occupancy and records nearby vehicles before the player moves. Only the step that fills the fleet’s render buffers waits for `prepareWalkView`. A reference to the current garage row stays valid through that step. Driving, flight and mirror views draw the fleet at their usual point. Buses and bicycles retain their separate rendering paths.
 
 Vehicles on a service lift use a sphere centered halfway between the original center and the raised center. Its radius includes the additional height so a floor shadow and elevated vehicle are both covered.
+
+## Keep street interactions active while skipping unseen pedestrian poses
+
+The sidewalk update still computes nearby residents, dog locations, collision checks and encounters before the walking movement step. A reusable list holds each resident together with the frame’s close-up and reaction flags. City visibility schedules a single callback per walking update. Once the camera is ready, that callback poses only visible residents and finishes the shared character buffers. The existing bounds include a larger margin for residents with dogs. The full nearby population stays available for mirrors.
+
+The same camera queue handles static prop batches. Cars and aircraft with a ready camera draw people immediately. A regression turns between two directions, restores the mirror view and compares collision lists, dog presence and the coffee order action.
