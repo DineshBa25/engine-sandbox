@@ -1378,3 +1378,9 @@ Simulated taxi tests started both aircraft on dry pavement at 8 m/s (15.55 kt), 
 The previous build reported 50% at half travel in both aircraft. The updated Flight view and Full panel responded to the midpoint setting with right rudder held. The browser exercised full and zero travel, keyboard override, cancellation, release, changing aircraft and restoring defaults. These checks used touch emulation in Chromium.
 
 The production build measured 2,940,289 B of JS (+547), 189,189 B of CSS (unchanged) and 1,136,135 B across individually gzipped JS and CSS files at level 6 (+211).
+
+## Park the Skyhawk with the engine off · 2026-12-26
+
+After a mixture cutoff at rest the previous Flight view omitted Park. The Full panel confirmed that the parking brake was off. At eight emulated sizes, both normal and large controls now supported setting Park before restart and restarting before setting Park. Half the runs used each sequence. The wheel brake stayed held through every tap and released on lift. Checks included the throttle bounds, button hit testing and the clear area in front of the pilot.
+
+The production build measured 2,940,494 B of JS (+205), 189,437 B of CSS (+248) and 1,136,255 B across individually gzipped JS and CSS files at level 6 (+120).

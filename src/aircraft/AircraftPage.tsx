@@ -13,7 +13,7 @@ import FlightDeck, { EngineSwitch } from "./FlightDeck";
 import { EngineTools, PilotTools } from "./Inspection";
 import { useSimulator } from "./useSimulator";
 import { tailNumber } from "./fuselage";
-import { mixtureCutoff, skyhawkPedals, type Flight, type View } from "./flight";
+import { mixtureCutoff, showParkingBrake, skyhawkPedals, type Flight, type View } from "./flight";
 import { landingWarning, practiceCall, touchdownReport } from "./landing";
 import { groundCue } from "./groundCue";
 
@@ -64,6 +64,15 @@ function compactCue(s:Flight) {
   if (call==="flare") return "Idle · Flare";
   if (call==="approach") return "Flare at 10 ft";
   return s.height ? Math.round(s.rpm)+" RPM" : groundCue(s,s.throttle/100,55);
+}
+
+function FlightAction({data,edit}:{data:Flight;edit:(patch:Partial<Flight>)=>void}) {
+  const starter=!data.ignition && <EngineSwitch data={data} edit={edit}/>;
+  const park=showParkingBrake(data) && <TouchButton aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
+    {data.brake ? "Release park" : "Park"}
+  </TouchButton>;
+  if(starter && park)return <div className="engine-park">{starter}{park}</div>;
+  return starter || park || <span>{compactCue(data)}</span>;
 }
 
 function landingResult(s:Flight) {
@@ -146,10 +155,7 @@ export default function AircraftPage() {
               roll={data.aileron} pitch={data.elevator}
               pedals={skyhawkPedals(data)} yoke={moveYoke}
               rudder={(yawInput,rudderHeld)=>edit({yawInput,rudderHeld})} stop={brakeInput=>edit({brakeInput})}>
-              {!data.ignition ? <EngineSwitch data={data} edit={edit}/> :
-                !data.height && data.ias<3 ? <TouchButton aria-pressed={data.brake} onClick={()=>edit({brake:!data.brake})}>
-                  {data.brake ? "Release park" : "Park"}</TouchButton> :
-                <span>{compactCue(data)}</span>}
+              <FlightAction data={data} edit={edit}/>
               <PowerSlider name="Throttle" value={Math.round(data.throttle)} change={throttle=>edit({throttle})}
                 fine={controls.options.fineLevers}/>
             </HudInputs>}

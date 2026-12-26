@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { advance, engineAction, newFlight } from "../src/aircraft/flight";
+import { advance, engineAction, newFlight, showParkingBrake } from "../src/aircraft/flight";
 
 test("cutoff shuts the engine down and full rich leaves ignition and controls alone", () => {
   const s = { ...newFlight(), runway:true, ignition:true, mixture:5, throttle:23, trim:1.25 };
@@ -17,6 +17,21 @@ test("cutoff shuts the engine down and full rich leaves ignition and controls al
   advance(s, new Set(), .05);
   assert.ok(s.ignition && s.rpm > 0 && s.flow > 0);
   assert.deepEqual(engineAction(s).change, { ignition:false });
+});
+
+test("Park remains available at walking speed after cutoff or fuel exhaustion",()=>{
+  for(const cause of [{mixture:0},{fuel:0}]) {
+    const s={...newFlight(),runway:true,brake:false,ignition:true,...cause};
+    advance(s,new Set(),.05);
+    assert.equal(s.ignition,false);
+    assert.ok(showParkingBrake(s));
+    assert.ok(showParkingBrake({...s,ias:2.99}));
+    assert.ok(!showParkingBrake({...s,ias:3}));
+    assert.ok(!showParkingBrake({...s,height:.1}));
+    s.brake=true;
+    assert.ok(!showParkingBrake(s));
+    assert.ok(showParkingBrake({...s,ignition:true}));
+  }
 });
 
 test("empty tanks cannot be replenished with the mixture control", () => {

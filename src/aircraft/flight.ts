@@ -33,6 +33,12 @@ export type Flight = ReturnType<typeof newFlight>;
 
 export const mixtureCutoff = 5;
 
+// A stopped engine can still need Park. Keep the full-width starter when
+// already parked and leave the brake out of airborne restarts.
+export function showParkingBrake(s:Pick<Flight,"height"|"ias"|"brake"|"ignition">) {
+  return !s.height && s.ias<3 && (s.ignition || !s.brake);
+}
+
 // Moving the mixture out of cutoff and cranking are separate pilot actions.
 export function engineAction({ignition, fuel, mixture}: Pick<Flight,"ignition"|"fuel"|"mixture">) {
   if (ignition) return {label:"Stop engine", change:{ignition:false}};

@@ -35,7 +35,7 @@
 .flight-hud button { min-height:var(--hit); padding:0 10px; font:600 12px var(--sim-font); color:white; cursor:pointer; }
 .flight-hud :is(.hud-button,.hud-sheet,.hud-auto), .hud-inputs>* { pointer-events:auto; }
 .hud-bar { display:flex; align-items:center; gap:6px; }
-.flight-hud :is(.hud-button,.hud-tape,.hud-auto,.hud-power>button,.hud-power>span,.sim-slider,.flight-pedals [role=slider]) {
+.flight-hud :is(.hud-button,.hud-tape,.hud-auto,.hud-power>button,.engine-park button,.hud-power>span,.sim-slider,.flight-pedals [role=slider]) {
   color:white; background:var(--tint); border:var(--line); border-radius:12px;
   box-shadow:0 2px 9px #04112123; text-shadow:0 1px 3px #050f20;
 }
@@ -107,6 +107,11 @@
 .flight-hud .hud-power>button, .flight-hud .hud-power>span {
   padding:0 4px; white-space:normal; text-align:center;
   display:grid; place-items:center; min-height:var(--command-height); font-size:12px;
+}
+.engine-park {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;}
+.flight-hud .engine-park button {
+  min-height:var(--command-height); padding:0 2px; white-space:normal;
+  font-size:clamp(10px,2.8vw,12px); line-height:1.15;
 }
 .flight-hud .hud-power>button[aria-pressed=true] { background:#532618c9; color:#ffd1b9; border-color:#ff9a6a99; }
 .flight-hud .sim-slider { padding:6px 10px 1px; gap:0; min-width:0; grid-template-columns:minmax(0,1fr); }

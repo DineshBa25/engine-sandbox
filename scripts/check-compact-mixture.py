@@ -45,6 +45,87 @@ def check(browser,args):
     def readings():
         return [float(text.split()[0]) for text in page.locator(".mixture-readings span").all_inner_texts()]
 
+    if args.park:
+        page.evaluate("stepFrame()")
+        tap("Runway")
+        page.evaluate("stepFrame()")
+        pedal=page.locator(".toe-brake")
+        throttle=page.get_by_role("slider",name="Throttle",exact=True)
+        mixture=page.get_by_role("slider",name="Mixture",exact=True)
+        tap("Camera views")
+        tap("Cockpit")
+        tap("Start engine")
+        for large in (False,True):
+            if large:
+                tap("Flight menu")
+                tap("Flight control settings")
+                for name in ("Larger flight controls","Swap yoke side"):
+                    page.get_by_role("checkbox",name=name,exact=True).check()
+                tap("Done")
+            for i,(w,h) in enumerate(flight["SIZES"]):
+                page.set_viewport_size({"width":w,"height":h})
+                page.evaluate("settle()")
+                advance()
+                tap("Release park")
+                tap("Flight menu")
+                tap("Adjust mixture")
+                mixture.fill("0")
+                advance()
+                tap("Close mixture")
+                assert button("Set full rich").is_visible()
+                if args.baseline:
+                    assert not button("Park").count()
+                    tap("Flight menu")
+                    tap("Full panel")
+                    assert button("Parking brake").get_attribute("aria-pressed")=="false"
+                    print("Park missing in Flight view after cutoff with parking brake off",flush=True)
+                    page.close()
+                    assert not errors,errors
+                    return
+                previous=throttle.bounding_box()
+                held=point(pedal,1,.9)
+                touch("Start",held)
+                advance()
+                pressure=int(pedal.get_attribute("aria-valuenow"))
+                assert pressure>=80
+                def check_pair(action):
+                    view=page.evaluate(flight["SIGHT"],[0]*4)
+                    assert not view["errors"] and not view["horizon"],view
+                    assert previous==throttle.bounding_box()
+                    for label in ("Park",action):
+                        box=button(label).bounding_box()
+                        assert box["width"]>=(44 if large else 36) and box["height"]>=(44 if large else 32),box
+                    return view["open"]
+
+                def second(label):
+                    flight["tap_while_holding"](page,cdp,[held],button(label))
+                    advance()
+                    assert int(pedal.get_attribute("aria-valuenow"))==pressure
+
+                room=check_pair("Set full rich")
+                if args.capture and large:
+                    advance(1,True)
+                    page.screenshot(path=args.capture/f"cutoff-{w}x{h}.png")
+                if i%2:
+                    second("Set full rich")
+                    check_pair("Start engine")
+                    second("Start engine")
+                    assert not button("Release park").count()
+                    second("Park")
+                else:
+                    second("Park")
+                    assert button("Set full rich").is_visible()
+                    second("Set full rich")
+                    second("Start engine")
+                assert button("Release park").is_visible()
+                touch("End")
+                advance()
+                assert pedal.get_attribute("aria-valuenow")=="0"
+                print(w,h,"large",large,"brake",pressure,"open",room,flush=True)
+        page.close()
+        assert not errors,errors[:5]
+        return
+
     tap("Runway")
     tap("Flight menu")
     mixture=page.get_by_role("slider",name="Mixture",exact=True)
@@ -151,6 +232,7 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
     cli.add_argument("--baseline",action="store_true")
+    cli.add_argument("--park",action="store_true",help="Park after mixture cutoff without leaving Flight view")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

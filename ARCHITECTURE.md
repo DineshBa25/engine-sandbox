@@ -939,3 +939,7 @@ A queued touch can arrive after two distinct animation frames following the firs
 ## Set wheel brake pressure at half travel
 
 Aircraft and cars use the same pedal pressure function and slider setting. Each stores its own midpoint. The Skyhawk and 738 share the flight value, including in Full panel. The touch path maps travel through a quadratic that preserves the 0% and 100% stops. The default 50% midpoint is linear. Keyboard steps, controller inputs and parking commands bypass this mapping.
+
+## Park the Skyhawk with the engine off
+
+The Skyhawk checks ground contact, indicated airspeed, parking state and ignition before showing the compact parking button. After cutoff with Park off, the pilot can set Park alongside Set full rich, Start engine or the disabled Empty tank indicator. Applying Park returns the full row to the engine control. No change to mixture or ignition is implied by a parking action. The throttle remains mounted below the row.
