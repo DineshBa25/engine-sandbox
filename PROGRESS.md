@@ -812,6 +812,12 @@ Short landscape screens use the room left between the wheel and pedals for wider
 
 The production build and 509 tests passed. Chromium checked 1,056 layouts covering 44 sizes, two hand preferences, two control sizes, two edge distances and three vehicle and transmission combinations. Touch checks covered gear and signal changes with the brake held, shifting with the clutch down, cancellation and simultaneous steering. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Cancel a pending button press when the phone turns
+
+Fixed a pending touch that could release the parking brake after a phone rotation when the button stayed under the original finger. The same protection applies to the starter, gear selector and other shared touch buttons.
+
+The production build and 509 tests passed. Chromium exercised the three controls, including fresh taps after interruption. Gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether releasing a finger after rotation can activate a button, even if the button returns to the same position. Keep fresh taps and gestures through browser toolbar changes working.
+Measure how much of Port Alder downloads on the first visit to each studio or hangar. Check cancellation, re-entry and failure handling before deferring city code.

@@ -45,6 +45,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - [x] Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.
 - [x] Keep arrow key changes on focused flight sliders. Protect jet guidance when adjusting volume and leave Space available for active flights.
+- [x] Cancel pending button presses on phone rotation. Check Reverse, Skyhawk ignition and 738 parking, and keep deliberate taps through small toolbar changes.
 - [x] Cancel walking and looking during rotation and aircraft selection. Check the map and aircraft chooser independently and verify a fresh press can resume walking.
 - [x] Stop on foot when the city map opens. Clear movement and looking gestures, block walk and return shortcuts behind the map and require a new press to move again.
 - [x] Accept Walk with the brake held. Keep the street visible when the header appears or disappears, clear old contacts and block exit at driving speed.

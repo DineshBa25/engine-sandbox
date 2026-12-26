@@ -1000,3 +1000,9 @@ The production build measured 2,908,061 B of JS (+820), 178,199 B of CSS (+439) 
 In Chromium, 24 widths from 400 to 844 px in both Integra transmission modes with default and 64 px edge settings produced 96 comparisons. The wheel and pedal widths and the outer margin stayed unchanged in all 96. The turn signals grew in 38 cases and the manual shift buttons in 15. No measured button width decreased. At 450 × 320, the signal buttons grew from 28 to 35.66 px and the manual upshift and downshift buttons from 37.17 to 44 px. At 510 × 320 they rose from 33 and 38.23 px respectively to 44 px each. At 400 × 320 there was no free width. The wheel remained 94 px wide and the pedals 44 px each.
 
 The production build measured 2,908,061 B of JS (unchanged), 178,376 B of CSS (+177) and 1,115,822 B across individually gzipped JS and CSS files at level 6 (+44).
+
+## Cancel a pending button press when the phone turns · 2026-12-25
+
+In touch Chromium, a press on Release park at 410 × 400, followed by a change to 400 × 410 before lifting, produced one click and released the 738 parking brake. The corrected build produced zero clicks and kept the brake set. The same sequence left Reverse and the Skyhawk starter untouched. Across eight other sizes each, rotating away and back while holding the button produced zero activations in 24 attempts. A new single press still activated the intended control once after a same-orientation change of two pixels in height. An isolated check of the React button also covered the legacy orientation event, loss of focus and touch cancellation. The number of idle window blur listeners per mounted button fell from one to zero.
+
+The production build measured 2,908,280 B of JS (+219), 178,376 B of CSS (unchanged) and 1,115,857 B across individually gzipped JS and CSS files at level 6 (+35).

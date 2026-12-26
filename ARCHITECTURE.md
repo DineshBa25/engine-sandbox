@@ -729,3 +729,7 @@ Driving controls and Flight control settings share a Translucent controls checkb
 ## Widen landscape signals without moving the wheel or pedals
 
 On a short stage between 400 and 689 px wide, the driving grid for vehicles with a transmission switch reserves both preferred pad widths, 92 px for the tools, 32 px for outer margins and grid gaps, and 12 px for the signal frame. The three signal buttons share the rest up to a 44 px limit. The manual shifter can expand into the same space one row down. A custom distance from the edges keeps the previous distribution of space so the chosen offset takes priority.
+
+## Cancel a pending button press when the phone turns
+
+The shared touch button watches screen orientation, focus loss, page hiding and visibility changes while a touch is active. It releases those listeners on finish, cancellation, excessive travel or unmount. A rotation invalidates the tap even when the button stays under the contact. A plain resize leaves the tap alone. The button still uses its own non-passive touchend listener to support a second finger on the controls, and links keep native single-finger gestures.
