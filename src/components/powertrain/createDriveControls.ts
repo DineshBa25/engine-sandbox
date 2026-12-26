@@ -41,6 +41,8 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   const keys = new Set<string>();
   let resetRequested = false;
 
+  const selectAutomatic=(gear:string)=>
+    document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
   const pressed=(key:string)=>keys.has(key);
   const keyBrake=()=>pressed("s") || pressed("arrowdown");
   function updateKeys() {
@@ -69,7 +71,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     }
     const gear=({1:"R",2:"N",3:"D"} as Record<string,string>)[key];
     if(gear) {
-      if(!event.repeat) document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
+      if(!event.repeat)selectAutomatic(gear);
       event.preventDefault();
       return;
     }
@@ -149,16 +151,21 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
         return {throttle:pedals?.throttle ?? 0, brake:pedals?.brake ?? 100, steering:0, reset:false};
       }
       const padInput = touch.poll();
+      if (padInput?.ignition) {
+        // Starting with a trigger already down needs a fresh request for power.
+        cutPower();
+        document.getElementById("engineStart")?.click();
+      }
       if (padInput?.park) {
         // An accepted change cuts held power before the command is read.
         window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{parkingBrake:"toggle"}}));
       }
-      if (padInput && padInput.down!==padInput.up) {
+      if (padInput?.selectNeutral) {
+        if (manual?.()) shift(0);
+        else selectAutomatic("N");
+      } else if (padInput && padInput.down!==padInput.up) {
         if (manual?.()) shift(padInput.up ? "up" : "down");
-        else {
-          const gear = padInput.up ? "D" : "R";
-          document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
-        }
+        else selectAutomatic(padInput.up ? "D" : "R");
       }
       const { throttle, brake, steering } = touch.command();
       const reset = resetRequested;

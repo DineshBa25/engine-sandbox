@@ -1868,3 +1868,9 @@ Production JS measured 2,960,112 B (+1,841), CSS 201,319 B (+202) and the per-fi
 In a Chromium exercise, lifting a different finger before the first, fourth or eighth 12 px step of a 120 px swipe used to limit travel to 0, 36 or 84 px. Each swipe now travels 120 px with one or two initial outside contacts. All three live settings dialogs originally moved zero at 400 × 320 with an early lift. They now move 91 CSS px. The 24 touch layouts also include later lifts, after four moves on taller screens. Input values stayed unchanged. Additional checks covered map rotation, native single-finger swipes, vehicle tuning and both flight menus.
 
 Production JS measured 2,960,067 B (−45), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,146,285 B (−5).
+
+## Select Neutral and start or stop the engine on a gamepad · 2026-12-26
+
+Chromium’s simulated gamepad started the Integra on a 12% grade with the wheel brake at 100%. A 21-poll ignition press switched the engine on once. A concurrent Neutral and downshift selected Neutral and left it there while the shoulder stayed down. The test then selected reverse, drive and manual neutral, returned to first and switched back to automatic. After releasing Park with gas held the car rolled 1.82 m downhill under gravity with no requested throttle. A fresh trigger press accelerated it uphill to 10.25 m/s. A 32-poll ignition press stopped the engine at rest with the brake still at 100%.
+
+The button list and compact gamepad view passed eight viewport sizes each. At 400 × 320 the gamepad controls left 77.4% of the world view unobscured. Production JS measured 2,960,524 B (+457), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,146,458 B (+173).

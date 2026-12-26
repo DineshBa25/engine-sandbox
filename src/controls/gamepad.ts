@@ -9,7 +9,7 @@ export const gamepadZone=(raw:unknown)=>setting(raw,0,maxGamepadZone,defaultGame
 const triggerZone = .04;
 
 function commands() {
-  return {x:0,y:0,left:0,right:0,lever:0,brake:0,park:false,up:false,down:false};
+  return {x:0,y:0,left:0,right:0,lever:0,brake:0,park:false,up:false,down:false,selectNeutral:false,ignition:false};
 }
 
 function supported(pad:Gamepad) {
@@ -32,6 +32,7 @@ function centered(pad:Gamepad, flight:boolean, stickZone:number) {
   const {axes,buttons}=pad;
   if (flight && (Math.abs(axes[1])>stickZone || Math.abs(axes[3])>stickZone ||
       buttons[0].pressed || buttons[0].value>triggerZone)) return false;
+  if (!flight && (buttons[2].pressed || buttons[3].pressed)) return false;
   return Math.abs(axes[0])<=stickZone && buttons[6].value<=triggerZone &&
     buttons[7].value<=triggerZone && !buttons[1].pressed &&
     !buttons[4].pressed && !buttons[5].pressed;
@@ -43,7 +44,7 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
   // unused axis must not block driving after centering or a map visit.
   const flight=profile==="flight";
   const axesUsed=flight ? [0,1,3] : [0];
-  const buttonsUsed=flight ? [0,1,4,5,6,7] : [1,4,5,6,7];
+  const buttonsUsed=flight ? [0,1,4,5,6,7] : [1,2,3,4,5,6,7];
   const listeners = new Set<()=>void>();
   const frame = commands();
   let status:ControllerStatus = "off";
@@ -122,11 +123,18 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
       frame.lever = -response(axes[3],stickZone,1);
       frame.brake = response(buttons[0].value,triggerZone,1);
     }
-    const pressed = +buttons[1].pressed | +buttons[4].pressed<<1 | +buttons[5].pressed<<2;
+    const neutralHeld = !flight && buttons[2].pressed;
+    const ignitionHeld = !flight && buttons[3].pressed;
+    const pressed = +buttons[1].pressed | +buttons[4].pressed<<1 | +buttons[5].pressed<<2 |
+      +neutralHeld<<3 | +ignitionHeld<<4;
     const tapped = pressed & ~previous;
     frame.park = !!(tapped&1);
-    frame.down = !!(tapped&2);
-    frame.up = !!(tapped&4);
+    // A simultaneous shoulder cannot put the car back in gear while
+    // Neutral is held. Require a fresh shift press after release.
+    frame.down = !neutralHeld && !!(tapped&2);
+    frame.up = !neutralHeld && !!(tapped&4);
+    frame.selectNeutral = !!(tapped&8);
+    frame.ignition = !!(tapped&16);
     previous = pressed;
     return frame;
   }

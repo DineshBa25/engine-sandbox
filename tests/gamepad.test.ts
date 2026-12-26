@@ -314,6 +314,100 @@ test("stationary contact cannot trap a neutral gamepad in centering or restart h
   controls.dispose();
 });
 
+test("road ignition and neutral require release on connect and after the map",()=>{
+  const {selected,win,doc}=install();
+  let manual=false,starts=0;
+  const gears:string[]=[],shifts:(string|number)[]=[];
+  Object.assign(doc,{
+    getElementById(id:string){
+      assert.equal(id,"engineStart");
+      return {click(){starts++;}};
+    },
+    querySelector(selector:string){
+      const gear=selector.match(/data-value="([RND])"/)?.[1];
+      assert.ok(gear);
+      return {click(){gears.push(gear);}};
+    },
+  });
+  win.addEventListener("engine:shift",e=>shifts.push((e as CustomEvent).detail));
+  const touch=roadPad(),controls=createDriveControls({touch,isEnabled:()=>true,manual:()=>manual});
+  const [neutral,ignition,down,up]=selected.buttons.slice(2,6);
+  ignition.pressed=neutral.pressed=true;
+  touch.controller.start();
+  controls.read();
+  neutral.pressed=false;
+  controls.read();
+  assert.equal(touch.controller.read(),"centering");
+  ignition.pressed=false;
+  controls.read();
+  assert.equal(touch.controller.read(),"active");
+  assert.equal(starts,0);
+  assert.deepEqual(gears,[]);
+
+  selected.buttons[7].value=.52;
+  assert.equal(controls.read().throttle,50);
+  ignition.pressed=true;
+  for(let i=0;i<15;i++)assert.equal(controls.read().throttle,0);
+  ignition.pressed=false;
+  assert.equal(controls.read().throttle,0);
+  assert.equal(starts,1);
+  selected.buttons[7].value=0;
+  controls.read();
+  selected.buttons[7].value=1;
+  assert.equal(controls.read().throttle,100);
+  selected.buttons[7].value=0;
+  selected.buttons[6].value=.76;
+  down.pressed=neutral.pressed=true;
+  for(let i=0;i<5;i++)assert.equal(controls.read().brake,75);
+  neutral.pressed=false;
+  controls.read();
+  down.pressed=false;
+  controls.read();
+  up.pressed=true;
+  controls.read();
+  up.pressed=false;
+  assert.deepEqual(gears,["N","D"]);
+
+  selected.buttons[6].value=0;
+  manual=true;
+  const close=touch.hold("map");
+  neutral.pressed=ignition.pressed=true;
+  controls.read();
+  close();
+  controls.read();
+  ignition.pressed=false;
+  controls.read();
+  assert.equal(touch.controller.read(),"centering");
+  neutral.pressed=false;
+  controls.read();
+  assert.equal(starts,1);
+  assert.ok(!shifts.includes(0));
+  neutral.pressed=ignition.pressed=true;
+  controls.read();
+  controls.read();
+  assert.equal(starts,2);
+  assert.deepEqual(shifts.filter(value=>value===0),[0]);
+  assert.deepEqual(gears,["N","D"]);
+  controls.dispose();
+});
+
+test("flight controllers ignore road ignition and neutral while centering and polling",()=>{
+  const {controller,selected}=install();
+  selected.buttons[2].pressed=selected.buttons[3].pressed=true;
+  controller.start();
+  const frame=controller.poll()!;
+  assert.equal(controller.read(),"active");
+  assert.ok(!frame.selectNeutral && !frame.ignition);
+  selected.buttons[5].pressed=true;
+  assert.ok(controller.poll()!.up);
+  selected.buttons[2].pressed=selected.buttons[3].pressed=false;
+  controller.poll();
+  selected.buttons[2].pressed=selected.buttons[3].pressed=true;
+  controller.poll();
+  assert.ok(!frame.selectNeutral && !frame.ignition);
+  controller.stop();
+});
+
 test("one road parking request per gamepad press and no carryover through the map",()=>{
   const {win,selected}=install();
   const touch=roadPad();

@@ -1486,6 +1486,12 @@ Drivers and pilots can lift the finger holding a brake or rudder and finish the 
 
 The production build and 643 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Select Neutral and start or stop the engine on a gamepad
+
+Drivers can now start or stop the engine with Y or triangle and select Neutral with X or square. Both controls appear in Driving controls under Gamepad. Holding a button through connection or a map visit requires a release before it can act. Neutral takes priority over a simultaneous shift and ignition clears a held gas command.
+
+The production build and 645 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Give standard gamepads direct access to Neutral and ignition in Drive. Check held buttons, brake pressure and startup on Ridge Highway in both automatic and manual modes.
+Remove the straight seams in the grass beneath both approaches to runway 36. Compare the ground edges, runway textures, mountains, painting cost and mobile flight views.

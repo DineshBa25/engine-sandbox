@@ -1199,3 +1199,9 @@ Each aircraft records its applied wind velocity alongside the position. Runway 3
 ## Finish scrolling after lifting another finger
 
 watchHeldScroll follows the identifier of the finger that touched the list. A change in the number of outside contacts no longer ends the swipe. A second contact that starts inside the panel cancels the gesture. Existing checks for direction, tap movement, hidden panels and focus loss remain in place. A swipe that starts with one finger still belongs to the browser.
+
+## Select Neutral and start or stop the engine on a gamepad
+
+Drive reads X or square and Y or triangle from buttons 2 and 3 of a standard gamepad. The first selects Neutral and the second operates the same ignition switch as Road view. The flight profile ignores these two buttons, including during controller centering. A held Neutral button suppresses simultaneous shoulder shifts. Both shoulder buttons must produce a new press to request another gear.
+
+Automatic Neutral uses the existing selector and manual Neutral uses the zero gear request. Ignition clears prior power through the same path as a parking brake change. This preserves braking and steering while requiring a fresh trigger press. Returning from an overlay still requires a neutral sample before accepting new commands.

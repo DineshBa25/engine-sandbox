@@ -51,21 +51,43 @@ def check(browser, args, uphill):
 
     park = button("Parking brake")
     if args.gamepad:
-        def drive(steps, *, held=False, brake=0, gas=0):
-            page.evaluate("""([held,brake,gas])=>{
+        def drive(steps, *, held=False, brake=0, gas=0, keys=()):
+            page.evaluate("""([held,brake,gas,keys])=>{
                 const {buttons}=navigator.getGamepads()[0];
-                buttons[1].pressed=held;
-                buttons[1].value=+held;
+                for(let i=1;i<=5;i++) {
+                    buttons[i].pressed=i===1 ? held : keys.includes(i);
+                    buttons[i].value=+buttons[i].pressed;
+                }
                 buttons[6].value=brake;
                 buttons[7].value=gas;
-            }""", [held, brake, gas])
+            }""", [held, brake, gas, keys])
             return roll(steps)
 
         press("Driving controls")
         press("Connect gamepad")
-        mapping = page.locator(".controller-panel dl").inner_text()
+        panel = page.locator(".controller-panel dl")
+        mapping = panel.inner_text()
+        assert all(key in mapping for key in ("X / □","Neutral","Y / △","Start or stop engine")), mapping
+        if args.capture:
+            for w,h in grade["SIZES"]:
+                page.set_viewport_size({"width":w,"height":h})
+                page.evaluate("settle()")
+                roll(3,True)
+                panel.evaluate("e=>e.scrollIntoView({block:'center'})")
+                page.evaluate("settle()")
+                assert panel.evaluate("""e=>{
+                    const r=e.getBoundingClientRect(),dialog=e.closest("dialog");
+                    return r.top>=dialog.getBoundingClientRect().top &&
+                      r.bottom<=dialog.querySelector("footer").getBoundingClientRect().top &&
+                      e.scrollWidth<=e.clientWidth+1;
+                }"""),(w,h)
+                page.screenshot(path=args.capture/f"mapping-{w}x{h}.png")
         page.get_by_role("checkbox", name="Hide touch pads with gamepad").check()
+        drive(2, keys=[2,3])
         press("Done")
+        assert page.locator(".drive-pad").get_attribute("data-controller")=="centering"
+        assert page.evaluate("!car.running && car.transmission==='D'")
+        drive(4)
         assert button("Use touch controls").is_visible()
         rest = drive(48, brake=1)
         assert rest["speed"] == 0 and rest["brake"] == 100 and abs(rest["grade"]) > .09, rest
@@ -73,11 +95,17 @@ def check(browser, args, uphill):
         print("Parking after 21 polls", page.evaluate("car.parkingBrake"), held)
         assert page.evaluate("car.parkingBrake") and held["brake"] == 100
         assert "Parking brake" in mapping and "B / ○" in mapping
-        press("Start engine")
+        drive(4,brake=1)
+        drive(21,keys=[3],brake=1)
+        assert page.evaluate("car.running && car.brake===100")
         idle = drive(96)
         assert idle["pose"]["z"] == rest["pose"]["z"] and idle["speed"] == idle["brake"] == 0, idle
         assert page.evaluate("car.running && car.outputTorque>0 && car.parkingBrake")
 
+        assert drive(12,keys=[2,4])["gear"]=="N"
+        assert drive(4,keys=[4])["gear"]=="N"
+        drive(4)
+        assert button("Select Neutral").get_attribute("aria-pressed")=="true"
         for width, height in grade["SIZES"]:
             page.set_viewport_size({"width": width, "height": height})
             safe = margins.get((width, height), [0]*4)
@@ -92,6 +120,19 @@ def check(browser, args, uphill):
             if args.capture:
                 page.screenshot(path=args.capture / f"pad-{width}x{height}.png")
 
+        assert drive(4,keys=[4])["gear"]=="R"
+        drive(4)
+        assert drive(4,keys=[5])["gear"]=="D"
+        drive(4)
+        press("Switch to manual")
+        assert page.evaluate("car.manual && car.parkingBrake")
+        assert drive(12,keys=[2])["gear"]=="N"
+        assert page.locator('output[aria-label="Selected gear"]').text_content()=="N"
+        drive(4)
+        assert drive(4,keys=[5])["gear"]=="D"
+        drive(4)
+        press("Switch to automatic")
+        print("Controller ignition, neutral, shoulders and manual return passed",flush=True)
         assert drive(12, gas=.65)["speed"] == 0 and page.evaluate("car.throttleTarget===0")
         coast = drive(56, gas=.65, held=True)
         moved = idle["pose"]["z"] - coast["pose"]["z"]
@@ -113,6 +154,8 @@ def check(browser, args, uphill):
         print("Fresh gas", round(launched["speed"], 3), "m/s", launched["direction"])
         assert launched["direction"] == "D" and launched["speed"] > 1, launched
         assert drive(64, brake=1)["speed"] == 0
+        stopped=drive(32,keys=[3],brake=1)
+        assert stopped["speed"]==0 and stopped["brake"]==100 and page.evaluate("!car.running")
         assert not errors, errors[:5]
         page.close()
         return

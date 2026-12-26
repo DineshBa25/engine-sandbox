@@ -108,6 +108,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Take over the 738, change the guided flight speed and retry a landing with a camera contact still held. Check the guide and closing a loading flight map.
 - [x] Keep a manual 738 controller or tilt session through the map, flight guide and pause. Check neutral return and fresh input after each interruption.
 - [x] Require a neutral gamepad after Choose aircraft. Check rudder, power and flap commands held across the selector and a new command after release.
+- [x] Start and stop the car and select Neutral from a standard gamepad. Check automatic and manual gears, competing shifts, ignition with a held trigger, reconnecting and returning from the map.
 - [x] Set a hardware stick dead zone separately for driving and flight. Check the value on activation, trigger release, a steady neutral input, full travel, storage and reset.
 - [x] Keep vertical stick drift and the unmapped aircraft wheel brake from blocking a road controller. Check both aircraft still require each flight control to be neutral.
 - [x] Map B or circle to parking in the car. Hold on an incline and verify that a moving request, a held trigger or a held parking button cannot start a new action.
