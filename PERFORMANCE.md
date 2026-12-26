@@ -2000,3 +2000,7 @@ With the parked Skyhawk 112 m in front, all 6,000 model updates still ran. At 11
 ## Keep touch power settings while a gamepad stick is held · 2026-12-26
 
 With a simulated controller held forward, a direct slider change to 39% previously rose to 51% on the Skyhawk and 48% on the 738 after five 60 ms updates. The same commands now stay at 39%, retaining the 71% rudder and 67% wheel brake in the 400 × 320 test. The check uses a boolean on the existing controller poll. Production JS measured 2,971,891 B (+249), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,316 B (+111).
+
+## Warn when the turning rear bumper reaches traffic · 2026-12-26
+
+A seeded comparison placed 6,000 parked vehicles at varied angles behind the 12 player models. The straight strip warned in 3,028 cases. Independent line clipping every 2 mm along the turn found another 594 contacts. The new check caught all 594, plus 15 near misses within a 5 cm margin in the parked vehicle’s axes. A waiting taxi 6 m back and 2.4 m to the right changed from Rear to Stop at full right lock on Market Street. Production JS measured 2,972,513 B (+622), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,646 B (+330).

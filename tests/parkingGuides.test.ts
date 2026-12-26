@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { roadBodies, type RoadModel } from "../src/city/fleet/specs";
 import { parkingGuides } from "../src/components/powertrain/parkingGuides";
-import { rearLensX } from "../src/components/powertrain/integra/rearView";
+import { rearAlert, rearLensX } from "../src/components/powertrain/integra/rearView";
 import { vehicleLayout, integraLayout, unitsPerMetre as scale } from "../src/components/powertrain/layout";
 import { createTestCar } from "../src/components/powertrain/testCar";
 import { roadPad } from "../src/controls/road";
@@ -28,6 +28,16 @@ test("the full-screen guides track both bumper corners around the rear axle on e
     const axle=layout.rearAxleX/scale;
     const lens=rearLensX(model);
     assert.ok(lens>axle);
+    for(const side of [-1,1]){
+      // A stopped taxi sits outside the straight strip but crosses the
+      // inner corner of this model's arc, on either side of the vehicle.
+      const taxi={kind:"prius" as const,x:lens+3.6,z:side*(roadBodies[model].width/2+1.3),heading:0};
+      const near={cars:[],people:[],dogs:[],parked:[taxi]};
+      const warning=(k:number)=>rearAlert(incline,model,near,k,axle);
+      assert.equal(warning(0),undefined,model);
+      assert.equal(warning(.21*side),undefined,model);
+      assert.equal(warning(-.21*side),"Stop",model);
+    }
     update(false,incline,0);
     assert.equal(scene.children.length,0);
     update(true,incline,0);

@@ -55,6 +55,36 @@ for(const heading of [0,Math.PI*.5,-2.54]) {
       assert.equal(occupied(bumper+2.6+1.2,0),false,model);
     }
   });
+  test("turning adds only the swept side to direct reverse warnings at yaw "+heading,()=>{
+    const rig=new T.Group();
+    rig.rotation.y=-heading;
+    rig.position.set(car.x*unitsPerMetre,0,car.z*unitsPerMetre);
+    for(const sign of [-1,1]){
+      const k=-sign*.24;
+      const taxi={...at(6,2.4*sign),kind:"prius" as const,heading};
+      const near={cars:[],people:[],dogs:[],parked:[taxi]};
+      assert.equal(rearAlert(rig,"integra",near,0),undefined);
+      assert.equal(rearAlert(rig,"integra",near,k),"Stop");
+      assert.equal(rearAlert(rig,"integra",near,-k),undefined);
+      assert.equal(observe({...car,curvature:k},near,false).close,false);
+      assert.equal(observe({...car,curvature:k},{...near,height:4,cars:[nearby(6,2.4*sign)],parked:[]},true).close,false);
+      // Steering away must not hide a close obstacle directly behind us.
+      assert.ok(observe({...car,curvature:k},{...near,parked:[],cars:[nearby(5,-sign*1.4)]},true).close);
+      for(const key of ["people","dogs"]){
+        const walker={cars:[],people:[],dogs:[],[key]:[at(4,1.8*sign)]};
+        assert.equal(rearAlert(rig,"integra",walker),"Cross");
+        assert.equal(rearAlert(rig,"integra",walker,k),"Stop");
+        assert.equal(rearAlert(rig,"integra",walker,-k),"Cross");
+      }
+      for(const rotation of [0,.45,1.1,Math.PI/2]){
+        const body=nearby(6,2.4*sign,rotation*sign,0);
+        const active={cars:[body],people:[],dogs:[]};
+        assert.equal(rearAlert(rig,"integra",active,k),"Stop");
+        Object.assign(body,at(6,5.2*sign));
+        assert.equal(rearAlert(rig,"integra",active,k),undefined);
+      }
+    }
+  });
   test("reverse hazards distinguish approaching traffic, pedestrians and dogs at yaw "+heading,()=>{
     assert.equal(sense(nearby(4,8,-Math.PI/2)).cross,left);
     assert.equal(sense(nearby(6,-7,Math.PI/2)).cross,right);

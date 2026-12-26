@@ -315,7 +315,7 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     lastUpdate=time;
     const reverse=state.transmission==="R";
     const warning=integra && near ? observe({x:rig.position.x/unitsPerMetre,
-      z:rig.position.z/unitsPerMetre,heading:-rig.rotation.y},near,reverse) : clear;
+      z:rig.position.z/unitsPerMetre,heading:-rig.rotation.y,curvature},near,reverse) : clear;
     for(const {light,side} of markers) {
       const turning=side===left ? signals.left:signals.right;
       light.visible=!!(warning.blind & side);

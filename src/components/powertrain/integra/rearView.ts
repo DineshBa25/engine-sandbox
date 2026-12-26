@@ -17,9 +17,9 @@ export function rearLensX(model:RoadModel) {
   return bodies[model].length/2;
 }
 
-export function rearAlert(rig:T.Group,model:RoadModel,near?:Surroundings) {
+export function rearAlert(rig:T.Group,model:RoadModel,near?:Surroundings,curvature=0,rearAxle?:number) {
   if(!near)return;
-  const p={x:rig.position.x/unitsPerMetre,z:rig.position.z/unitsPerMetre,heading:-rig.rotation.y};
+  const p={x:rig.position.x/unitsPerMetre,z:rig.position.z/unitsPerMetre,heading:-rig.rotation.y,curvature,rearAxle};
   const warning=observe(p,near,true,rearLensX(model),roadBodies[model].width/2);
   return warning.close ? "Stop":warning.cross ? "Cross":undefined;
 }

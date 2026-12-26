@@ -138,6 +138,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add an optional unobstructed camera from the driver’s seat. Keep head movement, lens and zoom, automatic rear view in Reverse and a return to the original interior.
 - [x] Draw optional steering guides in the full-screen rear camera. Check both corners of all twelve vehicles, reversing and restoring the forward camera, and steering in both directions.
 - [x] Warn about active road traffic in the full-screen rear camera in Road view. Test a stopped bus, diagonal near misses and an approaching car with larger controls.
+- [x] Check the rear bumper along the curve of a turn and directly behind the car. Test steering towards and away from a stopped taxi.
 - [x] Include parked cars and waiting taxis in rear warnings. Keep reserved taxi bays, raised cars and vehicles on other decks clear of the warning area.
 - [x] Offer a full-screen rear camera in Driver view. Restore the previous look and zoom after manual and automatic shifts. Check braking and camera switches at phone sizes.
 - [x] Pinch to zoom without turning the driver’s head, drag to look around and double-tap to reset. Check all three seat cameras and simultaneous steering.

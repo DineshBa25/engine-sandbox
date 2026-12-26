@@ -57,6 +57,7 @@ def check(browser, args):
             "bus":(-424.62,-418.28,"Math.PI/2"),
             "cross":(-539.9,-427.65,"Math.PI/2"),
             "taxi":(-395,-426.6,"0"),
+            "turn":(-395,-424.2,"0"),
         }[args.traffic]
         page.add_init_script(f"""
           localStorage.setItem("port-alder.v1.truck",JSON.stringify({{
@@ -109,6 +110,43 @@ def check(browser, args):
     ahead = frame()
     # The moving traffic lane and bus stop face east (-Z). The taxi faces north (-X).
     assert ahead["bearing"][2 if args.traffic in ("bus","cross") else 0] > .85 and page.evaluate("mirrorRefresh"), ahead
+    if args.traffic=="turn":
+        # The parked taxi is 6 m behind and 2.4 m to the driver's right.
+        # A straight reverse clears it. Right lock swings the bumper into it.
+        status=page.locator(".road-tape [role=status]")
+        wheel=page.locator(".road-wheel")
+        tap("Select Reverse")
+        rear(frame())
+        for w,h in (chase["SIZES"] if args.capture else [(400,320)]):
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            rect=wheel.bounding_box()
+            box=page.locator(".road-pedal.brake").bounding_box()
+            held={"id":1,"x":box["x"]+box["width"]/2,"y":box["y"]+4}
+            finger={"id":2,"x":rect["x"]+rect["width"]*.06,"y":rect["y"]+rect["height"]/2}
+            touch("Start",held)
+            touch("Start",held,finger)
+            rear(frame(steps=14))
+            assert int(wheel.get_attribute("aria-valuenow"))< -85 and not status.text_content()
+            finger["x"]=rect["x"]+rect["width"]*.94
+            touch("Move",held,finger)
+            frame(steps=18)
+            view=frame(f"turn-{w}x{h}",1)
+            steer=int(wheel.get_attribute("aria-valuenow"))
+            print("turn",w,h,steer,view["brake"],view["label"],status.text_content(),flush=True)
+            assert steer>85 and view["brake"]==100 and view["fits"] and view["reflected"],view
+            assert page.evaluate("guideDraws")==1
+            if args.baseline:
+                rear(view)
+                assert not status.text_content()
+            else:
+                assert "Stop" in view["label"] and status.text_content()=="Stop, check behind",view
+            touch("End")
+            rear(frame(steps=20))
+            assert not status.text_content()
+        assert not errors,errors[:5]
+        page.close()
+        return
     if args.traffic:
         cue = "Cross" if args.traffic=="cross" else "Stop"
         spoken = "Stop, check behind" if cue=="Stop" else "Cross traffic"
@@ -263,7 +301,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--model", default="integra", choices=["integra","miata","sierra"])
-    cli.add_argument("--traffic", choices=["bus","cross","taxi"], help="Check rear traffic warnings")
+    cli.add_argument("--traffic", choices=["bus","cross","taxi","turn"], help="Check rear traffic warnings")
+    cli.add_argument("--baseline", action="store_true", help="Reproduce the missed warning while turning")
     cli.add_argument("--guides", action="store_true", help="Check parking guides at both steering angles")
     cli.add_argument("--clear", action="store_true", help="Hide the cabin and check mirror restoration")
     cli.add_argument("--capture", type=Path)

@@ -1660,6 +1660,12 @@ The gamepad could immediately overwrite the pilot’s touch correction. Returnin
 
 The production build and 682 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Warn when the turning rear bumper reaches traffic
+
+A driver could reverse along the displayed curve into a waiting taxi without a warning. The rear camera and dashboard now include the turning path. On Market Street, Stop and the spoken warning appeared on right lock and cleared on straightening, with the brake held.
+
+The production build and 685 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Compare rear warnings with the steering guides during turns. Check for obstacles that a straight bumper strip can miss.
+Recover engine and street audio on an explicit unmute after a rejected audio request. Check the mute button while a pedal is held.

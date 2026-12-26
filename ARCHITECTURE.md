@@ -1343,3 +1343,7 @@ The vehicle from the other simulator is attached to a CityLayer. It keeps the 1,
 ## Keep touch power settings while a gamepad stick is held
 
 Both flight models call the shared pilot controller when the pilot adjusts the power slider. It suppresses the right stick's power command until a sample lands inside the configured dead zone. Reversing the stick without a centered sample keeps power at the chosen setting. The remaining axes and button edges continue through the existing poll. Device activation and rearming after a pause retain their full neutral checks.
+
+## Warn when the turning rear bumper reaches traffic
+
+The dashboard and full rear view share the proximity check in assistance.ts. In Reverse the straight strip stays active. Steering adds a check against the path swept by the rear bumper, using the same curvature, rear axle and overhang as the parking guides. The check first excludes distant objects. It then projects nearby bodies into the bumper frame at the midpoint of each 10 cm interval and allows for corner travel either side of it. Pedestrians and dogs keep their previous proximity zone and also receive a 60 cm square along the curve. This only changes the indication.

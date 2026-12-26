@@ -560,7 +560,8 @@ export function usePowertrainScene({
           const showTravel=(appliedCutaway || !body.visible) && z>=trailStart && z<=summit;
           const trail=showTravel ? {travel:{...travel},grade:-Math.tan(incline.rotation.z),
             roll:incline.rotation.x+dynamics.ride.roll}:undefined;
-          const alert=rearCamera ? rearAlert(vehicleRig,model,driveEnvironment.surroundings):undefined;
+          const alert=rearCamera ? rearAlert(vehicleRig,model,driveEnvironment.surroundings,
+            motion.curvature*unitsPerMetre,layout.rearAxleX/unitsPerMetre):undefined;
           setReadout({ ...state,trail,rearAlert:alert });
         } else if (!displayed || studioReadoutChanged(displayed,state)) {
           setReadout(state);

@@ -12,12 +12,50 @@ export const reverseLens={x:2.35,y:.84,pitch:.32,fov:48,aspect:512/224};
 export const left=1,right=2;
 export const clear={blind:0,cross:0,close:false};
 
+const reverseReach=2.6;
+
+// Body centre and unit heading in the bumper frame. Test both rectangles'
+// axes so an oblique car can miss the corner of an otherwise occupied strip.
+function overlaps(x:number,z:number,vx:number,vz:number,length:number,width:number,reach:number,half:number) {
+  const a=Math.abs(vx),b=Math.abs(vz);
+  return Math.abs(x)<=reach+(a*length+b*width)/2 &&
+    Math.abs(z)<=half+(b*length+a*width)/2 &&
+    Math.abs(x*vx+z*vz)<=length/2+reach*a+half*b &&
+    Math.abs(z*vx-x*vz)<=width/2+reach*b+half*a;
+}
+
+// Cover the extra area swept by the bumper as it turns. Each 10 cm
+// interval uses a box in its midpoint frame. Pad by the maximum corner
+// travel over the remaining 5 cm, so there are no gaps between boxes.
+function inTurn(x:number,z:number,vx:number,vz:number,length:number,width:number,
+  k:number,half:number,overhang:number) {
+  if(!k)return false;
+  const long=(Math.abs(vx)*length+Math.abs(vz)*width)/2;
+  const wide=(Math.abs(vz)*length+Math.abs(vx)*width)/2;
+  if(x+long<0 || x-long>reverseReach+half || Math.abs(z)-wide>reverseReach+half+overhang)return false;
+  const steps=26, delta=reverseReach/(2*steps), angle=Math.abs(k)*delta;
+  // Bound sin(a) by a and 1-cos(a) by a²/2 in bumperArc.
+  const reach=delta+half*angle+overhang*angle*angle/2;
+  const lateral=half+angle*(overhang+delta/2);
+  for(let i=0;i<steps;i++){
+    const yaw=k*(2*i+1)*delta,s=Math.sin(yaw),c=Math.cos(yaw);
+    // Invert bumperArc around the rear axle, including the overhang.
+    const along=(x+overhang)*c-z*s-overhang-s/k;
+    const across=(x+overhang)*s+z*c+(c-1)/k;
+    if(overlaps(along,across,vx*c-vz*s,vx*s+vz*c,length,width,reach,lateral))return true;
+  }
+  return false;
+}
+
+type DriverPose=Pick<Pose,"x"|"z"|"heading"> & {curvature?:number;rearAxle?:number};
+
 // Project actual road users onto the vehicle axes, not screen space. Positive
 // X is behind the hatch, positive Z is on the driver's left. Traffic headings
 // point along the road; the player model faces its local negative X axis.
-export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse:boolean,
+export function observe(p:DriverPose,near:Surroundings,reverse:boolean,
   bumper=reverseLens.x,half=roadBodies.integra.width/2) {
   const c=Math.cos(p.heading),s=Math.sin(p.heading);
+  const k=p.curvature??0,overhang=bumper-(p.rearAxle??axle);
   let blind=0,cross=0,close=false;
   function inspect(car:Motorist|Parked) {
     const parked="kind" in car;
@@ -34,15 +72,9 @@ export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse
     const extent=(Math.abs(vx)*length+Math.abs(vz)*width)/2;
     if(!parked && x+extent>-.2 && x-extent<5 && Math.abs(z)>1.3 && Math.abs(z)<5.3 && vx<-.6) blind|=side;
     if(!reverse) return;
-    // Overlap the 2.6 m strip behind the bumper with the traffic body.
-    // Test both axes of each rectangle so the end of a crossing bus
-    // counts even at rest, while a diagonal near miss stays clear.
-    const reach=1.3,along=x-bumper-reach;
-    const a=Math.abs(vx),b=Math.abs(vz);
-    if(Math.abs(along)<=reach+extent &&
-      Math.abs(z)<=half+(b*length+a*width)/2 &&
-      Math.abs(along*vx+z*vz)<=length/2+reach*a+half*b &&
-      Math.abs(z*vx-along*vz)<=width/2+reach*b+half*a) close=true;
+    // Keep the direct proximity warning even when steering away.
+    if(!close)close=overlaps(x-bumper-reverseReach/2,z,vx,vz,length,width,reverseReach/2,half) ||
+      inTurn(x-bumper,z,vx,vz,length,width,k,half,overhang);
     if(parked || car.speed<.5 || Math.abs(vz)<.5 || vz*z>=0) return;
     const eta=-z/(car.speed*vz);
     const crossing=x+vx*car.speed*eta;
@@ -57,7 +89,7 @@ export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse
     const dx=person.x-p.x,dz=person.z-p.z;
     const x=dx*c+dz*s,z=dz*c-dx*s;
     if(x<bumper || x>bumper+5.5) continue;
-    if(Math.abs(z)<1.55) close=true;
+    if(Math.abs(z)<1.55 || inTurn(x-bumper,z,1,0,.6,.6,k,half,overhang)) close=true;
     else if(Math.abs(z)<4.25) cross|=z>0 ? left:right;
   }
   return {blind,cross,close};
