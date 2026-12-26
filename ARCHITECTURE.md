@@ -701,3 +701,7 @@ The terrain sampler supplies the sine of the incline. Tire force limits and roll
 ## Release captured controls when the phone rotates
 
 The shared pointer drag hook listens to the Screen Orientation API and the earlier window orientation event. An interrupted drag takes the existing cancellation path. Clearing ownership before calling the control also ignores the second notification on browsers that send both. Ordinary height changes still leave direct steering and pedals active. An already released pedal hold and a fine lever setting are independent of any active contact.
+
+## Stop walking and looking when choosing an aircraft or rotating
+
+The street session tracks the map and aircraft chooser separately. Either can suppress movement, camera drags and street shortcuts. Taking or releasing a hold clears existing walking keys and captured look coordinates immediately. Vehicle braking remains separate. The pedestrian and the road and flight controls share an orientation listener. On foot, rotation and page hiding clear live input even when a captured pointer has yet to lift.

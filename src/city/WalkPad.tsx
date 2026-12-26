@@ -5,7 +5,7 @@ export function WalkPad({street}:{street:StreetSession}) {
     {["w","a","s","d"].map((key,i)=>
       <button key={key} type="button" aria-label={["Forward","Left","Backward","Right"][i]}
         onPointerDown={e=>{
-          if (street.mapOpen) return;
+          if (street.walkBlocked) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           street.keys.add(key);
         }}

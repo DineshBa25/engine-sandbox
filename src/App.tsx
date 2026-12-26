@@ -69,7 +69,8 @@ function Simulator({model, paint, choose, driving, setDriving}: {
   const [panelBrake, setPanelBrake] = useState(false);
   const [choosing, setChoosing] = useState(false);
   useLayoutEffect(()=>{
-    if (driving && choosing && !street.pose) return street.drivePad.hold("picker");
+    if (!driving || !choosing) return;
+    return street.pose ? street.holdWalking("picker") : street.drivePad.hold("picker");
   },[driving, choosing, street]);
   useLayoutEffect(() => {
     if (!driving || !drawersOpen || street.pose) return;

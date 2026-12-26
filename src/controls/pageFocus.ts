@@ -1,3 +1,14 @@
+/** Some mobile browsers send both events for a single turn. */
+export function watchOrientation(cancel:()=>void) {
+  const rotation=window.screen?.orientation;
+  rotation?.addEventListener("change",cancel);
+  window.addEventListener("orientationchange",cancel);
+  return ()=>{
+    rotation?.removeEventListener("change",cancel);
+    window.removeEventListener("orientationchange",cancel);
+  };
+}
+
 /** A tab can lose focus without becoming hidden. Focus, visibility and page
  * restoration events can arrive in either order on the way back. */
 export function watchPageFocus(interrupt:()=>void, resume:()=>void) {

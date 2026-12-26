@@ -109,11 +109,11 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
     if (street) {
       // Opening and closing between animation frames must also cancel a walk
       // or look gesture. Keep road braking independent of on-foot travel.
-      street.setMapOpen(true);
+      const resumeWalking = street.holdWalking("map");
       const release = inCar ? street.drivePad.hold("map") : undefined;
       return () => {
         release?.();
-        street.setMapOpen(false);
+        resumeWalking();
       };
     }
     if (onFlightPause) {

@@ -83,6 +83,44 @@ test("each handle opens only its own door and keeps the swing clear of people an
   }
 });
 
+test("map and aircraft picker release walking controls independently",()=>{
+  const session=streetSession();
+  for (const first of ["map","picker"] as const) {
+    session.keys.add("w");
+    const a=session.holdWalking(first);
+    assert.ok(session.walkBlocked && !session.keys.size);
+    const b=session.holdWalking(first==="map" ? "picker":"map");
+    a();
+    assert.ok(session.walkBlocked);
+    b();
+    assert.ok(!session.walkBlocked);
+  }
+});
+
+test("rotation clears walking and look gestures without reusing a held pointer",()=>{
+  const rotation=new EventTarget();
+  const events=Object.assign(new EventTarget(),{screen:{orientation:rotation}});
+  Object.assign(globalThis,{window:events});
+  const canvas=Object.assign(new EventTarget(),{setPointerCapture(){}});
+  const session=streetSession();
+  const walk=walkingCamera(session,new T.PerspectiveCamera(),canvas as unknown as HTMLCanvasElement);
+  const press=()=>{
+    session.keys.add("w");
+    session.lookDrag={x:40,y:65,id:3};
+  };
+  try {
+    for (const event of ["change","orientationchange","pagehide"]) {
+      press();
+      (event==="change" ? rotation : events).dispatchEvent(new Event(event));
+      assert.ok(!session.keys.size && !session.lookDrag,event);
+    }
+  } finally { walk.dispose(); }
+  press();
+  rotation.dispatchEvent(new Event("change"));
+  events.dispatchEvent(new Event("orientationchange"));
+  assert.ok(session.keys.has("w") && session.lookDrag);
+});
+
 test("the street map cancels a held direction and drag until a fresh press",()=>{
   const events=new EventTarget();
   const canvas=Object.assign(new EventTarget(),{setPointerCapture(){}});
@@ -102,13 +140,13 @@ test("the street map cancels a held direction and drag until a fresh press",()=>
     pointer("pointermove",25);
     const heading=pose.heading;
     assert.ok(session.keys.has("w") && session.lookDrag);
-    session.setMapOpen(true);
+    const closeMap=session.holdWalking("map");
     forward();
     pointer("pointerdown",40);
     pointer("pointermove",100);
     assert.equal(session.keys.size,0);
     assert.equal(pose.heading,heading);
-    session.setMapOpen(false);
+    closeMap();
     forward(true);
     pointer("pointermove",200);
     assert.equal(session.keys.size,0);
@@ -118,8 +156,7 @@ test("the street map cancels a held direction and drag until a fresh press",()=>
     pointer("pointermove",75);
     assert.ok(session.keys.has("w"));
     assert.notEqual(pose.heading,heading);
-    session.setMapOpen(true);
-    session.setMapOpen(false);
+    session.holdWalking("map")();
     assert.equal(session.keys.size,0);
     assert.equal(session.lookDrag,undefined);
   } finally { walk.dispose(); }

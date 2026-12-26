@@ -954,3 +954,9 @@ The production build measured 2,906,068 B of JS (+141), 176,479 B of CSS (unchan
 In a focused Chromium exercise of the shared axis sliders, rotating from 400 × 320 to 320 × 480 while holding a pedal at 34% let a 3 px move push it to 100%. With hold enabled it stayed there after release. Repeating the sequence with the new listeners returned both active axes to zero at rotation and kept them there through the move and release. The full driving simulation also reproduced the jump to 100% before the change. Afterward all 24 combinations of simulator and target size canceled active gestures. In each aircraft, three fingers worked the yoke, rudder and brake at the same time. On the road, two fingers steered and applied either the brake or accelerator with both hold options enabled. All readings returned to neutral and stayed neutral after a stale move and release. A 4 px height change without rotating kept the contacts active.
 
 The production build measured 2,906,282 B of JS (+214), 176,479 B of CSS (unchanged) and 1,114,926 B across individually gzipped JS and CSS files at level 6 (+68).
+
+## Stop walking and looking when choosing an aircraft or rotating · 2026-12-25
+
+At 400 × 320 the avatar previously moved 2.82 m in 1.2 simulated seconds in each of three cases. These were holding Forward through aircraft selection, holding the W key through aircraft selection and rotating with Forward held. The new run measured zero displacement for all 24 combinations of interruption and emulated screen size. The car remained braked and stationary. A fresh keypress moved the player again.
+
+The production build measured 2,906,683 B of JS (+401), 176,479 B of CSS (unchanged) and 1,115,079 B across individually gzipped JS and CSS files at level 6 (+153).

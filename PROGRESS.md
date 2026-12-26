@@ -770,6 +770,12 @@ The road and flight controls cancel a live drag when the device rotates. This pr
 
 The production build and 504 tests passed. Chromium exercised 24 emulated orientation changes with simultaneous contacts. Playback covered reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Stop walking and looking when choosing an aircraft or rotating
+
+Opening Aircraft on foot or rotating the device clears walking and looking input. Closing one overlay leaves any other open overlay in control, and the player can move again with a fresh press.
+
+The production build and 506 tests passed. Chromium checked eight emulated sizes with Forward held, keyboard movement and rotation. Playback covered reversing, braking, settings, directions, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Review mobile camera gestures and cockpit controls for stale input through a change of orientation. Check reset, zoom and recentering on the ground and during flight.
+Verify repeated scene changes and graphics resource use during a typical sequence from the city to a hangar and back. Check how much of the first load is spent on terrain, models and drawing.

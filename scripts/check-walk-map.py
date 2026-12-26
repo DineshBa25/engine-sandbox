@@ -51,6 +51,64 @@ def check(browser, args):
     action = page.locator(".street-actions > button").first
     action.tap()
     advance(12)
+    if args.interrupt:
+        for w, h in ([(400, 320)] if args.baseline else flight["SIZES"]):
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            for event in ("chooser", "keyboard", "rotation"):
+                tap("Open city map")
+                before = marker()
+                tap("Close city map")
+                pad = button("Forward").bounding_box()
+                finger = {"x": pad["x"]+pad["width"]/2, "y": pad["y"]+pad["height"]/2, "id": 3}
+                if event == "keyboard":
+                    page.keyboard.down("w")
+                    tap("Aircraft")
+                else:
+                    touch("Start", finger)
+                    if event == "rotation":
+                        page.set_viewport_size({"width": h, "height": w})
+                        page.evaluate("settle()")
+                    else:
+                        flight["tap_while_holding"](page, cdp, [finger], button("Aircraft"))
+                if event != "rotation":
+                    assert button("Close aircraft selector").is_visible()
+                photo = bool(args.capture and event == "chooser")
+                advance(16, photo)
+                if photo:
+                    page.screenshot(path=args.capture / f"walk-{w}x{h}.png")
+                if event != "rotation":
+                    if event == "keyboard":
+                        page.keyboard.press("Escape")
+                        page.evaluate("settle()")
+                    else:
+                        flight["tap_while_holding"](page, cdp, [finger], button("Close aircraft selector"))
+                    page.get_by_role("dialog", name="Choose aircraft").wait_for(state="detached")
+                advance(8)
+                if event == "keyboard":
+                    page.keyboard.up("w")
+                else:
+                    touch("End")
+                tap("Open city map")
+                after = marker()
+                delta = dist(before, after)
+                print(w, h, event, round(delta, 3), "m in 1.2 s")
+                if not args.baseline:
+                    assert not delta and page.evaluate("car.brake===100 && !car.vehicleSpeed")
+                tap("Close city map")
+        if not args.baseline:
+            page.keyboard.down("w")
+            advance(5)
+            page.keyboard.up("w")
+            tap("Open city map")
+            assert dist(after, marker()) > .2
+            tap("Close city map")
+            action.tap()
+            advance()
+            assert page.locator(".road-wheel").is_visible()
+        assert not errors, errors[:5]
+        page.close()
+        return
     for w, h in ([(400, 320)] if args.baseline else flight["SIZES"]):
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
@@ -113,6 +171,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--interrupt", action="store_true", help="Check aircraft selection and rotation")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

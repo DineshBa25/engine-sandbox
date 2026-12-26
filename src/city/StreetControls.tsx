@@ -81,7 +81,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   useEffect(()=>{
     const handle=window.setInterval(()=>refresh(n=>n+1),140);
     function shortcut(e:KeyboardEvent) {
-      if(street.mapOpen || street.valet.transfer)return;
+      if(street.walkBlocked || street.valet.transfer)return;
       if(street.album.reviewing!==undefined) return;
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey ||
           e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;

@@ -1,3 +1,4 @@
+import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
 import * as T from "three";
 import {explore,type Explorer} from "./inside/visit";
@@ -96,14 +97,22 @@ type State={
 };
 export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
+  const holds=new Set<"map"|"picker">();
   // Parking-brake resets must not release a held walking key or walk pad.
   return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new Set<string>(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
     taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false,
-    mapOpen:false,
-    setMapOpen(open:boolean) {
-      this.mapOpen=open;
+    get walkBlocked() { return holds.size>0; },
+    resetWalkInput() {
       this.keys.clear();
       this.lookDrag=undefined;
+    },
+    holdWalking(reason:"map"|"picker") {
+      holds.add(reason);
+      this.resetWalkInput();
+      return ()=>{
+        holds.delete(reason);
+        this.resetWalkInput();
+      };
     }};
 }
 export type StreetSession=ReturnType<typeof streetSession>;
@@ -183,7 +192,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     return true;
   }
   function start(e:PointerEvent) {
-    if (!session.pose || session.mapOpen || session.fetch || session.seat?.desk?.viewing || session.seat?.watch) return;
+    if (!session.pose || session.walkBlocked || session.fetch || session.seat?.desk?.viewing || session.seat?.watch) return;
     session.lookDrag={x:e.clientX,y:e.clientY,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
     aimCue(e);
@@ -203,7 +212,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   }
   function key(e:KeyboardEvent) {
     if (!session.pose || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.type==="keydown" && (session.mapOpen || session.explore.menu || session.album.reviewing!==undefined || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) return;
+    if (e.type==="keydown" && (session.walkBlocked || session.explore.menu || session.album.reviewing!==undefined || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) return;
     const k=e.key.toLowerCase();
     if (["w","s","a","d","arrowleft","arrowright","arrowup","arrowdown","shift"].includes(k)) {
       e.preventDefault();
@@ -211,13 +220,15 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       else if (!e.repeat) session.keys.add(k);
     }
   }
-  function reset() { session.keys.clear(); release(); }
+  function reset() { session.resetWalkInput(); }
+  const stopWatching=watchOrientation(reset);
   canvas.addEventListener("pointerdown",start);
   canvas.addEventListener("pointermove",drag);
   canvas.addEventListener("lostpointercapture",release);
   window.addEventListener("keydown",key);
   window.addEventListener("keyup",key);
   window.addEventListener("blur",reset);
+  window.addEventListener("pagehide",reset);
   function enter(city:World,driver:Pose) {
     const bay=city.homes?.nearby(driver);
     const beside=bay && [1.67,-1.67,1.52,-1.52].map(offset=>({
@@ -733,6 +744,8 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     window.removeEventListener("keydown",key);
     window.removeEventListener("keyup",key);
     window.removeEventListener("blur",reset);
+    window.removeEventListener("pagehide",reset);
+    stopWatching();
   }
   return {enter,exit,update,dispose};
 }
