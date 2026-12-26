@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from "react";
+import {TouchButton,TouchSelect} from "../../controls/TouchButton";
 import {roadBodies,type RoadModel} from "../fleet/specs";
 import {bearing,deckTrail,liftDoor,type Stop} from "./trail";
 import type {Pass} from "./access";
@@ -38,11 +39,11 @@ function Plan({plan,g,model}:{plan?:Locator;g:Garage;model:RoadModel}) {
   const size=roadBodies[model];
   return <>
     <div className="deck-title">
-      {plan && !home ? <button className="deck-back" type="button" onClick={()=>preview(plan.n)}>Back to {floorName(g,plan.n)}</button>:
+      {plan && !home ? <TouchButton className="deck-back" onClick={()=>preview(plan.n)}>Back to {floorName(g,plan.n)}</TouchButton>:
         <span>{g.private ? "B1 / Collection":home ? "Here / "+level:"Preview"}</span>}
       <strong>{open} open{!g.private && " / "+ev+" EV"}</strong>
     </div>
-    {g.levels>1 && <select aria-label="Preview parking level" value={n}
+    {g.levels>1 && <TouchSelect aria-label="Preview parking level" value={n}
       onChange={e=>{preview(Number(e.target.value));e.target.blur();}}>
       {Array.from({length:g.levels},(_,i)=>{
         const floor=i+1,stat=availability(g,floor,plan?.occupant);
@@ -52,7 +53,7 @@ function Plan({plan,g,model}:{plan?:Locator;g:Garage;model:RoadModel}) {
             (stat.parked ? " / car":"")}
         </option>;
       })}
-    </select>}
+    </TouchSelect>}
     <svg viewBox={g.private ? "-19 -21 76 63":room ? "-19 -21 79 58":"-19 -21 64 58"} role="img" aria-label={level+" floor plan, "+label}>
       <rect x="-17" y="-19" width="60" height={far+19} fill="#27434a" rx="1"/>
       {roof && <>
@@ -108,7 +109,7 @@ function Plan({plan,g,model}:{plan?:Locator;g:Garage;model:RoadModel}) {
         <span>L Lift{!g.private && " / $ Pay"}</span>}
     </div>
     {walking && <div className="deck-stops" role="group" aria-label="Walking route">
-      {stops.map(s=><button type="button" key={s} aria-pressed={stop===s} onClick={()=>select(s)}>{s}</button>)}
+      {stops.map(s=><TouchButton key={s} aria-pressed={stop===s} onClick={()=>select(s)}>{s}</TouchButton>)}
     </div>}
   </>;
 }
@@ -129,21 +130,23 @@ export function ParkingPass({pass,model}:{pass:Pass;model:RoadModel}) {
   if(pass.wash)return <div className="wash-panel">
     <strong role="status">{pass.wash.label}</strong>
     {pass.wash.active && <progress aria-label="Wash progress" value={pass.wash.fraction}/>}
-    {pass.take && <button type="button" className="parking-pass" onClick={pass.take} aria-keyshortcuts="E">
+    {pass.take && <TouchButton className="parking-pass" onClick={pass.take}
+      aria-label={pass.detail} aria-keyshortcuts="E">
       {pass.detail}<kbd>E</kbd>
-    </button>}
+    </TouchButton>}
   </div>;
   const g=plan?.g??pass.entry;
-  if(!g || pass.take)return pass.detail ? <button type="button" className="parking-pass" onClick={pass.take}
+  if(!g || pass.take)return pass.detail ? <TouchButton className="parking-pass" onClick={pass.take}
+    aria-label={pass.take ? pass.detail:undefined} aria-keyshortcuts={pass.take ? "E":undefined}
     disabled={!pass.take} title={pass.name}>
     {pass.detail}{pass.take && <kbd>E</kbd>}
-  </button>:null;
+  </TouchButton>:null;
   return <div className="garage-pass">
-    <button type="button" className="parking-pass" aria-expanded={show} aria-keyshortcuts="P"
+    <TouchButton className="parking-pass" aria-expanded={show} aria-keyshortcuts="P"
       title={pass.name} onClick={()=>setShow(!show)}>
       <span>{show ? "Hide bay map":plan ? floorName(g,plan.n)+" / "+(parked ? "Bay "+bayNumber(parked):plan.count+" open"):pass.detail}</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 9 3l6 3 7-2v15l-7 2-6-3-7 2ZM9 3v15m6-12v15"/></svg>
-    </button>
+    </TouchButton>
     {show && <section aria-label={pass.name+" parking ticket"} className="deck-plan">
       <Plan key={plan?.n+":"+plan?.walking} g={g} plan={plan} model={model}/>
       {receipt && <div className="deck-bill">

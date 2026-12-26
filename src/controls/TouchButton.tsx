@@ -95,6 +95,11 @@ export function TouchCheckboxLabel(props:ComponentPropsWithoutRef<"label">) {
   return <label {...props} ref={ref}/>;
 }
 
+export function TouchSelect(props:ComponentPropsWithoutRef<"select">) {
+  const ref=useTouchButton<HTMLSelectElement>();
+  return <select {...props} ref={ref}/>;
+}
+
 export function TouchLink(props:ComponentPropsWithoutRef<"a">) {
   const ref=useTouchButton<HTMLAnchorElement>();
   return <a {...props} ref={ref}/>;

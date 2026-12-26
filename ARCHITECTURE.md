@@ -1135,3 +1135,9 @@ The shared Gamepad panel reads and writes gamepadZone, a percentage from 0 to 30
 ## Prepare underground garage entrance signs as the street comes into view
 
 Underground entrances join the existing queue for hidden parking signs. After giving priority to open decks, the parking update can prepare up to eight tiles on one hidden entrance within 520 m and below 110 m of vertical separation. The entrance becomes visible at 450 m. A direct arrival finishes the remaining labels in the first draw callback, before any upload. Marking a bay occupied or available still updates the UVs independently of painting. Aboveground entrances, exposed rooftops and the enclosed floors built on demand keep their previous behavior.
+
+## Keep street signs visible and use the garage map while braking
+
+In Road view up to 420 px tall with at least 380 px of available width, the speed display uses the same grid as the gear and RPM readings. Grid backgrounds cover only the two groups. An empty track in the middle leaves the street visible. The parking brake stays beside speed. Warning text can widen the reading. The controls, camera and event handling stay in place. The visibility probe measures each cell of the split display so that the transparent gap does not count as an obstruction.
+
+Garage ticket, wash and map actions share TouchButton with the driving controls. The ticket action label prevents a held tap from activating a different command. TouchSelect preserves a native select for single taps and asks the browser to open the floor chooser for a second touch when supported. The parking diagram is excluded from the viewport’s 18 px toolbar icon rule. In a short Road view the parking ticket and Walk occupy one column beside the floor plan. At heights up to 460 px, the level and ticket details sit to the right of the diagram.

@@ -123,3 +123,35 @@
   .powertrain-viewport:has(.parking-lift) .deck-bill {display:none;}
   .powertrain-viewport:has(.parking-lift) .deck-plan svg {max-height:68px;}
 }
+
+/* Leave Walk and the close button beside the plan. On short displays the
+   aisle diagram and the ticket details fit side by side above the pedals. */
+@media (max-height:680px) {
+  #root .vehicle-scene:has(.road-hud) .street-actions:has(.garage-pass .deck-plan) {
+    flex-flow:column nowrap;
+    align-items:flex-end;
+    & .garage-pass { order:-1; }
+    & .parking-pass { min-width:86px; }
+    & .deck-plan { top:0; }
+    & .deck-plan svg { max-height:clamp(90px,100dvh - 372px,152px); }
+    @media (max-height:460px) {
+      & .deck-plan {
+        display:grid;
+        grid-template-columns:minmax(0,1fr) min(146px,38cqw);
+        gap:3px 8px;
+        align-items:center;
+        width:min(316px,100cqw - 104px);
+        padding:6px;
+        font-size:10px;
+      }
+      & .deck-plan svg {
+        grid-area:1/1/5/2;
+        margin:0;
+        max-height:clamp(88px,100dvh - 228px,132px);
+      }
+      & .deck-plan :is(.deck-title,select,.deck-key,.deck-bill) { grid-column:2; margin:0; }
+      & .deck-plan select { min-width:0; }
+      & .deck-bill { padding-top:4px; }
+    }
+  }
+}

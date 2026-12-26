@@ -66,6 +66,11 @@ PROBE = """()=>{
           }
         }
       }
+      if(innerHeight<=420 && innerWidth>=400 && innerWidth<=900 && !cue && !rear){
+        const room=Math.min(innerWidth/2-rect(speed).right,rect(gear).left-innerWidth/2);
+        if(room<26 || getComputedStyle(tape).backgroundColor!=='rgba(0, 0, 0, 0)')
+          errors.push(['blocked center',label,room]);
+      }
       if(rear && !getComputedStyle(gear,'::after').content.includes('Rear')) errors.push('rear');
     }
     return {visible,height,errors};
@@ -74,6 +79,31 @@ PROBE = """()=>{
     tape.replaceWith(source);
   }
 }"""
+
+
+def check_entrance(page,args):
+    # The speed display used to cover the name and free space count.
+    # Keep the same canvas frame and compare the center with and without tools.
+    page.evaluate("stepFrame()")
+    page.get_by_role("button",name="Parking brake",exact=True).tap()
+    page.evaluate("advanceGraphics([12,60,false])")
+    assert page.locator(".road-park").get_attribute("aria-pressed")=="true"
+    for w,h in road["SIZES"]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        page.evaluate("advanceGraphics([4,60,true])")
+        view=page.evaluate(road["SIGHT"],[0]*4)
+        assert not view["center"] and not view["errors"],view
+        if w>=400 and h<=420:
+            span=60 if w==400 and args.large else 82 if w==400 else 140
+            left=149 if w==400 and not args.large else (w-span)//2
+            area={"x":left,"y":10,"width":span,"height":34}
+            visible=page.screenshot(clip=area)
+            clear=page.screenshot(clip=area,style=".road-hud { visibility:hidden !important; }")
+            assert visible==clear,(w,h,"instruments cover the entrance")
+        if args.capture:
+            page.screenshot(path=args.capture/f"gate-{w}x{h}.png")
+        print("Orchard House",w,h,view,flush=True)
 
 
 def run(browser, args):
@@ -86,16 +116,22 @@ def run(browser, args):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.add_init_script(road["layout"]["DRIVER"]+road["quality"]["PROBE"]+
                          "window.addEventListener('engine:drivetrain',e=>window.car=e.detail)")
-    if args.large and not args.capture:
+    if args.garage:
+        page.add_init_script("""localStorage.setItem('port-alder.v1.truck',JSON.stringify({
+          x:-1562,z:-612,height:0,heading:-Math.PI/2,pitch:0,bank:0
+        }))""")
+    if args.large and (args.garage or not args.capture):
         page.add_init_script("localStorage.setItem('sim.road-controls.v1',JSON.stringify({large:true}))")
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-tape").wait_for()
     page.evaluate("document.fonts.ready")
     cdp=page.context.new_cdp_session(page)
-    if not args.capture:
+    if args.garage:
+        check_entrance(page,args)
+    elif not args.capture:
         if args.large:
             assert page.locator(".drive-pad[data-large=true]").is_visible()
-        sizes=[(320,480),(359,640),(379,640),(380,640),(459,680),(460,680)]+road["shifter"]["VIEWS"]+road["insets"]["VIEWS"]
+        sizes=[(380,320),(400,320),(448,420),(459,320),(460,320),(568,320),(844,390),(320,480),(359,640),(379,640),(380,640),(459,680),(460,680)]+road["shifter"]["VIEWS"]+road["insets"]["VIEWS"]
         hidden=[]
         for w,h,*safe in sizes:
             page.set_viewport_size({"width":w,"height":h})
@@ -188,6 +224,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--large",action="store_true",help="Check the 44 px targets above the road")
+    cli.add_argument("--garage",action="store_true",help="Compare the actual street with and without the gauges")
     mode=cli.add_mutually_exclusive_group()
     mode.add_argument("--baseline",action="store_true")
     mode.add_argument("--capture",type=Path)

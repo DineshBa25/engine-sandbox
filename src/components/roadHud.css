@@ -154,3 +154,45 @@
   .road-tape span:last-child { font-size:11px; }
   .road-tape .motion-cue { font-size:9px; }
 }
+
+/* On a short screen the center of this strip sits over the road ahead.
+   Keep the gauges beside the tools and leave a clear gap over the street. */
+@media (max-height:420px) {
+  @container (min-width:380px) {
+    .road-hud .road-tape {
+      display:grid; grid-template-columns:auto auto 1fr auto; grid-template-rows:1fr 1fr;
+      flex:1; max-width:480px; background:none; border-color:transparent; box-shadow:none;
+    }
+    .road-tape::before, .road-tape::after {
+      content:""; border:var(--road-line); background:var(--road-tint); border-radius:12px;
+      margin:-1px; align-self:stretch; pointer-events:none;
+    }
+    .road-tape::before { grid-area:1/1/3/3; }
+    .road-tape::after { grid-area:1/4/3/5; }
+    .road-tape .road-park { grid-area:1/1/3/2; }
+    .road-tape span { z-index:1; text-align:center; }
+    .road-tape span:first-of-type {
+      grid-area:1/2/3/3; min-width:27px; padding-inline:3px; line-height:1.15;
+    }
+    .road-tape span:first-of-type:not(:has(.motion-cue)) small { display:block; }
+    .road-tape span+span {
+      grid-column:4; display:flex; align-items:center; justify-content:center;
+      gap:3px; min-width:60px; padding-inline:3px; border:0; align-self:stretch; line-height:1;
+    }
+    .road-tape [aria-label=Gear] { grid-row:1; }
+    .road-tape span:last-child { grid-row:2; font-size:12px; }
+    /* Keep the leading digits clear on narrow phones. Larger controls
+       retain the space between their extended tap targets. */
+    @container (max-width:429px) {
+      #root .vehicle-scene:has(.road-hud):has(.drive-pad[data-large=false]) {
+        & .road-hud { inset-inline:5px; gap:3px; }
+        &:not([data-driving-focus=true]) .road-hud > button:first-child {
+          margin-right:calc(var(--road-hit) + 3px);
+        }
+        & .city-map:not(.expanded) { left:calc(var(--road-hit) + 8px); }
+        & .city-map:not(.expanded) .route-cue { left:calc(-3px - var(--road-hit)); }
+        & .road-tape span:first-of-type { min-width:24px; padding-inline:1px; }
+      }
+    }
+  }
+}

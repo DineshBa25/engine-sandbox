@@ -1408,6 +1408,12 @@ Underground garages now prepare signs near the player. Visiting a garage directl
 
 The production build and 625 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep street signs visible and use the garage map while braking
+
+On short landscape screens the driving gauges covered the name and vacancy count over Orchard House. The speed and parking brake now sit on the left, with gear and RPM on the right. The view of the road opens up between them. A driver can take a parking ticket and open or close the bay map while braking. The diagram now shows the bay layout at a readable size and leaves the controls available.
+
+The production build and 625 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Clear the garage name and available parking count in short landscape views. Retain speed, gear, RPM and the parking brake and check touch sizes and motion warnings.
+Check the Glasshouse estate guide at every level. Verify the signposted destinations and cancel any held walking or camera input while reading the map.
