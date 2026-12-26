@@ -908,6 +908,12 @@ The Skyhawk Engine view now starts with the flight instruments folded on short s
 
 The build and 517 tests passed. Chromium checked projected labels, touch targets, independent panel choices, engine placement, both aircraft in the hangar and manual departures. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Preserve power when leaving a flight tab
+
+Leaving a tab mid-drag now keeps the last throttle, thrust, mixture or pitch trim setting. Touch the control again to change it. Chromium changed tabs with the levers held, moved the original contact after returning and exercised new input. Both aircraft also passed rotation and keyboard checks.
+
+The production build and 517 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Protect the throttle and other direct levers from a gesture that continues after leaving and returning to the tab.
+Measure and reduce repeated drawing of idle cars in the studio. Check that camera movement, controls and animation restore rendering.

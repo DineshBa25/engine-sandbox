@@ -1118,3 +1118,9 @@ At 400 × 320, only one CSS pixel separated the Skyhawk engine tools and color k
 Across 36 Chromium layouts, all ten labels were present and clear of the reserved controls at the default angle. Cylinder badge centers differed from their projected WebGL coordinates by at most 0.30 CSS pixels. The check uses the camera matrices uploaded to the active shader, including the final canvas position after resizing.
 
 The production build measured 2,925,621 B of JS (+198), 183,998 B of CSS (+1,739) and 1,129,359 B across individually gzipped JS and CSS files at level 6 (+337).
+
+## Preserve power when leaving a flight tab · 2026-12-25
+
+In 400 × 320 Chromium, a drag that crossed a tab change could still raise the Skyhawk throttle from 45% to 73% and 738 thrust from 48% to 84%. This happened with both emulated touch and mouse input. After the fix, moving and releasing the old contact left the levers at 45% and 48%. Mixture stayed at 60% and pitch trim at 2. Fresh drags and keyboard steps still worked.
+
+The production build measured 2,925,967 B of JS (+346), 183,998 B of CSS (unchanged) and 1,129,445 B across individually gzipped JS and CSS files at level 6 (+86).

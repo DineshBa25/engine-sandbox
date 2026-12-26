@@ -1,4 +1,4 @@
-import { watchOrientation } from "./pageFocus";
+import { watchDragInterruptions } from "./pageFocus";
 import { useEffect, useRef, type PointerEvent } from "react";
 
 type Point = PointerEvent<HTMLElement>;
@@ -15,22 +15,12 @@ export function usePointerDrag<T>(start:(e:Point)=>T, move:(e:Point,first:T)=>vo
       owner.current = undefined;
       interrupt.current(true);
     };
-    const visibility = () => { if (document.hidden) cancel(); };
-    window.addEventListener("blur",cancel);
-    window.addEventListener("pagehide",cancel);
-    // Rotating can move a pedal or yoke out from under a captured finger.
-    // Cancel held sliders too, but keep absolute axes live on toolbar resizes.
-    const stopWatching = watchOrientation(cancel);
+    const stopWatching = watchDragInterruptions(cancel);
+    // Keep absolute axes live on same-orientation toolbar resizes.
     if (cancelOnResize) window.addEventListener("resize",cancel);
-    document.addEventListener("visibilitychange",visibility);
-    document.addEventListener("webglcontextlost",cancel,true);
     return () => {
-      window.removeEventListener("blur",cancel);
-      window.removeEventListener("pagehide",cancel);
       stopWatching();
       window.removeEventListener("resize",cancel);
-      document.removeEventListener("visibilitychange",visibility);
-      document.removeEventListener("webglcontextlost",cancel,true);
     };
   },[cancelOnResize]);
   function sample(e:Point) {

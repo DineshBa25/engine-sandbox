@@ -1,4 +1,4 @@
-"""Keep a native flight slider at the pilot's last setting when the screen rotates."""
+"""Keep a native flight slider at the pilot's last setting after rotating or changing tabs."""
 import argparse
 from pathlib import Path
 import runpy
@@ -12,8 +12,10 @@ flight = rotation["flight"]
 
 def check(browser, args, mode):
     jet = mode == "jet"
-    page = browser.new_page(viewport={"width": 400, "height": 320}, is_mobile=True,
-                            has_touch=True, reduced_motion="reduce")
+    context = browser.new_context(viewport={"width": 400, "height": 320}, is_mobile=not args.mouse,
+                                  has_touch=not args.mouse, reduced_motion="reduce")
+    other = context.new_page() if args.switch_tab else None
+    page = context.new_page()
     page.set_default_timeout(300000)
     cdp = page.context.new_cdp_session(page)
     errors = []
@@ -26,16 +28,29 @@ def check(browser, args, mode):
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
 
+    if other:
+        cdp.send("Emulation.setFocusEmulationEnabled", {"enabled": False})
+        page.evaluate("window.blurs=0;window.addEventListener('blur', e=>{if(e.isTrusted) blurs++})")
+
     def tap(name):
-        page.get_by_role("button", name=name, exact=True).tap()
+        key = page.get_by_role("button", name=name, exact=True)
+        key.click() if args.mouse else key.tap()
         page.evaluate("settle()")
 
     def resize(w, h):
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
 
-    def touch(event, *points):
-        cdp.send("Input.dispatchTouchEvent", {"type": "touch"+event, "touchPoints": list(points)})
+    def gesture(event, *points):
+        if args.mouse:
+            if points:
+                page.mouse.move(points[0]["x"], points[0]["y"])
+            if event == "Start":
+                page.mouse.down()
+            elif event == "End":
+                page.mouse.up()
+        else:
+            cdp.send("Input.dispatchTouchEvent", {"type": "touch"+event, "touchPoints": list(points)})
         page.evaluate("settle()")
 
     def point(slider, fraction):
@@ -61,28 +76,42 @@ def check(browser, args, mode):
             return float(slider.input_value())
 
         resize(400, 320)
-        for w, h in (rotation["TURNS"][:1] if args.hangar or args.baseline else rotation["TURNS"]):
+        sizes = [(400, 320)] if other else rotation["TURNS"][:1]
+        if not args.hangar and not args.baseline:
+            sizes = rotation["TURNS"]
+        for w, h in sizes:
+            if other:
+                resize(w, h)
             start = point(slider, .35)
-            touch("Start", start)
-            touch("Move", dict(start, x=start["x"]+18))
+            gesture("Start", start)
+            gesture("Move", dict(start, x=start["x"]+18))
             held = value()
             assert -6 < held < 6 if name == "Pitch trim" else 20 < held < 90, (name, held)
-            resize(w, h)
-            rotated = value()
-            touch("Move", dict(start, x=start["x"]+21))
+            if other:
+                before = page.evaluate("blurs")
+                other.bring_to_front()
+                page.wait_for_function("!document.hasFocus()", polling=50, timeout=10000)
+                assert page.evaluate("blurs") == before + 1
+                page.bring_to_front()
+                page.wait_for_function("document.hasFocus()", polling=50, timeout=10000)
+                page.evaluate("settle()")
+            else:
+                resize(w, h)
+            resumed = value()
+            gesture("Move", dict(start, x=start["x"]+(61 if other else 21)))
             moved = value()
-            touch("End")
-            print(mode, name, w, h, "before, rotated, moved, released", held, rotated, moved, value())
+            gesture("End")
+            print(mode, name, w, h, "before, resumed, moved, released", held, resumed, moved, value())
             if args.baseline:
                 assert held != value()
                 break
-            assert held == rotated == moved == value()
+            assert held == resumed == moved == value()
             if args.capture:
                 page.evaluate("advanceGraphics([5,50,true])")
                 page.screenshot(path=args.capture/f"{mode}-{w}x{h}.png")
             # A fresh gesture and the keyboard must still operate the same control.
-            touch("Start", point(slider, .08))
-            touch("End")
+            gesture("Start", point(slider, .08))
+            gesture("End")
             low = value()
             assert low < held
             slider.focus()
@@ -92,7 +121,7 @@ def check(browser, args, mode):
                 resize(400, 320)
                 assert slider.evaluate("e=>document.activeElement===e")
             slider.blur()
-    page.close()
+    context.close()
     assert not errors, errors[:5]
 
 
@@ -101,6 +130,8 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--mode", choices=["aircraft", "jet"])
     cli.add_argument("--hangar", action="store_true")
+    cli.add_argument("--switch-tab", action="store_true")
+    cli.add_argument("--mouse", action="store_true")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()

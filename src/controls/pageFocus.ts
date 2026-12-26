@@ -9,6 +9,23 @@ export function watchOrientation(cancel:()=>void) {
   };
 }
 
+/** An interrupted drag may still receive native range and pointer events. */
+export function watchDragInterruptions(cancel:()=>void) {
+  const stopWatching=watchOrientation(cancel);
+  const visibility=()=>{ if (document.hidden) cancel(); };
+  window.addEventListener("blur",cancel);
+  window.addEventListener("pagehide",cancel);
+  document.addEventListener("visibilitychange",visibility);
+  document.addEventListener("webglcontextlost",cancel,true);
+  return ()=>{
+    window.removeEventListener("blur",cancel);
+    window.removeEventListener("pagehide",cancel);
+    document.removeEventListener("visibilitychange",visibility);
+    document.removeEventListener("webglcontextlost",cancel,true);
+    stopWatching();
+  };
+}
+
 /** A tab can lose focus without becoming hidden. Focus, visibility and page
  * restoration events can arrive in either order on the way back. */
 export function watchPageFocus(interrupt:()=>void, resume:()=>void) {

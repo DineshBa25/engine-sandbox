@@ -1,5 +1,5 @@
 import { useLayoutEffect, useReducer, useRef, type ReactNode, type TouchEvent } from "react";
-import { watchOrientation } from "./pageFocus";
+import { watchDragInterruptions } from "./pageFocus";
 import { leverPosition } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 
@@ -16,18 +16,28 @@ export function LeverLabel(props:Props) {
 
 function DirectLever({className,children}:Props) {
   const touching = useRef(false);
+  const pointer = useRef<number>();
   const [revision, replace] = useReducer((n:number)=>n+1,0);
   function track(e:TouchEvent<HTMLLabelElement>) {
     if (e.target instanceof HTMLInputElement) touching.current = e.targetTouches.length > 0;
   }
-  useLayoutEffect(()=>watchOrientation(()=>{
-    if (!touching.current) return;
+  function release(e:React.PointerEvent<HTMLLabelElement>) {
+    if (pointer.current === e.pointerId) pointer.current = undefined;
+  }
+  useLayoutEffect(()=>watchDragInterruptions(()=>{
+    if (!touching.current && pointer.current === undefined) return;
     touching.current = false;
+    pointer.current = undefined;
     // Blurring a native range leaves its drag active. Replace only the held
     // slider with a fresh input at the same setting, preserving idle focus.
     replace();
   }),[]);
   return <label key={revision} className={className}
+    onPointerDownCapture={e=>{
+      if (e.pointerType !== "touch" && e.button === 0 && e.target instanceof HTMLInputElement)
+        pointer.current = e.pointerId;
+    }}
+    onPointerUpCapture={release} onPointerCancelCapture={release} onLostPointerCapture={release}
     onTouchStartCapture={track} onTouchEndCapture={track} onTouchCancelCapture={track}>
     {children}
   </label>;

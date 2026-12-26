@@ -795,3 +795,7 @@ The Skyhawk hangar, cowling, combustion and engine illustration commands and the
 ## A clear Skyhawk engine view on short screens
 
 The Skyhawk Engine camera and the rest of the hangar remember separate instrument panel choices. On compact screens, Engine starts with the same folded deck as Orbit. The toolbar exposes Controls for the full deck. In short landscape views the air, fuel and exhaust key shares the row above the cameras with the four stroke readings. The canvas and its label layer use identical insets to keep the projected parts aligned. Hiding the interface restores the full canvas. Flying still uses the existing Flight view or Full panel preference.
+
+## Preserve power when leaving a flight tab
+
+Direct levers and pointer drags share interruption handling for orientation changes, window blur, page hiding, background tabs and WebGL context loss. A browser can still move a native range input after it loses focus. The direct lever replaces only a held input, keeping its controlled value. Untouched inputs keep their focus and keyboard behavior. Fine levers and flight axes release their pointer state through the same event listeners.
