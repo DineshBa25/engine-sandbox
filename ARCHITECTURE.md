@@ -783,3 +783,7 @@ On cars with a choice of transmission, the studio projects the bumpers, roof cor
 ## Larger gear and clutch buttons in the studio
 
 The studio shifter reserves at least 44 CSS pixels in each direction for each clickable control. The short landscape layout uses a 140 px grid, with room for three keys, two gaps, padding and the border. The width rule is local to the studio so road controls keep their own sizing. Below a stage width of 1,366 px, the studio leaves a separate row for camera views.
+
+## Inspect the vehicle with both hands on the controls
+
+The vehicle heading, Next readings and both restore buttons now share TouchButton with the camera bar, ignition and gear selector. The action remains a normal button for keyboard and mouse input. Touch activation requires a release on the original element, with the shared 14 px drag tolerance. The existing Drive transition clears the studio throttle before opening Port Alder.

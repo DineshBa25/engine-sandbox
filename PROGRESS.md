@@ -890,6 +890,12 @@ The Integra and the other four manual cars have larger studio transmission contr
 
 The production build and 517 tests passed. Chromium checked both transmission layouts in the Integra and Miata, upshifts and downshifts with the clutch held, release, studio framing and the inspection views. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Inspect the vehicle with both hands on the controls
+
+Cutaway, Remove body and Labels now respond to another finger while holding the throttle and clutch. Drivers can also restore hidden tools and readings, then enter Drive without carrying studio throttle into the city.
+
+The build and 517 tests passed. Chromium exercised the studio controls with two and three contacts, drag cancellation, the view presets and layout transitions. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Restore missed taps on inspection tools while drivers hold the clutch and throttle.
+Test hangar controls and engine switches with the power lever held on both aircraft.

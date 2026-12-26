@@ -34,10 +34,10 @@ function Readings({label,children}:{label:string;children:ReactNode}) {
   }
   return <div className="reading-window">
     <dl id="vehicle-readings" ref={list} aria-label={label} tabIndex={0}>{children}</dl>
-    <button className="more-readings" type="button" onClick={next}
+    <TouchButton className="more-readings" onClick={next}
       aria-controls="vehicle-readings" aria-label="Next readings" title="Next readings">
       <Icon name="down"/>
-    </button>
+    </TouchButton>
   </div>;
 }
 
@@ -250,44 +250,44 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
           <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}
             spec={driving ? undefined : vehicle.edition.split(" / ").join(" · ")}>
               {driving && !exposed && (
-                <button type="button" onClick={()=>setDriverView(!driverView)} aria-pressed={driverView}
-                  title="Switch camera (C)">{driverView ? "Chase" : "Driver"}</button>
+                <TouchButton onClick={()=>setDriverView(!driverView)} aria-pressed={driverView}
+                  title="Switch camera (C)">{driverView ? "Chase" : "Driver"}</TouchButton>
               )}
               {driving && !exposed && model==="integra" && (
-                <button type="button" aria-pressed={street.roofOpen} aria-keyshortcuts="O"
+                <TouchButton aria-pressed={street.roofOpen} aria-keyshortcuts="O"
                   title={street.parking?.wash?.active ? "Moonroof closed for wash":weather()==="Rain" ? "Moonroof closes in rain" : "Slide moonroof (O)"}
                   disabled={weather()==="Rain" || street.parking?.wash?.active} onClick={()=>street.roofOpen=!street.roofOpen}>
                   Roof
-                </button>
+                </TouchButton>
               )}
-              <button type="button" className="inspection-tool" title="Cutaway" onClick={() => {
+              <TouchButton className="inspection-tool" title="Cutaway" onClick={() => {
                 autoCutaway.current = false;
                 if (cutawayEnabled && bodyVisible) setLabelsVisible(false);
                 setCutawayEnabled(!cutawayEnabled);
               }} aria-pressed={cutawayEnabled}>
                 <Icon name="layers"/><span>Cutaway</span>
-              </button>
-              <button type="button" className="inspection-tool" title={bodyVisible ? "Remove body" : "Restore body"} onClick={() => {
+              </TouchButton>
+              <TouchButton className="inspection-tool" title={bodyVisible ? "Remove body" : "Restore body"} onClick={() => {
                 if (!bodyVisible && !cutawayEnabled) setLabelsVisible(false);
                 setBodyVisible(!bodyVisible);
               }} aria-pressed={!bodyVisible}>
                 <Icon name="vehicle"/><span>{bodyVisible ? "Remove body" : "Restore body"}</span>
-              </button>
-              <button type="button" className="inspection-tool" title="Labels" onClick={() => {
+              </TouchButton>
+              <TouchButton className="inspection-tool" title="Labels" onClick={() => {
                 autoCutaway.current = false;
                 if (!labelsVisible && !exposed) setCutawayEnabled(true);
                 setLabelsVisible(!labelsVisible);
               }} aria-pressed={labelsVisible}>
                 <Icon name="tag"/><span>Labels</span>
-              </button>
-              <button type="button" className="sim-launch" onClick={toggleMode}>
+              </TouchButton>
+              <TouchButton className="sim-launch" onClick={toggleMode}>
                 <Icon name={driving ? "hangar" : "drive"}/>{driving ? "Explore" : "Drive"}
-              </button>
+              </TouchButton>
               <Tool label="Hide vehicle tools" icon="close" action={() => setPowertrainHudVisible(false)} />
           </SceneHeading>
         ) : (
-          <button className="restore-tools" type="button" onClick={() => setPowertrainHudVisible(true)}
-            aria-label="Show vehicle tools">Show tools</button>
+          <TouchButton className="restore-tools" onClick={() => setPowertrainHudVisible(true)}
+            aria-label="Show vehicle tools">Show tools</TouchButton>
         ))}
         {!driving && powertrainHudVisible &&
           <CameraBar items={options} labels={{Overview:"Orbit"}} view={view} select={selectCamera} hint={!exposed && options.length <= 6}
@@ -336,8 +336,8 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
             <Tool label="Hide telemetry data panel" icon="close" action={() => setTelemetryHudVisible(false)}/>
           </div>
         ) : (
-          <button type="button" className="restore-data" onClick={() => setTelemetryHudVisible(true)}
-            aria-label="Show telemetry data panel">Show data</button>
+          <TouchButton className="restore-data" onClick={() => setTelemetryHudVisible(true)}
+            aria-label="Show telemetry data panel">Show data</TouchButton>
         ))}
     </section>
   );

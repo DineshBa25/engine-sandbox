@@ -1098,3 +1098,9 @@ Originally the smallest studio transmission buttons were 31 × 38 CSS pixels at 
 With the revised layout, 112 cases passed across 28 viewport sizes, two gearboxes and two cars. Each button measured at least 44 × 44 CSS pixels and accepted hit tests at its center and near all four edges. The 32 shifts during held clutch tests each dispatched one command. These results cover Chromium touch emulation.
 
 The production build measured 2,925,806 B of JS (unchanged), 182,259 B of CSS (+90) and 1,129,069 B across individually gzipped JS and CSS files at level 6 (+11).
+
+## Inspect the vehicle with both hands on the controls · 2026-12-25
+
+At 400 × 320 with throttle at 50% and the clutch fully down, none of the five tested actions received a click in the original Chromium run. Cutaway, Remove body, Labels, Next readings and Drive all used the browser’s native click. With the shared handler, each inspection tap fired once at the eight tested sizes, the lever and clutch readings held steady and a 35 px slide back to the starting point left Cutaway off. Entering Drive with the lever held reset the throttle target to zero.
+
+The production build measured 2,925,626 B of JS (−180), 182,259 B of CSS (unchanged) and 1,129,060 B across individually gzipped JS and CSS files at level 6 (−9).
