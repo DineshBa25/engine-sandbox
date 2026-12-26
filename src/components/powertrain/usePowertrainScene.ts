@@ -11,7 +11,7 @@ import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { garageCamera } from "../../city/parking/camera";
 import { chaseFraming, chaseSlope } from "./chaseFraming";
-import { shifterChanged } from "./driveReadings";
+import { shifterChanged, studioReadoutChanged } from "./driveReadings";
 import { positions, cityEntry } from "../../city/traffic";
 import { captureRoad } from "../../city/roadFrame";
 import { tireGrip, weather } from "../../city/weather/conditions";
@@ -284,7 +284,7 @@ export function usePowertrainScene({
     let frameId = 0;
     let lastFrame = performance.now();
     let lastReadout = 0;
-    let displayed = telemetryRef.current;
+    let displayed:DrivetrainTelemetry | undefined;
     let labelsActive = false;
     let appliedCutaway = false;
     let appliedSceneMode: PowertrainSceneMode | null = null;
@@ -346,6 +346,7 @@ export function usePowertrainScene({
       if (mode === appliedSceneMode) return;
       if (appliedSceneMode !== null) sizeBuffer();
       appliedSceneMode = mode;
+      displayed = undefined;
       const driving = mode === "drive";
       if (!driving) leaveStreet();
       driveControls.clear();
@@ -522,14 +523,17 @@ export function usePowertrainScene({
       if (body.visible && !appliedCutaway && hoveredAnnotation) onPointerLeave();
 
       // Show gear changes on the next frame. Ordinary readings remain sampled.
-      if (now - lastReadout > 100 || shifterChanged(displayed,state)) {
+      if (!displayed || now - lastReadout > 100 || shifterChanged(displayed,state)) {
+        if (sceneModeRef.current==="drive") {
+          const z=vehicleRig.position.z/unitsPerMetre;
+          const showTravel=(appliedCutaway || !body.visible) && z>=trailStart && z<=summit;
+          const trail=showTravel ? {travel:{...travel},grade:-Math.tan(incline.rotation.z),
+            roll:incline.rotation.x+dynamics.ride.roll}:undefined;
+          setReadout({ ...state,trail });
+        } else if (!displayed || studioReadoutChanged(displayed,state)) {
+          setReadout(state);
+        }
         displayed = state;
-        const z=vehicleRig.position.z/unitsPerMetre;
-        const showTravel=sceneModeRef.current==="drive" && (appliedCutaway || !body.visible) &&
-          z>=trailStart && z<=summit;
-        const trail=showTravel ? {travel:{...travel},grade:-Math.tan(incline.rotation.z),
-          roll:incline.rotation.x+dynamics.ride.roll}:undefined;
-        setReadout({ ...state,trail });
         lastReadout = now;
       }
       if (orbit.enabled) orbit.update();

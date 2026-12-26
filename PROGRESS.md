@@ -1168,6 +1168,12 @@ In Flight view, Larger flight controls now enlarges the four flap and trim butto
 
 The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep unchanged studio readings in place
+
+A parked Integra, Sierra and Miata each retained all 30 drivetrain samples while avoiding 15 repeated React updates and 270 replacements of unchanged text. The touch Chromium check covered automatic and manual changes, the engineering drawer, startup, the Skyhawk readout regression and eight rendered studio sizes.
+
+The production build and 576 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure repeated instrument updates while parked in the vehicle studio. Keep live telemetry, manual shifts and engineering controls responsive.
+Measure repeated panel updates in the 738 hangar and cockpit. Keep both engines, animation and live flight instruments responsive.

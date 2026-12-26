@@ -7,16 +7,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
-# The React renderer calls this hook on commits, including those that do not
-# change any DOM text. No component names or private state are needed.
-COUNT = """
-window.commits=0;
-window.__REACT_DEVTOOLS_GLOBAL_HOOK__={
-  supportsFiber:true,
-  inject(){return 1;},
-  onCommitFiberRoot(){commits++;},
-  onCommitFiberUnmount(){}
-};
+COUNT = flight["quality"]["READOUTS"] + """
 window.presented=0;
 for(const name of ["drawElements","drawArrays","drawElementsInstanced","drawArraysInstanced"]){
   const original=WebGL2RenderingContext.prototype[name];
@@ -25,12 +16,6 @@ for(const name of ["drawElements","drawArrays","drawElementsInstanced","drawArra
     return original.apply(this,args);
   };
 }
-window.readouts=async (n,render=false)=>{
-  const start=commits;
-  // Settle each callback separately so React can publish every sample.
-  for(let i=0;i<n;i++)await advanceGraphics([1,60,render]);
-  return commits-start;
-};
 """
 
 

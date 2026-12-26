@@ -42,6 +42,25 @@ window.advanceGraphics=async ([n,ms,render])=>{
   await settle();
 };
 """
+# The React renderer calls this hook on commits, including those that do not
+# change any DOM text. No component names or private state are needed.
+READOUTS = """
+window.commits=0;
+window.__REACT_DEVTOOLS_GLOBAL_HOOK__={
+  supportsFiber:true,
+  inject(){return 1;},
+  onCommitFiberRoot(){commits++;},
+  onCommitFiberUnmount(){}
+};
+window.readouts=async (n,render=false)=>{
+  const start=commits;
+  // Settle each callback separately so React can publish every sample.
+  for(let i=0;i<n;i++)await advanceGraphics([1,60,render]);
+  return commits-start;
+};
+"""
+
+
 DIMENSIONS = """e=>[e.clientWidth,e.clientHeight,e.width,e.height]"""
 # A one-pixel read waits for the submitted scene to finish. This includes the
 # software GPU and readback costs, so the results are specific to the test host.

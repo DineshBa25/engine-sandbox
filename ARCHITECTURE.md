@@ -971,3 +971,7 @@ Touch buttons listen for interruptions only while a contact is active. A ResizeO
 ## Give flaps and trim larger touch targets
 
 Flight view passes the saved larger size to the shared instrument overlay. Each flap and trim group can grow to 152 CSS pixels wide. Capping the group width leaves a gap between them when space permits. At heights up to 340 px, the larger layout starts four pixels below the top safe boundary. Both rows stay within the first 90 px on 320 px high screens. The adjustment target size is independent of the menu and camera buttons.
+
+## Keep unchanged studio readings in place
+
+The engine publishes a fresh drivetrain sample on every active animation callback. Its drawer changes a text node only when the formatted value differs. The studio compares idle telemetry before publishing another React update. A change of scene forces a fresh sample. A running engine, spinning crank or moving car keeps regular sampling. Drive preserves its own updates for the city, indicator lights, parking and suspension travel. Both studio and hangar tests use the same React commit counter from `check-quality.py`.

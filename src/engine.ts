@@ -321,22 +321,28 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     });
   }
 
+  // Reassigning textContent replaces the text node even when the value
+  // is unchanged. Keep stable readings intact in the engineering drawer.
+  function writeReading(element:HTMLElement | null, text:string) {
+    if (element && element.textContent!==text) element.textContent=text;
+  }
+
   function updateUI() {
     const config = engineConfigs[state.mode];
     const rpm = Math.round(state.rpm);
-    if (rpmValue) rpmValue.textContent = rpm.toString().padStart(4, "0");
+    writeReading(rpmValue, rpm.toString().padStart(4, "0"));
     if (rpmFill) {
       const ratio = clamp(rpm / config.redline, 0, 1);
       (rpmFill as HTMLDivElement).style.transform = `scaleX(${ratio})`;
     }
-    if (throttleValue) throttleValue.textContent = Math.round(state.throttle).toString();
-    if (brakeValue) brakeValue.textContent = Math.round(state.brake).toString();
-    if (modeValue) modeValue.textContent = preset ? engineLabel(preset) : state.mode;
-    if (exhaustValue) exhaustValue.textContent = state.exhaust;
-    if (limiterValue) limiterValue.textContent = state.limiter ? "ON" : "OFF";
+    writeReading(throttleValue, Math.round(state.throttle).toString());
+    writeReading(brakeValue, Math.round(state.brake).toString());
+    writeReading(modeValue, preset ? engineLabel(preset) : state.mode);
+    writeReading(exhaustValue, state.exhaust);
+    writeReading(limiterValue, state.limiter ? "ON" : "OFF");
 
     const load = Math.round(clamp(state.throttle + (rpm / config.redline) * 40, 0, 100));
-    if (loadValue) loadValue.textContent = `${load}%`;
+    writeReading(loadValue, `${load}%`);
 
     const torqueNm = torqueCurve(rpm, state.throttle / 100);
     const powerHp = (torqueNm * rpm) / 7121;
@@ -351,20 +357,11 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       rpmNeedle.style.transform = `rotate(${angle}deg)`;
     }
 
-    if (timeScaleValue) {
-      timeScaleValue.textContent = `${state.timeScale.toFixed(2)}x`;
-    }
-
-    if (gearValue) {
-      gearValue.textContent = state.inGear
-        ? state.transmission==="R" ? "R":manual ? "M"+state.gear:variable ? "D CVT":"D"+state.gear : "N";
-    }
-    if (driveValue) {
-      driveValue.textContent = state.driveMode === "SPORT_PLUS" ? "SPORT+" : state.driveMode;
-    }
-    if (transValue) {
-      transValue.textContent = manual ? spec!.gears.length+"MT":state.transmission;
-    }
+    writeReading(timeScaleValue, `${state.timeScale.toFixed(2)}x`);
+    writeReading(gearValue, state.inGear
+      ? state.transmission==="R" ? "R":manual ? "M"+state.gear:variable ? "D CVT":"D"+state.gear : "N");
+    writeReading(driveValue, state.driveMode === "SPORT_PLUS" ? "SPORT+" : state.driveMode);
+    writeReading(transValue, manual ? spec!.gears.length+"MT":state.transmission);
     if (pedalFace) {
       const press = clamp(state.throttle / 100, 0, 1);
       const translate = 6 + press * 12;

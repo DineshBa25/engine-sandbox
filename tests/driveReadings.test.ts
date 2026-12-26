@@ -1,7 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { stoppedTelemetry } from "../src/components/powertrain/layout";
-import { roadMph, shifterChanged, travelCue } from "../src/components/powertrain/driveReadings";
+import { roadMph, shifterChanged, studioReadoutChanged, travelCue } from "../src/components/powertrain/driveReadings";
+
+test("a parked studio skips only identical readings and notices optional controls in both directions",()=>{
+  const parked={...stoppedTelemetry,status:"Off",throttleTarget:0};
+  assert.equal(studioReadoutChanged(parked,{...parked}),false);
+  for (const change of [
+    {status:"Start"}, {throttleTarget:5}, {brake:2}, {parkingBrake:true}, {gear:2},
+    {manual:true}, {clutchPressure:.1}, {rollingGear:"R" as const}, {timeScale:.5}
+  ]) {
+    const next={...parked,...change};
+    assert.ok(studioReadoutChanged(parked,next));
+    assert.ok(studioReadoutChanged(next,parked));
+    assert.equal(studioReadoutChanged(next,{...next}),false);
+  }
+});
+
+test("running, moving and spinning down retain regular studio updates",()=>{
+  for (const change of [{running:true},{engineRpm:35},{vehicleSpeed:.01}]) {
+    const active={...stoppedTelemetry,...change};
+    assert.ok(studioReadoutChanged(active,{...active}));
+    assert.ok(studioReadoutChanged(active,stoppedTelemetry));
+  }
+});
 
 test("the speed display distinguishes the direction of travel from the selected gear",()=>{
   const forward={...stoppedTelemetry,vehicleSpeed:2};

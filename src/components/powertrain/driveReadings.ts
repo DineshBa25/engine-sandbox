@@ -15,6 +15,18 @@ export function travelCue(state:DrivetrainTelemetry) {
   return state.rollingGear==="R" ? "Backward" : "Forward";
 }
 
+/** The studio displays scalar telemetry. The road also depends on city
+ * activity that can change without any change in the drivetrain. */
+export function studioReadoutChanged(previous:DrivetrainTelemetry, next:DrivetrainTelemetry) {
+  if (next.running || next.engineRpm || next.vehicleSpeed) return true;
+  for (const name in next) {
+    const key=name as keyof DrivetrainTelemetry;
+    if (next[key]!==previous[key]) return true;
+  }
+  for (const name in previous) if (!(name in next)) return true;
+  return false;
+}
+
 export function shifterChanged(previous:DrivetrainTelemetry, next:DrivetrainTelemetry) {
   return previous.manual!==next.manual || previous.transmission!==next.transmission ||
     previous.gear!==next.gear || previous.clutchDown!==next.clutchDown ||

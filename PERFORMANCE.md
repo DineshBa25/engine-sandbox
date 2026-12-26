@@ -1459,3 +1459,9 @@ The production build measured 2,941,058 B of JS (−89), 189,834 B of CSS (uncha
 The previous larger flight layout gave each of the four flap and trim buttons 36 × 36 CSS pixels on all six phone sizes. They now measure at least 44 × 44. At 400 × 320 in the compact larger layout with adjustments open, the area clear of controls changed from 61.0% to 60.7% for both aircraft. The sampled center stayed clear. With the adjustment row closed, the larger layout left 70.1% clear in the Skyhawk and 71.1% in the 738. Each aircraft passed 65 viewport and safe-area checks at each size setting.
 
 The production build measured 2,941,087 B of JS (+29), 190,172 B of CSS (+338) and 1,136,609 B across individually gzipped JS and CSS files at level 6 (+60).
+
+## Keep unchanged studio readings in place · 2026-12-26
+
+With the studio parked at 390 × 844 in touch Chromium, the Integra, Sierra and Miata each produced 30 drivetrain events in 30 callbacks spaced 60 simulated milliseconds apart. Each previously caused 15 React commits and 270 text mutations across the telemetry panel and time scale. All three now produced zero commits and zero text mutations with all 30 events intact. The Integra showed R, D CVT and M2 with 6MT after input. Each model updated the RPM display when started. The counts use stepped callbacks and give no device frame rate or battery estimate.
+
+The production build measured 2,941,173 B of JS (+86), 190,172 B of CSS (unchanged) and 1,136,679 B across individually gzipped JS and CSS files at level 6 (+70).

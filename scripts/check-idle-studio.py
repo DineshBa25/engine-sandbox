@@ -33,6 +33,8 @@ def check(browser,args,model):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
     page.add_init_script(hangar["layout"]["DRIVER"]+hangar["quality"]["PROBE"]+COUNT)
+    if args.readouts:
+        page.add_init_script(hangar["quality"]["READOUTS"])
     page.goto(f"http://127.0.0.1:{args.port}/?vehicle={model}")
     canvas=page.locator(".converter-stage canvas")
     canvas.wait_for(state="attached")
@@ -70,6 +72,39 @@ def check(browser,args,model):
             count+=step()[1]
         print(model,action,count,flush=True)
         assert count>0,action
+
+    if args.readouts:
+        step(20, ms=60)
+        sample = page.evaluate("""async ()=>{
+            let updates=0, samples=0;
+            const tick=()=>samples++;
+            const observer=new MutationObserver(events=>updates+=events.length);
+            for (const el of document.querySelectorAll(".telemetry-panel,#timeScaleValue"))
+                observer.observe(el,{childList:true,characterData:true,subtree:true});
+            window.addEventListener("engine:drivetrain",tick);
+            const count=await readouts(30);
+            observer.disconnect();
+            window.removeEventListener("engine:drivetrain",tick);
+            return [samples,count,updates];
+        }""")
+        print(model, "samples, commits, text changes", sample, flush=True)
+        assert sample[0] == 30
+        if args.baseline:
+            assert sample[1] == 15 and sample[2] >= 240
+            assert not errors, errors[:5]
+            page.close()
+            return
+        assert sample[1:] == [0, 0]
+        assert page.locator("#rpmValue").text_content() == "0000"
+        if model == "integra":
+            tap("Select Reverse")
+            step(3, ms=60)
+            assert page.locator("#gearValue").text_content() == "R"
+            assert page.locator("#transValue").text_content() == "R"
+            assert page.get_by_role("button", name="Select Reverse").get_attribute("aria-pressed") == "true"
+            tap("Select Drive")
+            step(3, ms=60)
+            assert page.locator("#gearValue").text_content() == "D CVT"
 
     idle()
     if args.capture:
@@ -117,10 +152,17 @@ def check(browser,args,model):
             tap("Upshift")
             live("gear","drive.gear===2")
             idle()
+            if args.readouts:
+                assert page.locator("#gearValue").text_content() == "M2"
+                assert page.locator("#transValue").text_content() == "6MT"
         tap("Start engine")
         live("start","drive.running")
         assert step(60,ms=50)[0]>=60
         assert page.evaluate("drive.running && drive.engineRpm>0")
+        if args.readouts:
+            assert int(page.locator("#rpmValue").text_content()) > 0
+            assert page.get_by_role("button", name="Stop engine", exact=True).is_visible()
+            assert page.evaluate("readouts(10)") >= 4
         print(model,"engine running",flush=True)
     page.close()
     assert not errors,errors[:5]
@@ -132,6 +174,7 @@ if __name__=="__main__":
     cli.add_argument("--capture",type=Path)
     cli.add_argument("--model",choices=["integra","sierra","miata"])
     cli.add_argument("--baseline",action="store_true")
+    cli.add_argument("--readouts", action="store_true", help="Count parked instrument updates and check live readings")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
