@@ -7,6 +7,7 @@ export const tiltDefaults = {range:30, smoothing:90, invertRoll:false};
 type Tuning = typeof tiltDefaults & {pitchRange?:number};
 type Pose = {roll:number; pitch:number};
 type Reading = {status:TiltStatus; x:number; y:number; tuning:Tuning};
+const signalTimeout = 1800;
 const rad = Math.PI/180;
 const wrap = (angle:number) => ((angle+540)%360)-180;
 const limit = (x:number) => Math.min(1,Math.max(-1,x));
@@ -27,6 +28,10 @@ function project(x:number,y:number,z:number,angle:number):Pose | undefined {
     roll:Math.asin(limit(x*cos + y*sin))/rad,
     pitch:Math.atan2(y*cos - x*sin,z)/rad,
   };
+}
+
+function confirmsPose(target:Pose, gravity:Pose|undefined) {
+  return gravity && Math.abs(gravity.roll-target.roll)<=2 && Math.abs(wrap(gravity.pitch-target.pitch))<=2;
 }
 
 export function tiltTargets(pose:Pose, center:Pose, tuning:Tuning) {
@@ -61,7 +66,7 @@ export function tiltDevice(profile:TiltProfile) {
   const listeners = new Set<()=>void>();
   let center:Pose|undefined, latest:Pose|undefined;
   let angle = 0, previousTime = 0, x = 0, y = 0;
-  let source:"orientation"|"motion"|undefined, gravitySign=1, fallbackAt=0;
+  let source:"orientation"|"motion"|undefined, gravitySign=0, fallbackAt=0;
   let session:AbortController|undefined, timeout:ReturnType<typeof setTimeout>|undefined;
 
   function publish(status:TiltStatus, horizontal=0, vertical=0, tuning=state.tuning) {
@@ -80,6 +85,7 @@ export function tiltDevice(profile:TiltProfile) {
     session?.abort();
     session = undefined;
     source = undefined;
+    gravitySign = 0;
     clearTimeout(timeout);
     reset();
     publish(status);
@@ -87,7 +93,7 @@ export function tiltDevice(profile:TiltProfile) {
   function stop() { close("off"); }
   function checkSignal() {
     if (!center) return close("unavailable");
-    const remaining = 1800 - (performance.now()-previousTime);
+    const remaining = signalTimeout - (performance.now()-previousTime);
     if (remaining<=0) close("lost");
     else timeout = setTimeout(checkSignal,Math.ceil(remaining));
   }
@@ -120,21 +126,38 @@ export function tiltDevice(profile:TiltProfile) {
     }
   }
   function motionSample(event:DeviceMotionEvent) {
-    // Prefer fused orientation. Lock to one coordinate system for the session.
-    if (source==="orientation" || performance.now()<fallbackAt) return;
+    const now = performance.now();
+    if (source==="orientation") {
+      const elapsed = now-previousTime;
+      if (elapsed<50 || elapsed>=signalTimeout) return;
+    } else if (now<fallbackAt) return;
     const gravity = event.accelerationIncludingGravity;
     if (!gravity || gravity.x===null || gravity.y===null || gravity.z===null) return;
     const {x,y,z} = gravity;
     const length = Math.hypot(x,y,z);
     if (!Number.isFinite(length) || length < 7 || length > 13) return;
+    const rotation = screenAngle();
+    if (source==="orientation") {
+      // Some phones only send orientation changes. Keep smoothing toward
+      // the last fused angle while fresh gravity confirms a steady hold.
+      // A mismatch must never steer, set a center or reset the lost timer.
+      if (!latest || rotation!==angle || Math.abs(length-9.81)>.6) return;
+      // Match either browser polarity once, then keep it for the session.
+      const scale = (gravitySign || 1)/length;
+      if (!confirmsPose(latest,project(-x*scale,y*scale,z*scale,angle))) {
+        if (gravitySign || !confirmsPose(latest,project(x*scale,-y*scale,-z*scale,angle))) return;
+        gravitySign=-1;
+      } else gravitySign ||= 1;
+      sample(latest,angle);
+      return;
+    }
     // Browsers differ on the sign of gravity. Calibrate with the display facing up.
     if (!source) gravitySign = z<0 ? -1 : 1;
     const scale = gravitySign/length;
-    const angle = screenAngle();
-    const pose = project(-x*scale,y*scale,z*scale,angle);
+    const pose = project(-x*scale,y*scale,z*scale,rotation);
     if (pose) {
       source="motion";
-      sample(pose,angle);
+      sample(pose,rotation);
     }
   }
   function sample(pose:Pose,screenAngle:number) {
@@ -144,7 +167,7 @@ export function tiltDevice(profile:TiltProfile) {
     const now = performance.now();
     if (!center) {
       clearTimeout(timeout);
-      timeout=setTimeout(checkSignal,1800);
+      timeout=setTimeout(checkSignal,signalTimeout);
       recenter();
     } else {
       const target = tiltTargets(pose,center,state.tuning);

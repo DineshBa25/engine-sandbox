@@ -1216,6 +1216,12 @@ Vehicle tools, map, parking brake, camera and ignition have 44 px touch areas wi
 
 The production build and 583 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep steady steering and yoke tilt with sparse orientation readings
+
+On a steady tilt, matching gravity readings can now confirm the last orientation in the car, Skyhawk and 738. Conflicting motion, a changed screen angle or a silent sensor still allow the existing timeout to release the controls. Simulated phone inputs exercised a 40% steady command, both gravity signs and signal loss. Both aircraft also passed independent centering, range, rotation and touch takeover checks.
+
+The production build and 585 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check motion steering and yoke response on phones that only send orientation events when the angle changes. Keep the signal loss protection and verify that a steady hold continues when the accelerometer agrees.
+Test choosing a destination, changing time and weather, setting a route and ending directions without lifting the finger that was on a pedal. Include the shared flight charts.

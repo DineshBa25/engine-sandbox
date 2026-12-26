@@ -237,6 +237,67 @@ test("smoothing is elapsed-time based and suppresses duplicate notifications",as
   tilt.stop();
 });
 
+test("a stationary device can confirm sparse orientation with gravity without changing the pilot's aim",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  const tick=(ms:number)=>{now+=ms;t.mock.timers.tick(ms);};
+  for(const angle of [0,90,270]) for(const sign of [-1,1]) {
+    const {tilt,pose,motion,axes,orientation}=phone();
+    orientation.angle=angle;
+    tilt.tune({...tiltDefaults,smoothing:100});
+    await tilt.start();
+    pose(0,0);
+    tick(10);
+    pose(15,0);
+    const partial=axes();
+    assert.ok(partial.some(value=>Math.abs(value)===.05));
+    let updates=0;
+    const unsubscribe=tilt.subscribe(()=>updates++);
+    // The accelerometer is one degree off. The last fused angle is the target.
+    const radians=16*Math.PI/180;
+    for(let i=0;i<80;i++){
+      tick(50);
+      motion(0,sign*9.8*Math.sin(radians),sign*9.8*Math.cos(radians));
+    }
+    assert.equal(tilt.read().status,"active");
+    assert.ok(updates>0 && updates<12,updates);
+    const [x,y]=axes();
+    closeTo(x,angle===0 ? 0:angle===90 ? .5:-.5);
+    closeTo(y,angle===0 ? .5:0);
+    tilt.recenter();
+    tick(100);
+    motion(0,sign*9.8*Math.sin(radians),sign*9.8*Math.cos(radians));
+    assert.deepEqual(axes(),[0,0]);
+    unsubscribe();
+    tick(1800);
+    assert.equal(tilt.read().status,"lost");
+  }
+});
+
+test("acceleration, disagreement, polarity changes and rotation cannot extend stale orientation",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  for(const kind of ["moving","wrong","flipped","rotation"]) {
+    const {tilt,pose,motion,axes,orientation}=phone();
+    await tilt.start();
+    pose(0,-15);
+    pose(0,0);
+    for(let i=0;i<24;i++) {
+      now+=100;t.mock.timers.tick(100);
+      if(i===0) motion(0,0,9.81);
+      else if(kind==="wrong") motion(-2,0,9.6);
+      else if(kind==="moving") motion(0,0,11.5);
+      else if(kind==="flipped") motion(0,0,-9.81);
+      else {orientation.angle=90;motion(0,0,9.81);}
+    }
+    assert.equal(tilt.read().status,"lost",kind);
+    assert.deepEqual(axes(),[0,0]);
+    tilt.stop();
+  }
+});
+
 test("acceleration fallback accepts either gravity sign and ignores invalid samples",async t=>{
   let now=0;
   t.mock.method(performance,"now",()=>now);

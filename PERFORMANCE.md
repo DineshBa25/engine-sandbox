@@ -1528,3 +1528,11 @@ At 400 × 320 and 320 × 480, each of the five visible actions measured 36 × 36
 The first layout trial moved directions four pixels lower. It covered 37 center samples at 400 × 320. Removing that offset kept all eight route views clear at the center and let every sampled tap reach the map. Driving with automatic and manual controls also passed 57 layouts each. At 400 × 320, controls left 61.3% of the view clear while parked and 54.1% with directions. These measurements use a four-pixel grid and the visible button bounds. The transparent extra tap margins can intercept touches.
 
 The production build measured 2,942,325 B of JS (unchanged), 192,580 B of CSS (+1,657) and 1,137,520 B across individually gzipped JS and CSS files at level 6 (+163).
+
+## Keep steady steering and yoke tilt with sparse orientation readings · 2026-12-26
+
+Touch Chromium received one neutral orientation event, a single change to 12° in landscape, then only simulated gravity updates at a nominal 50 ms interval. All three simulators previously reported signal loss after 1.8 s. At 2.45 s the updated road meter showed 40% after 50 motion events. Both aircraft reported 40% roll, 0% pitch after 53 and 52 events respectively. Reversing the reported gravity angle without a fresh orientation reading triggered signal loss in each case.
+
+Confirmation runs at most once per 50 ms, using the existing motion listener and timeout. In the controlled smoothing test, 80 updates over four seconds produced fewer than 12 subscriber notifications per hold across three orientations and both gravity signs. A one-degree sensor difference still settled at the 15° orientation target. The touch browsers used synthetic events. Physical sensor cadence, battery consumption and hand movement remain unmeasured.
+
+The production build measured 2,942,677 B of JS (+352), 192,580 B of CSS (unchanged) and 1,137,694 B across individually gzipped JS and CSS files at level 6 (+174).

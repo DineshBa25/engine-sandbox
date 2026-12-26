@@ -1005,3 +1005,7 @@ The city loader can now yield between creating a vehicle and registering it. Its
 ## Expand Road view tap areas around the speed display
 
 The Larger controls setting on the drive pad also controls five actions in Road view. A transparent 44 px square on each button extends its hit area around the existing icon. The map and Vehicle tools use the same spacing as camera and ignition. A narrow container rule trims cell padding and reserves room for a direction cue alongside RPM. The map uses the same left offset for the route banner, with the existing vertical margin keeping the banner clear of the tap targets. No new input listeners or additional rows are needed.
+
+## Keep steady steering and yoke tilt with sparse orientation readings
+
+During a tilt session, the first valid orientation reading still takes priority over accelerometer fallback. Some browsers send a new orientation only when the phone moves. Once the orientation stream pauses, a matching gravity reading can refresh the existing pose and advance its smoothing. The confirmation path uses the last fused pose as its target. It cannot set a center or change the target angle. It reads the same screen axes and learns the sign of gravity once per session. Both axes must agree within 2°, the screen angle must match and the magnitude must be within 0.6 m/s² of 9.81 m/s². The same 1.8 s timeout protects a lost signal. The motion-only fallback still calibrates from the first valid reading when no orientation data arrives.
