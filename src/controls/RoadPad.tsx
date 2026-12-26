@@ -6,9 +6,9 @@ import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel"
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TouchButton } from "./TouchButton";
-import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
-import { response, savePreferences } from "./analog";
-import { pedalPressure, roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
+import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
+import { pedalPressure, response, savePreferences } from "./analog";
+import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import { SettingsJump } from "./SettingsJump";
@@ -82,11 +82,8 @@ function Settings({options, change, close, pad, manual}:{
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
       {([["gasMidpoint","Gas at half travel"],["brakeMidpoint","Brake at half travel"]] as const).map(([key,label])=>
-        <label key={key} className="touch-setting" data-setting={key==="gasMidpoint" ? "Pedal response":undefined}>
-          {label} <output>{options[key]}%</output>
-          <input type="range" aria-label={label} aria-valuetext={options[key]+"%"} min="25" max="75" step="5"
-            value={options[key]} onChange={e=>change({...options,[key]:+e.target.value})}/>
-        </label>)}
+        <PedalResponseSetting key={key} label={label} value={options[key]}
+          section={key==="gasMidpoint" ? "Pedal response":undefined} change={value=>change({...options,[key]:value})}/>)}
       <p className="touch-help">Lower values give finer control near the bottom of each pedal. Both pedals still reach 100%. The default is 50%.</p>
       <label className="touch-setting touch-center">
         <span>Drag from current gas pressure

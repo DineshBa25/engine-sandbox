@@ -39,6 +39,12 @@ export function setting(value:unknown, min:number, max:number, fallback:number) 
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 }
 
+// A quadratic through the two stops and the chosen halfway pressure.
+// For 25–75% at the midpoint the slope stays between zero and two.
+export function pedalPressure(travel:number,midpoint:number) {
+  return travel+(midpoint-50)/25*travel*(1-travel);
+}
+
 /** Apply the selected response to travel from a held pedal position. */
 export function relativePressure(start:number, change:number, shape?:(n:number)=>number) {
   const amount=Math.min(1,Math.abs(change));

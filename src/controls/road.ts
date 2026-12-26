@@ -31,12 +31,6 @@ export function roadSettings() {
   }));
 }
 
-// A quadratic through the two stops and the chosen halfway pressure.
-// For 25–75% at the midpoint the slope stays between zero and two.
-export function pedalPressure(travel:number,midpoint:number) {
-  return travel+(midpoint-50)/25*travel*(1-travel);
-}
-
 export type RoadAxis = "throttle" | "brake" | "steering";
 type BrakeHold = "map" | "settings" | "away" | "panel" | "picker";
 const neutral = { throttle:0, brake:0, steering:0, generation:0, stickLocked:false };

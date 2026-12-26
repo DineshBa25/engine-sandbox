@@ -7,8 +7,8 @@ import { tiltDevice, type Tilt } from "./tilt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
-import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
-import { savePreferences } from "./analog";
+import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
+import { pedalPressure, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
@@ -131,6 +131,9 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
         </label>;
       })}
       <p className="touch-help">Lower rudder sensitivity for finer taxi steering. A wider dead zone ignores small movements near neutral. Both ends still give full rudder.</p>
+      <PedalResponseSetting section="Brake response" label="Brake at half travel" value={options.brakeMidpoint}
+        change={brakeMidpoint=>change({...options,brakeMidpoint})}/>
+      <p className="touch-help">Lower this for gentler taxi braking in both aircraft. Slide all the way right for full wheel brakes. The default is 50%.</p>
       {controls.editing && <CityGraphics/>}
       <footer>
         <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</button>
@@ -186,7 +189,8 @@ export function FlightPedals({pedals,setYaw,setBrake,takeover,options}:{
   const pressure = value ? (value < 0 ? "L " : "R ") + Math.abs(value) + "%" : "Neutral";
   return <div className="flight-pedals">
     <AxisSlider vibrate={options.vibrate} takeover={takeover} className="toe-brake" label="Wheel brake" value={Math.round(brake*100)}
-      stepFrom={Math.round(brakeInput*100)} horizontal unsigned change={n=>setBrake(n/100)}>
+      stepFrom={Math.round(brakeInput*100)} horizontal unsigned
+      shape={n=>pedalPressure(n,options.brakeMidpoint)} change={n=>setBrake(n/100)}>
       <span>{brake ? Math.round(brake*100)+"%" : "Brake ›"}</span>
       <i style={{width:brake*100+"%"}}/>
     </AxisSlider>

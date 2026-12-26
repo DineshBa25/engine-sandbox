@@ -18,6 +18,16 @@ export function TranslucentSetting({checked,change,flight=false}:{
   </label>;
 }
 
+export function PedalResponseSetting({label,value,section,change}:{
+  label:string; value:number; section?:string; change:(value:number)=>void;
+}) {
+  return <label className="touch-setting" data-setting={section}>
+    {label} <output>{value}%</output>
+    <input type="range" aria-label={label} aria-valuetext={value+"%"} min="25" max="75" step="5"
+      value={value} onChange={e=>change(+e.target.value)}/>
+  </label>;
+}
+
 export function EdgeDistanceSetting({value,change}:{value:number; change:(value:number)=>void}) {
   return <label className="touch-setting" data-setting="Distance from edges">Distance from edges <output>+{value} px</output>
     <input type="range" aria-label="Distance from edges" min="0" max={maxControlInset} step="4" value={value}

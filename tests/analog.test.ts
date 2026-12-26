@@ -1,8 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {centeredAxis, relativePressure, response, savePreferences, travel} from "../src/controls/analog";
+import {centeredAxis, pedalPressure, relativePressure, response, savePreferences, travel} from "../src/controls/analog";
 import {defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition} from "../src/controls/flight";
-import {pedalPressure, roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
+import {roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
 
 test("finger travel leaves reachable endpoints and a proportional center", () => {
   assert.deepEqual([-10, 12, 31, 50, 69, 88, 110].map(x => travel(x,100)),[0,0,.25,.5,.75,1,1]);

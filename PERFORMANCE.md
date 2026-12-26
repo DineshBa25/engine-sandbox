@@ -1370,3 +1370,11 @@ Every pair had a shorter peak upload callback. The first draw still blocked inpu
 Before the extra handoff frame, a real-time 738 test delivered pointer down 3,815 ms late to the scene under Back. A trace showed two animation callbacks before dispatch. The controlled test with a 27 ms gap between callbacks reproduced the failure. After the fix, Back received pointer down, release and click on three consecutive held presses. The delivery delays were 9,992, 6,590 and 7,078 ms. These measurements confirm the target under load, and also show the need to reduce the final drawing stall.
 
 The production build measured 2,939,742 B of JS (+366), 189,189 B of CSS (unchanged) and 1,135,924 B across individually gzipped JS and CSS files at level 6 (+161).
+
+## Set wheel brake pressure at half travel · 2026-12-26
+
+Simulated taxi tests started both aircraft on dry pavement at 8 m/s (15.55 kt), idle power, Park released. After one second at half brake travel with the 25%, 50% and 75% settings, the Skyhawk was moving at 12.89, 10.57 and 8.24 kt. The 738 was moving at 14.09, 12.55 and 11.01 kt. At full travel all settings produced 5.90 kt in the Skyhawk and 9.47 kt in the 738. Each trial used 90 simulation steps.
+
+The previous build reported 50% at half travel in both aircraft. The updated Flight view and Full panel responded to the midpoint setting with right rudder held. The browser exercised full and zero travel, keyboard override, cancellation, release, changing aircraft and restoring defaults. These checks used touch emulation in Chromium.
+
+The production build measured 2,940,289 B of JS (+547), 189,189 B of CSS (unchanged) and 1,136,135 B across individually gzipped JS and CSS files at level 6 (+211).

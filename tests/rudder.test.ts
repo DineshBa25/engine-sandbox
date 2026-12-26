@@ -4,7 +4,49 @@ import { advance, newFlight, rudderCommand } from "../src/aircraft/flight";
 import { flightKeys } from "../src/aircraft/flightKeys";
 import { advanceJet, jetFlight, sticks } from "../src/aircraft/jet/flight";
 import { defaultFlightControls, flightKey, loadFlightControls, rudderPosition, yokePosition } from "../src/controls/flight";
-import { savePreferences, response } from "../src/controls/analog";
+import { pedalPressure, savePreferences, response } from "../src/controls/analog";
+
+test("aircraft brake pressure is shared by the planes and independent of road settings",()=>{
+  const storage=new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{
+    getItem:(key:string)=>storage.get(key)??null,
+    setItem:(key:string,value:string)=>storage.set(key,value),
+  }});
+  savePreferences("sim.road-controls.v1",{brakeMidpoint:75});
+  assert.equal(loadFlightControls().brakeMidpoint,50);
+  for(const brakeMidpoint of [undefined,null,"25",24,76,NaN,Infinity,25,45,50,75]) {
+    savePreferences(flightKey,{brakeMidpoint,rudderSensitivity:1.25});
+    const saved=loadFlightControls();
+    const expected=typeof brakeMidpoint==="number" && brakeMidpoint>=25 && brakeMidpoint<=75 ? brakeMidpoint:50;
+    assert.equal(saved.brakeMidpoint,expected);
+    assert.equal(saved.rudderSensitivity,1.25);
+  }
+  assert.equal(storage.get("sim.road-controls.v1"),'{"brakeMidpoint":75}');
+});
+
+test("half brake travel varies taxi deceleration while full travel stops both aircraft equally across settings",()=>{
+  function taxi(travel:number,midpoint:number) {
+    const pressure=pedalPressure(travel,midpoint);
+    const skyhawk={...newFlight(),runway:true,ignition:true,brake:false,speed:8,brakeInput:pressure};
+    const jet={...jetFlight("runway"),brake:false,speed:8};
+    const keys=flightKeys();
+    const input={...sticks(),brakes:pressure};
+    for(let i=0;i<90;i++) {
+      advance(skyhawk,keys.held,1/90);
+      advanceJet(jet,input,1/90);
+    }
+    return [skyhawk.speed,jet.speed];
+  }
+  const light=taxi(.5,25),normal=taxi(.5,50),firm=taxi(.5,75),full=taxi(1,50);
+  for(const i of [0,1]){
+    assert.ok(light[i]>normal[i] && normal[i]>firm[i] && firm[i]>full[i]);
+    assert.ok(light[i]<8 && full[i]>0);
+  }
+  for(const midpoint of [25,75]){
+    assert.deepEqual(taxi(1,midpoint),full);
+    assert.deepEqual(taxi(0,midpoint),taxi(0,50));
+  }
+});
 
 test("touch rudder shaping preserves the original response, including both stops",()=>{
   for(let i=-100;i<=100;i++) {

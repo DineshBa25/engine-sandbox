@@ -935,3 +935,7 @@ Driver view and both cockpits use the shared look gesture handler. A pinch multi
 Port Alder issues a WebGL 2 fence after queuing the opening view’s shader programs. The city entry loop polls it with a zero timeout during Preparing materials. This gives input and Back a chance to run while the graphics driver finishes work ahead of the large canvas uploads. The generator releases the fence on completion, early exit or failure. After five seconds or when synchronization is unavailable, the original upload path proceeds. Camera placement, texture resolution, upload order and world construction are unchanged.
 
 A queued touch can arrive after two distinct animation frames following the first draw. The city remains modal through both callbacks and leaves a 16 ms interval after the second. A held pointer or pending compatibility click continues to own the dialog. Returning to a ready city skips this cold-entry sequence.
+
+## Set wheel brake pressure at half travel
+
+Aircraft and cars use the same pedal pressure function and slider setting. Each stores its own midpoint. The Skyhawk and 738 share the flight value, including in Full panel. The touch path maps travel through a quadratic that preserves the 0% and 100% stops. The default 50% midpoint is linear. Keyboard steps, controller inputs and parking commands bypass this mapping.

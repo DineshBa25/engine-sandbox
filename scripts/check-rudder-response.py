@@ -9,6 +9,90 @@ from playwright.sync_api import sync_playwright
 rudder = runpy.run_path(str(Path(__file__).with_name("check-rudder.py")))
 
 
+def brakes(page, args, cdp, tap, panel, rudder_pedal):
+    brake=page.locator(".toe-brake")
+    slider=panel.get_by_role("slider",name="Brake at half travel",exact=True)
+    def settings():
+        tap("Flight menu")
+        tap("Flight control settings")
+        if args.baseline:
+            assert not slider.count()
+        else:
+            panel.get_by_role("combobox",name="Go to setting").select_option(label="Brake response")
+            assert slider.evaluate("e=>e===document.activeElement")
+
+    def point(element,finger,position):
+        rect=element.bounding_box()
+        return {"id":finger, "x":rect["x"]+12+position*(rect["width"]-24),
+                "y":rect["y"]+rect["height"]/2}
+
+    def sample(expected,shot=None,cancel=False):
+        def frame(render=False):
+            page.evaluate("draw=>advanceGraphics([4,40,draw])",render)
+            return [int(p.get_attribute("aria-valuenow")) for p in (brake,rudder_pedal)]
+        def touch(kind,*points):
+            cdp.send("Input.dispatchTouchEvent",{"type":"touch"+kind,"touchPoints":list(points)})
+        yaw=point(rudder_pedal,1,.8)
+        middle=point(brake,2,.5)
+        touch("Start",yaw,middle)
+        level=frame(bool(shot))
+        assert abs(level[0]-expected)<=2 and level[1]>40,level
+        if shot:
+            page.screenshot(path=shot)
+        # Overrides and touch drags follow independent paths.
+        page.keyboard.down("x")
+        assert frame()==[100,level[1]]
+        page.keyboard.up("x")
+        assert frame()==level
+        touch("Move",yaw,point(brake,2,1.1))
+        assert frame()==[100,level[1]]
+        touch("Move",yaw,point(brake,2,-.05))
+        assert frame()==[0,level[1]]
+        touch("Move",yaw,middle)
+        assert frame()==level
+        touch("Cancel" if cancel else "End")
+        assert frame()==[0,0]
+        return level
+
+    for jet in (False,True):
+        name="jet" if jet else "aircraft"
+        page.goto(f"http://127.0.0.1:{args.port}/{name}.html")
+        page.locator(".sim-stage canvas").wait_for(state="attached")
+        page.evaluate("document.fonts.ready")
+        tap("Fly manually" if jet else "Runway")
+        page.evaluate("stepFrame()")
+        tap("Camera views")
+        tap("Cockpit")
+        settings()
+        if args.baseline:
+            tap("Done")
+            print(name,"fixed pressure and rudder",sample(50),flush=True)
+            continue
+        assert int(slider.input_value())==(25 if jet else 50)
+        slider.press("End")
+        tap("Done")
+        firm=sample(75,cancel=True)
+        settings()
+        slider.press("Home")
+        tap("Done")
+        tap("Flight menu")
+        tap("Full panel")
+        light=sample(25)
+        tap("Flight view")
+        print(name,"firm",firm,"full panel light",light,flush=True)
+        for i,(w,h) in enumerate(rudder["SIZES"]):
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            shot=args.capture/f"{name}-taxi-{w}x{h}.png" if args.capture else None
+            print(name,w,h,"brake and rudder",sample(25,shot,i%2==0),flush=True)
+        if jet:
+            settings()
+            tap("Reset defaults")
+            assert int(slider.input_value())==50
+            tap("Done")
+            assert 48<=sample(50)[0]<=52
+
+
 def check(browser, args):
     page=browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,
                           reduced_motion="reduce")
@@ -29,6 +113,12 @@ def check(browser, args):
         assert b.is_visible(),name
         b.tap()
         page.evaluate("settle()")
+
+    if args.brakes:
+        brakes(page,args,cdp,tap,panel,pedal)
+        page.close()
+        assert not errors,errors[:4]
+        return
 
     def settings():
         tap("Flight menu")
@@ -123,6 +213,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--baseline",action="store_true")
+    cli.add_argument("--brakes",action="store_true",help="Test wheel brake response with rudder held")
     cli.add_argument("--capture",type=Path)
     args=cli.parse_args()
     with sync_playwright() as pw:

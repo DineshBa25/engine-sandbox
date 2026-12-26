@@ -1114,6 +1114,12 @@ The loader polls queued graphics work between frames. In three emulated Drive pa
 
 The production build and 567 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Set wheel brake pressure at half travel
+
+Brake response is now available in Flight control settings. Choose 25% to 75% braking at the middle of the slider. Both aircraft still reach full brakes. Browser checks used eight emulated sizes per aircraft, both panels, simultaneous rudder and brake input, keyboard override, cancel, release, saved settings and Reset defaults. The driving controls kept their own preferences.
+
+The production build and 569 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Tune wheel brake pressure for taxiing in both aircraft. Keep full travel intact and verify held rudder and independent driving preferences.
+Check Park in the Skyhawk after mixture cutoff with the parking brake off. Keep both starting and parking available without opening the full panel.
