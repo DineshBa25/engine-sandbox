@@ -1390,6 +1390,12 @@ A road controller could stay at Center pad indefinitely because of drift on eith
 
 The production build and 617 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Paint lobby signs and panoramas as the player approaches
+
+Hidden hotel entrances and garages no longer draw full-size murals, lettering or directories at city startup. Approaching a lobby starts the work, and direct travel completes it before the first view. Matching layouts and the penthouse reuse the same finished pictures.
+
+The production build and 619 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure the largest textures held by Port Alder during initial entry. Preserve the artwork and verify clear views before and after any changes.
+Inspect the next largest sources of avoidable loading work. Repeat the road and flight checks before publishing changes.

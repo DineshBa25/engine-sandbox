@@ -1750,3 +1750,11 @@ Production JS measured 2,948,814 B (+131), CSS 193,638 B (unchanged) and JS and 
 A synthetic controller with the left stick 16% down, right stick −19% and A held remained in centering in the prior Chromium build. The updated road controller resumed with these inputs unchanged. It stayed neutral through the hold while a trigger and shoulder button were still down. Eight viewports measured 46% power, 74% left steering and no brake on a fresh command in neutral. Both aircraft kept the centering prompt for pitch drift, thrust drift and wheel brake tested individually. After release a new command produced 84% left rudder with power and flaps in each aircraft.
 
 Production JS measured 2,948,921 B (+107), CSS 193,638 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,140,544 B (+71).
+
+## Paint lobby signs and panoramas as the player approaches · 2026-12-26
+
+In a Chromium district build the 88 shared canvases used for signs and artwork across 254 lobbies occupied 352 B of raw RGBA pixels before visiting any room. The previous build allocated 80,662,528 B immediately. Separate runs at the default car and plane positions still measured 352 B after 60 district updates. Visiting every room restored the full 80,662,528 B. The comparison counts the width and height of the distinct canvases at four bytes per pixel. Browser backing stores, GPU allocations, uploads and other scene assets are outside this count.
+
+All 1,040 placements in the 254 lobbies and four penthouses retained identical image pixels, UVs, positions, dimensions and texture settings. In isolated WebGL renders of the first visit to Orchard House and the Meridian Palace panorama, all 16 images matched their previous RGB pixels. Eight city views from the stopped Integra facing Orchard House kept the central street visible. At 400 × 320 the top instrument strip partly covered the venue lettering at this angle. At 844 × 390 the name and entrance were clear.
+
+Production JS measured 2,949,622 B (+701), CSS 193,638 B (unchanged) and individual JS and CSS files at gzip level 6 totaled 1,140,883 B (+339).

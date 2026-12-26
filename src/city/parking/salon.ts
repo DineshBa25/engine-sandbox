@@ -22,7 +22,7 @@ export const lobbyStyles=[
 
 // A template is shared only after its signs, furnishings and both merged
 // meshes are ready. Stop between groups during the first build of a style.
-export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage|undefined,hotel?:Hotel,office?:string,print=lobbyPrints()) {
+export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage|undefined,hotel?:Hotel,office?:string,print=lobbyPrints().print) {
   const group=new T.Group(),b=model(),lit=model();
   const {wall,wood,detail}=style;
   const letters=(title:string,x:number,y:number,z:number,width:number,height:number,rear=false)=>{
@@ -38,14 +38,14 @@ export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage
   };
   const name=(g?.name??hotel?.name??style.name).toUpperCase();
   if(office)liftCab(b,lit,style,letters,name,"S K Y   O F F I C E",office.toUpperCase());
-  if(g)showcase(group,b,lit,g);
+  if(g)showcase(group,b,lit,g,print);
   else letters(name,0,4.738,-.194,5.68,.87);
   if(hotel){
-    marquee(group,b,lit,hotel);
+    marquee(group,b,lit,hotel,print);
     yield;
     valetDesk(group,b,lit,hotel,print);
     yield;
-    group.add(panorama(index));
+    group.add(panorama(index,print));
     yield;
     portico(b,lit,style,index);
   }

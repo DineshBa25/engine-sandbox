@@ -1,16 +1,16 @@
 import * as T from "three";
-import {canvasMap} from "../../../aircraft/geometry";
+import type {LobbyPrints} from "../salonArt";
 import {gold,ivory} from "../kit";
 import {attraction,floorName,type Garage} from "../sites";
 import {miniature,show} from "./exhibits";
 import type {Builder} from "../../highlands/interiors/decor";
 
 // The canopy, desk and window captions share one atlas and one draw.
-export function showcase(room:T.Group,b:Builder,lit:Builder,g:Garage){
+export function showcase(room:T.Group,b:Builder,lit:Builder,g:Garage,print:LobbyPrints){
   const {base,tint,name,note}=show(g);
   const level=floorName(g,g.levels),label=attraction(g,g.levels)??"Parking";
   const title=level+"    /    "+label.toUpperCase();
-  const map=canvasMap(1024,512,c=>{
+  const map=print("garage/"+g.name,1024,512,c=>{
     c.fillStyle=base;c.fillRect(0,0,1024,512);
     c.textAlign="center";
     function line(text:string,y:number,px:number,style:string,ink:string){
@@ -77,7 +77,7 @@ export function showcase(room:T.Group,b:Builder,lit:Builder,g:Garage){
       panel(x,.578,-1.372,2.548,.352,2);
       // Floor number against dark fluting, readable from the road.
       b.add(new T.CylinderGeometry(.938,.938,.036,48).rotateX(Math.PI/2),base,[x,2.05,-.467]);
-      const digit=canvasMap(384,384,c=>{
+      const digit=print("floor/"+g.name,384,384,c=>{
         c.fillStyle=base;c.fillRect(0,0,384,384);
         c.textAlign="center";c.fillStyle=ivory;
         c.font="bold 145px Georgia,serif";c.fillText(level,192,229,297);

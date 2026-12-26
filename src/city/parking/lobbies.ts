@@ -34,13 +34,14 @@ export function paving(city:City,{x,z,length:l,width:w}:Block) {
 
 export const lobbyHeight=5.45;
 export function lobbies(city:City) {
-  const templates=new Map<string,T.Group>();
-  const print=lobbyPrints();
+  const artwork=lobbyPrints();
+  type Prepare=(all:boolean)=>boolean;
+  const templates=new Map<string,{decor:T.Group;prepare:Prepare}>();
   const lounges=new Map<number,T.Group>();
   const install=collection();
   const towers=offices(city);
   const tiles=stoneFloors();
-  const rooms:{room:T.Group;lounge:T.Group;exhibit:ReturnType<typeof install>}[]=[];
+  const rooms:{room:T.Group;lounge:T.Group;prepare:Prepare;exhibit:ReturnType<typeof install>}[]=[];
   const suites:ReturnType<typeof penthouse>[]=[];
   const lifts:ReturnType<typeof streetCar>[]=[];
   const H=lobbyHeight;
@@ -136,7 +137,7 @@ export function lobbies(city:City) {
       box(wood,mid,1.582,12.685,3.571,2.904,.085);
     }
     if(drive && side<0) {
-      suites.push(penthouse(city,drive,len,wid,print));
+      suites.push(penthouse(city,drive,len,wid,artwork.print));
       yield;
     }
     for(let j=0;j<wid-2;j+=4.8) {
@@ -155,11 +156,13 @@ export function lobbies(city:City) {
     // Building a style for the first time involves substantially more work
     // than placing the subsequent copies of the same room.
     if(!original) {
-      original=yield* buildLobbyDecor(styles[style],style,span,g,drive,office,print);
+      const {print,prepare}=artwork.forRoom();
+      const decor=yield* buildLobbyDecor(styles[style],style,span,g,drive,office,print);
+      original={decor,prepare};
       templates.set(key,original);
       yield;
     }
-    const room=original.clone();
+    const room=original.decor.clone();
     room.name="Lobby / "+(g?.name??drive?.name??styles[style].name);
     room.position.set(cx+mid,0,face);
     room.scale.z=-side;
@@ -189,7 +192,7 @@ export function lobbies(city:City) {
     });
     room.visible=false;
     city.world.add(room);
-    rooms.push({room,lounge,exhibit:install(room,style)});
+    rooms.push({room,lounge,prepare:original.prepare,exhibit:install(room,style)});
   }
   let last=0;
   function update(x:number,z:number,y:number,time:number){
@@ -198,12 +201,18 @@ export function lobbies(city:City) {
     towers.update(x,z,y,dt);
     for(const lift of lifts)lift(x,z,y,dt);
     for(const suite of suites)suite.update(x,z,y,time);
-    for(const {room,lounge,exhibit} of rooms) {
+    let prepared=false;
+    for(const {room,lounge,exhibit,prepare} of rooms) {
       const p=room.position;
       room.visible=y>=-.5 && y<55 && Math.abs(x-p.x)<73 && Math.abs(z-p.z)<81;
+      // Paint one image per update on approach. A teleport can skip the
+      // approach entirely, so finish every visible room before drawing it.
       if(room.visible) {
+        prepare(true);
         lounge.visible=Math.abs(x-p.x)<38 && Math.abs(z-p.z-lounge.position.z*room.scale.z)<43 && y<14;
         exhibit.update(time);
+      } else if(!prepared && y>=-.5 && y<95 && Math.abs(x-p.x)<136 && Math.abs(z-p.z)<144) {
+        prepared=prepare(false);
       }
     }
   }

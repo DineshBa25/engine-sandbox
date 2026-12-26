@@ -1,15 +1,15 @@
 import * as T from "three";
-import {canvasMap} from "../../../aircraft/geometry";
+import type {LobbyPrints} from "../salonArt";
 import type {Hotel} from "../hotels";
 import {gold} from "../kit";
 import type {Builder} from "../../highlands/interiors/decor";
 
-export function marquee(group:T.Group,b:Builder,lit:Builder,hotel:Hotel) {
+export function marquee(group:T.Group,b:Builder,lit:Builder,hotel:Hotel,print:LobbyPrints) {
   const aria=hotel.style===3,cassia=hotel.style===2;
   const dark=["#31201b","#072f38","#4a1927","#122541"][hotel.style];
   const metal=["#e5ae55","#fea96d","#ffba89","#afcfea"][hotel.style];
   const light=["#ffe4a6","#cbfff3","#ffe1bb","#c4f6ff"][hotel.style];
-  const map=canvasMap(1536,192,c=>{
+  const map=print("marquee/"+hotel.name,1536,192,c=>{
     c.fillStyle=dark;c.fillRect(0,0,1536,192);
     c.strokeStyle=metal;c.lineWidth=3;
     c.strokeRect(12,11,1512,171);

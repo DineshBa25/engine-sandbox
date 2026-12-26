@@ -1,5 +1,5 @@
 import * as T from "three";
-import {canvasMap} from "../../../aircraft/geometry";
+import type {LobbyPrints} from "../salonArt";
 import {seeded} from "../../plan";
 
 type Brush=CanvasRenderingContext2D;
@@ -223,8 +223,8 @@ function sound(c:Brush) {
 
 // Continuous painted frieze cut into five panels. One texture and one
 // draw for the entire wall, shared between both halves of a hotel.
-export function panorama(style:number) {
-  const map=canvasMap(w,h,[metropolis,sound,orchard,starChart][style]);
+export function panorama(style:number,print:LobbyPrints) {
+  const map=print("panorama/"+style,w,h,[metropolis,sound,orchard,starChart][style]);
   const points:number[]=[],uv:number[]=[],idx:number[]=[];
   for(let j=0;j<5;j++){
     const z=3.35+j*5.58;

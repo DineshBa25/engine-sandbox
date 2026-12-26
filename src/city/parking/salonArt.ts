@@ -1,5 +1,5 @@
 import * as T from "three";
-import {canvasMap} from "../../aircraft/geometry";
+import {pendingCanvasMap} from "../../aircraft/geometry";
 import {ring,type Builder} from "../highlands/interiors/decor";
 import {gold,ivory} from "./kit";
 
@@ -44,20 +44,56 @@ export function luminaire(b:Builder,lit:Builder,index:number,x:number,z:number) 
   }
 }
 
-// These canvases are read-only. One set belongs to each city's lobby builder,
-// so a later visit cannot reuse textures from a disposed world.
+// Each city owns one set of immutable prints. Templates collect the pages
+// they use. Their clones share the same queue and the same finished maps.
+type Painter=(c:CanvasRenderingContext2D)=>void;
+type Artwork={map:T.Texture;paint?:()=>void};
+export type LobbyPrints=(key:string,width:number,height:number,draw:Painter)=>T.Texture;
+
 export function lobbyPrints() {
-  const maps=new Map<string,T.CanvasTexture>();
-  return (key:string,width:number,height:number,draw:(c:CanvasRenderingContext2D)=>void)=>{
-    let map=maps.get(key);
-    if(!map) {
-      map=canvasMap(width,height,draw);
-      maps.set(key,map);
-    }
-    return map;
+  const maps=new Map<string,Artwork>();
+  function page(key:string,width:number,height:number,draw:Painter) {
+    const previous=maps.get(key);
+    if(previous)return previous;
+    const map=pendingCanvasMap();
+    const item:Artwork={map,paint:()=>{
+      const canvas:HTMLCanvasElement=map.image;
+      canvas.width=width;
+      canvas.height=height;
+      draw(canvas.getContext("2d")!);
+      map.needsUpdate=true;
+      item.paint=undefined;
+    }};
+    maps.set(key,item);
+    return item;
+  }
+
+  // Standalone builds and penthouses already open at the player's location.
+  const print:LobbyPrints=(...args)=>{
+    const item=page(...args);
+    item.paint?.();
+    return item.map;
   };
+  function forRoom() {
+    const waiting:Artwork[]=[];
+    const print:LobbyPrints=(...args)=>{
+      const item=page(...args);
+      if(item.paint)waiting.push(item);
+      return item.map;
+    };
+    function prepare(all:boolean) {
+      while(waiting.length) {
+        const item=waiting.pop()!;
+        if(!item.paint)continue;
+        item.paint();
+        if(!all)return true;
+      }
+      return false;
+    }
+    return {print,prepare};
+  }
+  return {print,forRoom};
 }
-export type LobbyPrints=ReturnType<typeof lobbyPrints>;
 
 // Layered, backlit landscape print on the gallery wall opposite reception.
 export function landscape(group:T.Group,b:Builder,lit:Builder,index:number,wallX:number,base:string,print:LobbyPrints) {

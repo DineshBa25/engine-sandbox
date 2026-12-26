@@ -29,6 +29,7 @@ import {leafName} from "../src/city/parking/slidingDoors";
 import {archiveBays,exhibits,plinth} from "../src/city/parking/exhibits";
 import {rack,control,platformName} from "../src/city/parking/service";
 import {deck} from "../src/city/parking/deck";
+import {lobbyPrints} from "../src/city/parking/salonArt";
 import {buildLobbyDecor,lobbyStyles} from "../src/city/parking/salon";
 import {hotels,arrivals,hotelLift,hotelFloor,hotelGuide} from "../src/city/parking/hotels";
 import {regatta} from "../src/city/hotels/race";
@@ -115,6 +116,51 @@ test("only visible rooftops and entrances paint immediately and the approach pre
   for(let n=1;n<g.levels;n++)assert.ok(signs(g,n).version>version);
   assert.equal(signs(terraces[1],1).image.width,1);
   parkingLot.update(home.truck,home.truck,3,false);
+});
+
+test("lobbies prepare one image at a time and share it with clones and suites",()=>{
+  const bank=lobbyPrints(),a=bank.forRoom(),b=bank.forRoom();
+  let pages=0;
+  const draw=()=>{pages++;};
+  const gallery=a.print("art",100,41,draw);
+  const sign=a.print("title",102,47,draw);
+  assert.equal(gallery,b.print("art",100,41,draw));
+  assert.equal(sign,a.print("title",102,47,draw));
+  assert.equal(pages,0);
+  assert.equal(a.prepare(false),true);
+  assert.equal(pages,1);
+  assert.equal(bank.print("art",100,41,draw),gallery);
+  assert.equal(pages,2);
+  assert.equal(b.prepare(false),false);
+  a.prepare(true);
+  assert.equal(pages,2);
+  assert.deepEqual([gallery.image.width,gallery.image.height,gallery.version],[100,41,1]);
+  assert.deepEqual([sign.image.width,sign.image.height,sign.version],[102,47,1]);
+  const other=lobbyPrints().forRoom();
+  assert.notEqual(other.print("art",100,41,draw),gallery);
+  assert.equal(pages,2);
+});
+
+test("hidden hotel panoramas and garage directories are ready on the first direct visit",()=>{
+  const prints=world.children.flatMap(room=>room.name.startsWith("Lobby / ") ? room.children
+    .filter(mesh=>mesh.name==="Arrival frieze" || mesh.name.startsWith("Directory / "))
+    .map(mesh=>({room,map:(mesh as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>).material.map!})) : []);
+  assert.ok(prints.length>=12);
+  for(const {room,map} of prints) {
+    assert.equal(room.visible,false);
+    assert.deepEqual([map.image.width,map.image.height,map.version],[1,1,0]);
+  }
+  for(const {room,map} of prints) {
+    const {x,z}=room.position;
+    labels(x,z,0);
+    assert.equal(room.visible,true);
+    assert.ok(map.image.width>=1024 && map.image.height>=448);
+    assert.equal(map.version,1);
+    labels(9999,9999,0);
+    assert.equal(room.visible,false);
+    labels(x,z,0);
+    assert.equal(map.version,1);
+  }
 });
 
 test("hotel lobby templates can be abandoned and rebuilt before reuse",()=>{
@@ -1869,6 +1915,7 @@ test("lobby prints share a texture only when the artwork and lettering match",()
   const rooms=world.children.filter(o=>o.name.startsWith("Lobby / "));
   const maps=new Set<T.Texture>(),gallery=new Set<T.Texture>(),desks=new Set<T.Texture>();
   for(const room of rooms) {
+    labels(room.position.x,room.position.z,0);
     let pictures=0;
     for(const mesh of room.children) {
       if(!(mesh instanceof T.Mesh))continue;

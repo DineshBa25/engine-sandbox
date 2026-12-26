@@ -1123,3 +1123,7 @@ The road loop consumes the same single parking press as both flight models. It s
 ## Check only the controls mapped to driving when centering a gamepad
 
 gameController takes a road or flight profile at construction. Both profiles check steering, triggers, shoulder buttons and parking. The flight profile also validates the two vertical axes and wheel brake, requires them to return to neutral before accepting input and maps them to pitch, lever and brake. A driving frame leaves these three values at zero throughout its lifetime. This same filter applies on connection and when a hold ends.
+
+## Paint lobby signs and panoramas as the player approaches
+
+The lobby builder registers shared artwork by design within one city. Matching templates have a common list of pending images. A 1 × 1 canvas with version zero keeps a texture on the material while the first view skips its upload. A room within 136 m along X and 144 m along Z can prepare one print per city update, shared across all approaching rooms. When a room becomes visible, the same list finishes synchronously before rendering, including after direct travel. A penthouse can paint its shared gallery image first. A finished image drops its painting callback and retains its texture object.
