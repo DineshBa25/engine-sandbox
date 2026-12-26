@@ -1788,3 +1788,13 @@ In the earlier build a second contact on Estate guide with Forward held did noth
 Across eight Chromium viewports the six plans showed all 39 destinations with a matching list entry per marker. The 400 × 320 plan measured 346 × 165 px. At 320 × 480 the gardens measured 262 × 199 px and the house 262 × 148 px. On a 400 × 320 screen, a finger swipe on the drawing moved the list up by 182 px in the first run. No marker pair was closer than 1.1 diameters. The checks selected three destinations from the drawing and three from the list, ended all six routes, used I and Escape, and returned to the car.
 
 Production JS measured 2,950,706 B (+92), CSS 197,531 B (+744) and individually compressed JS and CSS at gzip level 6 totaled 1,141,886 B (+220).
+
+## Keep the car in view when leaving a residential garage · 2026-12-26
+
+With an Integra facing out of the driveway at 61 Airport Road, the old chase lens intersected the garage. Five of eight screenshots had just one color in the sampled central patch spanning 36–64% of the width and 32–50% of the height. In the other three screenshots the roof or wall covered most of the car. At 400 × 320 the patch changed from one color to 888. The revised screenshots showed the car and the road. Color counts flag very flat frames and are used alongside visual review.
+
+Shortening the orbit alone placed a roof, tire or bumper point under the controls in 597 of 1,248 projected cases. With the lens adjustment all 12 vehicles passed at 13 distances from 2.81 to 14 m and eight viewport layouts. The minimum measured gap to the control strip was 6.6 px. The separate camera test checks both directions of the driveway and closed, opening and fully open shutters.
+
+A second finger originally registered zero garage and radio clicks while the brake was held. In Chromium touch emulation 19 taps each fired once with the brake at 100% and the car at rest. Moving the second finger by 25 px canceled the action. Pressing G while a touch was held on Open garage changed the label, and lifting that finger did not reverse the keyboard command. J, single taps, and both radio states also passed. Radio checks cover the switch and displayed station. Audio output on a phone remains unverified.
+
+Production JS measured 2,951,527 B (+821), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,219 B (+333).

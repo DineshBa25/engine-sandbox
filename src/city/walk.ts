@@ -64,7 +64,7 @@ import {raceCamera,raceLens} from "./parking/circuit/lens";
 type World=ReturnType<typeof createCity>;
 type State={
   lookDrag?:{x:number;y:number;id:number};
-  garageDoor?:import("./architecture/homeAccess").HomeAction;
+  garageDoor?:import("./architecture/homeAccess").GarageAction;
   parking?:import("./parking/access").Pass;
   office?:Tower;
   liftFloor?:number;

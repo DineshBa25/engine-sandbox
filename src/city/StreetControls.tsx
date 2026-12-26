@@ -215,7 +215,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
       window.removeEventListener("keydown",shortcut);
     };
   },[street]);
-  const {pose,encounter,reply,carrying,ride,match,tower,crossing,loan}=street;
+  const {pose,encounter,reply,carrying,ride,match,tower,crossing,loan,garageDoor}=street;
   if(pose && (street.explore.room || street.explore.shore || street.explore.stands))
     return <IndoorControls street={street}/>;
   if(pose && street.seat?.golf)return <div className="on-foot">
@@ -259,10 +259,15 @@ export function StreetControls({street,speed,model,parkingBrake}:{
       </TouchButton>
       {!pose && parkingBrake}
       {pose && <Buildings street={street}/>}
-      {street.garageDoor && <button type="button" className="house-action" aria-keyshortcuts="G"
-        disabled={street.garageDoor.blocked} onClick={()=>street.garageDoor?.use()}>
-        {street.garageDoor.title}<kbd>G</kbd>
-      </button>}
+      {garageDoor && <TouchButton key={garageDoor.address} className="house-action" aria-keyshortcuts="G"
+        aria-label={garageDoor.title} title={garageDoor.address} disabled={garageDoor.blocked}
+        onClick={()=>{
+          // The nearest garage can change between UI updates.
+          const current=street.garageDoor;
+          if(current?.address===garageDoor.address && current.title===garageDoor.title)current.use();
+        }}>
+        {garageDoor.title}<kbd>G</kbd>
+      </TouchButton>}
       {pose && exploring && !street.chat && !busy && !street.seat?.pool && !street.seat?.race && !watch && !street.swimming && !street.launch && !street.gondola && !street.balloon && estateFloor(pose)!==undefined &&
         <EstateGuide pose={pose} street={street}/>}
       {street.parking && !street.seat && !encounter?.throughScope && (!pose || street.parking.plan) && <ParkingPass key={street.parking.name} pass={street.parking} model={model}/>}
@@ -272,7 +277,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         <button type="button" onClick={()=>loan.reading=!loan.reading}>
           {loan.reading ? "Close book":"Read book"}<kbd>L</kbd>
         </button>}
-      {!pose && <button type="button" className="live-radio" aria-pressed={street.radio}
+      {!pose && <TouchButton className="live-radio" aria-pressed={street.radio}
           aria-keyshortcuts="J" aria-label="Sound Pier radio" title="Sound Pier live / 94.7 FM (J)"
           onClick={()=>street.radio=!street.radio}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -280,7 +285,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
           <circle cx="16.5" cy="14.5" r="2.5"/>
         </svg>
         {street.radio ? street.song??"94.7 FM":"Radio"}<kbd>J</kbd>
-      </button>}
+      </TouchButton>}
       {!pose && carrying && <button type="button" className="to-go" disabled={moving}
         title={street.shop} onClick={()=>street.action=true}>
         <svg viewBox="0 0 24 24" aria-hidden="true">

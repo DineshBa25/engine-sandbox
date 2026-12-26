@@ -9,6 +9,7 @@ export type Entrance={
   set:(open:boolean)=>void;
 };
 export type HomeAction={title:string;blocked?:boolean;use:()=>void};
+export type GarageAction=HomeAction & {address:string};
 
 // One state per opening, not per panel. Only doors in motion write instance
 // transforms. The safety beam includes the Sierra's offset rear bumper.
@@ -95,9 +96,9 @@ export function homeAccess(){
   return {register,nearby,gate,gateAction,step,opening};
 }
 
-export function garageAction(a:Address,driver:Pose,kind:RoadModel,walker?:Pose):HomeAction{
+export function garageAction(a:Address,driver:Pose,kind:RoadModel,walker?:Pose):GarageAction{
   const e=a.entrance!;
   const blocked=e.open && obstructed(e,driver,kind,walker);
-  return {title:blocked ? "Clear garage doorway":e.open ? "Close garage":"Open garage",blocked,
+  return {address:a.number,title:blocked ? "Clear garage doorway":e.open ? "Close garage":"Open garage",blocked,
     use(){if(!blocked)e.set(!e.open);}};
 }

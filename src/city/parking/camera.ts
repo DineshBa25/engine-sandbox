@@ -9,9 +9,39 @@ const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
 
 // Constrain the render pose, not the orbit controls. A different angle or
 // zoom selected outside comes back intact as soon as the car clears the roof.
-export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3) {
+export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{length:number;width:number}) {
   const saved=new T.Vector3(),rotation=new T.Quaternion(),offset=new T.Vector3();
   let adjusted=false;
+  const radius=Math.hypot(body.length,body.width)*scale/2;
+  let zoom:number|undefined;
+  function shorten(rig:T.Group,t:number) {
+    saved.copy(camera.position);rotation.copy(camera.quaternion);
+    adjusted=true;
+    const requested=Math.hypot(saved.x-target.x,saved.z-target.z);
+    const distance=requested*t;
+    camera.position.lerpVectors(target,saved,t);
+    camera.position.y=saved.y+Math.min((requested-distance)*.56,3.8*scale);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+
+    // In the vertical plane of the lens the lowest nearby corner is at
+    // (radius,-drop) relative to the orbit target. Its slope after pitching
+    // down is the cross product over the dot product of the two sight lines.
+    // Keep it in the lower 24% reserved by fitChase. Ease in the correction
+    // as the boom shortens so a manual close zoom never jumps at the wall.
+    const height=camera.position.y-target.y;
+    const drop=target.y-rig.position.y-ground;
+    const rise=radius*height+distance*drop;
+    if(rise<=0)return;
+    const depth=distance*(distance-radius)+height*(height+drop);
+    const fit=.24*camera.getFilmHeight()/camera.getFocalLength()*depth/rise;
+    const limit=Math.max(camera.zoom*Math.max(.43,1-1.6*(1-t)),fit);
+    if(limit<camera.zoom){
+      zoom=camera.zoom;
+      camera.zoom=limit;
+      camera.updateProjectionMatrix();
+    }
+  }
   function frame(rig:T.Group,bay?:Entrance) {
     const x=rig.position.x/scale,z=rig.position.z/scale,y=rig.position.y/scale;
     const g=siteAt(x,z);
@@ -28,6 +58,21 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3) {
       camera.lookAt(target.x,ground+1.14*scale,target.z);
       camera.updateMatrixWorld();
       return;
+    }
+    if(bay){
+      // When driving out, the chase lens can be inside the lintel long
+      // after the car has left. Clip the orbit at the front of the trim,
+      // trading some distance for height so the tail stays in view.
+      const face=.65;
+      const from=(target.z/scale-bay.z)*bay.side;
+      const eye=(camera.position.z/scale-bay.z)*bay.side;
+      if(from>face && eye<face){
+        const t=(from-face)/(from-eye);
+        const crossing=T.MathUtils.lerp(target.x,camera.position.x,t);
+        if(Math.abs(crossing/scale-bay.x)<3.2){
+          return shorten(rig,t);
+        }
+      }
     }
     if(!g){
       const hotel=hotelAt(x,z);
@@ -79,6 +124,11 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3) {
   function restore(){
     if(!adjusted)return;
     camera.position.copy(saved);camera.quaternion.copy(rotation);camera.updateMatrixWorld();
+    if(zoom!==undefined){
+      camera.zoom=zoom;
+      camera.updateProjectionMatrix();
+      zoom=undefined;
+    }
     adjusted=false;
   }
   return {frame,restore};

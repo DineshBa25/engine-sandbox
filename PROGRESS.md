@@ -1420,6 +1420,12 @@ The Glasshouse guide now shows all six floor plans at a readable size. Two pairs
 
 The production build and 626 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep the car in view when leaving a residential garage
+
+Facing out from a driveway could put the chase camera inside the garage roof and fill the screen with a flat color. The camera now clears the roof and keeps the car above the driving controls. The garage door and radio accept a second touch while braking.
+
+The production build and 630 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the residential garage door and Sound Pier radio in both driving layouts while holding the brake. Confirm that moving a finger away cancels the tap.
+Keep the camera out of the adjoining house and porch. Exercise the street view, the cockpit and the return to chase across all eight layouts.

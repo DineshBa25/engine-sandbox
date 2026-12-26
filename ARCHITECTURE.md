@@ -1147,3 +1147,9 @@ Garage ticket, wash and map actions share TouchButton with the driving controls.
 The estate guide shares the walking input lock with the city map and aircraft chooser. Its own lock applies while a destination is being previewed. Opening the dialog cancels held directions and camera drags. Dismissing one of two overlays leaves the other lock in effect. A new press is required to move afterwards. The guide and its buttons use TouchButton so a tap can work while another finger is still on the walking pad.
 
 The estate plan opts out of the 18 px toolbar icon rule. At short heights the drawing scales to leave room for navigation and a caption. Four ground floor labels use small offsets in drawing coordinates. Their markers still include the real destinations, so the waypoints and walking distances stay unchanged.
+
+## Keep the car in view when leaving a residential garage
+
+The residential garage camera checks where the line from the vehicle to the requested eye crosses the front of the bay. If the eye would be behind the lintel, it stops 65 cm in front of the door and rises to compensate for the shorter distance. The vehicle scene passes the model’s length and width to the camera. A bound on the projected lower corner keeps the bumper within the space reserved by fitChase. The correction applies only to rendering. The original zoom, projection, position and quaternion are restored after each draw.
+
+The garage and Sound Pier radio use TouchButton. An address identifies the current garage. Both the label and address must still match when the player lifts their finger. The existing beam and controller determine whether the door can move.

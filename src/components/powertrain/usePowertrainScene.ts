@@ -9,6 +9,7 @@ import { home, type Point } from "../../city/plan";
 import { studioRedraw } from "./studioRedraw";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
+import { roadBodies } from "../../city/fleet/specs";
 import { garageCamera } from "../../city/parking/camera";
 import { chaseFraming, chaseSlope } from "./chaseFraming";
 import { shifterChanged, studioReadoutChanged } from "./driveReadings";
@@ -129,7 +130,7 @@ export function usePowertrainScene({
     };
 
     const orbit = new OrbitControls(camera, renderer.domElement);
-    const garageView=garageCamera(camera,orbit.target);
+    const garageView=garageCamera(camera,orbit.target,roadBodies[model]);
     const chase = chaseFraming(camera, mount);
     const parked = sticks[model] && studioFraming(camera, mount, layout);
     orbit.enableDamping = true;
