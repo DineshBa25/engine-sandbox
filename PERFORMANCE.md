@@ -1262,3 +1262,9 @@ The production build measured 2,935,159 B of JS (+20), 187,674 B of CSS (unchang
 With a centered touch on a 96 px stick, the available downward travel is 36 px. Moving down by 8 px while turning applied 4% brake and cleared a 60% gas pedal in the default model. With a 32% dead zone the same movement kept full pedal authority. Tests sampled 201 positions at each of four dead zones, including both stops. On a 400 × 320 Chromium viewport, steering 25 CSS pixels sideways and 10 down applied 9% brake and canceled a held pedal at the default dead zone. At 40% the same motion preserved 50% gas and 0% brake at all eight sizes. Moving to the bottom of the stick cut power and gave 100% brake in every layout.
 
 The production build measured 2,935,760 B of JS (+601), 187,674 B of CSS (unchanged) and 1,134,057 B across individually gzipped JS and CSS files at level 6 (+129).
+
+## Keep pedal labels readable throughout their travel · 2026-12-26
+
+A Chromium layout sweep measured the bounding boxes of all three text lines at every integer pressure from 0 to 100. Across two pedals and eight sizes that gave 1,616 positions. The previous full-width mark intersected the percentage 324 times, the name 276 times and the hold text 264 times. The new edge marks had zero intersections. This sweep sampled CSS geometry before the city started. Separate WebGL captures checked the gas pedal held at 25% during live simulation.
+
+The production build measured 2,935,760 B of JS (unchanged), 187,836 B of CSS (+162) and 1,134,088 B across individually gzipped JS and CSS files at level 6 (+31).

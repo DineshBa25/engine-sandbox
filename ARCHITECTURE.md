@@ -877,3 +877,7 @@ A new manual Skyhawk starts one quarter turn into its crank cycle. The propeller
 ## Vertical dead zone for one-thumb driving
 
 One-thumb driving exposes a vertical dead zone from 0% to 40%. The stored default of 16% preserves earlier saves. The joystick applies it to up and down travel around the first contact. It rescales the remaining travel to full pressure before applying the existing response curve. Steering keeps its own dead zone and curve. Direct pedals retain their midpoint settings. A deliberate brake input still overrides the accelerator.
+
+## Keep pedal labels readable throughout their travel
+
+The fill in each Road pedal tracks the actual pressure. Two CSS pseudo-elements draw the bright leading edge inside the fill with a 36 px gap for centered labels. The pressure number, name and hold state stay above the tinted area. The control’s size, hit area, pressure curve, keyboard steps and haptic feedback are unchanged.

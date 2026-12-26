@@ -1030,6 +1030,12 @@ The first suite exposed a flaky flight clock comparison. The test now starts on 
 
 The production build and 543 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep pedal labels readable throughout their travel
+
+Short marks on each side of the gas and brake pedals keep the pressure line out of the labels. Eight touch runs checked held throttle, braking, full travel and resetting the pedal curves. The same controls stayed clear of the city center.
+
+The production build and 543 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Keep the gas and brake labels readable at intermediate pressure. Measure the overlap of the bright fill marker with every line of text.
+Profile repeated visits to Port Alder and check whether artwork for hidden rooms at the Glasshouse can wait until the player approaches.
