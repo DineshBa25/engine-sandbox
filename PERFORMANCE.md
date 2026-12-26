@@ -1198,3 +1198,9 @@ A trace of the 694 downtown steps identified hotel interiors at steps 166, 307 a
 With eight alternating pairs of fresh Node processes, the longest step improved in seven pairs, with a median of 321.96 ms before and 254.51 ms after. Median total thread CPU time rose from 848.55 to 997.49 ms on the shared host. A second comparison in one process used two warmups and 12 alternating pairs with garbage collection before each sample. Geometry allocations fell from 11,362 to 10,793. The median longest step fell from 159.77 to 119.57 ms and median total CPU time from 491.83 to 421.57 ms. Eleven of twelve peaks and nine of twelve totals improved. Cold entry time on hardware is still unknown.
 
 The production build measured 2,931,339 B of JS (+164), 185,715 B of CSS (unchanged) and 1,132,105 B across individually gzipped JS and CSS files at level 6 (+126).
+
+## Engine RPM in Road view on narrow phones · 2026-12-25
+
+In the initial layout sweep, RPM was hidden in 26 of 56 viewport and inset cases. With the revised layout it was visible in all 56. For each case Chromium checked six combinations covering manual drive, parked reverse, the rear camera, backward motion, a slide and long readings up to 198 mph and 8,900 RPM. The strip stayed 36 CSS pixels tall at 320 × 480 and 400 × 320. An initial draft ran 2 px wide at 320 × 480. Smaller gaps corrected it without changing button sizes.
+
+The production build measured 2,931,339 B of JS (unchanged), 186,263 B of CSS (+548) and 1,132,193 B across individually gzipped JS and CSS files at level 6 (+88).

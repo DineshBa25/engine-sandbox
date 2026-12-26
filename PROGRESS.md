@@ -974,6 +974,12 @@ Port Alder can yield while preparing a hotel’s first lobby. The four hotel sty
 
 The production build and 530 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Engine RPM in Road view on narrow phones
+
+Drivers can see RPM while shifting on a small phone. Tests covered the compact layout, a neutral throttle sweep in the Integra, simultaneous clutch and shift touches and returning to first gear.
+
+The production build and 530 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Restore RPM in Road view on small phones. Keep speed, gear, rear and motion indicators in reach while shifting.
+Check the 738 from the start of a hand-flown final and offer optional pitch help on the flare while preserving immediate pilot control.

@@ -841,3 +841,7 @@ Both Skyhawk views now compare runway height with 10 ft before prompting a flare
 ## Shorter construction steps in downtown hotel lobbies
 
 The lobby builder pauses between the entrance, valet counter, frieze, portico, seating, lighting and reception. The template cache receives a group only when its meshes are complete. The model builder snapshots each placement, so the desk can share a key ring and a tag, the sofas can share seat and back shapes and each luminaire can reuse its own sockets and bulbs. The original furniture, material and transform order is preserved.
+
+## Engine RPM in Road view on narrow phones
+
+Road view uses the existing drivetrain sample for RPM in every viewport. Below 460 px the instrument strip stacks gear above RPM and keeps an independent column for speed and motion. Rear remains attached to the gear. The parking brake spans both rows when available. Edge gaps shrink by 2 px below 360 px. No new telemetry subscription or touch control is required.
