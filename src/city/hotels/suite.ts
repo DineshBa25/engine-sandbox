@@ -8,6 +8,7 @@ import {hotelLift,type Hotel} from "../parking/hotels";
 import {charcoal,gold,ivory} from "../parking/kit";
 import {planter} from "../highlands/interiors/decor";
 import {suiteKit,type Suite} from "./kit";
+import type {LobbyPrints} from "../parking/salonArt";
 import {salon,terrace} from "./salon";
 import {bedroom,spa} from "./retreat";
 import {cup} from "./cup";
@@ -91,7 +92,7 @@ function architecture(k:Suite) {
   lit.box(ivory,[0,.105,.09],a*2,.021,.067);
 }
 
-export function penthouse(city:City,h:Hotel,length:number,depth:number) {
+export function penthouse(city:City,h:Hotel,length:number,depth:number,print:LobbyPrints) {
   const a=length/2,cx=h.x-9,face=h.z-32;
   // The skyline silhouette and its window frames stay visible from flight.
   for(const s of [-1,1]){
@@ -114,7 +115,7 @@ export function penthouse(city:City,h:Hotel,length:number,depth:number) {
       const car=cabin;
       city.solids.add(cx,face+suiteFace+.644,3.685,1.651,h.floor+3.2,h.floor-.08,
         (px,pz,r)=>car.blocked(px-cx,pz-face-suiteFace,r));
-      salon(interior);
+      salon(interior,print);
       terrace(interior);
       if(h.style===1)activity=cup(interior);
       if(h.style===3)activity=putting(interior);

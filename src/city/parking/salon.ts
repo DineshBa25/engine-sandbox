@@ -1,7 +1,6 @@
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 import {model} from "../harbor/model";
-import {canvasMap} from "../../aircraft/geometry";
 import {ring,turn,planter,flowers,soft,volumes} from "../highlands/interiors/decor";
 import type {Garage} from "./sites";
 import {charcoal,gold} from "./kit";
@@ -10,7 +9,7 @@ import {panorama} from "./arrival/panorama";
 import {marquee} from "./arrival/marquee";
 import {showcase} from "./arrival/showcase";
 import {valetDesk} from "./arrival/podium";
-import {landscape,luminaire} from "./salonArt";
+import {landscape,luminaire,lobbyPrints} from "./salonArt";
 import {lanternPier,liftCab,concierge,type Palette} from "./arrival/reception";
 import type {Hotel} from "./hotels";
 
@@ -23,11 +22,11 @@ export const lobbyStyles=[
 
 // A template is shared only after its signs, furnishings and both merged
 // meshes are ready. Stop between groups during the first build of a style.
-export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage|undefined,hotel?:Hotel,office?:string) {
+export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage|undefined,hotel?:Hotel,office?:string,print=lobbyPrints()) {
   const group=new T.Group(),b=model(),lit=model();
   const {wall,wood,detail}=style;
   const letters=(title:string,x:number,y:number,z:number,width:number,height:number,rear=false)=>{
-    const map=canvasMap(768,112,c=>{
+    const map=print("letters/"+wood+"/"+title,768,112,c=>{
       c.fillStyle=wood;c.fillRect(0,0,768,112);
       c.textAlign="center";c.font="bold 63px sans-serif";c.fillStyle="#ffe7b0";
       c.fillText(title,384,81,706);
@@ -44,7 +43,7 @@ export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage
   if(hotel){
     marquee(group,b,lit,hotel);
     yield;
-    valetDesk(group,b,lit,hotel);
+    valetDesk(group,b,lit,hotel,print);
     yield;
     group.add(panorama(index));
     yield;
@@ -78,7 +77,7 @@ export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage
   yield;
   for(const x of [0,-5.39])luminaire(b,lit,index,x,7.4);
   yield;
-  landscape(group,b,lit,index,-span/2+.34,wood);
+  landscape(group,b,lit,index,-span/2+.34,wood,print);
   lanternPier(b,lit,5.63,7.4,style);
   for(const s of [-1,1]) {
     b.box(charcoal,[5.17+s*.834,1.656,13.586],.06,.531,.081);

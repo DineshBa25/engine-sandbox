@@ -107,7 +107,10 @@ test("hotel lobby templates can be abandoned and rebuilt before reuse",()=>{
     assert.ok(steps>=6);
     assert.ok(part.value.getObjectByName("Arrival frieze"));
     assert.ok(part.value.getObjectByName("Lettering"));
-    assert.ok(part.value.getObjectByName("Valet sign"));
+    const sign=part.value.getObjectByName("Valet sign") as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>;
+    const existing=world.getObjectByName("Valet sign") as typeof sign;
+    assert.ok(sign.material.map && existing.material.map);
+    assert.notEqual(sign.material.map,existing.material.map,"separate builds own separate prints");
     assert.ok(part.value.children.some(o=>o instanceof T.Mesh && o.geometry.attributes.position.count>50000));
     break;
   }
@@ -1811,6 +1814,39 @@ test("street displays and concierge directions match the venue and lift without 
   }
 });
 
+test("lobby prints share a texture only when the artwork and lettering match",()=>{
+  const rooms=world.children.filter(o=>o.name.startsWith("Lobby / "));
+  const maps=new Set<T.Texture>(),gallery=new Set<T.Texture>(),desks=new Set<T.Texture>();
+  for(const room of rooms) {
+    let pictures=0;
+    for(const mesh of room.children) {
+      if(!(mesh instanceof T.Mesh))continue;
+      const map=mesh.material.map as T.Texture|undefined;
+      if(!map)continue;
+      if(map.image.width===1024 && map.image.height===384) {
+        gallery.add(map);
+        pictures++;
+      }
+      if(mesh.name==="Valet sign")desks.add(map);
+      if(mesh.name==="Lettering" && mesh.position.x===5.11)maps.add(map);
+    }
+    assert.equal(pictures,1,room.name);
+  }
+  assert.equal(gallery.size,lobbyStyles.length);
+  assert.equal(maps.size,lobbyStyles.length,"concierge lettering uses each wood background");
+  assert.equal(desks.size,1);
+  for(const hotel of hotels) {
+    const room=world.getObjectByName("Lobby / "+hotel.name)!;
+    const signs=room.children.filter(m=>m.name==="Lettering") as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>[];
+    const name=signs.find(m=>m.position.y===4.738)!;
+    const lift=signs.find(m=>m.position.y===2.787)!;
+    assert.ok(name.material.map);
+    assert.notEqual(name.material,lift.material);
+    assert.equal(name.material.map,lift.material.map);
+    assert.notEqual(name.material.map,signs.find(m=>m.position.y===2.064)!.material.map);
+  }
+});
+
 test("downtown interior walkways stay accessible and covered drive-throughs reach both streets",()=>{
   const rooms=world.children.filter(m=>m.name.startsWith("Lobby / "));
   assert.ok(rooms.length>200);
@@ -2148,6 +2184,9 @@ test("both hotel entrances serve a furnished suite with a guarded terrace, bedro
       assert.match(hotelGuide(p)!,/Lobby lift/);
       const room=world.children.find(child=>child.name==="Penthouse / "+h.suite)!;
       assert.ok(room.visible);
+      const gallery=(r:T.Object3D)=>r.children.find(o=>o instanceof T.Mesh &&
+        o.material.map?.image.width===1024 && o.material.map?.image.height===384) as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>;
+      assert.equal(gallery(room).material.map,gallery(world.getObjectByName("Lobby / "+h.name)!).material.map);
       const at=(u:number,v:number)=>({...p,x:h.x-9+u,z:h.z-32+v});
       const visit=(u:number,v:number)=>{
         const {x,z,height}=at(u,v);

@@ -3,7 +3,7 @@ import type {Suite} from "./kit";
 import {gold,charcoal,ivory} from "../parking/kit";
 import {sofa} from "../highlands/interiors/furnishings";
 import {flowers,ring,rug,turn,volumes,soft,planter} from "../highlands/interiors/decor";
-import {luminaire,landscape} from "../parking/salonArt";
+import {luminaire,landscape,type LobbyPrints} from "../parking/salonArt";
 
 function hearth(k:Suite,x:number){
   const {b,lit,solid,colors:{wood,oak,dark,stone},room}=k;
@@ -96,7 +96,7 @@ function cocktail(k:Suite,x:number) {
   k.sign(x,4.124,17.944,3.452,.81,Math.PI,"NIGHTCAP",k.hotel.name.toUpperCase());
 }
 
-export function salon(k:Suite) {
+export function salon(k:Suite,print:LobbyPrints) {
   const {b,lit,solid,colors:{fabric,dark,stone,wood,velvet},hotel,half}=k;
   const a=half*.47;
   hearth(k,-a);
@@ -104,7 +104,7 @@ export function salon(k:Suite) {
   luminaire(b,lit,hotel.style,0,12.2);
   luminaire(b,lit,hotel.style,-a,12.14);
   luminaire(b,lit,hotel.style,a,9.382);
-  landscape(k.room,b,lit,hotel.style,-half+.07,wood);
+  landscape(k.room,b,lit,hotel.style,-half+.07,wood,print);
   rug(k,-a,12.268,8.351,6.651,.086,fabric,dark);
   sofa(k,b,-a,.089,10.107,4,1,stone,gold,[velvet,fabric,dark]);
   for(const s of [-1,1]){

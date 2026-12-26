@@ -986,6 +986,12 @@ A pilot flying the 738 manually can opt into pitch help for the last few seconds
 
 The production build and 532 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Share identical artwork across the city’s hotels and offices
+
+Port Alder paints a single copy of each identical gallery landscape, lettering plate and valet sign. Tests checked texture sharing across hotels, isolation between builds and the four suite visits. Chromium compared every placement with the previous city and captured the Cassia Grand driveway at eight sizes.
+
+The production build and 533 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Reduce repeated painting of lobby prints and hotel signs. Compare every displayed image, including the four suites.
+Measure how much sign artwork is prepared for hidden levels in the three open parking structures. Check first display and bay updates in WebGL.

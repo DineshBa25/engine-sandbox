@@ -1212,3 +1212,11 @@ Fifty deterministic 738 simulations covered five handoff times, five delays befo
 In two Chromium runs, touch takeover began at 453 ft. The centered yoke without assistance gave 766 ft/min on contact. After enabling assistance, overriding with a finger and releasing the yoke before touchdown, the result was 190 ft/min. The two runs differ in yoke input, so the paired simulations above provide the controlled comparison. The runway center remained clear in all eight assisted views. At 400 × 320, controls left 70.6% of the scene open.
 
 The production build measured 2,932,876 B of JS (+1,537), 186,263 B of CSS (unchanged) and 1,132,744 B across individually gzipped JS and CSS files at level 6 (+551).
+
+## Share identical artwork across the city’s hotels and offices · 2026-12-25
+
+A Chromium comparison of 254 lobbies and four suites checked 738 lettering plates, 258 landscapes and eight valet signs. Canvas pixels, positions, UVs, world transforms, color spaces and anisotropy matched across all 1,004 placements. The number of painted canvases fell from 136 to 60. With all suites visited, their raw RGBA size fell from 81,051,648 B to 26,136,576 B, a saving of 54,915,072 B. Before visiting a suite the saving was 48,623,616 B. These byte counts exclude mipmaps, browser storage overhead and GPU allocations.
+
+At the Cassia Grand driveway, all eight street captures matched the earlier hotel checkpoint below the top 55 pixels. Four screens matched across the entire frame. On the other four the only differences were confined to the updated RPM strip.
+
+The production build measured 2,933,065 B of JS (+189), 186,263 B of CSS (unchanged) and 1,132,827 B across individually gzipped JS and CSS files at level 6 (+83).

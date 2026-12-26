@@ -849,3 +849,7 @@ Road view uses the existing drivetrain sample for RPM in every viewport. Below 4
 ## Optional pitch assistance for the 738 flare
 
 The 738 pilot can enable Flare assist in Flight control settings. The stored flag defaults to false and resets with the other controls. On manual Final or Flare below 12 m, the aircraft can use the pitch portion of the director when descending over the runway with the landing gear down, at least 25° of flap, spoilers stowed, 120–155 kt, at most 5% thrust, a centered yoke and more than 800 m of runway remaining. The track and bank must be within 5° of straight and level. Pitch, roll or a command to increase thrust overrides the aid. Warnings, an overspeed or touchdown also disengage it. The existing status area indicates engagement.
+
+## Share identical artwork across the city’s hotels and offices
+
+Each city’s lobby builder owns a set of read-only prints. Landscape images use the style index, lettering uses both wood color and title, and the valet sign has a single design. Suites borrow the matching landscape when first entered. The materials and meshes still belong to their original templates. A fresh city creates fresh textures.

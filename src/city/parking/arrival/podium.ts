@@ -1,12 +1,12 @@
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
-import {canvasMap} from "../../../aircraft/geometry";
+import type {LobbyPrints} from "../salonArt";
 import {ring,soft,turn,type Builder} from "../../highlands/interiors/decor";
 import {gold,ivory,charcoal} from "../kit";
 import {podium} from "../valet";
 import type {Hotel} from "../hotels";
 
-export function valetDesk(group:T.Group,b:Builder,lit:Builder,h:Hotel) {
+export function valetDesk(group:T.Group,b:Builder,lit:Builder,h:Hotel,print:LobbyPrints) {
   const {u:x,d:z}=podium;
   const stain=["#69402d","#12494c","#5a272b","#293745"][h.style];
   soft(b,stain,[x,.737,z],.731,1.202,1.834,.059);
@@ -45,7 +45,7 @@ export function valetDesk(group:T.Group,b:Builder,lit:Builder,h:Hotel) {
     }
   }
   lit.box(ivory,[safe+.189,2.561,z],.104,.056,1.721);
-  const map=canvasMap(768,300,c=>{
+  const map=print("valet",768,300,c=>{
     c.fillStyle="#14292c";c.fillRect(0,0,768,300);
     c.strokeStyle="#daab66";c.lineWidth=7;c.strokeRect(9,9,750,282);
     c.textAlign="center";

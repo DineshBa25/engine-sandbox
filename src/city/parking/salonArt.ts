@@ -44,15 +44,30 @@ export function luminaire(b:Builder,lit:Builder,index:number,x:number,z:number) 
   }
 }
 
+// These canvases are read-only. One set belongs to each city's lobby builder,
+// so a later visit cannot reuse textures from a disposed world.
+export function lobbyPrints() {
+  const maps=new Map<string,T.CanvasTexture>();
+  return (key:string,width:number,height:number,draw:(c:CanvasRenderingContext2D)=>void)=>{
+    let map=maps.get(key);
+    if(!map) {
+      map=canvasMap(width,height,draw);
+      maps.set(key,map);
+    }
+    return map;
+  };
+}
+export type LobbyPrints=ReturnType<typeof lobbyPrints>;
+
 // Layered, backlit landscape print on the gallery wall opposite reception.
-export function landscape(group:T.Group,b:Builder,lit:Builder,index:number,wallX:number,base:string) {
+export function landscape(group:T.Group,b:Builder,lit:Builder,index:number,wallX:number,base:string,print:LobbyPrints) {
   const [sky,sun,hills,water,shade]=[
     ["#fbe1b8","#cb5032","#8b5647","#78ab9c","#173a44"],
     ["#b5cdc3","#ffe9be","#708e85","#42888c","#18323c"],
     ["#f8ccae","#fff6c2","#bf634e","#925153","#402f44"],
     ["#accfea","#fff7cd","#507291","#6999b1","#1e3046"],
   ][index];
-  const map=canvasMap(1024,384,c=>{
+  const map=print("gallery/"+index,1024,384,c=>{
     const disc=(x:number,y:number,r:number,color:string)=>{
       c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
     };
