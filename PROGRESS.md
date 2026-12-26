@@ -818,6 +818,12 @@ Fixed a pending touch that could release the parking brake after a phone rotatio
 
 The production build and 509 tests passed. Chromium exercised the three controls, including fresh taps after interruption. Gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Download Port Alder on the first drive or flight
+
+The initial vehicle studio and aircraft hangars now defer loading Port Alder until the player starts a drive or flight. Measured starting JS fell by 41.5% in the studio, 59.4% in the Skyhawk hangar and 60.7% in the jet hangar. A direct visit to the city still needs the full scenery.
+
+The production build and 511 tests passed. Chromium exercised cancellation while waiting for code, during district construction and during texture uploads, then re-entry. Blocking the city request intentionally opened the recovery screen and reloading restored each starting view. Normal gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. No unexpected console or HTTP errors were recorded.
+
 ## Next
 
-Measure how much of Port Alder downloads on the first visit to each studio or hangar. Check cancellation, re-entry and failure handling before deferring city code.
+Check for accidental input when multiple fingers change what is under a control during driving or flight. Keep normal multi-touch operation intact.

@@ -1,10 +1,9 @@
-import { buildFlightCity } from "./flightCity";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { studioEnvironment } from "../components/studioEnvironment";
 import { createAirframe } from "./airframe";
 import { type createCity } from "../city/world";
-import { createCityEntry } from "../city/entry";
+import { createCityEntry, waitForCityFiles } from "../city/entry";
 import { sceneResolution } from "../city/resolution";
 import { type roadCompanion } from "../city/companions";
 import { studioGrid } from "../components/studioGrid";
@@ -59,6 +58,7 @@ export function createScene(mount: HTMLDivElement) {
   let field: ReturnType<typeof createCity> | undefined;
   let car: ReturnType<typeof roadCompanion> | undefined;
   const entry=createCityEntry(renderer.domElement,function*(){
+    const {buildFlightCity}=yield* waitForCityFiles(import("./flightCity"));
     ({field,car}=yield* buildFlightCity());
     scene.add(field.world);
   });

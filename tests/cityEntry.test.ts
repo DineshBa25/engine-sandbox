@@ -1,6 +1,6 @@
 import {test, type TestContext} from "node:test";
 import assert from "node:assert/strict";
-import {buildNow,createCityEntry} from "../src/city/entry";
+import {buildNow,createCityEntry,waitForCityFiles} from "../src/city/entry";
 import * as T from "three";
 import type {ViewRenderer} from "../src/city/firstView";
 import {watchGraphics} from "../src/components/graphics";
@@ -49,6 +49,61 @@ function inputClock(t:TestContext) {
   t.mock.method(performance,"now",()=>now);
   return (ms=17)=>{now+=ms;};
 }
+
+test("a pending city download yields each frame and only the current visit builds",async t=>{
+  const advance=inputClock(t);
+  const file=Promise.withResolvers<string>();
+  let starts=0;
+  const built:string[]=[];
+  const view=fixture(function*(){
+    const visit=++starts;
+    const data=yield* waitForCityFiles(file.promise);
+    built.push(visit+" "+data);
+  });
+  assert.ok(view.prepare(false));
+  assert.equal(starts,0);
+  assert.equal(view.prepare(true),false);
+  for(let n=0;n<4;n++)assert.equal(view.prepare(true),false);
+  assert.equal(starts,1);
+  assert.equal(view.message.textContent,"Loading city files");
+  assert.ok(view.prepare(false));
+  assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
+  file.resolve("ready");
+  await file.promise;
+  assert.deepEqual(built,[]);
+  assert.equal(view.prepare(true),false);
+  assert.equal(view.prepare(true),false);
+  await file.promise;
+  assert.ok(view.prepare(true));
+  present(view);
+  view.prepare(true);
+  advance();
+  assert.ok(view.prepare(true));
+  assert.deepEqual(built,["2 ready"]);
+  assert.deepEqual(view.changes,[true,false,true,false]);
+  view.dispose();
+  view.stop();
+});
+
+test("a failed download releases the city hold and only reports a live failure",async()=>{
+  for(const cancel of [false,true]) {
+    const file=Promise.withResolvers<string>();
+    const view=fixture(function*(){
+      yield* waitForCityFiles(file.promise);
+      assert.fail("cannot build scenery without the module");
+    });
+    view.prepare(true);
+    view.prepare(true);
+    if(cancel)view.prepare(false);
+    file.reject(new Error("offline"));
+    await Promise.resolve();
+    assert.equal(view.prepare(!cancel),cancel);
+    assert.deepEqual(view.status(),{busy:false,visible:false,failures:cancel ? 0 : 1});
+    assert.deepEqual(view.changes,[true,false]);
+    view.dispose();
+    view.stop();
+  }
+});
 
 test("the opening hold spans uploads and releases once on presentation, cancellation or failure",t=>{
   const advance=inputClock(t);

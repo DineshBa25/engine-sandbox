@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 cycles = runpy.run_path(str(Path(__file__).with_name("check-city-cycle.py")))
 layout = cycles["layout"]
-STAGES = ["Preparing the city"] + ["Loading " + area.lower() for area in (
+STAGES = ["Preparing the city", "Loading city files"] + ["Loading " + area.lower() for area in (
     "Streets", "Downtown", "Transit", "Harbor", "Highlands", "Estate",
     "Garages", "Buildings", "Vehicles", "Lighting")] + [
     "Preparing materials", "Loading textures", "Drawing the city"]

@@ -1006,3 +1006,17 @@ The production build measured 2,908,061 B of JS (unchanged), 178,376 B of CSS (+
 In touch Chromium, a press on Release park at 410 × 400, followed by a change to 400 × 410 before lifting, produced one click and released the 738 parking brake. The corrected build produced zero clicks and kept the brake set. The same sequence left Reverse and the Skyhawk starter untouched. Across eight other sizes each, rotating away and back while holding the button produced zero activations in 24 attempts. A new single press still activated the intended control once after a same-orientation change of two pixels in height. An isolated check of the React button also covered the legacy orientation event, loss of focus and touch cancellation. The number of idle window blur listeners per mounted button fell from one to zero.
 
 The production build measured 2,908,280 B of JS (+219), 178,376 B of CSS (unchanged) and 1,115,857 B across individually gzipped JS and CSS files at level 6 (+35).
+
+## Download Port Alder on the first drive or flight · 2026-12-25
+
+Chromium requested the following JavaScript before the first drive or flight. The byte totals are decoded response bodies on fresh pages. Request counts cover JavaScript only. For comparison, gzip was applied separately to each initial JS file at level 6.
+
+| First view | JS bytes before | JS bytes after | Reduction | Requests before → after | gzip bytes before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vehicle studio | 2,800,242 | 1,638,476 | 41.5% | 4 → 7 | 1,028,894 → 542,701 |
+| Skyhawk hangar | 2,560,115 | 1,039,725 | 59.4% | 5 → 9 | 947,495 → 311,656 |
+| 738 hangar | 2,559,313 | 1,005,158 | 60.7% | 4 → 7 | 948,536 → 297,348 |
+
+The full build contains 19 JS files instead of eight. It measured 2,919,378 B of JS (+11,098), 178,376 B of CSS (unchanged) and 1,126,257 B across individually gzipped JS and CSS files at level 6 (+10,400). The first city visit now fetches the deferred code. Players who go straight to a drive or flight can still download the whole scene and encounter the new request latency. The effect on phone startup time is unmeasured.
+
+In each simulator, holding the world module request allowed testing the exit action at eight sizes. Returning to the simulator and entering again after the response used the same download. A separate deliberate network failure opened the recovery dialog in each mode.

@@ -733,3 +733,7 @@ On a short stage between 400 and 689 px wide, the driving grid for vehicles with
 ## Cancel a pending button press when the phone turns
 
 The shared touch button watches screen orientation, focus loss, page hiding and visibility changes while a touch is active. It releases those listeners on finish, cancellation, excessive travel or unmount. A rotation invalidates the tap even when the button stays under the contact. A plain resize leaves the tap alone. The button still uses its own non-passive touchend listener to support a second finger on the controls, and links keep native single-finger gestures.
+
+## Download Port Alder on the first drive or flight
+
+The studio and hangars import the city builders only after the player chooses to drive or fly. Driving requests the world and parked aircraft code together. The two aircraft share the flight city module. The existing frame loop yields while the request is pending, displays Loading city files and keeps Back available. Promise handlers only record a result. The active generator consumes it on a later frame. Returning to the studio closes the generator, so a late response cannot attach a discarded scene or trigger its failure dialog. The browser may still finish and cache the download. A failed request on the current visit uses the city entry recovery path. The synchronous construction API for fixtures and benchmarks is unchanged.

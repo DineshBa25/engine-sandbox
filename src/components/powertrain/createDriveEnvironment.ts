@@ -1,8 +1,7 @@
 import * as T from "three";
-import { buildCity, type createCity } from "../../city/world";
-import { createCityEntry } from "../../city/entry";
+import type { createCity } from "../../city/world";
+import { createCityEntry, waitForCityFiles } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
-import { parkedPlane } from "../../city/companions";
 import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
@@ -39,6 +38,9 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   scene.add(sky,sun,sun.target,lowBeam,lowBeam.target);
 
   const entry=createCityEntry(canvas,function*(){
+    const [{buildCity},{parkedPlane}] = yield* waitForCityFiles(Promise.all([
+      import("../../city/world"), import("../../city/companions")
+    ]));
     city = yield* buildCity("truck",parkedPlane());
     city.garages.checkOut(model,paint);
     city.world.scale.setScalar(scale);

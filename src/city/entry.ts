@@ -12,6 +12,16 @@ export function buildNow<Args extends unknown[], T>(start:(...args:Args)=>Genera
   };
 }
 
+/** Wait on the existing frame loop. Leaving closes this generator, so a
+ * late download cannot attach scenery or report errors to another visit. */
+export function* waitForCityFiles<T>(request:Promise<T>) {
+  let result:{value:T}|{error:unknown}|undefined;
+  request.then(value=>{result={value};},error=>{result={error};});
+  while(!result)yield "city files";
+  if("error" in result)throw result.error;
+  return result.value;
+}
+
 /** The simulator owns the animation loop and pauses physics until prepare
  * succeeds. A step can name the next area or simply offer a place to yield. */
 export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<string|void,void>,
@@ -129,7 +139,8 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
             break;
           }
           if(step.value) {
-            message.textContent="Loading "+step.value.toLowerCase();
+            const label="Loading "+step.value.toLowerCase();
+            if(message.textContent!==label)message.textContent=label;
             return false;
           }
         } while(performance.now()<deadline);
