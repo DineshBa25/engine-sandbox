@@ -12,9 +12,9 @@ VIEWS = layout["VIEWS"] + [
     (320, 480), (324, 640), (340, 740), (344, 670), (345, 670), (346, 670),
     (360, 640), (373, 680), (374, 680), (375, 667), (400, 670), (401, 670),
     (409, 740), (410, 740), (399, 540), (400, 541), (400, 320), (412, 320), (430, 320),
-    (450, 320), (460, 320), (469, 320), (470, 320), (480, 320), (496, 320), (497, 320), (499, 320), (500, 320),
+    (450, 320), (458, 320), (459, 320), (460, 320), (469, 320), (470, 320), (480, 320), (496, 320), (497, 320), (499, 320), (500, 320),
     (540, 320), (550, 320), (551, 320), (640, 360), (689, 375), (690, 375),
-    (704, 375), (711, 375), (760, 390), (932, 430),
+    (704, 375), (711, 375), (723, 375), (724, 375), (760, 390), (932, 430),
 ]
 
 MEASURE = """() => {
@@ -43,6 +43,23 @@ MEASURE = """() => {
   const shifter=document.querySelector('.road-actions .gear-buttons');
   const stage=document.querySelector('.vehicle-scene').getBoundingClientRect();
   const manual=!!shifter.querySelector('.clutch');
+  const tape=document.querySelector('.road-tape [aria-label="Gear"]');
+  const pads=document.querySelector('.drive-pad[data-compact=false]');
+  const signals=document.querySelector('.road-actions .signal-buttons');
+  if (pads && stage.width>=320) {
+    for(const group of [signals,shifter]) {
+      for(const button of group.querySelectorAll('button')) {
+        const r=button.getBoundingClientRect();
+        if(r.height<44) errors.push([label(button),"short button",r.height]);
+        if((stage.width>=690 || (manual && tape && group===shifter)) && r.width<44)
+          errors.push([label(button),"narrow button",r.width]);
+        if(button.scrollWidth>button.clientWidth+1) errors.push([label(button),"text overflow"]);
+      }
+    }
+    if(manual && getComputedStyle(shifter.querySelector('output')).clipPath!=="none" &&
+       (!tape || !tape.getBoundingClientRect().width || !tape.textContent.trim()))
+      errors.push("missing gear readout");
+  }
   if (document.querySelector('.drive-pad[data-compact=false]') && innerHeight<=540 && stage.width>=400 && stage.width<690) {
     const standard=document.querySelector('.drive-pad[data-inset=false][data-large=false]');
     const wide=standard && stage.width>=497;
@@ -65,7 +82,6 @@ MEASURE = """() => {
       (innerWidth<400 || innerHeight>540)) {
     const switchable=!!shifter.querySelector('.swap-box');
     const minimum=panel.width>=354 ? 44 : manual ? 33 : switchable ? 40 : 44;
-    const signals=document.querySelector('.road-actions .signal-buttons');
     for (const button of [...signals.querySelectorAll("button"), ...shifter.querySelectorAll("button")]) {
       const required=button.matches(".clutch,.swap-box") ? 44 : minimum;
       const width=button.getBoundingClientRect().width;

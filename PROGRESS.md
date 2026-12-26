@@ -854,6 +854,12 @@ Go to is available beside Reset defaults and Done in driving and flight settings
 
 The production build and 513 tests passed. Chromium checked every listed destination, focus and visibility, unchanged preferences during navigation, slider adjustment, reset and closing in all three simulators. The browser opened the native picker by touch and keyboard, with keyboard confirmation. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Larger manual shifts in Road view
+
+Manual shift buttons, the clutch and the transmission switch now have 44 × 44 px targets in compact Road view. The selected gear remains visible above the road. The steering wheel and pedals keep their space.
+
+The build and 513 tests passed. Chromium emulated touch on phones from 320 px wide in portrait and 400 × 320 in landscape through tablet and desktop sizes. Checks covered the edges of upshift buttons, gear readings, held brake and clutch, steering during shifts, cancellations, mouse and keyboard. Gameplay included reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Increase the size of manual shift controls on short phones while retaining the steering wheel, both pedals and the current gear.
+Reduce pauses while Port Alder builds the Lake Alder shoreline.

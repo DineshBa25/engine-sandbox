@@ -1054,3 +1054,11 @@ On a 400 × 320 emulated phone, the settings dialog had 292 CSS pixels of height
 A 1,366 px desktop without touch previously showed 12 entries in the first prototype, seven for hidden controls. After filtering and exposing the camera preference, all six entries were usable. Resizing to 740 px and back showed 12 and then six. These are Chromium layout measurements with simulated device inputs.
 
 The production build measured 2,922,931 B of JS (+2,163), 179,435 B of CSS (+548) and 1,127,636 B across individually gzipped JS and CSS files at level 6 (+851).
+
+## Larger manual shifts in Road view · 2026-12-25
+
+The short manual layout at 400 × 320 had 32 × 38 CSS pixel shift buttons. In the updated Road view they measured 44 × 44 px with a 94 × 96 px steering pad and two 44 × 96 px pedals. At 320 × 480 manual shifts grew from 33.2 × 38 to 44 × 44 px. The steering pad and pedals kept their dimensions. These comparisons use a CSS fixture and checks in the running simulator.
+
+Chromium checked 1,152 combinations of 48 sizes, two hand layouts, two control sizes, three vehicle and transmission configurations and two edge distances. The narrowest pedal was 44 px. In 57 road layouts per transmission the center stayed clear, including simulated insets. At 400 × 320, 63.8% of the screen was free of controls in manual and 64% in automatic. At 320 × 480 the corresponding figures were 67.3% and 67.5%.
+
+The production build measured 2,922,931 B of JS (unchanged), 181,280 B of CSS (+1,845) and 1,127,863 B across individually gzipped JS and CSS files at level 6 (+227).

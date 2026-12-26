@@ -57,6 +57,15 @@ def check(browser, args):
         # Release the selector independently and sample the still-held pedal.
         held = point(page.locator(pedal), 3, .06 if pedal.endswith("brake") else .5)
         tap = point(button(name), 1)
+        if photo and pedal==".clutch":
+            # Contact just inside the newly extended edges, keeping away from
+            # the rounded corners. Alternate contact order with the clutch.
+            box = button(name).bounding_box()
+            assert min(box["width"],box["height"])>=44, box
+            if first:
+                tap["x"] = box["x"]+box["width"]-2
+            else:
+                tap["y"] = box["y"]+2
         touch("Start", tap if first else held)
         touch("Start", tap, held)
         during = advance(11, bool(photo))
@@ -144,6 +153,7 @@ def check(browser, args):
             up = chord("Upshift", ".clutch", photo=photo, first=bool(i % 2))
             assert up["index"] == 2 and up["clicks"] == ["Upshift"], up
             assert up["clutch"] == 1 and up["commands"].count("up") == 1, up
+            assert page.locator('.road-tape [aria-label="Gear"]').text_content() == "M2"
             down = chord("Downshift", ".clutch")
             assert down["index"] == 1 and down["clicks"] == ["Downshift"], down
             print(width, height, "up and down", up["commands"], down["commands"],

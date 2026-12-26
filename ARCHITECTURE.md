@@ -757,3 +757,7 @@ The full-screen rear view uses the same physical lens positions as the dashboard
 ## Jump to a control in driving, tuning and flight settings
 
 Driving controls, Vehicle tuning and Flight controls use a common Go to picker in their sticky footer. A section supplies its own name with data-setting. A ResizeObserver checks which of the mounted sections have layout boxes, including when a desktop window changes width. Flight controls rebuild the list when manual control becomes available. Selecting a destination focuses the control or tuning heading, scrolls only the open dialog and clears the picker for the next jump. The control uses a native select over a visible caption. The footer retains the original height.
+
+## Larger manual shifts in Road view
+
+In Road view the speed display includes the selected gear. With a narrow manual shifter, the duplicate gear output stays available to accessibility tools but takes no layout space. The cutoff is 214 px of space inside the two-row shifter or 373 px of stage width in portrait. The clutch, transmission switch and both shifts each keep at least 44 × 44 CSS pixels in the tested layouts. Full panel retains its visible gear output. Signals and gear buttons share a 44 px height while the existing gesture and drivetrain code continues to handle input.

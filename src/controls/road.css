@@ -126,7 +126,8 @@
            switch. Manual adds a 44px clutch and a 30px gear display. */
         --road-key:min(44px,(100cqw - 80px) / 6);
         &:has(.clutch) { --road-key:min(44px,(100cqw - 154px) / 5); }
-        & :is(.signal-buttons,.gear-buttons) { gap:0; padding:1px; }
+        row-gap:5px;
+        & :is(.signal-buttons,.gear-buttons) { gap:0; padding:0 1px; }
         & :is(.clutch,.swap-box) { min-width:44px; }
       }
     }
@@ -266,6 +267,51 @@
 .driving-settings .tuning-title { color:#a8dff1; font-size:13px; margin:18px 0 8px; }
 .driving-settings .vehicle-response { gap:0 6px; padding:9px 0 2px; }
 .driving-settings .vehicle-response input { height:38px; width:100%; min-width:0; }
+
+/* The compact speed display already shows the selected gear. Leave it
+   there when a second readout would take space from the shift buttons. */
+@media (any-pointer:coarse), (max-width:760px) {
+  @container stage (min-width:320px) {
+    .road-actions:has(.drive-pad[data-compact=false]) :is(.gear-buttons,.signal-buttons) {
+      padding-block:0;
+      & button { height:44px; }
+    }
+  }
+  @media (max-width:399px), (min-height:541px) {
+    @container stage (min-width:320px) and (max-width:373px) {
+      .vehicle-scene:has(.road-hud) .road-actions:has(.drive-pad[data-compact=false]):has(.clutch) {
+        /* Four 44px buttons plus frame, margins and gaps use 212px. */
+        --road-key:min(44px,(100cqw - 212px) / 3);
+        & .gear-buttons button { min-width:44px; }
+        & .gear-buttons output { position:absolute; clip-path:inset(50%); }
+      }
+    }
+  }
+  @media (max-height:540px) and (min-width:400px) {
+    @container stage (min-width:690px) {
+      .road-actions:has(.drive-pad[data-compact=false]) :is(.signal-buttons,.gear-buttons) button {
+        min-width:44px;
+      }
+    }
+    /* At the switch to a single row, keep 155px for each pad. */
+    @container stage (min-width:690px) and (max-width:723px) {
+      .road-actions:has(.drive-pad[data-compact=false]) :is(.signal-buttons,.gear-buttons) {
+        gap:0; padding-inline:1px;
+        & :is(.swap-box,.clutch) { width:44px; font-size:11px; }
+      }
+    }
+    @container stage (min-width:400px) and (max-width:689px) {
+      .vehicle-scene:has(.road-hud) .road-actions:has(.drive-pad[data-compact=false]) .gear-buttons:has(.clutch) {
+        container:manual-shifter / inline-size;
+        & button { min-width:44px; }
+        /* Four buttons, a 30px gear number and four 2px gaps. */
+        @container manual-shifter (width < 214px) {
+          & output { position:absolute; clip-path:inset(50%); }
+        }
+      }
+    }
+  }
+}
 
 /* Reserve the middle controls before applying the driver's requested inset.
    On short screens the pad children use the shifter's four-column grid. */
