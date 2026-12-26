@@ -8,6 +8,8 @@ from playwright.sync_api import sync_playwright
 
 road = runpy.run_path(str(Path(__file__).with_name("check-road-view.py")))
 
+tap_held = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))["tap_while_holding"]
+
 # Check long readings in a copy of the actual instruments so that the
 # simulation keeps ownership of its live readings and sampled update rate.
 PROBE = """()=>{
@@ -53,6 +55,17 @@ PROBE = """()=>{
             errors.push(['overlap',e.textContent,other.textContent]);
         }
       }
+      if(document.querySelector('.drive-pad[data-large=true]')) {
+        const controls=document.querySelectorAll('.road-hud button,.city-map:not(.expanded) .city-toggle');
+        for (const button of controls) {
+          const r=rect(button);
+          for (const dx of [-21,0,21]) for (const dy of [-21,0,21]) {
+            const x=r.left+r.width/2+dx, y=r.top+r.height/2+dy;
+            if (!button.contains(document.elementFromPoint(x,y)))
+              errors.push(['miss',label,cue,button.ariaLabel,dx,dy]);
+          }
+        }
+      }
       if(rear && !getComputedStyle(gear,'::after').content.includes('Rear')) errors.push('rear');
     }
     return {visible,height,errors};
@@ -73,12 +86,16 @@ def run(browser, args):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.add_init_script(road["layout"]["DRIVER"]+road["quality"]["PROBE"]+
                          "window.addEventListener('engine:drivetrain',e=>window.car=e.detail)")
+    if args.large and not args.capture:
+        page.add_init_script("localStorage.setItem('sim.road-controls.v1',JSON.stringify({large:true}))")
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-tape").wait_for()
     page.evaluate("document.fonts.ready")
     cdp=page.context.new_cdp_session(page)
     if not args.capture:
-        sizes=road["shifter"]["VIEWS"]+road["insets"]["VIEWS"]
+        if args.large:
+            assert page.locator(".drive-pad[data-large=true]").is_visible()
+        sizes=[(320,480),(359,640),(379,640),(380,640),(459,680),(460,680)]+road["shifter"]["VIEWS"]+road["insets"]["VIEWS"]
         hidden=[]
         for w,h,*safe in sizes:
             page.set_viewport_size({"width":w,"height":h})
@@ -110,11 +127,32 @@ def run(browser, args):
             assert cell.is_visible() and "RPM" in cell.inner_text()
             return int(cell.text_content().split()[0])
 
+        def edge(name, offset, held=()):
+            target=page.get_by_role("button",name=name,exact=True)
+            tap_held(page,cdp,list(held),target,offset)
+
+        if args.large:
+            tap("Driving controls")
+            page.get_by_role("checkbox",name="Larger controls",exact=True).check()
+            tap("Done")
+            assert page.locator(".drive-pad[data-large=true]").is_visible()
+            edge("Open city map",(0,-20))
+            tap("Close city map")
+            edge("Vehicle tools",(-20,0))
+            tap("Road view")
+            for active,dx in [(True,-20),(False,20)]:
+                edge("Parking brake",(dx,0))
+                advance(6)
+                assert page.locator(".road-park").get_attribute("aria-pressed")==str(active).lower()
+
         tap("Switch to manual")
         advance(4)
         tap("Downshift")
         advance(4)
-        tap("Start engine")
+        if args.large:
+            edge("Start engine",(20,0))
+        else:
+            tap("Start engine")
         idle=advance(40)
         assert idle[1]=="N" and idle[0]>500,idle
         print("idle",idle,reading(),flush=True)
@@ -122,9 +160,13 @@ def run(browser, args):
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
             pedal=page.locator(".road-pedal.throttle").bounding_box()
-            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{
-                "id":1,"x":pedal["x"]+pedal["width"]*.5,"y":pedal["y"]+pedal["height"]*.35}]})
+            owner={"id":1,"x":pedal["x"]+pedal["width"]*.5,"y":pedal["y"]+pedal["height"]*.35}
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[owner]})
             page.evaluate("settle()")
+            if args.large:
+                edge("Driver",(-20,0),[owner])
+                edge("Chase",(20,0),[owner])
+                assert page.get_by_role("button",name="Driver",exact=True).is_visible()
             state=advance(24,True)
             shown=reading()
             view=page.evaluate(road["SIGHT"],[0]*4)
@@ -145,10 +187,13 @@ def run(browser, args):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
+    cli.add_argument("--large",action="store_true",help="Check the 44 px targets above the road")
     mode=cli.add_mutually_exclusive_group()
     mode.add_argument("--baseline",action="store_true")
     mode.add_argument("--capture",type=Path)
     options=cli.parse_args()
+    if options.capture:
+        options.capture.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         chromium=pw.chromium.launch(executable_path=shutil.which("chromium"),
             args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])

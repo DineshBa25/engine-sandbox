@@ -1520,3 +1520,11 @@ To isolate these spikes, another 12 paired runs alternated the two builds within
 On a 390 × 844 emulated display, Back during vehicle loading restored the storage listener count with no new model requests. The retry took 779 callback batches on the shared host, with 63,493 ms spent in callbacks, a longest batch of 2,614 ms and a 604 ms first callback on return. This timing excludes rasterization and the gaps between callbacks.
 
 The production build measured 2,942,325 B of JS (+674), 190,923 B of CSS (unchanged) and 1,137,357 B across individually gzipped JS and CSS files at level 6 (+204).
+
+## Expand Road view tap areas around the speed display · 2026-12-26
+
+At 400 × 320 and 320 × 480, each of the five visible actions measured 36 × 36 CSS px. A center test passed but 40 of the 45 probe points missed. With Larger controls on, the new area reached all nine positions per action, out to 21 px either side of center on each axis. Both settings passed a 62-layout sweep covering six combinations of speed, direction, gear, parking brake, rear camera and a four-digit RPM reading. The layout sweep included simulated safe areas.
+
+The first layout trial moved directions four pixels lower. It covered 37 center samples at 400 × 320. Removing that offset kept all eight route views clear at the center and let every sampled tap reach the map. Driving with automatic and manual controls also passed 57 layouts each. At 400 × 320, controls left 61.3% of the view clear while parked and 54.1% with directions. These measurements use a four-pixel grid and the visible button bounds. The transparent extra tap margins can intercept touches.
+
+The production build measured 2,942,325 B of JS (unchanged), 192,580 B of CSS (+1,657) and 1,137,520 B across individually gzipped JS and CSS files at level 6 (+163).

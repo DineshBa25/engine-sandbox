@@ -9,6 +9,35 @@
   --road-tint:rgba(7,18,28,.77);
   --road-line:1px solid #d3edff4f;
 }
+/* Extend the tap area of the five primary actions without adding another
+   row over the street. Keep the two icons at either end one target apart. */
+#root .vehicle-scene:has(.road-hud):has(.drive-pad[data-large=true]) {
+  --tool-gap:max(6px,46px - var(--road-hit));
+  --tool-edge:var(--road-edge);
+  & .road-hud { inset-inline:0; padding-inline:var(--tool-edge); gap:var(--tool-gap); }
+  &:not([data-driving-focus=true]) .road-hud > button:first-child {
+    margin-right:calc(var(--road-hit) + var(--tool-gap));
+  }
+  & .city-map:not(.expanded) { left:calc(var(--tool-edge) + var(--road-hit) + var(--tool-gap)); }
+  & .city-map:not(.expanded) .route-cue {
+    left:calc(-1 * (var(--road-hit) + var(--tool-gap)));
+  }
+  & :is(.road-hud button,.city-map:not(.expanded) .city-toggle) {
+    position:relative;
+    &::after {
+      content:""; position:absolute; width:44px; height:44px;
+      left:50%; top:50%; transform:translate(-50%,-50%);
+    }
+  }
+  @container (max-width:379px) {
+    /* At 320px, leave 1px between the extended targets and keep
+       room for a direction cue, gear and four-digit RPM. */
+    & :is(.road-hud,.city-map:not(.expanded)) { --tool-edge:8px; --tool-gap:9px; }
+    & .road-tape + button { margin-left:-4px; }
+    & .road-tape span { padding-inline:2px; }
+    & .road-tape span+span { min-width:50px; gap:2px; }
+  }
+}
 /* Mirror only the rear lens. Gear, speed and controls stay readable. */
 .converter-stage canvas.rear-camera { transform:scaleX(-1); cursor:default; }
 .vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear] { text-align:center; }

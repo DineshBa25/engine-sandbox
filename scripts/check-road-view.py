@@ -43,8 +43,12 @@ def check(browser,args):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
     page.add_init_script(layout["DRIVER"]+quality["PROBE"])
+    if args.large:
+        page.add_init_script("localStorage.setItem('sim.road-controls.v1',JSON.stringify({large:true}))")
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-wheel").wait_for()
+    if args.large:
+        assert page.locator(".drive-pad[data-large=true]").is_visible()
     page.evaluate("document.fonts.ready")
 
     def tap(name):
@@ -112,6 +116,12 @@ def check(browser,args):
             page.evaluate("settle()")
             view=page.evaluate(SIGHT,[0]*4)
             assert not view["errors"] and not view["center"],(w,h,view)
+            if args.large:
+                assert page.locator(".city-map .city-toggle").evaluate("""e=>{
+                  const b=e.getBoundingClientRect();
+                  return [-21,0,21].every(dx=>[-21,0,21].every(dy=>
+                    e.contains(document.elementFromPoint(b.x+b.width/2+dx,b.y+b.height/2+dy))));
+                }"""), (w,h)
             print("directions",w,h,view["open"],flush=True)
         tap("End directions")
         tap("Driving controls")
@@ -125,6 +135,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--baseline",action="store_true")
+    cli.add_argument("--large",action="store_true")
     cli.add_argument("--capture",type=Path)
     args=cli.parse_args()
     with sync_playwright() as pw:

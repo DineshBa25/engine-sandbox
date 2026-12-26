@@ -1210,6 +1210,12 @@ Port Alder reuses vertices within traffic models. The resident city fixture reta
 
 The production build and 583 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Expand Road view tap areas around the speed display
+
+Vehicle tools, map, parking brake, camera and ignition have 44 px touch areas with Larger controls. The visible icons keep their compact size. Touch Chromium opened and closed the map and tools, toggled Park, started the engine and switched cameras with a second finger while holding the accelerator. RPM tracked the simulation within 1 rpm in the eight captured views. Route guidance stayed above the center of the road.
+
+The production build and 583 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the top row of Road view on short and narrow phones. Measure tap targets around the speed display, vehicle tools, map, parking brake, camera and ignition with Larger controls selected.
+Check motion steering and yoke response on phones that only send orientation events when the angle changes. Keep the signal loss protection and verify that a steady hold continues when the accelerometer agrees.
