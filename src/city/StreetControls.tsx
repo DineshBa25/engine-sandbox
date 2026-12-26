@@ -9,7 +9,7 @@ import { FetchControls } from "./park/FetchControls";
 import { atPark, gate } from "./park/fetch";
 import { menu } from "./coffee";
 import { door, insideCafe, seatAt } from "./cafe/plan";
-import { ask } from "./conversation";
+import { ask, leaveChat } from "./conversation";
 import { latchLabels } from "../components/powertrain/integra/latches";
 import { TransitControls } from "./rail/TransitControls";
 import { BusControls } from "./bus/BusControls";
@@ -52,23 +52,25 @@ import {WatchControls} from "./highlands/timepieces/WatchControls";
 function LocalChat({street}:{street:StreetSession}) {
   const chat=street.chat!;
   const other=chat.place===chat.options[0].place ? 1:0;
+  const {place,routed}=chat;
+  const active=()=>street.chat===chat && chat.place===place && chat.routed===routed;
   return <section className="street-chat local-chat" aria-label={"Talking with "+chat.name}>
     <div aria-live="polite"><strong>{chat.name}</strong><span>{chat.line}</span></div>
-    <button type="button" className="end-chat" aria-label="Leave conversation" onClick={()=>street.chat=undefined}>
+    <TouchButton className="end-chat" aria-label="Leave conversation" onClick={()=>{if(street.chat===chat)leaveChat(street);}}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
+    </TouchButton>
     <div className="chat-options">
       {chat.place ? <>
-        <button type="button" onClick={()=>street.action=true}>
+        <TouchButton key={routed ? "thanks":"route-"+place} onClick={()=>{if(active())street.action=true;}}>
           {chat.routed ? "Thanks" : "Set GPS"}<kbd>E</kbd>
-        </button>
-        <button type="button" onClick={()=>ask(street,other)}>
+        </TouchButton>
+        <TouchButton key={chat.options[other].place} onClick={()=>{if(active())ask(street,other);}}>
           {chat.options[other].ask}<kbd>{other+1}</kbd>
-        </button>
+        </TouchButton>
       </> : chat.options.map((option,i)=>
-        <button type="button" key={option.place} onClick={()=>ask(street,i===0 ? 0:1)}>
+        <TouchButton key={option.place} onClick={()=>{if(active())ask(street,i===0 ? 0:1);}}>
           {option.ask}<kbd>{i+1}</kbd>
-        </button>)}
+        </TouchButton>)}
     </div>
   </section>;
 }
@@ -168,7 +170,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         return;
       }
       if(street.chat) {
-        if(e.key==="Escape") { street.chat=undefined; return; }
+        if(e.key==="Escape") { leaveChat(street); return; }
         if(e.key==="1" || e.key==="2") { ask(street,e.key==="1" ? 0:1); return; }
       }
       if(street.fetch && e.key==="Escape") {
@@ -391,7 +393,9 @@ export function StreetControls({street,speed,model,parkingBrake}:{
           <span>{reach ? blocked ?? (reach==="Hood" ? "1.5L turbo":reach==="Hatch" ? "Cargo bay":"Acura Integra"):
             reply ?? (drinkFirst ? menu[street.drink??"house"].name+" to go" : encounter?.line)}</span>
         </div>
-        {button && <button type="button" onClick={()=>street.action=true}>{button}<kbd>E</kbd></button>}
+        {button && <TouchButton key={button+(reach??"")} onClick={()=>{if(!street.chat)street.action=true;}}>
+          {button}<kbd>E</kbd>
+        </TouchButton>}
       </div>}
       {!busy && !encounter?.throughScope && !street.seat?.remote && !street.seat?.desk && !street.seat?.pool && !street.seat?.race && !watch && <div className="walk-guide">{street.gondola && !street.gondola.deck ? <>W faster &middot; </> : street.launch || street.balloon ? <>W faster &middot; S slow &middot; </> : street.swimming ? <>W A S D to swim &middot; Shift for faster strokes &middot; </> :
         street.waitBus || street.waitFerry ? "Boarding automatically / ":!street.seat && <>W A S D to walk &middot; Shift to run &middot; </>}Drag to look</div>}

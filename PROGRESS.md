@@ -1042,6 +1042,12 @@ The city loader now pauses between groups of paint strokes on eight Glasshouse t
 
 The production build and 545 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Ask for directions while walking
+
+Holding Forward no longer prevents the player from joining a conversation and choosing directions. A regression test reproduces the pending GPS request that used to activate an unrelated object after the player walked away. The browser checks cover the two recommendations, map controls, return to the car, and the conversation layout at eight sizes.
+
+The production build and 547 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Allow a second finger to join a conversation and use directions while walking. Prevent a queued GPS request from being applied to the next encounter.
+Keep the walker moving when one of two inputs for the same direction ends. Clear all held inputs on opening the map, changing orientation or leaving the walking pad.

@@ -885,3 +885,7 @@ The fill in each Road pedal tracks the actual pressure. Two CSS pseudo-elements 
 ## Paint Glasshouse interiors in smaller loading steps
 
 The Glasshouse registers eight interior textures as it builds the rooms. Each canvas is private to the builder while it is being painted. After the sky lounge, the city builder advances that work alongside the other loading steps. The grain pass yields every 4,096 flecks and the triptych yields between mountain ridges. The palette and seeded sequence of marks stay the same. The scene can be discarded while work is pending. Finishing the artwork before the first draw also keeps a direct map jump from triggering eight simultaneous paint jobs.
+
+## Ask for directions while walking
+
+Street prompts and local conversations use TouchButton to register taps alongside a held movement or camera gesture. Each choice belongs to a specific conversation, place and route state. A changed option gets its own button. Switching the topic, walking beyond earshot or closing the conversation discards a queued action without clearing an established route. This keeps a pending Set GPS from activating a new encounter. The walking pad stays aligned to the bottom edge. On screens narrower than 370 CSS pixels the reply sits above the arrows and the two choices occupy the adjacent column.

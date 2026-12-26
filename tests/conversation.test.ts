@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { ask, join, shopTopics, talk, type Locals } from "../src/city/conversation";
+import { ask, join, leaveChat, shopTopics, talk, type Locals } from "../src/city/conversation";
 import { home } from "../src/city/plan";
 import { streetSession, walkingCamera } from "../src/city/walk";
 import type { createCity } from "../src/city/world";
@@ -68,6 +68,55 @@ test("the on-foot action joins the same pair as they swap lines, sends a route t
   walk.exit();
   assert.equal(s.guidance?.state.destination,"Paws Park");
   walk.dispose();
+});
+
+test("walking out of a conversation consumes its pending action before the next encounter",()=>{
+  const handlers={addEventListener(){},removeEventListener(){}};
+  Object.assign(globalThis,{window:handlers});
+  const city={blocked:()=>false,cafes:[],stadium:{decisions:[]},seconds:20} as unknown as ReturnType<typeof createCity>;
+  const s=streetSession();
+  const walk=walkingCamera(s,new T.PerspectiveCamera(),handlers as HTMLCanvasElement,"integra");
+  s.pose={...pose};
+  s.encounter=table("coffee");
+  join(s,"integra",city.seconds,[]);
+  ask(s,0);
+  assert.ok(s.chat?.place);
+  s.action=true;
+  s.pose.z+=6;
+  let used=0;
+  s.encounter={...s.pose,name:"Next stop",line:"Push",action:"Push",reply:"",use:()=>{used++;return "Pushed";}};
+  walk.update(city,home.truck,.016);
+  assert.ok(!s.chat && !s.action && !s.guidance);
+  assert.equal(used,0);
+  s.action=true;
+  walk.update(city,home.truck,.016);
+  assert.equal(used,1);
+  walk.dispose();
+});
+
+test("closing or changing the topic cancels a pending GPS request",()=>{
+  const s=streetSession();
+  s.pose={...pose};
+  s.encounter=table("coffee");
+  join(s,"integra",23,[]);
+  ask(s,0);
+  s.action=true;
+  ask(s,1);
+  talk(s,pose);
+  assert.equal(s.guidance,undefined);
+  assert.equal(s.chat?.routed,false);
+  s.action=true;
+  leaveChat(s);
+  assert.ok(!s.chat && !s.action);
+  join(s,"integra",23,[]);
+  ask(s,1);
+  s.action=true;
+  talk(s,pose);
+  assert.ok(s.chat?.routed);
+  const route=s.guidance;
+  s.action=true;
+  leaveChat(s);
+  assert.ok(!s.chat && !s.action && route===s.guidance);
 });
 
 test("leaving a chat does not change a route unless the player chooses Set GPS",()=>{

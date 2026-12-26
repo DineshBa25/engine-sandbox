@@ -1,5 +1,6 @@
 """Measure walking controls, map and street prompts after leaving the car."""
 import argparse
+from contextlib import contextmanager
 from pathlib import Path
 import runpy
 import shutil
@@ -20,7 +21,15 @@ MEASURE = """safe=>{
     if(!el.contains(document.elementFromPoint(box.x+box.width*.5,box.y+box.height*.5))) errors.push(['covered',name]);
     if(el.scrollWidth>el.clientWidth+1)errors.push(['overflow',name]);
   }
-  const masks=[...document.querySelectorAll('.sim-header,.city-toggle,.street-actions button,.street-actions small,.street-chat,.walk-pad button,.drawer-rail-toggle')].filter(visible).map(rect);
+  const masks=[...document.querySelectorAll('.sim-header,.city-toggle,.street-actions button,.street-actions small,.street-chat,.local-chat button,.walk-pad button,.drawer-rail-toggle')].filter(visible).map(rect);
+  if(by('.local-chat')){
+    const pad=rect(by('.walk-pad'));
+    if(pad.height>93 || pad.bottom<h-35)errors.push(['displaced arrows',pad.height,pad.bottom]);
+    for(const el of document.querySelectorAll('.local-chat button')){
+      if(rect(el).height<40 || el.scrollHeight>el.clientHeight+1)
+        errors.push(['small or clipped',el.innerText]);
+    }
+  }
   const drawer=rect(by('.drawer-rail-toggle')),header=rect(by('.sim-header'));
   const chat=by('.street-chat');
   const overlap=chat?Math.round(Math.max(0,Math.min(drawer.right,rect(chat).right)-Math.max(drawer.left,rect(chat).left))*
@@ -36,6 +45,62 @@ MEASURE = """safe=>{
   }
   return {free:Math.round(1000*open/total)/10,center,overlap,inHeader:drawer.bottom<=header.bottom+.5,errors};
 }"""
+
+
+@contextmanager
+def forward_taps(page, cdp):
+    tap_held = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))["tap_while_holding"]
+    forward = page.get_by_role("button", name="Forward", exact=True).bounding_box()
+    held = [{"x":forward["x"]+forward["width"]/2, "y":forward["y"]+forward["height"]/2, "id":3}]
+    cdp.send("Input.dispatchTouchEvent", {"type":"touchStart", "touchPoints":held})
+
+    def choose(button):
+        tap_held(page, cdp, held, button)
+        page.evaluate("advanceGraphics([2,25,false])")
+        # Street controls also refresh on a wall-clock interval.
+        page.wait_for_timeout(180)
+        page.evaluate("settle()")
+
+    try:
+        yield choose
+    finally:
+        cdp.send("Input.dispatchTouchEvent", {"type":"touchEnd", "touchPoints":[]})
+        page.evaluate("settle()")
+
+
+def talk(page, cdp, baseline):
+    prompt = page.locator(".walk-prompt button")
+    chat = page.locator(".local-chat")
+    assert "Listen in" in prompt.inner_text()
+    with forward_taps(page, cdp) as choose:
+        choose(prompt)
+        if baseline:
+            assert not chat.is_visible() and prompt.is_visible()
+        else:
+            assert chat.is_visible(), page.locator(".on-foot").inner_text()
+            options = chat.locator(".chat-options button")
+            choose(options.first)
+            assert "Paws Park" in chat.inner_text(), chat.inner_text()
+            choose(options.nth(1))
+            assert "Alder Motors" in chat.inner_text() and "Set GPS" in options.first.inner_text()
+    if baseline:
+        prompt.tap()
+        page.evaluate("advanceGraphics([3,35,false])")
+        chat.wait_for()
+        print("Second finger ignored, single tap opened conversation", flush=True)
+        return
+    print("Held Forward through Listen in and both questions", flush=True)
+
+
+def route(page, cdp):
+    chat = page.locator(".local-chat")
+    button = chat.locator(".chat-options button").first
+    with forward_taps(page, cdp) as choose:
+        choose(button)
+        assert "Alder Motors is on your GPS" in chat.inner_text() and "Thanks" in button.inner_text()
+        choose(button)
+    assert not chat.is_visible()
+    print("Selected Alder Motors and closed the conversation with a second finger", flush=True)
 
 
 def check(browser, args):
@@ -78,6 +143,12 @@ def check(browser, args):
     assert page.locator(".walk-pad").is_visible()
     margins = {(390,844):[47,0,34,0], (844,390):[0,47,21,47]}
     assert page.locator(".street-chat").is_visible()
+    if args.talk:
+        talk(page, cdp, args.baseline)
+        if args.baseline:
+            assert not errors, errors[:4]
+            page.close()
+            return
     metrics = []
     for w, h in road["SIZES"]:
         page.set_viewport_size({"width":w, "height":h})
@@ -89,10 +160,13 @@ def check(browser, args):
         metrics.append(result)
         print(w, h, result, flush=True)
         if args.capture:
-            page.screenshot(path=args.capture / f"street-{w}x{h}.png")
+            name = "chat" if args.talk else "street"
+            page.screenshot(path=args.capture / f"{name}-{w}x{h}.png")
         if not args.baseline:
             assert not result["errors"] and not result["overlap"] and result["inHeader"], result
-            if w in (320,400,844):
+            if args.talk:
+                assert result["free"] >= 55 and result["center"] < 160, result
+            elif w in (320,400,844):
                 tap("Open city map")
                 tap("Close city map")
                 tap("Show simulator panels")
@@ -103,6 +177,8 @@ def check(browser, args):
                 assert page.locator(".walk-pad").is_visible()
     if args.baseline:
         assert any(r["overlap"] for r in metrics)
+    if args.talk:
+        route(page, cdp)
     action.tap()
     page.evaluate("advanceGraphics([6,60,false])")
     assert page.locator(".road-wheel").is_visible()
@@ -115,6 +191,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--talk", action="store_true")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

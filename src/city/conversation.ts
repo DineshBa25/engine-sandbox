@@ -30,12 +30,12 @@ function recommendations(topic:Topic,kind:VehicleModel,seconds:number,book:Choic
   const sea=tip("By the water?","Harbor Pier",light==="Sunset" ?
     "Go to Harbor Pier now. You can catch the last light from the top of the Alder Eye." :
     "Get a Bay Blend on Harbor Pier, then follow the red rails to the wheel. I always sit facing the city.");
-  const park=tip("Meet the dogs?","Paws Park","Ask Sasha at the Paws Park gate for a tennis ball. Maple's happy to chase it all day.");
+  const park=tip("Meet the dogs?","Paws Park","Ask Sasha for a ball at Paws Park. Maple loves to chase it.");
   const coffee=tip("Coffee stop?","Market Street","Walk into the roastery on Market Street and order a maple cortado. You can see the whole street from the window seats.");
   const art=tip("Street art?",parkingAt(0).name,"Start at First Light on Exchange. Take a photo, then walk east on the same sidewalk. There are six murals on the way to Stadium Road.");
   const train=tip("Ride across town?",railStops[0].name,"Take the lift under the teal River Line sign at Market Street. Grab a window seat for the bridge to Crown Exchange.");
   const cars=tip("Know my car?","Alder Motors",kind==="integra" ?
-    "An Integra A-Spec! Walk around back and pop that liftback. Alder Motors has a Sierra if you need more room." :
+    "An Integra A-Spec! Need more room? Try the Sierra at Alder Motors." :
     "You drive the "+vehicles[kind].name+", right? Try the "+(kind==="miata" ? "MINI":"Miata")+" at Alder Motors. You'll feel the difference on the first turn.");
   const score=match(seconds,book);
   const game=tip("Who's winning?","Ballpark","Alder "+score.score[0]+", Rovers "+score.score[1]+". "+
@@ -72,10 +72,18 @@ export function join(street:StreetSession,kind:VehicleModel,seconds:number,book:
 export function ask(street:StreetSession,option:0|1) {
   const chat=street.chat;
   if(!chat) return;
+  street.action=false;
   const {answer,place}=chat.options[option];
   chat.place=place;
   chat.line=answer;
   chat.routed=false;
+}
+
+// A queued Set GPS tap belongs to this conversation. Do not pass it on to
+// the next doorway, counter or group if the walker leaves between frames.
+export function leaveChat(street:StreetSession) {
+  street.chat=undefined;
+  street.action=false;
 }
 
 export function talk(street:StreetSession,p:Pose) {
@@ -83,11 +91,11 @@ export function talk(street:StreetSession,p:Pose) {
   if(!chat) return;
   if(street.taxiMenu || street.tower?.descend || insideCafe(chat)!==insideCafe(p) || insideBooks(chat)!==insideBooks(p) ||
       Math.hypot(chat.x-p.x,chat.z-p.z,chat.height-p.height)>5.6) {
-    street.chat=undefined;
+    leaveChat(street);
     return;
   }
   if(street.action) {
-    if(chat.routed) street.chat=undefined;
+    if(chat.routed) leaveChat(street);
     else if(chat.place) {
       street.guidance=directions(chat.place);
       chat.routed=true;

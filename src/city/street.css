@@ -184,6 +184,42 @@
     gap:6px; font-size:12px; line-height:1.35; overflow-wrap:anywhere;
   }
   .walk-prompt button { min-height:40px; }
+  /* Keep all four directions together when an answer gets longer.
+     The close control shares the row of choices to leave room for text. */
+  .on-foot:has(.walk-pad):has(.local-chat) {
+    bottom:12px; grid-template-columns:140px minmax(0,1fr); align-items:end;
+  }
+  .on-foot:has(.local-chat) .walk-pad { grid-area:1/1; }
+  .on-foot:has(.walk-pad) .local-chat {
+    grid-area:1/2; justify-self:end; grid-template-columns:minmax(0,1fr) 40px;
+    gap:6px; padding:7px; font-size:13px; line-height:1.35; overflow-wrap:anywhere;
+  }
+  .local-chat [aria-live] { grid-column:1/-1; }
+  .local-chat strong { display:inline; margin-right:7px; }
+  .local-chat .end-chat { grid-area:2/2; width:40px; height:40px; }
+  .local-chat .chat-options { grid-area:2/1; flex-wrap:nowrap; }
+  .local-chat .chat-options button {
+    min-width:0; padding:0 5px; white-space:normal; line-height:1.15; text-wrap:balance;
+  }
+  @container stage (max-width:520px) {
+    .on-foot:has(.walk-pad) .local-chat { font-size:12px; gap:4px; }
+    .local-chat .chat-options { gap:4px; }
+  }
+  @container stage (max-width:369px) {
+    /* The two choices fit in the space beside the pad. Put the full
+       sentence above both so it stays readable on a narrow phone. */
+    .on-foot:has(.walk-pad):has(.local-chat) { grid-template-columns:minmax(0,1fr); }
+    .on-foot:has(.local-chat) .walk-pad { grid-area:2/1; }
+    .on-foot:has(.walk-pad) .local-chat { grid-area:1/1; position:relative; align-items:center; }
+    .local-chat [aria-live] { grid-column:1; }
+    .local-chat .end-chat { grid-area:1/2; }
+    .local-chat .chat-options {
+      position:absolute; inset:calc(100% + 10px) 0 auto 148px; grid-area:auto;
+      display:grid; gap:4px;
+    }
+    .local-chat .chat-options button { height:44px; }
+    .street-chat.local-chat .chat-options button+button { background:#18313bf5; }
+  }
   @container stage (max-width:385px) {
     .on-foot:has(.walk-pad) .walk-prompt { flex-direction:column; align-items:stretch; }
   }

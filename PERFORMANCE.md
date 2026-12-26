@@ -1276,3 +1276,9 @@ A Chromium comparison with the previous build counted the same 233,315 fillRect 
 Three city visits per mode left one canvas and two model requests per page. On each return to the studio, Chromium reported 343.21 MB of backing storage for driving, 337.95 MB for the Skyhawk and 333.92 MB for the 738, matching the previous build. These are emulated browser measurements. The smaller steps do not guarantee a frame time or a reduction in memory on a phone.
 
 The production build measured 2,936,122 B of JS (+362), 187,836 B of CSS (unchanged) and 1,134,252 B across individually gzipped JS and CSS files at level 6 (+164).
+
+## Ask for directions while walking · 2026-12-26
+
+In Chromium touch emulation, holding Forward blocked Listen in before the change. With the same gesture the second finger now opens the chat, asks both questions, saves the Alder Motors route and dismisses the answer. With the updated reply and layout the unobstructed share at 400 × 320 rose from 44.1% to 59.9%. At 320 × 480 it rose from 54.3% to 62.6%. The 4 px sampling grid found no controls in the center of the view for that reply in all eight sizes. At 320 × 480 the old Forward and Backward buttons were more than 150 px apart. They now occupy two adjacent 44 px rows with a 4 px gap.
+
+The production build measured 2,936,159 B of JS (+37), 189,189 B of CSS (+1,353) and 1,134,522 B across individually gzipped JS and CSS files at level 6 (+270).
