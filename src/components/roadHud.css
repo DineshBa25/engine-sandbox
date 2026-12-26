@@ -120,6 +120,15 @@
   width:var(--road-hit); height:var(--road-hit); padding:0;
 }
 #root .vehicle-scene:has(.road-hud) .vehicle-overlay { margin:0; bottom:var(--road-edge); }
+/* Keep the upper 58% of the screen clear of the lower controls. In
+   portrait the shifter and signals occupy a separate row above the pads. */
+@media (any-pointer:coarse), (max-width:760px) {
+  .vehicle-scene:has(.road-hud) .road-actions:has(.drive-pad[data-compact=false]) {
+    --row-space:64px;
+    padding-bottom:clamp(0px,42dvh - var(--safe-bottom) - var(--road-edge) - var(--pad-height) - var(--row-space),var(--road-lift));
+    @media (max-height:540px) and (min-width:400px) { --row-space:8px; }
+  }
+}
 #root .vehicle-scene:has(.road-hud) .drive-pad :is(.road-wheel:not(.road-stick),.road-pedal) {
   background-color:var(--control-fill,var(--road-tint)); border:var(--road-line); border-radius:14px;
 }

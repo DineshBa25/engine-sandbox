@@ -1354,6 +1354,12 @@ The two stands share four advertising designs across 18 boards. The city can now
 
 The production build and 607 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Raise the driving controls while keeping the road in view
+
+Raise road controls moves steering, pedals, signals and shifting together above the bottom edge. The horizontal distance stays independent. On a short phone the game limits both settings to leave room for the road and adjusts the chase camera to keep the car above the controls. The default layout is unchanged.
+
+The production build and 608 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Let drivers raise steering and pedals independently of the side spacing. Check the view above the controls, including manual shifting, simultaneous input and simulated cutouts.
+Extend the height setting to both aircraft. Keep their settings independent, protect landing warnings and check the camera and flap buttons while both hands are on the controls.

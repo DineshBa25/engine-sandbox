@@ -1,5 +1,6 @@
 """Measure unobstructed city area with both hands on the road controls."""
 import argparse
+import json
 from pathlib import Path
 import runpy
 import shutil
@@ -43,8 +44,9 @@ def check(browser,args):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
     page.add_init_script(layout["DRIVER"]+quality["PROBE"])
-    if args.large:
-        page.add_init_script("localStorage.setItem('sim.road-controls.v1',JSON.stringify({large:true}))")
+    if args.large or args.raised:
+        options=json.dumps({"large":args.large,"lift":64 if args.raised else 0})
+        page.add_init_script(f"localStorage.setItem('sim.road-controls.v1','{options}')")
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
     page.locator(".road-wheel").wait_for()
     if args.large:
@@ -136,6 +138,7 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--baseline",action="store_true")
     cli.add_argument("--large",action="store_true")
+    cli.add_argument("--raised",action="store_true",help="Request maximum height above the bottom edge")
     cli.add_argument("--capture",type=Path)
     args=cli.parse_args()
     with sync_playwright() as pw:

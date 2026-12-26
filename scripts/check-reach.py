@@ -1,4 +1,4 @@
-"""Verify saved edge distance, two-finger driving, rotation and reset."""
+"""Verify saved side and bottom distances, two-finger driving, rotation and reset."""
 import argparse
 from pathlib import Path
 import runpy
@@ -51,24 +51,38 @@ def check(browser, port, capture):
             page.screenshot(path=capture / (name+".png"))
 
     slider = page.get_by_role("slider", name="Distance from edges", exact=True)
+    raise_row = page.get_by_role("slider", name="Raise road controls", exact=True)
+    pads = page.locator(".road-actions:has(.drive-pad)")
+
+    def lift():
+        return pads.evaluate("e=>e.getBoundingClientRect().bottom-e.querySelector('.road-wheel').getBoundingClientRect().bottom")
+
     check_gaps(0)
+    assert abs(lift()) < 1
     tap("Driving controls")
+    assert raise_row.input_value() == "0"
+    raise_row.tap()
+    assert 24 <= int(raise_row.input_value()) <= 40
+    raise_row.fill("36")
     assert slider.input_value() == "0"
     slider.tap()
     assert 24 <= int(slider.input_value()) <= 40
     slider.fill("32")
     tap("Done")
     check_gaps(32)
+    assert abs(lift()-36) < 1
     page.reload()
     page.locator(".road-wheel").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
     check_gaps(32)
+    assert abs(lift()-36) < 1
     page.evaluate("stepFrame()")
     tap("Switch to manual")
     page.evaluate("advanceGraphics([6,50,false])")
     assert page.locator(".gear-buttons .clutch").count()
     tap("Driving controls")
-    assert slider.input_value() == "32"
+    assert slider.input_value() == "32" and raise_row.input_value() == "36"
+    raise_row.fill("64")
     slider.fill("64")
     slider.evaluate("e=>e.scrollIntoView({block:'center'})")
     draw("distance-setting")
@@ -86,6 +100,12 @@ def check(browser, port, capture):
             data = check_gaps(64 if w>=760 else None)
             assert data["left"] == swap and data["gaps"][0] <= 64, data
             assert w == 400 or data["gaps"][0] > 0, data
+            raised = lift()
+            assert 0 < raised <= 65, (w,h,raised)
+            if h >= 760:
+                assert abs(raised-64) < 1
+            if h <= 480:
+                assert raised < 64
             wheel = ".road-wheel"
             gas = point(".road-pedal.throttle", .5, .42, 2)
             touch("Start", [point(wheel,.5,.5,1), gas])
@@ -97,7 +117,7 @@ def check(browser, port, capture):
             else:
                 assert int(page.locator(wheel).get_attribute("aria-valuenow"))>35
             draw(("stick-" if swap else "wheel-")+f"{w}x{h}")
-            print("left" if swap else "right", w, h, data, "gas", pressure, flush=True)
+            print("left" if swap else "right", w, h, data, "gas", pressure, "lift", round(raised, 1), flush=True)
             touch("End", [])
             assert page.locator(".road-pedal.throttle").get_attribute("aria-valuenow") == "0"
     tap("Driving controls")
@@ -105,6 +125,7 @@ def check(browser, port, capture):
     assert slider.input_value() == "0"
     tap("Done")
     check_gaps(0)
+    assert abs(lift()) < 1
     assert not page.locator(".road-stick").count()
     page.close()
     assert not errors, errors[:5]

@@ -130,6 +130,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Offer a repeatable short final in the Skyhawk map and verify a touch-only flare, landing, stop and shutdown.
 - [x] Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
 - [x] Add progressive clutch travel to the manual cars and check simultaneous steering, throttle and gear selection.
+- [x] Save a separate height above the bottom edge for steering, pedals, gear and signals in Road view. Preserve the center of the scene, two-finger input, both hand layouts and chase framing.
 - [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
 - [x] Offer translucent backgrounds behind touch controls in driving and Flight view. Keep the labels, moving indicators and flight warnings legible. Test multi-touch and Reset defaults.
 - [x] Give drivers the option to hide tools while retaining speed, gear, ignition, the wheel or joystick, shifter and pedals. Check returning without losing input.

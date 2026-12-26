@@ -1704,3 +1704,11 @@ In six alternating pairs of isolated Chromium builds, stadium construction chang
 The stadium now paints eight canvases instead of 22. Across the complete city, unique canvas maps fell from 316 to 302 and their source pixels from 105,230,904 to 103,625,272. That difference represents 6.125 MiB at four bytes per pixel before mipmaps. GPU memory savings were not measured. The final 1366 × 768 field view still reported 44 textures and 259 draws. Unique geometries fell from 1,328 to 1,314 and buffer storage from 191,698,172 to 191,697,724 B. A comparison counting geometry once per mesh, including local transforms, matched across 28,334,351 vertices and 18,389,761 triangles. All eight pitch and eight roof garden views matched the previous RGB pixels.
 
 Production JS measured 2,947,480 B (+116), CSS 193,032 B (unchanged) and individual JS and CSS files compressed with gzip level 6 totaled 1,139,755 B (+60).
+
+## Raise the driving controls while keeping the road in view · 2026-12-26
+
+With maximum lift and Larger controls, the center stayed clear in 57 automatic and 57 manual layouts, including simulated cutouts. The smallest open area was 61.4% with no directions. At 400 × 320 the route cue left 54.2% open and the central road clear. Changing panels retained 87% gas until release. Open area samples the safe viewport on a four-pixel grid and treats rectangular control bounds as opaque.
+
+In Chromium touch emulation the standard controls started at zero extra height. At 390 × 844 a requested 36 px upward and 32 px inward both survived reload. At a 64 px request in each direction the wheel rose 21.4 px at 400 × 320, 36.6 px at 320 × 480, 50.8 px at 844 × 390 and the full 64 px at 390 × 844. Simultaneous steering and gas worked with the wheel and the mirrored joystick. Gas returned to zero on release. Reset defaults restored the original position.
+
+Production JS measured 2,947,964 B (+484), CSS 193,449 B (+417) and individually gzipped JS and CSS at level 6 totaled 1,139,966 B (+211).

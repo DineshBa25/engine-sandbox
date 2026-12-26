@@ -58,7 +58,8 @@ export function chaseFraming(camera: PerspectiveCamera, mount: HTMLElement) {
       controls = mount.parentElement?.querySelector<HTMLElement>(".road-actions") ?? null;
       if (!controls) return;
       observer.observe(mount);
-      observer.observe(controls);
+      // Raising the pad adds space below the controls without resizing a button.
+      observer.observe(controls,{box:"border-box"});
       controls.querySelectorAll(".signal-buttons,.pad-tools").forEach(e => observer.observe(e));
       dirty = true;
     }

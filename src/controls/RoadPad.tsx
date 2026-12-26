@@ -8,8 +8,8 @@ import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
-import { pedalPressure, response, savePreferences } from "./analog";
-import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
+import { maxControlInset, pedalPressure, response, savePreferences } from "./analog";
+import { roadDefaults, roadKey, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import { SettingsJump } from "./SettingsJump";
@@ -100,7 +100,12 @@ function Settings({options, change, close, pad, manual}:{
       </TouchCheckboxLabel>
       <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
-      <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
+      <label className="touch-setting">Raise road controls <output>+{options.lift} px</output>
+        <input type="range" aria-label="Raise road controls" min="0" max={maxControlInset} step="4" value={options.lift}
+          aria-valuetext={options.lift ? options.lift+" extra pixels" : "Default"}
+          onChange={e=>change({...options,lift:+e.target.value})}/>
+      </label>
+      <p className="touch-help">Move steering and pedals inward, or raise the whole row in Road view. Small screens limit both distances to keep the road clear.</p>
       <label data-setting="Steering response">Steering dead zone <output>{options.deadZone}%</output>
         <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
           onChange={e=>change({...options,deadZone:+e.target.value})}/>
@@ -136,8 +141,10 @@ function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltA
   </div>;
 }
 
-export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; manual:boolean}) {
-  const [options,setOptions] = useState(roadSettings);
+export function RoadControls({pad, honk, manual, options, setOptions}:{
+  pad:RoadPad; honk:()=>void; manual:boolean;
+  options:RoadSettings; setOptions:(options:RoadSettings)=>void;
+}) {
   const [editing,setEditing] = useState(false);
   const active = useTiltActive(pad.tilt);
   const controller = useControllerStatus(pad.controller);

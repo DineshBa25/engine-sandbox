@@ -265,6 +265,22 @@ test("road inset preserves the default and rejects out-of-range preferences", t 
   }
 });
 
+test("road controls keep their vertical position independent of the side inset",t=>{
+  const prior=globalThis.localStorage;
+  let raw="{}";
+  Object.assign(globalThis,{localStorage:{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v}});
+  t.after(()=>Object.assign(globalThis,{localStorage:prior}));
+  assert.equal(roadSettings().lift,0);
+  for(const lift of [0,4,28,64]) {
+    savePreferences(roadKey,{lift,inset:16,joystick:true});
+    assert.deepEqual(roadSettings(),{...roadDefaults,lift,inset:16,joystick:true});
+  }
+  for(const lift of [-1,65,"20",true,null]) {
+    raw=JSON.stringify({lift,inset:36});
+    assert.deepEqual(roadSettings(),{...roadDefaults,inset:36});
+  }
+});
+
 test("keeping the flight deck is opt-in and applies only while piloting", t => {
   const prior=globalThis.localStorage;
   let raw="{}";

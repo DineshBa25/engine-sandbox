@@ -1097,3 +1097,7 @@ The road pad keeps its selected device through a map, aircraft picker or compact
 ## Share the advertising boards and build Alder FC in stages
 
 District construction delegates to buildStadium. Each step creates at most one canvas. The pitch, net, four repeating designs, stands, entrance and café pass control back to the loader between stages. Each design owns a plane, material and texture local to the current city. All 18 boards retain separate meshes and transforms. The entrance and café have different dimensions and lettering and keep their own materials. The fixed cameras in check-ballpark.py and check-roof-garden.py use the same seeded city renderer in scripts/city_view.py.
+
+## Raise the driving controls while keeping the road in view
+
+DriveActions owns the saved RoadSettings used by the whole row and the Driving controls dialog. The lift preference adds up to 64 CSS pixels of bottom padding in Road view, independently of the horizontal inset. The limit accounts for the home indicator, screen edge, pad height and space for the gear and signal buttons. Short landscape layouts put those buttons between the pads. The chase camera observes the border box of the row, including the new padding, to update its projection without changing the driver’s orbit or zoom. The compact gamepad, expanded tools and wide mouse layouts retain their existing positions.

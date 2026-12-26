@@ -6,7 +6,7 @@ export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, relativeThrottle:false, large:false, compactGamepad:false,
   gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
-  rearCamera:false, centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, deadZone:5, curve:1.15,
+  rearCamera:false, centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, lift:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
@@ -26,6 +26,7 @@ export function roadSettings() {
     brakeMidpoint:setting(raw.brakeMidpoint,25,75,roadDefaults.brakeMidpoint),
     stickDeadZone:setting(raw.stickDeadZone,0,40,roadDefaults.stickDeadZone),
     inset:setting(raw.inset, 0, maxControlInset, roadDefaults.inset),
+    lift:setting(raw.lift, 0, maxControlInset, roadDefaults.lift),
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
     curve:setting(raw.curve, .6, 2, roadDefaults.curve),
   }));

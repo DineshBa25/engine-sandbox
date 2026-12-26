@@ -1,4 +1,5 @@
-import {useSyncExternalStore} from "react";
+import {useState, useSyncExternalStore, type CSSProperties} from "react";
+import { roadSettings } from "../controls/road";
 import { TouchButton } from "../controls/TouchButton";
 import { Icon } from "./SimulatorUI";
 import { gearLabel, sticks } from "./powertrain/manual";
@@ -59,8 +60,9 @@ export function DriveActions({street,state,driverView,model}:{
   model:VehicleModel;street:StreetSession;state:DrivetrainTelemetry;driverView:boolean
 }) {
   const {indicators,drivePad}=street;
+  const [options,setOptions]=useState(roadSettings);
   const generation=useSyncExternalStore(drivePad.subscribe,()=>drivePad.read().generation);
-  return <div className="road-actions">
+  return <div className="road-actions" style={{"--road-lift":options.lift+"px"} as CSSProperties}>
     <div role="group" aria-label="Turn signals" className="signal-buttons">
       {signals.map(([mode,label,key,path])=>{
         const lit=mode==="left" ? indicators.left:mode==="right" ? indicators.right:
@@ -73,7 +75,7 @@ export function DriveActions({street,state,driverView,model}:{
       })}
     </div>
     <span className="drive-guide">W gas · S brake · A/D steer · Shift fine · {state.manual ? "1–"+sticks[model]!.gears.length+" shift · N neutral · B reverse · Q clutch" : "1/2/3 R/N/D · H horn · R reset · "+(driverView ? "Drag to look":"Drag to orbit")}</span>
-    <RoadControls pad={drivePad} manual={!!state.manual} honk={()=>street.horn=true}/>
+    <RoadControls pad={drivePad} manual={!!state.manual} honk={()=>street.horn=true} options={options} setOptions={setOptions}/>
     <Shifter key={generation} model={model} state={state}/>
   </div>;
 }
