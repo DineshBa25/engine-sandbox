@@ -1,72 +1,7 @@
-import * as T from "three";
-import { canvasMap } from "../aircraft/geometry";
-import { halfRoad as r, roads, streets, avenues, bridges, river } from "./plan";
+import { bridges, river } from "./plan";
 import type { City } from "./scenery";
 import { trafficLights } from "./signals";
-import { wetPavement } from "./weather/pavement";
-
-function pavement({ world, random, shade, front }: City) {
-  const map = canvasMap(512,512,c => {
-    c.fillStyle = "#474d55";
-    c.fillRect(0,0,512,512);
-    for (let i=0; i<30000; i++) {
-      c.fillStyle = i%2 ? "#fff1" : "#0001";
-      c.fillRect(random()*512,random()*512,2,2);
-    }
-    for (const side of [0,1]) {
-      const shade = c.createLinearGradient(0,512*side,0,512*side + (side ? -68 : 68));
-      shade.addColorStop(0,"#12142199");
-      shade.addColorStop(1,"#12142100");
-      c.fillStyle = shade;
-      c.fillRect(0,0,512,512);
-      c.fillStyle = "#efeee3";
-      c.fillRect(0,side ? 495 : 13,512,4);
-      for (const x of [0,256]) c.fillRect(x,side ? 430 : 78,91,4);
-      c.fillStyle = "#f8ba53";
-      c.fillRect(0,side ? 259 : 249,512,4);
-    }
-  });
-  map.wrapS = T.RepeatWrapping;
-  const positions: number[] = [], uvs: number[] = [];
-  const intersections = new Set<string>();
-  for (const road of roads) {
-    const { alongX, x, z, length } = road;
-    const center = alongX ? x : z;
-    const cuts = (alongX ? streets : avenues).filter(v => Math.abs(v-center) <= length/2);
-    if (cuts.length < 2) {
-      // Access to the apron is an unmarked lane.
-      continue;
-    }
-    for (const value of cuts) {
-      const a = alongX ? value : x, b = alongX ? z : value;
-      if (!intersections.has(a+":"+b)) {
-        intersections.add(a+":"+b);
-        const junction = new T.Vector3(a,0,b);
-        for (const [u,v] of [[-1,-1],[-1,1],[1,1],[-1,-1],[1,1],[1,-1]]) {
-          positions.push(junction.x+u*r,0,junction.z+v*r);
-          uvs.push(.5+u*.15,.32+v*.1);
-        }
-      }
-    }
-    for (let i=1; i<cuts.length; i++) {
-      const start = cuts[i-1]+r, end = cuts[i]-r;
-      for (const [u,v] of [[0,-1],[0,1],[1,1],[0,-1],[1,1],[1,-1]]) {
-        const d = u ? end : start;
-        positions.push(alongX ? d : x-v*r,0,alongX ? z+v*r : d);
-        uvs.push(u*(end-start)/16, (v+1)/2);
-      }
-    }
-  }
-  const surface = new T.BufferGeometry();
-  surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));
-  surface.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
-  surface.computeVertexNormals();
-  const asphalt = new T.Mesh(surface,new T.MeshStandardMaterial({ map, roughness: .98 }));
-  shade.receive(asphalt.material);
-  wetPavement(asphalt.material,front);
-  asphalt.receiveShadow = true;
-  world.add(asphalt);
-}
+import { pavement } from "./roadSurface";
 
 function bridge(city: City, z: number) {
   const { box, beam, part, solids } = city;

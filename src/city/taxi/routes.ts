@@ -64,7 +64,9 @@ export function routesFrom(start:Lane,closed:ReadonlySet<Lane>) {
       if(next.to===lane.from || closed.has(next)) continue;
       const distance=best+lane.length-2*tangent+turnLength(lane,next)+
         (turnSign(lane,next) ? 22:0)+(lane.to.signal ? 45:0);
-      if(distance>=(cost.get(next)??Infinity)) continue;
+      // Identical bends taken in a different order can differ by a few
+      // ulps. Keep the first route when the distances agree to a micron.
+      if(distance>=(cost.get(next)??Infinity)-1e-6) continue;
       previous.set(next,lane);
       cost.set(next,distance);
       open.add(next);

@@ -1,4 +1,4 @@
-import { junctions, lanes, laneOffset, signalColor, stopBar, tangent, turnLength, turnSign, type Lane } from "./junctions";
+import { junctions, lanes, signalColor, stopBar, tangent, turnLead, turnLength, turnRadius, turnSign, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
 import { destinations, seeded, type Point } from "./plan";
@@ -43,9 +43,9 @@ export function turnCurvature({lane,next,distance,curbTurn}:Motorist) {
   if(curbTurn) return curbTurn;
   const sign=turnSign(lane,next);
   if (!sign) return 0;
-  const t=distance-lane.length+tangent;
-  const fraction=Math.max(0,Math.min(1,t,turnLength(lane,next)-t));
-  return fraction*sign/(tangent-sign*laneOffset);
+  const radius=turnRadius(lane,next,sign);
+  const t=distance-lane.length+tangent-turnLead(lane,next,sign);
+  return Math.max(0,Math.min(1,t,radius*Math.PI/2-t))*sign/radius;
 }
 
 // Distance along a lane includes an arc through its destination junction.
@@ -53,14 +53,18 @@ export function turnCurvature({lane,next,distance,curbTurn}:Motorist) {
 export function locate(car: Motorist) {
   const { lane, next, distance } = car;
   const sign = turnSign(lane,next);
-  const along = distance-lane.length+tangent;
-  const radius = tangent-sign*laneOffset;
-  const angle = Math.max(along,0)*sign/radius;
-  car.heading = Math.atan2(lane.dz,lane.dx)+angle;
-  let u = distance, v = laneOffset;
-  if (angle !== 0) {
-    u = lane.length-tangent+radius*Math.sin(Math.abs(angle));
-    v += sign*radius*(1-Math.cos(angle));
+  car.heading = Math.atan2(lane.dz,lane.dx);
+  let u = distance, v = lane.offset;
+  if (sign && distance>lane.length-tangent) {
+    const start = lane.length-tangent+turnLead(lane,next,sign);
+    const arc = distance-start;
+    if (arc>0) {
+      const radius = turnRadius(lane,next,sign);
+      const angle = Math.min(Math.PI/2,arc/radius);
+      car.heading += sign*angle;
+      u = start+radius*Math.sin(angle);
+      v += sign*(radius*(1-Math.cos(angle))+Math.max(0,arc-radius*Math.PI/2));
+    }
   }
   car.x = lane.from.x+lane.dx*u-lane.dz*v;
   car.z = lane.from.z+lane.dz*u+lane.dx*v;
@@ -94,7 +98,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
       for (const lane of lanes) {
         const x=driver.x-lane.from.x,z=driver.z-lane.from.z;
         const u=x*lane.dx+z*lane.dz,v=z*lane.dx-x*lane.dz;
-        if (Math.abs(v-laneOffset)<2.37 && u>0 && u<lane.length) closed.add(lane);
+        if (Math.abs(v-lane.offset)<2.37 && u>0 && u<lane.length) closed.add(lane);
       }
     }
   }

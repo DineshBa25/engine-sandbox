@@ -2020,3 +2020,7 @@ Before the change the car and both planes lost steering in Chromium after rotati
 ## Start the engine and shift while holding the studio brake · 2026-12-26
 
 At 400 × 320 the previous shifter had clipped 27–28 × 33 px buttons. All three now fit at 60 × 44. Across eight emulated viewports each target measured at least 44 × 44 CSS pixels. Holding 75% brake allowed starting and shifting. Production JS measured 2,972,677 B (+330), CSS 205,046 B (+342) and per-file gzip level 6 totaled 1,151,597 B (+157).
+
+## Align two-way traffic and paint across Port Alder · 2026-12-26
+
+One indexed pavement mesh still uses a single material. Keeping paint out of 94 signalized junctions increased road triangles from 2,744 to 3,496. The buffer size including indices fell from 263,424 to 244,720 B. The 512 × 1,152 atlas costs 1.25 MiB more than the old 512 × 512 map at RGBA8 before mipmaps. Market Street instance draw counts matched at all eight viewports. Pine Hills total triangle draw submissions varied by at most one draw as the new spawn moved the camera. At 844 × 390 the Sierra view kept 882 draws and changed from 1,757,236 to 1,757,988 triangles. At 768 × 1024 one more visible batch raised the scene by 85,450 triangles. These are Chromium software WebGL submission counts. Production JS measured 2,974,407 B (+1,730), CSS 205,046 B (unchanged), gzip level 6 totaled 1,152,349 B (+752).

@@ -4,7 +4,7 @@ import type { Pose } from "../plan";
 import type { Motorist } from "../mobility";
 import { roadBodies, trafficBody } from "../fleet/specs";
 import type { RoadFrame } from "../roadFrame";
-import { crossings, laneOffset, signalColor } from "../junctions";
+import { crossings, signalColor } from "../junctions";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
@@ -94,7 +94,7 @@ export function reflections({world,front,shade}:City) {
     }
     for(const node of crossings) {
       if(!close(node.x,node.z)) continue;
-      for(const {dx,dz} of node.exits) {
+      for(const {dx,dz,offset:laneOffset} of node.exits) {
         const color=held?.has(node.index) ? "red":signalColor(node,!!dx,seconds);
         lamp(node.x-8.76*dx+dz*laneOffset,6.13,node.z-8.76*dz-dx*laneOffset,
           color==="green" ? green : color==="amber" ? amber:tail,1.11,.69,dx,dz);

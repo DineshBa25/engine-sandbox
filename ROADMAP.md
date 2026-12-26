@@ -2,6 +2,13 @@
 
 Start each checkpoint with the open defects and the latest measured results. Keep the existing mechanical models, inspection views and shared Port Alder world intact.
 
+## Port Alder reference drive
+
+- [x] Align the two opposing travel lanes, route matching, turns, signals and stop bars. Inspect the Integra on Market Street, the Sierra in Pine Hills and the rainy approach to Ridge Highway.
+- [ ] Connect the residential district, downtown, a working fuel stop, the waterfront and Ridge Highway in a continuous drive.
+- [ ] Verify separate low beams, tail and brake illumination with the Integra and Sierra. Compare dry and wet pavement from the seat and from outside.
+- [ ] Check engine, powertrain and horn identity on the same drive before applying changes across the fleet.
+
 ## P0 · Reliable entry and input
 
 - [x] Restore Linux clean install, test discovery and production build.

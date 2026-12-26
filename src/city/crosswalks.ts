@@ -1,4 +1,4 @@
-import { crossings, junctions, walkTime, type Junction } from "./junctions";
+import { crossingCenter, crossings, junctions, walkTime, type Junction } from "./junctions";
 import { bridges, river, type Point } from "./plan";
 import type { Resident } from "./people";
 import { roadName } from "./streetNames";
@@ -13,7 +13,7 @@ export type WalkCue={street:string; phase:WalkPhase; remaining:number};
 // from the centreline along the direction in which the person is walking.
 function path(v:number) {
   const a=Math.min(1,Math.max(0,(Math.abs(v)-6.4)/2));
-  return 9.85+1.1*a*a*(3-2*a);
+  return crossingCenter+1.1*a*a*(3-2*a);
 }
 
 export function crosswalks() {
@@ -67,7 +67,7 @@ export function crosswalks() {
           if(nearCar) {
             const du=(driver.x-node.x)*p.dx+(driver.z-node.z)*p.dz;
             const dv=(driver.z-node.z)*p.dx-(driver.x-node.x)*p.dz;
-            if(enter && Math.abs(du-9.85)<3.5 && Math.abs(dv)<10.5) next=-curb;
+            if(enter && Math.abs(du-crossingCenter)<3.5 && Math.abs(dv)<10.5) next=-curb;
             if((driver.x-x)**2+(driver.z-z)**2<3.34**2) next=p.v;
           }
           if(nearPerson && (walker.x-x)**2+(walker.z-z)**2<.79**2) next=p.v;
@@ -101,7 +101,7 @@ export function crosswalks() {
       // Two stripes meet at a corner. Indicate the street in the walker's
       // line of travel, not whichever approach was built first.
       const acrossX=Math.abs(Math.cos(eye.heading??0))>Math.SQRT1_2;
-      const stripes=node.exits.filter(l=>Math.abs(l.dx*x+l.dz*z-9.85)<1.52);
+      const stripes=node.exits.filter(l=>Math.abs(l.dx*x+l.dz*z-crossingCenter)<1.52);
       const lane=stripes.find(l=>!!l.dz===acrossX) ?? stripes[0];
       if(!lane) continue;
       const t=walkTime(node,seconds);

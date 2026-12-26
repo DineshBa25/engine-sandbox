@@ -120,6 +120,7 @@
 - The grass pattern still repeats every 1,350 m. Adjacent parcels continue across the edges but the shapes can recur in high altitude views. Check the fine furrows on a physical phone in motion.
 - WebGL requested two channels for Glasshouse lighting in Chromium. The source canvas still stores four. Driver allocation, color conversion and upload times need measurement on real phones.
 - Pedestrian checks cover crowd visibility and nearby actions on Market Street. Verify fast camera turns among cyclists and dogs and test the viewing distance for conversations at the festival on a physical phone.
+- The two-way street cross sections share the original 16 m paved width. The striped center buffer protects the rail columns. Drivers can cross the paint. Local shoulder markings leave cyclists in the mixed traffic simulation. Four-lane arterials, dedicated turn lanes and the mountain highway need separate work.
 - The traffic rendering check covers cars and pickups, including parked vehicles and the workshop lift. Buses and cyclists use separate models. Verify quick camera turns in busy parking areas and the workshop on a physical phone.
 - Walking near the Glasshouse keeps street tiles, shop displays, fire escapes and rooftop fixtures in every direction for the reflection camera. Measure the frame time there and on a busy downtown street on a physical phone.
 - After rebuilding, serve tests from an immutable build directory. Replacing files under live pages can cause transient requests for missing models.

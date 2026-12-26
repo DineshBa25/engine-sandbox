@@ -1,4 +1,4 @@
-import { lanes, laneOffset, tangent, turnLength, type Lane } from "../junctions";
+import { lanes, tangent, turnLength, type Lane } from "../junctions";
 import type { Motorist } from "../mobility";
 import { routesFrom } from "../taxi/routes";
 import type { Resident } from "../people";
@@ -97,7 +97,7 @@ export function pullOver(drop:Drop,b:Motorist) {
     return;
   }
   if(Math.abs(d)>runIn) return;
-  const k=Math.PI/runIn,a=(7.19-laneOffset)*.5;
+  const k=Math.PI/runIn,a=(7.19-b.lane.offset)*.5;
   b.z+=b.lane.dx*a*(1+Math.cos(k*d));
   b.heading+=Math.atan(-a*k*Math.sin(k*d));
 }

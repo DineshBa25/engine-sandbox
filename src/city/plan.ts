@@ -18,18 +18,28 @@ export function onWharf(x:number,z:number,margin=.39){
   });
 }
 export const pier = { x: -1070, width: 65, length: 99, deck: .25, wheelZ: harbor - 62 };
-export const soundPier = { name:"Sound Pier", x:-390, z:-1444, heading:0 };
 export const river = { north: -768, south: -642, end: -228 };
 export const bridges = [-1300, -804, -420];
 export const halfRoad = 8;
+// The same width in both directions accommodates a city bus. The river
+// crossings and Library Street have a painted median that clears rail piers.
+// Keep curb parking in the same place on both street types.
+export const travelWidth = 3.35;
+export const localOffset = 1.85, medianOffset = 3.55;
+export const laneCenter = (alongX: boolean, axis: number) =>
+  (alongX ? bridges.includes(axis) : axis === -1000) ? medianOffset : localOffset;
+function avenueStart(name:string, x:number, z:number) {
+  return {name,x,z:z-laneCenter(true,z),heading:0};
+}
+export const soundPier = avenueStart("Sound Pier",-390,-1440);
 export const motors = { name:"Alder Motors", x:-935, z:-222.5, heading:0 };
-export const paws = { name:"Paws Park", x:-420, z:-220, heading:0 };
+export const paws = avenueStart("Paws Park",-420,-216);
 export const destinations = [
-  { name: "Market Street", x: -375, z: -424, heading: 0 },
-  { name: "Harbor Pier", x: pier.x, z: -1444, heading: 0 },
-  { name: "Crown Center", x: -1055, z: -520, heading: 0 },
-  { name: "Ballpark", x: -2190, z: -616, heading: 0 },
-  { name: "Pine Hills", x: -1170, z: 396, heading: 0 },
+  avenueStart("Market Street",-375,-420),
+  avenueStart("Harbor Pier",pier.x,-1440),
+  avenueStart("Crown Center",-1055,-516),
+  avenueStart("Ballpark",-2190,-612),
+  avenueStart("Pine Hills",-1170,400),
   { name: "Airfield", x: -27, z: -24, heading: Math.atan2(-24,-27) },
   motors,
   paws,

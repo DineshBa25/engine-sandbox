@@ -1,4 +1,4 @@
-import { lanes, laneOffset, turnSign, type Lane } from "./junctions";
+import { lanes, turnSign, type Lane } from "./junctions";
 import { soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
@@ -18,8 +18,8 @@ export type Guidance={
 };
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
 const onLane=(lane:Lane,d:number)=>({
-  x:lane.from.x+lane.dx*d-lane.dz*laneOffset,
-  z:lane.from.z+lane.dz*d+lane.dx*laneOffset,
+  x:lane.from.x+lane.dx*d-lane.dz*lane.offset,
+  z:lane.from.z+lane.dz*d+lane.dx*lane.offset,
 });
 const along=(lane:Lane,p:Point)=>Math.max(0,Math.min(lane.length,
   (p.x-lane.from.x)*lane.dx+(p.z-lane.from.z)*lane.dz));

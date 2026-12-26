@@ -33,8 +33,8 @@ test("driving to the showroom gives correct turns, shorter distances and an arri
   let previous=Infinity;
   for(const [x,z,heading,instruction,next] of [
     [-375,-424,0,"Turn left",115],[-454,-424,0,"Turn left",36],
-    [-486,-390,-Math.PI/2,"Turn right",174],[-487,-301,-Math.PI/2,"Turn right",85],
-    [-645,-220,0,"Arrive",299],[-918,-220,0,"Arrive",26],[-929,-220,0,"Arrived",0]
+    [-492,-390,-Math.PI/2,"Turn right",174],[-492,-301,-Math.PI/2,"Turn right",85],
+    [-645,-218,0,"Arrive",299],[-918,-218,0,"Arrive",26],[-929,-218,0,"Arrived",0]
   ] as const) {
     guide.update({x,z,heading});
     assert.equal(guide.state.instruction,instruction);

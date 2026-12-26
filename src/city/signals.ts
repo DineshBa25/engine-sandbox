@@ -1,5 +1,6 @@
 import * as T from "three";
-import { crossings, laneOffset, signalColor, stopBar, type Junction } from "./junctions";
+import { crossings, crossingCenter, crossingDepth, signalColor, stopBar, type Junction } from "./junctions";
+import { travelWidth } from "./plan";
 import type { City } from "./scenery";
 import { walkSignals } from "./walkSignals";
 import { streetSigns } from "./streetSigns";
@@ -16,7 +17,7 @@ export function trafficLights(city: City) {
   const palette = ["#ff3022","#ffbb19","#26ff8a","#4c2527","#473417","#193f36"].map(s=>new T.Color(s));
 
   for (const node of crossings) for (const exit of node.exits) {
-    const {dx,dz}=exit;
+    const {dx,dz,offset:laneOffset}=exit;
     const index=faces.push({node,alongX:!!dx})-1;
     // Local coordinates: u points back towards the approaching driver,
     // v runs from the street centre towards the driver's right curb.
@@ -27,12 +28,12 @@ export function trafficLights(city: City) {
       const [x,z]=at(u,v);
       box(color,x,y,z,dx ? l:w,h,dx ? w:l,true);
     }
-    block("#f4efe2",stopBar,4,.013,.4,7.05,.023);
-    for (let i=-7;i<=7;i+=2) block("#e7e6db",9.85,i,.013,2.7,.87,.022);
+    block("#f4efe2",stopBar,laneOffset,.013,.4,travelWidth,.023);
+    for (let i=-7;i<=7;i+=2) block("#e7e6db",crossingCenter,i,.013,crossingDepth,.87,.022);
     const mast=-9.05, pole=10.2;
     block("#394957",mast,pole,3.67,.24,.24,7.34);
     block("#6f7b80",mast,pole,.4,.48,.48,.8);
-    block("#354451",mast,6.54,7.08,.22,7.55,.26);
+    block("#354451",mast,(pole+laneOffset)/2,7.08,.22,pole-laneOffset+.52,.26);
     block("#203641",mast,6.68,6.63,.15,4.39,.638);
     const [sx,sz]=at(mast+.087,6.68);
     street(index,exit,sx,sz);

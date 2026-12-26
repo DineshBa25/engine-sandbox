@@ -1690,6 +1690,12 @@ The studio shifter and ignition now work during a brake press. The three gear bu
 
 The production build and 689 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Align two-way traffic and paint across Port Alder
+
+The previous stripes divided each direction into a 5.5 m lane and a 2.05 m curb strip. The new cross sections place one travel lane each way, keep the parking strip clear of traffic and move stop bars behind the crosswalks. The 64-second traffic run now checks rotated vehicle bodies in neighboring spatial cells. The route to the dealership still calls for the Exchange Street turn at 115 m. Chromium captured the Integra on Market Street, the Sierra at Pine Hills and a rainy night at the highway entrance in eight sizes each.
+
+The production build and 691 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Start the Port Alder reference drive with correctly sized lanes, turn paths and road markings. Inspect Market Street and Pine Hills in the Integra and Sierra.
+Add a working filling station near the dealership on Library Street and verify approach, parking, filling and restart for the two reference vehicles.

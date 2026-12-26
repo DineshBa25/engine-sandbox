@@ -5,7 +5,7 @@ import * as T from "three";
 import { advance, depart, flyover, strip } from "../src/aircraft/flight";
 import { buildAirfield, createAirfield } from "../src/aircraft/airfield";
 import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
-import { blocks, bridges, destinations, district, harbor, inWater, river, roads } from "../src/city/plan";
+import { blocks, bridges, destinations, district, harbor, laneCenter, inWater, river, roads } from "../src/city/plan";
 import { scenery } from "../src/city/scenery";
 import { buildDistricts, districts } from "../src/city/districts";
 import { streetNetwork } from "../src/city/streets";
@@ -137,7 +137,8 @@ test("city streets form one connected network with clear driving lanes", () => {
   }
   assert.equal(reached.size,roads.length);
   for(const road of roads) {
-    for (let i=-road.length/2;i<=road.length/2;i+=2) for (const side of [-4,4]) {
+    const center=laneCenter(road.alongX,road.alongX ? road.z:road.x);
+    for (let i=-road.length/2;i<=road.length/2;i+=2) for (const side of [-4,-center,center,4]) {
       const x = road.x+(road.alongX ? i : side);
       const z = road.z+(road.alongX ? side : i);
       assert.ok(!inWater(x,z,1) && !city.solids.blocked(x,z), "Blocked lane at "+x+", "+z);

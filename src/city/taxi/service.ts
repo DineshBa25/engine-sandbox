@@ -1,4 +1,4 @@
-import { laneOffset, lanes } from "../junctions";
+import { lanes } from "../junctions";
 import type { Motorist } from "../mobility";
 import { bayOffset, itinerary, pullout, bays, type Itinerary } from "./routes";
 
@@ -33,7 +33,7 @@ export function positionCab(trip:Trip) {
   car.curbTurn=0;
   car.curbSignal=0;
   if(d>pullout) return;
-  const a=(bayOffset-laneOffset)*.5, k=Math.PI/pullout;
+  const a=(bayOffset-car.lane.offset)*.5, k=Math.PI/pullout;
   const offset=a*(1+Math.cos(k*d));
   const slope=a*k*Math.sin(k*d)*(departing ? -1:1);
   car.z+=car.lane.dx*offset;

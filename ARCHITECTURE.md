@@ -1363,3 +1363,9 @@ A screen rotation restarts input selection on the new axes. The tilt controller 
 ## Start the engine and shift while holding the studio brake
 
 The studio ignition and shifter use the same touch handling as the road controls. The shifter column reports the selected gear with aria-pressed and keeps Reverse, Neutral and Drive alongside the pedals. The engine keeps brake input during ignition.
+
+## Align two-way traffic and paint across Port Alder
+
+The lane graph supplies 480 junctions and 892 pairs of opposing lanes to roadSurface. Each paved block has one 3.35 m travel lane each way. On 808 local blocks the lane centers are 1.85 m from the road axis. The 84 blocks on the three river corridors and Library Street use 3.55 m to clear a marked median, including the Market Street viaduct. Signal heads, stop bars, navigation, bus and taxi pullouts and the traffic simulation use the same offsets. A quarter circle uses the shorter tangent when crossing between profiles. The excess is a straight lead or exit. Taxi distances and steering both account for that length.
+
+The width follows the 11 ft transit lane in [NACTO guidance](https://nacto.org/publication/urban-street-design-guide/street-design-elements/lane-width/). The 40 cm stop bars leave 1.3 m to the crossing. Yellow diagonal hatching separates opposing movements, following [FHWA MUTCD Part 3](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part3.pdf). The junctions and crossings sample bare asphalt. Lane paint, wheel wear, gutter joints and drain grates use separate bands in the same texture.

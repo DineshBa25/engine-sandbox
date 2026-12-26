@@ -1,4 +1,4 @@
-import type { Point } from "../plan";
+import { laneCenter, type Point } from "../plan";
 
 // All dimensions and times are shared by both views. The shuttle reverses
 // without turning; it never teleports back to the first station.
@@ -8,7 +8,7 @@ export const stops=[
   {name:"Crown Exchange",x:-1055,z:line.porch},
 ] as const;
 export type Stop=typeof stops[number];
-export const railStops=stops.map(s=>({x:s.x,z:line.z-4,heading:0,name:s.name+" station"}));
+export const railStops=stops.map(s=>({x:s.x,z:line.z-laneCenter(true,line.z),heading:0,name:s.name+" station"}));
 export const leg=line.dwell+line.run;
 export const cycle=leg*2;
 export const speed=(stops[0].x-stops[1].x)/(line.run-line.ramp);

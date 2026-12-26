@@ -1,4 +1,4 @@
-import { avenues, halfRoad, roads, streets, type Point } from "./plan";
+import { avenues, halfRoad, laneCenter, roads, streets, type Point } from "./plan";
 
 export type Junction = Point & {
   index: number;
@@ -10,7 +10,7 @@ export type Lane = {
   index: number;
   from: Junction; to: Junction;
   dx: number; dz: number;
-  length: number; busy: boolean;
+  length: number; busy: boolean; offset: number;
 };
 
 export const junctions: Junction[] = [];
@@ -39,7 +39,7 @@ for (const road of roads) {
       for (const [from,to] of [[previous,node],[node,previous]]) {
         const distance = Math.hypot(to.x-from.x,to.z-from.z);
         const lane = { index:lanes.length, from,to, dx:(to.x-from.x)/distance, dz:(to.z-from.z)/distance,
-          length:distance, busy:b <= -216 && b >= -1440 && a > -2320 && a < 400 };
+          offset:laneCenter(alongX,alongX ? z : x), length:distance, busy:b <= -216 && b >= -1440 && a > -2320 && a < 400 };
         from.exits.push(lane);
         lanes.push(lane);
       }
@@ -47,16 +47,24 @@ for (const road of roads) {
     previous = node;
   }
 }
-export const stopBar = halfRoad+4.25;
-export const laneOffset = 3.55;
+export const crossingCenter = halfRoad+1.85, crossingDepth = 2.7;
+export const stopBar = crossingCenter+crossingDepth/2+1.5;
 // The same arc lengths drive traffic, route previews and taxi meters.
 export const tangent = 10.8;
 export function turnSign(a: Lane, b: Lane) {
   return a.dx*b.dz-a.dz*b.dx;
 }
+// A right angle between different cross sections has unequal legs.
+// Use the shorter leg for the circle and continue straight for the excess.
+export function turnRadius(a:Lane,b:Lane,sign:number) {
+  return tangent-Math.max(sign*a.offset,sign*b.offset);
+}
+export function turnLead(a:Lane,b:Lane,sign:number) {
+  return Math.max(0,sign*(a.offset-b.offset));
+}
 export function turnLength(a: Lane, b: Lane) {
   const sign = turnSign(a,b);
-  return sign ? (tangent-sign*laneOffset)*Math.PI/2 : tangent*2;
+  return sign ? turnRadius(a,b,sign)*Math.PI/2+Math.abs(a.offset-b.offset) : tangent*2;
 }
 export const crossings = junctions.filter(node => {
   // Select through junctions only: a crosswalk needs pavement at both ends.

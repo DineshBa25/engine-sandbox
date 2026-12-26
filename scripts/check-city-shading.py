@@ -14,28 +14,34 @@ SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
 CLOCK = """
 let seed=421;
 Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-// Count instanced submissions on the last, fully rasterized frame only.
-const frame={draws:0,triangles:0,mirrorDraws:0};
+// Keep comparable instance counts, and include ordinary meshes like the road surface.
+const frame={draws:0,triangles:0,mirrorDraws:0,allDraws:0,allTriangles:0};
 let mirrorFeed=false;
 const viewport=WebGL2RenderingContext.prototype.viewport;
 WebGL2RenderingContext.prototype.viewport=function(x,y,w,h){
   mirrorFeed=w===512 && h===224;
   return viewport.call(this,x,y,w,h);
 };
-for(const name of ["drawElementsInstanced","drawArraysInstanced"]){
+for(const name of ["drawElementsInstanced","drawArraysInstanced","drawElements","drawArrays"]){
   const submit=WebGL2RenderingContext.prototype[name];
   WebGL2RenderingContext.prototype[name]=function(...args){
     if(present && args[0]===this.TRIANGLES){
-      const count=args[name==="drawElementsInstanced" ? 1 : 2];
-      frame.draws++;
-      if(mirrorFeed)frame.mirrorDraws++;
-      frame.triangles+=count*args.at(-1)/3;
+      const count=args[name.startsWith("drawElements") ? 1 : 2];
+      const instanced=name.endsWith("Instanced");
+      const triangles=count*(instanced ? args.at(-1) : 1)/3;
+      frame.allDraws++;
+      frame.allTriangles+=triangles;
+      if(instanced){
+        frame.draws++;
+        if(mirrorFeed)frame.mirrorDraws++;
+        frame.triangles+=triangles;
+      }
     }
     return submit.apply(this,args);
   };
 }
 window.streetFrame=async(driver=false)=>{
-  frame.draws=frame.triangles=frame.mirrorDraws=0;
+  for(const key in frame)frame[key]=0;
   if(!clock) {
     clock=(Math.ceil(performance.now()/1000)+1)*1000;
     performance.now=()=>clock;
@@ -74,16 +80,25 @@ def capture(browser, args):
     if args.driver or args.clear:
         preference = "clearDriver" if args.clear else "rearCamera"
         page.add_init_script(f'localStorage.setItem("sim.road-controls.v1", JSON.stringify({{{preference}:true}}))')
-    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle=integra")
+    page.add_init_script(f"""
+        localStorage.setItem("port-alder.light","{args.light}");
+        localStorage.setItem("port-alder.weather","{args.weather}");
+    """)
+    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={args.vehicle}")
     page.locator(".road-wheel").wait_for(state="visible")
     page.evaluate("document.fonts.ready")
     page.evaluate("stepFrame()")
     page.wait_for_load_state("networkidle")
-    if args.glasshouse or args.hotel or args.parkade:
+    if args.glasshouse or args.hotel or args.parkade or args.pine or args.ridge:
         page.get_by_role("button", name="Open city map", exact=True).tap()
         page.get_by_role("button", name="Fast travel", exact=True).tap()
         destination="Exchange Parkade" if args.parkade else "Cassia Grand" if args.hotel else "Glasshouse"
-        page.locator("button.map-stop", has_text=destination).first.tap()
+        if args.pine:
+            page.locator("button[title='Travel here']", has_text="Pine Hills").tap()
+        else:
+            if args.ridge:
+                destination="Ridge Highway"
+            page.locator("button.map-stop strong", has_text=destination).first.tap()
         page.evaluate("settle()")
         assert not page.locator(".city-map.expanded,.route-cue").count()
     if args.driver or args.clear:
@@ -133,6 +148,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path, default=Path(".cache/shading-views"))
+    cli.add_argument("--vehicle", choices=("integra","sierra"), default="integra")
+    cli.add_argument("--weather", choices=("Clear","Rain","Fog"), default="Clear")
+    cli.add_argument("--light", choices=("Day","Sunset","Night"), default="Day")
     view = cli.add_mutually_exclusive_group()
     view.add_argument("--walk", action="store_true", help="Leave the car before capturing street views")
     view.add_argument("--driver", action="store_true", help="Test active mirrors and full-screen reverse")
@@ -142,6 +160,8 @@ def main():
     destination=cli.add_mutually_exclusive_group()
     destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
     destination.add_argument("--parkade", action="store_true", help="Fast travel to the Exchange Parkade")
+    destination.add_argument("--ridge", action="store_true", help="Fast travel to Ridge Highway")
+    destination.add_argument("--pine", action="store_true", help="Fast travel to Pine Hills")
     destination.add_argument("--hotel", action="store_true", help="Fast travel to the Cassia Grand valet entrance")
     args = cli.parse_args()
     with sync_playwright() as pw:

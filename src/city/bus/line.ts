@@ -1,4 +1,4 @@
-import { laneOffset, lanes, tangent, turnLength, type Lane } from "../junctions";
+import { lanes, tangent, turnLength, type Lane } from "../junctions";
 import type { Motorist } from "../mobility";
 import type { Point } from "../plan";
 
@@ -72,7 +72,7 @@ export function atCurb(car:Motorist) {
   if(!stop) return;
   const d=car.distance-stop.distance;
   if(Math.abs(d)>=18) return;
-  const a=(curb-laneOffset)/2, k=Math.PI/18;
+  const a=(curb-car.lane.offset)/2, k=Math.PI/18;
   const offset=a*(1+Math.cos(k*d));
   const slope=-a*k*Math.sin(k*d);
   car.x-=car.lane.dz*offset;

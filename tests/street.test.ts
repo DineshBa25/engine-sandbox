@@ -8,7 +8,7 @@ import { fleet } from "../src/city/fleet";
 import { observe } from "../src/components/powertrain/integra/assistance";
 import { cityView } from "../src/city/visibility";
 import { fleetModels, modelFor, type Model } from "../src/city/fleet/catalog";
-import { bodies, streetBodies, roadModel } from "../src/city/fleet/specs";
+import { bodies, streetBodies, roadModel, trafficBody } from "../src/city/fleet/specs";
 import { driverAnchor } from "../src/city/fleet/interiors";
 import { ranks } from "../src/city/taxi/routes";
 import { scenery } from "../src/city/scenery";
@@ -61,9 +61,24 @@ test("drivers turn continuously, maintain space, queue at red lights and brake f
       assert.equal(touchesCar(car,home.truck.x,home.truck.z,2.4),false);
       Object.assign(last,car);
       if (i%10) continue;
-      const key=Math.floor(car.x/6)*2000+Math.floor(car.z/6);
+      const key=Math.floor(car.x/7)*2000+Math.floor(car.z/7);
       for (const offset of [-2001,-2000,-1999,-1,0,1,1999,2000,2001])
-        for (const other of buckets.get(key)??[]) assert.ok(Math.hypot(car.x-other.x,car.z-other.z)>4.95);
+        for (const other of buckets.get(key+offset)??[]) {
+          const dx=car.x-other.x,dz=car.z-other.z;
+          // Two opposing cars can be 3.7 m apart, side by side. Compare
+          // actual vehicle footprints on both sets of body axes.
+          if(Math.hypot(dx,dz)>7) continue;
+          const a=trafficBody(car),b=trafficBody(other);
+          const c=Math.abs(Math.cos(car.heading-other.heading));
+          const s=Math.abs(Math.sin(car.heading-other.heading));
+          function clear(h:number,l:typeof a,r:typeof b) {
+            const x=Math.cos(h),z=Math.sin(h);
+            return Math.abs(dx*x+dz*z)>(l.length+r.length*c+r.width*s)/2 ||
+              Math.abs(dx*z-dz*x)>(l.width+r.width*c+r.length*s)/2;
+          }
+          assert.ok(clear(car.heading,a,b) || clear(other.heading,b,a),[t,car.id,other.id].join(","));
+          if(car.lane===other.lane) assert.ok(Math.hypot(dx,dz)>4.95);
+        }
       if (!buckets.has(key)) buckets.set(key,[]);
       buckets.get(key)!.push(car);
     }
