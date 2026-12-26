@@ -548,7 +548,7 @@ export function usePowertrainScene({
       if (sceneModeRef.current === "drive") {
         if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig),driveEnvironment.cameraReach);
         const mirror=cockpit?.pose(vehicleRig,state.transmission==="R",rearCamera);
-        driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror);
+        driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat);
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
         start = positions.truck;

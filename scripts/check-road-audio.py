@@ -12,6 +12,12 @@ const Device=window.AudioContext;
 window.audioMode="blocked";
 window.opens=window.closes=0;
 window.liveOutputs=[];
+window.customVoices=[];
+const periodic=OscillatorNode.prototype.setPeriodicWave;
+OscillatorNode.prototype.setPeriodicWave=function(wave){
+  periodic.call(this,wave);
+  customVoices.push(this);
+};
 window.AudioContext=class extends Device {
   constructor(){
     opens++;
@@ -94,6 +100,18 @@ def check(browser,args):
     assert step()==[6,2,True,100]
     page.wait_for_function("liveOutputs.slice(-2).every(c=>c.state==='running')",timeout=20000)
     release()
+    for view in ("Chase","Driver"):
+        if view=="Driver":
+            button("Driver").tap()
+        step()
+        started=page.evaluate("customVoices.length")
+        button("Horn").tap()
+        step()
+        voices=page.evaluate("n=>customVoices.slice(n).map(x=>x.context.state)",started)
+        assert voices==["running","running"],(view,voices)
+        print(view,"horn",voices,flush=True)
+    button("Chase").tap()
+    step()
     for w,h in flight["SIZES"]:
         page.set_viewport_size({"width":w,"height":h})
         page.evaluate("settle()")

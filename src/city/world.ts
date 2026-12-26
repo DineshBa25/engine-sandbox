@@ -309,9 +309,9 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     nearby.length=0;
   }
   const cafes=city.storefronts.filter(shop=>shop.kind===0);
-  function honk() {
+  function honk(model:RoadFrame["kind"],cabin:boolean) {
     if (seconds<hornUntil-.4) return;
-    audio?.current?.honk();
+    audio?.current?.honk(0,model,cabin);
     hornUntil=seconds+1;
   }
   function greetDog(id:number) { life.greetDog(id,seconds); audio?.current?.woof(); }

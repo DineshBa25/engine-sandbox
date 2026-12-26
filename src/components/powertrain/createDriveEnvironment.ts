@@ -76,7 +76,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     return {...home.truck,x:rig.position.x/scale,z:rig.position.z/scale,heading:-rig.rotation.y,
       height:rig.position.y/scale,pitch:rig.userData.pitch??0,bank:rig.userData.bank??0};
   }
-  function update(rig: T.Group,dt:number,bodyVisible:boolean,capture:()=>RoadFrame,state:DrivetrainTelemetry,mirror?:T.Camera) {
+  function update(rig: T.Group,dt:number,bodyVisible:boolean,capture:()=>RoadFrame,state:DrivetrainTelemetry,mirror?:T.Camera,cabin=false) {
     if (!city) return;
     if(session.pose && session.valet.transfer) {
       session.keys.clear();
@@ -102,7 +102,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
         arrivedUntil=city.seconds+6;
       }
     }
-    if (session.horn) { city.honk(); session.horn=false; }
+    if (session.horn) { city.honk(model,cabin); session.horn=false; }
     session.encounter=city.update(driver,camera,{
       mirror,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,

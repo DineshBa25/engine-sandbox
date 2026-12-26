@@ -1,3 +1,5 @@
+import { roadModel } from "./fleet/specs";
+import { streetHorns } from "./horns";
 import { audioOutput } from "../audioOutput";
 import type { Motorist } from "./mobility";
 import {nocturne} from "./highlands/interiors/score";
@@ -132,10 +134,7 @@ function soundscape(context:AudioContext) {
     osc.start(start);
     osc.stop(start+seconds+.01);
   }
-  function honk(distance=0) {
-    const volume=.064/(1+.055*distance);
-    for (const pitch of [371,464]) chirp(0,pitch,pitch-4,.54,volume,"sawtooth");
-  }
+  const honk=streetHorns(context,output);
   function bell(distance=0) {
     const v=.048/(1+.13*distance);
     for(const t of [0,.139]) {
@@ -368,7 +367,8 @@ function soundscape(context:AudioContext) {
       balance+=energy*(Math.sin(eye.heading)*x-Math.cos(eye.heading)*z)/Math.max(1,d);
       fastest=Math.max(fastest,car.speed);
       if (d<24 && car.wait>3.3 && car.blockedByPlayer && now>nextHorn) {
-        honk(d);
+        const pan=(Math.sin(eye.heading)*x-Math.cos(eye.heading)*z)/Math.max(1,d);
+        honk(d,car.bus ? "bus":roadModel(car),false,pan);
         nextHorn=now+17;
       }
     }

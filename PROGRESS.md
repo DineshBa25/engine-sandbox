@@ -1708,6 +1708,12 @@ In the 844 × 390 driver view, the single bright disk on the market wall separat
 
 The production build and 697 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Give each vehicle a distinct dual-tone horn
+
+Listened to the previous shared horn and four new Chromium renders. Fourier peaks measured 400 and 500 Hz on the Integra and 345 and 425 Hz on the Sierra. Sustained RMS changed from 0.03234 outside to 0.02218 in the Integra cabin and from 0.03660 to 0.02636 for the Sierra. The live horn button started two voices in both views after recovering denied sound. Mute and Unmute stayed usable with the brake held in eight viewport sizes.
+
+The production build and 697 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Compare the Integra and Sierra horns from the street and driver’s seat. Check the live horn after audio recovery.
+Connect the five reference stops with continuous guidance and check the departure from Pine Hills.
