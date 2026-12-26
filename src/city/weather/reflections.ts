@@ -2,7 +2,8 @@ import * as T from "three";
 import type { City } from "../scenery";
 import type { Pose } from "../plan";
 import type { Motorist } from "../mobility";
-import { roadBodies, trafficBody } from "../fleet/specs";
+import { lampLayout } from "../fleet/lamps";
+import { trafficBody } from "../fleet/specs";
 import type { RoadFrame } from "../roadFrame";
 import { crossings, signalColor } from "../junctions";
 
@@ -82,7 +83,14 @@ export function reflections({world,front,shade}:City) {
     mesh.visible=front.wet.value>.001 && p.height<30;
     if(!mesh.visible) return;
     const close=(x:number,z:number)=>(x-p.x)**2+(z-p.z)**2<118**2;
-    if(lights && close(driver.x,driver.z)) vehicle(driver.x,driver.z,driver.heading+Math.PI,roadBodies[lights.kind],lights.brake);
+    if(lights && close(driver.x,driver.z)) {
+      const {front:fore,frontY,frontZ,back,backY,backZ}=lampLayout(lights.kind);
+      const a=Math.cos(driver.heading),b=Math.sin(driver.heading);
+      for(let s=-1;s<=1;s+=2) {
+        lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,.82,-a,-b);
+        lamp(driver.x+a*back-b*backZ*s,backY,driver.z+b*back+a*backZ*s,tail,.68,lights.brake ? 1.72:.31,a,b);
+      }
+    }
     for(const car of cars) {
       if(!close(car.x,car.z)) continue;
       if(car.bike) {

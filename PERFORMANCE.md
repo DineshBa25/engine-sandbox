@@ -2028,3 +2028,7 @@ One indexed pavement mesh still uses a single material. Keeping paint out of 94 
 ## Drive into Alder Fuel and refuel on Library Street · 2026-12-26
 
 The sign faces share a 512 × 512 atlas and one indexed draw. At the same 844 × 390 camera pose before and after construction, scene draws changed from 937 to 938 and triangle submissions from 1,550,386 to 1,558,384. Moving the final fast travel point into the inbound lane yielded 937 draws and 1,531,768 triangles. Eight final viewport captures used Chromium software WebGL. Production JS measured 2,983,008 B (+8,601), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,156,057 B (+3,708).
+
+## Project separate low beams and rear lamps onto Port Alder · 2026-12-26
+
+The 128 × 128 RGBA profile occupies 64 KiB before driver overhead and is shared by both low beams. Four projectors replace a single forward spotlight. No new shadow maps or scene passes are needed. Across eight paired captures at the market, draw and triangle counts matched the previous build exactly. The rainy Sierra brake view submitted 940 draws and 1,581,284 triangles. All eight rainy Ridge Highway viewpoints retained the prior draw count with 60 additional triangles after the fuel station and lighting changes. Shader cost still needs physical GPU profiling. Concurrent software WebGL readback time is unsuitable for device FPS estimates. Production JS measured 2,985,552 B (+2,544), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,157,093 B (+1,036).

@@ -152,7 +152,7 @@ export function obstacles() {
   // camera. Only marked buildings have a signed overhang at the street.
   // Intersect the whole sight line so a lens on the far side of a house
   // cannot see through it. Return a fraction of the requested orbit.
-  function cameraReach(x:number,y:number,z:number,ex:number,ey:number,ez:number){
+  function trace(x:number,y:number,z:number,ex:number,ey:number,ez:number,beam:boolean){
     let reach=1;
     const dx=ex-x,dy=ey-y,dz=ez-z;
     const left=Math.floor(Math.min(x,ex)/100),right=Math.floor(Math.max(x,ex)/100);
@@ -161,11 +161,12 @@ export function obstacles() {
       const batch=cells.get(i*1000+j);
       if(!batch)continue;
       for(const b of batch){
-        if(b.overhang===undefined)continue;
+        if(beam ? b.contact!==undefined : b.overhang===undefined) continue;
         // Eaves, trim and a little room for the camera near plane.
-        const halfX=b.length/2+1,halfZ=b.width/2+1;
+        const margin=beam ? 0:1,overhang=beam ? 0:b.overhang!;
+        const halfX=b.length/2+margin,halfZ=b.width/2+margin;
         const x0=b.x-halfX-x,x1=b.x+halfX-x;
-        const z0=b.z-halfZ+Math.min(0,b.overhang)-z,z1=b.z+halfZ+Math.max(0,b.overhang)-z;
+        const z0=b.z-halfZ+Math.min(0,overhang)-z,z1=b.z+halfZ+Math.max(0,overhang)-z;
         if((!dx && (x0>0||x1<0)) || (!dz && (z0>0||z1<0)))continue;
         let near=Math.max(dx ? (dx>0 ? x0:x1)/dx:-Infinity,dz ? (dz>0 ? z0:z1)/dz:-Infinity);
         if(near<=0){
@@ -180,11 +181,13 @@ export function obstacles() {
         const far=Math.min(reach,dx ? (dx>0 ? x1:x0)/dx:Infinity,dz ? (dz>0 ? z1:z0)/dz:Infinity);
         if(far<near)continue;
         const a=y+dy*near,c=y+dy*far;
-        if(Math.min(a,c)>b.height+.2 || Math.max(a,c)<b.base-.2)continue;
+        if(Math.min(a,c)>b.height+margin*.2 || Math.max(a,c)<b.base-margin*.2)continue;
         reach=near;
       }
     }
     return reach;
   }
-  return { add, blocked, cameraReach };
+  const cameraReach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>trace(x,y,z,ex,ey,ez,false);
+  const beamReach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>trace(x,y,z,ex,ey,ez,true);
+  return { add, blocked, cameraReach, beamReach };
 }

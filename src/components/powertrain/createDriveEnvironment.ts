@@ -8,7 +8,8 @@ import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
 import { unitsPerMetre as scale, vehicleLayout } from "./layout";
 import { isTestDrive, type VehicleModel } from "./vehicles";
-import { bodies, roadBodies } from "../../city/fleet/specs";
+import { roadBeams } from "./roadBeams";
+import { bodies } from "../../city/fleet/specs";
 import { walkingCamera, type StreetSession } from "../../city/walk";
 import { roadVelocity, type RoadFrame } from "../../city/roadFrame";
 import { service } from "../../city/coffee";
@@ -42,10 +43,8 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = .035;
   const ground = vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
-  const lowBeam=new T.SpotLight("#e5f4ff",0,43*scale,.42,.73,1);
-  const lampHeight=roadBodies[model].height*.47;
-  const bumper=model==="sierra" ? 2.32 : roadBodies[model].length/2+.06;
-  scene.add(sky,sun,sun.target,lowBeam,lowBeam.target);
+  const beams=roadBeams(scene,model);
+  scene.add(sky,sun,sun.target);
 
   const entry=createCityEntry(canvas,function*(){
     const [{buildCity},{buildParkedPlane}] = yield* waitForCityFiles(Promise.all([
@@ -70,7 +69,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       if (!driving) city.pause();
       if (!driving)session.garageDoor=undefined;
     }
-    sky.visible = sun.visible = lowBeam.visible = driving;
+    sky.visible = sun.visible = beams.root.visible = driving;
     scene.fog = driving ? new T.FogExp2("#c1d9ed",.00034/scale) : null;
   }
   function pose(rig:T.Group) {
@@ -123,9 +122,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     const target=session.pose ?? driver;
     sun.target.position.set(target.x*scale,ground+target.height*scale,target.z*scale);
     city.light.illuminate(scene,sky,sun,scale);
-    lowBeam.intensity=city.light.lamps.value*145*scale;
-    lowBeam.position.set(-bumper*scale,ground+lampHeight*scale,0).applyQuaternion(rig.quaternion).add(rig.position);
-    lowBeam.target.position.set(-16*scale,ground,0).applyQuaternion(rig.quaternion).add(rig.position);
+    beams.update(rig,city.light.lamps.value,!walker && state.brake>2,!walker && state.transmission==="R",city.beamReach);
   }
   let arrivedUntil=0;
   function blocked(position:T.Vector3,yaw:number) {
@@ -159,6 +156,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       tank.stop();
       window.removeEventListener("pagehide",tank.save);
       checkFuel(false);
+      beams.dispose();
       entry.dispose(); walk.dispose(); city?.dispose(); sun.shadow.dispose();
     } };
 }

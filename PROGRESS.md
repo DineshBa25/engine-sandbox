@@ -1702,6 +1702,12 @@ The Integra and Sierra drove 24.3 and 24.5 m from the Library Street driveway, s
 
 The production build and 694 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Project separate low beams and rear lamps onto Port Alder
+
+In the 844 × 390 driver view, the single bright disk on the market wall separated into two peaks. They are 58 pixels apart on the Integra and 67 on the Sierra. A 51 × 15 pixel region behind the right rear lamp at x 447–497 showed mean red values of 47 with tail lamps and 121 under braking for the dry Integra at y 284–298. The rainy Sierra changed from 80 to 165 at y 308–322. These are 8-bit screenshot samples. Optical tests check that the beams overlap 22 m ahead.
+
+The production build and 697 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Compare the individual low beams against the market wall and the rear lamp reflections on dry and rainy pavement.
+Compare the Integra and Sierra horns from the street and driver’s seat. Check the live horn after audio recovery.
