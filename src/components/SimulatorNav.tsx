@@ -97,12 +97,12 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
       <div className="sim-tools">
         {flying && returnToView && <PanelViews/>}
         {children}
-        {(full || document.fullscreenEnabled) && <button type="button" aria-label={fullscreenLabel}
+        {(full || document.fullscreenEnabled) && <TouchButton aria-label={fullscreenLabel}
           title={notice || fullscreenLabel} className={notice ? "screen-retry" : undefined}
           aria-describedby={notice ? "screen-status" : undefined} onClick={toggleFullscreen}>
           <Icon name={full ? "minimize" : "maximize"} />
           {notice && <span aria-hidden="true">Retry</span>}
-        </button>}
+        </TouchButton>}
         {onClean && <TouchButton aria-label="Hide UI" title="Hide UI" onClick={() => onClean(true)}>
           <Icon name="hide" />
         </TouchButton>}

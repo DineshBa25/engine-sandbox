@@ -1076,3 +1076,9 @@ The Skyhawk initially required Full panel for fine mixture changes. The first co
 In the 400 × 320 test, opening mixture kept the throttle at 34%. Moving mixture from 61% to 89% raised indicated RPM from 961 to 1,276 and fuel flow from 1.8 to 3.0 GPH. These are simulated instrument readings.
 
 The production build measured 2,924,070 B of JS (+841), 182,169 B of CSS (+889) and 1,128,346 B across individually gzipped JS and CSS files at level 6 (+366).
+
+## Flight menu taps with the yoke and rudder held · 2026-12-25
+
+With the yoke and rudder held at 400 × 320, Chromium delivered clicks for 3 of 11 Skyhawk menu controls and 2 of 14 jet controls before the fix. The same check now registers 11 of 11 and 14 of 14. The complete eight-size run counted 200 taps with one event each. This checks dispatch, separate from the tests that actually open settings, enter and exit full screen or leave for the hangar. Touch hardware and system gesture handling remain unmeasured.
+
+The production build measured 2,923,870 B of JS (−200), 182,169 B of CSS (unchanged) and 1,128,356 B across individually gzipped JS and CSS files at level 6 (+10).

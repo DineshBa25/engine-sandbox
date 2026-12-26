@@ -135,11 +135,11 @@ export default function AircraftPage() {
               <FlightSetup controls={controls}/>
               {data.ignition && data.brake && !data.height && data.ias<1 &&
                 <TouchButton disabled={paused} onClick={()=>edit({ignition:false})}>Stop engine</TouchButton>}
-              {data.landingPractice ? <button onClick={approach}>Retry final</button> :
-                <button onClick={()=>changeMode(true)}>Reset flight</button>}
-              <button onClick={()=>changeMode(false)}>Hangar</button>
-              <button onClick={()=>changeMode(true,true)}>Take off</button>
-              <button onClick={()=>travel(destinations[2])}>Fly city</button>
+              {data.landingPractice ? <TouchButton onClick={approach}>Retry final</TouchButton> :
+                <TouchButton onClick={()=>changeMode(true)}>Reset flight</TouchButton>}
+              <TouchButton onClick={()=>changeMode(false)}>Hangar</TouchButton>
+              <TouchButton onClick={()=>changeMode(true,true)}>Take off</TouchButton>
+              <TouchButton onClick={()=>travel(destinations[2])}>Fly city</TouchButton>
             </>}>
             {!paused && <HudInputs key={generation} controls={controls} inset={controls.options.skyhawkInset}
               roll={data.aileron} pitch={data.elevator}
@@ -167,17 +167,17 @@ export default function AircraftPage() {
               </button>
             </>}
             <FlightSetup controls={controls}/>
-            {runway ? data.landingPractice ? <button onClick={approach}>Retry final</button>
-              : <button onClick={() => changeMode(true)}>Reset flight</button> : <>
+            {runway ? data.landingPractice ? <TouchButton onClick={approach}>Retry final</TouchButton>
+              : <TouchButton onClick={() => changeMode(true)}>Reset flight</TouchButton> : <>
               <button className="hangar-panel" aria-expanded={panel} aria-controls="skyhawk-deck"
                 onClick={()=>showPanel(open=>!open)}>Controls</button>
               <button onClick={() => travel(destinations[2])} title="Start in flight over Port Alder">Fly city</button>
               <button onClick={() => changeMode(true)} title="Start on runway with manual controls">Runway</button>
             </>}
-            <button className="sim-launch" onClick={() => runway ? changeMode(false) : changeMode(true,true)}
+            <TouchButton className="sim-launch" onClick={() => runway ? changeMode(false) : changeMode(true,true)}
               title={runway ? "Return to hangar" : "Assisted takeoff"}>
               <Icon name={runway ? "hangar" : "fly"} />{runway ? "Hangar" : "Take off"}
-            </button>
+            </TouchButton>
           </SceneHeading>}
           {view === "cockpit" && <PilotTools glance={glance} />}
           {view === "engine" &&

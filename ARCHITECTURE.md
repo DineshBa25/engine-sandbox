@@ -771,3 +771,7 @@ The model builder can take ownership of newly allocated parts with addOwned. A p
 ## Mixture, RPM and fuel flow in Skyhawk Flight view
 
 FlightHud accepts an optional mixture control from the Skyhawk. Opening it replaces the menu with one row below the flight instruments. It uses the shared PowerSlider in direct or fine mode and reads RPM and gallons per hour from the same flight state as Full panel. It closes on pause, Escape, a tap on the scene or the close button. Regripping the primary controls leaves the row in place. The full deck's range styles now apply only to its own flight sliders. The shared throttle and mixture sliders use their own track color and grid placement.
+
+## Flight menu taps with the yoke and rudder held
+
+The flight menu routes, jet weather selectors, common tool buttons, full screen control and audio retry use TouchButton. This preserves native clicks from keyboards and mice. For touch, one release inside the original button dispatches a single click and suppresses the browser’s delayed click. Moving more than 14 CSS pixels cancels a press. The menu test counts events before each action, then exercises the real settings and hangar transitions with the other contacts still down.

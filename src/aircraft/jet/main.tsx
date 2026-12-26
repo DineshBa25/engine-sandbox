@@ -44,8 +44,8 @@ function Weather(){
   const time=useSyncExternalStore(watchTime,timeOfDay);
   const sky=useSyncExternalStore(watchWeather,weather);
   return <div className="weather">
-    <button onClick={()=>setTimeOfDay(times[(times.indexOf(time)+1)%times.length])}>{time}</button>
-    <button onClick={()=>setWeather(conditions[(conditions.indexOf(sky)+1)%conditions.length])}>{sky}</button>
+    <TouchButton onClick={()=>setTimeOfDay(times[(times.indexOf(time)+1)%times.length])}>{time}</TouchButton>
+    <TouchButton onClick={()=>setWeather(conditions[(conditions.indexOf(sky)+1)%conditions.length])}>{sky}</TouchButton>
   </div>;
 }
 
@@ -117,11 +117,11 @@ function App(){
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {setup}
-          <button onClick={()=>sim.start("city","Chase")}>City</button>
-          <button onClick={()=>sim.start("final",sim.view)}>Final</button>
-          <button onClick={fly}>Runway</button>
-          <button onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
-          <button onClick={()=>sim.start("hangar","Exterior")}>Hangar</button>
+          <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
+          <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
+          <TouchButton onClick={fly}>Runway</TouchButton>
+          <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
+          <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
         </>}>
         {!controls.editing && !guide && !sim.paused && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
@@ -142,14 +142,14 @@ function App(){
           {setup}
           {!s.failed && <TouchButton aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}
             onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</TouchButton>}
-          <button className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</button>
+          <TouchButton className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</TouchButton>
         </>}
       </SceneHeading>
       {!hangar && <div className="routes">
-        <button onClick={()=>sim.start("departure","Cabin")}>Board flight</button>
-        <button onClick={()=>sim.start("city","Chase")}>City</button>
-        <button onClick={()=>sim.start("final",sim.view)}>Final</button>
-        <button onClick={fly}>Runway</button>
+        <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
+        <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
+        <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
+        <TouchButton onClick={fly}>Runway</TouchButton>
         <Weather/>
       </div>}
       <Glances sim={sim}/>

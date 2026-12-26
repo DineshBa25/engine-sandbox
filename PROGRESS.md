@@ -872,6 +872,12 @@ Tap the mixture percentage in the Skyhawk flight menu to adjust mixture while ke
 
 The build and 516 tests passed. Chromium exercised direct mixture changes with both axes held, fine adjustment, cutoff and recovery, separate ignition, pause, the full panel and the compact view on both aircraft. Driving and flight checks covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Flight menu taps with the yoke and rudder held
+
+Menu controls now accept another finger while the yoke and rudder are held. Settings, reset, hangar and route commands, weather and sound use the shared touch handling.
+
+The production build and 516 tests passed. Chromium checked both menus at eight sizes, canceled drags, real settings and hangar transitions and navigation including denied full screen requests. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Make every flight menu command respond with the yoke and rudder held.
+Keep the shifter clear of bodywork in the vehicle studio on short screens.

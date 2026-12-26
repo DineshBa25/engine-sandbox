@@ -44,12 +44,21 @@ def check(page, base, mode, capture):
     page.evaluate("advanceGraphics([6,50,false])")
     page.locator(deck).wait_for(state="visible")
     page.locator(deck).evaluate("e => { window.originalDeck=e }")
+    canvas = page.locator(".sim-stage canvas").first
+    canvas.evaluate("e => { window.originalCanvas=e }")
+    if mode != "drive":
+        power = page.get_by_role("slider", name="Thrust" if mode=="jet" else "Throttle", exact=True)
+        power.fill("27")
+        page.evaluate("settle()")
     marker = page.locator(".sim-nav [aria-current=page]")
     assert marker.count() == 1 and page.locator(".sim-nav .sim-tab").count() == 2
     assert not marker.get_attribute("href")
 
     def session():
         assert page.url == base + url, page.url
+        assert canvas.evaluate("e => e === window.originalCanvas"), mode
+        if mode != "drive":
+            assert power.input_value()=="27", mode
         assert page.locator(deck).evaluate("e => e === window.originalDeck"), mode
 
     for w, h in layout["VIEWS"]:
@@ -60,7 +69,15 @@ def check(page, base, mode, capture):
             picker = page.get_by_role("dialog", name="Choose aircraft")
             assert picker.is_visible()
             assert picker.get_by_role("link").count() == 1
+            # The picker pauses flight and deliberately retires the old
+            # input surfaces. The scene and the lever setting must survive.
+            page.evaluate("settle()")
+            assert picker.get_by_role("status").inner_text()=="Flight paused"
+            assert not page.evaluate("originalDeck.isConnected")
             picker.locator("[aria-current=page]").tap()
+            page.evaluate("settle()")
+            page.locator(deck).wait_for(state="visible")
+            page.locator(deck).evaluate("e => { window.originalDeck=e }")
         page.evaluate("advanceGraphics([2,16,false])")
         session()
         if capture:
@@ -104,7 +121,7 @@ def check(page, base, mode, capture):
     tap("Show controls")
     # Releasing focus deliberately remounts the flight controls.
     page.locator(deck).wait_for(state="visible")
-    assert page.url == base + url and page.evaluate("!!window.originalDeck")
+    assert page.url == base + url and canvas.evaluate("e => e === window.originalCanvas")
 
 
 def main():
