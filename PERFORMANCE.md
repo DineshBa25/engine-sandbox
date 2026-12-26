@@ -2012,3 +2012,7 @@ In Chromium the first two AudioContext constructions were denied. Camera changes
 ## Open and close the engineering panel while holding a pedal · 2026-12-26
 
 In Chromium the panel previously stayed closed with a touch on the accelerator. The new test observes zero requested throttle and a 100% brake as the panel opens. Closing the panel during a 50% brake press and continuing that old drag left both pedals at zero. The check also measured unobstructed panel and scene bounds across eight viewports. Production JS measured 2,972,260 B (−6), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,393 B (−2).
+
+## Keep steering after a screen rotation interrupts orientation updates · 2026-12-26
+
+Before the change the car and both planes lost steering in Chromium after rotation with acceleration still available. After calibration all three turned in both directions across eight viewports using synthetic sensor events. Production JS measured 2,972,347 B (+87), CSS 204,704 B (unchanged) and per-file gzip level 6 totaled 1,151,440 B (+47).

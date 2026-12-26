@@ -1678,6 +1678,12 @@ A second thumb can now open Vehicle tools’ engineering panel during accelerati
 
 The production build and 687 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep steering after a screen rotation interrupts orientation updates
+
+Steering recovers after a screen rotation even if the phone supplies only accelerometer readings in the new orientation. The regression covers the car and both aircraft with synthetic events.
+
+The production build and 689 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check tilt steering and flight after screen rotation when the phone keeps reporting gravity but stops sending orientation updates.
+Check the studio ignition and gear controls on the shortest phone layouts with a thumb already applying brake pressure.

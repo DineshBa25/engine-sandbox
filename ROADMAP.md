@@ -105,6 +105,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Display flight pedal commands in both aircraft and layouts. Keep the arrow step independent of held keys and preserve the Skyhawk’s gradual rudder travel.
 - [x] Keep 738 analog braking at the requested pressure during Shift shortcuts. Check steering, thrust and full touch braking after a rejected takeoff.
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
+- [x] Recover tilt after a screen rotation when only the accelerometer keeps updating. Reject jolts during calibration.
 - [x] Confirm a steady tilt using live gravity when fused readings stop repeating. Check sparse updates, smoothing, both gravity signs, rotation, stale readings and conflicting motion in driving and flight.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Change touch preferences, calibrate tilt and connect and disconnect a gamepad with the brake or both flight axes held. Keep single taps, labels, keyboard input and swipe cancellation working.

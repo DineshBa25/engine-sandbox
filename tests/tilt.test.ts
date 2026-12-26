@@ -298,6 +298,63 @@ test("acceleration, disagreement, polarity changes and rotation cannot extend st
   }
 });
 
+test("a real rotation can recenter from gravity if orientation stops reporting",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  const tick=(ms:number)=>{ now+=ms;t.mock.timers.tick(ms); };
+  for(const angle of [90,270]) for(const sign of [-1,1]){
+    const {tilt,pose,motion,axes,orientation,win}=phone();
+    await tilt.start();
+    pose(0,15);
+    pose(0,0);
+    assert.deepEqual(axes(),[-.5,0]);
+    tick(60);
+    motion(0,0,sign*9.81);
+    orientation.angle=angle;
+    if(angle===90)orientation.dispatchEvent(new Event("change"));
+    else win.dispatchEvent(new Event("orientationchange"));
+    assert.deepEqual(axes(),[0,0]);
+    tick(399);
+    motion(0,0,sign*9.81);
+    assert.equal(tilt.read().status,"waiting");
+    tick(1);
+    motion(0,0,sign*11.5);
+    assert.equal(tilt.read().status,"waiting");
+    motion(0,0,sign*9.81);
+    assert.equal(tilt.read().status,"active");
+    assert.deepEqual(axes(),[0,0]);
+    tick(10);
+    motion(0,sign*4.905,sign*Math.sqrt(3)*4.905);
+    assert.equal(tilt.read().x,angle===90 ? 1:-1);
+    closeTo(tilt.read().y,0);
+    pose(0,0);
+    assert.equal(tilt.read().x,angle===90 ? 1:-1);
+    tick(1800);
+    assert.equal(tilt.read().status,"lost");
+    assert.deepEqual(axes(),[0,0]);
+  }
+});
+
+test("an orientation update after rotation keeps priority over conflicting acceleration",async t=>{
+  let now=0;
+  t.mock.method(performance,"now",()=>now);
+  const {tilt,pose,motion,axes,orientation}=phone();
+  await tilt.start();
+  pose(0,0);
+  orientation.angle=90;
+  orientation.dispatchEvent(new Event("change"));
+  now+=300;
+  pose(0,0);
+  pose(15,0);
+  now+=250;
+  motion(0,-4.905,Math.sqrt(3)*4.905);
+  assert.equal(tilt.read().x,.5);
+  pose(0,0);
+  assert.deepEqual(axes(),[0,0]);
+  tilt.stop();
+});
+
 test("acceleration fallback accepts either gravity sign and ignores invalid samples",async t=>{
   let now=0;
   t.mock.method(performance,"now",()=>now);

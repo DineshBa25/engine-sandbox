@@ -1355,3 +1355,7 @@ The vehicle engine now uses audioOutput with a source cleanup callback. An inter
 ## Open and close the engineering panel while holding a pedal
 
 The engineering drawer toggle uses TouchButton. A second touch now runs the same panel action as a mouse click or keyboard activation. The existing roadPad panel hold resets the input generation on entry and exit, so movement on an old pedal cannot drive its replacement. Mouse-only wide layouts keep their existing shifter and panel behavior.
+
+## Keep steering after a screen rotation interrupts orientation updates
+
+A screen rotation restarts input selection on the new axes. The tilt controller allows 400 ms for a new orientation event, then accepts continuing gravity data. Readings more than 0.6 m/s² from standard gravity cannot set a center. Calibration keeps the measured sensor polarity. Ordinary conflicts between sensors still release the input when stale.

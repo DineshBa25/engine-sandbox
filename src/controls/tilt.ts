@@ -111,6 +111,13 @@ export function tiltDevice(profile:TiltProfile) {
   }
   function rotation() {
     reset();
+    // A screen turn discards the fused pose that gravity could confirm.
+    // Give orientation the same first chance as at startup. A quiet phone
+    // may now send only acceleration in the new screen coordinates.
+    if (source!=="motion") {
+      source=undefined;
+      fallbackAt=performance.now()+(window.DeviceOrientationEvent ? 400 : 0);
+    }
     publish("waiting");
     clearTimeout(timeout);
     timeout = setTimeout(checkSignal,3500);
@@ -152,7 +159,10 @@ export function tiltDevice(profile:TiltProfile) {
       return;
     }
     // Browsers differ on the sign of gravity. Calibrate with the display facing up.
-    if (!source) gravitySign = z<0 ? -1 : 1;
+    // A jolt during rotation should not become the new neutral. Retain
+    // the gravity sign if this device already confirmed it in this session.
+    if (!center && Math.abs(length-9.81)>.6) return;
+    if (!gravitySign) gravitySign = z<0 ? -1 : 1;
     const scale = gravitySign/length;
     const pose = project(-x*scale,y*scale,z*scale,rotation);
     if (pose) {
@@ -203,7 +213,6 @@ export function tiltDevice(profile:TiltProfile) {
     }
     if (document.hidden) return stop();
     window.addEventListener("blur",stop,{signal});
-    fallbackAt = performance.now() + (orientation ? 400 : 0);
     if (orientation) window.addEventListener("deviceorientation",orientationSample,{signal});
     if (motion) window.addEventListener("devicemotion",motionSample,{signal});
     window.screen.orientation?.addEventListener("change",rotation,{signal});

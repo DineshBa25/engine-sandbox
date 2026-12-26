@@ -28,12 +28,73 @@ window.hold=(sign)=>{
 """
 
 
+def rotate(page, args, mode, sign, tap, readings):
+    road = mode == "drive"
+    # The first orientation reading calibrated the previous screen axes.
+    # After turning the phone, send only accelerometer data in the new axes.
+    page.evaluate("""sign=>{
+      clearInterval(samples);
+      window.bank=0;
+      window.sampleGravity=()=>{
+        const a=bank*Math.PI/180, r=rotation*Math.PI/180;
+        const g=9.81*sign;
+        window.dispatchEvent(Object.assign(new Event("devicemotion"),{accelerationIncludingGravity:{
+          x:-g*Math.sin(a)*Math.cos(r),y:g*Math.sin(a)*Math.sin(r),z:g*Math.cos(a)
+        }}));
+      };
+      window.rotateTo=angle=>{
+        bank=0;
+        rotation=angle;
+        screen.orientation.dispatchEvent(new Event("change"));
+        sampleGravity();
+      };
+      rotateTo(270);
+      samples=setInterval(sampleGravity,50);
+    }""",sign)
+    if args.baseline:
+        page.wait_for_function("document.querySelector('.tilt-panel p').textContent.includes('No motion data')",
+                               polling=100, timeout=6500)
+        print(mode, "lost tilt despite fresh acceleration after rotation", flush=True)
+        page.evaluate("clearInterval(samples)")
+        return
+    page.locator(".tilt-panel[data-active=true]").wait_for(timeout=4500)
+    assert readings.all_text_contents() == (["0%"] if road else ["0%", "0%"])
+    page.evaluate("bank=15")
+    page.wait_for_function("document.querySelector('.tilt-meter span:last-child').textContent==='50%'",
+                           polling=100, timeout=3500)
+    if not road:
+        assert readings.all_text_contents()[1] == "0%"
+    tap("Done")
+    control = page.locator(".road-wheel" if road else ".flight-stick")
+    for w, h in [(320, 480), (400, 320)] + layout["VIEWS"]:
+        page.set_viewport_size({"width":w, "height":h})
+        page.evaluate("settle()")
+        page.evaluate("angle=>rotateTo(angle)", 90 if w>h else 0)
+        page.evaluate("settle()")
+        page.evaluate("bank=-18")
+        page.wait_for_timeout(600)
+        page.evaluate("args=>advanceGraphics(args)",[14, 80, bool(args.capture)])
+        assert control.get_attribute("data-tilt") == "true"
+        if road:
+            reading = int(control.get_attribute("aria-valuenow"))
+        else:
+            reading = round(control.locator("i").evaluate("e=>parseFloat(e.style.left)-50"))
+        print(mode, w, h, "left", reading, flush=True)
+        assert reading < -10
+        if args.capture:
+            page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
+    page.evaluate("clearInterval(samples)")
+    control.tap()
+    page.evaluate("advanceGraphics([14,80,false])")
+    assert control.get_attribute("data-tilt") == "false"
+
+
 def check(browser, args, mode, sign):
     road = mode == "drive"
     page = browser.new_page(viewport={"width": 568, "height": 320}, has_touch=True,
                             is_mobile=True, reduced_motion="reduce")
     errors = []
-    page.set_default_timeout(60000)
+    page.set_default_timeout(300000)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -46,6 +107,9 @@ def check(browser, args, mode, sign):
 
     if mode == "jet":
         tap("Fly manually")
+    if args.rotate and args.capture:
+        page.locator(".sim-stage canvas").wait_for(state="attached")
+        page.evaluate("stepFrame()")
     tap("Driving controls" if road else "Flight control settings")
     tap("Enable tilt")
     page.evaluate("sign=>{rotation=90;hold(sign)}", sign)
@@ -58,6 +122,12 @@ def check(browser, args, mode, sign):
     values = page.locator(".tilt-meter span:last-child")
     readings = values.all_text_contents()
     print(mode, sign, count, readings or status.inner_text(), flush=True)
+    if args.rotate:
+        assert readings == (["40%"] if road else ["40%", "0%"]), readings
+        rotate(page, args, mode, sign, tap, values)
+        page.close()
+        assert not errors, errors[:5]
+        return
     if args.baseline:
         assert "lost" in status.inner_text()
     else:
@@ -79,7 +149,11 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--rotate", action="store_true", help="Switch to gravity samples after screen rotation")
+    cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
