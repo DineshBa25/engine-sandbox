@@ -15,7 +15,7 @@ import {jetAlert,jetLandingCue} from "./flight";
 import type {View} from "./views";
 import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
-import {FlightGuide} from "./FlightGuide";
+import {JetGuide} from "./FlightGuide";
 import {FlightHud} from "../FlightHud";
 
 function Weather(){
@@ -161,7 +161,7 @@ function App(){
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}
     {chart && <JetMap sim={sim} pause={showChart} runway={fly}/>}
-    {guide && <FlightGuide sim={sim} fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
+    {guide && <JetGuide sim={sim} fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<GraphicsGuard><App/></GraphicsGuard>);

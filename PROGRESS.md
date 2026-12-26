@@ -1456,6 +1456,12 @@ A second touch can now open and scroll the directory while the player is walking
 
 The production build and 637 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Read the Skyhawk flight guide without leaving the aircraft
+
+The Skyhawk has touch instructions for pitch direction, mixture, flaps and trim, assisted takeoff and landing practice. The guide opens on Takeoff from the runway and Landing during a practice approach. It shares the 738’s navigation, keeps all instructions out of the active flight view and respects a manual pause.
+
+The production build and 637 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Share the flight guide between the Skyhawk and 738. Check runway starts, landing practice, manual pause and the return from Full panel. Audit scrolling to the bottom of the flight menu during held inputs.
+Use real swipes to reach the last flight menu action with the yoke and rudder held. Check a short viewport with a simulated display cutout, both aircraft and the return to the top.

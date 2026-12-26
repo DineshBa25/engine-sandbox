@@ -1834,3 +1834,9 @@ Holding Forward and tapping Buildings did not open the city directory before thi
 Chromium scrolled the directory while Forward stayed down. The map marker did not move after closing across eight viewport sizes. The test loaded more addresses, searched 4,692 stops, handled an empty result, selected 2352 Market St, entered the first loft above Alder Coffee, checked all six levels in the list and returned to the car. Separate test callbacks for movement can skip WebGL draws. The capture run draws the world at each selected view.
 
 Production JS measured 2,954,095 B (+5), CSS 200,068 B (+451) and individually compressed JS and CSS at gzip level 6 totaled 1,143,764 B (+180).
+
+## Read the Skyhawk flight guide without leaving the aircraft · 2026-12-26
+
+The Skyhawk’s flight guide held a manual approach at 65 kt, 126 ft and −343 ft/min through a simultaneous pan and 76 CSS pixels of scrolling, closing the guide and checking a manual pause. The test reopened the guide through Full panel, returned to settings, then closed settings. The next eight frames lowered the aircraft to 123 ft. The 738 retained 136 kt and 453 ft through handoff and descended to 446 ft. Each aircraft’s four sections were checked at eight touch viewport sizes. Captures now rasterize the first frame after a resize, because a suspended flight can skip the following draw.
+
+Production JS measured 2,957,885 B (+3,790), CSS 200,975 B (+907) and individually compressed JS and CSS at gzip level 6 totaled 1,145,384 B (+1,620).

@@ -1,6 +1,7 @@
 # Known issues and outstanding checks
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
+- In the Skyhawk, tap the question mark in the hangar or flight menu. In Full panel the guide is in Flight control settings. Opening the guide suspends the flight. Tilt and controller input reset when it closes. Verify controller recentering and scrolling on phones.
 - A fresh Skyhawk begins with the crank at 90°. After manual stepping or engine shutdown the propeller can stop in front of the pilot. The crank retains the actual final angle. Nose view gives a clear forward view at any propeller position.
 - With Larger flight controls enabled, taps just outside the visible Flight menu, camera and pause icons can reach the button. Start an orbit or pinch farther from the top controls. Check phone case clearance, notches and screen edges on real hardware.
 - The larger option in Flight view makes the row above power 44 CSS pixels high, including the landing buttons. At 320 px wide, each rollout button has 44 px of width. Check separation and labels on phones with enlarged system text.

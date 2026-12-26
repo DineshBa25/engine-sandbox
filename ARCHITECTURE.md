@@ -1175,3 +1175,9 @@ FlightGuide handles the 738’s Controls, Takeoff, Landing and Keys sections. It
 ## Use the Port Alder directory while walking
 
 The city directory, cabin shuttle and floor list share the same modal. When the directory mounts, the street session suspends walking and clears active look and movement inputs. Unmounting releases only the directory’s hold. Building actions and floor rows use TouchButton. Changing the nearby building or the door action remounts that button to cancel an old touch. The results list accepts a separate scrolling finger and returns to the first row when a search changes.
+
+## Read the Skyhawk flight guide without leaving the aircraft
+
+The two aircraft share FlightGuide and its styles. That component handles the dialog, section buttons, scrolling, key list and footer. Each aircraft provides three pages, its keyboard bindings, the initial topic and a context-specific action. Neither guide subscribes to the simulation outside the open dialog.
+
+The Skyhawk treats the guide like its map. The flight clock and inputs suspend while it is open. On exit a manual pause and an open settings dialog still apply. Only a hangar launch can change the aircraft’s starting state. The Skyhawk’s full instrument panel offers its guide within the existing flight settings so the camera and pause buttons stay in the small toolbar.

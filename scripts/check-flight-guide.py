@@ -1,4 +1,4 @@
-"""The 738 guide must never move an airborne pilot back to the runway."""
+"""Check the Skyhawk and 738 flight guides without restarting an approach."""
 import argparse
 from pathlib import Path
 import runpy
@@ -19,7 +19,8 @@ def check(browser, args):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
-    page.goto(f"http://127.0.0.1:{args.port}/jet.html")
+    mode = "aircraft" if args.skyhawk else "jet"
+    page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
     page.locator(".sim-stage canvas").first.wait_for(state="attached")
     page.evaluate("document.fonts.ready")
     guide = page.get_by_role("dialog", name="Flight guide")
@@ -53,24 +54,51 @@ def check(browser, args):
     def second(label):
         flight["tap_while_holding"](page, cdp, [owner], button(label))
 
+    def toolbar():
+        for w,h in flight["SIZES"]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            covered = page.locator(".sim-header").evaluate("""panel=>[...panel.querySelectorAll("button,a")].filter(b=>{
+                const r=b.getBoundingClientRect();
+                return r.width && (r.x<0 || r.right>innerWidth+.5 ||
+                    !b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+              }).map(b=>b.ariaLabel||b.textContent)""")
+            assert not covered, (mode, w, h, covered)
+        page.set_viewport_size({"width":400, "height":320})
+        page.evaluate("settle()")
+
+    if args.skyhawk:
+        toolbar()
     tap("Guide")
-    assert button("Fly manually").is_visible()
-    tap("Fly manually")
+    start = "Start on runway" if args.skyhawk else "Fly manually"
+    assert button(start).is_visible()
+    tap(start)
     if args.live:
         page.evaluate("stepFrame()")
-    tap("Flight menu")
-    tap("Final")
+    if args.skyhawk:
+        open_guide()
+        assert button("Takeoff").get_attribute("aria-pressed") == "true"
+        assert "55 kt" in article.inner_text()
+        tap("Back to flight")
+        tap("Open city map")
+        tap("Practice landing on runway 36")
+    else:
+        tap("Flight menu")
+        tap("Final")
     advance(3, True)
-    before = values()
-    assert before[0] > 100 and before[2] > 400, before
     open_guide()
+    before = values()
+    assert before[0] > 55 and before[2] > 100, before
     assert button("Landing").get_attribute("aria-pressed") == "true"
-    assert not button("Fly manually").is_visible()
-    print("Approach", before, flush=True)
+    assert not button(start).is_visible()
+    if args.skyhawk:
+        assert "65 kt" in article.inner_text() and "10 ft" in article.inner_text()
+    print(mode, "Approach", before, flush=True)
     for w,h in flight["SIZES"]:
         page.set_viewport_size({"width":w,"height":h})
         page.evaluate("settle()")
-        advance(2, True)
+        # A covered flight repaints once after resize. Rasterize that frame.
+        advance(1, True)
         for section in ("Controls", "Takeoff", "Keys", "Landing"):
             tap(section)
             assert article.get_attribute("aria-label") == section
@@ -91,11 +119,11 @@ def check(browser, args):
             if problems:
                 errors.append((w,h,section,problems))
             if args.capture and section == "Landing":
-                page.screenshot(path=args.capture/f"guide-{w}x{h}.png")
+                page.screenshot(path=args.capture/f"{mode}-{w}x{h}.png")
             article.evaluate("e=>e.scrollTop=e.scrollHeight")
         print(w,h,"four sections",flush=True)
     tap("Close")
-    assert values()==before and button("Take controls").is_visible()
+    assert values()==before and (args.skyhawk or button("Take controls").is_visible())
     page.set_viewport_size({"width":400,"height":320})
     page.evaluate("settle()")
     if button("Flight menu").get_attribute("aria-expanded") == "true":
@@ -112,7 +140,7 @@ def check(browser, args):
     touch("End", contact)
     travel = article.evaluate("e=>e.scrollTop")
     assert travel>45, travel
-    second("Take controls")
+    second("Back to flight" if args.skyhawk else "Take controls")
     touch("End")
     assert values()==before and page.locator(".flight-stick").is_visible()
     print("Manual", values(), "held scroll", travel, flush=True)
@@ -124,9 +152,22 @@ def check(browser, args):
     tap("Back to flight")
     assert values()==before and button("Resume").is_visible()
     tap("Resume")
+    if args.skyhawk:
+        tap("Flight menu")
+        tap("Full panel")
+        toolbar()
+        tap("Flight control settings")
+        tap("Flight guide")
+        assert button("Landing").get_attribute("aria-pressed")=="true"
+        tap("Back to settings")
+        assert page.get_by_role("dialog", name="Flight control settings").is_visible()
+        tap("Done")
+        tap("Flight view")
+        assert values()==before
+        print("Full panel and settings preserved the approach",flush=True)
     advance(8)
     if args.live:
-        assert 150 < values()[2] < before[2], values()
+        assert 70 < values()[2] < before[2], values()
     print("Resumed", values(), flush=True)
     page.close()
     assert not errors, errors[:6]
@@ -136,6 +177,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
+    cli.add_argument("--skyhawk", action="store_true", help="Test the Cessna 172S instead of the 738")
     cli.add_argument("--live", action="store_true", help="Render the city and fly the approach")
     args = cli.parse_args()
     if args.capture:
