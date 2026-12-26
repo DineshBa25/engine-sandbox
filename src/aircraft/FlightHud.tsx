@@ -118,7 +118,7 @@ export function HudInputs({controls, roll,pitch,yaw,brake,held,yoke,rudder,stop,
   const {options,controller,tilt} = controls;
   const compact = useControllerStatus(controller)==="active" && options.compactGamepad;
   return <div className="hud-inputs" data-swap={options.swap} data-large={options.large}
-    data-compact={compact} style={{"--inset":inset+"px"} as CSSProperties}>
+    data-compact={compact} data-translucent={options.translucent} style={{"--inset":inset+"px"} as CSSProperties}>
     {compact ? <TouchTakeover controller={controller}/> :
       <FlightStick controller={controller} tilt={tilt} options={options} roll={roll} pitch={pitch} change={yoke}/>}
     <div className="hud-power">{children}</div>

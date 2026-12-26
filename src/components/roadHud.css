@@ -86,7 +86,7 @@
 }
 #root .vehicle-scene:has(.road-hud) .vehicle-overlay { margin:0; bottom:var(--road-edge); }
 #root .vehicle-scene:has(.road-hud) .drive-pad :is(.road-wheel:not(.road-stick),.road-pedal) {
-  background-color:var(--road-tint); border:var(--road-line); border-radius:14px;
+  background-color:var(--control-fill,var(--road-tint)); border:var(--road-line); border-radius:14px;
 }
 @container (max-width:459px) {
   .road-tape span:last-child { display:none; }

@@ -6,7 +6,7 @@ export type RunwayCamera = typeof runwayCameras[number];
 export const defaultFlightControls = {
   runwayCamera:"Auto" as RunwayCamera,
   deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false, jetInset:0, skyhawkInset:0,
-  compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, keepDeck:false,
+  compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, translucent:false, keepDeck:false,
 };
 export type FlightOptions = typeof defaultFlightControls;
 
@@ -22,6 +22,7 @@ export function loadFlightControls() {
     centerRudder:raw.centerRudder === true,
     fineLevers:raw.fineLevers === true,
     vibrate:raw.vibrate === true,
+    translucent:raw.translucent === true,
     keepDeck:raw.keepDeck === true,
   }));
 }

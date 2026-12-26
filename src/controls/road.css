@@ -14,7 +14,8 @@
   align-content:center;
   border:1px solid #ffffff45;
   border-radius:14px;
-  background:linear-gradient(155deg,#232f3bec,#09101cef);
+  background:var(--control-fill,linear-gradient(155deg,#232f3bec,#09101cef));
+  text-shadow:var(--control-shadow,none);
   box-shadow:0 3px 12px #0003, inset 0 1px #ffffff10;
 }
 .drive-pad :is([role=slider],.road-stick):active { cursor:grabbing; border-color:var(--sim-hot); }
@@ -49,7 +50,7 @@
     linear-gradient(#adc3df33 0 0) center / 1px 82% no-repeat,
     linear-gradient(#adc3df33 0 0) center / 80% 1px no-repeat,
     radial-gradient(circle closest-side,#33435380 0 57%,#8fa5c050 58% 60%,transparent 61%),
-    linear-gradient(155deg,#232f3bee,#09101cf2);
+    var(--control-fill,linear-gradient(155deg,#232f3bee,#09101cf2));
 }
 .road-stick b {
   position:absolute;
@@ -88,7 +89,7 @@
   position:absolute; inset:auto 0 0; background:color-mix(in srgb,var(--tone) 26%,transparent);
   box-shadow:0 -3px var(--tone);
 }
-.road-pedal :is(b,span,em) { position:relative; text-shadow:0 1px 4px #000; }
+.road-pedal :is(b,span,em) { position:relative; text-shadow:var(--control-shadow,0 1px 4px #000); }
 .road-pedal b { color:white; font-size:13px; }
 .road-pedal em { color:#c4ceda; font:550 10px var(--sim-mono); }
 @media (any-pointer:coarse), (max-width:760px) {

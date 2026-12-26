@@ -86,6 +86,30 @@ test("keeping touch controls through Hide UI is a separate, opt-in driving prefe
   }
 });
 
+test("translucent controls are opt-in and remembered separately on the road and in flight", t=>{
+  const previous=globalThis.localStorage;
+  const values=new Map<string,string>();
+  Object.assign(globalThis,{localStorage:{
+    getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v),
+  }});
+  t.after(()=>Object.assign(globalThis,{localStorage:previous}));
+  for (const translucent of [undefined,1,"true",null,false]) {
+    savePreferences(roadKey,{translucent,joystick:true});
+    savePreferences(flightKey,{translucent,large:true});
+    assert.deepEqual(roadSettings(),{...roadDefaults,joystick:true});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,large:true});
+  }
+  savePreferences(roadKey,{...roadDefaults,translucent:true});
+  assert.equal(roadSettings().translucent,true);
+  assert.equal(loadFlightControls().translucent,false);
+  savePreferences(flightKey,{...defaultFlightControls,translucent:true});
+  savePreferences(roadKey,roadDefaults);
+  assert.equal(loadFlightControls().translucent,true);
+  assert.equal(roadSettings().translucent,false);
+  savePreferences(flightKey,defaultFlightControls);
+  assert.equal(loadFlightControls().translucent,false);
+});
+
 test("first-touch centering is opt-in, saved by simulator type and safe with older preferences", () => {
   const values = new Map<string,string>();
   Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});

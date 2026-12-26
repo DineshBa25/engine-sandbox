@@ -69,12 +69,15 @@
 .hud-inputs[data-large=true] { --pad:min(33%,clamp(100px,27vmin,178px)); }
 .hud-inputs[data-swap=true] { flex-direction:row-reverse; }
 .hud-inputs[data-compact=true] { justify-content:center; }
-.flight-hud .hud-inputs { --tint:rgba(7,18,28,.86); }
+.flight-hud .hud-inputs { --tint:var(--control-fill,rgba(7,18,28,.86)); }
+.flight-hud .hud-inputs[data-translucent=true] :is(.flight-stick span,.flight-pedals span,.hud-power>*) {
+  text-shadow:var(--control-shadow);
+}
 .flight-hud .flight-stick {
   width:var(--pad); height:auto; aspect-ratio:1; flex:none;
   background:linear-gradient(#e6f4ff61,#e6f4ff61) center/1px 86% no-repeat,
     linear-gradient(#e6f4ff61,#e6f4ff61) center/86% 1px no-repeat,
-    radial-gradient(circle at center,#101f2c80 48%,#091424bd 49%,#0a182fc9);
+    var(--control-fill,radial-gradient(circle at center,#101f2c80 48%,#091424bd 49%,#0a182fc9));
   border-radius:50%; border:1px solid #e1f3ffa6;
   box-shadow:0 2px 8px #0312203d, inset 0 0 22px #1019285c;
 }

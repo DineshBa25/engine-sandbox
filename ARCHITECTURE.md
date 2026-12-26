@@ -721,3 +721,7 @@ On a short touch screen with a stage 400–689 px wide, vehicles without a trans
 ## Use spare portrait width for gear and signal buttons
 
 When touch axes sit below the selector and turn signals, those two groups share the row above them. At viewport panel widths from 320 to 409 px the stylesheet reserves margins, the group gap and the transmission switch before sizing six keys. With the clutch and gear readout present, it reserves their widths and divides the remaining space among five keys. Each key grows to at most 44 px. Cars with only R, N and D have the full 44 px at 320 px. The separate short landscape grid and compact controller layout keep their existing rules.
+
+## See more of the road and flight deck through the controls
+
+Driving controls and Flight control settings share a Translucent controls checkbox. The road and flight preference readers treat missing and invalid values as off. The setting is stored separately for driving and flying. A CSS variable on the input group changes the background color of the wheel or joystick, pedals, flight stick and compact power slider. The road overlay uses the same variable for its background override. The setting leaves the opacity of the element, its text, target geometry, travel indicators and active warnings alone. Dark text shadows help keep the labels readable.

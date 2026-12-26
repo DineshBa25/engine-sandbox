@@ -6,7 +6,7 @@ import { resetTilt, TiltPanel, useTiltActive, useTiltOutput } from "./TiltPanel"
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { TouchButton } from "./TouchButton";
-import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
+import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
@@ -66,6 +66,7 @@ function Settings({options, change, close, pad, manual}:{
         <label key={key} className="touch-setting">{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
+      <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
       <label>Steering dead zone <output>{options.deadZone}%</output>
@@ -123,7 +124,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
     };
   },[pad]);
   const compact = options.compactGamepad && controller==="active";
-  return <div className="drive-pad" data-controller={controller} data-compact={compact}
+  return <div className="drive-pad" data-translucent={options.translucent} data-controller={controller} data-compact={compact}
     data-inset={!compact && options.inset>0} style={{"--road-inset":options.inset+"px"} as CSSProperties}
     data-left={options.leftHanded} data-large={options.large}>
     {compact && <TouchTakeover controller={pad.controller}/>}

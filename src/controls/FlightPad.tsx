@@ -7,7 +7,7 @@ import { tiltDevice, type Tilt } from "./tilt";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
-import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
+import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
@@ -109,6 +109,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
         <label key={key}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
+      <TranslucentSetting flight checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options[insetKey]} change={value=>change({...options,[insetKey]:value})}/>
       <p className="touch-help">{jet
         ? "Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons."

@@ -75,6 +75,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Verify two-finger driving in both contact orders and indicate when a pedal has taken control of acceleration.
 - [x] Add progressive clutch travel to the manual cars and check simultaneous steering, throttle and gear selection.
 - [x] Save the distance of the steering wheel, joystick and pedals from the screen edges. Preserve the shifter, signal buttons and pedal travel in either hand layout.
+- [x] Offer translucent backgrounds behind touch controls in driving and Flight view. Keep the labels, moving indicators and flight warnings legible. Test multi-touch and Reset defaults.
 - [x] Give drivers the option to hide tools while retaining speed, gear, ignition, the wheel or joystick, shifter and pedals. Check returning without losing input.
 - [x] Restore tools and pause either aircraft while holding the yoke and rudder. Keep flight inputs when tools return and clear them on pause.
 - [x] Let pilots hide menus and camera tools while retaining the flight controls and instruments. Verify saved settings, live yoke gestures, both hangars and simulated safe areas.

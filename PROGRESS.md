@@ -800,6 +800,12 @@ The portrait shifter and turn signals use the available space above the wheel an
 
 The production build and 508 tests passed. Chromium checked both hand preferences and control sizes, manual and automatic shifting, touch cancellation, keyboard input and steering during signals, horn and camera changes. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## See more of the road and flight deck through the controls
+
+Added an optional translucent background to the wheel, joystick and pedals on the road, and to the yoke, pedals and power slider in Flight view. It starts off. The default appearance and touch targets stay the same.
+
+The production build and 509 tests passed. Chromium checked touch input and reset behavior in the Integra, Skyhawk and 738, including steering while braking and holding the yoke, brake and rudder together. The driving HUD initially overrode the wheel and pedal backgrounds. The corrected build passed all three simulator checks. Gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether short landscape turn signals on manual-capable cars can grow without taking space from the steering wheel, pedals, clutch, shifter or road.
+Measure the space between the steering wheel and pedals in short landscape views on cars that can switch to manual. Preserve the space reserved for the driver’s chosen edge distance.

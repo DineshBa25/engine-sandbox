@@ -5,7 +5,7 @@ import { loadPreferences, maxControlInset, response, setting } from "./analog";
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
-  centerOnTouch:false, joystick:false, vibrate:false, keepControls:false, inset:0, deadZone:5, curve:1.15,
+  centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
 
@@ -16,6 +16,7 @@ export function roadSettings() {
     centerOnTouch:raw.centerOnTouch === true,
     joystick:raw.joystick === true,
     vibrate:raw.vibrate === true,
+    translucent:raw.translucent === true,
     keepControls:raw.keepControls === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     inset:setting(raw.inset, 0, maxControlInset, roadDefaults.inset),
