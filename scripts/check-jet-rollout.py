@@ -69,8 +69,29 @@ def check(browser,args):
     tap("Take controls")
     assert button("Gear DN").is_visible() and not button("Reverse thrust").count()
     assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
+    if not args.baseline:
+        # A single touch on the gear control must not become a native click
+        # on the reverse button that replaces it at touchdown.
+        gear=button("Gear DN").bounding_box()
+        point={"x":gear["x"]+.83*gear["width"],"y":gear["y"]+.5*gear["height"],"id":1}
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+        page.evaluate("settle()")
     advance(15)
     assert readings()[2]==0 and readings()[0]>115 and not page.locator(".hud-message").count()
+    if not args.baseline:
+        rev=button("Reverse thrust")
+        assert rev.evaluate("(e,p)=>e.contains(document.elementFromPoint(p.x,p.y))",point)
+        assert rev.get_attribute("aria-pressed")=="false"
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        page.evaluate("settle()")
+        advance()
+        reversed_on_lift=rev.get_attribute("aria-pressed")=="true"
+        print("reverse after releasing a former gear contact",reversed_on_lift,flush=True)
+        if args.touchdown_baseline:
+            assert reversed_on_lift and not errors,errors
+            page.close()
+            return
+        assert not reversed_on_lift
     brake=page.locator(".toe-brake").bounding_box()
     held={"x":brake["x"]+.99*brake["width"],"y":brake["y"]+.5*brake["height"],"id":1}
 
@@ -109,14 +130,37 @@ def check(browser,args):
     assert 40<=readings()[0]<=56
     tap_with_brake("Reverse thrust")
     assert thrust.is_enabled()
-    for _ in range(18):
-        advance(5)
+    # When slowing through 3 kt, Park takes the place of Rev. The old
+    # contact must not engage the parking brake on release.
+    for _ in range(20):
+        advance(4)
+        if readings()[0]<=9:
+            break
+    assert 3<readings()[0]<=9,readings()
+    reverse=button("Reverse thrust").bounding_box()
+    pending={"x":reverse["x"]+.5*reverse["width"],"y":reverse["y"]+.5*reverse["height"],"id":2}
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[held,pending]})
+    page.evaluate("settle()")
+    for _ in range(12):
+        advance(2)
         if readings()[0]==0:
             break
     assert readings()[0]==0
+    assert button("Park").evaluate("(e,p)=>e.contains(document.elementFromPoint(p.x,p.y))",pending)
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[pending]})
+    page.evaluate("settle()")
+    advance()
+    parked=button("Release park").is_visible()
+    print("parked after releasing a former reverse contact",parked,flush=True)
+    assert page.locator(".toe-brake").get_attribute("aria-valuenow")=="100"
+    if args.baseline:
+        assert parked and not errors,errors
+        page.close()
+        return
+    assert not parked and button("Park").is_visible() and thrust.is_enabled()
     tap_with_brake("Park")
     pedal(False)
-    advance(2,"parked")
+    advance(2,"parked-400x320")
     for w,h in deck["SIZES"]:
         check_view(w,h)
     tap("Stow spoilers and reverse thrust")
@@ -131,6 +175,8 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
+    cli.add_argument("--baseline",action="store_true")
+    cli.add_argument("--touchdown-baseline",action="store_true")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

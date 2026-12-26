@@ -1020,3 +1020,9 @@ Chromium requested the following JavaScript before the first drive or flight. Th
 The full build contains 19 JS files instead of eight. It measured 2,919,378 B of JS (+11,098), 178,376 B of CSS (unchanged) and 1,126,257 B across individually gzipped JS and CSS files at level 6 (+10,400). The first city visit now fetches the deferred code. Players who go straight to a drive or flight can still download the whole scene and encounter the new request latency. The effect on phone startup time is unmeasured.
 
 In each simulator, holding the world module request allowed testing the exit action at eight sizes. Returning to the simulator and entering again after the response used the same download. A separate deliberate network failure opened the recovery dialog in each mode.
+
+## Keep a landing touch on the original command · 2026-12-25
+
+Chromium reproduced both transitions on a 400 × 320 touch viewport. Holding the right side of Gear DN at a displayed 4 ft then lifting after touchdown engaged reverse. Pressing Rev during the last few knots of braking and lifting after the stop applied Park with the wheel brake held. The corrected build ignored both old presses. Deliberate presses still applied the spoilers, reverse thrust and parking brake. The toe brake stayed at 100% through the transition to Park. Across eight rollout sizes, the controls left at least 73% of the screen clear. The approach and rollout used the simulator’s Nose camera.
+
+The production build measured 2,919,591 B of JS (+213), 178,376 B of CSS (unchanged) and 1,126,331 B across individually gzipped JS and CSS files at level 6 (+74).

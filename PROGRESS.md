@@ -824,6 +824,12 @@ The initial vehicle studio and aircraft hangars now defer loading Port Alder unt
 
 The production build and 511 tests passed. Chromium exercised cancellation while waiting for code, during district construction and during texture uploads, then re-entry. Blocking the city request intentionally opened the recovery screen and reloading restored each starting view. Normal gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. No unexpected console or HTTP errors were recorded.
 
+## Keep a landing touch on the original command
+
+A finger held on Gear DN across touchdown could trigger reverse thrust. At the end of the rollout, a finger held on Rev could activate Park. Both changes of command now require a fresh touch.
+
+The production build and 511 tests passed. Chromium checked manual takeover, gear, touchdown, braking, spoiler and reverse selection, parking, stowing and simultaneous contacts. Separate gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check for accidental input when multiple fingers change what is under a control during driving or flight. Keep normal multi-touch operation intact.
+Audit touch and keyboard control changes during car starts and stops. Verify handoffs leave the driver able to brake or resume deliberately.

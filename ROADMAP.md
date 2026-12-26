@@ -92,6 +92,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Detect a third finger on the flaps and trim controls while holding the yoke and rudder. Keep brake pressure through the 738 rollout and verify the expanded flight controls.
 - [x] Operate flaps and pitch trim from the compact instruments on each aircraft. Keep the horizon clear and the primary controls active.
 - [x] Fly the Skyhawk short final, flare, brake, park and shut down from the compact flight controls. Remove the rotation prompt on rollout in both aircraft.
+- [x] Prevent a press on Gear from activating reverse after touchdown or a press on Rev from applying Park below 3 kt. Test one and two contacts and fresh actions after both changes.
 - [x] Keep spoilers, reverse, wheel brakes and parking within reach on the jet landing roll. Preserve the Nose camera on manual takeover.
 - [x] Keep both aircraft clear of the large touch controls in Chase. Check the wingtips and tail through ordinary bank angles and after rotating the phone.
 - [x] Open the camera picker and change views with the yoke and rudder held. Check cockpit glances against the WebGL camera, including the return to Forward.

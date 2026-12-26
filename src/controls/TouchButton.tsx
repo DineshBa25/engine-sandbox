@@ -8,14 +8,17 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement =
   useLayoutEffect(()=>{
     const button:HTMLElement = ref.current!;
     const link = button instanceof HTMLAnchorElement;
-    let finger:{id:number; x:number; y:number} | undefined;
+    // Rev can become Park during rollout. Compare action labels rather
+    // than live readings inside buttons such as the flight instruments.
+    const action=()=>button.getAttribute("aria-label") ?? (button.childElementCount ? null : button.textContent);
+    let finger:{id:number; x:number; y:number; action:string|null} | undefined;
     let stopWatching:(()=>void) | undefined;
     function start(event:TouchEvent) {
       // Preserve native single-finger link gestures such as long press.
       if (link && event.touches.length===1) return;
       if (finger || button.matches(":disabled")) return;
       const touch=event.changedTouches[0];
-      finger={id:touch.identifier, x:touch.clientX, y:touch.clientY};
+      finger={id:touch.identifier, x:touch.clientX, y:touch.clientY, action:action()};
       // The target can still lie under this finger after a turn. Watch
       // only while pressed and ignore same-orientation toolbar resizes.
       stopWatching=watchOrientation(cancel);
@@ -48,6 +51,7 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement =
       event.preventDefault();
       const last=track(event);
       if (!last) return;
+      if (finger?.action!==action()) return cancel();
       cancel();
       if (button.contains(document.elementFromPoint(last.clientX,last.clientY))) button.click();
     }
@@ -56,6 +60,9 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement =
     button.addEventListener("touchend",finish,{passive:false});
     button.addEventListener("touchcancel",cancel);
     return ()=>{
+      // A removed button can still receive touchend. Suppress the browser's
+      // delayed click on whatever replaced it under the same finger.
+      if(finger)button.addEventListener("touchend",event=>event.preventDefault(),{once:true,passive:false});
       cancel();
       button.removeEventListener("touchstart",start);
       button.removeEventListener("touchmove",track);

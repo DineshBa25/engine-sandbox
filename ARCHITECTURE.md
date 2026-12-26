@@ -737,3 +737,7 @@ The shared touch button watches screen orientation, focus loss, page hiding and 
 ## Download Port Alder on the first drive or flight
 
 The studio and hangars import the city builders only after the player chooses to drive or fly. Driving requests the world and parked aircraft code together. The two aircraft share the flight city module. The existing frame loop yields while the request is pending, displays Loading city files and keeps Back available. Promise handlers only record a result. The active generator consumes it on a later frame. Returning to the studio closes the generator, so a late response cannot attach a discarded scene or trigger its failure dialog. The browser may still finish and cache the download. A failed request on the current visit uses the city entry recovery path. The synchronous construction API for fixtures and benchmarks is unchanged.
+
+## Keep a landing touch on the original command
+
+The shared touch button records the explicit accessible label, or plain text when there are no child elements, at first contact. A release on the same element checks that this action still matches before clicking. Controls with live readings such as the flight instrument strip retain a stable action label. When the original button is removed while pressed, a one-use touchend listener on that element cancels the browser’s compatibility click. These cases occur separately in the jet. The landing gear button disappears at touchdown, while the two rollout buttons are reused for Stow and Park below 3 kt.
