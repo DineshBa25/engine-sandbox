@@ -177,6 +177,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep the Skyhawk fuel quantity and rate in view. Show both jet engines’ fan speed, core speed, temperature, fuel flow and thrust on short phones.
 - [x] Show all seven jet flight readings on narrow screens. Verify long values, live flight and stable instrument positions without increasing console height.
 - [x] Show the direction of travel in Neutral and when rolling against the selected gear. Refresh gear changes without waiting for the next speed sample.
+- [x] Stop the chase camera entering residential walls, commercial buildings and the port’s stacked containers. Check both directions from the porch, a close approach and the return from the cockpit.
 - [x] Keep the outbound chase camera outside the residential garage roof and frame the vehicle above the controls. Open and close the door and operate the radio with the foot brake held.
 - [x] Keep signs visible between the speed and gear readings on short landscape screens. Verify warning text, larger controls, parking and safe areas. Take a ticket and use the floor plan with the brake held.
 - [x] Show live RPM next to speed and gear below 460 px. Check a manual shift, a held pedal, rear view, the parking brake and rolling direction at 320 px.

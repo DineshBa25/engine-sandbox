@@ -73,7 +73,8 @@ export function house(city:City,x:number,z:number,side:number,h:number,color:str
       box("#686356",x+s*7.02,3.669,z,.098,.052,14.905,true);
     }
   }
-  solids.add(x,z,14,15,h+rise);
+  // The porch roof projects 2.2 m beyond the front wall.
+  solids.add(x,z,14,15,h+rise).overhang=side*1.75;
   const garage=x+9.5,depth=flank.garageEnd-flank.garageStart;
   const garageZ=front-side*(15-flank.garageEnd+depth/2);
   const yaw=faceYaw(side);

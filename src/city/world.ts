@@ -321,7 +321,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(balloon)house.flyBalloon(balloon.elapsed);
     if(outside.visible && house.room.visible)house.view.prepare(camera);
   }
-  return { world, rooms, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
+  return { world, rooms, cameraReach:city.solids.cameraReach, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
     deckBlocked:life.blocked,crossing:flow.pedestrians.cue,ding,bell,throwBall,aircraft:tracks,get toss(){return toss;},
     encore:requestSong,get broadcast(){return broadcast;},get seconds() {return seconds;} };
 }

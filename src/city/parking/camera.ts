@@ -3,6 +3,7 @@ import {vehicleLayout,unitsPerMetre as scale} from "../../components/powertrain/
 import {floorY,lane,local,parkingY,progress,turn,run,siteAt} from "./sites";
 import {perimeter} from "./layout";
 import {hotelAt} from "./hotels";
+import type {obstacles} from "../plan";
 import type {Entrance} from "../architecture/homeAccess";
 
 const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
@@ -42,7 +43,7 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{l
       camera.updateProjectionMatrix();
     }
   }
-  function frame(rig:T.Group,bay?:Entrance) {
+  function frame(rig:T.Group,bay?:Entrance,clearance?:ReturnType<typeof obstacles>["cameraReach"]) {
     const x=rig.position.x/scale,z=rig.position.z/scale,y=rig.position.y/scale;
     const g=siteAt(x,z);
     if(bay && Math.abs(x-bay.x)<2.6 && (z-bay.z)*bay.side<2.8){
@@ -76,7 +77,15 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{l
     }
     if(!g){
       const hotel=hotelAt(x,z);
-      if(!hotel || Math.abs(y)>.32)return;
+      if(!hotel || Math.abs(y)>.32){
+        if(clearance){
+          const eye=camera.position;
+          const t=clearance(target.x/scale,(target.y-ground)/scale,target.z/scale,
+            eye.x/scale,(eye.y-ground)/scale,eye.z/scale);
+          if(t<1)shorten(rig,t);
+        }
+        return;
+      }
       saved.copy(camera.position);rotation.copy(camera.quaternion);
       adjusted=true;
       offset.copy(camera.position).sub(target).divideScalar(scale);

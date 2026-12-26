@@ -72,8 +72,9 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
         top += step;
         box(trim,cx,top,cz,len*.79,1.4,wid*.79);
       }
-      if(suite||office)solids.add(cx,cz,len,wid,shaft,base-.1);
-      solids.add(cx,cz,len,wid,h+(top===h ? 1.12:.39),suite||office ? h-.39:walkIn ? base-.1:-Infinity);
+      if(suite||office)solids.add(cx,cz,len,wid,shaft,base-.1).overhang=side;
+      const facade=solids.add(cx,cz,len,wid,h+(top===h ? 1.12:.39),suite||office ? h-.39:walkIn ? base-.1:-Infinity);
+      if(!garage)facade.overhang=side;
       const deck=roof(cx,cz,len,wid,h,top);
       let shop;
       const canopy=choose(["#c45c38","#304652","#316961","#c28d3f"]);
@@ -165,7 +166,7 @@ export function* buildDistricts(city: City) {
       for(let i=-2;i<=2;i++) for(let j=-3;j<=3;j++) {
         const h = 2.9*(1+Math.floor(random()*4));
         box(city.choose(["#ab442f","#325d72","#cc9945","#53857a"]),x+14*i,h/2,z+11*j,12,h,6);
-        city.solids.add(x+14*i,z+11*j,12,6,h);
+        city.solids.add(x+14*i,z+11*j,12,6,h).overhang=0;
       }
     } else if (green) {
       if(terrace)parkApron(city,b,terrace);

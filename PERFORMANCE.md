@@ -1798,3 +1798,11 @@ Shortening the orbit alone placed a roof, tire or bumper point under the control
 A second finger originally registered zero garage and radio clicks while the brake was held. In Chromium touch emulation 19 taps each fired once with the brake at 100% and the car at rest. Moving the second finger by 25 px canceled the action. Pressing G while a touch was held on Open garage changed the label, and lifting that finger did not reverse the keyboard command. J, single taps, and both radio states also passed. Radio checks cover the switch and displayed station. Audio output on a phone remains unverified.
 
 Production JS measured 2,951,527 B (+821), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,219 B (+333).
+
+## Stop the chase camera before it enters a house or storefront · 2026-12-26
+
+The house beside 61 Airport Road blocked all eight test views before the change. At 400 × 320 the sampled center had only nine colors. The revised camera showed the vehicle and street. Automated Chromium runs checked chase, Driver, the return to chase, the close porch and garage controls across eight viewport sizes.
+
+On a full Port Alder geometry fixture, a ray toward each of 1,640 houses hit the front of the porch and one directed toward the street kept its full length. Both orientations covered 820 houses. Seven sets of 32,800 ray queries took 7.41–17.52 µs per query on average, with a median of 10.26 µs on the shared test CPU. These are Node wall times during concurrent browser work. They exclude rendering. The first version of the query stopped working inside the extra 2.75 m of clearance at the front wall. Tests now cover 2.3 to 2.9 m on both sides of the street, including an orbit away from the wall.
+
+Production JS measured 2,952,646 B (+1,119), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,733 B (+514).

@@ -1153,3 +1153,9 @@ The estate plan opts out of the 18 px toolbar icon rule. At short heights the dr
 The residential garage camera checks where the line from the vehicle to the requested eye crosses the front of the bay. If the eye would be behind the lintel, it stops 65 cm in front of the door and rises to compensate for the shorter distance. The vehicle scene passes the model’s length and width to the camera. A bound on the projected lower corner keeps the bumper within the space reserved by fitChase. The correction applies only to rendering. The original zoom, projection, position and quaternion are restored after each draw.
 
 The garage and Sound Pier radio use TouchButton. An address identifies the current garage. Both the label and address must still match when the player lifts their finger. The existing beam and controller determine whether the door can move.
+
+## Stop the chase camera before it enters a house or storefront
+
+Port Alder reuses its 100 m collision grid for camera clearance. A signed overhang on a building tells the chase camera which side faces the street. For the camera only, an extra metre covers eaves and trim and the overhang accounts for the front porch or canopy. The collision dimensions and contact checks stay unchanged. The query examines every grid cell between the orbit target and requested camera, keeps the nearest intersecting wall in the camera’s height range and skips unmarked obstacles.
+
+The car scene passes this query to the chase camera. The protected garage and hotel views keep their own rules. For a blocked street view the camera uses the same height and zoom adjustment as the garage exit. A car can back underneath an eave. When the requested camera points through that wall, a small horizontal offset keeps the view nearly overhead and preserves its compass direction. Looking away from the wall leaves the selected orbit free.

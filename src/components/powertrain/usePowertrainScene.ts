@@ -556,7 +556,7 @@ export function usePowertrainScene({
       if(front && (weather()==="Rain" || wash?.active)) street.roofOpen=false;
       wipers?.update(wash ? spray:front?.rain.value??0,front?.clock.value??0,front ? realDt:2,!!front && !street.pose);
       if (sceneModeRef.current === "drive") {
-        if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig));
+        if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig),driveEnvironment.cameraReach);
         driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,inSeat);
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station,rearCamera);

@@ -119,10 +119,11 @@ export function seeded(seed: number) {
 // Bucket building footprints so driving does not require raycasting the skyline.
 export function obstacles() {
   type Contact=(x:number,z:number,radius:number)=>boolean;
-  const cells = new Map<number, (Block & { height: number; base:number; contact?:Contact })[]>();
+  type Solid=Block & {height:number;base:number;contact?:Contact;overhang?:number};
+  const cells = new Map<number,Solid[]>();
   const key = (x: number, z: number) => Math.floor(x/100)*1000 + Math.floor(z/100);
   function add(x: number, z: number, length: number, width: number, height: number, base=-Infinity,contact?:Contact) {
-    const item = { x, z, length, width, height, base, contact };
+    const item:Solid = { x, z, length, width, height, base, contact };
     for (let i = x-length/2-5; i < x+length/2+105; i+=100) {
       for (let j = z-width/2-5; j < z+width/2+105; j+=100) {
         const id = key(i,j);
@@ -130,11 +131,50 @@ export function obstacles() {
         cells.get(id)!.push(item);
       }
     }
+    return item;
   }
   function blocked(x: number, z: number, y = 0, radius = 1.2) {
     return cells.get(key(x,z))?.some(b => y < b.height && y+radius >= b.base &&
       Math.abs(x-b.x) < b.length/2 + radius && Math.abs(z-b.z) < b.width/2 + radius &&
       (!b.contact || b.contact(x,z,radius))) ?? false;
   }
-  return { add, blocked };
+  // The same 100 m cells cover both physical collisions and the chase
+  // camera. Only marked buildings have a signed overhang at the street.
+  // Intersect the whole sight line so a lens on the far side of a house
+  // cannot see through it. Return a fraction of the requested orbit.
+  function cameraReach(x:number,y:number,z:number,ex:number,ey:number,ez:number){
+    let reach=1;
+    const dx=ex-x,dy=ey-y,dz=ez-z;
+    const left=Math.floor(Math.min(x,ex)/100),right=Math.floor(Math.max(x,ex)/100);
+    const first=Math.floor(Math.min(z,ez)/100),last=Math.floor(Math.max(z,ez)/100);
+    for(let i=left;i<=right;i++)for(let j=first;j<=last;j++){
+      const batch=cells.get(i*1000+j);
+      if(!batch)continue;
+      for(const b of batch){
+        if(b.overhang===undefined)continue;
+        // Eaves, trim and a little room for the camera near plane.
+        const halfX=b.length/2+1,halfZ=b.width/2+1;
+        const x0=b.x-halfX-x,x1=b.x+halfX-x;
+        const z0=b.z-halfZ+Math.min(0,b.overhang)-z,z1=b.z+halfZ+Math.max(0,b.overhang)-z;
+        if((!dx && (x0>0||x1<0)) || (!dz && (z0>0||z1<0)))continue;
+        let near=Math.max(dx ? (dx>0 ? x0:x1)/dx:-Infinity,dz ? (dz>0 ? z0:z1)/dz:-Infinity);
+        if(near<=0){
+          // The car can back into the space under an eave. Keep the lens
+          // nearly overhead only when the orbit points into the wall. A
+          // tiny horizontal offset preserves the view's compass direction.
+          const u=x-b.x,v=z-b.z;
+          if(!(Math.abs(u)>b.length/2 && u*dx<0 || Math.abs(v)>b.width/2 && v*dz<0))continue;
+          near=.001;
+        }
+        if(near>=reach)continue;
+        const far=Math.min(reach,dx ? (dx>0 ? x1:x0)/dx:Infinity,dz ? (dz>0 ? z1:z0)/dz:Infinity);
+        if(far<near)continue;
+        const a=y+dy*near,c=y+dy*far;
+        if(Math.min(a,c)>b.height+.2 || Math.max(a,c)<b.base-.2)continue;
+        reach=near;
+      }
+    }
+    return reach;
+  }
+  return { add, blocked, cameraReach };
 }

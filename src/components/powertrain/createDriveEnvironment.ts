@@ -134,6 +134,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     return false;
   }
   return { prepare:entry.prepare, render:entry.render, setVisible, update, blocked, enter, handOver, exit:walk.exit,
+    get cameraReach(){return city?.cameraReach;},
     bay:(rig:T.Group)=>city?.homes.nearby(pose(rig))?.entrance,
     paving:(x:number,z:number,r:number)=>city?.world.visible ? city.paving(x,z,r):undefined,
     get front() { return city?.world.visible ? city.light.front:undefined; },

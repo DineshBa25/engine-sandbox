@@ -1426,6 +1426,12 @@ Facing out from a driveway could put the chase camera inside the garage roof and
 
 The production build and 630 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Stop the chase camera before it enters a house or storefront
+
+An outward chase view could end up behind a front door or inside the wall of a neighboring building. The camera now stops short of marked houses, stores, towers and stacks at the container port. Turning the camera back toward open space restores the player’s orbit. A close view under a porch still needs work to keep the roof clear of the bumper.
+
+The production build and 635 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Keep the camera out of the adjoining house and porch. Exercise the street view, the cockpit and the return to chase across all eight layouts.
+Check speed and manual takeover during a camera pan on the 738. Verify both instrument layouts and retry. Clear the remaining porch roof from the overhead view of a parked car.
