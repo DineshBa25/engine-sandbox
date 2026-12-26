@@ -17,12 +17,19 @@ export function usePointerDrag<T>(start:(e:Point)=>T, move:(e:Point,first:T)=>vo
     const visibility = () => { if (document.hidden) cancel(); };
     window.addEventListener("blur",cancel);
     window.addEventListener("pagehide",cancel);
+    // Rotating can move a pedal or yoke out from under a captured finger.
+    // Cancel held sliders too, but keep absolute axes live on toolbar resizes.
+    const rotation = window.screen.orientation;
+    rotation?.addEventListener("change",cancel);
+    window.addEventListener("orientationchange",cancel);
     if (cancelOnResize) window.addEventListener("resize",cancel);
     document.addEventListener("visibilitychange",visibility);
     document.addEventListener("webglcontextlost",cancel,true);
     return () => {
       window.removeEventListener("blur",cancel);
       window.removeEventListener("pagehide",cancel);
+      rotation?.removeEventListener("change",cancel);
+      window.removeEventListener("orientationchange",cancel);
       window.removeEventListener("resize",cancel);
       document.removeEventListener("visibilitychange",visibility);
       document.removeEventListener("webglcontextlost",cancel,true);

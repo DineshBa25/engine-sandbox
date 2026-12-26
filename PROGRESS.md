@@ -764,6 +764,12 @@ The parking brake now accounts for how much weight the rear tires carry on a slo
 
 The production build and 504 tests passed. Chromium checked both directions on the same wet trail and recovery with the service brake across eight emulated sizes. Playback included reversing, braking, settings, directions, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
 
+## Release captured controls when the phone rotates
+
+The road and flight controls cancel a live drag when the device rotates. This prevents a captured finger from setting full throttle after the pedal moves to a different place on the screen.
+
+The production build and 504 tests passed. Chromium exercised 24 emulated orientation changes with simultaneous contacts. Playback covered reversing, braking, settings, routes, camera changes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors.
+
 ## Next
 
-Inspect touch controls on the wet descent, including throttle and brake response under low grip. Check whether any transition can falsely clear an active brake or allow power to return.
+Review mobile camera gestures and cockpit controls for stale input through a change of orientation. Check reset, zoom and recentering on the ground and during flight.

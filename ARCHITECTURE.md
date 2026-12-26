@@ -697,3 +697,7 @@ Selecting a gear changes the requested torque direction. Only a stationary axle 
 The terrain sampler supplies the sine of the incline. Tire force limits and rolling resistance use the component of gravity normal to the road. The steering model uses the same reduction in grip. The rear parking limit solves the load transfer for a braking force applied at the rear contact patch. The axle gains load when resisting backward motion and loses load when resisting forward motion. The stronger of that limit and the requested service braking acts within the combined grip limit. The vehicle uses one surface coefficient and a steady load transfer estimate.
 
 `travelCue` reports Sliding with the parking brake set above 0.03 m/s, even before speed rounds to 1 mph. The road strip, instrument panel and driver gauges use this reading. Tests share a real drivetrain frame loop in `tests/driveBench.ts`.
+
+## Release captured controls when the phone rotates
+
+The shared pointer drag hook listens to the Screen Orientation API and the earlier window orientation event. An interrupted drag takes the existing cancellation path. Clearing ownership before calling the control also ignores the second notification on browsers that send both. Ordinary height changes still leave direct steering and pedals active. An already released pedal hold and a fine lever setting are independent of any active contact.
