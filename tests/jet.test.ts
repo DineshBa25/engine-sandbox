@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,enginePrompt,jetAlert,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
@@ -25,6 +25,30 @@ test("jet map flyovers start inbound with the wheels up and room to cross the ri
     assert.ok(Math.hypot(s.x-place.x,s.z-place.z)<40,place.name);
   }
   assert.equal(jetFlight("city").x,-1730);
+});
+
+test("a pilot taking over in the flare gets a cue and the actual descent rate on touchdown",()=>{
+  const s=jetFlight("final"), c=sticks();
+  while(s.height>1.2 && !s.failed && s.elapsed<60) advanceJet(s,c,.05);
+  assert.equal(s.leg,"Flare");
+  assert.equal(jetLandingCue(s),undefined);
+  s.auto=false;
+  assert.equal(jetLandingCue(s),"Idle · Flare");
+  advanceJet(s,c,1.5);
+  assert.ok(!s.failed && !s.height && s.touchdown>0);
+  assert.equal(jetLandingCue(s),Math.round(s.touchdown)+" fpm");
+  assert.equal(jetLandingCue({...s,failed:"Hard landing"}),undefined);
+  assert.equal(jetLandingCue({...s,elapsed:s.landingTime+6.01}),undefined);
+  assert.equal(jetLandingCue(jetFlight("runway")),undefined);
+});
+
+test("manual flare guidance stays off on a go-around, unsafe gear or a missed approach",()=>{
+  const s={...jetFlight("final"),auto:false,height:11,x:0};
+  assert.equal(jetLandingCue(s),"Idle · Flare");
+  for(const change of [{height:12},{climb:.2},{throttle:.75},{gearDown:false},{gear:.9},
+    {x:-1700},{x:450},{z:15},{landingTime:0},{leg:"Climb" as const}]) {
+    assert.equal(jetLandingCue({...s,...change}),undefined,JSON.stringify(change));
+  }
 });
 
 test("a low approach warns until the landing gear actually finishes extending",()=>{

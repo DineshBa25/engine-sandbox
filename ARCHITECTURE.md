@@ -833,3 +833,7 @@ The Glasshouse yields during work on the rose baskets, both borders and the perg
 ## Responsive airfield painting during first entry
 
 Loading airfield precedes Loading streets. The field generator owns the seeded random stream across yields. A canvas stays private until painting finishes, when it becomes a texture with the same color space and filtering as earlier maps. Grass and pavement noise yield in groups of 1,024. Each group of 1,024 mountain vertices writes colors straight into a typed array from three reusable colors. Abandoning a flight returns through the generator chain and releases the companion’s storage subscription.
+
+## Flare and touchdown guidance during manual landing
+
+Both Skyhawk views now compare runway height with 10 ft before prompting a flare. The 738 director and manual cue share a 12 m reference. After a guided final handoff the manual cue checks the approach leg, descent, runway bounds, prior touchdown, gear and thrust. It never operates the controls. On a successful manual landing, both panels show the measured descent rate for six simulation seconds. An alert or pause takes precedence. The compact flight display uses one status area for messages and clears routine notices when a sheet is open.

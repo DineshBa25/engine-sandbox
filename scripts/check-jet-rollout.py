@@ -1,6 +1,7 @@
 """Take control in the flare, deploy spoilers and reverse, brake and park by touch."""
 import argparse
 from pathlib import Path
+import re
 import runpy
 import shutil
 
@@ -79,7 +80,18 @@ def check(browser,args):
     tap("Take controls")
     assert button("Gear DN").is_visible() and not button("Reverse thrust").count()
     assert page.locator('.sim-cameras [aria-pressed=true]').text_content()=="Nose"
+    cue=page.locator(".hud-message[data-advisory=true]")
     if not args.baseline:
+        assert cue.text_content()=="Idle · Flare"
+        tap("Flight menu")
+        assert not cue.count()
+        tap("Full panel")
+        status=page.locator(".flight .status")
+        assert status.locator("strong").text_content()=="Idle · Flare"
+        tap("Flight view")
+        assert cue.text_content()=="Idle · Flare"
+        if args.capture:
+            advance(1,"flare-400x320")
         # A single touch on the gear control must not become a native click
         # on the reverse button that replaces it at touchdown.
         gear=button("Gear DN").bounding_box()
@@ -88,7 +100,11 @@ def check(browser,args):
         cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
         page.evaluate("settle()")
     advance(15)
-    assert readings()[2]==0 and readings()[0]>115 and not page.locator(".hud-message").count()
+    assert readings()[2]==0 and readings()[0]>115
+    if not args.baseline:
+        result=cue.text_content()
+        assert re.fullmatch(r"Touchdown · [1-9][0-9]{0,3} fpm",result),result
+        print(result,flush=True)
     if not args.baseline:
         rev=button("Reverse thrust")
         assert rev.evaluate("(e,p)=>e.contains(document.elementFromPoint(p.x,p.y))",point)
@@ -103,6 +119,12 @@ def check(browser,args):
             page.close()
             return
         assert not reversed_on_lift
+        tap("Flight menu")
+        tap("Full panel")
+        assert status.locator("small").text_content()=="Touchdown"
+        assert status.locator("strong").text_content()==result.split(" · ")[1]
+        tap("Flight view")
+        assert cue.text_content()==result
     brake=page.locator(".toe-brake").bounding_box()
     held={"x":brake["x"]+.99*brake["width"],"y":brake["y"]+.5*brake["height"],"id":1}
 
@@ -131,6 +153,8 @@ def check(browser,args):
     thrust=page.get_by_role("slider",name="Thrust",exact=True)
     assert thrust.is_disabled()
     tap("Pause")
+    if not args.baseline:
+        assert not cue.count() and page.locator(".hud-message").text_content()=="Paused"
     assert not page.locator(".jet-rollout").count()
     tap("Resume")
     for name in ["Spoilers","Reverse thrust"]:
@@ -139,6 +163,8 @@ def check(browser,args):
     for w,h in deck["SIZES"]:
         opened=check_view(w,h)
         advance(1,f"rollout-{w}x{h}")
+        if not args.baseline:
+            assert cue.text_content()==result
         print(w,h,opened,"percent clear",flush=True)
     check_view(400,320)
     pedal(True)
@@ -147,7 +173,7 @@ def check(browser,args):
         if readings()[0]<=56:
             break
     print("braking",readings(),flush=True)
-    assert 40<=readings()[0]<=56
+    assert 40<=readings()[0]<=56 and not cue.count()
     tap_with_brake("Reverse thrust")
     assert thrust.is_enabled()
     # When slowing through 3 kt, Park takes the place of Rev. The old

@@ -1,6 +1,6 @@
 import {strip,knots,feet,rudderCommand} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
-import {director,type Leg} from "./guidance";
+import {director,flareHeight,type Leg} from "./guidance";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const detents=[0,1,2,5,10,15,25,30,40];
@@ -63,6 +63,19 @@ export function jetAlert(s:Jet) {
     if (!s.gearDown) return s.ias>gearLimit ? "Gear up" : "Lower gear";
     if (s.gear<1) return "Gear lowering";
   }
+}
+
+/** The handoff keeps the director's last leg. Offer the same flare point
+ * on short final, then show the measured sink rate for six simulator seconds. */
+export function jetLandingCue(s:Jet) {
+  if (s.auto || s.failed || s.throttle>=.75) return;
+  if (!s.height) {
+    if (s.landingTime>=0 && s.elapsed-s.landingTime<6) return Math.round(s.touchdown)+" fpm";
+    return;
+  }
+  if ((s.leg==="Final" || s.leg==="Flare") && s.height<flareHeight && s.climb<0 &&
+      s.gearDown && s.gear===1 && s.landingTime<0 && Math.abs(s.z)<strip.halfWidth-3.6 &&
+      s.x>=strip.end && s.x<=strip.start+100) return "Idle · Flare";
 }
 
 /** A parked start uses the existing starter, fuel and spool dynamics.

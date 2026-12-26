@@ -2,6 +2,8 @@ import {camber,gravity,vRef,vRotate,type Jet} from "./flight";
 import {clamp,rad,follow,netThrust,atmosphere} from "./engines";
 import {knots} from "../flight";
 
+export const flareHeight=12; // metres above the runway
+
 export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived";
 
 // A right-hand circuit crosses the harbor, then lines up on 36. The
@@ -19,7 +21,7 @@ export function director(s:Jet,q:number,mass:number,dt:number){
     s.turnBias=Math.abs(s.z)/2;
   }
   if(s.leg==="Base turn" && s.heading>2*Math.PI-.139)s.leg="Final";
-  if(s.leg==="Final" && s.height<12)s.leg="Flare";
+  if(s.leg==="Final" && s.height<flareHeight)s.leg="Flare";
   if(s.leg==="Flare" && !s.height)s.leg="Rollout";
   if(s.leg==="Rollout" && s.speed<.08)s.leg="Arrived";
   const steer=(heading:number)=>clamp((heading-s.heading)*2.58-s.yawRate*1.75,-.584,.584);

@@ -158,6 +158,8 @@ def check(browser, port, capture, sweep, compact):
         tap("Cockpit")
     advance(5, "nose" if compact else "cockpit")
     for _ in range(50):
+        if 10 < instruments()[1] <= 16:
+            assert "Flare at 10 ft" in hint(), (instruments(),hint())
         if instruments()[1] <= 12:
             break
         advance(5)
@@ -170,8 +172,7 @@ def check(browser, port, capture, sweep, compact):
     contact("Start", ".flight-stick")
     contact("Move", ".flight-stick", .5, .795)
     advance(4, "flare")
-    if compact:
-        assert "Idle · Flare" in hint(), hint()
+    assert ("Idle · Flare" if compact else "Idle · Ease nose up") in hint(), hint()
     for _ in range(42):
         if instruments()[1] == 0 and "touchdown" in hint().lower():
             break

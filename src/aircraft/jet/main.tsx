@@ -11,7 +11,7 @@ import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
 import {session} from "./session";
 import {JetMap} from "./JetMap";
-import {jetAlert} from "./flight";
+import {jetAlert,jetLandingCue} from "./flight";
 import type {View} from "./views";
 import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
@@ -35,7 +35,7 @@ function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolea
     <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. In the flight menu, Map pauses the flight. Choose a flyover or start a guided approach to runway 36. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
     <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
     <p>You start with Park on and flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
-    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. Ease the nose up just before touchdown. Idle the thrust. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
+    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. On manual final, Idle · Flare appears below 39 ft near the runway. Idle the thrust and ease the nose up. Touchdown shows the descent rate for six seconds. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
     <button onClick={()=>{fly();dialog.current?.close();}}>Fly manually</button>
@@ -89,6 +89,7 @@ function App(){
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
   const hud=!hangar && controls.hud;
+  const landing=jetLandingCue(s);
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
@@ -117,7 +118,7 @@ function App(){
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         adjustments={manual && <JetAdjustments sim={sim}/>}
-        warning={jetAlert(s)}
+        warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {setup}

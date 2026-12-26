@@ -962,6 +962,12 @@ The first trip to Port Alder can yield to input while the runway and terrain are
 
 The production build and 527 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Flare and touchdown guidance during manual landing
+
+The Skyhawk’s expanded panel previously prompted a flare below 5 m, about 16 ft. Both views now wait for 10 ft. In the 738, taking control near the runway preserves a flare cue and shows touchdown rate without replacing the live instruments. Normal cues use the existing status area. Warnings and pause take priority.
+
+The production build and 529 tests passed. Chromium exercised both Skyhawk panels, the 738 handoff and rollout, normal and large controls, gear alerts and two-finger braking. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Compare landing guidance in both panels. Give the jet a manual flare cue and report the touchdown rate without covering the runway.
+Reduce the longer downtown construction steps at the hotel entrances. Compare the completed lobby geometry and the time to build it.

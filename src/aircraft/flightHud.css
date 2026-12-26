@@ -60,6 +60,7 @@
 .hud-tape span:nth-child(2) { color:#ace5ff; }
 .hud-tape small { margin-left:4px; font:650 9px var(--sim-font); color:#e2f0fa; }
 .hud-message { display:block; width:fit-content; background:#1c1114ce; padding:6px 12px; border-radius:12px; margin:6px auto; text-align:center; color:#ffb087; }
+.hud-message[data-advisory=true] { background:var(--tint); color:#d6f3ff; }
 .hud-inputs {
   --pad:clamp(88px,22vmin,146px);
   --command-height:calc(var(--hit) - 2px);

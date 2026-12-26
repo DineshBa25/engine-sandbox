@@ -13,6 +13,7 @@ type HudProps = {
   paused: boolean;
   pause?: ()=>void;
   warning?: string;
+  advisory?: string;
   nav: ReactNode;
   menu: ReactNode;
   cameras: ReactNode;
@@ -21,7 +22,7 @@ type HudProps = {
   children?: ReactNode;
 };
 
-export function FlightHud({controls, data, paused, pause, warning, nav, menu, cameras, adjustments, mixture, children}: HudProps) {
+export function FlightHud({controls, data, paused, pause, warning, advisory, nav, menu, cameras, adjustments, mixture, children}: HudProps) {
   const [open, setOpen] = useState<"tools" | "views" | "adjust" | "mixture" | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const adjustable = !!adjustments && !paused;
@@ -47,6 +48,7 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
       document.removeEventListener("keydown", escape);
     };
   },[open]);
+  const message=paused ? "Paused" : warning || (!open && advisory);
   const course = (Math.round(data.heading*degrees)%360+360)%360;
   const readings = <>
     <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
@@ -79,7 +81,7 @@ export function FlightHud({controls, data, paused, pause, warning, nav, menu, ca
       </div>
       <TouchButton className="hud-button" aria-label="Close mixture" onClick={()=>setOpen(null)}><Icon name="close"/></TouchButton>
     </section>}
-    {(paused || warning) && <strong className="hud-message" role="status">{paused ? "Paused" : warning}</strong>}
+    {message && <strong className="hud-message" role="status" data-advisory={!paused && !warning}>{message}</strong>}
     <section hidden={controls.focus || open!=="tools"} aria-label="Flight options" className="hud-sheet hud-menu">
       {!controls.focus && nav}
       <div className="hud-options" onClick={e=>{if(e.target instanceof Element && e.target.closest("button")) setOpen(null);}}>

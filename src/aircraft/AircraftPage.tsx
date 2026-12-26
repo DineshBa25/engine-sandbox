@@ -20,11 +20,18 @@ const cameras: Record<View, string> = {
   exterior: "Orbit", side: "Side", engine: "Engine", chase: "Chase", cockpit: "Cockpit", nose: "Nose",
 };
 
+const hardLandingRate=360;
+
 function flightWarning(s: Flight) {
   if (s.stalled) return "Stall · Lower nose, add power";
   if (s.ias > 163) return "Overspeed · Reduce power";
   if (s.flapAngle > 0 && s.ias > (s.flapAngle > 10 ? 85 : 110)) return "Flap overspeed · Slow down";
   if (s.stallWarning) return "High angle of attack · Lower nose";
+  if (!s.height && s.touchdown>hardLandingRate && s.elapsed-s.landingTime<6) return touchdownReport(s);
+}
+
+function flareNow(s:Flight) {
+  return s.height*feet<=10;
 }
 
 function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean) {
@@ -40,7 +47,7 @@ function flightHint(s: Flight, inverted:boolean, keyboard:boolean, tilt:boolean)
   if (!s.fuel) return "Fuel exhausted · Glide at 68 kt";
   if (s.mixture <= mixtureCutoff) return "Mixture cutoff · Increase to restart";
   if (!s.ignition) return s.height ? "Engine off · Glide at 68 kt" : keyboard ? "Start engine · I" : "Start engine";
-  if (s.landingPractice) return s.height<5 ? "Idle · Ease nose up" : "RWY 36 · Flare at 10 ft";
+  if (s.landingPractice) return flareNow(s) ? "Idle · Ease nose up" : "RWY 36 · Flare at 10 ft";
   if (!s.height && s.brake) return keyboard ? "B release parking brake · Hold X to brake" : "Release Park to taxi";
   const pull = inverted ? "Lower" : "Raise";
   if (s.height && tilt) return pull+" top edge to climb · Tilt to bank";
@@ -57,13 +64,13 @@ function compactCue(s:Flight) {
   if (s.autoClimb) return "Auto climb";
   if (s.landingPractice) {
     if (!s.height) return "Hold brake";
-    return s.height*feet<=10 ? "Idle · Flare" : "Flare at 10 ft";
+    return flareNow(s) ? "Idle · Flare" : "Flare at 10 ft";
   }
   return s.height ? Math.round(s.rpm)+" RPM" : groundCue(s,s.throttle/100,55);
 }
 
 function touchdownReport(s:Flight) {
-  return (s.touchdown>360 ? "Hard landing" : "Touchdown")+" · "+Math.round(s.touchdown)+" fpm";
+  return (s.touchdown>hardLandingRate ? "Hard landing" : "Touchdown")+" · "+Math.round(s.touchdown)+" fpm";
 }
 
 function landingResult(s:Flight) {
@@ -130,7 +137,7 @@ export default function AircraftPage() {
             adjustments={!paused && <FlightAdjustments flaps={data.flaps} trim={data.trim} flapLimit={30}
               trimLimits={[-10,10]} moveFlaps={dir=>edit({flaps:data.flaps+10*dir})}
               moveTrim={dir=>edit({trim:data.trim+.25*dir})}/>}
-            warning={warning || landingResult(data)}
+            warning={warning} advisory={landingResult(data)}
             nav={nav} cameras={<>{camerasBar}{view==="cockpit" && <PilotTools glance={glance}/>}</>}
             menu={<>
               <FlightSetup controls={controls}/>

@@ -14,7 +14,7 @@ import {groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
-import {detents,jetAlert,enginePrompt,startParkedEngines,vRotate} from "./flight";
+import {detents,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
@@ -147,7 +147,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
   const s=sim.state;
   const prompt=enginePrompt(s);
   const alert=jetAlert(s);
-  const info=alert || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
+  const landing=jetLandingCue(s);
+  const info=alert || landing || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
     prompt ? prompt.text:s.brake ? "Release Park":s.height===0 && s.ias>=vRotate && s.throttle>=.75 ? pull:
     s.height===0 ? groundCue(s,s.throttle,vRotate):"Hand flying");
   const measures=[
@@ -167,7 +168,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
       <div className="status">
         {prompt?.start ? <TouchButton className="primary" disabled={sim.paused}
           onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton> : <>
-          <small>{s.auto ? "Auto flight":"Manual"}</small>
+          <small>{s.auto ? "Auto flight":landing && !s.height && !alert && !sim.paused ? "Touchdown":"Manual"}</small>
           <strong className={alert ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
         </>}
       </div>

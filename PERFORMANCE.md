@@ -1182,3 +1182,11 @@ The previous airfield builder performed 64,595 rectangle and text operations in 
 The before and after comparison read all 5,373,952 RGBA pixels across four canvases and compared 81 geometry buffers, including the colors for the 13,456 mountain vertices. Every value matched. The production build measured 2,930,457 B of JS (+360), 185,645 B of CSS (unchanged) and 1,131,693 B across individually gzipped JS and CSS files at level 6 (+141).
 
 In the 390 × 844 Chromium cancellation and retry check, the Skyhawk retry took 557 batches of animation callbacks. On this heavily shared host, batches totaled 69,737 ms with a longest batch of 7,410 ms. The first batch on returning to the loaded scene took 426 ms. These figures cover the whole scene, exclude time between callbacks and GPU rasterization, and are not phone load times.
+
+## Flare and touchdown guidance during manual landing · 2026-12-25
+
+At 400 × 320 the guided 738 reached 4 ft at 132 kt before manual handoff. The pilot saw Idle · Flare and a measured touchdown of 191 ft/min. Live vertical speed returned to zero. The landing roll kept 70% of the canvas free of control rectangles and the center clear. The Gear contact released without activating reverse. The test pressed Spoilers and Rev with the wheel brake held, paused, resumed, reduced speed, parked and stowed both devices.
+
+On Skyhawk short final the expanded view held Flare at 10 ft at an indicated 11 ft. The compact and expanded runs both showed the new cue during the flare and displayed 130 and 154 ft/min respectively on touchdown. Each run stopped, parked, shut the engine down and restarted the exercise.
+
+The production build measured 2,931,175 B of JS (+718), 185,715 B of CSS (+70) and 1,131,979 B across individually gzipped JS and CSS files at level 6 (+286).
