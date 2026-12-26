@@ -1,7 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { junctions, lanes, stopBar } from "./junctions";
+import { junctions, lanes, minorApproach, stopBar } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 
@@ -123,11 +123,11 @@ export function roadSurface() {
   for(const node of junctions) quad(node.x,node.z,1,0,-halfRoad,halfRoad);
   for(const {from,to,dx,dz,length,offset} of lanes) {
     if(dx<0 || dz<0) continue;
-    const start=from.signal ? stopBar:halfRoad;
-    const end=length-(to.signal ? stopBar:halfRoad);
-    if(from.signal) quad(from.x,from.z,dx,dz,halfRoad,start);
+    const start=from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
+    const end=length-(to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
+    if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
     quad(from.x,from.z,dx,dz,start,end,offset);
-    if(to.signal) quad(from.x,from.z,dx,dz,end,length-halfRoad);
+    if(end<length-halfRoad) quad(from.x,from.z,dx,dz,end,length-halfRoad);
   }
   const surface=new T.BufferGeometry();
   surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));

@@ -1728,6 +1728,12 @@ Listened to the previous shared engine and both procedural replacements. A five-
 
 The production build and 701 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Stop for through traffic at Port Alder intersections
+
+Added 261 signed approaches across 123 T junctions and 69 four-way intersections. Cross traffic retains priority. The Sierra followed a queue, stopped and turned at Birch Lane in the live browser drive. The rainy Integra comparison shows the sign and stop markings on the Harbor Pier approach. Captured driver and chase views and tested stop placement, waiting and through traffic.
+
+The production build and 703 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Drive Harbor drive in live traffic, check each turn and the station exits, then compare nighttime road reach from the seat in clear weather and rain.
+Give the driver advance directions to the inbound pump lane and carry the sidewalk across both Alder Fuel driveways. Continue the Harbor drive in live traffic.

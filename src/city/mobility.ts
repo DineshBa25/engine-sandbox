@@ -1,4 +1,4 @@
-import { junctions, lanes, signalColor, stopBar, tangent, turnLead, turnLength, turnRadius, turnSign, type Lane } from "./junctions";
+import { junctions, lanes, mustStop, signalColor, stopBar, tangent, turnLead, turnLength, turnRadius, turnSign, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
 import { destinations, seeded, type Point } from "./plan";
@@ -151,6 +151,32 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     cars.push(trip.car);
     return trip;
   }
+  // A stopped minor approach must leave a gap for a driver on the
+  // through street. Already admitted vehicles own the junction until
+  // they clear it. Stopped queues on blocked exits must not deadlock it.
+  let lastX=NaN,lastZ=NaN;
+  function yieldToThrough(car:Motorist,driver:Point|undefined,dt:number) {
+    const {to:node,dx}=car.lane;
+    for(const exit of node.exits) {
+      if(!!exit.dx===!!dx) continue;
+      const queue=queues[reverse[exit.index]];
+      for(const c of queue) {
+        if(c.admitted)continue;
+        const gap=c.lane.length-c.distance-nose(c)-stopBar;
+        if(c.speed>.5 && gap<3.2*c.speed)return true;
+        break;
+      }
+      if(driver) {
+        const x=driver.x-node.x,z=driver.z-node.z;
+        const along=x*exit.dx+z*exit.dz;
+        if(along<0 || along>55 || Math.abs(x*exit.dz-z*exit.dx-exit.offset)>2.25)continue;
+        const closing=((lastX-driver.x)*exit.dx+(lastZ-driver.z)*exit.dz)/dt;
+        if(along<stopBar || (closing>.45 && along-stopBar<3.2*closing))return true;
+      }
+    }
+    return false;
+  }
+
   function step(dt: number, seconds: number, driver?: Point, walker?:Point, front?:WeatherFront) {
     const pace=front ? visibility(front.rain.value,front.fog.value):1;
     const grip=front ? tireGrip(front.wet.value):1;
@@ -199,6 +225,11 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           if (options.length) car.next=options.reduce((a,b)=>queues[a.index].length<=queues[b.index].length?a:b);
         }
         if (node.signal && signalColor(node,!!car.lane.dx,seconds) !== "green") continue;
+        if(mustStop(car.lane)) {
+          // Queue time alone is not a stop. Reach the painted line first.
+          const gap=car.lane.length-car.distance-nose(car)-stopBar;
+          if(gap>.08 || car.speed>.02 || car.wait<.85 || yieldToThrough(car,driver,dt))continue;
+        }
         const leader=approach[i-1];
         if (leader && leader.distance-car.distance < spacing(car,leader)+.6) continue;
         // Opposing straight movements can run together. A stream on one
@@ -223,6 +254,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
       }
     }
 
+    lastX=driver?.x??NaN;
+    lastZ=driver?.z??NaN;
     for (const queue of queues) {
       let ahead: Motorist | undefined;
       for (const car of queue) {

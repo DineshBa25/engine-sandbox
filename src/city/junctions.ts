@@ -74,6 +74,22 @@ export const crossings = junctions.filter(node => {
   return node.signal;
 });
 
+// At a T, the terminating approach stops. On through corridors keep
+// priority consistent block to block. The highway continues off-grid.
+export function minorApproach(node:Junction,alongX:boolean) {
+  if(node.signal || node.exits.length<3 || (node.x===-1000 && node.z===1260))return false;
+  if(node.exits.length===3)return node.exits.filter(l=>!!l.dx===alongX).length===1;
+  if(node.z===108 || node.z===-216)return !alongX;
+  return alongX && [-1750,-1220,-1110,-1000,150].includes(node.x);
+}
+
+// Flags are indexed by the incoming lane. Every system reads the same
+// decision, including the outbound end of the pavement strip.
+export const stopLanes=lanes.filter(l=>minorApproach(l.to,!!l.dx));
+const stops=new Uint8Array(lanes.length);
+for(const lane of stopLanes)stops[lane.index]=1;
+export const mustStop=(lane:Lane)=>stops[lane.index]===1;
+
 // Opposing traffic shares a green interval. The clearance interval before
 // the exclusive pedestrian phase lets a committed turn leave the junction.
 export function signalTime(node: Junction, seconds: number) {

@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
-import { crossingCenter, crossingDepth, junctions, lanes, stopBar, tangent, turnLength } from "../src/city/junctions";
+import { crossingCenter, crossingDepth, junctions, lanes, mustStop, stopLanes, stopBar, tangent, turnLength } from "../src/city/junctions";
 import { cityTraffic, locate, turnCurvature } from "../src/city/mobility";
+import { trafficBody } from "../src/city/fleet/specs";
 import { roadSurface } from "../src/city/roadSurface";
 
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
@@ -41,4 +42,48 @@ test("both directions of every bend meet the next lane with continuous position 
     assert.ok(Math.abs(turnCurvature(car))<1e-7);
   }
   assert.ok(transitions>100);
+});
+
+test("the stem of each T and both minor approaches on a signed through route stop",()=>{
+  const birch=junctions.find(n=>n.x===-1220 && n.z===108)!;
+  const library=junctions.find(n=>n.x===-1000 && n.z===-516)!;
+  for(const n of [birch,library]) {
+    const approaches=lanes.filter(l=>l.to===n && mustStop(l));
+    assert.equal(approaches.length,n===birch ? 1:2);
+    assert.ok(approaches.every(l=>n===birch ? l.dz===-1 : !!l.dx));
+  }
+  for(const lane of stopLanes) {
+    const node=lane.to;
+    assert.ok(!node.signal);
+    const through=node.exits.filter(e=>!!e.dx!==!!lane.dx);
+    assert.equal(through.length,2);
+    assert.ok(through.every(e=>!mustStop(e.to.exits.find(l=>l.to===node)!)));
+  }
+  assert.ok(lanes.every(l=>l.to.x!==-1000 || l.to.z!==1260 || !mustStop(l)));
+});
+
+test("a driver stops behind the bar at Birch, waits for through traffic, then turns",()=>{
+  const flow=cityTraffic();
+  const lane=stopLanes.find(l=>l.to.x===-1220 && l.to.z===108)!;
+  const next=lane.to.exits.find(e=>e.dx===-1)!;
+  const through=lanes.find(e=>e.to===lane.to && e.dx===-1)!;
+  flow.cars.length=2;
+  const [driver,other]=flow.cars;
+  const line=lane.length-stopBar-trafficBody(driver).length/2;
+  Object.assign(driver,{lane,next,speed:3,distance:line-4});
+  Object.assign(other,{lane:through,next,speed:10,distance:through.length-55});
+  locate(driver);
+  locate(other);
+  let stopped=0,passed=false;
+  for(let tick=1;tick<=300 && !driver.admitted;tick++){
+    flow.step(.05,tick*.05);
+    if(driver.admitted)break;
+    if(driver.speed<1e-6) {
+      assert.ok(Math.abs(driver.distance-line)<.001);
+      stopped++;
+    }
+    if(other.admitted)passed=true;
+  }
+  assert.ok(stopped>=16 && passed && driver.admitted);
+  assert.equal(other.lane,next);
 });

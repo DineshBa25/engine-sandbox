@@ -1399,3 +1399,9 @@ The [2025 Integra specifications](https://hondanews.com/en-US/releases/release-7
 The default Web Audio graph uses a complete 720° cycle at RPM/120. Four pulses per cycle produce the main firing frequency at RPM/30. The intake and exhaust spectra differ by runner weighting, attenuation and resonant filters. The simulated boost fraction drives compressor pitch and lift-off hiss. Fuel cutoff leaves pumping sound while the main pulses drop away. Startup schedules four starter-speed dips. The legacy combustion control remains available.
 
 Selecting Engine moves the studio camera toward the open face and reduces the opacity of the headers, casting and bore walls. On the Integra the framed area covers the four cylinders and both shafts. The studio uses the available area above or beside the shifter, then leaves orbit and zoom under driver control.
+
+## Stop for through traffic at Port Alder intersections
+
+`junctions.ts` selects the terminating leg at a T and consistent minor approaches along through corridors. It excludes signals and the highway continuation. The lane flags feed pavement clipping, sign placement and vehicle admission. Each minor approach has a 0.914 m octagon with a plain back, paired street names, a pavement legend, a 0.40 m stop line and a 2.7 m crosswalk with 1.3 m of clear space before it. Placement draws on [FHWA MUTCD, Chapter 2B](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Chapter2b.pdf#page=12) and [stop line guidance](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/mutcd11thedition.pdf#page=613). The game uses simplified sight and gap rules.
+
+Traffic must reach the line, wait at low speed for at least 0.85 s and slow to 0.02 m/s or less. A queued car cannot use time spent waiting farther back to skip the line. Before admission the simulator checks moving through traffic and estimates the player's closing speed from consecutive positions. Existing reservations, walking priority and blocked exits still apply.
