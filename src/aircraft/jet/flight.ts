@@ -1,6 +1,6 @@
 import {strip,knots,feet,rudderCommand} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
-import {director,flareHeight,type Leg} from "./guidance";
+import {director,flareHeight,flarePull,type Leg} from "./guidance";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const detents=[0,1,2,5,10,15,25,30,40];
@@ -8,8 +8,8 @@ export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
 const gearLimit=270;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
-export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;fine:boolean};
-export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,fine:false});
+export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;fine:boolean;flareAssist:boolean};
+export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,fine:false,flareAssist:false});
 
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
   const final=start==="final",air=start==="city" || final;
@@ -31,7 +31,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     x:final ? 2420:air ? -1730:strip.start-30,z:start==="city" ? -895:0,
     heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:6450,
-    groundRoll:0,elapsed:0,landingTime:-20,touchdown:0,stalled:false,warning:false,
+    groundRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
     failed:"",turnBias:0,phase:0,overspeed:false,
   };
@@ -65,6 +65,19 @@ export function jetAlert(s:Jet) {
   }
 }
 
+function inFlare(s:Jet) {
+  return s.height>0 && (s.leg==="Final" || s.leg==="Flare") && s.height<flareHeight && s.climb<0 &&
+      s.gearDown && s.gear===1 && s.landingTime<0 && Math.abs(s.z)<strip.halfWidth-3.6 &&
+      s.x>=strip.end && s.x<=strip.start+100;
+}
+
+function canAssist(s:Jet,c:Controls) {
+  return c.flareAssist && !s.auto && s.throttle<=.05 && c.throttle<=0 && !c.pitch && !c.roll &&
+    !s.spoiler && s.spoilers<.02 && s.flapAngle>=25 && s.ias>=120 && s.ias<=155 &&
+    !s.stalled && !s.warning && !s.overspeed && Math.abs(s.bank)<5*rad &&
+    Math.cos(s.heading-s.slip)>Math.cos(5*rad) && s.x>strip.end+800 && inFlare(s);
+}
+
 /** The handoff keeps the director's last leg. Offer the same flare point
  * on short final, then show the measured sink rate for six simulator seconds. */
 export function jetLandingCue(s:Jet) {
@@ -73,9 +86,7 @@ export function jetLandingCue(s:Jet) {
     if (s.landingTime>=0 && s.elapsed-s.landingTime<6) return Math.round(s.touchdown)+" fpm";
     return;
   }
-  if ((s.leg==="Final" || s.leg==="Flare") && s.height<flareHeight && s.climb<0 &&
-      s.gearDown && s.gear===1 && s.landingTime<0 && Math.abs(s.z)<strip.halfWidth-3.6 &&
-      s.x>=strip.end && s.x<=strip.start+100) return "Idle · Flare";
+  if (inFlare(s)) return s.flareActive ? "Flare assist":"Idle · Flare";
 }
 
 /** A parked start uses the existing starter, fuel and spool dynamics.
@@ -133,7 +144,9 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   const fine=c.fine ? .34:1;
   s.rudder=follow(s.rudder,fine*rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll*fine,.158,dt);
-  s.elevator=follow(s.elevator,guidance?.pull??c.pitch*fine,.209,dt);
+  s.flareActive=canAssist(s,c);
+  const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch*fine;
+  s.elevator=follow(s.elevator,pull,.209,dt);
   s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes)*fine,.24,dt);
   s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
   s.flapAngle+=clamp(s.flaps-s.flapAngle,-dt*1.92,dt*1.78);
@@ -198,6 +211,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   s.climb=s.speed*Math.sin(clamp(angle,-1.46,1.46));
   s.height=Math.max(0,s.height+s.climb*dt);
   if(s.height===0){
+    s.flareActive=false;
     if(!ground){
       s.touchdown=-s.climb*196.85;
       s.landingTime=s.elapsed;

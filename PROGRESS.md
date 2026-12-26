@@ -980,6 +980,12 @@ Drivers can see RPM while shifting on a small phone. Tests covered the compact l
 
 The production build and 530 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Optional pitch assistance for the 738 flare
+
+A pilot flying the 738 manually can opt into pitch help for the last few seconds of the approach. The control is off by default. The touch check covered the setting, manual takeover, idle thrust, pitch override, touchdown, spoilers, reverse, wheel brake and resetting the controls. The settings footer stayed accessible in all eight layouts.
+
+The production build and 532 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the 738 from the start of a hand-flown final and offer optional pitch help on the flare while preserving immediate pilot control.
+Reduce repeated painting of lobby prints and hotel signs. Compare every displayed image, including the four suites.

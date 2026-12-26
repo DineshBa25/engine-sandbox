@@ -35,7 +35,7 @@ function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolea
     <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. In the flight menu, Map pauses the flight. Choose a flyover or start a guided approach to runway 36. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
     <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
     <p>You start with Park on and flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
-    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. On manual final, Idle · Flare appears below 39 ft near the runway. Idle the thrust and ease the nose up. Touchdown shows the descent rate for six seconds. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
+    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. On manual final, Idle · Flare appears below 39 ft near the runway. Idle the thrust and ease the nose up. For help with pitch, enable Flare assist in Flight control settings. Line up with the runway at 120–155 kt. Keep the wings level, gear down, flaps at 25 or more and spoilers stowed. At the cue, idle the thrust and center the yoke. Flare assist appears while active. You still steer and brake. Touchdown shows the descent rate for six seconds. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
     <button onClick={()=>{fly();dialog.current?.close();}}>Fly manually</button>
@@ -61,6 +61,7 @@ function App(){
   const [chart,showChart]=useState(false);
   const [gauges,showGauges]=useState(false);
   const fly=()=>sim.start("runway",jetRunwayView(controls.options.runwayCamera));
+  useLayoutEffect(()=>sim.assistFlare(controls.options.jetFlareAssist),[sim,controls.options.jetFlareAssist]);
   useEffect(()=>sim.mount(host.current!),[sim]);
   useLayoutEffect(()=>{
     const {roll,pitch,yaw,brakes,rudderHeld}=sim.input;
@@ -99,6 +100,13 @@ function App(){
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </TouchButton>)}
             </div>}
+            <label className="touch-center" data-setting="Flare assist">
+              <span>Flare assist
+                <small>On manual final, set thrust to idle and center the yoke. Below 39 ft the jet eases its nose up. Move the yoke or add power to take over.</small>
+              </span>
+              <input type="checkbox" aria-label="Flare assist" checked={controls.options.jetFlareAssist}
+                onChange={e=>controls.change({...controls.options,jetFlareAssist:e.target.checked})}/>
+            </label>
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
         symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Nose:"camera",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;

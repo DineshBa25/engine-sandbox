@@ -174,7 +174,7 @@ export function session(redraw:()=>void,controller:PilotController){
       display=undefined;
     };
   }
-  return Object.assign(sim,{mount,viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
+  return Object.assign(sim,{mount,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
     start,power,manual,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

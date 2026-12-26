@@ -114,9 +114,10 @@ def check(browser,args):
         assert not errors, errors[:5]
         return
 
+    flight_settings = ["Top", "Flare assist", *FLIGHT[1:]] if mode=="jet" else FLIGHT
     if not road:
         tap("Flight control settings")
-        expected = [name for name in FLIGHT if mode!="jet" or name not in ("Tilt","Gamepad")]
+        expected = [name for name in flight_settings if mode!="jet" or name not in ("Tilt","Gamepad")]
         inspect(expected,[0]*4)
         tap("Done")
         tap("Fly manually" if mode=="jet" else "Runway")
@@ -131,7 +132,7 @@ def check(browser,args):
         if not road:
             tap("Flight menu")
         tap("Driving controls" if road else "Flight control settings")
-        m = inspect(ROAD if road else FLIGHT, insets)
+        m = inspect(ROAD if road else flight_settings, insets)
         jump("Top")
         # Open the real browser picker by touch or keyboard. Confirm the
         # last item with the keyboard, then visit a setting a second time.

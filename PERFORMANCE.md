@@ -1204,3 +1204,11 @@ The production build measured 2,931,339 B of JS (+164), 185,715 B of CSS (unchan
 In the initial layout sweep, RPM was hidden in 26 of 56 viewport and inset cases. With the revised layout it was visible in all 56. For each case Chromium checked six combinations covering manual drive, parked reverse, the rear camera, backward motion, a slide and long readings up to 198 mph and 8,900 RPM. The strip stayed 36 CSS pixels tall at 320 × 480 and 400 × 320. An initial draft ran 2 px wide at 320 × 480. Smaller gaps corrected it without changing button sizes.
 
 The production build measured 2,931,339 B of JS (unchanged), 186,263 B of CSS (+548) and 1,132,193 B across individually gzipped JS and CSS files at level 6 (+88).
+
+## Optional pitch assistance for the 738 flare · 2026-12-25
+
+Fifty deterministic 738 simulations covered five handoff times, five delays before idling and both assistance settings. In the earliest handoff with a centered yoke and immediate idle at the flare cue, sink at wheel contact fell from 763 to 197 ft/min. Delaying the thrust reduction by 0.5 or 1.5 seconds gave 322 and 590 ft/min with assistance. These results apply to the simulated Final exercise.
+
+In two Chromium runs, touch takeover began at 453 ft. The centered yoke without assistance gave 766 ft/min on contact. After enabling assistance, overriding with a finger and releasing the yoke before touchdown, the result was 190 ft/min. The two runs differ in yoke input, so the paired simulations above provide the controlled comparison. The runway center remained clear in all eight assisted views. At 400 × 320, controls left 70.6% of the scene open.
+
+The production build measured 2,932,876 B of JS (+1,537), 186,263 B of CSS (unchanged) and 1,132,744 B across individually gzipped JS and CSS files at level 6 (+551).

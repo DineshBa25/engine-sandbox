@@ -51,6 +51,56 @@ test("manual flare guidance stays off on a go-around, unsafe gear or a missed ap
   }
 });
 
+test("manual flare assistance reduces sink without touching power, steering or brakes",()=>{
+  for(const handoff of [0,5,15,25,35]) {
+    const s=jetFlight("final"),c=sticks();
+    c.flareAssist=true;
+    advanceJet(s,c,handoff);
+    assert.equal(s.flareActive,false);
+    s.auto=false;
+    while(s.height>12 && s.elapsed<60 && !s.failed)advanceJet(s,c,.1);
+    assert.ok(!s.failed && s.height>0);
+    const plain=structuredClone(s);
+    s.throttle=plain.throttle=0;
+    let active=0;
+    for(let i=0;i<150 && s.height>0 && !s.failed;i++){
+      advanceJet(s,c,.1);
+      assert.ok(!s.auto && s.throttle===0 && !s.brake && !s.reverse && !s.spoiler);
+      assert.equal(s.aileron,0);
+      assert.equal(s.rudder,0);
+      assert.ok(s.climb<=0);
+      if(s.flareActive){
+        active++;
+        assert.equal(jetLandingCue(s),"Flare assist");
+      }
+    }
+    advanceJet(plain,sticks(),8);
+    assert.ok(active>20 && !s.failed && s.height===0 && !s.flareActive);
+    assert.ok(s.touchdown>50 && s.touchdown<300 && s.touchdown<plain.touchdown);
+    assert.ok(s.x>strip.end+900);
+  }
+});
+
+test("flare assistance requires a configured final, idle power and a centered yoke",()=>{
+  const final={...jetFlight("final"),auto:false,height:11,x:-40,throttle:0};
+  const play=(overrides:Partial<typeof final>,input:Partial<ReturnType<typeof sticks>>={})=>{
+    const s={...structuredClone(final),...overrides};
+    advanceJet(s,{...sticks(),flareAssist:true,...input},1/120);
+    return s;
+  };
+  assert.ok(play({}).flareActive);
+  for(const change of [{gearDown:false},{gear:.94},{height:13},{flapAngle:20},{bank:.13},{climb:1},
+    {heading:.18},{throttle:.1},{spoiler:true},{spoilers:.4},{speed:50},{speed:90},
+    {x:-1230},{z:14},{leg:"Climb" as const},{warning:true},{landingTime:0}]) {
+    assert.equal(play(change).flareActive,false,JSON.stringify(change));
+  }
+  for(const input of [{pitch:.2},{pitch:-.1},{roll:.05},{throttle:1},{flareAssist:false}]) {
+    const s=play({});
+    advanceJet(s,{...sticks(),flareAssist:true,...input},1/120);
+    assert.equal(s.flareActive,false,JSON.stringify(input));
+  }
+});
+
 test("a low approach warns until the landing gear actually finishes extending",()=>{
   const s=jetFlight("final");
   s.auto=false;

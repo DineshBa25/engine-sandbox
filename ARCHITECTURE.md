@@ -845,3 +845,7 @@ The lobby builder pauses between the entrance, valet counter, frieze, portico, s
 ## Engine RPM in Road view on narrow phones
 
 Road view uses the existing drivetrain sample for RPM in every viewport. Below 460 px the instrument strip stacks gear above RPM and keeps an independent column for speed and motion. Rear remains attached to the gear. The parking brake spans both rows when available. Edge gaps shrink by 2 px below 360 px. No new telemetry subscription or touch control is required.
+
+## Optional pitch assistance for the 738 flare
+
+The 738 pilot can enable Flare assist in Flight control settings. The stored flag defaults to false and resets with the other controls. On manual Final or Flare below 12 m, the aircraft can use the pitch portion of the director when descending over the runway with the landing gear down, at least 25° of flap, spoilers stowed, 120–155 kt, at most 5% thrust, a centered yoke and more than 800 m of runway remaining. The track and bank must be within 5° of straight and level. Pitch, roll or a command to increase thrust overrides the aid. Warnings, an overspeed or touchdown also disengage it. The existing status area indicates engagement.

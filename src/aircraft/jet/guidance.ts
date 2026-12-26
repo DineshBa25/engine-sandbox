@@ -6,6 +6,21 @@ export const flareHeight=12; // metres above the runway
 
 export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived";
 
+const flarePath=-.002;
+
+// The optional flare aid uses only the pitch part of the director.
+function pathPitch(s:Jet,q:number,mass:number,path:number,gamma:number) {
+  const targetLoad=(Math.cos(gamma)+clamp((path-gamma)*s.speed*.53/gravity,-.46,.445))/Math.cos(s.bank);
+  const targetCl=targetLoad*mass*gravity/Math.max(q,1000);
+  const incidence=clamp((targetCl-camber(s.flapAngle))/5.08,-.04,.239);
+  const pull=clamp((incidence-.082-s.trim*rad+.61*(incidence-s.alpha)-.34*s.pitchRate)/.219,-1,1);
+  return {pull,targetCl};
+}
+
+export function flarePull(s:Jet,q:number,mass:number,gamma:number) {
+  return pathPitch(s,q,mass,flarePath,gamma).pull;
+}
+
 // A right-hand circuit crosses the harbor, then lines up on 36. The
 // director drives the same throttle, yoke, gear and flaps as a human.
 export function director(s:Jet,q:number,mass:number,dt:number){
@@ -55,7 +70,7 @@ export function director(s:Jet,q:number,mass:number,dt:number){
     case "Flare":
       speed=vRef/knots;
       s.gearDown=true;s.flaps=30;
-      path=s.leg==="Flare" ? -.002:-3*rad+clamp((desired-s.height)*.0027,-.056,.042);
+      path=s.leg==="Flare" ? flarePath:-3*rad+clamp((desired-s.height)*.0027,-.056,.042);
       bank=track(0,Math.round(s.heading/(2*Math.PI))*2*Math.PI,1);
       break;
     case "Rollout":
@@ -65,10 +80,7 @@ export function director(s:Jet,q:number,mass:number,dt:number){
       brakes=s.ias>50 ? .751:.654;
       return {stick:0,pull:-.155,brakes};
   }
-  const targetLoad=(Math.cos(gamma)+clamp((path-gamma)*s.speed*.53/gravity,-.46,.445))/Math.cos(s.bank);
-  const targetCl=targetLoad*mass*gravity/Math.max(q,1000);
-  const incidence=clamp((targetCl-camber(s.flapAngle))/5.08,-.04,.239);
-  const pull=clamp((incidence-.082-s.trim*rad+.61*(incidence-s.alpha)-.34*s.pitchRate)/.219,-1,1);
+  const {pull,targetCl}=pathPitch(s,q,mass,path,gamma);
   const stick=clamp((bank-s.bank)*2.18-s.rollRate*.65,-1,1);
   // Drag feed-forward plus a speed servo accounts for spool lag and avoids
   // waiting for a large speed loss when adding flaps or climbing away.
