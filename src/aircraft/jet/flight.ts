@@ -63,19 +63,33 @@ export function jetAlert(s:Jet) {
     if (!s.gearDown) return s.ias>gearLimit ? "Gear up" : "Lower gear";
     if (s.gear<1) return "Gear lowering";
   }
+  // At the typical descent rate, 50 ft alone leaves too little time to
+  // recover from a missed centerline. A normal approach can still be short
+  // of the threshold at 100 ft, so only check that end nearer the flare.
+  if (!s.auto && s.throttle<.75 && s.height*feet<=100 && descendingFinal(s) &&
+      (!aligned(s) || (s.height*feet<=50 && s.x>strip.start+100)) &&
+      s.fuel>0 && s.engines.some(e=>e.enabled && e.lit)) return "Go around";
+}
+
+function descendingFinal(s:Jet) {
+  return s.height>0 && (s.leg==="Final" || s.leg==="Flare") && s.climb<0 && s.landingTime<0;
+}
+
+// Apply the same track and runway limits to the pilot cue and the optional
+// pitch assist. Keep both main wheels on the strip and 800 m for rollout.
+function aligned(s:Jet) {
+  return Math.abs(s.z)<strip.halfWidth-3.6 && Math.cos(s.heading-s.slip)>Math.cos(5*rad) &&
+    s.x>strip.end+800;
 }
 
 function inFlare(s:Jet) {
-  return s.height>0 && (s.leg==="Final" || s.leg==="Flare") && s.height<flareHeight && s.climb<0 &&
-      s.gearDown && s.gear===1 && s.landingTime<0 && Math.abs(s.z)<strip.halfWidth-3.6 &&
-      s.x>=strip.end && s.x<=strip.start+100;
+  return descendingFinal(s) && s.height<flareHeight && s.gearDown && s.gear===1 && aligned(s) && s.x<=strip.start+100;
 }
 
 function canAssist(s:Jet,c:Controls) {
   return c.flareAssist && !s.auto && s.throttle<=.05 && c.throttle<=0 && !c.pitch && !c.roll &&
     !s.spoiler && s.spoilers<.02 && s.flapAngle>=25 && s.ias>=120 && s.ias<=155 &&
-    !s.stalled && !s.warning && !s.overspeed && Math.abs(s.bank)<5*rad &&
-    Math.cos(s.heading-s.slip)>Math.cos(5*rad) && s.x>strip.end+800 && inFlare(s);
+    !s.stalled && !s.warning && !s.overspeed && Math.abs(s.bank)<5*rad && inFlare(s);
 }
 
 /** The handoff keeps the director's last leg. Offer the same flare point

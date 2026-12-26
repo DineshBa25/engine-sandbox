@@ -1066,6 +1066,12 @@ Physical driving keys now move the Road view indicators. The regression exercise
 
 The production build and 552 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Call a missed 738 approach before the flare
+
+The 738 now calls Go around early enough for a delayed manual recovery in the tested approach. The flare prompt checks the same runway limits as the pitch aid. Tests cover missed approaches on both sides, a short approach, wrong direction, fuel and engine loss, higher-priority warnings and a manual recovery. A separate touch run checked the warning in both panels and added power and pitch after a 2.5 second delay.
+
+The production build and 554 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Review the flight readouts and recovery controls on compact screens. Check what the pilot sees during a manual approach, a pause and an interruption.
+Give touch drivers the option to start a gas drag at the current pedal pressure. Test holding, easing off, full travel, braking and two-finger use on short screens.

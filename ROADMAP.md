@@ -121,6 +121,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Remember Auto, Nose, Cockpit or Chase for manual runway starts across the two aircraft.
 - [x] Detect a third finger on the flaps and trim controls while holding the yoke and rudder. Keep brake pressure through the 738 rollout and verify the expanded flight controls.
 - [x] Operate flaps and pitch trim from the compact instruments on each aircraft. Keep the horizon clear and the primary controls active.
+- [x] Withhold unsafe 738 flare prompts and call Go around on low manual finals with power available. Check both sides, alert priority, a delayed recovery and normal touchdowns.
 - [x] Give both Skyhawk layouts the same flare height. Show the manual 738 flare cue and touchdown rate in both panels and retain access to the wheel brake, spoilers and reverse.
 - [x] Offer optional 738 flare help with an immediate manual override. Verify the approach, idle thrust, touchdown rate, braking and reset with touch.
 - [x] Keep the runway clear when changing cameras, looking around the cockpit or choosing a 738 seat. Check the controls with two fingers already on the flight pads.

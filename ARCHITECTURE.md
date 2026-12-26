@@ -901,3 +901,7 @@ The drive keyboard handler identifies right Shift separately and uses the logica
 ## Show keyboard commands on the road controls
 
 RoadPad keeps the touch and trigger sample separate from the driving command. A change in the sample or the held driving keys recomputes the command. The wheel, joystick, road pedals and drivetrain use that same result. Braking overrides gas and the strongest brake input wins. Keyboard steering overrides the sampled turn until release. Focused slider steps still start from the slider’s individual setting so releasing a separate accelerator key restores the intended pedal position. The engineering panel and drag feedback continue to read the individual sample.
+
+## Call a missed 738 approach before the flare
+
+The 738 manual flare cue and optional pitch assistance share the runway and track checks. The final must be within five degrees of runway 36, with 3.6 m of wheel clearance at each side, more than 800 m of runway left and at most 100 m to the threshold. On a low descending manual final, the alert checks for a missed approach at 100 ft and for a short approach at 50 ft. A running engine and fuel are required to recommend a go-around. Stall, high angle of attack, overspeed, failure and landing gear messages keep priority. Applying at least 75% thrust or beginning a climb clears the warning. No control is moved by the warning.

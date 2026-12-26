@@ -1302,3 +1302,11 @@ The production build measured 2,936,911 B of JS (+76), 189,189 B of CSS (unchang
 Chromium previously showed 0% on the throttle with a 30% keyboard command in Neutral. The updated wheel and accessible sliders reported −50% steering and 30% gas, followed by 32% braking and zero gas. The drivetrain reported the same pressures across eight sizes. Releasing the last Shift changed the display to full lock and 100% brake. A focused gas pedal returned to 5% after releasing W and to zero on arrow release. Repeated reads without new input kept the same command object in a unit test.
 
 The production build measured 2,937,260 B of JS (+349), 189,189 B of CSS (unchanged) and 1,135,020 B across individually gzipped JS and CSS files at level 6 (+149).
+
+## Call a missed 738 approach before the flare · 2026-12-26
+
+At 9 m altitude, the previous 738 showed Idle · Flare while facing away from runway 36 or with only 3 m of runway left. Both test cases ended in a runway excursion. In a separate manual approach, a one-second 15% rudder input produced a lateral miss. A warning at 50 ft left too little time to recover after a 2.5 s delay. With the earlier cue at 98.9 ft, full power and a 70% pull for 1.5 seconds gave a minimum of 43 ft and a climb of 650 ft/min six seconds after the response began.
+
+Chromium touch emulation recorded 14% rudder and Go around at 100 ft. Eight sizes left the center clear and at least 70.6% of the screen unobstructed. After the same delay, touch input recovered the jet to 72 ft at 794 ft/min. Retrying restored the final at 454 ft. Centered approaches touched down at 190 ft/min with flare assist and 766 ft/min with it off.
+
+The production build measured 2,937,464 B of JS (+204), 189,189 B of CSS (unchanged) and 1,135,088 B across individually gzipped JS and CSS files at level 6 (+68).

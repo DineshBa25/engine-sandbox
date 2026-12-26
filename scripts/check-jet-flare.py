@@ -69,6 +69,67 @@ def check(browser, args):
     advance(2)
     assert height()>445 and button("Gear DN").is_visible() and not cue(),(height(),cue())
     print("Hand flying",height(),"ft",flush=True)
+    if args.missed:
+        # Leave a small drift early enough for it to carry the wheels
+        # past the runway edge. Never override the simulation position.
+        rudder=page.locator(".rudder-pedal")
+        touch("Start",rudder,.59)
+        advance(10)
+        yaw=int(rudder.get_attribute("aria-valuenow"))
+        assert 8<=yaw<=35,yaw
+        touch("End")
+        for _ in range(45):
+            if height()<110:
+                break
+            advance(10)
+        for _ in range(24):
+            if cue() or height()<75:
+                break
+            advance(1)
+        print("Rudder",yaw,"height",height(),cue(),flush=True)
+        assert 95<=height()<=100 and cue()==["Go around"],(height(),cue())
+        tap("Flight menu")
+        tap("Full panel")
+        assert page.locator(".flight .status strong").text_content()=="Go around"
+        tap("Flight view")
+        delay=25
+        if args.capture:
+            for w,h in flight["SIZES"]:
+                page.set_viewport_size({"width":w,"height":h})
+                page.evaluate("settle()")
+                advance(1,True)
+                delay-=1
+                view=page.evaluate(flight["SIGHT"],[0]*4)
+                assert not view["errors"] and not view["horizon"] and view["open"]>=60,(w,h,view)
+                assert cue()==["Go around"] and button("Gear DN").is_visible()
+                page.screenshot(path=args.capture/f"missed-{w}x{h}.png")
+                print(w,h,height(),cue(),view["open"],flush=True)
+        # Spend 2.5 simulated seconds reacting, including the photographed frames.
+        advance(delay)
+        assert cue()==["Go around"] and height()>60
+        thrust=page.get_by_role("slider",name="Thrust",exact=True)
+        touch("Start",thrust,.34)
+        touch("Move",thrust,.99)
+        touch("End")
+        yoke=page.locator(".flight-stick")
+        touch("Start",yoke)
+        touch("Move",yoke,.5,.86)
+        advance(15)
+        assert int(thrust.input_value())>=95 and not cue(),(thrust.input_value(),cue())
+        touch("End")
+        advance(45)
+        climb=page.locator(".hud-tape span").nth(3).evaluate("e=>parseInt(e.textContent)")
+        print("Manual recovery after 2.5 s delay",height(),"ft",climb,"fpm",flush=True)
+        assert height()>25 and climb>250 and not cue(),(height(),climb,cue())
+        tap("Flight menu")
+        tap("Final")
+        tap("Take controls")
+        advance(2)
+        assert height()>445 and not cue(),(height(),cue())
+        print("Power cleared the warning, retry returned to final",height(),"ft",flush=True)
+        page.close()
+        assert not errors,errors[:5]
+        return
     # Leave the thrust alone and let the aircraft descend to the flare cue.
     for _ in range(40):
         if height()<60:
@@ -142,6 +203,7 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
     cli.add_argument("--off",action="store_true",help="Repeat with default manual control")
+    cli.add_argument("--missed",action="store_true",help="Leave the runway centerline and apply go-around power")
     args=cli.parse_args()
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),

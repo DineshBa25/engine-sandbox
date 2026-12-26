@@ -51,6 +51,66 @@ test("manual flare guidance stays off on a go-around, unsafe gear or a missed ap
   }
 });
 
+test("a missed manual final suppresses the flare and calls for a go-around before touchdown",()=>{
+  const final={...jetFlight("final"),auto:false,height:10,x:-45};
+  for(const changed of [{z:12.5},{z:-12.5},{x:strip.end+799},{x:strip.start+101},
+    {heading:Math.PI},{heading:6*rad},{slip:-6*rad}]){
+    const s={...final,...changed};
+    assert.equal(jetLandingCue(s),undefined,JSON.stringify(changed));
+    assert.equal(jetAlert(s),"Go around");
+    assert.equal(jetAlert({...s,throttle:.75}),undefined);
+    assert.equal(jetAlert({...s,climb:1}),undefined);
+    assert.equal(jetAlert({...s,landingTime:0}),undefined);
+    assert.equal(jetAlert({...s,auto:true}),undefined);
+    assert.equal(jetAlert({...s,leg:"City"}),undefined);
+    assert.equal(jetAlert({...s,stalled:true}),"Stall");
+    assert.equal(jetAlert({...s,gearDown:false}),"Lower gear");
+    assert.equal(jetAlert({...s,fuel:0}),undefined);
+    const cold=structuredClone(s);
+    cold.engines.forEach(engine=>engine.enabled=false);
+    assert.equal(jetAlert(cold),undefined);
+    assert.equal(jetLandingCue(cold),undefined);
+    cold.engines[0].enabled=true;
+    cold.engines[0].lit=false;
+    assert.equal(jetAlert(cold),undefined);
+    cold.engines[0].lit=true;
+    assert.equal(jetAlert(cold),"Go around");
+  }
+  assert.equal(jetAlert({...final,z:14,height:31}),undefined);
+  assert.equal(jetAlert({...final,z:14,height:30}),"Go around");
+  assert.equal(jetAlert({...final,x:320,height:30}),undefined);
+  assert.equal(jetAlert({...final,x:161,height:16}),undefined);
+  assert.equal(jetAlert({...final,x:161,height:15}),"Go around");
+  for(const changed of [{x:strip.end+801},{x:strip.start+99},{z:12.3},{z:-12.3},
+    {heading:2*Math.PI},{heading:6*rad,slip:2*rad}]) {
+    const s={...final,...changed};
+    assert.equal(jetAlert(s),undefined);
+    assert.equal(jetLandingCue(s),"Idle · Flare");
+  }
+});
+
+test("a short rudder input leaves time for a manual go-around on either side of runway 36",()=>{
+  for(const yaw of [-.15,.15]){
+    const s={...jetFlight("final"),auto:false};
+    const c=sticks();
+    advanceJet(s,{...c,yaw,rudderHeld:true},1);
+    while(s.height>0 && s.elapsed<60 && jetAlert(s)!=="Go around")advanceJet(s,c,.1);
+    assert.ok(s.height>29 && s.height<=30.48 && Math.abs(s.z)>strip.halfWidth);
+    const missed=structuredClone(s);
+    advanceJet(missed,c,10);
+    assert.equal(missed.failed,"Runway excursion");
+    assert.equal(jetAlert(missed),missed.failed);
+    // Allow time to notice the warning and operate two controls on a phone.
+    advanceJet(s,c,2.5);
+    s.throttle=1;
+    assert.equal(jetAlert(s),undefined);
+    assert.equal(jetLandingCue(s),undefined);
+    advanceJet(s,{...c,pitch:.7},1.5);
+    advanceJet(s,c,4.5);
+    assert.ok(!s.failed && s.height>10 && s.climb>2 && s.landingTime<0);
+  }
+});
+
 test("manual flare assistance reduces sink without touching power, steering or brakes",()=>{
   for(const handoff of [0,5,15,25,35]) {
     const s=jetFlight("final"),c=sticks();
