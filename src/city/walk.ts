@@ -98,7 +98,7 @@ type State={
 };
 export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
-  type WalkHold="map"|"picker"|"estate";
+  type WalkHold="map"|"picker"|"estate"|"directory";
   const holds=new Set<WalkHold>();
   // Parking-brake resets must not release a held walking key or walk pad.
   return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,

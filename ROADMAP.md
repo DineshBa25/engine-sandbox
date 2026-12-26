@@ -73,6 +73,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep arrow key changes on focused flight sliders. Protect jet guidance when adjusting volume and leave Space available for active flights.
 - [x] Cancel pending button presses on phone rotation. Check Reverse, Skyhawk ignition and 738 parking, and keep deliberate taps through small toolbar changes.
 - [x] Preserve a held direction when one of two fingers or a matching physical key lifts. Release movement on a modifier change, map, chooser and rotation.
+- [x] Open, scroll and close the city or floor directory with a walking contact held. Check search, entering an apartment, leaving the building and returning to the car.
 - [x] Restore the Glasshouse floor plan in the walking guide. Separate crowded pins, check each destination list and clear active movement when the guide opens.
 - [x] Cancel walking and looking during rotation and aircraft selection. Check the map and aircraft chooser independently and verify a fresh press can resume walking.
 - [x] Stop on foot when the city map opens. Clear movement and looking gestures, block walk and return shortcuts behind the map and require a new press to move again.

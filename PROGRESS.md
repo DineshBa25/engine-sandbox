@@ -1450,6 +1450,12 @@ Fly manually in the 738 guide used to put a pilot back on the runway mid-flight.
 
 The production build and 636 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Use the Port Alder directory while walking
+
+A second touch can now open and scroll the directory while the player is walking. The directory clears movement on entry and exit. Search starts at the first result after a query changes, and short phones have a larger close button and a shorter search prompt.
+
+The production build and 637 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Fix the walking directory when a finger remains on Forward. Check search, scrolling, floor selection and exit on small phones. Review the Skyhawk’s takeoff and landing instructions in Flight view.
+Share the flight guide between the Skyhawk and 738. Check runway starts, landing practice, manual pause and the return from Full panel. Audit scrolling to the bottom of the flight menu during held inputs.

@@ -1171,3 +1171,7 @@ The shortened chase camera uses the projected distance to the nearest upper corn
 ## Keep the approach when taking control from the 738 flight guide
 
 FlightGuide handles the 738’s Controls, Takeoff, Landing and Keys sections. Its article scrolls independently of the navigation and action row, including during a held camera contact. The guide opens on Landing during final or rollout and Takeoff for a runway start. Fly manually is only available in the hangar. In a guided flight the guide and both instrument layouts call the same session method to transfer control. Manual, paused and failed flights only offer a return to the existing state.
+
+## Use the Port Alder directory while walking
+
+The city directory, cabin shuttle and floor list share the same modal. When the directory mounts, the street session suspends walking and clears active look and movement inputs. Unmounting releases only the directory’s hold. Building actions and floor rows use TouchButton. Changing the nearby building or the door action remounts that button to cancel an old touch. The results list accepts a separate scrolling finger and returns to the first row when a search changes.

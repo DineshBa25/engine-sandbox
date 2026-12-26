@@ -1826,3 +1826,11 @@ Before the change, Fly manually on final changed 137 kt and 456 ft to zero. A re
 The saved runway camera test had been targeting hidden shortcuts in the hangars. It now checks the Skyhawk’s visible yoke, the jet’s engine gauges or the camera strip’s Engine button when the matching shortcut is hidden. Both aircraft passed manual starts, assisted starts, saved camera changes, guide launch, switching and reset.
 
 Production JS measured 2,954,090 B (+1,435), CSS 199,617 B (+2,086) and individually compressed JS and CSS at gzip level 6 totaled 1,143,584 B (+757).
+
+## Use the Port Alder directory while walking · 2026-12-26
+
+Holding Forward and tapping Buildings did not open the city directory before this change. A single tap worked after release. On the 400 × 320 layout the previous close button was 36 × 32 CSS pixels and the search prompt was truncated. The new close button is 44 × 44, the search field is 44 pixels high and each stop is at least 49 pixels high.
+
+Chromium scrolled the directory while Forward stayed down. The map marker did not move after closing across eight viewport sizes. The test loaded more addresses, searched 4,692 stops, handled an empty result, selected 2352 Market St, entered the first loft above Alder Coffee, checked all six levels in the list and returned to the car. Separate test callbacks for movement can skip WebGL draws. The capture run draws the world at each selected view.
+
+Production JS measured 2,954,095 B (+5), CSS 200,068 B (+451) and individually compressed JS and CSS at gzip level 6 totaled 1,143,764 B (+180).

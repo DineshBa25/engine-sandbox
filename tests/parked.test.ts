@@ -133,24 +133,26 @@ test("map and aircraft picker release walking controls independently",()=>{
   }
 });
 
-test("the estate guide cancels a held walking key and camera drag through close",()=>{
-  const session=streetSession();
-  session.keys.press(37,"w");
-  session.lookDrag={id:42,x:22,y:9};
-  const close=session.holdWalking("estate");
-  assert.ok(session.walkBlocked);
-  assert.equal(session.keys.size,0);
-  assert.equal(session.lookDrag,undefined);
-  const resume=session.holdWalking("map");
-  close();
-  assert.ok(session.walkBlocked);
-  session.keys.release(37);
-  resume();
-  assert.ok(!session.walkBlocked);
-  assert.equal(session.keys.size,0);
-  session.keys.press(37,"a");
-  assert.ok(session.keys.has("a"));
-});
+for(const panel of ["estate","directory"] as const){
+  test(`the ${panel} cancels a held walking key and camera drag through close`,()=>{
+    const session=streetSession();
+    session.keys.press(37,"w");
+    session.lookDrag={id:42,x:22,y:9};
+    const close=session.holdWalking(panel);
+    assert.ok(session.walkBlocked);
+    assert.equal(session.keys.size,0);
+    assert.equal(session.lookDrag,undefined);
+    const resume=session.holdWalking("map");
+    close();
+    assert.ok(session.walkBlocked);
+    session.keys.release(37);
+    resume();
+    assert.ok(!session.walkBlocked);
+    assert.equal(session.keys.size,0);
+    session.keys.press(37,"a");
+    assert.ok(session.keys.has("a"));
+  });
+}
 
 test("rotation clears walking and look gestures without reusing a held pointer",()=>{
   const rotation=new EventTarget();
