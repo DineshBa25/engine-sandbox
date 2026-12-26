@@ -123,9 +123,8 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       {manual && controls.editing && <>
         <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
           setCompact={compactTilt=>change({...options,compactTilt})}/>
-        <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
-          zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
-          setCompact={compactGamepad=>change({...options,compactGamepad})}/>
+        <ControllerPanel controller={controller} tilt={tilt} settings={options}
+          change={patch=>change({...options,...patch})}/>
       </>}
       {controls.editing && <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>}
       {([["large","Larger flight controls"],["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>

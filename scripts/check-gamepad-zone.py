@@ -53,9 +53,10 @@ def check(browser, args, mode):
     }""")
     settings()
     zone = page.get_by_role("slider",name="Gamepad stick dead zone")
-    assert not zone.count()
+    trigger = page.get_by_role("slider",name="Gamepad trigger dead zone")
+    assert not zone.count() and not trigger.count()
     tap("Connect gamepad")
-    assert zone.input_value()=="12"
+    assert zone.input_value()=="12" and trigger.input_value()=="4"
     tap("Done")
     assert step()=="centering"
     settings()
@@ -69,25 +70,67 @@ def check(browser, args, mode):
     assert 20<=setting<=23
     key="sim.road-controls.v1" if road else "sim.flight-controls.v1"
     assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).gamepadZone",key)==setting
+    measured=zone
+    if args.triggers:
+        # Released triggers on a worn pad can still report small values.
+        page.evaluate("""()=>{
+            const pad=navigator.getGamepads()[0];
+            pad.buttons[6].value=.075;
+            pad.buttons[7].value=.085;
+        }""")
+        tap("Done")
+        assert step()=="centering"
+        settings()
+        measured=trigger
+        trigger.evaluate("e=>e.scrollIntoView({block:'center'})")
+        page.evaluate("settle()")
+        box=trigger.bounding_box()
+        page.touchscreen.tap(box["x"]+box["width"]*.55,box["y"]+box["height"]/2)
+        page.evaluate("settle()")
+        dead=int(trigger.input_value())
+        assert 10<=dead<=12,dead
+        assert int(zone.input_value())==setting
+        assert page.evaluate("key=>JSON.parse(localStorage.getItem(key)).triggerZone",key)==dead
+        print(mode,"trigger slider",dead,flush=True)
     if args.capture:
         for w,h in flight["SIZES"]:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
-            zone.evaluate("e=>e.scrollIntoView({block:'center'})")
+            measured.evaluate("e=>e.scrollIntoView({block:'center'})")
             page.evaluate("settle()")
-            hit=zone.evaluate("""e=>{
+            hit=measured.evaluate("""e=>{
                 const b=e.getBoundingClientRect();
                 return b.width>=180 && b.left>=0 && b.right<=innerWidth &&
                   [.05,.5,.95].every(x=>document.elementFromPoint(b.x+b.width*x,b.y+b.height/2)===e);
             }""")
-            assert hit,(mode,w,h,zone.bounding_box())
+            assert hit,(mode,w,h,measured.bounding_box())
             page.screenshot(path=args.capture/f"{mode}-{w}x{h}.png")
         page.set_viewport_size({"width":400,"height":320})
         page.evaluate("settle()")
     page.evaluate("navigator.getGamepads()[0].buttons[7].value=.17")
     tap("Done")
     assert step()=="centering"
-    page.evaluate("navigator.getGamepads()[0].buttons[7].value=0")
+    if args.triggers:
+        def pressure(side, value):
+            page.evaluate("a=>navigator.getGamepads()[0].buttons[a[0]].value=a[1]",[side,value])
+            assert step(10)=="active"
+            if road:
+                return [int(page.locator(".road-pedal."+axis).get_attribute("aria-valuenow"))
+                        for axis in ["brake","throttle"]]
+            return int(page.locator(".rudder-pedal").get_attribute("aria-valuenow"))
+        midpoint=(1+dead/100)/2
+        assert pressure(7,.085)==([0,0] if road else 0)
+        right=pressure(7,midpoint)
+        assert right==([0,50] if road else 50),right
+        assert pressure(7,1)==([0,100] if road else 100)
+        assert pressure(7,.085)==([0,0] if road else 0)
+        left=pressure(6,midpoint)
+        assert left==([50,0] if road else -50),left
+        assert pressure(6,1)==([100,0] if road else -100)
+        assert pressure(6,.075)==([0,0] if road else 0)
+        print(mode,"half trigger commands",left,right,"full travel passed",flush=True)
+    else:
+        page.evaluate("navigator.getGamepads()[0].buttons[7].value=0")
     assert step()=="active"
     axis = "()=>+document.querySelector('.road-wheel').ariaValueNow" if road else (
         "()=>parseFloat(document.querySelector('.flight-stick i').style.left)")
@@ -111,7 +154,7 @@ def check(browser, args, mode):
     assert int(zone.input_value())==setting
     tap("Reset defaults")
     tap("Connect gamepad")
-    assert zone.input_value()=="12"
+    assert zone.input_value()=="12" and trigger.input_value()=="4"
     tap("Done")
     assert step()=="centering"
     assert not errors,errors[:5]
@@ -122,6 +165,7 @@ if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
+    cli.add_argument("--triggers",action="store_true",help="Calibrate residual trigger input by touch")
     cli.add_argument("--mode",choices=["road","aircraft","jet"],required=True)
     args=cli.parse_args()
     if args.capture:

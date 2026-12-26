@@ -1,11 +1,11 @@
-import { defaultGamepadZone, gameController, gamepadZone } from "./gamepad";
+import { controllerDefaults, controllerSettings, gameController } from "./gamepad";
 import { tiltDevice } from "./tilt";
 import { loadPreferences, maxControlInset, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
-  leftHanded:false, holdThrottle:false, holdBrake:false, relativeThrottle:false, large:false, compactGamepad:false, compactTilt:false,
-  gamepadZone:defaultGamepadZone, gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
+  leftHanded:false, holdThrottle:false, holdBrake:false, relativeThrottle:false, large:false, compactTilt:false,
+  ...controllerDefaults, gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
   rearCamera:false, centerOnTouch:false, joystick:false, stickOnly:false, vibrate:false, translucent:false, keepControls:false, inset:0, lift:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
@@ -13,7 +13,6 @@ export type RoadSettings = typeof roadDefaults;
 export function roadSettings() {
   return loadPreferences(roadKey, roadDefaults, raw => ({
     leftHanded:raw.leftHanded === true, large:raw.large === true,
-    compactGamepad:raw.compactGamepad === true,
     compactTilt:raw.compactTilt === true,
     rearCamera:raw.rearCamera === true,
     centerOnTouch:raw.centerOnTouch === true,
@@ -24,7 +23,7 @@ export function roadSettings() {
     keepControls:raw.keepControls === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     relativeThrottle:raw.relativeThrottle === true,
-    gamepadZone:gamepadZone(raw.gamepadZone),
+    ...controllerSettings(raw),
     gasMidpoint:setting(raw.gasMidpoint,25,75,roadDefaults.gasMidpoint),
     brakeMidpoint:setting(raw.brakeMidpoint,25,75,roadDefaults.brakeMidpoint),
     stickDeadZone:setting(raw.stickDeadZone,0,40,roadDefaults.stickDeadZone),
@@ -54,7 +53,7 @@ export function roadPad() {
   let command = neutral, keyGas=0, keyBrake=0, keyTurn=0;
   const tilt = tiltDevice("road");
   let options = roadSettings();
-  const controller = gameController("road",()=>options.gamepadZone);
+  const controller = gameController("road",()=>options);
   // Keep direct pedal pressure separate during a drag. A pedal takeover
   // disables stick acceleration until lift, but either hand can still brake.
   let grip:{throttle:number; brake:number; power:number}|undefined;

@@ -1,6 +1,6 @@
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { useSyncExternalStore } from "react";
-import { maxGamepadZone, type Controller, type ControllerStatus } from "./gamepad";
+import { maxGamepadZone, maxTriggerZone, type ControllerSettings, type Controller, type ControllerStatus } from "./gamepad";
 import type { Tilt } from "./tilt";
 import "./controller.css";
 
@@ -34,10 +34,11 @@ export function TouchTakeover({controller}:{controller:Controller}) {
   </TouchButton>;
 }
 
-export function ControllerPanel({controller,tilt,compact,setCompact,zone,setZone}:{
-  zone:number; setZone:(value:number)=>void;
-  controller:Controller; tilt:Tilt; compact:boolean; setCompact:(value:boolean)=>void;
+export function ControllerPanel({controller,tilt,settings,change}:{
+  controller:Controller; tilt:Tilt;
+  settings:ControllerSettings; change:(patch:Partial<ControllerSettings>)=>void;
 }) {
+  const {compactGamepad:compact, gamepadZone:zone, triggerZone}=settings;
   const status = useControllerStatus(controller);
   const enabled = status==="centering" || status==="active";
   const flight = tilt.profile==="flight";
@@ -59,8 +60,13 @@ export function ControllerPanel({controller,tilt,compact,setCompact,zone,setZone
         : help[status]}</p>
       {enabled && <label>Stick dead zone <output>{zone}%</output>
         <input type="range" aria-label="Gamepad stick dead zone" min={0} max={maxGamepadZone} step={1}
-          value={zone} onChange={event=>setZone(+event.target.value)}/>
+          value={zone} onChange={event=>change({gamepadZone:+event.target.value})}/>
         <small>Increase if a resting stick drifts or Center pad stays on. Touch settings have their own dead zone.</small>
+      </label>}
+      {enabled && <label>Trigger dead zone <output>{triggerZone}%</output>
+        <input type="range" aria-label="Gamepad trigger dead zone" min={0} max={maxTriggerZone}
+          value={triggerZone} aria-valuetext={triggerZone+"%"} onChange={event=>change({triggerZone:+event.target.value})}/>
+        <small>Increase if released triggers still apply {flight ? "rudder" : "gas or brake"} or prevent centering.</small>
       </label>}
       {enabled && <dl>
         <div><dt>Left stick</dt><dd>{flight ? "Roll and pitch" : "Steer"}</dd></div>
@@ -79,7 +85,7 @@ export function ControllerPanel({controller,tilt,compact,setCompact,zone,setZone
       </dl>}
     </section>
     {(enabled || compact) && <TouchCheckboxLabel className="touch-setting">Hide touch pads with gamepad
-      <input type="checkbox" checked={compact} onChange={event=>setCompact(event.target.checked)}/>
+      <input type="checkbox" checked={compact} onChange={event=>change({compactGamepad:event.target.checked})}/>
     </TouchCheckboxLabel>}
   </>;
 }

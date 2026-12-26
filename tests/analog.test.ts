@@ -110,21 +110,23 @@ test("translucent controls are opt-in and remembered separately on the road and 
   assert.equal(loadFlightControls().translucent,false);
 });
 
-test("the gamepad stick dead zone is independent of touch, saved per profile and validated",()=>{
+test("gamepad stick and trigger dead zones are independent of touch, saved per profile and validated",()=>{
   const values=new Map<string,string>();
   const before=globalThis.localStorage;
   Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
   try {
     for(const value of [undefined,32,-1,"20",null]) {
-      savePreferences(roadKey,{gamepadZone:value});
-      savePreferences(flightKey,{gamepadZone:value});
+      savePreferences(roadKey,{gamepadZone:value,triggerZone:value});
+      savePreferences(flightKey,{gamepadZone:value,triggerZone:value});
       assert.equal(roadSettings().gamepadZone,12);
       assert.equal(loadFlightControls().gamepadZone,12);
+      assert.equal(roadSettings().triggerZone,4);
+      assert.equal(loadFlightControls().triggerZone,4);
     }
-    savePreferences(roadKey,{gamepadZone:30});
-    savePreferences(flightKey,{gamepadZone:0});
-    assert.deepEqual(roadSettings(),{...roadDefaults,gamepadZone:30});
-    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,gamepadZone:0});
+    savePreferences(roadKey,{gamepadZone:30,triggerZone:0});
+    savePreferences(flightKey,{gamepadZone:0,triggerZone:20});
+    assert.deepEqual(roadSettings(),{...roadDefaults,gamepadZone:30,triggerZone:0});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,gamepadZone:0,triggerZone:20});
   } finally {
     Object.assign(globalThis,{localStorage:before});
   }

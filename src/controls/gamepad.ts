@@ -3,10 +3,20 @@ import { response, setting } from "./analog";
 export type ControllerStatus = "off" | "missing" | "unsupported" | "blocked" | "centering" | "active" | "disconnected";
 export type Controller = ReturnType<typeof gameController>;
 export type PadFrame = ReturnType<typeof commands>;
-export const defaultGamepadZone=12;
+export const controllerDefaults={gamepadZone:12,triggerZone:4,compactGamepad:false};
+export type ControllerSettings=typeof controllerDefaults;
 export const maxGamepadZone=30;
-export const gamepadZone=(raw:unknown)=>setting(raw,0,maxGamepadZone,defaultGamepadZone);
-const triggerZone = .04;
+export const maxTriggerZone=20;
+export function controllerSettings(raw:Record<string,unknown>):ControllerSettings {
+  return {
+    compactGamepad:raw.compactGamepad===true,
+    gamepadZone:setting(raw.gamepadZone,0,maxGamepadZone,controllerDefaults.gamepadZone),
+    triggerZone:setting(raw.triggerZone,0,maxTriggerZone,controllerDefaults.triggerZone),
+  };
+}
+// The wheel brake is on a face button. Never loosen its interlock when
+// adjusting the spring travel of the two rudder triggers.
+const wheelBrakeZone=.04;
 const trimButtons=[12,13];
 
 function commands() {
@@ -33,10 +43,10 @@ function validButtons(pad:Gamepad, usedButtons:number[]) {
   return true;
 }
 
-function centered(pad:Gamepad, flight:boolean, stickZone:number) {
+function centered(pad:Gamepad, flight:boolean, stickZone:number, triggerZone:number) {
   const {axes,buttons}=pad;
   if (flight && (Math.abs(axes[1])>stickZone || Math.abs(axes[3])>stickZone ||
-      buttons[0].pressed || buttons[0].value>triggerZone)) return false;
+      buttons[0].pressed || buttons[0].value>wheelBrakeZone)) return false;
   if (!flight && (buttons[2].pressed || buttons[3].pressed)) return false;
   return Math.abs(axes[0])<=stickZone && buttons[6].value<=triggerZone &&
     buttons[7].value<=triggerZone && !buttons[1].pressed &&
@@ -44,7 +54,7 @@ function centered(pad:Gamepad, flight:boolean, stickZone:number) {
 }
 
 /** Opt in per session. Read only the selected standard device in the simulation loop. */
-export function gameController(profile:"road"|"flight", zone:()=>number=()=>defaultGamepadZone) {
+export function gameController(profile:"road"|"flight", settings:()=>ControllerSettings=()=>controllerDefaults) {
   // Pitch, thrust and wheel brake belong to flight only. Drift on an
   // unused axis must not block driving after centering or a map visit.
   const flight=profile==="flight";
@@ -118,10 +128,11 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
       return;
     }
     // Activation and response must agree on which positions send no input.
-    const stickZone=zone()/100;
+    const options=settings();
+    const stickZone=options.gamepadZone/100, triggerZone=options.triggerZone/100;
     const trimUp = trimAvailable && pad.buttons[12].pressed;
     const trimDown = trimAvailable && pad.buttons[13].pressed;
-    neutral = centered(pad,flight,stickZone) && !trimUp && !trimDown;
+    neutral = centered(pad,flight,stickZone,triggerZone) && !trimUp && !trimDown;
     if (status==="centering") {
       if (!neutral) return;
       publish("active");
@@ -133,7 +144,7 @@ export function gameController(profile:"road"|"flight", zone:()=>number=()=>defa
     if (flight) {
       frame.y = response(axes[1],stickZone,1);
       frame.lever = -response(axes[3],stickZone,1);
-      frame.brake = response(buttons[0].value,triggerZone,1);
+      frame.brake = response(buttons[0].value,wheelBrakeZone,1);
     }
     const neutralHeld = !flight && buttons[2].pressed;
     const ignitionHeld = !flight && buttons[3].pressed;

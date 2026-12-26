@@ -1960,3 +1960,7 @@ On the previous build, pressing G during a 4× departure or V during a 4× appro
 ## Filter Port Alder for the driver and live mirrors together · 2026-12-26
 
 The Chromium test `scripts/check-city-shading.py --driver` uses a seeded city and the same Integra, times and eight viewports on both builds. Each driver capture includes a 512 × 224 mirror update. Full-screen reverse checks that the mirror pass is absent. Across the eight driver frames, instanced triangles fell from 33,540,930 to 25,664,058 (−23.48%) and calls from 3,819 to 3,195 (−16.34%). This includes 1,859 and 1,552 mirror calls respectively. Across eight reversing frames, instanced triangles fell from 15,829,885 to 9,028,265 (−42.97%) and calls from 1,871 to 1,311 (−29.93%). All 16 RGB screenshots matched exactly. These are WebGL instanced triangle and draw submissions. Hardware frame rates remain unmeasured. Production JS measured 2,967,335 B (+262), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,149,128 B (+135).
+
+## Calibrate gamepad trigger drift separately from the sticks · 2026-12-26
+
+Injected triggers at 7.5% and 8.5% kept the controller waiting at the default 4%. A touch adjustment to 11% cleared both and still blocked a 17% reading. Both sides reached half and full command after scaling. The road profile controls brake and gas. The flight profile controls left and right rudder. Production JS measured 2,967,640 B (+305), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,149,239 B (+111).

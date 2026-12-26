@@ -86,9 +86,8 @@ function Settings({options, change, close, pad, manual}:{
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
         setCompact={compactTilt=>change({...options,compactTilt})}/>
-      <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
-        zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
-        setCompact={compactGamepad=>change({...options,compactGamepad})}/>
+      <ControllerPanel controller={controller} tilt={tilt} settings={options}
+        change={patch=>change({...options,...patch})}/>
       <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>
       {([["leftHanded",options.joystick && options.stickOnly ? "Joystick on right" : "Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
          ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>

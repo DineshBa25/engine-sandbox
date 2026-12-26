@@ -1301,3 +1301,7 @@ The aircraft share `canTogglePark` in `groundCue.ts`. Full panel uses the publis
 The vehicle scene positions the driver and mirror cameras before updating Port Alder. It refreshes the dashboard and renders the mirror after the traffic update, retaining the existing 80 ms interval. The camera used to select nearby objects is the camera that draws the mirror texture. The full-screen rear view uses just the main camera.
 
 `cityView` transforms both projections into city coordinates. For each nearby sphere or box, visibility in either camera is sufficient. A change to either projection or the presence of a second camera invalidates the selection. The views share one set of instances even when they overlap. This filters the street, roof and shop details, vehicle instances and pedestrians. It does not affect collisions, routes, walking camera timing or traffic simulation.
+
+## Calibrate gamepad trigger drift separately from the sticks
+
+`controllerDefaults` and `controllerSettings` keep the gamepad options in the existing road and flight preferences. The controller reads the selected profile once per poll. Left and right trigger responses use the same threshold as the initial centering check. The aircraft wheel brake on the face button keeps the original independent threshold. Settings changes do not store a live controller connection.

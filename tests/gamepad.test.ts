@@ -165,6 +165,65 @@ test("interruption and loss of focus stop the session until another opt-in",()=>
   }
 });
 
+test("driver trigger calibration clears residual pressure and keeps progressive gas and braking",()=>{
+  const {selected}=install();
+  const road=roadPad();
+  const [left,right]=selected.buttons.slice(6,8);
+  left.value=.055;
+  right.value=.08;
+  road.controller.start();
+  assert.equal(road.poll(),undefined);
+  road.configure({...roadDefaults,triggerZone:8});
+  assert.ok(road.poll());
+  assert.equal(road.controller.read(),"active");
+  assert.deepEqual([road.command().throttle,road.command().brake],[0,0]);
+  for(const [raw,value] of [[.09,1],[.54,50],[1,100]]){
+    right.value=raw;
+    road.poll();
+    assert.deepEqual([road.command().throttle,road.command().brake],[value,0]);
+  }
+  right.value=.08;
+  left.value=.54;
+  road.poll();
+  assert.deepEqual([road.command().throttle,road.command().brake],[0,50]);
+  left.value=1;
+  road.controller.rearm();
+  assert.equal(road.poll(),undefined);
+  left.value=.08;
+  assert.ok(road.poll());
+  left.value=1;
+  road.poll();
+  assert.equal(road.command().brake,100);
+  road.controller.stop();
+});
+
+test("rudder trigger calibration never hides a held wheel brake or a deflected stick",()=>{
+  const {selected}=install();
+  const pilot=pilotController();
+  const [left,right]=selected.buttons.slice(6,8);
+  left.value=.199;
+  right.value=.20;
+  pilot.start();
+  assert.equal(pilot.flight(),undefined);
+  pilot.configure({...defaultFlightControls,triggerZone:20});
+  selected.buttons[0].value=.052;
+  assert.equal(pilot.flight(),undefined);
+  selected.buttons[0].value=0;
+  selected.axes[0]=.13;
+  assert.equal(pilot.flight(),undefined);
+  selected.axes[0]=0;
+  assert.equal(pilot.flight()!.yaw,0);
+  left.value=.60;
+  assert.ok(Math.abs(pilot.flight()!.yaw+.5)<1e-8);
+  left.value=.2;
+  right.value=1;
+  selected.buttons[0].value=.52;
+  const command=pilot.flight()!;
+  assert.equal(command.yaw,1);
+  assert.ok(Math.abs(command.brake-.5)<1e-8);
+  pilot.stop();
+});
+
 test("a small steering correction uses only the gamepad zone even with a wide touch dead zone",()=>{
   const {selected}=install();
   const road=roadPad();

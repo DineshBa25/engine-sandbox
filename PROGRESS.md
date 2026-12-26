@@ -1600,6 +1600,12 @@ Port Alder now keeps objects visible to the driver or any of the three mirrors. 
 
 The production build and 667 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Calibrate gamepad trigger drift separately from the sticks
+
+A worn trigger could prevent controller activation even with both sticks centered. Connect the gamepad and adjust Trigger dead zone in Driving controls or Flight control settings. The 0–20% range preserves full travel. The browser regression checks both profiles on three simulator pages.
+
+The production build and 669 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Let users calibrate drifting gamepad triggers without changing steering, yoke or wheel brake response. Check centering and full travel in the car and both aircraft.
+Check a driver’s unobstructed view at the current seat location, retaining steering, zoom, the rear camera and the original cabin as the default.

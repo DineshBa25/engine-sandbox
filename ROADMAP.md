@@ -114,6 +114,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Ignore a second shoulder press while the first shoulder remains down. Test successive polls, simultaneous buttons, release order and fresh gear and flap changes.
 - [x] Start and stop the car and select Neutral from a standard gamepad. Check automatic and manual gears, competing shifts, ignition with a held trigger, reconnecting and returning from the map.
 - [x] Adjust manual flight trim with D-pad up or down. Check holding, opposing buttons, shorter devices, inverted pitch and returning from the aircraft selector.
+- [x] Clear residual gas, brake and rudder trigger readings with a separate saved dead zone. Check activation, full travel, touch adjustment and the independent aircraft wheel brake.
 - [x] Set a hardware stick dead zone separately for driving and flight. Check the value on activation, trigger release, a steady neutral input, full travel, storage and reset.
 - [x] Keep vertical stick drift and the unmapped aircraft wheel brake from blocking a road controller. Check both aircraft still require each flight control to be neutral.
 - [x] Map B or circle to parking in the car. Hold on an incline and verify that a moving request, a held trigger or a held parking button cannot start a new action.
