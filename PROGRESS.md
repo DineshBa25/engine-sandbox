@@ -1144,6 +1144,12 @@ The Skyhawk hangar stopped publishing identical instrument readings while parked
 
 The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## End a thrust drag when a dialog takes focus
+
+The jet discards a thrust drag when a dialog takes focus. The hangar tests covered settings, engine details, touch, mouse and relative motion. The Skyhawk also held 50% throttle through the settings dialog. The 738 full panel kept thrust steady through the flight map. Both a fresh touch and the next keyboard step worked after closing.
+
+The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Look for flight controls that can get stuck or lose a command during a camera, menu or control change. Prioritize reproducible mobile issues.
+Check whether a held lever can move after hiding and restoring the instrument panel. Verify the full panel, compact view and hands-free mode.

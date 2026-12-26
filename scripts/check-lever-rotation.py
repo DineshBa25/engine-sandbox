@@ -1,4 +1,4 @@
-"""Keep a native flight slider at the pilot's last setting after rotating or changing tabs."""
+"""Keep a flight slider at the pilot's last setting through interruptions."""
 import argparse
 from pathlib import Path
 import runpy
@@ -23,7 +23,9 @@ def check(browser, args, mode):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"] +
-                         (flight["layout"]["FULL_PANEL"] if args.hangar else ""))
+                         (flight["layout"]["FULL_PANEL"] if args.hangar or args.dialogs else "") +
+                         ("localStorage.setItem('sim.flight-controls.v1','{\"fineLevers\":true}');"
+                          if args.fine else ""))
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -66,6 +68,70 @@ def check(browser, args, mode):
         tap("Fly manually" if jet else "Runway")
         page.locator(".flight-stick").wait_for()
         page.evaluate("stepFrame()")
+
+    if args.dialogs:
+        slider = page.get_by_role("slider", name=power, exact=True)
+
+        def interrupted(label, photo=None):
+            button = page.get_by_role("button", name=label, exact=True)
+            assert button.is_visible(), label
+            gesture("Start", point(slider, .3))
+            held = point(slider, .5)
+            gesture("Move", held)
+            before = int(slider.input_value())
+            assert 0 < before < 100, before
+            if args.mouse:
+                # Open without releasing the mouse button on the slider.
+                button.evaluate("el=>el.click()")
+            else:
+                flight["tap_while_holding"](page, cdp, [held], button)
+            modal = page.locator("dialog[open]")
+            modal.wait_for(timeout=15000)
+            if label == "Details" and not args.mouse:
+                close = modal.get_by_role("button", name="Close", exact=True)
+                flight["tap_while_holding"](page, cdp, [held], close)
+            else:
+                page.keyboard.press("Escape")
+            modal.wait_for(state="detached", timeout=15000)
+            page.evaluate("settle()")
+            assert int(slider.input_value()) == before
+            gesture("Move", point(slider, .95))
+            after = int(slider.input_value())
+            gesture("End")
+            print(mode, label, "held", before, "moved", after, flush=True)
+            if args.baseline:
+                assert after > before
+                return
+            assert before == after == int(slider.input_value())
+            if photo:
+                page.evaluate("advanceGraphics([3, 60, true])")
+                page.screenshot(path=photo)
+            gesture("Start", point(slider, .72))
+            gesture("Move", point(slider, .08))
+            gesture("End")
+            assert int(slider.input_value()) < before
+            low = int(slider.input_value())
+            slider.focus()
+            page.keyboard.press("ArrowRight")
+            assert int(slider.input_value()) == low + 1
+            slider.blur()
+
+        if args.capture:
+            for w, h in flight["SIZES"]:
+                resize(w, h)
+                interrupted("Flight control settings", args.capture / f"{mode}-thrust-{w}x{h}.png")
+            resize(400, 320)
+        else:
+            interrupted("Flight control settings")
+        if not args.baseline and jet:
+            if args.hangar:
+                tap("Engine")
+                interrupted("Details")
+            else:
+                interrupted("Open city map")
+        context.close()
+        assert not errors, errors[:5]
+        return
 
     for name in levels:
         if name == "Mixture":
@@ -132,9 +198,13 @@ if __name__ == "__main__":
     cli.add_argument("--hangar", action="store_true")
     cli.add_argument("--switch-tab", action="store_true")
     cli.add_argument("--mouse", action="store_true")
+    cli.add_argument("--dialogs", action="store_true", help="Open a modal during a thrust drag")
+    cli.add_argument("--fine", action="store_true", help="Use relative levers in the dialog check")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
+    if args.fine and not args.dialogs:
+        cli.error("--fine requires --dialogs")
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:

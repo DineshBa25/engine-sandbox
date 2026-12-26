@@ -955,3 +955,7 @@ Three compiles the visible shader programs first. On the first use of each progr
 ## Let the Skyhawk instruments rest in the hangar
 
 The Skyhawk keeps its flight state mutable inside the simulator. It shares the last published snapshot between direct edits, mode changes and timed readouts. In the hangar, when ignition is off and the propeller has stopped, elapsed time alone no longer triggers an update. The damped control surfaces and pedal use the scene’s 0.0001 threshold relative to the last published position, so small changes accumulate. Pilot inputs and settings are compared exactly. Runway sessions, ignition changes and engine spin down keep the existing readout cadence. Physics, controls, audio and redraw decisions still run independently.
+
+## End a thrust drag when a dialog takes focus
+
+The drag interruption listener watches for focus moving into an open dialog. Opening a modal can leave the page focused and the native range captured, so the existing page blur handling alone missed these interruptions. A held direct lever replaces its native input, preserving its last setting. A relative lever discards its pointer owner. The listener leaves ordinary camera and tool buttons alone and is removed when the control unmounts.

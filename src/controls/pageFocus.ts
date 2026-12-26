@@ -13,6 +13,12 @@ export function watchOrientation(cancel:()=>void) {
 export function watchDragInterruptions(cancel:()=>void) {
   const stopWatching=watchOrientation(cancel);
   const visibility=()=>{ if (document.hidden) cancel(); };
+  // A modal leaves the window focused. A native range can keep dragging
+  // behind it and resume on the original touch after the dialog closes.
+  const modalFocus=(e:FocusEvent)=>{
+    if(e.target instanceof Element && e.target.closest("dialog[open]"))cancel();
+  };
+  document.addEventListener("focusin",modalFocus,true);
   window.addEventListener("blur",cancel);
   window.addEventListener("pagehide",cancel);
   document.addEventListener("visibilitychange",visibility);
@@ -23,6 +29,7 @@ export function watchDragInterruptions(cancel:()=>void) {
     document.removeEventListener("visibilitychange",visibility);
     document.removeEventListener("webglcontextlost",cancel,true);
     stopWatching();
+    document.removeEventListener("focusin",modalFocus,true);
   };
 }
 

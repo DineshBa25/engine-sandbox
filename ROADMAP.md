@@ -90,6 +90,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Honor fine thrust in the 738 hangar and engine cutaway. Keep the five workshop actions and seven stages accessible on a small touchscreen.
 - [x] Include ignition, gear, spoiler, reverse and parking actions in Larger flight controls. Check target edges, simultaneous braking and the clear view in both aircraft.
 - [x] Extend the direct power control to 44 CSS pixels tall with Larger flight controls. Test both edges with yoke and rudder held and a fourth finger on camera selection.
+- [x] Cancel a thrust drag when a dialog takes focus. Preserve the last lever setting through settings, engine details and the map. Check a fresh drag and keyboard control.
 - [x] Cancel active flight lever drags on tab changes without altering the pilot’s last setting. Exercise real focus changes with touch and mouse input.
 - [x] Keep direct thrust, throttle, mixture and trim at the last setting when rotating during a drag. Verify fresh touch, focus and keyboard steps after the turn.
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.

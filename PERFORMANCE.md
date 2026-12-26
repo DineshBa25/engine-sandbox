@@ -1435,3 +1435,9 @@ A production React commit hook counted UI commits on the Skyhawk page in touch C
 An early screenshot probe suppressed the second WebGL draw after a toolbar change and showed an empty hangar. The capture now preserves all submitted frames after resizing and checks for real draw calls. All eight emulated sizes showed the aircraft after settling.
 
 The production build measured 2,940,982 B of JS (+324), 189,834 B of CSS (unchanged) and 1,136,478 B across individually gzipped JS and CSS files at level 6 (+163).
+
+## End a thrust drag when a dialog takes focus · 2026-12-26
+
+In an emulated 400 × 320 jet hangar, opening Flight control settings while holding the thrust lever and then moving the old pointer after closing changed thrust from 50% to 99%. This happened with both a touch and a mouse. With the change, the setting stayed at 50% on both input paths. Across eight sizes a second touch opened settings and a fresh drag and arrow key still moved thrust. Fine lever tests kept 42% through settings and 19% through engine details. On the runway the full panel held 50% through both settings and the city map.
+
+The production build measured 2,941,143 B of JS (+161), 189,834 B of CSS (unchanged) and 1,136,526 B across individually gzipped JS and CSS files at level 6 (+48).
