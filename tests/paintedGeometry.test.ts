@@ -117,6 +117,36 @@ test("painted parts reuse vertices and preserve every rotated, flat and repainte
   assert.deepEqual(expanded.attributes.color.array,new Float32Array(colors));
 });
 
+test("flat face batches preserve paint, creases and snapshots around indexed parts",()=>{
+  const batch=model(), individual=model();
+  const a:[number,number,number]=[-0,.002,-.12];
+  const b:[number,number,number]=[1.123,0,.61];
+  function faces(paint:string,points:[number,number,number][]) {
+    batch.faces(paint,points);
+    const plane=new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(...p)));
+    individual.add(plane,paint,[0,0,0]);
+    assert.equal(batch.vertices,individual.vertices);
+  }
+  function compare() {
+    const result=batch.finish(), expected=individual.finish();
+    assert.deepEqual(result.index?.array,expected.index?.array);
+    for(const key of ["position","normal","color"])
+      assert.deepEqual(result.attributes[key].array,expected.attributes[key].array);
+    assert.equal(batch.vertices,0);
+  }
+  faces("red",[a,b,[.5,0,1]]);
+  faces("#8c6082",[b,a,[0,1,0],a,b,b]);
+  a[0]=8;
+  for(const parts of [batch,individual])parts.box("ivory",[1,2,3],1,1,1);
+  faces("blue",[b,a,[2,.216,9]]);
+  faces("orange",[b,[0,8,1],a]);
+  b[0]=-3;
+  compare();
+  faces("green",[a,b,[0,1,0]]);
+  faces("red",[b,a,[0,0,1]]);
+  compare();
+});
+
 test("an indexed crease without authored normals stays flat on both sides",()=>{
   const panels=new T.BufferGeometry();
   panels.setAttribute("position",new T.Float32BufferAttribute([0,0,0,1,0,0,0,1,0,0,0,1],3));

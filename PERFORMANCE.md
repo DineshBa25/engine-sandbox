@@ -1650,3 +1650,13 @@ The production build measured 2,946,302 B of JS (+7), 193,032 B of CSS (unchange
 In Chromium, changing the simulated phone orientation during selection left the yoke at 69.8% across and 68.6% down in both aircraft. After recentering, the marker settled within 0.01 percentage points of the middle on each axis. At all eight viewport sizes per aircraft the marker stayed within one percentage point of center. The next deliberate tilt moved it to about 31.8% across and 33.8% down in both aircraft. Tapping the stick disabled tilt. These samples cover control behavior under simulated orientation events. Physical sensor latency and drift remain unmeasured.
 
 The production build measured 2,946,326 B of JS (+24), 193,032 B of CSS (unchanged) and 1,139,260 B across individually gzipped JS and CSS files at level 6 (+15).
+
+## Build adjacent painted triangles in one pass · 2026-12-26
+
+In a sampled profile of the offline city benchmark, the painted model join accounted for 7.0% of samples directly. The full city called faces 51,617 times to write 588,441 vertices. The updated model groups those calls into 11,833 temporary geometries, eliminating 39,784 temporary geometry objects. The same number of triangles still requires normals. The final 1,328 geometries, 7,051,516 vertices, 3,825,015 triangles, 191,698,172 B of resident geometry buffers and the digest of expanded positions, normals and colors matched. All eight Glasshouse street views were pixel identical.
+
+In an isolated model with 4,096 face groups and a box inserted every 37 groups, three sets of 21 alternating pairs measured median calling thread CPU times of 40.537, 45.275 and 44.690 ms before and 14.712, 12.689 and 12.004 ms after. Every pair matched for positions, normals, colors and indices. With Chromium checks running, two full city pairs disagreed. The first changed from 19,900 to 19,333 ms of process CPU and the second from 17,733 to 25,786 ms.
+
+With the browser checks stopped, four alternating pairs in fresh Node processes had median process CPU times of 21,504.5 and 20,130 ms and median calling thread CPU times of 12,446.5 and 11,732.7 ms. Median elapsed construction time changed from 13,024.5 to 12,010.5 ms. Two of the four pairs took longer. Median peak process memory rose from 864.5 to 873.0 MB. The offline fixture omits canvas painting, texture uploads and streamed vehicles. These timings do not predict first play on mobile hardware.
+
+The production build measured 2,946,816 B of JS (+490), 193,032 B of CSS (unchanged) and 1,139,469 B across individually gzipped JS and CSS files at level 6 (+209).

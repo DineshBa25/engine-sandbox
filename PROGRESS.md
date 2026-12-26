@@ -1312,6 +1312,12 @@ After moving a phone to read Choose aircraft, the pilot can resume at that grip 
 
 The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Build adjacent painted triangles in one pass
+
+The painted model builder now groups adjacent flat triangles and computes their normals directly in the final buffers. Different colors share the work while keeping the original triangles and paint order.
+
+The production build and 603 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure the cost of creating many tiny groups of painted triangles in Port Alder. Compare the complete city attributes and views of the Glasshouse before keeping a change.
+Review Port Alder entry again with the reduced geometry work. Check which loading step still delays input and verify cancellation before changing another part.

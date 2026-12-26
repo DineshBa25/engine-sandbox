@@ -216,6 +216,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Poll queued shader work between frames before uploading the first city textures. Release pending work on Back and measure the longest upload and total entry separately. Hold Back through two post-draw frames and a delayed press.
 - [x] Prepare visible materials and textures ahead of the first draw. Test a held touch across closely spaced callbacks, cancel the upload and return to a completed city.
 - [x] Write mixed painted city mesh attributes once. Check shared models, winding and street captures.
+- [x] Group consecutive flat triangles with different paints. Compare every city triangle and eight views at the Glasshouse. Measure both the small parts and full city.
 - [x] Batch consecutive painted boxes and check the whole city mesh, street images, aircraft and a large mixed geometry fixture.
 - Profile district loading and asset disposal before changing scene detail.
 

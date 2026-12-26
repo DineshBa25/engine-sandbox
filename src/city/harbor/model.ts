@@ -24,7 +24,10 @@ function block(l:number,h:number,w:number) {
 // their dimensions, translation and linear RGB until the final write.
 type Part = {position:T.TypedArray; normal:T.TypedArray; index:T.TypedArray|null; paint:T.Color};
 const stride=9;
-type Piece=Part | {boxes:number[]};
+// Consecutive flat faces can share one normal calculation even when their
+// paint changes. Each color record stores the end vertex and its linear RGB.
+type Faces={triangles:number[];colors:number[]};
+type Piece=Part | {boxes:number[]} | Faces;
 
 // A cylinder cap uses a separate center for each triangle so its UVs
 // can differ. Painted parts have no UVs. Only fold adjacent indexed
@@ -88,6 +91,30 @@ function join(pieces:Piece[],vertices:number,indexCount:number) {
         }
         vertex+=corners.count;
       }
+      continue;
+    }
+    if("triangles" in part) {
+      const {triangles,colors}=part;
+      const start=vertex*3,end=start+triangles.length;
+      position.set(triangles,start);
+      // Work directly in the final buffers. Preserve Three's float32
+      // rounding and normal normalization from the old placement step.
+      const g=new T.BufferGeometry()
+        .setAttribute("position",new T.BufferAttribute(position.subarray(start,end),3))
+        .setAttribute("normal",new T.BufferAttribute(normal.subarray(start,end),3));
+      g.computeVertexNormals();
+      g.translate(0,0,0);
+      let k=start;
+      for(let i=0;i<colors.length;i+=4) {
+        const stop=start+3*colors[i];
+        while(k<stop) {
+          color[k++]=colors[i+1];
+          color[k++]=colors[i+2];
+          color[k++]=colors[i+3];
+        }
+      }
+      if(indices)for(let i=vertex;i<end/3;i++)indices[at++]=i;
+      vertex=end/3;
       continue;
     }
     const count=part.position.length/3;
@@ -186,11 +213,15 @@ export function model() {
     append(shape,paint,at.toArray(),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),diff.normalize()));
   }
   function faces(paint:string,points:V[]) {
-    const g=new T.BufferGeometry();
-    const positions=new Float32Array(points.length*3);
-    for(let i=0;i<points.length;i++)positions.set(points[i],i*3);
-    g.setAttribute("position",new T.BufferAttribute(positions,3));
-    append(g,paint,[0,0,0]);
+    boxes=undefined;
+    const previous=pieces[pieces.length-1];
+    const batch:Faces=previous && "triangles" in previous ? previous:{triangles:[],colors:[]};
+    if(batch!==previous)pieces.push(batch);
+    for(const point of points)batch.triangles.push(point[0],point[1],point[2]);
+    const c=new T.Color(paint);
+    batch.colors.push(batch.triangles.length/3,c.r,c.g,c.b);
+    vertices+=points.length;
+    indexCount+=points.length;
   }
   function finish() {
     const combined=join(pieces,vertices,indexed ? indexCount:0);

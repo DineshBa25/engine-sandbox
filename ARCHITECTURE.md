@@ -1069,3 +1069,7 @@ Opening Choose aircraft and editing the flight controls now both call the pilot 
 ## Resume tilt flight at the angle held when the aircraft picker closes
 
 Both flight pages use the same picker callback. Closing the selector recenters the active tilt device before the flight controls mount and read its output. The live neutral angle stays in memory. Saved tuning and permission behavior are unchanged. Calling recenter has no effect without a live reading. The --tilt mode in check-flight-picker-pad.py supplies a different phone angle while the selector is open and checks the first settled control position, subsequent movement and takeover by touch.
+
+## Build adjacent painted triangles in one pass
+
+The shared painted model builder snapshots the coordinates of each faces call and records the last vertex and linear RGB for its paint. Consecutive calls share one group until a box or another part intervenes. The builder computes flat normals using Three on views of the final position and normal buffers. Applying the same identity transform as before preserves float32 normalization and signed zero behavior. Paint changes stay in vertex order. Mixed models emit one sequential index per flat vertex and models made entirely of flat faces stay unindexed. The regression compares repeated builds with separate Three parts, including a crease, a degenerate triangle, mutable inputs and a box between groups.
