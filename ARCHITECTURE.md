@@ -1013,3 +1013,7 @@ During a tilt session, the first valid orientation reading still takes priority 
 ## Choose and cancel Port Alder directions with another finger down
 
 The Port Alder map and destination list use the shared TouchButton and TouchLink components. Those components leave keyboard events and native single-touch link handling in place. They check the final touch position, movement since contact and whether the original target is still available. Travel and directions still use the existing choose action and the chart continues to own the brake hold or flight pause. Ending directions operates in the driving overlay and clears guidance without releasing the pedal.
+
+## Limit 738 turns by the runway grip left after braking
+
+The 738 ground model now bounds the turn rate by the grip remaining after wheel braking. Its assumed dry friction coefficient is 0.45. The existing maximum braking coefficient of 0.423 consumes 94% of that force along the runway. The remaining lateral acceleration follows the friction circle, scaled by weight carried on the gear and the wet pavement factor. Spoilers restore some wheel loading by reducing lift. Reverse thrust and rolling resistance are handled separately. Ground yaw is also bounded by the 15.6 m wheelbase and maximum steer angle. At zero ground speed, wheel steering remains animated and the heading stays fixed. The airborne turn model is unchanged.

@@ -20,6 +20,8 @@ def check(browser,args):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
     page.add_init_script(layout["DRIVER"]+quality["PROBE"])
+    if args.wet_turn:
+        page.add_init_script("localStorage.setItem('port-alder.weather','Rain')")
     if args.large:
         page.add_init_script("""localStorage.setItem("sim.flight-controls.v1",
             JSON.stringify({large:true,jetInset:64}))""")
@@ -64,6 +66,55 @@ def check(browser,args):
     assert button("Release park").is_visible() and not button("Reverse thrust").count()
     tap("Camera views")
     tap("Nose")
+    if args.wet_turn:
+        # Accelerate on the wet runway, abort the takeoff and steer with
+        # full wheel brakes. Measure the heading on the actual instruments.
+        thrust=page.get_by_role("slider",name="Thrust",exact=True)
+        def set_thrust(high):
+            box=thrust.bounding_box()
+            thrust.tap(position={"x":box["width"]-3 if high else 3,"y":box["height"]*.5})
+            page.evaluate("settle()")
+            assert thrust.input_value()==("100" if high else "0"),thrust.input_value()
+
+        def pedals(press):
+            held=[]
+            for i,selector in enumerate([".toe-brake",".rudder-pedal"],1):
+                control=page.locator(selector)
+                if press:
+                    b=control.bounding_box()
+                    held.append({"id":i,"x":b["x"]+b["width"]-6,"y":b["y"]+b["height"]*.5})
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":held})
+                else:
+                    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+                    break
+            page.evaluate("settle()")
+            for selector in [".toe-brake",".rudder-pedal"]:
+                assert page.locator(selector).get_attribute("aria-valuenow")==("100" if press else "0"),selector
+
+        tap("Release park")
+        set_thrust(True)
+        advance(110)
+        speed,heading=readings()[:2]
+        assert 55<=speed<=64 and heading==0,readings()
+        set_thrust(False)
+        pedals(True)
+        advance(20)
+        print("Wet runway",speed,"kt, two seconds braking and right rudder",readings(),flush=True)
+        assert (readings()[1]>=7 if args.baseline else 3<=readings()[1]<=5),readings()
+        pedals(False)
+        if args.capture:
+            for w,h in deck["SIZES"]:
+                page.set_viewport_size({"width":w,"height":h})
+                page.evaluate("settle()")
+                pedals(True)
+                advance(1,f"turn-{w}x{h}")
+                view=page.evaluate(deck["SIGHT"],[0]*4)
+                assert not view["errors"] and not view["horizon"] and view["open"]>60,view
+                print(w,h,readings(),view["open"],flush=True)
+                pedals(False)
+        page.close()
+        assert not errors,errors[:5]
+        return
     if args.mixed_brake:
         # Reject a takeoff with full touch pressure during a keyboard
         # shortcut. Shift should soften only the keyboard input.
@@ -276,8 +327,11 @@ if __name__=="__main__":
     cli.add_argument("--baseline",action="store_true")
     cli.add_argument("--touchdown-baseline",action="store_true")
     cli.add_argument("--mixed-brake",action="store_true")
+    cli.add_argument("--wet-turn",action="store_true")
     cli.add_argument("--large",action="store_true")
     args=cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
             args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])

@@ -1228,6 +1228,12 @@ The map now accepts a second finger for destination filters, trip mode, route se
 
 The production build and 585 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Limit 738 turns by the runway grip left after braking
+
+The 738 has less steering authority when braking hard on a wet runway or when the wings unload the tires. The jet held its heading after a turning stop. A 10 kt taxi turn and straight stops from 60 kt matched the previous measurements. Touch Chromium exercised the wheel brake and full right rudder together at eight sizes. The capture showed the Taxi cue during a high-speed stop before the first liftoff.
+
+The production build and 588 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Compare the 738’s turning rate under heavy wheel braking on a dry and a wet runway. Check heading at rest, low-speed taxi, straight stops, spoiler deployment and airborne handling.
+Give the 738's compact flight controls access to spoilers and reverse when the pilot aborts a takeoff. Check both aircraft for conflicting rotation prompts during braking. Then fix scrolling with another finger on a pedal.

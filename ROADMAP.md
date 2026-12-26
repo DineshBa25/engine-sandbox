@@ -209,6 +209,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## P3–P5 · Simulation, city and art
 
+- [x] Limit jet steering under wheel braking by available tire grip, runway moisture and wing lift. Check wet and dry turns, taxiing, spoilers, straight stops, flight controls and heading at rest.
 - [x] Preserve all four glide path signals at the 738’s final approach distance. Verify the colors on both reciprocal approaches by day and by night and compare the city view.
 - [x] Check the four glide path lights for Runways 18 and 36 at three approach angles in daylight and darkness.
 - [x] Keep the wheels turning when engaging Drive or Reverse against a slow coast. Check both directions, all vehicle models and the existing shift lockout.

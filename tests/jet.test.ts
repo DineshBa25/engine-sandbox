@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
@@ -484,6 +484,63 @@ test("final approach, reverser interlock, rejected gear-up landings and runway e
   off.z=strip.halfWidth;
   advanceJet(off,c,.01);
   assert.equal(off.failed,"Runway excursion");
+});
+
+test("jet tires share runway grip between steering and brakes in either turn",()=>{
+  for(const yaw of [-1,1]){
+    function turn(kts:number,brakes:number,grip:number,spoilers=0) {
+      const s=jetFlight("runway");
+      s.brake=false;
+      s.speed=kts/knots;
+      s.pedal=brakes;
+      s.spoiler=!!spoilers;
+      s.spoilers=spoilers;
+      s.rudder=yaw;
+      s.steer=.584*yaw/(1+(s.speed/9)**2);
+      s.yawRate=s.speed*Math.tan(s.steer)/15.6;
+      const speed=s.speed;
+      const cl=polar(0,s.flapAngle,s.gear,spoilers,0,0,s.speed/atmosphere(0).sound).cl;
+      const load=Math.max(0,Math.min(gravity,gravity-.5*atmosphere(0).rho*speed**2*area*cl/(emptyLoaded+s.fuel)));
+      advanceJet(s,{...sticks(),yaw,rudderHeld:true,brakes},1/120,grip);
+      assert.equal(Math.sign(s.yawRate),yaw);
+      const lateral=speed*Math.abs(s.yawRate);
+      assert.ok(Math.hypot(lateral,load*.423*brakes*grip)<=load*.45*grip+1e-9);
+      return lateral;
+    }
+    // Slow taxiing and gentle inputs still follow the wheels.
+    assert.equal(turn(10,1,.74),turn(10,0,1));
+    const free=turn(60,0,1), dry=turn(60,1,1), wet=turn(60,1,.74);
+    assert.ok(free>dry && dry>wet && wet>0);
+    assert.ok(Math.abs(wet/dry-.74)<1e-8);
+    const partial=turn(60,.6,.74);
+    assert.ok(partial>wet && partial<free);
+    assert.ok(turn(100,1,.74,1)>turn(100,1,.74));
+    assert.ok(turn(100,0,.74)<turn(100,0,1));
+  }
+});
+
+test("braking a turning jet to rest ends yaw and leaves the heading fixed",()=>{
+  for(const grip of [1,.74]) for(const dt of [1/120,1/30,.1]){
+    const s=jetFlight("runway"),c={...sticks(),brakes:1,yaw:1,rudderHeld:true};
+    s.brake=false;
+    s.speed=10/knots;
+    while(s.speed>0 && s.elapsed<10) advanceJet(s,c,dt,grip);
+    assert.ok(s.heading>0 && !s.failed);
+    assert.equal(s.speed,0);
+    assert.equal(s.yawRate,0);
+    const heading=s.heading;
+    advanceJet(s,{...c,yaw:-1},1,grip);
+    assert.equal(s.heading,heading);
+    assert.ok(s.steer<0);
+  }
+});
+
+test("a wet runway leaves the airborne jet controls unchanged",()=>{
+  const dry=jetFlight("city"),wet=jetFlight("city");
+  const c={...sticks(),yaw:.8,roll:.5,brakes:1,rudderHeld:true};
+  advanceJet(dry,c,2);
+  advanceJet(wet,c,2,.74);
+  assert.deepEqual(dry,wet);
 });
 
 test("jet pedals apply progressive braking and rudder separately from parking and roll",()=>{

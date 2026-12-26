@@ -1544,3 +1544,19 @@ Before this change, seven two-finger taps on the open map produced no click in t
 The driving regression selected Glasshouse with an existing brake contact, then ended guidance with a fresh brake contact. It verified the automatic hold during selection, the pressure on the live pedal through cancellation and release to zero in eight screen sizes. The destination test scrolls its target into view programmatically. A separate 400 × 320 swipe test on the next build, which has the same map, moved the road map 110 px, the Skyhawk chart 76 px and the 738 chart 107 px with a single finger. With a pedal finger still down all three moved 0 px. The new checks use simulated touches. There are no physical-device timing measurements.
 
 The production build measured 2,942,271 B of JS (−406), 192,580 B of CSS (unchanged) and 1,137,683 B across individually gzipped JS and CSS files at level 6 (−11).
+
+## Limit 738 turns by the runway grip left after braking · 2026-12-26
+
+Measured at the beginning of a 1/120 s step, after setting the steering linkage and turn rate to the steady command for each speed. These are simulator measurements. At 60 kt and full rudder, the earlier model used the same 5.191°/s rate at every brake setting in either direction.
+
+| Wheel brake | Dry turn rate | Wet turn rate |
+| ---: | ---: | ---: |
+| 0% | 5.191°/s | 5.191°/s |
+| 60% | 5.191°/s | 4.616°/s |
+| 100% | 2.577°/s | 1.907°/s |
+
+A 10 kt taxi turn retained its 8.899°/s rate, including on a wet strip with full brakes. With the controls held through a stop from 10 kt, the dry run previously turned another 0.093° in the first second at rest. The new heading change was zero on both surfaces. The measured straight stopping distances from 60 kt remained 126.925777 m dry and 169.144841 m wet.
+
+In touch Chromium a wet takeoff run reached 59 kt. Closing thrust and holding the right rudder and wheel brake for two seconds produced a displayed heading of 007° before and 004° after at the same 57 kt. At 400 × 320, 73.3% of the view remained clear. The central runway view passed at all eight sizes.
+
+The production build measured 2,942,467 B of JS (+196), 192,580 B of CSS (unchanged) and 1,137,752 B across individually gzipped JS and CSS files at level 6 (+69).

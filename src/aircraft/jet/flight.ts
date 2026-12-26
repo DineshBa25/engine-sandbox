@@ -7,6 +7,10 @@ export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
 const gearLimit=270;
+const wheelbase=15.6, maxSteer=.584, maxCurvature=Math.tan(maxSteer)/wheelbase;
+// Simulation assumptions. Full wheel braking uses 94% of the available
+// tire force along the runway, leaving some authority for steering.
+const tireFriction=.45, brakeFriction=.423;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
@@ -208,16 +212,27 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   }
   const prevSlip=s.slip;
   s.slip=follow(s.slip,ground ? 0:s.rudder*.123+delta*.098,.465,dt);
-  const turn=ground ? s.speed*Math.tan(s.steer)/15.6:
+  const turn=ground ? s.speed*Math.tan(s.steer)/wheelbase:
     (lift*Math.sin(s.bank)+q*.735*s.slip)/(mass*Math.max(20,s.speed*Math.cos(gamma)));
-  s.steer=follow(s.steer,ground ? s.rudder*.584/(1+(s.speed/9)**2):0,.24,dt);
+  s.steer=follow(s.steer,ground ? s.rudder*maxSteer/(1+(s.speed/9)**2):0,.24,dt);
   s.yawRate=follow(s.yawRate,turn,ground ? .105:.234,dt);
+  const braking=s.pedal*brakeFriction;
+  if(ground){
+    // The tire force circle shrinks as the wings unload the wheels.
+    // Rolling resistance and reverse thrust are independent of braking.
+    const lateral=gravity*supported*grip*Math.sqrt(tireFriction**2-braking**2);
+    const limit=Math.min(s.speed*maxCurvature,lateral/Math.max(1,s.speed));
+    s.yawRate=clamp(s.yawRate,-limit,limit);
+  }
   s.heading+=s.yawRate*dt+s.slip-prevSlip;
-  const resistance=gravity*supported*(.014+s.pedal*.423*grip);
+  const resistance=gravity*supported*(.014+braking*grip);
   const accel=(thrust*Math.cos(s.alpha)-q*cd)/mass-gravity*Math.sin(gamma)-resistance;
   const old=s.speed;
   s.speed=Math.max(0,s.speed+accel*dt);
-  if(ground)s.groundRoll+=(old+s.speed)*.5*dt;
+  if(ground){
+    s.groundRoll+=(old+s.speed)*.5*dt;
+    if(!s.speed)s.yawRate=0;
+  }
   // Resolve lift perpendicular to the velocity, not the nose. This lets a
   // pull-up trade speed for height, and a bank cost altitude without back pressure.
   const angle=gamma+dt*(normal/mass-gravity*Math.cos(gamma))/Math.max(16,s.speed);
