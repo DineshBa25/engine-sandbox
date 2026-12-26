@@ -1300,6 +1300,12 @@ Pilots can press a flap button, adjust throttle or thrust, then lift their finge
 
 The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Wait for a neutral gamepad after closing the aircraft selector
+
+Closing Choose aircraft with a deflected gamepad now displays Center pad. Both aircraft wait for the pilot to release the controls before accepting more rudder, power or flap input.
+
+The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Open Choose aircraft with gamepad rudder held and move the power stick and flap button while paused. Check whether returning to the flight requires the pilot to center the device.
+Change the phone angle while the aircraft selector is open. Check both tilt axes on return to the flight and after a fresh movement.

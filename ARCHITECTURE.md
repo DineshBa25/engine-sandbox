@@ -1061,3 +1061,7 @@ When a warning and a toolbar share the short flight layout, a flex column places
 ## Keep a flap press or camera choice active when touching power
 
 The FlightHud pointer handler treats a touch on the power slider like a yoke or pedal contact when adjustments or the camera list are open. This keeps a step button mounted until its own finger lifts. Gear, engine and other discrete commands outside the toolbar keep the previous dismissal behavior. The exception is scoped to the slider inside the power group.
+
+## Wait for a neutral gamepad after closing the aircraft selector
+
+Opening Choose aircraft and editing the flight controls now both call the pilot controller’s rearm method. Polling resumes on return to the flight. The existing centering state suppresses held axes, triggers and button edges until a neutral sample arrives. The controller stays connected. The regression in check-flight-picker-pad.py deflects the rudder, moves the power stick and presses the flap button while the flight is paused, then releases them separately.

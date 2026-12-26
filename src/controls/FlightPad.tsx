@@ -33,7 +33,9 @@ export function useFlightControls() {
   }
   const [layout, setLayout] = useState<ReturnType<typeof flightLayout>>("normal");
   useEffect(()=>controller.configure(options),[controller,options]);
-  useEffect(()=>{ if(editing) controller.rearm(); },[controller,editing]);
+  // The selector pauses polling just like the control settings. Require a
+  // neutral sample before taking input from a pad held through the dialog.
+  useEffect(()=>{ if(editing || choosing) controller.rearm(); },[controller,editing,choosing]);
   function change(next:FlightOptions) {
     setOptions(next);
     savePreferences(flightKey,next);

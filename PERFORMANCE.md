@@ -1638,3 +1638,9 @@ The production build measured 2,946,272 B of JS (unchanged), 193,032 B of CSS (+
 A touch browser on a 400 × 320 runway reproduced two interruptions in each aircraft. With a held yoke and rudder, touching the power slider while pressing Extend flaps removed the button before release. Touching power after opening Camera views also dismissed the choices. After the change each of the eight sizes per aircraft accepted the pending step, showed Flaps 10 and returned to the original selection. A fresh power contact also kept the camera choices open long enough to select Cockpit. The yoke and rudder retained their positions and the power lever returned to idle on a deliberate drag. These tests use an emulated touchscreen and a standard direct power slider with larger controls.
 
 The production build measured 2,946,295 B of JS (+23), 193,032 B of CSS (unchanged) and 1,139,242 B across individually gzipped JS and CSS files at level 6 (+12).
+
+## Wait for a neutral gamepad after closing the aircraft selector · 2026-12-26
+
+Before the change, returning to the runway with a simulated controller held gave both aircraft 84% right rudder. The Skyhawk applied 9% throttle and the 738 applied 7% thrust. Both selected Flaps 10. With the neutral check, rudder and power stayed at zero and the original flap selections of 0 and 5 held across eight viewport sizes per aircraft. Leaving only the flap button held still prevented input. After neutral, the tests measured 84% left rudder, 9% and 7% power respectively and a new flap step. These were synthetic Gamepad API readings in Chromium.
+
+The production build measured 2,946,302 B of JS (+7), 193,032 B of CSS (unchanged) and 1,139,245 B across individually gzipped JS and CSS files at level 6 (+3).
