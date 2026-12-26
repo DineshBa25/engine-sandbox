@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { TouchButton } from "./TouchButton";
 import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { response, savePreferences } from "./analog";
-import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
+import { pedalPressure, roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
 import { SettingsJump } from "./SettingsJump";
@@ -75,6 +75,13 @@ function Settings({options, change, close, pad, manual}:{
           key==="leftHanded" ? "Layout and size" : key==="holdThrottle" ? "Pedal hold" : undefined}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
+      {([["gasMidpoint","Gas at half travel"],["brakeMidpoint","Brake at half travel"]] as const).map(([key,label])=>
+        <label key={key} className="touch-setting" data-setting={key==="gasMidpoint" ? "Pedal response":undefined}>
+          {label} <output>{options[key]}%</output>
+          <input type="range" aria-label={label} aria-valuetext={options[key]+"%"} min="25" max="75" step="5"
+            value={options[key]} onChange={e=>change({...options,[key]:+e.target.value})}/>
+        </label>)}
+      <p className="touch-help">Lower values give finer control near the bottom of each pedal. Both pedals still reach 100%. The default is 50%.</p>
       <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
@@ -162,6 +169,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
         const value = away ? 100 : axes[axis];
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
           contact={axis==="throttle" ? pad.throttleContact : undefined}
+          shape={n=>pedalPressure(n,axis==="throttle" ? options.gasMidpoint:options.brakeMidpoint)}
           value={value} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
           <i style={{height:value+"%"}}/>
           <b>{value}%</b><span>{axis === "brake" ? "Brake" : "Gas"}</span>

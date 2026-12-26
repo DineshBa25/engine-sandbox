@@ -1242,3 +1242,9 @@ The production build measured 2,933,773 B of JS (+111), 187,674 B of CSS (+1,411
 In a fixed-step Skyhawk approach with one second of 25% rudder, the aircraft reached 10 ft at 24.1 m from the centerline. The runway extends 16 m to each side. The previous guidance still requested a flare. A Chromium touch run with 46% rudder showed Go around at 48 ft and 65 kt. Nine rendered sizes kept the prompt visible. Continuing down gave Off runway at 310 ft/min. A separate centered run in the compact layout touched down at 130 ft/min, braked to a stop and shut down.
 
 The production build measured 2,934,331 B of JS (+558), 187,674 B of CSS (unchanged) and 1,133,673 B across individually gzipped JS and CSS files at level 6 (+186).
+
+## Independent touch pedal response · 2026-12-26
+
+Tests checked both endpoints and 200 travel intervals for each of 11 midpoint values. At one quarter travel the two extremes give 6.25% and 43.75% pressure before rounding. In Chromium at 400 × 320, half travel gave 50% on both stock pedals. After changing the midpoints to 25% and 75%, the Integra reported 25% gas and 75% brake at the same finger positions. In Neutral, the engine read 2,184 rpm at 25% gas. Eight views checked the city center and control access with the pedal held.
+
+The production build measured 2,935,139 B of JS (+808), 187,674 B of CSS (unchanged) and 1,133,916 B across individually gzipped JS and CSS files at level 6 (+243).

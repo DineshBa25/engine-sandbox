@@ -1010,6 +1010,12 @@ Skyhawk landing practice now distinguishes the runway from its surroundings. Bot
 
 The production build and 537 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Independent touch pedal response
+
+Drivers can set how much gas or brake to apply at half travel. The default remains linear. The touch test covered saving the setting, holding throttle, braking to clear power, reaching full pressure and resetting to defaults. The settings checks covered short and desktop layouts.
+
+The production build and 539 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Give touch drivers independent throttle and brake response settings, with a predictable midpoint and full pedal travel.
+Clear the pilot’s line of sight to runway 36 when starting the Skyhawk with its engine off. Check propeller movement, inspection and shutdown.

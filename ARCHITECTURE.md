@@ -865,3 +865,7 @@ Flight view shares one camera row between the Skyhawk and the 738. On screens up
 ## Skyhawk approach and landing surface
 
 The Skyhawk flight model and landing guidance use the same strip limits. Flight records whether the aircraft was off the strip at wheel contact. The touchdown message uses that saved value for the next six seconds, even if the aircraft crosses an edge on the ground. Landing practice checks track, the far end of the runway, lateral offset below 50 ft and the near threshold at the 10 ft flare cue. Both panel layouts use the result. A missed approach with power available prompts Go around. A power loss suppresses that instruction and advancing the throttle clears the practice calls.
+
+## Independent touch pedal response
+
+Driving controls stores a midpoint from 25% to 75% for each Road pedal, defaulting to 50% on older saves or invalid input. For normalized travel t and the selected percentage m, pressure is t + (m − 50) × t × (1 − t) / 25. This quadratic reaches zero and full pressure with a nonnegative slope over the entire range. AxisSlider applies it to the direct pointer input before rounding to whole percentages. The keyboard, joystick, controller, engineering pedals and engine tuning keep their own responses.

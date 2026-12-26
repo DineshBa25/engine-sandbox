@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
 SAFE = {(w,h): values for w,h,*values in flight["insets"]["VIEWS"]}
 ROAD = ["Top", "One-thumb driving", "Rear camera", "Vehicle tuning", "Tilt", "Gamepad",
-        "Layout and size", "Pedal hold", "Translucent controls", "Distance from edges",
+        "Layout and size", "Pedal hold", "Pedal response", "Translucent controls", "Distance from edges",
         "Steering response", "City graphics"]
 FLIGHT = ["Top", "Runway camera", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
           "Layout and size", "Translucent controls", "Distance from edges", "Roll and pitch", "Rudder response",

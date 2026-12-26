@@ -70,6 +70,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## P1 · Touch controls
 
+- [x] Tune the gas and brake pedals independently in Driving controls. Check half travel, full pressure, holding a pedal, brake priority and reset.
 - [x] Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.

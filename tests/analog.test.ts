@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {centeredAxis, response, savePreferences, travel} from "../src/controls/analog";
 import {defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition} from "../src/controls/flight";
-import {roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
+import {pedalPressure, roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
 
 test("finger travel leaves reachable endpoints and a proportional center", () => {
   assert.deepEqual([-10, 12, 31, 50, 69, 88, 110].map(x => travel(x,100)),[0,0,.25,.5,.75,1,1]);
@@ -165,6 +165,32 @@ test("preferences persist separately from live controls and tolerate storage fai
   assert.deepEqual(roadSettings(),roadDefaults);
   Object.assign(globalThis,{localStorage:undefined});
   assert.doesNotThrow(()=>savePreferences(roadKey,roadDefaults));
+  assert.deepEqual(roadSettings(),roadDefaults);
+});
+
+test("pedals preserve the linear default, both stops and increasing pressure for every adjustment",()=>{
+  for(let midpoint=25;midpoint<=75;midpoint+=5){
+    assert.equal(pedalPressure(0,midpoint),0);
+    assert.equal(Math.round(pedalPressure(.5,midpoint)*100),midpoint);
+    assert.equal(pedalPressure(1,midpoint),1);
+    for(let i=1;i<=200;i++)
+      assert.ok(pedalPressure(i/200,midpoint)>pedalPressure((i-1)/200,midpoint));
+  }
+  for(let i=0;i<=100;i++)assert.equal(pedalPressure(i/100,50),i/100);
+  assert.equal(pedalPressure(.25,25),.0625);
+  assert.equal(pedalPressure(.25,75),.4375);
+});
+
+test("gas and brake halfway pressures persist independently and invalid values restore linear travel",t=>{
+  const prior=globalThis.localStorage;
+  let raw="{}";
+  Object.assign(globalThis,{localStorage:{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v}});
+  t.after(()=>Object.assign(globalThis,{localStorage:prior}));
+  savePreferences(roadKey,{gasMidpoint:25,brakeMidpoint:70});
+  assert.deepEqual(roadSettings(),{...roadDefaults,gasMidpoint:25,brakeMidpoint:70});
+  raw=JSON.stringify({gasMidpoint:24,brakeMidpoint:55});
+  assert.deepEqual(roadSettings(),{...roadDefaults,brakeMidpoint:55});
+  raw=JSON.stringify({gasMidpoint:"35",brakeMidpoint:76});
   assert.deepEqual(roadSettings(),roadDefaults);
 });
 

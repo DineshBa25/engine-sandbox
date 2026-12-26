@@ -5,6 +5,7 @@ import { loadPreferences, maxControlInset, response, setting } from "./analog";
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
+  gasMidpoint:50, brakeMidpoint:50,
   rearCamera:false, centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
@@ -20,10 +21,18 @@ export function roadSettings() {
     translucent:raw.translucent === true,
     keepControls:raw.keepControls === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
+    gasMidpoint:setting(raw.gasMidpoint,25,75,roadDefaults.gasMidpoint),
+    brakeMidpoint:setting(raw.brakeMidpoint,25,75,roadDefaults.brakeMidpoint),
     inset:setting(raw.inset, 0, maxControlInset, roadDefaults.inset),
     deadZone:setting(raw.deadZone, 0, 25, roadDefaults.deadZone),
     curve:setting(raw.curve, .6, 2, roadDefaults.curve),
   }));
+}
+
+// A quadratic through the two stops and the chosen halfway pressure.
+// For 25–75% at the midpoint the slope stays between zero and two.
+export function pedalPressure(travel:number,midpoint:number) {
+  return travel+(midpoint-50)/25*travel*(1-travel);
 }
 
 export type RoadAxis = "throttle" | "brake" | "steering";
