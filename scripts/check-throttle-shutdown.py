@@ -83,6 +83,34 @@ def check(browser, args):
     tap("Done")
     advance()
     assert page.evaluate("car.transmission==='N'")
+    if args.brake_tap:
+        for w, h in [(400, 320)] if args.baseline else SIZES:
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            for key in ("s", "ArrowDown"):
+                touch("Start", 50)
+                touch("End")
+                assert advance() == [True, 50, 50]
+                if key == "ArrowDown":
+                    # A focused slider uses the arrow for a five-point adjustment.
+                    gas.focus()
+                    page.keyboard.press(key)
+                    assert advance() == [True, 45, 45]
+                    gas.blur()
+                # Neither brake event is sampled by the simulation loop.
+                page.keyboard.press(key)
+                page.evaluate("settle()")
+                shown = gas.get_attribute("aria-valuenow")
+                resumed = advance(bool(args.capture and key == "ArrowDown"))
+                print(w, h, key, "after brake tap", shown, resumed, flush=True)
+                value = (45 if key == "ArrowDown" else 50) if args.baseline else 0
+                assert shown == str(value) and resumed == [True, value, value]
+                assert page.evaluate("car.brake===0")
+            if args.capture:
+                page.screenshot(path=args.capture / f"brake-tap-{w}x{h}.png")
+        page.close()
+        assert not errors, errors[:5]
+        return
     off = [False, 0, 0]
     if args.contact_baseline:
         started = start_on_brake()
@@ -176,6 +204,7 @@ def main():
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--contact-baseline", action="store_true")
+    cli.add_argument("--brake-tap", action="store_true", help="Tap a brake key between frames with the throttle latched")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
     with sync_playwright() as pw:

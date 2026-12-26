@@ -156,7 +156,6 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
           document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
         }
       }
-      if (keyBrake() && touch.read().throttle) touch.set("throttle", 0);
       const { throttle, brake, steering } = touch.command();
       const reset = resetRequested;
       resetRequested = false;

@@ -1668,3 +1668,9 @@ In the offline Glasshouse fixture the slowest call took 450.1 ms of calling thre
 The comparison covered 16 meshes, 262,082 vertices, 102,033 triangles, 31 solid shapes and five animation times with the sail shade and fish feeding active. The attribute, index, transform and collision digest matched. The full city again used 191,698,172 B of resident geometry buffers with the same expanded attributes. Chromium rendered eight pixel-identical views from the edge of the roof pond. Leaving during Roof garden returned to the original number of storage listeners with no extra model requests. The driving retry took 748 sampled callbacks, with a maximum of 1,391 ms and a sum of 40,677 ms during concurrent checks. The return visit took 2,793 ms. The controlled callback check omits rasterization and time between callbacks. It cannot establish phone response time.
 
 The production build measured 2,946,994 B of JS (+178), 193,032 B of CSS (unchanged) and 1,139,584 B across individually gzipped JS and CSS files at level 6 (+115).
+
+## Cancel held throttle on a brake tap between driving frames · 2026-12-26
+
+A regression with a held road pedal reproduced 55% throttle after the brake key lifted. In Chromium at 400 × 320, an S tap left the throttle target and pedal at 50%. After moving the slider with Down Arrow and removing focus, a brief Down Arrow brake tap left both at 45%. With the change both commands returned to zero on each of eight screen sizes with the engine still running. Arrow adjustments on the focused slider continued to change it by five points. The input tests also covered both throttle drag settings, live joystick steering, lifting and reapplying power. These are command readings. A physical engine takes time to return to idle.
+
+The production build measured 2,947,001 B of JS (+7), 193,032 B of CSS (unchanged) and 1,139,576 B across individually gzipped JS and CSS files at level 6 (−8).

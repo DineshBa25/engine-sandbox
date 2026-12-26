@@ -1324,6 +1324,12 @@ The city loader can accept Back between sections of the Glasshouse roof garden. 
 
 The production build and 603 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Cancel held throttle on a brake tap between driving frames
+
+S or Down Arrow can stop held throttle even if the key is up again by the next driving frame. A joystick still steers and brakes after the tap. Lift and touch it again to accelerate.
+
+The production build and 604 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check a brief S or Arrow Down press and release between simulation frames while the throttle is held. Preserve steering and prevent old pedal and joystick power from returning.
+Check whether the 738 keeps the chosen tilt or gamepad device after reading the city map, opening the guide or pausing. Keep held commands out of the resumed flight.

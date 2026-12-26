@@ -257,6 +257,41 @@ test("a braking thumb can lift after contact but cannot slide straight into powe
   controls.dispose();
 });
 
+test("a brake tap between frames cancels latched gas and locks a held stick until lift",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},
+    HTMLTextAreaElement:class {},HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const tap=(key:string)=>{
+    for(const type of ["keydown","keyup"])win.dispatchEvent(Object.assign(new Event(type),{key,repeat:false}));
+  };
+  for(const key of ["s","ArrowDown"]) {
+    for(const relativeThrottle of [false,true]) {
+      touch.configure({...roadDefaults,holdThrottle:true,relativeThrottle});
+      touch.set("steering",.46);
+      touch.throttleContact(true);
+      touch.set("throttle",55);
+      touch.throttleContact(false);
+      assert.equal(controls.read().throttle,55);
+      tap(key);
+      assert.equal(touch.command().throttle,0);
+      assert.deepEqual(controls.read(),{throttle:0,steering:.46,brake:0,reset:false});
+    }
+    touch.configure({...roadDefaults,joystick:true});
+    touch.moveStick(1,0);
+    assert.equal(controls.read().throttle,100);
+    tap(key);
+    touch.moveStick(0,0);
+    assert.deepEqual(controls.read(),{throttle:0,steering:-1,brake:0,reset:false});
+    touch.releaseStick();
+    touch.moveStick(.5,0);
+    assert.equal(controls.read().throttle,100);
+    touch.releaseStick();
+  }
+  controls.dispose();
+});
+
 test("road indicators follow the combined command without latching keyboard pressure",()=>{
   const {win}=install();
   Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},

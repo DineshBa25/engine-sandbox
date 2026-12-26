@@ -63,10 +63,13 @@ export function roadPad() {
   function publish(next:typeof state) {
     // A relative drag remembers its starting pressure. Once the driver
     // brakes, discard that pressure until the gas finger lifts.
-    if(options.relativeThrottle && throttleTouched && (next.brake || keyBrake)) {
-      waitForLift=true;
+    const cancelDrag=options.relativeThrottle && throttleTouched && (next.brake || keyBrake);
+    if(cancelDrag)waitForLift=true;
+    // A key press and release can both arrive before the next physics step.
+    // Clear stored power here and keep a held joystick in steering mode.
+    if(cancelDrag || (keyBrake && next.throttle)) {
       if(grip)grip.throttle=0;
-      if(next.throttle)next={...next,throttle:0};
+      if(next.throttle)next={...next,throttle:0,stickLocked:!!grip};
     }
     state = next;
     if (keyGas || keyBrake || keyTurn) {
@@ -138,7 +141,7 @@ export function roadPad() {
       const brake = Math.round(frame.left*100);
       triggerDown=frame.right>0;
       if (!triggerDown) waitForTrigger=false;
-      const throttle = brake || waitForTrigger ? 0 : Math.round(frame.right*100);
+      const throttle = brake || keyBrake || waitForTrigger ? 0 : Math.round(frame.right*100);
       if (state.steering!==steering || state.throttle!==throttle || state.brake!==brake)
         publish({steering,throttle,brake,generation:state.generation,stickLocked:false});
       return frame;
