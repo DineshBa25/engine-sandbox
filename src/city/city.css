@@ -279,6 +279,9 @@
   grid-template-columns:minmax(0,1fr);
   max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));
 }
+.jet-map :where(.runway-final,.city-travel button) {
+  display:inline-flex; align-items:center; gap:8px;
+}
 .city-map .runway-final {
   justify-content:space-between; min-height:44px; padding:5px 9px; font-size:12px;
   background:#183746; border:0; border-left:3px solid #75deff;

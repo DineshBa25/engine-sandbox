@@ -123,6 +123,31 @@ em{color:var(--low);font:500 11px var(--mono);margin-left:4px}
 .hands{position:absolute;inset:auto 18px calc(60px + clamp(16px,3.1vh,38px));z-index:4;pointer-events:none;display:flex;align-items:end;justify-content:space-between}
 .hands>*{pointer-events:auto;touch-action:none;user-select:none}
 dialog{width:min(435px,96vw);max-height:min(87dvh,var(--safe-height) - 12px);background:#111a25;border:1px solid var(--line);border-radius:16px;padding:18px}
+dialog.jet-map {
+  position:fixed; inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  margin:auto; width:min(620px,100vw - var(--safe-left) - var(--safe-right) - 16px);
+  height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+  max-width:none; max-height:850px; padding:0; background:none; border:0; overflow:visible;
+}
+.jet-map.flight-stage .city-map.expanded {
+  position:relative; top:50%; left:0; transform:translateY(-50%); margin:auto;
+  width:min(368px,100%); max-height:100%; scroll-padding-top:52px;
+}
+@media (max-width:559px) and (max-height:351px) {
+  /* The modal can use the entire height, including the space normally
+     occupied by the instruments. Keep the approach above the chart here. */
+  .jet-map.flight-stage .city-map .city-overview { grid-row:auto; }
+  .jet-map.flight-stage .city-map svg.city-chart {
+    max-height:clamp(140px,100dvh - var(--safe-top) - var(--safe-bottom) - 156px,198px);
+  }
+}
+.jet-map-loading { display:flex; align-items:center; justify-content:center; gap:16px; height:100%; }
+@media (min-width:560px) {
+  .jet-map.flight-stage .city-map.expanded { width:100%; }
+}
+@media (max-width:719px), (max-height:580px) {
+  .routes .board-label { display:none; }
+}
 dialog::backdrop{background:#0407139e}
 dialog p,dialog dl{margin:14px 0}
 dl div{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}

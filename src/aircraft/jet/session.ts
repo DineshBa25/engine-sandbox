@@ -4,7 +4,7 @@ import { flightClock } from "../flightClock";
 import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
-import {advanceJet,detents,jetFlight,sticks,type Start} from "./flight";
+import {advanceJet,detents,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
 import {inspection} from "./engine/section";
 import {jetScene} from "./scene";
@@ -52,11 +52,12 @@ export function session(redraw:()=>void,controller:PilotController){
     sim.input.rudderHeld=false;
     sim.input.roll=sim.input.pitch=sim.input.yaw=sim.input.brakes=0;
   }
-  function start(at:Start,v:View){
+  function start(at:Start | Flyover,v:View){
     release();
     sim.generation++;
     if(!output.current && !sim.audioUnavailable && at!=="hangar")audio(true);
-    sim.state=jetFlight(at,sim.state);sim.paused=false;sim.rate=1;
+    sim.state=typeof at==="string" ? jetFlight(at,sim.state) : jetFlyover(at);
+    sim.paused=false;sim.rate=1;
     view(v);
   }
   function manual(){

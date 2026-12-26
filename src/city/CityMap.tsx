@@ -2,7 +2,7 @@ import { TouchButton, useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
-import { destinations, district, harbor, paws, pier, river, roads, soundPier } from "./plan";
+import { destinations, district, harbor, paws, pier, river, roads, soundPier, type Pose } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
 import "./city.css";
 import { AircraftPicker } from "../components/AircraftPicker";
@@ -59,8 +59,8 @@ const chart = (
   </g>
 );
 
-function Marker({ vehicle }: { vehicle: Vehicle }) {
-  const p = positions[vehicle];
+function Marker({ vehicle, pose }: { vehicle: Vehicle; pose?:Pose }) {
+  const p = pose ?? positions[vehicle];
   return <g transform={`translate(${-p.z} ${p.x}) rotate(${p.heading*180/Math.PI})`}>
     <g className="map-symbol">
       <circle r="123" fill="#131b21" strokeWidth="12" stroke={vehicle === "plane" ? "#75deff" : "#ff6756"}/>
@@ -76,9 +76,10 @@ type Props = {
   street?:StreetSession;
   onFlightPause?:(paused:boolean)=>void;
   approach?:()=>void;
+  jet?:Pose;
 };
-export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlightPause, approach }: Props) {
-  const [open, setOpen] = useState(false);
+export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlightPause, approach, jet }: Props) {
+  const [open, setOpen] = useState(!!jet);
   const light = useSyncExternalStore(watchTime,timeOfDay);
   const forecast = useSyncExternalStore(watchWeather,weather);
   const [routing, setRouting] = useState(false);
@@ -125,7 +126,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
     }
   },[open,inCar,street,onFlightPause]);
   const carName = vehicles[selectedModel()].label;
-  const current = street?.pose ?? positions[vehicle];
+  const current = jet ?? street?.pose ?? positions[vehicle];
   const highlands = open && (current.z>edge || guide?.points.some(p=>p.z>edge));
   const ferry=crossing(timetable.seconds);
   const trip=street?.trip;
@@ -184,10 +185,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
       {open && <>
         {approach && <button type="button" className="runway-final" aria-label="Practice landing on runway 36"
           onClick={()=>{approach();setOpen(false);}}>
-          <strong>Runway 36 final</strong><small>Manual · 65 kt</small>
+          <strong>Runway 36 final</strong><small>{jet ? "Guided · 137 kt" : "Manual · 65 kt"}</small>
         </button>}
         {(!driving || section==="All") && <div className="city-overview">
-        <MapChart current={current} highlands={!!highlands} place={district(current.x,current.z)}>
+        <MapChart current={current} flight={!driving} highlands={!!highlands} place={district(current.x,current.z)}>
           {chart}
           {highlands && ridgeMarkers}
           {drop && job && <>
@@ -231,11 +232,11 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             <circle cx={-trip.to.z} cy={trip.to.x} r="48" fill="#111e26" stroke="#ffd15b" strokeWidth="20"/>
           </>}
           {/* Keep the player visible where the train or bus route crosses the road. */}
-          <Marker vehicle={vehicle} />
+          <Marker vehicle={vehicle} pose={jet} />
           {street?.pose && <circle cx={-current.z} cy={current.x} r="43" fill={trip?"#ffd15b":"#98f6b4"}
             stroke="#0f1924" strokeWidth="14"/>}
         </MapChart>
-        <div className="city-key"><span>{carName}</span><span>Plane</span>
+        <div className="city-key"><span>{carName}</span><span>{jet ? "738" : "Plane"}</span>
           <small>{live ? "Live" : "Last position"} · {range < 1000 ? Math.round(range)+" m" : (range/1000).toFixed(1)+" km"}</small>
         </div>
         <div className="trip-kind city-time" role="group" aria-label="Time of day">

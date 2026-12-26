@@ -811,3 +811,9 @@ Both aircraft share the flight instrument strip. A two-row CSS grid at widths up
 ## Jet landing gear position and low approach alerts
 
 The 738 shares one alert function between Flight view and Full panel. A failure takes precedence over stall, angle of attack and overspeed. At or below 500 ft above runway elevation, a descent faster than 0.5 m/s with the gear selected up prompts the pilot to lower it. Above the simulated 270 kt gear limit the alert reports the position without calling for extension. Selecting down shows Gear lowering until the wheels have travelled fully. The common gear button retains its selection label, exposes the motion in its accessible description and scales the amber bar with the same position used by the physical model.
+
+## Port Alder navigation for the 738
+
+The jet opens Port Alder from the flight menu or route row. A native modal suspends flight input while the map module loads. The map reuses the existing city destinations, zoom, live traffic, time and weather. A load failure offers a way to close the dialog. The map hold is independent of the simulator’s manual pause. Both flight overviews expand proportionally when necessary to include the aircraft symbol within the surveyed region. Road and close-up scales remain unchanged.
+
+The 738 supplies its current pose directly to the chart, including after a fresh start. Ordinary flyovers start about six seconds before the landmark on the destination heading. Initial height is 480 m in the city and 760 m on the higher ridge. Airfield starts on the runway. Runway 36 final uses the existing guided 137 kt approach and Nose camera. The original City shortcut keeps its existing flyover.

@@ -10,6 +10,7 @@ import SimulatorNav from "../../components/SimulatorNav";
 import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
 import {session} from "./session";
+import {JetMap} from "./JetMap";
 import {jetAlert} from "./flight";
 import type {View} from "./views";
 import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
@@ -31,7 +32,7 @@ function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolea
     <div className="line"><h2>Flight guide</h2>
       <button onClick={()=>dialog.current?.close()}>Close</button></div>
     <p>Board flight follows a full circuit from runway 36 over the harbor and back. Choose 10A or 10F for the engines, 24A or 24F for the wings. Drag to look around. Scroll or pinch to zoom.</p>
-    <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
+    <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. In the flight menu, Map pauses the flight. Choose a flyover or start a guided approach to runway 36. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
     <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
     <p>You start with Park on and flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
     <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. Ease the nose up just before touchdown. Idle the thrust. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
@@ -57,6 +58,7 @@ function App(){
   const {tilt,controller,clean}=controls;
   const [sim]=useState(()=>session(redraw,controller));
   const [guide,showGuide]=useState(false);
+  const [chart,showChart]=useState(false);
   const [gauges,showGauges]=useState(false);
   const fly=()=>sim.start("runway",jetRunwayView(controls.options.runwayCamera));
   useEffect(()=>sim.mount(host.current!),[sim]);
@@ -68,12 +70,12 @@ function App(){
     if(roll || pitch || yaw || brakes || rudderHeld)sim.redraw();
   },[sim,controller,controls.expanded]);
   useLayoutEffect(()=>{
-    sim.editing=controls.editing || guide;
+    sim.editing=controls.editing || guide || chart;
     if(sim.editing || clean) sim.release();
-  },[sim,controls.editing,guide,clean]);
+  },[sim,controls.editing,guide,chart,clean]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
-  const manual=!hangar && !s.auto && !s.failed && !sim.paused && !clean && !guide;
+  const manual=!hangar && !s.auto && !s.failed && !sim.paused && !clean && !guide && !chart;
   useEffect(()=>{
     if(!manual) {
       tilt.stop();
@@ -87,7 +89,8 @@ function App(){
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
   const hud=!hangar && controls.hud;
-  const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean;
+  const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
+  const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed}
@@ -118,6 +121,7 @@ function App(){
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {setup}
+          {map}
           <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
           <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
           <TouchButton onClick={fly}>Runway</TouchButton>
@@ -125,7 +129,7 @@ function App(){
           <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
         </>}>
-        {!controls.editing && !guide && !sim.paused && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
+        {!controls.editing && !guide && !chart && !sim.paused && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
       <SceneHeading context={cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
         title={hangar && !inside && (cut ? "CFM56-7B" : "Alder Air 738")}
@@ -147,7 +151,8 @@ function App(){
         </>}
       </SceneHeading>
       {!hangar && <div className="routes">
-        <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
+        <TouchButton aria-label="Board flight" onClick={()=>sim.start("departure","Cabin")}>Board<span className="board-label"> flight</span></TouchButton>
+        {map}
         <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
         <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
         <TouchButton onClick={fly}>Runway</TouchButton>
@@ -164,6 +169,7 @@ function App(){
         : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}
+    {chart && <JetMap sim={sim} pause={showChart} runway={fly}/>}
     {guide && <Guide fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;
 }

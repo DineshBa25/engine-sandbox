@@ -1146,3 +1146,9 @@ The production build measured 2,926,800 B of JS (unchanged), 184,374 B of CSS (+
 At 400 × 320 before the change the jet had no approach alert when the pilot selected Gear UP at 452 ft. With the change Chromium displayed Lower gear, then Gear lowering when the handle returned to DN at 443 ft. The warning was still present at 438 ft and had cleared at 415 ft after deployment. At 400 × 320, the warning left 70.6% of the scene clear. The measured central horizon was unobstructed across eight sizes.
 
 The production build measured 2,927,231 B of JS (+431), 184,544 B of CSS (+170) and 1,130,089 B across individually gzipped JS and CSS files at level 6 (+295).
+
+## Port Alder navigation for the 738 · 2026-12-25
+
+Port Alder was unavailable from both jet panels before this change. In Chromium, the map held a guided approach at 452 ft, ignored flight shortcuts while open and preserved a separate manual pause. The chart and aircraft marker fit all ten measured viewports. At 400 × 320, the chart measured 342 × 164 CSS pixels and the approach button was reachable above it. Full panel kept the route buttons reachable across 57 layouts. The cockpit and cabin passed the same sizes with the yoke on either side, plus 29 hangar and 29 gamepad sizes.
+
+The production build measured 2,929,097 B of JS (+1,866), 185,645 B of CSS (+1,101) and 1,131,194 B across individually gzipped JS and CSS files at level 6 (+1,105). The jet requests the chart module and stylesheet when the map opens. A second browser pass checks the gap between the destination and approach labels. The final CSS adjustment also changed the link order of two existing jet stylesheets during bundling. Compiled JavaScript matched after normalizing asset filenames.

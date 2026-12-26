@@ -5,8 +5,19 @@ type Location = {x:number; z:number};
 
 // Port Alder uses -z for east and x for south. Preserve each overview's
 // aspect ratio so zooming never moves the destinations below the chart.
-export function chartViewBox(current:Location, highlands:boolean, nearby:boolean) {
-  if (!nearby) return highlands ? "-6960 -2850 8640 3750" : "-1410 -2850 3060 3750";
+export function chartViewBox(current:Location, highlands:boolean, nearby:boolean, flight=false) {
+  if (!nearby) {
+    const left=highlands ? -6960 : -1410, width=highlands ? 8640 : 3060;
+    // Runway 36 final starts south of the normal city overview. Include the
+    // entire symbol without losing the runway or stretching the chart.
+    if (flight && onChart(current)) {
+      const x=Math.min(left,-current.z-144), y=Math.min(-2850,current.x-144);
+      const w=Math.max(left+width,-current.z+144)-x, h=Math.max(900,current.x+144)-y;
+      const scale=Math.max(w/width,h/3750);
+      return `${x+(w-width*scale)/2} ${y+(h-3750*scale)/2} ${width*scale} ${3750*scale}`;
+    }
+    return `${left} -2850 ${width} 3750`;
+  }
   const width=highlands ? 1440 : 1020;
   const height=highlands ? 625 : 1250;
   return `${-current.z-width/2} ${current.x-height/2} ${width} ${height}`;
@@ -17,15 +28,15 @@ export function onChart({x,z}:Location) {
   return x>=-4000 && x<=2500 && z>=-2900 && z<=7100;
 }
 
-type Props = {current:Location; highlands:boolean; place:string; children:ReactNode};
+type Props = {current:Location; highlands:boolean; flight?:boolean; place:string; children:ReactNode};
 
-export function MapChart({current,highlands,place,children}:Props) {
+export function MapChart({current,highlands,place,children,flight}:Props) {
   const [nearby,setNearby]=useState(false);
   const available=onChart(current);
   const close=nearby && available;
   const action=close ? "Show full map" : "Zoom in on my position";
   return <div className="map-window" data-nearby={close}>
-    <svg className="city-chart" viewBox={chartViewBox(current,highlands,close)}
+    <svg className="city-chart" viewBox={chartViewBox(current,highlands,close,flight)}
       preserveAspectRatio="xMidYMid meet" role="img"
       aria-label={close ? "Port Alder near my position" : "Port Alder streets, runway, plane and car"}>
       {children}

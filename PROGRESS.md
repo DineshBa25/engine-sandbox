@@ -932,6 +932,12 @@ A low descent with the jet gear selected up now gives an early warning. Both pan
 
 The production build and 521 tests passed. Chromium checked both panels, pausing, gear reversal, rollout, failed landings and retry. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Port Alder navigation for the 738
+
+Both jet panels now offer the same Port Alder chart as the Skyhawk. The flight menu keeps the normal runway view clear. Close the chart to resume or choose a new approach, runway start or flyover. Chromium verified both layouts, the aircraft marker, zooming, pause and input isolation, then reached Eagle Lookout, Harbor Pier and the runway.
+
+The production build and 523 tests passed. Regression checks covered the Skyhawk map and the jet flight deck. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Open the shared Port Alder chart from a jet flight and preserve control and pause state on return.
+Check the approach lights at the jet’s actual starting distance, including small displays in daylight and at night.

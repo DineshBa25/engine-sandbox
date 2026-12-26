@@ -1,7 +1,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,enginePrompt,jetAlert,jetFlight,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,enginePrompt,jetAlert,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
+import {destinations} from "../src/city/plan";
+import {stops} from "../src/city/highlands/route";
 import {strip} from "../src/aircraft/flight";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
@@ -9,6 +11,21 @@ import {overflight,lap} from "../src/city/aviation/liner";
 import {divide} from "../src/city/highlands/shore";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
+
+test("jet map flyovers start inbound with the wheels up and room to cross the ridge",()=>{
+  for (const place of [...destinations,...stops]) {
+    if (place.name==="Airfield") continue;
+    const s=jetFlyover(place);
+    assert.ok(!s.gear && !s.gearDown && !s.auto && s.throttle>0);
+    assert.equal(s.heading,place.heading);
+    assert.equal(s.height,place.z>2100 ? 760 : 480);
+    assert.ok(Math.abs(Math.hypot(s.x-place.x,s.z-place.z)-595)<1e-6);
+    advanceJet(s,sticks(),6);
+    assert.equal(s.failed,"");
+    assert.ok(Math.hypot(s.x-place.x,s.z-place.z)<40,place.name);
+  }
+  assert.equal(jetFlight("city").x,-1730);
+});
 
 test("a low approach warns until the landing gear actually finishes extending",()=>{
   const s=jetFlight("final");

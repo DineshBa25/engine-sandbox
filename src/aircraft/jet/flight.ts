@@ -38,6 +38,19 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
 }
 export type Jet=ReturnType<typeof jetFlight>;
 
+export type Flyover = {x:number; z:number; heading:number};
+
+/** Start on the inbound heading, about six seconds before the landmark.
+ * The ridge route needs additional clearance above runway elevation. */
+export function jetFlyover(target:Flyover) {
+  const s=jetFlight("city");
+  s.heading=target.heading;
+  s.x=target.x+595*Math.cos(s.heading);
+  s.z=target.z+595*Math.sin(s.heading);
+  if (target.z>2100) s.height=760;
+  return s;
+}
+
 /** Surface unsafe gear selection during a low descent. Height in the
  * flight model is metres above the runway, climb is metres per second. */
 export function jetAlert(s:Jet) {

@@ -17,6 +17,19 @@ test("map zoom centers on the current position without changing the chart propor
   }
 });
 
+test("flight overviews include the jet symbol and the original regional bounds",()=>{
+  for (const p of [{x:2420,z:0},{x:-4000,z:-2900},{x:-1000,z:7100},{x:0,z:0}]) {
+    const ridge=p.z>1268;
+    const [left,top,w,h]=chartViewBox(p,ridge,false,true).split(" ").map(Number);
+    assert.ok(left<=-p.z-129 && top<=p.x-129);
+    assert.ok(left+w>=-p.z+129 && top+h>=p.x+129);
+    assert.ok(left<=(ridge?-6960:-1410) && top<=-2850);
+    assert.ok(left+w>=(ridge?1680:1650) && top+h>=900);
+    assert.ok(Math.abs(w/h-(ridge?8640:3060)/3750)<1e-9);
+    assert.equal(chartViewBox(p,ridge,true,true),chartViewBox(p,ridge,true));
+  }
+});
+
 test("a plane past the edge of the drawn map can still use the overview",()=>{
   assert.ok(onChart({x:-1540,z:0}));
   assert.ok(onChart({x:0,z:6872}));
