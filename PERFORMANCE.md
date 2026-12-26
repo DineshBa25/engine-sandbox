@@ -1948,3 +1948,7 @@ Three tests reproduced a stale reverse switch before the change and passed after
 ## Operate airborne 738 spoilers without leaving Flight view · 2026-12-26
 
 The test used eight Chromium sizes with larger controls, the yoke on the right and a 64 CSS px requested inset. The first 400 × 320 test found 2 CSS px of horizontal text overflow in the 47 px spoiler button. The revised layout sizes the label from the row width. Each button measured at least 44 × 44 CSS px and the horizon stayed clear. At 400 × 320 the outer bounds of the power controls were unchanged after deployment. The flight model test checked airborne travel below half stroke, full ground travel, increased sink and gradual stowing while the gear was moving. Production JS measured 2,966,663 B (+377), CSS 202,439 B (+188) and the per-file gzip level 6 sum was 1,148,810 B (+163).
+
+## Prevent parking brake engagement in flight and during the ground roll · 2026-12-26
+
+Boundary cases cover both aircraft at 0, 2.99, 3, 12 and 125 kt with the wheels on the runway and at 0.01 and 150 m above it. A brake that is already set remains releasable at every test point. The Chromium check rejected Park during the Skyhawk ground roll at 13 kt and in flight at 1,066 ft. In the 738 those readings were 15 kt and 1,575 ft. The separate wheel brake read 71% in both cases. The interlock reads existing flight state and adds no timers. Production JS measured 2,966,891 B (+228), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,148,910 B (+100).

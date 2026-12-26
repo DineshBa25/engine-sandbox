@@ -50,6 +50,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep flight warnings clear of the center and controls on short screens while adjusting flaps, trim, mixture or the camera. Exercise both yoke sizes.
 - [x] Read vertical speed and altitude on the same small-screen instrument strip. Check both manual approaches, long values, edges and the center of the runway.
 - [x] Adjust Skyhawk mixture from Flight view with the yoke and rudder held. Show fuel flow and RPM and verify the throttle and mixture tracks stay visible.
+- [x] Limit Park engagement to the ground below 3 kt for both aircraft. Check keyboard, controller and Full panel, and preserve wheel brake pressure and 738 approach guidance.
 - [x] Offer Park after Skyhawk cutoff below 3 kt in Flight view. Keep the wheel brake engaged through a second touch, preserve the throttle and check both restart orders.
 - [x] Recover from Skyhawk mixture cutoff in the hangar and both flight panels. Preserve the existing throttle, brake and separate ignition command.
 - [x] Let the pilot pause and resume the Skyhawk from the flight header or with Space. Keep camera access and discard held commands when flight pauses.

@@ -4,7 +4,7 @@ import type {Flight} from "./flight";
 const keys=[
   ["I","Start or stop the engine"],["W / S","Increase or decrease throttle"],
   ["↓ / ↑","Pitch up or down"],["A / D","Bank or steer"],["Q / E","Left or right rudder"],
-  ["Shift","Gentle inputs"],["B / X","Park or hold the wheel brake"],
+  ["Shift","Gentle inputs"],["B / X","Park below 3 kt or hold wheel brake"],
   ["F / Shift F","Extend or retract flaps"],["[ / ]","Trim nose down or up"],
   ["Space","Pause or resume in flight"]
 ] as const;

@@ -1287,3 +1287,7 @@ Each jet physics step now stores the effective ground-only reverse request only 
 ## Operate airborne 738 spoilers without leaving Flight view
 
 The manual 738 flight menu offers Deploy spoilers while airborne with the spoiler switch off. A deployed switch shares the existing gear row in Flight view. The same `SpoilerButton` operates the switch in the compact view, on rollout and in Full panel. The landing gear has a separate button and keeps its travel indicator. The switch still drives the existing gradual motion and limited in-flight travel. Stowing restores the original gear row. Guided flight, the hangar and ground deployment keep their previous controls. The type size uses the width available to the buttons, including changes from side insets and a large yoke.
+
+## Prevent parking brake engagement in flight and during the ground roll
+
+The aircraft share `canTogglePark` in `groundCue.ts`. Full panel uses the published values to disable the switch. The Skyhawk edit and gamepad handlers and the 738 session check the live flight model when processing an input. This covers presses across the 3 kt threshold between instrument updates. A rejected command does not take control from 738 guidance. The analog wheel brakes and the automatic landing sequence use their existing paths.

@@ -1582,6 +1582,12 @@ Manual pilots can deploy spoilers from the 738 flight menu and stow them beside 
 
 The production build and 663 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Prevent parking brake engagement in flight and during the ground roll
+
+The keyboard and controller B commands and the Park switch in Full panel now follow the same engagement rule as Flight view. An invalid press cannot set the brake for a future touchdown. Simulated controller wheel brake pressure remains available independently, and the 738 continues a guided final after an invalid key press.
+
+The production build and 664 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Apply the same Park limit in Flight view and Full panel, on the keyboard and with a controller. Check airborne and ground inputs and ensure a rejected request preserves approach guidance.
+Check the other 738 shortcuts that can disconnect guidance when the requested action is unavailable. Preserve legitimate pilot overrides and accelerated playback.

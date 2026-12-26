@@ -1,3 +1,4 @@
+import { canTogglePark } from "../groundCue";
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
@@ -91,7 +92,7 @@ export function session(refresh:()=>void,controller:PilotController){
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{
-      if(sim.paused)return;
+      if(sim.paused || (code==="KeyB" && !canTogglePark(s)))return;
       manual();
       switch(code){
         case "KeyF":s.flaps=detents[clamp(detents.indexOf(s.flaps)+(back ? -1:1),0,detents.length-1)];break;

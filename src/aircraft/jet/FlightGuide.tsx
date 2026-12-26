@@ -3,7 +3,7 @@ import type {Session} from "./session";
 
 const keys=[
   ["W / S","Increase or decrease thrust"],["↓ / ↑","Pitch up or down"],["A / D","Roll or steer"],
-  ["Q / E","Left or right rudder"],["Shift","Gentle inputs"],["B / X","Park or hold the wheel brakes"],
+  ["Q / E","Left or right rudder"],["Shift","Gentle inputs"],["B / X","Park below 3 kt or hold wheel brakes"],
   ["F / Shift F","Extend or retract flaps"],["G / Z / V","Gear, spoilers and reverse"],
   ["[ / ]","Trim nose down or up"],["1 / 2","Left or right engine switch"],["Space","Pause or resume"]
 ] as const;

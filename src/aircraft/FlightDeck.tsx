@@ -1,3 +1,4 @@
+import { canTogglePark } from "./groundCue";
 import { TouchButton } from "../controls/TouchButton";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { PilotController } from "../controls/pilotController";
@@ -62,7 +63,8 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
           </div>
         </div>
         <EngineSwitch data={data} edit={edit} deck/>
-        <TouchButton className="brake" aria-label="Parking brake" title="Toggle parking brake (B)"
+        <TouchButton className="brake" aria-label="Parking brake" disabled={!canTogglePark(data)}
+          title="Set below 3 kt on the ground (B)"
           aria-keyshortcuts="B" aria-pressed={brake} onClick={() => edit({ brake: !brake })}>
           Park <kbd>B</kbd><span>{brake ? "On" : "Off"}</span>
         </TouchButton>

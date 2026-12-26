@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { groundCue } from "../src/aircraft/groundCue";
+import { canTogglePark, groundCue } from "../src/aircraft/groundCue";
 import { advance, depart, shortFinal } from "../src/aircraft/flight";
 import { jetFlight, showRolloutControls, vRotate } from "../src/aircraft/jet/flight";
+
+test("aircraft Park needs ground contact below three knots and can always be released",()=>{
+  for(const airplane of [depart(),jetFlight("runway")]){
+    for(const height of [0,.01,150]){
+      for(const ias of [0,2.99,3,12,125]){
+        const s={...airplane,height,ias,brake:false};
+        assert.equal(canTogglePark(s),height===0 && ias<3);
+        assert.equal(canTogglePark({...s,brake:true}),true);
+      }
+    }
+  }
+});
 
 test("a rejected departure does not call for rotation or taxi at speed in either aircraft",()=>{
   for(const rotation of [55,vRotate]){

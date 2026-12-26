@@ -10,7 +10,7 @@ import { FlightStick, FlightPedals, type useFlightControls } from "../../control
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {feet,degrees} from "../flight";
-import {brakingOnRoll,groundCue} from "../groundCue";
+import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
@@ -189,7 +189,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
       {s.failed || s.auto ?
         <GuidedActions key={sim.generation+"-"+sim.paused} sim={sim}/>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
-          <TouchButton aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
+          <TouchButton aria-pressed={s.brake} disabled={!canTogglePark(s)}
+            title="Set below 3 kt on the ground (B)" onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
           <GearButton sim={sim}/>
           <JetAdjustments sim={sim}/>
           <SpoilerButton sim={sim}/>

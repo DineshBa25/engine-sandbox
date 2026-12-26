@@ -1,3 +1,4 @@
+import { canTogglePark } from "./groundCue";
 import { needsFlightReadout } from "./flightReadout";
 import { skyhawkRunwayView } from "./runwayView";
 import type { FlightOptions } from "../controls/flight";
@@ -116,6 +117,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     }
   }, [editing,frozen,clean,keys,sound]);
   const edit = (patch: Partial<Flight>) => {
+    if(patch.brake && !canTogglePark(state.current)) return;
     Object.assign(state.current, patch);
     publish();
   };
@@ -221,7 +223,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
         s.stickY = pad.pitch;
         s.yawInput = pad.yaw;
         s.brakeInput = pad.brake;
-        if (pad.park) s.brake = !s.brake;
+        if (pad.park && canTogglePark(s)) s.brake = !s.brake;
         if (pad.trim) s.trim = Math.max(-10,Math.min(10,s.trim+pad.trim*.25));
         if (pad.flaps) s.flaps = Math.max(0,Math.min(30,s.flaps+pad.flaps*10));
         if (pad.lever) s.throttle = Math.max(0,Math.min(100,s.throttle+pad.lever*40*dt));

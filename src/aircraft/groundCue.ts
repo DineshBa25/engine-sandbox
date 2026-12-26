@@ -1,5 +1,11 @@
 type GroundState = {ias:number; landingTime:number; pedal:number};
 
+// Match the Park button in Flight view. Always allow the pilot to
+// release a brake already set, even if the aircraft has started moving.
+export function canTogglePark(s:{height:number; ias:number; brake:boolean}) {
+  return s.brake || (s.height===0 && s.ias<3);
+}
+
 export function brakingOnRoll(s:GroundState) {
   // Ignore residual hydraulic pressure as the parking brake releases.
   return s.ias>=3 && s.pedal>=.05;
