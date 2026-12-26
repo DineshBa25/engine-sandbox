@@ -1127,3 +1127,7 @@ gameController takes a road or flight profile at construction. Both profiles che
 ## Paint lobby signs and panoramas as the player approaches
 
 The lobby builder registers shared artwork by design within one city. Matching templates have a common list of pending images. A 1 × 1 canvas with version zero keeps a texture on the material while the first view skips its upload. A room within 136 m along X and 144 m along Z can prepare one print per city update, shared across all approaching rooms. When a room becomes visible, the same list finishes synchronously before rendering, including after direct travel. A penthouse can paint its shared gallery image first. A finished image drops its painting callback and retains its texture object.
+
+## Tune gamepad stick drift independently in driving and flight
+
+The shared Gamepad panel reads and writes gamepadZone, a percentage from 0 to 30 with a default of 12. Road and flight use separate preference objects. Both aircraft read the flight preference. The controller reads its current profile once per poll and uses the same threshold for centering and analog response. Steering and yoke curves still apply to the remaining travel. Gamepad steering, pitch and roll skip the touch and tilt dead zone. Previously those thresholds compounded, so the 12% default could suppress inputs until 16.4% in the car and 17.28% in the aircraft. Trigger, button, touch and tilt responses are independent.

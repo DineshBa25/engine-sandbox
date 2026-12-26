@@ -1758,3 +1758,9 @@ In a Chromium district build the 88 shared canvases used for signs and artwork a
 All 1,040 placements in the 254 lobbies and four penthouses retained identical image pixels, UVs, positions, dimensions and texture settings. In isolated WebGL renders of the first visit to Orchard House and the Meridian Palace panorama, all 16 images matched their previous RGB pixels. Eight city views from the stopped Integra facing Orchard House kept the central street visible. At 400 × 320 the top instrument strip partly covered the venue lettering at this angle. At 844 × 390 the name and entrance were clear.
 
 Production JS measured 2,949,622 B (+701), CSS 193,638 B (unchanged) and individual JS and CSS files at gzip level 6 totaled 1,140,883 B (+339).
+
+## Tune gamepad stick drift independently in driving and flight · 2026-12-26
+
+With a simulated controller at rest 19% right and 18–19% off center on the vertical axes, Chromium stayed at Center pad in the car and both aircraft at the 12% default. A touch at 400 × 320 set the slider to 22%. A trigger at 17% still blocked activation until released. The car then showed zero steering and the aircraft showed centered yokes and unchanged power. Moving 4% of the remaining stick travel left produced −2% steering and moved each yoke indicator from 50% to 48.48% of its track. With the former second dead zone all three would have remained centered. Full left produced −100% steering and the left limit on both yokes. Reset restored 12%. Across the three modes at eight sizes the start, midpoint and end of the slider were reachable in all 24 views. This covers browser input handling with simulated hardware. Physical controller drift and travel need device checks.
+
+Production JS measured 2,950,324 B (+702), CSS 193,638 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,141,133 B (+250).

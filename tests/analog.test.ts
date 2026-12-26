@@ -110,6 +110,26 @@ test("translucent controls are opt-in and remembered separately on the road and 
   assert.equal(loadFlightControls().translucent,false);
 });
 
+test("the gamepad stick dead zone is independent of touch, saved per profile and validated",()=>{
+  const values=new Map<string,string>();
+  const before=globalThis.localStorage;
+  Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});
+  try {
+    for(const value of [undefined,32,-1,"20",null]) {
+      savePreferences(roadKey,{gamepadZone:value});
+      savePreferences(flightKey,{gamepadZone:value});
+      assert.equal(roadSettings().gamepadZone,12);
+      assert.equal(loadFlightControls().gamepadZone,12);
+    }
+    savePreferences(roadKey,{gamepadZone:30});
+    savePreferences(flightKey,{gamepadZone:0});
+    assert.deepEqual(roadSettings(),{...roadDefaults,gamepadZone:30});
+    assert.deepEqual(loadFlightControls(),{...defaultFlightControls,gamepadZone:0});
+  } finally {
+    Object.assign(globalThis,{localStorage:before});
+  }
+});
+
 test("first-touch centering is opt-in, saved by simulator type and safe with older preferences", () => {
   const values = new Map<string,string>();
   Object.assign(globalThis,{localStorage:{getItem:(k:string)=>values.get(k),setItem:(k:string,v:string)=>values.set(k,v)}});

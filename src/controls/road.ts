@@ -1,11 +1,11 @@
-import { gameController } from "./gamepad";
+import { defaultGamepadZone, gameController, gamepadZone } from "./gamepad";
 import { tiltDevice } from "./tilt";
 import { loadPreferences, maxControlInset, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
   leftHanded:false, holdThrottle:false, holdBrake:false, relativeThrottle:false, large:false, compactGamepad:false,
-  gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
+  gamepadZone:defaultGamepadZone, gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
   rearCamera:false, centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, lift:0, deadZone:5, curve:1.15,
 };
 export type RoadSettings = typeof roadDefaults;
@@ -22,6 +22,7 @@ export function roadSettings() {
     keepControls:raw.keepControls === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
     relativeThrottle:raw.relativeThrottle === true,
+    gamepadZone:gamepadZone(raw.gamepadZone),
     gasMidpoint:setting(raw.gasMidpoint,25,75,roadDefaults.gasMidpoint),
     brakeMidpoint:setting(raw.brakeMidpoint,25,75,roadDefaults.brakeMidpoint),
     stickDeadZone:setting(raw.stickDeadZone,0,40,roadDefaults.stickDeadZone),
@@ -50,8 +51,8 @@ export function roadPad() {
   // A key can override an axis without moving or latching the touch slider.
   let command = neutral, keyGas=0, keyBrake=0, keyTurn=0;
   const tilt = tiltDevice("road");
-  const controller = gameController("road");
   let options = roadSettings();
+  const controller = gameController("road",()=>options.gamepadZone);
   // Keep direct pedal pressure separate during a drag. A pedal takeover
   // disables stick acceleration until lift, but either hand can still brake.
   let grip:{throttle:number; brake:number; power:number}|undefined;
@@ -144,7 +145,7 @@ export function roadPad() {
       if (holds.size) return;
       const frame = controller.poll();
       if (!frame) return;
-      const steering = Math.round(response(frame.x,options.deadZone/100,options.curve)*100)/100;
+      const steering = Math.round(response(frame.x,0,options.curve)*100)/100;
       const brake = Math.round(frame.left*100);
       triggerDown=frame.right>0;
       if (!triggerDown) waitForTrigger=false;

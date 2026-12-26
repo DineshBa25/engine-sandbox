@@ -115,6 +115,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       {manual && controls.editing && <>
         <TiltPanel tilt={tilt} onStart={controller.stop}/>
         <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
+          zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
           setCompact={compactGamepad=>change({...options,compactGamepad})}/>
       </>}
       {controls.editing && <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>}

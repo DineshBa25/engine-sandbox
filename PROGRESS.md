@@ -1396,6 +1396,12 @@ Hidden hotel entrances and garages no longer draw full-size murals, lettering or
 
 The production build and 619 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Tune gamepad stick drift independently in driving and flight
+
+Drivers and pilots can widen the gamepad stick dead zone when a resting stick drifts, or narrow it for a tighter response. The slider appears after connection. Driving and flight remember separate values and reset to the previous 12% default. Small corrections now respond above that setting even with a wider touch dead zone.
+
+The production build and 624 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Inspect the next largest sources of avoidable loading work. Repeat the road and flight checks before publishing changes.
+Check the size and first draw of signs outside distant underground garages. Verify vacancy updates, direct arrival and normal approach.

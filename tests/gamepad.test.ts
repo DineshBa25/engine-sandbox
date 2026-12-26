@@ -141,6 +141,91 @@ test("interruption and loss of focus stop the session until another opt-in",()=>
   }
 });
 
+test("a small steering correction uses only the gamepad zone even with a wide touch dead zone",()=>{
+  const {selected}=install();
+  const road=roadPad();
+  road.configure({...roadDefaults,gamepadZone:20,deadZone:25,curve:1});
+  road.controller.start();
+  selected.axes[0]=.20;
+  road.poll();
+  assert.equal(road.read().steering,0);
+  selected.axes[0]=.24;
+  road.poll();
+  assert.equal(road.read().steering,.05);
+  road.configure({...roadDefaults,gamepadZone:0,deadZone:25,curve:2});
+  selected.axes[0]=-.2;
+  road.poll();
+  assert.equal(road.read().steering,-.04);
+  road.controller.stop();
+});
+
+test("a pilot can make small corrections just outside the hardware stick dead zone",()=>{
+  const {selected}=install();
+  const pilot=pilotController();
+  pilot.configure({...defaultFlightControls,gamepadZone:20,deadZone:25,inverted:true});
+  pilot.start();
+  selected.axes=[.2,-.2,0,.2];
+  const steady=pilot.flight()!;
+  assert.equal(Math.abs(steady.roll)+Math.abs(steady.pitch)+Math.abs(steady.lever),0);
+  selected.axes=[-.24,.24,0,.24];
+  const fine=pilot.flight()!;
+  for(const axis of [fine.roll,fine.pitch,fine.lever])assert.ok(Math.abs(axis+.05)<1e-8);
+  pilot.configure({...defaultFlightControls,gamepadZone:0,deadZone:25});
+  selected.axes=[.01,-.01,0,-.01];
+  const tight=pilot.flight()!;
+  for(const axis of [tight.roll,-tight.pitch,tight.lever])assert.ok(Math.abs(axis-.01)<1e-8);
+  pilot.stop();
+});
+
+test("a wider controller dead zone admits stick drift and preserves full steering and throttle travel",()=>{
+  const {selected}=install();
+  const road=roadPad();
+  selected.axes[0]=.19;
+  road.controller.start();
+  assert.equal(road.poll(),undefined);
+  road.configure({...roadDefaults,gamepadZone:20});
+  road.poll();
+  assert.equal(road.controller.read(),"active");
+  assert.equal(road.command().steering,0);
+  selected.axes[0]=.6;
+  selected.buttons[7].value=.52;
+  assert.ok(Math.abs(road.poll()!.x-.5)<1e-8);
+  assert.deepEqual([road.command().steering,road.command().throttle],[.45,50]);
+  selected.axes[0]=-1;
+  road.poll();
+  assert.equal(road.command().steering,-1);
+  road.controller.stop();
+});
+
+test("gamepad dead zone covers both yoke axes and thrust without loosening brake or trigger checks",()=>{
+  const {selected}=install();
+  const flight=pilotController();
+  flight.configure({...defaultFlightControls,gamepadZone:20});
+  selected.axes=[-.19,.19,0,-.2];
+  flight.start();
+  selected.buttons[6].value=.052;
+  assert.equal(flight.flight(),undefined);
+  selected.buttons[6].value=0;
+  selected.buttons[0].value=.052;
+  assert.equal(flight.flight(),undefined);
+  selected.buttons[0].value=0;
+  const steady=flight.flight()!;
+  assert.ok(steady);
+  assert.equal(Math.abs(steady.lever)+Math.abs(steady.roll)+Math.abs(steady.pitch),0);
+  selected.axes=[1,-1,0,-1];
+  const full=flight.flight()!;
+  assert.deepEqual([full.roll,full.pitch,full.lever],[1,-1,1]);
+  flight.rearm();
+  flight.configure({...defaultFlightControls,gamepadZone:0});
+  selected.axes=[0,0,0,.01];
+  assert.equal(flight.flight(),undefined);
+  selected.axes[3]=0;
+  assert.ok(flight.flight());
+  selected.axes[3]=.01;
+  assert.equal(flight.flight()!.lever,-.01);
+  flight.stop();
+});
+
 test("unmapped stick drift and aircraft brake cannot strand a road controller at Center pad",()=>{
   const {selected}=install();
   const road=roadPad();
@@ -263,7 +348,7 @@ test("one road parking request per gamepad press and no carryover through the ma
   press(false);
   selected.buttons[7].value=.52;
   selected.axes[0]=-.56;
-  assert.deepEqual(press(true),{throttle:0,brake:0,steering:-.42,reset:false});
+  assert.deepEqual(press(true),{throttle:0,brake:0,steering:-.45,reset:false});
   assert.equal(requests,2);
   assert.equal(press(false).throttle,0);
   selected.buttons[7].value=0;
@@ -283,15 +368,15 @@ test("actual road input combines triggers with braking priority and will not rel
   controls.read();
   selected.axes[0]=-.56;
   selected.buttons[7].value=.52;
-  assert.deepEqual(controls.read(),{throttle:50,steering:-.42,brake:0,reset:false});
+  assert.deepEqual(controls.read(),{throttle:50,steering:-.45,brake:0,reset:false});
   selected.buttons[6].value=.76;
-  assert.deepEqual(controls.read(),{throttle:0,steering:-.42,brake:75,reset:false});
+  assert.deepEqual(controls.read(),{throttle:0,steering:-.45,brake:75,reset:false});
   selected.buttons[4].pressed=true;
   controls.read();
   controls.read();
   assert.deepEqual(gears,['[data-group="trans"] [data-value="R"]']);
   assert.equal(controls.impact(),75);
-  assert.deepEqual(controls.read(),{throttle:0,steering:-.42,brake:75,reset:false});
+  assert.deepEqual(controls.read(),{throttle:0,steering:-.45,brake:75,reset:false});
   assert.equal(gears.length,1);
   selected.buttons[4].pressed=false;
   selected.buttons[6].value=0;
@@ -458,9 +543,9 @@ test("keyboard steering can cover a trigger or a stick without changing its posi
   win.dispatchEvent(Object.assign(new Event("keydown"),{key:"d"}));
   assert.deepEqual(controls.read(),{throttle:50,steering:1,brake:0,reset:false});
   assert.equal(touch.command().steering,1);
-  assert.equal(touch.read().steering,-.42);
+  assert.equal(touch.read().steering,-.45);
   win.dispatchEvent(Object.assign(new Event("keyup"),{key:"d"}));
-  assert.equal(touch.command().steering,-.42);
+  assert.equal(touch.command().steering,-.45);
   touch.moveStick(.35,.2);
   const stick=touch.read();
   win.dispatchEvent(Object.assign(new Event("keydown"),{key:"a"}));
@@ -815,7 +900,7 @@ test("ignition off requires a fresh trigger squeeze or key press and keeps braki
   key("w",true);
   key("ArrowUp",true);
   selected.buttons[7].value=.75;
-  assert.deepEqual(controls.read(),{steering:.42,throttle:0,brake:0,reset:false});
+  assert.deepEqual(controls.read(),{steering:.45,throttle:0,brake:0,reset:false});
   selected.buttons[6].value=.76;
   controls.read();
   controls.cutPower();

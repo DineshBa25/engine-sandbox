@@ -1,9 +1,11 @@
-import { response } from "./analog";
+import { response, setting } from "./analog";
 
 export type ControllerStatus = "off" | "missing" | "unsupported" | "blocked" | "centering" | "active" | "disconnected";
 export type Controller = ReturnType<typeof gameController>;
 export type PadFrame = ReturnType<typeof commands>;
-const stickZone = .12;
+export const defaultGamepadZone=12;
+export const maxGamepadZone=30;
+export const gamepadZone=(raw:unknown)=>setting(raw,0,maxGamepadZone,defaultGamepadZone);
 const triggerZone = .04;
 
 function commands() {
@@ -26,7 +28,7 @@ function valid(pad:Gamepad, usedAxes:number[], usedButtons:number[]) {
   return true;
 }
 
-function centered(pad:Gamepad, flight:boolean) {
+function centered(pad:Gamepad, flight:boolean, stickZone:number) {
   const {axes,buttons}=pad;
   if (flight && (Math.abs(axes[1])>stickZone || Math.abs(axes[3])>stickZone ||
       buttons[0].pressed || buttons[0].value>triggerZone)) return false;
@@ -36,7 +38,7 @@ function centered(pad:Gamepad, flight:boolean) {
 }
 
 /** Opt in per session. Read only the selected standard device in the simulation loop. */
-export function gameController(profile:"road"|"flight") {
+export function gameController(profile:"road"|"flight", zone:()=>number=()=>defaultGamepadZone) {
   // Pitch, thrust and wheel brake belong to flight only. Drift on an
   // unused axis must not block driving after centering or a map visit.
   const flight=profile==="flight";
@@ -104,7 +106,9 @@ export function gameController(profile:"road"|"flight") {
       close("disconnected");
       return;
     }
-    neutral = centered(pad,flight);
+    // Activation and response must agree on which positions send no input.
+    const stickZone=zone()/100;
+    neutral = centered(pad,flight,stickZone);
     if (status==="centering") {
       if (!neutral) return;
       publish("active");

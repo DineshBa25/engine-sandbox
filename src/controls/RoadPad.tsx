@@ -79,6 +79,7 @@ function Settings({options, change, close, pad, manual}:{
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop}/>
       <ControllerPanel controller={controller} tilt={tilt} compact={options.compactGamepad}
+        zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
         setCompact={compactGamepad=>change({...options,compactGamepad})}/>
       <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>
       {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],

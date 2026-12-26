@@ -1,6 +1,6 @@
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { useSyncExternalStore } from "react";
-import type { Controller, ControllerStatus } from "./gamepad";
+import { maxGamepadZone, type Controller, type ControllerStatus } from "./gamepad";
 import type { Tilt } from "./tilt";
 import "./controller.css";
 
@@ -34,7 +34,8 @@ export function TouchTakeover({controller}:{controller:Controller}) {
   </TouchButton>;
 }
 
-export function ControllerPanel({controller,tilt,compact,setCompact}:{
+export function ControllerPanel({controller,tilt,compact,setCompact,zone,setZone}:{
+  zone:number; setZone:(value:number)=>void;
   controller:Controller; tilt:Tilt; compact:boolean; setCompact:(value:boolean)=>void;
 }) {
   const status = useControllerStatus(controller);
@@ -56,6 +57,11 @@ export function ControllerPanel({controller,tilt,compact,setCompact}:{
           ? "Select Use touch to disconnect and restore the controls."
           : "Touch the "+(flight ? "yoke" : "wheel")+" or pedals to disconnect."}</span></>
         : help[status]}</p>
+      {enabled && <label>Stick dead zone <output>{zone}%</output>
+        <input type="range" aria-label="Gamepad stick dead zone" min={0} max={maxGamepadZone} step={1}
+          value={zone} onChange={event=>setZone(+event.target.value)}/>
+        <small>Increase if a resting stick drifts or Center pad stays on. Touch settings have their own dead zone.</small>
+      </label>}
       {enabled && <dl>
         <div><dt>Left stick</dt><dd>{flight ? "Roll and pitch" : "Steer"}</dd></div>
         <div><dt>Triggers</dt><dd>{flight ? "Left / right rudder" : "Left brake · Right gas"}</dd></div>

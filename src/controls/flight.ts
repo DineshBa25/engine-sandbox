@@ -1,4 +1,5 @@
 import { loadPreferences, maxControlInset, response, setting } from "./analog";
+import { defaultGamepadZone, gamepadZone } from "./gamepad";
 
 export const flightKey = "sim.flight-controls.v1";
 export const runwayCameras = ["Auto","Nose","Cockpit","Chase"] as const;
@@ -9,7 +10,7 @@ export const defaultFlightControls = {
   rudderSensitivity:1, rudderDeadZone:6, brakeMidpoint:50,
   deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false, jetInset:0, skyhawkInset:0,
   jetLift:0, skyhawkLift:0,
-  compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, translucent:false, keepDeck:false,
+  gamepadZone:defaultGamepadZone,compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, translucent:false, keepDeck:false,
 };
 export type FlightOptions = typeof defaultFlightControls;
 
@@ -26,6 +27,7 @@ export function loadFlightControls() {
     jetLift:setting(raw.jetLift,0,maxControlInset,0),
     skyhawkLift:setting(raw.skyhawkLift,0,maxControlInset,0),
     inverted:raw.inverted === true, swap:raw.swap === true, large:raw.large === true,
+    gamepadZone:gamepadZone(raw.gamepadZone),
     compactGamepad:raw.compactGamepad === true,
     centerOnTouch:raw.centerOnTouch === true,
     centerRudder:raw.centerRudder === true,
@@ -48,9 +50,13 @@ export function rudderPosition(travel:number, options:FlightOptions) {
 
 /** Curves adjust the precision near center while keeping full travel at the stops. */
 export function yokePosition(x:number, y:number, options:FlightOptions) {
-  const dead = options.deadZone / 100;
+  return yokeAxes(x*2-1,y*2-1,options,options.deadZone/100);
+}
+
+/** Gamepad input has already passed through its own dead zone. */
+export function yokeAxes(x:number, y:number, options:FlightOptions, dead:number) {
   return {
-    roll:response(x * 2 - 1, dead, 1 / options.roll),
-    pitch:response((options.inverted ? 1 - y : y) * 2 - 1, dead, 1 / options.pitch),
+    roll:response(x,dead,1/options.roll),
+    pitch:response(options.inverted ? -y:y,dead,1/options.pitch),
   };
 }
