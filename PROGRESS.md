@@ -794,6 +794,12 @@ On short phones, vehicles with only R, N and D now give the signals and gears a 
 
 The production build and 508 tests passed. Chromium checked left and right layouts, both control sizes and the largest inset, then operated the shifter, signals and horn with the brake held across eight emulated sizes. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Use spare portrait width for gear and signal buttons
+
+The portrait shifter and turn signals use the available space above the wheel and pedals. Manual controls reserve room for the clutch and current gear before enlarging the adjacent buttons.
+
+The production build and 508 tests passed. Chromium checked both hand preferences and control sizes, manual and automatic shifting, touch cancellation, keyboard input and steering during signals, horn and camera changes. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check narrow driving control targets on cars with a transmission switch. Preserve clutch travel, steering, pedal width and visibility of the road.
+Check whether short landscape turn signals on manual-capable cars can grow without taking space from the steering wheel, pedals, clutch, shifter or road.

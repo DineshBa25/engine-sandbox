@@ -9,7 +9,9 @@ from playwright.sync_api import sync_playwright
 layout = runpy.run_path(str(Path(__file__).with_name("check-layout.py")))
 drive = runpy.run_path(str(Path(__file__).with_name("check-driving.py")))
 VIEWS = layout["VIEWS"] + [
-    (345, 670), (346, 670), (375, 667), (400, 320), (412, 320), (430, 320),
+    (320, 480), (324, 640), (340, 740), (344, 670), (345, 670), (346, 670),
+    (360, 640), (373, 680), (374, 680), (375, 667), (400, 670), (401, 670),
+    (409, 740), (410, 740), (399, 540), (400, 541), (400, 320), (412, 320), (430, 320),
     (460, 320), (469, 320), (470, 320), (480, 320), (499, 320), (500, 320),
     (540, 320), (550, 320), (551, 320), (640, 360), (689, 375), (690, 375),
     (704, 375), (711, 375), (760, 390), (932, 430),
@@ -52,6 +54,19 @@ MEASURE = """() => {
       const target=button.getBoundingClientRect();
       if (target.width < (manual ? 32 : 44)) errors.push([label(button),"narrow shift",target.width]);
     }
+  }
+  if (document.querySelector('.drive-pad[data-compact=false]') && panel.width>=300 &&
+      (innerWidth<400 || innerHeight>540)) {
+    const switchable=!!shifter.querySelector('.swap-box');
+    const minimum=panel.width>=354 ? 44 : manual ? 33 : switchable ? 40 : 44;
+    const signals=document.querySelector('.road-actions .signal-buttons');
+    for (const button of [...signals.querySelectorAll("button"), ...shifter.querySelectorAll("button")]) {
+      const required=button.matches(".clutch,.swap-box") ? 44 : minimum;
+      const width=button.getBoundingClientRect().width;
+      if (width<required) errors.push([label(button),"narrow portrait button",width,required]);
+    }
+    const separation=shifter.getBoundingClientRect().left-signals.getBoundingClientRect().right;
+    if (separation<7) errors.push(["portrait groups too close",separation]);
   }
   const gaps=[Math.min(wheel.left,pedals.left)-panel.left,panel.right-Math.max(wheel.right,pedals.right)];
   return {errors,left:gas.left<wheel.left,pedal:Math.round(gas.width),wheel:Math.round(wheel.width),gaps};
@@ -153,6 +168,21 @@ def check_clutch(browser, port):
     print("clutch held", page.evaluate("[car.throttle,car.vehicleSpeed,car.gear]"), flush=True)
     session.send("Input.dispatchTouchEvent", {"type": "touchCancel", "touchPoints": []})
     page.wait_for_function("!car.clutchDown && car.throttle===0 && +document.querySelector('.road-wheel').ariaValueNow===0")
+    page.set_viewport_size({"width": 320, "height": 480})
+    page.wait_for_timeout(300)
+    held = [point(".clutch", .5, .5, 1), point(".road-wheel", .9, .5, 2)]
+    session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": held})
+    active = "car.clutchDown && +document.querySelector('.road-wheel').ariaValueNow>70"
+    page.wait_for_function(active)
+    for label, gear in [("Upshift", 2), ("Downshift", 1)]:
+        shift = point(f'.gear-buttons [aria-label="{label}"]', .5, .5, 3)
+        session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [*held, shift]})
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": [shift]})
+        page.wait_for_function(f"car.gear==={gear}")
+        assert page.evaluate(active), label
+        print("320 x 480", label, "with steering and clutch still held", flush=True)
+    session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_function("!car.clutchDown && +document.querySelector('.road-wheel').ariaValueNow===0")
     assert not errors, errors
     page.close()
     print("three-finger input and interruption passed", flush=True)

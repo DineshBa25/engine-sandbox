@@ -717,3 +717,7 @@ Before the first city upload, `buildPackCityShading` pools indices, ordinary sta
 ## Widen turn signals and gear buttons on automatic vehicles
 
 On a short touch screen with a stage 400–689 px wide, vehicles without a transmission switch put the turn signals and the gear selector in one column. The settings and horn buttons stack beside them. The middle columns fit six 44 px wide buttons plus both tools while the outer tracks continue to size the steering wheel and pedals. Compact controller mode, the manual transmission layout and cars with a transmission switch retain their existing grid.
+
+## Use spare portrait width for gear and signal buttons
+
+When touch axes sit below the selector and turn signals, those two groups share the row above them. At viewport panel widths from 320 to 409 px the stylesheet reserves margins, the group gap and the transmission switch before sizing six keys. With the clutch and gear readout present, it reserves their widths and divides the remaining space among five keys. Each key grows to at most 44 px. Cars with only R, N and D have the full 44 px at 320 px. The separate short landscape grid and compact controller layout keep their existing rules.

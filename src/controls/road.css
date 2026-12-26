@@ -110,6 +110,26 @@
   .drive-mode .vehicle-power { padding:0; }
   .drive-mode .instrument-strip dl { display:flex; border:0; padding-block:2px; }
   .drive-mode .instrument-strip > button { position:static; }
+  /* When the axes sit below the shifter, use the spare width between
+     groups for the buttons. The clutch and gear readout keep their space. */
+  @media (max-width:399px), (min-height:541px) {
+    @container (min-width:320px) {
+      .road-actions:has(.drive-pad[data-compact=false]) {
+        --road-key:44px;
+        & :is(.signal-buttons,.gear-buttons) button:not(.clutch,.swap-box) { width:var(--road-key); }
+      }
+    }
+    @container (min-width:320px) and (max-width:409px) {
+      .road-actions:has(.drive-pad[data-compact=false]):has(.swap-box) {
+        /* Reserve 36px for margins, borders and gaps, then 44px for the
+           switch. Manual adds a 44px clutch and a 30px gear display. */
+        --road-key:min(44px,(100cqw - 80px) / 6);
+        &:has(.clutch) { --road-key:min(44px,(100cqw - 154px) / 5); }
+        & :is(.signal-buttons,.gear-buttons) { gap:0; padding:1px; }
+        & :is(.clutch,.swap-box) { min-width:44px; }
+      }
+    }
+  }
   @media (max-width:760px) {
     .drawers-hidden .drive-mode .instrument-strip { padding-right:64px; padding-bottom:6px; }
     .drawers-hidden:has(.drive-mode) .sim-tools .drawer-rail-toggle {
