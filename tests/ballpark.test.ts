@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { atStadium, choose, coffee, gate, interval, match, pitch, play, type Choice, type Lane } from "../src/city/ballpark/shootout";
 import { matchday } from "../src/city/ballpark/matchday";
-import { stadium } from "../src/city/ballpark/grounds";
+import { buildStadium } from "../src/city/ballpark/grounds";
 import { concourse } from "../src/city/ballpark/concourse";
 import { scenery } from "../src/city/scenery";
 import { sidewalks } from "../src/city/sidewalks";
@@ -14,13 +14,41 @@ import { curbside, walkingCamera, streetSession } from "../src/city/walk";
 import type { createCity } from "../src/city/world";
 
 const brush=new Proxy({},{get:()=>()=>brush});
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+let paintings=0;
+Object.assign(globalThis,{document:{createElement:()=>{paintings++;return {getContext:()=>brush};}}});
 const driver={...home.truck,...destinations[3]};
 const city=scenery(new T.Group());
-stadium(city);
+const stadium=buildStadium(city);
+const layers:number[]=[];
+for(;;) {
+  const before=paintings;
+  const step=stadium.next();
+  layers.push(paintings-before);
+  if(step.done)break;
+}
 taxiStands(city);
 const life=sidewalks(city);
 city.finish();
+
+test("the stadium paints one surface per step and reuses four designs across both stands",()=>{
+  assert.equal(layers.reduce((a,b)=>a+b,0),8);
+  assert.equal(Math.max(...layers),1);
+  const boards=city.world.children.filter((m):m is T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>=>
+    m instanceof T.Mesh && m.geometry instanceof T.PlaneGeometry && m.geometry.parameters.width===11.2);
+  assert.equal(boards.length,18);
+  assert.equal(new Set(boards.map(b=>b.material.map)).size,4);
+  for(const [i,board] of boards.entries()) {
+    const sign=boards[(i%9)%4],side=i<9 ? -1:1;
+    assert.equal(board.material,sign.material);
+    assert.equal(board.geometry,sign.geometry);
+    assert.notEqual(board,boards[(i+9)%18]);
+    assert.equal(board.rotation.y,side===1 ? Math.PI:0);
+    assert.equal(board.position.x,pitch.x+(i%9-4)*12.6);
+    assert.equal(board.position.z,pitch.z+side*25-side*.165);
+    assert.equal(board.material.map!.image.width,1024);
+    assert.equal(board.material.map!.image.height,112);
+  }
+});
 
 test("the Ballpark driver, taxi rider and coffee line reach the same public concourse",()=>{
   const foot=curbside(driver,city.solids.blocked)!;

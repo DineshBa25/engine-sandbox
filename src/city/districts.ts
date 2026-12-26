@@ -10,7 +10,7 @@ import { motorHall, garden } from "./motors/hall";
 import type { City } from "./scenery";
 import { bays } from "./taxi/routes";
 import { pitch } from "./ballpark/shootout";
-import { stadium } from "./ballpark/grounds";
+import { buildStadium } from "./ballpark/grounds";
 import { crown } from "./crown/visit";
 import { tower as crownCenter } from "./crown/tower";
 import { bodies, modelFor, parkedId } from "./fleet/specs";
@@ -160,7 +160,7 @@ export function* buildDistricts(city: City) {
     if (x === crown.x && z === crown.z) {
       crownCenter(city);
     } else if (x === pitch.x && z === pitch.z) {
-      stadium(city);
+      yield* buildStadium(city);
     } else if (port) {
       for(let i=-2;i<=2;i++) for(let j=-3;j<=3;j++) {
         const h = 2.9*(1+Math.floor(random()*4));

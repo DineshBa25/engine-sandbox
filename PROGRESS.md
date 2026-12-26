@@ -1348,6 +1348,12 @@ Drivers can read the map, open Choose aircraft or look at the compact engineerin
 
 The production build and 606 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Share the advertising boards and build Alder FC in stages
+
+The two stands share four advertising designs across 18 boards. The city can now handle Back between painting the field, net and individual signs. Stadium construction uses 14 fewer canvases. The pitch and roof garden matched the previous renders at all eight sizes.
+
+The production build and 607 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Reduce the number of identical advertising textures at Alder FC. Check both stands, the goal, training activity, cancellation and texture counts in the complete city.
+Let drivers raise steering and pedals independently of the side spacing. Check the view above the controls, including manual shifting, simultaneous input and simulated cutouts.

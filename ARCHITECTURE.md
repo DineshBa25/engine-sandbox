@@ -1093,3 +1093,7 @@ The Transit stage of buildCity offers the loader a chance to return to the brows
 ## Keep steering connected while checking the driving map or panels
 
 The road pad keeps its selected device through a map, aircraft picker or compact panel brake hold. Entering and leaving still discards previous touches and rearms the gamepad. Polling stops while a hold is in force. The controller needs a neutral sample before accepting steering, pedal or shift commands. Overlay dismissal sets the current grip as the tilt center. Driving controls keeps its explicit calibration. Losing focus stops both devices. Simulator owns the full reset for hidden controls after establishing the compact drawer brake. The scene component no longer clears a newly suspended device a second time. Intentional panel pedal gestures can still take over the brake hold.
+
+## Share the advertising boards and build Alder FC in stages
+
+District construction delegates to buildStadium. Each step creates at most one canvas. The pitch, net, four repeating designs, stands, entrance and café pass control back to the loader between stages. Each design owns a plane, material and texture local to the current city. All 18 boards retain separate meshes and transforms. The entrance and café have different dimensions and lettering and keep their own materials. The fixed cameras in check-ballpark.py and check-roof-garden.py use the same seeded city renderer in scripts/city_view.py.

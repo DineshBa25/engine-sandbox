@@ -216,6 +216,8 @@ if __name__ == "__main__":
     options.add_argument("--highlands", dest="area", action="store_const", const="highlands",
                          help="Leave during Ridge Highway construction, then retry")
     options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
+    options.add_argument("--downtown", dest="area", action="store_const", const="downtown",
+                         help="Leave during the construction of city blocks and retry")
     options.add_argument("--transit", dest="area", action="store_const", const="transit",
                          help="Leave while building transit and streetside shops, then retry")
     options.add_argument("--roof", dest="area", action="store_const", const="roof garden",

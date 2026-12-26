@@ -6,7 +6,7 @@ import { coffee, gate, pitch } from "./shootout";
 const steel="#203444", silver="#a0b6bc", white="#ffffec", red="#df4739", navy="#164a60";
 const {x,z,half,y}=pitch;
 
-function banner(city:City,cx:number,cy:number,cz:number,w:number,h:number,title:string,color:string,reverse=false) {
+function banner(w:number,h:number,title:string,color:string) {
   const width=1024,height=Math.round(width*h/w);
   const map=canvasMap(width,height,c=>{
     c.fillStyle=color;
@@ -19,13 +19,17 @@ function banner(city:City,cx:number,cy:number,cz:number,w:number,h:number,title:
     c.font="900 "+height*.65+"px sans-serif";
     c.fillText(title,width/2,height*.55,width-82);
   });
-  const board=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}));
-  board.position.set(cx,cy,cz);
-  if(reverse) board.rotation.y=Math.PI;
-  city.world.add(board);
+  const plane=new T.PlaneGeometry(w,h);
+  const face=new T.MeshBasicMaterial({map,toneMapped:false});
+  return (city:City,cx:number,cy:number,cz:number,reverse=false)=>{
+    const board=new T.Mesh(plane,face);
+    board.position.set(cx,cy,cz);
+    if(reverse)board.rotation.y=Math.PI;
+    city.world.add(board);
+  };
 }
 
-function field({part,box,world,floodlight}:City) {
+function* buildField({part,box,world,floodlight}:City) {
   const turf=canvasMap(2048,1024,c=>{
     c.scale(20,20);
     c.translate(51.2,25.6);
@@ -65,6 +69,7 @@ function field({part,box,world,floodlight}:City) {
   grass.position.set(x,y,z);
   grass.receiveShadow=true;
   world.add(grass);
+  yield;
   const mesh=canvasMap(512,512,c=>{
     c.strokeStyle="#ffffffca";
     c.lineWidth=3;
@@ -101,9 +106,17 @@ function field({part,box,world,floodlight}:City) {
   }
 }
 
-export function stadium(city:City) {
+export function* buildStadium(city:City) {
   const {box,part,beam,solids,shade}=city;
-  field(city);
+  yield* buildField(city);
+  yield;
+  // Both stands repeat the same four designs. Keep the textured planes
+  // local to this city so a new visit never borrows a disposed map.
+  const signs:ReturnType<typeof banner>[]=[];
+  for(const label of ["ALDER  /  FC","ALDER COFFEE","PORT ALDER","SALT & FIN"]) {
+    signs.push(banner(11.2,1.23,label,signs.length%2 ? navy:red));
+    yield;
+  }
   for(const dx of [-35,0,35]) shade.pool(x+dx,z,42,true,.63);
   for(const s of [-1,1]) {
     // Leave the inside sightlines open. The outer concourse is at street level.
@@ -127,11 +140,11 @@ export function stadium(city:City) {
         }
       }
     }
+    yield;
     for(let i=-4;i<=4;i++) {
-      const label=["ALDER  /  FC","ALDER COFFEE","PORT ALDER","SALT & FIN"];
       box(steel,x+i*12.6,.86,front,11.36,1.59,.25);
       box(i%2 ? navy:red,x+i*12.6,1,front-s*.1,11.36,1.25,.11,true);
-      banner(city,x+i*12.6,1,front-s*.165,11.2,1.23,label[(i+4)%4],i%2 ? navy:red,s>0);
+      signs[(i+4)%signs.length](city,x+i*12.6,1,front-s*.165,s>0);
     }
     box(steel,x,11.4,z+s*30,118,.34,10);
     box("#d3dce0",x,11.66,z+s*30,118,.24,10);
@@ -162,12 +175,14 @@ export function stadium(city:City) {
     box(steel,end,8.2,z,.72,6.2,18.5);
     solids.add(end,z,.78,18.5,11.3);
     box(red,end,11.44,z,.81,.3,18.5);
+    yield;
   }
   const {x:gx,z:gz}=gate;
   solids.add(gx,gz-1.14,8.9,.95,1.4);
   box(steel,gx,3.64,gz-1.38,9.2,.22,2.82);
   box(red,gx,4.03,gz-.02,9.21,1.21,.16);
-  banner(city,gx,4.03,gz+.07,9,1.15,"ALDER  FC    /    GATE  04",red);
+  banner(9,1.15,"ALDER  FC    /    GATE  04",red)(city,gx,4.03,gz+.07);
+  yield;
   for(const dir of [-1,1]) {
     box(steel,gx+dir*4.37,1.86,gz-.36,.25,3.64,.25);
     solids.add(gx+dir*4.37,gz-.36,.25,.25,4.38);
@@ -184,7 +199,7 @@ export function stadium(city:City) {
   for(let i=-5;i<=5;i++) box(i%2 ? white:"#268a6d",k+i*.4,2.67,b+.88,.4,.09,2.13,true);
   for(let i=-2;i<=2;i++) part("column",white,k+i*.22,1.25,b+1.45,.105,.2,.112,true);
   for(const a of [-1,1]) box(steel,k+a*2.13,1.46,b+1.22,.09,2.45,.09,true);
-  banner(city,k,2.68,b+1.964,4.58,.78,"ALDER COFFEE","#1c6550");
+  banner(4.58,.78,"ALDER COFFEE","#1c6550")(city,k,2.68,b+1.964);
   solids.add(k,b-.1,4.4,.22,2.64);
   solids.add(k,b+1.31,4.58,.79,2.74);
 }
