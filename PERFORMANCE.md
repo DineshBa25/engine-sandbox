@@ -1310,3 +1310,9 @@ At 9 m altitude, the previous 738 showed Idle · Flare while facing away from ru
 Chromium touch emulation recorded 14% rudder and Go around at 100 ft. Eight sizes left the center clear and at least 70.6% of the screen unobstructed. After the same delay, touch input recovered the jet to 72 ft at 794 ft/min. Retrying restored the final at 454 ft. Centered approaches touched down at 190 ft/min with flare assist and 766 ft/min with it off.
 
 The production build measured 2,937,464 B of JS (+204), 189,189 B of CSS (unchanged) and 1,135,088 B across individually gzipped JS and CSS files at level 6 (+68).
+
+## Pick up a held gas pedal without changing pressure · 2026-12-26
+
+In Chromium emulation at 400 × 320, a new touch near the top of a held gas pedal took the default command from 50% to 100% and engine speed in Neutral from 3,620 to 6,495 rpm. With relative dragging enabled the same touch held 50% and 3,620 rpm. Eight sizes checked both endpoints and a second finger on Brake. The old gas contact could not restore power after brake release.
+
+The production build measured 2,938,478 B of JS (+1,014), 189,189 B of CSS (unchanged) and 1,135,394 B across individually gzipped JS and CSS files at level 6 (+306).

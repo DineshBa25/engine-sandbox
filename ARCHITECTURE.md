@@ -905,3 +905,7 @@ RoadPad keeps the touch and trigger sample separate from the driving command. A 
 ## Call a missed 738 approach before the flare
 
 The 738 manual flare cue and optional pitch assistance share the runway and track checks. The final must be within five degrees of runway 36, with 3.6 m of wheel clearance at each side, more than 800 m of runway left and at most 100 m to the threshold. On a low descending manual final, the alert checks for a missed approach at 100 ft and for a short approach at 50 ft. A running engine and fuel are required to recommend a go-around. Stall, high angle of attack, overspeed, failure and landing gear messages keep priority. Applying at least 75% thrust or beginning a climb clears the warning. No control is moved by the warning.
+
+## Pick up a held gas pedal without changing pressure
+
+Driving controls stores relativeThrottle with the existing road preferences. It defaults to false. With it enabled, the Gas slider samples the pedal once per contact and adds signed vertical travel to that starting pressure. It applies the driver’s gas response to the distance moved. The full travel is 132 CSS pixels where space permits. Keyboard steps, triggers and the direct brake path are unchanged. Applying the brake while dragging Gas cancels the stored pressure and blocks that gas contact until release.

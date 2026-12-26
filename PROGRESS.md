@@ -1072,6 +1072,12 @@ The 738 now calls Go around early enough for a delayed manual recovery in the te
 
 The production build and 554 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Pick up a held gas pedal without changing pressure
+
+Driving controls now offers Drag from current gas pressure under Pedal response. A 66 CSS pixel upward drag from idle yielded 50% with the standard curve. Touching the held pedal near the top kept that pressure across eight emulated viewports. Tests checked the brake interlock, preference reset, direct control, focused sliders and the settings menu.
+
+The production build and 556 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Give touch drivers the option to start a gas drag at the current pedal pressure. Test holding, easing off, full travel, braking and two-finger use on short screens.
+Review changes of input source during a drive and cockpit interactions on short screens. Keep the view clear when a touch starts or ends.

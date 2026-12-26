@@ -4,7 +4,7 @@ import { loadPreferences, maxControlInset, response, setting } from "./analog";
 
 export const roadKey = "sim.road-controls.v1";
 export const roadDefaults = {
-  leftHanded:false, holdThrottle:false, holdBrake:false, large:false, compactGamepad:false,
+  leftHanded:false, holdThrottle:false, holdBrake:false, relativeThrottle:false, large:false, compactGamepad:false,
   gasMidpoint:50, brakeMidpoint:50, stickDeadZone:16,
   rearCamera:false, centerOnTouch:false, joystick:false, vibrate:false, translucent:false, keepControls:false, inset:0, deadZone:5, curve:1.15,
 };
@@ -21,6 +21,7 @@ export function roadSettings() {
     translucent:raw.translucent === true,
     keepControls:raw.keepControls === true,
     holdThrottle:raw.holdThrottle === true, holdBrake:raw.holdBrake === true,
+    relativeThrottle:raw.relativeThrottle === true,
     gasMidpoint:setting(raw.gasMidpoint,25,75,roadDefaults.gasMidpoint),
     brakeMidpoint:setting(raw.brakeMidpoint,25,75,roadDefaults.brakeMidpoint),
     stickDeadZone:setting(raw.stickDeadZone,0,40,roadDefaults.stickDeadZone),
@@ -66,6 +67,13 @@ export function roadPad() {
   const panelOnly = () => holds.size === 1 && holds.has("panel");
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
+    // A relative drag remembers its starting pressure. Once the driver
+    // brakes, discard that pressure until the gas finger lifts.
+    if(options.relativeThrottle && throttleTouched && (next.brake || keyBrake)) {
+      waitForLift=true;
+      if(grip)grip.throttle=0;
+      if(next.throttle)next={...next,throttle:0};
+    }
     state = next;
     if (keyGas || keyBrake || keyTurn) {
       const brake=Math.max(next.brake,keyBrake);
@@ -150,9 +158,11 @@ export function roadPad() {
       keyTurn=turn;
       publish(state);
     },
+    pedalGas: () => grip?.throttle ?? state.throttle,
     throttleContact(active:boolean) {
       throttleTouched=active;
       if (!active) waitForLift=false;
+      else if(options.relativeThrottle && command.brake)waitForLift=true;
     },
     moveStick(x:number,y:number) {
       if(holds.size)return;

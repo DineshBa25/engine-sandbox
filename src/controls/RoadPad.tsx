@@ -88,6 +88,13 @@ function Settings({options, change, close, pad, manual}:{
             value={options[key]} onChange={e=>change({...options,[key]:+e.target.value})}/>
         </label>)}
       <p className="touch-help">Lower values give finer control near the bottom of each pedal. Both pedals still reach 100%. The default is 50%.</p>
+      <label className="touch-setting touch-center">
+        <span>Drag from current gas pressure
+          <small>Touch anywhere on Gas without changing power. Slide up to accelerate or down to ease off. After braking, lift and touch Gas again.</small>
+        </span>
+        <input type="checkbox" aria-label="Drag from current gas pressure" checked={options.relativeThrottle}
+          onChange={e=>change({...options,relativeThrottle:e.target.checked})}/>
+      </label>
       <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
@@ -176,6 +183,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
         const value = away ? 100 : axes[axis];
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
           contact={axis==="throttle" ? pad.throttleContact : undefined}
+          dragFrom={axis==="throttle" && options.relativeThrottle ? pad.pedalGas : undefined}
           shape={n=>pedalPressure(n,axis==="throttle" ? options.gasMidpoint:options.brakeMidpoint)}
           value={value} stepFrom={raw[axis]} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
           <i style={{height:value+"%"}}/>

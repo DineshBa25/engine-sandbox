@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {centeredAxis, response, savePreferences, travel} from "../src/controls/analog";
+import {centeredAxis, relativePressure, response, savePreferences, travel} from "../src/controls/analog";
 import {defaultFlightControls, flightKey, flightLayout, loadFlightControls, yokePosition} from "../src/controls/flight";
 import {pedalPressure, roadDefaults, roadKey, roadPad, roadSettings} from "../src/controls/road";
 
@@ -181,16 +181,71 @@ test("pedals preserve the linear default, both stops and increasing pressure for
   assert.equal(pedalPressure(.25,75),.4375);
 });
 
+test("a relative pedal starts at the held pressure and reaches both stops with any response",()=>{
+  for (const midpoint of [25,50,75]) {
+    const shape=(value:number)=>pedalPressure(value,midpoint);
+    assert.equal(relativePressure(0,.5,shape),midpoint);
+    for (let start=0;start<=100;start++) {
+      assert.equal(relativePressure(start,0,shape),start);
+      assert.equal(relativePressure(start,-1,shape),0);
+      assert.equal(relativePressure(start,1,shape),100);
+      let previous=0;
+      for(let i=-100;i<=100;i++) {
+        const next=relativePressure(start,i/100,shape);
+        assert.ok(next>=previous && next<=100);
+        previous=next;
+      }
+    }
+  }
+  assert.equal(relativePressure(35,-.1),25);
+  assert.equal(relativePressure(35,.1),45);
+  assert.equal(relativePressure(60,2),100);
+});
+
+test("brake, ignition and joystick input cannot revive a previous gas drag",()=>{
+  for(const action of ["pedal","key","power","stick"]){
+    const pad=roadPad();
+    pad.configure({...roadDefaults,relativeThrottle:true,holdThrottle:true});
+    pad.throttleContact(true);
+    pad.set("throttle",37);
+    pad.throttleContact(false);
+    assert.equal(pad.pedalGas(),37);
+    pad.throttleContact(true);
+    if(action==="power")pad.cutPower();
+    if(action==="pedal"){pad.set("brake",48);pad.set("brake",0);}
+    if(action==="key"){pad.keyboard(0,32,0);pad.keyboard(0,0,0);}
+    if(action==="stick"){pad.moveStick(.5,1);pad.moveStick(.5,.5);}
+    pad.set("throttle",74);
+    assert.equal(pad.command().throttle,0,action);
+    assert.equal(pad.pedalGas(),0,action);
+    pad.throttleContact(false);
+    pad.throttleContact(true);
+    pad.set("throttle",9);
+    assert.equal(pad.command().throttle,9);
+  }
+  const pad=roadPad();
+  pad.configure({...roadDefaults,relativeThrottle:true});
+  pad.moveStick(.5,0);
+  assert.equal(pad.command().throttle,100);
+  assert.equal(pad.pedalGas(),0);
+  pad.releaseStick();
+  pad.set("brake",80);
+  pad.throttleContact(true);
+  pad.set("brake",0);
+  pad.set("throttle",64);
+  assert.equal(pad.command().throttle,0);
+});
+
 test("gas and brake halfway pressures persist independently and invalid values restore linear travel",t=>{
   const prior=globalThis.localStorage;
   let raw="{}";
   Object.assign(globalThis,{localStorage:{getItem:()=>raw,setItem:(_:string,v:string)=>raw=v}});
   t.after(()=>Object.assign(globalThis,{localStorage:prior}));
-  savePreferences(roadKey,{gasMidpoint:25,brakeMidpoint:70});
-  assert.deepEqual(roadSettings(),{...roadDefaults,gasMidpoint:25,brakeMidpoint:70});
+  savePreferences(roadKey,{gasMidpoint:25,brakeMidpoint:70,relativeThrottle:true});
+  assert.deepEqual(roadSettings(),{...roadDefaults,gasMidpoint:25,brakeMidpoint:70,relativeThrottle:true});
   raw=JSON.stringify({gasMidpoint:24,brakeMidpoint:55});
   assert.deepEqual(roadSettings(),{...roadDefaults,brakeMidpoint:55});
-  raw=JSON.stringify({gasMidpoint:"35",brakeMidpoint:76});
+  raw=JSON.stringify({gasMidpoint:"35",brakeMidpoint:76,relativeThrottle:"true"});
   assert.deepEqual(roadSettings(),roadDefaults);
 });
 

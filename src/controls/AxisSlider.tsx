@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
-import { centeredAxis, maxControlInset, travel } from "./analog";
+import { centeredAxis, maxControlInset, relativePressure, travel } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 import { haptics } from "./haptics";
 
@@ -90,6 +90,7 @@ type Props = {
   label:string;
   value:number;
   stepFrom?:number;
+  dragFrom?:()=>number;
   change:(value:number)=>void;
   horizontal?:boolean;
   unsigned?:boolean;
@@ -104,11 +105,12 @@ type Props = {
   children:ReactNode;
 };
 
-export function AxisSlider({id, label, value, stepFrom=value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
+export function AxisSlider({id, label, value, stepFrom=value, dragFrom, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
   // Moving keyboard focus or releasing an old key must not lift a finger
   // from the brake. Treat key repeat as a continuation of the same press.
   const owner = useRef<string>();
+  const startPressure=useRef(0);
   function begin(input:string) {
     if (owner.current===input) return;
     if (owner.current) contact?.(false);
@@ -122,12 +124,13 @@ export function AxisSlider({id, label, value, stepFrom=value, change, horizontal
   }
   const drag = useDrag((x,y,feedback) => {
     takeover?.();
+    if (dragFrom && owner.current!=="pointer") startPressure.current=dragFrom();
     begin("pointer");
     const level = horizontal ? unsigned ? x : x * 2 - 1 : 1 - y;
-    const result = Math.round((shape ? shape(level) : level) * 100);
+    const result = dragFrom ? relativePressure(startPressure.current,1-2*y,shape) : Math.round((shape ? shape(level) : level) * 100);
     change(result);
     feedback?.(result/100);
-  }, end, centerOnTouch, vibrate);
+  }, end, centerOnTouch || !!dragFrom, vibrate, dragFrom ? 132 : undefined);
   const steps:Record<string,number> = {ArrowLeft:-5, ArrowRight:5, ArrowUp:5, ArrowDown:-5};
   return <div id={id} className={className} data-tilt={tiltActive} role="slider" tabIndex={0} aria-label={label}
     aria-orientation={horizontal ? "horizontal" : "vertical"}

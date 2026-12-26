@@ -39,6 +39,13 @@ export function setting(value:unknown, min:number, max:number, fallback:number) 
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? value : fallback;
 }
 
+/** Apply the selected response to travel from a held pedal position. */
+export function relativePressure(start:number, change:number, shape?:(n:number)=>number) {
+  const amount=Math.min(1,Math.abs(change));
+  const delta=Math.sign(change)*(shape ? shape(amount) : amount);
+  return Math.round(Math.max(0,Math.min(100,start+100*delta)));
+}
+
 /** In fine mode a tap holds the lever. Three CSS pixels give one trim detent
  * on a compact track. A wider desktop lever keeps its full usable length. */
 export function leverPosition(initial:number, delta:number, width:number, trim=false) {

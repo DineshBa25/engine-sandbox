@@ -145,6 +145,73 @@ def stick_drift(page,session,tap,advance,capture):
     tap("Done")
 
 
+def relative_gas(page,session,advance,preferences,tap,slide,args):
+    def pedal(axis,position,identifier):
+        box=page.locator(".road-pedal."+axis).bounding_box()
+        return dict(id=identifier,x=box["x"]+box["width"]/2,y=box["y"]+box["height"]*position)
+
+    def touch(event,*points):
+        session.send("Input.dispatchTouchEvent",{"type":"touch"+event,"touchPoints":list(points)})
+        page.evaluate("settle()")
+
+    def gas():
+        return int(page.locator(".road-pedal.throttle").get_attribute("aria-valuenow"))
+
+    preferences()
+    setting=page.get_by_role("checkbox",name="Drag from current gas pressure",exact=True)
+    assert not setting.is_checked()
+    setting.check()
+    page.get_by_role("checkbox",name="Hold throttle after release").check()
+    tap("Done")
+    assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).relativeThrottle")
+
+    for w,h in road["SIZES"]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        start=pedal("throttle",.8,1)
+        touch("Start",start)
+        assert gas()==0,gas()
+        touch("Move",dict(start,y=start["y"]-66))
+        touch("End")
+        assert abs(gas()-50)<=1,gas()
+        held=gas()
+        # Pick the pedal back up near full travel. Touching here in direct
+        # mode applies full power. Relative mode should still be at half.
+        top=pedal("throttle",.08,1)
+        touch("Start",top)
+        state=advance(18,bool(args.capture))
+        print(w,h,"held",held,"second contact",gas(),state,flush=True)
+        assert gas()==held and abs(state[0]-held)<=1 and state[1:3]==[0,"N"]
+        if args.capture:
+            view=page.evaluate(road["SIGHT"],[0]*4)
+            assert not view["errors"] and not view["center"],view
+            page.screenshot(path=args.capture/f"pressure-{w}x{h}.png")
+        touch("Move",dict(top,y=h-4))
+        assert gas()==0
+        touch("End")
+        touch("Start",start)
+        full=dict(start,y=start["y"]-140)
+        touch("Move",full)
+        assert gas()==100,gas()
+        touch("End")
+        touch("Start",top)
+        brake=pedal("brake",.5,3)
+        touch("Start",top,brake)
+        stopped=advance(18)
+        assert stopped[0]==0 and abs(stopped[1]-50)<=2,stopped
+        touch("End",brake)
+        touch("Move",dict(top,y=top["y"]-20))
+        assert gas()==0 and advance(8)[:2]==[0,0]
+        touch("End")
+    preferences()
+    assert setting.is_checked()
+    tap("Reset defaults")
+    assert not setting.is_checked()
+    tap("Done")
+    slide("throttle",100,y=.08)
+    print("Second-finger braking, fresh contact, full travel and direct-mode reset passed",flush=True)
+
+
 def check(browser,args):
     page=browser.new_page(viewport={"width":400,"height":320},is_mobile=True,has_touch=True,reduced_motion="reduce")
     page.set_default_timeout(300000)
@@ -202,8 +269,10 @@ def check(browser,args):
     advance(4)
     tap("Start engine")
     assert advance(40)[3]>500
-    if args.stick or args.fine_keys:
-        if args.stick:
+    if args.stick or args.fine_keys or args.relative_gas:
+        if args.relative_gas:
+            relative_gas(page,session,advance,preferences,tap,slide,args)
+        elif args.stick:
             stick_drift(page,session,tap,advance,args.capture)
         else:
             fine_keys(page,advance,args)
@@ -254,6 +323,7 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
     mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--relative-gas",action="store_true",help="Touch a held gas pedal and move from its current pressure")
     mode.add_argument("--stick",action="store_true",help="Measure joystick drift with the gas pedal held")
     mode.add_argument("--fine-keys",action="store_true",help="Keep fine pressure while either Shift key is held")
     cli.add_argument("--baseline",action="store_true",help="Expect the old two-Shift release fault")

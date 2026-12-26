@@ -74,6 +74,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## P1 · Touch controls
 
 - [x] Keep bright pressure markers clear of the numbers, pedal names and hold status throughout their travel. Check both pedals on narrow screens.
+- [x] Let the driver drag from the current gas pressure. Keep direct control as the default and require a fresh gas touch after braking during a relative drag.
 - [x] Tune the gas and brake pedals independently in Driving controls. Check half travel, full pressure, holding a pedal, brake priority and reset.
 - [x] Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
