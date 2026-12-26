@@ -40,6 +40,8 @@ export function roomLighting() {
         c.restore();
       }
     });
+    // The shader samples only the two masks. Keep the canvas for context restores.
+    field.value.format=T.RGFormat;
     field.value.flipY=false;
     field.value.colorSpace=T.NoColorSpace;
     patches.length=0;

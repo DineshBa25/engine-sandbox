@@ -1498,6 +1498,12 @@ Both aircraft now fly over fields with continuous boundaries and crop rows. The 
 
 The production build and 646 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Use only the two sampled Glasshouse lighting channels
+
+The three Glasshouse floors now use half the requested GPU texture storage for contact shadows and lamp footprints. All mask samples and 16 room renders matched the four-channel reference in Chromium. The wall switch and texture disposal passed.
+
+The production build and 647 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure the two unused channels of the Glasshouse lighting map. Compare contact shadows, lit rooms and texture disposal in WebGL.
+Let pilots adjust pitch trim one step at a time with the gamepad D-pad. Check holding, opposing presses and returning from the aircraft selector with a direction still down.

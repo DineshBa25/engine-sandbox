@@ -235,6 +235,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let Back interrupt Market Loop and storefront construction. Check the coach, stops, storefronts, painted walls, pedestrian activity, complete geometry and eight street views.
 - [x] Break up roof garden and pond construction. Verify interruption, retry, static geometry, animated fish and shade, and eight close views of the koi pond.
 - [x] Split rock, tree and aquatic plant construction at Lake Alder into smaller steps. Check cancellation, the shape and color of both banks and the cost of each step.
+- [x] Cut the Glasshouse shadow and fixture map to two GPU channels. Check all three floors, the wall switch, render output and disposal.
 - [x] Divide the Glasshouse murals, paintings and billiards cloth into smaller loading steps. Check the first two frames, fast travel and cancellation.
 - [x] Yield during the first build of detailed lobbies, the pool deck, sky lounge and Lake Alder. Check the geometry, cancellation and time spent in each piece.
 - [x] Split the city build at district, garage, terrain, fleet and lighting boundaries. Check progress, mid-build cancellation, geometry and warm return in all three simulators.

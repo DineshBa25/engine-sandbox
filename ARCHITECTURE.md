@@ -1211,3 +1211,9 @@ Automatic Neutral uses the existing selector and manual Neutral uses the zero ge
 Airfield grass uses an 8 × 8 grid of shared corners. Each cell gets a stable seed and splits into one to three parcels. The first and last row and column draw the same plots at both edges, including field margins and furrows. The painter yields after each row. A temporary 256 × 256 canvas stamps grain over the full 1,024 × 1,024 surface in 16 placements. Only the final surface becomes a texture.
 
 The mountains and runway start from the former post-grass random state. Changing the parcel layout or the number of grain marks can no longer move a ridge or alter runway weathering.
+
+## Use only the two sampled Glasshouse lighting channels
+
+The Glasshouse stores red contact shadows and green lamp footprints on a single linear canvas texture. The upload uses RG8, matching the channels read by the wood and fabric shaders. The original canvas remains available for context restoration and automatic resizing to device limits. The matte material still owns disposal of the texture.
+
+The lighting check renders the real Glasshouse with the candidate map and with a four-channel copy of the same canvas. It reads every mask texel through WebGL, compares room frames, exercises the foyer switch and verifies that disposing the shell releases the map.

@@ -103,6 +103,18 @@ function assembleHouse() {
 }
 const house=assembleHouse();
 
+test("three floors share one two-channel linear contact and lamp map",()=>{
+  const field=house.lighting.field.value;
+  assert.ok(field instanceof T.CanvasTexture);
+  assert.deepEqual([field.image.width,field.image.height],[1024,2304]);
+  assert.equal(field.format,T.RGFormat);
+  assert.equal(field.type,T.UnsignedByteType);
+  assert.equal(field.colorSpace,T.NoColorSpace);
+  assert.equal(field.flipY,false);
+  assert.equal(field.anisotropy,4);
+  assert.ok(field.generateMipmaps);
+});
+
 test("the ridge yields during painting and between rows of every detailed tile",()=>{
   assert.equal(ridgePaint.reduce((a,b)=>a+b,0),76072);
   assert.ok(Math.max(...ridgePaint)<=1600);
