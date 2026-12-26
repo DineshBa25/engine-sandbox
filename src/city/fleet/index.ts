@@ -228,8 +228,9 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     const cab="lane" in car ? isTaxi(car):!!car.cab;
     const display="display" in car ? car.display:undefined;
     const floor="floor" in car ? car.floor??0:0;
-    if(view && !view.sees(car.x,floor+1,car.z,4)) return;
     const lift="lift" in car ? car.lift??0:0;
+    // Include both the elevated car and its contact shadow on the floor.
+    if(view && !view.sees(car.x,floor+1+lift/2,car.z,4+Math.abs(lift)/2)) return;
     matrix.makeRotationY(Math.PI-car.heading).setPosition(car.x,floor+lift+.009,car.z);
     const planned="lane" in car ? roadModel(car):display??modelFor(car.id,false,cab);
     if(display && !models.has(display)) return;

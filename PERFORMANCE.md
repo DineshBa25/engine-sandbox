@@ -1922,3 +1922,7 @@ Using `scripts/check-flight-picker-pad.py --compact-tilt --capture` with a captu
 ## Skip offscreen shop displays and roof details on foot · 2026-12-26
 
 Eight fully rasterized Chromium frames at the Roastery matched the previous walking build pixel for pixel. WebGL instanced submissions fell from 14,237,640 to 11,245,370 triangles (21.02%) and from 1,652 to 1,610 draws (2.54%). At 320 × 480 the counts fell from 1,726,552 to 1,318,336 triangles. Use `scripts/check-city-shading.py --walk --capture` with a directory for the views. Repeating the 512-view street tile benchmark confirmed the same box selections. No phone frame time was inferred from these counts. Production JS measured 2,965,171 B (+148), CSS 202,080 B (unchanged) and the per-file gzip level 6 sum was 1,148,162 B (+53).
+
+## Draw traffic after placing the walking camera · 2026-12-26
+
+At 320 × 480 the street frame fell from 193 to 125 instanced draws and from 1,318,336 to 1,003,632 instanced triangles. Across the eight fully rendered Chromium views at the Roastery, draws fell from 1,610 to 1,162 (27.83%) and triangles from 11,245,370 to 8,990,686 (20.05%). Every image matched the preceding build pixel for pixel. These totals cover all instanced draws in the measured frame, with no extrapolation to hardware FPS. Production JS measured 2,965,238 B (+67), CSS 202,080 B (unchanged) and the per-file gzip level 6 sum was 1,148,210 B (+48).

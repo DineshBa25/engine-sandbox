@@ -1546,6 +1546,12 @@ Window displays, fire escapes and rooftop equipment now wait for the final walki
 
 The production build and 656 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Draw traffic after placing the walking camera
+
+Walking now uses the final camera when filling traffic buffers. The eight street images matched the previous build with 27.83% fewer instanced draws. A new test turns between a moving car and a parked taxi, checks the mirror view and exercises the workshop lift.
+
+The production build and 657 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Apply the walking view to traffic rendering after collisions have been processed. Check parked cars, moving vehicles, the service lift and mirror fallback.
+Check whether pedestrians can wait for the final walking view before posing their models. Keep all nearby people, dogs, conversations and collision checks available throughout movement.

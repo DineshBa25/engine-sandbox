@@ -183,6 +183,12 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     city.shade.texture.dispose();
   }
   let walkView:Pose|undefined;
+  let parkingRow:ReturnType<typeof garages.update>;
+  function renderTraffic(eye:Pose) {
+    const call=flow.service.call;
+    drawCars(flow.cars,eye,seconds,flow.trip,call && call.work<clearAt ? call.site.id:undefined,
+      flow.service.seated,parkingRow,outside.visible);
+  }
   function update(vehiclePose: Pose, camera: T.Camera, events:RoadEvents={}) {
     const {walker,capture,chat,lights,order,speaker,radio}=events;
     const p=walker??vehiclePose;
@@ -253,8 +259,10 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const call=flow.service.call;
     board.current=call && destination(call);
     sceneKit(call,p,seconds);
-    const row=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
-    drawCars(flow.cars,p,seconds,flow.trip,call && call.work<clearAt ? call.site.id:undefined,flow.service.seated,row,outside.visible);
+    parkingRow=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
+    // Keep the full traffic simulation and collision list during a walk.
+    // Only the vehicle instances depend on the final camera direction.
+    if(!walkView)renderTraffic(p);
     instruments?.(flow.trip,seconds);
     if(outside.visible){
       if(!walkView)city.detail(p.x,p.z,p.height);
@@ -326,6 +334,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(walkView) {
       // Keep nearby props in every direction around the reflection camera.
       city.view.prepare(outside.visible && !house.room.visible ? camera:undefined);
+      renderTraffic(walkView);
       const {x,z,height}=walkView;
       if(outside.visible)city.detail(x,z,height);
     }

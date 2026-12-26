@@ -5,6 +5,7 @@ import { junctions, crossings, signalColor, walkTime, lanes } from "../src/city/
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { home, inWater } from "../src/city/plan";
 import { fleet } from "../src/city/fleet";
+import { cityView } from "../src/city/visibility";
 import { fleetModels, modelFor, type Model } from "../src/city/fleet/catalog";
 import { bodies, streetBodies, roadModel } from "../src/city/fleet/specs";
 import { driverAnchor } from "../src/city/fleet/interiors";
@@ -197,6 +198,47 @@ test("traffic batches each model with one glazing pass and shared accessories",(
     assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
     assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite));
   }
+});
+
+test("the final walking view selects traffic, parked cabs and raised cars without moving them",()=>{
+  const world=new T.Group(),view=cityView(world);
+  const camera=new T.PerspectiveCamera(60,1,.1,100);
+  const eye={...home.truck,x:0,z:0,height:0};
+  const car=cityTraffic().cars.find(c=>!c.bus && !c.bike && !c.responder)!;
+  Object.assign(car,{x:0,z:-12,heading:0});
+  const bay={x:0,z:14,heading:0,cab:true};
+  const draw=fleet(world,[bay],undefined,undefined,view);
+  const meshes=world.children as T.InstancedMesh[];
+  const instances=()=>meshes.reduce((sum,m)=>sum+m.count,0);
+  camera.position.y=1;
+  view.defer();
+  view.prepare(camera);
+  draw([car],eye,0);
+  const front=instances();
+  assert.ok(front>0);
+  view.defer();
+  camera.rotation.y=Math.PI;
+  view.prepare(camera);
+  draw([car],eye,0);
+  const rear=instances();
+  assert.ok(rear>0);
+  assert.ok(meshes.filter(m=>m.count).every(m=>m.instanceMatrix.array[14]>9));
+  view.defer();
+  view.prepare();
+  draw([car],eye,0);
+  assert.equal(instances(),front+rear);
+  assert.deepEqual([car.x,car.z,car.heading,bay.z],[0,-12,0,14]);
+
+  // The lift crosses the lower edge of the conservative culling volume.
+  camera.rotation.y=0;
+  camera.position.y=10;
+  view.prepare(camera);
+  const stall={...bay,z:-6,lift:1.8};
+  assert.ok(!view.sees(0,1,stall.z,4));
+  draw([],eye,0,undefined,undefined,undefined,[stall],false);
+  assert.ok(instances()>0);
+  draw([],eye,0,undefined,undefined,undefined,[{...stall,lift:0}],false);
+  assert.equal(instances(),0);
 });
 
 test("distant cars keep their wheels and silhouette, near cars steer only the front hubs",()=>{

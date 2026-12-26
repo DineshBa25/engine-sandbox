@@ -1257,3 +1257,9 @@ The sensor test drives the existing synthetic orientation stream. The Skyhawk in
 Walking now uses one city camera for static tiles and batches of shop displays, fire escapes and rooftop fixtures. The earlier separate tile cache has been removed. Distance checks still run on their own schedules. During the city step `view.defer()` queues each nearby batch once and remembers distance changes, even when two updates occur before a draw. `prepareWalkView` supplies the final camera after movement. Identical camera matrices and candidate lists keep their previous selection, and unchanged selections require no instance upload.
 
 Traffic and pedestrian tests during movement still see every direction. Mirrors, the Glasshouse reflection area and enclosed garages retain the distance-only behavior. Driving and flight continue to prepare their view before the simulation update.
+
+## Draw traffic after placing the walking camera
+
+The city still advances all traffic, resolves garage occupancy and records nearby vehicles before the player moves. Only the step that fills the fleet’s render buffers waits for `prepareWalkView`. A reference to the current garage row stays valid through that step. Driving, flight and mirror views draw the fleet at their usual point. Buses and bicycles retain their separate rendering paths.
+
+Vehicles on a service lift use a sphere centered halfway between the original center and the raised center. Its radius includes the additional height so a floor shadow and elevated vehicle are both covered.
