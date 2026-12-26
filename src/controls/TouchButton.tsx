@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ComponentPropsWithoutRef } from "react";
-import { watchOrientation } from "./pageFocus";
+import { watchControlInterruptions } from "./pageFocus";
 
 /** A simulator action that can be tapped while another finger holds an axis.
  * Browsers can omit the click for every finger in a multi-touch gesture. */
@@ -19,21 +19,23 @@ export function useTouchButton<T extends HTMLButtonElement | HTMLAnchorElement =
       if (finger || button.matches(":disabled")) return;
       const touch=event.changedTouches[0];
       finger={id:touch.identifier, x:touch.clientX, y:touch.clientY, action:action()};
-      // The target can still lie under this finger after a turn. Watch
-      // only while pressed and ignore same-orientation toolbar resizes.
-      stopWatching=watchOrientation(cancel);
-      window.addEventListener("blur",cancel);
-      window.addEventListener("pagehide",cancel);
-      document.addEventListener("visibilitychange",cancel);
+      const stop=watchControlInterruptions(cancel,button);
+      // Hide UI can leave the button mounted, then put it back under
+      // the same finger. Only watch while pressed. A resize alone is fine.
+      const layout=new ResizeObserver(()=>{
+        if (!button.getClientRects().length) cancel();
+      });
+      layout.observe(button,{box:"border-box"});
+      stopWatching=()=>{
+        layout.disconnect();
+        stop();
+      };
     }
     function cancel() {
       if (!finger) return;
       finger=undefined;
       stopWatching?.();
       stopWatching=undefined;
-      window.removeEventListener("blur",cancel);
-      window.removeEventListener("pagehide",cancel);
-      document.removeEventListener("visibilitychange",cancel);
     }
     function track(event:TouchEvent) {
       if (!finger) return;

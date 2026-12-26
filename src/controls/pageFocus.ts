@@ -9,14 +9,15 @@ export function watchOrientation(cancel:()=>void) {
   };
 }
 
-/** An interrupted drag may still receive native range and pointer events. */
-export function watchDragInterruptions(cancel:()=>void) {
+/** A control may still receive native touch, pointer or range events after interruption. */
+export function watchControlInterruptions(cancel:()=>void, target?:Element) {
   const stopWatching=watchOrientation(cancel);
   const visibility=()=>{ if (document.hidden) cancel(); };
-  // A modal leaves the window focused. A native range can keep dragging
-  // behind it and resume on the original touch after the dialog closes.
+  // A modal leaves the window focused. Interrupt controls behind the
+  // dialog, while allowing a tap within the dialog to finish.
   const modalFocus=(e:FocusEvent)=>{
-    if(e.target instanceof Element && e.target.closest("dialog[open]"))cancel();
+    const dialog=e.target instanceof Element && e.target.closest("dialog[open]");
+    if (dialog && !dialog.contains(target ?? null)) cancel();
   };
   document.addEventListener("focusin",modalFocus,true);
   window.addEventListener("blur",cancel);

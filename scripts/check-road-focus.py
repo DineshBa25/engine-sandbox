@@ -51,6 +51,75 @@ def check(browser, args):
         tap_held(page, cdp, points, button(action))
         assert pressure() == levels, (action, pressure(), levels)
 
+    if args.interruptions:
+        # Release one finger after another has hidden and restored the
+        # underlying action. Record real activations even for momentary Horn.
+        def touch(action, *points):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touch"+action, "touchPoints": list(points)})
+            page.evaluate("settle()")
+
+        def levels():
+            page.evaluate("advanceGraphics([12,60,false])")
+            return page.evaluate("""axes=>[car.throttle,car.brake,
+                ...axes.map(s=>Math.abs(+document.querySelector(s).getAttribute("aria-valuenow")))]""", axes)
+
+        tap("Select Neutral")
+        tap("Start engine")
+        frame()
+        assert page.evaluate("car.running && car.transmission==='N' && !car.parkingBrake")
+        page.evaluate("""()=>{
+            window.actions=[];
+            document.addEventListener("click",e=>{
+                const b=e.target.closest("button[aria-label]");
+                if (b) actions.push(b.ariaLabel);
+            },true);
+        }""")
+        axes = [".road-pedal.throttle", ".road-pedal.brake", ".road-wheel"]
+        for hide, restore in [("Driving controls", "Done"), ("Hide UI", "Show controls")]:
+            if hide == "Hide UI":
+                tap("Vehicle tools")
+            for index, axis in enumerate(axes):
+                owner = point(axis, .82 if axis == ".road-wheel" else .5, .46, 1)
+                touch("Start", owner)
+                before = levels()
+                assert before[2+index] > 40, (axis, before)
+                if index < 2:
+                    assert before[index] > 0, (axis, before)
+                tap_held(page, cdp, [owner], button(hide))
+                tap_held(page, cdp, [owner], button(restore))
+                touch("Move", dict(owner, y=owner["y"]-25))
+                after = levels()
+                touch("End")
+                print(hide, axis, before, "to", after, flush=True)
+                assert after == [0]*5, (axis, after)
+            names = ["Select Reverse", "Left signal", "Hazard lights", "Horn", "Parking brake"]
+            if hide == "Hide UI":
+                names.append("Driving controls")
+            names.append("Stop engine")
+            for name in names:
+                owner = point(f'button[aria-label="{name}"]:visible', .5, .5, 1)
+                touch("Start", owner)
+                tap_held(page, cdp, [owner], button(hide))
+                tap_held(page, cdp, [owner], button(restore))
+                assert button(name).is_visible()
+                page.evaluate("actions.length=0")
+                touch("End")
+                events = page.evaluate("actions")
+                print(hide, name, events, flush=True)
+                assert events == [], (hide, name, events)
+                tap(name)
+                assert page.evaluate("actions") == [name], name
+                if name == "Driving controls":
+                    tap("Done")
+                elif name != "Horn":
+                    frame()
+                    tap({"Select Reverse":"Select Neutral", "Stop engine":"Start engine"}.get(name, name))
+                    frame()
+            assert page.evaluate("car.running && car.transmission==='N' && !car.parkingBrake")
+        assert not errors, errors[:5]
+        page.close()
+        return
+
     tap("Vehicle tools")
     tap("Hide UI")
     assert button("Show controls").is_visible() and not page.locator(".road-wheel").is_visible()
@@ -117,6 +186,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
+    cli.add_argument("--interruptions", action="store_true", help="Test original contacts after closing and restoring controls")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

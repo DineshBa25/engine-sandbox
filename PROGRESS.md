@@ -1156,6 +1156,12 @@ Hide UI now ends a held thrust drag when the whole panel disappears. Show contro
 
 The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Cancel a tap after its button disappears or a dialog opens
+
+Holding a button through Hide UI and restoring the controls could stop the engine or apply the parking brake on release. The same problem affected buttons behind Driving controls. The new interruption regression verified all 13 interrupted contacts and their fresh taps. The eight road captures tested keeping the wheel and brake active. Steering stayed active through signals, horn and both cameras. The clutch stayed down through two gear changes. Rotation checks passed for both aircraft. The tests used Chromium touch emulation.
+
+The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check throttle and brake input through short driving interruptions. Verify that an old touch cannot add gas when the driver returns.
+Enlarge flap and trim buttons in the larger flight layout. Check edge presses with the yoke and rudder held, while preserving a clear horizon in both aircraft.

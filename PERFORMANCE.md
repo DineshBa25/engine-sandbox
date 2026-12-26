@@ -1447,3 +1447,9 @@ The production build measured 2,941,143 B of JS (+161), 189,834 B of CSS (unchan
 Before the change, in a 400 × 320 emulated jet hangar, a second finger hid and restored the interface. Moving the original contact to the right changed thrust from 50% to 99%. A mouse kept the original 50% setting. The updated touch test held 50% at all eight sizes. New touch and keyboard commands changed power on return. A mouse retained 50% and Fine lever control retained 42%. In the full 738 panel on the runway, the previous drag left 50% in place. With Keep flight controls visible, the same yoke stayed mounted across hide and restore. At 400 × 320 hiding the toolbar added 44 px of stage height in both aircraft, including in the full 738 panel where the stage grew from 162 to 206 px.
 
 The production build measured 2,941,147 B of JS (+4), 189,834 B of CSS (unchanged) and 1,136,529 B across individually gzipped JS and CSS files at level 6 (+3).
+
+## Cancel a tap after its button disappears or a dialog opens · 2026-12-26
+
+In a 400 × 320 touch session, six controls activated on releasing an old contact after Hide UI and Show controls. These were Left signal, Hazard lights, Horn, Parking brake, Stop engine and Driving controls. With the fix, all seven checks through Hide UI and six through the settings dialog ignored the old contact. All thirteen fresh taps fired once. In both sequences a 55% gas pedal, 55% brake or 83% steering input returned to zero. Further movement with the original finger kept all three neutral. With Keep driving controls visible, the sampled area clear of controls at 400 × 320 increased from 61.3% to 73% while retaining 77% steering and 100% braking.
+
+The production build measured 2,941,058 B of JS (−89), 189,834 B of CSS (unchanged) and 1,136,549 B across individually gzipped JS and CSS files at level 6 (+20).

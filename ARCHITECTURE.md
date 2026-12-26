@@ -963,3 +963,7 @@ The drag interruption listener watches for focus moving into an open dialog. Ope
 ## Discard a hidden thrust control until the next press
 
 The 738 mounts its instrument footer only in a visible panel. Hiding the whole interface unmounts the native thrust range. Restoring the controls creates a fresh range from the current aircraft state. The setting to keep the controls visible hides just the tools during manual flight and leaves the active panel mounted.
+
+## Cancel a tap after its button disappears or a dialog opens
+
+Touch buttons listen for interruptions only while a contact is active. A ResizeObserver checks whether the button still has a layout box. This catches Hide UI even when the same button returns under the original finger. A modal taking focus interrupts controls outside it. Buttons within that dialog can still finish their taps. Buttons, pointer drags and flight levers share the interruption listeners in `pageFocus.ts`. Normal resizing keeps an active button available.

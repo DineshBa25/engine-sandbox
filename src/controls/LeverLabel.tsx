@@ -1,5 +1,5 @@
 import { useLayoutEffect, useReducer, useRef, type ReactNode, type TouchEvent } from "react";
-import { watchDragInterruptions } from "./pageFocus";
+import { watchControlInterruptions } from "./pageFocus";
 import { leverPosition } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 
@@ -24,7 +24,7 @@ function DirectLever({className,children}:Props) {
   function release(e:React.PointerEvent<HTMLLabelElement>) {
     if (pointer.current === e.pointerId) pointer.current = undefined;
   }
-  useLayoutEffect(()=>watchDragInterruptions(()=>{
+  useLayoutEffect(()=>watchControlInterruptions(()=>{
     if (!touching.current && pointer.current === undefined) return;
     touching.current = false;
     pointer.current = undefined;

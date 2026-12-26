@@ -1,4 +1,4 @@
-import { watchDragInterruptions } from "./pageFocus";
+import { watchControlInterruptions } from "./pageFocus";
 import { useEffect, useRef, type PointerEvent } from "react";
 
 type Point = PointerEvent<HTMLElement>;
@@ -15,7 +15,7 @@ export function usePointerDrag<T>(start:(e:Point)=>T, move:(e:Point,first:T)=>vo
       owner.current = undefined;
       interrupt.current(true);
     };
-    const stopWatching = watchDragInterruptions(cancel);
+    const stopWatching = watchControlInterruptions(cancel);
     // Keep absolute axes live on same-orientation toolbar resizes.
     if (cancelOnResize) window.addEventListener("resize",cancel);
     return () => {
