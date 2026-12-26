@@ -100,6 +100,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep gamepad or tilt steering when the driver closes the map, the aircraft selector or the compact engineering drawer. Require neutral before accepting throttle and shift requests.
 - [x] Keep a manual 738 controller or tilt session through the map, flight guide and pause. Check neutral return and fresh input after each interruption.
 - [x] Require a neutral gamepad after Choose aircraft. Check rudder, power and flap commands held across the selector and a new command after release.
+- [x] Map B or circle to parking in the car. Hold on an incline and verify that a moving request, a held trigger or a held parking button cannot start a new action.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
 - [x] Go directly to available settings in the three simulators and vehicle tuning. Check short dialogs, opening the picker by touch and keyboard, and switching between mouse and touch layouts.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.

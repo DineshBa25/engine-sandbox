@@ -1378,6 +1378,12 @@ Repeated Skyhawk parts now share immutable geometry within one plane. The detail
 
 The production build and 613 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Use B or circle to set and release the car parking brake
+
+Press B or circle to park or release the brake while driving. A held button toggles once. Pressing while moving leaves the brake off, even if the driver stops before releasing the button. Releasing park with the accelerator held requires a fresh squeeze to drive.
+
+The production build and 615 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Bring the controller parking brake to the road. Verify one action per press, hill starts and rejection while moving.
+Keep unused stick drift and the flight wheel brake from blocking a driving controller. Verify every mapped control on return from the map and the aircraft picker.

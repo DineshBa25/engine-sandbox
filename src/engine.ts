@@ -893,7 +893,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const detail = (event as CustomEvent<{
       throttle?: number;
       brake?: number;
-      parkingBrake?: boolean;
+      parkingBrake?: boolean | "toggle";
       openingRoad?: boolean;
       blockedTravel?: BlockedTravel|null;
       reset?: boolean;
@@ -910,10 +910,11 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.shiftTimer = state.shiftBlend = 0;
       cutPower();
     }
-    // Recheck speed here. A tap can arrive after the last HUD update.
-    if (typeof detail.parkingBrake === "boolean" && detail.parkingBrake !== state.parkingBrake &&
-        (!detail.parkingBrake || state.vehicleSpeed <= parkingLimit)) {
-      state.parkingBrake = detail.parkingBrake;
+    // Use the current brake and speed even between instrument updates.
+    const park = detail.parkingBrake === "toggle" ? !state.parkingBrake : detail.parkingBrake;
+    if (typeof park === "boolean" && park !== state.parkingBrake &&
+        (!park || state.vehicleSpeed <= parkingLimit)) {
+      state.parkingBrake = park;
       cutPower();
     } else if (typeof detail.throttle === "number") setThrottle(detail.throttle);
     if (typeof detail.brake === "number") setBrake(detail.brake);

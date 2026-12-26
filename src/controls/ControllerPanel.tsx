@@ -62,8 +62,8 @@ export function ControllerPanel({controller,tilt,compact,setCompact}:{
         {flight && <>
           <div><dt>Right stick</dt><dd>Throttle up / down</dd></div>
           <div><dt>A / ×</dt><dd>Wheel brake</dd></div>
-          <div><dt>B / ○</dt><dd>Parking brake</dd></div>
         </>}
+        <div><dt>B / ○</dt><dd>Parking brake</dd></div>
         <div><dt>LB / RB</dt><dd>{flight ? "Flaps up / down" : "R / D or shift − / +"}</dd></div>
       </dl>}
     </section>

@@ -1738,3 +1738,9 @@ On a complete Skyhawk, unique geometries fell from 687 to 290. Their vertex and 
 The full seeded city check retained 28,334,351 placed vertices, 18,389,761 triangles, 302 canvases and the same geometry hash. Sharing at the airfield saved 576 B across three fewer geometries. These figures exclude renderer memory and do not measure phone frame rates.
 
 Production JS measured 2,948,683 B (+320), CSS 193,638 B (unchanged) and JS and CSS compressed individually at gzip level 6 totaled 1,140,430 B (+187).
+
+## Use B or circle to set and release the car parking brake · 2026-12-26
+
+In Chromium with a synthetic standard controller, the previous build ignored B through 21 polls at rest on a 12% grade with full service brake. The updated build applied Park once and the car held its position through 4.8 simulated seconds at idle with no service brake. After release with the gas trigger at 65%, the car rolled back 1.823 m in 2.8 s with zero power request. Holding a rejected parking request through the stop left the brake off. A fresh squeeze after parking and releasing again reached 10.254 m/s uphill. The eight compact layouts left 76.3% to 95.8% of the sampled road view unobstructed and all button centers reachable.
+
+Production JS measured 2,948,814 B (+131), CSS 193,638 B (unchanged) and JS and CSS compressed individually at gzip level 6 totaled 1,140,473 B (+43).

@@ -149,6 +149,10 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
         return {throttle:pedals?.throttle ?? 0, brake:pedals?.brake ?? 100, steering:0, reset:false};
       }
       const padInput = touch.poll();
+      if (padInput?.park) {
+        // An accepted change cuts held power before the command is read.
+        window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{parkingBrake:"toggle"}}));
+      }
       if (padInput && padInput.down!==padInput.up) {
         if (manual?.()) shift(padInput.up ? "up" : "down");
         else {

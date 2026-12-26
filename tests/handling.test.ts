@@ -39,9 +39,28 @@ function run(model:VehicleModel,hz:number,grip=1) {
   return {to60,peak,gear,stopping,creep,stopped};
 }
 
-function park(held:boolean) {
+function park(held:boolean | "toggle") {
   window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{parkingBrake:held}}));
 }
+
+test("controller parking toggles use live speed and cut power on release",()=>{
+  const {step,drive,stop}=bench("integra",60);
+  try {
+    park("toggle");
+    drive(70,0);
+    assert.ok(step().parkingBrake);
+    assert.equal(step().throttleTarget,0);
+    park("toggle");
+    const free=step();
+    assert.ok(!free.parkingBrake && !free.throttleTarget && !free.running);
+    drive(85,0);
+    for(let i=0;i<200;i++)step();
+    assert.ok(step().vehicleSpeed>1);
+    park("toggle");
+    const moving=step();
+    assert.ok(!moving.parkingBrake && moving.throttleTarget===85);
+  } finally { stop(); }
+});
 
 test("the parking brake holds each vehicle on a grade without pedal pressure or an automatic restart",()=>{
   for(const model of Object.keys(vehicles) as VehicleModel[]) {

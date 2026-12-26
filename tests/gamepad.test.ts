@@ -171,6 +171,50 @@ test("stationary contact cannot trap a neutral gamepad in centering or restart h
   controls.dispose();
 });
 
+test("one road parking request per gamepad press and no carryover through the map",()=>{
+  const {win,selected}=install();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  let requests=0;
+  win.addEventListener("engine:drive-input",e=>{
+    if((e as CustomEvent).detail.parkingBrake==="toggle") {
+      requests++;
+      // An accepted change cuts power synchronously, before read returns.
+      controls.cutPower();
+    }
+  });
+  const press=(held:boolean)=>{
+    selected.buttons[1].pressed=held;
+    return controls.read();
+  };
+  touch.controller.start();
+  press(true);
+  assert.equal(requests,0);
+  press(false);
+  selected.buttons[6].value=.76;
+  assert.equal(press(true).brake,75);
+  for(let i=0;i<15;i++)press(true);
+  assert.equal(requests,1);
+  const close=touch.hold("map");
+  press(false);
+  press(true);
+  close();
+  selected.buttons[6].value=0;
+  press(true);
+  assert.equal(requests,1);
+  press(false);
+  selected.buttons[7].value=.52;
+  selected.axes[0]=-.56;
+  assert.deepEqual(press(true),{throttle:0,brake:0,steering:-.42,reset:false});
+  assert.equal(requests,2);
+  assert.equal(press(false).throttle,0);
+  selected.buttons[7].value=0;
+  controls.read();
+  selected.buttons[7].value=.52;
+  assert.equal(controls.read().throttle,50);
+  controls.dispose();
+});
+
 test("actual road input combines triggers with braking priority and will not relaunch after impact",()=>{
   const {selected,devices,doc}=install();
   const touch=roadPad();

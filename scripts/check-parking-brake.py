@@ -1,4 +1,4 @@
-"""Park with a second touch on Ridge Highway, then release while holding gas."""
+"""Park with a second touch or gamepad on Ridge Highway, then release while holding gas."""
 import argparse
 from pathlib import Path
 import runpy
@@ -50,6 +50,73 @@ def check(browser, args, uphill):
         return point
 
     park = button("Parking brake")
+    if args.gamepad:
+        def drive(steps, *, held=False, brake=0, gas=0):
+            page.evaluate("""([held,brake,gas])=>{
+                const {buttons}=navigator.getGamepads()[0];
+                buttons[1].pressed=held;
+                buttons[1].value=+held;
+                buttons[6].value=brake;
+                buttons[7].value=gas;
+            }""", [held, brake, gas])
+            return roll(steps)
+
+        press("Driving controls")
+        press("Connect gamepad")
+        mapping = page.locator(".controller-panel dl").inner_text()
+        page.get_by_role("checkbox", name="Hide touch pads with gamepad").check()
+        press("Done")
+        assert button("Use touch controls").is_visible()
+        rest = drive(48, brake=1)
+        assert rest["speed"] == 0 and rest["brake"] == 100 and abs(rest["grade"]) > .09, rest
+        held = drive(21, brake=1, held=True)
+        print("Parking after 21 polls", page.evaluate("car.parkingBrake"), held)
+        assert page.evaluate("car.parkingBrake") and held["brake"] == 100
+        assert "Parking brake" in mapping and "B / ○" in mapping
+        press("Start engine")
+        idle = drive(96)
+        assert idle["pose"]["z"] == rest["pose"]["z"] and idle["speed"] == idle["brake"] == 0, idle
+        assert page.evaluate("car.running && car.outputTorque>0 && car.parkingBrake")
+
+        for width, height in grade["SIZES"]:
+            page.set_viewport_size({"width": width, "height": height})
+            safe = margins.get((width, height), [0]*4)
+            cdp.send("Emulation.setSafeAreaInsetsOverride", {
+                "insets": dict(zip(["top", "right", "bottom", "left"], safe))})
+            page.evaluate("settle()")
+            assert roll(3, bool(args.capture))["speed"] == 0
+            assert park.get_attribute("aria-pressed") == "true" and button("Use touch controls").is_visible()
+            view = page.evaluate(grade["sight"], safe)
+            print("gamepad", width, height, view)
+            assert not view["errors"] and not view["center"] and view["open"] >= 54, view
+            if args.capture:
+                page.screenshot(path=args.capture / f"pad-{width}x{height}.png")
+
+        assert drive(12, gas=.65)["speed"] == 0 and page.evaluate("car.throttleTarget===0")
+        coast = drive(56, gas=.65, held=True)
+        moved = idle["pose"]["z"] - coast["pose"]["z"]
+        print("Held gas on release", round(moved, 3), "m", round(coast["speed"], 3), "m/s", coast["direction"])
+        assert page.evaluate("!car.parkingBrake && !car.throttle && !car.throttleTarget")
+        assert coast["direction"] == "R" and moved > .7, coast
+        drive(4)
+        moving = drive(5, held=True)
+        assert moving["speed"] > .15 and not page.evaluate("car.parkingBrake")
+        assert drive(52, held=True, brake=1)["speed"] == 0
+        assert not page.evaluate("car.parkingBrake")
+        drive(4, brake=1)
+        drive(6, held=True, brake=1)
+        assert page.evaluate("car.parkingBrake")
+        drive(4, brake=1)
+        drive(6, held=True, brake=1)
+        assert not page.evaluate("car.parkingBrake")
+        launched = drive(72, gas=.65)
+        print("Fresh gas", round(launched["speed"], 3), "m/s", launched["direction"])
+        assert launched["direction"] == "D" and launched["speed"] > 1, launched
+        assert drive(64, brake=1)["speed"] == 0
+        assert not errors, errors[:5]
+        page.close()
+        return
+
     # The downhill start is already in Drive. Bring it to a complete stop
     # before using a second touch to request the opposing gear.
     print("on entry", page.evaluate("car.vehicleSpeed"), "m/s", "up" if uphill else "down")
@@ -152,6 +219,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
+    cli.add_argument("--gamepad", action="store_true")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)
@@ -159,7 +227,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
-            for uphill in [True, False]:
+            for uphill in ([True] if args.gamepad else [True, False]):
                 check(browser, args, uphill)
         finally:
             browser.close()

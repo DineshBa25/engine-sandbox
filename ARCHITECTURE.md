@@ -1115,3 +1115,7 @@ The grain, weave and quilt share one pass through the seeded noise in 32-row str
 ## Share repeated geometry within each Skyhawk
 
 sharedShapes allocates identical geometry once per assembly. Boxes use all three dimensions and the corner radius. Rods use the radius and exact endpoint distance. Ovals scale a single unit sphere per assembly. Meshes keep separate transforms and material choices, including the moving parts in the cylinders and the engine flow display. The airplane, airfield and runway each own their geometry. No cache spans different scenes or survives on a module global.
+
+## Use B or circle to set and release the car parking brake
+
+The road loop consumes the same single parking press as both flight models. It sends a toggle request to the engine before reading the combined steering and pedal command. The engine resolves the toggle against the current brake state, applies the existing speed check on engagement and cuts power on either accepted transition. Explicit boolean requests from touch and from leaving the road still use the same handler. The engine can release the brake even if the car has started sliding.
