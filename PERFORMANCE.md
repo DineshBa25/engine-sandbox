@@ -1632,3 +1632,9 @@ The old message touched the middle band from 32% to 56% of screen height in 10 o
 The browser checked the 738 gear warning 40 times and the Skyhawk missed approach warning 60 times. These checks used eight ordinary viewports, two simulated phone cutouts and both control sizes. The warning stayed inside the safe layout and clear of the center band and of the controls in each case. The flight control group moved by less than 0.5 CSS pixels. Sixteen screenshots cover the two aircraft with landing controls open.
 
 The production build measured 2,946,272 B of JS (unchanged), 193,032 B of CSS (+452) and 1,139,230 B across individually gzipped JS and CSS files at level 6 (+58).
+
+## Keep a flap press or camera choice active when touching power · 2026-12-26
+
+A touch browser on a 400 × 320 runway reproduced two interruptions in each aircraft. With a held yoke and rudder, touching the power slider while pressing Extend flaps removed the button before release. Touching power after opening Camera views also dismissed the choices. After the change each of the eight sizes per aircraft accepted the pending step, showed Flaps 10 and returned to the original selection. A fresh power contact also kept the camera choices open long enough to select Cockpit. The yoke and rudder retained their positions and the power lever returned to idle on a deliberate drag. These tests use an emulated touchscreen and a standard direct power slider with larger controls.
+
+The production build measured 2,946,295 B of JS (+23), 193,032 B of CSS (unchanged) and 1,139,242 B across individually gzipped JS and CSS files at level 6 (+12).

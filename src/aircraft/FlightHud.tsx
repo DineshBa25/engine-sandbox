@@ -36,7 +36,7 @@ export function FlightHud({controls, data, paused, pause, warning, advisory, nav
     const dismiss = (e:PointerEvent) => {
       // Regripping the flight controls should keep open views and adjustments in reach.
       if (open==="mixture" && e.target instanceof Element && e.target.closest(".hud-inputs")) return;
-      if ((open==="adjust" || open==="views") && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals")) return;
+      if ((open==="adjust" || open==="views") && e.target instanceof Element && e.target.closest(".flight-stick,.flight-pedals,.hud-power .sim-slider")) return;
       if (!(e.target instanceof Element) || !root.current?.contains(e.target) ||
           !e.target.closest(".hud-button,.hud-sheet,button.hud-tape")) setOpen(null);
     };

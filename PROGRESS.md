@@ -1294,6 +1294,12 @@ On short screens the flight warning sits just above the controls while the pilot
 
 The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep a flap press or camera choice active when touching power
+
+Pilots can press a flap button, adjust throttle or thrust, then lift their finger to complete the flap change. The camera list stays open during the same power adjustment. The regression holds both steering axes and checks the result after each finger lifts.
+
+The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Test a new touch on throttle or thrust during a flap press or camera selection. Preserve the pending command and the other active axes.
+Open Choose aircraft with gamepad rudder held and move the power stick and flap button while paused. Check whether returning to the flight requires the pilot to center the device.

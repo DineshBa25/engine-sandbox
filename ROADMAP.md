@@ -144,6 +144,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Adjust the forward cockpit lens for wide flight decks. Keep the level horizon steady, verify the WebGL projection and preserve free look and inspection presets.
 - [x] Remember Auto, Nose, Cockpit or Chase for manual runway starts across the two aircraft.
 - [x] With the yoke and rudder held, change runway camera and resolution in both aircraft. Check Reset defaults, Done and Close and discard movement from the original touches.
+- [x] Keep the pending flap or camera command through a new touch on throttle or thrust. Check the yoke, rudder and power through a fourth touch and its release.
 - [x] Detect a third finger on the flaps and trim controls while holding the yoke and rudder. Keep brake pressure through the 738 rollout and verify the expanded flight controls.
 - [x] Operate flaps and pitch trim from the compact instruments on each aircraft. Keep the horizon clear and the primary controls active.
 - [x] Withhold unsafe 738 flare prompts and call Go around on low manual finals with power available. Check both sides, alert priority, a delayed recovery and normal touchdowns.

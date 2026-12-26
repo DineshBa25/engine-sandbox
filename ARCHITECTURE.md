@@ -1057,3 +1057,7 @@ The scene remembers the rejected position and heading when rolling a vehicle bac
 ## Keep the center clear when adjusting an aircraft during a warning
 
 When a warning and a toolbar share the short flight layout, a flex column places the warning four pixels above the actual height of the live controls. The menu and instrument row keep their existing positions. Closing the toolbar returns the warning to the top. The selection uses the shared FlightHud structure. No new timers, input listeners or React state are required. The warning-tools runs of check-jet-gear.py and check-landing.py exercise the shared layout during real simulated approaches.
+
+## Keep a flap press or camera choice active when touching power
+
+The FlightHud pointer handler treats a touch on the power slider like a yoke or pedal contact when adjustments or the camera list are open. This keeps a step button mounted until its own finger lifts. Gear, engine and other discrete commands outside the toolbar keep the previous dismissal behavior. The exception is scoped to the slider inside the power group.

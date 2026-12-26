@@ -97,14 +97,44 @@ def check(browser, args, mode):
         for name in ["Camera views", "Nose"]:
             flight["tap_while_holding"](page, cdp, [*axes, lever(.8)], button(name))
             assert read() == high
-        page.evaluate("v=>advanceGraphics([3,50,v])", bool(args.capture))
+        page.evaluate("advanceGraphics([3,50,false])")
         view = page.evaluate(flight["SIGHT"], [0]*4)
         assert not view["horizon"] and not view["errors"], view
-        if args.capture:
-            page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
         assert touch("End", [lever(.8)]) == high
+        # A pilot may start a power change after pressing a flap button.
+        # Keep the step mounted through release, even as four fingers move.
+        def press(name):
+            flight["tap_while_holding"](page, cdp, axes, button(name))
+
+        press("Flaps and trim")
+        adjust = page.locator(".hud-adjust")
+        original = adjust.text_content()
+        step = point(button("Extend flaps"), 4, .5)
+        touch("Start", [*axes, step])
+        partial = touch("Start", [*axes, step, lever(.4)])
+        assert 28 < partial[0] < 50 and partial[1:] == high[1:]
+        print(mode, w, h, "power regrip during flap press", partial, adjust.is_visible(), flush=True)
+        assert adjust.is_visible()
+        touch("End", [step])
+        assert "Flaps 10" in adjust.text_content()
+        if args.capture:
+            page.evaluate("advanceGraphics([1,50,true])")
+            page.screenshot(path=args.capture / f"{mode}-{w}x{h}.png")
+        assert touch("End", [lever(.4)]) == partial
+        press("Retract flaps")
+        assert adjust.text_content() == original
+        press("Flaps and trim")
+        assert not adjust.is_visible()
+
+        press("Camera views")
         partial = touch("Start", [*axes, lever(.4)])
         assert 28 < partial[0] < 50 and partial[1:] == high[1:]
+        cameras = page.locator(".hud-views")
+        print(mode, w, h, "power regrip while choosing view", cameras.is_visible(), flush=True)
+        assert cameras.is_visible()
+        flight["tap_while_holding"](page, cdp, [*axes, lever(.4)], button("Cockpit"))
+        assert read() == partial and not cameras.is_visible()
+        assert page.locator(".sim-cameras [aria-pressed=true]").text_content() == "Cockpit"
         assert touch("Move", [*axes, lever(.01)])[0] == 0
         assert touch("End", []) == (0, 50, 0)
     assert not errors, errors[:4]
