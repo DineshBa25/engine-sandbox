@@ -749,3 +749,7 @@ AxisSlider records the pointer or key currently making an adjustment. A pointer 
 ## Extend Larger flight controls to ignition, parking and rollout
 
 The compact flight controls share a command height above the power lever. The default size follows the existing screen rule. With Larger flight controls, each action and its replacement prompt receive 44 CSS pixels of height. Two rollout actions need 92 pixels of width with their gap. The adjacent yoke and pedals reserve that space and both side gaps before applying any extra edge distance. The compact display keeps the same number of rows.
+
+## See behind the car from the driver’s seat on a phone
+
+The full-screen rear view uses the same physical lens positions as the dashboard screen. Driver view checks the saved preference and actual transmission state. Selecting Reverse suspends look gestures, saves the previous view by leaving its angles and zoom untouched, hides the vehicle and points the main camera down behind the chassis. The vertical field is limited to 65–104 degrees. A CSS transform mirrors only the scene canvas. The instruments and touch targets retain their original orientation. There is no extra render target and the hidden mirror and instrument updates are skipped while backing. A shift out of Reverse restores the driver view and refreshes its displays immediately.

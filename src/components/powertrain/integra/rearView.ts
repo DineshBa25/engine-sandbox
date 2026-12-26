@@ -8,6 +8,30 @@ export type DriverCar={root:T.Group;kind:Model} | {
   root:T.Group;body:T.Group;detail:T.Group;m:{glass:T.MeshStandardMaterial};sierra?:true;
 };
 
+/** The dashboard and the full-screen view use the same physical lens. */
+function rearPosition(car:DriverCar, position:T.Vector3, reverse:boolean) {
+  if("kind" in car) {
+    const {length,height}=bodies[car.kind];
+    position.set(length/2-(reverse ? 0:.34),height*(reverse ? .49:.76),0);
+  } else if(car.sierra) position.set(reverse ? 17.35:16.1,reverse ? 1.1:3.75,0);
+  else position.set(reverse ? reverseLens.x:1.91,reverse ? reverseLens.y:1.08,0);
+  car.root.localToWorld(position);
+}
+
+/** Keep a broad horizontal field in landscape. Limit vertical distortion on
+ * a tall phone. Follow the chassis so a hill does not hide the road. */
+export function frameRear(car:DriverCar,camera:T.PerspectiveCamera,body:T.Quaternion) {
+  rearPosition(car,camera.position,true);
+  camera.rotation.set(-.36,-Math.PI/2,0,"YXZ");
+  camera.quaternion.premultiply(car.root.getWorldQuaternion(body));
+  const fov=T.MathUtils.clamp(2*T.MathUtils.radToDeg(Math.atan(1.45/camera.aspect)),65,104);
+  if(camera.near!==.056 || camera.fov!==fov) {
+    camera.near=.056;
+    camera.fov=fov;
+    camera.updateProjectionMatrix();
+  }
+}
+
 function mirrorCrops(car:DriverCar) {
   // Some builders join both lenses into one mesh. Work in vehicle space
   // so both the joined mirrors and the Bronco's translated pods line up.
@@ -89,12 +113,7 @@ export function rearView(car:DriverCar) {
   }
   function render(rig:T.Group,reverse:boolean,renderer:T.WebGLRenderer,scene:T.Scene) {
     if(!fleet && (!car.detail.visible || !car.body.visible)) return;
-    if(fleet) {
-      const {length,height}=bodies[car.kind];
-      rear.position.set(length/2-(reverse ? 0:.34),height*(reverse ? .49:.76),0);
-    } else if(sierra) rear.position.set(reverse ? 17.35:16.1,reverse ? 1.1:3.75,0);
-    else rear.position.set(reverse ? reverseLens.x:1.91,reverse ? reverseLens.y:1.08,0);
-    car.root.localToWorld(rear.position);
+    rearPosition(car,rear.position,reverse);
     rear.rotation.set(reverse ? (!fleet && !sierra ? -reverseLens.pitch:-.155):-.075,rig.rotation.y-Math.PI/2,0,"YXZ");
     rear.far=14000*unitsPerMetre;
     rear.updateProjectionMatrix();

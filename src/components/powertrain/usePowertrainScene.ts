@@ -488,6 +488,8 @@ export function usePowertrainScene({
       const wheelAngularSpeed = outputSpeed * (state.rollingGear==="R" ? -1:1);
       updateDriveMode(state, wheelAngularSpeed, dt);
       const inSeat=!!cockpit && driverViewRef.current && sceneModeRef.current==="drive" && !street.pose;
+      const rearCamera=inSeat && state.transmission==="R" && street.drivePad.rearCamera();
+      vehicleRig.visible=!rearCamera;
       if(car.driver) car.driver.visible=sceneModeRef.current==="drive" && !street.pose && !inSeat;
       if(seated!==inSeat) {
         seated=inSeat;
@@ -529,7 +531,7 @@ export function usePowertrainScene({
         if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig));
         driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,inSeat);
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
-          driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
+          driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station,rearCamera);
         start = positions.truck;
       }
       if(movePanels) {

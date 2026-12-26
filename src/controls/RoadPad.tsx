@@ -55,6 +55,13 @@ function Settings({options, change, close, pad, manual}:{
         <input type="checkbox" aria-label="Keep driving controls visible" checked={options.keepControls}
           onChange={e=>change({...options,keepControls:e.target.checked})}/>
       </label>
+      <label className="touch-setting touch-center">
+        <span>Rear camera in Reverse
+          <small>In Driver view, show a full-screen mirror image behind the car. Shift out of Reverse to look forward again.</small>
+        </span>
+        <input type="checkbox" aria-label="Rear camera in Reverse" checked={options.rearCamera}
+          onChange={e=>change({...options,rearCamera:e.target.checked})}/>
+      </label>
       <p className="touch-help">When stopped, tap the circled P to park. Tap again to release, then press the gas.</p>
       <TuningLink open={()=>showTuning(true)}/>
       <TiltPanel tilt={tilt} onStart={controller.stop}/>

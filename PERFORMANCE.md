@@ -1040,3 +1040,9 @@ With Larger flight controls and a 320 × 480 emulated display, the jet’s Rev t
 With the largest requested edge distance and larger controls, the jet rollout left 70.8% of the scene clear at 400 × 320 and 76.5% at 320 × 480. The horizon remained clear. A second finger operated the extended edges while braking. With standard controls and the default edge distance the same scenes left 73.2% and 79.3% clear.
 
 The production build measured 2,919,794 B of JS (unchanged), 178,580 B of CSS (+204) and 1,126,444 B across individually gzipped JS and CSS files at level 6 (+50).
+
+## See behind the car from the driver’s seat on a phone · 2026-12-25
+
+In the Integra’s default seat position, the dashboard camera occupied approximately 72 × 36 CSS pixels at 400 × 320. At 320 × 480 about 15 px of its width remained visible and at 390 × 844 it was outside the frame. The optional reversing view used the entire canvas at all eight tested sizes from 320 × 480 through 1,366 × 768. The Sierra and Miata also covered the canvas in both small orientations. Chromium checked the camera direction, reflection, label bounds and restoration of the original zoom and direction. These checks used emulated touch and software rendering.
+
+The production build measured 2,920,768 B of JS (+974), 178,887 B of CSS (+307) and 1,126,785 B across individually gzipped JS and CSS files at level 6 (+341).

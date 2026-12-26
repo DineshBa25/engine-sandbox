@@ -1,0 +1,162 @@
+"""Back up with a full-size rear view, then recover the previous driver camera."""
+import argparse
+from math import dist
+from pathlib import Path
+import runpy
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+chase = runpy.run_path(str(Path(__file__).with_name("check-chase.py")))
+flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
+# Read the main projection, direction and computed reflection independently.
+POSE = """()=>{
+  const c=document.querySelector('.converter-stage canvas');
+  const transform=getComputedStyle(c).transform;
+  const gear=document.querySelector('.road-tape [aria-label=Gear]');
+  const hud=document.querySelector('.road-hud');
+  const b=hud.getBoundingClientRect(),frame=c.getBoundingClientRect();
+  const cell=gear.getBoundingClientRect();
+  // The 9px caption has a fractional line height. Include its full scroll
+  // extent when checking that it fits inside the surrounding tape.
+  return {bearing,zoom:projection[0],reflected:transform!=='none' && new DOMMatrix(transform).a<0,
+    label:getComputedStyle(gear,'::after').content,brake:car.brake,gear:car.transmission,
+    fits:hud.scrollWidth<=hud.clientWidth+1 && b.right<=innerWidth && frame.width===innerWidth &&
+         frame.height===innerHeight && cell.top>=b.top && cell.top+gear.scrollHeight<=b.bottom};
+}"""
+
+
+def check(browser, args):
+    page = browser.new_page(viewport={"width":400,"height":320}, is_mobile=True,
+                            has_touch=True, reduced_motion="reduce")
+    page.set_default_timeout(300000)
+    cdp = page.context.new_cdp_session(page)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script(chase["layout"]["DRIVER"] + chase["quality"]["PROBE"] + chase["PROBE"] + """
+      window.addEventListener("engine:drivetrain",e=>window.car=e.detail);
+    """)
+    page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={args.model}")
+    canvas = page.locator(".converter-stage canvas")
+    canvas.wait_for()
+    page.evaluate("document.fonts.ready")
+    page.evaluate("stepFrame()")
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def tap(name):
+        button(name).tap()
+        page.evaluate("settle()")
+
+    def frame(photo=None, steps=3):
+        page.evaluate("args=>advanceGraphics(args)", [steps, 100, bool(photo)])
+        view = page.evaluate(POSE)
+        if photo and args.capture:
+            page.screenshot(path=args.capture/f"{photo}.png")
+        return view
+
+    def rear(view):
+        assert view["gear"] == "R" and view["reflected"] and view["fits"], view
+        assert "Rear" in view["label"] and view["bearing"][0] < -.85, view
+
+    def same(a, b):
+        assert not b["reflected"] and dist(a["bearing"], b["bearing"]) < .002, (a,b)
+        assert abs(a["zoom"]-b["zoom"]) < .002, (a,b)
+
+    def touch(action, *points):
+        cdp.send("Input.dispatchTouchEvent", {"type":"touch"+action,"touchPoints":list(points)})
+        page.evaluate("settle()")
+
+    frame()
+    tap("Driver")
+    ahead = frame()
+    assert ahead["bearing"][0] > .85, ahead
+    tap("Select Reverse")
+    same(ahead, frame())
+    tap("Driving controls")
+    checkbox = page.get_by_role("checkbox", name="Rear camera in Reverse", exact=True)
+    assert not checkbox.is_checked()
+    checkbox.check()
+    tap("Done")
+    rear(frame())
+    assert page.evaluate("JSON.parse(localStorage.getItem('sim.road-controls.v1')).rearCamera")
+    tap("Chase")
+    assert not frame()["reflected"]
+    tap("Driver")
+    rear(frame())
+    tap("Select Drive")
+    same(ahead, frame())
+
+    # Zoom and turn before backing up. Keep a pedal down while shifting.
+    page.mouse.move(180, 140)
+    page.mouse.wheel(0,-190)
+    page.mouse.down()
+    page.mouse.move(220, 148, steps=3)
+    page.mouse.up()
+    looked = frame()
+    assert dist(ahead["bearing"],looked["bearing"])>.05 and looked["zoom"]>ahead["zoom"], (ahead,looked)
+    box = page.locator(".road-pedal.brake").bounding_box()
+    held = {"x":box["x"]+box["width"]/2,"y":box["y"]+4,"id":1}
+    touch("Start", held)
+    assert frame(steps=12)["brake"] == 100
+    flight["tap_while_holding"](page, cdp, [held], button("Select Reverse"))
+    backing = frame()
+    rear(backing)
+    assert backing["brake"] == 100
+    flight["tap_while_holding"](page, cdp, [held], button("Select Neutral"))
+    restored = frame()
+    same(looked, restored)
+    assert restored["brake"] == 100
+    touch("End")
+    assert frame(steps=12)["brake"] == 0
+    print(args.model, "driver direction and zoom restored with brake held", flush=True)
+    tap("Select Reverse")
+    sizes = chase["SIZES"] if args.model == "integra" else [(320,480),(400,320)]
+    for w,h in sizes:
+        page.set_viewport_size({"width":w, "height":h})
+        page.evaluate("settle()")
+        view = frame(f"{args.model}-{w}x{h}")
+        print(args.model,w,h,view,flush=True)
+        rear(view)
+    tap("Walk")
+    page.evaluate("advanceGraphics([4,100,false])")
+    assert not canvas.evaluate("e=>e.matches('.rear-camera')")
+    tap("Back to car")
+    rear(frame(steps=6))
+    if args.model == "integra":
+        tap("Switch to manual")
+        assert not frame()["reflected"]
+        tap("Downshift")
+        assert not frame()["reflected"]
+        tap("Downshift")
+        rear(frame())
+        tap("Upshift")
+        assert not frame()["reflected"]
+        tap("Downshift")
+        rear(frame())
+        print("manual shifts through neutral and reverse passed", flush=True)
+    tap("Driving controls")
+    tap("Reset defaults")
+    assert not checkbox.is_checked()
+    tap("Done")
+    assert not frame()["reflected"]
+    page.close()
+    assert not errors, errors[:5]
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--port", type=int, default=4173)
+    cli.add_argument("--model", default="integra", choices=["integra","miata","sierra"])
+    cli.add_argument("--capture", type=Path)
+    args = cli.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                     args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
+        try:
+            check(browser,args)
+        finally:
+            browser.close()

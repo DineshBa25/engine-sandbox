@@ -842,6 +842,12 @@ Larger flight controls now extends the engine, landing gear and parking buttons 
 
 The production build and 511 tests passed. Chromium checked the power slider, yoke, rudder and camera together, then braking with the edges of the new landing buttons. Separate gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## See behind the car from the driver’s seat on a phone
+
+Rear camera in Reverse is available in Driving controls. In Driver view the street fills the screen when the car shifts into Reverse. The new option is off by default. Shifting back restores the previous view and zoom. The full-screen view does not include dashboard parking guides or alerts.
+
+The production build and 513 tests passed. Geometry tests covered all 12 vehicle bodies at five aspect ratios with a tilted chassis. Chromium checked manual and automatic shifts, a second finger on the brake, Chase, walking, re-entry and Reset defaults. The Integra, Sierra and Miata retained full brake pressure during shifts. Gameplay checks covered driving and braking, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether the reversing camera can be seen from the driver’s seat on a phone. Keep ordinary chase and dashboard operation available.
+Make the long lists of driving and flight settings easier to navigate on a phone.

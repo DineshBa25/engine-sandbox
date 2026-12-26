@@ -7,7 +7,7 @@ import { driverAnchor } from "../../city/fleet/interiors";
 import type { DrivetrainTelemetry } from "../../engine";
 import { gearLabel } from "./manual";
 import { roadMph, travelCue } from "./driveReadings";
-import { rearView, type DriverCar } from "./integra/rearView";
+import { frameRear, rearView, type DriverCar } from "./integra/rearView";
 import type { Indicators } from "./roadLights";
 import { unitsPerMetre } from "./layout";
 import { dashScreens, driverEye } from "./pickup/dashboard";
@@ -239,11 +239,11 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     });
   } else remember(car.m.glass);
   if("kind" in car || sierra) cluster.lcd.visible=nav.lcd.visible=false;
-  let active=false, yaw=0, pitch=0, lastUpdate=-Infinity;
+  let active=false, backing=false, yaw=0, pitch=0, lastUpdate=-Infinity;
   let field = 1;
   function center() { yaw=pitch=0; field=1; }
   const gestures = lookGestures(canvas,{
-    active:()=>active, field:()=>field, reset:center,
+    active:()=>active && !backing, field:()=>field, reset:center,
     zoom:value=>{ field=T.MathUtils.clamp(value,.4,1); },
     pan(dx,dy) {
       yaw=T.MathUtils.clamp(yaw-dx*.004*field,-1.51,1.51);
@@ -251,9 +251,18 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     },
   });
 
+  function setRear(on:boolean) {
+    if(backing===on) return;
+    backing=on;
+    canvas.classList.toggle("rear-camera",on);
+    gestures.clear();
+    lastUpdate=-Infinity;
+  }
+
   function setActive(on:boolean) {
     if(active===on) return;
     active=on;
+    setRear(false);
     lastUpdate=-Infinity;
     rear.show(on);
     nav.lcd.material.map=nav.map;
@@ -271,8 +280,12 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
 
   const bodyRotation=new T.Quaternion();
   function update(rig:T.Group,state:DrivetrainTelemetry,time:number,renderer:T.WebGLRenderer,scene:T.Scene,
-    signals:Indicators,near?:Surroundings,curvature=0,guide?:Guidance,station?:SetTime) {
+    signals:Indicators,near?:Surroundings,curvature=0,guide?:Guidance,station?:SetTime,wideRear=false) {
     if(!active) return;
+    setRear(wideRear);
+    // Reuse the main camera. The hidden mirrors and instruments need no
+    // separate render while backing. Preserve the driver's look and zoom.
+    if(backing) return frameRear(car,camera,bodyRotation);
     const fov=field*(camera.aspect<1 ? 84:"kind" in car ? 78:sierra ? 76:72);
     if (camera.near!==.056 || camera.fov!==fov) {
       camera.near=.056;

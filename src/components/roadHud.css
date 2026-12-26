@@ -9,6 +9,12 @@
   --road-tint:rgba(7,18,28,.77);
   --road-line:1px solid #d3edff4f;
 }
+/* Mirror only the rear lens. Gear, speed and controls stay readable. */
+.converter-stage canvas.rear-camera { transform:scaleX(-1); cursor:default; }
+.vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear] { text-align:center; }
+.vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear]::after {
+  content:"Rear"; display:block; text-transform:uppercase; font:750 9px/1.1 var(--sim-font);
+}
 .road-hud {
   position:absolute; inset:var(--road-edge) var(--road-edge) auto;
   z-index:4; pointer-events:none; display:flex; align-items:center; gap:6px;
