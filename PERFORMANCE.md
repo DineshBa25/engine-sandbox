@@ -2056,3 +2056,7 @@ Matched 844 × 390 daylight frames on Library Street rose from 892 to 893 draws 
 ## Brake for a pedestrian crossing the fuel station exit · 2026-12-26
 
 The assist reuses the pedestrian list, collision geometry, road grip and static ray test. It adds no scene meshes, textures or camera passes. JavaScript grew 1,789 bytes to 2,999,129, CSS grew 324 to 205,370 and combined gzip grew 852 bytes to 1,162,740. The assisted 844 × 390 stop frames used 545 draws and 2,098,283 triangles in the Integra and 975 and 1,566,333 in the Sierra. The earlier contact frames are at different vehicle positions, so comparing their draw counts would mix viewpoint changes with the new behavior. Chromium software WebGL timing is not a hardware performance measurement.
+
+## Yield to opposing traffic before turning left · 2026-12-26
+
+At the same 844 × 390 approach and turn positions on Airport Road the two builds submitted 460 and 459 draws respectively, with 1,749,320 and 1,743,812 triangles. The logic added 453 bytes of JavaScript and 175 bytes to the combined gzip transfer. No new graphics resources. In a local Node comparison, six alternating runs with 2,211 road users, 50 warm-up ticks and 180 measured 50 ms ticks per run used a median 3.15 ms of CPU per tick before and 2.13 ms after. Load and warm-up varied widely. These timings do not establish a speedup or a phone frame rate.

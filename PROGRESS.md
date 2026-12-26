@@ -1746,6 +1746,12 @@ In the same 844 × 390 Chromium exit scenario, each vehicle previously registere
 
 The production build and 711 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Yield to opposing traffic before turning left
+
+The scripted Sierra drive stalled at 5.31 km on Airport Road when an oncoming pickup turned across the lane. In an isolated Union Square reproduction four of seven approach distances produced contact. With the gap rule, all seven let the truck pass before the left turn. At Laurel Street, `scripts/check-left-turns.py` reproduced a contact in the earlier build. The same northbound Integra at 22 mph cleared the intersection with zero contacts on the new build. The repeat Sierra drive recorded a separate contact when the scripted driver turned left in front of an oncoming compact at Union Square. This scenario exercises the player's responsibility to yield.
+
+The production build and 713 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Resolve oncoming left turns across Airport Road. The Sierra reached Harbor Pier but the subsequent highway leg stalled in traffic near Admiral Avenue after 5.31 km. Verify the turn in isolation and repeat the drive.
+Repeat the full Sierra drive through the airport corridor and inspect the bare airfield boundary on both Airport Road and Birch Lane.

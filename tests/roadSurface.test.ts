@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { crossingCenter, crossingDepth, junctions, lanes, mustStop, stopLanes, stopBar, tangent, turnLength } from "../src/city/junctions";
-import { cityTraffic, locate, turnCurvature } from "../src/city/mobility";
+import { cityTraffic, locate, touchesCar, turnCurvature } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { roadSurface } from "../src/city/roadSurface";
 
@@ -86,4 +86,51 @@ test("a driver stops behind the bar at Birch, waits for through traffic, then tu
   }
   assert.ok(stopped>=16 && passed && driver.admitted);
   assert.equal(other.lane,next);
+});
+
+test("a left turn off Airport Road yields across the opposing lane even on split city ticks",()=>{
+  const lane=lanes.find(l=>l.to.x===-1110 && l.to.z===-216 && l.dx===1)!;
+  const next=lane.to.exits.find(e=>e.dz===-1)!;
+  for(const start of [25,30,35,40,45,50,55]){
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const [car]=flow.cars;
+    const line=lane.length-stopBar-trafficBody(car).length/2;
+    Object.assign(car,{lane,next,speed:5.4,distance:line-6});
+    locate(car);
+    // The driving tab publishes its pose once per frame. Both of the
+    // city's 50 ms substeps see that same northbound truck.
+    let stopped=false;
+    for(let t=0;t<320 && car.lane===lane;t++){
+      const driver={x:lane.to.x+start-Math.floor(t/2),z:lane.to.z-localOffset};
+      flow.step(.05,t*.05,driver);
+      if(!car.admitted && car.speed<.02)stopped=true;
+      if(driver.x>=lane.to.x-5)assert.equal(car.admitted,false);
+      for(const d of [-1,1,2.65])assert.ok(!touchesCar(car,driver.x+d,driver.z,1.2));
+    }
+    assert.ok(stopped && car.lane===next);
+  }
+});
+
+test("a left turn yields to an oncoming through car but opposed left turns can both finish",()=>{
+  for(const turn of [false,true]){
+    const flow=cityTraffic();
+    const lane=lanes.find(l=>l.to.x===-1750 && l.to.z===-216 && l.dx===1)!;
+    const opposing=lanes.find(l=>l.to===lane.to && l.dx===-1)!;
+    const next=lane.to.exits.find(e=>e.dz===-1)!;
+    const onward=lane.to.exits.find(e=>turn ? e.dz===1:e.dx===-1)!;
+    flow.cars.length=2;
+    const [a,b]=flow.cars;
+    Object.assign(a,{lane,next,speed:5,distance:lane.length-20});
+    Object.assign(b,{lane:opposing,next:onward,speed:10,distance:opposing.length-38});
+    locate(a);
+    locate(b);
+    let first;
+    for(let t=0;t<400 && (a.lane===lane || b.lane===opposing);t++){
+      flow.step(.05,t*.05);
+      if(!first && (a.admitted || b.admitted))first=a.admitted ? a:b;
+    }
+    if(!turn)assert.ok(first===b);
+    assert.ok(a.lane===next && b.lane===onward);
+  }
 });
