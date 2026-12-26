@@ -1124,3 +1124,11 @@ The production build measured 2,925,621 B of JS (+198), 183,998 B of CSS (+1,739
 In 400 × 320 Chromium, a drag that crossed a tab change could still raise the Skyhawk throttle from 45% to 73% and 738 thrust from 48% to 84%. This happened with both emulated touch and mouse input. After the fix, moving and releasing the old contact left the levers at 45% and 48%. Mixture stayed at 60% and pitch trim at 2. Fresh drags and keyboard steps still worked.
 
 The production build measured 2,925,967 B of JS (+346), 183,998 B of CSS (unchanged) and 1,129,445 B across individually gzipped JS and CSS files at level 6 (+86).
+
+## Reuse the parked studio image · 2026-12-25
+
+In a 390 × 844 emulated touch viewport with the engine off, Chromium recorded 60 clear passes over 60 animation callbacks for each of three stationary vehicles. It recorded 31,500 draw calls for the Integra, 61,260 for the Sierra and 5,040 for the Miata. All three now submit zero clears and zero draws over the same idle interval. Counts come from WebGL calls before the deterministic test driver suppresses work on unpresented frames.
+
+After 60 idle callbacks, all 3,138,960 RGB pixels of eight presented Integra screenshots matched the previous studio. Preset changes, zoom, recentering, cutaway and starting the engine drew new frames on each model. The Integra also redrew for panel motion, clutch and shift input. This measures submitted work and image retention in emulation. Frame pacing, energy and thermal behavior still need device measurements.
+
+The production build measured 2,926,800 B of JS (+833), 183,998 B of CSS (unchanged) and 1,129,722 B across individually gzipped JS and CSS files at level 6 (+277).

@@ -5,7 +5,7 @@ import {unitsPerMetre,vehicleLayout} from "./layout";
 
 // Project the moving curtain in deck coordinates. The same jet reaches the
 // hood, doors and tailgate in sequence even if the vehicle faces backwards.
-export function autoDetail(body:T.Group) {
+export function autoDetail(body:T.Group,changed?:()=>void) {
   const paints=new Map<T.MeshStandardMaterial,{rough:number;reflection:number}>();
   const pass={value:new T.Vector2()};
   const ground=(vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius)/unitsPerMetre+floorY(studio,studio.levels);
@@ -51,6 +51,7 @@ export function autoDetail(body:T.Group) {
         m.envMapIntensity=reflection*(1+.47*gloss);
       }
       previous=gloss;
+      changed?.();
     }
     const soapy=fraction>.25 && fraction<.75;
     pass.value.set(soapy ? 1:0,soapy ? bridgeU(fraction*cycle)-mid:0);

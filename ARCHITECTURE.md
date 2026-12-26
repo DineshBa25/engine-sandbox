@@ -799,3 +799,7 @@ The Skyhawk Engine camera and the rest of the hangar remember separate instrumen
 ## Preserve power when leaving a flight tab
 
 Direct levers and pointer drags share interruption handling for orientation changes, window blur, page hiding, background tabs and WebGL context loss. A browser can still move a native range input after it loses focus. The direct lever replaces only a held input, keeping its controlled value. Untouched inputs keep their focus and keyboard behavior. Fine levers and flight axes release their pointer state through the same event listeners.
+
+## Reuse the parked studio image
+
+The vehicle studio remembers the camera position, orientation and projection of the last stationary exterior image. It compares drivetrain state, including the brake, clutch and gear, before skipping a render. Camera changes, resizing, quality and finish changes, context restoration and moving panels or exhaust wake the renderer. The city, active engines, hidden body, cutaway and close inspection views keep rendering. The animation callback still processes simulation input and camera damping. The studio framing check now presents the resize frame before waiting for the controls to settle.

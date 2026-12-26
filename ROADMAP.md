@@ -43,6 +43,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 - [x] Preserve the selected vehicle paint when switching to flight and back.
 - [x] Stop the vehicle while the engineering drawer covers the driving controls. Keep the road in view and allow deliberate pedal input. Verify closure, steering recovery and reverse.
+- [x] Reuse the parked studio image after the car, effects and camera settle. Measure WebGL activity, compare the pixels and check that the scene updates as soon as controls move.
 - [x] Switch inspection modes, page through readings and enter Drive while holding the studio controls. Check release and drag cancellation.
 - [x] Give studio transmission buttons at least 44 × 44 CSS pixels and verify simultaneous clutch and shift input in the Integra and Miata.
 - [x] Keep the five manual cars clear of the studio shifter. Check the projected body at four camera presets, then verify gear changes, hiding tools and entering the city.

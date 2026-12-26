@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { DrivetrainTelemetry } from "../../engine";
 import { home, type Point } from "../../city/plan";
+import { studioRedraw } from "./studioRedraw";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { garageCamera } from "../../city/parking/camera";
@@ -90,8 +91,13 @@ export function usePowertrainScene({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    const resolution = sceneResolution(renderer);
-    renderer.domElement.addEventListener("webglcontextrestored",resolution.invalidate);
+    const parkedImage = studioRedraw(camera);
+    const resolution = sceneResolution(renderer,parkedImage.invalidate);
+    const restored = () => {
+      parkedImage.invalidate();
+      resolution.invalidate();
+    };
+    renderer.domElement.addEventListener("webglcontextrestored",restored);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -182,7 +188,7 @@ export function usePowertrainScene({
     }
     level();
     const wipers=automaticWipers(body);
-    const detail=autoDetail(body);
+    const detail=autoDetail(body,parkedImage.invalidate);
     const road=captureRoad(model,paint,car.wheels,motion,street);
     const capture=()=>road(telemetryRef.current,wipers?.phase);
     const cup=takeaway(body,model,street);
@@ -512,7 +518,7 @@ export function usePowertrainScene({
       body.visible = bodyVisibleRef.current;
       car.update(state,dt,wheelAngularSpeed,street.indicators,Number(finalDrive?.value ?? 3.8),
         sceneModeRef.current==="drive" && !labelsVisibleRef.current && street.inspection.open!=="Hood");
-      vapor(state,dt,(driveEnvironment.front?.rain.value ?? 0)>.2);
+      const exhaust=vapor(state,dt,(driveEnvironment.front?.rain.value ?? 0)>.2);
       if (body.visible && !appliedCutaway && hoveredAnnotation) onPointerLeave();
 
       // Show gear changes on the next frame. Ordinary readings remain sampled.
@@ -541,18 +547,22 @@ export function usePowertrainScene({
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station,rearCamera);
         start = positions.truck;
       }
+      let movingPanel=false;
       if(movePanels) {
         const intact=body.visible && !appliedCutaway;
         const driving=sceneModeRef.current==="drive";
         const panel=driving ? street.inspection.open ?? "":view;
-        movePanels(intact ? panel:"",intact ? realDt:2,intact && (driving ? street.roofOpen:view==="Roof"));
+        movingPanel=!!movePanels(intact ? panel:"",intact ? realDt:2,intact && (driving ? street.roofOpen:view==="Roof"));
       }
       cup(now,camera,seated,body.visible && !appliedCutaway && sceneModeRef.current==="drive",state.vehicleSpeed);
       const showLabels = labelsVisibleRef.current || !!hoveredAnnotation;
       if (showLabels || labelsActive)
         positionLabels(annotations, camera, mount, labelsVisibleRef.current, hoveredAnnotation);
       labelsActive = showLabels;
-      if(draw) driveEnvironment.render(renderer,scene,camera);
+      // Keep live inspection, city motion and the last exhaust puffs visible.
+      const animated = sceneModeRef.current==="drive" || !(view in viewpoints) ||
+        appliedCutaway || !body.visible || movingPanel || exhaust || !!street.indicators.mode;
+      if(draw && parkedImage.needed(state,animated)) driveEnvironment.render(renderer,scene,camera);
       garageView.restore();
       if(street.album.shutter) shoot(street,renderer.domElement);
       frameId = requestAnimationFrame(animate);
@@ -562,7 +572,7 @@ export function usePowertrainScene({
     return () => {
       window.removeEventListener("engine:drivetrain", onDrivetrain);
       window.removeEventListener("engine:power-cut", onPowerCut);
-      renderer.domElement.removeEventListener("webglcontextrestored",resolution.invalidate);
+      renderer.domElement.removeEventListener("webglcontextrestored",restored);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
       resizeObserver.disconnect();

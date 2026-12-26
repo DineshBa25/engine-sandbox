@@ -53,15 +53,15 @@ def check(browser,args):
         page.evaluate("settle()")
         page.evaluate("draw=>advanceGraphics([3,50,draw])",render)
 
-    def tap(name):
+    def tap(name,render=False):
         page.get_by_role("button",name=name,exact=True).tap()
-        advance()
+        advance(render)
 
     for i,(w,h) in enumerate(hangar["SIZES"]):
         page.set_viewport_size({"width":w,"height":h})
-        advance()
+        advance(bool(args.capture))
         if i==0:
-            tap("Switch to manual")
+            tap("Switch to manual",bool(args.capture))
         advance(bool(args.capture))
         result=page.evaluate(MEASURE)
         print(w,h,result,flush=True)

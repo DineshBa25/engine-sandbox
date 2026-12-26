@@ -99,5 +99,6 @@ export function tailVapor(scene:T.Scene,assembly:T.Group,model:VehicleModel) {
     vapor.count=count;
     vapor.visible=count>0;
     if(count) vapor.instanceMatrix.needsUpdate=alpha.needsUpdate=true;
+    return vapor.visible;
   };
 }

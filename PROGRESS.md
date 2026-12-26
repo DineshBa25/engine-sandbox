@@ -914,6 +914,12 @@ Leaving a tab mid-drag now keeps the last throttle, thrust, mixture or pitch tri
 
 The production build and 517 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Reuse the parked studio image
+
+The parked studio stops redrawing an unchanged exterior once the vehicle, camera and effects come to rest. Each of three vehicles went from 60 clear passes to zero in 60 idle callbacks. The Integra matched its previous image at every pixel in eight sizes.
+
+The production build and 519 tests passed. Chromium exercised camera movement, cutaway, controls, ignition and studio framing. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure and reduce repeated drawing of idle cars in the studio. Check that camera movement, controls and animation restore rendering.
+Bring vertical speed back to both aircraft on small screens. Check the usable view and the instruments during real simulated descents.
