@@ -1586,3 +1586,13 @@ The production build measured 2,944,126 B of JS (+144), 192,580 B of CSS (unchan
 On the previous build at 400 × 320 Chromium had user activation but neither opened nor focused the Go to list in any of the four panels. With the new handler all 32 combinations of panel and viewport opened and focused the native picker with the other fingers down. The test used End and Enter to choose the last entry in the browser popup. It verified focus, visibility above the footer and no preference writes. A 35 px drag out and back in each panel did not open the picker. The native popup is outside the captured page. The screenshots show the selected section after confirmation.
 
 The production build measured 2,944,284 B of JS (+158), 192,580 B of CSS (unchanged) and 1,138,316 B across individually gzipped JS and CSS files at level 6 (+34).
+
+## Share painted cap centers without softening edges · 2026-12-26
+
+In the painted cylinder and cone fixture, stored vertex count fell from 111 to 82 while the expanded triangles retained the original positions, normals and colors. The second case shares the last two entries in a part but keeps opposite sides of a crease separate. Both tests failed before the change.
+
+The first full run found an older regression that expected the previous number of stored vertices. A separate comparison of the two Lake Alder meshes confirmed exact matches for all expanded position, normal and color values and all 458 collision shapes. The revised count for granite and alder is 277,756 vertices with 99,088 triangles. Water lilies and cattails use 52,218 vertices with 26,202 triangles. Both triangle counts are unchanged.
+
+In the full seeded city, the same 1,328 geometries and 3,825,015 triangles used 7,051,448 vertices instead of 7,158,943. Unique geometry storage across the resident city fell from 194,097,818 B to 191,696,540 B, saving 2,401,278 B. The digest of expanded position, normal and color attributes matched across two build pairs in opposite order. Pair one measured 27,191 and 27,440 ms of process CPU time. Pair two ran in reverse order and measured 25,113 ms for the old build and 29,071 ms for the new one. A separate instrumented build reported 981 ms of process CPU time across 124,269 calls to the comparison and remapping step, including measurement overhead, out of 26,766 ms total. The change reduces geometry storage and adds work while building the scene. Rendering eight seeded street views produced pixel-identical frames at all eight sizes. These runs used a shared host and software WebGL. They do not establish a phone frame rate.
+
+The production build measured 2,944,829 B of JS (+545), 192,580 B of CSS (unchanged) and 1,138,538 B across individually gzipped JS and CSS files at level 6 (+222).

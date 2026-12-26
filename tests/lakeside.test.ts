@@ -44,9 +44,10 @@ test("building both banks in batches keeps the rocks, plants and distance thresh
   assert.ok(checks>60 && checks<300);
   assert.equal(solids.length,458);
   const meshes=root.children as Mesh[];
+  // Painted cap centers share an index. The triangle counts stay unchanged.
   assert.deepEqual(meshes.map(m=>[m.name,m.geometry.attributes.position.count,m.geometry.index!.count/3]),[
-    ["Lake walk / granite and alder",281405,99088],
-    ["Lake walk / water lilies and cattails",55668,26202],
+    ["Lake walk / granite and alder",277756,99088],
+    ["Lake walk / water lilies and cattails",52218,26202],
   ]);
   for(const distance of [194.99,195,707.99,708,60]) {
     step.value(distance);

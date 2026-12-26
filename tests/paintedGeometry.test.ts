@@ -7,6 +7,42 @@ import {roomView} from "../src/city/highlands/interiors/visibility";
 import {kit} from "../src/city/parking/kit";
 import {garages} from "../src/city/parking/sites";
 
+test("painted cylinders share each cap center without moving seams or changing cone triangles",()=>{
+  const parts=model();
+  const cylinder=new T.CylinderGeometry(.7,1,3,12);
+  const cone=new T.ConeGeometry(.8,2,8);
+  const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.51);
+  const original=cylinder.attributes.position.array.slice(),order=cylinder.index!.array.slice();
+  const expected=[cylinder.toNonIndexed().applyQuaternion(turn).translate(3,2,1),
+    cone.toNonIndexed().translate(-2,3,4)];
+  parts.add(cylinder,"red",[3,2,1],turn);
+  parts.addOwned(cone,"blue",[-2,3,4]);
+  assert.deepEqual(cylinder.attributes.position.array,original);
+  assert.deepEqual(cylinder.index!.array,order);
+  assert.equal(parts.vertices,cylinder.attributes.position.count-22+cone.attributes.position.count-7);
+  const flat=parts.finish().toNonIndexed();
+  for(const key of ["position","normal"]) {
+    assert.deepEqual(flat.attributes[key].array,new Float32Array(expected.flatMap(g=>Array.from(g.attributes[key].array))));
+  }
+  const split=expected[0].attributes.position.count;
+  assert.equal(flat.attributes.color.getX(split-1),1);
+  assert.equal(flat.attributes.color.getZ(split),1);
+});
+
+test("identical corners on a crease stay separate and a run can end the part",()=>{
+  const source=new T.BufferGeometry();
+  source.setAttribute("position",new T.Float32BufferAttribute([0,0,0, 0,0,0, 1,0,0, 0,1,0, 0,1,0],3));
+  source.setAttribute("normal",new T.Float32BufferAttribute([0,0,1, 1,0,0, 0,0,1, 0,0,1, 0,0,1],3));
+  source.setIndex([0,2,3,1,2,4]);
+  const parts=model();
+  parts.add(source,"white",[0,0,0]);
+  const mesh=parts.finish();
+  assert.equal(mesh.attributes.position.count,4);
+  assert.deepEqual(Array.from(mesh.index!.array),[0,2,3,1,2,3]);
+  assert.equal(mesh.attributes.normal.getZ(0),1);
+  assert.equal(mesh.attributes.normal.getX(1),1);
+});
+
 test("fresh parts can transfer their buffers and retain the painted triangle data",()=>{
   const direct=model(),copied=model();
   const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.76);

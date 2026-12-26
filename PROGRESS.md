@@ -1258,6 +1258,12 @@ A multi-touch tap now opens Go to in Driving controls, Vehicle tuning and both a
 
 The production build and 591 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Share painted cap centers without softening edges
+
+The city stores 107,495 fewer vertices in the offline scene. Expanded triangle data stayed identical, including hard edges and paint boundaries. The geometry change saved 2.40 MB before any graphics driver copies. CPU time varied between runs.
+
+The production build and 593 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure repeated vertices in painted city objects. Compare exact triangle data, memory, loading cost and rendered views before changing how those parts are stored.
+Compare low-speed turning on dry pavement, wet pavement and wet gravel across all drivetrains. Check the handoff from parking turns to the tire model and the distance covered per revolution.

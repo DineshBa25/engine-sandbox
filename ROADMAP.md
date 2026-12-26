@@ -193,6 +193,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Limit repeated redraws behind flight settings, the Skyhawk chart and the jet guide. Keep quality changes and the first frame back responsive.
 - [x] Reduce camera and mirror redraws while stopped under the road map or driving settings. Check that the drivetrain, city and contact handling still run.
 - [x] Share matching static positions and packed normals independently. Check animated parts and lamp colors, the complete city mesh, street pixels and retained storage across three driving visits.
+- [x] Reuse identical adjacent corners on painted city parts without merging hard edges. Compare complete triangle attributes and eight rendered road views.
 - [x] Preserve triangle indices when preparing traffic models. Check mixed surfaces, separate wheel pivots, both downloaded vehicles, the complete city, rendered street views and Back during vehicle loading.
 - [x] Reuse matching static triangle lists during city construction. Check complete geometry, street frames, room visibility and storage over three visits.
 - [x] Reduce the memory used by city normals and paint. Check geometry, quantization error, rendered lighting and retained storage after three visits in each simulator.

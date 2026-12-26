@@ -1033,3 +1033,7 @@ The same touch handler used by the city chart watches the driving settings dialo
 ## Open the native Go to picker while other fingers stay on the controls
 
 SettingsJump uses the existing touch action ref to recognize a second or third finger tapping the native select. A confirmed touch ending over the picker focuses it without scrolling and calls showPicker in the same event. The single-touch path stays native. A missing showPicker leaves the select untouched. If a browser denies the call the user still has a focused select. A movement beyond the button threshold cancels the tap. The existing change handler focuses and reveals the first control of the selected section.
+
+## Share painted cap centers without softening edges
+
+A cylinder cap has a separate center for each triangle so it can carry different texture coordinates. The painted model builder replaces those coordinates with a uniform color per part. It now folds consecutive equal positions with equal normals in indexed parts, preserving triangle order with a local index remap. Comparisons distinguish signed zeros. Separate parts, hard edges, unindexed triangles and meshes that still use their original texture coordinates remain separate. The builder operates on its own data after placement, leaving the source of a copied part intact.

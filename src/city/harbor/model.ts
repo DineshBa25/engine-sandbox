@@ -26,6 +26,41 @@ type Part = {position:T.TypedArray; normal:T.TypedArray; index:T.TypedArray|null
 const stride=9;
 type Piece=Part | {boxes:number[]};
 
+// A cylinder cap uses a separate center for each triangle so its UVs
+// can differ. Painted parts have no UVs. Only fold adjacent indexed
+// vertices with the same position and normal, preserving creases.
+function sameXYZ(a:T.TypedArray,i:number,j:number) {
+  return Object.is(a[i],a[j]) && Object.is(a[i+1],a[j+1]) && Object.is(a[i+2],a[j+2]);
+}
+
+function foldRuns(part:Part) {
+  const {position,normal,index}=part;
+  if (!index) return;
+  let count=0;
+  let remap:Uint32Array|undefined;
+  for(let i=0;i<position.length;i+=3) {
+    const dest=count*3;
+    if(dest && sameXYZ(position,i,dest-3) && sameXYZ(normal,i,dest-3)) {
+      if(!remap) {
+        remap=new Uint32Array(position.length/3);
+        for(let j=0;j<count;j++)remap[j]=j;
+      }
+    } else {
+      if(i!==dest) {
+        position.copyWithin(dest,i,i+3);
+        normal.copyWithin(dest,i,i+3);
+      }
+      count++;
+    }
+    if(remap)remap[i/3]=count-1;
+  }
+  if(!remap)return;
+  part.position=position.subarray(0,count*3);
+  part.normal=normal.subarray(0,count*3);
+  part.index=index.slice();
+  for(let i=0;i<index.length;i++)part.index[i]=remap[index[i]];
+}
+
 function join(pieces:Piece[],vertices:number,indexCount:number) {
   const position=new Float32Array(vertices*3);
   const normal=new Float32Array(vertices*3);
@@ -125,8 +160,10 @@ export function model() {
     if (rotation) g.applyQuaternion(rotation);
     g.translate(...at);
     const {position,normal}=g.attributes;
-    pieces.push({position:position.array,normal:normal.array,index:g.index?.array??null,paint:new T.Color(paint)});
-    vertices+=position.count;
+    const part={position:position.array,normal:normal.array,index:g.index?.array??null,paint:new T.Color(paint)};
+    foldRuns(part);
+    pieces.push(part);
+    vertices+=part.position.length/3;
     indexed ||= !!g.index;
     indexCount+=g.index?.count ?? position.count;
   }
