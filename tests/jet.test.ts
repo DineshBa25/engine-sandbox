@@ -111,14 +111,14 @@ test("a missed manual final suppresses the flare and calls for a go-around befor
     assert.equal(jetAlert({...s,leg:"City"}),undefined);
     assert.equal(jetAlert({...s,stalled:true}),"Stall");
     assert.equal(jetAlert({...s,gearDown:false}),"Lower gear");
-    assert.equal(jetAlert({...s,fuel:0}),undefined);
+    assert.equal(jetAlert({...s,fuel:0}),"No fuel");
     const cold=structuredClone(s);
     cold.engines.forEach(engine=>engine.enabled=false);
-    assert.equal(jetAlert(cold),undefined);
+    assert.equal(jetAlert(cold),"Engines off");
     assert.equal(jetLandingCue(cold),undefined);
     cold.engines[0].enabled=true;
     cold.engines[0].lit=false;
-    assert.equal(jetAlert(cold),undefined);
+    assert.equal(jetAlert(cold),"Right engine off");
     cold.engines[0].lit=true;
     assert.equal(jetAlert(cold),"Go around");
   }
@@ -270,6 +270,40 @@ test("manual departures keep independent hangar switches and leave test thrust b
   }
   for(const mode of ["departure","city","final","hangar"] as const)
     assert.ok(jetFlight(mode,hangar).engines.every(e=>e.lit && e.enabled));
+});
+
+test("manual engine alerts clear on restart and leave the parked start and urgent warnings visible",()=>{
+  for (const side of [0,1]) {
+    const s=jetFlight("runway");
+    const lost=side ? "Right engine off":"Left engine off";
+    const engine=s.engines[side];
+    engine.enabled=false;
+    assert.equal(jetAlert(s),undefined);
+    assert.ok(enginePrompt(s)?.start);
+    s.brake=false;
+    assert.equal(jetAlert(s),lost);
+    s.throttle=1;
+    advanceJet(s,sticks(),8);
+    assert.ok(s.ias>15);
+    assert.equal(jetAlert(s),lost);
+    assert.equal(jetAlert({...s,brake:true}),lost);
+    assert.equal(jetAlert({...s,failed:"Runway excursion"}),"Runway excursion");
+    engine.enabled=true;
+    assert.equal(jetAlert(s),"Starting engines");
+    s.throttle=0;
+    advanceJet(s,{...sticks(),brakes:1},20);
+    assert.ok(s.speed===0 && engine.lit && engine.n1>=19);
+    assert.equal(jetAlert(s),undefined);
+    const air=jetFlight("city");
+    air.engines[side].enabled=false;
+    assert.equal(jetAlert(air),lost);
+    assert.equal(jetAlert({...air,stalled:true}),"Stall");
+    assert.equal(jetAlert({...air,gearDown:false,height:120,climb:-2}),"Lower gear");
+    air.engines[1-side].enabled=false;
+    assert.equal(jetAlert(air),"Engines off");
+    air.fuel=0;
+    assert.equal(jetAlert(air),"No fuel");
+  }
 });
 
 test("a parked twin start spins the cores before light-off and holds the jet until manual takeoff",()=>{

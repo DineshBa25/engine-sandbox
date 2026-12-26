@@ -29,7 +29,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       Takeoff:<>
         <ol>
           <li><strong>Start the engines.</strong> Fly manually uses your hangar switch settings. For a cold start, stop both engines there. Tap Start engines on the runway and wait for idle. You can also use the separate engine switches in Flight control settings.</li>
-          <li><strong>Roll.</strong> Begin with Park on and flaps 5. Set full thrust and release Park. Use the rudder to stay on the centerline.</li>
+          <li><strong>Roll.</strong> Begin with Park on, both engines running and flaps 5. Set full thrust and release Park. Use the rudder to stay on the centerline.</li>
+          <li><strong>Engine off.</strong> Uneven thrust pulls the jet toward the stopped engine. If you see an engine warning during the takeoff roll, idle thrust and brake. Set Park before restarting.</li>
           <li><strong>Lift off.</strong> At 131 kt {inverted ? "push the yoke up":"pull the yoke down"} for a few seconds. Relax the controls as you climb and raise the gear.</li>
         </ol>
         <p><strong>To stop on the runway,</strong> set thrust to idle and hold the wheel brake. Above 20 kt you can use Spoilers and Rev. Below 3 kt, tap Park and Stow.</p>

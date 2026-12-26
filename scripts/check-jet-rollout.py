@@ -114,6 +114,10 @@ def check(browser,args):
                 pressure=int(rudder.get_attribute("aria-valuenow"))
                 print(side,"engine off",speed,"kt",angle,"degrees",pressure,"% rudder",flush=True)
                 assert 29<=speed<=34
+                message=page.locator(".hud-message")
+                expected=side.title()+" engine off"
+                assert message.inner_text()==expected and message.get_attribute("data-advisory")=="false"
+                assert "Rotate" not in page.locator(".hud-power").inner_text()
                 if correct:
                     assert 5<=sign*pressure<=8 and abs(angle)<=1
                     cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
@@ -126,7 +130,32 @@ def check(browser,args):
                         page.evaluate("advanceGraphics([1,5,true])")
                         view=page.evaluate(deck["SIGHT"],[0]*4)
                         assert not view["errors"] and not view["horizon"] and view["open"]>60,view
+                        assert message.inner_text()==expected
+                        assert message.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
                         page.screenshot(path=args.capture/f"{side}-off-{w}x{h}.png")
+            tap("Flight menu")
+            tap("Full panel")
+            status=page.locator(".flight .status")
+            assert status.locator(".alarm").inner_text()==expected
+            assert "Rotate" not in status.inner_text()
+            tap("Flight view")
+            set_thrust(False)
+            wheel=page.locator(".toe-brake").bounding_box()
+            point={"id":1,"x":wheel["x"]+wheel["width"]-4,"y":wheel["y"]+wheel["height"]/2}
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+            advance(100)
+            assert readings()[0]==0 and button("Park").is_visible(),readings()
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+            tap("Park")
+            assert not message.count()
+            tap("Start right")
+            advance(200)
+            assert button("Release park").is_visible()
+            tap("Release park")
+            set_thrust(True)
+            advance(80)
+            assert not message.count() and "Rotate" in page.locator(".hud-power").inner_text()
+            print("Full panel warning, braking, restart and rotation cue passed",flush=True)
             page.close()
             assert not errors,errors[:5]
             return

@@ -75,6 +75,15 @@ export function jetAlert(s:Jet) {
   if (!s.auto && s.throttle<.75 && s.height*feet<=100 && descendingFinal(s) &&
       (!aligned(s) || (s.height*feet<=50 && s.x>strip.start+100)) &&
       s.fuel>0 && s.engines.some(e=>e.enabled && e.lit)) return "Go around";
+  // Parked pilots already have the start prompt and live spool readings.
+  // Once rolling, report lost power before offering a rotation target.
+  if (s.auto || s.start==="hangar" || (!s.height && s.brake && s.speed<=.5)) return;
+  if (s.fuel<=0) return "No fuel";
+  const [left,right]=s.engines;
+  if (!left.enabled && !right.enabled) return "Engines off";
+  if (!left.enabled) return "Left engine off";
+  if (!right.enabled) return "Right engine off";
+  if (!left.lit || !right.lit || left.n1<19 || right.n1<19) return "Starting engines";
 }
 
 function descendingFinal(s:Jet) {

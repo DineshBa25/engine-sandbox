@@ -10,7 +10,7 @@ import { FlightStick, FlightPedals, type useFlightControls } from "../../control
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {feet,degrees} from "../flight";
-import {groundCue} from "../groundCue";
+import {brakingOnRoll,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
@@ -249,6 +249,8 @@ function GroundControls({sim}:Props) {
       <TouchButton aria-pressed={s.reverse} aria-label="Reverse thrust" onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
     </div>;
   }
+  // The alert above the runway already identifies the unavailable engine.
+  if (jetAlert(s) && !brakingOnRoll(s)) return null;
   return <span>{groundCue(s,s.throttle,vRotate)}</span>;
 }
 

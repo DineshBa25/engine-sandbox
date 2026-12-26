@@ -1227,3 +1227,9 @@ A new press requests a single trim step. Opposing buttons cancel and lifting one
 ## Turn the 738 under unequal engine thrust on the runway
 
 The nacelles and flight model share a 5.72 m engine offset. Left thrust minus right thrust, including reverser travel and windmilling drag, times this offset gives yaw moment. The simulation divides by mass times an estimated squared radius of gyration (10.6 m) and applies the existing 0.105 s damping time to obtain a steady yaw rate. The contribution tapers below 3 m/s. It passes through the existing steering, wheel load and friction limits. At rest the heading remains fixed. Airborne sideslip retains the prior calculation.
+
+## Replace unsafe 738 rotation hints with engine warnings
+
+The 738 warning check reports left, right or both engine switches off, exhausted fuel and a restart below fan idle. Failures, stall, angle of attack, overspeed, gear and a powered go-around keep their existing priority. A parked jet retains its start button and spool readout. Manual ground movement restores the warning. Both flight panels use the same engine state.
+
+During a warning, Flight view suppresses the generic rotation target and taxi hint. Wheel braking, spoilers, reverse, parking and stowing remain available. The guide describes the change in ground direction and the stopping and restart controls.

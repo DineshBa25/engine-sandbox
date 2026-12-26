@@ -1898,3 +1898,9 @@ Production JS measured 2,962,307 B (+468), CSS 201,319 B (unchanged) and the per
 With one engine off the previous 738 stayed on the centerline through 12 seconds at full thrust. At 31.99 kt the new model had drifted 4.06 m toward the stopped engine, turning 4.91° on either side. In this fixture an opposite 6.5% rudder command left 5.6 cm of drift. With both engines lit the same rollout reached 66.00 kt on the centerline. These are simulator measurements.
 
 The 29 targeted jet tests covered dry and wet correction, opposing reverse thrust, a stationary run and a stop under wheel braking. In Chromium the touch control reached 7% in either direction. It brought the indicated 355° and 005° headings back to 000° in paired 12-second runs. All 16 uncorrected views kept the central horizon clear. Production JS measured 2,962,362 B (+55), CSS 201,319 B (unchanged) and the per-file gzip level 6 sum for both was 1,147,245 B (+23).
+
+## Replace unsafe 738 rotation hints with engine warnings · 2026-12-26
+
+On the earlier build, a left-engine cut still prompted Rotate 131 kt at 32 kt and 355°. The new compact view identified the correct engine on each side without a rotation prompt at eight viewport sizes. The full panel showed the same warning. The touch test stopped the aircraft, parked, restarted the right engine, waited for idle and resumed the roll. The normal rotation target returned. The 30 targeted jet tests included startup, fuel exhaustion, a restart during motion and higher-priority gear and stall warnings.
+
+Production JS measured 2,962,945 B (+583), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,147,422 B (+177).

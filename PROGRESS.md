@@ -1516,6 +1516,12 @@ The 738 now turns toward a stopped engine during the takeoff roll. In repeatable
 
 The production build and 651 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Replace unsafe 738 rotation hints with engine warnings
+
+The 738 no longer asks for rotation with one engine switched off. The current warning identifies the stopped side on both panels. Wheel braking and restarting remain available, and a return to normal thrust restores the rotation target.
+
+The production build and 652 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Remove the rotation prompt when a 738 engine is unavailable. Show the affected side on both panels and verify that stopping, restarting and resuming the roll restore the normal cue.
+Filter street tiles using the final walking camera. Compare triangle counts, street scenes and the mirror fallback across portrait, landscape, tablet and desktop.
