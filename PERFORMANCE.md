@@ -2024,3 +2024,7 @@ At 400 × 320 the previous shifter had clipped 27–28 × 33 px buttons. All thr
 ## Align two-way traffic and paint across Port Alder · 2026-12-26
 
 One indexed pavement mesh still uses a single material. Keeping paint out of 94 signalized junctions increased road triangles from 2,744 to 3,496. The buffer size including indices fell from 263,424 to 244,720 B. The 512 × 1,152 atlas costs 1.25 MiB more than the old 512 × 512 map at RGBA8 before mipmaps. Market Street instance draw counts matched at all eight viewports. Pine Hills total triangle draw submissions varied by at most one draw as the new spawn moved the camera. At 844 × 390 the Sierra view kept 882 draws and changed from 1,757,236 to 1,757,988 triangles. At 768 × 1024 one more visible batch raised the scene by 85,450 triangles. These are Chromium software WebGL submission counts. Production JS measured 2,974,407 B (+1,730), CSS 205,046 B (unchanged), gzip level 6 totaled 1,152,349 B (+752).
+
+## Drive into Alder Fuel and refuel on Library Street · 2026-12-26
+
+The sign faces share a 512 × 512 atlas and one indexed draw. At the same 844 × 390 camera pose before and after construction, scene draws changed from 937 to 938 and triangle submissions from 1,550,386 to 1,558,384. Moving the final fast travel point into the inbound lane yielded 937 draws and 1,531,768 triangles. Eight final viewport captures used Chromium software WebGL. Production JS measured 2,983,008 B (+8,601), CSS 205,046 B (unchanged) and gzip level 6 totaled 1,156,057 B (+3,708).

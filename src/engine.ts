@@ -211,6 +211,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const listeners = new AbortController();
   let rollingGear:"D"|"R"="D";
   let blockedTravel:BlockedTravel|null=null;
+  let emptyTank=false;
 
   function setActive(group: string, value: string) {
     document
@@ -227,6 +228,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   }
 
   function setRunning(running: boolean) {
+    if (running && emptyTank) return;
     const wasRunning = state.running;
     state.running = running;
     engineStartButton?.classList.toggle("active", running);
@@ -243,7 +245,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   }
 
   function setThrottle(value: number) {
-    state.throttleTarget = state.parkingBrake || state.openingRoad ? 0 : clamp(value, 0, 100);
+    state.throttleTarget = state.parkingBrake || state.openingRoad || emptyTank ? 0 : clamp(value, 0, 100);
     if (state.throttleTarget > 0) {
       if (!state.running) setRunning(true);
       audio.resume();
@@ -903,12 +905,17 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       throttle?: number;
       brake?: number;
       parkingBrake?: boolean | "toggle";
+      emptyTank?: boolean;
       openingRoad?: boolean;
       blockedTravel?: BlockedTravel|null;
       reset?: boolean;
       tuning?: Partial<typeof state.driveTuning>;
     }>).detail;
     if (!detail) return;
+    if (detail.emptyTank!==undefined) {
+      emptyTank=detail.emptyTank;
+      if(emptyTank && state.running) onEngineStartToggle();
+    }
     // Keep the first pose still through scene preparation and the input
     // guard. Preserve the selected gear and any deliberate parking brake.
     if (typeof detail.openingRoad === "boolean" && detail.openingRoad !== state.openingRoad) {

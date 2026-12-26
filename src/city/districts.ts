@@ -16,6 +16,7 @@ import { tower as crownCenter } from "./crown/tower";
 import { bodies, modelFor, parkedId } from "./fleet/specs";
 import { isFlagship, room } from "./cafe/plan";
 import { coffeeHouse } from "./cafe/interior";
+import { fillingStation } from "./fillingStation";
 import { greenBlock, residential, parkAtHome } from "./neighborhood";
 import {square} from "./commons";
 import { terraceBlock } from "./parking/sites";
@@ -155,7 +156,9 @@ export function* buildDistricts(city: City) {
     const park = !port && (random()<.115 || (z>-324 && z<-216 && x < -630));
     const green=park || Math.abs(z)<108;
     const terrace=terraceBlock(x,z);
-    if(name===motors.name) motorHall(city,b);
+    const fuel=x===-1055 && z===-270;
+    if(fuel) fillingStation(city,b);
+    else if(name===motors.name) motorHall(city,b);
     else if(houses || green) greenBlock(city,b,green && !terrace);
     else paving(city,b);
     if (x === crown.x && z === crown.z) {
@@ -179,6 +182,7 @@ export function* buildDistricts(city: City) {
           const h=7+random()*10,fir=random()<.4;
           // Consume the tree's palette roll even when the parkade replaces it.
           if(terrace && Math.abs(p.x-x)<35 && p.z<terrace.z+51)random();
+          else if(fuel) tree(p.x,z+(w/4)+dz*.44,h,fir);
           else tree(p.x,p.z,h,fir);
         }
       }

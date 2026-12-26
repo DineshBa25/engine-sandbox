@@ -70,6 +70,10 @@ def capture(browser, args):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(layout["DRIVER"] + quality["PROBE"] + CLOCK)
+    if args.forecourt:
+        page.add_init_script("""localStorage.setItem("port-alder.v1.truck",JSON.stringify({
+            x:-1025,z:-297.8,heading:0,height:0,pitch:0,bank:0
+        }))""")
     if args.parked or args.distant:
         # Look across the nose or away from the plane, then into the rear lens.
         args.clear=True
@@ -161,6 +165,7 @@ def main():
     destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
     destination.add_argument("--parkade", action="store_true", help="Fast travel to the Exchange Parkade")
     destination.add_argument("--ridge", action="store_true", help="Fast travel to Ridge Highway")
+    destination.add_argument("--forecourt", action="store_true", help="View the Library Street forecourt from the entrance")
     destination.add_argument("--pine", action="store_true", help="Fast travel to Pine Hills")
     destination.add_argument("--hotel", action="store_true", help="Fast travel to the Cassia Grand valet entrance")
     args = cli.parse_args()

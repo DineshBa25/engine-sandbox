@@ -2,6 +2,7 @@ import * as T from "three";
 import type { createCity } from "../../city/world";
 import { createCityEntry, waitForCityFiles } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
+import { fuelSystem } from "../../city/fuel";
 import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
@@ -19,6 +20,15 @@ import type { DrivetrainTelemetry } from "../../engine";
 export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, camera:T.PerspectiveCamera, canvas:HTMLCanvasElement, session:StreetSession, paint:string) {
   scene.add(camera);
   const walk=walkingCamera(session,camera,canvas,model);
+  const tank=fuelSystem(model);
+  window.addEventListener("pagehide",tank.save);
+  let empty=false;
+  function checkFuel(driving:boolean) {
+    const emptyTank=driving && tank.litres===0;
+    if(empty===emptyTank)return;
+    empty=emptyTank;
+    window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{emptyTank}}));
+  }
   const size=isTestDrive(model) ? bodies[model]:undefined;
   const end=size ? (size.length-size.width)/2 : 1.45;
   const samples = model === "sierra" ? [-1,1,2.65] : [-end,0,end];
@@ -53,6 +63,8 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{openingRoad}}));
   });
   function setVisible(driving: boolean) {
+    if(!driving)tank.stop();
+    checkFuel(driving);
     if (city) {
       city.world.visible = driving;
       if (!driving) city.pause();
@@ -100,7 +112,9 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       order:service(session.pending),speaker:railSpeaker(session.transit)??busSpeaker(session.bus)??ferrySpeaker(session.sailing),radio:session.radio,
     });
     session.song=session.radio ? city.broadcast.track.title:undefined;
-    session.parking=city.garages.pass??(!session.pose ? session.valet.offer(driver,state.vehicleSpeed):undefined);
+    const fuel=tank.step(driver,state,dt,!!walker);
+    checkFuel(true);
+    session.parking=city.garages.pass??fuel??(!walker ? session.valet.offer(driver,state.vehicleSpeed):undefined);
     if (session.pose) {
       session.encounter=session.valet.prompt(session.pose)??session.encounter;
       walk.update(city,driver,dt,bodyVisible);
@@ -141,5 +155,10 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     get wet() { return city?.light.front.wet.value??0; },
     get surroundings() { return city?.surroundings; },
     get station() { return session.radio ? city?.broadcast:undefined; },
-    dispose() { entry.dispose(); walk.dispose(); city?.dispose(); sun.shadow.dispose(); } };
+    dispose() {
+      tank.stop();
+      window.removeEventListener("pagehide",tank.save);
+      checkFuel(false);
+      entry.dispose(); walk.dispose(); city?.dispose(); sun.shadow.dispose();
+    } };
 }

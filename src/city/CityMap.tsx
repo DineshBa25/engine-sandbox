@@ -3,6 +3,7 @@ import { TouchButton, TouchLink, useTouchButton } from "../controls/TouchButton"
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
+import { forecourt } from "./fuel";
 import { destinations, district, harbor, paws, pier, river, roads, soundPier, type Pose } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
 import "./city.css";
@@ -317,6 +318,9 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           {destinations.map((d,i) =>
             <TouchButton key={d.name} title={driving ? routing && !street?.pose ? "Get directions":"Travel here" : i===5 ? "Start on runway" : "Fly over"}
               onClick={()=>choose(d)}><b>{i+1}</b> {d.name}</TouchButton>)}
+          <TouchButton className="club-stop" onClick={()=>choose(forecourt)}>
+            <span>{forecourt.name}</span><small>Library St / Fill up</small>
+          </TouchButton>
           <TouchButton className="club-stop" onClick={()=>choose(soundPier)}>
             <span>{soundPier.name}</span><small>{driving ? "Live music / fireworks":"Fly over the stage"}</small>
           </TouchButton>

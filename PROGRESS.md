@@ -1696,6 +1696,12 @@ The previous stripes divided each direction into a 5.5 m lane and a 2.05 m curb 
 
 The production build and 691 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Drive into Alder Fuel and refuel on Library Street
+
+The Integra and Sierra drove 24.3 and 24.5 m from the Library Street driveway, stopped at the first pump, turned off, dispensed 1.1 L, paused with E and resumed via touch. Restart cut off the pump with the brake held. The stored volumes read 39.44 L and 74.56 L after restart. The initial approach landed in the outbound lane. The final eight captures use the corrected lane and both cars repeated the stop there. The driving and flight smoke run preceded the driveway correction.
+
+The production build and 694 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Add a working filling station near the dealership on Library Street and verify approach, parking, filling and restart for the two reference vehicles.
+Compare the individual low beams against the market wall and the rear lamp reflections on dry and rainy pavement.

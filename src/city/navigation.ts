@@ -1,4 +1,5 @@
 import { lanes, turnSign, type Lane } from "./junctions";
+import { forecourt, station as fuelStation } from "./fuel";
 import { soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
@@ -105,7 +106,8 @@ export function directions(name:string,stop?:Driver & {name:string}) {
 
 function streetDirections(name:string,stop?:Driver & {name:string}) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
-  const station=stop??[...railStops,club,soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
+  const fuel=name===fuelStation.name;
+  const station=stop??[...railStops,club,{...forecourt,x:-1000,z:fuelStation.z,heading:-Math.PI/2},soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
@@ -117,16 +119,28 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     const snapped=onLane(road,d);
     const gap=distance(snapped,p);
     state.street=undefined;
-    if(distance(goal,p)<(station ? 3:18)) {
+    // Route to the actual curb cut, then onto the forecourt. Off-road
+    // matching would otherwise send a driver at a pump back to the grid.
+    const inside=fuel && Math.abs(p.x-fuelStation.x)<47 && Math.abs(p.z-fuelStation.z)<16;
+    if(inside || (!fuel && distance(goal,p)<(station ? 3:18))) {
       state.instruction="Arrived";
       state.metres=state.next=0;
       state.points=[];
+      return;
+    }
+    if(fuel && Math.abs(p.x-goal.x)<12 && Math.abs(p.z-goal.z)<18) {
+      state.points=[p,goal,forecourt];
+      state.instruction=Math.abs(Math.sin(p.heading))<.5 ? "Arrive":p.heading<0 ? "Turn right":"Turn left";
+      state.next=Math.round(Math.abs(p.z-goal.z));
+      state.street=forecourt.name;
+      state.metres=state.next+Math.round(distance(goal,forecourt));
       return;
     }
     if(road===route[1]) route.shift();
     if(road!==route[0] || (route.length===1 && d>along(road,goal))) route=plan(road,d,goal,goal.lane);
     const end=route[route.length-1];
     state.points=[snapped,...route.slice(1).map(l=>l.from),onLane(end,along(end,goal))];
+    if(fuel)state.points.push(forecourt);
     state.instruction="Arrive";
     let metres=0;
     for(const [i,lane] of route.entries()) {
@@ -140,7 +154,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
         state.instruction=turn>0 ? "Turn right":"Turn left";
       }
     }
-    state.metres=Math.round(metres+gap);
+    state.metres=Math.round(metres+gap+(fuel ? distance(goal,forecourt):0));
     if(state.instruction==="Arrive") state.next=state.metres;
     if(gap>12) {
       state.points.unshift({x:p.x,z:p.z});
