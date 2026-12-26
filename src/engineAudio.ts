@@ -1,3 +1,5 @@
+import { audioOutput } from "./audioOutput";
+
 type AudioUpdate = {
   rpm: number;
   cylinders: number;
@@ -17,34 +19,27 @@ type AudioUpdate = {
 
 /** A silent page needs no audio device. Allow the simulation to run without Web Audio. */
 export function createAudioEngine() {
-  let graph:ReturnType<typeof buildGraph> | undefined;
-  let unavailable = false;
-  function getGraph() {
-    if (graph || unavailable) return graph;
-    const Context = window.AudioContext ?? (window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
-    if (!Context) return;
-    let context:AudioContext | undefined;
-    try {
-      context = new Context();
-      graph = buildGraph(context);
-    } catch {
-      unavailable = true;
-      void context?.close().catch(()=>{});
-    }
-    return graph;
+  let unavailable=false, disposed=false;
+  const output=audioOutput(buildGraph,()=>{unavailable=true;},graph=>graph.dispose());
+  function activate() {
+    if (!disposed && !unavailable) return output.start();
   }
   return {
-    resume() { getGraph()?.resume(); },
-    triggerStartup(prime:number, crank:number, flare:number) {
-      getGraph()?.triggerStartup(prime,crank,flare);
+    resume() { activate(); },
+    retry() {
+      if (!unavailable && !output.current) return;
+      unavailable=false;
+      activate();
     },
-    cancelStartup() { graph?.cancelStartup(); },
-    update(state:AudioUpdate) { graph?.update(state); },
-    quiet() { graph?.quiet(); },
+    triggerStartup(prime:number, crank:number, flare:number) {
+      activate()?.triggerStartup(prime,crank,flare);
+    },
+    cancelStartup() { output.current?.cancelStartup(); },
+    update(state:AudioUpdate) { output.current?.update(state); },
+    quiet() { output.current?.quiet(); },
     dispose() {
-      graph?.dispose();
-      graph = undefined;
-      unavailable = true;
+      disposed=true;
+      output.dispose();
     },
   };
 }
@@ -152,12 +147,6 @@ function buildGraph(audioContext:AudioContext) {
   const clampValue = (value: number, min: number, max: number) =>
     Math.min(Math.max(value, min), max);
 
-  function resume() {
-    if (audioContext.state !== "running") {
-      void audioContext.resume().catch(()=>{});
-    }
-  }
-
   let starter:AudioScheduledSourceNode[] = [];
   function cancelStartup() {
     for (const source of starter) source.stop();
@@ -168,7 +157,6 @@ function buildGraph(audioContext:AudioContext) {
     crankDuration = 0.75,
     flareDuration = 0.9
   ) {
-    resume();
     cancelStartup();
     const t = audioContext.currentTime;
     const primeEnd = t + primeDuration;
@@ -393,13 +381,12 @@ function buildGraph(audioContext:AudioContext) {
     sub.stop();
     noise.stop();
     fireThump.stop();
-    void audioContext.close().catch(()=>{});
   }
 
   function quiet() {
     master.gain.setTargetAtTime(0,audioContext.currentTime,.025);
   }
-  return { update, resume, dispose, triggerStartup, cancelStartup, quiet };
+  return { update, dispose, triggerStartup, cancelStartup, quiet };
 }
 
 function makeDistortionCurve(amount: number) {

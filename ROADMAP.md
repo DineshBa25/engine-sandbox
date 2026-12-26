@@ -8,6 +8,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Share common test code on disk, isolate simultaneous test runs and verify exact timing for traffic messages.
 - [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
 - [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
+- [x] Retry unavailable engine and street sound on Unmute. Keep ordinary camera taps quiet and accept a second finger on Mute with the brake held.
 - [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.
 - [x] Let drivers start and stop the engine without lifting a pedal. Check the compact ignition, expanded instrument strip and accelerator lockout after shutdown.
 - [x] Give the driving wheel, pedals and accessible slider values the same command as the drivetrain. Preserve the separate touch, joystick and trigger inputs when a key lifts.

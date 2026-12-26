@@ -1666,6 +1666,12 @@ A driver could reverse along the displayed curve into a waiting taxi without a w
 
 The production build and 685 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Retry road audio with Unmute while driving
+
+An audio failure previously silenced the car or street until a reload, and a second finger could not mute with a pedal held. Unmute can now recover each failed output without restarting the drive. The regression checks browser context state and input continuity. Actual speaker output still needs a physical device.
+
+The production build and 687 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Recover engine and street audio on an explicit unmute after a rejected audio request. Check the mute button while a pedal is held.
+Try opening and closing the engineering panel without releasing a live pedal. Ensure an old finger cannot continue to accelerate when the controls change.

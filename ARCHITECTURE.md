@@ -1347,3 +1347,7 @@ Both flight models call the shared pilot controller when the pilot adjusts the p
 ## Warn when the turning rear bumper reaches traffic
 
 The dashboard and full rear view share the proximity check in assistance.ts. In Reverse the straight strip stays active. Steering adds a check against the path swept by the rear bumper, using the same curvature, rear axle and overhang as the parking guides. The check first excludes distant objects. It then projects nearby bodies into the bumper frame at the midpoint of each 10 cm interval and allows for corner travel either side of it. Pedestrians and dogs keep their previous proximity zone and also receive a 60 cm square along the curve. This only changes the indication.
+
+## Retry road audio with Unmute while driving
+
+The vehicle engine now uses audioOutput with a source cleanup callback. An interrupted or suspended output may have one pending resume. A rejection closes that graph and waits for an explicit retry. The engine and street each own their own context. Unmute asks the engine to retry and sends engine:unmute to the street listener, which is removed when the city is disposed. TouchButton allows the same action during a pedal gesture. Muting by itself does not rebuild audio.

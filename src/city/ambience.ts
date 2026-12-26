@@ -414,13 +414,20 @@ export function streetAudio() {
   function unlock() {
     if (!unavailable) audio.start();
   }
+  function retry() {
+    // Only an explicit unmute may retry a previously denied request.
+    unavailable=false;
+    unlock();
+  }
   function hide() { if (document.hidden) audio.current?.quiet(); }
+  window.addEventListener("engine:unmute",retry);
   window.addEventListener("pointerdown",unlock);
   window.addEventListener("keydown",unlock);
   document.addEventListener("visibilitychange",hide);
   return {
     get current() {return audio.current;},
     dispose() {
+      window.removeEventListener("engine:unmute",retry);
       window.removeEventListener("pointerdown",unlock);
       window.removeEventListener("keydown",unlock);
       document.removeEventListener("visibilitychange",hide);

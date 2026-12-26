@@ -51,6 +51,10 @@ def check(browser, base, name, path):
         # including on slow software renderers where a tap can fit between frames.
         pedal = page.locator(".road-pedal.throttle")
         pedal.wait_for()
+        # The pedals mount behind the opening screen. Wait for the drive
+        # and a real hit on the slider before sending a raw touch.
+        page.wait_for_function("window.driveState && !document.querySelector('.city-loading')")
+        pedal.tap(trial=True)
         box = pedal.bounding_box()
         point = {"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2}
         touch = page.context.new_cdp_session(page)

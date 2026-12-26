@@ -2004,3 +2004,7 @@ With a simulated controller held forward, a direct slider change to 39% previous
 ## Warn when the turning rear bumper reaches traffic · 2026-12-26
 
 A seeded comparison placed 6,000 parked vehicles at varied angles behind the 12 player models. The straight strip warned in 3,028 cases. Independent line clipping every 2 mm along the turn found another 594 contacts. The new check caught all 594, plus 15 near misses within a 5 cm margin in the parked vehicle’s axes. A waiting taxi 6 m back and 2.4 m to the right changed from Rear to Stop at full right lock on Market Street. Production JS measured 2,972,513 B (+622), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,646 B (+330).
+
+## Retry road audio with Unmute while driving · 2026-12-26
+
+In Chromium the first two AudioContext constructions were denied. Camera changes made no additional requests. On Unmute, two rejected resumes closed both contexts. A second Unmute started both outputs. Repeating Mute and Unmute at eight sizes kept totals at six construction attempts and two closes while the car ran and the brake stayed at 100%. Production JS measured 2,972,266 B (−247), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,395 B (−251).

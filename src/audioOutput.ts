@@ -1,5 +1,5 @@
 /** An optional audio graph must never block scene entry or a control gesture. */
-export function audioOutput<T>(build:(context:AudioContext)=>T, unavailable:()=>void) {
+export function audioOutput<T>(build:(context:AudioContext)=>T, unavailable:()=>void, stop?:(graph:T)=>void) {
   let output:{context:AudioContext; graph:T; resuming:boolean}|undefined;
 
   function close(context:AudioContext|undefined) {
@@ -10,12 +10,15 @@ export function audioOutput<T>(build:(context:AudioContext)=>T, unavailable:()=>
   function dispose() {
     const current = output;
     output = undefined;
-    close(current?.context);
+    if (!current) return;
+    try { stop?.(current.graph); }
+    catch { /* The device may have stopped the sources itself. */ }
+    close(current.context);
   }
   function start() {
     let context:AudioContext|undefined;
     try {
-      if (output?.context.state==="closed") output=undefined;
+      if (output?.context.state==="closed") dispose();
       if (!output) {
         const Context = window.AudioContext ?? (window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
         if (!Context) {
@@ -26,7 +29,8 @@ export function audioOutput<T>(build:(context:AudioContext)=>T, unavailable:()=>
         output = {context, graph:build(context), resuming:false};
       }
       const current = output;
-      if (current.context.state==="suspended" && !current.resuming) {
+      // Mobile Safari can also report an interrupted audio session.
+      if (current.context.state!=="running" && !current.resuming) {
         current.resuming=true;
         void current.context.resume().then(()=>{
           current.resuming=false;

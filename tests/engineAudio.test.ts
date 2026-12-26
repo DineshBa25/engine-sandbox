@@ -33,6 +33,47 @@ test("audio stays dormant at startup and releases exactly one graph on vehicle s
   assert.equal(closed,1);
 });
 
+test("explicit unmute retries failed engine output without restarting a disposed car",async()=>{
+  let attempts=0,closed=0;
+  const win={AudioContext:class {
+    constructor(){
+      attempts++;
+      if(attempts===1)throw Error("busy");
+      const sink:any=new Proxy(()=>sink,{get:(_,key)=>{
+        if(key==="state")return attempts<4 ? "suspended":"running";
+        if(key==="resume")return ()=>{
+          if(attempts===2)throw Error("denied");
+          return Promise.reject(Error("device disconnected"));
+        };
+        if(key==="length" || key==="currentTime")return 0;
+        if(key==="close")return async()=>{closed++;};
+        return sink;
+      }});
+      return sink;
+    }
+  }};
+  Object.assign(globalThis,{window:win});
+  const audio=createAudioEngine();
+  audio.retry();
+  assert.equal(attempts,0);
+  audio.triggerStartup(.45,.75,.9);
+  audio.resume();
+  assert.equal(attempts,1);
+  audio.retry();
+  assert.deepEqual([attempts,closed],[2,1]);
+  audio.retry();
+  await Promise.resolve();
+  audio.resume();
+  assert.deepEqual([attempts,closed],[3,2]);
+  audio.retry();
+  audio.retry();
+  audio.resume();
+  assert.deepEqual([attempts,closed],[4,2]);
+  audio.dispose();
+  audio.retry();
+  assert.deepEqual([attempts,closed],[4,3]);
+});
+
 test("missing or blocked audio output cannot prevent a drive",()=>{
   Object.assign(globalThis,{window:{}});
   const silent=createAudioEngine();

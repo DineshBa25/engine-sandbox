@@ -1,4 +1,5 @@
 import { streetSession } from "./city/walk";
+import { TouchButton } from "./controls/TouchButton";
 import { EngineeringPedals } from "./controls/EngineeringPedals";
 import { cityEntry } from "./city/traffic";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -124,10 +125,10 @@ function Simulator({model, paint, choose, driving, setDriving}: {
       <SimulatorNav active="vehicle" city={driving} clean={clean} onClean={setClean}
         onPickerChange={setChoosing} pickerStatus={street.pose ? undefined : "Brakes on"}
         returnToView={driving && roadTools ? ()=>showRoadTools(false) : undefined}>
-        <button id="muteToggle" className="mute-button" type="button" aria-label="Mute">
+        <TouchButton id="muteToggle" className="mute-button" type="button" aria-label="Mute">
           <span className="icon-on"><Icon name="volume" /></span>
           <span className="icon-off"><Icon name="muted" /></span>
-        </button>
+        </TouchButton>
         <Tool label="Reset view" icon="reset" action={() => resetView.current?.()} />
         <button
           className="drawer-rail-toggle"

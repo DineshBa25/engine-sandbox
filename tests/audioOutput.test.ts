@@ -84,7 +84,24 @@ test("synchronous resume failures and interrupted close calls cannot escape into
   assert.equal(closed,1);
 });
 
-test("a blocked street soundscape attempts one allocation across repeated taps and keys",()=>{
+test("a device interruption can resume without replacing the graph or closing twice",async()=>{
+  let resumed=0, closed=0, releases=0;
+  Object.assign(globalThis,{window:{AudioContext:class {
+    state="interrupted";
+    async resume(){resumed++;this.state="running";}
+    async close(){closed++;}
+  }}});
+  const audio=audioOutput(()=>({}),()=>assert.fail(),()=>{releases++;throw Error("already stopped");});
+  const original=audio.start();
+  await Promise.resolve();
+  assert.equal(resumed,1);
+  assert.equal(audio.start(),original);
+  audio.dispose();
+  audio.dispose();
+  assert.deepEqual([closed,releases],[1,1]);
+});
+
+test("a blocked street soundscape waits for unmute and removes its listener on disposal",()=>{
   let attempts=0;
   const win=Object.assign(new EventTarget(),{AudioContext:class {
     constructor(){attempts++;throw Error("audio disabled");}
@@ -97,9 +114,14 @@ test("a blocked street soundscape attempts one allocation across repeated taps a
   win.dispatchEvent(new Event("pointerdown"));
   assert.equal(attempts,1);
   assert.equal(street.current,undefined);
+  win.dispatchEvent(new Event("engine:unmute"));
+  win.dispatchEvent(new Event("pointerdown"));
+  assert.equal(attempts,2);
   street.dispose();
+  win.dispatchEvent(new Event("engine:unmute"));
   const next=streetAudio();
   next.dispose();
   win.dispatchEvent(new Event("pointerdown"));
-  assert.equal(attempts,1);
+  win.dispatchEvent(new Event("engine:unmute"));
+  assert.equal(attempts,2);
 });

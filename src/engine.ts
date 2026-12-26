@@ -774,6 +774,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     state.muted = !state.muted;
     muted=state.muted;
     reflectMute();
+    if (!muted) {
+      audio.retry();
+      window.dispatchEvent(new Event("engine:unmute"));
+    }
   }
   function reflectMute() {
     if (muteToggle) {
