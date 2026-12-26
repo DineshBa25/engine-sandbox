@@ -857,3 +857,7 @@ Each city’s lobby builder owns a set of read-only prints. Landscape images use
 ## Prepare outdoor parking signs as the player approaches
 
 The city builds all outdoor sign meshes and their UVs up front. The three roofs and entrances retain their artwork. The other 16 levels have a one-pixel canvas on a texture at version zero, which keeps the initial city upload from consuming incomplete images. Within 360 m of a garage and below 110 m above its roof, a hidden level can prepare up to eight tiles per update. The budget is shared across the city. On a sudden approach the first draw finishes any missing tiles before upload. Bay occupancy changes only UVs and indicator colors. The canvas stays in place after that first visit.
+
+## Keep the runway in sight while choosing a camera
+
+Flight view shares one camera row between the Skyhawk and the 738. On screens up to 540 CSS pixels high, the secondary buttons use two columns at the edges. Left and right occupy the first row in both cockpits. Window seats keep the A and F sides together by row. The transparent space between buttons passes pointer input through to the scene. Tall screens keep the second row under the camera controls. The Full panel and hangar keep their own placement.

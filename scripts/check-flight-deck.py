@@ -28,7 +28,7 @@ MEASURE = """() => {
   const rect=e=>e.getBoundingClientRect(), stage=rect(document.querySelector('.sim-stage'));
   const errors=[], name=e=>e.ariaLabel||e.textContent.trim().slice(0,22)||e.className;
   const items=[...document.querySelectorAll('button,input,[role=slider],.flight-stick')]
-    .filter(e=>e.offsetWidth && e.offsetHeight && !e.closest('dialog'));
+    .filter(e=>e.offsetWidth && e.offsetHeight && getComputedStyle(e).visibility==="visible" && !e.closest('dialog'));
   const boxes=items.map(rect);
   for(const [i,e] of items.entries()) {
     const b=boxes[i], hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);

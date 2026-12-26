@@ -18,11 +18,11 @@ import {detents,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} 
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
-  if(sim.view==="Pilot")return <div className="glances strip">
+  if(sim.view==="Pilot")return <div className="glances strip pilot-look" role="group" aria-label="Cockpit look direction">
     {(["left","forward","panel","right"] as const).map(g=>
       <TouchButton key={g} onClick={()=>sim.glance(g)}>{g}</TouchButton>)}
   </div>;
-  if(sim.view==="Cabin")return <div className="glances strip">
+  if(sim.view==="Cabin")return <div className="glances strip" role="group" aria-label="Cabin seats and view">
     {seats.map(seat=><TouchButton key={seat} aria-pressed={seat===sim.seat}
       onClick={()=>sim.viewAs("Cabin",seat)}>{seat}</TouchButton>)}
     <TouchButton onClick={()=>sim.glance("rear")}>{sim.seat==="Aisle" ? "Forward":"Look in"}</TouchButton>

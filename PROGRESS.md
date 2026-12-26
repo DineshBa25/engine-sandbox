@@ -998,6 +998,12 @@ The 16 hidden outdoor levels now wait until the player approaches before paintin
 
 The production build and 535 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep the runway in sight while choosing a camera
+
+The camera picker no longer covers the runway center on short screens. The look directions and cabin seats move to the edges while the primary views stay on one row. Chromium changed the camera with the yoke and rudder held and released both controls back to neutral. The overlap test now excludes the map button when the camera menu hides it.
+
+The production build and 535 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Keep the runway clear while pilots choose a view. Check cockpit and cabin choices with both aircraft and with the flight controls held.
+Check Skyhawk landing practice when the pilot drifts off the runway. Keep the flare cue and touchdown result consistent with the landing surface.

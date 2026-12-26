@@ -175,23 +175,60 @@
 .hud-menu .sim-header .sim-tools { flex:1; display:flex; justify-content:space-around; gap:2px; }
 .hud-menu .sim-tools button { padding:0; flex:none; width:36px; }
 .hud-menu .jet-volume { max-width:74px; }
-.hud-options, .hud-views .sim-cameras {
+.hud-options {
   display:grid; grid-template-columns:repeat(auto-fit,minmax(107px,1fr)); gap:6px; margin-top:8px;
 }
 .hud-options button { padding-inline:5px; display:flex; justify-content:center; gap:6px; align-items:center; border:var(--sim-border); background:#ffffff0b; border-radius:8px; }
 .hud-options button[aria-label="Flight control settings"]::after { content:"Controls"; }
 .hud-options .weather { display:contents; }
-.flight-hud .hud-views { right:0; }
+.flight-hud .hud-views {
+  --row:clamp(38px,9vmin,44px);
+  right:0; top:calc(var(--hit) + 4px); width:min(100%,510px);
+  background:none; padding:0; border:0; box-shadow:none; overflow:visible;
+}
+.flight-hud .hud-views, .flight-hud .hud-views :is(.sim-camera-row,.sim-cameras,.glances,.look-tools,.look-tools>div) {
+  pointer-events:none;
+}
 .flight-hud .hud-views :is(.sim-camera-row,.glances,.look-tools) {
   position:static; transform:none; width:100%; max-width:none; display:block; padding:0; background:none; border:0;
 }
 .flight-hud .hud-views :is(.sim-cameras,.glances,.look-tools>div) {
-  display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:0; margin:0;
+  display:flex; flex-wrap:nowrap; justify-content:center; gap:4px; padding:0; margin:0;
   width:100%; border:0; background:none; box-shadow:none; animation:none;
 }
 .flight-hud .hud-views .look-tools>span {display:none;}
-.flight-hud .hud-views button {flex:1; padding-inline:6px; min-height:38px; height:auto; white-space:nowrap;}
-.flight-hud .hud-views :is(.glances,.look-tools>div) {margin-top:6px;}
+.flight-hud .hud-views button {
+  flex:1 1 auto; padding-inline:3px; min-width:44px; min-height:var(--row); height:auto;
+  white-space:nowrap; pointer-events:auto; background:#091522e8; color:#e7f1fc;
+  border:var(--line); border-radius:10px; font-size:12px;
+}
+.flight-hud .hud-views button[aria-pressed=true] {
+  color:white; background:#324459; border-color:#abcfee;
+}
+.flight-hud .hud-views :is(.glances,.look-tools>div) {margin-top:4px;}
+.flight-hud:has(.hud-views:not([hidden])) .hud-message { margin-top:calc(var(--hit) * 2 + 16px); }
+@media(max-width:620px) {
+  .flight-hud .hud-views .sim-cameras svg {display:none;}
+}
+@media(max-width:380px) {
+  .flight-hud .hud-views button {padding-inline:1px; font-size:11px;}
+}
+@media(max-height:540px) {
+  /* A second solid row would cover the horizon. Leave the gap between
+     the look directions clear for the runway and for camera gestures. */
+  .flight-hud .hud-views {width:100%;}
+  .flight-hud .hud-views .sim-camera-row {width:min(100%,510px); margin-left:auto;}
+  .flight-hud .hud-views :is(.glances,.look-tools>div) {
+    display:grid; grid-template-columns:repeat(2,clamp(64px,17vw,88px)); justify-content:space-between;
+  }
+  .flight-hud .hud-views :is(.glances,.look-tools) button {
+    min-height:clamp(31px,calc((100dvh - var(--safe-top) - var(--safe-bottom) - 214px) / 3),44px);
+  }
+  .flight-hud .hud-views :is(.pilot-look,.look-tools>div) button:last-child { grid-area:1 / 2; }
+  .flight-hud:has(.hud-views:not([hidden])) .hud-message {
+    margin-top:calc(var(--hit) + 12px); max-width:52%; text-align:center;
+  }
+}
 #root .flying-hud .in-flight .city-map:not(.expanded) {
   z-index:2;
   left:calc(var(--safe-left) + clamp(9px,2vmin,22px));

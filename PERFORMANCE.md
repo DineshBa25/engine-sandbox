@@ -1228,3 +1228,11 @@ Across the 19 outdoor levels, the sign canvases required 181,370,880 raw RGBA by
 Chromium compared the original and updated atlas pixels, UVs, occupied and vacant WebGL frames and the second draw. All 19 levels matched. The normal approach finished in 136 steps. Median time per preparation step was 0.2 ms and the longest was 89.5 ms on a shared host. The longest first-draw callback then took 0.1 ms. A jump after one step per lower level had a 40.4 ms maximum first-draw callback. Direct jumps with no preparation reached 452.4 ms. These measurements cover JavaScript callbacks, excluding GPU upload, frame completion and other city work. They do not establish a phone frame rate.
 
 The production build measured 2,933,662 B of JS (+597), 186,263 B of CSS (unchanged) and 1,133,197 B across individually gzipped JS and CSS files at level 6 (+370).
+
+## Keep the runway in sight while choosing a camera · 2026-12-25
+
+With the 738 camera picker open at 400 × 320, the area from 25% to 75% of the width and 28% to 60% of the height had 61.5% of its sample points behind the picker. At 320 × 480 that figure was 38.5% and camera choices wrapped to two rows. The Skyhawk results were 61.5% and 12.8% respectively.
+
+The updated picker covered zero sample points in that area over 390 layout cases. The sweep included both cockpits and the 738 cabin, 65 viewport and safe-area combinations per view and two control layouts. The second used large controls, swapped hands and the largest edge inset. It checked the centers of the visible buttons, label fit, overlap and a clear path to the scene center. The layout sweep ran before the first animation callback. Twenty-four separate WebGL captures checked the rendered views.
+
+The production build measured 2,933,773 B of JS (+111), 187,674 B of CSS (+1,411) and 1,133,487 B across individually gzipped JS and CSS files at level 6 (+290).
