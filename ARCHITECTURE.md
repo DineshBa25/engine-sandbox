@@ -1041,3 +1041,7 @@ A cylinder cap has a separate center for each triangle so it can carry different
 ## Limit tight turns by grip and distance traveled on wet gravel
 
 The low-speed turn rate now uses the same lateral grip limit as the tire model. The car transitions from the parking curve into axle slip between 3.5 and 7.5 m/s. Both contributions must respect the available force. The wheel angle stays under driver control. On a front-driven car the mean rolling speed of the front wheels changes with yaw. Each wheel projection is a base speed plus a coefficient times yaw rate. Solving for the yaw limit using that mean before normalizing wheel speeds bounds the turn against the distance traveled. The two driven wheel rates still average to the transmission output. Reverse retains its kinematic steering limit.
+
+## Keep the service brake applied through a collision
+
+On impact the control layer returns the current brake request to the drive scene. If pressure is nonzero it keeps the input contacts, including steering, cancels pending reset and clutch actions and cuts power. Reapplying power requires a fresh accelerator input. A collision without a brake request releases the controls as before. The scene sends the returned brake request in the same event that stops the drivetrain. Ordinary relocation clears all the controls.

@@ -60,9 +60,9 @@ def check(browser, args):
     hand = contact(wheel, 1, .96, .5)
     touch("Start", hand)
     assert int(wheel.get_attribute("aria-valuenow")) == 100
-    # Release steering while there is still room to stop inside the road edge.
+    # The longer turn deliberately reaches the road edge under braking.
     page.evaluate("resets=0")
-    turn = roll(12)
+    turn = roll(16 if args.impact else 12)
     forces = page.evaluate("turns")
     print("turn", turn, "forces", forces, flush=True)
     assert abs(turn["pose"]["heading"]-state["pose"]["heading"]) > .12
@@ -75,16 +75,31 @@ def check(browser, args):
     touch("Start", hand, brake)
     assert page.locator(".road-pedal.brake").get_attribute("aria-valuenow") == "100"
     # The pedal requests full braking immediately. Pressure rises over time.
-    touch("End", hand)
+    if not args.impact:
+        touch("End", hand)
     pressure = roll(3)["brake"]
     assert 0 < pressure < 100, pressure
     print("pressure after 150 ms", pressure, flush=True)
+    if args.impact:
+        touch("End", hand)
     assert roll(10)["brake"] == 100
     stopped = roll(90)
     print("braking", stopped, "resets", page.evaluate("resets"), flush=True)
-    assert page.evaluate("resets") == 0
+    pedal = page.locator(".road-pedal.brake")
+    if args.impact:
+        assert page.evaluate("resets") > 0
+        print("pedal after impact", pedal.get_attribute("aria-valuenow"), flush=True)
+        if args.baseline:
+            assert stopped["brake"] == 0 and pedal.get_attribute("aria-valuenow") == "0"
+            assert not errors, errors[:5]
+            page.close()
+            return
+        assert pedal.get_attribute("aria-valuenow") == "100"
+    else:
+        assert page.evaluate("resets") == 0
     assert stopped["speed"] == 0 and stopped["brake"] == 100
     touch("End")
+    assert pedal.get_attribute("aria-valuenow") == "0"
     page.get_by_role("button", name="Parking brake", exact=True).tap()
     if args.capture:
         for w, h in hill["SIZES"]:
@@ -94,7 +109,7 @@ def check(browser, args):
             assert position["speed"] == 0 and page.evaluate("car.parkingBrake"), position
             view = page.evaluate(hill["sight"], [0]*4)
             assert not view["center"] and not view["errors"], (w, h, view)
-            page.screenshot(path=args.capture / f"trail-{w}x{h}.png")
+            page.screenshot(path=args.capture / f"{'impact' if args.impact else 'trail'}-{w}x{h}.png")
             print(w, h, "clear", view["open"], flush=True)
     assert not errors, errors[:5]
     page.close()
@@ -104,6 +119,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--impact", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
     if args.capture:

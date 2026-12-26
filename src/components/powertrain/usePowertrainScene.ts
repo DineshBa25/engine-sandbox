@@ -308,9 +308,9 @@ export function usePowertrainScene({
     const lastPosition = new THREE.Vector3();
     let start = cityEntry || sceneModeRef.current === "drive" ? positions.truck : home.truck;
     const stop = (impact=false) => {
-      if (impact) driveControls.impact();
-      else driveControls.clear();
-      window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake:0 } }));
+      const brake=impact ? driveControls.impact() : 0;
+      if (!impact) driveControls.clear();
+      window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake } }));
       lastDriveThrottle=lastDriveBrake=-1;
     };
     function holdWhileAway(held:boolean) {

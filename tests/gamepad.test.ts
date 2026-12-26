@@ -188,8 +188,9 @@ test("actual road input combines triggers with braking priority and will not rel
   controls.read();
   controls.read();
   assert.deepEqual(gears,['[data-group="trans"] [data-value="R"]']);
-  controls.impact();
-  assert.deepEqual(controls.read(),{throttle:0,steering:0,brake:0,reset:false});
+  assert.equal(controls.impact(),75);
+  assert.deepEqual(controls.read(),{throttle:0,steering:-.42,brake:75,reset:false});
+  assert.equal(gears.length,1);
   selected.buttons[4].pressed=false;
   selected.buttons[6].value=0;
   assert.equal(controls.read().throttle,0);
@@ -199,6 +200,60 @@ test("actual road input combines triggers with braking priority and will not rel
   assert.equal(controls.read().throttle,50);
   devices[1]=null;
   assert.deepEqual(controls.read(),{throttle:0,steering:0,brake:0,reset:false});
+  controls.dispose();
+});
+
+test("contact on a hill retains the brake and cancels every previous request for gas",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},
+    HTMLTextAreaElement:class {},HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const key=(key:string,up=false)=>win.dispatchEvent(
+    Object.assign(new Event(up ? "keyup":"keydown"),{key,repeat:false}));
+  const generation=touch.read().generation;
+  key("w");
+  touch.set("brake",84);
+  for(let i=0;i<10;i++)assert.equal(controls.impact(),84);
+  assert.equal(touch.read().generation,generation);
+  assert.equal(controls.read().brake,84);
+  touch.set("brake",26);
+  assert.equal(controls.read().brake,26);
+  touch.set("brake",0);
+  assert.equal(controls.read().brake,0);
+  assert.equal(controls.read().throttle,0);
+  key("w",true);
+  touch.throttleContact(true);
+  touch.set("throttle",72);
+  key("Shift");
+  key("ArrowDown");
+  assert.equal(controls.impact(),32);
+  assert.equal(controls.read().brake,32);
+  key("Shift",true);
+  assert.equal(controls.read().brake,100);
+  key("ArrowDown",true);
+  touch.set("throttle",99);
+  assert.equal(controls.read().throttle,0);
+  touch.throttleContact(false);
+  assert.equal(controls.read().brake,0);
+  controls.dispose();
+});
+
+test("a braking thumb can lift after contact but cannot slide straight into power",()=>{
+  install();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.moveStick(.27,1);
+  assert.equal(controls.impact(),100);
+  assert.equal(controls.read().brake,100);
+  touch.moveStick(.5,0);
+  assert.equal(controls.read().brake,0);
+  assert.equal(controls.read().throttle,0);
+  touch.releaseStick();
+  touch.moveStick(.5,0);
+  assert.equal(controls.read().throttle,100);
+  controls.clear();
+  assert.equal(controls.read().throttle,0);
   controls.dispose();
 });
 

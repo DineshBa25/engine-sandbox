@@ -76,6 +76,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Route to Glasshouse, end directions, change the weather and choose a runway approach with a second finger. Preserve brake pressure and check that swipes do not activate actions.
 - [x] Keep Driving controls, Vehicle tuning and both flight settings lists scrollable with the original controls still touched. Verify that scrolling leaves values unchanged.
 - [x] Open Go to without lifting a pedal or yoke and verify the final entry in all four settings lists. Preserve native single taps and keyboard navigation.
+- [x] Preserve a held brake during a collision, cut power and let the driver vary pressure and release the pedal. Check keyboard, touch, stick and gamepad.
 - [x] Open the map and driving controls while holding a pedal. Retain steering through Vehicle tools and Road view. Clear old rudder and throttle input when the Skyhawk map opens.
 - [x] Open and close the aircraft selector with the yoke and rudder or a pedal held. Release the old contacts without reapplying power or deflecting the yoke.
 - [x] Pause the current flight or apply the brakes when opening the aircraft selector. Close it without losing a manual pause or restarting a pedal.

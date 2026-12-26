@@ -1604,3 +1604,9 @@ A steady turn sweep used all 12 vehicle models, 21 speeds from 3 to 8 m/s in qua
 In touch Chromium the 4Runner rolled downhill at Cedar Pass in Neutral. It entered the turn at 4.96 m/s on wet gravel, then reached 6.06 m/s. The downhill run measured 34.5% brake pressure 150 ms after a full touch request. It came to rest at full brake pressure on a grade of −0.17 with zero collision resets. An initial check requested full pressure after 100 ms, before the simulator’s pressure ramp could complete. A longer turn reached the road edge and exposed a separate interruption of a held brake on both builds. The shorter turn leaves room to stop on the grass shoulder before reaching a tree.
 
 The production build measured 2,945,052 B of JS (+223), 192,580 B of CSS (unchanged) and 1,138,641 B across individually gzipped JS and CSS files at level 6 (+103).
+
+## Keep the service brake applied through a collision · 2026-12-26
+
+The longer turn in check-wet-turn.py reached 6.43 m/s on wet gravel before the driver pressed the brake. Both builds reached 34.5% pressure at 150 ms. The previous build dropped to 0% despite the held contact and sent 72 resets by the final sample. Its speed at that point was 0.0755 m/s. The updated build sent one reset, kept the pedal and brake pressure at 100% and settled at 0 m/s and 0 wheel RPM on a grade of −0.155. The pedal returned to zero on release. The parking brake held for eight viewport captures. Open area ranged from 63.1% at 400 × 320 to 92.6% at 1366 × 768.
+
+The production build measured 2,945,144 B of JS (+92), 192,580 B of CSS (unchanged) and 1,138,672 B across individually gzipped JS and CSS files at level 6 (+31).

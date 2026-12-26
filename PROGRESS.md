@@ -1270,6 +1270,12 @@ Tight turns on wet gravel now respect the same grip limit as the dynamic steerin
 
 The production build and 595 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep the service brake applied through a collision
+
+A roadside impact now preserves applied braking while cutting power. Regressions cover a held gamepad trigger, mixed keyboard and touch braking, partial pressure, a stick crossing neutral and release. In Chromium touch emulation the 4Runner stopped on wet gravel and kept braking through contact with a tree until the finger lifted.
+
+The production build and 597 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Keep service brake pressure through a roadside impact without reviving an old gas command. Check touch, keyboard and gamepad input and the stop after the longer turn on Cedar Pass.
+Open the view along Cedar Pass where low branches extend over the road. Compare actual clearances and the same downhill stop before and after adjusting the trees.

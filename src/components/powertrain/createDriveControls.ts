@@ -88,12 +88,21 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     if(key==="q" && manual?.()) shift("release");
     if(keys.delete(key))updateKeys();
   };
-  const releaseKeys = () => {
-    keys.clear();
-    touch.keyboard(0,0,0);
+  const cancelActions = () => {
     resetRequested=false;
     if(manual?.()) shift("clearClutch");
   };
+  const releaseKeys = () => {
+    keys.clear();
+    touch.keyboard(0,0,0);
+    cancelActions();
+  };
+  function cutPower() {
+    keys.delete("w");
+    keys.delete("arrowup");
+    updateKeys();
+    touch.cutPower();
+  }
   const clear = () => {
     releaseKeys();
     touch.clear();
@@ -120,16 +129,19 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
 
   return {
     clear,
-    cutPower() {
-      keys.delete("w");
-      keys.delete("arrowup");
-      updateKeys();
-      touch.cutPower();
-    },
+    cutPower,
     impact() {
-      // Cut power and release captured fingers without disarming calibrated steering.
-      releaseKeys();
-      touch.release(true);
+      // A stopped car can roll straight back into an obstacle on a hill.
+      // Keep an applied brake under the driver's control until release.
+      const pressure=touch.command().brake;
+      if (pressure) {
+        cancelActions();
+        cutPower();
+      } else {
+        releaseKeys();
+        touch.release(true);
+      }
+      return pressure;
     },
     read(): DriveInput {
       if (touch.held()) {
