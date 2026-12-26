@@ -346,6 +346,46 @@ test("road settings persist independently and road reset stops the sensor",async
   assert.deepEqual(tiltTuning("road"),tiltDefaults);
 });
 
+test("road overlays recenter the current grip while settings respect explicit calibration",async()=>{
+  const {pose}=phone();
+  const pad=roadPad();
+  pad.tilt.tune({...tiltDefaults,smoothing:0});
+  const unsubscribe=pad.tilt.subscribe(()=>pad.set("steering",pad.tilt.read().x));
+  await pad.tilt.start();
+  pose(0,0);
+  for(const reason of ["map","picker","panel"] as const) {
+    pose(0,15);
+    assert.ok(pad.read().steering>0);
+    const exit=pad.hold(reason);
+    pose(0,-15);
+    assert.equal(pad.read().steering,0);
+    exit();
+    assert.equal(pad.tilt.read().status,"active");
+    pose(0,-15);
+    assert.equal(pad.read().steering,0);
+    pose(0,-24);
+    assert.equal(pad.read().steering,-.3);
+  }
+  const close=pad.hold("settings");
+  pose(0,0);
+  pad.tilt.recenter();
+  pose(0,9);
+  close();
+  assert.equal(pad.tilt.read().x,.3);
+  const map=pad.hold("map"),picker=pad.hold("picker");
+  pose(0,10);
+  picker();
+  pose(0,-18);
+  assert.equal(pad.read().steering,0);
+  assert.ok(pad.held());
+  map();
+  assert.equal(pad.tilt.read().x,0);
+  const away=pad.hold("away");
+  away();
+  assert.equal(pad.tilt.read().status,"off");
+  unsubscribe();
+});
+
 test("an impact cuts driving power and releases fingers but preserves calibrated steering for reverse",async()=>{
   const {pose}=phone();
   const touch=roadPad();

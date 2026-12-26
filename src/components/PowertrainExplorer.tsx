@@ -71,9 +71,6 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   const vehicle = vehicles[model];
   const testDrive=isTestDrive(model);
   const variable=model==="integra" || ("gears" in vehicle && !vehicle.gears.length);
-  useEffect(() => {
-    if (controlsHidden) street.drivePad.clear();
-  },[controlsHidden,street]);
   const [view, setView] = useState<Viewpoint>("Overview");
   const travelRef = useRef<((p: Point & {heading: number}) => void) | null>(null);
   const frameRef = useRef<((view: Viewpoint) => void) | null>(null);

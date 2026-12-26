@@ -124,13 +124,19 @@ export function roadPad() {
     away: () => holds.has("away"),
     hold(reason:BrakeHold) {
       holds.add(reason);
-      if (reason !== "settings") {
+      // Overlays block polling and fresh touch commands. Keep the driver's
+      // chosen device while the car is still here and the page has focus.
+      if (reason === "away") {
         controller.stop();
         tilt.stop();
       }
       release();
       return () => {
-        if (holds.delete(reason)) release();
+        if (!holds.delete(reason)) return;
+        // Settings has its own explicit calibration. For other overlays the
+        // driver may have rotated the phone to read a map or a gauge.
+        if (reason !== "settings") tilt.recenter();
+        release();
       };
     },
     poll() {

@@ -1690,3 +1690,9 @@ On a controlled driving visit, Back during transit returned to the original stor
 The seeded city kept 1,328 geometries, 7,051,516 vertices, 3,825,015 triangles and 191,698,172 B of geometry buffers. Expanded positions, normals and paint matched the previous build. Eight fixed street views matched pixel for pixel in Chromium with software WebGL.
 
 The production build measured 2,947,309 B of JS (+287), 193,032 B of CSS (unchanged) and 1,139,684 B across individually gzipped JS and CSS files at level 6 (+95).
+
+## Keep steering connected while checking the driving map or panels · 2026-12-26
+
+The previous driving build disconnected a simulated gamepad or tilt on each of three interruptions in Chromium. The comparison held a trigger, a shoulder button and a stick or changed phone angle during the map, aircraft selector and engineering drawer. The map case also opened and dismissed a nested aircraft picker. All six checks held 100% brake in neutral behind the overlay. On return, steering, brake and throttle were zero, the gear stayed in neutral and the selected device remained available. A held shift alone still blocked the controller. Fresh steering and power worked after releasing it. Turning the phone farther from the new grip steered left. The post-map checks covered eight emulated viewports per device. This test uses synthetic controller and orientation events.
+
+The production build measured 2,947,364 B of JS (+55), 193,032 B of CSS (unchanged) and 1,139,695 B across individually gzipped JS and CSS files at level 6 (+11).

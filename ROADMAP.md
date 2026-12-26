@@ -97,6 +97,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Confirm a steady tilt using live gravity when fused readings stop repeating. Check sparse updates, smoothing, both gravity signs, rotation, stale readings and conflicting motion in driving and flight.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Change touch preferences, calibrate tilt and connect and disconnect a gamepad with the brake or both flight axes held. Keep single taps, labels, keyboard input and swipe cancellation working.
+- [x] Keep gamepad or tilt steering when the driver closes the map, the aircraft selector or the compact engineering drawer. Require neutral before accepting throttle and shift requests.
 - [x] Keep a manual 738 controller or tilt session through the map, flight guide and pause. Check neutral return and fresh input after each interruption.
 - [x] Require a neutral gamepad after Choose aircraft. Check rudder, power and flap commands held across the selector and a new command after release.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.

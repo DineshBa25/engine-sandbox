@@ -518,10 +518,28 @@ test("a held trigger cannot resume acceleration behind a panel or immediately af
   controls.read();
   selected.buttons[7].value=.76;
   assert.equal(controls.read().throttle,75);
-  const exit=touch.hold("map");
-  assert.equal(touch.controller.read(),"off");
-  assert.equal(controls.read().brake,100);
+  for(const reason of ["map","picker","panel"] as const) {
+    const exit=touch.hold(reason);
+    selected.axes[0]=.84;
+    selected.buttons[5].pressed=true;
+    assert.equal(touch.controller.read(),"centering");
+    assert.deepEqual(controls.read(),{brake:100,throttle:0,steering:0,reset:false});
+    exit();
+    assert.deepEqual(controls.read(),{brake:0,throttle:0,steering:0,reset:false});
+    selected.axes[0]=selected.buttons[7].value=0;
+    assert.equal(touch.poll(),undefined);
+    assert.equal(touch.controller.read(),"centering");
+    selected.buttons[5].pressed=false;
+    assert.equal(touch.poll()?.up,false);
+    assert.equal(touch.controller.read(),"active");
+    selected.buttons[7].value=.76;
+    assert.equal(controls.read().throttle,75);
+  }
+  const exit=touch.hold("map"),away=touch.hold("away");
   exit();
+  assert.equal(controls.read().brake,100);
+  away();
+  assert.equal(touch.controller.read(),"off");
   assert.equal(controls.read().throttle,0);
   controls.dispose();
 });

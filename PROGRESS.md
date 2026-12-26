@@ -1342,6 +1342,12 @@ The city can respond to Back between bus seats, destination signs, shelters, sto
 
 The production build and 605 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep steering connected while checking the driving map or panels
+
+Drivers can read the map, open Choose aircraft or look at the compact engineering panel without reconnecting a gamepad or turning tilt back on. The brake hold remains in effect as long as another panel still owns it. Returning at a different grip or with the accelerator and gear button held leaves steering and power neutral.
+
+The production build and 606 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check gamepad and tilt steering when returning to the car from the map, aircraft selector and engineering panel. Keep the brake hold and reject any inputs still held when the driver returns.
+Reduce the number of identical advertising textures at Alder FC. Check both stands, the goal, training activity, cancellation and texture counts in the complete city.

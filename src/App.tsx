@@ -90,6 +90,11 @@ function Simulator({model, paint, choose, driving, setDriving}: {
       setPanelBrake(false);
     };
   }, [driving, drawersOpen, street]);
+  useLayoutEffect(()=>{
+    // The compact drawer already holds the brake and resets the axes.
+    // A second clear would also disconnect the driver's chosen device.
+    if(clean || (drawersOpen && !street.drivePad.held())) street.drivePad.clear();
+  },[clean,drawersOpen,street]);
   const [openPanels, setOpenPanels] = useState<Record<DrawerPanel, boolean>>({
     controls: true,
     telemetry: false,
