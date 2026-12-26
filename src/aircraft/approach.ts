@@ -12,10 +12,10 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
   const optics:T.Matrix4[]=[], cases:T.Matrix4[]=[], colors:T.Color[]=[];
   const params:number[]=[];
   const warm="#fff4d3", red="#ff1720";
-  function lens(x:number,y:number,z:number,color:string,r:number,side=0,angle=0) {
+  function lens(x:number,y:number,z:number,color:string,r:number,side=0,angle=0,slot=0) {
     optics.push(new T.Matrix4().makeTranslation(x,y,z));
     colors.push(new T.Color(color));
-    params.push(r,side,Math.tan(rad*angle));
+    params.push(r,side,Math.tan(rad*angle),slot);
   }
   for(const s of [-1,1]) {
     for(let x=strip.start-10;x>strip.end;x-=60) {
@@ -39,7 +39,7 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
     for(const [i,a] of glideAngles.entries()) {
       const u=x-s*300,z=s*(24+9*(3-i));
       cases.push(new T.Matrix4().makeScale(.67,.64,1.36).setPosition(u,.32,z));
-      lens(u+s*.36,.48,z,"#fffce2",.35,s,a);
+      lens(u+s*.36,.48,z,"#fffce2",.35,s,a,3-i);
     }
   }
   // Flush centreline lights: alternating red/white then solid red near
@@ -51,7 +51,7 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
   const bases=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:"#e1aa52"}),cases.length);
   cases.forEach((matrix,i)=>bases.setMatrixAt(i,matrix));
   const geometry=new T.PlaneGeometry();
-  geometry.setAttribute("optic",new T.InstancedBufferAttribute(new Float32Array(params),3));
+  geometry.setAttribute("optic",new T.InstancedBufferAttribute(new Float32Array(params),4));
   const viewport=new T.Vector4(), screenHeight={value:1};
   const sources=new T.InstancedMesh(geometry,new T.ShaderMaterial({
     uniforms:{lamps,screenHeight},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
@@ -59,7 +59,7 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
     // sample. Keep depth testing against intervening scenery.
     polygonOffset:true,polygonOffsetUnits:-2,
     vertexShader:`
-      attribute vec3 optic;
+      attribute vec4 optic;
       uniform float lamps;
       uniform float screenHeight;
       varying vec3 tint;
@@ -80,13 +80,17 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
         float distanceM=length(toEye)/scale;
         float radius=max(optic.x,distanceM*(approach ? .00156:.00072)*(.2+.8*lamps));
         if(approach) {
-          // A daylight PAPI can fall between samples on short displays.
-          // Limit the glow to less than half the 9 m lens spacing.
+          // Far away, adjacent red and white lights can land in one pixel.
+          // Anchor the inner lamp. Spread only the distant glow along the
+          // bar, keeping the physical cases and transition angles unchanged.
           float metresPerPixel = -2.*at.z / (projectionMatrix[1][1]*screenHeight*scale);
-          radius=min(4.,max(radius,1.25*metresPerPixel));
+          float extra=max(0.,2.6*metresPerPixel-9.);
+          at.xy+=modelViewMatrix[2].xy*optic.y*optic.w*extra;
+          radius=max(min(radius,4.),1.25*metresPerPixel);
         }
         at.xy+=position.xy*radius*scale*8.;
-        power=visible*(1.-smoothstep(750.,3000.,distanceM))*(approach ? 1.:.24+.76*lamps);
+        power=visible*(approach ? 1.-smoothstep(2800.,5000.,distanceM)
+                               : (1.-smoothstep(750.,3000.,distanceM))*(.24+.76*lamps));
         point=position.xy*4.;
         gl_Position=projectionMatrix*at;
       }`,

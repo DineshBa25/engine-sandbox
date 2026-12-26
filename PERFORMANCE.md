@@ -1152,3 +1152,11 @@ The production build measured 2,927,231 B of JS (+431), 184,544 B of CSS (+170) 
 Port Alder was unavailable from both jet panels before this change. In Chromium, the map held a guided approach at 452 ft, ignored flight shortcuts while open and preserved a separate manual pause. The chart and aircraft marker fit all ten measured viewports. At 400 × 320, the chart measured 342 × 164 CSS pixels and the approach button was reachable above it. Full panel kept the route buttons reachable across 57 layouts. The cockpit and cabin passed the same sizes with the yoke on either side, plus 29 hangar and 29 gamepad sizes.
 
 The production build measured 2,929,097 B of JS (+1,866), 185,645 B of CSS (+1,101) and 1,131,194 B across individually gzipped JS and CSS files at level 6 (+1,105). The jet requests the chart module and stylesheet when the map opens. A second browser pass checks the gap between the destination and approach labels. The final CSS adjustment also changed the link order of two existing jet stylesheets during bundling. Compiled JavaScript matched after normalizing asset filenames.
+
+## Readable glide path lights from the start of jet final · 2026-12-25
+
+At 2,660 m the original four-lamp signal passed zero of 72 color checks. Delaying the fade gave 42 correct groups. Allowing a minimum glow radius gave 62. On compact displays adjacent lights could still fall in the same pixel. With a minimum apparent spacing as well, Chromium read all 72 groups correctly at 2,660 m and all 72 at 763 m. The isolated scene retained two draw calls. The test covers 2°, 3° and 4° approaches, Runways 18 and 36, day and night and six viewport and pixel ratio combinations.
+
+The actual city approach was compared separately with the earlier instrument change. At 400 × 320, 27 pixels in the central portion of the scene changed by more than 25 levels in at least one RGB channel. They occupied an 11 × 3 pixel region beside the runway. No additional screen controls are needed.
+
+The production build measured 2,929,379 B of JS (+282), 185,645 B of CSS (unchanged) and 1,131,302 B across individually gzipped JS and CSS files at level 6 (+108).

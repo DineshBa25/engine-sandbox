@@ -938,6 +938,12 @@ Both jet panels now offer the same Port Alder chart as the Skyhawk. The flight m
 
 The production build and 523 tests passed. Regression checks covered the Skyhawk map and the jet flight deck. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Readable glide path lights from the start of jet final
+
+The four glide path lights stay visible farther out on final. The lighting test now covers the starting distance of both aircraft, and the original 763 m checks remain in place. All 144 color groups passed in emulation. Chromium also captured both manual approaches over Port Alder at eight sizes.
+
+The production build and 523 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the approach lights at the jet’s actual starting distance, including small displays in daylight and at night.
+Give pilots an independent touch rudder response that keeps the current defaults, neutral release and full pedal travel.

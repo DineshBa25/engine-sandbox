@@ -817,3 +817,7 @@ The 738 shares one alert function between Flight view and Full panel. A failure 
 The jet opens Port Alder from the flight menu or route row. A native modal suspends flight input while the map module loads. The map reuses the existing city destinations, zoom, live traffic, time and weather. A load failure offers a way to close the dialog. The map hold is independent of the simulator’s manual pause. Both flight overviews expand proportionally when necessary to include the aircraft symbol within the surveyed region. Road and close-up scales remain unchanged.
 
 The 738 supplies its current pose directly to the chart, including after a fresh start. Ordinary flyovers start about six seconds before the landmark on the destination heading. Initial height is 480 m in the city and 760 m on the higher ridge. Airfield starts on the runway. Runway 36 final uses the existing guided 137 kt approach and Nose camera. The original City shortcut keeps its existing flyover.
+
+## Readable glide path lights from the start of jet final
+
+Each precision approach path indicator lens has a slot from zero to three, starting at the inner lamp. The shader reads the camera projection and CSS viewport height. When the actual 9 m spacing projects below 2.6 CSS pixels, it spreads the distant light images along their row, keeping the inner lamp in place. The physical housings, slope calculation, depth test and transition angles are unchanged. The four lights hold brightness through 2,800 m before fading to 5,000 m. Other airfield lights retain the previous fade.
