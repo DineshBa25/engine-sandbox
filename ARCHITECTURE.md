@@ -869,3 +869,7 @@ The Skyhawk flight model and landing guidance use the same strip limits. Flight 
 ## Independent touch pedal response
 
 Driving controls stores a midpoint from 25% to 75% for each Road pedal, defaulting to 50% on older saves or invalid input. For normalized travel t and the selected percentage m, pressure is t + (m − 50) × t × (1 − t) / 25. This quadratic reaches zero and full pressure with a nonnegative slope over the entire range. AxisSlider applies it to the direct pointer input before rounding to whole percentages. The keyboard, joystick, controller, engineering pedals and engine tuning keep their own responses.
+
+## A clear centerline before Skyhawk engine start
+
+A new manual Skyhawk starts one quarter turn into its crank cycle. The propeller, inspection display, connecting rods and valve motion read the same angle. Taxiing from the hangar carries that state onto the runway, including a manually advanced crank. The engine integrator alone advances the phase during spool-up and shutdown. Assisted departure and in-flight scenarios retain their original initial phase.

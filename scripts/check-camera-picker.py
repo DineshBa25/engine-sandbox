@@ -98,6 +98,7 @@ def exercise(browser,args,mode):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port",type=int,default=4173)
+    cli.add_argument("--mode",choices=("aircraft","jet"))
     cli.add_argument("--baseline",action="store_true")
     cli.add_argument("--capture",type=Path)
     args=cli.parse_args()
@@ -107,7 +108,7 @@ if __name__=="__main__":
         chromium=pw.chromium.launch(executable_path=shutil.which("chromium"),
             args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
         try:
-            for mode in ("jet","aircraft"):
+            for mode in ([args.mode] if args.mode else ["jet","aircraft"]):
                 exercise(chromium,args,mode)
         finally:
             chromium.close()

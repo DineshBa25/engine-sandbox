@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
+import { advance, newFlight } from "../src/aircraft/flight";
+import { createPowerplant } from "../src/aircraft/powerplant";
+import { engineDisplay, newInspection } from "../src/aircraft/engineCycle";
 import { pilotLook } from "../src/aircraft/pilotLook";
 
 function fixture(jet=true) {
@@ -15,6 +18,60 @@ function fixture(jet=true) {
   }));
   return {camera,look,point};
 }
+
+test("a parked Skyhawk leaves the centerline visible from the pilot seat",()=>{
+  const {look,camera}=fixture(false);
+  // Engine flow paints its label textures when constructing the powerplant.
+  const brush:object=new Proxy({},{get:()=>()=>brush});
+  Object.assign(document,{createElement:()=>({getContext:()=>brush})});
+  look.enable(true,undefined,true);
+  look.update(new T.Matrix4());
+  const plane=new T.Group();
+  const update=createPowerplant(plane,new T.Group(),new T.Group());
+  const state={...newFlight(),runway:true};
+  const rays=new T.Raycaster();
+  const blocked=(phase:number)=>{
+    update({...state,propAngle:phase},engineDisplay("cockpit",newInspection()));
+    plane.updateMatrixWorld(true);
+    let count=0;
+    for (let pitch=-8;pitch<=8;pitch++) for (let yaw=-6;yaw<=6;yaw++) {
+      const slope=(n:number)=>Math.tan(n*Math.PI/180);
+      rays.set(camera.position,new T.Vector3(-1,slope(pitch),slope(yaw)).normalize());
+      if (rays.intersectObjects(plane.children,true).some(({object})=>{
+        let visible=true;
+        object.traverseAncestors(parent=>{visible &&= parent.visible;});
+        return object.visible && visible;
+      })) count++;
+    }
+    return count;
+  };
+  assert.ok(blocked(0)>0,"the sightline check must detect a vertical blade");
+  assert.equal(blocked(state.propAngle),0);
+  look.dispose();
+});
+
+test("the Skyhawk turns from its parked phase and coasts to a stop without resetting",()=>{
+  const state=newFlight();
+  const parked=state.propAngle;
+  const tick=()=>advance(state,new Set(),1/90);
+  tick();
+  assert.equal(state.propAngle,parked);
+  state.ignition=true;
+  for (let i=0;i<180;i++) tick();
+  assert.ok(state.rpm>420);
+  assert.notEqual(state.propAngle,parked);
+  state.ignition=false;
+  for (let i=0;i<540;i++) {
+    const angle=state.propAngle;
+    tick();
+    assert.ok(Math.abs(state.propAngle-(angle+state.rpm/90*Math.PI/30)%(4*Math.PI))<1e-10);
+  }
+  assert.equal(state.rpm,0);
+  const final=state.propAngle;
+  assert.notEqual(final,parked);
+  tick();
+  assert.equal(state.propAngle,final);
+});
 
 test("wide forward views enlarge the runway and hold the level horizon steady",()=>{
   for(const jet of [false,true]) {

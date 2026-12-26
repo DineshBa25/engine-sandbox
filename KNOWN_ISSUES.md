@@ -1,6 +1,7 @@
 # Known issues and outstanding checks
 
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
+- A fresh Skyhawk begins with the crank at 90°. After manual stepping or engine shutdown the propeller can stop in front of the pilot. The crank retains the actual final angle. Nose view gives a clear forward view at any propeller position.
 - The larger option in Flight view makes the row above power 44 CSS pixels high, including the landing buttons. At 320 px wide, each rollout button has 44 px of width. Check separation and labels on phones with enlarged system text.
 - In Flight view, Larger flight controls extends the direct throttle or thrust slider over the power readout. A touch there sets power immediately. The height was checked with Chromium touch events. After rotating during a direct lever drag, lift and touch again to adjust the last setting. Verify native slider behavior and thumb placement in Safari and Firefox on hardware.
 - Fine lever control starts a drag at the current setting. Lift and drag again near a screen edge. The 738 hangar and cutaway honor the same setting as flight. On a short cutaway screen use the stage picker and Details for the selected part and live readings. Browser touch thresholds can delay the start of a short movement. Check small trim corrections and full travel with real hands.

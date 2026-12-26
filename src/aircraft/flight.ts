@@ -18,7 +18,9 @@ export function rudderCommand(yaw:number, held:boolean, roll:number, ground:bool
 export function newFlight() {
   return {
     runway: false, autoClimb: false, landingPractice:false, ignition: false, brake: true, throttle: 0, mixture: 100,
-    flaps: 0, flapAngle: 0, trim: 0, rpm: 0, power: 0, propAngle: 0, groundRoll: 0,
+    flaps: 0, flapAngle: 0, trim: 0, rpm: 0, power: 0, groundRoll: 0,
+    // Park the blade clear of the pilot's forward view. Shutdown keeps the actual crank phase.
+    propAngle: Math.PI / 2,
     fuel: 53, flow: 0, flowPhase: 0, elapsed: 0, touchdown: 0, landingTime: -10, landedOffRunway: false,
     x: 0, z: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
     elevator: 0, aileron: 0, rudder: 0, stalled: false, ias: 0, alpha: 0,
@@ -40,7 +42,7 @@ export function engineAction({ignition, fuel, mixture}: Pick<Flight,"ignition"|"
 }
 
 export function depart() {
-  return { ...newFlight(), runway: true, autoClimb: true, ignition: true, throttle: 100, brake: false };
+  return { ...newFlight(), propAngle: 0, runway: true, autoClimb: true, ignition: true, throttle: 100, brake: false };
 }
 
 export function flyover(x: number, z: number, heading = 0, height = 325): Flight {

@@ -1016,6 +1016,12 @@ Drivers can set how much gas or brake to apply at half travel. The default remai
 
 The production build and 539 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## A clear centerline before Skyhawk engine start
+
+The Skyhawk now starts with its parked propeller clear of the runway centerline. The camera and blade geometry are unchanged. Eight Chromium views checked the parked cockpit. Both hangars retained access to engine controls and inspection while the power lever was held, followed by a manual departure.
+
+The production build and 541 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Clear the pilot’s line of sight to runway 36 when starting the Skyhawk with its engine off. Check propeller movement, inspection and shutdown.
+Measure unwanted brake input from vertical thumb drift while steering. Preserve separate pedal control and the existing joystick response for saved layouts.

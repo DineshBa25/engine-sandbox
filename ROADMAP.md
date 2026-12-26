@@ -108,6 +108,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Set roll and pitch travel separately for motion flight. Center either axis independently and keep the other input live. Migrate saved tilt preferences.
 - [x] Let Skyhawk pilots move controls in from the screen edge. Keep the chosen hand on the yoke in both flight layouts and test the throttle with the yoke and rudder held.
 - [x] Add a saved edge margin for the jet. Limit it around camera controls and protect simultaneous yoke and rudder input.
+- [x] Keep the stationary propeller clear of the Skyhawk centerline before a fresh manual start. Retain crank motion, the pilot seat and natural shutdown.
 - [x] Make flight fill the screen. Keep the horizon clear in both cockpits with simultaneous yoke and rudder input, including 400 × 320 and 320 × 480.
 - [x] Add a Nose camera to each aircraft with an unobstructed forward view. Support touch look, zoom and double-tap reset.
 - [x] Restore the 738 side view of the ground from the captain’s seat. Check both side windows at the runway and in flight without moving the pilot or changing the forward lens.

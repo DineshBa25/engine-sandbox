@@ -1248,3 +1248,11 @@ The production build measured 2,934,331 B of JS (+558), 187,674 B of CSS (unchan
 Tests checked both endpoints and 200 travel intervals for each of 11 midpoint values. At one quarter travel the two extremes give 6.25% and 43.75% pressure before rounding. In Chromium at 400 × 320, half travel gave 50% on both stock pedals. After changing the midpoints to 25% and 75%, the Integra reported 25% gas and 75% brake at the same finger positions. In Neutral, the engine read 2,184 rpm at 25% gas. Eight views checked the city center and control access with the pedal held.
 
 The production build measured 2,935,139 B of JS (+808), 187,674 B of CSS (unchanged) and 1,133,916 B across individually gzipped JS and CSS files at level 6 (+243).
+
+## A clear centerline before Skyhawk engine start · 2026-12-26
+
+From the Skyhawk pilot seat, ray tests sampled 13 horizontal directions across ±6° and 17 vertical directions across ±8°. At zero crank angle the propeller blocked 63 of 221 directions, nine directly ahead. At 90° all 221 were open. The test still measures the previous angle as a control. A separate test tracked crank phase at 90 Hz through ignition, shutdown and a stationary tick.
+
+Eight Chromium cockpit images sampled the vertical centerline between 32% and 36% of screen height. The blade’s dark color appeared at all 195 sampled pixels before the change and none afterward. The comparison used the same open camera menu, daylight and fresh start on runway 36.
+
+The production build measured 2,935,159 B of JS (+20), 187,674 B of CSS (unchanged) and 1,133,928 B across individually gzipped JS and CSS files at level 6 (+12).
