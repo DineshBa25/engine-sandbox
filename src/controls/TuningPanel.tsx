@@ -1,5 +1,6 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import { vehicles } from "../components/powertrain/vehicles";
+import { SettingsJump } from "./SettingsJump";
 import { Icon } from "../components/SimulatorUI";
 import { tuningKeys, tuningRanges, type TuningKey, type vehicleTuning } from "./vehicleTuning";
 
@@ -49,7 +50,7 @@ export function EngineeringTuning() {
 
 export function TuningLink({open}:{open:()=>void}) {
   const {model} = useVehicleTuning();
-  return <button type="button" className="tuning-link" aria-label="Vehicle tuning" onClick={open}>
+  return <button type="button" className="tuning-link" data-setting="Vehicle tuning" aria-label="Vehicle tuning" onClick={open}>
     Vehicle tuning <span>{vehicles[model].label}<Icon name="down"/></span>
   </button>;
 }
@@ -57,19 +58,20 @@ export function TuningLink({open}:{open:()=>void}) {
 export function TuningPanel({back,close}:{back:()=>void;close:()=>void}) {
   const {model,reset} = useVehicleTuning();
   return <>
-    <header>
+    <header data-setting="Top">
       <h2>Vehicle tuning</h2>
       <button type="button" aria-label="Back to driving controls" onClick={back}>Back</button>
     </header>
     <p>Changes apply to the {vehicles[model].name} only. Brakes stay on while you adjust.</p>
-    <h3 className="tuning-title">Steering</h3>
+    <h3 className="tuning-title" tabIndex={-1} data-setting="Steering">Steering</h3>
     <Sliders ids={["driveSteeringLock","driveHighSpeedSteer","driveSteeringResponse","driveReturnSpeed","driveTurnRate"]}/>
-    <h3 className="tuning-title">Power and braking</h3>
+    <h3 className="tuning-title" tabIndex={-1} data-setting="Power and braking">Power and braking</h3>
     <Sliders ids={["driveBrakeForce","driveLaunchGain","driveCoastDecay","driveCreep","driveSpeedLimit"]}/>
-    <h3 className="tuning-title">Throttle response</h3>
+    <h3 className="tuning-title" tabIndex={-1} data-setting="Throttle response">Throttle response</h3>
     <Sliders ids={throttle}/>
     <footer>
       <button type="button" onClick={reset}>Reset tuning</button>
+      <SettingsJump/>
       <button type="button" onClick={close}>Done</button>
     </footer>
   </>;

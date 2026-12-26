@@ -11,6 +11,7 @@ import { response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, roadSettings, type RoadPad, type RoadSettings } from "./road";
 import { Icon } from "../components/SimulatorUI";
 import "./road.css";
+import { SettingsJump } from "./SettingsJump";
 import "./settings.css";
 
 function Settings({options, change, close, pad, manual}:{
@@ -31,12 +32,12 @@ function Settings({options, change, close, pad, manual}:{
   return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
     onKeyDown={e=>e.stopPropagation()}>
     {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>
-      <header><h2>Driving controls</h2>
+      <header data-setting="Top"><h2>Driving controls</h2>
         <TouchButton aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
       </header>
       <p className="road-hold">Brakes applied while settings are open.</p>
       {manual && <p>Hold Clutch to disconnect the engine. Slide up to engage it gradually, slide back down to disengage. Lift to return to clutch assist.</p>}
-      <label className="touch-setting touch-center">
+      <label className="touch-setting touch-center" data-setting="One-thumb driving">
         <span>One-thumb driving
           <small>Use a joystick to steer, push up for gas and pull down to brake. Lift to coast.</small>
         </span>
@@ -55,7 +56,7 @@ function Settings({options, change, close, pad, manual}:{
         <input type="checkbox" aria-label="Keep driving controls visible" checked={options.keepControls}
           onChange={e=>change({...options,keepControls:e.target.checked})}/>
       </label>
-      <label className="touch-setting touch-center">
+      <label className="touch-center" data-setting="Rear camera">
         <span>Rear camera in Reverse
           <small>In Driver view, show a full-screen mirror image behind the car. Shift out of Reverse to look forward again.</small>
         </span>
@@ -70,13 +71,14 @@ function Settings({options, change, close, pad, manual}:{
       <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>
       {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
          ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
-        <label key={key} className="touch-setting">{label}
+        <label key={key} className="touch-setting" data-setting={
+          key==="leftHanded" ? "Layout and size" : key==="holdThrottle" ? "Pedal hold" : undefined}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
       <TranslucentSetting checked={options.translucent} change={translucent=>change({...options,translucent})}/>
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <p className="touch-help">Move steering and pedals inward together. Smaller screens limit the distance to keep both controls usable.</p>
-      <label>Steering dead zone <output>{options.deadZone}%</output>
+      <label data-setting="Steering response">Steering dead zone <output>{options.deadZone}%</output>
         <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
           onChange={e=>change({...options,deadZone:+e.target.value})}/>
       </label>
@@ -88,6 +90,7 @@ function Settings({options, change, close, pad, manual}:{
       <CityGraphics/>
       <footer>
         <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(roadDefaults);}}>Reset defaults</button>
+        <SettingsJump/>
         <TouchButton onClick={()=>dialog.current?.close()}>Done</TouchButton>
       </footer>
     </>}

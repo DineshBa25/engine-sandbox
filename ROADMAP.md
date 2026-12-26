@@ -61,6 +61,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.
+- [x] Go directly to available settings in the three simulators and vehicle tuning. Check short dialogs, opening the picker by touch and keyboard, and switching between mouse and touch layouts.
 - [x] Add a saved compact gamepad layout and an immediate return to touch. Check reachability, panel height and controller loss.
 - [x] Honor fine thrust in the 738 hangar and engine cutaway. Keep the five workshop actions and seven stages accessible on a small touchscreen.
 - [x] Include ignition, gear, spoiler, reverse and parking actions in Larger flight controls. Check target edges, simultaneous braking and the clear view in both aircraft.

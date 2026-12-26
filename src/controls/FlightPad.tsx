@@ -11,6 +11,7 @@ import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting
 import { response, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
+import { SettingsJump } from "./SettingsJump";
 import "./settings.css";
 
 export function useFlightControls() {
@@ -63,12 +64,12 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
     }}/>
     {createPortal(<dialog className="pad-settings flight-settings" aria-label="Flight control settings"
       ref={dialog} onClose={()=>setEditing(false)} onKeyDown={e=>e.stopPropagation()}>
-      <header><h2>Flight controls</h2>
+      <header data-setting="Top"><h2>Flight controls</h2>
         <button type="button" aria-label="Close flight controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
-      <section className="runway-camera">
+      <section className="runway-camera" data-setting="Runway camera">
         Runway camera
         <div role="group" aria-label="Runway camera">
           {runwayCameras.map(view=><button type="button" key={view} aria-pressed={options.runwayCamera===view}
@@ -85,7 +86,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
         <input type="checkbox" aria-label="Center rudder on touch" checked={options.centerRudder}
           onChange={e=>change({...options,centerRudder:e.target.checked})}/>
       </label>
-      <label className="touch-center">
+      <label className="touch-center" data-setting="Fine lever control">
         <span>Fine lever control
           <small>Drag from anywhere on a flight slider to adjust power, mixture or trim from its current value. Lift and drag again for more travel.</small>
         </span>
@@ -106,7 +107,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       </>}
       {controls.editing && <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>}
       {([["large","Larger flight controls"],["swap","Swap yoke side"],["inverted","Invert pitch"]] as const).map(([key,label])=>
-        <label key={key}>{label}
+        <label key={key} data-setting={key==="large" ? "Layout and size" : undefined}>{label}
           <input type="checkbox" checked={options[key]} onChange={e=>change({...options,[key]:e.target.checked})}/>
         </label>)}
       <TranslucentSetting flight checked={options.translucent} change={translucent=>change({...options,translucent})}/>
@@ -115,7 +116,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
         ? "Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons."
         : "Move the Skyhawk controls inward. The distance adjusts to leave room for the throttle and instruments."}</p>
       {([["roll","Roll sensitivity"], ["pitch","Pitch sensitivity"], ["deadZone","Center dead zone"]] as const)
-        .map(([key,label])=><label key={key}>{label}
+        .map(([key,label])=><label key={key} data-setting={key==="roll" ? "Roll and pitch" : undefined}>{label}
           <output>{key==="deadZone" ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>
           <input type="range" aria-label={label} min={key==="deadZone" ? 0 : .5}
             max={key==="deadZone" ? 25 : 2} step={key==="deadZone" ? 1 : .05} value={options[key]}
@@ -124,6 +125,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       {controls.editing && <CityGraphics/>}
       <footer>
         <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</button>
+        {controls.editing && <SettingsJump key={String(manual)}/>}
         <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
       </footer>
     </dialog>, document.body)}

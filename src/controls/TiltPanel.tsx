@@ -46,7 +46,7 @@ export function TiltPanel({tilt,onStart}:{tilt:Tilt; onStart:()=>void}) {
   const hint = flight
     ? "Tilt sideways to bank. Raise or lower the top edge to pitch. Touch the yoke to turn tilt off."
     : "Tilt sideways to steer. Touch the wheel to turn tilt off.";
-  return <section className="tilt-panel" aria-label="Motion input" data-active={active}>
+  return <section className="tilt-panel" data-setting="Tilt" aria-label="Motion input" data-active={active}>
     <div className="tilt-title">
       <strong>{flight ? "Tilt flight" : "Tilt steering"}</strong>
       <button type="button" onClick={active || pending ? tilt.stop : ()=>{onStart(); void tilt.start();}}>

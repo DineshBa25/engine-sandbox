@@ -1046,3 +1046,11 @@ The production build measured 2,919,794 B of JS (unchanged), 178,580 B of CSS (+
 In the Integra’s default seat position, the dashboard camera occupied approximately 72 × 36 CSS pixels at 400 × 320. At 320 × 480 about 15 px of its width remained visible and at 390 × 844 it was outside the frame. The optional reversing view used the entire canvas at all eight tested sizes from 320 × 480 through 1,366 × 768. The Sierra and Miata also covered the canvas in both small orientations. Chromium checked the camera direction, reflection, label bounds and restoration of the original zoom and direction. These checks used emulated touch and software rendering.
 
 The production build measured 2,920,768 B of JS (+974), 178,887 B of CSS (+307) and 1,126,785 B across individually gzipped JS and CSS files at level 6 (+341).
+
+## Jump to a control in driving, tuning and flight settings · 2026-12-25
+
+On a 400 × 320 emulated phone, the settings dialog had 292 CSS pixels of height, including a 58 px footer. The content extended to 1,665 px for driving, 1,669 px for the Skyhawk and 1,722 px for the 738. Choosing City graphics moved the list by 1,373, 1,377 and 1,430 px respectively. The footer kept the same height with three 44 px tall controls, including at 320 px wide. The picker occupied at least 82 px of width at 320 × 480.
+
+A 1,366 px desktop without touch previously showed 12 entries in the first prototype, seven for hidden controls. After filtering and exposing the camera preference, all six entries were usable. Resizing to 740 px and back showed 12 and then six. These are Chromium layout measurements with simulated device inputs.
+
+The production build measured 2,922,931 B of JS (+2,163), 179,435 B of CSS (+548) and 1,127,636 B across individually gzipped JS and CSS files at level 6 (+851).

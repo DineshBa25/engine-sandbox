@@ -753,3 +753,7 @@ The compact flight controls share a command height above the power lever. The de
 ## See behind the car from the driver’s seat on a phone
 
 The full-screen rear view uses the same physical lens positions as the dashboard screen. Driver view checks the saved preference and actual transmission state. Selecting Reverse suspends look gestures, saves the previous view by leaving its angles and zoom untouched, hides the vehicle and points the main camera down behind the chassis. The vertical field is limited to 65–104 degrees. A CSS transform mirrors only the scene canvas. The instruments and touch targets retain their original orientation. There is no extra render target and the hidden mirror and instrument updates are skipped while backing. A shift out of Reverse restores the driver view and refreshes its displays immediately.
+
+## Jump to a control in driving, tuning and flight settings
+
+Driving controls, Vehicle tuning and Flight controls use a common Go to picker in their sticky footer. A section supplies its own name with data-setting. A ResizeObserver checks which of the mounted sections have layout boxes, including when a desktop window changes width. Flight controls rebuild the list when manual control becomes available. Selecting a destination focuses the control or tuning heading, scrolls only the open dialog and clears the picker for the next jump. The control uses a native select over a visible caption. The footer retains the original height.

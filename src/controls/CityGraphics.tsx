@@ -9,7 +9,7 @@ const hints={
 
 export function CityGraphics() {
   const mode=useSyncExternalStore(watchQuality,cityQuality);
-  return <section className="city-graphics" aria-label="City graphics">
+  return <section className="city-graphics" data-setting="City graphics" aria-label="City graphics">
     City graphics
     <div role="group" aria-label="City resolution">
       {qualityModes.map(name=><button key={name} type="button" aria-pressed={name===mode}

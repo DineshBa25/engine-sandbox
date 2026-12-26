@@ -44,7 +44,7 @@ export function ControllerPanel({controller,tilt,compact,setCompact}:{
     if (controller.read()==="centering") tilt.stop();
   };
   return <>
-    <section className="controller-panel" data-enabled={enabled}>
+    <section className="controller-panel" data-setting="Gamepad" data-enabled={enabled}>
       <div>
         <strong>Gamepad</strong>
         <button type="button" aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}

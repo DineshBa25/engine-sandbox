@@ -848,6 +848,12 @@ Rear camera in Reverse is available in Driving controls. In Driver view the stre
 
 The production build and 513 tests passed. Geometry tests covered all 12 vehicle bodies at five aspect ratios with a tilted chassis. Chromium checked manual and automatic shifts, a second finger on the brake, Chase, walking, re-entry and Reset defaults. The Integra, Sierra and Miata retained full brake pressure during shifts. Gameplay checks covered driving and braking, routes, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Jump to a control in driving, tuning and flight settings
+
+Go to is available beside Reset defaults and Done in driving and flight settings. The list adapts to available controls, including Vehicle tuning, manual flight and a desktop without touch. The rear camera preference is now available on a mouse-only desktop.
+
+The production build and 513 tests passed. Chromium checked every listed destination, focus and visibility, unchanged preferences during navigation, slider adjustment, reset and closing in all three simulators. The browser opened the native picker by touch and keyboard, with keyboard confirmation. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Make the long lists of driving and flight settings easier to navigate on a phone.
+Increase the size of manual shift controls on short phones while retaining the steering wheel, both pedals and the current gear.

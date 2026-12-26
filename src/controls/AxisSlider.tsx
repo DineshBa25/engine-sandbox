@@ -7,7 +7,7 @@ export function TranslucentSetting({checked,change,flight=false}:{
   checked:boolean; change:(value:boolean)=>void; flight?:boolean;
 }) {
   const hint=useId();
-  return <label className="touch-setting touch-center">
+  return <label className="touch-setting touch-center" data-setting="Translucent controls">
     <span>Translucent controls
       <small id={hint}>{flight
         ? "See through the yoke, pedals and power control in Flight view."
@@ -19,7 +19,7 @@ export function TranslucentSetting({checked,change,flight=false}:{
 }
 
 export function EdgeDistanceSetting({value,change}:{value:number; change:(value:number)=>void}) {
-  return <label className="touch-setting">Distance from edges <output>+{value} px</output>
+  return <label className="touch-setting" data-setting="Distance from edges">Distance from edges <output>+{value} px</output>
     <input type="range" aria-label="Distance from edges" min="0" max={maxControlInset} step="4" value={value}
       aria-valuetext={value ? value+" extra pixels" : "Default"}
       onChange={e=>change(+e.target.value)}/>
@@ -30,7 +30,7 @@ export function TouchCenterSetting({control, checked, change}:{
   control:"wheel" | "yoke"; checked:boolean; change:(enabled:boolean)=>void;
 }) {
   const hint = useId();
-  return <label className="touch-setting touch-center">
+  return <label className="touch-setting touch-center" data-setting={control==="yoke" ? "Yoke and rudder" : undefined}>
     <span>Center on first touch
       <small id={hint}>{control==="wheel"
         ? "Start each drag with the wheel straight, then slide to steer."
