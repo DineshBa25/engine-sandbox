@@ -110,9 +110,9 @@ export default function AircraftPage() {
         {runway ? hud ? null : <TouchButton className="pause-flight" onClick={togglePause} aria-keyshortcuts="Space"
           title={frozen ? "Resume flight (Space)" : "Pause flight (Space)"} aria-label={frozen ? "Resume" : "Pause"}>
           <Icon name={frozen ? "play" : "pause"}/>
-        </TouchButton> : <button className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
+        </TouchButton> : <TouchButton className="reset-flight" onClick={() => changeMode(false)} title="Reset simulation" aria-label="Reset simulation">
           <Icon name="hangar"/>
-        </button>}
+        </TouchButton>}
         <SoundTool unavailable={audioUnavailable} muted={!audible} action={toggleSound}/>
         <Tool label="Reset view" icon="reset" action={() => camera(view)}/>
       </SimulatorNav>;
@@ -157,22 +157,22 @@ export default function AircraftPage() {
             title={!runway && outside && "Cessna 172S Skyhawk"}
             spec="Lycoming IO-360-L2A  ·  180 HP  ·  Fixed pitch">
             {outside && <>
-              <button className="inspection-tool" title={inspection.mounted ? "Close cowling" : "Open cowling"}
+              <TouchButton className="inspection-tool" title={inspection.mounted ? "Close cowling" : "Open cowling"}
                 aria-pressed={inspection.mounted} onClick={() => inspect({ mounted: !inspection.mounted })}>
                 <Icon name="engine" />{inspection.mounted ? "Close cowling" : "Open cowling"}
-              </button>
-              <button className="inspection-tool" title={inspection.mounted ? "Flow" : "Smoke"}
+              </TouchButton>
+              <TouchButton className="inspection-tool" title={inspection.mounted ? "Flow" : "Smoke"}
                 aria-pressed={inspection.flow} onClick={() => inspect({flow: !inspection.flow})}>
                 <Icon name="flow"/>{inspection.mounted ? "Flow" : "Smoke"}
-              </button>
+              </TouchButton>
             </>}
             <FlightSetup controls={controls}/>
             {runway ? data.landingPractice ? <TouchButton onClick={approach}>Retry final</TouchButton>
               : <TouchButton onClick={() => changeMode(true)}>Reset flight</TouchButton> : <>
-              <button className="hangar-panel" aria-expanded={panel} aria-controls="skyhawk-deck"
-                onClick={()=>showPanel(open=>!open)}>Controls</button>
-              <button onClick={() => travel(destinations[2])} title="Start in flight over Port Alder">Fly city</button>
-              <button onClick={() => changeMode(true)} title="Start on runway with manual controls">Runway</button>
+              <TouchButton className="hangar-panel" aria-expanded={panel} aria-controls="skyhawk-deck"
+                onClick={()=>showPanel(open=>!open)}>Controls</TouchButton>
+              <TouchButton onClick={() => travel(destinations[2])} title="Start in flight over Port Alder">Fly city</TouchButton>
+              <TouchButton onClick={() => changeMode(true)} title="Start on runway with manual controls">Runway</TouchButton>
             </>}
             <TouchButton className="sim-launch" onClick={() => runway ? changeMode(false) : changeMode(true,true)}
               title={runway ? "Return to hangar" : "Assisted takeoff"}>

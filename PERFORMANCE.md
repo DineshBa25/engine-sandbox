@@ -1104,3 +1104,9 @@ The production build measured 2,925,806 B of JS (unchanged), 182,259 B of CSS (+
 At 400 × 320 with throttle at 50% and the clutch fully down, none of the five tested actions received a click in the original Chromium run. Cutaway, Remove body, Labels, Next readings and Drive all used the browser’s native click. With the shared handler, each inspection tap fired once at the eight tested sizes, the lever and clutch readings held steady and a 35 px slide back to the starting point left Cutaway off. Entering Drive with the lever held reset the throttle target to zero.
 
 The production build measured 2,925,626 B of JS (−180), 182,259 B of CSS (unchanged) and 1,129,060 B across individually gzipped JS and CSS files at level 6 (−9).
+
+## Hangar actions with one finger on power · 2026-12-25
+
+With the power lever held in Chromium at 400 × 320, none of seven hangar taps registered in the original test. The missed actions were Open cowling, Smoke, Runway, both jet engine switches, Gauges and Fly manually. The revised checks exercised the switches and inspection controls with the lever held at 50% at eight sizes on each aircraft. Each tested action produced one click. Both manual departures completed, the jet entered the runway at idle with its right engine off and the Skyhawk retained 50% throttle.
+
+The production build measured 2,925,423 B of JS (−203), 182,259 B of CSS (unchanged) and 1,129,022 B across individually gzipped JS and CSS files at level 6 (−38).

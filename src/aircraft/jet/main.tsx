@@ -89,10 +89,10 @@ function App(){
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !clean;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!s.auto && <div className="engine-toggles">
-              {s.engines.map((engine,i)=><button type="button" key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed}
+              {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
-              </button>)}
+              </TouchButton>)}
             </div>}
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
@@ -132,12 +132,12 @@ function App(){
         {hangar ? <>
           {!cut && setup}
           {!cut && <>
-            <button className="jet-cutaway" onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</button>
-            <button className="jet-gauges" aria-expanded={gauges} aria-controls="jet-engines"
-              onClick={()=>showGauges(open=>!open)}>Gauges</button>
+            <TouchButton className="jet-cutaway" onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</TouchButton>
+            <TouchButton className="jet-gauges" aria-expanded={gauges} aria-controls="jet-engines"
+              onClick={()=>showGauges(open=>!open)}>Gauges</TouchButton>
           </>}
-          <button onClick={fly}>Fly manually</button>
-          <button className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</button>
+          <TouchButton onClick={fly}>Fly manually</TouchButton>
+          <TouchButton className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</TouchButton>
         </>:<>
           {setup}
           {!s.failed && <TouchButton aria-keyshortcuts="Space" className={sim.paused ? "resume-flight":undefined}

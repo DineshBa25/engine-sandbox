@@ -896,6 +896,12 @@ Cutaway, Remove body and Labels now respond to another finger while holding the 
 
 The build and 517 tests passed. Chromium exercised the studio controls with two and three contacts, drag cancellation, the view presets and layout transitions. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Hangar actions with one finger on power
+
+Stop and restart either jet engine, open the Skyhawk cowling or select an inspection action with a finger still on power. The manual runway buttons work with a second contact on both aircraft.
+
+The build and 517 tests passed. Chromium checked simultaneous touches, the 738 engine switch handoff, start prompts and the inspection controls. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors. The Skyhawk captures showed a separate obstruction in the short engine view.
+
 ## Next
 
-Test hangar controls and engine switches with the power lever held on both aircraft.
+Uncover the Skyhawk engine and separate labels, instruments and controls on narrow screens.

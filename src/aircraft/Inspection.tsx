@@ -46,17 +46,17 @@ export function EngineTools({ data, settings, labels, inspect, edit }: Props) {
         <span>Flat four · 180 HP · 1-3-2-4</span>
       </div>
       <div role="group" aria-label="Engine placement" className="engine-placement">
-        <button aria-pressed={!settings.mounted} onClick={() => inspect({ mounted: false })}>Isolated</button>
-        <button aria-pressed={settings.mounted} onClick={() => inspect({ mounted: true })}>On plane</button>
+        <TouchButton aria-pressed={!settings.mounted} onClick={() => inspect({ mounted: false })}>Isolated</TouchButton>
+        <TouchButton aria-pressed={settings.mounted} onClick={() => inspect({ mounted: true })}>On plane</TouchButton>
       </div>
       <div role="group" aria-label="Engine illustration">
-        <button aria-pressed={cutaway} onClick={() => inspect({ cutaway: !cutaway })}>Cutaway</button>
-        <button aria-pressed={settings.flow} title="Trace air, fuel and exhaust gases" onClick={() => inspect({ flow: !settings.flow })}>Flow</button>
-        <button aria-pressed={settings.labels} onClick={() => inspect({ labels: !settings.labels })}>Labels</button>
-        <button disabled={!running && !paused} onClick={() => inspect({ paused: !paused })}>
+        <TouchButton aria-pressed={cutaway} onClick={() => inspect({ cutaway: !cutaway })}>Cutaway</TouchButton>
+        <TouchButton aria-pressed={settings.flow} title="Trace air, fuel and exhaust gases" onClick={() => inspect({ flow: !settings.flow })}>Flow</TouchButton>
+        <TouchButton aria-pressed={settings.labels} onClick={() => inspect({ labels: !settings.labels })}>Labels</TouchButton>
+        <TouchButton disabled={!running && !paused} onClick={() => inspect({ paused: !paused })}>
           {paused ? "Resume" : "Pause"}
-        </button>
-        <button title="Pause and turn crank 15 degrees" onClick={step}>Step 15°</button>
+        </TouchButton>
+        <TouchButton title="Pause and turn crank 15 degrees" onClick={step}>Step 15°</TouchButton>
       </div>
     </div>
     {settings.flow && <div className="flow-key">

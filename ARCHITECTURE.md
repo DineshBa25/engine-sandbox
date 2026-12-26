@@ -787,3 +787,7 @@ The studio shifter reserves at least 44 CSS pixels in each direction for each cl
 ## Inspect the vehicle with both hands on the controls
 
 The vehicle heading, Next readings and both restore buttons now share TouchButton with the camera bar, ignition and gear selector. The action remains a normal button for keyboard and mouse input. Touch activation requires a release on the original element, with the shared 14 px drag tolerance. The existing Drive transition clears the studio throttle before opening Port Alder.
+
+## Hangar actions with one finger on power
+
+The Skyhawk hangar, cowling, combustion and engine illustration commands and the 738 hangar, engine switches and workshop actions share TouchButton. Each uses the same simulation actions as a mouse click. The Skyhawk keeps its current throttle for a manual move to the runway. The jet uses the runway’s idle thrust setting and carries both switch positions forward.

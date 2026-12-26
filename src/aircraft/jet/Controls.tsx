@@ -46,10 +46,10 @@ export function EngineDeck({sim,gauges,fineLevers}:PowerProps & {gauges:boolean}
       const side=i ? "Right":"Left";
       return <div className="jet-engine" key={side}>
         <Dial label={side+" fan speed"} value={+e.n1.toFixed(1)} max={100} unit="N1 %"/>
-        <button aria-pressed={e.enabled} aria-label={(e.enabled ? "Stop ":"Start ")+side.toLowerCase()+" engine"}
+        <TouchButton aria-pressed={e.enabled} aria-label={(e.enabled ? "Stop ":"Start ")+side.toLowerCase()+" engine"}
           onClick={()=>sim.toggle("Digit"+(i+1))}>
           <Icon name="ignition"/>{side} {e.enabled ? e.lit ? "on":"starting":"off"}
-        </button>
+        </TouchButton>
         <div className="instruments">
           <div><small>Core</small><b>{e.n2.toFixed(1)}<em>%</em></b></div>
           <div><small>EGT</small><b>{Math.round(e.egt)}<em>°C</em></b></div>
@@ -84,9 +84,9 @@ export function Workshop({sim,fineLevers}:PowerProps){
     </div>;
   return <section className="workshop">
     <div className="stages">
-      {stations.map((st,i)=><button key={st.name} aria-pressed={i===opts.selected}
+      {stations.map((st,i)=><TouchButton key={st.name} aria-pressed={i===opts.selected}
         onClick={()=>selectStage(i)}>
-        <i style={{background:st.tone}}/>{st.name}</button>)}
+        <i style={{background:st.tone}}/>{st.name}</TouchButton>)}
     </div>
     {lesson}
     <div className="stage-picker">
@@ -94,22 +94,22 @@ export function Workshop({sim,fineLevers}:PowerProps){
         style={{borderLeftColor:active.tone}}>
         {stations.map((st,i)=><option key={st.name} value={i}>{st.name}</option>)}
       </select>
-      <button aria-haspopup="dialog" onClick={()=>{sim.release();details.current?.showModal();}}>Details</button>
+      <TouchButton aria-haspopup="dialog" onClick={()=>{sim.release();details.current?.showModal();}}>Details</TouchButton>
     </div>
     <dialog ref={details} aria-label="Engine details" className="engine-details">
       <div className="line"><h2>{active.name}</h2>
-        <button onClick={()=>details.current?.close()}>Close</button></div>
+        <TouchButton onClick={()=>details.current?.close()}>Close</TouchButton></div>
       {lesson}
     </dialog>
     <div className="tools">
       <Power sim={sim} fine={fineLevers}/>
-      <button aria-pressed={e.enabled} onClick={()=>sim.toggle("Digit1")}>
-        {e.enabled ? e.lit ? "Cut fuel":"Starting":"Start L"}</button>
-      <button aria-pressed={opts.flow} onClick={()=>{opts.flow=!opts.flow;sim.redraw();}}>Airflow</button>
-      <button aria-pressed={opts.slow} onClick={()=>{opts.slow=!opts.slow;sim.redraw();}}>Slow motion</button>
-      <button aria-pressed={opts.paused} onClick={()=>{opts.paused=!opts.paused;sim.redraw();}}>
-        {opts.paused ? "Spin":"Freeze"}</button>
-      <button onClick={()=>{opts.mounted=!opts.mounted;sim.resetView();}}>{opts.mounted ? "Isolate":"On wing"}</button>
+      <TouchButton aria-pressed={e.enabled} onClick={()=>sim.toggle("Digit1")}>
+        {e.enabled ? e.lit ? "Cut fuel":"Starting":"Start L"}</TouchButton>
+      <TouchButton aria-pressed={opts.flow} onClick={()=>{opts.flow=!opts.flow;sim.redraw();}}>Airflow</TouchButton>
+      <TouchButton aria-pressed={opts.slow} onClick={()=>{opts.slow=!opts.slow;sim.redraw();}}>Slow motion</TouchButton>
+      <TouchButton aria-pressed={opts.paused} onClick={()=>{opts.paused=!opts.paused;sim.redraw();}}>
+        {opts.paused ? "Spin":"Freeze"}</TouchButton>
+      <TouchButton onClick={()=>{opts.mounted=!opts.mounted;sim.resetView();}}>{opts.mounted ? "Isolate":"On wing"}</TouchButton>
     </div>
   </section>;
 }
