@@ -967,3 +967,7 @@ The 738 mounts its instrument footer only in a visible panel. Hiding the whole i
 ## Cancel a tap after its button disappears or a dialog opens
 
 Touch buttons listen for interruptions only while a contact is active. A ResizeObserver checks whether the button still has a layout box. This catches Hide UI even when the same button returns under the original finger. A modal taking focus interrupts controls outside it. Buttons within that dialog can still finish their taps. Buttons, pointer drags and flight levers share the interruption listeners in `pageFocus.ts`. Normal resizing keeps an active button available.
+
+## Give flaps and trim larger touch targets
+
+Flight view passes the saved larger size to the shared instrument overlay. Each flap and trim group can grow to 152 CSS pixels wide. Capping the group width leaves a gap between them when space permits. At heights up to 340 px, the larger layout starts four pixels below the top safe boundary. Both rows stay within the first 90 px on 320 px high screens. The adjustment target size is independent of the menu and camera buttons.

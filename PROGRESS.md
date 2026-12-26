@@ -1162,6 +1162,12 @@ Holding a button through Hide UI and restoring the controls could stop the engin
 
 The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Give flaps and trim larger touch targets
+
+In Flight view, Larger flight controls now enlarges the four flap and trim buttons. Chromium emulated a third finger pressing 2 px from the edges of the larger buttons with both primary controls held. At eight screen sizes in each aircraft, the test selected 10° of flaps, adjusted trim and restored the previous settings. The runway stayed visible through the center.
+
+The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Enlarge flap and trim buttons in the larger flight layout. Check edge presses with the yoke and rudder held, while preserving a clear horizon in both aircraft.
+Measure repeated instrument updates while parked in the vehicle studio. Keep live telemetry, manual shifts and engineering controls responsive.

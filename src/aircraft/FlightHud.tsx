@@ -56,7 +56,7 @@ export function FlightHud({controls, data, paused, pause, warning, advisory, nav
     <span aria-label="Altitude">{Math.round(data.height*feet)}<small>FT</small></span>
     <span aria-label="Vertical speed">{Math.round(data.climb*feet*60)}<small>FPM</small></span>
   </>;
-  return <div ref={root} className="flight-hud">
+  return <div ref={root} className="flight-hud" data-large={controls.options.large}>
     <div className="hud-bar">
       {controls.focus ? <TouchButton className="hud-button" aria-label="Show tools" title="Show tools"
         onClick={()=>{setOpen(null);controls.showTools();}}><Icon name="show"/></TouchButton> :

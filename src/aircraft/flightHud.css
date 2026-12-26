@@ -172,6 +172,16 @@
 }
 .mixture-readings span:first-child { color:white; }
 :is(.hud-adjust,.hud-mixture) + .hud-message { margin-top:calc(var(--hit) + 10px); }
+/* Leave a sightline between the groups as the targets grow. Both
+   rows fit within the first 90px of a 320px-high landscape display. */
+.flight-hud[data-large=true] .hud-adjust {
+  grid-template-columns:repeat(2,minmax(auto,152px)); justify-content:space-between;
+}
+.flight-hud[data-large=true] .hud-adjust .step { --hit:44px; }
+.flight-hud[data-large=true] .hud-adjust + .hud-message { margin-top:54px; }
+@media(max-height:340px) {
+  .flight-hud[data-large=true] { top:calc(var(--safe-top) + 4px); }
+}
 .flight-hud .hud-menu { left:0; }
 .hud-menu .sim-header { height:auto; display:flex; flex-wrap:wrap; gap:5px; padding:0 0 8px; background:none; }
 .hud-menu .sim-brand { display:none; }
