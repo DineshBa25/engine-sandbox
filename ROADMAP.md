@@ -17,12 +17,14 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [x] Compare the Integra in rain and the Sierra in clear weather. Switch high and low beams and bumper fog lamps. Check that dipping brings the fog pair back.
 - [x] Give cars and buses individual shadows in the left and right beams. Inspect a stationary taxi on Airport Road in clear weather and rain.
-- [ ] Refine headlamp spill around building edges and check retroreflective pavement markings after dark.
+- [x] Test amber and white reflectors after dark on divided and undivided streets, with separate illumination and traffic shadows from each headlight.
+- [ ] Refine headlamp spill around building edges.
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.
 - [x] Couple the two reference cutaways and default synth to a four-stroke firing sequence. Inspect crank motion, listen to the two engines under equal RPM traces and verify both live engine cameras.
 - [x] Fit the Sierra with the L84 V8 and a ten-speed automatic, preserve the 2.7 L option and compare both reference vehicles under load, on lift and in the cabin.
 - [x] Model the Integra CVT’s full-throttle steps, fix crank speed during priming and keep pumping audible when the injectors cut on lift.
-- [ ] Repeat Harbor drive under load with the V8. Compare both engine tracks in the full road mix on mobile devices.
+- [x] Repeat Harbor drive with the V8 in night rain. Reach all five destinations with live traffic.
+- [ ] Compare both engine tracks in the full road mix on mobile devices.
 
 ## P0 · Reliable entry and input
 

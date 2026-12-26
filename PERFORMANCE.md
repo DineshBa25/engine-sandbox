@@ -2082,3 +2082,7 @@ Production JS increased by 10,693 bytes to 3,021,563. Combined JS and CSS gzip i
 ## Use Acura Step Shift under load and keep overrun audible · 2026-12-26
 
 The controller and acoustic changes added 1,409 bytes of production JS, for 3,022,972 in total. Gzip across JS and CSS rose by 654 bytes to 1,174,022. The new audio filters keep their state across render blocks. The drive bench repeated the pulley changes with 20, 50 and 120 Hz input. On a 50 Hz stepped Chromium drive, the Integra cut ignition on 12 full-pedal samples before the change and zero afterward. In the same test the Sierra stayed at zero. These are simulation rates. Device frame time and audio latency remain unmeasured.
+
+## Return headlight beams from lane paint and road markers · 2026-12-26
+
+The production build adds 2,418 bytes of JS for 3,025,390 in total. Combined JS and CSS gzip rose by 1,029 bytes to 1,175,051. The markings reuse the road UVs, the existing light maps and the existing traffic depth test. The six matching 844 × 390 reference views kept identical draw and triangle counts, including 216 calls and 1,152,500 triangles in the rainy Integra low-beam view and 922 calls and 1,360,265 in the dry Sierra low-beam view. The additional fragment arithmetic still needs measurement on mobile GPUs.

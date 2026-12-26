@@ -2,7 +2,7 @@ import { setting } from "../setting";
 
 export const conditions=["Clear","Rain","Fog"] as const;
 export type Conditions=typeof conditions[number];
-export const { get:weather, set:setWeather, watch:watchWeather }=setting("port-alder.weather",conditions);
+export const { get:weather, set:setWeather, watch:watchWeather }=setting("port-alder.weather",conditions,"weather");
 
 export function visibility(rain:number,fog:number) {
   return 1-rain*.18-fog*.31;

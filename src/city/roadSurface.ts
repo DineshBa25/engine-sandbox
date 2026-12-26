@@ -68,12 +68,17 @@ function markings(c:CanvasRenderingContext2D,offset:number) {
       c.fillRect(x-.56,5.31,1.12,.1);
       c.fillRect(x-.05,5.41,.1,.46);
     }
-    // Flush reflectors, recessed iron grate and jointed concrete gutter.
-    for(const x of [1,9]) {
+    // A single amber marker fits between the double yellow lines. On a
+    // median each direction has its own set just inside the yellow border.
+    function marker(x:number,y:number,lens:string) {
       c.fillStyle="#292927";
-      c.fillRect(x-.07,inner-.13,.16,.15);
-      c.fillStyle="#ffdd83";
-      c.fillRect(x-.058,inner-.11,.115,.11);
+      c.fillRect(x-.074,y-.064,.148,.128);
+      c.fillStyle=lens;
+      c.fillRect(x-.052,y-.049,.104,.098);
+    }
+    for(const x of [4,12]) {
+      if(divided || side>0)marker(x,divided ? inner-.22:0,"#ffdd83");
+      marker(x,outer+.115,"#e9e7dc");
     }
     strip(7.78,.44,"#828483");
     strip(7.56,.035,"#222b30");
@@ -141,6 +146,41 @@ export function pavement({world,random,shade,front}:City) {
   const asphalt=new T.Mesh(roadSurface(),new T.MeshStandardMaterial({map:asphaltMap(random),roughness:.98}));
   shade.receive(asphalt.material,1,true);
   wetPavement(asphalt.material,front);
+  paintReturn(asphalt.material);
   asphalt.receiveShadow=true;
   world.add(asphalt);
+}
+
+// Use the same cross sections as the asphalt atlas. A projected marker
+// quickly becomes smaller than one pixel along the road. Integrate its
+// footprint across the pixel to reduce shimmer through a moving windscreen.
+function paintReturn(material:T.MeshStandardMaterial) {
+  const wet=material.onBeforeCompile;
+  material.onBeforeCompile=(shader,renderer)=>{
+    wet.call(material,shader,renderer);
+    shader.fragmentShader="#define STREET_RETROREFLECTION\n"+shader.fragmentShader.replace(
+      "#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+      #if NUM_SPOT_LIGHT_MAPS > 0
+        vec2 laneUv=vMapUv*vec2(${span.toFixed(1)},${height.toFixed(1)});
+        vec2 footprint=max(fwidth(laneUv),vec2(.004));
+        vec3 roadReturn=vec3(0.);
+        if(laneUv.y>${plain.toFixed(1)} && footprint.x<5.) {
+          float local=step(${(plain+span).toFixed(1)},laneUv.y);
+          float lateral=abs(laneUv.y-(${(plain+halfRoad).toFixed(1)}+local*${span.toFixed(1)}));
+          float offset=mix(${medianOffset.toFixed(2)},${localOffset.toFixed(2)},local);
+          float innerEdge=offset-${(travelWidth/2).toFixed(3)};
+          float outerEdge=offset+${(travelWidth/2).toFixed(3)};
+          vec2 paint=abs(lateral-vec2(innerEdge-.055,outerEdge));
+          vec2 line=1.-smoothstep(vec2(.0),vec2(.115+footprint.y*.52),paint);
+          line*=min(1.,.13/footprint.y);
+          float station=abs(mod(laneUv.x,8.)-4.);
+          vec2 lens=abs(lateral-vec2((innerEdge-.22)*(1.-local),outerEdge+.115));
+          vec2 glint=1.-smoothstep(vec2(0.),vec2(.072+footprint.y*1.22),lens);
+          glint*=1.-smoothstep(.0,.075+footprint.x*1.22,station);
+          glint*=min(1.,.12/footprint.y)*min(1.,.22/footprint.x);
+          vec2 backscatter=line*(.060-.032*wet)+glint*1.85;
+          roadReturn=backscatter.x*vec3(1.,.59,.069)+backscatter.y*vec3(1.,.99,.92);
+        }
+      #endif`);
+  };
 }

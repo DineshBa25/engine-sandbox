@@ -18,6 +18,15 @@ const lighting=T.ShaderChunk.lights_fragment_begin.replace("#undef SPOT_LIGHT_MA
       float blocked = smoothstep(first+.06,first+.55,distanceM);
       directLight.color *= 1. - blocked * (1. - smoothstep(18.,26.,first));
     }
+    #ifdef STREET_RETROREFLECTION
+      // Each lamp contributes only after its own depth test. Return most
+      // light near the source direction, less to a high or offset camera.
+      if ( inSpotLightMap && directLight.visible ) {
+        float axis = max(0.,1.-dot(geometryViewDir,directLight.direction));
+        vec3 returnLight = directLight.color * roadReturn / (1.+115.*axis);
+        totalEmissiveRadiance += returnLight / (1.+returnLight*.42);
+      }
+    #endif
   #endif
   #undef SPOT_LIGHT_MAP_INDEX`);
 

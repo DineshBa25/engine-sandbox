@@ -1790,6 +1790,14 @@ Across the same 10.55–11.12 second window after lift, exterior RMS increased f
 
 The production build and 722 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Return headlight beams from lane paint and road markers
+
+After dark, headlights now pick out the amber center markers and white pavement edges. In paired 844 × 390 low-beam captures, mean RGB values in 3 × 3 pixel patches over the most visible marker on each side of the rainy Integra view rose from 31 to 163 at (373,181) and from 22 to 194 at (496,182). In the dry Sierra view the changes were 85 to 207 and 79 to 220. An existing 9 × 9 sample in the taxi’s shadow remained unchanged in both cars. These are display values on a 0–255 scale.
+
+The Sierra V8 also completed the full 7,924.35 m Harbor drive in night rain at e43f605. The stepped Chromium gamepad run reached all five stops with live traffic and no registered contacts. The truck stopped 0.19 m past the scripted target on the Ridge Highway approach. The drive included selected rendered frames.
+
+The production build and 723 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the return from lane paint and markers in wet and dry conditions. Finish the V8 Harbor drive at night and revisit the cabin sound with the traffic and rain tracks playing.
+Evaluate the player’s tire noise on dry and wet pavement and the mountain trail. Compare both engine voices with the wheels rolling, including the driver camera.
