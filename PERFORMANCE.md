@@ -1350,3 +1350,23 @@ The production build measured 2,939,254 B of JS (+150), 189,189 B of CSS (unchan
 At 320 × 480 a pinch from 50 to 90 CSS pixels previously magnified both aircraft views by 1.9962× and Driver view by 2.0874×. All three now measure 1.8× on the WebGL projection matrix. The aircraft field angle changed from 72° to 43.96° and the car from 84° to 53.15°. Across eight emulated sizes the bearing stayed fixed to six decimals while the steering wheel or right rudder stayed engaged. Releasing the fingers, panning, double-tapping, wheel zoom and seat reentry passed.
 
 The production build measured 2,939,376 B of JS (+122), 189,189 B of CSS (unchanged) and 1,135,763 B across individually gzipped JS and CSS files at level 6 (+27).
+
+## Give Back time to receive a press during city entry · 2026-12-26
+
+Chromium once spent 3,978 ms inside the 8,192 × 512 runway upload on a 390 × 844 Drive entry. In a separate test the isolated runway upload took 47–342 ms. A trial with willReadFrequently preserved every runway pixel and the 400 × 320 WebGL frame. In two full entry pairs it offered no consistent improvement, so the canvas settings are unchanged. A WebGL fence after compilation then measured 1,623 ms of earlier queued work across 38 nonblocking polls. The upload took 492 ms in that trial.
+
+Three pairs alternated fresh Chromium processes at 400 × 320 with simulated touch and software WebGL. The benchmark drives the production callbacks on native frames and counts draw submissions without rasterizing them. These are medians in ms from the final build.
+
+| Drive entry | Previous | Updated |
+| --- | ---: | ---: |
+| Longest upload callback before drawing | 4,154 | 787 |
+| Longest first view callback | 4,154 | 4,328 |
+| Time inside first view callbacks | 10,174 | 7,859 |
+| Elapsed first view | 15,643 | 12,886 |
+| Elapsed whole entry | 66,703 | 66,843 |
+
+Every pair had a shorter peak upload callback. The first draw still blocked input, and the median longest first view callback grew by 174 ms. Overall entry time varied on this shared host. The figures do not establish a whole-entry speedup. Leaving Drive with a fence held pending released it exactly once. Reusing the resident city took 27 callback batches. Leaving the Skyhawk during uploads and reopening took 20. In eight separate rendered 738 Nose views the clear area ranged from 71.1% to 91.3% with no obstruction sampled at the horizon.
+
+Before the extra handoff frame, a real-time 738 test delivered pointer down 3,815 ms late to the scene under Back. A trace showed two animation callbacks before dispatch. The controlled test with a 27 ms gap between callbacks reproduced the failure. After the fix, Back received pointer down, release and click on three consecutive held presses. The delivery delays were 9,992, 6,590 and 7,078 ms. These measurements confirm the target under load, and also show the need to reduce the final drawing stall.
+
+The production build measured 2,939,742 B of JS (+366), 189,189 B of CSS (unchanged) and 1,135,924 B across individually gzipped JS and CSS files at level 6 (+161).

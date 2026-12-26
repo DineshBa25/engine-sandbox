@@ -41,6 +41,34 @@ window.citySample=async()=>{
 """
 
 
+# Keep the first fence pending until the player leaves, even on a fast GPU.
+# The retry uses the real driver. Count only the fence issued by the loader.
+PENDING = """
+const gl=WebGL2RenderingContext.prototype;
+const fence=gl.fenceSync, poll=gl.clientWaitSync, drop=gl.deleteSync;
+let ticket;
+window.syncCheck={polls:0,releases:0};
+gl.fenceSync=function(...args) {
+  const sync=fence.apply(this,args);
+  if(!ticket && document.querySelector('.city-loading')?.textContent==='Preparing materials')
+    ticket=sync;
+  return sync;
+};
+gl.clientWaitSync=function(sync,flags,timeout) {
+  if(sync===ticket) {
+    if(flags || timeout)throw Error("Blocking GPU wait");
+    syncCheck.polls++;
+    return this.TIMEOUT_EXPIRED;
+  }
+  return poll.call(this,sync,flags,timeout);
+};
+gl.deleteSync=function(sync) {
+  if(sync===ticket)syncCheck.releases++;
+  return drop.call(this,sync);
+};
+"""
+
+
 def run(browser, args, mode):
     route, enter, leave = cycles["MODES"][mode]
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -50,7 +78,8 @@ def run(browser, args, mode):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("request", lambda r: downloads.append(r.url) if r.url.endswith(".glb") else None)
-    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + cycles["PROBE"] + SAMPLE)
+    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + cycles["PROBE"] + SAMPLE
+                         + (PENDING if args.shaders else ""))
     page.goto(f"http://127.0.0.1:{args.port}{route}")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -91,22 +120,28 @@ def run(browser, args, mode):
         print(mode, f"cancelled at {area}, no model requests or storage listener leaks", flush=True)
 
     tap(enter)
-    if args.materials:
+    retry = args.materials or args.shaders
+    if retry:
+        stage = "Preparing materials" if args.shaders else "Loading textures"
         for _ in range(4096):
             _, draws, label, listeners = page.evaluate("citySample()")
             assert label and not draws, (mode, label, draws)
-            if label == "Loading textures":
+            if label == stage:
                 break
         else:
-            raise AssertionError("Never started texture upload")
+            raise AssertionError("Never reached " + stage)
         _, draws, label, _ = page.evaluate("citySample()")
-        assert label == "Loading textures" and not draws
+        assert label == stage and not draws
+        if args.shaders:
+            assert page.evaluate("syncCheck") == {"polls": 1, "releases": 0}
         tap("Back to studio" if mode == "drive" else "Back to hangar")
         _, _, label, _ = page.evaluate("citySample()")
         assert not label and not busy.count()
         assert page.get_by_role("button", name=enter, exact=True).is_visible()
         tap(enter)
-        print(mode, "left during uploads, checking a fresh view of the resident city", flush=True)
+        if args.shaders:
+            assert page.evaluate("syncCheck") == {"polls": 1, "releases": 1}
+        print(mode, "left during", stage.lower(), "and retried the resident city", flush=True)
 
     samples, labels = [], []
     for i in range(4096):
@@ -127,9 +162,9 @@ def run(browser, args, mode):
             labels.append(label)
     else:
         raise AssertionError("City did not open")
-    expected = [STAGES[0], *STAGES[-3:]] if args.materials else STAGES
+    expected = [STAGES[0], *STAGES[-3:]] if retry else STAGES
     assert labels == (["Preparing Port Alder"] if args.baseline else expected), labels
-    if args.materials:
+    if retry:
         _, _, _, current = page.evaluate("citySample()")
         assert current == listeners, (mode, listeners, current)
         assert len(downloads) == len(set(downloads)), downloads
@@ -156,6 +191,7 @@ if __name__ == "__main__":
                          help="Leave during Ridge Highway construction, then retry")
     options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
     options.add_argument("--lakeside", dest="area", action="store_const", const="lakeside", help="Leave during shoreline construction, then retry")
+    options.add_argument("--shaders", action="store_true", help="Leave with shader work pending and retry")
     options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")
     args = cli.parse_args()
     with sync_playwright() as pw:

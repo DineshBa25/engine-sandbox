@@ -107,25 +107,30 @@ export function createCityEntry(canvas:HTMLCanvasElement, build:()=>Generator<st
         return false;
       }
       if(phase==="presenting") {
-        // A busy browser can run two overdue animation callbacks almost
-        // together before dispatching a touch queued during the first draw.
-        // Give that input one normal display interval after presentation.
-        releaseAfter=performance.now()+16;
+        // The browser may deliver a touch queued during the first draw
+        // only after the next two frames, even when they are 27 ms apart.
+        releaseAfter=0;
         phase="input";
         return false;
       }
       if(phase==="input") {
-        if(contacts.size || dialog?.matches(":active") || performance.now()<Math.max(releaseAfter,clickDeadline))return false;
+        // Give input a full display interval after the second callback.
+        const now=performance.now();
+        if(!releaseAfter)releaseAfter=now+16;
+        if(contacts.size || dialog?.matches(":active") || now<Math.max(releaseAfter,clickDeadline))return false;
         clear();
         phase="ready";
         return true;
       }
       if(drawing) {
-        if(drawing.next().done) {
+        const next=drawing.next();
+        if(next.done) {
           drawing=undefined;
           message.textContent="Drawing the city";
           phase="presenting";
-        } else if(message.textContent!=="Loading textures")message.textContent="Loading textures";
+        } else if(next.value!=="materials" && message.textContent!=="Loading textures") {
+          message.textContent="Loading textures";
+        }
         return false;
       }
       if(phase==="building") {

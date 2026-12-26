@@ -929,3 +929,9 @@ Driving bindings read the typed character where possible. When Shift changes the
 ## Match seat zoom to finger movement
 
 Driver view and both cockpits use the shared look gesture handler. A pinch multiplies the tangent of half the vertical field angle by the initial finger separation divided by the current separation. The mouse wheel uses the same projection rule. The seat reports its current field in degrees, applies its existing limits and keeps the original bearing. The driver stores the field as a fraction of the standard lens for the current vehicle and aspect ratio.
+
+## Give Back time to receive a press during city entry
+
+Port Alder issues a WebGL 2 fence after queuing the opening view’s shader programs. The city entry loop polls it with a zero timeout during Preparing materials. This gives input and Back a chance to run while the graphics driver finishes work ahead of the large canvas uploads. The generator releases the fence on completion, early exit or failure. After five seconds or when synchronization is unavailable, the original upload path proceeds. Camera placement, texture resolution, upload order and world construction are unchanged.
+
+A queued touch can arrive after two distinct animation frames following the first draw. The city remains modal through both callbacks and leaves a 16 ms interval after the second. A held pointer or pending compatibility click continues to own the dialog. Returning to a ready city skips this cold-entry sequence.

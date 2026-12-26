@@ -1108,6 +1108,12 @@ A pinch from 50 to 90 pixels gives 1.8× magnification within the lens limits. B
 
 The production build and 564 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Give Back time to receive a press during city entry
+
+The loader polls queued graphics work between frames. In three emulated Drive pairs the median longest texture upload callback fell from 4,154 to 787 ms. The longest first view callback rose from 4,154 to 4,328 ms. After a delayed press landed under the loading dialog, Back now stays active for another frame. Three held presses reached Back. Checks also covered leaving during shader work and texture uploads, retrying and eight views of Runway 36.
+
+The production build and 567 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure the longest texture calls on the first visit to Port Alder. Keep the runway markings at full resolution and test an interrupted entry.
+Tune wheel brake pressure for taxiing in both aircraft. Keep full travel intact and verify held rudder and independent driving preferences.

@@ -182,6 +182,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Split the city build at district, garage, terrain, fleet and lighting boundaries. Check progress, mid-build cancellation, geometry and warm return in all three simulators.
 - [x] Give the first city visit a shared full-screen preview, a single exit and no active touch controls behind it. Test the transition to the road and both cockpits.
 - [x] Defer Port Alder downloads until driving or flying. Test slow connections, leaving before the response, re-entry and recovery from a failed request.
+- [x] Poll queued shader work between frames before uploading the first city textures. Release pending work on Back and measure the longest upload and total entry separately. Hold Back through two post-draw frames and a delayed press.
 - [x] Prepare visible materials and textures ahead of the first draw. Test a held touch across closely spaced callbacks, cancel the upload and return to a completed city.
 - [x] Write mixed painted city mesh attributes once. Check shared models, winding and street captures.
 - [x] Batch consecutive painted boxes and check the whole city mesh, street images, aircraft and a large mixed geometry fixture.

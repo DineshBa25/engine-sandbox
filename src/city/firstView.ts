@@ -1,6 +1,26 @@
 import * as T from "three";
 
-export type ViewRenderer=Pick<T.WebGLRenderer,"compile"|"initTexture"|"render">;
+export type ViewRenderer=Pick<T.WebGLRenderer,"compile"|"initTexture"|"render"> &
+  Partial<Pick<T.WebGLRenderer,"getContext">>;
+
+// A large canvas upload can block the UI behind queued shader work. Give
+// the driver time to finish while the normal frame loop can still take Back.
+function* waitForMaterials(renderer:ViewRenderer) {
+  const gl=renderer.getContext?.();
+  if(!gl || !("fenceSync" in gl))return;
+  const pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(!pending)return;
+  try {
+    gl.flush();
+    // Poll without blocking. A lost context, failed wait or stalled driver
+    // must not keep the opening screen up indefinitely.
+    const deadline=performance.now()+5000;
+    while(performance.now()<deadline && gl.clientWaitSync(pending,0,0)===gl.TIMEOUT_EXPIRED)
+      yield "materials" as const;
+  } finally {
+    gl.deleteSync(pending);
+  }
+}
 
 /** Queue the shaders for the opening view before the texture uploads. Keep
  * the original parents, camera and scene lighting. The real draw still
@@ -29,6 +49,7 @@ export function* drawFirstView(renderer:ViewRenderer,scene:T.Scene,camera:T.Came
     }
   });
   renderer.compile(visible,camera,scene);
+  yield* waitForMaterials(renderer);
   yield;
   let deadline=performance.now()+12;
   for(const texture of maps) {

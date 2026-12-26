@@ -34,7 +34,7 @@ function renderer(log:string[]):ViewRenderer {
   };
 }
 
-function present(view:ReturnType<typeof fixture>) {
+function present(view:ReturnType<typeof fixture>,advanceFrame=true) {
   const log:string[]=[];
   view.render(renderer(log),new T.Scene(),new T.PerspectiveCamera());
   assert.equal(view.message.textContent,"Preparing materials");
@@ -42,6 +42,7 @@ function present(view:ReturnType<typeof fixture>) {
   assert.equal(view.message.textContent,"Loading textures");
   assert.equal(view.prepare(true),false);
   assert.deepEqual(log,["compile","draw"]);
+  if(advanceFrame)assert.equal(view.prepare(true),false);
 }
 
 function inputClock(t:TestContext) {
@@ -126,6 +127,28 @@ test("the opening hold spans uploads and releases once on presentation, cancella
     assert.deepEqual(aborted.changes,[true,false]);
     aborted.stop();
   }
+});
+
+test("a tap delivered after two separate post-draw frames still belongs to Back",t=>{
+  const advance=inputClock(t);
+  const view=fixture(function*(){});
+  view.prepare(true);
+  assert.ok(view.prepare(true));
+  present(view,false);
+  advance(4800);
+  assert.equal(view.prepare(true),false);
+  advance(27);
+  assert.equal(view.prepare(true),false);
+  const touch={pointerType:"touch",pointerId:8};
+  view.dialog.dispatchEvent(Object.assign(new Event("pointerdown"),touch));
+  advance(220);
+  assert.equal(view.prepare(true),false);
+  assert.deepEqual(view.status(),{busy:true,visible:true,failures:0});
+  view.dialog.dispatchEvent(Object.assign(new Event("pointerup"),touch));
+  view.dialog.dispatchEvent(new Event("click"));
+  assert.ok(view.prepare(false));
+  assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
+  view.stop();
 });
 
 test("back-to-back animation callbacks cannot dismiss Back before queued input arrives",t=>{
@@ -349,6 +372,73 @@ test("synchronous fixtures run the same ordered work to completion",()=>{
   });
   assert.equal(build("city"),2);
   assert.deepEqual(pieces,["city","blocks"]);
+});
+
+function queuedRenderer(log:string[],wait:()=>number) {
+  const sync={};
+  const gl={
+    SYNC_GPU_COMMANDS_COMPLETE:0x9117,TIMEOUT_EXPIRED:0x911b,
+    fenceSync(condition:number,flags:number){
+      assert.deepEqual([condition,flags],[this.SYNC_GPU_COMMANDS_COMPLETE,0]);
+      log.push("fence");
+      return sync;
+    },
+    flush(){log.push("flush");},
+    clientWaitSync(token:WebGLSync,flags:number,timeout:number){
+      assert.equal(token,sync);
+      assert.deepEqual([flags,timeout],[0,0]);
+      log.push("poll");
+      return wait();
+    },
+    deleteSync(token:WebGLSync){assert.equal(token,sync);log.push("delete");}
+  };
+  return {...renderer(log),getContext:()=>gl as WebGL2RenderingContext};
+}
+
+test("Back during shader work releases the fence and never presents the abandoned view",()=>{
+  const view=fixture(function*(){});
+  const log:string[]=[];
+  const gpu=queuedRenderer(log,()=>0x911b);
+  assert.equal(view.prepare(true),false);
+  assert.ok(view.prepare(true));
+  view.render(gpu,new T.Scene(),new T.PerspectiveCamera());
+  for(let frame=0;frame<3;frame++){
+    assert.equal(view.prepare(true),false);
+    assert.equal(view.message.textContent,"Preparing materials");
+  }
+  assert.deepEqual(log,["compile","fence","flush","poll","poll","poll"]);
+  assert.ok(view.prepare(false));
+  assert.equal(log.at(-1),"delete");
+  assert.deepEqual(view.status(),{busy:false,visible:false,failures:0});
+  assert.equal(view.prepare(true),false);
+  assert.ok(view.prepare(true));
+  present(view);
+  assert.equal(log.length,7);
+  view.stop();
+});
+
+test("material preparation resumes after completion, driver failure or a bounded wait",t=>{
+  const advance=inputClock(t);
+  for(const state of [0x911a,0x911c,0x911d,0x911b]){
+    const log:string[]=[];
+    let status=0x911b;
+    const view=fixture(function*(){});
+    const gpu=queuedRenderer(log,()=>status);
+    view.prepare(true);
+    assert.ok(view.prepare(true));
+    view.render(gpu,new T.Scene(),new T.PerspectiveCamera());
+    view.prepare(true);
+    assert.equal(view.message.textContent,"Preparing materials");
+    status=state;
+    advance(state===0x911b?5000:16);
+    view.prepare(true);
+    assert.equal(view.message.textContent,"Loading textures");
+    assert.equal(log.at(-1),"delete");
+    view.prepare(true);
+    assert.equal(log.at(-1),"draw");
+    assert.equal(log.filter(e=>e==="delete").length,1);
+    view.stop();
+  }
 });
 
 test("leaving during uploads keeps the city, discards the old view and prepares a new one",t=>{

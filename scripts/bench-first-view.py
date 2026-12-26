@@ -14,6 +14,8 @@ ENTRY = """
 window.measureEntry=()=>new Promise((resolve,reject)=>{
   const start=performance.now();
   let first=0,peak=0,callbacks=0,busy=0,material=0;
+  let uploadPeak=0,materialFrames=0,materialPeak=0,drawPeak=0;
+  let previous="";
   const step=now=>{
     if(++callbacks>4096)return reject(Error('City did not open'));
     const batch=frames;
@@ -27,12 +29,21 @@ window.measureEntry=()=>new Promise((resolve,reject)=>{
       peak=Math.max(peak,elapsed);
       busy+=elapsed;
       if(label==='Loading textures')material++;
+      if(previous==='Preparing materials') {
+        materialFrames++;
+        materialPeak=Math.max(materialPeak,elapsed);
+      }
+      if(previous==='Loading textures' && label===previous)uploadPeak=Math.max(uploadPeak,elapsed);
+      if(label==='Drawing the city')drawPeak=Math.max(drawPeak,elapsed);
     }
+    previous=label;
     if(label)return raf(step);
     const duration=performance.now();
     if(!first || callbacks<3)return reject(Error("No initial render"));
     resolve({elapsed:Math.round(duration-start),view:Math.round(duration-first),
-      busy:Math.round(busy),peak:Math.round(peak),uploads:material,callbacks});
+      busy:Math.round(busy),peak:Math.round(peak),uploads:material,callbacks,
+      materialFrames,materialPeak:Math.round(materialPeak),
+      uploadPeak:Math.round(uploadPeak),drawPeak:Math.round(drawPeak)});
   };
   raf(step);
 });
