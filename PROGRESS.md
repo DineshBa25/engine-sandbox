@@ -1330,6 +1330,12 @@ S or Down Arrow can stop held throttle even if the key is up again by the next d
 
 The production build and 604 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep the selected 738 controls through the map, guide and pause
+
+Opening the map, reading the flight guide or pausing the 738 no longer requires enabling tilt or reconnecting the gamepad after returning to manual flight. The pilot resumes at neutral even if the phone or controls moved in the meantime.
+
+The production build and 604 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check whether the 738 keeps the chosen tilt or gamepad device after reading the city map, opening the guide or pausing. Keep held commands out of the resumed flight.
+Measure individual phases of first city entry in a browser. Prioritize long steps that block Back or delay the first controllable frame.

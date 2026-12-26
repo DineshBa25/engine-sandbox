@@ -1081,3 +1081,7 @@ The sky lounge builder delegates to the roof and water garden generators. They k
 ## Cancel held throttle on a brake tap between driving frames
 
 The shared road pad clears stored pedal or joystick power when publishing an input with a keyboard brake request. A held stick can still steer and brake but cannot add gas until lift. Polling a gamepad during keyboard braking also keeps throttle at zero. This replaces the throttle cancellation that previously ran only when sampling the next simulation frame. Continuous keyboard and physical trigger inputs retain their own release behavior. The browser regression uses a stopped animation clock to send both key events before another physics step.
+
+## Keep the selected 738 controls through the map, guide and pause
+
+The 738 now distinguishes eligibility for manual input from temporary suspension. Leaving manual flight, entering the hangar, losing the flight or switching to a fully hidden interface ends the active device session. Opening Map, Guide or Pause suspends the flight loop and removes the control surfaces. On return, a layout effect sets tilt neutral and rearms the controller before the stick listens for input and the first frame runs. Existing focus and device loss handlers still apply. Neither permission nor live controller identity is stored.

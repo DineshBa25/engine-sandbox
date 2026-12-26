@@ -77,17 +77,22 @@ function App(){
   },[sim,controls.editing,guide,chart,clean]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
-  const manual=!hangar && !s.auto && !s.failed && !sim.paused && !clean && !guide && !chart;
+  const piloting=!hangar && !s.auto && !s.failed && !clean;
+  const suspended=sim.paused || guide || chart;
+  const manual=piloting && !suspended;
   useEffect(()=>{
-    if(!manual) {
+    if(!piloting) {
       tilt.stop();
       controller.stop();
     }
-  },[tilt,manual,controller]);
-  useEffect(()=>{
+  },[tilt,piloting,controller]);
+  // Keep the pilot's device through a temporary pause. Reset it before the
+  // yoke subscribes or the first resumed frame can sample held controls.
+  useLayoutEffect(()=>{
+    if(suspended)return;
     tilt.recenter();
     controller.rearm();
-  },[sim.generation,tilt,controller]);
+  },[sim.generation,tilt,controller,suspended]);
   const inside=sim.view==="Pilot" || sim.view==="Cabin";
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
   const hud=!hangar && controls.hud;

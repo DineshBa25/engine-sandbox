@@ -1674,3 +1674,9 @@ The production build measured 2,946,994 B of JS (+178), 193,032 B of CSS (unchan
 A regression with a held road pedal reproduced 55% throttle after the brake key lifted. In Chromium at 400 × 320, an S tap left the throttle target and pedal at 50%. After moving the slider with Down Arrow and removing focus, a brief Down Arrow brake tap left both at 45%. With the change both commands returned to zero on each of eight screen sizes with the engine still running. Arrow adjustments on the focused slider continued to change it by five points. The input tests also covered both throttle drag settings, live joystick steering, lifting and reapplying power. These are command readings. A physical engine takes time to return to idle.
 
 The production build measured 2,947,001 B of JS (+7), 193,032 B of CSS (unchanged) and 1,139,576 B across individually gzipped JS and CSS files at level 6 (−8).
+
+## Keep the selected 738 controls through the map, guide and pause · 2026-12-26
+
+In the previous 738 build, the map, flight guide and pause each disabled a simulated gamepad and disabled tilt. The new checks change rudder, thrust and flap inputs or tilt the phone during each interruption. The 738 resumes with the stick centered and zero rudder. The gamepad requires a neutral reading before accepting the opposite rudder. Tilt accepts a fresh movement at the new grip. Thrust and flaps stayed at their runway settings. The map test covered eight viewport sizes for each input source in Chromium. The sensors and controller were synthetic.
+
+The production build measured 2,947,022 B of JS (+21), 193,032 B of CSS (unchanged) and 1,139,589 B across individually gzipped JS and CSS files at level 6 (+13).
