@@ -1,32 +1,53 @@
 import * as T from "three";
-import { canvasMap } from "../../aircraft/geometry";
+import { canvasMap, pendingCanvasMap } from "../../aircraft/geometry";
 import { model } from "../harbor/model";
 import { turnCurvature, turnSignal } from "../mobility";
 import type { Point } from "../plan";
 import type { City } from "../scenery";
 import { shopGlass } from "../weather/shopGlass";
-import { arrival, doors, stops, type Bus } from "./line";
+import { arrival, doors, type Bus } from "./line";
 import { axles, buildCoach, leafPosition, radius } from "./coach";
 
 const ink="#10222e",cream="#fff5de",yellow="#ffc34c";
+function paintDisplay(c:CanvasRenderingContext2D,title:string,sub?:string) {
+  c.fillStyle=ink;
+  c.fillRect(0,0,1024,160);
+  c.fillStyle=yellow;
+  c.fillRect(14,12,136,136);
+  c.fillStyle=ink;
+  c.font="900 114px sans-serif";
+  c.fillText("7",50,121);
+  if(sub) {
+    c.fillStyle="#69f1d9";
+    c.font="bold 40px monospace";
+    c.fillText(sub,186,51);
+  }
+  c.fillStyle=sub ? cream:yellow;
+  c.font=sub ? "bold 84px sans-serif":"bold 108px monospace";
+  c.fillText(title,181,sub ? 134:117,810);
+}
+
 function display(title:string,sub?:string) {
-  return new T.MeshBasicMaterial({toneMapped:false,map:canvasMap(1024,160,c=>{
-    c.fillStyle=ink;
-    c.fillRect(0,0,1024,160);
-    c.fillStyle=yellow;
-    c.fillRect(14,12,136,136);
-    c.fillStyle=ink;
-    c.font="900 114px sans-serif";
-    c.fillText("7",50,121);
-    if(sub) {
-      c.fillStyle="#69f1d9";
-      c.font="bold 40px monospace";
-      c.fillText(sub,186,51);
-    }
-    c.fillStyle=sub ? cream:yellow;
-    c.font=sub ? "bold 84px sans-serif":"bold 108px monospace";
-    c.fillText(title,181,sub ? 134:117,810);
-  })});
+  const map=canvasMap(1024,160,c=>paintDisplay(c,title,sub));
+  return new T.MeshBasicMaterial({toneMapped:false,map});
+}
+
+// Keep a single attached texture for each coach so the scene can release it
+// even after many changes of destination. Distant coaches need no pixels.
+function stopDisplay(){
+  const map=pendingCanvasMap();
+  const material=new T.MeshBasicMaterial({toneMapped:false,map});
+  let last:string|undefined,stopped=false;
+  function update(title:string,here:boolean){
+    if(last===title && stopped===here)return;
+    const canvas:HTMLCanvasElement=map.image;
+    if(last===undefined){canvas.width=1024;canvas.height=160;}
+    paintDisplay(canvas.getContext("2d")!,title,here ? "NOW AT":"NEXT STOP");
+    map.needsUpdate=true;
+    last=title;
+    stopped=here;
+  }
+  return {material,update};
 }
 
 function distant() {
@@ -52,11 +73,6 @@ export function* buildMotorPool(city:City,buses:Bus[]) {
   const dark=bulb.clone();
   dark.color.setScalar(.22);
   const panel=new T.PlaneGeometry(1,160/1024);
-  const onBoard:T.MeshBasicMaterial[][]=[];
-  for(const stop of stops) {
-    onBoard.push([display(stop.name,"NEXT STOP"),display(stop.name,"NOW AT")]);
-    yield;
-  }
   const name=display("MARKET LOOP");
   const logo=display("Alder Transit","100% ELECTRIC");
   const poster=new T.MeshBasicMaterial({toneMapped:false,map:canvasMap(768,368,c=>{
@@ -101,7 +117,8 @@ export function* buildMotorPool(city:City,buses:Bus[]) {
     sign(name,3.971,2.504,0,Math.PI/2,1.943);
     sign(name,-3.977,2.298,0,-Math.PI/2,1.865);
     sign(poster,-3.986,1.493,0,-Math.PI/2,1.408,.674);
-    const next=sign(name,2.579,2.373,0,-Math.PI/2,1.706);
+    const next=stopDisplay();
+    sign(next.material,2.579,2.373,0,-Math.PI/2,1.706).name="Market Loop / stop display";
     const sides=[-1,1].map(s=>{
       sign(logo,-1.038,.638,1.193*s,s===1 ? 0:Math.PI,1.436);
       const indicator=new T.Mesh(shape.signal,bulb);
@@ -128,7 +145,7 @@ export function* buildMotorPool(city:City,buses:Bus[]) {
       if(low.visible) return;
       cabin.visible=distance<70;
       const {stop,here}=arrival(bus);
-      next.material=onBoard[stops.indexOf(stop)][Number(here)];
+      next.update(stop.name,here);
       const open=doors(bus.bus.elapsed),flash=turnSignal(bus,time);
       brake.material=bus.braking ? bulb:dark;
       const curvature=turnCurvature(bus);

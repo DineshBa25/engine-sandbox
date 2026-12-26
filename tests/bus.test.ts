@@ -7,7 +7,7 @@ import { panelMotion } from "../src/components/powertrain/integra/panelMotion";
 import { home } from "../src/city/plan";
 import { cityTraffic, locate, touchesCar } from "../src/city/mobility";
 import { turnSign } from "../src/city/junctions";
-import { arrival, curb, doors, dwell, loop, nearestBus, onward, stops } from "../src/city/bus/line";
+import { arrival, curb, dispatchLoop, doors, dwell, loop, nearestBus, onward, stops } from "../src/city/bus/line";
 import { rideBus, stopNotice } from "../src/city/bus/ride";
 import { passengers } from "../src/city/bus/passengers";
 import { streetSession } from "../src/city/walk";
@@ -54,20 +54,17 @@ test("the Market Loop follows 18 connected streets and five accessible curbs",()
   streetNetwork(city);districts(city);market(city);viaduct(city);taxiStands(city);
   const f=cityTraffic(city.parking,true);
   const pool=buildMotorPool(city,f.buses);
-  let step=pool.next(),bodySteps=0,signSteps=0;
+  let step=pool.next(),bodySteps=0;
   while(!step.done) {
-    // Every stop has its own pair of on-board signs. Keep the finished
-    // coach out of the scene until the signs and seats are ready.
     assert.equal(city.world.getObjectByName("Alder Transit / 7 / EV 41"),undefined);
     const before=canvases;
     step=pool.next();
-    const painted=canvases-before;
-    assert.ok(painted<=3);
-    if(painted===2)signSteps++;
-    if(!signSteps)bodySteps++;
+    const created=canvases-before;
+    // The last step attaches one unpainted destination canvas to each bus.
+    assert.ok(created<=(step.done ? f.buses.length+1:3));
+    if(!created)bodySteps++;
   }
   assert.ok(bodySteps>=12);
-  assert.equal(signSteps,stops.length);
   const render=step.value;
   for(const [i,b] of f.buses.entries()) {
     const stop=stops[i];
@@ -104,6 +101,40 @@ test("the Market Loop follows 18 connected streets and five accessible curbs",()
     for(let j=-4;j<=4;j++) for(const v of [9.12,10.13,10.96]) {
       const p=s.point(j,v);
       assert.ok(!city.solids.blocked(p.x,p.z,0,.25));
+    }
+  }
+});
+
+test("a Market Loop bus reuses its attached display and only repaints when the message changes",()=>{
+  const text:string[]=[];
+  const brush=new Proxy({},{get:(_,key)=>key==="fillText" ?
+    (value:string)=>text.push(value):()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const city=scenery(new T.Group()),bus=dispatchLoop(0)[0];
+  const pool=buildMotorPool(city,[bus]);
+  let step=pool.next();
+  while(!step.done)step=pool.next();
+  const update=step.value;
+  const sign=city.world.getObjectByName("Market Loop / stop display") as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>;
+  const map=sign.material.map!;
+  assert.equal(map.image.width,1);
+  update({x:200,z:0},0);
+  assert.equal(map.version,0);
+  let changes=0;
+  for(const stop of stops){
+    Object.assign(bus,{lane:stop.lane,distance:stop.distance});
+    for(const here of [false,true]){
+      bus.bus.elapsed=here ? 1:0;
+      text.length=0;
+      update(bus,1);
+      assert.deepEqual(text,["7",here ? "NOW AT":"NEXT STOP",stop.name]);
+      assert.equal(sign.material.map,map);
+      assert.equal(map.version,++changes);
+      assert.equal(map.image.width,1024);
+      assert.equal(map.image.height,160);
+      update(bus,1.1);
+      assert.equal(map.version,changes);
+      assert.equal(text.length,3);
     }
   }
 });

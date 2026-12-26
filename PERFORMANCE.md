@@ -1846,3 +1846,11 @@ Production JS measured 2,957,885 B (+3,790), CSS 200,975 B (+907) and individual
 With larger targets on a 400 × 320 viewport the 738 menu originally overflowed by 13 CSS px. A 104 px swipe while holding the yoke and rudder moved it by zero. Both menus now fit at all eight standard sizes. With 34 px side insets and 21 px at the bottom, overflow fell from 34 to 16 px in the Skyhawk and 76 to 56 px in the 738. In both, a third contact reached the bottom without selecting an action. The final press registered once and the next opening started at the top. The sweep also covered 320 × 320 and 360 × 300 for 22 cases total.
 
 Production JS measured 2,958,022 B (+137), CSS 201,117 B (+142) and the per-file gzip level 6 total for both was 1,145,459 B (+75).
+
+## Keep each Market Loop bus display attached through stop changes · 2026-12-26
+
+In the isolated Chromium WebGL fleet check, raw canvas pixel storage including the fixed artwork fell from 9,027,584 B to 2,474,004 B at construction and 5,750,784 B after all five buses came into view. The test explicitly uploaded each stop message. WebGLRenderer counted ten display textures before and five after disposing attached maps on the previous build. It now counts five and zero respectively. These counts precede renderer disposal and exclude other city assets.
+
+The ten display images matched their reference hashes. All 16 passenger captures matched pixel for pixel. Across three further runs, median CPU time for a message change was 0.55–1.15 ms, up from 0–0.10 ms. Maxima were 2.4, 3.7 and 8.7 ms. The first comparison had a 26.3 ms outlier under concurrent testing. Timing excludes explicit WebGL upload and captures. Measure the first encounter on hardware before drawing conclusions about frame rate.
+
+Production JS measured 2,958,271 B (+249), CSS 201,117 B (unchanged) and the per-file gzip level 6 total for both was 1,145,570 B (+111).

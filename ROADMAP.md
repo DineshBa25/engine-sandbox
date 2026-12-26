@@ -243,6 +243,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Write mixed painted city mesh attributes once. Check shared models, winding and street captures.
 - [x] Group consecutive flat triangles with different paints. Compare every city triangle and eight views at the Glasshouse. Measure both the small parts and full city.
 - [x] Batch consecutive painted boxes and check the whole city mesh, street images, aircraft and a large mixed geometry fixture.
+- [x] Give each Market Loop bus one stop display and release its texture with the scene. Check every message, the aisle view and raw canvas pixel storage before and after all five buses approach.
 - Profile district loading and asset disposal before changing scene detail.
 
 ## P3–P5 · Simulation, city and art

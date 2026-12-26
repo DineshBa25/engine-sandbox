@@ -1185,3 +1185,7 @@ The Skyhawk treats the guide like its map. The flight clock and inputs suspend w
 ## Reach the last flight menu action with two fingers on the controls
 
 FlightHud resets its menu to the first row on open and watches the scroll container for a swipe while a separate contact is held. Closing the menu ends that listener. A single finger still uses the browser’s own scrolling. Short layouts tighten the spaces between actions and the padding around them, preserving the size of each button.
+
+## Keep each Market Loop bus display attached through stop changes
+
+Market Loop uses a dedicated texture and material for each passenger information display. The canvas starts at one pixel and grows to 1024 × 160 the first time the bus is within 125 m. A change in the stop name or boarding state repaints the same surface. Repeating a frame leaves its version unchanged. Traversing the scene at teardown now finds every uploaded destination map, including on buses that have changed stops.

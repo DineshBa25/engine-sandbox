@@ -1468,6 +1468,12 @@ Both aircraft show every flight menu action at 400 × 320 with large controls. A
 
 The production build and 637 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep each Market Loop bus display attached through stop changes
+
+The five Market Loop buses draw stop messages when needed. Each keeps the same display through boarding and departure, so scene cleanup can release it. The memory check covered all ten messages, with an additional 16 passenger screenshots compared against the previous build.
+
+The production build and 638 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure how many Port Alder bus display textures survive scene cleanup. Compare destination names, arrival messages and the passenger view while reducing canvas storage.
+Add optional crosswind practice to both manual flights. Check drift, course correction, parked wheels, assisted flight and small-screen instruments with the default wind set to calm.
