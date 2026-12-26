@@ -58,6 +58,7 @@ export function ControllerPanel({controller,tilt,settings,change}:{
           ? "Select Use touch to disconnect and restore the controls."
           : "Touch the "+(flight ? "yoke" : "wheel")+" or pedals to disconnect."}</span></>
         : help[status]}</p>
+      {flight && enabled && <p className="touch-help">After moving the power slider, center the right stick to use it again.</p>}
       {enabled && <label>Stick dead zone <output>{zone}%</output>
         <input type="range" aria-label="Gamepad stick dead zone" min={0} max={maxGamepadZone} step={1}
           value={zone} onChange={event=>change({gamepadZone:+event.target.value})}/>

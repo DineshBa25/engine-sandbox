@@ -118,6 +118,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
   }, [editing,frozen,clean,keys,sound]);
   const edit = (patch: Partial<Flight>) => {
     if(patch.brake && !canTogglePark(state.current)) return;
+    if(patch.throttle!==undefined)controller.takePower();
     Object.assign(state.current, patch);
     publish();
   };

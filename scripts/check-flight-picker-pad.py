@@ -292,6 +292,81 @@ def check_trim(page,args,mode,tap,step):
     print(mode,"trim rearmed after aircraft selector",flush=True)
 
 
+def check_power(page, args, mode, tap):
+    power = page.get_by_role("slider", name="Thrust" if mode=="jet" else "Throttle", exact=True)
+    rudder = page.locator(".rudder-pedal")
+    brake = page.locator(".toe-brake")
+    cdp = page.context.new_cdp_session(page)
+
+    def step(render=False):
+        page.evaluate("draw=>advanceGraphics([5,60,draw])", render)
+        assert page.locator(".flight-stick").get_attribute("data-controller")=="active"
+        return int(power.input_value())
+
+    def verify(w, h, capture):
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        page.evaluate("""()=>{
+            const p=navigator.getGamepads()[0];
+            p.axes[3]=p.buttons[7].value=p.buttons[0].value=0;
+        }""")
+        step()
+        power.press("Home")
+        assert step()==0
+        page.evaluate("""()=>{
+            const p=navigator.getGamepads()[0];
+            p.axes[3]=-1;
+            p.buttons[7].value=.72;
+            p.buttons[0].value=.68;
+        }""")
+        initial=step()
+        assert 4<initial<18,initial
+        track=power.bounding_box()
+        x,y=track["x"]+track["width"]*.4,track["y"]+track["height"]/2
+        if args.power=="fine":
+            point={"id":1,"x":x,"y":y}
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{**point,"x":x+24}]})
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        else:
+            page.touchscreen.tap(x,y)
+        page.evaluate("settle()")
+        chosen=int(power.input_value())
+        assert initial<chosen<55,(initial,chosen)
+        held=step(capture)
+        yaw=int(rudder.get_attribute("aria-valuenow"))
+        pressure=int(brake.get_attribute("aria-valuenow"))
+        print(mode,args.power,w,h,"power",initial,chosen,held,"rudder",yaw,"brake",pressure,flush=True)
+        assert yaw>50 and pressure>50
+        if args.baseline:
+            assert held>chosen+4
+            return
+        assert held==chosen
+        if capture:
+            page.screenshot(path=args.capture/f"{mode}-{w}x{h}.png")
+        # Reversing before a centered sample must not reset ownership.
+        page.evaluate("navigator.getGamepads()[0].axes[3]=1")
+        assert step()==chosen
+        page.evaluate("navigator.getGamepads()[0].axes[3]=.08")
+        assert step()==chosen
+        page.evaluate("navigator.getGamepads()[0].axes[3]=1")
+        assert step()<chosen-3
+        assert int(rudder.get_attribute("aria-valuenow"))==yaw
+        assert int(brake.get_attribute("aria-valuenow"))==pressure
+
+    for w,h in ([(400,320)] if args.baseline else flight["SIZES"]):
+        verify(w,h,bool(args.capture))
+    if not args.baseline:
+        page.evaluate("""()=>{
+            const p=navigator.getGamepads()[0];
+            p.axes[3]=p.buttons[7].value=p.buttons[0].value=0;
+        }""")
+        tap("Flight menu")
+        tap("Full panel")
+        verify(400,320,False)
+        verify(1366,768,False)
+
+
 def check(browser, args, jet):
     mode = "jet" if jet else "aircraft"
     page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
@@ -302,6 +377,8 @@ def check(browser, args, jet):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
+    if args.power=="fine":
+        page.add_init_script("localStorage.setItem('sim.flight-controls.v1',JSON.stringify({fineLevers:true}))")
     if args.tilt or args.compact_tilt:
         motion = runpy.run_path(str(Path(__file__).with_name("check-motion.py")))
         page.add_init_script(motion["SENSORS"])
@@ -338,6 +415,10 @@ def check(browser, args, jet):
         assert not errors, errors[:5]
         return
     tap("Connect gamepad")
+    if args.power and not args.baseline:
+        hint=page.get_by_text("After moving the power slider", exact=False)
+        hint.scroll_into_view_if_needed()
+        assert hint.is_visible() and hint.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     if args.trim:
         check_trim(page,args,mode,tap,step)
         page.close()
@@ -345,6 +426,11 @@ def check(browser, args, jet):
         return
     tap("Done")
     assert step() == ("active", 0, 0)
+    if args.power:
+        check_power(page,args,mode,tap)
+        page.close()
+        assert not errors,errors[:5]
+        return
     if args.shoulders:
         check_shoulders(page,args,mode,tap,step)
         page.close()
@@ -428,6 +514,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--power", choices=["direct","fine"], help="Adjust power while the right stick is deflected")
     cli.add_argument("--trim", action="store_true", help="Check D-pad trim and the bindings list")
     cli.add_argument("--shoulders",action="store_true",help="Check overlapping flap inputs")
     cli.add_argument("--compact-tilt", action="store_true", help="Recenter with the rudder held")

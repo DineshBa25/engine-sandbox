@@ -81,6 +81,7 @@ export function session(refresh:()=>void,controller:PilotController){
   function power(lever:number){
     if(sim.paused || sim.state.failed)return;
     manual();
+    controller.takePower();
     sim.state.reverse=false;
     sim.state.throttle=clamp(lever);
     redraw();

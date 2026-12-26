@@ -1654,6 +1654,12 @@ The companion car and parked Skyhawk no longer update every child transform when
 
 The production build and 681 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep touch power settings while a gamepad stick is held
+
+The gamepad could immediately overwrite the pilot’s touch correction. Returning the power stick to center now hands that one axis back. Browser tests exercise direct and fine levers on both aircraft and in both panels, hold rudder and brake through the change, reverse the stick, then restore power control after centering.
+
+The production build and 682 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Test simultaneous gamepad and touch changes to flight power. Confirm that adjusting the throttle preserves rudder, brake and roll.
+Compare rear warnings with the steering guides during turns. Check for obstacles that a straight bumper strip can miss.

@@ -1339,3 +1339,7 @@ Driving loads the same airframe builder as flight with the parked option. Both p
 ## Skip distant companion transforms outside the active views
 
 The vehicle from the other simulator is attached to a CityLayer. It keeps the 1,500 m range and yields to a live airliner. Within 100 m the full model participates in the local sun shadow pass, including when behind the camera. Outside that distance the main and rear frusta test a conservative 10 m sphere in city coordinates. During a walk the layer waits for the final camera pose. A reflection view without a single frustum retains all nearby candidates. Only the visibility of the model changes. The traffic channel, pose and controls still update.
+
+## Keep touch power settings while a gamepad stick is held
+
+Both flight models call the shared pilot controller when the pilot adjusts the power slider. It suppresses the right stick's power command until a sample lands inside the configured dead zone. Reversing the stick without a centered sample keeps power at the chosen setting. The remaining axes and button edges continue through the existing poll. Device activation and rearming after a pause retain their full neutral checks.

@@ -1996,3 +1996,7 @@ All 425 visible meshes retained their geometry, transforms, shadow settings and 
 ## Skip distant companion transforms outside the active views · 2026-12-26
 
 With the parked Skyhawk 112 m in front, all 6,000 model updates still ran. At 112 m behind the forward camera and at 1,800 m outside the range, model visits fell from 6,000 to zero. The benchmark used a real parked model in Node, a simulated drawing context and 12 paired runs. Median thread CPU time for the 112 m rear case fell from 338 ms for 6,000 traversals to below the timer resolution. This isolates the transform pass. All 16 paired forward and reverse Chromium images matched. Production JS measured 2,971,642 B (+220), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,205 B (+107).
+
+## Keep touch power settings while a gamepad stick is held · 2026-12-26
+
+With a simulated controller held forward, a direct slider change to 39% previously rose to 51% on the Skyhawk and 48% on the 738 after five 60 ms updates. The same commands now stay at 39%, retaining the 71% rudder and 67% wheel brake in the 400 × 320 test. The check uses a boolean on the existing controller poll. Production JS measured 2,971,891 B (+249), CSS 204,704 B (unchanged) and the per-file gzip level 6 sum was 1,151,316 B (+111).

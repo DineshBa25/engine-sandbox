@@ -996,6 +996,42 @@ test("settings inhibit gamepad movement and touch takeover keeps full manual aut
   assert.equal(touch.read().throttle,0);
 });
 
+test("a power slider adjustment only rearms the gamepad throttle, including at idle",()=>{
+  const {selected}=install();
+  const pilot=pilotController();
+  pilot.configure({...defaultFlightControls,gamepadZone:20});
+  pilot.start();
+  pilot.flight();
+  selected.axes=[.6,-.6,0,-1];
+  selected.buttons[7].value=.52;
+  selected.buttons[0].value=.76;
+  const active={...pilot.flight()!};
+  assert.equal(active.lever,1);
+  assert.ok(active.roll>.4 && active.pitch<-.4 && active.yaw>.4 && active.brake>.7);
+  pilot.takePower();
+  for(const y of [-1,-.6,.99,.21]){
+    selected.axes[3]=y;
+    assert.deepEqual(pilot.flight(),{...active,lever:0});
+    assert.equal(pilot.read(),"active");
+  }
+  selected.buttons[5].pressed=true;
+  assert.equal(pilot.flight()!.flaps,1);
+  selected.axes[3]=.2;
+  assert.ok(pilot.flight()!.lever===0);
+  selected.axes[3]=1;
+  assert.equal(pilot.flight()!.lever,-1);
+  pilot.takePower();
+  assert.equal(pilot.flight()!.lever,0);
+  pilot.rearm();
+  assert.equal(pilot.flight(),undefined);
+  selected.axes.fill(0);
+  for(const b of selected.buttons){b.value=0;b.pressed=false;}
+  assert.ok(pilot.flight()!.lever===0);
+  selected.axes[3]=-1;
+  assert.equal(pilot.flight()!.lever,1);
+  pilot.stop();
+});
+
 test("both aircraft share response curves, trim-independent pitch inversion, flaps and opposing rudder triggers",()=>{
   const {selected}=install();
   const pilot=pilotController();
