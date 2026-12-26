@@ -1174,6 +1174,12 @@ A parked Integra, Sierra and Miata each retained all 30 drivetrain samples while
 
 The production build and 576 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Refresh the 738 hangar gauges when readings change
+
+In the 738 hangar the instrument panel now waits for a displayed value to change. Both engines and the scene keep animating. Chromium also exposed a focus problem on an earlier build. Opening Engine details by touch and closing with Escape or Close left focus on the page body. Focus now returns to Details and Enter opens the dialog again. Checks covered 67 cutaway layouts and eight rendered cockpit views.
+
+The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure repeated panel updates in the 738 hangar and cockpit. Keep both engines, animation and live flight instruments responsive.
+Check the flight settings dialog with two fingers already on the yoke and rudder. Verify camera selection, quality settings, reset and both ways to close by touch.

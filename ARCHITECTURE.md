@@ -975,3 +975,7 @@ Flight view passes the saved larger size to the shared instrument overlay. Each 
 ## Keep unchanged studio readings in place
 
 The engine publishes a fresh drivetrain sample on every active animation callback. Its drawer changes a text node only when the formatted value differs. The studio compares idle telemetry before publishing another React update. A change of scene forces a fresh sample. A running engine, spinning crank or moving car keeps regular sampling. Drive preserves its own updates for the city, indicator lights, parking and suspension travel. Both studio and hangar tests use the same React commit counter from `check-quality.py`.
+
+## Refresh the 738 hangar gauges when readings change
+
+The 738 cockpit texture and the React panel keep separate samples of the last displayed hangar readings. Both compare the power lever, engine switches, combustion, fan and core percentages, exhaust temperature, fuel flow and thrust at display precision. Direct actions invalidate the React sample. Entering a new session refreshes both displays. The comparison applies only in the hangar. The simulation, rotors, crew controls, cockpit placards and flight refresh intervals are unchanged. The compact workshop focuses Details before opening its native dialog so the browser can restore focus on close.

@@ -94,7 +94,13 @@ export function Workshop({sim,fineLevers}:PowerProps){
         style={{borderLeftColor:active.tone}}>
         {stations.map((st,i)=><option key={st.name} value={i}>{st.name}</option>)}
       </select>
-      <TouchButton aria-haspopup="dialog" onClick={()=>{sim.release();details.current?.showModal();}}>Details</TouchButton>
+      <TouchButton aria-haspopup="dialog" onClick={event=>{
+        sim.release();
+        // A synthetic touch click leaves focus on the page. Give the
+        // native dialog its return target before it takes focus.
+        event.currentTarget.focus({preventScroll:true});
+        details.current?.showModal();
+      }}>Details</TouchButton>
     </div>
     <dialog ref={details} aria-label="Engine details" className="engine-details">
       <div className="line"><h2>{active.name}</h2>

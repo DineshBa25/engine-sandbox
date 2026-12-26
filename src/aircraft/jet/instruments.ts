@@ -3,6 +3,7 @@ import {canvasMap} from "../geometry";
 import {feet,degrees} from "../flight";
 import {finish,type V} from "./shape";
 import type {Jet} from "./flight";
+import {hangarReadout} from "./hangarReadout";
 
 const ink="#080e18",white="#e3f6fd",green="#63f7b1",amber="#ffbc5a",rose="#ea7bec";
 type Brush=CanvasRenderingContext2D;
@@ -95,6 +96,7 @@ function instruments(c:Brush,s:Jet){
 }
 
 export function panelScreens(root:T.Group){
+  const display=hangarReadout();
   let ctx!:Brush,last=-1;
   const texture=canvasMap(1280,256,c=>ctx=c);
   const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
@@ -109,6 +111,7 @@ export function panelScreens(root:T.Group){
   return (s:Jet)=>{
     if(Math.abs(s.elapsed-last)<.068)return;
     last=s.elapsed;
+    if(!display.changed(s))return;
     ctx.fillStyle=ink;ctx.fillRect(0,0,1280,256);
     for(const [i,draw] of [attitude,nav,instruments,nav,attitude].entries()){
       ctx.save();ctx.translate(256*i,0);ctx.beginPath();ctx.rect(0,0,256,256);ctx.clip();

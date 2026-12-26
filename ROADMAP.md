@@ -173,6 +173,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reduce retained geometry memory while preserving painted triangle data, lamp updates and room visibility.
 - [x] Reuse flat mesh templates safely and avoid copying parts created exclusively for one model.
 - [x] Skip identical parked studio readouts and repeated instrument text. Measure React commits and text changes without dropping drivetrain samples. Verify manual and automatic gears.
+- [x] Reuse the 738 hangar gauges and cockpit screen texture while their readings are unchanged. Check both engines, the cutaway, live flight and focus after closing Engine details.
 - [x] Skip unchanged Skyhawk instrument updates while stopped in the hangar. Check the final engine reading, moving flaps, control releases and the first input after waiting.
 - [x] Skip stationary 3D redraws under flight dialogs. Redraw on resize, quality, camera and lighting changes, then resume on the first active frame.
 - Profile cold and warm entry, frame intervals, draw calls, geometry and memory over repeated scene changes. Target 60 fps on capable hardware and stable 30 fps on lower-powered phones.

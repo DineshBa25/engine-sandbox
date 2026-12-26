@@ -24,6 +24,18 @@ def check(browser, args):
     page = browser.new_page(viewport={"width": 400, "height": 320}, is_mobile=True, has_touch=True)
     page.set_default_timeout(120000)
     page.add_init_script(layout["DRIVER"] + quality["PROBE"])
+    if args.readouts:
+        page.add_init_script(quality["READOUTS"] + """
+            window.screens=window.draws=0;
+            const canvas=CanvasRenderingContext2D.prototype, fill=canvas.fillRect;
+            canvas.fillRect=function(x,y,w,h){
+                if(this.canvas.width===1280 && this.canvas.height===256 &&
+                   x===0 && y===0 && w===1280 && h===256)screens++;
+                return fill.call(this,x,y,w,h);
+            };
+            const gl=WebGL2RenderingContext.prototype, clear=gl.clear;
+            gl.clear=function(...args){draws++;return clear.apply(this,args);};
+        """)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -42,6 +54,86 @@ def check(browser, args):
 
     def draw(render=False):
         page.evaluate("r=>advanceGraphics([2,50,r])", render)
+
+    if args.readouts:
+        # Step each callback separately. Keep the animation and physics live
+        # while comparing what the instrument panel actually displays.
+        def quiet(label):
+            page.evaluate("advanceGraphics([72,100,false])")
+            readings = page.locator(".sim-console")
+            before = readings.text_content()
+            page.evaluate("screens=draws=0")
+            n = page.evaluate("readouts(30)")
+            paintings, clears = page.evaluate("[screens,draws]")
+            assert clears >= 25, (label, clears)
+            if label == "Cockpit":
+                print("Panel repaints", paintings, "WebGL clears", clears, flush=True)
+                assert paintings == (15 if args.baseline else 0), paintings
+            assert before == readings.text_content(), label
+            print(label, n, "commits in 30 callbacks", flush=True)
+            assert n == (15 if args.baseline else 0), (label, n)
+
+        quiet("Hangar")
+        tap("Cockpit")
+        quiet("Cockpit")
+        power = page.get_by_role("slider", name="Thrust", exact=True)
+        left = page.get_by_role("meter", name="Left fan speed")
+        right = page.get_by_role("meter", name="Right fan speed")
+        def speed(dial):
+            return float(dial.get_attribute("aria-valuenow"))
+        initial = speed(left)
+        page.keyboard.down("w")
+        assert page.evaluate("readouts(10)") >= 4
+        page.keyboard.up("w")
+        assert int(power.input_value()) > 45 and speed(left) > initial
+        assert page.evaluate("screens") >= 4
+        print("Increased power", power.input_value(), "fan", speed(left), flush=True)
+        tap("Stop right engine")
+        assert page.evaluate("readouts(10)") >= 4
+        assert speed(right) < speed(left) and button("Start right engine").is_visible()
+        tap("Start right engine")
+        page.evaluate("advanceGraphics([180,100,false])")
+        assert abs(speed(left) - speed(right)) < .2
+        quiet("Restored power")
+        if args.capture:
+            page.locator(".pilot-look button", has_text="panel").tap()
+            page.evaluate("settle()")
+            for w, h in SIZES:
+                page.set_viewport_size({"width":w, "height":h})
+                page.evaluate("settle()")
+                page.evaluate("advanceGraphics([4,60,true])")
+                page.screenshot(path=args.capture / f"cockpit-{w}x{h}.png")
+                print("Cockpit", w, h, flush=True)
+            page.set_viewport_size({"width":400, "height":320})
+            page.evaluate("settle()")
+            if not args.baseline:
+                assert page.evaluate("screens") == 0
+        tap("Orbit")
+        tap("Engine")
+        quiet("Engine cutaway")
+        tap("Details")
+        detail = page.get_by_role("dialog", name="Engine details").locator(".instruments b").first
+        fan = detail.text_content()
+        tap("Close")
+        tap("Cut fuel")
+        tap("Details")
+        assert page.evaluate("readouts(10)") >= 4
+        assert detail.text_content() != fan
+        tap("Close")
+        assert button("Details").evaluate("e=>e===document.activeElement")
+        page.keyboard.press("Enter")
+        assert detail.is_visible()
+        page.keyboard.press("Escape")
+        page.evaluate("settle()")
+        assert button("Details").evaluate("e=>e===document.activeElement")
+        assert button("Start L").is_visible()
+        tap("Start L")
+        tap("Orbit")
+        assert button("Stop left engine").is_visible()
+        print("Right engine, cutaway, details and restart passed", flush=True)
+        assert not errors, errors[:5]
+        page.close()
+        return
 
     tap("Engine")
     picker = page.get_by_role("combobox", name="Engine stage")
@@ -117,6 +209,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
+    cli.add_argument("--readouts", action="store_true", help="Measure hangar commits and both engine switches")
+    cli.add_argument("--baseline", action="store_true", help="Expect the original periodic updates")
     args = cli.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),

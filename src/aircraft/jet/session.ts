@@ -7,13 +7,20 @@ import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {advanceJet,detents,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
+import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
 import {jetScene} from "./scene";
 import {jetSound} from "./sound";
 import type {Seat,View} from "./views";
 import type {Glance} from "../pilotLook";
 
-export function session(redraw:()=>void,controller:PilotController){
+export function session(refresh:()=>void,controller:PilotController){
+  const panel=hangarReadout();
+  function redraw(){
+    // A direct action can show a new value between scheduled samples.
+    panel.invalidate();
+    refresh();
+  }
   let display:ReturnType<typeof jetScene>|undefined;
   let active=false;
   const held=new Set<string>(),c=sticks();
@@ -159,7 +166,10 @@ export function session(redraw:()=>void,controller:PilotController){
       if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
       else if(active)output.current?.quiet();
       active=play;
-      if(running && now-hud>86){redraw();hud=now;}
+      if(running && now-hud>86){
+        if(panel.changed(s))refresh();
+        hud=now;
+      }
     }
     raf=requestAnimationFrame(step);
     return ()=>{

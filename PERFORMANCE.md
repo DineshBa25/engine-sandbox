@@ -1465,3 +1465,9 @@ The production build measured 2,941,087 B of JS (+29), 190,172 B of CSS (+338) a
 With the studio parked at 390 × 844 in touch Chromium, the Integra, Sierra and Miata each produced 30 drivetrain events in 30 callbacks spaced 60 simulated milliseconds apart. Each previously caused 15 React commits and 270 text mutations across the telemetry panel and time scale. All three now produced zero commits and zero text mutations with all 30 events intact. The Integra showed R, D CVT and M2 with 6MT after input. Each model updated the RPM display when started. The counts use stepped callbacks and give no device frame rate or battery estimate.
 
 The production build measured 2,941,173 B of JS (+86), 190,172 B of CSS (unchanged) and 1,136,679 B across individually gzipped JS and CSS files at level 6 (+70).
+
+## Refresh the 738 hangar gauges when readings change · 2026-12-26
+
+At 400 × 320 in touch Chromium, each 30-callback sample used 60 ms simulated intervals. The hangar, cockpit, restored power and cutaway samples each went from 15 React commits to zero at steady power. The cockpit repainted its five screens on a shared 1280 × 256 canvas 15 times before and zero times after. WebGL still received 60 clear calls in both cockpit samples. The test increased power to 50%, cut and restarted the right engine, then cut fuel on the left while viewing Engine details. The displays updated under changing power. Frame counts used stepped time, with separate rendered captures for all eight sizes.
+
+The production build measured 2,941,895 B of JS (+722), 190,172 B of CSS (unchanged) and 1,136,986 B across individually gzipped JS and CSS files at level 6 (+307).
