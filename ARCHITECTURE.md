@@ -1315,3 +1315,7 @@ The clear option changes visibility of the driver’s vehicle rig only while the
 The dashboard and full-screen camera share the rear-axle arc calculation in `bumperArc`. The dashboard projects a sample onto its existing mirror feed. `parkingGuides` draws the full-screen overlay at each vehicle’s actual width using rear axle position and rear lens distance in metres. The mesh follows the road pivot separately from the hidden vehicle. The actual lens projects it with the rest of the road, including display mirroring. Distances of 1.4, 2.9 and 5.6 m are measured along the axle path.
 
 The first active frame creates the overlay. Static color and index buffers are shared across steering changes. The position buffer changes only with curvature. The scene’s regular disposal pass releases the geometry and material.
+
+## Warn about traffic across the full reversing path
+
+The dashboard and the rear camera use `observe` with the current road users. The check tests overlap on the two axes of each vehicle. A bus can block the reversing path even when its center is several metres to the side. The full-screen camera uses the selected vehicle’s lens offset and width. It checks after Port Alder updates the street and samples alongside the existing readings. Entering and leaving the rear camera refreshes the reading immediately. A close hazard takes precedence over the crossing prediction. The alert shares the gear caption and provides a separate status region for assistive technology.

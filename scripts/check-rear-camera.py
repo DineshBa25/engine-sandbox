@@ -49,11 +49,29 @@ def check(browser, args):
         return submitElements.apply(this,arguments);
       };
     """)
+    if args.traffic:
+        # Restore a real street position near the stopped bus at -420,-413.54,
+        # or the incoming westbound car on Market Street. Both start outside
+        # the 6.5 m spawn clearance circle. No synthetic sensor events.
+        x,z = (-424.62,-418.28) if args.traffic=="bus" else (-539.9,-427.65)
+        page.add_init_script(f"""
+          localStorage.setItem("port-alder.v1.truck",JSON.stringify({{
+            x:{x},z:{z},height:0,heading:Math.PI/2,pitch:0,bank:0
+          }}));
+          localStorage.setItem("sim.road-controls.v1",JSON.stringify({{
+            rearCamera:true,large:true,parkingGuides:true
+          }}));
+        """)
     page.goto(f"http://127.0.0.1:{args.port}/?city&vehicle={args.model}")
     canvas = page.locator(".converter-stage canvas")
     canvas.wait_for()
     page.evaluate("document.fonts.ready")
     page.evaluate("stepFrame()")
+
+    if args.traffic:
+        # Freeze street time after the loading frame while the drivers'
+        # touch settings, shifts, HUD and camera continue to advance.
+        page.evaluate("()=>{const now=performance.now();performance.now=()=>now}")
 
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -85,7 +103,31 @@ def check(browser, args):
     frame()
     tap("Driver")
     ahead = frame()
-    assert ahead["bearing"][0] > .85 and page.evaluate("mirrorRefresh"), ahead
+    # The two traffic cases face east (-Z). Market Street starts facing north (-X).
+    assert ahead["bearing"][2 if args.traffic else 0] > .85 and page.evaluate("mirrorRefresh"), ahead
+    if args.traffic:
+        cue = "Stop" if args.traffic=="bus" else "Cross"
+        spoken = "Stop, check behind" if cue=="Stop" else "Cross traffic"
+        status = page.locator(".road-tape [role=status]")
+        assert not status.text_content()
+        tap("Select Reverse")
+        frame()
+        for w,h in chase["SIZES"]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            view=frame(f"{args.traffic}-{w}x{h}")
+            print(args.traffic,w,h,view,flush=True)
+            assert view["reflected"] and view["gear"]=="R" and view["fits"],view
+            assert cue in view["label"] and status.text_content()==spoken,view
+        tap("Chase")
+        assert not frame()["reflected"] and not status.text_content()
+        tap("Driver")
+        assert cue in frame()["label"]
+        tap("Select Drive")
+        assert not frame()["reflected"] and not status.text_content()
+        assert not errors,errors[:5]
+        page.close()
+        return
     tap("Select Reverse")
     same(ahead, frame())
     tap("Driving controls")
@@ -217,6 +259,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--model", default="integra", choices=["integra","miata","sierra"])
+    cli.add_argument("--traffic", choices=["bus","cross"], help="Check rear traffic warnings")
     cli.add_argument("--guides", action="store_true", help="Check parking guides at both steering angles")
     cli.add_argument("--clear", action="store_true", help="Hide the cabin and check mirror restoration")
     cli.add_argument("--capture", type=Path)

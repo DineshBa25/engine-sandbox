@@ -1618,6 +1618,12 @@ Manual steering now curves the optional guide lines in the full-screen rear view
 
 The production build and 672 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Warn about traffic across the full reversing path
+
+The previous center check missed the ends of stopped buses. The new traffic warning uses the full vehicle footprint. Road view replaces Rear with Stop or Cross without introducing another panel. Chromium tests restore real street positions beside a bus and an approaching car, freeze street time for screenshots and verify that alerts clear in Chase or Drive.
+
+The production build and 675 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Review low-speed reverse visibility around active street traffic and pedestrians. Check that parked and moving hazards remain available to the dashboard even when outside the main camera.
+Check parked cars and waiting taxis behind the bumper, including those outside the camera, while keeping other garage levels quiet.

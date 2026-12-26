@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { guidePoint, left, right, observe, reverseLens } from "../src/components/powertrain/integra/assistance";
 import type { Motorist } from "../src/city/mobility";
+import { roadBodies, type RoadModel } from "../src/city/fleet/specs";
+import { rearAlert, rearLensX } from "../src/components/powertrain/integra/rearView";
+import { unitsPerMetre } from "../src/components/powertrain/layout";
 import { axle } from "../src/components/powertrain/integra/surfaces";
 
 for(const heading of [0,Math.PI*.5,-2.54]) {
@@ -18,6 +21,37 @@ for(const heading of [0,Math.PI*.5,-2.54]) {
     assert.equal(sense(nearby(1,3)).blind,left);
     assert.equal(sense(nearby(1,3),nearby(4,-3)).blind,left|right);
     assert.equal(sense(nearby(1,3,0),nearby(-6,-3),nearby(14,3),nearby(1,7)).blind,0);
+  });
+  test("reverse alerts use the whole vehicle including stopped buses at yaw "+heading,()=>{
+    const bus=(x:number,z:number,angle=-Math.PI/2)=>({...nearby(x,z,angle,0),bus:{elapsed:1}});
+    assert.deepEqual(sense(bus(3.9,3.8)),{blind:0,cross:0,close:true});
+    assert.equal(sense(bus(4.74,-4.62)).close,true);
+    const rig=new T.Group();
+    rig.rotation.y=-heading;
+    const crossing=nearby(4,8,-Math.PI/2);
+    const near={cars:[crossing],dogs:[],people:[]};
+    rig.position.set(car.x*unitsPerMetre,0,car.z*unitsPerMetre);
+    assert.equal(rearAlert(rig,"integra"),undefined);
+    assert.equal(rearAlert(rig,"miata",near),"Cross");
+    near.cars.push(bus(3.9,3.8));
+    assert.equal(rearAlert(rig,"sierra",near),"Stop");
+    assert.equal(sense(bus(3.9,5.01)).close,false);
+    // A rotated bus can overlap on both car axes and still miss the corner.
+    assert.equal(sense(bus(6.7,3.1,-Math.PI/4)).close,false);
+    assert.equal(sense(bus(6.7,3.1,Math.PI/4)).close,true);
+    const blocked={cars:[bus(3.9,3.8)],people:[],dogs:[]};
+    assert.deepEqual(observe(car,blocked,false),{blind:0,cross:0,close:false});
+    for(const model of Object.keys(roadBodies) as RoadModel[]){
+      const half=roadBodies[model].width/2;
+      const bumper=rearLensX(model);
+      const occupied=(x:number,z:number)=>observe(car,{...blocked,cars:[bus(x,z)]},true,bumper,half).close;
+      for(const side of [-1,1]){
+        assert.equal(occupied(bumper+1,side*(4+half-.02)),true,model);
+        assert.equal(occupied(bumper+1,side*(4+half+.02)),false,model);
+      }
+      assert.equal(occupied(bumper+2.6+1.18,0),true,model);
+      assert.equal(occupied(bumper+2.6+1.2,0),false,model);
+    }
   });
   test("reverse hazards distinguish approaching traffic, pedestrians and dogs at yaw "+heading,()=>{
     assert.equal(sense(nearby(4,8,-Math.PI/2)).cross,left);

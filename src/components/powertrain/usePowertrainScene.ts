@@ -9,6 +9,7 @@ import { home, type Point } from "../../city/plan";
 import { studioRedraw } from "./studioRedraw";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
+import { rearAlert } from "./integra/rearView";
 import { parkingGuides } from "./parkingGuides";
 import { roadBodies } from "../../city/fleet/specs";
 import { garageCamera } from "../../city/parking/camera";
@@ -44,7 +45,7 @@ import { createTestCar } from "./testCar";
 import { takeaway } from "./takeaway";
 import { shoot } from "../../city/architecture/album";
 
-export type VehicleReadout=DrivetrainTelemetry & {trail?:{travel:WheelLifts;grade:number;roll:number}};
+export type VehicleReadout=DrivetrainTelemetry & {rearAlert?:ReturnType<typeof rearAlert>;trail?:{travel:WheelLifts;grade:number;roll:number}};
 
 export type PowertrainSceneOptions = {
   choose: (model:VehicleModel,paint?:string) => void;
@@ -287,7 +288,7 @@ export function usePowertrainScene({
 
     let frameId = 0;
     let lastFrame = performance.now();
-    let lastReadout = 0;
+    let lastReadout = 0, showedRear=false;
     let displayed:DrivetrainTelemetry | undefined;
     let labelsActive = false;
     let appliedCutaway = false;
@@ -536,20 +537,6 @@ export function usePowertrainScene({
       const exhaust=vapor(state,dt,(driveEnvironment.front?.rain.value ?? 0)>.2);
       if (body.visible && !appliedCutaway && hoveredAnnotation) onPointerLeave();
 
-      // Show gear changes on the next frame. Ordinary readings remain sampled.
-      if (!displayed || now - lastReadout > 100 || shifterChanged(displayed,state)) {
-        if (sceneModeRef.current==="drive") {
-          const z=vehicleRig.position.z/unitsPerMetre;
-          const showTravel=(appliedCutaway || !body.visible) && z>=trailStart && z<=summit;
-          const trail=showTravel ? {travel:{...travel},grade:-Math.tan(incline.rotation.z),
-            roll:incline.rotation.x+dynamics.ride.roll}:undefined;
-          setReadout({ ...state,trail });
-        } else if (!displayed || studioReadoutChanged(displayed,state)) {
-          setReadout(state);
-        }
-        displayed = state;
-        lastReadout = now;
-      }
       if (orbit.enabled) orbit.update();
       chase.update(sceneModeRef.current === "drive" && orbit.enabled && !street.pose && !inSeat);
       parked?.update();
@@ -565,6 +552,22 @@ export function usePowertrainScene({
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
         start = positions.truck;
+      }
+      // Show gear changes on the next frame. Ordinary readings remain sampled.
+      if (!displayed || showedRear!==rearCamera || now - lastReadout > 100 || shifterChanged(displayed,state)) {
+        if (sceneModeRef.current==="drive") {
+          const z=vehicleRig.position.z/unitsPerMetre;
+          const showTravel=(appliedCutaway || !body.visible) && z>=trailStart && z<=summit;
+          const trail=showTravel ? {travel:{...travel},grade:-Math.tan(incline.rotation.z),
+            roll:incline.rotation.x+dynamics.ride.roll}:undefined;
+          const alert=rearCamera ? rearAlert(vehicleRig,model,driveEnvironment.surroundings):undefined;
+          setReadout({ ...state,trail,rearAlert:alert });
+        } else if (!displayed || studioReadoutChanged(displayed,state)) {
+          setReadout(state);
+        }
+        showedRear=rearCamera;
+        displayed = state;
+        lastReadout = now;
       }
       let movingPanel=false;
       if(movePanels) {

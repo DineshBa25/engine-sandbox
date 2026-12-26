@@ -44,6 +44,16 @@
 .vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear]::after {
   content:"Rear"; display:block; text-transform:uppercase; font:750 9px/1.1 var(--sim-font);
 }
+.vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear][data-alert]::after {
+  content:attr(data-alert); color:#fff; border-radius:3px; background:#be2513;
+  line-height:1.28; padding-inline:2px;
+}
+.vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear][data-alert=Cross]::after {
+  background:#ffce53; color:#251802; text-shadow:none;
+}
+.road-tape .rear-warning {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
 .road-hud {
   position:absolute; inset:var(--road-edge) var(--road-edge) auto;
   z-index:4; pointer-events:none; display:flex; align-items:center; gap:6px;

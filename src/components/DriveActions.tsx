@@ -7,6 +7,7 @@ import { parkingLimit, travelCue } from "./powertrain/driveReadings";
 import "./roadHud.css";
 import { RoadControls } from "../controls/RoadPad";
 import { Shifter } from "./Shifter";
+import type { VehicleReadout } from "./powertrain/usePowertrainScene";
 import type { VehicleModel } from "./powertrain/vehicles";
 import type { StreetSession } from "../city/walk";
 import type { DrivetrainTelemetry } from "../engine";
@@ -33,7 +34,7 @@ export function ParkingBrake({state}:{state:DrivetrainTelemetry}) {
 
 export function RoadHud({state,speed,driver,expand,camera,focused}:{
   focused:boolean;
-  state:DrivetrainTelemetry; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
+  state:VehicleReadout; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
 }) {
   const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
@@ -42,8 +43,10 @@ export function RoadHud({state,speed,driver,expand,camera,focused}:{
     <TouchButton aria-label={tools} title={tools} onClick={expand}><Icon name={focused ? "show" : "menu"}/></TouchButton>
     <div className="road-tape">
       <ParkingBrake state={state}/>
+      <b className="rear-warning" role="status">{state.rearAlert==="Stop" ? "Stop, check behind" :
+        state.rearAlert ? "Cross traffic" : ""}</b>
       <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
-      <span aria-label="Gear">{gearLabel(state)}</span>
+      <span aria-label="Gear" data-alert={state.rearAlert}>{gearLabel(state)}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
     {!focused && <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>

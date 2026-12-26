@@ -1972,3 +1972,7 @@ The seeded street benchmark uses the same scene as the eight live mirror capture
 ## Trace the bumper path in the full-screen rear camera · 2026-12-26
 
 The optional reverse overlay uses 180 vertices and 156 triangles in one draw. The automated test checks that the mesh is absent before activation, has no position upload on an unchanged steering angle and reuses the same geometry after switching off and on. The browser check counts the actual depth-independent WebGL submission while reversing, then checks that it disappears on returning to Drive and after disabling the preference. Production JS measured 2,970,229 B (+2,025), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,150,218 B (+842).
+
+## Warn about traffic across the full reversing path · 2026-12-26
+
+All three heading regressions reproduced the missed bus before the fix. The test now covers both sides and the far edge of the 2.6 m strip on 12 vehicles. The Road view instrument check passed 69 screen and safe-area combinations with standard controls and 69 with larger controls. It includes a four-digit RPM, a motion warning and both rear alerts. Production JS measured 2,970,791 B (+562), CSS 202,865 B (+426) and the per-file gzip level 6 sum was 1,150,534 B (+316).

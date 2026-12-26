@@ -1,7 +1,7 @@
 import * as T from "three";
 import { unitsPerMetre } from "../layout";
-import { reverseLens } from "./assistance";
-import { bodies, type Model, type RoadModel } from "../../../city/fleet/specs";
+import { observe, reverseLens, type Surroundings } from "./assistance";
+import { bodies, roadBodies, type Model, type RoadModel } from "../../../city/fleet/specs";
 import { driverAnchor } from "../../../city/fleet/interiors";
 
 export type DriverCar={root:T.Group;kind:Model} | {
@@ -15,6 +15,13 @@ export function rearLensX(model:RoadModel) {
   if(model==="sierra")return sierraLensX/unitsPerMetre;
   if(model==="integra")return reverseLens.x;
   return bodies[model].length/2;
+}
+
+export function rearAlert(rig:T.Group,model:RoadModel,near?:Surroundings) {
+  if(!near)return;
+  const p={x:rig.position.x/unitsPerMetre,z:rig.position.z/unitsPerMetre,heading:-rig.rotation.y};
+  const warning=observe(p,near,true,rearLensX(model),roadBodies[model].width/2);
+  return warning.close ? "Stop":warning.cross ? "Cross":undefined;
 }
 
 /** The dashboard and the full-screen view use the same physical lens. */

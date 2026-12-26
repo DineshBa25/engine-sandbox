@@ -24,12 +24,15 @@ PROBE = """()=>{
   const wasRear=canvas.classList.contains('rear-camera');
   const height=rect(tape).height;
   try {
-    for(const [mph,label,cue,rear,parked] of [
+    for(const [mph,label,cue,rear,parked,alert] of [
          [0,'M1','',false,true], [8,'R','Sliding',true,true], [0,'R','',true,true],
+         [8,'R','Sliding',true,true,'Cross'], [0,'R','',true,true,'Stop'],
          [120,'R','Forward',true,false], [28,'N','Backward',false,false], [198,'M7','',false,false]]) {
       if(!parked)park?.remove();
       speed.firstChild.data=String(mph);
       gear.textContent=label;
+      if(alert)gear.dataset.alert=alert;
+      else delete gear.dataset.alert;
       rpm.firstChild.data='8900';
       speed.querySelector('b')?.remove();
       if(cue) {
@@ -71,7 +74,7 @@ PROBE = """()=>{
         if(room<26 || getComputedStyle(tape).backgroundColor!=='rgba(0, 0, 0, 0)')
           errors.push(['blocked center',label,room]);
       }
-      if(rear && !getComputedStyle(gear,'::after').content.includes('Rear')) errors.push('rear');
+      if(rear && !getComputedStyle(gear,'::after').content.includes(alert||'Rear')) errors.push(['rear',alert,getComputedStyle(gear,'::after').content]);
     }
     return {visible,height,errors};
   } finally {

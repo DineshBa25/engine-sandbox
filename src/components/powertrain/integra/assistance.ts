@@ -1,6 +1,6 @@
 import type { Point, Pose } from "../../../city/plan";
 import type { Motorist } from "../../../city/mobility";
-import { trafficBody } from "../../../city/fleet/specs";
+import { roadBodies, trafficBody } from "../../../city/fleet/specs";
 import { axle } from "./surfaces";
 
 export type Surroundings={
@@ -13,7 +13,8 @@ export const clear={blind:0,cross:0,close:false};
 // Project actual road users onto the vehicle axes, not screen space. Positive
 // X is behind the hatch, positive Z is on the driver's left. Traffic headings
 // point along the road; the player model faces its local negative X axis.
-export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse:boolean) {
+export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse:boolean,
+  bumper=reverseLens.x,half=roadBodies.integra.width/2) {
   const c=Math.cos(p.heading),s=Math.sin(p.heading);
   let blind=0,cross=0,close=false;
   for(const car of near.cars) {
@@ -26,16 +27,24 @@ export function observe(p:Pick<Pose,"x"|"z"|"heading">,near:Surroundings,reverse
     const extent=(Math.abs(vx)*length+Math.abs(vz)*width)/2;
     if(x+extent>-.2 && x-extent<5 && Math.abs(z)>1.3 && Math.abs(z)<5.3 && vx<-.6) blind|=side;
     if(!reverse) continue;
-    if(Math.abs(z)<1.85 && x>reverseLens.x && x-extent<reverseLens.x+2.6) close=true;
+    // Overlap the 2.6 m strip behind the bumper with the traffic body.
+    // Test both axes of each rectangle so the end of a crossing bus
+    // counts even at rest, while a diagonal near miss stays clear.
+    const reach=1.3,along=x-bumper-reach;
+    const a=Math.abs(vx),b=Math.abs(vz);
+    if(Math.abs(along)<=reach+extent &&
+      Math.abs(z)<=half+(b*length+a*width)/2 &&
+      Math.abs(along*vx+z*vz)<=length/2+reach*a+half*b &&
+      Math.abs(z*vx-along*vz)<=width/2+reach*b+half*a) close=true;
     if(car.speed<.5 || Math.abs(vz)<.5 || vz*z>=0) continue;
     const eta=-z/(car.speed*vz);
     const crossing=x+vx*car.speed*eta;
-    if(eta<3 && crossing>reverseLens.x-.75 && crossing<reverseLens.x+6.25) cross|=side;
+    if(eta<3 && crossing>bumper-.75 && crossing<bumper+6.25) cross|=side;
   }
   if(reverse) for(const group of [near.people,near.dogs]) for(const person of group) {
     const dx=person.x-p.x,dz=person.z-p.z;
     const x=dx*c+dz*s,z=dz*c-dx*s;
-    if(x<reverseLens.x || x>reverseLens.x+5.5) continue;
+    if(x<bumper || x>bumper+5.5) continue;
     if(Math.abs(z)<1.55) close=true;
     else if(Math.abs(z)<4.25) cross|=z>0 ? left:right;
   }
