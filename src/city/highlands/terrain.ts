@@ -1,13 +1,13 @@
 import { buildNow } from "../entry";
 import * as T from "three";
-import { canvasMap } from "../../aircraft/geometry";
+import { buildCanvasMap } from "../../aircraft/geometry";
 import {bands,edge,ledge,ridgeEnd,rowAt,stride,tracks,trailHalfWidth,trailStart} from "./route";
 import type {City} from "../scenery";
 import {villa,lane,run} from "../parking/sites";
 
-function material() {
+function* material() {
   // One repeating atlas: asphalt, rutted earth, gravel and forest floor.
-  const map=canvasMap(1024,1024,c=>{
+  const map=yield* buildCanvasMap(1024,1024,function*(c){
     let seed=844;
     const rand=()=> (seed=seed*16807%2147483647)/2147483647;
     for(const [i,color] of ["#505760","#a88663","#958970","#919673"].entries()) {
@@ -16,6 +16,7 @@ function material() {
       c.fillRect(x,0,256,1024);
       if(i===1) for(const t of [91,150]) {
         for(let j=0;j<1024;j++) {
+          if(j%512===0)yield;
           const rut=x+t+6*Math.sin(j*Math.PI/256);
           c.fillStyle="#62452873";
           c.fillRect(rut,j,13,1);
@@ -28,6 +29,7 @@ function material() {
         }
       }
       for(let j=0;j<17800;j++) {
+        if(j%1536===0)yield;
         c.fillStyle=j%3 ? "#24170519":"#fff1ce33";
         c.fillRect(x+rand()*252,rand()*1024,rand()*(i ? 4:1.5),rand()*5);
       }
@@ -66,13 +68,16 @@ const left=-1,right=-2,trackLeft=-3,trackRight=-4;
 export const terrain=buildNow(buildTerrain);
 
 export function* buildTerrain(city:City) {
-  const mat=material(),roadTiles:T.Mesh[]=[];
+  const mat=yield* material();
+  const roadTiles:T.Mesh[]=[];
+  // Resolve the small palette once per build, including color management.
+  const palette=new Map<string,T.Color>();
   const horizon=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   for(let z0=edge;z0<ridgeEnd;z0+=300) {
     const z1=Math.min(z0+300,ridgeEnd);
     for(const far of [false,true]) {
       const points:number[]=[],rgb:number[]=[],uv:number[]=[],faces:number[]=[];
-      const color=new T.Color();
+      let rows=0;
       for(let z=z0;z<z1;) {
         const next=Math.min(z1,z+(far ? 20:stride(z)));
         const a=rowAt(z),b=rowAt(next);
@@ -80,6 +85,11 @@ export function* buildTerrain(city:City) {
           const k=points.length/3;
           const cut=!far && z>=villa.z-lane && z<villa.z+lane && side===1 && i>=0;
           if(cut && a.x+a.w+bands[i]>=villa.x && a.x+a.w+bands[j]<=villa.x+run)return;
+          let color=palette.get(tint);
+          if(!color) {
+            color=new T.Color(tint);
+            palette.set(tint,color);
+          }
           for(const row of [a,b]) {
             const {x,y,w,z:along,heights}=row;
             for(const idx of [i,j]) {
@@ -92,7 +102,7 @@ export function* buildTerrain(city:City) {
               const u=tile===3 ? .77+Math.min(.21,Math.abs((road ? offset:d)%31)/162) :
                 (tile*256+(idx===i ? 6:250))/1024;
               points.push(x+offset,h,along);
-              rgb.push(...color.set(tint).toArray());
+              rgb.push(color.r,color.g,color.b);
               uv.push(u,along/(tile===1 ? 24:40));
             }
           }
@@ -134,12 +144,17 @@ export function* buildTerrain(city:City) {
           }
         }
         z=next;
+        // The rutted road has up to 600 cross sections in a tile.
+        // Preserve the mesh and draw order, yielding between complete rows.
+        if(!far && ++rows%32===0)yield;
       }
+      if(!far)yield;
       const g=new T.BufferGeometry();
       g.setAttribute("position",new T.Float32BufferAttribute(points,3));
       g.setAttribute("color",new T.Float32BufferAttribute(rgb,3));
       if(!far) g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
       g.setIndex(faces);
+      if(!far)yield;
       g.computeVertexNormals();
       // The ridge survey uses separate vertices for each surface strip.
       // Average only grass normals across those seams, not the road edge.

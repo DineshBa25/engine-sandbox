@@ -44,7 +44,7 @@ import {lens,lookDown,pointCue} from "../src/city/highlands/billiards/lens";
 import {occluded} from "../src/city/highlands/interiors/visibility";
 import {chairs} from "../src/city/highlands/interiors/banquet";
 import {estates} from "../src/city/highlands/heights";
-import {terrain} from "../src/city/highlands/terrain";
+import {buildTerrain} from "../src/city/highlands/terrain";
 import {wilderness} from "../src/city/highlands/trail";
 import {scenery} from "../src/city/scenery";
 import {streetNetwork} from "../src/city/streets";
@@ -56,12 +56,30 @@ import {walkingCamera,streetSession} from "../src/city/walk";
 import type {createCity} from "../src/city/world";
 
 const handlers={addEventListener(){},removeEventListener(){}};
-const brush:any=new Proxy(()=>brush,{get:(_,key)=>key==="width" ? 8:brush});
+let marks=0;
+const mark=()=>{marks++;};
+const brush:any=new Proxy(()=>brush,{get:(_,key)=>key==="width" ? 8:key==="fillRect" ? mark:brush});
 Object.assign(globalThis,{window:handlers,Path2D:class{},document:{createElement:()=>({getContext:()=>brush})}});
 const city=scenery(new T.Group());
 streetNetwork(city);
 districts(city);
-const view=terrain(city),forest=wilderness(city);
+const ridgePaint:number[]=[],ridgeIntervals:number[]=[];
+function assembleRidge() {
+  const ridge=buildTerrain(city);
+  let lastCount=city.world.children.length,lastStep=0;
+  for(let i=0;;i++) {
+    marks=0;
+    const step=ridge.next();
+    if(marks)ridgePaint.push(marks);
+    if(step.done)return step.value;
+    if(city.world.children.length!==lastCount) {
+      ridgeIntervals.push(i-lastStep);
+      lastStep=i;
+      lastCount=city.world.children.length;
+    }
+  }
+}
+const view=assembleRidge(),forest=wilderness(city);
 estates(city);
 // Reuse the gameplay fixture. Record when each group first appears without
 // depending on wall time, machine speed or a particular total step count.
@@ -82,6 +100,32 @@ function assembleHouse() {
   }
 }
 const house=assembleHouse();
+
+test("the ridge yields during painting and between rows of every detailed tile",()=>{
+  assert.equal(ridgePaint.reduce((a,b)=>a+b,0),76072);
+  assert.ok(Math.max(...ridgePaint)<=1600);
+  const tiles=city.world.children.filter((m):m is T.Mesh=>
+    m instanceof T.Mesh && (m.name==="Ridge Highway / Cedar Pass" || m.name==="Ridge skyline"));
+  assert.equal(tiles.length,38);
+  assert.equal(ridgeIntervals.length,tiles.length);
+  for(const [i,tile] of tiles.entries()){
+    assert.equal(tile.userData.far,!!(i%2));
+    assert.equal(tile.geometry.attributes.position.count,tile.geometry.attributes.normal.count);
+    if(tile.userData.far)continue;
+    assert.ok(ridgeIntervals[i]>1);
+    assert.equal(tile.material.map.version,1);
+    assert.equal(tile.material.map,tiles[0].material.map);
+    assert.equal(tile.material.map.wrapT,T.RepeatWrapping);
+  }
+});
+
+test("cancelling the highway atlas never exposes unfinished terrain",()=>{
+  const target=scenery(new T.Group()),count=target.world.children.length;
+  const work=buildTerrain(target);
+  for(let i=0;i<6;i++)assert.equal(work.next().done,false);
+  work.return(()=>{});
+  assert.equal(target.world.children.length,count);
+});
 
 test("the entire Glasshouse collection is painted before the city is ready",()=>{
   const art=["Study / plate 1","Study / plate 2","Study / plate 3",

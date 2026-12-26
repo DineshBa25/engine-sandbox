@@ -917,3 +917,7 @@ The 738 combines keyboard, touch, tilt and controller axes once before advancing
 ## Show keyboard brake and rudder commands in both aircraft
 
 Flight view and Full panel use the same pedal readings. The Skyhawk combines its progressive keyboard yaw with the separate rudder setting and takes the higher brake pressure. The 738 reads the same combined inputs for the yoke and pedals as for the flight model. A key can override a slider without changing the slider’s next five-point step. The numeric rudder label appears for any nonzero command or a held neutral touch.
+
+## Shorten the longest Ridge Highway loading steps
+
+The Highlands loader builds the repeating road atlas before exposing the material, using the same seeded paint order. It reuses a local palette of linear colors. Detailed tiles yield after groups of 32 cross sections and before preparing the buffers and normals. Only finished meshes join the city. The 19 near and 19 distant tiles, their switching distances and the terrain used by the tires remain unchanged.

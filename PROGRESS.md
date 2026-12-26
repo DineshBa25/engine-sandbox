@@ -1090,6 +1090,12 @@ Keyboard pedals now move the indicators in both layouts of the Skyhawk and 738. 
 
 The production build and 559 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Shorten the longest Ridge Highway loading steps
+
+Ridge Highway now paints and builds in smaller steps. The loader can return control while it creates the road surface, without adding draw calls or changing ground heights. Tests covered interruption, another entry to the city and pixel comparisons. Eight emulated views exercised the parking brake on wet Cedar Pass and stopping with the service brake.
+
+The production build and 561 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure first entry to the city. Examine dense mountain road geometry and the texture painting that can delay a response to Back.
+Test changing gears while holding Shift for gentle braking. Include physical key codes, touch clutch pressure and transmission feedback.

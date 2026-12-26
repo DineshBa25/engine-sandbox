@@ -1328,3 +1328,13 @@ The production build measured 2,938,582 B of JS (+104), 189,189 B of CSS (unchan
 In touch Chromium, both aircraft initially reported 0% braking and 0% rudder with Shift, X and E held. The new readings were 34% and 34% right in the 738 and 30% and 24% right in the Skyhawk. Both reached 100% on release of Shift. A single arrow step remained 5% when X was released, followed by zero pressure on arrow release. The compact views retained an unobstructed central runway in sixteen captures.
 
 The production build measured 2,938,956 B of JS (+374), 189,189 B of CSS (unchanged) and 1,135,589 B across individually gzipped JS and CSS files at level 6 (+144).
+
+## Shorten the longest Ridge Highway loading steps · 2026-12-26
+
+Two profiles of the simulated city identified repeated long calls on the detailed ridge road. Eight fresh-process pairs in alternating order measured CPU time on the Node thread building those tiles, excluding real canvas drawing and GPU work. The median longest step fell from 370.71 to 93.42 ms (74.8%). Median total time fell from 1,467.05 to 896.40 ms (38.9%). Both improved in all eight pairs. The builder went from 39 to 258 steps including completion. The 38 meshes, 600,888 vertices and 336,348 triangles matched across all vertex attributes and indices.
+
+In Chromium, the peak number of rectangle fills between yields fell from 76,072 to 1,536. The total stayed at 76,072. The entire 1024 × 1024 canvas and six WebGL frames at three locations matched the previous output. These are development host measurements. A physical phone may spend different amounts of time on uploads, drawing and input.
+
+On a 390 × 844 emulated phone, leaving during the Highlands stage issued no new vehicle downloads and restored the original storage listener count. Retrying Drive took 526 callback batches. On the shared test host the batches totaled 39,501 ms with a longest batch of 6,587 ms. The first callback after returning to the loaded city took 1,896 ms. These timings include host contention and exclude time between callbacks and GPU rasterization.
+
+The production build measured 2,939,104 B of JS (+148), 189,189 B of CSS (unchanged) and 1,135,664 B across individually gzipped JS and CSS files at level 6 (+75).

@@ -61,8 +61,8 @@ def run(browser, args, mode):
         page.evaluate("settle()")
 
     _, _, _, initial = page.evaluate("citySample()")
-    if args.cancel or args.lakeside or args.airfield:
-        area = "airfield" if args.airfield else "lakeside" if args.lakeside else "estate"
+    if args.area:
+        area = args.area
         page.wait_for_load_state("networkidle")
         before = downloads.copy()
         tap(enter)
@@ -79,7 +79,7 @@ def run(browser, args, mode):
                 break
         else:
             raise AssertionError("Never reached " + area)
-        if args.lakeside or args.airfield:
+        if area != "estate":
             # Advance past the announcement into the actual texture or bank build.
             _, draws, label, listeners = page.evaluate("citySample()")
             assert label == "Loading " + area and not draws, (mode,label,draws)
@@ -151,9 +151,11 @@ if __name__ == "__main__":
     cli.add_argument("--verbose", action="store_true")
     options = cli.add_mutually_exclusive_group()
     options.add_argument("--baseline", action="store_true", help="Time the former one-step loader")
-    options.add_argument("--cancel", action="store_true", help="Leave during the first visit before retrying")
-    options.add_argument("--airfield", action="store_true", help="Leave during runway and terrain preparation, then retry")
-    options.add_argument("--lakeside", action="store_true", help="Leave during shoreline construction, then retry")
+    options.add_argument("--cancel", dest="area", action="store_const", const="estate", help="Leave during the first visit before retrying")
+    options.add_argument("--highlands", dest="area", action="store_const", const="highlands",
+                         help="Leave during Ridge Highway construction, then retry")
+    options.add_argument("--airfield", dest="area", action="store_const", const="airfield", help="Leave during runway and terrain preparation, then retry")
+    options.add_argument("--lakeside", dest="area", action="store_const", const="lakeside", help="Leave during shoreline construction, then retry")
     options.add_argument("--materials", action="store_true", help="Leave after the first batch of textures")
     args = cli.parse_args()
     with sync_playwright() as pw:
