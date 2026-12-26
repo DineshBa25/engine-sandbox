@@ -1576,6 +1576,12 @@ The 738 no longer leaves the thrust lever disabled after the wheels lift with re
 
 The production build and 662 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Operate airborne 738 spoilers without leaving Flight view
+
+Manual pilots can deploy spoilers from the 738 flight menu and stow them beside the gear. The browser checks covered a held yoke, Full panel handoff and gear travel without requiring a larger control area.
+
+The production build and 663 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Expose the 738 airborne spoilers from the compact flight menu and provide a stow control beside the gear when deployed. Check the handoff from Full panel, gear travel and simultaneous yoke input.
+Apply the same Park limit in Flight view and Full panel, on the keyboard and with a controller. Check airborne and ground inputs and ensure a rejected request preserves approach guidance.

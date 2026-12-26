@@ -119,6 +119,8 @@ function App(){
           <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
           <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
+          {manual && s.height>0 && !s.spoiler &&
+            <TouchButton onClick={()=>sim.toggle("KeyZ")}>Deploy spoilers</TouchButton>}
         </>}>
         {!controls.editing && !guide && !chart && !sim.paused && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>

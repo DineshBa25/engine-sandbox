@@ -1283,3 +1283,7 @@ The shared controller tests each new shoulder press against the current held sta
 ## Restore the 738 thrust lever when reverse loses ground contact
 
 Each jet physics step now stores the effective ground-only reverse request only if the wheels are still on the runway at the end of that step. This keeps the physical interlock, switch and thrust slider in agreement even on the first airborne frame. The turbofan model retains its progressive door motion and forward-thrust interlock. An airborne request cannot wait in the background and engage on a later touchdown. A fresh ground command still works.
+
+## Operate airborne 738 spoilers without leaving Flight view
+
+The manual 738 flight menu offers Deploy spoilers while airborne with the spoiler switch off. A deployed switch shares the existing gear row in Flight view. The same `SpoilerButton` operates the switch in the compact view, on rollout and in Full panel. The landing gear has a separate button and keeps its travel indicator. The switch still drives the existing gradual motion and limited in-flight travel. Stowing restores the original gear row. Guided flight, the hangar and ground deployment keep their previous controls. The type size uses the width available to the buttons, including changes from side insets and a large yoke.

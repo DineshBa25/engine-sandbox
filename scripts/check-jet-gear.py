@@ -18,6 +18,9 @@ def check(browser, args):
     page.on("response", lambda r: errors.append(r.url) if r.status>=400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type=="error" else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"])
+    if args.spoilers:
+        page.add_init_script("""localStorage.setItem('sim.flight-controls.v1',
+            JSON.stringify({large:true,swap:true,jetInset:64}))""")
     page.goto(f"http://127.0.0.1:{args.port}/jet.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -56,6 +59,66 @@ def check(browser, args):
 
     tap("Fly manually")
     page.evaluate("stepFrame()")
+    if args.spoilers:
+        tap("Flight menu")
+        assert not button("Deploy spoilers").count()
+        tap("City")
+        advance(3)
+        assert button("Gear UP").is_visible()
+        before=page.locator(".hud-power").bounding_box()
+        tap("Flight menu")
+        tap("Deploy spoilers")
+        advance(4)
+        assert button("Spoilers").get_attribute("aria-pressed")=="true"
+        assert page.locator(".hud-power").bounding_box()==before
+        assert not button("Reverse thrust").count()
+        for w,h in flight["SIZES"] if args.capture else [(400,320)]:
+            page.set_viewport_size({"width":w,"height":h})
+            page.evaluate("settle()")
+            advance(1,bool(args.capture))
+            sight=page.evaluate(flight["SIGHT"],[0]*4)
+            assert not sight["errors"] and not sight["horizon"],sight
+            for name in ["Spoilers","Gear UP"]:
+                assert button(name).evaluate("""b=>{
+                    const r=b.getBoundingClientRect()
+                    return r.width>=44 && r.height>=44 && b.scrollWidth<=b.clientWidth &&
+                        b.scrollHeight<=b.clientHeight && [3,r.height-3].every(y=>
+                        b.contains(document.elementFromPoint(r.x+r.width/2,r.y+y)))
+                }"""),(w,h,name,button(name).bounding_box())
+            if args.capture:
+                page.screenshot(path=args.capture/f"spoilers-{w}x{h}.png")
+            print("spoilers",w,h,sight["open"],flush=True)
+
+        # Reach the stow control without lifting the hand flying the jet.
+        cdp=page.context.new_cdp_session(page)
+        yoke=page.locator(".flight-stick").bounding_box()
+        p={"id":1,"x":yoke["x"]+.78*yoke["width"],"y":yoke["y"]+.5*yoke["height"]}
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[p]})
+        advance(3)
+        def roll():
+            return page.locator(".flight-stick i").evaluate("e=>parseFloat(e.style.left)")
+        assert roll()>60
+        flight["tap_while_holding"](page,cdp,[p],button("Spoilers"))
+        advance(2)
+        assert roll()>60
+        assert not button("Spoilers").count() and button("Gear UP").is_visible()
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        tap("Flight menu")
+        tap("Full panel")
+        assert button("Spoilers").get_attribute("aria-pressed")=="false"
+        tap("Spoilers")
+        tap("Flight view")
+        assert button("Spoilers").get_attribute("aria-pressed")=="true"
+        tap("Gear UP")
+        advance(3)
+        travel("Gear DN","Lowering")
+        tap("Spoilers")
+        assert not button("Spoilers").count()
+        travel("Gear DN","Lowering")
+        print("Stow with yoke held, full panel handoff and gear travel passed",flush=True)
+        page.close()
+        assert not errors,errors[:5]
+        return
     tap("Flight menu")
     tap("Final")
     tap("Camera views")
@@ -122,8 +185,11 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture",type=Path)
+    cli.add_argument("--spoilers", action="store_true", help="Deploy and stow airborne spoilers by touch")
     cli.add_argument("--warning-tools", action="store_true", help="Check toolbars during a gear warning")
     args=cli.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
                                    args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])

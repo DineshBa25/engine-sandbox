@@ -182,6 +182,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Prevent a press on Gear from activating reverse after touchdown or a press on Rev from applying Park below 3 kt. Test one and two contacts and fresh actions after both changes.
 - [x] Clear a stale 738 reverse switch when ground contact is lost. Verify immediate lever access, gradual door retraction, no automatic redeployment at touchdown and a normal rejected takeoff.
 - [x] Offer spoilers and reverse when a 738 pilot returns to idle at speed before liftoff. Suppress rotation advice under braking and cancel assisted Skyhawk rotation with wheel brakes on the ground.
+- [x] Offer the manual 738 pilot airborne spoiler control without switching panels. Check the gear indication, in-flight travel, yoke input and stowing after returning from Full panel.
 - [x] Keep spoilers, reverse, wheel brakes and parking within reach on the jet landing roll. Preserve the Nose camera on manual takeover.
 - [x] Keep both aircraft clear of the large touch controls in Chase. Check the wingtips and tail through ordinary bank angles and after rotating the phone.
 - [x] Open the camera picker and change views with the yoke and rudder held. Check cockpit glances against the WebGL camera, including the return to Forward.

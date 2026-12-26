@@ -423,6 +423,11 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
   background:#ffd181; transform-origin:left; pointer-events:none;
 }
 .jet-rollout { display:grid; grid-template-columns:1.35fr 1fr; gap:4px; }
+.jet-rollout.airborne { grid-template-columns:repeat(2,minmax(0,1fr)); container-type:inline-size; }
+/* With a large yoke and an inset, the row can stay narrow on a wide screen. */
+.flight-hud .jet-rollout.airborne button {
+  padding-inline:0; font-size:clamp(10px,10.5cqw,12px);
+}
 .jet-rollout.stopped { grid-template-columns:1fr 1.2fr; }
 .flight-hud .jet-rollout button {
   padding:0 2px; min-height:var(--command-height); min-width:0; white-space:normal;

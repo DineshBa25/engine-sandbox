@@ -500,6 +500,21 @@ test("the decorative ice divide clears the base turn and glide path without flat
   assert.equal(ray.intersectObject(mesh).length,0);
 });
 
+test("spoilers limit their travel in the air and stow progressively while the gear moves",()=>{
+  const jet=jetFlight("city"),clean=jetFlight("city"),ground=jetFlight("runway");
+  const controls=sticks();
+  jet.spoiler=ground.spoiler=true;
+  for(const s of [jet,clean,ground])advanceJet(s,controls,2);
+  assert.ok(jet.spoilers>.47 && jet.spoilers<=.48 && ground.spoilers>.99);
+  assert.ok(jet.climb<clean.climb && !jet.failed);
+  jet.gearDown=true;
+  jet.spoiler=false;
+  advanceJet(jet,controls,.1);
+  assert.ok(jet.spoilers>.3 && jet.spoilers<.47);
+  advanceJet(jet,controls,2);
+  assert.ok(jet.gear>0 && jet.gear<1 && jet.spoilers<.002);
+});
+
 test("lifting off during reverse clears the switch and lets the reverser doors stow progressively",()=>{
   const s=jetFlight("runway"), c=sticks();
   s.brake=false;
