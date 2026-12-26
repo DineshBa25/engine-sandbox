@@ -11,6 +11,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.
 - [x] Test automatic braking for a walker in the path of the Integra and Sierra and prevent pedestrians freezing when their next step would increase clearance.
 - [x] Reproduce conflicts with left-turning traffic on Airport Road. Check the opposing lane before admitting a turn and keep the player's velocity consistent across city substeps.
+- [x] Connect the two long airfield frontages to the road network with sidewalks, airfield fencing, public access and an overlook.
 - [ ] Drive the entire Harbor drive in traffic, then repeat in changing light and weather. Inspect turns, gaps, slopes, scenery and signals from both reference vehicles.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [ ] Check each vehicle in the opposite conditions. Tune light spill near moving vehicles and building edges. Add independent high beams and fog lights.

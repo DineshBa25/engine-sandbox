@@ -1752,6 +1752,12 @@ The scripted Sierra drive stalled at 5.31 km on Airport Road when an oncoming pi
 
 The production build and 713 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Connect the airfield edges to Airport Road and Birch Lane
+
+Linked Airport Road and Birch Lane to the field, with the main entrance, taxi walkway and runway corridor checked for clearance. Added a public viewing area along Birch Lane and signed the turn toward the terminal. The night rain Integra run passed Crown Center and Alder Fuel with no contact in the first 2.6 km. A previous Sierra test reached the Harbor Pier leg and registered one contact as the test driver turned into traffic at Union Square. The workspace interrupted that drive after 3.89 km. The full route and highway approach remain open.
+
+The production build and 714 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Repeat the full Sierra drive through the airport corridor and inspect the bare airfield boundary on both Airport Road and Birch Lane.
+Continue the Harbor drive to Ridge Highway and test high beams and independent front fog lamps in the Integra and Sierra.

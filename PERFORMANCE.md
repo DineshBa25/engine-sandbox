@@ -2060,3 +2060,7 @@ The assist reuses the pedestrian list, collision geometry, road grip and static 
 ## Yield to opposing traffic before turning left · 2026-12-26
 
 At the same 844 × 390 approach and turn positions on Airport Road the two builds submitted 460 and 459 draws respectively, with 1,749,320 and 1,743,812 triangles. The logic added 453 bytes of JavaScript and 175 bytes to the combined gzip transfer. No new graphics resources. In a local Node comparison, six alternating runs with 2,211 road users, 50 warm-up ticks and 180 measured 50 ms ticks per run used a median 3.15 ms of CPU per tick before and 2.13 ms after. Load and warm-up varied widely. These timings do not establish a speedup or a phone frame rate.
+
+## Connect the airfield edges to Airport Road and Birch Lane · 2026-12-26
+
+The 88 lights reuse the city street lighting system. The weave and road signs use two shared maps and one draw each. In isolation the complete frontage contains 30,592 triangles before culling. The production build adds 3,769 bytes of JS and 1,609 bytes to combined gzip size. In the matched 844 × 390 chase views the main scene went from 191 to 193 draws on Airport Road, from 149 to 151 at the gate and held at 134 on Birch Lane. From the driver's seat with mirrors the respective counts went from 378 to 383, 357 to 360 and held at 354. At the rainy gate total triangles across all passes rose from 3,556,460 to 3,630,760. The same Airport Road camera ran at eight viewport sizes, from 320 × 480 through 1366 × 768. These are software WebGL counts, not hardware frame times.

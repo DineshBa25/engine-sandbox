@@ -1,6 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import type { City } from "../scenery";
+import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
 import { kiosk, lookout } from "./pattern";
 import {approach,level} from "../inside/addresses";
@@ -218,6 +219,7 @@ function groundCrew(city:City) {
 }
 
 export function airport(city:City) {
+  fieldEdges(city);
   ramp(city);
   for(let i=0;i<7;i++) {
     if(i===3) terminal(city);
