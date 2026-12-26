@@ -1160,3 +1160,9 @@ At 2,660 m the original four-lamp signal passed zero of 72 color checks. Delayin
 The actual city approach was compared separately with the earlier instrument change. At 400 × 320, 27 pixels in the central portion of the scene changed by more than 25 levels in at least one RGB channel. They occupied an 11 × 3 pixel region beside the runway. No additional screen controls are needed.
 
 The production build measured 2,929,379 B of JS (+282), 185,645 B of CSS (unchanged) and 1,131,302 B across individually gzipped JS and CSS files at level 6 (+108).
+
+## Independent touch rudder response · 2026-12-25
+
+Before tuning, a touch halfway from neutral to the stop gave 40% rudder on both aircraft. The defaults reproduce the previous curve at all 201 sample positions. With no dead zone the same half throw gave 19% at 0.5× and 66% at 2×. At a 25% dead zone, 20% travel gave zero in either direction, and both stops reached 100%. The settings stayed accessible in eight viewports per aircraft. The browser restored the Skyhawk settings in the 738 and verified Reset defaults.
+
+The production build measured 2,929,882 B of JS (+503), 185,645 B of CSS (unchanged) and 1,131,470 B across individually gzipped JS and CSS files at level 6 (+168).

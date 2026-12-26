@@ -8,8 +8,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, EdgeDistanceSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
-import { response, savePreferences } from "./analog";
-import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, yokePosition, type FlightOptions } from "./flight";
+import { savePreferences } from "./analog";
+import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
 import "./settings.css";
@@ -115,13 +115,22 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       <p className="touch-help">{jet
         ? "Move the jet yoke and pedals inward. The distance adjusts to leave room for camera buttons."
         : "Move the Skyhawk controls inward. The distance adjusts to leave room for the throttle and instruments."}</p>
-      {([["roll","Roll sensitivity"], ["pitch","Pitch sensitivity"], ["deadZone","Center dead zone"]] as const)
-        .map(([key,label])=><label key={key} data-setting={key==="roll" ? "Roll and pitch" : undefined}>{label}
-          <output>{key==="deadZone" ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>
-          <input type="range" aria-label={label} min={key==="deadZone" ? 0 : .5}
-            max={key==="deadZone" ? 25 : 2} step={key==="deadZone" ? 1 : .05} value={options[key]}
+      {([
+        ["roll","Roll sensitivity","Roll and pitch"],
+        ["pitch","Pitch sensitivity"],
+        ["deadZone","Center dead zone"],
+        ["rudderSensitivity","Rudder sensitivity","Rudder response"],
+        ["rudderDeadZone","Rudder dead zone"],
+      ] as const).map(([key,label,section])=>{
+        const zone=key==="deadZone" || key==="rudderDeadZone";
+        return <label key={key} data-setting={section}>{label}
+          <output>{zone ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>
+          <input type="range" aria-label={label} min={zone ? 0 : .5}
+            max={zone ? 25 : 2} step={zone ? 1 : .05} value={options[key]}
             onChange={e=>change({...options,[key]:+e.target.value})}/>
-        </label>)}
+        </label>;
+      })}
+      <p className="touch-help">Lower rudder sensitivity for finer taxi steering. A wider dead zone ignores small movements near neutral. Both ends still give full rudder.</p>
       {controls.editing && <CityGraphics/>}
       <footer>
         <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</button>
@@ -177,7 +186,7 @@ export function FlightPedals({yaw,brake,setYaw,setBrake,takeover,options,held}:{
     </AxisSlider>
     <AxisSlider vibrate={options.vibrate} takeover={takeover} className="rudder-pedal" label="Rudder" value={value}
       horizontal centerOnTouch={options.centerRudder} contact={active=>{contact.current=active;}}
-      shape={n=>response(n,.06,1.2)} change={n=>setYaw(n/100,contact.current)}>
+      shape={n=>rudderPosition(n,options)} change={n=>setYaw(n/100,contact.current)}>
       <span>{held ? pressure : "‹ Rudder ›"}</span><i style={{left:50 + yaw*44+"%"}}/>
     </AxisSlider>
   </div>;

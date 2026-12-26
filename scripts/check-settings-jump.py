@@ -12,7 +12,7 @@ ROAD = ["Top", "One-thumb driving", "Rear camera", "Vehicle tuning", "Tilt", "Ga
         "Layout and size", "Pedal hold", "Translucent controls", "Distance from edges",
         "Steering response", "City graphics"]
 FLIGHT = ["Top", "Runway camera", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
-          "Layout and size", "Translucent controls", "Distance from edges", "Roll and pitch",
+          "Layout and size", "Translucent controls", "Distance from edges", "Roll and pitch", "Rudder response",
           "City graphics"]
 TUNING = ["Top", "Steering", "Power and braking", "Throttle response"]
 TARGET = """(panel,name)=>{

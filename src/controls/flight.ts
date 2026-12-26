@@ -5,6 +5,7 @@ export const runwayCameras = ["Auto","Nose","Cockpit","Chase"] as const;
 export type RunwayCamera = typeof runwayCameras[number];
 export const defaultFlightControls = {
   runwayCamera:"Auto" as RunwayCamera,
+  rudderSensitivity:1, rudderDeadZone:6,
   deadZone:6, pitch:1, roll:1, inverted:false, swap:false, large:false, jetInset:0, skyhawkInset:0,
   compactGamepad:false, centerOnTouch:false, centerRudder:false, fineLevers:false, vibrate:false, translucent:false, keepDeck:false,
 };
@@ -13,6 +14,8 @@ export type FlightOptions = typeof defaultFlightControls;
 export function loadFlightControls() {
   return loadPreferences(flightKey, defaultFlightControls, raw => ({
     runwayCamera:runwayCameras.find(view=>view===raw.runwayCamera) ?? "Auto",
+    rudderSensitivity:setting(raw.rudderSensitivity,.5,2,defaultFlightControls.rudderSensitivity),
+    rudderDeadZone:setting(raw.rudderDeadZone,0,25,defaultFlightControls.rudderDeadZone),
     deadZone:setting(raw.deadZone,0,25,6), pitch:setting(raw.pitch,.5,2,1), roll:setting(raw.roll,.5,2,1),
     jetInset:setting(raw.jetInset,0,maxControlInset,0),
     skyhawkInset:setting(raw.skyhawkInset,0,maxControlInset,0),
@@ -29,6 +32,12 @@ export function loadFlightControls() {
 
 export function flightLayout(hide:boolean, piloting:boolean, options:FlightOptions) {
   return !hide ? "normal" : piloting && options.keepDeck ? "flight-focus" : "clean";
+}
+
+/** Touch rudder retains the original 1.2 curve at 1×. Keyboard and
+ * controller pedals already report a command and bypass this shaping. */
+export function rudderPosition(travel:number, options:FlightOptions) {
+  return response(travel,options.rudderDeadZone/100,1.2/options.rudderSensitivity);
 }
 
 /** Curves adjust the precision near center while keeping full travel at the stops. */

@@ -944,6 +944,12 @@ The four glide path lights stay visible farther out on final. The lighting test 
 
 The production build and 523 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Independent touch rudder response
+
+Flight control settings now include Rudder response. Use a lower sensitivity for smaller steering corrections or increase the neutral zone without changing the yoke. Existing pilots keep the same response until they adjust it.
+
+The production build and 525 tests passed. Chromium exercised both flight panels, saved settings, touch releases, cancellation and the settings picker. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Give pilots an independent touch rudder response that keeps the current defaults, neutral release and full pedal travel.
+Profile Port Alder construction again. Reduce the largest remaining interruptions without changing city geometry or collision shapes.

@@ -821,3 +821,7 @@ The 738 supplies its current pose directly to the chart, including after a fresh
 ## Readable glide path lights from the start of jet final
 
 Each precision approach path indicator lens has a slot from zero to three, starting at the inner lamp. The shader reads the camera projection and CSS viewport height. When the actual 9 m spacing projects below 2.6 CSS pixels, it spreads the distant light images along their row, keeping the inner lamp in place. The physical housings, slope calculation, depth test and transition angles are unchanged. The four lights hold brightness through 2,800 m before fading to 5,000 m. Other airfield lights retain the previous fade.
+
+## Independent touch rudder response
+
+Rudder sensitivity and Rudder dead zone are stored with the existing flight preferences. The touch slider applies the signed axis response with an exponent of 1.2 divided by sensitivity after removing the dead zone. Both stops retain full authority. Existing profiles start at 1× and 6%, and out-of-range or nonnumeric fields fall back individually. First-contact centering still runs before shaping. Releasing or cancelling the touch still sends neutral. Both aircraft and both instrument layouts share the settings, independent of the yoke, keyboard and controller mappings.

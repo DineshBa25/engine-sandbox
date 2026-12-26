@@ -3,8 +3,47 @@ import assert from "node:assert/strict";
 import { advance, newFlight, rudderCommand } from "../src/aircraft/flight";
 import { flightKeys } from "../src/aircraft/flightKeys";
 import { advanceJet, jetFlight, sticks } from "../src/aircraft/jet/flight";
-import { defaultFlightControls, flightKey, loadFlightControls } from "../src/controls/flight";
-import { savePreferences } from "../src/controls/analog";
+import { defaultFlightControls, flightKey, loadFlightControls, rudderPosition, yokePosition } from "../src/controls/flight";
+import { savePreferences, response } from "../src/controls/analog";
+
+test("touch rudder shaping preserves the original response, including both stops",()=>{
+  for(let i=-100;i<=100;i++) {
+    const n=i/100;
+    assert.equal(rudderPosition(n,defaultFlightControls),response(n,.06,1.2));
+  }
+  for(const rudderSensitivity of [.5,1,2]) for(const rudderDeadZone of [0,6,25]) {
+    const options={...defaultFlightControls,rudderSensitivity,rudderDeadZone};
+    const at=(n:number)=>rudderPosition(n,options);
+    assert.equal(at(0),0);
+    assert.equal(at(1),1);
+    assert.equal(at(-1),-1);
+    for(let i=1;i<=100;i++){
+      const travel=i/100;
+      if(i<=rudderDeadZone) assert.equal(at(-travel),0);
+      else assert.equal(at(-travel),-at(travel));
+      assert.ok(at(travel)>=at(travel-.01));
+    }
+    assert.deepEqual(yokePosition(.7,.3,options),yokePosition(.7,.3,defaultFlightControls));
+  }
+});
+
+test("rudder sensitivity changes small movements while persisted bounds reject invalid data",()=>{
+  let saved="";
+  Object.assign(globalThis,{localStorage:{getItem:()=>saved,setItem:(_:string,s:string)=>{saved=s;}}});
+  const read=(rudderSensitivity:unknown,rudderDeadZone:unknown)=>{
+    savePreferences(flightKey,{rudderSensitivity,rudderDeadZone,deadZone:12});
+    return loadFlightControls();
+  };
+  for(const [gain,zone] of [[.49,-1],[2.1,26],["1","12"],[null,null],[NaN,Infinity]]){
+    assert.deepEqual(read(gain,zone),{...defaultFlightControls,deadZone:12});
+  }
+  const low=read(.5,0),high=read(2,0);
+  assert.equal(low.rudderDeadZone,0);
+  assert.equal(high.rudderSensitivity,2);
+  assert.ok(rudderPosition(.4,low)<rudderPosition(.4,high));
+  assert.equal(rudderPosition(.2,read(2,25)),0);
+  assert.ok(rudderPosition(.2,read(.5,0))>0);
+});
 
 test("the rudder owns neutral while held and steering assistance only works on the ground", () => {
   for (const bank of [-1,.8]) {

@@ -79,6 +79,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.
 - [x] Offer a full-screen rear camera in Driver view. Restore the previous look and zoom after manual and automatic shifts. Check braking and camera switches at phone sizes.
 - [x] Pinch to zoom without turning the driver’s head, drag to look around and double-tap to reset. Check all three seat cameras and simultaneous steering.
+- [x] Tune the touch rudder dead zone and sensitivity independently from the yoke. Check neutral release, full travel, storage, resets and both aircraft panels.
 - [x] Keep the wheels straight when a pilot holds neutral rudder with the yoke banked. Let pilots center the rudder at first touch independently of the yoke in both aircraft.
 - [x] Cancel captured steering, pedals and flight axes on rotation. Test stale movement and new contacts, including pedals configured to stay down after release.
 - [x] Add optional steering and yoke centering at first touch. Check both ends of the available travel, simultaneous pedals and interruption.
