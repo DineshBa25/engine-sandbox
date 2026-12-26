@@ -59,6 +59,27 @@ test("dog walkers ease around corners and wait for a greeting without jumping ah
   assert.ok(Math.hypot(person.x-start.x,person.z-start.z)<.1);
 });
 
+test("a car pulling up while a walker is crossing lets them finish without jumping",()=>{
+  const route=sidewalkRoutes().find(p=>!p.inner && !p.running)!;
+  const first=personAt(route,0,0);
+  const shift=(ahead:number)=>({
+    x:first.x+ahead*Math.cos(first.facing)-2.85*Math.sin(first.facing),
+    z:first.z+ahead*Math.sin(first.facing)+2.85*Math.cos(first.facing),
+  });
+  let person=first;
+  const step=(time:number,ahead:number)=>walkers([route],time,first,shift(ahead),false,undefined,
+    p=>{if(p.id===first.id)person=p;});
+  step(0,.9);
+  step(.05,.9);
+  assert.equal(person.walking,false);
+  step(.1,-.25);
+  assert.equal(person.walking,true);
+  const d=Math.hypot(first.x-person.x,first.z-person.z);
+  assert.ok(d>.04 && d<.08);
+  for(let i=3;i<51;i++)step(i*.05,-.25);
+  assert.ok(Math.hypot(first.x-person.x,first.z-person.z)>2);
+});
+
 test("walkers yield to a person on the footpath then resume at walking pace",()=>{
   const route=sidewalkRoutes().find(p=>!p.inner && !p.running)!;
   let person=personAt(route,0,0);

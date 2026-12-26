@@ -1740,6 +1740,12 @@ From the same point in the Sierra, the cue changed from “Arrive 71 m” to “
 
 The production build and 704 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Brake for a pedestrian crossing the fuel station exit
+
+In the same 844 × 390 Chromium exit scenario, each vehicle previously registered one contact. The Integra stopped 2.20 m earlier and the Sierra 2.43 m earlier with the assist. Both showed a warning and full brake pressure, recorded zero contacts and stayed at zero throttle after the pedestrian passed despite the accelerator key being held. Each resumed under a fresh input. `scripts/check-crossing-brake.py` captures the stops and the cleared exits.
+
+The production build and 711 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Test the station exit with a pedestrian already crossing. Verify that the driver can stop, let the pedestrian clear the lane and continue without a contact reset.
+Resolve oncoming left turns across Airport Road. The Sierra reached Harbor Pier but the subsequent highway leg stalled in traffic near Admiral Avenue after 5.31 km. Verify the turn in isolation and repeat the drive.

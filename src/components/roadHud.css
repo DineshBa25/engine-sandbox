@@ -51,6 +51,14 @@
 .vehicle-scene:has(.rear-camera) .road-tape [aria-label=Gear][data-alert=Cross]::after {
   background:#ffce53; color:#251802; text-shadow:none;
 }
+/* Use the gear strip so an intervention never covers the crossing. */
+.road-tape [data-front] { text-align:center; }
+.road-tape [data-front]::after {
+  content:attr(data-front); display:block; border-radius:3px; text-transform:uppercase;
+  font:800 10px/1.28 var(--sim-font); color:white; background:#bd1e10;
+  text-shadow:none; padding-inline:2px;
+}
+.road-tape [data-front=Ahead]::after { background:#ffce53; color:#251802; }
 .road-tape .rear-warning {
   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
 }

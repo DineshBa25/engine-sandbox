@@ -2052,3 +2052,7 @@ The signs and pavement legends use two instanced batches and two 256 × 256 maps
 ## Give Alder Fuel a visible turn and level pedestrian crossings · 2026-12-26
 
 Matched 844 × 390 daylight frames on Library Street rose from 892 to 893 draws and 1,536,186 to 1,537,421 triangles across all passes. The Sierra driver view with mirrors went from 1,119 to 1,120 draws. At the Union Square exit in rain the Integra chase view rose from 536 to 537 draws and the driver view from 1,348 to 1,350. The sign atlas gained one 512 × 64 strip. JavaScript grew 1,663 bytes to 2,997,340. Combined JS and CSS at gzip level 6 grew 735 bytes to 1,161,888. `scripts/check-fuel-driveways.py` covers eight viewport sizes and the Union Square exit. Chromium used software WebGL.
+
+## Brake for a pedestrian crossing the fuel station exit · 2026-12-26
+
+The assist reuses the pedestrian list, collision geometry, road grip and static ray test. It adds no scene meshes, textures or camera passes. JavaScript grew 1,789 bytes to 2,999,129, CSS grew 324 to 205,370 and combined gzip grew 852 bytes to 1,162,740. The assisted 844 × 390 stop frames used 545 draws and 2,098,283 triangles in the Integra and 975 and 1,566,333 in the Sierra. The earlier contact frames are at different vehicle positions, so comparing their draw counts would mix viewpoint changes with the new behavior. Chromium software WebGL timing is not a hardware performance measurement.

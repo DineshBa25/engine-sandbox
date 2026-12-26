@@ -151,6 +151,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     get front() { return city?.world.visible ? city.light.front:undefined; },
     get wet() { return city?.light.front.wet.value??0; },
     get surroundings() { return city?.surroundings; },
+    get sightLine() { return city?.beamReach; },
     get station() { return session.radio ? city?.broadcast:undefined; },
     dispose() {
       tank.stop();

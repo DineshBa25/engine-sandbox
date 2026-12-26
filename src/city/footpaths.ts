@@ -75,16 +75,24 @@ export function walkers(paths:Path[],time:number,eye:Point,driver:Point,walking:
     const dt=time-path.last;
     path.last=time;
     if(dt<0 || dt>.4) for(const p of people) p.delay=0;
-    const clear=(pos:Point)=>
-      Math.hypot(pos.x-driver.x,pos.z-driver.z)>3.16 &&
-      (!walking || Math.hypot(pos.x-eye.x,pos.z-eye.z)>.81);
+    // A car can pull up alongside someone already crossing. Do not trap
+    // them inside its buffer when the next step takes them farther away.
+    function clear(pos:Point,i:number,dog=false) {
+      if(walking && Math.hypot(pos.x-eye.x,pos.z-eye.z)<=.81)return false;
+      const gap=Math.hypot(pos.x-driver.x,pos.z-driver.z);
+      if(gap>3.16)return true;
+      const last=personAt(path,i,time-dt);
+      const before=dog ? dogPosition(last,time):last;
+      const dx=pos.x-before.x,dz=pos.z-before.z;
+      return dx*(before.x-driver.x)+dz*(before.z-driver.z)>=0;
+    }
     for(let i=0;i<people.length;i++) {
       const p=people[i],q=people[(i+1)%people.length];
       let person=personAt(path,i,time);
       if (dt>0 && dt<=.4) {
         const gap=q.distance-p.distance+(i===people.length-1 ? loop:0)+(p.delay-q.delay)*speed;
-        if(gap<(p.dog ? 2.5:1.2) || p.id===pet || !clear(person) ||
-            (p.dog && !clear(dogPosition(person,time)))) {
+        if(gap<(p.dog ? 2.5:1.2) || p.id===pet || !clear(person,i) ||
+            (p.dog && !clear(dogPosition(person,time),i,true))) {
           p.delay+=dt;
           person=personAt(path,i,time);
           person.walking=false;

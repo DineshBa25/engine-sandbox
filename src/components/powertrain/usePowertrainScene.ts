@@ -9,6 +9,7 @@ import { home, type Point } from "../../city/plan";
 import { studioRedraw } from "./studioRedraw";
 import { sceneResolution } from "../../city/resolution";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
+import { pedestrianBrake, type FrontAlert } from "./pedestrianBrake";
 import { rearAlert } from "./integra/rearView";
 import { parkingGuides } from "./parkingGuides";
 import { roadBodies } from "../../city/fleet/specs";
@@ -45,7 +46,7 @@ import { createTestCar } from "./testCar";
 import { takeaway } from "./takeaway";
 import { shoot } from "../../city/architecture/album";
 
-export type VehicleReadout=DrivetrainTelemetry & {rearAlert?:ReturnType<typeof rearAlert>;trail?:{travel:WheelLifts;grade:number;roll:number}};
+export type VehicleReadout=DrivetrainTelemetry & {rearAlert?:ReturnType<typeof rearAlert>;frontAlert?:FrontAlert;trail?:{travel:WheelLifts;grade:number;roll:number}};
 
 export type PowertrainSceneOptions = {
   choose: (model:VehicleModel,paint?:string) => void;
@@ -313,16 +314,19 @@ export function usePowertrainScene({
     const driveRearAxleAfterTurn = new THREE.Vector3();
     const lastPosition = new THREE.Vector3();
     let start = cityEntry || sceneModeRef.current === "drive" ? positions.truck : home.truck;
+    const crossing=model==="integra" || model==="sierra" ? pedestrianBrake(model,layout.rearAxleX/unitsPerMetre):undefined;
     const obstacle=roadContact(driveEnvironment.blocked,()=>{
       window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{blockedTravel:null}}));
     });
     const stop = (blockedTravel?:BlockedTravel) => {
+      crossing?.clear();
       const brake=blockedTravel ? driveControls.impact() : 0;
       if (!blockedTravel) driveControls.clear();
       window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake, blockedTravel } }));
       lastDriveThrottle=lastDriveBrake=-1;
     };
     function holdWhileAway(held:boolean) {
+      crossing?.clear();
       obstacle.clear();
       window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{reset:true,throttle:0,brake:held?100:0}}));
       driveControls.clear();
@@ -360,6 +364,7 @@ export function usePowertrainScene({
       displayed = undefined;
       const driving = mode === "drive";
       if (!driving) {
+        crossing?.clear();
         obstacle.clear();
         leaveStreet();
       }
@@ -430,6 +435,15 @@ export function usePowertrainScene({
       const lastYaw = vehicleRig.rotation.y;
       const lateral = Math.round(Math.abs(dynamics.lateral)*5)/5;
       const grip = tireGrip(Math.round(driveEnvironment.wet*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
+      const speed=wheelAngularSpeed*layout.rollingRadius/unitsPerMetre;
+      if(crossing?.update(driveEnvironment.surroundings,driveEnvironment.sightLine,dt,
+        vehicleRig.position.x/unitsPerMetre,vehicleRig.position.z/unitsPerMetre,-lastYaw,
+        state.running && state.transmission==="D" && state.rollingGear==="D",
+        speed,motion.curvature*unitsPerMetre,grip)==="Brake") {
+        if(input.throttle)driveControls.cutPower();
+        input.throttle=0;
+        input.brake=100;
+      }
       const roadGrade = THREE.MathUtils.clamp(Math.round(grade*200)/200,-.42,.42);
       if (
         input.throttle !== lastDriveThrottle ||
@@ -450,7 +464,6 @@ export function usePowertrainScene({
         lastDriveBrake = input.brake;
       }
 
-      const speed=wheelAngularSpeed*layout.rollingRadius/unitsPerMetre;
       const path=dynamics.step(dt,speed,input.steering,grip*normalLoad(roadGrade),tuning.read().steering);
       const travel=path.distance*unitsPerMetre*Math.cos(incline.rotation.z);
       const yawDelta=-path.rotation;
@@ -563,7 +576,7 @@ export function usePowertrainScene({
             roll:incline.rotation.x+dynamics.ride.roll}:undefined;
           const alert=rearCamera ? rearAlert(vehicleRig,model,driveEnvironment.surroundings,
             motion.curvature*unitsPerMetre,layout.rearAxleX/unitsPerMetre):undefined;
-          setReadout({ ...state,trail,rearAlert:alert });
+          setReadout({ ...state,trail,rearAlert:alert,frontAlert:crossing?.alert });
         } else if (!displayed || studioReadoutChanged(displayed,state)) {
           setReadout(state);
         }

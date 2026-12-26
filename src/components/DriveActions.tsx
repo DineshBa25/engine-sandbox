@@ -43,10 +43,11 @@ export function RoadHud({state,speed,driver,expand,camera,focused}:{
     <TouchButton aria-label={tools} title={tools} onClick={expand}><Icon name={focused ? "show" : "menu"}/></TouchButton>
     <div className="road-tape">
       <ParkingBrake state={state}/>
-      <b className="rear-warning" role="status">{state.rearAlert==="Stop" ? "Stop, check behind" :
+      <b className="rear-warning" role="status">{state.frontAlert==="Brake" ? "Braking for pedestrian" :
+        state.frontAlert ? "Pedestrian ahead" : state.rearAlert==="Stop" ? "Stop, check behind" :
         state.rearAlert ? "Cross traffic" : ""}</b>
       <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
-      <span aria-label="Gear" data-alert={state.rearAlert}>{gearLabel(state)}</span>
+      <span aria-label="Gear" data-alert={state.rearAlert} data-front={state.frontAlert}>{gearLabel(state)}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
     {!focused && <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>

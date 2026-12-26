@@ -9,6 +9,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
 - [x] Give 261 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.
+- [x] Test automatic braking for a walker in the path of the Integra and Sierra and prevent pedestrians freezing when their next step would increase clearance.
 - [ ] Drive the entire Harbor drive in traffic, then repeat in changing light and weather. Inspect turns, gaps, slopes, scenery and signals from both reference vehicles.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [ ] Check each vehicle in the opposite conditions. Tune light spill near moving vehicles and building edges. Add independent high beams and fog lights.
