@@ -1636,6 +1636,12 @@ The 738 could ask for idle while showing 0% thrust, leaving no room to lower the
 
 The production build and 678 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep cockpit directions and cabin seats above the pedals
+
+The Larger flight controls setting now includes cockpit directions and cabin seats. On short screens they sit to either side of the runway. Checks cover both yoke layouts, simulated notches, all five 738 seat choices and camera switching with the yoke and rudder held.
+
+The production build and 678 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Enlarge the cockpit direction buttons and cabin seat choices while keeping the runway in view and both hands on the controls.
+Measure how much geometry the parked Skyhawk needs when entering Port Alder by road, preserving every visible part and the complete interactive aircraft.

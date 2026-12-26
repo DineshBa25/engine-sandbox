@@ -23,6 +23,8 @@ def check(browser, args, mode):
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"] + chase["PROBE"])
+    if args.large:
+        page.add_init_script("localStorage.setItem('sim.flight-controls.v1',JSON.stringify({large:true}))")
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
     page.locator(".sim-stage canvas").wait_for(state="attached")
     page.evaluate("document.fonts.ready")
@@ -93,8 +95,9 @@ def check(browser, args, mode):
                 assert dist(side, front) > 1 and dist(restored, front) < .01, (front, side, restored)
                 if jet and w == 400:
                     choose("Cabin")
-                    choose("24F")
-                    assert page.locator('.glances [aria-pressed=true]').text_content() == "24F"
+                    for seat in (["10A","24A","10F","Aisle","24F"] if args.large and compact else ["24F"]):
+                        choose(seat)
+                        assert page.locator('.glances [aria-pressed=true]').text_content() == seat
             choose("Nose")
             frame("nose" if compact else None)
             assert page.locator('.sim-cameras [aria-pressed=true]').text_content() == "Nose"
@@ -116,6 +119,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--large", action="store_true", help="Check large cockpit directions and all seats")
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--mode", choices=["jet", "aircraft"])
     args = parser.parse_args()

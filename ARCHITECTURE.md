@@ -1327,3 +1327,7 @@ The fleet keeps references to parked vehicles within 10 m and reuses the list on
 ## Let pilots reach true idle after fractional thrust
 
 `leverPercent` keeps a positive reading below one percent distinct from zero. The Skyhawk and 738 use it for their power labels. The hangar compares the same value when deciding whether its gauges need to repaint. The software keeps the true throttle position in the simulation and uses step one on the physical range for a fractional reading, leaving a downward input available. The 738 start procedure still checks exact idle before enabling either engine.
+
+## Keep cockpit directions and cabin seats above the pedals
+
+Flight view groups cockpit directions and cabin choices at the sides on short screens. The central camera row uses the space above the horizon. With Larger flight controls on, short landscape screens pair window seats by side. The Skyhawk pairs the rear and instrument views to leave room for the brake and yoke. The column width accounts for the wider of the two screen cutouts. Narrow square windows reserve space for live flight inputs before dividing the remaining height among three rows.

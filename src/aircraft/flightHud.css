@@ -261,7 +261,7 @@
 @media(max-width:380px) {
   .flight-hud .hud-views button {padding-inline:1px; font-size:11px;}
 }
-@media(max-height:540px) {
+@media(max-height:580px) {
   /* A second solid row would cover the horizon. Leave the gap between
      the look directions clear for the runway and for camera gestures. */
   .flight-hud .hud-views {width:100%;}
@@ -275,6 +275,48 @@
   .flight-hud .hud-views :is(.pilot-look,.look-tools>div) button:last-child { grid-area:1 / 2; }
   .flight-hud:has(.hud-views:not([hidden])) .hud-message {
     margin-top:calc(var(--hit) + 12px); max-width:52%; text-align:center;
+  }
+}
+/* On a short phone, stop the main camera row above the runway.
+   Cockpit directions and seat choices can use the full height at the sides. */
+.flight-hud[data-large=true] .hud-views {
+  --row:clamp(38px,calc(28dvh - var(--safe-top) - var(--edge) - var(--hit) - 5px),44px);
+}
+.flight-hud[data-large=true] .hud-views :is(.glances,.look-tools) button { min-height:44px; }
+@media (width < 375px) and (max-height:360px) {
+  /* A narrow square window only has room for a single column per side.
+     Reserve the bottom controls before dividing the space into three rows. */
+  .flight-hud[data-large=true] .hud-views :is(.cabin-look,.look-tools) button {
+    min-height:clamp(32px,calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--row) - 174px) / 3),44px);
+  }
+}
+@media (min-width:375px) and (max-height:400px) {
+  /* Pair the two window seats on each side. Leave the middle half free
+     and use the second row for the two wider labels. */
+  .flight-hud[data-large=true] .hud-views :is(.cabin-look,.look-tools>div) {
+    --cutout:max(var(--safe-left),var(--safe-right));
+    --seat:clamp(44px,calc((25vw - var(--cutout) - var(--edge) - 4px)/2),62px);
+    width:auto;
+    margin-inline:min(0px,25vw - 100px);
+    grid-template-columns:repeat(2,var(--seat)) 1fr repeat(2,var(--seat));
+    gap:3px;
+  }
+  /* The Skyhawk has an extra rear view. Group it with the instrument
+     panel to keep both above the pedals with either yoke position. */
+  .flight-hud[data-large=true] .hud-views .look-tools>div {
+    & button:first-child { grid-area:1 / 1 / 2 / 3; }
+    & button:last-child { grid-area:1 / 4 / 2 / 6; }
+    & button:nth-child(2) { grid-area:2 / 1 / 3 / 3; }
+    & button:nth-child(3) { grid-area:2 / 4; }
+    & button:nth-child(4) { grid-area:2 / 5; }
+  }
+  .flight-hud[data-large=true] .hud-views .cabin-look {
+    & button:nth-child(1) { grid-area:1 / 1; }
+    & button:nth-child(2) { grid-area:1 / 4; }
+    & button:nth-child(3) { grid-area:1 / 2; }
+    & button:nth-child(4) { grid-area:1 / 5; }
+    & button:nth-child(5) { grid-area:2 / 1 / 3 / 3; }
+    & button:last-child { grid-area:2 / 4 / 3 / 6; }
   }
 }
 /* A warning below two tool rows can cover the sightline on a short

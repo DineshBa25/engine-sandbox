@@ -1984,3 +1984,7 @@ The parking list reuses the existing fleet traversal and its squared distances. 
 ## Let pilots reach true idle after fractional thrust · 2026-12-26
 
 A 40 ms fine keyboard correction adds 0.312% jet thrust. Both direct and fine controls previously showed 0% and could leave the parked starter locked at the lower stop. The browser checks return to idle at eight Flight view sizes and two Full panel sizes per lever mode. The hangar test checks its independent 0%, <1% and 1% refresh thresholds. Production JS measured 2,971,303 B (+191), CSS 202,865 B (unchanged) and the per-file gzip level 6 sum was 1,150,730 B (+58).
+
+## Keep cockpit directions and cabin seats above the pedals · 2026-12-26
+
+On a 400 × 320 screen, Larger flight controls previously left the secondary camera buttons at 35.3 CSS pixels high. They now measure 44 px. The browser suite tested 75 combinations of viewport and safe areas in the Skyhawk cockpit, 738 cockpit and cabin, at two control sizes. All 450 cases kept the camera buttons outside the sampled center of the scene and clear of other input surfaces. At 320 × 320, three rows of cabin choices use about 36 px per button. Production JS measured 2,971,314 B (+11), CSS 204,704 B (+1,839) and the per-file gzip level 6 sum was 1,150,997 B (+267).
