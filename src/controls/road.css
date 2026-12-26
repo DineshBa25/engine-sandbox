@@ -176,6 +176,11 @@
     .road-wheel .wheel-face { height:60px; }
   }
   @container stage (min-width:400px) and (max-width:689px) {
+    /* Reserve both pads, 92px for the tools, 32px for margins and grid
+       gaps, and 12px for the signal frame. A custom inset has priority. */
+    .road-actions:has(.drive-pad[data-compact=false][data-inset=false]):has(.swap-box) .signal-buttons button {
+      min-width:clamp(28px,(100cqw - 2 * var(--pad-width) - 136px) / 3,44px);
+    }
     /* Cars with just R, N and D can stack the two groups of three and
        keep the horn and settings together in the remaining column. */
     .road-actions:has(.drive-pad[data-compact=false]):not(:has(.swap-box)) {

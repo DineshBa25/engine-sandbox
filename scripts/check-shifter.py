@@ -12,7 +12,7 @@ VIEWS = layout["VIEWS"] + [
     (320, 480), (324, 640), (340, 740), (344, 670), (345, 670), (346, 670),
     (360, 640), (373, 680), (374, 680), (375, 667), (400, 670), (401, 670),
     (409, 740), (410, 740), (399, 540), (400, 541), (400, 320), (412, 320), (430, 320),
-    (460, 320), (469, 320), (470, 320), (480, 320), (499, 320), (500, 320),
+    (450, 320), (460, 320), (469, 320), (470, 320), (480, 320), (496, 320), (497, 320), (499, 320), (500, 320),
     (540, 320), (550, 320), (551, 320), (640, 360), (689, 375), (690, 375),
     (704, 375), (711, 375), (760, 390), (932, 430),
 ]
@@ -44,15 +44,21 @@ MEASURE = """() => {
   const stage=document.querySelector('.vehicle-scene').getBoundingClientRect();
   const manual=!!shifter.querySelector('.clutch');
   if (document.querySelector('.drive-pad[data-compact=false]') && innerHeight<=540 && stage.width>=400 && stage.width<690) {
-    if (!shifter.querySelector('.swap-box')) {
-      for (const button of document.querySelectorAll('.road-actions .signal-buttons button')) {
-        const target=button.getBoundingClientRect();
-        if (target.width<44) errors.push([label(button),"narrow signal",target.width]);
-      }
+    const standard=document.querySelector('.drive-pad[data-inset=false][data-large=false]');
+    const wide=standard && stage.width>=497;
+    const minSignal=!shifter.querySelector('.swap-box') || wide ? 44 :
+      !standard ? 28 : stage.width>=470 ? 39 : stage.width>=450 ? 35 : stage.width>=430 ? 32 : 28;
+    for (const button of document.querySelectorAll('.road-actions .signal-buttons button')) {
+      const width=button.getBoundingClientRect().width;
+      if (width<minSignal) errors.push([label(button),"narrow signal",width,minSignal]);
+    }
+    if (standard) {
+      const preferred=Math.min(155,Math.max(94,stage.width*.23));
+      if (Math.min(wheel.width,pedals.width)<preferred-.1) errors.push("reduced axis width");
     }
     for (const button of shifter.querySelectorAll("button:not(.clutch,.swap-box)")) {
       const target=button.getBoundingClientRect();
-      if (target.width < (manual ? 32 : 44)) errors.push([label(button),"narrow shift",target.width]);
+      if (target.width < (manual && !wide ? 32 : 44)) errors.push([label(button),"narrow shift",target.width]);
     }
   }
   if (document.querySelector('.drive-pad[data-compact=false]') && panel.width>=300 &&

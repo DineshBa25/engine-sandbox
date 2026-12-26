@@ -725,3 +725,7 @@ When touch axes sit below the selector and turn signals, those two groups share 
 ## See more of the road and flight deck through the controls
 
 Driving controls and Flight control settings share a Translucent controls checkbox. The road and flight preference readers treat missing and invalid values as off. The setting is stored separately for driving and flying. A CSS variable on the input group changes the background color of the wheel or joystick, pedals, flight stick and compact power slider. The road overlay uses the same variable for its background override. The setting leaves the opacity of the element, its text, target geometry, travel indicators and active warnings alone. Dark text shadows help keep the labels readable.
+
+## Widen landscape signals without moving the wheel or pedals
+
+On a short stage between 400 and 689 px wide, the driving grid for vehicles with a transmission switch reserves both preferred pad widths, 92 px for the tools, 32 px for outer margins and grid gaps, and 12 px for the signal frame. The three signal buttons share the rest up to a 44 px limit. The manual shifter can expand into the same space one row down. A custom distance from the edges keeps the previous distribution of space so the chosen offset takes priority.

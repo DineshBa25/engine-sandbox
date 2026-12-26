@@ -994,3 +994,9 @@ The production build measured 2,907,241 B of JS (unchanged), 177,760 B of CSS (+
 In emulated Chromium at 400 × 320 the driving controls changed from a dark gradient over a 77% tint to a 50% fill. The flight brake, rudder and power slider changed from 86% to 50%. The flight stick kept its crosshairs. The bounding rectangles of all eleven checked targets across the three simulators were unchanged. Whole-element opacity remained 1. Enabling the setting, holding multiple contacts in eight sizes and then resetting restored the original styles in all three modes. The one-thumb driving stick also kept its guide rings and returned the accelerator to zero on release.
 
 The production build measured 2,908,061 B of JS (+820), 178,199 B of CSS (+439) and 1,115,778 B across individually gzipped JS and CSS files at level 6 (+327).
+
+## Widen landscape signals without moving the wheel or pedals · 2026-12-25
+
+In Chromium, 24 widths from 400 to 844 px in both Integra transmission modes with default and 64 px edge settings produced 96 comparisons. The wheel and pedal widths and the outer margin stayed unchanged in all 96. The turn signals grew in 38 cases and the manual shift buttons in 15. No measured button width decreased. At 450 × 320, the signal buttons grew from 28 to 35.66 px and the manual upshift and downshift buttons from 37.17 to 44 px. At 510 × 320 they rose from 33 and 38.23 px respectively to 44 px each. At 400 × 320 there was no free width. The wheel remained 94 px wide and the pedals 44 px each.
+
+The production build measured 2,908,061 B of JS (unchanged), 178,376 B of CSS (+177) and 1,115,822 B across individually gzipped JS and CSS files at level 6 (+44).

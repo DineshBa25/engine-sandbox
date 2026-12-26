@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 shifter = runpy.run_path(str(Path(__file__).with_name("check-shifter.py")))
 quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 layout = shifter["layout"]
-SIZES = [(320, 480), (400, 320)] + layout["VIEWS"]
+SIZES = [(320, 480), (400, 320), (450, 320), (497, 320)] + layout["VIEWS"]
 
 
 def check(browser, args):
@@ -113,7 +113,7 @@ def check(browser, args):
                 assert state["gear"] == gear and state["clicks"] == [label], state
             print(width, height, "automatic, pedal and wheel widths",
                   button("Select Reverse").bounding_box()["width"], measure["pedal"], measure["wheel"])
-            if args.model == "sierra":
+            if args.model == "sierra" or (height <= 540 and 400 <= width < 690):
                 for name in ["Left signal", "Right signal", "Hazard lights", "Horn"]:
                     state = chord(name)
                     assert state["clicks"] == [name] and state["gear"] == "D", state

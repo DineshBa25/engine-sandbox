@@ -806,6 +806,12 @@ Added an optional translucent background to the wheel, joystick and pedals on th
 
 The production build and 509 tests passed. Chromium checked touch input and reset behavior in the Integra, Skyhawk and 738, including steering while braking and holding the yoke, brake and rudder together. The driving HUD initially overrode the wheel and pedal backgrounds. The corrected build passed all three simulator checks. Gameplay covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Widen landscape signals without moving the wheel or pedals
+
+Short landscape screens use the room left between the wheel and pedals for wider turn signals and manual shift buttons. The layout preserves custom edge settings.
+
+The production build and 509 tests passed. Chromium checked 1,056 layouts covering 44 sizes, two hand preferences, two control sizes, two edge distances and three vehicle and transmission combinations. Touch checks covered gear and signal changes with the brake held, shifting with the clutch down, cancellation and simultaneous steering. Playback covered reversing, braking, settings, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure the space between the steering wheel and pedals in short landscape views on cars that can switch to manual. Preserve the space reserved for the driver’s chosen edge distance.
+Check whether releasing a finger after rotation can activate a button, even if the button returns to the same position. Keep fresh taps and gestures through browser toolbar changes working.

@@ -16,6 +16,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep the car above the shifter, signals and horn in the default chase view. Check the small layouts with larger controls, manual shifting and a seat change.
 - [x] Make gear changes register while braking or holding the clutch. Keep steering live while using indicators, the horn and the compact camera switch.
 - [x] Preserve steering, pedals, signals and transmission controls when closing the vehicle toolbar. Check held gestures and the space above the map.
+- [x] Use spare landscape width for turn signals and manual shifts. Keep both pads and the chosen distance from the edges intact.
 - [x] Enlarge portrait gear and signal buttons on automatic and manual vehicles. Keep the clutch, gear display and steering clear and distinguish the two button groups.
 - [x] Give vehicles with only R, N and D two rows for signals and gears on short screens. Preserve pedal width, steering, both hand preferences and edge settings.
 - [x] Share the space below the signals with the shifter on short screens. Widen the individual gear buttons without reducing the brake or accelerator area.
