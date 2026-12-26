@@ -1222,6 +1222,12 @@ On a steady tilt, matching gravity readings can now confirm the last orientation
 
 The production build and 585 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Choose and cancel Port Alder directions with another finger down
+
+The map now accepts a second finger for destination filters, trip mode, route selection, time, weather and flight practice. On the road, ending directions left the driver's held brake unchanged. The regression also verified one click per tap and cancellation after moving away and back. Both flight charts accepted runway 36 practice with another finger on the rudder. Reaching a distant item by scrolling while still holding a pedal remains a separate issue.
+
+The production build and 585 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Test choosing a destination, changing time and weather, setting a route and ending directions without lifting the finger that was on a pedal. Include the shared flight charts.
+Compare the 738’s turning rate under heavy wheel braking on a dry and a wet runway. Check heading at rest, low-speed taxi, straight stops, spoiler deployment and airborne handling.

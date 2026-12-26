@@ -1,3 +1,4 @@
+import { TouchButton } from "../controls/TouchButton";
 import type {Point} from "./plan";
 import {groups,distance,type Entry,type Section,type Stop} from "./directory";
 
@@ -20,13 +21,13 @@ export function DestinationList({section,position,choose,target}:Props) {
   return <>
     {groups[section].map(({title,label,rows})=><div className="map-group" key={title}>
       <div className="line-title">{title} <small>{label}</small></div>
-      {rows.map(d=><button type="button" key={d.name} className={"map-stop "+d.symbol}
+      {rows.map(d=><TouchButton key={d.name} className={"map-stop "+d.symbol}
         aria-current={d.name===target ? "location":undefined} onClick={()=>choose(d)}>
         <SymbolMark symbol={d.symbol}/>
         <span><strong>{d.name}</strong><small>{d.description}</small></span>
         <em>{distance(position,d)}</em>
         {section!=="All" && d.note && <span className="map-note">{d.note}</span>}
-      </button>)}
+      </TouchButton>)}
     </div>)}
   </>;
 }

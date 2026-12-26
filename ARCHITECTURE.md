@@ -1009,3 +1009,7 @@ The Larger controls setting on the drive pad also controls five actions in Road 
 ## Keep steady steering and yoke tilt with sparse orientation readings
 
 During a tilt session, the first valid orientation reading still takes priority over accelerometer fallback. Some browsers send a new orientation only when the phone moves. Once the orientation stream pauses, a matching gravity reading can refresh the existing pose and advance its smoothing. The confirmation path uses the last fused pose as its target. It cannot set a center or change the target angle. It reads the same screen axes and learns the sign of gravity once per session. Both axes must agree within 2°, the screen angle must match and the magnitude must be within 0.6 m/s² of 9.81 m/s². The same 1.8 s timeout protects a lost signal. The motion-only fallback still calibrates from the first valid reading when no orientation data arrives.
+
+## Choose and cancel Port Alder directions with another finger down
+
+The Port Alder map and destination list use the shared TouchButton and TouchLink components. Those components leave keyboard events and native single-touch link handling in place. They check the final touch position, movement since contact and whether the original target is still available. Travel and directions still use the existing choose action and the chart continues to own the brake hold or flight pause. Ending directions operates in the driving overlay and clears guidance without releasing the pedal.

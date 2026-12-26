@@ -1536,3 +1536,11 @@ Touch Chromium received one neutral orientation event, a single change to 12° i
 Confirmation runs at most once per 50 ms, using the existing motion listener and timeout. In the controlled smoothing test, 80 updates over four seconds produced fewer than 12 subscriber notifications per hold across three orientations and both gravity signs. A one-degree sensor difference still settled at the 15° orientation target. The touch browsers used synthetic events. Physical sensor cadence, battery consumption and hand movement remain unmeasured.
 
 The production build measured 2,942,677 B of JS (+352), 192,580 B of CSS (unchanged) and 1,137,694 B across individually gzipped JS and CSS files at level 6 (+174).
+
+## Choose and cancel Port Alder directions with another finger down · 2026-12-26
+
+Before this change, seven two-finger taps on the open map produced no click in touch Chromium. The three road cases were Directions, Estate and Rain. In each aircraft the two cases were Sunset and Rain. In the updated build, all three maps accepted the time and weather changes once per tap, while both flight charts accepted runway 36 practice. A 28 px excursion and return over Directions produced no activation.
+
+The driving regression selected Glasshouse with an existing brake contact, then ended guidance with a fresh brake contact. It verified the automatic hold during selection, the pressure on the live pedal through cancellation and release to zero in eight screen sizes. The destination test scrolls its target into view programmatically. A separate 400 × 320 swipe test on the next build, which has the same map, moved the road map 110 px, the Skyhawk chart 76 px and the 738 chart 107 px with a single finger. With a pedal finger still down all three moved 0 px. The new checks use simulated touches. There are no physical-device timing measurements.
+
+The production build measured 2,942,271 B of JS (−406), 192,580 B of CSS (unchanged) and 1,137,683 B across individually gzipped JS and CSS files at level 6 (−11).

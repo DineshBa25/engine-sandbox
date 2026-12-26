@@ -1,4 +1,4 @@
-import { TouchButton, useTouchButton } from "../controls/TouchButton";
+import { TouchButton, TouchLink, useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
@@ -160,14 +160,14 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
       </button>
       {open && driving && <>
         <div className="city-filter" role="group" aria-label="Destination category">
-          {sections.map(s=><button type="button" key={s} aria-pressed={section===s} onClick={()=>{
+          {sections.map(s=><TouchButton key={s} aria-pressed={section===s} onClick={()=>{
             setSection(s);
             panel.current?.scrollTo(0,0);
-          }}>{s}</button>)}
+          }}>{s}</TouchButton>)}
         </div>
         {street && !street.pose && <div className="trip-kind" role="group" aria-label="Travel mode">
-          <button type="button" aria-pressed={!routing} onClick={()=>setRouting(false)}>Fast travel</button>
-          <button type="button" aria-pressed={routing} onClick={()=>setRouting(true)}>Directions</button>
+          <TouchButton aria-pressed={!routing} onClick={()=>setRouting(false)}>Fast travel</TouchButton>
+          <TouchButton aria-pressed={routing} onClick={()=>setRouting(true)}>Directions</TouchButton>
         </div>}
       </>}
       </div>
@@ -176,17 +176,17 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           {guide.street && <span className="route-street">{guide.street}</span>}
           <span>{guide.destination}{guide.metres>0 && " · "+metric(guide.metres)}</span>
         </div>
-        <button type="button" aria-label="End directions" onClick={()=>{
+        <TouchButton aria-label="End directions" onClick={()=>{
           street.guidance=undefined;
           setRouting(false);
           tick(t=>t+1);
-        }}>&times;</button>
+        }}>&times;</TouchButton>
       </div>}
       {open && <>
-        {approach && <button type="button" className="runway-final" aria-label="Practice landing on runway 36"
+        {approach && <TouchButton className="runway-final" aria-label="Practice landing on runway 36"
           onClick={()=>{approach();setOpen(false);}}>
           <strong>Runway 36 final</strong><small>{jet ? "Guided · 137 kt" : "Manual · 65 kt"}</small>
-        </button>}
+        </TouchButton>}
         {(!driving || section==="All") && <div className="city-overview">
         <MapChart current={current} flight={!driving} highlands={!!highlands} place={district(current.x,current.z)}>
           {chart}
@@ -240,7 +240,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           <small>{live ? "Live" : "Last position"} · {range < 1000 ? Math.round(range)+" m" : (range/1000).toFixed(1)+" km"}</small>
         </div>
         <div className="trip-kind city-time" role="group" aria-label="Time of day">
-          {times.map((time,i)=><button type="button" key={time} aria-pressed={time===light}
+          {times.map((time,i)=><TouchButton key={time} aria-pressed={time===light}
             onClick={()=>setTimeOfDay(time)}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -250,10 +250,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
                 "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11ZM17 4v5m-2.5-2.5h5",
               ][i]}/>
             </svg><span>{time}</span>
-          </button>)}
+          </TouchButton>)}
         </div>
         <div className="trip-kind city-time city-weather" role="group" aria-label="Weather">
-          {conditions.map((name,i)=><button type="button" key={name} aria-pressed={name===forecast}
+          {conditions.map((name,i)=><TouchButton key={name} aria-pressed={name===forecast}
             onClick={()=>setWeather(name)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -263,19 +263,19 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
                 "M4 6h9m3 0h4M2 10h6m3 0h11M4 14h11m3 0h2M2 18h7m3 0h10",
               ][i]}/>
             </svg><span>{name}</span>
-          </button>)}
+          </TouchButton>)}
         </div>
         </div>}
         <div className="city-travel">
           {driving ? <DestinationList section={section} position={current} choose={choose} target={guide?.destination}/>:<>
             <div className="line-title">Alder Heights <small>Ridge Highway</small></div>
-            {ridge.map(d=><button type="button" key={d.name} className="club-stop" onClick={()=>choose(d)}>
+            {ridge.map(d=><TouchButton key={d.name} className="club-stop" onClick={()=>choose(d)}>
               <span>{d.name}</span><small>Fly over</small>
-            </button>)}
+            </TouchButton>)}
           </>}
           {(!driving || section==="All" || section==="City") && <>
           <div className="line-title">Port Alder <small>City centre</small></div>
-          {street && !street.bus && (!routing || street.pose) && <button type="button" className="club-stop"
+          {street && !street.bus && (!routing || street.pose) && <TouchButton className="club-stop"
             title="Park at Market Station and board the nearest live bus"
             onClick={()=>{
               travel(busParking);
@@ -283,55 +283,55 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
               setOpen(false);
             }}>
             <span>Ride bus 7</span><small>Market Loop / 5 stops</small>
-          </button>}
-          {street && !street.sailing && (!routing || street.pose) && <button type="button" className="club-stop"
+          </TouchButton>}
+          {street && !street.sailing && (!routing || street.pose) && <TouchButton className="club-stop"
             onClick={()=>{
               travel(destinations[1]);
               street.joinFerry=true;
               setOpen(false);
             }}>
             <span>Ride bay ferry</span><small>F1 / {ferry.to.name}</small>
-          </button>}
-          {street && !street.cycle && (!routing || street.pose) && <button type="button" className="club-stop"
+          </TouchButton>}
+          {street && !street.cycle && (!routing || street.pose) && <TouchButton className="club-stop"
             onClick={()=>{
               travel(cycleParking);
               street.joinRide=true;
               setOpen(false);
             }}>
             <span>Cycle the city</span><small>Courier / Pick turns</small>
-          </button>}
-          {street && <button type="button" className="club-stop" onClick={()=>{
+          </TouchButton>}
+          {street && <TouchButton className="club-stop" onClick={()=>{
             choose(stop);
             if(!street.guidance) street.album.start=true;
           }}>
             <span>{stop.name}</span><small>Photo walk / {street.album.photos.size} of {trail.length}</small>
-          </button>}
-          {street && street.album.photos.size>0 && <button type="button" className="club-stop"
+          </TouchButton>}
+          {street && street.album.photos.size>0 && <TouchButton className="club-stop"
             onClick={()=>{street.album.reviewing=street.album.last;setOpen(false);}}>
             <span>Photo album</span><small>Review / Save JPG</small>
-          </button>}
+          </TouchButton>}
           {destinations.map((d,i) =>
-            <button key={d.name} type="button" title={driving ? routing && !street?.pose ? "Get directions":"Travel here" : i===5 ? "Start on runway" : "Fly over"}
-              onClick={()=>choose(d)}><b>{i+1}</b> {d.name}</button>)}
-          <button type="button" className="club-stop" onClick={()=>choose(soundPier)}>
+            <TouchButton key={d.name} title={driving ? routing && !street?.pose ? "Get directions":"Travel here" : i===5 ? "Start on runway" : "Fly over"}
+              onClick={()=>choose(d)}><b>{i+1}</b> {d.name}</TouchButton>)}
+          <TouchButton className="club-stop" onClick={()=>choose(soundPier)}>
             <span>{soundPier.name}</span><small>{driving ? "Live music / fireworks":"Fly over the stage"}</small>
-          </button>
+          </TouchButton>
           <div className="line-title">Book exchange <small>{street?.loan.borrowed ? "Return to Tess":"Bus 7"}</small></div>
-          {[shopParking,returnParking].map((d,i)=><button key={d.name} type="button" className="rail-stop"
-            onClick={()=>choose(d)}><span>{d.name}</span><small>{i ? "Little Library":"Borrow a story"}</small></button>)}
-          {call && <button type="button" className="road-call" onClick={()=>choose(call)}
+          {[shopParking,returnParking].map((d,i)=><TouchButton key={d.name} className="rail-stop"
+            onClick={()=>choose(d)}><span>{d.name}</span><small>{i ? "Little Library":"Borrow a story"}</small></TouchButton>)}
+          {call && <TouchButton className="road-call" onClick={()=>choose(call)}
               title={call.issue+(driving ? " / Get out and talk to the driver":" / Fly over the scene")}>
             <span>{call.name}</span><small>{call.street} / {call.status}</small>
-          </button>}
+          </TouchButton>}
           <div className="line-title">River Line <small>{driving ? "Walk to board" : "Fly over"}</small></div>
           {railStops.map((d,i)=>{
             const eta=Math.ceil(nextBoarding(stops[i],timetable.seconds)-timetable.seconds);
-            return <button key={d.name} type="button" className="rail-stop" onClick={()=>choose(d)}
-              title={d.name}><span>{stops[i].name}</span><small>{eta ? "Boards in "+eta+" s":"Boarding"}</small></button>;
+            return <TouchButton key={d.name} className="rail-stop" onClick={()=>choose(d)}
+              title={d.name}><span>{stops[i].name}</span><small>{eta ? "Boards in "+eta+" s":"Boarding"}</small></TouchButton>;
           })}
-          <button type="button" className="club-stop" onClick={()=>choose(club)}>
+          <TouchButton className="club-stop" onClick={()=>choose(club)}>
             <span>{club.name}</span><small>{driving ? "Watch crews":"Fly over"}</small>
-          </button>
+          </TouchButton>
           </>}
         </div>
         {driving ? <AircraftPicker active="vehicle" city status={inCar ? "Brakes on" : undefined}>
@@ -344,10 +344,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             </TouchButton>
           </>}
         </AircraftPicker> : <>
-          <a className="city-switch" href="./?city">Drive the {carName} <span aria-hidden="true">&rarr;</span></a>
-          <a className="city-pair" href="./?city" target="_blank" rel="noopener">Open {carName} in a second tab</a>
+          <TouchLink className="city-switch" href="./?city">Drive the {carName} <span aria-hidden="true">&rarr;</span></TouchLink>
+          <TouchLink className="city-pair" href="./?city" target="_blank" rel="noopener">Open {carName} in a second tab</TouchLink>
         </>}
-        <a className="city-pair" href="./fleet.html">Inspect traffic models</a>
+        <TouchLink className="city-pair" href="./fleet.html">Inspect traffic models</TouchLink>
       </>}
     </aside>
   );
