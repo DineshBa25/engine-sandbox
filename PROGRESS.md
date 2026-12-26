@@ -878,6 +878,12 @@ Menu controls now accept another finger while the yoke and rudder are held. Sett
 
 The production build and 516 tests passed. Chromium checked both menus at eight sizes, canceled drags, real settings and hangar transitions and navigation including denied full screen requests. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Frame parked cars around the studio shifter
+
+In the vehicle studio, the five manual cars now fit above or beside the gear buttons. The camera makes room without changing the vehicle’s position or the orbit pivot. The original framing returns for close inspections.
+
+The build and 517 tests passed. Chromium checked eight screen sizes, manual and automatic selection, tool visibility, camera choices, the engineering drawer and road views. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Keep the shifter clear of bodywork in the vehicle studio on short screens.
+Check how the studio shifter responds to two fingers at the phone sizes where the buttons are smallest.

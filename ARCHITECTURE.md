@@ -775,3 +775,7 @@ FlightHud accepts an optional mixture control from the Skyhawk. Opening it repla
 ## Flight menu taps with the yoke and rudder held
 
 The flight menu routes, jet weather selectors, common tool buttons, full screen control and audio retry use TouchButton. This preserves native clicks from keyboards and mice. For touch, one release inside the original button dispatches a single click and suppresses the browser’s delayed click. Moving more than 14 CSS pixels cancels a press. The menu test counts events before each action, then exercises the real settings and hangar transitions with the other contacts still down.
+
+## Frame parked cars around the studio shifter
+
+On cars with a choice of transmission, the studio projects the bumpers, roof corners and tire contacts when the user selects or resets a standard view. If the body overlaps the tools, the camera uses the larger available area above or beside the shifter. A lens offset changes the projection without moving the car or orbit pivot. A ResizeObserver watches the controls. Subsequent frames reuse the fit so the driver can still orbit and zoom freely. Switching to a close inspection or driving clears this offset and disconnects the observer.

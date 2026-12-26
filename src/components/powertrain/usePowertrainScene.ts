@@ -21,7 +21,9 @@ import { integraLayout, vehicleLayout, unitsPerMetre } from "./layout";
 import { positionLabels, type ComponentAnnotation } from "./annotations";
 import { isTestDrive, type VehicleModel } from "./vehicles";
 import { paintwork } from "../../city/fleet/controls";
-import { driveHeight, frameDrive, frameVehicle, studio, type Viewpoint } from "./studio";
+import { driveHeight, frameDrive, frameVehicle, studio, viewpoints, type Viewpoint } from "./studio";
+import { studioFraming } from "./studioFraming";
+import { sticks } from "./manual";
 import { createDriveControls } from "./createDriveControls";
 import { normalLoad } from "./tractiveForce";
 import { handling, chassisFor } from "./dynamics";
@@ -122,6 +124,7 @@ export function usePowertrainScene({
     const orbit = new OrbitControls(camera, renderer.domElement);
     const garageView=garageCamera(camera,orbit.target);
     const chase = chaseFraming(camera, mount);
+    const parked = sticks[model] && studioFraming(camera, mount, layout);
     orbit.enableDamping = true;
     orbit.dampingFactor = 0.07;
     orbit.minDistance = integra || test ? 4.6 : 9;
@@ -243,6 +246,8 @@ export function usePowertrainScene({
       }
       view = next;
       frameVehicle(camera, orbit, vehicleRig, view, layout);
+      if (view in viewpoints) parked?.frame();
+      else parked?.clear();
     };
     const sizeBuffer = () => {
       const width = Math.max(mount.clientWidth, 1);
@@ -345,6 +350,7 @@ export function usePowertrainScene({
       orbit.maxPolarAngle = driving ? Math.PI / 2 : Math.PI;
       orbit.zoomToCursor = !driving;
       if (driving) {
+        parked?.clear();
         place(start);
       } else {
         street.indicators.select(null);
@@ -522,6 +528,7 @@ export function usePowertrainScene({
       }
       if (orbit.enabled) orbit.update();
       chase.update(sceneModeRef.current === "drive" && orbit.enabled && !street.pose && !inSeat);
+      parked?.update();
       const front=driveEnvironment.front;
       const wash=front ? street.parking?.wash:undefined;
       const spray=detail(wash,elapsed);
@@ -560,6 +567,7 @@ export function usePowertrainScene({
       renderer.domElement.removeEventListener("pointerleave", onPointerLeave);
       resizeObserver.disconnect();
       chase.dispose();
+      parked?.clear();
       cancelAnimationFrame(frameId);
       car.cutaway(false);
       orbit.dispose();

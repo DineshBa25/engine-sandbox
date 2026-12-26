@@ -43,6 +43,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Preserve the engine switches when starting a manual jet flight from the hangar. Verify stopped, starting and idle engines on the runway with touch input.
 - [x] Preserve the selected vehicle paint when switching to flight and back.
 - [x] Stop the vehicle while the engineering drawer covers the driving controls. Keep the road in view and allow deliberate pedal input. Verify closure, steering recovery and reverse.
+- [x] Keep the five manual cars clear of the studio shifter. Check the projected body at four camera presets, then verify gear changes, hiding tools and entering the city.
 - [x] Give the live model and open studio controls separate space on small screens. Check full pedal travel, advanced settings and restoring the closed view.
 - [x] Give the engineering panel progressive throttle and brake controls. Preserve pressure when another finger lifts, clear inputs on interruption and keep the main driving brake holds in effect.
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.

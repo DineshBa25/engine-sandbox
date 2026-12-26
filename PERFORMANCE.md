@@ -1082,3 +1082,11 @@ The production build measured 2,924,070 B of JS (+841), 182,169 B of CSS (+889) 
 With the yoke and rudder held at 400 × 320, Chromium delivered clicks for 3 of 11 Skyhawk menu controls and 2 of 14 jet controls before the fix. The same check now registers 11 of 11 and 14 of 14. The complete eight-size run counted 200 taps with one event each. This checks dispatch, separate from the tests that actually open settings, enter and exit full screen or leave for the hangar. Touch hardware and system gesture handling remain unmeasured.
 
 The production build measured 2,923,870 B of JS (−200), 182,169 B of CSS (unchanged) and 1,128,356 B across individually gzipped JS and CSS files at level 6 (+10).
+
+## Frame parked cars around the studio shifter · 2026-12-25
+
+At 320 × 480 and 400 × 320 two of 18 Integra body samples projected behind the studio shifter in the original WebGL view. With the updated framing no sample overlapped it. At 320 × 480 the sampled span remained 240 × 103 CSS pixels. At 400 × 320 it went from 206 × 91 to 204 × 90 px. The browser measured the projection and view matrices sent to the active shader.
+
+A separate geometry test projects every fifth vertex of the Integra, Miata, Mustang, Mini and Carrera through four studio presets at four screen sizes. All 80 combinations cleared the controls. The fit reads the tool and camera bounds when the layout changes. The idle check recorded no new reads for those elements.
+
+The production build measured 2,925,806 B of JS (+1,936), 182,169 B of CSS (unchanged) and 1,129,058 B across individually gzipped JS and CSS files at level 6 (+702).
