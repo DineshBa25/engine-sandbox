@@ -15,7 +15,7 @@ type V=[number,number,number];
 
 // Work from the actual hillside rather than a projected shoreline. The
 // west shore moves by more than ten metres in front of the house alone.
-export function banks(h:House) {
+export function* buildBanks(h:Pick<House,"root"|"solid"|"movable">) {
   const rand=seeded(49302),pick=(colors:string[])=>colors[Math.floor(rand()*colors.length)];
   const b=model(),near=model();
   // Cloning a Three polyhedron runs its constructor before copying the
@@ -39,7 +39,7 @@ export function banks(h:House) {
     if(tread(x,z))return;
     const y=ground(x,z);
     const rise=r*(.51+rand()*.49);
-    b.add((shrub ? crown:rocks).clone().scale(r,rise,r*1.33).rotateY(rand()*2).rotateZ(-rand()*.48),
+    b.addOwned((shrub ? crown:rocks).clone().scale(r,rise,r*1.33).rotateY(rand()*2).rotateZ(-rand()*.48),
       pick(shrub ? moss:stone),[x,y+(shrub ? .36:.083)*r,z]);
     if(x<81 && r>1.13)h.solid(x,z,r*1.29,r*1.62,y+rise,y-r);
   }
@@ -51,7 +51,7 @@ export function banks(h:House) {
     const reach=leafy ? .47:.21;
     if(Math.abs(z)<14.5+reach*t && y+1.07*t>-.6)return;
     const wood=leafy ? "#68503d":"#4c3928";
-    b.add(new T.CylinderGeometry(.006*t,.023*t,t*.85,7),wood,[x,y+.35*t,z]);
+    b.addOwned(new T.CylinderGeometry(.006*t,.023*t,t*.85,7),wood,[x,y+.35*t,z]);
     if(x<81)h.solid(x,z,t*.047,t*.047,y+t*.736,y-1);
     if(leafy){
       const colors=rand()<.27 ? copper:alder;
@@ -59,18 +59,29 @@ export function banks(h:House) {
         const a=i*2.4,d=t*(.235-i*.023);
         const u=x+Math.sin(a)*d,v=z+Math.cos(a)*d,l=y+t*(.437+.061*i);
         b.span(wood,[x,y+.28*t,z],[u,l,v],t*.018);
-        b.add(rocks.clone().scale(.219*t,.186*t,.235*t).rotateY(a),pick(colors),[u,l,v]);
+        b.addOwned(rocks.clone().scale(.219*t,.186*t,.235*t).rotateY(a),pick(colors),[u,l,v]);
       }
     }else{
       for(let j=0;j<5;j++){
         const r=t*(.203-.028*j);
-        b.add(new T.ConeGeometry(r,t*.32,8).rotateY(j),fir[j],[x,y+t*(.322+j*.132),z]);
+        b.addOwned(new T.ConeGeometry(r,t*.32,8).rotateY(j),fir[j],[x,y+t*(.322+j*.132),z]);
       }
     }
+  }
+  // A single tree can add considerably more work than a row of stones.
+  // Give the city loader a budget check by vertex count without splitting
+  // either mesh or interrupting the seeded sequence inside a grove.
+  let start=0;
+  function batchReady() {
+    const total=b.vertices+near.vertices;
+    if(total-start<2048)return false;
+    start=total;
+    return true;
   }
   // Staggered contours with open glades looking out from the pool and terrace.
   for(let i=0;i<5;i++){
     for(let z=-76;z<74;z+=.83+rand()*1.6) {
+      if(batchReady())yield;
       const d=Math.sin(z*.156+i*2.4);
       if(rand()<.18-.295*d)continue;
       const x=49.85+i*9.97+d*3.186+Math.cos(z*.31+i)+rand()*1.77;
@@ -81,6 +92,7 @@ export function banks(h:House) {
     }
   }
   for(let z=-76;z<74;z+=.518+rand()*.591){
+    if(batchReady())yield;
     const x=shore(z);
     if(Math.abs(z-stair.z)<3.95)continue;
     for(let j=0;j<5;j++)crag(x-2.34+rand()*3.05,z+.581*rand(),.189+rand()*(j===0 ? 1.83:.68),false);
@@ -101,13 +113,14 @@ export function banks(h:House) {
       const u=x+1.56+rand()*3.14,a=z+2.45*rand(),r=.087+rand()*.233;
       if(tread(u,a))continue;
       const y=water+.019+.016*rand();
-      near.add(new T.CircleGeometry(r,10,rand()*6,5.76).rotateX(-Math.PI/2),pick(moss),[u,y,a]);
+      near.addOwned(new T.CircleGeometry(r,10,rand()*6,5.76).rotateX(-Math.PI/2),pick(moss),[u,y,a]);
       if(k%6===0) {
         for(let j=0;j<9;j++)leaf(near,[u,y,a],j*2.4,.48*r,r*(.29+.05*j),r*.166,j%2 ? "#f5ddcb":"#eca599");
         near.add(pollen,"#edaf55",[u,y+.049,a]);
       }
     }
   }
+  yield;
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   const crest=h.movable(h.root,b,"Lake walk / granite and alder",material);
   const sedges=h.movable(h.root,near,"Lake walk / water lilies and cattails",material);

@@ -860,6 +860,12 @@ Manual shift buttons, the clutch and the transmission switch now have 44 × 44 p
 
 The build and 513 tests passed. Chromium emulated touch on phones from 320 px wide in portrait and 400 × 320 in landscape through tablet and desktop sizes. Checks covered the edges of upshift buttons, gear readings, held brake and clutch, steering during shifts, cancellations, mouse and keyboard. Gameplay included reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Interruptible shoreline construction at Lake Alder
+
+Lake Alder now builds the rocks, trees and water plants in small groups. Canceling during this stage stops work before the bank meshes are attached. All terrain, paint and collision samples matched the previous version.
+
+The build and 516 tests passed. Chromium canceled at the lakeside stage with the car and both aircraft, checked storage listeners and model requests, retried and returned. The camera test parked on the flat ground four meters back from the steep path and checked the view at eight sizes. Driving and flight checks covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Reduce pauses while Port Alder builds the Lake Alder shoreline.
+Give pilots mixture control, RPM and fuel flow in compact Skyhawk flight while leaving the normal view clear.

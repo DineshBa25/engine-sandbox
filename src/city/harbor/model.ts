@@ -84,9 +84,12 @@ function join(pieces:Piece[],vertices:number,indexCount:number) {
 
 // Skip UVs and metadata that paint replaces. Snapshot all three components
 // immediately, including normalized or interleaved source attributes.
+function packedXYZ(source:T.BufferAttribute|T.InterleavedBufferAttribute) {
+  return source instanceof T.BufferAttribute && source.array instanceof Float32Array &&
+    source.itemSize===3 && !source.normalized;
+}
 function xyz(source:T.BufferAttribute|T.InterleavedBufferAttribute) {
-  if(source instanceof T.BufferAttribute && source.array instanceof Float32Array &&
-    source.itemSize===3 && !source.normalized)return new T.BufferAttribute(source.array.slice(),3);
+  if(packedXYZ(source))return new T.BufferAttribute(source.array.slice(),3);
   const result=new T.BufferAttribute(new Float32Array(source.count*3),3);
   for(let i=0;i<source.count;i++)result.setXYZ(i,source.getX(i),source.getY(i),source.getZ(i));
   return result;
@@ -107,6 +110,13 @@ export function model() {
     const g=new T.BufferGeometry().setAttribute("position",xyz(position));
     if(normal)g.setAttribute("normal",xyz(normal));
     if(geometry.index)g.setIndex(new T.BufferAttribute(geometry.index.array.slice(),1));
+    append(g,paint,at,rotation);
+  }
+  // Transfer a freshly constructed part. Placement mutates its arrays and
+  // holds them until finish(). Reusable templates must go through add().
+  function addOwned(g:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
+    const {position,normal}=g.attributes;
+    if(!packedXYZ(position) || !packedXYZ(normal))return add(g,paint,at,rotation);
     append(g,paint,at,rotation);
   }
   function append(g:T.BufferGeometry,paint:string,at:V,rotation?:T.Quaternion) {
@@ -153,7 +163,7 @@ export function model() {
     indexed=false;
     return combined;
   }
-  return { add, box, span, faces, finish, get vertices(){return vertices;} };
+  return { add, addOwned, box, span, faces, finish, get vertices(){return vertices;} };
 }
 
 export function instances(parent:T.Object3D,geometry:T.BufferGeometry,n:number,material:T.Material) {

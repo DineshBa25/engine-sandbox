@@ -7,6 +7,24 @@ import {roomView} from "../src/city/highlands/interiors/visibility";
 import {kit} from "../src/city/parking/kit";
 import {garages} from "../src/city/parking/sites";
 
+test("fresh parts can transfer their buffers and retain the painted triangle data",()=>{
+  const direct=model(),copied=model();
+  const turn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),.76);
+  const shapes=[new T.ConeGeometry(.4,5,8),new T.DodecahedronGeometry(1),new T.CircleGeometry(.6,10)];
+  const noNormals=new T.PlaneGeometry(2,3).deleteAttribute("normal");
+  for(const part of [...shapes,noNormals]) {
+    const xyz=part.attributes.position;
+    const before=xyz.getX(0);
+    copied.add(part,"#729048",[31,4,-6],turn);
+    assert.equal(xyz.getX(0),before);
+    direct.addOwned(part,"#729048",[31,4,-6],turn);
+    if(part!==noNormals)assert.ok(xyz.getX(0)>29);
+  }
+  const a=direct.finish(),b=copied.finish();
+  assert.deepEqual(a.index!.array,b.index!.array);
+  for(const key of ["position","normal","color"])assert.deepEqual(a.attributes[key].array,b.attributes[key].array);
+});
+
 test("a bouquet reuses two unmodified flower shapes across all nineteen placements",()=>{
   const pieces=model();
   const add=pieces.add;

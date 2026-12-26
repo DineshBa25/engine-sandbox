@@ -139,7 +139,7 @@ export function* buildGlasshouse(city:City) {
   const balloons=balloonField(house);
   yield;
   const grounds=garden(house);
-  yield;
+  yield "Lakeside";
   const panorama=yield* buildLake(house);
   yield;
   const lotus=lotusGarden(house);

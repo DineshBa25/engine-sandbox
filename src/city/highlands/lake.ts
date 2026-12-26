@@ -5,7 +5,7 @@ import {lodge} from "./route";
 import type {House} from "./houseKit";
 import {regatta} from "./regatta";
 import {divide,moorings} from "./shore";
-import {banks} from "./landing/banks";
+import {buildBanks} from "./landing/banks";
 import {launch} from "./landing/launch";
 import {berth,type Cruise} from "./landing/cruise";
 import {express} from "./tram";
@@ -119,7 +119,7 @@ export function* buildLake(h:House) {
   const basin=new T.Mesh(new T.PlaneGeometry(389,546).rotateX(-Math.PI/2),waterMaterial(h,true));
   basin.position.set(-720,9,1740);
   world.add(basin);
-  const foreshore=banks(h);
+  const foreshore=yield* buildBanks(h);
   yield;
   const {update:tram,liftCar}=express(h,world);
   yield;

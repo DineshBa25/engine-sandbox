@@ -761,3 +761,9 @@ Driving controls, Vehicle tuning and Flight controls use a common Go to picker i
 ## Larger manual shifts in Road view
 
 In Road view the speed display includes the selected gear. With a narrow manual shifter, the duplicate gear output stays available to accessibility tools but takes no layout space. The cutoff is 214 px of space inside the two-row shifter or 373 px of stage width in portrait. The clutch, transmission switch and both shifts each keep at least 44 × 44 CSS pixels in the tested layouts. Full panel retains its visible gear output. Signals and gear buttons share a 44 px height while the existing gesture and drivetrain code continues to handle input.
+
+## Interruptible shoreline construction at Lake Alder
+
+The Glasshouse hands city construction to a Lakeside stage. The bank generator yields after adding at least 2,048 vertices across both meshes, and before final assembly. It finishes each rock or grove in order so seeded randomness, placement and collisions stay deterministic. The loader can pause or discard this work before any partial mesh becomes visible. After assembly the existing distance thresholds still select the granite and trees below 708 m and the aquatic plants below 195 m.
+
+The model builder can take ownership of newly allocated parts with addOwned. A part with plain three-component Float32 positions and normals can be placed directly. Do not reuse the transferred geometry. Shared shapes go through add, which snapshots their buffers. Other attribute layouts keep the copying path.
