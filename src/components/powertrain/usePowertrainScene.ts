@@ -31,6 +31,7 @@ import { handling, chassisFor } from "./dynamics";
 import { suspension } from "./suspension";
 import { terrainRide, type WheelLifts } from "./terrainRide";
 import { tailVapor } from "./exhaust";
+import { roadContact, type BlockedTravel } from "./roadContact";
 import { roadMotion } from "./roadMotion";
 import { createDriveEnvironment } from "./createDriveEnvironment";
 import { engineAssembly } from "./engineAssembly";
@@ -307,13 +308,17 @@ export function usePowertrainScene({
     const driveRearAxleAfterTurn = new THREE.Vector3();
     const lastPosition = new THREE.Vector3();
     let start = cityEntry || sceneModeRef.current === "drive" ? positions.truck : home.truck;
-    const stop = (impact=false) => {
-      const brake=impact ? driveControls.impact() : 0;
-      if (!impact) driveControls.clear();
-      window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake } }));
+    const obstacle=roadContact(driveEnvironment.blocked,()=>{
+      window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{blockedTravel:null}}));
+    });
+    const stop = (blockedTravel?:BlockedTravel) => {
+      const brake=blockedTravel ? driveControls.impact() : 0;
+      if (!blockedTravel) driveControls.clear();
+      window.dispatchEvent(new CustomEvent("engine:drive-input", { detail: { reset:true, throttle:0, brake, blockedTravel } }));
       lastDriveThrottle=lastDriveBrake=-1;
     };
     function holdWhileAway(held:boolean) {
+      obstacle.clear();
       window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{reset:true,throttle:0,brake:held?100:0}}));
       driveControls.clear();
       level();
@@ -328,6 +333,7 @@ export function usePowertrainScene({
     }
     const place = (p: Point & { heading: number; height?:number }) => {
       leaveStreet();
+      obstacle.clear();
       vehicleRig.position.set(p.x * unitsPerMetre, (p.height??groundAt(p.x,p.z)) * unitsPerMetre, p.z * unitsPerMetre);
       vehicleRig.rotation.set(0,-p.heading,0);
       level();
@@ -348,7 +354,10 @@ export function usePowertrainScene({
       appliedSceneMode = mode;
       displayed = undefined;
       const driving = mode === "drive";
-      if (!driving) leaveStreet();
+      if (!driving) {
+        obstacle.clear();
+        leaveStreet();
+      }
       driveControls.clear();
       driveEnvironment.setVisible(driving);
       showroom.setVisible(!driving);
@@ -457,12 +466,13 @@ export function usePowertrainScene({
       vehicleRig.position.z+=driveForward.x*path.drift*unitsPerMetre;
       driveForward.applyAxisAngle(vehicleRig.up,half);
 
-      if (driveEnvironment.blocked(vehicleRig)) {
+      const hit=obstacle.hit(vehicleRig.position,vehicleRig.rotation.y,speed);
+      if (hit) {
         vehicleRig.position.copy(lastPosition);
         vehicleRig.rotation.y = lastYaw;
         level();
         driveForward.set(-1,0,0).applyQuaternion(vehicleRig.quaternion);
-        stop(true);
+        stop(hit);
       }
       settle(dt,false);
       // Rotate the chase offset along with the vehicle; preserve manual orbit.
@@ -586,6 +596,7 @@ export function usePowertrainScene({
       car.cutaway(false);
       orbit.dispose();
       cockpit?.dispose();
+      obstacle.clear();
       driveControls.dispose();
       frameRef.current = null;
       travelRef.current = null;

@@ -1,6 +1,7 @@
 import { vehicleTuning } from "./controls/vehicleTuning";
 import {graphicsPaused} from "./components/graphics";
 import {createAudioEngine} from "./engineAudio";
+import type { BlockedTravel } from "./components/powertrain/roadContact";
 import { chassisFor } from "./components/powertrain/dynamics";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
 import { cvt, integraTorque, isTestDrive, pulleyRatio, type VehicleModel } from "./components/powertrain/vehicles";
@@ -209,6 +210,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const audio = createAudioEngine();
   const listeners = new AbortController();
   let rollingGear:"D"|"R"="D";
+  let blockedTravel:BlockedTravel|null=null;
 
   function setActive(group: string, value: string) {
     document
@@ -469,7 +471,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
         thrust,state.brake/100,overrun,canRollBack,state.parkingBrake);
       // Stop at zero for one step before starting in the opposite direction.
       const next=velocity+a*dt;
-      state.vehicleSpeed=next*velocity<0 ? 0:Math.abs(next);
+      // A solid resists motion into it, including gravity and idle creep.
+      // Use actual wheel direction so the driver can back away on a hill.
+      const blocked=blockedTravel==="both" || (next>0 ? blockedTravel==="D":blockedTravel==="R");
+      state.vehicleSpeed=blocked || next*velocity<0 ? 0:Math.abs(next);
       if(state.vehicleSpeed)rollingGear=next<0 ? "R":"D";
     }
 
@@ -890,6 +895,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       brake?: number;
       parkingBrake?: boolean;
       openingRoad?: boolean;
+      blockedTravel?: BlockedTravel|null;
       reset?: boolean;
       tuning?: Partial<typeof state.driveTuning>;
     }>).detail;
@@ -911,6 +917,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       cutPower();
     } else if (typeof detail.throttle === "number") setThrottle(detail.throttle);
     if (typeof detail.brake === "number") setBrake(detail.brake);
+    if (detail.reset || detail.blockedTravel!==undefined) blockedTravel=detail.blockedTravel??null;
     if (detail.reset) {
       state.vehicleSpeed = 0;
       if(manual && stick) {

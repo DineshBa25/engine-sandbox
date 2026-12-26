@@ -112,12 +112,12 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     lowBeam.target.position.set(-16*scale,ground,0).applyQuaternion(rig.quaternion).add(rig.position);
   }
   let arrivedUntil=0;
-  function blocked(rig: T.Group) {
+  function blocked(position:T.Vector3,yaw:number) {
     if (!city) return false;
     for (const d of samples) {
-      const x = rig.position.x/scale + Math.cos(rig.rotation.y)*d;
-      const z = rig.position.z/scale - Math.sin(rig.rotation.y)*d;
-      const previous=rig.position.y/scale;
+      const x = position.x/scale + Math.cos(yaw)*d;
+      const z = position.z/scale - Math.sin(yaw)*d;
+      const previous=position.y/scale;
       const floor=parkingY(x,z,previous);
       if (floor!==undefined && Math.abs(floor-previous)>1.6) return true;
       if (!accessible(x,z) || inWater(x,z,size ? radius:1.1) || city.blocked(x,z,floor??groundAt(x,z),radius)) return true;

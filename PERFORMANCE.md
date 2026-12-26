@@ -1618,3 +1618,9 @@ Across 2,365 trees rooted within 54 m of the road edge, 181 previously had branc
 Both versions had 5,250 trees, 48 instanced batches and 76 triangles per tree. All 2,809 collision entries matched exactly. An isolated forest build used 1,598 ms of process CPU time before and 1,403 ms after on a shared host. These single runs do not establish a speedup. The vehicle stopped in the same place with the same pitch, bank and heading in the touch browser comparison.
 
 The production build measured 2,945,767 B of JS (+623), 192,580 B of CSS (unchanged) and 1,138,999 B across individually gzipped JS and CSS files at level 6 (+327).
+
+## Let a vehicle rest against an obstacle and reverse away · 2026-12-26
+
+On a grade of −0.155 at Cedar Pass the stopped 4Runner previously registered 47 further resets over 3.25 seconds after the driver released the brake. It reported 0.0755 m/s of forward speed and 1.80 wheel RPM in the last sample. The revised truck stayed at its original pose with zero resets, zero speed, zero wheel RPM and no brake pressure. After the driver selected Reverse and pressed the accelerator, the truck moved 0.52 m uphill in 3.75 seconds, reaching 0.363 m/s in Reverse without another reset. The engine checks used 20, 60 and 120 Hz for neutral coasting in each direction and 60 Hz for powered departure, repeated contact and reset.
+
+The production build measured 2,946,272 B of JS (+505), 192,580 B of CSS (unchanged) and 1,139,172 B across individually gzipped JS and CSS files at level 6 (+173).

@@ -1049,3 +1049,7 @@ On impact the control layer returns the current brake request to the drive scene
 ## Clear the road and shoulder under Cedar Pass firs
 
 Ridge Highway and Cedar Pass share an instanced fir with four tiers of staggered tips. The underside of each tier rises toward the trunk. Crown width scales with height and clearance from the road. The builder projects each near tree onto nearby terrain row segments along its side of the road and caps the crown radius at 72% of the nearest distance. This accounts for sharp bends where the centerline changes across the span of a single tree. Distant trees skip the distance check. The existing seeds, instance batches, collision sites, terrain and visibility thresholds remain unchanged.
+
+## Let a vehicle rest against an obstacle and reverse away
+
+The scene remembers the rejected position and heading when rolling a vehicle back after an impact. At rest it checks that rejected pose against the active city. If the obstruction remains, there is no new impact. The drivetrain constrains the sign of the calculated wheel velocity into the obstacle, so the brake remains independent and the opposite direction is still available. An obstruction at a stationary pose blocks both directions. Moving away, clearing the obstruction, leaving the vehicle and relocation release the constraint. An ordinary reset also drops any old constraint.

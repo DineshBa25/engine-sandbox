@@ -1282,6 +1282,12 @@ The Cedar Pass drive now has a clearer view under the trees along the road. The 
 
 The production build and 598 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Let a vehicle rest against an obstacle and reverse away
+
+Stopped vehicles wait against an obstacle without repeated drivetrain resets. The driver can reverse clear, and a vehicle can coast again when traffic moves away. Automated checks exercise travel in both directions and distinguish the applied brake from the stop at the road edge.
+
+The production build and 602 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Release the brake on the downhill side of a tree. Stop repeated collision resets, check free movement when an obstruction goes away and reverse uphill by touch.
+Check short-screen flight warnings when the pilot adjusts flaps, trim or mixture or opens the camera controls. Keep the alert readable and preserve a clear view of the runway.
