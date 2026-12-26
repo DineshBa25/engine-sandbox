@@ -1167,3 +1167,7 @@ The 738 uses one GuidedActions component for its automatic flight buttons and re
 ## See the whole car when parked under a porch
 
 The shortened chase camera uses the projected distance to the nearest upper corner of the car to set its near clipping plane. The car’s footprint radius bounds that distance for any heading. A 25 cm allowance keeps roof fittings in view. The correction starts at 2.5 m of horizontal separation from the orbit target and reaches its full value at 1 m. After rendering, the camera restores its near plane and zoom together.
+
+## Keep the approach when taking control from the 738 flight guide
+
+FlightGuide handles the 738’s Controls, Takeoff, Landing and Keys sections. Its article scrolls independently of the navigation and action row, including during a held camera contact. The guide opens on Landing during final or rollout and Takeoff for a runway start. Fly manually is only available in the hangar. In a guided flight the guide and both instrument layouts call the same session method to transfer control. Manual, paused and failed flights only offer a return to the existing state.

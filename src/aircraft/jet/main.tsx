@@ -15,33 +15,8 @@ import {jetAlert,jetLandingCue} from "./flight";
 import type {View} from "./views";
 import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
+import {FlightGuide} from "./FlightGuide";
 import {FlightHud} from "../FlightHud";
-
-function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolean}){
-  const dialog=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{
-    dialog.current?.showModal();
-  },[]);
-  const controls=[
-    ["W / S","Increase / decrease thrust"],["Down / Up","Pull up / push down"],["A / D","Roll or steer on runway"],
-    ["Q / E","Left / right rudder"],["Shift","Gentle keyboard inputs"],["B / X","Park / hold wheel brakes"],
-    ["F / Shift F","Extend / retract flaps"],["G / Z / V","Gear / spoilers / reverse"],
-    ["[ / ]","Trim nose down / up"],["1 / 2","Left / right engine start or stop"],["Space","Pause / resume"]
-  ];
-  return <dialog ref={dialog} onClose={close} aria-label="Flight guide">
-    <div className="line"><h2>Flight guide</h2>
-      <TouchButton onClick={()=>dialog.current?.close()}>Close</TouchButton></div>
-    <p>Board flight follows a full circuit from runway 36 over the harbor and back. Choose 10A or 10F for the engines, 24A or 24F for the wings. Drag to look around. Scroll or pinch to zoom.</p>
-    <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. In the flight menu, Map pauses the flight. Choose a flyover or start a guided approach to runway 36. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
-    <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
-    <p>You start with Park on and flaps 5. Set full thrust and release Park. At 131 kt {inverted ? "push the yoke up" : "pull the yoke down"} for a few seconds, then relax the controls and raise the gear. Trim for climb. Use the rudder for small steering corrections.</p>
-    <p>To stop a takeoff, return thrust to idle and hold the wheel brake. Above 20 kt, Spoilers and Rev appear above the thrust lever. Below 3 kt, use Park and Stow.</p>
-    <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. On manual final, Idle · Flare appears below 39 ft near the runway. Idle the thrust and ease the nose up. For help with pitch, enable Flare assist in Flight control settings. Line up with the runway at 120–155 kt. Keep the wings level, gear down, flaps at 25 or more and spoilers stowed. At the cue, idle the thrust and center the yoke. Flare assist appears while active. You still steer and brake. Touchdown shows the descent rate for six seconds. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
-    <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
-    <TouchButton onClick={()=>{fly();dialog.current?.close();}}>Fly manually</TouchButton>
-  </dialog>;
-}
 
 function Weather(){
   const time=useSyncExternalStore(watchTime,timeOfDay);
@@ -186,7 +161,7 @@ function App(){
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}
     {chart && <JetMap sim={sim} pause={showChart} runway={fly}/>}
-    {guide && <Guide fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
+    {guide && <FlightGuide sim={sim} fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;
 }
 createRoot(document.getElementById("root")!).render(<GraphicsGuard><App/></GraphicsGuard>);

@@ -1444,6 +1444,12 @@ The chase view now clears the porch over a car parked directly beneath it. Zoom 
 
 The production build and 636 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep the approach when taking control from the 738 flight guide
+
+Fly manually in the 738 guide used to put a pilot back on the runway mid-flight. From the hangar it still launches a new flight. On approach, Take controls leaves speed, position and descent intact. The guide now separates landing, takeoff, controls and keyboard instructions, with the exit and flight action always in reach.
+
+The production build and 636 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Stop the 738 guide from starting a new flight when the pilot wants to take over an approach. Check the handoff, paused state and landing instructions on small screens.
+Fix the walking directory when a finger remains on Forward. Check search, scrolling, floor selection and exit on small phones. Review the Skyhawk’s takeoff and landing instructions in Flight view.

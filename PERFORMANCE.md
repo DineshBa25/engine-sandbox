@@ -1818,3 +1818,11 @@ Production JS measured 2,952,441 B (−205), CSS 197,531 B (unchanged) and indiv
 The previous close view put a strip of porch roof across the rear of the Integra at 61 Airport Road. The same parking position at 400 × 320 and 320 × 480 now shows the rear bumper above the controls. The close parking check covered eight touch layouts. A projection test placed all 12 vehicles under the same roof. A roof point at 2.9 m was outside the view, the four corners 20 cm above each vehicle’s specified height stayed inside the near plane and restoring the lens reproduced its original projection matrix.
 
 Production JS measured 2,952,655 B (+214), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,827 B (+105).
+
+## Keep the approach when taking control from the 738 flight guide · 2026-12-26
+
+Before the change, Fly manually on final changed 137 kt and 456 ft to zero. A repeated test with the city drawing held 136 kt, 453 ft and −722 ft/min across the manual handoff. After eight more frames the jet was at 446 ft and −715 ft/min. The guide scrolled 76 CSS pixels while another finger remained on the view. The four sections, action row and close button were checked at eight viewport sizes.
+
+The saved runway camera test had been targeting hidden shortcuts in the hangars. It now checks the Skyhawk’s visible yoke, the jet’s engine gauges or the camera strip’s Engine button when the matching shortcut is hidden. Both aircraft passed manual starts, assisted starts, saved camera changes, guide launch, switching and reset.
+
+Production JS measured 2,954,090 B (+1,435), CSS 199,617 B (+2,086) and individually compressed JS and CSS at gzip level 6 totaled 1,143,584 B (+757).

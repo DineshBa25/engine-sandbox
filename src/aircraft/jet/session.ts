@@ -72,6 +72,12 @@ export function session(refresh:()=>void,controller:PilotController){
     sim.rate=1;
     sim.state.auto=false;
   }
+  function takeControls(){
+    if(sim.paused || sim.state.failed || !sim.state.auto)return;
+    manual();
+    if(sim.view==="Nose")redraw();
+    else view("Pilot");
+  }
   function power(lever:number){
     if(sim.paused || sim.state.failed)return;
     manual();
@@ -181,6 +187,6 @@ export function session(refresh:()=>void,controller:PilotController){
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   return Object.assign(sim,{mount,command,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
-    start,power,manual,toggle,release,audio,redraw});
+    start,power,takeControls,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

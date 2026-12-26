@@ -43,11 +43,28 @@ def check(browser, port):
         for w, h in sizes:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
-            missing = page.locator(".sim-actions").evaluate("""e=>[...e.querySelectorAll("button")].filter(b=>{
-              const r=b.getBoundingClientRect();
-              return r.left<0 || r.right>innerWidth || b.scrollWidth>b.clientWidth+1 ||
-                !b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-            }).map(b=>b.ariaLabel||b.textContent)""")
+            # The Skyhawk shows the full deck on tall screens. The 738 trades
+            # its duplicate Engine shortcut for Gauges on the smallest phones.
+            missing = page.locator(".sim-actions").evaluate("""e=>{
+              function reachable(b){
+                if(!b)return false;
+                const r=b.getBoundingClientRect();
+                return r.width>0 && r.height>0 && r.left>=0 && r.right<=innerWidth &&
+                  r.top>=0 && r.bottom<=innerHeight && b.scrollWidth<=b.clientWidth+1 &&
+                  b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+              }
+              return [...e.querySelectorAll("button")].filter(b=>{
+                if(b.getClientRects().length)return !reachable(b);
+                if(b.matches(".hangar-panel"))return !reachable(document.querySelector("#skyhawk-deck .flight-stick"));
+                if(b.matches(".jet-gauges")){
+                  const gauges=document.querySelectorAll("#jet-engines .instruments");
+                  return gauges.length!==2 || ![...gauges].every(reachable);
+                }
+                if(b.matches(".jet-cutaway"))return !reachable([...document.querySelectorAll(".sim-cameras button")]
+                  .find(c=>c.textContent.trim()==="Engine"));
+                return true;
+              }).map(b=>b.ariaLabel||b.textContent);
+            }""")
             assert not missing, (w,h,missing)
         tap("Flight control settings")
         group = page.get_by_role("group", name="Runway camera")

@@ -134,11 +134,7 @@ function GuidedActions({sim}:Props) {
       sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;
       sim.redraw();
     }}>{sim.rate}x speed</TouchButton>
-    <TouchButton className="primary" onClick={()=>{
-      sim.manual();
-      if (sim.view==="Nose") sim.redraw();
-      else sim.viewAs("Pilot");
-    }}>Take controls</TouchButton>
+    <TouchButton className="primary" onClick={sim.takeControls}>Take controls</TouchButton>
   </>;
 }
 
