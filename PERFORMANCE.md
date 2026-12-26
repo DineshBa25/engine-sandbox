@@ -1862,3 +1862,9 @@ The two manual approaches were replayed at 31 steps of 70 ms after warming the f
 A 4° heading offset combined with a 6 kt crosswind put the jet’s actual track 6.49° off the runway. This used to activate flare assistance. The corrected check suppresses assistance and calls for a go-around. Both aircraft touched down on the runway in tests with a crab angle into either wind. In Chromium with larger controls the 400 × 320 instrument and control bounds left 66.0% of the Skyhawk and 66.8% of the 738 world view unobscured. All 16 approach views kept the central sightline clear.
 
 Production JS measured 2,960,112 B (+1,841), CSS 201,319 B (+202) and the per-file gzip level 6 total for both was 1,146,290 B (+720).
+
+## Finish scrolling after lifting another finger · 2026-12-26
+
+In a Chromium exercise, lifting a different finger before the first, fourth or eighth 12 px step of a 120 px swipe used to limit travel to 0, 36 or 84 px. Each swipe now travels 120 px with one or two initial outside contacts. All three live settings dialogs originally moved zero at 400 × 320 with an early lift. They now move 91 CSS px. The 24 touch layouts also include later lifts, after four moves on taller screens. Input values stayed unchanged. Additional checks covered map rotation, native single-finger swipes, vehicle tuning and both flight menus.
+
+Production JS measured 2,960,067 B (−45), CSS 201,319 B (unchanged) and the per-file gzip level 6 total for both was 1,146,285 B (−5).

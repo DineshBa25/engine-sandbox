@@ -114,10 +114,10 @@ def check(browser, args, mode):
         page.close()
         assert not errors, errors[:4]
         return
-    if args.scroll:
+    if args.scroll or args.lift:
         if args.capture:
             page.evaluate("stepFrame()")
-        def swipe(label):
+        def swipe(label, release=False):
             box = dialog.bounding_box()
             start = dialog.evaluate("e=>e.scrollTop")
             # Start in the panel padding to leave any native slider under
@@ -127,16 +127,24 @@ def check(browser, args, mode):
             p={"x":x,"y":y,"id":7}
             before=dialog.evaluate("e=>Array.from(e.querySelectorAll('input'),i=>[i.value,i.checked])")
             touch("Start",*owners,p)
+            # Lift early on a short screen, later in an established swipe
+            # on a taller one. Keep sending moves from the same finger.
+            lift_at=2 if h<=320 else 5
             for j in range(1,8):
+                if release and j==lift_at:
+                    touch("End",owners.pop())
                 p=dict(p,y=y-box["height"]*.045*j)
                 touch("Move",*owners,p)
             touch("End",p)
             moved=dialog.evaluate("e=>e.scrollTop")-start
-            print(mode,w,h,label,len(owners)+1,"fingers, moved",moved,flush=True)
+            print(mode,w,h,label,"lift at" if release else "fingers",lift_at if release else len(owners)+1,"moved",moved,flush=True)
             assert dialog.is_visible()
             assert dialog.evaluate("e=>Array.from(e.querySelectorAll('input'),i=>[i.value,i.checked])")==before
             if args.baseline:
                 assert moved==0
+            elif release:
+                expected=min(box["height"]*.315,dialog.evaluate("e=>e.scrollHeight-e.clientHeight")-start)
+                assert expected>40 and abs(moved-expected)<5,(mode,w,h,label,moved,expected)
             else:
                 assert moved>40,(mode,w,h,label,moved)
 
@@ -153,15 +161,18 @@ def check(browser, args, mode):
             press(button("Driving controls" if road else "Flight control settings"))
             assert dialog.is_visible()
             dialog.evaluate("e=>e.scrollTop=0")
-            swipe("settings")
+            swipe("settings",args.lift)
             if args.capture:
                 page.screenshot(path=args.capture/f"{mode}-swipe-{w}x{h}.png")
-            if road:
+            if road and not args.lift:
                 press(button("Vehicle tuning"))
                 assert dialog.get_attribute("aria-label")=="Vehicle tuning"
                 swipe("tuning")
-            press(button("Done"))
-            touch("End")
+            if owners:
+                press(button("Done"))
+                touch("End")
+            else:
+                button("Done").tap()
             assert not dialog.is_visible()
         page.close()
         assert not errors,errors[:4]
@@ -245,6 +256,7 @@ if __name__ == "__main__":
     cli.add_argument("--mode", choices=motion["SCENES"])
     cli.add_argument("--picker", action="store_true")
     cli.add_argument("--scroll", action="store_true")
+    cli.add_argument("--lift", action="store_true",help="Lift a held control as a swipe begins")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()

@@ -8,8 +8,7 @@ export function watchHeldScroll(panel:HTMLElement) {
   let stop:(()=>void)|undefined;
   function start(e:TouchEvent) {
     stop?.();
-    const contacts=e.touches.length;
-    if (contacts<2 || e.changedTouches.length!==1) return;
+    if (e.touches.length<2 || e.changedTouches.length!==1) return;
     const first=e.changedTouches[0];
     for(const touch of e.touches) {
       if (touch.identifier!==first.identifier && touch.target instanceof Node && panel.contains(touch.target)) return;
@@ -24,7 +23,8 @@ export function watchHeldScroll(panel:HTMLElement) {
     }
     stop=cancel;
     panel.addEventListener("touchmove",event=>{
-      if (event.touches.length!==contacts) return cancel();
+      // Lifting an outside pedal or yoke keeps native scrolling disabled
+      // until the whole gesture ends. Follow the finger that began here.
       for(const point of event.changedTouches) {
         if (point.identifier!==first.identifier) continue;
         const dy=y-point.clientY;

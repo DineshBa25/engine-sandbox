@@ -80,6 +80,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Accept Walk with the brake held. Keep the street visible when the header appears or disappears, clear old contacts and block exit at driving speed.
 - [x] Scroll the Port Alder map with a second finger in the car, Skyhawk and 738. Keep one-finger scrolling native and prevent a swipe from choosing a trip.
 - [x] Route to Glasshouse, end directions, change the weather and choose a runway approach with a second finger. Preserve brake pressure and check that swipes do not activate actions.
+- [x] Follow the scrolling finger through an early or late release of the brake or rudder. Check movement and unchanged settings in all three simulators.
 - [x] Keep Driving controls, Vehicle tuning and both flight settings lists scrollable with the original controls still touched. Verify that scrolling leaves values unchanged.
 - [x] Open Go to without lifting a pedal or yoke and verify the final entry in all four settings lists. Preserve native single taps and keyboard navigation.
 - [x] Preserve a held brake during a collision, cut power and let the driver vary pressure and release the pedal. Check keyboard, touch, stick and gamepad.

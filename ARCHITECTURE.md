@@ -1195,3 +1195,7 @@ Market Loop uses a dedicated texture and material for each passenger information
 Flight control settings validate and store the signed eastward air mass speed in knots for both aircraft. Positive velocity is wind from the west. The flight models convert to metres per second along Port Alder’s negative Z axis. The practice wind changes the ground track while the original air-relative velocities continue to drive lift, indicated airspeed and climb. A 3 m transition near touchdown blends into ground steering. The Skyhawk’s assisted climb and the 738’s guided legs bypass the exercise until handoff.
 
 Each aircraft records its applied wind velocity alongside the position. Runway 36 guidance resolves the horizontal speed, heading, sideslip and that velocity into a track over the ground. At 50 ft or lower the Skyhawk checks a 10° limit. The 738 checks 5° for its low approach warning, flare cue and pitch assistance. At typical approach speeds the two limits correspond to similar sideways speeds. Flare assistance never adds lateral steering.
+
+## Finish scrolling after lifting another finger
+
+watchHeldScroll follows the identifier of the finger that touched the list. A change in the number of outside contacts no longer ends the swipe. A second contact that starts inside the panel cancels the gesture. Existing checks for direction, tap movement, hidden panels and focus loss remain in place. A swipe that starts with one finger still belongs to the browser.

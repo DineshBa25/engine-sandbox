@@ -1480,6 +1480,12 @@ Flight control settings now offer Calm, W 6 kt and E 6 kt for both aircraft. The
 
 The production build and 643 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Finish scrolling after lifting another finger
+
+Drivers and pilots can lift the finger holding a brake or rudder and finish the swipe already under way in a list. This applies to the map, flight menu, guide, settings and directories that share the gesture handler. The browser test checks the travel expected from the original finger, including moves sent after the release.
+
+The production build and 643 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Keep a list moving during a swipe when a different finger lifts from a pedal or yoke. Check Driving controls, both aircraft, the map and interrupted swipes.
+Give standard gamepads direct access to Neutral and ignition in Drive. Check held buttons, brake pressure and startup on Ridge Highway in both automatic and manual modes.
