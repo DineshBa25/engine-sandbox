@@ -64,12 +64,13 @@ def capture(browser, args):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(layout["DRIVER"] + quality["PROBE"] + CLOCK)
-    if args.parked:
-        # Look across the Skyhawk's nose from the driver's seat on Runway 36.
+    if args.parked or args.distant:
+        # Look across the nose or away from the plane, then into the rear lens.
         args.clear=True
+        position="x:-112,z:0,heading:0" if args.distant else "x:-10,z:-4,heading:Math.atan2(-4,-10)"
         page.add_init_script("""localStorage.setItem('port-alder.v1.truck',JSON.stringify({
-            x:-10,z:-4,height:0,heading:Math.atan2(-4,-10),pitch:0,bank:0
-        }))""")
+            %s,height:0,pitch:0,bank:0
+        }))""" % position)
     if args.driver or args.clear:
         preference = "clearDriver" if args.clear else "rearCamera"
         page.add_init_script(f'localStorage.setItem("sim.road-controls.v1", JSON.stringify({{{preference}:true}}))')
@@ -88,11 +89,13 @@ def capture(browser, args):
     if args.driver or args.clear:
         page.get_by_role("button", name="Driver", exact=True).tap()
         page.evaluate("settle()")
-        for rear in ([False] if args.clear else [False, True]):
+        for rear in ([False, True] if args.driver or args.distant else [False]):
             if rear:
                 page.get_by_role("button", name="Select Reverse", exact=True).tap()
                 page.evaluate("settle()")
             scene = "parked" if args.parked else "rear" if rear else "clear" if args.clear else "driver"
+            if args.distant:
+                scene="behind" if rear else "ahead"
             for w, h in SIZES:
                 page.set_viewport_size({"width": w, "height": h})
                 page.evaluate("settle()")
@@ -133,6 +136,7 @@ def main():
     view = cli.add_mutually_exclusive_group()
     view.add_argument("--walk", action="store_true", help="Leave the car before capturing street views")
     view.add_argument("--driver", action="store_true", help="Test active mirrors and full-screen reverse")
+    view.add_argument("--distant", action="store_true", help="Put the Skyhawk 112 m behind the car and reverse into view")
     view.add_argument("--parked", action="store_true", help="Inspect the parked Skyhawk from a car on the runway")
     view.add_argument("--clear", action="store_true", help="Test the saved clear seat view without a mirror pass")
     destination=cli.add_mutually_exclusive_group()

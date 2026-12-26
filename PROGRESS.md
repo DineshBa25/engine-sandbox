@@ -1648,6 +1648,12 @@ Entering Port Alder by road now skips 288 hidden meshes in the parked aircraft. 
 
 The production build and 679 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Skip distant companion transforms outside the active views
+
+The companion car and parked Skyhawk no longer update every child transform when out of range or safely outside the camera and mirror views. Checks cover turning, restoring visibility in a mirror, walking, a moving city origin and a close shadow caster.
+
+The production build and 681 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check how much work the city spends updating the connected car or plane when it is behind the current camera and outside the shadow area.
+Test simultaneous gamepad and touch changes to flight power. Confirm that adjusting the throttle preserves rudder, brake and roll.

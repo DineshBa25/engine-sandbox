@@ -1,5 +1,5 @@
 import { buildNow } from "./entry";
-import { CityLayer } from "./cityLayer";
+import { CityLayer, companionLayer } from "./cityLayer";
 import { buildPackCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
@@ -161,9 +161,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     flights.restore(resume.misses);
   }
 
-  const remote = new T.Group();
-  remote.add(companion);
-  outside.add(remote);
+  const remote=companionLayer(companion,city.view);
+  outside.add(remote.group);
   const traffic = connect(vehicle);
   const tracks=flights.tracks.slice();
   const liners=vehicle==="truck" ? linerTraffic(outside,tracks):undefined;
@@ -277,10 +276,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(outside.visible && !walker && house.room.visible)house.view.prepare(events.mirror ? undefined:camera);
     const live=traffic.jet;
     const jet=liners?.(p,seconds,light.lamps.value,live,!!walker && byScope(walker));
-    const other = positions[peer];
-    remote.visible = !live && Math.hypot(p.x-other.x,p.z-other.z,p.height-other.height)<1500;
-    remote.position.set(other.x,other.height,other.z);
-    remote.rotation.set(-other.bank,-other.heading,-other.pitch,"YZX");
+    remote.place(p,positions[peer],!!live);
     sky.position.copy(camera.position).sub(world.position).divideScalar(world.scale.x);
     const match=stadium.update(p,seconds,frame?.penalties);
     const encounter=life.update(p,seconds,driver,!!walker,{horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,

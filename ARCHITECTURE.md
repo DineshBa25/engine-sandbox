@@ -1335,3 +1335,7 @@ Flight view groups cockpit directions and cabin choices at the sides on short sc
 ## Build only the visible powerplant parts for the parked Skyhawk
 
 Driving loads the same airframe builder as flight with the parked option. Both paths assemble the cowling, exhaust outlets and physical propeller blades. Only the interactive aircraft needs the spinning disc, cylinders and flow paths. It retains the complete engine group. The parked aircraft takes the same initial propeller angle and control surface pose as a fresh Skyhawk.
+
+## Skip distant companion transforms outside the active views
+
+The vehicle from the other simulator is attached to a CityLayer. It keeps the 1,500 m range and yields to a live airliner. Within 100 m the full model participates in the local sun shadow pass, including when behind the camera. Outside that distance the main and rear frusta test a conservative 10 m sphere in city coordinates. During a walk the layer waits for the final camera pose. A reflection view without a single frustum retains all nearby candidates. Only the visibility of the model changes. The traffic channel, pose and controls still update.
