@@ -2,7 +2,7 @@ import * as T from "three";
 import type {Block} from "../plan";
 import type {City} from "../scenery";
 import {garages,entranceAt,lane,run} from "./sites";
-import {lobbyDecor} from "./salon";
+import {buildLobbyDecor,lobbyStyles as styles} from "./salon";
 import {collection,display} from "./arrival/collection";
 import {stoneFloors} from "./arrival/stone";
 import {driveway} from "./arrival/paving";
@@ -33,12 +33,6 @@ export function paving(city:City,{x,z,length:l,width:w}:Block) {
 
 export const lobbyHeight=5.45;
 export function lobbies(city:City) {
-  const styles=[
-    {name:"THE MERIDIAN",wall:"#dfc9ab",wood:"#724632",detail:"#a47750"},
-    {name:"NORTHLINE",wall:"#90a39f",wood:"#20333b",detail:"#479585"},
-    {name:"CASSIA",wall:"#dbc5bb",wood:"#6d3838",detail:"#c16b44"},
-    {name:"ARIA",wall:"#bac9ce",wood:"#334050",detail:"#42768d"},
-  ];
   const templates=new Map<string,T.Group>();
   const lounges=new Map<number,T.Group>();
   const install=collection();
@@ -159,7 +153,7 @@ export function lobbies(city:City) {
     // Building a style for the first time involves substantially more work
     // than placing the subsequent copies of the same room.
     if(!original) {
-      original=lobbyDecor(styles[style],style,span,g,drive,office);
+      original=yield* buildLobbyDecor(styles[style],style,span,g,drive,office);
       templates.set(key,original);
       yield;
     }

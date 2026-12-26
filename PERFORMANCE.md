@@ -1190,3 +1190,11 @@ At 400 × 320 the guided 738 reached 4 ft at 132 kt before manual handoff. The p
 On Skyhawk short final the expanded view held Flare at 10 ft at an indicated 11 ft. The compact and expanded runs both showed the new cue during the flare and displayed 130 and 154 ft/min respectively on touchdown. Each run stopped, parked, shut the engine down and restarted the exercise.
 
 The production build measured 2,931,175 B of JS (+718), 185,715 B of CSS (+70) and 1,131,979 B across individually gzipped JS and CSS files at level 6 (+286).
+
+## Shorter construction steps in downtown hotel lobbies · 2026-12-25
+
+A trace of the 694 downtown steps identified hotel interiors at steps 166, 307 and 476. The four hotel templates now take 40 steps in place of four. The comparison matched all 48 mesh names and transforms, 542,192 vertices, 351,864 triangles and the position, normal, color, UV and index buffers. Canvas text and painting were excluded from this measurement.
+
+With eight alternating pairs of fresh Node processes, the longest step improved in seven pairs, with a median of 321.96 ms before and 254.51 ms after. Median total thread CPU time rose from 848.55 to 997.49 ms on the shared host. A second comparison in one process used two warmups and 12 alternating pairs with garbage collection before each sample. Geometry allocations fell from 11,362 to 10,793. The median longest step fell from 159.77 to 119.57 ms and median total CPU time from 491.83 to 421.57 ms. Eleven of twelve peaks and nine of twelve totals improved. Cold entry time on hardware is still unknown.
+
+The production build measured 2,931,339 B of JS (+164), 185,715 B of CSS (unchanged) and 1,132,105 B across individually gzipped JS and CSS files at level 6 (+126).

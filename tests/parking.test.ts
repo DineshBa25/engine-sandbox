@@ -28,6 +28,7 @@ import {point as studioPoint,landing as officeLanding,upFace,studios,subjects} f
 import {leafName} from "../src/city/parking/slidingDoors";
 import {archiveBays,exhibits,plinth} from "../src/city/parking/exhibits";
 import {rack,control,platformName} from "../src/city/parking/service";
+import {buildLobbyDecor,lobbyStyles} from "../src/city/parking/salon";
 import {hotels,arrivals,hotelLift,hotelFloor,hotelGuide} from "../src/city/parking/hotels";
 import {regatta} from "../src/city/hotels/race";
 import {game} from "../src/city/parking/rialto/game";
@@ -89,6 +90,28 @@ city.finish();
 function blocked(x:number,z:number,y:number,r:number) {
   return parkingLot.blocked(x,z,y,r)??city.solids.blocked(x,z,y,r);
 }
+
+test("hotel lobby templates can be abandoned and rebuilt before reuse",()=>{
+  const h=hotels.find(hotel=>hotel.name==="Cassia Grand")!;
+  const start=()=>buildLobbyDecor(lobbyStyles[h.style],h.style,16,undefined,h);
+  const partial=start();
+  for(let i=0;i<3;i++)assert.deepEqual(partial.next(),{value:undefined,done:false});
+  partial.return(undefined as never);
+  assert.ok(partial.next().done);
+
+  const complete=start();
+  let steps=0;
+  for(;;) {
+    const part=complete.next();
+    if(!part.done){steps++;continue;}
+    assert.ok(steps>=6);
+    assert.ok(part.value.getObjectByName("Arrival frieze"));
+    assert.ok(part.value.getObjectByName("Lettering"));
+    assert.ok(part.value.getObjectByName("Valet sign"));
+    assert.ok(part.value.children.some(o=>o instanceof T.Mesh && o.geometry.attributes.position.count>50000));
+    break;
+  }
+});
 
 test("villa drive ends at the kerb and its cedar door rolls overhead without shrinking",()=>{
   const entry=world.getObjectByName(villa.name+" / entrance")!;

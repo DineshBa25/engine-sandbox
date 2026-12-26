@@ -1,4 +1,5 @@
 import * as T from "three";
+import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
 import {canvasMap} from "../../../aircraft/geometry";
 import {ring,soft,turn,type Builder} from "../../highlands/interiors/decor";
 import {gold,ivory,charcoal} from "../kit";
@@ -29,6 +30,8 @@ export function valetDesk(group:T.Group,b:Builder,lit:Builder,h:Hotel) {
   const safe=x-1.57;
   b.box(stain,[safe,1.434,z],.297,2.593,1.892);
   b.box(charcoal,[safe+.157,1.728,z],.031,1.619,1.726);
+  const keyRing=new T.TorusGeometry(.058,.011,4,12).rotateY(Math.PI/2);
+  const tag=new RoundedBoxGeometry(.038,.163,.106,1,.016);
   for(let j=0;j<4;j++) {
     const y=1.056+j*.36;
     b.box(gold,[safe+.197,y+.234,z],.054,.038,1.744);
@@ -36,8 +39,8 @@ export function valetDesk(group:T.Group,b:Builder,lit:Builder,h:Hotel) {
       if((j*4+i)%5===2)continue;
       const v=z+.238*(i-3);
       b.box(gold,[safe+.224,y+.136,v],.127,.024,.028);
-      b.add(new T.TorusGeometry(.058,.011,4,12).rotateY(Math.PI/2),gold,[safe+.256,y+.092,v]);
-      soft(b,i%2 ? "#ae5733":"#628483",[safe+.256,y-.031,v],.038,.163,.106,.016);
+      b.add(keyRing,gold,[safe+.256,y+.092,v]);
+      b.add(tag,i%2 ? "#ae5733":"#628483",[safe+.256,y-.031,v]);
       b.box(ivory,[safe+.279,y-.031,v],.009,.038,.084);
     }
   }

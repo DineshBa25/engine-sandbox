@@ -24,6 +24,13 @@ export function luminaire(b:Builder,lit:Builder,index:number,x:number,z:number) 
     }
     return;
   }
+  // model.add copies the source geometry before applying each placement.
+  const socket=index===2 ? undefined : index===1 ? new T.CylinderGeometry(.049,.049,.208,9) :
+    new T.CylinderGeometry(.051,.112,.252,9);
+  const bulb=index===1 ? new T.CylinderGeometry(.051,.051,.602,9) :
+    index===2 ? new T.OctahedronGeometry(.192).scale(1,1.478,1) : new T.SphereGeometry(.133,8,6);
+  const color=index===1 ? "#ddf5e8":index===2 ? "#ffdba4":ivory;
+  const offset=index===1 ? .405:index===2 ? .295:.164;
   const count=main ? 34:13;
   for(let j=0;j<count;j++) {
     const t=j/count;
@@ -31,16 +38,9 @@ export function luminaire(b:Builder,lit:Builder,index:number,x:number,z:number) 
     const u=x+d*Math.cos(a),v=z+d*Math.sin(a);
     const y=base+(index===1 ? .53+t*.856:.49+.62*t+.32*Math.sin(a*2+index));
     cable(u,y,v);
-    if(index===1) {
-      b.add(new T.CylinderGeometry(.049,.049,.208,9),gold,[u,y,v]);
-      lit.add(new T.CylinderGeometry(.051,.051,.602,9),"#ddf5e8",[u,y-.405,v]);
-    } else if(index===2) {
-      b.box(gold,[u,y,v],.133,.29,.133);
-      lit.add(new T.OctahedronGeometry(.192).scale(1,1.478,1),"#ffdba4",[u,y-.295,v]);
-    } else {
-      b.add(new T.CylinderGeometry(.051,.112,.252,9),gold,[u,y,v]);
-      lit.add(new T.SphereGeometry(.133,8,6),ivory,[u,y-.164,v]);
-    }
+    if(socket)b.add(socket,gold,[u,y,v]);
+    else b.box(gold,[u,y,v],.133,.29,.133);
+    lit.add(bulb,color,[u,y-offset,v]);
   }
 }
 

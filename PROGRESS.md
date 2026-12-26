@@ -968,6 +968,12 @@ The Skyhawk’s expanded panel previously prompted a flare below 5 m, about 16 f
 
 The production build and 529 tests passed. Chromium exercised both Skyhawk panels, the 738 handoff and rollout, normal and large controls, gear alerts and two-finger braking. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Shorter construction steps in downtown hotel lobbies
+
+Port Alder can yield while preparing a hotel’s first lobby. The four hotel styles share repeated geometry within individual fixtures and keep the original room detail. A regression checks interruption and a fresh build of the Cassia Grand. Chromium reached the hotel from the map at eight viewport sizes.
+
+The production build and 530 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Reduce the longer downtown construction steps at the hotel entrances. Compare the completed lobby geometry and the time to build it.
+Restore RPM in Road view on small phones. Keep speed, gear, rear and motion indicators in reach while shifting.

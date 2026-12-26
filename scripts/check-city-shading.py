@@ -42,10 +42,11 @@ def capture(browser, args):
     page.evaluate("document.fonts.ready")
     page.evaluate("stepFrame()")
     page.wait_for_load_state("networkidle")
-    if args.glasshouse:
+    if args.glasshouse or args.hotel:
         page.get_by_role("button", name="Open city map", exact=True).tap()
         page.get_by_role("button", name="Fast travel", exact=True).tap()
-        page.locator("button.map-stop", has_text="Glasshouse").first.tap()
+        destination="Cassia Grand" if args.hotel else "Glasshouse"
+        page.locator("button.map-stop", has_text=destination).first.tap()
         page.evaluate("settle()")
         assert not page.locator(".city-map.expanded,.route-cue").count()
     for w, h in SIZES:
@@ -62,7 +63,9 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path, default=Path(".cache/shading-views"))
-    cli.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
+    destination=cli.add_mutually_exclusive_group()
+    destination.add_argument("--glasshouse", action="store_true", help="Fast travel to the villa before measuring")
+    destination.add_argument("--hotel", action="store_true", help="Fast travel to the Cassia Grand valet entrance")
     args = cli.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),

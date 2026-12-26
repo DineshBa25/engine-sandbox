@@ -837,3 +837,7 @@ Loading airfield precedes Loading streets. The field generator owns the seeded r
 ## Flare and touchdown guidance during manual landing
 
 Both Skyhawk views now compare runway height with 10 ft before prompting a flare. The 738 director and manual cue share a 12 m reference. After a guided final handoff the manual cue checks the approach leg, descent, runway bounds, prior touchdown, gear and thrust. It never operates the controls. On a successful manual landing, both panels show the measured descent rate for six simulation seconds. An alert or pause takes precedence. The compact flight display uses one status area for messages and clears routine notices when a sheet is open.
+
+## Shorter construction steps in downtown hotel lobbies
+
+The lobby builder pauses between the entrance, valet counter, frieze, portico, seating, lighting and reception. The template cache receives a group only when its meshes are complete. The model builder snapshots each placement, so the desk can share a key ring and a tag, the sofas can share seat and back shapes and each luminaire can reuse its own sockets and bulbs. The original furniture, material and transform order is preserved.
