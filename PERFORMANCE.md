@@ -1427,3 +1427,11 @@ All three pairs shortened the first draw and longest first view callback. The lo
 Leaving after one log check and returning to the resident city finished 67 checks before the first driving frame. With a held touch on Back in the 738, the dialog received all three events even when pointer down arrived 2,609 ms late. The eight rendered road layouts had a clear center.
 
 The production build measured 2,940,658 B of JS (+164), 189,834 B of CSS (unchanged) and 1,136,315 B across individually gzipped JS and CSS files at level 6 (+23).
+
+## Let the Skyhawk instruments rest in the hangar · 2026-12-26
+
+A production React commit hook counted UI commits on the Skyhawk page in touch Chromium. Each sample advanced the simulator by 60 ms and waited two native animation frames for React. Each of four stationary intervals went from 30 commits in 30 callbacks to zero. The checks covered a cold start with ignition off, release of the wheel brake, completion of flap travel and the final stop after running. The running engine produced 10 commits in 10 callbacks on both builds. Both showed 24% throttle and 1,065 RPM after the same keyboard and starter inputs. Commit counts measure UI work only.
+
+An early screenshot probe suppressed the second WebGL draw after a toolbar change and showed an empty hangar. The capture now preserves all submitted frames after resizing and checks for real draw calls. All eight emulated sizes showed the aircraft after settling.
+
+The production build measured 2,940,982 B of JS (+324), 189,834 B of CSS (unchanged) and 1,136,478 B across individually gzipped JS and CSS files at level 6 (+163).

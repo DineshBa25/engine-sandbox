@@ -1138,6 +1138,12 @@ Port Alder checks linked programs in batches before uploading textures. Leaving 
 
 The production build and 571 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Let the Skyhawk instruments rest in the hangar
+
+The Skyhawk hangar stopped publishing identical instrument readings while parked. Each of four idle checks changed from 30 commits to zero. The engine still produced an update on all ten running samples. Checks included pressure and release, moving flaps, startup and shutdown, eight screenshots, engine and cutaway controls with a finger on power, and simulated motion and gamepad input.
+
+The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Count UI updates in the Skyhawk hangar with the engine stopped. Confirm that keyboard, touch and controller commands still reach the instruments.
+Look for flight controls that can get stuck or lose a command during a camera, menu or control change. Prioritize reproducible mobile issues.

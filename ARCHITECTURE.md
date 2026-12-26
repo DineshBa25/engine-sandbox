@@ -951,3 +951,7 @@ On short screens in Road view, the shifter shares its width with the signals and
 ## Spread shader checks across city loading frames
 
 Three compiles the visible shader programs first. On the first use of each program it reads the link log and both shader logs and caches active uniforms and attributes. After the WebGL fence, the city entry generator calls getUniforms on the renderer’s program list, yielding to input after 12 ms of work and keeping Preparing materials visible. A retry walks the list again so an interrupted program batch can finish. Already initialized programs return their cached uniforms. The renderer retains ownership of programs and their diagnostics. Texture initialization and the single scene draw still use the original objects, camera and lights.
+
+## Let the Skyhawk instruments rest in the hangar
+
+The Skyhawk keeps its flight state mutable inside the simulator. It shares the last published snapshot between direct edits, mode changes and timed readouts. In the hangar, when ignition is off and the propeller has stopped, elapsed time alone no longer triggers an update. The damped control surfaces and pedal use the scene’s 0.0001 threshold relative to the last published position, so small changes accumulate. Pilot inputs and settings are compared exactly. Runway sessions, ignition changes and engine spin down keep the existing readout cadence. Physics, controls, audio and redraw decisions still run independently.

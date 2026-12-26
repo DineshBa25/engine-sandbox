@@ -1,3 +1,4 @@
+import { needsFlightReadout } from "./flightReadout";
 import { skyhawkRunwayView } from "./runwayView";
 import type { RunwayCamera } from "../controls/flight";
 import { audioOutput } from "../audioOutput";
@@ -69,14 +70,19 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
   const state = useRef<Flight>(cityEntry ? flyover(260,-555) : newFlight());
   const [keys] = useState(flightKeys);
   const generation = useRef(0);
-  const [data, setData] = useState({ ...state.current });
+  const [data, setData] = useState(()=>({ ...state.current }));
+  const published = useRef(data);
+  function publish() {
+    published.current = { ...state.current };
+    setData(published.current);
+  }
   const slow = useRef(false);
   // Changing panels unmounts the active touch targets before pointerup.
   useLayoutEffect(()=>{
     const s=state.current;
     if(s.stickX || s.stickY || s.yawInput || s.rudderHeld || s.brakeInput) {
       Object.assign(s,released);
-      setData({...s});
+      publish();
     }
     controller.rearm();
   },[expanded,controller]);
@@ -104,12 +110,12 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     if (paused.current || clean) keys.reset(state.current);
     if (paused.current) {
       sound.current?.quiet();
-      setData({ ...state.current });
+      publish();
     }
   }, [editing,frozen,clean,keys,sound]);
   const edit = (patch: Partial<Flight>) => {
     Object.assign(state.current, patch);
-    setData({ ...state.current });
+    publish();
   };
   // The yoke follows the simulated surfaces on the existing instrument refresh.
   const moveYoke = (roll:number,pitch:number) => {
@@ -132,7 +138,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     const taxi = !state.current.runway && runway && !assist;
     state.current = taxi ? { ...state.current, runway, ...released }
       : assist ? depart() : { ...newFlight(), runway };
-    setData({ ...state.current });
+    publish();
     camera(runway ? skyhawkRunwayView(assist ? "Auto" : runwayCamera,view) : "exterior");
   };
   const placeFlight = (spawn:Flight) => {
@@ -140,7 +146,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     keys.reset(state.current);
     generation.current++;
     state.current = spawn;
-    setData({ ...spawn });
+    publish();
     camera("chase");
   };
   const approach = () => placeFlight(shortFinal());
@@ -235,7 +241,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       if (!paused.current && now - lastReadout > 50) {
         lastReadout = now;
         sound.current?.update(s,s.runway ? display.rain*Math.min(1,Math.max(0,(980-s.height)/340)):0);
-        setData({ ...s });
+        if (needsFlightReadout(s,published.current)) publish();
       }
       frame = requestAnimationFrame(loop);
     };
