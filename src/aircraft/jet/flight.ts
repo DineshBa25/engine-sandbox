@@ -1,4 +1,4 @@
-import {strip,knots,rudderCommand} from "../flight";
+import {strip,knots,feet,rudderCommand} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
 import {director,type Leg} from "./guidance";
 
@@ -6,6 +6,7 @@ export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
+const gearLimit=270;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;fine:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,fine:false});
@@ -36,6 +37,20 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   };
 }
 export type Jet=ReturnType<typeof jetFlight>;
+
+/** Surface unsafe gear selection during a low descent. Height in the
+ * flight model is metres above the runway, climb is metres per second. */
+export function jetAlert(s:Jet) {
+  if (s.failed) return s.failed;
+  if (s.stalled) return "Stall";
+  if (s.warning) return "High angle of attack";
+  if (s.overspeed) return "Overspeed";
+  if (s.height>0 && s.height*feet<=500 && s.climb<-.5) {
+    // Do not recommend extension above the simulated gear speed limit.
+    if (!s.gearDown) return s.ias>gearLimit ? "Gear up" : "Lower gear";
+    if (s.gear<1) return "Gear lowering";
+  }
+}
 
 /** A parked start uses the existing starter, fuel and spool dynamics.
  * The independent switches remain available in flight control settings. */
@@ -117,7 +132,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   s.stalled=!ground && s.alpha>critical;
   s.warning=!ground && s.alpha>critical-.051;
   const notch=detents.findIndex(a=>a>=s.flapAngle-.01);
-  s.overspeed=s.mach>.82 || s.ias>limits[notch] || (s.gear>.01 && s.ias>270);
+  s.overspeed=s.mach>.82 || s.ias>limits[notch] || (s.gear>.01 && s.ias>gearLimit);
   const authority=clamp((s.ias-34)/101,.08,1);
   const delta=(s.engines[0].thrust-s.engines[1].thrust)/116000;
   // Aerodynamic pitch stiffness about a trimmable incidence. On the

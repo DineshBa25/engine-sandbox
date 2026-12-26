@@ -1140,3 +1140,9 @@ The previous instrument strip hid vertical speed in five of eight reference view
 Across 260 Flight view checks with standard and larger controls, the smallest clear area was 70.1%. No checked layout placed a control across the middle of the horizon. At 400 × 320 on final, the instruments showed a Skyhawk descent of 343 ft/min and a jet descent of 723 ft/min.
 
 The production build measured 2,926,800 B of JS (unchanged), 184,374 B of CSS (+376) and 1,129,794 B across individually gzipped JS and CSS files at level 6 (+72).
+
+## Jet landing gear position and low approach alerts · 2026-12-25
+
+At 400 × 320 before the change the jet had no approach alert when the pilot selected Gear UP at 452 ft. With the change Chromium displayed Lower gear, then Gear lowering when the handle returned to DN at 443 ft. The warning was still present at 438 ft and had cleared at 415 ft after deployment. At 400 × 320, the warning left 70.6% of the scene clear. The measured central horizon was unobstructed across eight sizes.
+
+The production build measured 2,927,231 B of JS (+431), 184,544 B of CSS (+170) and 1,130,089 B across individually gzipped JS and CSS files at level 6 (+295).

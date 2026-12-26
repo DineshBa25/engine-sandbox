@@ -14,7 +14,7 @@ import {groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
-import {detents,enginePrompt,startParkedEngines,vRotate} from "./flight";
+import {detents,jetAlert,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
@@ -128,14 +128,26 @@ function TakeControls({sim}:Props) {
   }}>Take controls</button>;
 }
 
+function GearButton({sim}:Props) {
+  const {gear,gearDown,height}=sim.state;
+  const label=gearDown ? "Gear DN" : "Gear UP";
+  const moving=gearDown ? gear<1 : gear>0;
+  const position=moving ? gearDown ? "Lowering" : "Retracting" : gearDown ? "Down" : "Up";
+  return <TouchButton className="jet-gear" disabled={!height} aria-pressed={gearDown}
+    aria-label={label} aria-description={position} onClick={()=>sim.toggle("KeyG")}>
+    {label}
+    {moving && <span aria-hidden="true" style={{transform:`scaleX(${gear})`}}/>}
+  </TouchButton>;
+}
+
 export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inverted:boolean; tilt:Tilt}){
   const tilting = useTiltActive(tilt);
   const pull = tilting ? (inverted ? "Lower top edge" : "Raise top edge")
     : (inverted ? "Rotate / push up" : "Rotate / pull down");
   const s=sim.state;
   const prompt=enginePrompt(s);
-  const info=s.failed || (s.stalled ? "Stall":s.warning ? "High angle of attack":s.overspeed ? "Overspeed":
-    s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
+  const alert=jetAlert(s);
+  const info=alert || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
     prompt ? prompt.text:s.brake ? "Release Park":s.height===0 && s.ias>=vRotate && s.throttle>=.75 ? pull:
     s.height===0 ? groundCue(s,s.throttle,vRotate):"Hand flying");
   const measures=[
@@ -156,7 +168,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
         {prompt?.start ? <TouchButton className="primary" disabled={sim.paused}
           onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton> : <>
           <small>{s.auto ? "Auto flight":"Manual"}</small>
-          <strong className={s.failed || s.warning || s.overspeed ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
+          <strong className={alert ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
         </>}
       </div>
       {s.failed ? <button onClick={()=>sim.start(s.start,sim.view)}>Try again</button>:s.auto ?
@@ -167,7 +179,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
         </>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
           <TouchButton aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
-          <TouchButton disabled={!s.height} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</TouchButton>
+          <GearButton sim={sim}/>
           <JetAdjustments sim={sim}/>
           <TouchButton aria-pressed={s.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</TouchButton>
           <TouchButton disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
@@ -239,7 +251,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
     rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
     stop={brake=>{axes.brakes=brake;sim.redraw();}}>
-    {s.height>0 ? <TouchButton aria-pressed={s.gearDown} onClick={()=>sim.toggle("KeyG")}>Gear {s.gearDown ? "DN":"UP"}</TouchButton> :
+    {s.height>0 ? <GearButton sim={sim}/> :
       <GroundControls sim={sim}/>}
     <Power sim={sim} fine={controls.options.fineLevers}/>
   </HudInputs>;

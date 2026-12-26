@@ -926,6 +926,12 @@ Both aircraft now display vertical speed on narrow screens. The new layout keeps
 
 The production build and 519 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Jet landing gear position and low approach alerts
+
+A low descent with the jet gear selected up now gives an early warning. Both panels show travel as the wheels move. A pilot who lowers the handle sees confirmation that the gear is still deploying.
+
+The production build and 521 tests passed. Chromium checked both panels, pausing, gear reversal, rollout, failed landings and retry. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Distinguish the jet’s gear selection from the position of the wheels and warn of an unsafe low approach.
+Open the shared Port Alder chart from a jet flight and preserve control and pause state on return.

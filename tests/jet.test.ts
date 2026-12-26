@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,enginePrompt,jetFlight,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,enginePrompt,jetAlert,jetFlight,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {strip} from "../src/aircraft/flight";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
@@ -9,6 +9,51 @@ import {overflight,lap} from "../src/city/aviation/liner";
 import {divide} from "../src/city/highlands/shore";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
+
+test("a low approach warns until the landing gear actually finishes extending",()=>{
+  const s=jetFlight("final");
+  s.auto=false;
+  assert.equal(jetAlert(s),undefined);
+  s.gearDown=false;
+  assert.equal(jetAlert(s),"Lower gear");
+  advanceJet(s,sticks(),1.5);
+  assert.ok(s.gear<.9);
+  s.gearDown=true;
+  advanceJet(s,sticks(),1);
+  assert.equal(jetAlert(s),"Gear lowering");
+  advanceJet(s,sticks(),.8);
+  assert.equal(s.gear,1);
+  assert.equal(jetAlert(s),undefined);
+});
+
+test("gear cues respect the approach envelope, speed limit and other alerts",()=>{
+  const s=jetFlight("city");
+  s.climb=-3;
+  assert.equal(jetAlert(s),undefined);
+  s.height=152;
+  assert.equal(jetAlert(s),"Lower gear");
+  s.height=153;
+  assert.equal(jetAlert(s),undefined);
+  s.height=80;
+  for (const climb of [-.5,0,5]) {
+    s.climb=climb;
+    assert.equal(jetAlert(s),undefined);
+  }
+  s.climb=-3;
+  s.ias=271;
+  assert.equal(jetAlert(s),"Gear up");
+  s.ias=270;
+  assert.equal(jetAlert(s),"Lower gear");
+  s.overspeed=true;
+  assert.equal(jetAlert(s),"Overspeed");
+  s.warning=true;
+  assert.equal(jetAlert(s),"High angle of attack");
+  s.stalled=true;
+  assert.equal(jetAlert(s),"Stall");
+  s.failed="Gear up landing";
+  assert.equal(jetAlert(s),s.failed);
+  assert.equal(jetAlert(jetFlight("runway")),undefined);
+});
 
 test("manual departures keep independent hangar switches and leave test thrust behind",()=>{
   const hangar=jetFlight();

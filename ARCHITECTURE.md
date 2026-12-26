@@ -807,3 +807,7 @@ The vehicle studio remembers the camera position, orientation and projection of 
 ## Vertical speed on a small flight display
 
 Both aircraft share the flight instrument strip. A two-row CSS grid at widths up to 620 CSS pixels places altitude and vertical speed in the third column. Airspeed, heading and the adjustment arrow span both rows. The same readings and accessible names serve both arrangements. The single tap target still opens flaps and trim. No extra flight state or instrument update loop is needed.
+
+## Jet landing gear position and low approach alerts
+
+The 738 shares one alert function between Flight view and Full panel. A failure takes precedence over stall, angle of attack and overspeed. At or below 500 ft above runway elevation, a descent faster than 0.5 m/s with the gear selected up prompts the pilot to lower it. Above the simulated 270 kt gear limit the alert reports the position without calling for extension. Selecting down shows Gear lowering until the wheels have travelled fully. The common gear button retains its selection label, exposes the motion in its accessible description and scales the amber bar with the same position used by the physical model.
