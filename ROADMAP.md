@@ -91,6 +91,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Cancel active flight lever drags on tab changes without altering the pilot’s last setting. Exercise real focus changes with touch and mouse input.
 - [x] Keep direct thrust, throttle, mixture and trim at the last setting when rotating during a drag. Verify fresh touch, focus and keyboard steps after the turn.
 - [x] Let pilots adjust the flight power, mixture and pitch trim levers from the existing setting. Preserve direct slider control by default and test simultaneous yoke input with either contact order.
+- [x] Match seat magnification to the pinch ratio. Measure the actual camera projection in both cockpits and Driver view while holding a pedal or steering.
 - [x] Offer a full-screen rear camera in Driver view. Restore the previous look and zoom after manual and automatic shifts. Check braking and camera switches at phone sizes.
 - [x] Pinch to zoom without turning the driver’s head, drag to look around and double-tap to reset. Check all three seat cameras and simultaneous steering.
 - [x] Tune the touch rudder dead zone and sensitivity independently from the yoke. Check neutral release, full travel, storage, resets and both aircraft panels.

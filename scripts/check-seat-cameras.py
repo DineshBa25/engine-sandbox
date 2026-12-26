@@ -30,7 +30,9 @@ def check(browser, args, mode):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.add_init_script(layout["DRIVER"] + layout["FULL_PANEL"] + quality["PROBE"] + chase["PROBE"])
+    runway = args.runway and not drive
+    panel = "" if runway else layout["FULL_PANEL"]
+    page.add_init_script(layout["DRIVER"] + panel + quality["PROBE"] + chase["PROBE"])
     cdp = page.context.new_cdp_session(page)
     page.goto(f"http://127.0.0.1:{args.port}{path}")
     page.locator(".sim-stage canvas").wait_for(state="attached")
@@ -51,9 +53,13 @@ def check(browser, args, mode):
         page.evaluate("draw=>advanceGraphics([1,50,draw])", render)
         return page.evaluate("()=>[Math.round(360/Math.PI*Math.atan(1/projection[0])*100)/100,bearing]")
 
+    if runway:
+        tap("Runway" if mode == "skyhawk" else "Fly manually")
+        page.evaluate("stepFrame()")
+        tap("Camera views")
     tap("Driver" if drive else "Cockpit")
     frame()
-    sizes = chase["SIZES"] if drive else [(390, 844), (568, 320)]
+    sizes = chase["SIZES"] if drive or runway else [(390, 844), (568, 320)]
     if args.baseline:
         sizes = [(390, 844)]
     for w, h in sizes:
@@ -61,6 +67,9 @@ def check(browser, args, mode):
         page.evaluate("settle()")
         page.locator(".sim-stage canvas").dispatch_event("dblclick")
         lens, facing = frame()
+        # The projection matrix measures apparent size directly, even when
+        # the two cameras start at different fields of view.
+        original = page.evaluate("projection[0]")
         x, y = page.evaluate(PANEL)
 
         def point(offset, finger):
@@ -71,22 +80,32 @@ def check(browser, args, mode):
             wheel = page.locator(".road-wheel")
             box = wheel.bounding_box()
             steering = [{"x": box["x"]+box["width"]*.78, "y": box["y"]+box["height"]/2, "id": 1}]
+        elif runway:
+            pedal = page.locator(".rudder-pedal")
+            box = pedal.bounding_box()
+            steering = [{"x": box["x"]+box["width"]*.85, "y": box["y"]+box["height"]/2, "id": 1}]
         touch("Start", *steering, point(-25, 2), point(25, 3))
         touch("Move", *steering, point(-45, 2), point(45, 3))
         page.evaluate("settle()")
         zoom, after = frame(bool(args.capture))
         shift = dist(facing,after)
-        print(mode, w, h, "field", lens, zoom, "direction change", round(shift, 6), flush=True)
+        magnification = page.evaluate("projection[0]") / original
+        print(mode, w, h, "field", lens, zoom, "scale", round(magnification, 4),
+              "direction change", round(shift, 6), flush=True)
         if args.baseline:
             assert zoom == lens and shift > .01
             break
-        assert abs(zoom-lens*50/90)<.1 and shift < .001, (facing, after)
+        assert abs(magnification-90/50)<.001 and shift < .001, (magnification, facing, after)
+        if runway:
+            assert int(pedal.get_attribute("aria-valuenow")) > 45
         if drive:
             assert int(wheel.get_attribute("aria-valuenow"))>40
         if args.capture:
             page.screenshot(path=args.capture/f"{mode}-{w}x{h}.png")
         touch("End")
         assert abs(frame()[0]-zoom)<.1
+        if runway:
+            assert pedal.get_attribute("aria-valuenow") == "0"
         if drive:
             assert wheel.get_attribute("aria-valuenow") == "0"
         touch("Start", point(0, 1))
@@ -104,8 +123,12 @@ def check(browser, args, mode):
         page.evaluate("settle()")
         assert frame()[0]<lens
     if not args.baseline:
+        if runway:
+            tap("Camera views")
         tap("Chase" if drive else "Orbit")
         frame()
+        if runway:
+            tap("Camera views")
         tap("Driver" if drive else "Cockpit")
         assert frame()[0] == lens
     page.close()
@@ -116,9 +139,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--runway", action="store_true", help="Check both cockpits with rudder held on the runway")
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--mode", choices=["driver", "skyhawk", "jet"])
     args = parser.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
     modes = ["driver"] if args.baseline else [args.mode] if args.mode else ["skyhawk", "jet", "driver"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),

@@ -1102,6 +1102,12 @@ Drivers can use the gear shortcuts during gentle braking without releasing Shift
 
 The production build and 563 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Match seat zoom to finger movement
+
+A pinch from 50 to 90 pixels gives 1.8× magnification within the lens limits. Browser checks measured the rendered projection in Driver view and both cockpits across eight emulated sizes. The other finger could still steer or apply rudder. The separate forward-view tests checked horizon clearance and zoom reset.
+
+The production build and 564 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Measure what a pinch does to the projected size of a landmark in Driver view and each aircraft. Keep the existing camera limits and allow simultaneous steering.
+Measure the longest texture calls on the first visit to Port Alder. Keep the runway markings at full resolution and test an interrupted entry.

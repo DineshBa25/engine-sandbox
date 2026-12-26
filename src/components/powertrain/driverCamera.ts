@@ -240,11 +240,12 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
   } else remember(car.m.glass);
   if("kind" in car || sierra) cluster.lcd.visible=nav.lcd.visible=false;
   let active=false, backing=false, yaw=0, pitch=0, lastUpdate=-Infinity;
+  const normalField=()=>camera.aspect<1 ? 84:"kind" in car ? 78:sierra ? 76:72;
   let field = 1;
   function center() { yaw=pitch=0; field=1; }
   const gestures = lookGestures(canvas,{
-    active:()=>active && !backing, field:()=>field, reset:center,
-    zoom:value=>{ field=T.MathUtils.clamp(value,.4,1); },
+    active:()=>active && !backing, field:()=>field*normalField(), reset:center,
+    zoom:value=>{ field=T.MathUtils.clamp(value/normalField(),.4,1); },
     pan(dx,dy) {
       yaw=T.MathUtils.clamp(yaw-dx*.004*field,-1.51,1.51);
       pitch=T.MathUtils.clamp(pitch-dy*.004*field,-.73,integra ? 1.735:.49);
@@ -286,7 +287,7 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     // Reuse the main camera. The hidden mirrors and instruments need no
     // separate render while backing. Preserve the driver's look and zoom.
     if(backing) return frameRear(car,camera,bodyRotation);
-    const fov=field*(camera.aspect<1 ? 84:"kind" in car ? 78:sierra ? 76:72);
+    const fov=field*normalField();
     if (camera.near!==.056 || camera.fov!==fov) {
       camera.near=.056;
       camera.fov=fov;

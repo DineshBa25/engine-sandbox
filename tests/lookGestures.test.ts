@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lookGestures } from "../src/controls/lookGestures";
 
-function seat() {
+function seat(min=32,max=80) {
   const surface=Object.assign(new EventTarget(),{setPointerCapture(){}});
   const target=new EventTarget();
   Object.assign(globalThis,{window:target, document:new EventTarget()});
@@ -10,7 +10,7 @@ function seat() {
   const gestures=lookGestures(surface as HTMLCanvasElement,{
     active:()=>view.active,field:()=>view.field,
     pan:(dx,dy)=>{ view.x+=dx;view.y+=dy; },
-    zoom:value=>{view.field=Math.max(32,Math.min(80,value));},
+    zoom:value=>{view.field=Math.max(min,Math.min(max,value));},
     reset:()=>{view.x=view.y=0;view.field=80;view.resets++;},
   });
   const point=(name:string,id:number,x:number,y=0)=>surface.dispatchEvent(Object.assign(new Event(name),{
@@ -19,6 +19,26 @@ function seat() {
   const wheel=(deltaY:number)=>surface.dispatchEvent(Object.assign(new Event("wheel",{cancelable:true}),{deltaY,deltaMode:0}));
   return {view,point,wheel,target,...gestures};
 }
+
+function apparentScale(start:number,end:number) {
+  return Math.tan(start*Math.PI/360)/Math.tan(end*Math.PI/360);
+}
+
+test("pinch distance determines magnification across cockpit and driver lenses",()=>{
+  for(const field of [44,66,72,76,78,84,103]) {
+    const {point,view}=seat(28,103);
+    view.field=field;
+    point("pointerdown",1,60);
+    point("pointerdown",2,110);
+    for(const distance of [60,70,85,100]) {
+      point("pointermove",2,60+distance);
+      const expected=Math.min(apparentScale(field,28),distance/50);
+      assert.ok(Math.abs(apparentScale(field,view.field)-expected)<1e-9);
+    }
+    point("pointermove",2,125);
+    assert.ok(Math.abs(apparentScale(field,view.field)-1.3)<1e-9);
+  }
+});
 
 test("a two-finger pinch preserves bearing, including at the stops and on the first lift",()=>{
   const {view,point}=seat();
@@ -30,15 +50,16 @@ test("a two-finger pinch preserves bearing, including at the stops and on the fi
   assert.equal(view.field,32);
   point("pointermove",1,50,5);
   point("pointermove",2,130,5);
-  assert.equal(view.field,40);
+  assert.ok(Math.abs(apparentScale(80,view.field)-2)<1e-9);
   assert.deepEqual([view.x,view.y],[10,5]);
+  const magnified=view.field;
   point("pointerdown",3,85);
   point("lostpointercapture",3,100);
   point("pointermove",3,200);
-  assert.deepEqual([view.x,view.y,view.field],[10,5,40]);
+  assert.deepEqual([view.x,view.y,view.field],[10,5,magnified]);
   point("pointerup",2,130,5);
   point("pointermove",1,54,7);
-  assert.deepEqual([view.x,view.y,view.field],[14,7,40]);
+  assert.deepEqual([view.x,view.y,view.field],[14,7,magnified]);
   point("pointercancel",1,54,7);
   point("pointermove",1,200,200);
   assert.deepEqual([view.x,view.y],[14,7]);
@@ -54,7 +75,7 @@ test("touch reset is local, a pinch cannot trigger it and interruptions forget c
   point("pointerup",2,120);
   tap(120);
   tap(200);
-  assert.equal(view.field,40);
+  assert.ok(Math.abs(apparentScale(80,view.field)-2)<1e-9);
   tap(195);
   assert.equal(view.field,80);
   assert.equal(view.resets,1);
@@ -77,7 +98,7 @@ test("wheel input is scoped to the active camera and ignored after disposal",()=
   view.active=true;
   assert.equal(wheel(-100),false);
   const lens=view.field;
-  assert.ok(lens<80);
+  assert.ok(Math.abs(apparentScale(80,lens)-Math.exp(.1))<1e-9);
   dispose();
   assert.ok(wheel(-100));
   assert.equal(view.field,lens);

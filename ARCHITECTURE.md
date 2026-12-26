@@ -925,3 +925,7 @@ The Highlands loader builds the repeating road atlas before exposing the materia
 ## Change gear while keeping fine braking
 
 Driving bindings read the typed character where possible. When Shift changes the character to a symbol, the number row through 7, comma and period fall back to their physical key codes. The existing transmission actions keep their shift limits, keyboard repeat handling and direction checks. Browser modifiers and editable fields stay outside these bindings.
+
+## Match seat zoom to finger movement
+
+Driver view and both cockpits use the shared look gesture handler. A pinch multiplies the tangent of half the vertical field angle by the initial finger separation divided by the current separation. The mouse wheel uses the same projection rule. The seat reports its current field in degrees, applies its existing limits and keeps the original bearing. The driver stores the field as a fraction of the standard lens for the current vehicle and aspect ratio.

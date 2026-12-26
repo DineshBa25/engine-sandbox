@@ -3,13 +3,20 @@ type Tap = Point & { time:number };
 type Look = {
   active:()=>boolean;
   pan:(dx:number,dy:number)=>void;
-  field:()=>number;
+  field:()=>number; // vertical field of view in degrees
   zoom:(field:number)=>void;
   reset:()=>void;
 };
 
 function distance(a:Point,b:Point) {
   return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+// Projected size is inversely proportional to tan(fov / 2).
+// Scale that half-height so scenery follows the fingers on wide lenses too.
+function scaledField(field:number,scale:number) {
+  if(scale===1)return field;
+  return 360/Math.PI*Math.atan(Math.tan(field*Math.PI/360)*scale);
 }
 
 /** Seat cameras zoom about the line of sight. Fingers on other surfaces
@@ -47,7 +54,7 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
       // Keep the initial separation as the reference even at a zoom limit.
       const [a,b] = pointers.values();
       const current = distance(a,b);
-      if (spread > 5) look.zoom(field * spread / Math.max(5,current));
+      if (spread > 5) look.zoom(scaledField(field,spread/Math.max(5,current)));
       else spread = current;
       return;
     }
@@ -68,7 +75,7 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
     if (!look.active()) return;
     e.preventDefault();
     const amount = e.deltaY * (e.deltaMode ? .03 : .001);
-    look.zoom(look.field() * Math.exp(Math.max(-.22,Math.min(.22,amount))));
+    look.zoom(scaledField(look.field(),Math.exp(Math.max(-.22,Math.min(.22,amount)))));
   }
 
   const events = new AbortController();
