@@ -280,13 +280,17 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
   }
 
   const bodyRotation=new T.Quaternion();
-  function update(rig:T.Group,state:DrivetrainTelemetry,time:number,renderer:T.WebGLRenderer,scene:T.Scene,
-    signals:Indicators,near?:Surroundings,curvature=0,guide?:Guidance,station?:SetTime,wideRear=false) {
+  // Place both lenses before the city selects visible objects. Refresh
+  // the screens later, once the simulation has updated nearby traffic.
+  function pose(rig:T.Group,reverse:boolean,wideRear:boolean) {
     if(!active) return;
     setRear(wideRear);
     // Reuse the main camera. The hidden mirrors and instruments need no
     // separate render while backing. Preserve the driver's look and zoom.
-    if(backing) return frameRear(car,camera,bodyRotation);
+    if(backing) {
+      frameRear(car,camera,bodyRotation);
+      return;
+    }
     const fov=field*normalField();
     if (camera.near!==.056 || camera.fov!==fov) {
       camera.near=.056;
@@ -297,7 +301,11 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     car.root.localToWorld(camera.position);
     camera.rotation.set(pitch-("kind" in car ? .235:.19),Math.PI/2+yaw,0,"YXZ");
     camera.quaternion.premultiply(car.root.getWorldQuaternion(bodyRotation));
-    if(time-lastUpdate<80) return;
+    return rear.pose(rig,reverse);
+  }
+  function update(rig:T.Group,state:DrivetrainTelemetry,time:number,renderer:T.WebGLRenderer,scene:T.Scene,
+    signals:Indicators,near?:Surroundings,curvature=0,guide?:Guidance,station?:SetTime) {
+    if(!active || backing || time-lastUpdate<80) return;
     lastUpdate=time;
     const reverse=state.transmission==="R";
     const warning=integra && near ? observe({x:rig.position.x/unitsPerMetre,
@@ -316,7 +324,7 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
         overlay.map.needsUpdate=true;
       }
     }
-    rear.render(rig,reverse,renderer,scene);
+    rear.render(rig,renderer,scene);
     nav.lcd.material.map=reverse ? rear.texture:nav.map;
     nav.lcd.scale.x=reverse ? -1:1;
     if(!reverse) {
@@ -330,5 +338,5 @@ export function driverCamera(car:DriverCar,camera:T.PerspectiveCamera,canvas:HTM
     rear.dispose();
     gestures.dispose();
   }
-  return {setActive,update,dispose};
+  return {setActive,pose,update,dispose};
 }

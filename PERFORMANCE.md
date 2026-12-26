@@ -1956,3 +1956,7 @@ Boundary cases cover both aircraft at 0, 2.99, 3, 12 and 125 kt with the wheels 
 ## Keep 738 guidance engaged after an unavailable switch command · 2026-12-26
 
 On the previous build, pressing G during a 4× departure or V during a 4× approach removed both the speed selector and Take controls. The regression repeats the invalid reverse request in each of eight viewports, then verifies retraction, lowering and touch takeover. Tests include commands at both flap and trim limits. Production JS measured 2,967,073 B (+182), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,148,993 B (+83).
+
+## Filter Port Alder for the driver and live mirrors together · 2026-12-26
+
+The Chromium test `scripts/check-city-shading.py --driver` uses a seeded city and the same Integra, times and eight viewports on both builds. Each driver capture includes a 512 × 224 mirror update. Full-screen reverse checks that the mirror pass is absent. Across the eight driver frames, instanced triangles fell from 33,540,930 to 25,664,058 (−23.48%) and calls from 3,819 to 3,195 (−16.34%). This includes 1,859 and 1,552 mirror calls respectively. Across eight reversing frames, instanced triangles fell from 15,829,885 to 9,028,265 (−42.97%) and calls from 1,871 to 1,311 (−29.93%). All 16 RGB screenshots matched exactly. These are WebGL instanced triangle and draw submissions. Hardware frame rates remain unmeasured. Production JS measured 2,967,335 B (+262), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,149,128 B (+135).

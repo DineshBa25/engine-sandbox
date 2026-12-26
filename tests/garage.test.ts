@@ -171,7 +171,8 @@ test("garage rear cameras clear the tailgate in reverse and release their mirror
         near(camera.position.x,layout.dimensions!.length*.5*scale);
         assert.ok(camera.getWorldDirection(new T.Vector3()).x>.9);
       }};
-    rear.render(root,true,renderer as unknown as T.WebGLRenderer,new T.Scene());
+    assert.ok(rear.pose(root,true));
+    rear.render(root,renderer as unknown as T.WebGLRenderer,new T.Scene());
     rear.dispose();
     assert.equal(root.children.length,count);
     assert.ok(root.visible && renderer.shadowMap.autoUpdate);

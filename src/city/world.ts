@@ -71,7 +71,7 @@ let handoff:CitySnapshot|undefined;
 type RoadEvents={
   jet?:Jet;
   putting?:import("./hotels/putting/round").Round["sound"];
-  mirrors?:boolean;
+  mirror?:T.Camera;
   walker?:Pose; capture?:()=>RoadFrame; chat?:Locals;
   firstPerson?:Rider;
   lights?:Pick<RoadFrame,"kind"|"brake"|"velocity">;
@@ -192,10 +192,11 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   function update(vehiclePose: Pose, camera: T.Camera, events:RoadEvents={}) {
     const {walker,capture,chat,lights,order,speaker,radio}=events;
     const p=walker??vehiclePose;
-    // Mirrors have their own cameras, and the walking camera is posed later.
-    walkView=events.mirrors ? undefined:walker;
+    // Both driver cameras are ready. Walking still needs a simulation step
+    // to determine the final camera position.
+    walkView=walker;
     if(walkView)city.view.defer();
-    else city.view.prepare(events.mirrors ? undefined:camera);
+    else city.view.prepare(camera,events.mirror);
     traffic.publish(vehiclePose,snapshot,capture,events.jet);
     const now=performance.now()/1000;
     // Bound catch-up after a slow frame. Five back-to-back city steps could
@@ -272,7 +273,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     }
     mansions.visible=Math.abs(p.z-1800)<1410;
     house.update(p,seconds,!!walker);
-    if(outside.visible && !walker && house.room.visible)house.view.prepare(events.mirrors ? undefined:camera);
+    if(outside.visible && !walker && house.room.visible)house.view.prepare(events.mirror ? undefined:camera);
     const live=traffic.jet;
     const jet=liners?.(p,seconds,light.lamps.value,live,!!walker && byScope(walker));
     const other = positions[peer];

@@ -54,6 +54,59 @@ test("turning in place refreshes static props and mirrors restore both direction
   assert.equal(mesh.count,0);
 });
 
+test("driver and mirror share one selection even with opposing scaled cameras",()=>{
+  const world=new T.Group(), view=cityView(world);
+  world.position.set(7,-2,21);
+  world.scale.setScalar(4);
+  const driver=new T.PerspectiveCamera(60,1,.1,100);
+  driver.position.copy(world.position);
+  const mirror=driver.clone();
+  mirror.rotation.y=Math.PI;
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),3);
+  const props=view.batch(mesh);
+  props.candidates.push(new T.Matrix4().makeTranslation(0,0,-10),
+    new T.Matrix4().makeTranslation(0,0,10),new T.Matrix4().makeTranslation(10,0,0));
+  const box=(x:number,z:number)=>new T.Box3().setFromCenterAndSize(new T.Vector3(x,0,z),new T.Vector3(1,1,1));
+  const draw=(rear?:T.Camera)=>{
+    view.prepare(driver,rear);
+    props.draw(false);
+  };
+  draw(mirror);
+  assert.equal(mesh.count,2);
+  const version=mesh.instanceMatrix.version;
+  for(const z of [-10,10]){
+    assert.ok(view.sees(0,0,z,1) && view.intersects(box(0,z)));
+  }
+  assert.ok(view.sees(6,0,10,1)); // The centre is outside, the edge is visible.
+  assert.ok(!view.sees(10,0,0,1) && !view.intersects(box(10,0)));
+  draw(mirror);
+  assert.equal(mesh.instanceMatrix.version,version);
+  // A change to the mirror alone must refresh the selection.
+  mirror.rotation.y=-Math.PI/2;
+  draw(mirror);
+  assert.equal(mesh.count,2);
+  assert.equal(mesh.instanceMatrix.array[16+12],10);
+  assert.equal(mesh.instanceMatrix.version,version+1);
+  assert.ok(!view.intersects(box(0,10)) && view.sees(10,0,0,1));
+  // Looking across the mirror view cannot submit a prop twice.
+  driver.rotation.y=mirror.rotation.y;
+  draw(mirror);
+  assert.equal(mesh.count,1);
+  assert.equal(mesh.instanceMatrix.array[12],10);
+  // Full-screen reverse has no secondary pass.
+  driver.rotation.y=Math.PI;
+  draw(mirror);
+  assert.equal(mesh.count,2);
+  draw();
+  assert.equal(mesh.count,1);
+  assert.ok(!view.sees(10,0,0,1) && view.sees(0,0,10,1));
+  draw(mirror);
+  assert.equal(mesh.count,2);
+  view.prepare();
+  props.draw(false);
+  assert.equal(mesh.count,3);
+});
+
 test("walking defers prop selection until the camera settles and preserves distance refreshes",()=>{
   const view=cityView(new T.Group());
   const camera=new T.PerspectiveCamera(60,1,.1,100);

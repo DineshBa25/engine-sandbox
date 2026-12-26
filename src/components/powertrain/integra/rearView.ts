@@ -86,7 +86,7 @@ export function rearView(car:DriverCar) {
   ] : sierra ? [-1.899,4.48,1.12] : [-.149,1.238,.213];
   const target=new T.WebGLRenderTarget(512,224);
   target.texture.colorSpace=T.SRGBColorSpace;
-  const rear=new T.PerspectiveCamera(reverseLens.fov,target.width/target.height,.4);
+  const rear=new T.PerspectiveCamera(reverseLens.fov,target.width/target.height,.4,14000*unitsPerMetre);
   const glass=new T.MeshBasicMaterial({map:target.texture,side:T.DoubleSide});
   const mirrors=mirrorCrops(car);
   const center=new T.Mesh(new T.PlaneGeometry(w,w*.246),glass);
@@ -111,12 +111,15 @@ export function rearView(car:DriverCar) {
     for(const {mirror,stock} of mirrors) mirror.material=on ? glass:stock;
     center.visible=on;
   }
-  function render(rig:T.Group,reverse:boolean,renderer:T.WebGLRenderer,scene:T.Scene) {
-    if(!fleet && (!car.detail.visible || !car.body.visible)) return;
+  const available=()=>fleet || (car.detail.visible && car.body.visible);
+  function pose(rig:T.Group,reverse:boolean) {
+    if(!available())return;
     rearPosition(car,rear.position,reverse);
     rear.rotation.set(reverse ? (!fleet && !sierra ? -reverseLens.pitch:-.155):-.075,rig.rotation.y-Math.PI/2,0,"YXZ");
-    rear.far=14000*unitsPerMetre;
-    rear.updateProjectionMatrix();
+    return rear;
+  }
+  function render(rig:T.Group,renderer:T.WebGLRenderer,scene:T.Scene) {
+    if(!available())return;
     const previous=renderer.getRenderTarget(), shadows=renderer.shadowMap.autoUpdate;
     const visible=rig.visible;
     // Never sample the feed while writing it, or rebuild the sun's shadow map.
@@ -142,5 +145,5 @@ export function rearView(car:DriverCar) {
     glass.dispose();
     target.dispose();
   }
-  return {show,render,dispose,texture:target.texture};
+  return {show,pose,render,dispose,texture:target.texture};
 }

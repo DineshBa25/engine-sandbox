@@ -1594,6 +1594,12 @@ An attempt to raise the gear on the runway or select reverse in flight could sil
 
 The production build and 666 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Filter Port Alder for the driver and live mirrors together
+
+Port Alder now keeps objects visible to the driver or any of the three mirrors. Tests check a turning mirror, overlapping views and a switch to the rear camera. The browser checks also cover backing up, holding the brake and restoring the previous look and zoom in the Integra, Miata and Sierra.
+
+The production build and 667 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Measure the city geometry rendered while driving with active mirrors and while reversing with a full-screen camera. Verify the view behind the car independently of the driver’s forward view.
+Let users calibrate drifting gamepad triggers without changing steering, yoke or wheel brake response. Check centering and full travel in the car and both aircraft.

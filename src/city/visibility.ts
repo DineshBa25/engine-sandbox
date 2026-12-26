@@ -5,6 +5,8 @@ import * as T from "three";
 export function cityView(world:T.Group) {
   const clip=new T.Matrix4(), next=new T.Matrix4();
   const frustum=new T.Frustum(), sphere=new T.Sphere();
+  const rearClip=new T.Matrix4(), rear=new T.Frustum();
+  let mirrored=false;
   const pending:(()=>void)[]=[];
   let active=false, deferred=false, revision=0;
 
@@ -20,34 +22,47 @@ export function cityView(world:T.Group) {
     return true;
   }
 
-  function prepare(camera?:T.Camera) {
-    setCamera(camera);
+  function prepare(camera?:T.Camera, mirror?:T.Camera) {
+    setCamera(camera,mirror);
     if(!deferred) return;
     deferred=false;
     for(const flush of pending) flush();
     pending.length=0;
   }
 
-  function setCamera(camera?:T.Camera) {
+  function project(camera:T.Camera, saved:T.Matrix4, lens:T.Frustum, current:boolean) {
+    camera.updateWorldMatrix(true,false);
+    next.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(world.matrixWorld);
+    if(current && saved.equals(next))return false;
+    lens.setFromProjectionMatrix(saved.copy(next));
+    return true;
+  }
+
+  function setCamera(camera?:T.Camera, mirror?:T.Camera) {
     if(!camera) {
       if(active) revision++;
-      active=false;
+      active=mirrored=false;
       return;
     }
-    camera.updateWorldMatrix(true,false);
     world.updateWorldMatrix(true,false);
-    next.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(world.matrixWorld);
-    if(active && clip.equals(next)) return;
+    const changed=project(camera,clip,frustum,active);
+    const rearChanged=mirror ? project(mirror,rearClip,rear,mirrored) : mirrored;
+    if(changed || rearChanged) revision++;
     active=true;
-    revision++;
-    frustum.setFromProjectionMatrix(clip.copy(next));
+    mirrored=!!mirror;
+  }
+
+  // Share one set of instances across both passes. The display crops and
+  // both side mirrors all use the same wide rear camera.
+  function inView(bounds:T.Sphere) {
+    return frustum.intersectsSphere(bounds) || (mirrored && rear.intersectsSphere(bounds));
   }
 
   function sees(x:number,y:number,z:number,radius:number) {
     if(deferred || !active) return true;
     sphere.center.set(x,y,z);
     sphere.radius=radius;
-    return frustum.intersectsSphere(sphere);
+    return inView(sphere);
   }
 
   // Cache the distance pass for static props, but recheck the small nearby
@@ -72,7 +87,7 @@ export function cityView(world:T.Group) {
       last=revision;
       let count=0, changed=false;
       for(const m of candidates) {
-        if(active && !frustum.intersectsSphere(bounds.copy(geometry.boundingSphere!).applyMatrix4(m))) continue;
+        if(active && !inView(bounds.copy(geometry.boundingSphere!).applyMatrix4(m))) continue;
         if(selected[count]!==m) {
           mesh.setMatrixAt(count,m);
           selected[count]=m;
@@ -90,6 +105,7 @@ export function cityView(world:T.Group) {
     }
     return {candidates,draw};
   }
-  const intersects=(box:T.Box3)=>deferred || !active || frustum.intersectsBox(box);
+  const intersects=(box:T.Box3)=>deferred || !active || frustum.intersectsBox(box) ||
+    (mirrored && rear.intersectsBox(box));
   return {defer,waitForCamera,prepare,sees,intersects,batch};
 }

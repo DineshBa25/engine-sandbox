@@ -341,6 +341,7 @@ test("live mirrors use opposite crops, skip self-rendering and restore the prima
     render(_:T.Scene,rear:T.PerspectiveCamera){
       assert.ok(!rig.visible && !this.shadowMap.autoUpdate);
       assert.equal(this.target.texture,mirrors.texture);
+      assert.equal(rear,camera);
       assert.ok(rear.getWorldDirection(new T.Vector3()).x>.91);
     }
   };
@@ -353,7 +354,9 @@ test("live mirrors use opposite crops, skip self-rendering and restore the prima
       assert.ok(uv.getX(i)>0 && uv.getX(i)<1);
     }
   }
-  mirrors.render(rig,true,renderer as unknown as T.WebGLRenderer,new T.Scene());
+  const camera=mirrors.pose(rig,true);
+  assert.ok(camera);
+  mirrors.render(rig,renderer as unknown as T.WebGLRenderer,new T.Scene());
   assert.ok(rig.visible && renderer.shadowMap.autoUpdate && renderer.target===feed);
   mirrors.dispose();
   feed.dispose();

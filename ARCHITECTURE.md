@@ -1295,3 +1295,9 @@ The aircraft share `canTogglePark` in `groundCue.ts`. Full panel uses the publis
 ## Keep 738 guidance engaged after an unavailable switch command
 
 `applyJetSwitch` in the 738 input module handles a single command against the live flight model. It checks ground contact, the shared Park rule and the flap and trim limits before changing the switch. The session returns to manual flight at normal speed only when the command changes the aircraft. Pause, continuous pilot inputs and explicit takeover remain separate.
+
+## Filter Port Alder for the driver and live mirrors together
+
+The vehicle scene positions the driver and mirror cameras before updating Port Alder. It refreshes the dashboard and renders the mirror after the traffic update, retaining the existing 80 ms interval. The camera used to select nearby objects is the camera that draws the mirror texture. The full-screen rear view uses just the main camera.
+
+`cityView` transforms both projections into city coordinates. For each nearby sphere or box, visibility in either camera is sufficient. A change to either projection or the presence of a second camera invalidates the selection. The views share one set of instances even when they overlap. This filters the street, roof and shop details, vehicle instances and pedestrians. It does not affect collisions, routes, walking camera timing or traffic simulation.
