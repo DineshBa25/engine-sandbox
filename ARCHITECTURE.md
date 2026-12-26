@@ -1189,3 +1189,9 @@ FlightHud resets its menu to the first row on open and watches the scroll contai
 ## Keep each Market Loop bus display attached through stop changes
 
 Market Loop uses a dedicated texture and material for each passenger information display. The canvas starts at one pixel and grows to 1024 × 160 the first time the bus is within 125 m. A change in the stop name or boarding state repaints the same surface. Repeating a frame leaves its version unchanged. Traversing the scene at teardown now finds every uploaded destination map, including on buses that have changed stops.
+
+## Practice runway 36 crosswinds in the Skyhawk and 738
+
+Flight control settings validate and store the signed eastward air mass speed in knots for both aircraft. Positive velocity is wind from the west. The flight models convert to metres per second along Port Alder’s negative Z axis. The practice wind changes the ground track while the original air-relative velocities continue to drive lift, indicated airspeed and climb. A 3 m transition near touchdown blends into ground steering. The Skyhawk’s assisted climb and the 738’s guided legs bypass the exercise until handoff.
+
+Each aircraft records its applied wind velocity alongside the position. Runway 36 guidance resolves the horizontal speed, heading, sideslip and that velocity into a track over the ground. At 50 ft or lower the Skyhawk checks a 10° limit. The 738 checks 5° for its low approach warning, flare cue and pitch assistance. At typical approach speeds the two limits correspond to similar sideways speeds. Flare assistance never adds lateral steering.

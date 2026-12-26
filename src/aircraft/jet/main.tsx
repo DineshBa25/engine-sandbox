@@ -37,6 +37,7 @@ function App(){
   const [chart,showChart]=useState(false);
   const [gauges,showGauges]=useState(false);
   const fly=()=>sim.start("runway",jetRunwayView(controls.options.runwayCamera));
+  useLayoutEffect(()=>{sim.windEastKt=controls.options.windEastKt;},[sim,controls.options.windEastKt]);
   useLayoutEffect(()=>sim.assistFlare(controls.options.jetFlareAssist),[sim,controls.options.jetFlareAssist]);
   useEffect(()=>sim.mount(host.current!),[sim]);
   useLayoutEffect(()=>{
@@ -105,7 +106,7 @@ function App(){
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
-      {hud ? <FlightHud controls={controls} data={s} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
+      {hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         adjustments={manual && <JetAdjustments sim={sim}/>}
         warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}

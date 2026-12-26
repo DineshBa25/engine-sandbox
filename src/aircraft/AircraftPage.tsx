@@ -94,7 +94,7 @@ export default function AircraftPage() {
   const [guide, showGuide] = useState(false);
   const covered = controls.editing || mapOpen || guide;
   const { generation, mount, moveYoke, travel, approach, data, view, frozen, togglePause, audible, audioUnavailable, toggleSound, camera, changeMode, edit,
-    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller, controls.expanded, controls.options.runwayCamera);
+    glance, inspection, inspect, labels } = useSimulator(covered, clean, controls.controller, controls.expanded, controls.options);
   const paused = covered || frozen;
   const { runway } = data;
   const warning=flightWarning(data);
@@ -139,7 +139,7 @@ export default function AircraftPage() {
           <CityOpening backTo="hangar" leave={()=>changeMode(false)}/>
           <div ref={mount} className="flight-canvas" role="img" aria-label="3D Cessna 172S Skyhawk" />
           {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
-          {hud ? <FlightHud controls={controls} data={data} paused={frozen} pause={togglePause}
+          {hud ? <FlightHud controls={controls} data={data} guided={data.autoClimb} paused={frozen} pause={togglePause}
             mixture={paused ? undefined : {value:data.mixture,rpm:data.rpm,flow:data.flow,change:mixture=>edit({mixture})}}
             adjustments={!paused && <FlightAdjustments flaps={data.flaps} trim={data.trim} flapLimit={30}
               trimLimits={[-10,10]} moveFlaps={dir=>edit({flaps:data.flaps+10*dir})}

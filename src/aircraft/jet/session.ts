@@ -29,7 +29,7 @@ export function session(refresh:()=>void,controller:PilotController){
   const sim={
     state:jetFlight(cityEntry ? "city":"hangar"),view:(cityEntry ? "Chase":"Exterior") as View,
     seat:"10F" as Seat,opts:inspection(),
-    volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,
+    volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,windEastKt:0,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };
   const resetView=()=>{
@@ -159,7 +159,7 @@ export function session(refresh:()=>void,controller:PilotController){
         jetInputs(c,sim.input,held,pad?.lever);
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
-        advanceJet(s,c,dt*sim.rate,scene.grip,animation);
+        advanceJet(s,c,dt*sim.rate,scene.grip,animation,sim.windEastKt);
       }
       scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused || finished);
       if(!finished && s.failed){

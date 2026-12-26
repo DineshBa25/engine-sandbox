@@ -1474,6 +1474,12 @@ The five Market Loop buses draw stop messages when needed. Each keeps the same d
 
 The production build and 638 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Practice runway 36 crosswinds in the Skyhawk and 738
+
+Flight control settings now offer Calm, W 6 kt and E 6 kt for both aircraft. The default is calm. The wind is shown under the heading in manual Flight view. The landing guides describe how to correct for drift on runway 36. Both aircraft use ground track for flare guidance, including the 738’s optional flare assist. A touch-only Skyhawk test touched down at 130 ft/min. The separate missed approach called for a go-around at 48 ft and reported the off-runway landing when the pilot continued descending.
+
+The production build and 643 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Add optional crosswind practice to both manual flights. Check drift, course correction, parked wheels, assisted flight and small-screen instruments with the default wind set to calm.
+Keep a list moving during a swipe when a different finger lifts from a pedal or yoke. Check Driving controls, both aircraft, the map and interrupted swipes.

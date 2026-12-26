@@ -1,4 +1,4 @@
-import {feet,mixtureCutoff,overRunway,strip,type Flight} from "./flight";
+import {degrees,feet,mixtureCutoff,overRunway,runwayTrack,strip,type Flight} from "./flight";
 
 const hardLandingRate=360;
 
@@ -13,8 +13,11 @@ export function touchdownReport(s:Flight) {
 export function practiceCall(s:Flight) {
   if(!s.landingPractice || !s.height || s.throttle>=75)return;
   const height=s.height*feet;
-  const wrongWay=Math.cos(s.heading-s.slip)<=0;
-  const wide=height<=50 && Math.abs(s.z)>=strip.halfWidth;
+  // At 65 kt a ten-degree track error carries the Skyhawk sideways
+  // about as fast as a five-degree error at the 738's approach speed.
+  const error=Math.abs(runwayTrack(s,s.speed))*degrees;
+  const wrongWay=error>=90;
+  const wide=height<=50 && (Math.abs(s.z)>=strip.halfWidth || error>=10);
   if(wrongWay || wide || s.x<=strip.end || (height<=10 && !overRunway(s)))
     return "missed";
   return height<=10 ? "flare":"approach";

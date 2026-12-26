@@ -4,7 +4,13 @@ import { defaultGamepadZone, gamepadZone } from "./gamepad";
 export const flightKey = "sim.flight-controls.v1";
 export const runwayCameras = ["Auto","Nose","Cockpit","Chase"] as const;
 export type RunwayCamera = typeof runwayCameras[number];
+// Positive knots carry the aircraft east, i.e. wind from the west.
+export const manualWinds = [0, 6, -6] as const;
+export function windLabel(eastKt:number) {
+  return eastKt===0 ? "Calm" : (eastKt>0 ? "W " : "E ")+Math.abs(eastKt)+" kt";
+}
 export const defaultFlightControls = {
+  windEastKt:0 as typeof manualWinds[number],
   runwayCamera:"Auto" as RunwayCamera,
   jetFlareAssist:false,
   rudderSensitivity:1, rudderDeadZone:6, brakeMidpoint:50,
@@ -17,6 +23,7 @@ export type FlightOptions = typeof defaultFlightControls;
 export function loadFlightControls() {
   return loadPreferences(flightKey, defaultFlightControls, raw => ({
     runwayCamera:runwayCameras.find(view=>view===raw.runwayCamera) ?? "Auto",
+    windEastKt:manualWinds.find(wind=>wind===raw.windEastKt) ?? 0,
     jetFlareAssist:raw.jetFlareAssist===true,
     rudderSensitivity:setting(raw.rudderSensitivity,.5,2,defaultFlightControls.rudderSensitivity),
     rudderDeadZone:setting(raw.rudderDeadZone,0,25,defaultFlightControls.rudderDeadZone),

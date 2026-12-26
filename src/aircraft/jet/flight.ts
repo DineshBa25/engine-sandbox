@@ -1,4 +1,4 @@
-import {strip,knots,feet,rudderCommand} from "../flight";
+import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,type Turbofan} from "./engines";
 import {director,flareHeight,flarePull,type Leg} from "./guidance";
 
@@ -33,7 +33,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
     x:final ? 2420:air ? -1730:strip.start-30,z:start==="city" ? -895:0,
-    heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,
+    heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:6450,
     groundRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
@@ -82,8 +82,9 @@ function descendingFinal(s:Jet) {
 // Apply the same track and runway limits to the pilot cue and the optional
 // pitch assist. Keep both main wheels on the strip and 800 m for rollout.
 function aligned(s:Jet) {
-  return Math.abs(s.z)<strip.halfWidth-3.6 && Math.cos(s.heading-s.slip)>Math.cos(5*rad) &&
-    s.x>strip.end+800;
+  const horizontal=Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
+  return Math.abs(s.z)<strip.halfWidth-3.6 && s.x>strip.end+800 &&
+    Math.abs(runwayTrack(s,horizontal))<5*rad;
 }
 
 function inFlare(s:Jet) {
@@ -153,7 +154,7 @@ export function polar(alpha:number,flap:number,gear:number,spoilers:number,heigh
   return {cl,cd,critical};
 }
 
-function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
+function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:number){
   const ground=s.height<=0;
   const atm=atmosphere(s.height);
   s.elapsed+=dt;
@@ -170,6 +171,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*.312);
   s.rudder=follow(s.rudder,rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll,.158,dt);
+  s.windZ=windEastKt && !s.auto ? windVelocityZ(windEastKt,s.height):0;
   s.flareActive=canAssist(s,c);
   const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch;
   s.elevator=follow(s.elevator,pull,.209,dt);
@@ -262,14 +264,15 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   const distance=dt*Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
   s.x-=Math.cos(s.heading-s.slip)*distance;
   s.z-=Math.sin(s.heading-s.slip)*distance;
+  s.z+=s.windZ*dt;
   if(!s.failed && s.height===0 && (s.x<strip.end || s.x>strip.start || Math.abs(s.z)>strip.halfWidth-3.6))
     s.failed="Runway excursion";
 }
 
-export function advanceJet(s:Jet,c:Controls,delta:number,grip=1,rate=1){
+export function advanceJet(s:Jet,c:Controls,delta:number,grip=1,rate=1,windEastKt=0){
   while(delta>0 && !s.failed){
     const dt=Math.min(delta,1/120);
-    step(s,c,dt,grip,rate);
+    step(s,c,dt,grip,rate,windEastKt);
     delta-=dt;
   }
 }

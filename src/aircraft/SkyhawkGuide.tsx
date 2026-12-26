@@ -37,6 +37,7 @@ export function SkyhawkGuide({data,inverted,paused,settings,close,start}:Props){
       Landing:<ol>
         <li><strong>Practice.</strong> In flight, open the city map and choose Runway 36 final. This replaces your current flight with a manual approach at 65 kt and flaps 20.</li>
         <li><strong>Line up.</strong> Keep the wings level and follow the centerline. Check the altitude in feet. If you miss the runway, add full power and climb away.</li>
+        <li><strong>Practice wind.</strong> In Flight control settings, try W 6 kt or E 6 kt. On final, turn slightly into the wind, about 5° at 65 kt. Straighten the nose as you touch down.</li>
         <li><strong>Flare.</strong> At 10 ft over the runway, set the throttle to idle and gently {lift} to raise the nose. Ease the main wheels onto the runway.</li>
         <li><strong>Stop.</strong> Hold the wheel brake, set Park below 3 kt and come to a stop. In Flight view, open the menu and tap Stop engine.</li>
       </ol>

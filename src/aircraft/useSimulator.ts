@@ -1,6 +1,6 @@
 import { needsFlightReadout } from "./flightReadout";
 import { skyhawkRunwayView } from "./runwayView";
-import type { RunwayCamera } from "../controls/flight";
+import type { FlightOptions } from "../controls/flight";
 import { audioOutput } from "../audioOutput";
 import { flightClock } from "./flightClock";
 import type { PilotController } from "../controls/pilotController";
@@ -59,7 +59,9 @@ function engineSound(context:AudioContext) {
   };
 }
 
-export function useSimulator(editing:boolean, clean:boolean, controller:PilotController, expanded:boolean, runwayCamera:RunwayCamera) {
+export function useSimulator(editing:boolean, clean:boolean, controller:PilotController, expanded:boolean, options:FlightOptions) {
+  const wind = useRef(options.windEastKt);
+  useLayoutEffect(()=>{wind.current=options.windEastKt;},[options.windEastKt]);
   const [frozen,setFrozen] = useState(false);
   const togglePause = () => setFrozen(value=>!value);
   const covered = useRef(editing);
@@ -139,7 +141,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
     state.current = taxi ? { ...state.current, runway, ...released }
       : assist ? depart() : { ...newFlight(), runway };
     publish();
-    camera(runway ? skyhawkRunwayView(assist ? "Auto" : runwayCamera,view) : "exterior");
+    camera(runway ? skyhawkRunwayView(assist ? "Auto" : options.runwayCamera,view) : "exterior");
   };
   const placeFlight = (spawn:Flight) => {
     setFrozen(false);
@@ -225,7 +227,7 @@ export function useSimulator(editing:boolean, clean:boolean, controller:PilotCon
       }
       while (dt > 0 && !paused.current) {
         const step = Math.min(dt, 1 / 90);
-        advance(s, keys.held, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet));
+        advance(s, keys.held, step, slow.current ? settings.current.paused ? 0 : 0.035 : 1,tireGrip(display.wet),wind.current);
         dt -= step;
       }
       if (!paused.current && s.runway && (display.obstructed(s) || (!s.height && inWater(s.x,s.z)))) {

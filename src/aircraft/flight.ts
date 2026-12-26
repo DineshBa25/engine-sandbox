@@ -9,6 +9,20 @@ export function overRunway({x,z}:Pick<Flight,"x"|"z">) {
   return Math.abs(z)<strip.halfWidth && x>strip.end && x<strip.start;
 }
 
+/** North is −X on runway 36, east is −Z. A steady air mass changes
+ * ground track without changing airspeed. Blend out over the last 3 m
+ * as a simple transition to wheel steering. */
+export function windVelocityZ(eastKt:number,height:number) {
+  return -eastKt/knots*Math.min(1,height/3);
+}
+
+// Positive track is east of north. Resolve the same velocity as the
+// position integrator so landing cues also account for sideslip and drift.
+export function runwayTrack(s:Pick<Flight,"heading"|"slip"|"windZ">,horizontal:number) {
+  const bearing=s.heading-s.slip;
+  return Math.atan2(Math.sin(bearing)*horizontal-s.windZ,Math.cos(bearing)*horizontal);
+}
+
 export const released = {stickX:0, stickY:0, yawInput:0, rudderHeld:false, brakeInput:0};
 
 /** On the ground a held, centered pedal explicitly requests straight wheels. */
@@ -22,7 +36,7 @@ export function newFlight() {
     // Park the blade clear of the pilot's forward view. Shutdown keeps the actual crank phase.
     propAngle: Math.PI / 2,
     fuel: 53, flow: 0, flowPhase: 0, elapsed: 0, touchdown: 0, landingTime: -10, landedOffRunway: false,
-    x: 0, z: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
+    x: 0, z: 0, windZ: 0, height: 0, speed: 0, climb: 0, pitch: 0, bank: 0, heading: 0,
     elevator: 0, aileron: 0, rudder: 0, stalled: false, ias: 0, alpha: 0,
     ...released, pitchRate:0, rollRate:0, yawRate:0, slip:0,
     keyRoll:0, keyPitch:0, keyYaw:0, keyBrake:0, pedal:0, noseWheel:0, stallWarning:false, load:1,
@@ -154,7 +168,7 @@ export function aero(alpha:number,flap:number,height:number,slip:number) {
   return {critical,cl,cd};
 }
 
-function motion(s: Flight, density: number, dt: number, grip:number) {
+function motion(s: Flight, density: number, dt: number, grip:number, windEastKt:number) {
   const grounded = s.height === 0;
   const mass = 945 + s.fuel * 2.72;
   const v = Math.hypot(s.speed, s.climb);
@@ -211,10 +225,12 @@ function motion(s: Flight, density: number, dt: number, grip:number) {
   s.heading=(s.heading+s.yawRate*dt+s.slip-previousSlip+Math.PI*2)%(Math.PI*2);
   s.x -= Math.cos(s.heading-s.slip) * s.speed * dt;
   s.z -= Math.sin(s.heading-s.slip) * s.speed * dt;
+  s.windZ = windEastKt && !s.autoClimb ? windVelocityZ(windEastKt,s.height) : 0;
+  s.z += s.windZ*dt;
   s.ias = Math.hypot(s.speed, s.climb) * Math.sqrt(density / 1.225) * knots;
 }
 
-export function advance(s: Flight, controls: Set<Control>, dt: number, animationRate = 1, grip=1) {
+export function advance(s: Flight, controls: Set<Control>, dt: number, animationRate = 1, grip=1, windEastKt=0) {
   const axis = (positive: Control, negative: Control) =>
     Number(controls.has(positive)) - Number(controls.has(negative));
   const fine=controls.has("fine");
@@ -242,5 +258,5 @@ export function advance(s: Flight, controls: Set<Control>, dt: number, animation
   s.flapAngle += clamp(s.flaps - s.flapAngle, -5 * dt, 5 * dt);
   if (!s.runway) return;
   attitude(s, dt);
-  motion(s, densityRatio * 1.225, dt,grip);
+  motion(s, densityRatio * 1.225, dt,grip,windEastKt);
 }

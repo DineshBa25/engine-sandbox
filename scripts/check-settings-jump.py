@@ -11,7 +11,7 @@ SAFE = {(w,h): values for w,h,*values in flight["insets"]["VIEWS"]}
 ROAD = ["Top", "One-thumb driving", "Rear camera", "Vehicle tuning", "Tilt", "Gamepad",
         "Layout and size", "Pedal hold", "Pedal response", "Translucent controls", "Distance from edges",
         "Raise road controls", "Steering response", "City graphics"]
-FLIGHT = ["Top", "Runway camera", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
+FLIGHT = ["Top", "Runway camera", "Practice wind", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
           "Layout and size", "Translucent controls", "Distance from edges", "Raise flight controls",
           "Roll and pitch", "Rudder response", "Brake response", "City graphics"]
 TUNING = ["Top", "Steering", "Power and braking", "Throttle response"]

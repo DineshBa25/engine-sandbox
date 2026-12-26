@@ -1854,3 +1854,11 @@ In the isolated Chromium WebGL fleet check, raw canvas pixel storage including t
 The ten display images matched their reference hashes. All 16 passenger captures matched pixel for pixel. Across three further runs, median CPU time for a message change was 0.55–1.15 ms, up from 0–0.10 ms. Maxima were 2.4, 3.7 and 8.7 ms. The first comparison had a 26.3 ms outlier under concurrent testing. Timing excludes explicit WebGL upload and captures. Measure the first encounter on hardware before drawing conclusions about frame rate.
 
 Production JS measured 2,958,271 B (+249), CSS 201,117 B (unchanged) and the per-file gzip level 6 total for both was 1,145,570 B (+111).
+
+## Practice runway 36 crosswinds in the Skyhawk and 738 · 2026-12-26
+
+The two manual approaches were replayed at 31 steps of 70 ms after warming the flight clock. The city’s vehicle channel reported 6.698 m eastward displacement in the Skyhawk and 6.698 m westward in the 738. Both retained the same northward travel and altitude as the calm run. Four-second physics comparisons produced 12.35 m of drift for each wind direction at three headings without changes to indicated airspeed, bank, slip or climb.
+
+A 4° heading offset combined with a 6 kt crosswind put the jet’s actual track 6.49° off the runway. This used to activate flare assistance. The corrected check suppresses assistance and calls for a go-around. Both aircraft touched down on the runway in tests with a crab angle into either wind. In Chromium with larger controls the 400 × 320 instrument and control bounds left 66.0% of the Skyhawk and 66.8% of the 738 world view unobscured. All 16 approach views kept the central sightline clear.
+
+Production JS measured 2,960,112 B (+1,841), CSS 201,319 B (+202) and the per-file gzip level 6 total for both was 1,146,290 B (+720).

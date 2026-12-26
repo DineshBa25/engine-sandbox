@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { pedalPressure, savePreferences } from "./analog";
-import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
+import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, manualWinds, windLabel, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
@@ -81,13 +81,21 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
-      <section className="runway-camera" data-setting="Runway camera">
+      <section className="flight-choice runway-camera" data-setting="Runway camera">
         Runway camera
         <div role="group" aria-label="Runway camera">
           {runwayCameras.map(view=><TouchButton key={view} aria-pressed={options.runwayCamera===view}
             onClick={()=>change({...options,runwayCamera:view})}>{view}</TouchButton>)}
         </div>
         <small>For manual starts in both aircraft. Nose gives a clear view ahead.</small>
+      </section>
+      <section className="flight-choice manual-wind" data-setting="Practice wind">
+        Practice wind
+        <div role="group" aria-label="Practice wind">
+          {manualWinds.map(windEastKt=><TouchButton key={windEastKt} aria-pressed={options.windEastKt===windEastKt}
+            onClick={()=>change({...options,windEastKt})}>{windLabel(windEastKt)}</TouchButton>)}
+        </div>
+        <small>Wind from the west or east during manual flight in both aircraft. On runway 36, steer slightly left for W or right for E to hold the centerline.</small>
       </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>
