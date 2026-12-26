@@ -173,7 +173,8 @@ function App(){
       {clean && s.failed && <strong className="failure">{s.failed}</strong>}
       </>}
     </div>
-    {!hud && <footer className="sim-console">
+    {/* Remove a hidden range so an old finger cannot resume thrust on return. */}
+    {!hud && !clean && <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted} fineLevers={fineLevers}/>
         : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}

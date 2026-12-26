@@ -1150,6 +1150,12 @@ The jet discards a thrust drag when a dialog takes focus. The hangar tests cover
 
 The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Discard a hidden thrust control until the next press
+
+Hide UI now ends a held thrust drag when the whole panel disappears. Show controls restores the setting and accepts a new press. The eight hangar captures and full panel check used emulated touch. Checks with a mouse, Fine lever control and Keep flight controls visible also passed.
+
+The production build and 574 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether a held lever can move after hiding and restoring the instrument panel. Verify the full panel, compact view and hands-free mode.
+Check throttle and brake input through short driving interruptions. Verify that an old touch cannot add gas when the driver returns.

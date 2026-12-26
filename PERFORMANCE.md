@@ -1441,3 +1441,9 @@ The production build measured 2,940,982 B of JS (+324), 189,834 B of CSS (unchan
 In an emulated 400 × 320 jet hangar, opening Flight control settings while holding the thrust lever and then moving the old pointer after closing changed thrust from 50% to 99%. This happened with both a touch and a mouse. With the change, the setting stayed at 50% on both input paths. Across eight sizes a second touch opened settings and a fresh drag and arrow key still moved thrust. Fine lever tests kept 42% through settings and 19% through engine details. On the runway the full panel held 50% through both settings and the city map.
 
 The production build measured 2,941,143 B of JS (+161), 189,834 B of CSS (unchanged) and 1,136,526 B across individually gzipped JS and CSS files at level 6 (+48).
+
+## Discard a hidden thrust control until the next press · 2026-12-26
+
+Before the change, in a 400 × 320 emulated jet hangar, a second finger hid and restored the interface. Moving the original contact to the right changed thrust from 50% to 99%. A mouse kept the original 50% setting. The updated touch test held 50% at all eight sizes. New touch and keyboard commands changed power on return. A mouse retained 50% and Fine lever control retained 42%. In the full 738 panel on the runway, the previous drag left 50% in place. With Keep flight controls visible, the same yoke stayed mounted across hide and restore. At 400 × 320 hiding the toolbar added 44 px of stage height in both aircraft, including in the full 738 panel where the stage grew from 162 to 206 px.
+
+The production build measured 2,941,147 B of JS (+4), 189,834 B of CSS (unchanged) and 1,136,529 B across individually gzipped JS and CSS files at level 6 (+3).

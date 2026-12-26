@@ -23,7 +23,7 @@ def check(browser, args, mode):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.add_init_script(flight["layout"]["DRIVER"] + flight["quality"]["PROBE"] +
-                         (flight["layout"]["FULL_PANEL"] if args.hangar or args.dialogs else "") +
+                         (flight["layout"]["FULL_PANEL"] if args.hangar or args.dialogs or args.hide_ui else "") +
                          ("localStorage.setItem('sim.flight-controls.v1','{\"fineLevers\":true}');"
                           if args.fine else ""))
     page.goto(f"http://127.0.0.1:{args.port}/{mode}.html")
@@ -69,7 +69,7 @@ def check(browser, args, mode):
         page.locator(".flight-stick").wait_for()
         page.evaluate("stepFrame()")
 
-    if args.dialogs:
+    if args.dialogs or args.hide_ui:
         slider = page.get_by_role("slider", name=power, exact=True)
 
         def interrupted(label, photo=None):
@@ -85,14 +85,23 @@ def check(browser, args, mode):
                 button.evaluate("el=>el.click()")
             else:
                 flight["tap_while_holding"](page, cdp, [held], button)
-            modal = page.locator("dialog[open]")
-            modal.wait_for(timeout=15000)
-            if label == "Details" and not args.mouse:
-                close = modal.get_by_role("button", name="Close", exact=True)
-                flight["tap_while_holding"](page, cdp, [held], close)
+            if args.hide_ui:
+                restore = page.get_by_role("button", name="Show controls", exact=True)
+                assert restore.is_visible() and not slider.is_visible()
+                if args.mouse:
+                    restore.evaluate("el=>el.click()")
+                else:
+                    flight["tap_while_holding"](page, cdp, [held], restore)
+                assert slider.is_visible()
             else:
-                page.keyboard.press("Escape")
-            modal.wait_for(state="detached", timeout=15000)
+                modal = page.locator("dialog[open]")
+                modal.wait_for(timeout=15000)
+                if label == "Details" and not args.mouse:
+                    close = modal.get_by_role("button", name="Close", exact=True)
+                    flight["tap_while_holding"](page, cdp, [held], close)
+                else:
+                    page.keyboard.press("Escape")
+                modal.wait_for(state="detached", timeout=15000)
             page.evaluate("settle()")
             assert int(slider.input_value()) == before
             gesture("Move", point(slider, .95))
@@ -116,14 +125,15 @@ def check(browser, args, mode):
             assert int(slider.input_value()) == low + 1
             slider.blur()
 
+        label = "Hide UI" if args.hide_ui else "Flight control settings"
         if args.capture:
             for w, h in flight["SIZES"]:
                 resize(w, h)
-                interrupted("Flight control settings", args.capture / f"{mode}-thrust-{w}x{h}.png")
+                interrupted(label, args.capture / f"{mode}-thrust-{w}x{h}.png")
             resize(400, 320)
         else:
-            interrupted("Flight control settings")
-        if not args.baseline and jet:
+            interrupted(label)
+        if not args.baseline and jet and args.dialogs:
             if args.hangar:
                 tap("Engine")
                 interrupted("Details")
@@ -198,13 +208,15 @@ if __name__ == "__main__":
     cli.add_argument("--hangar", action="store_true")
     cli.add_argument("--switch-tab", action="store_true")
     cli.add_argument("--mouse", action="store_true")
-    cli.add_argument("--dialogs", action="store_true", help="Open a modal during a thrust drag")
-    cli.add_argument("--fine", action="store_true", help="Use relative levers in the dialog check")
+    interrupts = cli.add_mutually_exclusive_group()
+    interrupts.add_argument("--dialogs", action="store_true", help="Open a modal during a thrust drag")
+    interrupts.add_argument("--hide-ui", action="store_true", help="Hide and restore a held lever")
+    cli.add_argument("--fine", action="store_true", help="Use relative levers in an interruption check")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--capture", type=Path)
     args = cli.parse_args()
-    if args.fine and not args.dialogs:
-        cli.error("--fine requires --dialogs")
+    if args.fine and not (args.dialogs or args.hide_ui):
+        cli.error("--fine requires --dialogs or --hide-ui")
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:

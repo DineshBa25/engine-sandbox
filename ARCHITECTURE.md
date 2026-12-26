@@ -959,3 +959,7 @@ The Skyhawk keeps its flight state mutable inside the simulator. It shares the l
 ## End a thrust drag when a dialog takes focus
 
 The drag interruption listener watches for focus moving into an open dialog. Opening a modal can leave the page focused and the native range captured, so the existing page blur handling alone missed these interruptions. A held direct lever replaces its native input, preserving its last setting. A relative lever discards its pointer owner. The listener leaves ordinary camera and tool buttons alone and is removed when the control unmounts.
+
+## Discard a hidden thrust control until the next press
+
+The 738 mounts its instrument footer only in a visible panel. Hiding the whole interface unmounts the native thrust range. Restoring the controls creates a fresh range from the current aircraft state. The setting to keep the controls visible hides just the tools during manual flight and leaves the active panel mounted.
