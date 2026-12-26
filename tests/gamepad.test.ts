@@ -202,6 +202,83 @@ test("actual road input combines triggers with braking priority and will not rel
   controls.dispose();
 });
 
+test("road indicators follow the combined command without latching keyboard pressure",()=>{
+  const {win}=install();
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},
+    HTMLTextAreaElement:class {},HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  const key=(key:string,up=false)=>win.dispatchEvent(
+    Object.assign(new Event(up ? "keyup":"keydown"),{key,repeat:false}));
+  const expect=(throttle:number,brake:number,steering:number)=>{
+    assert.deepEqual(controls.read(),{throttle,brake,steering,reset:false});
+    assert.deepEqual(touch.command(),{...touch.read(),throttle,brake,steering});
+  };
+  touch.set("steering",.21);
+  touch.set("throttle",18);
+  key("Shift");key("w");key("a");
+  expect(30,0,-.5);
+  assert.equal(touch.read().throttle,18);
+  assert.equal(touch.read().steering,.21);
+  const display=touch.command();
+  for(let n=0;n<10;n++)controls.read();
+  assert.equal(touch.command(),display);
+  touch.set("throttle",56);
+  expect(56,0,-.5);
+  key("a",true);
+  key("s");
+  expect(0,32,.21);
+  assert.equal(touch.read().throttle,0);
+  touch.set("brake",74);
+  expect(0,74,.21);
+  key("s",true);
+  expect(0,74,.21);
+  touch.set("brake",0);
+  expect(30,0,.21);
+  controls.cutPower();
+  expect(0,0,.21);
+  assert.equal(touch.command(),touch.read());
+  key("ArrowUp");
+  key("ArrowRight");
+  const close=touch.hold("map");
+  assert.equal(controls.read().brake,100);
+  close();
+  expect(0,0,0);
+  key("w");
+  controls.impact();
+  expect(0,0,0);
+  key("a");
+  controls.dispose();
+  assert.equal(touch.command(),touch.read());
+  assert.equal(touch.command().steering,0);
+});
+
+test("keyboard steering can cover a trigger or a stick without changing its position",()=>{
+  const {win,selected}=install();
+  Object.assign(globalThis,{HTMLElement:class {},HTMLInputElement:class {},
+    HTMLTextAreaElement:class {},HTMLSelectElement:class {}});
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.controller.start();
+  controls.read();
+  selected.axes[0]=-.56;
+  selected.buttons[7].value=.52;
+  win.dispatchEvent(Object.assign(new Event("keydown"),{key:"d"}));
+  assert.deepEqual(controls.read(),{throttle:50,steering:1,brake:0,reset:false});
+  assert.equal(touch.command().steering,1);
+  assert.equal(touch.read().steering,-.42);
+  win.dispatchEvent(Object.assign(new Event("keyup"),{key:"d"}));
+  assert.equal(touch.command().steering,-.42);
+  touch.moveStick(.35,.2);
+  const stick=touch.read();
+  win.dispatchEvent(Object.assign(new Event("keydown"),{key:"a"}));
+  assert.equal(touch.command().steering,-1);
+  assert.equal(touch.command().throttle,stick.throttle);
+  win.dispatchEvent(Object.assign(new Event("keyup"),{key:"a"}));
+  assert.equal(touch.command(),stick);
+  controls.dispose();
+});
+
 test("releasing one Shift key keeps fine gas, brake and steering until both lift",()=>{
   const {win}=install();
   Object.assign(globalThis,{HTMLElement:class {}, HTMLInputElement:class {}, HTMLTextAreaElement:class {},

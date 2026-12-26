@@ -50,6 +50,9 @@ export function stickPosition(x:number,y:number,options:RoadSettings) {
 /** Shared by the touch surface and simulation. No work on idle frames. */
 export function roadPad() {
   let state = neutral;
+  // Preserve the finger and trigger positions separately from the command.
+  // A key can override an axis without moving or latching the touch slider.
+  let command = neutral, keyGas=0, keyBrake=0, keyTurn=0;
   const tilt = tiltDevice("road");
   const controller = gameController();
   let options = roadSettings();
@@ -64,6 +67,11 @@ export function roadPad() {
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
     state = next;
+    if (keyGas || keyBrake || keyTurn) {
+      const brake=Math.max(next.brake,keyBrake);
+      command={...next,brake,throttle:brake ? 0 : Math.max(next.throttle,keyGas),
+        steering:keyTurn || next.steering};
+    } else command=next;
     listeners.forEach(listener => listener());
   }
   function mixGrip(steering:number,stickLocked:boolean) {
@@ -134,6 +142,14 @@ export function roadPad() {
       return frame;
     },
     read: () => state,
+    command: () => command,
+    keyboard(gas:number,brake:number,turn:number) {
+      if(keyGas===gas && keyBrake===brake && keyTurn===turn)return;
+      keyGas=gas;
+      keyBrake=brake;
+      keyTurn=turn;
+      publish(state);
+    },
     throttleContact(active:boolean) {
       throttleTouched=active;
       if (!active) waitForLift=false;

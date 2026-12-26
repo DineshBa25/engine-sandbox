@@ -89,6 +89,7 @@ type Props = {
   id?:string;
   label:string;
   value:number;
+  stepFrom?:number;
   change:(value:number)=>void;
   horizontal?:boolean;
   unsigned?:boolean;
@@ -103,7 +104,7 @@ type Props = {
   children:ReactNode;
 };
 
-export function AxisSlider({id, label, value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
+export function AxisSlider({id, label, value, stepFrom=value, change, horizontal, unsigned, shape, hold, tiltActive, centerOnTouch, vibrate, takeover, contact, className, children}:Props) {
   const min = horizontal && !unsigned ? -100 : 0;
   // Moving keyboard focus or releasing an old key must not lift a finger
   // from the brake. Treat key repeat as a continuation of the same press.
@@ -140,7 +141,7 @@ export function AxisSlider({id, label, value, change, horizontal, unsigned, shap
       if (owner.current==="pointer" || (e.repeat && owner.current!==e.key)) return;
       takeover?.();
       begin(e.key);
-      change(step ? Math.min(100, Math.max(min, value + step)) : e.key === "Home" ? min : 100);
+      change(step ? Math.min(100, Math.max(min, stepFrom + step)) : e.key === "Home" ? min : 100);
     }}
     onKeyUp={e => { if (owner.current===e.key) end(false); }}
     onBlur={() => { if (owner.current && owner.current!=="pointer") end(false); }}>

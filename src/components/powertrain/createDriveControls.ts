@@ -32,6 +32,15 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   const keys = new Set<string>();
   let resetRequested = false;
 
+  const pressed=(key:string)=>keys.has(key);
+  const keyBrake=()=>pressed("s") || pressed("arrowdown");
+  function updateKeys() {
+    const fine=pressed("shift") || pressed("rightShift");
+    const gas=pressed("w") || pressed("arrowup");
+    const turn=Number(pressed("d") || pressed("arrowright")) - Number(pressed("a") || pressed("arrowleft"));
+    touch.keyboard(gas ? fine ? 30 : 100 : 0, keyBrake() ? fine ? 32 : 100 : 0, turn*(fine ? .5 : 1));
+  }
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (touch.held() || graphicsPaused() || !isEnabled() || event.metaKey || event.ctrlKey || event.altKey || isEditableTarget(event.target)) return;
     const key = drivingKey(event);
@@ -55,7 +64,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       event.preventDefault();
       return;
     }
-    if(key==="shift" || key==="rightShift") {keys.add(key);return;}
+    if(key==="shift" || key==="rightShift") {keys.add(key);updateKeys();return;}
     if (!["w","a","s","d","arrowleft","arrowright","arrowup","arrowdown","r"].includes(key)) return;
     event.preventDefault();
     if (key === "r") {
@@ -63,14 +72,16 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       return;
     }
     keys.add(key);
+    updateKeys();
   };
   const onKeyUp = (event: KeyboardEvent) => {
     const key = drivingKey(event);
     if(key==="q" && manual?.()) shift("release");
-    keys.delete(key);
+    if(keys.delete(key))updateKeys();
   };
   const releaseKeys = () => {
     keys.clear();
+    touch.keyboard(0,0,0);
     resetRequested=false;
     if(manual?.()) shift("clearClutch");
   };
@@ -89,7 +100,6 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     releaseAway?.();
     releaseAway=undefined;
   };
-  const pressed=(key:string)=>keys.has(key);
   // A panel can open and close between two physics frames. Clear held keys
   // on entry, including a pending clutch or reset, even in that case.
   const unsubscribe = touch.subscribe(()=>{ if (touch.held()) releaseKeys(); });
@@ -104,6 +114,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     cutPower() {
       keys.delete("w");
       keys.delete("arrowup");
+      updateKeys();
       touch.cutPower();
     },
     impact() {
@@ -124,15 +135,8 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
           document.querySelector<HTMLButtonElement>('[data-group="trans"] [data-value="'+gear+'"]')?.click();
         }
       }
-      const fine=pressed("shift") || pressed("rightShift");
-      const keyBrake = pressed("s") || pressed("arrowdown");
-      if (keyBrake && touch.read().throttle) touch.set("throttle", 0);
-      const pad = touch.read();
-      const brake = Math.max(pad.brake, keyBrake ? fine ? 32 : 100 : 0);
-      const keyGas = pressed("w") || pressed("arrowup");
-      const throttle = brake > 0 ? 0 : Math.max(pad.throttle, keyGas ? fine ? 30 : 100 : 0);
-      const turn = Number(pressed("d") || pressed("arrowright")) - Number(pressed("a") || pressed("arrowleft"));
-      const steering = turn ? turn * (fine ? .5 : 1) : pad.steering;
+      if (keyBrake() && touch.read().throttle) touch.set("throttle", 0);
+      const { throttle, brake, steering } = touch.command();
       const reset = resetRequested;
       resetRequested = false;
       return { throttle, brake, steering, reset };
@@ -140,6 +144,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
     dispose() {
       unsubscribe();
       keys.clear();
+      touch.keyboard(0,0,0);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       focus.dispose();

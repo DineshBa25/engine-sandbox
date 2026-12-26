@@ -111,7 +111,7 @@ function Settings({options, change, close, pad, manual}:{
 }
 
 function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltActive:boolean}) {
-  const {steering,throttle,brake,stickLocked}=pad.read();
+  const {steering,throttle,brake,stickLocked}=pad.command();
   const drag=useDrag((x,y,feedback)=>{
     pad.moveStick(x,y);
     const next=pad.read();
@@ -135,7 +135,8 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
   useTiltOutput(editing ? undefined : pad.tilt, x=>{
     pad.set("steering",response(x,options.deadZone/100,options.curve));
   });
-  const axes = useSyncExternalStore(pad.subscribe, pad.read);
+  const axes = useSyncExternalStore(pad.subscribe, pad.command);
+  const raw = pad.read();
   const {generation,steering} = axes;
   const turn = Math.round(steering * 100);
   useEffect(() => {
@@ -153,7 +154,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
     {compact && <TouchTakeover controller={pad.controller}/>}
     {options.joystick
       ? <RoadStick key={"stick"+generation} pad={pad} vibrate={options.vibrate} tiltActive={active}/>
-      : <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} tiltActive={active} takeover={pad.controller.stop}
+      : <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} stepFrom={Math.round(raw.steering*100)} tiltActive={active} takeover={pad.controller.stop}
           centerOnTouch={options.centerOnTouch} vibrate={options.vibrate}
           shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
           <div className="wheel-face" style={{transform:"rotate("+steering*130+"deg)"}}><Icon name="drive"/></div>
@@ -176,7 +177,7 @@ export function RoadControls({pad, honk, manual}:{pad:RoadPad; honk:()=>void; ma
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
           contact={axis==="throttle" ? pad.throttleContact : undefined}
           shape={n=>pedalPressure(n,axis==="throttle" ? options.gasMidpoint:options.brakeMidpoint)}
-          value={value} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
+          value={value} stepFrom={raw[axis]} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
           <i style={{height:value+"%"}}/>
           <b>{value}%</b><span>{axis === "brake" ? "Brake" : "Gas"}</span>
           <em>{away ? "Held" : hold ? "Hold" : "↑"}</em>

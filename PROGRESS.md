@@ -1060,6 +1060,12 @@ A driver who holds both Shift keys can now lift one without a jump in throttle, 
 
 The production build and 550 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Show keyboard commands on the road controls
+
+Physical driving keys now move the Road view indicators. The regression exercises a held key, a second Shift key, both brake levels and a single step of a focused slider. Unit tests include touch and simulated controller input, impact, ignition, map interruption and disposal. Eight views checked the same controls with keyboard steering and gas applied.
+
+The production build and 552 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Make the wheel and pedal indicators display the driving command from all active inputs while retaining the individual slider positions.
+Review the flight readouts and recovery controls on compact screens. Check what the pilot sees during a manual approach, a pause and an interruption.

@@ -897,3 +897,7 @@ WalkKeys keeps one entry per pointer identifier or physical key code. The walkin
 ## Keep fine driving control when changing Shift keys
 
 The drive keyboard handler identifies right Shift separately and uses the logical Shift name for the left key and keyboards without a physical code. Either key enables 30% power, 32% brake or half steering. A map hold clears both inputs. A repeat from the key that was held cannot restore fine control or power after the hold ends.
+
+## Show keyboard commands on the road controls
+
+RoadPad keeps the touch and trigger sample separate from the driving command. A change in the sample or the held driving keys recomputes the command. The wheel, joystick, road pedals and drivetrain use that same result. Braking overrides gas and the strongest brake input wins. Keyboard steering overrides the sampled turn until release. Focused slider steps still start from the slider’s individual setting so releasing a separate accelerator key restores the intended pedal position. The engineering panel and drag feedback continue to read the individual sample.

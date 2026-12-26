@@ -1296,3 +1296,9 @@ The production build measured 2,936,835 B of JS (+676), 189,189 B of CSS (unchan
 Recorded with an Integra in Neutral and touch emulation enabled in Chromium. Releasing one of two Shift keys while holding W previously gave 100% throttle, 6,483 rpm and 100% on the next brake request. In the same sequence with both release orders the engine reported 30% throttle, 2,475 rpm and 32% brake. Releasing the last Shift increased the held brake to 100%. A separate input test measured steering at −0.5 with either key held and −1 with both released. The touch pedal labels in this build show the separate touch requests.
 
 The production build measured 2,936,911 B of JS (+76), 189,189 B of CSS (unchanged) and 1,134,871 B across individually gzipped JS and CSS files at level 6 (+34).
+
+## Show keyboard commands on the road controls · 2026-12-26
+
+Chromium previously showed 0% on the throttle with a 30% keyboard command in Neutral. The updated wheel and accessible sliders reported −50% steering and 30% gas, followed by 32% braking and zero gas. The drivetrain reported the same pressures across eight sizes. Releasing the last Shift changed the display to full lock and 100% brake. A focused gas pedal returned to 5% after releasing W and to zero on arrow release. Repeated reads without new input kept the same command object in a unit test.
+
+The production build measured 2,937,260 B of JS (+349), 189,189 B of CSS (unchanged) and 1,135,020 B across individually gzipped JS and CSS files at level 6 (+149).

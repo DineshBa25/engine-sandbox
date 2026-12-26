@@ -10,6 +10,10 @@ road=runpy.run_path(str(Path(__file__).with_name("check-road-view.py")))
 
 
 def fine_keys(page,advance,args):
+    def readings():
+        return page.evaluate("""()=>[".road-pedal.throttle",".road-pedal.brake",".road-wheel"]
+          .map(selector=>Number(document.querySelector(selector).ariaValueNow))""")
+
     if args.capture:
         args.capture.mkdir(parents=True,exist_ok=True)
     sizes=[(400,320)] if args.baseline else road["SIZES"]
@@ -22,21 +26,43 @@ def fine_keys(page,advance,args):
         assert advance(18)[:3]==[30,0,"N"]
         page.keyboard.down(second)
         page.keyboard.up(first)
+        page.keyboard.down("KeyA")
         gas=advance(18,bool(args.capture))
+        if not args.baseline:
+            assert readings()==[30,0,-50],readings()
         if args.capture:
             view=page.evaluate(road["SIGHT"],[0]*4)
             assert not view["errors"] and not view["center"],view
             page.screenshot(path=args.capture/f"fine-{w}x{h}.png")
         page.keyboard.down("KeyS")
         brake=advance(18)
+        if not args.baseline:
+            assert readings()==[0,32,-50],readings()
         print(w,h,"released",first,"gas",gas,"brake",brake,flush=True)
         assert gas[:3]==[100 if args.baseline else 30,0,"N"],gas
         assert brake[:3]==[0,100 if args.baseline else 32,"N"],brake
         page.keyboard.up("KeyW")
         page.keyboard.up(second)
         assert advance(12)[:2]==[0,100]
+        if not args.baseline:
+            assert readings()==[0,100,-100],readings()
         page.keyboard.up("KeyS")
+        page.keyboard.up("KeyA")
         assert advance(8)[:2]==[0,0]
+        assert readings()==[0,0,0],readings()
+
+    if not args.baseline:
+        # A focused pedal steps from its own position even when W supplies
+        # more gas. Letting go of W must reveal just the single arrow step.
+        page.locator(".road-pedal.throttle").focus()
+        page.keyboard.down("KeyW")
+        page.keyboard.down("ArrowUp")
+        assert advance(14)[:2]==[100,0] and readings()==[100,0,0]
+        page.keyboard.up("KeyW")
+        assert advance(18)[:2]==[5,0] and readings()==[5,0,0],readings()
+        page.keyboard.up("ArrowUp")
+        assert advance(8)[:2]==[0,0] and readings()==[0,0,0]
+        print("Focused gas slider recovered its 5% step after W",flush=True)
 
 
 def stick_drift(page,session,tap,advance,capture):

@@ -10,6 +10,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Check WebGL startup failures and lost contexts. Give the player a way back into the simulator.
 - [x] Keep manual jet entry, Skyhawk controls and driving available when Web Audio fails. Give both aircraft a retry action.
 - [x] Let drivers start and stop the engine without lifting a pedal. Check the compact ignition, expanded instrument strip and accelerator lockout after shutdown.
+- [x] Give the driving wheel, pedals and accessible slider values the same command as the drivetrain. Preserve the separate touch, joystick and trigger inputs when a key lifts.
 - [x] Retain fine gas, brake and steering control when switching Shift keys. Test both release orders, panel resets and a fresh press.
 - [x] Keep a finger on the brake through Tab and arrow keys. Suppress repeated throttle keys after stopping the engine, and test a fresh press.
 - [x] Release latched gas and reject old accelerator movements after Stop engine. Keep steering and braking active and require a new command for power.
