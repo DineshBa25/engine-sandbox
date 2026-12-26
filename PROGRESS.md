@@ -1126,6 +1126,12 @@ Flight view keeps Park available after the Skyhawk engine stops with the parking
 
 The production build and 570 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Give turn signals room on short phones
+
+Road view now fits 44 px turn signals and hazards above the automatic or manual shifter on short phones from 400 px wide. The settings shortcut moved above the left pad on the narrowest layouts. Checks covered button size, hit testing, steering on either side, large controls, the map, safe areas and simultaneous inputs.
+
+The production build and 570 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check whether all three turn signals can reach 44 px on short phones while preserving road visibility and the space for steering, shifting and braking.
+Trace delays during the first draw of Port Alder. Check the time spent uploading buffers, finishing shader work and using textures.

@@ -943,3 +943,7 @@ Aircraft and cars use the same pedal pressure function and slider setting. Each 
 ## Park the Skyhawk with the engine off
 
 The Skyhawk checks ground contact, indicated airspeed, parking state and ignition before showing the compact parking button. After cutoff with Park off, the pilot can set Park alongside Set full rich, Start engine or the disabled Empty tank indicator. Applying Park returns the full row to the engine control. No change to mixture or ignition is implied by a parking action. The throttle remains mounted below the row.
+
+## Give turn signals room on short phones
+
+On short screens in Road view, the shifter shares its width with the signals and tools in the row above. When the car can switch transmissions and the stage is 400 to 496 CSS pixels wide, Driving controls moves above the left pad. Its 44 px width and 4 px gap are divided between the three signal buttons. Horn stays in the row. The same rule covers either steering position. Compact controls, Full panel and vehicles without the transmission switch keep their own layouts.

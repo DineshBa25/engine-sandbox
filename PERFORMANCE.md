@@ -1384,3 +1384,11 @@ The production build measured 2,940,289 B of JS (+547), 189,189 B of CSS (unchan
 After a mixture cutoff at rest the previous Flight view omitted Park. The Full panel confirmed that the parking brake was off. At eight emulated sizes, both normal and large controls now supported setting Park before restart and restarting before setting Park. Half the runs used each sequence. The wheel brake stayed held through every tap and released on lift. Checks included the throttle bounds, button hit testing and the clear area in front of the pilot.
 
 The production build measured 2,940,494 B of JS (+205), 189,437 B of CSS (+248) and 1,136,255 B across individually gzipped JS and CSS files at level 6 (+120).
+
+## Give turn signals room on short phones · 2026-12-26
+
+With default controls in Road view at 400 × 320, the Integra’s signal buttons grew from 28 to 44 CSS pixels wide. Steering stayed 94 × 96, the brake 44 × 96, the horn 44 × 44 and the automatic shifter 184 × 46. Clear screen area fell from 62.9% to 61.3% with no controls in the center. At 430 px wide the signals grew from 32 to 44 px, at 470 px from 39 to 44 px. At 497 px the layout stayed the same. Measurements used Chromium touch emulation.
+
+The first trial left the automatic buttons at 42 px when the driver requested a 64 px inset at 470, 480 and 496 px of stage width. Applying the 44 px minimum to both rows protects Reverse, Neutral and Drive as well as the signals. The shifter passed 48 sizes with both steering positions, both control sizes and both transmissions. The map and sightline checks covered 57 combinations per transmission, including simulated safe areas. The minimum clear area was 61.3% for both. The touch sweep now includes a 480 × 320 layout.
+
+The production build measured 2,940,494 B of JS (unchanged), 189,834 B of CSS (+397) and 1,136,292 B across individually gzipped JS and CSS files at level 6 (+37).

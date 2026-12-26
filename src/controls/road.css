@@ -186,6 +186,16 @@
     .road-actions .gear-buttons :is(.swap-box,.clutch) { width:43px; font-size:11px; }
     .road-wheel .wheel-face { height:60px; }
   }
+  @container stage (min-width:400px) and (max-width:496px) {
+    /* On short phones, move settings just above the pads. The 48px this
+       frees fits three 44px signals beside the horn at 400px wide. */
+    .vehicle-scene:has(.road-hud) .road-actions:has(.drive-pad[data-compact=false]):has(.swap-box) {
+      & :is(.signal-buttons,.gear-buttons) button { min-width:44px; }
+      & .pad-tools [aria-label="Driving controls"] {
+        position:absolute; bottom:calc(100% + 6px); left:0;
+      }
+    }
+  }
   @container stage (min-width:400px) and (max-width:689px) {
     /* Reserve both pads, 92px for the tools, 32px for margins and grid
        gaps, and 12px for the signal frame. A custom inset has priority. */

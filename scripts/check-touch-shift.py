@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 shifter = runpy.run_path(str(Path(__file__).with_name("check-shifter.py")))
 quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 layout = shifter["layout"]
-SIZES = [(320, 480), (400, 320), (450, 320), (497, 320)] + layout["VIEWS"]
+SIZES = [(320, 480), (400, 320), (450, 320), (480, 320), (497, 320)] + layout["VIEWS"]
 
 
 def check(browser, args):

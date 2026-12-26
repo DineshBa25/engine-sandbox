@@ -63,7 +63,16 @@ MEASURE = """() => {
   if (document.querySelector('.drive-pad[data-compact=false]') && innerHeight<=540 && stage.width>=400 && stage.width<690) {
     const standard=document.querySelector('.drive-pad[data-inset=false][data-large=false]');
     const wide=standard && stage.width>=497;
-    const minSignal=!shifter.querySelector('.swap-box') || wide ? 44 :
+    const shortRoad=tape && stage.width<=496 && shifter.querySelector('.swap-box');
+    if(shortRoad) {
+      const settings=document.querySelector('.pad-tools [aria-label="Driving controls"]').getBoundingClientRect();
+      const horn=document.querySelector('.pad-tools [aria-label="Horn"]').getBoundingClientRect();
+      if(Math.min(settings.width,settings.height,horn.width,horn.height)<44)errors.push("small tool");
+      if(shifter.querySelector(".swap-box").getBoundingClientRect().width<44)errors.push("narrow switch");
+      if(settings.bottom>Math.min(wheel.top,pedals.top)-4 || settings.right>stage.left+stage.width*.29)
+        errors.push("settings cover the wheel or road");
+    }
+    const minSignal=shortRoad || !shifter.querySelector('.swap-box') || wide ? 44 :
       !standard ? 28 : stage.width>=470 ? 39 : stage.width>=450 ? 35 : stage.width>=430 ? 32 : 28;
     for (const button of document.querySelectorAll('.road-actions .signal-buttons button')) {
       const width=button.getBoundingClientRect().width;

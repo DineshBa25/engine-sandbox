@@ -21,6 +21,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Make gear changes register while braking or holding the clutch. Keep steering live while using indicators, the horn and the compact camera switch.
 - [x] Preserve steering, pedals, signals and transmission controls when closing the vehicle toolbar. Check held gestures and the space above the map.
 - [x] Use spare landscape width for turn signals and manual shifts. Keep both pads and the chosen distance from the edges intact.
+- [x] Widen all three turn signals to 44 px in Road view on short phones from 400 px wide. Keep the road center clear and check automatic and manual shifting with both steering positions.
 - [x] Enlarge portrait gear and signal buttons on automatic and manual vehicles. Keep the clutch, gear display and steering clear and distinguish the two button groups.
 - [x] Enlarge manual shifts in Road view, keep pedal and wheel space and check turns and shifts with other controls held.
 - [x] Give vehicles with only R, N and D two rows for signals and gears on short screens. Preserve pedal width, steering, both hand preferences and edge settings.
