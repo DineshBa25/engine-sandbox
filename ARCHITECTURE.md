@@ -779,3 +779,7 @@ The flight menu routes, jet weather selectors, common tool buttons, full screen 
 ## Frame parked cars around the studio shifter
 
 On cars with a choice of transmission, the studio projects the bumpers, roof corners and tire contacts when the user selects or resets a standard view. If the body overlaps the tools, the camera uses the larger available area above or beside the shifter. A lens offset changes the projection without moving the car or orbit pivot. A ResizeObserver watches the controls. Subsequent frames reuse the fit so the driver can still orbit and zoom freely. Switching to a close inspection or driving clears this offset and disconnects the observer.
+
+## Larger gear and clutch buttons in the studio
+
+The studio shifter reserves at least 44 CSS pixels in each direction for each clickable control. The short landscape layout uses a 140 px grid, with room for three keys, two gaps, padding and the border. The width rule is local to the studio so road controls keep their own sizing. Below a stage width of 1,366 px, the studio leaves a separate row for camera views.

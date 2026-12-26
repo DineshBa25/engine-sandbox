@@ -77,7 +77,7 @@
 .drive-guide { color: #c0c8d4; font-size: 12px; }
 .vehicle-overlay .converter-legend { justify-content: center; justify-self: center; color: #cdd5df; }
 .explore-mode .vehicle-overlay:not(:empty) { bottom: 86px; }
-@container (min-width: 1260px) {
+@container (min-width: 1366px) {
   .explore-mode .vehicle-overlay:has(.studio-shifter):not(:has(.converter-legend)) { bottom: 24px; }
 }
 .instrument-strip, .instrument-strip dl, .vehicle-power {
@@ -305,16 +305,20 @@
   .instrument-strip .reading-window dl { --columns:1; }
 }
 
+/* Keep space for the clutch and the current gear with either transmission. */
+.studio-shifter .gear-buttons button { min-width:44px; height:44px; }
+
 /* A short landscape studio leaves a vertical gap beside the car. */
 @media (min-width:400px) and (max-height:460px) {
   @container stage (max-width:760px) {
     .explore-mode .sim-cameras:has(button:nth-child(7)) { display:flex; }
     .explore-mode:has(.sim-cameras button:nth-child(7)) .vehicle-overlay { bottom:48px; }
-    .studio-shifter .gear-buttons {
-      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:96px; padding:2px; gap:1px;
+    .road-actions.studio-shifter .gear-buttons {
+      /* Three 44px keys, two 1px gaps, padding and a border. */
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); width:140px; padding:2px; gap:1px;
     }
     .studio-shifter .gear-buttons :is(button,output) { grid-column:span 2; width:100%; min-width:0; text-align:center; }
-    .studio-shifter .gear-buttons button { height:34px; }
+    .road-actions.studio-shifter .gear-buttons button { width:100%; }
     .studio-shifter .gear-buttons :is(.swap-box,.clutch) { grid-column:span 3; width:100%; font-size:11px; }
     .studio-shifter .gear-buttons:not(:has(.clutch)) .swap-box { grid-column:1/-1; }
   }

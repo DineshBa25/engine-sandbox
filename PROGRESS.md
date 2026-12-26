@@ -884,6 +884,12 @@ In the vehicle studio, the five manual cars now fit above or beside the gear but
 
 The build and 517 tests passed. Chromium checked eight screen sizes, manual and automatic selection, tool visibility, camera choices, the engineering drawer and road views. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Larger gear and clutch buttons in the studio
+
+The Integra and the other four manual cars have larger studio transmission controls. Short landscape screens use two rows beside the car. The shifter now clears the camera selector at laptop widths.
+
+The production build and 517 tests passed. Chromium checked both transmission layouts in the Integra and Miata, upshifts and downshifts with the clutch held, release, studio framing and the inspection views. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check how the studio shifter responds to two fingers at the phone sizes where the buttons are smallest.
+Restore missed taps on inspection tools while drivers hold the clutch and throttle.

@@ -1090,3 +1090,11 @@ At 320 × 480 and 400 × 320 two of 18 Integra body samples projected behind the
 A separate geometry test projects every fifth vertex of the Integra, Miata, Mustang, Mini and Carrera through four studio presets at four screen sizes. All 80 combinations cleared the controls. The fit reads the tool and camera bounds when the layout changes. The idle check recorded no new reads for those elements.
 
 The production build measured 2,925,806 B of JS (+1,936), 182,169 B of CSS (unchanged) and 1,129,058 B across individually gzipped JS and CSS files at level 6 (+702).
+
+## Larger gear and clutch buttons in the studio · 2026-12-25
+
+Originally the smallest studio transmission buttons were 31 × 38 CSS pixels at 320 × 480 and 28 × 34 at 400 × 320. At 480 × 320, hits near the edges of Reverse and Neutral missed the intended key. The manual shifter also overlapped the camera selector at 1,260 and 1,280 px. All 56 Integra layouts had a small or obscured key.
+
+With the revised layout, 112 cases passed across 28 viewport sizes, two gearboxes and two cars. Each button measured at least 44 × 44 CSS pixels and accepted hit tests at its center and near all four edges. The 32 shifts during held clutch tests each dispatched one command. These results cover Chromium touch emulation.
+
+The production build measured 2,925,806 B of JS (unchanged), 182,259 B of CSS (+90) and 1,129,069 B across individually gzipped JS and CSS files at level 6 (+11).
