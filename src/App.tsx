@@ -310,6 +310,14 @@ function Simulator({model, paint, choose, driving, setDriving}: {
               <div className="control-label">IGNITION</div>
               <EngineStartButton />
             </div>
+            <div className="control-block">
+              <div className="control-label">GEAR</div>
+              <div className="toggle-group" data-group="trans" role="group" aria-label="Panel transmission">
+                <TouchButton className="toggle" data-value="R" aria-label="Panel reverse" aria-pressed={false}>R</TouchButton>
+                <TouchButton className="toggle" data-value="N" aria-label="Panel neutral" aria-pressed={false}>N</TouchButton>
+                <TouchButton className="toggle active" data-value="D" aria-label="Panel drive" aria-pressed={true}>D</TouchButton>
+              </div>
+            </div>
           </div>
 
           <div className="controls-secondary">
@@ -356,20 +364,6 @@ function Simulator({model, paint, choose, driving, setDriving}: {
                 </button>
                 <button className="toggle" data-value="SPORT_PLUS">
                   SPORT+
-                </button>
-              </div>
-            </div>
-            <div className="control-block">
-              <div className="control-label">TRANSMISSION</div>
-              <div className="toggle-group" data-group="trans">
-                <button className="toggle" data-value="R">
-                  R
-                </button>
-                <button className="toggle" data-value="N">
-                  N
-                </button>
-                <button className="toggle active" data-value="D">
-                  D
                 </button>
               </div>
             </div>

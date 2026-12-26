@@ -216,7 +216,9 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     document
       .querySelectorAll(`.toggle-group[data-group='${group}'] .toggle`)
       .forEach((btn) => {
-        btn.classList.toggle("active", (btn as HTMLElement).dataset.value === value);
+        const selected = (btn as HTMLElement).dataset.value === value;
+        btn.classList.toggle("active", selected);
+        if (group === "trans") btn.setAttribute("aria-pressed", String(selected));
       });
   }
 
@@ -228,7 +230,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const wasRunning = state.running;
     state.running = running;
     engineStartButton?.classList.toggle("active", running);
-    if (engineStartButton) engineStartButton.dataset.value = running ? "ON" : "OFF";
+    if (engineStartButton) {
+      engineStartButton.dataset.value = running ? "ON" : "OFF";
+      engineStartButton.setAttribute("aria-label", running ? "Stop engine from panel" : "Start engine from panel");
+    }
     if (running && !wasRunning) {
       state.startupStage = "prime";
       state.startupStageTimer = startupPrimeDuration;

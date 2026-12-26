@@ -10,7 +10,7 @@ quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
 layout = quality["layout"]
 
 
-def check(browser, port, baseline, capture, drive):
+def check(browser, port, baseline, capture, drive, shift=False):
     page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True,
                             is_mobile=True, reduced_motion="reduce")
     page.set_default_timeout(240000)
@@ -72,6 +72,52 @@ def check(browser, port, baseline, capture, drive):
 
     idle_brake = 100 if drive else 0
     set_panel(True)
+    if shift:
+        flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
+        gears = page.locator('[data-group="trans"]')
+        ignition = page.locator("#engineStart")
+        for w, h in ([(400, 320)] if baseline or drive else flight["SIZES"]):
+            page.set_viewport_size({"width": w, "height": h})
+            page.evaluate("settle()")
+            scroll()
+            brake = point("brake", 75)
+            touch("Start", brake)
+            expect(0, 75)
+            buttons = page.locator('#engineStart,[data-group="trans"] button')
+            reach = buttons.evaluate_all("""buttons=>buttons.map(e=>{
+              const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+              return [Math.floor(r.width),Math.floor(r.height),
+                [[0,0],[-20,0],[20,0],[0,-20],[0,20]].every(([dx,dy])=>
+                  e.contains(document.elementFromPoint(x+dx,y+dy)))];
+            })""")
+
+            def second(button):
+                flight["tap_while_holding"](page, cdp, [brake], button)
+                expect(0, 75)
+                return page.evaluate("[car.running, car.transmission]")
+
+            start = second(ignition)
+            print("braking", w, h, "ignition", start, "targets", reach, flush=True)
+            if baseline:
+                assert start == [False, "D"] and not all(item[-1] for item in reach)
+                touch("End")
+                break
+            assert start == [True, "D"]
+            assert len(reach) == 4 and all(min(x, y) >= 44 and clean for x, y, clean in reach), reach
+            assert ignition.get_attribute("aria-label") == "Stop engine from panel"
+            for gear in ("N", "R", "D"):
+                assert second(gears.locator(f'[data-value="{gear}"]')) == [True, gear]
+                assert gears.locator('[aria-pressed="true"]').inner_text() == gear
+                if capture and gear == "R":
+                    assert advance(True) == [0, 75]
+                    page.screenshot(path=capture / f"panel-{w}x{h}.png", scale="css")
+            assert second(ignition) == [False, "D"]
+            assert ignition.get_attribute("aria-label") == "Start engine from panel"
+            touch("End")
+            expect(0, idle_brake)
+        page.close()
+        assert not errors, errors[:5]
+        return
     for w, h in [(390, 844)] if baseline or drive else layout["VIEWS"]:
         page.set_viewport_size({"width": w, "height": h})
         page.evaluate("settle()")
@@ -148,12 +194,15 @@ def main():
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--drive", action="store_true")
     parser.add_argument("--capture", type=Path)
+    parser.add_argument("--shift", action="store_true", help="Use panel ignition and gears while braking")
     args = parser.parse_args()
+    if args.capture:
+        args.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
                                      args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
         try:
-            check(browser, args.port, args.baseline, args.capture, args.drive)
+            check(browser, args.port, args.baseline, args.capture, args.drive, args.shift)
         finally:
             browser.close()
 

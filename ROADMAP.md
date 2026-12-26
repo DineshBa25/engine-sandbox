@@ -72,6 +72,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give studio transmission buttons at least 44 × 44 CSS pixels and verify simultaneous clutch and shift input in the Integra and Miata.
 - [x] Keep the five manual cars clear of the studio shifter. Check the projected body at four camera presets, then verify gear changes, hiding tools and entering the city.
 - [x] Give the live model and open studio controls separate space on small screens. Check full pedal travel, advanced settings and restoring the closed view.
+- [x] Keep R, N and D visible next to the studio pedals and ignition. Allow a second touch to start and shift while braking.
 - [x] Give the engineering panel progressive throttle and brake controls. Preserve pressure when another finger lifts, clear inputs on interruption and keep the main driving brake holds in effect.
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - [x] Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.

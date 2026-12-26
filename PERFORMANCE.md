@@ -2016,3 +2016,7 @@ In Chromium the panel previously stayed closed with a touch on the accelerator. 
 ## Keep steering after a screen rotation interrupts orientation updates · 2026-12-26
 
 Before the change the car and both planes lost steering in Chromium after rotation with acceleration still available. After calibration all three turned in both directions across eight viewports using synthetic sensor events. Production JS measured 2,972,347 B (+87), CSS 204,704 B (unchanged) and per-file gzip level 6 totaled 1,151,440 B (+47).
+
+## Start the engine and shift while holding the studio brake · 2026-12-26
+
+At 400 × 320 the previous shifter had clipped 27–28 × 33 px buttons. All three now fit at 60 × 44. Across eight emulated viewports each target measured at least 44 × 44 CSS pixels. Holding 75% brake allowed starting and shifting. Production JS measured 2,972,677 B (+330), CSS 205,046 B (+342) and per-file gzip level 6 totaled 1,151,597 B (+157).

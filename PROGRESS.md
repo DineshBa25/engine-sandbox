@@ -1684,6 +1684,12 @@ Steering recovers after a screen rotation even if the phone supplies only accele
 
 The production build and 689 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Start the engine and shift while holding the studio brake
+
+The studio shifter and ignition now work during a brake press. The three gear buttons fit at the shortest tested height. The pedal check starts the car, selects all three gears and checks brake pressure after each change.
+
+The production build and 689 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the studio ignition and gear controls on the shortest phone layouts with a thumb already applying brake pressure.
+Start the Port Alder reference drive with correctly sized lanes, turn paths and road markings. Inspect Market Street and Pine Hills in the Integra and Sierra.

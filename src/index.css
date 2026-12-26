@@ -321,8 +321,22 @@ summary .sim-icon { color: var(--sim-dim); }
 
 .dashboard-drawers .controls-primary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) clamp(44px, 18%, 64px);
   gap: 8px;
+}
+
+/* Keep all three gears alongside the pedals, even in a short side drawer. */
+.controls-primary [data-group=trans] {
+  display: grid;
+  width: 100%;
+  gap: 3px;
+}
+
+.controls-primary [data-group=trans] button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 13px;
+  touch-action: manipulation;
 }
 
 .dashboard-drawers .controls-primary .control-block {
@@ -334,8 +348,11 @@ summary .sim-icon { color: var(--sim-dim); }
 }
 
 .dashboard-drawers .controls-primary .engine-button {
-  width: 76px;
-  height: 76px;
+  width: min(76px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  letter-spacing: .1em;
 }
 
 .dashboard-drawers .controls-primary .pedal {
@@ -995,8 +1012,11 @@ summary .sim-icon { color: var(--sim-dim); }
   }
 
   .dashboard-drawers .controls-primary .engine-button {
-    width: 88px;
-    height: 88px;
+    width: min(88px, 100%);
+  }
+
+  @media (max-height: 400px) {
+    .dashboard-drawers .controls-primary .control-block { gap: 4px; }
   }
 
   .dashboard-drawers .controls-secondary {
