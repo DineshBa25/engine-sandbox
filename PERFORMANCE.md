@@ -1471,3 +1471,9 @@ The production build measured 2,941,173 B of JS (+86), 190,172 B of CSS (unchang
 At 400 × 320 in touch Chromium, each 30-callback sample used 60 ms simulated intervals. The hangar, cockpit, restored power and cutaway samples each went from 15 React commits to zero at steady power. The cockpit repainted its five screens on a shared 1280 × 256 canvas 15 times before and zero times after. WebGL still received 60 clear calls in both cockpit samples. The test increased power to 50%, cut and restarted the right engine, then cut fuel on the left while viewing Engine details. The displays updated under changing power. Frame counts used stepped time, with separate rendered captures for all eight sizes.
 
 The production build measured 2,941,895 B of JS (+722), 190,172 B of CSS (unchanged) and 1,136,986 B across individually gzipped JS and CSS files at level 6 (+307).
+
+## Keep flight settings usable with the yoke and rudder held · 2026-12-26
+
+With the yoke and rudder held at 400 × 320, touch Chromium delivered no clicks for Nose, Reset defaults, Done or Close on either aircraft. All eight targets passed the hit test. With the fix, each aircraft accepted Nose, Performance, Reset defaults and dismissal at all eight sizes. Portrait runs used Done and landscape runs used Close. Both choices returned to Auto. Moving the original contacts after dismissal left the rudder at zero. Separate runs checked the native picker, keyboard steps and footer reach in all three simulators.
+
+The production build measured 2,941,799 B of JS (−96), 190,172 B of CSS (unchanged) and 1,137,015 B across individually gzipped JS and CSS files at level 6 (+29).

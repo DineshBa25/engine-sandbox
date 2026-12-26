@@ -12,6 +12,7 @@ import { pedalPressure, savePreferences } from "./analog";
 import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
+import { TouchButton } from "./TouchButton";
 import "./settings.css";
 
 export function useFlightControls() {
@@ -65,15 +66,15 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
     {createPortal(<dialog className="pad-settings flight-settings" aria-label="Flight control settings"
       ref={dialog} onClose={()=>setEditing(false)} onKeyDown={e=>e.stopPropagation()}>
       <header data-setting="Top"><h2>Flight controls</h2>
-        <button type="button" aria-label="Close flight controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></button>
+        <TouchButton aria-label="Close flight controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
       <section className="runway-camera" data-setting="Runway camera">
         Runway camera
         <div role="group" aria-label="Runway camera">
-          {runwayCameras.map(view=><button type="button" key={view} aria-pressed={options.runwayCamera===view}
-            onClick={()=>change({...options,runwayCamera:view})}>{view}</button>)}
+          {runwayCameras.map(view=><TouchButton key={view} aria-pressed={options.runwayCamera===view}
+            onClick={()=>change({...options,runwayCamera:view})}>{view}</TouchButton>)}
         </div>
         <small>For manual starts in both aircraft. Nose gives a clear view ahead.</small>
       </section>
@@ -136,9 +137,9 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       <p className="touch-help">Lower this for gentler taxi braking in both aircraft. Slide all the way right for full wheel brakes. The default is 50%.</p>
       {controls.editing && <CityGraphics/>}
       <footer>
-        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</button>
+        <TouchButton onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</TouchButton>
         {controls.editing && <SettingsJump key={String(manual)}/>}
-        <button type="button" onClick={()=>dialog.current?.close()}>Done</button>
+        <TouchButton onClick={()=>dialog.current?.close()}>Done</TouchButton>
       </footer>
     </dialog>, document.body)}
   </>;

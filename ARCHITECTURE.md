@@ -979,3 +979,7 @@ The engine publishes a fresh drivetrain sample on every active animation callbac
 ## Refresh the 738 hangar gauges when readings change
 
 The 738 cockpit texture and the React panel keep separate samples of the last displayed hangar readings. Both compare the power lever, engine switches, combustion, fan and core percentages, exhaust temperature, fuel flow and thrust at display precision. Direct actions invalidate the React sample. Entering a new session refreshes both displays. The comparison applies only in the hangar. The simulation, rotors, crew controls, cockpit placards and flight refresh intervals are unchanged. The compact workshop focuses Details before opening its native dialog so the browser can restore focus on close.
+
+## Keep flight settings usable with the yoke and rudder held
+
+The runway camera choices, city resolution buttons and flight dialog actions use the same touch handling as Flight menu. A tap activates the button on release if the contact stayed on its action. Scrolling, interruptions and leaving the target cancel the tap. The dialog keeps its native focus behavior, keyboard events and Go to picker. Resolution continues to use the shared city preference in all three simulators.

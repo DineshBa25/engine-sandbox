@@ -103,12 +103,32 @@ def check(browser,args,jet):
         dialog=page.locator("dialog.flight-settings")
         assert dialog.is_visible() and not menu.is_visible()
         assert page.evaluate("presses")==["Flight control settings"]
-        touch("End")
-        button("Done").tap()
-        page.evaluate("settle()")
-        assert not dialog.is_visible()
+        def choose(group, label):
+            section=dialog.get_by_role("group",name=group,exact=True)
+            item=section.get_by_role("button",name=label,exact=True)
+            # Center in the scrolling panel, clear of its fixed header and footer.
+            item.evaluate("e=>e.scrollIntoView({block:'center'})")
+            page.evaluate("settle()")
+            press(item)
+            assert item.get_attribute("aria-pressed")=="true", (model,w,h,group,label)
+
+        choose("Runway camera","Nose")
+        if args.capture:
+            page.screenshot(path=args.capture/f"{model}-settings-{w}x{h}.png")
+        choose("City resolution","Performance")
+        press(button("Reset defaults"))
+        for group in ["Runway camera","City resolution"]:
+            selected=dialog.get_by_role("group",name=group).get_by_role("button",name="Auto",exact=True)
+            assert selected.get_attribute("aria-pressed")=="true", (model,w,h,group)
+        close="Close flight controls" if w>h else "Done"
+        press(button(close))
+        assert not dialog.is_visible(), (model,w,h,close)
         assert page.locator(".flight-stick").is_visible()
         assert not menu.is_visible()
+        touch("Move",*[dict(p,x=p["x"]+6) for p in axes])
+        assert page.locator(".rudder-pedal").get_attribute("aria-valuenow")=="0"
+        touch("End")
+        print(model,w,h,"Nose, Performance, reset and",close,"with both axes held",flush=True)
         page.evaluate("countMenu=true")
     if not args.baseline:
         page.evaluate("countMenu=false;presses.length=0")

@@ -1180,6 +1180,12 @@ In the 738 hangar the instrument panel now waits for a displayed value to change
 
 The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep flight settings usable with the yoke and rudder held
+
+Both aircraft accept a third finger for camera and graphics changes, reset and dismissal in Flight control settings. Touch Chromium checked 16 combinations of aircraft and screen size, including 400 × 320 and 320 × 480. The original yoke and rudder contacts stayed down through the menu and dialog. The keyboard and touch picker checks also covered Drive.
+
+The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check the flight settings dialog with two fingers already on the yoke and rudder. Verify camera selection, quality settings, reset and both ways to close by touch.
+Check Vehicle tuning with a finger still on the brake. Exercise slider changes, Reset tuning, Back and Done and verify the released brake after leaving settings.

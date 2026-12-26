@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from "react";
+import { TouchButton } from "./TouchButton";
 import {cityQuality,qualityModes,setCityQuality,watchQuality} from "../city/quality";
 
 const hints={
@@ -12,8 +13,8 @@ export function CityGraphics() {
   return <section className="city-graphics" data-setting="City graphics" aria-label="City graphics">
     City graphics
     <div role="group" aria-label="City resolution">
-      {qualityModes.map(name=><button key={name} type="button" aria-pressed={name===mode}
-        onClick={()=>setCityQuality(name)}>{name}</button>)}
+      {qualityModes.map(name=><TouchButton key={name} aria-pressed={name===mode}
+        onClick={()=>setCityQuality(name)}>{name}</TouchButton>)}
     </div>
     <small aria-live="polite">{hints[mode]} Applies to driving and both aircraft.</small>
   </section>;
