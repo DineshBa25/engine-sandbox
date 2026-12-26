@@ -1186,6 +1186,12 @@ Both aircraft accept a third finger for camera and graphics changes, reset and d
 
 The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Adjust vehicle tuning while holding a pedal
+
+A second finger can open, adjust, reset and close Vehicle tuning while the brake is held. The car stays stopped through Back and reentry. After Done the original finger cannot reapply the brake. Touch Chromium checked eight screen sizes, both views of the tuning values, vehicle-specific changes and interrupted presses.
+
+The production build and 579 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Check Vehicle tuning with a finger still on the brake. Exercise slider changes, Reset tuning, Back and Done and verify the released brake after leaving settings.
+Check simultaneous input on layout checkboxes, tilt calibration and gamepad connections. Preserve native checkbox focus, scrolling, keyboard activation and single taps.

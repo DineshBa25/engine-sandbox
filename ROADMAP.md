@@ -16,6 +16,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep a finger on the brake through Tab and arrow keys. Suppress repeated throttle keys after stopping the engine, and test a fresh press.
 - [x] Release latched gas and reject old accelerator movements after Stop engine. Keep steering and braking active and require a new command for power.
 - [x] Discard held taps on controls hidden by Hide UI or covered by a modal dialog. Verify ignition, parking, indicators, horn and fresh presses while preserving visible controls.
+- [x] Adjust vehicle tuning with the brake held. Match brake force with the engineering panel, keep the car stopped through Reset and Back, and release the previous input after Done.
 - [x] Brake automatically while reading the road map or changing driving controls. Discard held commands and require new input after closing.
 - [x] Restore the full-size Port Alder chart in Drive. Verify category controls and destination selection after scrolling on short screens.
 - [x] Keep the car above the shifter, signals and horn in the default chase view. Check the small layouts with larger controls, manual shifting and a seat change.

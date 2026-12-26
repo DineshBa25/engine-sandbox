@@ -106,7 +106,7 @@ function Settings({options, change, close, pad, manual}:{
       <p>A higher curve gives finer control near the center.</p>
       <CityGraphics/>
       <footer>
-        <button type="button" onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(roadDefaults);}}>Reset defaults</button>
+        <TouchButton onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(roadDefaults);}}>Reset defaults</TouchButton>
         <SettingsJump/>
         <TouchButton onClick={()=>dialog.current?.close()}>Done</TouchButton>
       </footer>

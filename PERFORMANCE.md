@@ -1477,3 +1477,9 @@ The production build measured 2,941,895 B of JS (+722), 190,172 B of CSS (unchan
 With the yoke and rudder held at 400 × 320, touch Chromium delivered no clicks for Nose, Reset defaults, Done or Close on either aircraft. All eight targets passed the hit test. With the fix, each aircraft accepted Nose, Performance, Reset defaults and dismissal at all eight sizes. Portrait runs used Done and landscape runs used Close. Both choices returned to Auto. Moving the original contacts after dismissal left the rudder at zero. Separate runs checked the native picker, keyboard steps and footer reach in all three simulators.
 
 The production build measured 2,941,799 B of JS (−96), 190,172 B of CSS (unchanged) and 1,137,015 B across individually gzipped JS and CSS files at level 6 (+29).
+
+## Adjust vehicle tuning while holding a pedal · 2026-12-26
+
+At 400 × 320, opening Driving controls at 55% brake applied the full hold. The second finger could move Brake force to 160% but six taps on Reset defaults, Vehicle tuning, Reset tuning, Back, Vehicle tuning and Done produced zero clicks. The diagnostic used Enter after missed taps. In the updated touch Chromium check, all eight sizes completed that sequence by touch. The engineering slider matched the new brake force, reset returned it to 100% and moving the original pedal contact after Done left brake pressure at zero.
+
+The production build measured 2,941,699 B of JS (−100), 190,172 B of CSS (unchanged) and 1,137,019 B across individually gzipped JS and CSS files at level 6 (+4).

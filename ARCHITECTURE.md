@@ -983,3 +983,7 @@ The 738 cockpit texture and the React panel keep separate samples of the last di
 ## Keep flight settings usable with the yoke and rudder held
 
 The runway camera choices, city resolution buttons and flight dialog actions use the same touch handling as Flight menu. A tap activates the button on release if the contact stayed on its action. Scrolling, interruptions and leaving the target cancel the tap. The dialog keeps its native focus behavior, keyboard events and Go to picker. Resolution continues to use the shared city preference in all three simulators.
+
+## Adjust vehicle tuning while holding a pedal
+
+Driving controls and Vehicle tuning share a single modal dialog. Their navigation, reset and exit buttons use TouchButton. Switching between the two pages keeps the driving hold in place and retains each slider’s normal range behavior. The tuning store still publishes the same vehicle-specific values to both the dialog and the engineering drawer.

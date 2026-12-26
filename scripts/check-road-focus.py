@@ -12,6 +12,78 @@ tap_held = runpy.run_path(str(folder / "check-flight-view.py"))["tap_while_holdi
 margins = {(390, 844): [47, 0, 34, 0], (844, 390): [0, 47, 21, 47]}
 
 
+def tuning_with_pedal(page, cdp, capture):
+    dialog = page.locator("dialog.driving-settings")
+
+    def touch(kind, *points):
+        cdp.send("Input.dispatchTouchEvent", {"type":"touch"+kind, "touchPoints":list(points)})
+        page.evaluate("settle()")
+
+    def frames(draw=False):
+        page.evaluate("v=>advanceGraphics([12,60,v])", draw)
+
+    def contact(target, x, index):
+        box = target.bounding_box()
+        return {"id":index, "x":box["x"]+x*box["width"], "y":box["y"]+.5*box["height"]}
+
+    def center(target):
+        target.evaluate("e=>e.scrollIntoView({block:'center'})")
+        page.evaluate("settle()")
+        assert target.evaluate("""b=>{const r=b.getBoundingClientRect();
+            return b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))}"""), target
+
+    def press(name):
+        target = page.get_by_role("button", name=name, exact=True)
+        center(target)
+        tap_held(page, cdp, [owner], target)
+
+    for w, h in road["SIZES"]:
+        page.set_viewport_size({"width":w, "height":h})
+        page.evaluate("settle()")
+        pedal = page.locator(".road-pedal.brake")
+        owner = contact(pedal, .5, 1)
+        touch("Start", owner)
+        frames()
+        assert page.evaluate("45 <= car.brake && car.brake <= 55")
+        press("Driving controls")
+        frames()
+        assert page.evaluate("car.brake===100 && car.throttle===0 && car.vehicleSpeed===0")
+        assert dialog.is_visible()
+        press("Performance")
+        quality = dialog.get_by_role("group", name="City resolution")
+        assert quality.get_by_role("button", name="Performance").get_attribute("aria-pressed") == "true"
+        press("Reset defaults")
+        assert quality.get_by_role("button", name="Auto").get_attribute("aria-pressed") == "true"
+        press("Vehicle tuning")
+        assert dialog.get_attribute("aria-label") == "Vehicle tuning"
+        brake = dialog.get_by_role("slider", name="Brake force")
+        center(brake)
+        touch("Start", owner, contact(brake, .5, 5))
+        slide = contact(brake, .84, 5)
+        touch("Move", owner, slide)
+        touch("End", slide)
+        applied = int(brake.input_value())
+        assert applied > 135, applied
+        assert page.locator("#driveBrakeForce").input_value() == str(applied)
+        frames(bool(capture))
+        assert page.evaluate("car.brake===100 && car.throttle===0")
+        if capture:
+            page.screenshot(path=capture / f"tuning-{w}x{h}.png")
+        press("Reset tuning")
+        assert brake.input_value() == "100"
+        press("Back to driving controls")
+        assert dialog.get_attribute("aria-label") == "Driving controls"
+        press("Vehicle tuning")
+        assert dialog.get_attribute("aria-label") == "Vehicle tuning"
+        press("Done")
+        assert not dialog.is_visible()
+        touch("Move", dict(owner, y=owner["y"]-25))
+        frames()
+        assert pedal.get_attribute("aria-valuenow") == "0" and page.evaluate("car.brake===0")
+        touch("End")
+        print(w, h, "brake force", applied, "reset, back and close with pedal held", flush=True)
+
+
 def check(browser, args):
     page = browser.new_page(viewport={"width": 400, "height": 320}, has_touch=True,
                             is_mobile=True, reduced_motion="reduce")
@@ -50,6 +122,12 @@ def check(browser, args):
     def held(action):
         tap_held(page, cdp, points, button(action))
         assert pressure() == levels, (action, pressure(), levels)
+
+    if args.tuning:
+        tuning_with_pedal(page, cdp, args.capture)
+        assert not errors, errors[:5]
+        page.close()
+        return
 
     if args.interruptions:
         # Release one finger after another has hidden and restored the
@@ -186,7 +264,9 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
-    cli.add_argument("--interruptions", action="store_true", help="Test original contacts after closing and restoring controls")
+    cases = cli.add_mutually_exclusive_group()
+    cases.add_argument("--tuning", action="store_true", help="Change vehicle tuning while holding the brake")
+    cases.add_argument("--interruptions", action="store_true", help="Test original contacts after closing and restoring controls")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

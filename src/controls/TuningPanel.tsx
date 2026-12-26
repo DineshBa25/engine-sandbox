@@ -1,6 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import { vehicles } from "../components/powertrain/vehicles";
 import { SettingsJump } from "./SettingsJump";
+import { TouchButton } from "./TouchButton";
 import { Icon } from "../components/SimulatorUI";
 import { tuningKeys, tuningRanges, type TuningKey, type vehicleTuning } from "./vehicleTuning";
 
@@ -50,9 +51,9 @@ export function EngineeringTuning() {
 
 export function TuningLink({open}:{open:()=>void}) {
   const {model} = useVehicleTuning();
-  return <button type="button" className="tuning-link" data-setting="Vehicle tuning" aria-label="Vehicle tuning" onClick={open}>
+  return <TouchButton className="tuning-link" data-setting="Vehicle tuning" aria-label="Vehicle tuning" onClick={open}>
     Vehicle tuning <span>{vehicles[model].label}<Icon name="down"/></span>
-  </button>;
+  </TouchButton>;
 }
 
 export function TuningPanel({back,close}:{back:()=>void;close:()=>void}) {
@@ -60,7 +61,7 @@ export function TuningPanel({back,close}:{back:()=>void;close:()=>void}) {
   return <>
     <header data-setting="Top">
       <h2>Vehicle tuning</h2>
-      <button type="button" aria-label="Back to driving controls" onClick={back}>Back</button>
+      <TouchButton aria-label="Back to driving controls" onClick={back}>Back</TouchButton>
     </header>
     <p>Changes apply to the {vehicles[model].name} only. Brakes stay on while you adjust.</p>
     <h3 className="tuning-title" tabIndex={-1} data-setting="Steering">Steering</h3>
@@ -70,9 +71,9 @@ export function TuningPanel({back,close}:{back:()=>void;close:()=>void}) {
     <h3 className="tuning-title" tabIndex={-1} data-setting="Throttle response">Throttle response</h3>
     <Sliders ids={throttle}/>
     <footer>
-      <button type="button" onClick={reset}>Reset tuning</button>
+      <TouchButton onClick={reset}>Reset tuning</TouchButton>
       <SettingsJump/>
-      <button type="button" onClick={close}>Done</button>
+      <TouchButton onClick={close}>Done</TouchButton>
     </footer>
   </>;
 }
