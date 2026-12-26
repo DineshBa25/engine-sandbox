@@ -4,13 +4,59 @@ import {advanceJet,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,pola
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
-import {strip} from "../src/aircraft/flight";
+import {strip,knots} from "../src/aircraft/flight";
+import {jetInputs} from "../src/aircraft/jet/inputs";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
 import {overflight,lap} from "../src/city/aviation/liner";
 import {divide} from "../src/city/highlands/shore";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
+
+test("Shift softens only jet keys and lets the stronger brake win",()=>{
+  const c={...sticks(),flareAssist:true};
+  const axes={roll:.41,pitch:-.63,yaw:-.83,brakes:.8,rudderHeld:true};
+  const keys=new Set(["ShiftRight","KeyX","KeyE","ArrowDown","ArrowLeft"]);
+  assert.equal(jetInputs(c,axes,keys,.91),c);
+  assert.deepEqual(c,{...axes,throttle:.91,flareAssist:true});
+  const zero=sticks();
+  jetInputs(c,zero,keys);
+  assert.deepEqual(c,{...zero,roll:-.34,pitch:.34,yaw:.34,brakes:.34,flareAssist:true});
+  keys.add("KeyW");
+  keys.add("KeyD");
+  keys.add("ShiftLeft");
+  keys.delete("ShiftRight");
+  jetInputs(c,{...axes,roll:0,brakes:.12},keys);
+  assert.equal(c.roll,0);
+  assert.equal(c.brakes,.34);
+  assert.equal(c.throttle,.25);
+  keys.delete("ShiftLeft");
+  jetInputs(c,axes,keys);
+  assert.equal(c.brakes,1);
+  assert.equal(c.throttle,1);
+  keys.clear();
+  jetInputs(c,axes,keys);
+  assert.equal(c.brakes,.8);
+  assert.equal(c.throttle,0);
+  assert.equal(c.flareAssist,true);
+});
+
+test("holding Shift at 60 knots preserves stopping distance under full touch braking",()=>{
+  function stop(shift:boolean) {
+    const s=jetFlight("runway"),c=sticks();
+    s.brake=false;
+    s.speed=60/knots;
+    const keys=new Set(shift ? ["ShiftLeft"]:[]);
+    jetInputs(c,{...sticks(),brakes:1},keys);
+    while(s.speed>0 && s.elapsed<30 && !s.failed)advanceJet(s,c,1/60);
+    assert.equal(s.failed,"");
+    assert.equal(s.speed,0);
+    return s.groundRoll;
+  }
+  const distance=stop(false);
+  assert.ok(distance>120 && distance<135,distance.toString());
+  assert.equal(stop(true),distance);
+});
 
 test("jet map flyovers start inbound with the wheels up and room to cross the ridge",()=>{
   for (const place of [...destinations,...stops]) {

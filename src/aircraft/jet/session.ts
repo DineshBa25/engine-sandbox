@@ -1,6 +1,7 @@
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
+import {jetInputs} from "./inputs";
 import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
@@ -120,7 +121,6 @@ export function session(redraw:()=>void,controller:PilotController){
       active=false;
     };
     document.addEventListener("webglcontextlost",interrupt,{...options,capture:true});
-    const down=(code:string,alt?:string)=>Number(held.has(code) || (!!alt && held.has(alt)));
     let hud=0,raf=0;
     const clock=flightClock(.125,interrupt);
     function step(now:number){
@@ -143,13 +143,7 @@ export function session(redraw:()=>void,controller:PilotController){
           if(pad.park)toggle("KeyB");
           if(pad.flaps)toggle("KeyF",pad.flaps<0);
         }
-        c.pitch=sim.input.pitch || down("ArrowDown")-down("ArrowUp");
-        c.roll=sim.input.roll || down("KeyD","ArrowRight")-down("KeyA","ArrowLeft");
-        c.yaw=sim.input.yaw || down("KeyE")-down("KeyQ");
-        c.rudderHeld=sim.input.rudderHeld;
-        c.throttle=down("KeyW")-down("KeyS") || pad?.lever || 0;
-        c.brakes=held.has("KeyX") ? 1 : sim.input.brakes;
-        c.fine=!!down("ShiftLeft","ShiftRight");
+        jetInputs(c,sim.input,held,pad?.lever);
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation);

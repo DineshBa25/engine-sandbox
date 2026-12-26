@@ -1316,3 +1316,9 @@ The production build measured 2,937,464 B of JS (+204), 189,189 B of CSS (unchan
 In Chromium emulation at 400 × 320, a new touch near the top of a held gas pedal took the default command from 50% to 100% and engine speed in Neutral from 3,620 to 6,495 rpm. With relative dragging enabled the same touch held 50% and 3,620 rpm. Eight sizes checked both endpoints and a second finger on Brake. The old gas contact could not restore power after brake release.
 
 The production build measured 2,938,478 B of JS (+1,014), 189,189 B of CSS (unchanged) and 1,135,394 B across individually gzipped JS and CSS files at level 6 (+306).
+
+## Keep full 738 braking during keyboard shortcuts · 2026-12-26
+
+At 60 kt with idle engines on a dry runway, a full brake request in the model stopped the 738 in 126.9 m. Holding Shift used to extend that to 360.9 m. The updated regression gives exactly the same distance in both cases. In a separate Chromium touch run, the pilot cut thrust at 59 kt after 11 seconds of acceleration. After six seconds of full wheel braking with Shift held, the old build read 54 kt and the new build read 24 kt. The clear area at 400 × 320 was 73.3% with the brake held. These measurements describe the simulation.
+
+The production build measured 2,938,582 B of JS (+104), 189,189 B of CSS (unchanged) and 1,135,445 B across individually gzipped JS and CSS files at level 6 (+51).

@@ -24,7 +24,7 @@ function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolea
   },[]);
   const controls=[
     ["W / S","Increase / decrease thrust"],["Down / Up","Pull up / push down"],["A / D","Roll or steer on runway"],
-    ["Q / E","Left / right rudder"],["Shift","Gentle inputs"],["B / X","Park / hold wheel brakes"],
+    ["Q / E","Left / right rudder"],["Shift","Gentle keyboard inputs"],["B / X","Park / hold wheel brakes"],
     ["F / Shift F","Extend / retract flaps"],["G / Z / V","Gear / spoilers / reverse"],
     ["[ / ]","Trim nose down / up"],["1 / 2","Left / right engine start or stop"],["Space","Pause / resume"]
   ];

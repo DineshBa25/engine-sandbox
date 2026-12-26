@@ -8,8 +8,8 @@ export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
 const gearLimit=270;
 export type Start="hangar"|"runway"|"departure"|"city"|"final";
-export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;fine:boolean;flareAssist:boolean};
-export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,fine:false,flareAssist:false});
+export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
+export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
 
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
   const final=start==="final",air=start==="city" || final;
@@ -154,14 +154,13 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number){
   const guidance=s.auto ? director(s,q,mass,dt):undefined;
   const reverse=s.reverse && ground && s.gear>.96 && s.start!=="hangar";
   if(reverse)s.throttle=0;
-  else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*(c.fine ? .078:.312));
-  const fine=c.fine ? .34:1;
-  s.rudder=follow(s.rudder,fine*rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
-  s.aileron=follow(s.aileron,guidance?.stick??c.roll*fine,.158,dt);
+  else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*.312);
+  s.rudder=follow(s.rudder,rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
+  s.aileron=follow(s.aileron,guidance?.stick??c.roll,.158,dt);
   s.flareActive=canAssist(s,c);
-  const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch*fine;
+  const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch;
   s.elevator=follow(s.elevator,pull,.209,dt);
-  s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes)*fine,.24,dt);
+  s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes),.24,dt);
   s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
   s.flapAngle+=clamp(s.flaps-s.flapAngle,-dt*1.92,dt*1.78);
   s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:.48:0,.374,dt);

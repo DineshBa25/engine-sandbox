@@ -77,6 +77,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let the driver drag from the current gas pressure. Keep direct control as the default and require a fresh gas touch after braking during a relative drag.
 - [x] Tune the gas and brake pedals independently in Driving controls. Check half travel, full pressure, holding a pedal, brake priority and reset.
 - [x] Replace four driving buttons with proportional steering and separate gas and brake levers. Support simultaneous fingers, release on interruption, configurable pedal return, left-hand layouts and saved preferences.
+- [x] Keep 738 analog braking at the requested pressure during Shift shortcuts. Check steering, thrust and full touch braking after a rejected takeoff.
 - [x] Give both flight decks a common, adjustable two-axis control, proportional rudder and wheel brakes, and reachable engine controls. Test takeoff, landing and shutdown.
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Add a standard gamepad mapping for driving and manual flight. Check disconnection, focus changes, touch priority, neutral activation and guided flight safety in emulation.

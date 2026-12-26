@@ -64,6 +64,57 @@ def check(browser,args):
     assert button("Release park").is_visible() and not button("Reverse thrust").count()
     tap("Camera views")
     tap("Nose")
+    if args.mixed_brake:
+        # Reject a takeoff with full touch pressure during a keyboard
+        # shortcut. Shift should soften only the keyboard input.
+        thrust=page.get_by_role("slider",name="Thrust",exact=True)
+        tap("Release park")
+        thrust.press("End")
+        advance(110)
+        initial=readings()[0]
+        assert 55<=initial<=64,readings()
+        thrust.press("Home")
+        thrust.blur()
+        page.keyboard.down("Shift")
+        pedal=page.locator(".toe-brake")
+
+        def press_brake():
+            box=pedal.bounding_box()
+            point={"id":1,"x":box["x"]+.99*box["width"],"y":box["y"]+.5*box["height"]}
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point]})
+            page.evaluate("settle()")
+            assert pedal.get_attribute("aria-valuenow")=="100"
+
+        def lift():
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+            page.evaluate("settle()")
+
+        press_brake()
+        advance(60)
+        speed=readings()[0]
+        print("Full touch brake with Shift",initial,"to",speed,"kt in six seconds",flush=True)
+        assert (speed>45 if args.baseline else 14<=speed<=32),readings()
+        lift()
+        if args.capture:
+            for w,h in deck["SIZES"]:
+                page.set_viewport_size({"width":w,"height":h})
+                page.evaluate("settle()")
+                press_brake()
+                advance(1,f"braking-{w}x{h}")
+                view=page.evaluate(deck["SIGHT"],[0]*4)
+                assert not view["errors"] and not view["horizon"],view
+                print(w,h,"brake 100%",view["open"],"percent clear",flush=True)
+                lift()
+        page.keyboard.up("Shift")
+        if not args.baseline:
+            press_brake()
+            advance(45)
+            assert readings()[0]==0,readings()
+            lift()
+            assert pedal.get_attribute("aria-valuenow")=="0"
+        page.close()
+        assert not errors,errors[:5]
+        return
     tap("Flight menu")
     tap("Final")
     tap("1x speed")
@@ -224,6 +275,7 @@ if __name__=="__main__":
     cli.add_argument("--capture",type=Path)
     cli.add_argument("--baseline",action="store_true")
     cli.add_argument("--touchdown-baseline",action="store_true")
+    cli.add_argument("--mixed-brake",action="store_true")
     cli.add_argument("--large",action="store_true")
     args=cli.parse_args()
     with sync_playwright() as pw:

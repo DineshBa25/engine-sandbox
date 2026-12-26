@@ -909,3 +909,7 @@ The 738 manual flare cue and optional pitch assistance share the runway and trac
 ## Pick up a held gas pedal without changing pressure
 
 Driving controls stores relativeThrottle with the existing road preferences. It defaults to false. With it enabled, the Gas slider samples the pedal once per contact and adds signed vertical travel to that starting pressure. It applies the driver’s gas response to the distance moved. The full travel is 132 CSS pixels where space permits. Keyboard steps, triggers and the direct brake path are unchanged. Applying the brake while dragging Gas cancels the stored pressure and blocks that gas contact until release.
+
+## Keep full 738 braking during keyboard shortcuts
+
+The 738 combines keyboard, touch, tilt and controller axes once before advancing the flight model. Shift gives the keys 34% travel and one quarter of the normal thrust lever speed. The stronger brake wins. An analog request keeps its full range even when the pilot presses Shift for a different task. The input function reuses the controls object and preserves the pilot’s flare assist preference across frames.

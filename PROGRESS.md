@@ -1078,6 +1078,12 @@ Driving controls now offers Drag from current gas pressure under Pedal response.
 
 The production build and 556 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Keep full 738 braking during keyboard shortcuts
+
+The 738 now retains full analog input while the pilot uses Shift. The rejected takeoff regression checks speed with a held touch brake and a keyboard modifier, then continues to a stop. Eight emulated sizes checked brake reach and a clear center view. The normal rollout, reversers, parking and slider keyboard checks also passed.
+
+The production build and 558 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Review changes of input source during a drive and cockpit interactions on short screens. Keep the view clear when a touch starts or ends.
+Make keyboard brake and rudder commands visible to pilots in both layouts while keeping the individual touch settings intact.
