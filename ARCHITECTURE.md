@@ -1291,3 +1291,7 @@ The manual 738 flight menu offers Deploy spoilers while airborne with the spoile
 ## Prevent parking brake engagement in flight and during the ground roll
 
 The aircraft share `canTogglePark` in `groundCue.ts`. Full panel uses the published values to disable the switch. The Skyhawk edit and gamepad handlers and the 738 session check the live flight model when processing an input. This covers presses across the 3 kt threshold between instrument updates. A rejected command does not take control from 738 guidance. The analog wheel brakes and the automatic landing sequence use their existing paths.
+
+## Keep 738 guidance engaged after an unavailable switch command
+
+`applyJetSwitch` in the 738 input module handles a single command against the live flight model. It checks ground contact, the shared Park rule and the flap and trim limits before changing the switch. The session returns to manual flight at normal speed only when the command changes the aircraft. Pause, continuous pilot inputs and explicit takeover remain separate.

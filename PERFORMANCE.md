@@ -1952,3 +1952,7 @@ The test used eight Chromium sizes with larger controls, the yoke on the right a
 ## Prevent parking brake engagement in flight and during the ground roll · 2026-12-26
 
 Boundary cases cover both aircraft at 0, 2.99, 3, 12 and 125 kt with the wheels on the runway and at 0.01 and 150 m above it. A brake that is already set remains releasable at every test point. The Chromium check rejected Park during the Skyhawk ground roll at 13 kt and in flight at 1,066 ft. In the 738 those readings were 15 kt and 1,575 ft. The separate wheel brake read 71% in both cases. The interlock reads existing flight state and adds no timers. Production JS measured 2,966,891 B (+228), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,148,910 B (+100).
+
+## Keep 738 guidance engaged after an unavailable switch command · 2026-12-26
+
+On the previous build, pressing G during a 4× departure or V during a 4× approach removed both the speed selector and Take controls. The regression repeats the invalid reverse request in each of eight viewports, then verifies retraction, lowering and touch takeover. Tests include commands at both flap and trim limits. Production JS measured 2,967,073 B (+182), CSS 202,439 B (unchanged) and the per-file gzip level 6 sum was 1,148,993 B (+83).

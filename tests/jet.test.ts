@@ -5,13 +5,49 @@ import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
 import {strip,knots} from "../src/aircraft/flight";
-import {jetInputs} from "../src/aircraft/jet/inputs";
+import {applyJetSwitch,jetInputs} from "../src/aircraft/jet/inputs";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
 import {overflight,lap} from "../src/city/aviation/liner";
 import {divide} from "../src/city/highlands/shore";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
+
+test("a 738 switch only requests takeover when the aircraft accepts the action",()=>{
+  for(const start of ["hangar","departure","final"] as const){
+    const s=jetFlight(start);
+    for(const code of start==="final" ? ["KeyV","KeyB"] : start==="hangar" ? ["KeyG","KeyV"] : ["KeyG"]){
+      const before=structuredClone(s);
+      assert.equal(applyJetSwitch(s,code),false);
+      assert.deepEqual(s,before);
+    }
+    if(start==="final"){
+      assert.equal(applyJetSwitch(s,"KeyG"),true);
+      assert.equal(s.gearDown,false);
+    }else if(start==="departure"){
+      assert.equal(applyJetSwitch(s,"KeyV"),true);
+      assert.equal(s.reverse,true);
+    }
+    assert.equal(applyJetSwitch(s,"KeyZ"),true);
+    assert.equal(s.spoiler,true);
+    assert.equal(applyJetSwitch(s,"Digit2"),true);
+    assert.deepEqual(s.engines.map(e=>e.enabled),[true,false]);
+  }
+});
+
+test("additional flap and trim commands at the stops do not request manual flight",()=>{
+  const s=jetFlight("final");
+  for(const back of [true,false]){
+    s.flaps=back ? 0 : 40;
+    s.trim=back ? -6 : 8;
+    assert.equal(applyJetSwitch(s,"KeyF",back),false);
+    assert.equal(applyJetSwitch(s,back ? "BracketLeft":"BracketRight"),false);
+    assert.equal(applyJetSwitch(s,"KeyF",!back),true);
+    assert.equal(s.flaps,back ? 1 : 30);
+    assert.equal(applyJetSwitch(s,back ? "BracketRight":"BracketLeft"),true);
+    assert.equal(s.trim,back ? -5.5 : 7.5);
+  }
+});
 
 test("Shift softens only jet keys and lets the stronger brake win",()=>{
   const c={...sticks(),flareAssist:true};

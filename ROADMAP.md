@@ -72,6 +72,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give the engineering panel progressive throttle and brake controls. Preserve pressure when another finger lifts, clear inputs on interruption and keep the main driving brake holds in effect.
 - [x] Keep an idling or moving car braked when the browser loses focus. Verify the hold with panels open and after the page returns.
 - [x] Protect live sessions against accidental taps on the current simulator and recover from denied full screen requests.
+- [x] Keep 738 guidance and replay speed after an unavailable gear or reverse command. Preserve valid inputs and the Take controls action.
 - [x] Keep arrow key changes on focused flight sliders. Protect jet guidance when adjusting volume and leave Space available for active flights.
 - [x] Cancel pending button presses on phone rotation. Check Reverse, Skyhawk ignition and 738 parking, and keep deliberate taps through small toolbar changes.
 - [x] Preserve a held direction when one of two fingers or a matching physical key lifts. Release movement on a modifier change, map, chooser and rotation.

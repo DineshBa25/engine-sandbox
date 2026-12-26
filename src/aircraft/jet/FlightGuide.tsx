@@ -21,7 +21,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
     close={close} keys={keys} pages={{
       Controls:<>
         <p><strong>Look around.</strong> Drag to look and pinch or scroll to zoom. Tap the camera to change views. Choose Nose for a clear view ahead.</p>
-        <p><strong>Fly by hand.</strong> Drag the yoke to steer or bank. Tap the instruments to adjust flaps and trim. Moving the flight controls disconnects automatic flight.</p>
+        <p><strong>Fly by hand.</strong> Drag the yoke to steer or bank. Tap the instruments to adjust flaps and trim. Changing a flight control disconnects automatic flight. Gear changes on the ground and reverse in the air are ignored.</p>
         <p><strong>Explore.</strong> Open the flight menu for the map or Full panel. The map pauses the flight while you choose a flyover or approach. Tap the plane icon to return to Flight view.</p>
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
         <p>The Alder Air 738 is a simplified simulation for play only.</p>

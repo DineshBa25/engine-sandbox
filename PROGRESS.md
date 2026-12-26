@@ -1588,6 +1588,12 @@ The keyboard and controller B commands and the Park switch in Full panel now fol
 
 The production build and 664 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Keep 738 guidance engaged after an unavailable switch command
+
+An attempt to raise the gear on the runway or select reverse in flight could silently drop 738 guidance and reset playback speed. Both requests now leave the guided flight running. A valid gear command or Take controls still transfers control to the pilot.
+
+The production build and 666 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check the other 738 shortcuts that can disconnect guidance when the requested action is unavailable. Preserve legitimate pilot overrides and accelerated playback.
+Measure the city geometry rendered while driving with active mirrors and while reversing with a full-screen camera. Verify the view behind the car independently of the driver’s forward view.

@@ -77,6 +77,56 @@ def check(browser, args):
 
     tap("Board flight")
     page.evaluate("stepFrame()")
+    if args.shortcuts:
+        def check_key(key, phase):
+            tap("1x speed")
+            tap("2x speed")
+            page.evaluate("document.activeElement.blur()")
+            page.keyboard.press(key)
+            advance(2)
+            guided = button("Take controls").is_visible()
+            accelerated = button("4x speed").is_visible()
+            print(phase, key, "guided", guided, "4x", accelerated, flush=True)
+            assert guided == accelerated == (not args.baseline)
+
+        # A gear change is unavailable on the runway. Reverse cannot be
+        # selected in the air. Neither should give the pilot an override.
+        check_key("g", "departure")
+        tap("Camera views")
+        tap("Nose")
+        tap("Flight menu")
+        tap("Final")
+        advance(2)
+        check_key("v", "final")
+        if not args.baseline:
+            for w, h in flight["SIZES"]:
+                page.set_viewport_size({"width": w, "height": h})
+                page.evaluate("settle()")
+                page.keyboard.press("v")
+                advance(1, bool(args.capture))
+                assert button("4x speed").is_visible() and button("Take controls").is_visible()
+                sight = page.evaluate(flight["SIGHT"], [0]*4)
+                assert not sight["errors"] and not sight["horizon"], sight
+                if args.capture:
+                    page.screenshot(path=args.capture / f"guided-{w}x{h}.png")
+            # At this point the gear switch is available. It takes control
+            # immediately and its movement must be visible to the pilot.
+            page.keyboard.press("g")
+            advance(3)
+            assert not button("Take controls").is_visible()
+            assert button("Gear UP").get_attribute("aria-description") == "Retracting"
+            assert page.locator(".flight-stick").is_visible()
+            page.keyboard.press("g")
+            advance(1)
+            assert button("Gear DN").get_attribute("aria-description") == "Lowering"
+            tap("Flight menu")
+            tap("Final")
+            tap("Take controls")
+            assert button("Gear DN").get_attribute("aria-description") == "Down"
+            print("Valid gear command and touch takeover both restored manual flight", flush=True)
+        page.close()
+        assert not errors, errors[:5]
+        return
     point = pan()
     if args.baseline:
         second(point, "1x speed", 0)
@@ -149,6 +199,7 @@ if __name__ == "__main__":
     cli.add_argument("--port", type=int, default=4173)
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--shortcuts", action="store_true", help="Test invalid gear and reverse during guidance")
     args = cli.parse_args()
     if args.capture:
         args.capture.mkdir(parents=True, exist_ok=True)

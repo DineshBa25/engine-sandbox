@@ -1,12 +1,11 @@
-import { canTogglePark } from "../groundCue";
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
-import {jetInputs} from "./inputs";
+import {applyJetSwitch,jetInputs} from "./inputs";
 import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
-import {advanceJet,detents,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
+import {advanceJet,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
 import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
@@ -92,19 +91,8 @@ export function session(refresh:()=>void,controller:PilotController){
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{
-      if(sim.paused || (code==="KeyB" && !canTogglePark(s)))return;
+      if(sim.paused || !applyJetSwitch(s,code,back))return;
       manual();
-      switch(code){
-        case "KeyF":s.flaps=detents[clamp(detents.indexOf(s.flaps)+(back ? -1:1),0,detents.length-1)];break;
-        case "KeyG":if(s.height>0)s.gearDown=!s.gearDown;break;
-        case "KeyB":s.brake=!s.brake;break;
-        case "KeyV":if(s.height===0 && s.start!=="hangar")s.reverse=!s.reverse;break;
-        case "KeyZ":s.spoiler=!s.spoiler;break;
-        case "BracketLeft":case "BracketRight":s.trim=clamp(s.trim+(code==="BracketLeft" ? -.5:.5),-6,8);break;
-        case "Digit1":case "Digit2":{
-          const e=s.engines[code==="Digit1" ? 0:1];e.enabled=!e.enabled;break;
-        }
-      }
     }
     redraw();
   }

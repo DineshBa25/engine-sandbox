@@ -1,4 +1,6 @@
-import type { Controls } from "./flight";
+import { canTogglePark } from "../groundCue";
+import { clamp } from "./engines";
+import { detents, type Controls, type Jet } from "./flight";
 
 type Axes=Pick<Controls,"roll"|"pitch"|"yaw"|"rudderHeld"|"brakes">;
 
@@ -16,4 +18,45 @@ export function jetInputs(out:Controls,axes:Axes,keys:ReadonlySet<string>,lever=
   out.brakes=Math.max(axes.brakes,keys.has("KeyX") ? travel:0);
   out.throttle=(Number(keys.has("KeyW"))-Number(keys.has("KeyS")))*(fine ? .25:1) || lever;
   return out;
+}
+
+/** A rejected switch press must leave guidance and replay speed alone.
+ * Return true only after a pilot command changes the aircraft. */
+export function applyJetSwitch(s:Jet, code:string, back=false) {
+  switch(code){
+    case "KeyG":
+      if(!s.height)return false;
+      s.gearDown=!s.gearDown;
+      break;
+    case "KeyV":
+      if(s.height || s.start==="hangar")return false;
+      s.reverse=!s.reverse;
+      break;
+    case "KeyB":
+      if(!canTogglePark(s))return false;
+      s.brake=!s.brake;
+      break;
+    case "KeyZ":
+      s.spoiler=!s.spoiler;
+      break;
+    case "KeyF":{
+      const next=detents[detents.indexOf(s.flaps)+(back ? -1:1)];
+      if(next===undefined)return false;
+      s.flaps=next;
+      break;
+    }
+    case "BracketLeft":case "BracketRight":{
+      const trim=clamp(s.trim+(code==="BracketLeft" ? -.5:.5),-6,8);
+      if(trim===s.trim)return false;
+      s.trim=trim;
+      break;
+    }
+    case "Digit1":case "Digit2":{
+      const engine=s.engines[code==="Digit1" ? 0:1];
+      engine.enabled=!engine.enabled;
+      break;
+    }
+    default:return false;
+  }
+  return true;
 }
