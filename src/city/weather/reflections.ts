@@ -2,7 +2,7 @@ import * as T from "three";
 import type { City } from "../scenery";
 import type { Pose } from "../plan";
 import type { Motorist } from "../mobility";
-import { lampLayout } from "../fleet/lamps";
+import { fogLayout, lampLayout } from "../fleet/lamps";
 import { trafficBody } from "../fleet/specs";
 import type { RoadFrame } from "../roadFrame";
 import { crossings, signalColor } from "../junctions";
@@ -78,16 +78,18 @@ export function reflections({world,front,shade}:City) {
       lamp(u-length*.48*a,height*.54,v-length*.48*b,tail,.68,braking ? 1.18:.38,-a,-b);
     }
   }
-  return (p:Pose,seconds:number,cars:Motorist[],driver:Pose,lights?:Pick<RoadFrame,"kind"|"brake">,held?:Set<number>)=>{
+  return (p:Pose,seconds:number,cars:Motorist[],driver:Pose,lights?:Pick<RoadFrame,"kind"|"brake"|"beam">,held?:Set<number>)=>{
     mesh.count=0;
     mesh.visible=front.wet.value>.001 && p.height<30;
     if(!mesh.visible) return;
     const close=(x:number,z:number)=>(x-p.x)**2+(z-p.z)**2<118**2;
     if(lights && close(driver.x,driver.z)) {
       const {front:fore,frontY,frontZ,back,backY,backZ}=lampLayout(lights.kind);
+      const fog=lights.beam==="fog" && fogLayout(lights.kind);
       const a=Math.cos(driver.heading),b=Math.sin(driver.heading);
       for(let s=-1;s<=1;s+=2) {
-        lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,.82,-a,-b);
+        lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,lights.beam==="high" ? 1.37:.82,-a,-b);
+        if(fog)lamp(driver.x-a*fog.front-b*fog.z*s,fog.y,driver.z-b*fog.front+a*fog.z*s,white,.95,.52,-a,-b);
         lamp(driver.x+a*back-b*backZ*s,backY,driver.z+b*back+a*backZ*s,tail,.68,lights.brake ? 1.72:.31,a,b);
       }
     }

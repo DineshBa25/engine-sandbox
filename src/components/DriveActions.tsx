@@ -1,6 +1,7 @@
 import {useState, useSyncExternalStore, type CSSProperties} from "react";
+import { fogLayout,type LampSwitch } from "../city/fleet/lamps";
 import { roadSettings } from "../controls/road";
-import { TouchButton } from "../controls/TouchButton";
+import { TouchButton, TouchCheckboxLabel } from "../controls/TouchButton";
 import { Icon } from "./SimulatorUI";
 import { gearLabel, sticks } from "./powertrain/manual";
 import { parkingLimit, travelCue } from "./powertrain/driveReadings";
@@ -32,10 +33,39 @@ export function ParkingBrake({state}:{state:DrivetrainTelemetry}) {
   </TouchButton>;
 }
 
-export function RoadHud({state,speed,driver,expand,camera,focused}:{
+function HeadlightSettings({lights,model}:{lights:LampSwitch;model:VehicleModel}) {
+  const {base,high,fog}=useSyncExternalStore(lights.subscribe,lights.read);
+  return <section className="headlight-settings" aria-label="Headlights" data-setting="Headlights">
+    Headlights
+    <div role="group" aria-label="Beam selection">
+      <TouchButton aria-label="Automatic headlights" aria-pressed={!high && base==="auto"}
+        onClick={()=>lights.select("auto")}>Auto</TouchButton>
+      <TouchButton aria-pressed={!high && base==="low"} onClick={()=>lights.select("low")}>Low beams</TouchButton>
+      <TouchButton aria-pressed={high} onClick={lights.toggleHigh}>High beams</TouchButton>
+    </div>
+    <small>Tap the lamp by the gear or press L to switch high beams on and off.</small>
+    {fogLayout(model) && <TouchCheckboxLabel className="touch-center">
+      <span>Front fog lights
+        <small>{model==="sierra" ? "Start the engine to use them. ":""}Uses low beams. Pauses on high.</small>
+      </span>
+      <input type="checkbox" aria-label="Front fog lights" checked={fog} onChange={lights.toggleFog}/>
+    </TouchCheckboxLabel>}
+  </section>;
+}
+
+export function RoadHud({state,speed,driver,expand,camera,focused,headlights,model}:{
+  headlights:LampSwitch;model:VehicleModel;
   focused:boolean;
   state:VehicleReadout; speed:number; driver:boolean; expand:()=>void; camera:()=>void;
 }) {
+  const {high}=useSyncExternalStore(headlights.subscribe,headlights.read);
+  const beam=headlights.mode(model,state.running);
+  const symbol=<svg className="beam-symbol" viewBox="0 0 24 20" aria-hidden="true" stroke="currentColor"
+    fill="none" strokeLinecap="round" strokeWidth="2">
+    <path d="M12 3Q9 10 12 17C26 17 26 3 12 3Z"/>
+    <path d={high ? "M1 5H8M1 10H8M1 15H8":"M1 8 8 5M1 13 8 10M1 18 8 15"}/>
+    {beam==="fog" && <path d="M5 2C0 6 10 12 5 18"/>}
+  </svg>;
   const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
   const tools=focused ? "Show tools" : "Vehicle tools";
@@ -43,11 +73,13 @@ export function RoadHud({state,speed,driver,expand,camera,focused}:{
     <TouchButton aria-label={tools} title={tools} onClick={expand}><Icon name={focused ? "show" : "menu"}/></TouchButton>
     <div className="road-tape">
       <ParkingBrake state={state}/>
+      <TouchButton className="beam-switch" aria-label="High beams" aria-pressed={high} data-mode={beam}
+        aria-keyshortcuts="L" title="High beams (L)" onClick={headlights.toggleHigh}>{symbol}</TouchButton>
       <b className="rear-warning" role="status">{state.frontAlert==="Brake" ? "Braking for pedestrian" :
         state.frontAlert ? "Pedestrian ahead" : state.rearAlert==="Stop" ? "Stop, check behind" :
         state.rearAlert ? "Cross traffic" : ""}</b>
       <span>{speed} <small>MPH</small>{direction && <b className="motion-cue">{direction}</b>}</span>
-      <span aria-label="Gear" data-alert={state.rearAlert} data-front={state.frontAlert}>{gearLabel(state)}</span>
+      <span aria-label="Gear" data-alert={state.rearAlert} data-front={state.frontAlert}>{gearLabel(state)}{symbol}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
     {!focused && <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
@@ -79,7 +111,7 @@ export function DriveActions({street,state,driverView,model}:{
       })}
     </div>
     <span className="drive-guide">W gas · S brake · A/D steer · Shift fine · {state.manual ? "1–"+sticks[model]!.gears.length+" shift · N neutral · B reverse · Q clutch" : "1/2/3 R/N/D · H horn · R reset · "+(driverView ? "Drag to look":"Drag to orbit")}</span>
-    <RoadControls pad={drivePad} manual={!!state.manual} honk={()=>street.horn=true} options={options} setOptions={setOptions}/>
+    <RoadControls pad={drivePad} lights={<HeadlightSettings model={model} lights={street.headlights}/>} manual={!!state.manual} honk={()=>street.horn=true} options={options} setOptions={setOptions}/>
     <Shifter key={generation} model={model} state={state}/>
   </div>;
 }

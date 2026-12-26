@@ -547,7 +547,9 @@ export function usePowertrainScene({
       car.cutaway(appliedCutaway);
       body.visible = bodyVisibleRef.current;
       car.update(state,dt,wheelAngularSpeed,street.indicators,Number(finalDrive?.value ?? 3.8),
-        sceneModeRef.current==="drive" && !labelsVisibleRef.current && street.inspection.open!=="Hood");
+        sceneModeRef.current==="drive" && !labelsVisibleRef.current && street.inspection.open!=="Hood",
+        sceneModeRef.current==="drive" ? street.headlights.mode(model,state.running):"auto",
+        sceneModeRef.current==="drive" ? driveEnvironment.lampLevel:0);
       const exhaust=vapor(state,dt,(driveEnvironment.front?.rain.value ?? 0)>.2);
       if (body.visible && !appliedCutaway && hoveredAnnotation) onPointerLeave();
 

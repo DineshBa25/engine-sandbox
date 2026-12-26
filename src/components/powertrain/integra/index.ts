@@ -5,7 +5,7 @@ import { doors } from "./doors";
 import { fascia } from "./fascia";
 import { cabin } from "./cabin";
 import { runningGear } from "./wheels";
-import { assemble, upholstery } from "./assembly";
+import { assemble, frontLenses, upholstery } from "./assembly";
 import { hingedDoors } from "./hinges";
 import { finishHatch } from "./hatch";
 
@@ -40,10 +40,11 @@ export function createIntegra() {
   const steeringWheel=cabin({...parts,detail:interior});
   const {steering,wheels}=runningGear(root,m);
   for(const part of [skin,fixed]) assemble(part);
+  const showLights=frontLenses(fixed,m);
   upholstery(interior);
   upholstery(steeringWheel);
   root.traverse(obj=>{
     if (obj instanceof T.Mesh) obj.castShadow=obj.receiveShadow=true;
   });
-  return {root,body,detail,fixed,cards,steering,wheels,steeringWheel,m,hood,hatch};
+  return {root,body,detail,showLights,fixed,cards,steering,wheels,steeringWheel,m,hood,hatch};
 }

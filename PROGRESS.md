@@ -1758,6 +1758,14 @@ Linked Airport Road and Birch Lane to the field, with the main entrance, taxi wa
 
 The production build and 714 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Switch the high beams and bumper fog lights
+
+Added high beams, manual low beams and independent fog switches. Tested the controls in both cars at Alder Fuel. The Integra in rain showed two separate hot spots above the low cutoff. In the 844 × 390 driver frames, 9 × 9 pixel samples on the wall brightened from 38 and 54 to 184 and 185 out of 255. The Sierra in clear weather went from 33 and 49 to 180 and 182. The fog pair broadened the foreground without brightening the upper wall. Checked tap targets and instrument bounds down to 320 × 480.
+
+At a2df385, the Integra followed the five Harbor drive stages from Pine Hills through Crown Center, Alder Fuel and Harbor Pier to the Ridge Highway entrance. In nighttime rain it recorded 7,918.91 m, all five stages and zero contacts. The browser used emulated gamepad inputs, active traffic and selected rendered frames with a stepped clock. This test passed through Alder Fuel without a refueling stop. Pump operation has separate checks.
+
+The production build and 716 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Continue the Harbor drive to Ridge Highway and test high beams and independent front fog lamps in the Integra and Sierra.
+Inspect how a parked taxi interrupts each beam on Airport Road. Continue the Sierra run in daylight, then measure the shade on the road and at the curb.

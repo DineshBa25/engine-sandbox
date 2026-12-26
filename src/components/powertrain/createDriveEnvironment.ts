@@ -103,11 +103,12 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       }
     }
     if (session.horn) { city.honk(model,cabin); session.horn=false; }
+    const beam=session.headlights.mode(model,state.running);
     session.encounter=city.update(driver,camera,{
       mirror,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,
       walker:session.pose,capture,chat:session.chat?.from,putting:session.seat?.golf?.sound,
-      lights:bodyVisible ? {kind:model,brake:state.brake>2 && !session.pose,velocity:session.pose ? 0:roadVelocity(state)}:undefined,
+      lights:bodyVisible ? {kind:model,beam,brake:state.brake>2 && !session.pose,velocity:session.pose ? 0:roadVelocity(state)}:undefined,
       order:service(session.pending),speaker:railSpeaker(session.transit)??busSpeaker(session.bus)??ferrySpeaker(session.sailing),radio:session.radio,
     });
     session.song=session.radio ? city.broadcast.track.title:undefined;
@@ -122,7 +123,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     const target=session.pose ?? driver;
     sun.target.position.set(target.x*scale,ground+target.height*scale,target.z*scale);
     city.light.illuminate(scene,sky,sun,scale);
-    beams.update(rig,city.light.lamps.value,!walker && state.brake>2,!walker && state.transmission==="R",city.beamReach);
+    beams.update(rig,city.light.lamps.value,!walker && state.brake>2,!walker && state.transmission==="R",city.beamReach,beam);
   }
   let arrivedUntil=0;
   function blocked(position:T.Vector3,yaw:number) {
@@ -148,6 +149,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     get cameraReach(){return city?.cameraReach;},
     bay:(rig:T.Group)=>city?.homes.nearby(pose(rig))?.entrance,
     paving:(x:number,z:number,r:number)=>city?.world.visible ? city.paving(x,z,r):undefined,
+    get lampLevel() { return city?.light.lamps.value??0; },
     get front() { return city?.world.visible ? city.light.front:undefined; },
     get wet() { return city?.light.front.wet.value??0; },
     get surroundings() { return city?.surroundings; },

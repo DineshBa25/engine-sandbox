@@ -880,6 +880,7 @@ export function engineAssembly(
       body: car.body, wheels:car.wheels, detail: car.fixed, shell: [car.m.paint, car.m.glass, car.m.trim],
       tailLightMaterial: car.m.tail, lamps:car.m, steeringWheel:car.steeringWheel,
       update(turbine: number, output: number, angularSpeed: number, dt: number) {
+        car.showLights();
         for (const wheel of car.wheels) {
           const hub=wheel.parent!;
           const side=hub.position.z>0 ? motion.left:motion.right;
@@ -987,12 +988,13 @@ export function engineAssembly(
   }
 
   const bay=body.getObjectByName("EngineBay");
-  function update(state:DrivetrainTelemetry, dt:number, wheelAngularSpeed:number, signals:Indicators, finalDrive:number, driving=false) {
+  function update(state:DrivetrainTelemetry, dt:number, wheelAngularSpeed:number, signals:Indicators, finalDrive:number, driving=false,
+    beam?:import("../../city/fleet/lamps").BeamMode,ambient=0) {
     const outputSpeed = state.outputRpm * Math.PI / 30;
     // Brake lights follow the simulator brake state even after the driver
     // releases Drive Mode, rather than remaining stuck at their last value.
     tailLightMaterial.emissiveIntensity = state.brake > 2 ? 4.8 : 0.44;
-    updateLights(vehicle.lamps,signals,state.transmission==="R");
+    updateLights(vehicle.lamps,signals,state.transmission==="R",beam,ambient);
     // Do not draw the cutaway (including its shadow pass) through a shut hood.
     const exposed=!driving || appliedCutaway || !body.visible || !!bay?.visible;
     engine.visible=exposed;

@@ -35,6 +35,7 @@ import { nearbyRank, type Itinerary, type Rank } from "./taxi/routes";
 import type { Trip } from "./taxi/service";
 import { unitsPerMetre as scale, vehicleLayout } from "../components/powertrain/layout";
 import type { createCity } from "./world";
+import { lampSwitch } from "./fleet/lamps";
 import { indicatorState } from "../components/powertrain/roadLights";
 import { atStadium, coffee, gate, gateHeading, pitch, type Visit } from "./ballpark/shootout";
 import { atCrown, forecourt, insideDeck, coffeeBar, type Visit as TowerVisit } from "./crown/visit";
@@ -101,7 +102,7 @@ export function streetSession() {
   type WalkHold="map"|"picker"|"estate"|"directory";
   const holds=new Set<WalkHold>();
   // Parking-brake resets must not release a held walking key or walk pad.
-  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),roofOpen:false,
+  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),headlights:lampSwitch(),roofOpen:false,
     taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false,
     get walkBlocked() { return holds.size>0; },
     resetWalkInput() {

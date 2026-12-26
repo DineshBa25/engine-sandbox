@@ -43,3 +43,39 @@ export function assemble(part:T.Group) {
     part.add(mesh);
   }
 }
+
+// These lenses never move relative to one another. Keep one contiguous
+// range per optical circuit so changing the switch doesn't add draws.
+export function frontLenses(group:T.Group,m:import("./surfaces").Finishes) {
+  const sources=[m.led,m.projector,m.fogLamp].map(finish=>
+    group.children.find(child=>child instanceof T.Mesh && child.material===finish) as T.Mesh<T.BufferGeometry>);
+  const [strip,projector]=sources;
+  const geometry=mergeGeometries(sources.map(part=>part.geometry));
+  const tint=new T.BufferAttribute(new Float32Array(geometry.attributes.position.count*3),3);
+  geometry.setAttribute("color",tint);
+  const start=strip.geometry.attributes.position.count;
+  const split=start+projector.geometry.attributes.position.count;
+  function fill(from:number,to:number,c:T.Color) {
+    for(let i=from;i<to;i++)tint.setXYZ(i,c.r,c.g,c.b);
+  }
+  fill(0,start,m.led.color);
+  group.remove(...sources);
+  m.led.color.set(0xffffff);
+  m.led.vertexColors=true;
+  const glass=new T.Mesh(geometry,m.led);
+  glass.name=strip.name;
+  group.add(glass);
+  const color=new T.Color(),glow=new T.Color();
+  let previous=-1,lower=-1;
+  function show() {
+    const a=m.projector.emissiveIntensity,b=m.fogLamp.emissiveIntensity;
+    if(a===previous && b===lower)return;
+    previous=a;
+    lower=b;
+    fill(start,split,color.copy(m.projector.color).multiplyScalar(.3).add(glow.copy(m.projector.emissive).multiplyScalar(a)));
+    fill(split,tint.count,color.copy(m.fogLamp.color).multiplyScalar(.3).add(glow.copy(m.fogLamp.emissive).multiplyScalar(b)));
+    tint.needsUpdate=true;
+  }
+  show();
+  return show;
+}

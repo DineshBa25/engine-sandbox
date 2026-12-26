@@ -241,7 +241,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
         {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
         {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model}
           parkingBrake={!roadView && <ParkingBrake state={readout}/>}/>}
-        {roadView && <RoadHud state={readout} speed={speedMph} driver={driverView}
+        {roadView && <RoadHud model={model} headlights={street.headlights} state={readout} speed={speedMph} driver={driverView}
           expand={restoreRoadTools ?? expand} focused={focused} camera={()=>setDriverView(!driverView)}/>}
         {!street.pose && !roadView && (powertrainHudVisible ? (
           <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}

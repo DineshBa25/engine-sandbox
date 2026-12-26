@@ -203,6 +203,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
       }
       if (e.code==="KeyH" && !street.pose) street.horn=true;
       if(!street.pose) {
+        if(e.code==="KeyL") street.headlights.toggleHigh();
         if(e.code==="KeyJ") street.radio=!street.radio;
         if(e.code==="KeyZ") street.indicators.select("left");
         if(e.code==="KeyX") street.indicators.select("hazards");

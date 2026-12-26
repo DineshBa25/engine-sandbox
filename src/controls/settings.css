@@ -49,10 +49,10 @@
   background:#111924;
   border-top:var(--sim-border);
 }
-.pad-settings :is(.city-graphics,.flight-choice) { border-top:var(--sim-border); padding:12px 0; }
-:is(.city-graphics,.flight-choice) > div { display:grid; grid-template-columns:1fr 1.55fr 1fr; gap:3px; margin:9px 0 6px; }
-.pad-settings :is(.city-graphics,.flight-choice) button { min-height:44px; padding:0 4px; font-size:12px; }
-.pad-settings :is(.city-graphics,.flight-choice) button[aria-pressed=true] { color:#ffe1d7; background:#552923; box-shadow:inset 0 0 0 1px var(--sim-hot); }
-:is(.city-graphics,.flight-choice) small { display:block; font:500 12px/1.4 var(--sim-font); color:var(--sim-dim); }
+.pad-settings :is(.city-graphics,.flight-choice,.headlight-settings) { border-top:var(--sim-border); padding:12px 0; }
+:is(.city-graphics,.flight-choice,.headlight-settings) > div { display:grid; grid-template-columns:1fr 1.55fr 1fr; gap:3px; margin:9px 0 6px; }
+.pad-settings :is(.city-graphics,.flight-choice,.headlight-settings) button { min-height:44px; padding:0 4px; font-size:12px; }
+.pad-settings :is(.city-graphics,.flight-choice,.headlight-settings) button[aria-pressed=true] { color:#ffe1d7; background:#552923; box-shadow:inset 0 0 0 1px var(--sim-hot); }
+:is(.city-graphics,.flight-choice,.headlight-settings) small { display:block; font:500 12px/1.4 var(--sim-font); color:var(--sim-dim); }
 .runway-camera > div { grid-template-columns:1fr 1fr 1.25fr 1fr; }
 .manual-wind > div { grid-template-columns:repeat(3,1fr); }

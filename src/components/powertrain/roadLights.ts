@@ -1,4 +1,5 @@
 import * as T from "three";
+import type {BeamMode} from "../../city/fleet/lamps";
 
 export type Signal="left"|"right"|"hazards";
 
@@ -35,10 +36,15 @@ export function lampFinishes() {
   const leftSignal=lamp(0x90410f,0xff6700);
   const rightSignal=leftSignal.clone();
   const reverseLamp=lamp(0x69707b,0xf0f9ff);
-  return {leftSignal,rightSignal,reverseLamp};
+  const projector=lamp(0x8494a3,0xe3f1ff);
+  const fogLamp=lamp(0x526073,0xfff1dc);
+  return {leftSignal,rightSignal,reverseLamp,projector,fogLamp};
 }
 
-export function updateLights(m:ReturnType<typeof lampFinishes>,indicators:Pick<Indicators,"left"|"right">,reverse:boolean) {
+export function updateLights(m:ReturnType<typeof lampFinishes>,indicators:Pick<Indicators,"left"|"right">,reverse:boolean,
+  mode:BeamMode="auto",ambient=0) {
+  m.projector.emissiveIntensity=mode==="high" ? 4.3:2*(mode==="auto" ? ambient:1);
+  m.fogLamp.emissiveIntensity=mode==="fog" ? 2.65:0;
   m.leftSignal.emissiveIntensity=indicators.left ? 3.4:0;
   m.rightSignal.emissiveIntensity=indicators.right ? 3.4:0;
   m.reverseLamp.emissiveIntensity=reverse ? 2.5:0;

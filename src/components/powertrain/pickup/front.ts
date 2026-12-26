@@ -42,10 +42,10 @@ export function fascia({ skin, detail, m }: Body) {
     trim(signal, 0.348, 1.83, z, 0.073, 0.064, 0.98);
     for (const center of [3.54, 3.99]) {
       trim(m.steel, 0.342, 1.47, center * sign, 0.08, 0.37, 0.4);
-      trim(m.led, 0.385, 1.46, center * sign, 0.054, 0.168, 0.29);
+      trim(m.projector, 0.385, 1.46, center * sign, 0.054, 0.168, 0.29);
     }
     trim(m.black, 0.42, -0.87, z, 0.16, 0.78, 0.93, 0.08);
-    trim(m.led, 0.506, -0.87, z, 0.059, 0.124, 0.58);
+    trim(m.fogLamp, 0.506, -0.87, z, 0.059, 0.124, 0.58);
     trim(m.steel, 0.51, -1.05, 2.32 * sign, 0.18, 0.17, 0.45, 0.082);
     box(detail, m.black, [nose + 0.45, 1.62, 4.49 * sign], [1.26, 0.89, 0.21], 0.092);
     box(detail, signal, [nose + 0.35, 1.74, 4.605 * sign], [0.64, 0.094, 0.037]);

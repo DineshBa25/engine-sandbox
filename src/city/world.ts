@@ -74,7 +74,7 @@ type RoadEvents={
   mirror?:T.Camera;
   walker?:Pose; capture?:()=>RoadFrame; chat?:Locals;
   firstPerson?:Rider;
-  lights?:Pick<RoadFrame,"kind"|"brake"|"velocity">;
+  lights?:Pick<RoadFrame,"kind"|"brake"|"velocity"|"beam">;
   order?:Service; speaker?:number; radio?:boolean;
 };
 

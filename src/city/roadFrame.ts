@@ -17,6 +17,7 @@ import { validPassenger } from "./bus/line";
 type Pedestrian=Point & {height:number;facing:number;walking:boolean;running:boolean;coffee:boolean;drink?:Drink;seated?:boolean;book?:boolean};
 export type RoadFrame={
   kind:RoadModel; paint:string; seated:boolean; walker?:Pedestrian; open?:Latch;
+  beam?:import("./fleet/lamps").BeamMode;
   velocity:number; wipe?:number; order?:Service; speaker?:number; roofOpen?:boolean;
   spin:number[]; leftSteer:number; rightSteer:number; steer:number;
   brake:boolean; reverse:boolean; left:boolean; right:boolean; phase:number;
@@ -52,7 +53,7 @@ export function captureRoad(kind:RoadModel,paint:string,wheels:T.Object3D[],moti
     }
     last=walker;
     const {left,right,phase}=street.indicators;
-    return {kind,paint,seated:!eye,walker,open:walker && street.inspection.open,velocity:eye ? 0:roadVelocity(state),wipe,
+    return {kind,paint,beam:street.headlights.mode(kind,state.running),seated:!eye,walker,open:walker && street.inspection.open,velocity:eye ? 0:roadVelocity(state),wipe,
       order:service(street.pending),speaker:railSpeaker(street.transit)??busSpeaker(street.bus)??ferrySpeaker(street.sailing),
       roofOpen:kind==="integra" && street.roofOpen || undefined,
       spin:ordered.map(w=>w.rotation.z),leftSteer:motion.left.steer,rightSteer:motion.right.steer,steer:motion.steer,
@@ -65,6 +66,7 @@ export function validRoad(s:RoadFrame) {
       typeof s.paint!=="string" || !/^(?:[0-9a-f]{6})?$/i.test(s.paint) ||
       !Array.isArray(s.spin) || s.spin.length!==4 || ![...s.spin,s.leftSteer,s.rightSteer,s.steer,s.velocity].every(Number.isFinite) ||
       ![0,1,2,3].includes(s.phase) || ![s.seated,s.brake,s.reverse,s.left,s.right].every(b=>typeof b==="boolean")) return false;
+  if(s.beam!==undefined && !["auto","low","high","fog"].includes(s.beam))return false;
   if(s.open!==undefined && (!s.walker || !isLatch(s.open) ||
     s.kind!=="integra" && !(s.kind==="sierra" && s.open.endsWith("Door")))) return false;
   if(s.wipe!==undefined && (!Number.isFinite(s.wipe) || s.wipe<0 || s.wipe>=1)) return false;

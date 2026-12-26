@@ -1,5 +1,5 @@
 import * as T from "three";
-import {lampLayout} from "../../city/fleet/lamps";
+import {fogLayout,lampLayout,type BeamMode} from "../../city/fleet/lamps";
 import type {RoadModel} from "../../city/fleet/specs";
 import {unitsPerMetre as scale,vehicleLayout} from "./layout";
 
@@ -18,11 +18,21 @@ export function distribution(right:number,up:number) {
   return beam*(.8*throwLight+.2*skirt);
 }
 
-function lowBeamMap() {
-  const size=128, slope=Math.tan(spread), data=new Uint8Array(size*size*4);
+// The upper beam keeps the dipped foreground and gains a central
+// long-distance lobe. The bumper lights wash both road edges, with a
+// symmetric top edge below the lower beam's oncoming cutoff.
+export function highPattern(right:number,up:number) {
+  return .41*distribution(right,up)+.59*Math.exp(-79*right*right-159*(up+.006)**2);
+}
+export function fogPattern(right:number,up:number) {
+  return (1-smooth(up,-.044,-.019))*Math.exp(-2.6*right*right-38*(up+.10)**2);
+}
+
+function beamMap(pattern:typeof distribution,angle=spread,down=dip) {
+  const size=128, slope=Math.tan(angle), data=new Uint8Array(size*size*4);
   for(let i=0;i<size;i++)for(let j=0;j<size;j++) {
     const right=((j+.5)*2/size-1)*slope, y=((i+.5)*2/size-1)*slope;
-    const intensity=distribution(right,(y-dip)/(1+y*dip));
+    const intensity=pattern(right,(y-down)/(1+y*down));
     const offset=(i*size+j)*4;
     data.fill(Math.round(255*intensity),offset,offset+3);
     data[offset+3]=255;
@@ -36,7 +46,11 @@ function lowBeamMap() {
 type Reach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>number;
 
 export function roadBeams(scene:T.Scene,model:RoadModel) {
-  const root=new T.Group(), pattern=lowBeamMap();
+  const root=new T.Group(), pattern=beamMap(distribution);
+  const fog=fogLayout(model);
+  const fogAngle=.88,fogDip=.125;
+  let highMap:T.DataTexture|undefined,fogMap:T.DataTexture|undefined;
+  const auxiliary:T.SpotLight[]=[];
   const profile=lampLayout(model);
   const pitch=new T.Quaternion(),angles=new T.Euler();
   const point=new T.Vector3(),axis=new T.Vector3();
@@ -58,6 +72,15 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     rear.push(tail);
     root.add(low,low.target,tail,tail.target);
   }
+  if(fog)for(const sign of [-1,1]) {
+    const light=new T.SpotLight("#fff3dc",0,17*scale,fogAngle,.37,1);
+    light.name=sign<0 ? "Right fog lamp":"Left fog lamp";
+    light.position.set(-fog.front,fog.y,sign*fog.z).multiplyScalar(scale);
+    light.target.position.copy(light.position).add(new T.Vector3(-scale,-fogDip*scale,0));
+    light.visible=false;
+    root.add(light,light.target);
+    auxiliary.push(light);
+  }
   scene.add(root);
 
   // Restrict the throw at the first solid on each lamp's line of sight.
@@ -71,14 +94,24 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     const hit=reach(point.x,point.y,point.z,axis.x,axis.y,axis.z);
     light.distance=scale*Math.min(range,hit*range+.55);
   }
-  function update(rig:T.Group,lamps:number,brake:boolean,reverse:boolean,reach:Reach) {
+  function update(rig:T.Group,lamps:number,brake:boolean,reverse:boolean,reach:Reach,mode:BeamMode="auto") {
     root.position.copy(rig.position);
     root.position.y+=ground;
     pitch.setFromEuler(angles.set(-(rig.userData.bank??0),0,-(rig.userData.pitch??0),"ZXY"));
     root.quaternion.copy(rig.quaternion).multiply(pitch);
-    for(const low of front) {
-      low.intensity=lamps*154*scale;
-      limit(low,49,reach);
+    const high=mode==="high";
+    if(mode!=="auto")lamps=1;
+    for(const light of front) {
+      light.map=high ? (highMap??=beamMap(highPattern)):pattern;
+      light.intensity=lamps*(high ? 376:154)*scale;
+      limit(light,high ? 104:49,reach);
+    }
+    for(const light of auxiliary) {
+      light.visible=mode==="fog";
+      light.intensity=light.visible ? 66*scale:0;
+      if(!light.visible)continue;
+      light.map=fogMap??=beamMap(fogPattern,fogAngle,fogDip);
+      limit(light,17,reach);
     }
     const red=(brake ? 8.5:1.45*lamps), clear=reverse ? 6.5:0;
     for(const tail of rear) {
@@ -91,7 +124,9 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
   function dispose() {
     root.removeFromParent();
     pattern.dispose();
-    for(const light of [...front,...rear])light.dispose();
+    highMap?.dispose();
+    fogMap?.dispose();
+    for(const light of [...front,...rear,...auxiliary])light.dispose();
   }
   return {root,update,dispose};
 }

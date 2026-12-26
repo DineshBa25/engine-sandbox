@@ -15,7 +15,8 @@ import "./road.css";
 import { SettingsJump } from "./SettingsJump";
 import "./settings.css";
 
-function Settings({options, change, close, pad, manual}:{
+function Settings({options, change, close, pad, manual, lights}:{
+  lights:React.ReactNode;
   pad:RoadPad; manual:boolean;
   options:RoadSettings; change:(next:RoadSettings)=>void; close:()=>void;
 }) {
@@ -43,6 +44,7 @@ function Settings({options, change, close, pad, manual}:{
       </header>
       <p className="road-hold">Brakes applied while settings are open.</p>
       {manual && <p>Hold Clutch to disconnect the engine. Slide up to engage it gradually, slide back down to disengage. Lift to return to clutch assist.</p>}
+      {lights}
       <TouchCheckboxLabel className="touch-setting touch-center" data-setting="One-thumb driving">
         <span>One-thumb driving
           <small>Use a joystick to steer, push up for gas and pull down to brake. Lift to coast.</small>
@@ -162,7 +164,8 @@ function RoadStick({pad,vibrate,tiltActive,solo}:{pad:RoadPad; vibrate:boolean; 
   </div>;
 }
 
-export function RoadControls({pad, honk, manual, options, setOptions}:{
+export function RoadControls({pad, honk, manual, options, setOptions, lights}:{
+  lights:React.ReactNode;
   pad:RoadPad; honk:()=>void; manual:boolean;
   options:RoadSettings; setOptions:(options:RoadSettings)=>void;
 }) {
@@ -235,7 +238,7 @@ export function RoadControls({pad, honk, manual, options, setOptions}:{
         </AxisSlider>;
       })}
     </div>
-    {editing && createPortal(<Settings pad={pad} manual={manual} options={options} close={()=>setEditing(false)} change={next=>{
+    {editing && createPortal(<Settings pad={pad} lights={lights} manual={manual} options={options} close={()=>setEditing(false)} change={next=>{
       setOptions(next);
       savePreferences(roadKey,next);
     }}/>,document.body)}

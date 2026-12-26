@@ -1,9 +1,10 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {distribution,roadBeams} from "../src/components/powertrain/roadBeams";
+import {lampFinishes,updateLights} from "../src/components/powertrain/roadLights";
+import {distribution,roadBeams,highPattern,fogPattern} from "../src/components/powertrain/roadBeams";
 import {unitsPerMetre as scale} from "../src/components/powertrain/layout";
-import {lampLayout} from "../src/city/fleet/lamps";
+import {lampLayout,fogLayout,lampSwitch} from "../src/city/fleet/lamps";
 import {obstacles,home} from "../src/city/plan";
 import {weatherFront} from "../src/city/weather/conditions";
 import {reflections} from "../src/city/weather/reflections";
@@ -67,5 +68,70 @@ test("wet glints track each actual housing, including the Sierra's asymmetric ov
       const expected=i%2 ? [-l.backZ*sign,l.backY,l.back] : [-l.frontZ*sign,l.frontY,-l.front];
       assert.ok(v.distanceTo(new T.Vector3(...expected))<1e-5);
     }
+    glints(p,0,[],p,{kind,brake:true,beam:"fog"});
+    assert.equal(mesh.count,6);
+    const f=fogLayout(kind)!;
+    mesh.getMatrixAt(1,m);
+    const first=new T.Vector3().setFromMatrixPosition(m);
+    assert.ok(first.distanceTo(new T.Vector3(f.z,f.y,-f.front))<1e-5);
+    glints(p,0,[],p,{kind,brake:true,beam:"high"});
+    assert.equal(mesh.count,4);
   }
+});
+
+test("the high beam adds range above the cutoff and preserves the near field",()=>{
+  assert.ok(highPattern(0,0)>.57);
+  assert.ok(highPattern(-.2,0)<highPattern(0,0)*.1);
+  assert.ok(highPattern(.2,0)>highPattern(-.2,0)); // retained shoulder light
+  assert.ok(highPattern(0,-.18)*376>=distribution(0,-.18)*154);
+  assert.equal(fogPattern(0,-.01),0);
+  assert.ok(fogPattern(.47,-.087)>.53);
+  const scene=new T.Scene(),rig=new T.Group();
+  for(const kind of ["sierra","integra"] as const){
+    const lamps=roadBeams(scene,kind),f=fogLayout(kind)!;
+    const lights=lamps.root.children.filter(light=>light instanceof T.SpotLight);
+    const [right,tail,left,,near,other]=lights;
+    const low=right.map;
+    lamps.update(rig,0,false,false,()=>1,"high");
+    assert.notEqual(right.map,low);
+    assert.equal(right.map,left.map);
+    assert.ok(right.distance===104*scale && right.intensity>0 && tail.intensity>0);
+    assert.equal(near.visible,false);
+    const walls=obstacles();
+    walls.add(-6,-f.z,.15,.41,.63);
+    lamps.update(rig,0,false,false,walls.beamReach,"fog");
+    assert.equal(right.map,low);
+    assert.equal(near.map,other.map);
+    assert.ok(near.visible && other.visible && near.distance<5*scale && other.distance===17*scale);
+    assert.ok(near.position.y<right.position.y && near.position.z===-other.position.z);
+    assert.ok(right.intensity>0 && left.intensity>0);
+    lamps.update(rig,0,false,false,()=>1);
+    assert.equal(near.visible,false);
+    assert.equal(right.intensity+left.intensity+near.intensity+other.intensity,0);
+    lamps.dispose();
+    assert.equal(scene.children.length,0);
+  }
+});
+
+test("dipping restores fog lamps with the Sierra ignition on and leaves other trims alone",()=>{
+  const switchgear=lampSwitch(), lenses=lampFinishes();
+  assert.equal(switchgear.mode("integra",false),"auto");
+  switchgear.toggleFog();
+  assert.equal(switchgear.mode("sierra",false),"low");
+  assert.equal(switchgear.mode("integra",false),"fog");
+  assert.equal(switchgear.mode("sierra",true),"fog");
+  assert.equal(switchgear.mode("miata",true),"low");
+  const show=()=>updateLights(lenses,{left:true,right:false},true,switchgear.mode("sierra",true));
+  show();
+  assert.ok(lenses.fogLamp.emissiveIntensity>0);
+  const low=lenses.projector.emissiveIntensity;
+  switchgear.toggleHigh();
+  show();
+  assert.equal(lenses.fogLamp.emissiveIntensity,0);
+  assert.ok(lenses.projector.emissiveIntensity>low);
+  assert.ok(lenses.leftSignal.emissiveIntensity>0 && lenses.reverseLamp.emissiveIntensity>0);
+  switchgear.toggleHigh();
+  assert.equal(switchgear.mode("sierra",true),"fog");
+  switchgear.select("auto");
+  assert.equal(switchgear.mode("sierra",true),"auto");
 });
