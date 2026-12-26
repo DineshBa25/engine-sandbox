@@ -15,7 +15,7 @@ test("audio stays dormant at startup and releases exactly one graph on vehicle s
   globalThis.window=Object.assign(new EventTarget(),{
     AudioContext:class {constructor(){created++;return sink;}},
   }) as unknown as Window & typeof globalThis;
-  const audio=createAudioEngine("integra");
+  const audio=createAudioEngine();
   audio.cancelStartup();
   audio.update({rpm:0,cylinders:4,running:false,throttle:0,volume:0,audioMode:"SYNTH",
     resonance:0,rumble:0,growl:0,burble:0,dirt:0,noise:0,combustion:0,exhaust:""});

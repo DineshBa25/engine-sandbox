@@ -20,7 +20,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Refine headlamp spill around building edges and check retroreflective pavement markings after dark.
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.
 - [x] Couple the two reference cutaways and default synth to a four-stroke firing sequence. Inspect crank motion, listen to the two engines under equal RPM traces and verify both live engine cameras.
-- [ ] Check engine and powertrain identity along the full drive before expanding to the rest of the fleet.
+- [x] Fit the Sierra with the L84 V8 and a ten-speed automatic, preserve the 2.7 L option and compare both reference vehicles under load, on lift and in the cabin.
+- [ ] Refine sustained high revs and overrun on the Integra. Repeat Harbor drive under load with the V8 before expanding to the rest of the fleet.
 
 ## P0 · Reliable entry and input
 

@@ -15,6 +15,8 @@ render="""async (model)=>{
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const ctx=new OfflineAudioContext(1,48000*5,48000);
   const g=build(ctx,model);
+  await g.ready;
+  if (model && !g.worklet) throw Error("Audio worklet failed to initialize");
   g.triggerStartup(.18,.4,.46);
   function update(t) {
     let load=Math.min(1,Math.max(0,(t-1.75)*2.6));
@@ -22,7 +24,7 @@ render="""async (model)=>{
     let rpm=t<.18 ? 110:t<.58 ? 340:t<1.04 ? 750+1650*Math.sin(Math.PI*(t-.58)/.46):
       t<1.75 ? 750+17*Math.sin(t*11):t<3.65 ? 750+3150*(t-1.75)/1.9:3900-1730*(t-3.65);
     const boost=t<=3.65 ? load*Math.min(1,Math.max(0,(rpm-850)/1250)):Math.exp(-(t-3.65)*8);
-    g.update({rpm,cylinders:4,throttle:100*load,running:t<4.6,load,boost,
+    g.update({rpm,cylinders:model==="sierra" ? 8:4,stage:t<.18?"prime":t<.58?"crank":null,throttle:100*load,running:t<4.6,load,boost,
       firing:t>=.58&&t<=3.65,audioMode:"SYNTH",volume:.55,resonance:.4,rumble:.7,
       growl:.55,burble:.6,dirt:.55,noise:.35,combustion:.4,exhaust:"STOCK"});
   }
@@ -61,10 +63,15 @@ def main():
         browser=pw.chromium.launch(executable_path=shutil.which("chromium"))
         try:
             page=browser.new_page()
+            # AudioWorklet requires a secure origin. Use an empty, local document.
+            page.route("http://127.0.0.1/engine",lambda route:route.fulfill(
+                status=200,content_type="text/html",body="<!doctype html><title>Engine sound</title>"))
+            page.goto("http://127.0.0.1/engine")
             page.add_script_tag(content=script)
             clips=[]
-            for model in (["previous"] if args.before else ["integra","sierra"]):
+            for model in ([None] if args.before else ["integra","sierra","sierraTurbo"]):
                 peak,encoded=page.evaluate(render,model)
+                model=model or "previous"
                 data=base64.b64decode(encoded)
                 assert .005<peak<.99,peak
                 with wave.open(str(args.capture/(model+".wav")),"wb") as stream:

@@ -1774,6 +1774,14 @@ At a2df385 the Sierra reached Ridge Highway on the fifth stage of Harbor drive i
 
 The production build and 718 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Fit the Sierra with a 5.3 L V8 and rebuild the Integra engine sound
+
+The Sierra now starts with a naturally aspirated 5.3 L V8 and shifts through a ten-speed automatic. The 2.7 L turbo remains selectable. Chromium confirmed that changing from the turbo truck to the V8 and then the Integra closed the old audio contexts. The two new engine voices respond to individual firing events, with independent exhaust banks on the truck and pressure relief under lift on the Integra.
+
+In two 15.26-second stepped drives, the Sierra reached fifth gear and 64 mph, and the Integra reached 62 mph on its CVT. Both stopped and switched off. Engine-only cabin and exterior renders at 55% volume stayed below full scale. The earlier five-second traces remain useful for comparing starts, idle and load at the same commanded RPM. The speeds describe the simulation only.
+
+The production build and 720 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Inspect painted lines and reflectors from the driver’s seat on a dark straight, with a check for wet paint, traffic shadows and headlight direction.
+Tune the Integra through sustained high load and on lift. Check the V8 on the full Harbor drive, including wet braking on the climb.

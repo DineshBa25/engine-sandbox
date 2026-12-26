@@ -1,3 +1,4 @@
+import {l84,sierraV8} from "../sierraEngine";
 import { TouchButton } from "../controls/TouchButton";
 import { CityOpening } from "./CityOpening";
 import "./PowertrainExplorer.css";
@@ -69,6 +70,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   model: VehicleModel; paint:string; driving: boolean; setDriving: (on: boolean) => void;
 }) {
   const vehicle = vehicles[model];
+  const v8=sierraV8(model);
   const testDrive=isTestDrive(model);
   const variable=model==="integra" || ("gears" in vehicle && !vehicle.gears.length);
   const [view, setView] = useState<Viewpoint>("Overview");
@@ -81,6 +83,10 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   const bodyVisibleRef = useRef(true);
   const driverViewRef = useRef(false);
   const [driverView,setDriverView] = useState(false);
+  useEffect(()=>{
+    const detail=driving && driverView ? "cabin":!driving && view==="Engine" ? "engine":"exterior";
+    window.dispatchEvent(new CustomEvent("engine:perspective",{detail}));
+  },[driving,driverView,view]);
   const sceneModeRef = useRef<PowertrainSceneMode>(driving ? "drive" : "explore");
   const telemetryRef = useRef<DrivetrainTelemetry>(stoppedTelemetry);
   const [readout, setReadout] = useState<VehicleReadout>(stoppedTelemetry);
@@ -236,7 +242,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
       <div className="vehicle-scene sim-stage" data-driving-focus={focused}>
         <CityOpening backTo="studio" leave={()=>{if(driving)toggleMode();}}/>
         <div className="converter-stage" ref={mountRef} role="img"
-          aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive inline-four drivetrain`} />
+          aria-label={testDrive ? "Interactive 3D "+vehicle.name : `Orbitable ${vehicle.name} with an interactive ${v8 ? "V8":"inline-four"} drivetrain`} />
         <div className="converter-stage-labels" ref={labelsLayerRef} aria-hidden="true" />
         {driving && <CityMap vehicle="truck" street={street} travel={p => travelRef.current?.(p)} />}
         {driving && <StreetControls street={street} speed={readout.vehicleSpeed} model={model}
@@ -245,7 +251,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
           expand={restoreRoadTools ?? expand} focused={focused} camera={()=>setDriverView(!driverView)}/>}
         {!street.pose && !roadView && (powertrainHudVisible ? (
           <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}
-            spec={driving ? undefined : vehicle.edition.split(" / ").join(" · ")}>
+            spec={driving ? undefined : model==="sierra" ? (v8 ? "Elevation · 5.3 L V8 · 10AT":"Elevation · 2.7 L I4") : vehicle.edition.split(" / ").join(" · ")}>
               {driving && !exposed && (
                 <TouchButton onClick={()=>setDriverView(!driverView)} aria-pressed={driverView}
                   title="Switch camera (C)">{driverView ? "Chase" : "Driver"}</TouchButton>
@@ -308,7 +314,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
           <div className="vehicle-footer instrument-strip sim-console">
             <div className="vehicle-power">
               <Dial label="Engine speed" value={Math.round(readout.engineRpm)}
-                max={testDrive ? testDrives[model].redline : model === "integra" ? 6500 : 6100} unit="RPM" />
+                max={testDrive ? testDrives[model].redline : model === "integra" ? 6500 : v8 ? l84.redline:6100} unit="RPM" />
               <div className="engine-switch">
                 <span className="engine-state" data-on={readout.running}>Engine {readout.status ?? "Off"}</span>
                 <TouchButton className="ignition" aria-label={readout.running ? "Stop engine" : "Start engine"} aria-pressed={readout.running}

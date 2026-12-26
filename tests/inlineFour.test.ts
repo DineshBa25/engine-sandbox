@@ -2,7 +2,6 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {cylinderPhase,firingOrder,sliderCrank,pinRise,shaftY,wristOffset} from "../src/inlineFour";
 import {phaseToCamAngle} from "../src/components/powertrain/geometry";
-import {exhaustSpectrum} from "../src/engineVoice";
 
 test("the four firing strokes and both cam noses follow the same two crank revolutions",()=>{
   for(const [event,id] of firingOrder.entries()) {
@@ -13,12 +12,6 @@ test("the four firing strokes and both cam noses follow the same two crank revol
       const cam=(fire+delay*Math.PI)/2+phaseToCamAngle(id-1,stroke);
       assert.ok(Math.cos(cam)<-.999999);
     }
-  }
-  for(const model of ["integra","sierra"] as const) {
-    const {real,imag}=exhaustSpectrum(model);
-    const strength=(i:number)=>Math.hypot(real[i],imag[i]);
-    assert.ok(strength(4)>strength(8) && strength(8)>strength(3));
-    assert.equal(strength(0),0);
   }
 });
 

@@ -2074,3 +2074,7 @@ The preceding airport entry gives instanced draw counts. Counting every pass in 
 ## Keep headlight spill beside a parked taxi · 2026-12-26
 
 Production JS grew 2,866 bytes to 3,010,870. Combined JS and CSS gzip grew 1,283 bytes to 1,167,805. One 1,024-byte depth texture is reused and uploaded when the beam encounters a vehicle. The test adds no shadow scene render. In paired 844 × 390 Airport Road captures, all-pass draw counts stayed at 915, 790 and 781 for the Sierra in clear weather, and 492, 361 and 360 for the Integra in rain. Triangle totals also matched in all six pairs. Fragment cost still needs measurement on mobile GPUs.
+
+## Fit the Sierra with a 5.3 L V8 and rebuild the Integra engine sound · 2026-12-26
+
+Production JS increased by 10,693 bytes to 3,021,563. Combined JS and CSS gzip increased by 5,563 bytes to 1,173,368. At 844 × 390 the Sierra inspection recorded 858 draws and 228,854 triangles across all passes with the V8. A previous four-cylinder capture recorded 732 and 184,510 at a different camera angle. The V8 batches rigid pieces by material and pivot. The engine renderer allocates delay lines once and runs on the browser audio clock. Automated 44.1 and 48 kHz renders test level, fuel cut, cabin filtering and shutdown. Device audio latency and the cost of the ScriptProcessor fallback remain unmeasured.

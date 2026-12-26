@@ -16,7 +16,7 @@ export const viewpoints = {
 
 export type Viewpoint = keyof typeof viewpoints | "Engine" | keyof typeof panelViews;
 
-export function frameVehicle(camera: T.PerspectiveCamera, orbit: OrbitControls, rig: T.Group, view: Viewpoint, layout: RoadLayout = vehicleLayout) {
+export function frameVehicle(camera: T.PerspectiveCamera, orbit: OrbitControls, rig: T.Group, view: Viewpoint, layout: RoadLayout = vehicleLayout, v8=false) {
   const size = layout.dimensions;
   const compact = layout === integraLayout || !!size;
   camera.fov = 29;
@@ -49,8 +49,9 @@ export function frameVehicle(camera: T.PerspectiveCamera, orbit: OrbitControls, 
       camera.position.set(1,.18,-.21);
     } else {
       // View the longitudinal block from behind the near front wheel.
-      orbit.target.set(-4.87,.24,0);
-      camera.position.set(.47,.24,1);
+      orbit.target.set(-4.87,v8 ? -.06:.24,0);
+      if(v8)camera.position.set(-.79,.61,1);
+      else camera.position.set(.47,.24,1);
     }
     orbit.target.applyQuaternion(rig.quaternion).add(rig.position);
     camera.position.normalize().applyQuaternion(rig.quaternion).multiplyScalar(distance).add(orbit.target);

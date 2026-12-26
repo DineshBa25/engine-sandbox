@@ -1,3 +1,4 @@
+import {l84,l84Torque,sierraV8} from "./sierraEngine";
 import { vehicleTuning } from "./controls/vehicleTuning";
 import {graphicsPaused} from "./components/graphics";
 import {createAudioEngine} from "./engineAudio";
@@ -37,6 +38,7 @@ export type DrivetrainTelemetry = {
   rollingGear: "D" | "R";
   running: boolean;
   turbo: boolean;
+  cylinders?:number;
   boost?: number;
 };
 
@@ -44,6 +46,7 @@ export type DrivetrainTelemetry = {
 let muted=false;
 export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTuning(model)) {
   const integra = model === "integra";
+  const v8=sierraV8(model);
   const preset=isTestDrive(model) ? testDrives[model]:undefined;
   const variable=integra || preset?.gears.length===0;
   let variableRatio = cvt.low;
@@ -80,12 +83,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const shiftDurationSlider = document.getElementById("shiftDuration") as HTMLInputElement | null;
   const upshiftCooldownSlider = document.getElementById("upshiftCooldown") as HTMLInputElement | null;
   const downshiftCooldownSlider = document.getElementById("downshiftCooldown") as HTMLInputElement | null;
-  const gear1Slider = document.getElementById("gear1") as HTMLInputElement | null;
-  const gear2Slider = document.getElementById("gear2") as HTMLInputElement | null;
-  const gear3Slider = document.getElementById("gear3") as HTMLInputElement | null;
-  const gear4Slider = document.getElementById("gear4") as HTMLInputElement | null;
-  const gear5Slider = document.getElementById("gear5") as HTMLInputElement | null;
-  const gear6Slider = document.getElementById("gear6") as HTMLInputElement | null;
+  const steps=v8 ? l84.gears:[3.2,2.1,1.5,1.1,.9,.75];
+  const ratios=steps.map((_,i)=>document.getElementById("gear"+(i+1)) as HTMLInputElement|null);
   const finalDriveSlider = document.getElementById("finalDrive") as HTMLInputElement | null;
   const timeScaleSlider = document.getElementById("timeScale") as HTMLInputElement | null;
   const timeScaleValue = document.getElementById("timeScaleValue");
@@ -99,6 +98,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const audioBlock = document.getElementById("audioBlock");
 
   const engineConfigs = {
+    V8: l84,
     I4: { cylinders: preset?.cylinders ?? 4, redline: preset?.redline ?? (integra ? 6500 : 6100), idle: 750 },
   };
 
@@ -111,9 +111,9 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     parkingBrake: false,
     openingRoad: false,
     crank: 0,
-    mode: "I4" as keyof typeof engineConfigs,
+    mode: (v8 ? "V8":"I4") as keyof typeof engineConfigs,
     exhaust: "STOCK",
-    induction: !preset || preset.turbo ? "TURBO" : "NA",
+    induction: !v8 && (!preset || preset.turbo) ? "TURBO" : "NA",
     boost: 0,
     limiter: true,
     limiterBounce: 0,
@@ -151,8 +151,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   if (audioBlock) audioBlock.dataset.audioMode = state.audioMode;
 
   const transmission = {
-    gears: [3.2, 2.1, 1.5, 1.1, 0.9, 0.75],
-    finalDrive: 3.8,
+    finalDrive: v8 ? l84.finalDrive:3.8,
     upshift: 6200,
     downshift: 1700,
   };
@@ -207,8 +206,12 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const downshiftCooldown = 0.2;
   const shiftDuration = 0.25;
 
-  const audio = createAudioEngine(model==="integra" || model==="sierra" ? model:undefined);
+  const audio = createAudioEngine(integra ? "integra":v8 ? "sierra":model==="sierra" ? "sierraTurbo":undefined);
   const listeners = new AbortController();
+  let perspective:"cabin"|"engine"|"exterior"="exterior";
+  window.addEventListener("engine:perspective",e=>{
+    perspective=(e as CustomEvent<typeof perspective>).detail;
+  },{signal:listeners.signal});
   let rollingGear:"D"|"R"="D";
   let blockedTravel:BlockedTravel|null=null;
   let emptyTank=false;
@@ -304,9 +307,6 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
         }
         setActive(groupName, value);
 
-        if (groupName === "engine") {
-          state.mode = value as keyof typeof engineConfigs;
-        }
         if (groupName === "exhaust") {
           state.exhaust = value;
         }
@@ -355,8 +355,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
 
     const torqueNm = torqueCurve(rpm, state.throttle / 100);
     const powerHp = (torqueNm * rpm) / 7121;
-    const maxTorque = preset?.torque ?? (integra ? 260:583);
-    const maxPower = preset ? preset.torque*preset.redline*.8/7121 : integra ? 200:310;
+    const maxTorque = preset?.torque ?? (integra ? 260:v8 ? 519.3:583);
+    const maxPower = preset ? preset.torque*preset.redline*.8/7121 : integra ? 200:v8 ? 355:310;
     if (torqueFill) torqueFill.style.width = `${clamp((torqueNm / maxTorque) * 100, 0, 100)}%`;
     if (powerFill) powerFill.style.width = `${clamp((powerHp / maxPower) * 100, 0, 100)}%`;
 
@@ -433,11 +433,11 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     if (state.startupStage === "prime") {
       baseTarget = Math.min(baseTarget, 120);
     } else if (state.startupStage === "crank") {
-      baseTarget = Math.min(baseTarget, 520);
+      baseTarget = Math.min(baseTarget, v8 ? 185:integra ? 235:520);
     } else if (state.startupStage === "flare") {
       const progress = 1 - state.startupStageTimer / startupFlareDuration;
       const envelope = Math.sin(Math.min(progress, 1) * Math.PI);
-      const startupTarget = idle + 1650 * envelope;
+      const startupTarget = idle + (v8 ? 1000:integra ? 1230:1650) * envelope;
       baseTarget = Math.max(baseTarget, startupTarget);
     }
     const roughness = state.running && state.throttle < 5 ? 1 : 0.25;
@@ -448,14 +448,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     const throttleFactor = state.brake>1 || state.brakeTarget>1 ? 0:clamp(state.throttle / 100,0,1);
     const spool=state.running && state.induction==="TURBO" ? throttleFactor*clamp((state.rpm-850)/1250,0,1):0;
     state.boost+=(spool-state.boost)*(1-Math.exp(-dt*(spool>state.boost ? 4.5:8)));
-    const gearRatios = manual ? spec!.gears : preset?.gears ?? [
-      gear1Slider ? Number(gear1Slider.value) : transmission.gears[0],
-      gear2Slider ? Number(gear2Slider.value) : transmission.gears[1],
-      gear3Slider ? Number(gear3Slider.value) : transmission.gears[2],
-      gear4Slider ? Number(gear4Slider.value) : transmission.gears[3],
-      gear5Slider ? Number(gear5Slider.value) : transmission.gears[4],
-      gear6Slider ? Number(gear6Slider.value) : transmission.gears[5],
-    ];
+    const gearRatios = manual ? spec!.gears : preset?.gears ?? steps.map((ratio,i)=>
+      ratios[i] ? Number(ratios[i].value):ratio);
     const finalDrive = manual ? spec!.final : preset?.final ?? (integra ? cvt.final :
       finalDriveSlider ? Number(finalDriveSlider.value) : transmission.finalDrive);
     const coasting = throttleFactor < 0.02 && state.running;
@@ -523,7 +517,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
         variableRatio += (desired - variableRatio) * (1 - Math.exp(-6 * dt));
         if (reverse) variableRatio = clamp(variableRatio, 1.265, 1.859);
       }
-      const ratio = reverse && !variable ? preset?.reverse ?? 3.06 :
+      const ratio = reverse && !variable ? preset?.reverse ?? (v8 ? l84.reverse:3.06) :
         variable ? variableRatio : gearRatios[state.gear-1];
       const gearRatio = ratio * finalDrive;
       reduction=gearRatio;
@@ -605,7 +599,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     state.converterSpeedRatio = clamp(state.turbineRpm / Math.max(state.rpm, 1), 0, 1);
     if (!state.running || !state.inGear || inStartup) state.converterTorqueRatio = 1;
 
-    const idleDisplay = config.idle + (state.inGear && !integra && !preset ? 450 : 0);
+    const idleDisplay = config.idle;
     const status = !state.running ? "Off" : state.startupStage === "flare" ? "Start" :
       state.startupStage || (rpm < idleDisplay + 100 ? "Idle" :
         state.limiter && rpm > config.redline - 200 ? "Limit" : "Load");
@@ -638,6 +632,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
           transmission: state.transmission,
           rollingGear,
           running: state.running,
+          cylinders:config.cylinders,
           turbo: state.induction === "TURBO",
           boost: state.boost,
         },
@@ -721,6 +716,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     audio.update({
       rpm: state.rpm,
       cylinders: config.cylinders,
+      stage:state.startupStage,
+      perspective,
       boost: state.induction==="TURBO" ? state.boost:0,
       load: throttleFactor*(state.shiftBlend>0 ? .4:1),
       firing: state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&
@@ -741,7 +738,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   }
 
   function torqueCurve(rpm:number,throttle:number) {
-    const peak = preset ? roadTorque(preset,rpm):integra ? integraTorque(rpm):truckTorque(rpm,state.induction==="TURBO");
+    const peak = preset ? roadTorque(preset,rpm):integra ? integraTorque(rpm):v8 ? l84Torque(rpm):truckTorque(rpm,state.induction==="TURBO");
     const fill=state.induction==="TURBO" ? 1-.34*Math.max(0,throttle-state.boost):1;
     return peak*throttle*fill;
   }
@@ -893,12 +890,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   bindSliderValue("shiftDuration", (value) => `${Math.round(value)}ms`);
   bindSliderValue("upshiftCooldown", (value) => `${Math.round(value)}ms`);
   bindSliderValue("downshiftCooldown", (value) => `${Math.round(value)}ms`);
-  bindSliderValue("gear1", (value) => Number(value).toFixed(2));
-  bindSliderValue("gear2", (value) => Number(value).toFixed(2));
-  bindSliderValue("gear3", (value) => Number(value).toFixed(2));
-  bindSliderValue("gear4", (value) => Number(value).toFixed(2));
-  bindSliderValue("gear5", (value) => Number(value).toFixed(2));
-  bindSliderValue("gear6", (value) => Number(value).toFixed(2));
+  steps.forEach((_,i)=>bindSliderValue("gear"+(i+1),value=>Number(value).toFixed(2)));
   bindSliderValue("finalDrive", (value) => Number(value).toFixed(2));
 
   // Drive Mode feeds keyboard/controller intent through one narrow event

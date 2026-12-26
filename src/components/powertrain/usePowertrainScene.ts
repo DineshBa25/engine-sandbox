@@ -1,3 +1,4 @@
+import {sierraV8,l84} from "../../sierraEngine";
 import { useVehicleTuning } from "../../controls/TuningPanel";
 import { graphicsPaused } from "../graphics";
 import { useEffect, useRef } from "react";
@@ -93,6 +94,7 @@ export function usePowertrainScene({
     if (!mount) return undefined;
 
     const integra = model === "integra";
+    const v8=sierraV8(model);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -182,7 +184,7 @@ export function usePowertrainScene({
     }
 
     const car = test ? test.install(assembly, motion, camera, renderer.domElement,addAnnotation)
-      : engineAssembly(integra, assembly, layout, motion, camera, renderer, addAnnotation);
+      : engineAssembly(integra, assembly, layout, motion, camera, renderer, addAnnotation,v8);
     const {body,cockpit} = car;
     const guides=parkingGuides(scene,model,layout.rearAxleX);
     const vapor=tailVapor(scene,assembly,model);
@@ -257,7 +259,7 @@ export function usePowertrainScene({
         return;
       }
       view = next;
-      frameVehicle(camera, orbit, vehicleRig, view, layout);
+      frameVehicle(camera, orbit, vehicleRig, view, layout,v8);
       if (view in viewpoints) parked?.frame();
       else if(view==="Engine" && integra) parked?.frame(camera.position.distanceTo(orbit.target));
       else parked?.clear();
@@ -546,7 +548,7 @@ export function usePowertrainScene({
       appliedCutaway=cutawayEnabledRef.current;
       car.cutaway(appliedCutaway);
       body.visible = bodyVisibleRef.current;
-      car.update(state,dt,wheelAngularSpeed,street.indicators,Number(finalDrive?.value ?? 3.8),
+      car.update(state,dt,wheelAngularSpeed,street.indicators,Number(finalDrive?.value ?? (v8 ? l84.finalDrive:3.8)),
         sceneModeRef.current==="drive" && !labelsVisibleRef.current && street.inspection.open!=="Hood",
         sceneModeRef.current==="drive" ? street.headlights.mode(model,state.running):"auto",
         sceneModeRef.current==="drive" ? driveEnvironment.lampLevel:0);

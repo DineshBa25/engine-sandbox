@@ -1,4 +1,4 @@
-"""Exercise the engine camera, starter, crank motion, and shutdown in both cutaways."""
+"""Exercise the engine camera, starter, firing model, crank motion and shutdown."""
 import argparse
 from pathlib import Path
 import runpy
@@ -18,9 +18,17 @@ def check(browser,args,model):
     page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
     page.add_init_script(views["layout"]["DRIVER"]+views["quality"]["PROBE"]+views["CLOCK"]+"""
       window.addEventListener("engine:drivetrain",e=>window.drive=e.detail);
-      const original=OscillatorNode.prototype.setPeriodicWave;
-      window.sources=0;
-      OscillatorNode.prototype.setPeriodicWave=function(w){sources++;original.call(this,w)};
+      window.engines=[];
+      const Processor=window.AudioWorkletNode;
+      window.AudioWorkletNode=class extends Processor {
+        constructor(ctx,name,options){
+          super(ctx,name,options);
+          if(name==="exhaust-pressure") {
+            engines.push({node:this,...options.processorOptions});
+            this.addEventListener("processorerror",()=>console.error("Engine processor failed"));
+          }
+        }
+      };
     """)
     page.goto(f"http://127.0.0.1:{args.port}/?vehicle={model}")
     page.locator(".converter-stage canvas").wait_for()
@@ -40,7 +48,14 @@ def check(browser,args,model):
     step(35)
     assert page.evaluate("drive.running && drive.engineRpm>550")
     if not args.before:
-        assert page.evaluate("sources>=2")
+        page.wait_for_function("engines.length===1",timeout=12000)
+        count,cc,order,boosted,rpm=page.evaluate("""()=>[drive.cylinders,engines[0].cc,
+            engines[0].order,drive.turbo,engines[0].node.parameters.get('rpm').value]""")
+        print(model,cc,order,"rpm",rpm,flush=True)
+        if model=="sierra":
+            assert (count,cc,order,boosted)==(8,5328,[1,8,7,2,6,5,4,3],False)
+        else:
+            assert (count,cc,order,boosted)==(4,1498,[1,3,4,2],True)
     previous=-1
     for w,h in ([(844,390)] if args.before else views["SIZES"]):
         page.set_viewport_size({"width":w,"height":h})

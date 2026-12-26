@@ -1,3 +1,4 @@
+import {l84,sierraV8} from "./sierraEngine";
 import { streetSession } from "./city/walk";
 import { TouchButton } from "./controls/TouchButton";
 import { EngineeringPedals } from "./controls/EngineeringPedals";
@@ -37,7 +38,7 @@ export default function App() {
   };
   // Remount the engine controls and scene together, never carry rpm or
   // transmission settings from one drivetrain into the other.
-  return <Simulator key={model+paint} model={model} paint={paint} choose={choose} driving={driving} setDriving={setDriving} />;
+  return <Simulator key={model+paint+(sierraV8(model) ? "v8":"")} model={model} paint={paint} choose={choose} driving={driving} setDriving={setDriving} />;
 }
 
 function Simulator({model, paint, choose, driving, setDriving}: {
@@ -48,6 +49,27 @@ function Simulator({model, paint, choose, driving, setDriving}: {
   setDriving: (on: boolean) => void;
 }) {
   const integra = model === "integra";
+  const v8=sierraV8(model);
+  const [parked,setParked]=useState(true);
+  useEffect(()=>{
+    if(model!=="sierra")return;
+    let stopped=true;
+    function onDrive(e:Event) {
+      const car=(e as CustomEvent<import("./engine").DrivetrainTelemetry>).detail;
+      const safe=!car.running && car.vehicleSpeed<.1;
+      if(stopped!==safe)setParked(stopped=safe);
+    }
+    window.addEventListener("engine:drivetrain",onDrive);
+    return ()=>window.removeEventListener("engine:drivetrain",onDrive);
+  },[model]);
+  function switchMotor(eight:boolean) {
+    if(!parked || v8===eight)return;
+    const url=new URL(location.href);
+    if(eight)url.searchParams.delete("engine");
+    else url.searchParams.set("engine","2.7");
+    history.replaceState(history.state,"",url);
+    choose("sierra",paint);
+  }
   const preset = isTestDrive(model) ? testDrives[model] : undefined;
   const [street] = useState(streetSession);
   const [tuning] = useState(()=>vehicleTuning(model));
@@ -226,7 +248,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
                 <div className="state-item">
                   <div className="state-label">MODE</div>
                   <div className="state-value" id="modeValue">
-                    I4
+                    {v8 ? "V8":"I4"}
                   </div>
                 </div>
                 <div className="state-item">
@@ -327,11 +349,15 @@ function Simulator({model, paint, choose, driving, setDriving}: {
                 <span className="toggle active">{engineLabel(preset)}{preset.turbo ? " Turbo" : ""}</span>
                 <span className="toggle">{preset.gears.length ? preset.gears.length+"AT" : "Hybrid CVT"}{sticks[model] && " / "+sticks[model]!.gears.length+"MT"}</span>
               </div> : <>
-              <div className="toggle-group" data-group="engine">
-                <button className="toggle active" data-value="I4">
-                  I4
-                </button>
-              </div>
+              {integra ? <div className="toggle-group"><span className="toggle active">1.5 L I4</span></div> :
+                <div className="toggle-group" aria-label="Sierra engine" role="group">
+                  <button className={"toggle"+(v8 ? " active":"")} aria-pressed={v8} disabled={!parked}
+                    onClick={()=>switchMotor(true)}>5.3 L V8</button>
+                  <button className={"toggle"+(!v8 ? " active":"")} aria-pressed={!v8} disabled={!parked}
+                    onClick={()=>switchMotor(false)}>2.7 L I4</button>
+                </div>}
+              {!integra && !parked && <small>Stop and switch off to change engines.</small>}
+              {v8 ? <div className="toggle-group"><span className="toggle active">NA · 10AT</span></div> :
               <div className="toggle-group" data-group="induction">
                 <button className="toggle" disabled={integra} data-value="NA">
                   NA
@@ -339,7 +365,7 @@ function Simulator({model, paint, choose, driving, setDriving}: {
                 <button className="toggle active" data-value="TURBO">
                   TURBO
                 </button>
-              </div>
+              </div>}
               </>}
               <div className="toggle-group" data-group="exhaust">
                 <button className="toggle active" data-value="STOCK">
@@ -635,96 +661,17 @@ function Simulator({model, paint, choose, driving, setDriving}: {
               <EngineeringTuning/>
               {!integra && !preset && <div className="control-block">
                 <div className="control-label">GEAR RATIOS</div>
-                <div className="slider-row">
-                  <label htmlFor="gear1">GEAR 1</label>
-                  <input
-                    id="gear1"
-                    className="mini-slider"
-                    type="range"
-                    min="2.0"
-                    max="4.5"
-                    step="0.05"
-                    defaultValue="3.2"
-                  />
-                  <span className="slider-value" id="gear1Value">
-                    3.20
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="gear2">GEAR 2</label>
-                  <input
-                    id="gear2"
-                    className="mini-slider"
-                    type="range"
-                    min="1.4"
-                    max="2.8"
-                    step="0.05"
-                    defaultValue="2.1"
-                  />
-                  <span className="slider-value" id="gear2Value">
-                    2.10
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="gear3">GEAR 3</label>
-                  <input
-                    id="gear3"
-                    className="mini-slider"
-                    type="range"
-                    min="1.0"
-                    max="2.0"
-                    step="0.05"
-                    defaultValue="1.5"
-                  />
-                  <span className="slider-value" id="gear3Value">
-                    1.50
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="gear4">GEAR 4</label>
-                  <input
-                    id="gear4"
-                    className="mini-slider"
-                    type="range"
-                    min="0.8"
-                    max="1.6"
-                    step="0.05"
-                    defaultValue="1.1"
-                  />
-                  <span className="slider-value" id="gear4Value">
-                    1.10
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="gear5">GEAR 5</label>
-                  <input
-                    id="gear5"
-                    className="mini-slider"
-                    type="range"
-                    min="0.6"
-                    max="1.2"
-                    step="0.05"
-                    defaultValue="0.9"
-                  />
-                  <span className="slider-value" id="gear5Value">
-                    0.90
-                  </span>
-                </div>
-                <div className="slider-row">
-                  <label htmlFor="gear6">GEAR 6</label>
-                  <input
-                    id="gear6"
-                    className="mini-slider"
-                    type="range"
-                    min="0.5"
-                    max="1.0"
-                    step="0.05"
-                    defaultValue="0.75"
-                  />
-                  <span className="slider-value" id="gear6Value">
-                    0.75
-                  </span>
-                </div>
+                {(v8 ? l84.gears:[3.2,2.1,1.5,1.1,.9,.75]).map((ratio,i)=>{
+                  const id="gear"+(i+1);
+                  const min=[2,1.4,1,.8,.6,.5][i]??.4;
+                  const max=v8 ? [5.5,4,3,2.4,2.2,1.8,1.4,1.3,1.1,1][i]:[4.5,2.8,2,1.6,1.2,1][i];
+                  return <div className="slider-row" key={id}>
+                    <label htmlFor={id}>GEAR {i+1}</label>
+                    <input id={id} className="mini-slider" type="range" min={min} max={max}
+                      step={v8 ? .01:.05} defaultValue={ratio}/>
+                    <span className="slider-value" id={id+"Value"}>{ratio.toFixed(2)}</span>
+                  </div>;
+                })}
                 <div className="slider-row">
                   <label htmlFor="finalDrive">FINAL DRIVE</label>
                   <input
@@ -733,11 +680,11 @@ function Simulator({model, paint, choose, driving, setDriving}: {
                     type="range"
                     min="2.5"
                     max="4.5"
-                    step="0.05"
-                    defaultValue="3.8"
+                    step={v8 ? .01:.05}
+                    defaultValue={v8 ? l84.finalDrive:3.8}
                   />
                   <span className="slider-value" id="finalDriveValue">
-                    3.80
+                    {v8 ? "3.23":"3.80"}
                   </span>
                 </div>
               </div>}
