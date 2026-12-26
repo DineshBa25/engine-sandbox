@@ -20,6 +20,27 @@ test("one-thumb driving is opt-in, with two independent analog axes and vertical
   assert.ok(stickPosition(.75,.25,{...options,curve:2}).steering<steering);
 });
 
+test("a saved joystick-only layout keeps both axes progressive and springs back with pedal holds enabled",()=>{
+  assert.equal(roadDefaults.stickOnly,false);
+  for(const raw of [true,false,1,"true",undefined]){
+    Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({joystick:true,stickOnly:raw})}});
+    assert.equal(roadSettings().stickOnly,raw===true);
+  }
+  const pad=roadPad();
+  pad.configure({...roadDefaults,joystick:true,stickOnly:true,holdThrottle:true,holdBrake:true});
+  for(const [y,axis] of [[.23,"throttle"],[.77,"brake"]] as const){
+    pad.moveStick(.5,.5);
+    pad.moveStick(.82,y);
+    assert.ok(pad.command().steering>0 && pad.command().steering<1);
+    assert.ok(pad.command()[axis]>0 && pad.command()[axis]<100);
+    pad.moveStick(.82,y<.5 ? 0:1);
+    assert.equal(pad.command()[axis],100);
+    pad.releaseStick();
+    assert.equal(pad.command()[axis],0);
+    assert.equal(pad.command().steering,0);
+  }
+});
+
 test("joystick power has an independent dead zone and still reaches both stops",()=>{
   for (const stickDeadZone of [0,16,25,40]) {
     Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({stickDeadZone})}});

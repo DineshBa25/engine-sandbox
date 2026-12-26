@@ -1528,6 +1528,12 @@ Walking now checks the final camera before submitting street tiles. The eight re
 
 The production build and 653 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Drive with a single joystick and hide both pedals
+
+Under Driving controls, enable One-thumb driving and Hide separate pedals to steer and use gas or brake on one stick. The readout shows pressure and both hand layouts leave more of the road visible. A regression covers the transition from tilt with the brake still held.
+
+The production build and 654 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Offer a one-thumb driving layout with pressure readouts on the stick and no separate pedals. Check both hands, full power, braking and taking over from tilt without losing a held pedal.
+Let pilots recenter tilt or switch back to touch with a single tap in Flight view. Check both aircraft and keep the rudder available while changing input.

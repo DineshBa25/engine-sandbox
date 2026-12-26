@@ -1239,3 +1239,9 @@ During a warning, Flight view suppresses the generic rotation target and taxi hi
 Driving and aircraft prepare their view before the city update. Walking chooses its final position, orientation and lens after that update. The city now delays the static street tile check until the walking view is ready. The test uses each tile’s existing padded bounds and draw range. A separate camera cache leaves traffic and shop display selection alone. The Glasshouse reflection area and rear camera keep the previous distance-only selection.
 
 The walk benchmark compares every selected tile with the corresponding box under the final camera. The street rendering probe counts instanced triangles and draws during the last rasterized frame. Seeded motion and fixed time steps make before and after screenshots comparable.
+
+## Drive with a single joystick and hide both pedals
+
+Driving controls stores the optional `stickOnly` preference alongside `joystick` and the existing hand preference. The driver can choose Hide separate pedals after enabling One-thumb driving. The joystick keeps its full analog range, shows the active percentage and springs back on release. Shorter indicator travel leaves room for the labels. Removing the pedal buttons frees their area for camera gestures.
+
+The wheel, tilt steering and gamepad keep their existing layouts. The first pedal contact records the current input generation. This keeps both pedals mounted through a handoff until the next input reset, so changing the steering source cannot drop a held brake.

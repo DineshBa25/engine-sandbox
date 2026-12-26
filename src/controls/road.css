@@ -72,6 +72,10 @@
   background:radial-gradient(circle,#fff 0 12%,#243347 14% 47%,#627388 49% 60%,#253240 64%);
 }
 .road-stick:active i { border-color:var(--sim-hot); }
+/* Reserve the empty track so changing devices never moves the joystick. */
+.drive-pad[data-solo=true] .road-pedals { visibility:hidden; pointer-events:none; }
+.drive-pad[data-solo=true] .road-stick i { width:24px; height:24px; }
+.drive-pad[data-solo=true] .road-stick b { line-height:11px; white-space:nowrap; }
 .drive-pad:is([data-controller=active],:has(.road-stick[data-tilt=true])) .road-stick b:first-child { visibility:hidden; }
 .pad-tools { display:flex; flex-direction:column; justify-content:space-between; gap:4px; }
 .road-actions .pad-tools button { background:#101720e6; border:var(--rule); width:44px; height:44px; }

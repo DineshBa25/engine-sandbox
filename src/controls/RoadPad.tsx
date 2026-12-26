@@ -51,7 +51,14 @@ function Settings({options, change, close, pad, manual}:{
           onChange={e=>change({...options,joystick:e.target.checked})}/>
       </TouchCheckboxLabel>
       {options.joystick
-        ? <><p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>
+        ? <><TouchCheckboxLabel className="touch-setting touch-center">
+            <span>Hide separate pedals
+              <small>Show pressure on the stick. Tilt steering brings the pedals back.</small>
+            </span>
+            <input type="checkbox" aria-label="Hide separate pedals" checked={options.stickOnly}
+              onChange={e=>change({...options,stickOnly:e.target.checked})}/>
+          </TouchCheckboxLabel>
+          {!options.stickOnly && <p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>}
           <label className="touch-setting">Gas and brake dead zone <output>{options.stickDeadZone}%</output>
             <input type="range" aria-label="Gas and brake dead zone" aria-valuetext={options.stickDeadZone+"%"}
               min="0" max="40" value={options.stickDeadZone}
@@ -82,7 +89,7 @@ function Settings({options, change, close, pad, manual}:{
         zone={options.gamepadZone} setZone={gamepadZone=>change({...options,gamepadZone})}
         setCompact={compactGamepad=>change({...options,compactGamepad})}/>
       <TouchFeedbackSetting checked={options.vibrate} change={vibrate=>change({...options,vibrate})}/>
-      {([["leftHanded","Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
+      {([["leftHanded",options.joystick && options.stickOnly ? "Joystick on right" : "Pedals on left"], ["large","Larger controls"], ["holdThrottle","Hold throttle after release"],
          ["holdBrake","Hold brake after release"]] as const).map(([key,label]) =>
         <TouchCheckboxLabel key={key} className="touch-setting" data-setting={
           key==="leftHanded" ? "Layout and size" : key==="holdThrottle" ? "Pedal hold" : undefined}>{label}
@@ -122,7 +129,7 @@ function Settings({options, change, close, pad, manual}:{
   </dialog>;
 }
 
-function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltActive:boolean}) {
+function RoadStick({pad,vibrate,tiltActive,solo}:{pad:RoadPad; vibrate:boolean; tiltActive:boolean; solo:boolean}) {
   const {steering,throttle,brake,stickLocked}=pad.command();
   const drag=useDrag((x,y,feedback)=>{
     pad.moveStick(x,y);
@@ -132,8 +139,10 @@ function RoadStick({pad,vibrate,tiltActive}:{pad:RoadPad; vibrate:boolean; tiltA
   return <div className="road-wheel road-stick" data-tilt={tiltActive} data-locked={stickLocked} role="group" tabIndex={0}
     aria-label={stickLocked ? "Driving joystick. Slide sideways to steer or down to brake. Lift and touch again to use joystick gas."
       : "Driving joystick. Slide sideways to steer, up for gas or down to brake"} {...drag}>
-    <b aria-live="polite">{stickLocked ? throttle ? "Gas pedal" : "Lift stick" : "↑ Gas"}</b><b>↓ Brake</b>
-    <i style={{left:50+steering*34+"%",top:50+(brake-(stickLocked ? 0 : throttle))*.32+"%"}}/>
+    <b aria-live="polite">{stickLocked ? throttle ? "Gas pedal" : "Lift stick" : "↑ Gas"}
+      {solo && throttle>0 && <span aria-hidden="true"> {Math.round(throttle)}%</span>}</b>
+    <b>↓ Brake{solo && brake>0 && <span aria-hidden="true"> {Math.round(brake)}%</span>}</b>
+    <i style={{left:50+steering*34+"%",top:50+(brake-(stickLocked ? 0 : throttle))*(solo ? .16 : .32)+"%"}}/>
     <ControllerNotice status={pad.controller.read()}/>
   </div>;
 }
@@ -162,12 +171,17 @@ export function RoadControls({pad, honk, manual, options, setOptions}:{
     };
   },[pad]);
   const compact = options.compactGamepad && controller==="active";
+  // A pedal touched while using tilt or a controller must stay mounted
+  // through handover, including a held brake. Reset at the next input reset.
+  const [pedalSession,setPedalSession]=useState(-1);
+  const solo=options.joystick && options.stickOnly && !active &&
+    controller!=="active" && controller!=="centering" && pedalSession!==generation;
   return <div className="drive-pad" data-translucent={options.translucent} data-controller={controller} data-compact={compact}
     data-inset={!compact && options.inset>0} style={{"--road-inset":options.inset+"px"} as CSSProperties}
-    data-left={options.leftHanded} data-large={options.large}>
+    data-left={options.leftHanded} data-large={options.large} data-solo={solo}>
     {compact && <TouchTakeover controller={pad.controller}/>}
     {options.joystick
-      ? <RoadStick key={"stick"+generation} pad={pad} vibrate={options.vibrate} tiltActive={active}/>
+      ? <RoadStick key={"stick"+generation} pad={pad} vibrate={options.vibrate} tiltActive={active} solo={solo}/>
       : <AxisSlider key={"steer"+generation} label="Steering" className="road-wheel" horizontal value={turn} stepFrom={Math.round(raw.steering*100)} tiltActive={active} takeover={pad.controller.stop}
           centerOnTouch={options.centerOnTouch} vibrate={options.vibrate}
           shape={n=>response(n, options.deadZone / 100, options.curve)} change={n=>{pad.tilt.stop();pad.set("steering", n / 100);}}>
@@ -184,12 +198,15 @@ export function RoadControls({pad, honk, manual, options, setOptions}:{
       <TouchButton aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></TouchButton>
     </div>
     <div className="road-pedals" key={generation}>
-      {(["brake","throttle"] as const).map(axis=>{
+      {!solo && (["brake","throttle"] as const).map(axis=>{
         const hold = axis === "throttle" ? options.holdThrottle : options.holdBrake;
         const away = axis === "brake" && pad.away();
         const value = away ? 100 : axes[axis];
         return <AxisSlider key={axis} label={axis === "brake" ? "Brake" : "Throttle"} className={"road-pedal "+axis}
-          contact={axis==="throttle" ? pad.throttleContact : undefined}
+          contact={down=>{
+            if(down && options.joystick && options.stickOnly)setPedalSession(generation);
+            if(axis==="throttle")pad.throttleContact(down);
+          }}
           dragFrom={axis==="throttle" && options.relativeThrottle ? pad.pedalGas : undefined}
           shape={n=>pedalPressure(n,axis==="throttle" ? options.gasMidpoint:options.brakeMidpoint)}
           value={value} stepFrom={raw[axis]} hold={hold} vibrate={options.vibrate} takeover={pad.controller.stop} change={n=>pad.set(axis,n)}>
