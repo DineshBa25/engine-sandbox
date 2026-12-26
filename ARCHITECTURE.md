@@ -825,3 +825,7 @@ Each precision approach path indicator lens has a slot from zero to three, start
 ## Independent touch rudder response
 
 Rudder sensitivity and Rudder dead zone are stored with the existing flight preferences. The touch slider applies the signed axis response with an exponent of 1.2 divided by sensitivity after removing the dead zone. Both stops retain full authority. Existing profiles start at 1× and 6%, and out-of-range or nonnumeric fields fall back individually. First-contact centering still runs before shaping. Releasing or cancelling the touch still sends neutral. Both aircraft and both instrument layouts share the settings, independent of the yoke, keyboard and controller mappings.
+
+## Shorter pauses while building the Glasshouse balcony
+
+The Glasshouse yields during work on the rose baskets, both borders and the pergola. Each group keeps its original merge order. The builder copies four sizes of petal and a single flower center before applying each transform. The completed balcony keeps its twelve collision shapes. The synchronous entry point still runs the same generator to completion.

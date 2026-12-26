@@ -950,6 +950,12 @@ Flight control settings now include Rudder response. Use a lower sensitivity for
 
 The production build and 525 tests passed. Chromium exercised both flight panels, saved settings, touch releases, cancellation and the settings picker. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
 
+## Shorter pauses while building the Glasshouse balcony
+
+Port Alder can return control to the browser while assembling the Glasshouse balcony. A regression stops the builder partway through and checks its next complete run. Chromium also left during the estate build, checked for lingering listeners and returned to the city. Eight views cover the Glasshouse from the street.
+
+The production build and 526 tests passed. Gameplay covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. Final runs logged no console or HTTP errors.
+
 ## Next
 
-Profile Port Alder construction again. Reduce the largest remaining interruptions without changing city geometry or collision shapes.
+Split the large drawing pass at the start of airfield construction and compare every texture and geometry buffer.

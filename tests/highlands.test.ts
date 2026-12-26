@@ -2,6 +2,8 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import {accessible,center,course,edge,groundAt,lodge,roadWidth,stops,summit,trailStart,walkingHint} from "../src/city/highlands/route";
+import {houseKit} from "../src/city/highlands/houseKit";
+import {buildGarden} from "../src/city/highlands/veranda/garden";
 import {buildGlasshouse} from "../src/city/highlands/glasshouse";
 import {plots} from "../src/city/highlands/estates/lots";
 import {bay} from "../src/city/highlands/estates/coachHouse";
@@ -64,7 +66,9 @@ estates(city);
 // Reuse the gameplay fixture. Record when each group first appears without
 // depending on wall time, machine speed or a particular total step count.
 const sections=["Great room / flame","Infinity edge / rippling water","Cedar spa / steam",
-  "Sky lounge / shoal","Billiards / pendants","Alder / ice divide","Alder / boathouses",
+  "Sky lounge / shoal","Billiards / pendants","Glasshouse / garden wing",
+  "Garden balcony / rose arbours and sun chairs","Garden balcony / pouring",
+  "Alder / ice divide","Alder / boathouses",
   "Lake Alder / mountain firs"];
 const builtAt=new Map<string,number>();
 function assembleHouse() {
@@ -773,6 +777,16 @@ test("Solstice: follow the moving basket, pause, orbit, return and leave early",
   session.action=true;assert.ok(ride(4));
   session.action=true;assert.ok(!ride(.03));
   assert.deepEqual(p,start);
+});
+
+test("leaving the city during the first rose border does not attach unfinished garden meshes",()=>{
+  const kit=houseKit(scenery(new T.Group()));
+  const work=buildGarden(kit);
+  for(let i=0;i<8;i++) assert.equal(work.next().done,false);
+  assert.equal(kit.room.children.length,0);
+  work.return();
+  assert.equal(work.next().done,true);
+  assert.equal(kit.room.children.length,0);
 });
 
 test("garden balcony: guarded on three sides, two separate settings, no phantom floor below",()=>{

@@ -1166,3 +1166,11 @@ The production build measured 2,929,379 B of JS (+282), 185,645 B of CSS (unchan
 Before tuning, a touch halfway from neutral to the stop gave 40% rudder on both aircraft. The defaults reproduce the previous curve at all 201 sample positions. With no dead zone the same half throw gave 19% at 0.5× and 66% at 2×. At a 25% dead zone, 20% travel gave zero in either direction, and both stops reached 100%. The settings stayed accessible in eight viewports per aircraft. The browser restored the Skyhawk settings in the 738 and verified Reset defaults.
 
 The production build measured 2,929,882 B of JS (+503), 185,645 B of CSS (unchanged) and 1,131,470 B across individually gzipped JS and CSS files at level 6 (+168).
+
+## Shorter pauses while building the Glasshouse balcony · 2026-12-25
+
+Across eight pairs of fresh Node processes in alternating order, the median longest balcony step fell from 997.83 ms to 193.74 ms of thread CPU time. The original single step became 68. The peak fell in every pair. Median total CPU time fell from 997.83 ms to 503.80 ms, with two of the eight pairs slower overall. Other tests shared the host during measurement. These times describe isolated construction, excluding rendering and texture uploads.
+
+Every run matched the original 18 meshes, 232,694 vertices, 94,988 triangles and 12 collision shapes. The comparison covered positions, normals, colors, indices and solid coordinates. The production build measured 2,930,097 B of JS (+215), 185,645 B of CSS (unchanged) and 1,131,552 B across individually gzipped JS and CSS files at level 6 (+82).
+
+In the 390 × 844 Chromium cancellation and retry check, the drive retry took 535 batches of animation callbacks. On this heavily shared host, batches totaled 59,800 ms with a longest batch of 4,860 ms. The first batch on returning to the loaded scene took 247 ms. These figures cover the whole scene, exclude time between callbacks and GPU rasterization, and are not phone load times.

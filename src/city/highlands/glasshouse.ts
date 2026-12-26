@@ -10,7 +10,7 @@ import {gatewayGarden} from "./gateway";
 import {buildAmenities} from "./leisure";
 import {lakeTerrace} from "./terrace";
 import {observatoryDeck} from "./observatory";
-import {gardenBalcony} from "./veranda";
+import {buildGardenBalcony} from "./veranda";
 import {balloonField} from "./balloons";
 import {estateDesk} from "./desk";
 import {buildSkyLounge} from "./skyLounge";
@@ -134,7 +134,7 @@ export function* buildGlasshouse(city:City) {
   yield;
   const meridian=observatoryDeck(house);
   yield;
-  const veranda=gardenBalcony(house);
+  const veranda=yield* buildGardenBalcony(house);
   yield;
   const balloons=balloonField(house);
   yield;

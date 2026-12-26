@@ -7,6 +7,11 @@ import {leaf,planter,ring,soft,type Builder} from "../interiors/decor";
 const green=["#2d6341","#81963d","#496d37","#598c4e"];
 const petals=["#d64957","#f26973","#ffb596","#fff4dd"];
 
+// The model builder copies each part before transforming it. Reuse the
+// four petal sizes and their shared center across both rose borders.
+const blooms=Array.from({length:4},(_,j)=>new T.IcosahedronGeometry(.073-.008*j));
+const center=new T.OctahedronGeometry(.028);
+
 function spray(m:Builder,x:number,a:number,z:number,i:number){
   for(let j=0;j<10;j++){
     const t=j*2.4+i*1.18;
@@ -16,12 +21,12 @@ function spray(m:Builder,x:number,a:number,z:number,i:number){
     const u=x+.109*Math.sin(3*i+j*1.39),v=z+.113*Math.cos(i*1.01+j*1.39);
     const top=a+.222+.105*Math.sin(i+j*2.93);
     m.span("#537c3d",[x,a,z],[u,top,v],.01);
-    m.add(new T.IcosahedronGeometry(.073-.008*j),petals[(Math.floor(i/3)+j%2)%4],[u,top,v]);
-    m.add(new T.OctahedronGeometry(.028),"#ffcd60",[u,top+.043,v]);
+    m.add(blooms[j],petals[(Math.floor(i/3)+j%2)%4],[u,top,v]);
+    m.add(center,"#ffcd60",[u,top+.043,v]);
   }
 }
 
-function basket(h:House,m:Builder,x:number,z:number,w:number){
+function* basket(h:House,m:Builder,x:number,z:number,w:number){
   const b=h.outside;
   b.box(linen,[x,y+.212,z],.51,.424,w);
   b.box(white,[x,y+.413,z],.56,.084,w+.058);
@@ -30,6 +35,7 @@ function basket(h:House,m:Builder,x:number,z:number,w:number){
   h.glow.box("#ffc890",[x-.259,y+.096,z],.022,.021,w-.078);
   const n=Math.floor(w/.208);
   for(let i=0;i<n;i++){
+    if(i>0 && i%6===0)yield;
     const v=z+w*((i+.5)/n-.5);
     spray(m,x+.112*Math.cos(i*1.64),y+.453,v,i);
     if(i%3)continue;
@@ -40,7 +46,7 @@ function basket(h:House,m:Builder,x:number,z:number,w:number){
 
 // The upper floor steps back 4 m on both garden sides. Line the exposed
 // slab with trailing roses, leaving the lake-facing glass unobstructed.
-function border(h:House,s:number){
+function* border(h:House,s:number){
   const b=model(),z=15.45*s;
   for(let i=0;i<5;i++){
     const x=2.345+i*4.667;
@@ -49,6 +55,7 @@ function border(h:House,s:number){
     b.box(brass,[x,y+.304,z+s*.331],4.487,.029,.027);
     h.glow.box("#ffc677",[x,y+.031,z+s*.33],4.446,.021,.022);
     for(let j=0;j<17;j++){
+      if(j%6===0)yield;
       const u=x-2.08+.26*j;
       spray(b,u,y+.366,z+.113*Math.sin(j*4.12),j+4*i);
       if(j%3===1) {
@@ -66,10 +73,11 @@ function border(h:House,s:number){
       h.glow.box("#ffdd9f",[x,y+1.87,s*12.371],.038,2.127,.017);
     }
   }
+  yield;
   h.decor(b,"Glasshouse / garden wing");
 }
 
-function pergola(h:House,m:Builder,s:number){
+function* pergola(h:House,m:Builder,s:number){
   const b=h.outside;
   for(const x of [-3.962,.142]){
     const z=s*3.81;
@@ -83,12 +91,16 @@ function pergola(h:House,m:Builder,s:number){
   // A climbing rose winds around the open end; leave the sight line
   // to the mountains clear on the inner half of the canopy.
   for(let i=0;i<20;i++){
+    if(i%5===0)yield;
     const x=-4.01+i*.215,z=(3.78-.13*Math.sin(i*.62))*s;
     spray(m,x,y+3.012,z,i);
     if(i%3===0)spray(m,x,y+2.823,z,i+3);
   }
+  yield;
   for(let i=0;i<11;i++)spray(m,-4.036,y+3.003,(1.933+i*.178)*s,i);
+  yield;
   for(let i=0;i<12;i++)spray(m,-4.017,y+1.021+i*.155,(3.732-.075*Math.sin(i))*s,i);
+  yield;
   const x=-2.85,z=2.46*s;
   m.span(ink,[x,y+2.94,z],[x,y+2.524,z],.019);
   for(let i=0;i<9;i++){
@@ -119,7 +131,7 @@ function armchair(h:House,m:Builder,s:number){
   h.solid(x,z,1.04,1.05,y+1.23,y);
 }
 
-export function garden(h:House){
+export function* buildGarden(h:House){
   const b=h.outside,m=model();
   const {edge,half}=veranda;
   const l=-1.4-edge,mid=edge+l/2;
@@ -142,14 +154,17 @@ export function garden(h:House){
   for(const s of [-1,1]){
     rail(-1.556,3.91*s,5.112,.037);
     for(const x of [-2.43,-.76])b.box(ink,[x,y+.552,3.91*s],.05,1.104,.051);
-    basket(h,m,-.974,8.23*s,7.976);
-    border(h,s);
-    basket(h,m,-3.771,3.083*s,1.546);
+    yield* basket(h,m,-.974,8.23*s,7.976);
+    yield* border(h,s);
+    yield;
+    yield* basket(h,m,-3.771,3.083*s,1.546);
     h.solid(-3.771,3.083*s,.54,1.55,y+.683,y);
     planter(m,-.355,3.159*s,.416,y);
     h.solid(-.355,3.159*s,.77,.77,y+1.73,y);
-    pergola(h,m,s);
+    yield* pergola(h,m,s);
+    yield;
     armchair(h,m,s);
   }
+  yield;
   h.decor(m,"Garden balcony / rose arbours and sun chairs");
 }
