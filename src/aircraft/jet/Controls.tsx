@@ -126,12 +126,20 @@ export function JetAdjustments({sim}:Props){
     moveTrim={dir=>sim.toggle(dir<0 ? "BracketLeft" : "BracketRight")}/>;
 }
 
-function TakeControls({sim}:Props) {
-  return <button className="primary" onClick={()=>{
-    sim.manual();
-    if (sim.view==="Nose") sim.redraw();
-    else sim.viewAs("Pilot");
-  }}>Take controls</button>;
+function GuidedActions({sim}:Props) {
+  const s=sim.state;
+  if(s.failed)return <TouchButton onClick={()=>sim.start(s.start,sim.view)}>Try again</TouchButton>;
+  return <>
+    <TouchButton onClick={()=>{
+      sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;
+      sim.redraw();
+    }}>{sim.rate}x speed</TouchButton>
+    <TouchButton className="primary" onClick={()=>{
+      sim.manual();
+      if (sim.view==="Nose") sim.redraw();
+      else sim.viewAs("Pilot");
+    }}>Take controls</TouchButton>
+  </>;
 }
 
 function GearButton({sim}:Props) {
@@ -178,12 +186,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
           <strong className={alert ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
         </>}
       </div>
-      {s.failed ? <button onClick={()=>sim.start(s.start,sim.view)}>Try again</button>:s.auto ?
-        <>
-          <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>
-            {sim.rate}x speed</button>
-          <TakeControls sim={sim}/>
-        </>:<>
+      {s.failed || s.auto ?
+        <GuidedActions key={sim.generation+"-"+sim.paused} sim={sim}/>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
           <TouchButton aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
           <GearButton sim={sim}/>
@@ -254,11 +258,9 @@ function GroundControls({sim}:Props) {
 
 export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeof useFlightControls>}) {
   const s=sim.state, axes=sim.input;
-  if(s.failed) return <div className="hud-auto"><button onClick={()=>sim.start(s.start,sim.view)}>Try again</button></div>;
-  if(s.auto) return <div className="hud-auto">
-    <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}</span>
-    <button onClick={()=>{sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;sim.redraw();}}>{sim.rate}x speed</button>
-    <TakeControls sim={sim}/>
+  if(s.failed || s.auto) return <div className="hud-auto">
+    {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}</span>}
+    <GuidedActions sim={sim}/>
   </div>;
   return <HudInputs controls={controls} {...pilotInputs(sim)} inset={controls.options.jetInset} lift={controls.options.jetLift}
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}

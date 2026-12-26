@@ -101,6 +101,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add session-only motion steering and flight with calibration, response tuning, touch takeover and recentering. Check denied and missing sensors, screen rotation and signal loss in browser emulation.
 - [x] Change touch preferences, calibrate tilt and connect and disconnect a gamepad with the brake or both flight axes held. Keep single taps, labels, keyboard input and swipe cancellation working.
 - [x] Keep gamepad or tilt steering when the driver closes the map, the aircraft selector or the compact engineering drawer. Require neutral before accepting throttle and shift requests.
+- [x] Take over the 738, change the guided flight speed and retry a landing with a camera contact still held. Check the guide and closing a loading flight map.
 - [x] Keep a manual 738 controller or tilt session through the map, flight guide and pause. Check neutral return and fresh input after each interruption.
 - [x] Require a neutral gamepad after Choose aircraft. Check rudder, power and flap commands held across the selector and a new command after release.
 - [x] Set a hardware stick dead zone separately for driving and flight. Check the value on activation, trigger release, a steady neutral input, full travel, storage and reset.

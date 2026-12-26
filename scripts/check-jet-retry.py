@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 covered = runpy.run_path(str(Path(__file__).with_name("check-covered.py")))
 layout, quality = covered["layout"], covered["quality"]
+tap_held = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))["tap_while_holding"]
 sizes = [(400, 320), (320, 480)] + layout["VIEWS"]
 
 
@@ -104,7 +105,17 @@ def check(browser, args):
         assert button("Try again").is_visible() and not button("Pause").count()
         assert "Gear up landing" in page.locator(".flight .status").text_content()
         tap("Flight view")
-        tap("Try again")
+        # Inspect the stopped aircraft and restart without lifting the
+        # finger that moved the orbit. Retry must return to this approach.
+        cdp = page.context.new_cdp_session(page)
+        eye = page.locator(".sim-stage canvas").first.bounding_box()
+        owner = {"x": eye["x"]+eye["width"]*.5, "y": eye["y"]+eye["height"]*.5, "id": 1}
+        cdp.send("Input.dispatchTouchEvent", {"type":"touchStart", "touchPoints":[owner]})
+        owner["x"] += 24
+        cdp.send("Input.dispatchTouchEvent", {"type":"touchMove", "touchPoints":[owner]})
+        tap_held(page, cdp, [owner], button("Try again"))
+        cdp.send("Input.dispatchTouchEvent", {"type":"touchEnd", "touchPoints":[]})
+        page.evaluate("settle()")
         assert button("Take controls").is_visible() and button("Pause").is_visible()
         assert sample(5)[0] == 5
         start = readings()

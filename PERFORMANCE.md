@@ -1806,3 +1806,9 @@ The house beside 61 Airport Road blocked all eight test views before the change.
 On a full Port Alder geometry fixture, a ray toward each of 1,640 houses hit the front of the porch and one directed toward the street kept its full length. Both orientations covered 820 houses. Seven sets of 32,800 ray queries took 7.41–17.52 µs per query on average, with a median of 10.26 µs on the shared test CPU. These are Node wall times during concurrent browser work. They exclude rendering. The first version of the query stopped working inside the extra 2.75 m of clearance at the front wall. Tests now cover 2.3 to 2.9 m on both sides of the street, including an orbit away from the wall.
 
 Production JS measured 2,952,646 B (+1,119), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,733 B (+514).
+
+## Take control of the 738 while panning the camera · 2026-12-26
+
+In the old cabin view, holding a one-finger camera pan and tapping 1x speed or Take controls with a second finger produced zero clicks. With the update each action fired once. The browser repeated the 1x, 2x and 4x cycle and switched to manual on final in eight layouts. It also took over in Full panel, opened and closed the flight guide and closed a flight map while the script download was deliberately delayed. A separate run raised the gear on final, checked the stationary failed flight, panned the chase camera and retried the approach. Pause checks verified the controls stayed disabled.
+
+Production JS measured 2,952,441 B (−205), CSS 197,531 B (unchanged) and individually compressed JS and CSS at gzip level 6 totaled 1,142,722 B (−11).

@@ -1432,6 +1432,12 @@ An outward chase view could end up behind a front door or inside the wall of a n
 
 The production build and 635 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Take control of the 738 while panning the camera
+
+A player moving the 738 camera can now adjust the speed of guided flight, take the controls, or retry a failed landing with a second finger. Both instrument layouts use the same flight actions. The guide and loading map also respond to a second touch.
+
+The production build and 635 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Check speed and manual takeover during a camera pan on the 738. Verify both instrument layouts and retry. Clear the remaining porch roof from the overhead view of a parked car.
+Keep a car parked under porch eaves in sight. Check the full vehicle envelope and the original lens settings when the camera clears the roof. Then address the in-flight guide action that restarts the jet.

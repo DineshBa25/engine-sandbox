@@ -1,4 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
+import {TouchButton} from "../../controls/TouchButton";
 import type {Session} from "./session";
 import type {CityMap} from "../../city/CityMap";
 
@@ -29,7 +30,7 @@ export function JetMap({sim,pause,runway}:Props) {
       travel={place=>place.name==="Airfield" ? runway() : sim.start(place,"Chase")}/>
       : <div className="jet-map-loading">
           <span role="status">{failed ? "Map unavailable" : "Opening Port Alder…"}</span>
-          <button onClick={()=>pause(false)}>Close map</button>
+          <TouchButton onClick={()=>pause(false)}>Close map</TouchButton>
         </div>}
   </dialog>;
 }

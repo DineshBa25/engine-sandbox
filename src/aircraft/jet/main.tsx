@@ -30,7 +30,7 @@ function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolea
   ];
   return <dialog ref={dialog} onClose={close} aria-label="Flight guide">
     <div className="line"><h2>Flight guide</h2>
-      <button onClick={()=>dialog.current?.close()}>Close</button></div>
+      <TouchButton onClick={()=>dialog.current?.close()}>Close</TouchButton></div>
     <p>Board flight follows a full circuit from runway 36 over the harbor and back. Choose 10A or 10F for the engines, 24A or 24F for the wings. Drag to look around. Scroll or pinch to zoom.</p>
     <p>Tap the camera to change seats or look at the instrument panel. Tap the instruments for flaps and trim. In the flight menu, Map pauses the flight. Choose a flyover or start a guided approach to runway 36. The flight menu opens Full panel for detailed controls. The plane button returns to the wide view.</p>
     <p>Fly manually keeps the engine switches you set in the hangar. To practice a cold start, stop both engines there. On the runway, tap Start engines and wait for both fans to reach idle. You can also start each engine separately in Flight control settings.</p>
@@ -39,7 +39,7 @@ function Guide({fly,close,inverted}:{fly:()=>void;close:()=>void;inverted:boolea
     <p>For landing, use Final and take over when ready. Hold 137 kt with flaps 30 and gear down. The amber line on the gear button tracks how far the wheels have lowered. Wait for it to disappear with Gear DN selected. On manual final, Idle · Flare appears below 39 ft near the runway. Idle the thrust and ease the nose up. For help with pitch, enable Flare assist in Flight control settings. Line up with the runway at 120–155 kt. Keep the wings level, gear down, flaps at 25 or more and spoilers stowed. At the cue, idle the thrust and center the yoke. Flare assist appears while active. You still steer and brake. Touchdown shows the descent rate for six seconds. After touchdown, use Spoilers and Rev above the thrust lever and hold the brake. Tap Rev again to cancel reverse thrust. Below 3 kt, tap Park and Stow.</p>
     <dl>{controls.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <p>Manual input disconnects auto flight. The 738 is a simplified simulation inspired by the 737-800, not for flight training.</p>
-    <button onClick={()=>{fly();dialog.current?.close();}}>Fly manually</button>
+    <TouchButton onClick={()=>{fly();dialog.current?.close();}}>Fly manually</TouchButton>
   </dialog>;
 }
 

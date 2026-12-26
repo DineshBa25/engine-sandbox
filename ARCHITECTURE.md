@@ -1159,3 +1159,7 @@ The garage and Sound Pier radio use TouchButton. An address identifies the curre
 Port Alder reuses its 100 m collision grid for camera clearance. A signed overhang on a building tells the chase camera which side faces the street. For the camera only, an extra metre covers eaves and trim and the overhang accounts for the front porch or canopy. The collision dimensions and contact checks stay unchanged. The query examines every grid cell between the orbit target and requested camera, keeps the nearest intersecting wall in the camera’s height range and skips unmarked obstacles.
 
 The car scene passes this query to the chase camera. The protected garage and hotel views keep their own rules. For a blocked street view the camera uses the same height and zoom adjustment as the garage exit. A car can back underneath an eave. When the requested camera points through that wall, a small horizontal offset keeps the view nearly overhead and preserves its compass direction. Looking away from the wall leaves the selected orbit free.
+
+## Take control of the 738 while panning the camera
+
+The 738 uses one GuidedActions component for its automatic flight buttons and retry action. The compact view mounts it per flight. Full panel also resets the buttons on a pause change, so an old touch cannot apply to another flight or carry through a suspension. The controls, guide buttons and the loading state of the map use the same TouchButton event handling as the other flight actions.
