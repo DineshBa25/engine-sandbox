@@ -2,10 +2,9 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {tailArt} from "./livery";
-import {alloy,coat,ellipse,finish,mint,navy,paint,place,silver,steel,teal,wing,type V} from "./shape";
+import {alloy,coat,ellipse,finish,mint,navy,paint,place,silver,steel,teal,wing} from "./shape";
 import {rad as radians} from "./engines";
 import type {Jet} from "./flight";
-
 import {main,section,skin,trailingEdge,type Station} from "./wing";
 
 const fin:Station[]=[[0,5.072,8.982,19.974,.591],[0,5.674,11.995,19.981,.55],

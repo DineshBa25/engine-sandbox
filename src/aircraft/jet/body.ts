@@ -1,7 +1,7 @@
 import * as T from "three";
 import {loft} from "../geometry";
 import {model} from "../../city/harbor/model";
-import {alloy,coat,ellipse,finish,navy,nose,paint,steel,tail,type V} from "./shape";
+import {alloy,arcs,coat,ellipse,finish,navy,nose,paint,steel,tail,type V} from "./shape";
 import {skinMap} from "./livery";
 
 // Station, crown, keel, half beam. Cabin walls and the opaque glass backing
