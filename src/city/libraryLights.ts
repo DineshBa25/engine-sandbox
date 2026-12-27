@@ -1,37 +1,55 @@
-import { crossingCenter, lanes } from "./junctions";
+import { bench } from "./commons";
+import { crossingCenter, lanes, ridgeJunction } from "./junctions";
+import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
 
-// Work back from each crosswalk. Alternate sides between luminaires,
-// leaving the curb cuts, signs and the Library Street bus berth clear.
-export function libraryLights(city:City) {
+const iron="#344856",aluminium="#85959b",brass="#b27b40";
+const setback=crossingCenter+5.9,verge=halfRoad+.47;
+
+// A shared pole and luminaire, with the arm pointing across the road.
+function lamp(city:City,x:number,z:number,side:number,alongZ:boolean) {
   const {box,part,solids,shade}=city;
-  const iron="#344856",aluminium="#85959b",brass="#b27b40";
+  const dx=alongZ ? -side:0,dz=alongZ ? 0:-side;
+  const lx=x+dx*3.64,lz=z+dz*3.64;
+  box("#999a91",x,.19,z,.414,.38,.414,true);
+  part("column",iron,x,.67,z,.236,.69,.236,true);
+  part("column",iron,x,4.22,z,.139,6.84,.139);
+  part("column",brass,x,1.02,z,.24,.062,.24,true);
+  box(aluminium,x,7.63,z,.18,.082,.18,true);
+  solids.add(x,z,.41,.41,.38);
+  solids.add(x,z,.17,.17,7.67);
+  box(iron,x+dx*1.79,7.51,z+dz*1.79,alongZ ? 3.58:.115,.115,alongZ ? .115:3.58);
+  city.beam(aluminium,[x,6.48,z],[x+dx*2.24,7.5,z+dz*2.24],.068);
+  box(iron,lx,7.51,lz,alongZ ? 1.07:.446,.16,alongZ ? .446:1.07);
+  box(aluminium,lx,7.419,lz,alongZ ? .986:.4,.046,alongZ ? .4:.986,true);
+  part("light","#ffe3b8",lx,7.367,lz,alongZ ? .914:.354,.055,alongZ ? .354:.914);
+  shade.posts.push({x:lx,y:7.34,z:lz,facing:-side,alongZ});
+  shade.pool(lx,lz,14,false,.57);
+  shade.pool(lx,lz,14,true,.17);
+  // The reflector throws more light down the block than onto facades.
+  for(const d of [-6,6])shade.pool(lx+dx+dz*d,lz+dz+dx*d,13,false,.42);
+}
+
+export function libraryLights(city:City) {
+  // Walk away from the airfield in both directions. The first pole
+  // on each approach lights the pedestrian from the driver's side.
   for(const lane of lanes) {
-    if(lane.from.x!==-1000 || lane.from.z>-216 || lane.dz!==-1)continue;
+    if(lane.from.x!==-1000 || lane.dz!==Math.sign(lane.from.z) || !lane.dz)continue;
     const count=Math.round(lane.length/48);
     for(let i=0;i<count;i++) {
-      const side=i%2 ? -1:1;
-      const z=lane.to.z+crossingCenter+5.9+i*lane.length/count;
-      const x=lane.from.x+side*(halfRoad+.47);
-      const lens=x-side*3.64;
-      box("#999a91",x,.19,z,.414,.38,.414,true);
-      part("column",iron,x,.67,z,.236,.69,.236,true);
-      part("column",iron,x,4.22,z,.139,6.84,.139);
-      part("column",brass,x,1.02,z,.24,.062,.24,true);
-      box(aluminium,x,7.63,z,.18,.082,.18,true);
-      solids.add(x,z,.41,.41,.38);
-      solids.add(x,z,.17,.17,7.67);
-      box(iron,x-side*1.79,7.51,z,3.58,.115,.115);
-      city.beam(aluminium,[x,6.48,z],[x-side*2.24,7.5,z],.068);
-      box(iron,lens,7.51,z,1.07,.16,.446);
-      box(aluminium,lens,7.419,z,.986,.046,.4,true);
-      part("light","#ffe3b8",lens,7.367,z,.914,.055,.354);
-      shade.posts.push({x:lens,y:7.34,z,facing:-side,alongZ:true});
-      shade.pool(lens,z,14,false,.57);
-      shade.pool(lens,z,14,true,.17);
-      // The reflector throws more light down the block than onto facades.
-      for(const d of [-6,6])shade.pool(lens-side,d+z,13,false,.42);
+      const side=i%2 ? lane.dz:-lane.dz;
+      const z=lane.to.z-lane.dz*(setback+i*lane.length/count);
+      lamp(city,lane.from.x+side*verge,z,side,true);
     }
+  }
+
+  // Westview has no block on its forest side. Give both crossings
+  // a paved landing and keep the bench out of the walking line.
+  const {x,z}=ridgeJunction;
+  for(const side of [-1,1]) {
+    lamp(city,x-side*setback,z+side*verge,side,false);
+    city.part("sidewalk","#bbb8ab",x+side*(halfRoad+4.75),curbHeight-.12,z+halfRoad+1.7,9.5,.24,3.4);
+    bench(city,x+side*13.9,z+halfRoad+2.9,1,curbHeight);
   }
 }

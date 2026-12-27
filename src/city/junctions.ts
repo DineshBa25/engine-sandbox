@@ -115,10 +115,12 @@ for(const lane of lanes) {
     lane.length>=bayEntry+(lane.from.signal ? bayEntry:stopBar)+2;
 }
 
-// At a T, the terminating approach stops. On through corridors keep
-// priority consistent block to block. The highway continues off-grid.
+// The fourth leg at Westview is the drivable highway beyond the city
+// grid. Keep Library Street open and stop the two side approaches.
+export const ridgeJunction=keys.get("-1000:1260")!;
 export function minorApproach(node:Junction,alongX:boolean) {
-  if(node.signal || node.exits.length<3 || (node.x===-1000 && node.z===1260))return false;
+  if(node.signal || node.exits.length<3)return false;
+  if(node===ridgeJunction)return alongX;
   if(node.exits.length===3)return node.exits.filter(l=>!!l.dx===alongX).length===1;
   if(node.z===108 || node.z===-216)return !alongX;
   return alongX && [-1750,-1220,-1110,-1000,150].includes(node.x);

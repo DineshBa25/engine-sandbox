@@ -30,13 +30,14 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Ground the player car on illuminated pavement using the actual wheel heights. Follow the swinging Integra and Sierra doors on foot.
 - [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.
 - [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
-- [x] Give 261 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
+- [x] Give 263 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.
 - [x] Test automatic braking for a walker in the path of the Integra and Sierra and prevent pedestrians freezing when their next step would increase clearance.
 - [x] Reproduce conflicts with left-turning traffic on Airport Road. Check the opposing lane before admitting a turn and keep the player's velocity consistent across city substeps.
 - [x] Connect the two long airfield frontages to the road network with sidewalks, airfield fencing, public access and an overlook.
 - [x] Complete Harbor drive in active traffic with the Integra in night rain and the Sierra in clear daylight.
 - [x] Taper Library Street into two 3.66 m lanes on Ridge Highway, add shoulder rumble strips, and follow wet reflections uphill beyond the final navigation cue.
+- [x] Light the Library Street approach from Birch Lane, sign it at 25 mph and make both sides of Westview stop for highway traffic.
 - [x] Keep the cabin map visible without guidance above Alder Heights. Show roads, driveways, water, the bridge, elevation and signed grade in both directions.
 - [ ] Check sunset transitions, compare wet and dry stopping distances on the grade and refine the Cedar Pass turnout.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.

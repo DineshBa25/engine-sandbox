@@ -2313,3 +2313,11 @@ The Sierra completed the five-stop Harbor drive in night rain under scripted gam
 ### Guided jet flap controls
 
 The production build grew by 56 compressed JS and CSS bytes to 1,210,167. The 320 × 480 handoff on final kept 71.9% of the viewport outside the measured control rectangles with trim expanded, with no covered buttons or horizon overlap. The guided tests spanned 320 × 480, 400 × 320, 844 × 390, 768 × 1024 and 1366 × 768. The 738 and Skyhawk on the public 073304f build also passed the three-finger manual flap and trim checks in both phone orientations.
+
+### Westview at night
+
+Compressed JS and CSS totaled 1,210,547 bytes (+380). Early 844 × 390 captures with the Sierra parked at the end of the Harbor drive in rain showed better visibility. The first pass also kept the sidewalk mesh visible past the junction. Software WebGL was used for image comparisons, so these costs do not predict device FPS.
+
+From the seat, mean weighted RGB on the left crossing rose from 9.7 to 86.5 and on the right from 20.5 to 103.2 on a 0–255 scale. The boxes began at (169,173) and (526,174) and measured 48 × 8 and 46 × 9 pixels. The two rain reflections on the road also remained distinct. The layout check sampled 12,424 walking positions against lamps, benches and signs and found no obstruction from those fixtures.
+
+On the Integra drive, the first highway frame after the crossing rose from 138,914 to 251,042 main triangles before the visibility fix. Keeping the junction objects in separate batches brought it back to 139,778 with 54 main draws (originally 50). Mean absolute pixel change between the lit and optimized versions was less than 0.002 on an 8-bit scale. Farther up the highway the stopped view used 50 draws and 148,738 triangles, 36 triangles above the original. The tradeoff on approach at z = 1176 m was 97 main draws versus 78, or 221 versus 201 across all passes.

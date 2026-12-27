@@ -1998,6 +1998,14 @@ Guided departures and approaches previously showed just a flap reading. Use − 
 
 In Chromium the 738 switched from the cabin to the cockpit with flaps 5 to 10 while another finger panned the view. On final, retracting selected 25 from 30 and the position meter followed. Opening Trim left guidance engaged. A trim change restored manual control. The production build and 759 tests passed.
 
+## Westview Drive and the highway entrance
+
+Eight 25 mph signs and 26 more lamps lead from Birch Lane to the highway junction. The two approaches on Westview now have stop signs, painted stop lines and marked crossings. Both paths reach paved waiting areas with benches. Library Street continues straight into the hills.
+
+In 252 staged encounters, cars leaving Westview or turning across a driver returning from the hills made contact 59 times before the change and zero times afterward. Another 168 encounters approaching from Library Street ended without contact. These checks used the Integra in clear weather and Sierra in rain at 16 m/s. Browser drives in daylight and night rain continued across the junction and stopped on the highway without a reported collision.
+
+A 390 × 844 touch run started the Skyhawk, climbed to 39 ft, switched to the 738 over Port Alder and checked the manual pause and the guided approach. The simulator reported a 174 ft/min touchdown. After takeover both engine switches responded to shutdown. The production build and 760 tests passed.
+
 ## Next
 
-Check visibility, right of way and traffic gaps at the transition from Library Street to Ridge Highway.
+Compare braking on the grade in rain and clear weather. Check the sunset drive through Alder Heights and the turn into Cedar Pass.

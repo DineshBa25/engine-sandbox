@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
-  stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
+  ridgeJunction, stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { contactShape, driverBody } from "../src/city/fleet/footprint";
@@ -74,10 +74,11 @@ test("the stem of each T and both minor approaches on a signed through route sto
     const node=lane.to;
     assert.ok(!node.signal);
     const through=node.exits.filter(e=>!!e.dx!==!!lane.dx);
-    assert.equal(through.length,2);
+    assert.equal(through.length,node===ridgeJunction ? 1:2);
     assert.ok(through.every(e=>!mustStop(e.to.exits.find(l=>l.to===node)!)));
   }
-  assert.ok(lanes.every(l=>l.to.x!==-1000 || l.to.z!==1260 || !mustStop(l)));
+  assert.equal(stopLanes.filter(l=>l.to===ridgeJunction).length,2);
+  for(const exit of ridgeJunction.exits)assert.equal(mustStop(reverseLane(exit)),!!exit.dx);
 });
 
 test("a Sierra waiting diagonally at Alder Fuel keeps approaching traffic behind its tailgate",()=>{
@@ -175,6 +176,30 @@ test("a driver stops behind the bar at Birch, waits for through traffic, then tu
   }
   assert.ok(stopped>=16 && passed && driver.admitted);
   assert.equal(other.lane,next);
+});
+
+test("Westview yields across the median to a driver coming down Ridge Highway",()=>{
+  for(const dx of [-1,0,1]){
+    // The left turn off Library can be reserved before the second pose
+    // reveals the approaching Sierra's speed. Recheck before crossing.
+    const flow=cityTraffic();
+    const lane=lanes.find(l=>l.to===ridgeJunction && l.dx===dx)!;
+    const next=ridgeJunction.exits.find(e=>e.dx===(dx || 1))!;
+    flow.cars.length=1;
+    const car=flow.cars[0],line=lane.length-stopBar-trafficBody(car).length/2;
+    Object.assign(car,{lane,next,speed:0,distance:line});
+    locate(car);
+    const {samples,radius}=contactShape("sierra");
+    const rain=weatherFront("Rain");
+    const distance=dx<0 ? 54:dx>0 ? 78:86;
+    for(let tick=0;tick<280 && car.lane===lane;tick++) {
+      const p={x:ridgeJunction.x+medianOffset,z:ridgeJunction.z+distance-16*.05*tick,heading:Math.PI/2};
+      flow.step(.05,tick*.05,driverBody(p,"sierra"),undefined,rain);
+      if(dx && p.z>ridgeJunction.z)assert.ok(Math.abs(car.distance-line)<.001);
+      for(const u of samples)assert.ok(!touchesCar(car,p.x,p.z+u,radius));
+    }
+    assert.equal(car.lane,next);
+  }
 });
 
 test("Library traffic decelerates to 20 by the Marina sign and waits for 25 on the return",()=>{

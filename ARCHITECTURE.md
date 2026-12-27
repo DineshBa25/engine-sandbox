@@ -1663,3 +1663,11 @@ Road controls track the H key and horn button independently. A press between phy
 ### Guided jet controls
 
 The 738 now mounts the same flap and trim switches in manual and guided flight. Both panels dispatch to the keyboard switch handler. Only a valid change hands the aircraft to the player at 1×. A passenger switches to the cockpit on handoff. Other camera choices survive a switch press. Opening Trim just expands the controls. The selected notch and measured flap travel remain independent.
+
+### Westview Drive and Ridge Highway
+
+Library Street crosses Westview as it becomes Highway 8. The city lane graph ends at that junction. One additional sight line covers the 240 m return from the grade without routing a taxi onto the mountain. Drivers crossing the wide median project an approaching player's motion over 6.5 s, including up to 1.5 s of acceleration. Left turns from Library recheck the downhill gap after reservation. Both Westview approaches use the existing stop logic, road cuts and sign hardware.
+
+Lamps alternate down both stretches of Library Street. Two more arms face across Westview. All share the static ground shading, car light grid and rain pass. The forest-side landings have an open line to the benches. Moving a rock and shrub out of this space preserves the placement of the 5,250 trees.
+
+The Westview approach and the two landings form their own set of instance batches. This keeps the visibility bounds of citywide objects, especially the sidewalk mesh, from reaching across the intersection when viewed toward the mountains. Distance limits and instance geometry stay the same.

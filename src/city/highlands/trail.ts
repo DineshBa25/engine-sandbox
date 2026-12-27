@@ -107,7 +107,10 @@ export function* buildWilderness(city:City) {
         const z=start+random()*200;
         if(z>=6242) continue;
         const side=random()>.5 ? 1:-1;
-        const d=parent===far ? 54+random()*240:roadWidth(z)+(trees ? 4:1.7)+random()**2*(trees ? 39:14);
+        let d=parent===far ? 54+random()*240:roadWidth(z)+(trees ? 4:1.7)+random()**2*(trees ? 39:14);
+        // Move vegetation and rocks beyond the Westview landings without
+        // changing the sequence of placements farther up the highway.
+        if(z<edge+4.2 && d<18.5)d+=9.5;
         if(z<2110 && d<105 && z>1575 || side>0 && z>1450 && z<2050 && d>104 ||
           Math.abs(z-5280)<25 || z>6100 && d<33 ||
           Math.abs(z-trailStart)<49 && d<22 || Math.abs(z-5730)<24 && d<24) continue;

@@ -1,9 +1,9 @@
 import { approachOffset, bayEntry, bayOffsetAt, bayProgress, baySlope, bayStorage, bayTaper, committedToApproach,
-  junctions, lanes, mustStop, reverseLane, signalColor, stopBar, tangent, turnLead, turnLength,
+  junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, stopBar, tangent, turnLead, turnLength,
   turnRadius, turnSign, usesBay, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
-import { destinations, seeded, type Point } from "./plan";
+import { destinations, medianOffset, seeded, type Point } from "./plan";
 import { roadBodies, trafficBody as body } from "./fleet/specs";
 import type { RoadUser } from "./fleet/footprint";
 import { atCurb, dispatchLoop, dwell, loop, onward, stopGap, stopOn } from "./bus/line";
@@ -28,6 +28,10 @@ export type Motorist = Point & {
 
 const laneStart = tangent;
 const leftSeconds=5.5,crossSeconds=3.2;
+// Off-grid traffic consists of the player returning down the grade. Give
+// them a sight line without adding a dead end to taxi and bus routing.
+type SightLine=Pick<Lane,"from"|"dx"|"dz"|"offset"|"length">;
+const highway:SightLine={from:ridgeJunction,dx:0,dz:1,offset:medianOffset,length:240};
 
 // Right is positive; keep the signal active while queued and on the turn
 // until the outgoing lane takes over. Vary the relay timing by vehicle.
@@ -228,7 +232,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     }
     return !!driver && driverApproaching(exit,driver,left);
   }
-  function driverApproaching(exit:Lane,driver:RoadUser,left:boolean) {
+  function driverApproaching(exit:SightLine,driver:RoadUser,left:boolean) {
     const x=driver.x-exit.from.x,z=driver.z-exit.from.z;
     const along=x*exit.dx+z*exit.dz;
     if(along<(left ? -5:0) || along>exit.length ||
@@ -236,18 +240,23 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const closing=-vx*exit.dx-vz*exit.dz;
     if(along<stopBar)return true;
     if(closing<=.45)return false;
-    if(!left)return along-stopBar<crossSeconds*closing;
+    // Westview crosses the wide painted median from a standing start.
+    // Check the full crossing time from either end of Library Street.
+    const ridge=exit.from===ridgeJunction && exit.dz!==0;
+    if(!left && !ridge)return along-stopBar<crossSeconds*closing;
+    const seconds=ridge ? 6.5:leftSeconds;
     const acceleration=Math.max(0,-ax*exit.dx-az*exit.dz);
     // Project the initial pull-away for 1.5 s, then coast through the
-    // balance of the 5.5 s gap. A stationary vehicle can still be passed.
+    // balance of the gap. A stationary vehicle can still be passed.
     const front=driver.footprint,launch=1.5;
-    const travel=leftSeconds*closing+launch*(leftSeconds-launch/2)*acceleration;
+    const travel=seconds*closing+launch*(seconds-launch/2)*acceleration;
     return along-(front ? front.radius-front.front:0)<travel;
   }
   function yieldToTraffic(car:Motorist,driver:RoadUser|undefined,stop:boolean) {
     const {to,dx,dz}=car.lane;
     const left=turnSign(car.lane,car.next)<0;
     if(!left && !stop)return false;
+    if(to===ridgeJunction && driver && driverApproaching(highway,driver,!stop))return true;
     for(const exit of to.exits) {
       if(stop && !!exit.dx!==!!dx && approaching(exit,driver,false))return true;
       if(left && exit.dx===dx && exit.dz===dz && approaching(exit,driver,true))return true;
@@ -259,7 +268,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   // reservation, but check again until the turning vehicle must commit.
   function leftTurnGap(car:Motorist,driver:RoadUser,grip:number) {
     const {lane,next,distance}=car;
-    const opposing=throughExit[lane.index];
+    const opposing=lane.to===ridgeJunction && lane.dz===1 ? highway:throughExit[lane.index];
     if(!opposing || !driverApproaching(opposing,driver,true))return Infinity;
     const r=turnRadius(lane,next,-1),half=nose(car);
     const space=approachOffset(lane,-1)+opposing.offset-body(car).width/2-(driver.footprint?.radius??1.2)-.45;

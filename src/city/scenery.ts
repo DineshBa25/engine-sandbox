@@ -10,6 +10,7 @@ import {roomCut} from "./inside/cut";
 import { cityView } from "./visibility";
 import * as T from "three";
 import { obstacles, seeded } from "./plan";
+import { ridgeJunction } from "./junctions";
 import type { ParkingSpace } from "./fleet";
 import type { Salon } from "./parking/arrival/lounge";
 import { facadeMaterial, sidewalkMaterial } from "./surfaces";
@@ -96,7 +97,12 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // draw list. Tile the dense shapes, leaving sparse scenery batched.
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
     const cell = local ? (shape==="box" ? 210 : 450) : dense ? 720 : 0;
-    const key = cell ? shape + (local ? ":local:" : ":") + Math.floor(x/cell) + ":" + Math.floor(z/cell) : shape;
+    // The two landings extend beyond the city grid. Let the downtown
+    // sidewalks and street furniture leave the frustum as the driver
+    // passes Westview, even while the last bench is still in view.
+    const entrance=z>ridgeJunction.z-18 && Math.abs(x-ridgeJunction.x)<18;
+    const key = entrance ? shape+(local ? ":ridge:local":":ridge") :
+      cell ? shape + (local ? ":local:" : ":") + Math.floor(x/cell) + ":" + Math.floor(z/cell) : shape;
     let batch = batches.get(key);
     if (!batch) {
       batch = {shape,local,instances:new InstanceBatch()};
