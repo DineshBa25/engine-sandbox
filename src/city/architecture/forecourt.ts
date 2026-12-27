@@ -1,5 +1,5 @@
 import * as T from "three";
-import { pumpRoof } from "../fuel";
+import { pumpRoof, fuelPad as pad } from "../fuel";
 import type { City } from "../scenery";
 import { wetPavement } from "../weather/pavement";
 import { shelterGLSL } from "../weather/shelter";
@@ -24,8 +24,9 @@ const paint=`
 
   // Six rows of saw-cut slabs. Darker wheel paths line up with both
   // sides of each island and soften into the open turning apron.
-  vec2 grid=local/vec2(4.,3.7);
-  vec2 joint=abs(fract(grid+.5)-.5)*vec2(4.,3.7);
+  vec2 spacing=vec2(${pad.jointX},${pad.jointZ});
+  vec2 grid=local/spacing;
+  vec2 joint=abs(fract(grid+.5)-.5)*spacing;
   float seam=max(strip(joint.x,.012,px.x),strip(joint.y,.012,px.y));
   float panel=seed(floor(grid))-.5;
   vec3 concrete=vec3(.353,.331,.294)*(1.+.103*panel+.143*wear+.11*fleck+.22*grit);
@@ -33,13 +34,13 @@ const paint=`
   float path=min(abs(dst.y-2.8),abs(dst.y-8.84));
   float tread=1.-smoothstep(.09,.51,abs(path-.81+wear*.17));
   float rubber=(.19*tread+.078*(1.-smoothstep(.3,1.4,path)))*(1.-smoothstep(9.,21.,dst.x));
-  float pad=strip(dst.x,12.,px.x)*strip(dst.y,11.1,px.y);
+  float pad=strip(dst.x,${pad.halfX.toFixed(1)},px.x)*strip(dst.y,${pad.halfZ},px.y);
   diffuseColor.rgb=mix(tar,concrete,pad)*(1.-rubber*(1.+wear+.34*fleck));
 
   // Steel trench channels across the two apron entrances. Filter the
   // slots to their average coverage before individual ribs disappear.
-  float edge=abs(dst.x-12.);
-  float channel=strip(edge,.161,px.x)*strip(dst.y,10.94,px.y);
+  float edge=abs(dst.x-${pad.halfX.toFixed(1)});
+  float channel=strip(edge,${pad.grate},px.x)*strip(dst.y,${pad.end},px.y);
   float slots=mix(1.-step(.55,fract(local.y*12.)),.55,smoothstep(.009,.061,px.y));
   float metal=.187-.085*strip(edge,.135,px.x)-.086*slots*strip(edge,.105,px.x);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.89,.96,1.)*metal,channel);

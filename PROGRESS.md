@@ -1930,6 +1930,10 @@ A separate check against the live production site at 6e50b06 exercised both airc
 
 Alder Fuel now has a jointed concrete pad, two slotted drains and worn asphalt approaches. The twenty overhead fixtures reflect on exposed pavement. The brighter red brake reflections remain visible on the approach, while sheltered wheels regain grip and throw less spray. The Integra drove through at night in rain and the Sierra in daylight. Both braked to a stop beyond the second drain. Captures include the driver’s seat, rear chase view, mirrors and walking on phones, tablet and desktop sizes in Chromium. The build and 749 tests passed, followed by 23 focused checks after adjusting glare.
 
+## Tyres on the concrete pad
+
+Driving across either drain now gives a short double impact at each axle. The quieter concrete cuts, tyre resonance, cabin attenuation and left and right contact timing follow the vehicle. The Integra and Sierra crossed in both browser runs with 16 steel impacts and 20 concrete impacts each. The simulated steering and wheelbase set the timing. Stereo replays in the cabin and outside used the captured engine settings. The build and 751 tests passed.
+
 ## Next
 
-Match the sound of each tyre crossing the steel drains and the quieter concrete joints to the vehicle’s wheelbase and speed.
+Track the water brought into the shelter on the treads. Check that the tracks follow turns, age while parked and stop at a vehicle change or fast travel.

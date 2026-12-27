@@ -1,8 +1,48 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {rollingLevels,type TireContact} from "../src/city/tireSound";
+import {forecourtRide,type JointHit} from "../src/city/forecourtRide";
+import {station} from "../src/city/fuel";
+import {home} from "../src/city/plan";
+import {integraLayout,vehicleLayout,unitsPerMetre as scale} from "../src/components/powertrain/layout";
 
 const sedan:TireContact={speed:20,radius:.322,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false};
+test("the tyre strikes at both ends of the pad follow each wheelbase in either direction",()=>{
+  for(const layout of [integraLayout,vehicleLayout])for(const direction of [-1,1]) {
+    const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
+    const ride=forecourtRide(axles);
+    const driver={...home.truck,heading:0,z:station.z-2.8,height:0};
+    const hits:(JointHit&{time:number})[]=[];
+    for(let i=0;i<=200;i++) {
+      driver.x=station.x+direction*(-18+.18*i);
+      const contact=ride(driver,.03,6)!;
+      for(const hit of contact.hits)hits.push({...hit,time:i*.03+hit.delay});
+      if(i===100)assert.equal(contact.concrete,1);
+      if(i===0)assert.equal(contact.concrete,0);
+    }
+    const lips=hits.filter(h=>h.steel && h.side===1);
+    assert.equal(lips.length,8);
+    assert.equal(hits.filter(h=>!h.steel).length,20);
+    assert.equal(lips[0].front,direction<0);
+    assert.ok(Math.abs(lips[2].time-lips[0].time-(axles.rear-axles.front)/6)<1e-6);
+  }
+});
+
+test("a fast sample catches both steel edges but parking, stepping out and warping stay quiet",()=>{
+  const ride=forecourtRide({front:-1.4,rear:1.4,half:.8});
+  const pose={...home.truck,heading:0,x:station.x+14,z:station.z-2.8,height:0};
+  assert.equal(ride(pose,.1,12)!.hits.length,0);
+  pose.x-=1.2;
+  const hits=ride(pose,.1,12)!.hits;
+  assert.equal(hits.length,4);
+  assert.ok(hits.every(h=>h.front && h.steel && h.delay>=0 && h.delay<=.036));
+  assert.equal(ride(pose,.05,0)!.hits.length,0);
+  pose.x-=20;
+  assert.equal(ride(pose,.05,5)!.hits.length,0);
+  assert.equal(ride({...pose,x:0},.05,4),undefined);
+  assert.equal(ride({...pose,x:station.x+4},.05,4)!.hits.length,0);
+});
+
 test("rolling sound follows the wheels on lift, through reverse and down to rest",()=>{
   const dry=rollingLevels(sedan,0);
   const stop=rollingLevels({...sedan,speed:0,brake:1,slip:.4,bump:.81,gravel:true},1);

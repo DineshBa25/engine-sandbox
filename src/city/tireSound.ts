@@ -1,4 +1,5 @@
 import {groovePitch} from "./highlands/highway";
+import type { ApronContact, JointHit } from "./forecourtRide";
 
 // Driven by the same wheel velocities, tire slip angles and damper travel
 // used by the chassis. Do not derive road speed from the engine or selector.
@@ -13,6 +14,7 @@ export type TireContact={
   cabin:boolean;
   opening?:number;
   grooves?:{left:number;right:number;alignment:number};
+  apron?:ApronContact;
 };
 
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
@@ -48,8 +50,46 @@ export function rollingLevels(contact:TireContact,moisture:number) {
   };
 }
 
+// Short tyre impacts through the same cabin filter as road noise. Create
+// the two mono buffers on first contact. Larger tyres lower the cavity
+// resonance without transposing the steel channel itself.
+function apronSounds(ctx:BaseAudioContext,mix:AudioNode,radius:number) {
+  const rate=Math.min(ctx.sampleRate,24000);
+  const cavity=67/radius;
+  const truck=unit((radius-.32)/.13);
+  let seed=1909;
+  function strike(steel:boolean) {
+    const buffer=ctx.createBuffer(1,Math.ceil(rate*.18),rate);
+    const samples=buffer.getChannelData(0);
+    let noise=0;
+    for(let i=0;i<samples.length;i++) {
+      const t=i/rate,w=2*Math.PI*t;
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      noise=.72*noise+.28*(seed/2147483648-1);
+      const rubber=(.66*Math.sin(w*cavity)+.31*Math.sin(w*(98-23*truck)))*Math.exp(-t*54);
+      const edge=(steel ? .95:.61)*noise*Math.exp(-t*112);
+      const ring=steel ? (.29*Math.sin(w*553)+.17*Math.sin(w*1037)+.085*Math.sin(w*1783))*Math.exp(-t*39):0;
+      samples[i]=(rubber+edge+ring)*Math.min(1,t*1200);
+    }
+    return buffer;
+  }
+  const concrete=strike(false),grating=strike(true);
+  let number=0;
+  return (now:number,hit:JointHit)=>{
+    const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+    source.buffer=hit.steel ? grating:concrete;
+    const variation=Math.sin(++number*2.37);
+    source.playbackRate.value=1+.025*variation;
+    pan.pan.value=-hit.side*.59;
+    const force=Math.sqrt(unit((hit.speed-.25)/10));
+    gain.gain.value=(hit.steel ? .136:.041)*force*(1+.23*truck+.076*variation)*(hit.front ? 1:.89);
+    source.connect(gain).connect(pan).connect(mix);
+    source.start(now+hit.delay);
+  };
+}
+
 // Two independent contact patches run at slightly different, speed-dependent
-// rates. Only noise is stored. No recorded tire or engine sample is required.
+// rates. All contact sounds use generated buffers.
 export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
   const rate=Math.min(24000,ctx.sampleRate);
   const texture=ctx.createBuffer(1,Math.round(rate*7.37),rate);
@@ -150,6 +190,7 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
     return {gain:gain.gain,rate:source.playbackRate};
   }
   let distance=0,last=-1;
+  let strike:ReturnType<typeof apronSounds>|undefined;
   return (contact:TireContact|undefined,wet:number)=>{
     const now=ctx.currentTime;
     if(!contact || Math.abs(contact.speed)<.15){
@@ -157,6 +198,11 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
       if(last>=0)shoulder?.gain.setTargetAtTime(0,now,.018);
       last=-1;
       return;
+    }
+    // A narrow joint can arrive between continuous control updates.
+    if(contact.apron?.hits.length) {
+      strike??=apronSounds(ctx,mix,contact.radius);
+      for(const hit of contact.apron.hits)strike(now,hit);
     }
     // Cap automation density on high-refresh displays.
     if(last>=0 && now-last<.016)return;
@@ -175,7 +221,8 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
     shell.frequency.setTargetAtTime(contact.cabin ? 1360+3650*open:8900,now,.061);
     mix.gain.setTargetAtTime(contact.cabin ? .69+.12*open:.91,now,.048);
     cavity(now,v.cavity+v.speed*1.4,v.low*(1+.075*rough));
-    tread(now,540+v.speed*(27-5*v.truck),v.tread);
+    const concrete=contact.apron?.concrete??0;
+    tread(now,540+v.speed*(27-5*v.truck)+concrete*126,v.tread*(1+.18*concrete));
     spray(now,2850+v.speed*39,v.spray*(1+.13*rough));
     air(now,545+v.speed*18,v.wind,.14);
     scrub(now,835+v.speed*9+rough*31,v.squeal,.027);
