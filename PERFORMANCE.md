@@ -2291,3 +2291,9 @@ The Sierra at the Union Square exit on the wet low beam frame changed from 269 d
 At z = −318.4 m the 844 × 390 Chromium captures before and after the change both used 305 draw calls and 1,257,650 triangles for the Integra. In rain the Sierra used 320 and 1,347,034 in both captures. The production JavaScript and CSS grew by 394 bytes at gzip level six. There is no new geometry or texture.
 
 In Node 24, seven alternating runs of 240 traffic steps with transit after 60 warm-up steps gave median times of 1.069 ms before and 0.585 ms after per 50 ms step. Run averages varied from 0.49 to 6.39 ms on the shared host. This check bounds the cost in this replay. The variance is too large to infer a speedup or predict physical device frame rates.
+
+## Speed limits and waterfront arrows
+
+On Library Street just beyond Market, the parked Integra at 844 × 390 went from 307 draws and 1,202,054 triangles to 308 and 1,202,176. The final rainy Sierra stop changed from 107 draws and 449,794 triangles to 108 and 450,228. The sign texture uses 256 KiB of RGBA before mipmaps. Production JS and CSS totalled 1,208,250 bytes at gzip level six, up 1,206 bytes.
+
+In the rainy Sierra view at z = −1423 m the W1-7 arrow at (419,133) over 14 × 7 pixels measured 76.8 on low beams and 141.4 on high beams using weighted eight-bit RGB. Both views showed the black arrow on the yellow panel. Measurements use Chromium with emulated touch and software WebGL.

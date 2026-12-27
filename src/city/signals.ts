@@ -5,6 +5,7 @@ import { travelWidth } from "./plan";
 import type { City } from "./scenery";
 import { walkSignals } from "./walkSignals";
 import { stopSigns } from "./stopSigns";
+import { routeSigns } from "./routeSigns";
 import { streetBlades, streetSigns } from "./streetSigns";
 import type { Crosswalks } from "./crosswalks";
 
@@ -16,6 +17,7 @@ export function trafficLights(city: City) {
   const blades=streetBlades(world);
   const street=streetSigns(blades);
   stopSigns(city,blades);
+  routeSigns(city);
   const faces: { node:Junction; alongX:boolean }[]=[];
   const o = new T.Object3D();
   const palette = ["#ff3022","#ffbb19","#26ff8a","#4c2527","#473417","#193f36"].map(s=>new T.Color(s));

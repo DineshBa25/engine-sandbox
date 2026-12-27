@@ -230,3 +230,7 @@ The yield sign art is a simulation reference. The face uses a fixed texture brig
 ## Turning across a moving driver
 
 The second check covers the player approaching along the opposite lane. A car already too far into the turn to stop will continue through. A late swerve, sudden launch or deliberately driving into queued traffic can still produce a collision. The projected gap is a simulation estimate.
+
+## Signed corridors
+
+The limits cover Library Street on the downtown side of the airport and Harbor Drive. Other streets retain the previous cruise model. The simulated sign finish has a small brightness floor and a limited peak to keep the lettering readable. Real sheeting performance and local legal compliance have not been measured. A bus or tall truck can temporarily hide the far-side arrow.

@@ -8,6 +8,7 @@ import { trafficBody } from "../src/city/fleet/specs";
 import { contactShape, driverBody } from "../src/city/fleet/footprint";
 import { weatherFront } from "../src/city/weather/conditions";
 import { roadSurface } from "../src/city/roadSurface";
+import { postedMph, signDistance, speedSigns } from "../src/city/speedZones";
 
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
   const road=roadSurface();
@@ -174,6 +175,38 @@ test("a driver stops behind the bar at Birch, waits for through traffic, then tu
   }
   assert.ok(stopped>=16 && passed && driver.admitted);
   assert.equal(other.lane,next);
+});
+
+test("Library traffic decelerates to 20 by the Marina sign and waits for 25 on the return",()=>{
+  for(const dz of [-1,1])for(const rain of [false,true]){
+    const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===-1150 && l.dz===dz)!;
+    const next=lane.to.exits.find(e=>e.dz===dz)!;
+    assert.ok(speedSigns.includes(next));
+    assert.equal(postedMph(next),dz<0 ? 20:25);
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const [car]=flow.cars;
+    const weather=weatherFront(rain ? "Rain":"Clear");
+    const mph=.44704*(rain ? .82:1);
+    Object.assign(car,{lane,next,distance:lane.length-44,cruise:14,speed:postedMph(lane)!*mph});
+    locate(car);
+    let braking=false,passed=false;
+    for(let tick=0;tick<300;tick++){
+      const before=car.speed;
+      flow.step(.05,tick*.05,undefined,undefined,weather);
+      assert.ok(before-car.speed<.1);
+      if(car.braking)braking=true;
+      if(car.lane!==next || car.distance<signDistance){
+        if(dz>0)assert.ok(car.speed<=20*mph+.001);
+      } else {
+        if(dz<0)assert.ok(car.speed<=20*mph+.001);
+        if(car.distance>signDistance+24){passed=true;break;}
+      }
+    }
+    assert.ok(passed);
+    assert.equal(braking,dz<0);
+    assert.ok(Math.abs(car.speed-postedMph(next)!*mph)<.001);
+  }
 });
 
 test("a reserved turn at Willow waits if a driver pulls away on Library, then clears",()=>{

@@ -24,6 +24,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let the paired beams continue past posts and wall corners. Limit road shadows independently for obstacles, traffic, fog lamps and garage shutters.
 - [x] Mark the yield points on both fuel station exits with pedestrian symbols. Keep the lamp supports outside the pump lanes and carry the light onto vehicle paint and wet pavement.
 - [x] Recheck oncoming traffic after reserving a left turn. Reproduce the pull-away at Library and Willow with the Integra and Sierra, including a stationary driver.
+- [x] Post and observe the limits on Library Street and Harbor Drive. Mark terminating streets with two-way arrows and allow clear priority traffic through without unnecessary braking.
 - [x] Bring daylight through the windscreen and side windows of the Integra and Sierra. Keep night and studio lighting independent.
 - [x] Ground the player car on illuminated pavement using the actual wheel heights. Follow the swinging Integra and Sierra doors on foot.
 - [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.

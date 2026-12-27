@@ -1972,6 +1972,14 @@ At Willow, a Mini had already reserved a left turn when the player started movin
 
 Both Chromium runs started the engine at z = −296 m, crossed Willow under power and braked behind traffic waiting at the Market Street red light. The Integra stopped at −386.63 m in daylight and the Sierra at −389.11 m in night rain. Neither drive recorded blocked travel. The earlier test with the throttle held into the queue made contact with a stopped car. The production build and 755 tests passed.
 
+## Marina Way and Harbor Drive
+
+Thirty signs cover 934 m of the 25 mph approach and 3,580 m of streets at 20 mph. A driver with a high cruise target approaching an empty Marina Way junction at 25 mph used to slow to 13.29 mph, then pass the new sign location at 31.32 mph. In the same isolated traffic replay the driver held 25 mph through the junction and passed the sign at 20 mph. The return and rain cases passed too.
+
+The Integra drove toward Harbor Drive in daylight and braked at z = −1420.76 m. In night rain the Sierra reached −1416.32 m. No blocked travel was recorded. Both views show the cyclist waiting at the intersection. The production build and 756 tests passed.
+
+On the public site at fba694c, Chromium extended and retracted the flaps and changed trim on both aircraft while holding the yoke and rudder. The emulated 320 × 480 and 844 × 390 viewports retained 68.5% to 80.6% open area. No control touched the horizon. Physical phones remain untested.
+
 ## Next
 
-Check the change of speed and the line of sight to the end of Library Street at Harbor Drive, including the final stop in rain.
+Improve lighting on the last block and check pedestrian and cyclist visibility from the driver’s seat and on foot.

@@ -9,6 +9,7 @@ import type { RoadUser } from "./fleet/footprint";
 import { atCurb, dispatchLoop, dwell, loop, onward, stopGap, stopOn } from "./bus/line";
 import { tireGrip, visibility, type WeatherFront } from "./weather/conditions";
 import { crosswalks } from "./crosswalks";
+import { zoneSpeed } from "./speedZones";
 import { roadside } from "./roadside/dispatch";
 import { couriers, type BicycleState } from "./cycling/dispatch";
 import * as deliveries from "./cycling/orders";
@@ -137,7 +138,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         odometer:0, heading:0, x:0, z:0, braking:false, wait:0, admitted:false, blockedByPlayer:false,
         responder:cars.length%53===14
       };
-      car.speed=Math.min(cruise,Math.sqrt(7*Math.max(0,lane.length-distance-stopBar-nose(car))));
+      car.speed=Math.min(cruise,zoneSpeed(lane,car.next,distance,nose(car)),
+        Math.sqrt(7*Math.max(0,lane.length-distance-stopBar-nose(car))));
       locate(car);
       if (!destinations.some(p => Math.hypot(car.x-p.x,car.z-p.z)<10)) cars.push(car);
     }
@@ -269,7 +271,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     return Math.max(0,gap-.35);
   }
 
-  function reserveJunctions(seconds:number,driver:RoadUser|undefined,diverted:Lane|undefined) {
+  function reserveJunctions(seconds:number,driver:RoadUser|undefined,diverted:Lane|undefined,traction:number) {
     // Reserve the junction for the longest-waiting approach, but never
     // enter a blocked exit. Yellow is a stop unless already committed.
     for (const node of junctions) {
@@ -288,7 +290,13 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           if(!candidate.admitted) {car=candidate;break;}
           leader=candidate;
         }
-        if (!car || car.lane.length-car.distance > stopBar+nose(car)+5) continue;
+        if(!car)continue;
+        // On a through road, request passage before braking for a clear
+        // intersection. Keep turns and controlled approaches at the line.
+        const room=lane.length-car.distance-stopBar-nose(car);
+        if(room>5 && (!priority[lane.index] || car.next!==throughExit[lane.index] ||
+           room>Math.min(crossSeconds*car.speed,1+car.speed**2/((car.bus || car.bike ? 4.6:7)*traction)) ||
+           car.blockedByPlayer || car.next===diverted || closed.has(car.next)))continue;
         if (!lane.leftBay && !car.bus && !car.cab && !car.duty && (car.next===diverted || closed.has(car.next) ||
             !car.bike?.chosen && car.wait>24 && queues[car.next.index].length>6)) {
           const options=node.exits.filter(edge=>edge.to!==lane.from && edge!==diverted && !closed.has(edge));
@@ -384,7 +392,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         const last=q[q.length-1];
         return last && last.distance-nose(last)<11.76;
       }));
-    reserveJunctions(seconds,driver,diverted);
+    reserveJunctions(seconds,driver,diverted,pace*grip);
 
     for (const queue of queues) {
       let throughLeader: Motorist | undefined, bayLeader: Motorist | undefined;
@@ -437,7 +445,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // Start slowing sooner in poor visibility. The hard gap cap still
         // applies when a pedestrian steps out or another vehicle cuts in.
         const boost=car.bike?.sprint ? 1.48:car.duty==="responding" ? 1.24:1;
-        const target = Math.min(car.cruise*pace*boost,corner,Math.sqrt((car.bus || car.bike ? 4.6:7)*pace*grip*Math.max(0,gap)));
+        const limit=car.duty==="responding" || car.bike ? Infinity:zoneSpeed(lane,next,distance,nose(car),grip,pace);
+        const target = Math.min(car.cruise*pace*boost,limit,corner,Math.sqrt((car.bus || car.bike ? 4.6:7)*pace*grip*Math.max(0,gap)));
         const acceleration=car.bus ? 1.65:car.bike ? 1.36*boost:2.8;
         const speed = Math.min(Math.max(0,gap)/dt,Math.max(car.speed-5.4*grip*dt,Math.min(target,car.speed+acceleration*grip*dt)));
         car.braking = speed < car.speed-.05 || speed<.3;
@@ -562,6 +571,7 @@ const laneIndex = new Map(lanes.map((lane,i)=>[lane,i]));
 const headings=lanes.map(lane=>Math.atan2(lane.dz,lane.dx));
 const reverse = lanes.map(lane => reverseLane(lane).index);
 const throughExit=lanes.map(lane=>lane.to.exits.find(e=>e.dx===lane.dx && e.dz===lane.dz));
+const priority=lanes.map(lane=>!mustStop(lane) && lane.to.exits.some(e=>mustStop(reverseLane(e))));
 const approaches=junctions.map(node=>node.exits.flatMap(exit=>{
   const lane=reverseLane(exit);
   return lane.leftBay ? [{lane,bay:false},{lane,bay:true}] : [{lane,bay:false}];
