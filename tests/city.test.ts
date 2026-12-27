@@ -46,7 +46,7 @@ test("Library Street paths reach the named sidewalk on a continuous grade and fi
   for(let i=0;i<points.count;i+=8){
     const x=points.getX(i),z=(points.getZ(i)+points.getZ(i+1))/2;
     const block=blocks.find(b=>b.z===z && Math.abs(x-b.x)<b.length/2)!;
-    const gate=libraryGate(block,2.5)!;
+    const gate=libraryGate(block,2.5,block.width/2-48)!;
     assert.equal(gate.from,"Library St");
     assert.equal(gate.to,gate.side===1 ? "Plaza Way":"Union Sq");
     assert.ok(city.solids.blocked(gate.x,z+2.34,.3,.1));
@@ -62,6 +62,21 @@ test("Library Street paths reach the named sidewalk on a continuous grade and fi
       }
       assert.ok(Math.abs(last-.06)<1e-6);
     }
+  }
+});
+
+test("blue road markers point to hydrants behind the sidewalk and face approaching traffic",()=>{
+  const studs=city.world.getObjectByName("Library Street / blue hydrant markers") as T.Mesh;
+  const p=studs.geometry.getAttribute("position"),n=studs.geometry.getAttribute("normal");
+  assert.equal(p.count,12*8);
+  for(let i=0;i<p.count;i+=8){
+    const x=(p.getX(i)+p.getX(i+1))/2,z=(p.getZ(i)+p.getZ(i+4))/2;
+    const side=Math.sign(x+1000);
+    assert.ok(n.getZ(i)<0 && n.getZ(i+4)>0);
+    assert.ok(Math.abs(Math.abs(x+1000)-2.0274)<.001);
+    assert.ok(city.solids.blocked(-1000+11.48*side,z,.54,.02));
+    assert.ok(!city.solids.blocked(-1000+10.13*side,z,.06,.38));
+    assert.ok(!city.solids.blocked(x,z,0,1.15));
   }
 });
 

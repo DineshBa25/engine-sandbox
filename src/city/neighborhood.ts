@@ -83,7 +83,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
   const lots=Math.floor(l/28),width=l/lots;
   const reserve=Math.max(2.55,w/2-48);
   const infill=seeded(1+Math.round((x+3700)*4096+z+1700));
-  const gate=libraryGate(b,inset);
+  const gate=libraryGate(b,inset,reserve);
   if(gate) {
     gates?.push(gate);
     // Stop the lawn at the path. Its height would mask the foot of the ramp.
@@ -98,8 +98,11 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     const grass=lawn[Math.floor(detail()*lawn.length)];
     const edge=left+(i===0 ? inset:0),end=left+width-(i===lots-1 ? inset:0);
     const front=curb-side*inset;
-    const tile=(color:string,a:number,b:number,near:number,far:number)=>
-      box(color,(a+b)/2,.004,(near+far)/2,b-a,2*(lawnHeight-.004),Math.abs(near-far));
+    const tile=(color:string,a:number,b:number,near:number,far:number)=>{
+      const dims=[(a+b)/2,.004,(near+far)/2,b-a,2*(lawnHeight-.004),Math.abs(near-far)] as const;
+      if(gate)city.part("turf",color,...dims);
+      else box(color,...dims);
+    };
     // Replace vacant lots without renumbering parking spaces, shops or
     // changing the colours of existing homes downstream in the city seed.
     const filled=random()<.18;
@@ -135,7 +138,8 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     }
     backyard(city,cx,cz,side,Math.abs(z-cz),style);
     // Leave the outer verge for turning pedestrians, dogs and crosswalk tails.
-    home.gate=fencedYard(city,cx,cz,side,edge+(i===0 ? 1:0),end-(i===lots-1 ? 1:0),z+side*reserve,style,i===0);
+    const outer=gate && i===(gate.side===1 ? 0:lots-1);
+    home.gate=fencedYard(city,cx,cz,side,edge+(i===0 ? 1:0),end-(i===lots-1 ? 1:0),z+side*reserve,style,i===0,outer ? gate.side:0);
     box("#4b6742",cx-4.4,.46,curb-side*4.6,6.6,.92,1.25,true);
     solids.add(cx-4.4,curb-side*4.6,6.6,1.25,.93);
     box(oak,cx+1.754,.68,curb-side*3.77,.13,1.194,.13,true);

@@ -2034,6 +2034,10 @@ On the same approach in the Sierra, wet streaks ended in a straight line across 
 
 The first return drive passed the path to Plaza Way without any visible indication of the entrance. A timber gateway marks each of 12 residential paths along Library Street. The entrance from Westview has planted borders, a pair of lanterns and street names facing both ways. Walking across each block now takes two gradual slopes in place of the abrupt 94 mm height changes.
 
+## Library Street gardens
+
+The Integra and Sierra passed the same uninterrupted panels on either side of the road. The 24 street-facing yards now have capped posts, stone piers, battens and staggered planting. Twelve red hydrants stand beside the walks, each aligned with a two-way blue reflector at the median. Checking the pedestrian routes at Pine Avenue exposed a pier too close to a turn. Narrowing its base and leaving the corners open restored clearance. The lawns now have mowing lines and fine grain. Along this stretch 196 firs have tiered, irregular branches.
+
 ## Next
 
-Break up the long timber fences beside Library Street and inspect the street edge at walking height. From the paths, the conical trees and flat lawn still need work.
+Check why the crossing signal at Pine Avenue disappears on the sidewalk. Check whether the same step up from the roadway affects the Market Loop and River Line.

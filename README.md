@@ -40,6 +40,8 @@ Look for the winding road sign beyond Alder Heights and the pavement warning bef
 
 Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**. The timber gateways stand halfway down the block. Follow the Plaza Way or Union Sq sign to walk through Pine Hills. Look back toward the lanterns to see the Library St sign.
 
+Look for small blue markers beside the striped median. Each one lines up with a red hydrant on that side of Library Street, between the garden fence and the park entrance.
+
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
 
 ## Hear and inspect a shift

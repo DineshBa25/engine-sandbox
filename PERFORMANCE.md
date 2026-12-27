@@ -2377,3 +2377,16 @@ The two drives on Library Street started at z = 1256 m. The Integra at sunset an
 | Night on foot | 384 / 385 | 1,958,582 / 1,964,806 |
 
 All sign faces share a 512 × 384 canvas with three street names. The base RGBA image takes 768 KiB before mipmaps. The gzip size of scripts and stylesheets rose by 1,596 bytes to 1,215,682 bytes.
+
+## Library Street gardens
+
+Compared 19 matched views against the signed entrances. The Integra at sunset and the Sierra in rain each started, drove past the park and stopped. Position differences at the 12 driving samples were under 0.1 mm. The largest increase across those views and seven on foot was 10 draws and 58,110 triangles, up to 3.32%. Chromium with SwiftShader and a controlled simulation clock measures submitted work here. These numbers cannot predict phone frame rates.
+
+| Render | Draws before / after | Triangles before / after |
+| --- | ---: | ---: |
+| Integra beside the gardens | 599 / 609 | 1,988,290 / 2,046,400 |
+| Sierra by the gateway | 577 / 587 | 1,757,428 / 1,815,538 |
+| Plaza Way sign at 320 px | 250 / 254 | 1,514,758 / 1,544,668 |
+| On the path | 264 / 266 | 1,619,312 / 1,652,010 |
+
+The 196 fir crowns share one 252-triangle mesh in nine batches with 320 m cells. Grass samples the same 128 × 128 single-channel texture at two scales, 16 KiB before mipmaps. Scripts and stylesheets total 1,217,812 bytes gzipped, an increase of 2,130 bytes.

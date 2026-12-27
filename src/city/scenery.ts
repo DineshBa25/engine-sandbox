@@ -4,6 +4,7 @@ import { groundShade } from "./shade";
 import {pavement} from "./paving";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
+import {firCrown,turfMaterial} from "./architecture/planting";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
@@ -65,7 +66,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const shapes = {
     box: unit, wall: unit, home:unit, sidewalk:unit, cabin, roof: gable(), hip:hipRoof(), pine: new T.ConeGeometry(.5,1,7),
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
-    light: unit, fence:unit,
+    light: unit, fence:unit, turf:unit, fir:firCrown(),
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -75,6 +76,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const roofs=roofMaterial();
   const paving = sidewalkMaterial(shade);
   const cedar=fenceMaterial();
+  const grass=turfMaterial(shade);
+  const needles=new T.MeshLambertMaterial({vertexColors:true});
   const luminous = new T.MeshBasicMaterial({ toneMapped: false });
   function floodlight(material:T.MeshLambertMaterial | T.MeshStandardMaterial,strength:number) {
     material.emissiveMap=material.map;
@@ -96,7 +99,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // A single city-wide bounding sphere kept every tree and post in the
     // draw list. Tile the dense shapes, leaving sparse scenery batched.
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
-    const cell = local ? (shape==="box" ? 210 : 450) : dense ? 720 : 0;
+    const cell = shape==="fir" ? 320:local ? (shape==="box" ? 210 : 450) : dense ? 720 : 0;
     // The two landings extend beyond the city grid. Let the downtown
     // sidewalks and street furniture leave the frustum as the driver
     // passes Westview, even while the last bench is still in view.
@@ -134,7 +137,12 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     part("column","#624634",x,h*.28,z,trunk,h*.56,trunk);
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
-    if(fir) {
+    if(fir && Math.abs(x-ridgeJunction.x)<110 && z>108 && z<ridgeJunction.z) {
+      // Vary orientation without consuming the district's placement seed.
+      const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
+      const tint="#"+new T.Color(green).lerp(new T.Color("#ffffff"),.77).getHexString();
+      part("fir",tint,x,0,z,h,h,h,false,yaw);
+    } else if(fir) {
       part("pine",green,x,h*.55,z,diameter,h*.61,diameter);
       part("pine","#38614c",x,h*.78,z,diameter*.83,h*.57,diameter*.83,true);
     } else {
@@ -158,11 +166,12 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   }
   function* finishSteps() {
     for (const { shape, local, instances } of batches.values()) {
-      const material = shape === "wall" ? facade : shape === "home" ? home :
+      const material = shape==="turf" ? grass : shape==="fir" ? needles :
+        shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
       const mesh = instances.finish(shapes[shape],material);
-      const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" ? 1450 : 3900;
+      const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
       tiles.push({mesh,range});
       world.add(mesh);
       yield;

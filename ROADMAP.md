@@ -31,6 +31,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.
 - [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
 - [x] Mark the 12 residential paths off Library Street with the connecting street on each face. Replace the step at either sidewalk with a 4% slope and light each entrance.
+- [x] Break up the long side fences along Library Street with stone piers, climbing plants and shrubs. Detail the firs and lawns, and pair each hydrant with a blue road marker.
 - [x] Give 263 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.
 - [x] Test automatic braking for a walker in the path of the Integra and Sierra and prevent pedestrians freezing when their next step would increase clearance.

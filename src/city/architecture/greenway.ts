@@ -12,11 +12,11 @@ const pathTop=.154, ramp=2.35, setback=5.4, pier=2.34;
 const iron="#243b3d",cream="#e9daba",timber="#a26136",cedar="#754226",stone="#938777";
 const face=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2);
 
-export function libraryGate(b:Block,inset:number) {
+export function libraryGate(b:Block,inset:number,reserve:number) {
   const street=ridgeJunction.x,side=Math.sign(b.x-street);
   if(b.z<108 || b.x-side*(b.length/2+halfRoad)!==street)return;
   const start=street+side*(halfRoad+inset);
-  return {x:start+side*setback,z:b.z,side,span:b.length-2*inset,
+  return {x:start+side*setback,z:b.z,side,reserve,span:b.length-2*inset,
     to:streetAt(2*b.x-street),from:streetAt(street)};
 }
 export type TrailGate=NonNullable<ReturnType<typeof libraryGate>>;

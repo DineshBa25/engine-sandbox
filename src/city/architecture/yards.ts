@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {City} from "../scenery";
 import {lawnHeight} from "../paving";
+import {gardenFence} from "./frontage";
 import {flank} from "./homeBays";
 
 const crown="#64412f",iron="#293933",stone="#d2be9c";
@@ -28,7 +29,7 @@ export function fenceMaterial(){
 }
 
 export function fencedYard(city:City,x:number,z:number,side:number,left:number,right:number,
-  back:number,style:number,first:boolean){
+  back:number,style:number,first:boolean,streetSide=0){
   const {box,part,solids}=city;
   const color=stains[style],cap=style===3 ? iron:crown;
   // Meet a solid pier between the two rear windows on either orientation.
@@ -50,7 +51,8 @@ export function fencedYard(city:City,x:number,z:number,side:number,left:number,r
   const end=front+side*6;
   for(const u of first ? [left,right]:[right]){
     wall(u,(back+end)/2,.096,Math.abs(back-end));
-    for(const v of [end,back,(end+back)/2])box(cap,u,top-h/2,v,.18,h+.16,.18,true);
+    if(streetSide && u===(streetSide===1 ? left:right))gardenFence(city,u,back,end,streetSide,top,style);
+    else for(const v of [end,back,(end+back)/2])box(cap,u,top-h/2,v,.18,h+.16,.18,true);
   }
   const gate=city.homes.gate(gateX,front,side);
   solids.add(gateX,front,width,.264,top,-Infinity,()=>gate.travel<.94);

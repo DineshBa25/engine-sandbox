@@ -261,3 +261,7 @@ The [IIHS headlight tests](https://www.iihs.org/ratings/about-our-tests/headligh
 The [2024 Sierra specifications](https://www.gmc.com/content/dam/gmc/na/us/english/index/about/download-brochures/2024-models/new/GMTR23CT3002024SIERRALDFYO_032224_FINAL.pdf#page=18) and [2025 Integra specifications](https://www.acura.com/-/media/Files/Vehicles/INTEGRA/2025/Acura_2025_Integra_Fact_Sheet.pdf#page=7) give peak ratings. Intermediate torque, inlet flow, exhaust resonances and shift intervention are estimates. Recordings use procedural synthesis. The comparison does not establish an acoustic match to either factory car.
 
 The load percentage measures simulated positive crank torque relative to rated peak torque. It excludes accessories and idle compensation. A zero reading can coexist with idle fuel use. The cylinder glow illustrates combustion timing and may be hard to see at full speed. Use slow motion to follow one cylinder.
+
+## Library Street gardens
+
+The hydrants are solid scenery. Fire crews cannot connect hoses yet. The blue lenses are only 118 mm across and can disappear at a distance on narrow screens. Detailed firs currently cover the residential stretch along Library Street. Other streets retain their existing tree models.
