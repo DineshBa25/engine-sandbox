@@ -1,7 +1,7 @@
 import type { Resident } from "../people";
 import type { Pose } from "../plan";
 import type { Encounter } from "../sidewalks";
-import { kiosk, callsigns, flightLine, type Track } from "./pattern";
+import { kiosk, lookout, callsigns, flightLine, type Track } from "./pattern";
 import { stands } from "./traffic";
 
 export function flightSchool(eye:Pose,time:number,tracks:Track[],appear:(p:Resident)=>void,say:(e:Encounter)=>void) {
@@ -35,8 +35,8 @@ export function flightSchool(eye:Pose,time:number,tracks:Track[],appear:(p:Resid
   }
   const target=tracks.reduce<Track|undefined>((a,b)=>!a || Math.hypot(b.x+35,b.z)<Math.hypot(a.x+35,a.z) ? b:a,undefined);
   if(!target) return;
-  for(const [i,x] of [-43,-44.25,-47.88,-51.7].entries()) {
-    const z=-33.19-i*.69;
+  for(const [i,gap] of [4.3,5.55,9.18,13].entries()) {
+    const x=lookout.x-gap,z=lookout.z-.19-i*.69;
     appear({x,z,id:71500+i,walking:false,facing:Math.atan2(target.z-z,target.x-x),coffee:i===1,phone:i===3,speaking:i===0});
     if(!i) say({x,z,name:"Rae / Flight school",line:callsigns[target.id].tail+" on "+target.phase.toLowerCase()+".",
       action:"Ask about the circuit",reply:target.id===flightLine.length ? "That's the Alder Air jet. Track it through the yellow scope.":

@@ -2268,8 +2268,14 @@ The [previous turn](docs/738-taxi-before.jpg) ended with a runway excursion at 5
 
 In Chromium at 844 × 390, both the dry daytime and rainy night touch runs reached J1 at 090° and stopped at 0 kt. The [wet cockpit view](docs/738-taxi-deck.jpg) shows the terminal and parking confirmation. Stepped browser frames exercised the actual flight controls. Physics runs placed the nose wheels within half a metre of the mark. A separate wet runway check used simultaneous brakes and rudder at 59 kt. All 815 tests passed and the production build succeeded.
 
+## 738 pushback and engine start · 2026-12-27
+
+Choose **Stand J1** in the hangar or flight menu for a parked 738 with the [tractor attached](docs/738-tug-attached.jpg). Use Push back, Hold push and Resume push to manage the [turn onto the taxiway](docs/738-tug-turn.jpg). Set park at 180°. Once the tug clears, start both engines, select Flaps 5, release the brake and taxi to A. Propeller Coffee now stands by the flight school. The viewing party has moved outside the wingspan.
+
+The first 320 × 480 camera [cropped the tractor](docs/738-tug-crop.jpg). Rotating the orbit target with the aircraft [keeps it visible](docs/738-tug-phone.jpg). The night test paused and resumed the push in rain. The dry 844 × 390 run continued through fan startup and three taps on Extend flaps to [the runway hold line](docs/738-tug-hold-short.jpg). Chromium hit tests covered eight sizes from 320 × 480 to 1366 × 768. The production build and 816 tests passed. Physical devices remain untested.
+
 ## Next
 
-Test manual takeover during flap cleanup. Start cold at J1 and push back onto the taxiway. Extend the runway exits to reach the apron after a full landing roll.
+Continue through departure, then test manual takeover during flap cleanup. Extend the runway exits to reach the apron after a full landing roll.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

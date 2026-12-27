@@ -8,6 +8,7 @@ import {tireGrip} from "../../city/weather/conditions";
 import {aimNoseLight} from "./noseGear";
 import {airliner} from "./airframe";
 import {hangar} from "./hangar";
+import {tractor} from "./tractor";
 import {cabin} from "./cabin";
 import {flightDeck} from "./cockpit";
 import {section,stations,type Inspection} from "./engine/section";
@@ -56,6 +57,7 @@ export function jetScene(host:HTMLElement){
   scene.add(craft.plane,bay,key,rim,sky,stand);
   const landing=new T.SpotLight(0xffefda,0,180,.321,.52);
   craft.plane.add(landing,landing.target);
+  let tug:ReturnType<typeof tractor>|undefined;
   let cutaway:ReturnType<typeof section>|undefined;
   let seats:T.Group|undefined,deck:ReturnType<typeof flightDeck>|undefined;
   let field:ReturnType<typeof createCity>|undefined,car:ReturnType<typeof roadCompanion>|undefined;
@@ -98,6 +100,7 @@ export function jetScene(host:HTMLElement){
       scene.environmentIntensity=.61;
       landing.intensity=0;
     }
+    if(s.tug)tug??=tractor(scene);
     if(view==="Cabin")seats??=cabin(craft.plane);
     if(view==="Pilot")deck??=flightDeck(craft.plane);
     if(seats)seats.visible=view==="Cabin";
@@ -125,6 +128,7 @@ export function jetScene(host:HTMLElement){
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,flying ? field?.light.front.rain.value:0);
     lens.update(s,craft.plane);
+    tug?.(s);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
     if(view==="Pilot")deck?.update(s);
     if(field && flying){

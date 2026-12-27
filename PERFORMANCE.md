@@ -2739,3 +2739,9 @@ Lateral ray checks against the inside of the 16 mm inset glazing at the coordina
 The new markings reuse the runway and apron textures. In paired 844 × 390 Chromium captures of the dry runway start, the cockpit held at 690 draw calls and 1,782,927 triangles, seat 10F at 275 and 1,180,114, and Chase at 782 and 1,997,372. Baseline was `5c66053`. Compared with its 33.34 kB, the jet script now compresses to 33.50 kB. The tiller sweep now covers 157 positions from −78° to +78°. The smallest vertical gap to the top of the pedal enclosure remained 30 mm.
 
 With the same initial right turn at idle, the prior physics reported a runway excursion at 58.97 s. The new dry route stopped at 139.6 s and the wet route at 139.8 s. Allowing extra brake time in the wet, the simulated nose axle stopped 0.16 m and 0.31 m from the center of the J1 stop mark respectively. Times are simulation seconds in the no-wind physics run. The separate browser captures used stepped frames and software WebGL. Device frame rates remain unmeasured.
+
+## J1 ground operations · 2026-12-27
+
+The tractor is built on the first stand start. Its body and towbar share one mesh. Four spinning wheels reuse the same geometry and one beacon changes color. Together they submit six meshes and 3,968 triangles before any shadow passes. No new texture or light is allocated. At a distance beyond 175 m on either horizontal axis, or above 100 m, the group is hidden. The jet entry changed from 33.50 to 34.97 kB gzip. The runway and guided starts do not build the tractor.
+
+In a 60 Hz simulation of an uninterrupted push from J1, the main axle covered 44.83 m in 54.38 s. The peak nose axle speed was 4.56 km/h and the maximum fork angle was 47.23°. Setting the brake immediately yielded a clear tug at 80.25 s. The tug's final tow eye was 9.03 m to the side of the lead-in. These are simulated times. Browser checks used software WebGL and stepped frames on emulated screens.

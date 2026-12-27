@@ -90,7 +90,10 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       if(cut && mounted)orbit.target.add(new T.Vector3(fanX,fanY,fanZ));
       if(cut)camera.position.set(-.13,.15,4.61);
       else if(v==="Chase")camera.position.set(43,9,-3);
-      else camera.position.set(-26,3.5,29);
+      else if(s.tug && s.tug.phase!=="clear"){
+        orbit.target.set(-4.2,4.25,0).applyAxisAngle(up,-last);
+        camera.position.set(-12,7.25,40);
+      }else camera.position.set(-26,3.5,29);
       camera.position.applyAxisAngle(up,-last).add(orbit.target);
       orbit.update();
     }

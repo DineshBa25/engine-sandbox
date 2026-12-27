@@ -4,6 +4,7 @@ import {soft} from "../../city/highlands/interiors/decor";
 import {deckPoint} from "./body";
 import {flightDeckWindows} from "./livery";
 import {steeringAngle} from "./noseGear";
+import {towing} from "./pushback";
 import {maxSteer} from "./taxi";
 import {finish,paint,place,silver,steel,type V} from "./shape";
 import type {Jet} from "./flight";
@@ -96,6 +97,6 @@ export function sidewalls(root:T.Group,b:Builder,mat:T.Material){
   wheel.box("#ffbe55",[0,.102,.058],.011,.027,.006);
   finish(tiller,wheel.finish(),mat);
   return (s:Jet)=>{
-    tiller.rotation.z=steeringAngle(s);
+    tiller.rotation.z=towing(s) ? 0:steeringAngle(s);
   };
 }

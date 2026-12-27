@@ -12,6 +12,7 @@ import {conditions,setWeather,watchWeather,weather} from "../../city/weather/con
 import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {canGoAround,jetAlert,jetLandingCue} from "./flight";
+import {towCue,towing} from "./pushback";
 import {taxiCue} from "./taxi";
 import type {View} from "./views";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
@@ -74,6 +75,8 @@ function App(){
   const volume=sim.muted ? 0:Math.round(sim.volume*100);
   const hud=!hangar && controls.hud;
   const landing=jetLandingCue(s);
+  const ground=s.tug && towCue(s.tug) || taxiCue(s);
+  const stand=<TouchButton title="Cold start with tug attached" onClick={()=>sim.start("stand","Exterior")}>Stand J1</TouchButton>;
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
   const available=canGoAround(s);
@@ -84,7 +87,7 @@ function App(){
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
             {!s.auto && <div className="engine-toggles">
-              {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed}
+              {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed || towing(s)}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </TouchButton>)}
@@ -115,7 +118,7 @@ function App(){
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
-        warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing ?? taxiCue(s)}
+        warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing ?? ground}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {setup}
@@ -123,6 +126,7 @@ function App(){
           <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
           <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
           <TouchButton onClick={fly}>Runway</TouchButton>
+          {stand}
           <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
           <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
@@ -142,6 +146,7 @@ function App(){
             <TouchButton className="jet-gauges" aria-expanded={gauges} aria-controls="jet-engines"
               onClick={()=>showGauges(open=>!open)}>Gauges</TouchButton>
           </>}
+          {!cut && stand}
           <TouchButton onClick={fly}>Fly manually</TouchButton>
           <TouchButton className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</TouchButton>
         </>:<>

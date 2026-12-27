@@ -14,6 +14,7 @@ import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
+import {towAction,towCue,towing} from "./pushback";
 import {taxiCue} from "./taxi";
 import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
@@ -33,7 +34,7 @@ export function Glances({sim}:Props){
 
 function Power({sim,fine}:Props & {fine?:boolean}){
   const s=sim.state;
-  return <PowerSlider name="Thrust" fine={fine} value={s.throttle*100} disabled={s.reverse}
+  return <PowerSlider name="Thrust" fine={fine} value={s.throttle*100} disabled={s.reverse || towing(s)}
     change={level=>sim.power(level/100)}/>;
 }
 
@@ -163,7 +164,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
   const prompt=enginePrompt(s);
   const alert=jetAlert(s);
   const landing=jetLandingCue(s);
-  const info=alert || landing || prompt?.text || taxiCue(s) || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
+  const info=alert || landing || prompt?.text || (s.tug && towCue(s.tug)) || taxiCue(s) || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
     s.brake ? "Release Park":
     s.height===0 ? groundCue(s,s.throttle,vRotate,pull):"Hand flying");
   const measures=[
@@ -193,12 +194,13 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
           {!s.failed && <FlightAdjustments {...jetAdjustments(sim)}/>}
         </>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
-          <TouchButton aria-pressed={s.brake} disabled={!canTogglePark(s)}
-            title="Set below 3 kt on the ground (B)" onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
+          {towing(s) ? <TugControl sim={sim}/> :
+            <TouchButton aria-pressed={s.brake} disabled={!canTogglePark(s)}
+              title="Set below 3 kt on the ground (B)" onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>}
           <GearButton sim={sim}/>
           <FlightAdjustments {...jetAdjustments(sim)}/>
           <SpoilerButton sim={sim}/>
-          <TouchButton disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
+          <TouchButton disabled={s.height>0 || towing(s)} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
         </>}
     </fieldset>
   </section>;
@@ -228,8 +230,16 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
   </div>;
 }
 
+function TugControl({sim}:Props) {
+  const t=sim.state.tug;
+  if(!t)return null;
+  return <TouchButton key={t.phase} disabled={t.phase==="disconnect"} aria-keyshortcuts="B"
+    onClick={()=>sim.toggle("KeyB")}>{towAction(t)}</TouchButton>;
+}
+
 function GroundControls({sim}:Props) {
   const s=sim.state;
+  if(towing(s))return <TugControl sim={sim}/>;
   const deployed=s.spoiler || s.reverse;
   const park=<TouchButton aria-pressed={s.brake} onClick={()=>sim.toggle("KeyB")}>{s.brake ? "Release park":"Park"}</TouchButton>;
   if (s.ias<3) {

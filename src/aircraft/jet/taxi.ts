@@ -49,6 +49,14 @@ export function onJetPavement(s:Jet,taxiing:boolean){
 
 export function taxiCue(s:Jet){
   if(s.height>0 || s.auto || s.failed || s.speed*knots>25 || s.z>-4)return;
+  if(s.tug?.phase==="clear" && s.landingTime<0){
+    const a=exits[0];
+    if(s.z<taxi.apron && s.x<a.x-16)return "Taxi A · "+Math.round(a.x-s.x)+" m";
+    if(Math.abs(s.x-a.x)<18 && s.z< -16 && Math.sin(s.heading)<-.5){
+      const gap=-29-(s.z+noseStation*Math.sin(s.heading));
+      return gap>10 ? "Hold line · "+Math.round(gap)+" m":gap>=0 ? "Hold short":"Runway 36";
+    }
+  }
   if(s.z>taxi.apron){
     const exit=exits.find(e=>Math.abs(e.x-s.x)<16);
     if(exit)return "Taxi "+exit.name;

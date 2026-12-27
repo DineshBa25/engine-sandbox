@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {finish,place,shadow,silver,steel} from "./shape";
 import {noseDoors,noseHeight,noseTrunnion} from "./noseWell";
 import type {Jet} from "./flight";
+import {towing} from "./pushback";
 
 const radius=.343;
 const travel=noseHeight-radius;
@@ -15,7 +16,7 @@ export function steeringAngle(s:Pick<Jet,"steer"|"gear">){
 // the light attached to the plane so stowing the gear does not change
 // the renderer’s light count. Both mounts face along local negative X.
 const lampHeight=.616,lampOffset=.184;
-const lightPower=(s:Jet,night:number)=>s.gearDown && s.gear===1 ? night:0;
+const lightPower=(s:Jet,night:number)=>s.gearDown && s.gear===1 && !towing(s) ? night:0;
 export function aimNoseLight(light:T.SpotLight,s:Jet,night:number){
   const c=Math.cos(s.steer),d=Math.sin(s.steer);
   light.position.set(noseTrunnion-lampOffset*c,radius+s.compression+lampHeight,-lampOffset*d);

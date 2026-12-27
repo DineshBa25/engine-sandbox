@@ -2,6 +2,8 @@ import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../fligh
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
 import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
 import {mainStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
+import {advanceTug,standZ,towing,tugAtStand} from "./pushback";
+import {jetStand} from "../taxiways";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const dispatchFuel=6450; // kg
@@ -14,7 +16,7 @@ const gearLimit=270;
 const tireFriction=.45, brakeFriction=.423;
 // Estimated yaw radius of gyration (metres) and response time on the gear (seconds).
 const yawRadius=10.6, groundYawTime=.105;
-export type Start="hangar"|"runway"|"departure"|"city"|"final";
+export type Start="hangar"|"stand"|"runway"|"departure"|"city"|"final";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
 
@@ -25,26 +27,26 @@ export function leadingTarget(trailing:number):number{
 }
 
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
-  const final=start==="final",air=start==="city" || final;
+  const stand=start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
   const angle=final ? -.05236:0;
   const pitch=final ? .027:air ? .106:0;
-  const throttle=final ? .337:air ? .3:start==="runway" ? 0:start==="hangar" ? .31:1;
+  const throttle=stand ? 0:final ? .337:air ? .3:start==="runway" ? 0:start==="hangar" ? .31:1;
   // A manual departure keeps the hangar switches. Leave the inspection
   // power setting behind so the jet always arrives on the runway at idle.
   const switches=start==="runway" && previous?.start==="hangar" ? previous.engines:undefined;
-  const flaps=final ? 30:air || start==="hangar" ? 0:5;
-  const engines=[turbofan(throttle,switches?.[0]?.enabled),turbofan(throttle,switches?.[1]?.enabled)];
+  const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
+  const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
     referenceKnots:final ? vRef:circuitSpeed*knots,
-    start,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
+    start,tug:stand ? tugAtStand():undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
-    spoiler:false,spoilers:0,reverse:false,brake:start==="hangar" || start==="runway",
+    spoiler:false,spoilers:0,reverse:false,brake:stand || start==="hangar" || start==="runway",
     pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
-    x:final ? 2420:air ? -1730:strip.start-30,z:start==="city" ? -895:0,
-    heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
+    x:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:stand ? standZ:start==="city" ? -895:0,
+    heading:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
     groundRoll:0,groundYaw:0,noseRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
@@ -70,6 +72,7 @@ export function jetFlyover(target:Flyover) {
  * flight model is metres above the runway, climb is metres per second. */
 export function jetAlert(s:Jet) {
   if (s.failed) return s.failed;
+  if (towing(s)) return;
   if (s.stalled) return "Stall";
   if (s.warning) return "High angle of attack";
   if (s.overspeed) return "Overspeed";
@@ -171,7 +174,7 @@ export function showRolloutControls(s:Jet) {
 /** A parked start uses the existing starter, fuel and spool dynamics.
  * The independent switches remain available in flight control settings. */
 export function enginePrompt(s:Jet) {
-  if(s.start==="hangar" || s.auto || s.failed || s.height>0 || s.speed>.5)return;
+  if(towing(s) || s.start==="hangar" || s.auto || s.failed || s.height>0 || s.speed>.5)return;
   if(!s.fuel)return {text:"No fuel"};
   const [left,right]=s.engines;
   if(!left.enabled || !right.enabled) {
@@ -223,8 +226,9 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.mach=s.speed/atm.sound;
   if(s.auto && (c.pitch || c.roll || c.yaw || c.brakes || c.throttle))s.auto=false;
   const guidance=s.auto ? director(s,q,mass,dt):undefined;
-  const reverse=s.reverse && ground && s.gear>.96 && s.start!=="hangar";
-  if(reverse)s.throttle=0;
+  const tow=towing(s);
+  const reverse=!tow && s.reverse && ground && s.gear>.96 && s.start!=="hangar";
+  if(reverse || tow)s.throttle=0;
   else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*.312);
   s.rudder=follow(s.rudder,rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll,.158,dt);
@@ -252,6 +256,10 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const traceRate=rate===0 ? 0:rate<1 ? .24:1;
   s.phase=(s.phase+dt*traceRate*(.38+s.engines[0].n1*.019))%1;
   if(s.start==="hangar")return;
+  if(tow && s.tug){
+    advanceTug(s,s.tug,dt,c.brakes>.1);
+    return;
+  }
   const {cl,cd,critical}=polar(s.alpha,s.flapAngle,s.gear,s.spoilers,s.height,s.slip,s.mach);
   const lift=q*cl+thrust*Math.sin(s.alpha);
   const normal=lift*Math.cos(s.bank);

@@ -1,3 +1,4 @@
+import {commandTug,towing} from "./pushback";
 import { canTogglePark } from "../groundCue";
 import { clamp } from "./engines";
 import { detents, type Controls, type Jet } from "./flight";
@@ -23,6 +24,10 @@ export function jetInputs(out:Controls,axes:Axes,keys:ReadonlySet<string>,lever=
 /** A rejected switch press must leave guidance and replay speed alone.
  * Return true only after a pilot command changes the aircraft. */
 export function applyJetSwitch(s:Jet, code:string, back=false) {
+  if(towing(s)){
+    if(code==="KeyB")return commandTug(s);
+    if(code==="KeyV" || code==="Digit1" || code==="Digit2")return false;
+  }
   switch(code){
     case "KeyG":
       if(!s.height)return false;

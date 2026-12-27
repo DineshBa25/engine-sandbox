@@ -34,6 +34,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
           <li><strong>Lift off.</strong> At 131 kt {inverted ? "push the yoke up":"pull the yoke down"} for a few seconds. Relax the controls as you climb and raise the gear.</li>
         </ol>
         <p><strong>To stop on the runway,</strong> set thrust to idle and hold the wheel brake. Above 20 kt you can use Spoilers and Rev. Below 3 kt, tap Park and Stow.</p>
+        <p><strong>Cold start at J1.</strong> Choose Stand J1. Tap Push back to release the brake. Use Hold push or the brake pedal to stop the tractor, then Resume push. At the end choose Set park. B operates the same sequence. Once the tug is clear, start the engines, select Flaps 5 and release the parking brake. Follow the line to A, turn right and stop before the hold line.</p>
         <p><strong>Taxi to J1.</strong> From runway 36, creep forward at idle. At about 4 kt turn right onto A, then left onto the parallel yellow line. Larger rudder inputs engage the tiller at low speed. Slow before turning right toward J1. Stop on the nose wheel mark and set Park.</p>
       </>,
       Landing:<ol>

@@ -84,6 +84,8 @@ test("the fleet is full-scale, shares the same apron in both modes and leaves ta
   }
   for(const x of stands) assert.ok(city.solids.blocked(x,-100));
   for(let z=-178;z<=-16;z++) assert.ok(!city.solids.blocked(-27,z,0,5.6));
+  // Keep buildings and the viewing party outside the jet sweep on A.
+  for(let z=-66;z<=-16;z++) assert.ok(!city.solids.blocked(-27,z,0,19));
   for(let x=-550;x< -27;x++) assert.ok(!city.solids.blocked(x,-66,0,5.6));
   for(const seconds of [0,21,61,119,220]) {
     const tracks=flightLine.map((_,id)=>flightAt(seconds,id));

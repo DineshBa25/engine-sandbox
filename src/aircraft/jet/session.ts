@@ -5,6 +5,7 @@ import {applyJetSwitch,jetInputs} from "./inputs";
 import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
+import {towing} from "./pushback";
 import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
 import {hangarReadout} from "./hangarReadout";
@@ -89,7 +90,7 @@ export function session(refresh:()=>void,controller:PilotController){
     else view("Pilot");
   }
   function power(lever:number){
-    if(sim.paused || sim.state.failed)return;
+    if(sim.paused || sim.state.failed || towing(sim.state))return;
     manual();
     controller.takePower();
     sim.state.reverse=false;
