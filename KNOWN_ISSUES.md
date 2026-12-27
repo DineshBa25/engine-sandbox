@@ -306,3 +306,9 @@ The Integra and Sierra each reflect two white reversing lenses. Other playable c
 The new glass wraps ten regular corner lobbies between the shopping district and the wider blocks toward the harbor. The alley faces, parking structures and hotel driveways keep their earlier finishes. The glazing shows the room and the street through it. The glass has no live mirror image of passing traffic. The planters sit on fixed sills. Use the front or back door to enter.
 
 The roof check affects falling rain at ground level. The exterior drip line, runoff, wind-driven rain, the sound of a shower through each wall and the change in grip under individual lobby awnings remain unmodeled. The street-facing print uses the same design as the print in the room. Adjacent Cassia buildings repeat that design.
+
+## Beacon Studio street display
+
+Paint samples preview a finish on the B4 display car during the current city session. The active car on the street keeps its own finish. Collecting a display car can advance the studio to another colour. The five wheels are display pieces. The inspection strips and painted surfaces use estimated highlights, so use the window for a visual comparison only. The sidewalk controls select colour by where you stand, and the car model is selected downstairs.
+
+Jumping the test clock with a vehicle parked across a sidewalk can put a pedestrian in the car’s path and stop it. A continuous run cleared the ticket lane. A second issue appeared on the descent in rain. A streetlight reflected above the sloping pavement at street height.

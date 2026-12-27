@@ -23,6 +23,7 @@ import {bowling} from "./rialto";
 import {planetarium} from "./aurora";
 import {winterGarden} from "./verger";
 import {paintStudio} from "./atelier";
+import {paintWindow} from "./atelier/display";
 import {jazzRoom} from "./jazz";
 import {aquarium} from "./reef";
 import {wellness} from "./spa";
@@ -57,6 +58,7 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
   const counter=chefCounter(city);
   const lounge=orcaLounge();
   const paintRoom=paintStudio();
+  const streetSamples=city.studio.front && paintWindow(city,city.studio.front,paintRoom);
   // Only a loaded bottom deck owns an attraction. Clear references as
   // soon as the deck is evicted; an absent visitor suspends the show.
   const venues=new Map<Garage,{
@@ -107,6 +109,7 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
   }
   let pass:Pass|undefined;
   function update(p:Pose,car:Pose,time:number,walking:boolean,speed=0) {
+    streetSamples?.update(p);
     const dt=Math.min(.15,Math.max(0,time-last));
     last=time;
     let row;
@@ -219,6 +222,8 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
       cellar.blocked(x,z,y,r) || vault.blocked(x,z,y,r) || parkingBlocked(x,z,y,r));
   }
   function encounter(walker:Pose,driver:Pose) {
+    const window=streetSamples?.prompt(walker);
+    if(window)return window;
     const g=siteAt(walker.x,walker.z);
     if(!g)return;
     if(inSpa(walker.x,walker.z,walker.height))return liftPrompt(g,walker,driver)??spa?.prompt(walker);

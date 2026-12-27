@@ -11,7 +11,7 @@ import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
 import { cityView } from "./visibility";
 import * as T from "three";
-import { obstacles, seeded } from "./plan";
+import { obstacles, seeded, type Point } from "./plan";
 import { ridgeJunction } from "./junctions";
 import type { ParkingSpace } from "./fleet";
 import type { Salon } from "./parking/arrival/lounge";
@@ -51,6 +51,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const addresses=directory();
   const parking: ParkingSpace[] = [];
   const salons: Salon[] = [];
+  const studio:{front?:Point & {depth:number}}={};
   const storefronts: { x:number; z:number; side:number; kind:number; length:number; width:number; height:number; end:number }[]=[];
   const shade = groundShade(lamps);
   const view = cityView(world);
@@ -192,5 +193,5 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<range;
     }
   }
-  return { addresses, homes, shopDoor, market, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
+  return { addresses, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

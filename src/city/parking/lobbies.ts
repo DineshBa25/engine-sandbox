@@ -2,7 +2,7 @@ import * as T from "three";
 import type {Block} from "../plan";
 import type {City} from "../scenery";
 import {downtownWalk} from "../curbRamps";
-import {garages,entranceAt,lane,run} from "./sites";
+import {garages,entranceAt,beacon,lane,run} from "./sites";
 import {lobbyPrints} from "./salonArt";
 import {streetWindows} from "./streetWindows";
 import {buildLobbyDecor,lobbyStyles as styles} from "./salon";
@@ -81,7 +81,12 @@ export function lobbies(city:City) {
     if(streetEnd!==-1)box(wall,(-half+left)/2,H/2,wid/2,left+half,H,wid,true);
     if(g || drive){
       if(!drive)box(wood,3.25,H/2,wid/2,2.5,H,wid,true);
-      box(wall,(13.56+half)/2,H/2,wid/2,half-13.56,H,wid,true);
+      // Beacon's sample window sits inside the wall, clear of both
+      // the descending ramp and the pedestrian path on Library Street.
+      const end=g===beacon ? half-1.1:half;
+      if(g===beacon)city.studio.front={x:cx+half,z:face,depth:half-13.56};
+      box(wall,(13.56+end)/2,H/2,wid/2,end-13.56,H,wid);
+      city.solids.add(cx+(13.56+half)/2,Z(wid/2),half-13.56,wid,H,-.08);
       if(drive){
         box(wall,3,.124,wid/2,3.09,.025,wid);
         box("#434950",9,.131,wid/2,8.986,.018,wid);

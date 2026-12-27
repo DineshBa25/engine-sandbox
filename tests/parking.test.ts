@@ -1269,6 +1269,30 @@ test("Exchange B9: follow the bay map into the gem gallery, turn each stone and 
 test("Beacon Square B4: walk around the turntable, configure a car and collect at the ramp",()=>{
   const p={...home.truck,...liftAt(beacon,0),height:0};
   const driver={...home.truck,...worldPoint(beacon,32,0),height:floorY(beacon,1)};
+  const edge=city.studio.front!;
+  const sidewalk={...p,x:edge.x+1.7,z:edge.z+14.5};
+  const street=world.getObjectByName("Beacon Studio / Street window")!;
+  const samples=street.getObjectByName("Beacon Studio / Paint samples") as T.InstancedMesh;
+  assert.equal(samples.count,swatches.length);
+  assert.equal(world.getObjectByName("Beacon Square / Chroma"),undefined);
+  const matrix=new T.Matrix4();
+  const color=new T.Color();
+  for(let i=0;i<samples.count;i++){
+    samples.getMatrixAt(i,matrix);
+    samples.getColorAt(i,color);
+    assert.equal("#"+color.getHexString(),swatches[i][1]);
+    sidewalk.z=edge.z+matrix.elements[12];
+    assert.ok(!blocked(sidewalk.x,sidewalk.z,0,.29));
+    assert.ok(blocked(edge.x,sidewalk.z,0,.29));
+    assert.ok(!blocked(beacon.x,sidewalk.z,parkingY(beacon.x,sidewalk.z,0)??0,1.26));
+    const pick=parkingLot.encounter(sidewalk,driver)!;
+    assert.equal(pick.name,"Beacon Studio");
+    assert.match(pick.use!(),new RegExp(swatches[i][0]));
+    assert.equal(parkingLot.encounter(sidewalk,driver)!.action,"");
+  }
+  assert.equal(parkingLot.encounter({...sidewalk,x:edge.x+4},driver)?.name,undefined);
+  assert.notEqual(parkingLot.encounter({...sidewalk,height:floorY(beacon,1)},driver)?.name,"Beacon Studio");
+  assert.equal(world.getObjectByName("Beacon Square / Chroma"),undefined);
   const enter=liftPrompt(beacon,p,driver)!.lift!;
   assert.match(enter.select(4),/Paint/);
   let time=790;
@@ -1298,6 +1322,7 @@ test("Beacon Square B4: walk around the turntable, configure a car and collect a
   assert.equal(parkingY(centre.x,centre.z,floorY(beacon,3)),undefined);
   assert.ok(blocked(p.x,p.z,p.height,1.1));
   const display=()=>tick().find(c=>c.x===centre.x && c.z===centre.z)!;
+  assert.equal(display().paint,swatches[swatches.length-1][1]);
   const initial=display().heading;
   assert.notEqual(display().heading,initial);
   remote.spinning=false;

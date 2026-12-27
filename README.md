@@ -40,6 +40,8 @@ Choose **Cycle the city** on the map or [join a Market Street courier](http://12
 
 Walk along **Library Street** at Grand Avenue. The blue corner at Aria looks into the lounge and up to the suspended lights. Across the street Cassia has a landscape print between two pairs of windows. Turn the corner onto Grand to enter either lobby. On a rainy night, look out of the windows at the crosswalk.
 
+At **Beacon Square**, walk up to a paint sample on Library Street. Tap **Try Riviera** to preview blue, or move along the glass to pick another finish. A copper light marks your choice. Enter the lobby around the corner on Grand Avenue and take the lift to **B4**. The car on the turntable will have that finish. Try another colour or another car in the studio. A colour preview leaves your parked vehicle alone.
+
 At **Library Street and Grand Avenue**, both streets have dotted left-turn guides. There are two short turn lanes on each 110 m block of Grand Avenue and Ferry Boulevard through the centre of town, one facing each way. Enter through the white dashes before the arrows. Cars can pull forward from opposite left-turn lanes and wait for oncoming traffic to pass. Leave a bus room to swing wide. To watch from the corner, stand back from the crosswalk so traffic can start on green.
 
 In **Night** and **Rain**, park the Integra or Sierra outside the roof at Alder Fuel. In chase view, try the left and right arrows, then the hazard triangle while holding the brake. Watch the amber flashes over the red light on the pavement. Shift into **R** while stopped to see the two white reversing lights. On a keyboard, use **Z** for left, **V** for right and **X** for hazards.

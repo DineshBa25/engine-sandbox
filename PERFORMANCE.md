@@ -2576,3 +2576,37 @@ Local release builds before and after opening ten lobbies. Matched camera positi
 Each room adds one glass draw and one planter draw when visible. The fascia, metalwork, stone and lights reuse the city batches. Five rooms show a second print using their existing artwork. No new texture files. JS and CSS went from 1,231,125 to 1,232,748 bytes at gzip level six.
 
 The precipitation mesh keeps the same 18,500 drop limit. Scanning the downtown 16 m cells found at most nine of 254 lobby roofs in range of a camera. Each roof and its canopies take two of the 32 available vec4 entries. A camera moving to a new cell updates the list. A comparison with the first glazing prototype at Aria showed the streaks across the lift were gone. Exterior streaks and the wet pane remained visible.
+
+## Beacon Studio street display
+
+Matched 910 × 534 walking views at Grand and Library in Chromium with software WebGL. Counts include shadows. The camera, initial traffic and clock were held constant for each pair.
+
+| View | Calls before | Calls after | Triangles before | Triangles after | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Daylight · across Grand | 567 | 572 | 2,002,642 | 2,033,014 | +1.52% |
+| Daylight · near the ramp | 405 | 410 | 1,532,528 | 1,562,900 | +1.98% |
+| Daylight · paint samples | 348 | 353 | 1,474,750 | 1,505,122 | +2.06% |
+| Daylight · alloys | 355 | 360 | 1,506,362 | 1,536,734 | +2.02% |
+| Daylight · ticket lane | 849 | 854 | 1,742,586 | 1,772,958 | +1.74% |
+| Daylight · from the alley | 312 | 317 | 1,149,106 | 1,179,478 | +2.64% |
+| Night rain · across Grand | 773 | 778 | 1,650,468 | 1,680,840 | +1.84% |
+| Night rain · near the ramp | 393 | 398 | 1,407,884 | 1,438,256 | +2.16% |
+| Night rain · paint samples | 375 | 380 | 1,462,598 | 1,492,970 | +2.08% |
+| Night rain · alloys | 358 | 363 | 1,473,502 | 1,503,874 | +2.06% |
+| Night rain · ticket lane | 836 | 841 | 1,604,226 | 1,634,598 | +1.89% |
+| Night rain · from the alley | 313 | 318 | 1,189,874 | 1,220,246 | +2.55% |
+
+The display uses the parking kit’s shell, light and sign batches, one glass plane and a single instanced draw for ten painted forms. The B4 car and deck remain unloaded during a street visit. JS and CSS grew by 1,872 bytes to 1,234,620 bytes compressed with gzip level six.
+
+### Loaded city geometry across the three changes
+
+Ran the same city geometry benchmark on the earlier source, both intermediate commits and the display build. It counts unique geometry index and attribute buffers once, with browser drawing and traffic downloads excluded. It omits instance data, textures and renderer allocations.
+
+| Source | Geometries | Vertices | Buffer bytes |
+| --- | ---: | ---: | ---: |
+| cb39994, earlier build | 1,347 | 7,056,438 | 192,001,474 |
+| 6120703, turn lanes | 1,347 | 7,056,518 | 192,005,074 |
+| a9fe8ce, windows and roofs | 1,349 | 7,057,650 | 192,034,554 |
+| Beacon Studio window | 1,354 | 7,074,421 | 192,552,828 |
+
+The display step added 518,274 buffer bytes. Across the three changes the increase was 551,354 bytes (0.29%). This comparison measures geometry storage. Concurrent browser jobs and software rasterisation prevent a useful mobile frame time estimate.

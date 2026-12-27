@@ -2152,6 +2152,18 @@ A rainy walk inside Aria revealed drops falling across the closed lift doors. Th
 
 All 791 tests passed. Chromium ran the release with software WebGL in daylight and night rain. Walked from Grand into both buildings and up to the sills. Walking toward the street and entrance glass from outside stopped the pedestrian at the frame. The Integra covered 61.87 m and the Sierra covered 60.09 m across Library Street on green, with a full stop and no reported contact. Captures included 320 and 390 pixel phones, 844 pixel landscape, tablet and desktop sizes in emulation.
 
+## Beacon Studio on two levels
+
+The garage wall at Grand and Library now houses the ten paint samples and five wheel designs from Beacon Square’s B4 studio. The first display showed broken white highlights. Reshaped the samples with a crown and shoulders and filtered the light strips across the curved paint. Added a louvered return beside the ticket lane.
+
+In the browser, tapped **Try Riviera** on Library Street, rode the lift, verified the blue 911 Carrera S, changed to Citron and confirmed the marker on the sidewalk. The browser placed the walker at each test station. A separate continuous walk in the simulation followed the sidewalk, lobby and bay map in both directions. The 196 m trip took 85 simulated seconds, including lift selection. This walk used the city collision model without live traffic. The studio stayed unloaded while the player tested colours on the street.
+
+The Sierra started outside the ticket barrier in night rain, collected a ticket, entered through the raised gate and stopped 18.85 m from its starting point with no reported collision. Chromium emulated touch and keyboard input on the release build. All 791 tests passed.
+
+In daylight the Integra started 1.70 m right of the centre line. Tapping **Take ticket** raised the barrier. It travelled 20.43 m under power and braking, stopping 1.91 m below street level with no reported contact. This run kept the city clock continuous. Two other attempts jumped the clock forward with the car on the sidewalk and triggered the collision guard.
+
+On production a9fe8ce the Skyhawk and jet flap buttons changed the simulated surfaces on both runway tests. Tapping retract on a guided jet approach selected Flaps 25 and returned control. At 320 × 480 and 844 × 390 the controls stayed clear of the horizon. These were browser checks, with physical phone testing still open.
+
 ## Next
 
-The Beacon Square wall beside the ramp still looks blank from Library Street. Connect it to the paint studio on B4 and check both the driver’s approach and the view from the sidewalk.
+Walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.
