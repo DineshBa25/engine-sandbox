@@ -1,6 +1,7 @@
 import { tireSound, type TireContact } from "./tireSound";
 import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
+import { insideMarket, stationRainGain } from "./fuel";
 import { audioOutput } from "../audioOutput";
 import type { Motorist } from "./mobility";
 import {nocturne} from "./highlands/interiors/score";
@@ -321,11 +322,11 @@ function soundscape(context:AudioContext) {
     const banks=Math.hypot(Math.max(0,river.north-eye.x,eye.x-river.south),Math.max(0,eye.z-river.end),eye.height);
     const bay=Math.max(0,1-Math.max(eye.z-harbor,0)/86,.48*(1-banks/25));
     const ashore=eye.height===0 || eye.height===crown.level;
-    const indoors=walking && (insideHall(eye) || insideCafe(eye) || insideBooks(eye) ||
+    const indoors=walking && (insideMarket(eye) || insideHall(eye) || insideCafe(eye) || insideBooks(eye) ||
       (eye.height===line.deck && Math.abs(eye.z-line.z)<1.58));
     const exposed=walking && ashore && !indoors;
     patter.frequency.setTargetAtTime(exposed ? 2210:815,now,.15);
-    shower.gain.setTargetAtTime(rain*(exposed ? .164:.088)*(.92+.08*Math.sin(now*1.53)),now,.12);
+    shower.gain.setTargetAtTime(rain*stationRainGain(eye)*(exposed ? .164:.088)*(.92+.08*Math.sin(now*1.53)),now,.12);
     const wave=.5+.34*Math.sin(now*1.13)+.16*Math.sin(now*2.54);
     const poolside=walking ? Math.max(0,1-Math.hypot(eye.x-lodge.x-pool.x,
       Math.max(0,Math.abs(eye.z-lodge.z-pool.z)-pool.width/2))/15):0;

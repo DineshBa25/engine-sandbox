@@ -6,6 +6,23 @@ import type { Pass } from "./parking/access";
 // The two central lanes pass between the paired islands, entered from
 // Library Street or Union Square. Metres in the shared city coordinates.
 export const station={name:"Alder Fuel",x:-1055,z:-295};
+export const marketFront=station.z+16.1;
+export const pumpRoof={x:station.x,z:station.z,length:24.23,width:22.23,top:6.2875};
+export const marketRoof={x:station.x,z:marketFront+3.161,length:25.78,width:9.13,top:4.1945};
+
+export function insideMarket(p:Pick<Pose,"x"|"z"|"height">) {
+  return Math.abs(p.x-station.x)<12.24 && p.z>marketFront && p.z<marketFront+7.37 &&
+    p.height>=0 && p.height<3.78;
+}
+
+// The forecourt is open on four sides. Fade the rain bed over the last
+// metre of each overhang, leaving the actual city weather unchanged.
+export function stationRainGain(p:Pick<Pose,"x"|"z"|"height">) {
+  if(p.height<0 || p.height>=pumpRoof.top || Math.abs(p.x-station.x)>=marketRoof.length/2)return 1;
+  const roof=p.z<marketFront-2 ? pumpRoof:marketRoof;
+  const depth=Math.min(roof.length/2-Math.abs(p.x-roof.x),roof.width/2-Math.abs(p.z-roof.z),roof.top-p.height);
+  return 1-(roof===pumpRoof ? .34:.6)*Math.min(1,Math.max(0,depth));
+}
 export const forecourt={name:station.name,x:station.x+30,z:station.z-2.8,heading:0};
 export const pumps=[-6,6].flatMap(dx=>[-6,6].map(dz=>({x:station.x+dx,z:station.z+dz})));
 export const gallon=3.785411784, price=3.69;

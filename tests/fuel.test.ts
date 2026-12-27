@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {capacity,forecourt,fuelRate,fuelSystem,gallon,pumps,station} from "../src/city/fuel";
+import {capacity,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
 import {scenery} from "../src/city/scenery";
 import {directions} from "../src/city/navigation";
@@ -11,6 +11,20 @@ import {stoppedTelemetry} from "../src/components/powertrain/layout";
 const car={...home.truck,x:pumps[0].x,z:pumps[0].z+2.85};
 const off=stoppedTelemetry;
 const idle={...off,running:true,engineRpm:820};
+
+test("the market, its overhang and the pump lane shelter listeners while the open walk and rooftops stay exposed",()=>{
+  const aisle={x:station.x,z:marketFront+3,height:0},entry={...aisle,z:marketFront-.9};
+  assert.ok(insideMarket(aisle) && !insideMarket(entry));
+  const lane={x:pumps[0].x,z:pumps[0].z+2.85,height:0};
+  assert.ok(stationRainGain(aisle)<stationRainGain(lane) && stationRainGain(lane)<1);
+  assert.ok(stationRainGain(aisle)<stationRainGain(entry) && stationRainGain(entry)<1);
+  assert.equal(stationRainGain({...entry,z:marketFront-3}),1);
+  for(const roof of [marketRoof,pumpRoof]) {
+    const above={x:roof.x,z:roof.z,height:roof.top};
+    assert.equal(stationRainGain(above),1);
+    assert.ok(!insideMarket(above));
+  }
+});
 
 test("Library Street has two through driveways, accessible pump lanes and a walk-in store",t=>{
   const document=globalThis.document;

@@ -21,7 +21,7 @@ localStorage.setItem("sim.road-controls.v1",JSON.stringify({clearDriver:true}));
 """
 
 def capture(browser,args,model):
-    # Both vehicles face a blank side wall at the fuel station. Leave room
+    # Both vehicles face the masonry below the market sign. Leave room
     # behind the car for the camera and for the red reflection on the ground.
     page=browser.new_page(viewport={"width":844,"height":390},is_mobile=True,
                           has_touch=True,reduced_motion="reduce")

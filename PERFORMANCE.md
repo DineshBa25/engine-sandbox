@@ -2175,3 +2175,11 @@ The release adds 991 bytes of JavaScript and 468 compressed bytes across JavaScr
 The Integra's two original patches on the driveway averaged 221 and 224 on a 0–255 scale. With the door closed the same patches averaged 42 and 42. Adjacent pavement averaged 44–45. Measurements use mean RGB in 60 × 11 pixel regions centered at x 197 and 329 from y 378 in the 844 × 390 walk view. They measure the rendered image, without photometric calibration. In both captures the engine was running at night in rain.
 
 At a fixed idle, replaying the 20 Hz listener data in a 48 kHz worklet reduced stereo RMS by 12.2 dB in the Integra and 10.8 dB in the Sierra from the open to the closed interval. With the same inputs and obstruction disabled the change was under 0.6 dB. Each measurement used 0.92 s starting at 0.25 or 3.35 s. Both tracks recovered the unobstructed level by the final sample window at 6.93 s.
+
+## Alder Market exterior, aisles and rain shelter
+
+At 844 × 390 in touch Chromium, the east wall from the Integra rose from 264 draws and 1,251,679 triangles to 265 and 1,254,897 across passes. Walking inside on a rainy night rose from 227 and 1,405,622 to 228 and 1,408,840. The roof masks left those counts unchanged. The wall map adds 512 × 512 texels and the existing sign sheet grows by 512 × 320. The added textures take approximately 2.17 MiB at RGBA8 with full mipmaps. The build has 3,057,655 B of JavaScript (+5,973) and 1,188,828 B of JavaScript and CSS summed after per-file level 6 gzip (+2,425). Software WebGL under concurrent test load provides no reliable device frame rate.
+
+In the same parking position, the two Integra headlamp patches averaged 221 and 229 on the red channel, with 188 between them (7 × 7 pixels around x = 411, 472 and 443 at y = 175). On the Sierra the 17 × 17 wet pavement samples at x = 386 and 473, y = 317 rose from 114 and 123 to 209 and 223 under braking. The change in material preserved both patterns.
+
+Short 44.1 kHz Web Audio taps on the isolated rain gain before the master measured 0.01673 to 0.00566 RMS in the shop (−9.4 dB) and 0.01549 to 0.01021 in the driver's seat at a pump (−3.6 dB). Open pavement measured 0.01592 and 0.01404. The noise source and its slow level modulation run on the audio clock, so short takes vary. These are relative digital levels under emulation.

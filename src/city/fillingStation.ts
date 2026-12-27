@@ -1,8 +1,10 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { station, price, pumps } from "./fuel";
+import { station, price, pumps, pumpRoof, marketFront, marketRoof } from "./fuel";
 import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
+import { marketEnd, marketWalls } from "./architecture/marketWalls";
+import { marketStock, shelfRows } from "./architecture/marketStock";
 import type { Block } from "./plan";
 import type { City } from "./scenery";
 
@@ -11,8 +13,10 @@ const {x,z}=station;
 
 // All signs, pump faces and canopy lettering share a single atlas and draw.
 function lettering(city:City) {
-  const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED","1","2","3","4","YIELD TO PEDESTRIANS"];
-  const map=canvasMap(512,64*labels.length,c=>{
+  const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED",
+    "1","2","3","4","YIELD TO PEDESTRIANS","COLD  DRINKS"];
+  const rows=labels.length+shelfRows;
+  const map=canvasMap(512,64*rows,c=>{
     c.textAlign="center";
     c.textBaseline="middle";
     labels.forEach((text,i)=>{
@@ -22,13 +26,14 @@ function lettering(city:City) {
       c.font="900 "+(i===8 ? 42:i>=4 ? 51:43)+"px sans-serif";
       c.fillText(text,256,i*64+34,462);
     });
+    marketStock(c,labels.length*64);
   });
   const points:number[]=[],uv:number[]=[],index:number[]=[];
   function sign(row:number,u:number,y:number,v:number,dx:number,dz:number,w:number,h:number) {
     const first=points.length/3;
     for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
       points.push(u+a*w*dz/2,y+b*h/2,v-a*w*dx/2);
-      uv.push(.5+a*(row>=4 && row<8 ? .062:.49),1-(row+.5-b*.47)/labels.length);
+      uv.push(.5+a*(row>=4 && row<8 ? .062:.49),1-(row+.5-b*.47)/rows);
     }
     index.push(first,first+1,first+2,first,first+2,first+3);
   }
@@ -41,7 +46,8 @@ function lettering(city:City) {
     labels.name="Alder Fuel signage";
     city.world.add(labels);
   }
-  return {sign,finish};
+  const stock=(row:number,x:number,y:number,z:number)=>sign(labels.length+row,x,y,z,0,-1,1.91,.3);
+  return {sign,stock,finish};
 }
 type Sign=ReturnType<typeof lettering>["sign"];
 
@@ -50,8 +56,8 @@ function shelter(city:City,sign:Sign) {
   box(panel,x,5.2,z,24,.24,22);
   box(green,x,5.73,z,24.16,.94,22.16);
   box(gold,x,5.3,z,24.2,.112,22.2);
-  box(panel,x,6.23,z,24.23,.115,22.23);
-  solids.add(x,z,24.23,22.23,6.3,5.08);
+  box(panel,x,pumpRoof.top-.115/2,z,pumpRoof.length,.115,pumpRoof.width);
+  solids.add(x,z,pumpRoof.length,pumpRoof.width,6.3,5.08);
   shade.building(x,z,24,22,6.3);
   for(const side of [-1,1]) {
     sign(0,x+12.09*side,5.78,z,side,0,7.82,.8);
@@ -109,17 +115,15 @@ function shelter(city:City,sign:Sign) {
   }
 }
 
-function market(city:City,sign:Sign) {
+function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"]) {
   const {box,part,solids,shade}=city;
-  const face=z+16.1,mid=face+3.75;
-  const wall=(u:number,v:number,l:number,w:number)=>{
-    box("#a76a4e",u,1.97,v,l,3.9,w);
-    solids.add(u,v,l,w,3.9).overhang=0;
-  };
-  wall(x,face+7.5,25,.26);
+  const face=marketFront,mid=face+3.75;
+  marketWalls(city,x,face);
   for(const s of [-1,1]) {
-    wall(x+s*12.37,mid,.26,7.5);
-    wall(x+s*11,face,3,.27);
+    marketEnd(city,x,face,s);
+    sign(2,x+s*12.604,2.73,mid,s,0,4.19,.536);
+    box("#6b6961",x+s*11,.16,face-.129,3,.28,.081,true);
+    box("#c6c8be",x+s*11,.305,face-.145,3,.052,.094,true);
     // The display windows and the open double doorway share a transom.
     box(steel,x+s*5.31,.359,face,8.62,.676,.21);
     solids.add(x+s*5.31,face,8.62,.24,3.5);
@@ -128,36 +132,71 @@ function market(city:City,sign:Sign) {
     for(let j=0;j<5;j++) {
       const u=x+s*(1.5+j*2.16);
       box(ink,u,1.28,face+6.92,2.055,2.535,.797,true);
-      solids.add(u,face+6.92,2.055,.82,2.56);
-      for(let k=0;k<4;k++) {
-        box(steel,u,.38+k*.48,face+6.53,1.98,.057,.48,true);
-        for(let n=0;n<4;n++) {
-          const color=["#d4933f","#bd4e41","#517d83","#a0b444","#e5d5a5"][(n+k+j)%5];
-          box(color,u-.703+n*.468,.567+k*.48,face+6.471,.395,.296,.241,true);
-        }
+      solids.add(u,face+6.75,2.055,1.14,2.56);
+      for(let k=0;k<shelfRows;k++) {
+        const y=.38+k*.48;
+        box(steel,u,y,face+6.53,1.98,.057,.48,true);
+        box("#32515a",u,y+.187,face+6.471,1.92,.296,.241,true);
+        stock((k+j+(s<0 ? 1:0))%shelfRows,u,y+.187,face+6.344);
+        for(const a of [-1,1])box(panel,u+a*.482,y,face+6.285,.22,.045,.02,true);
       }
-      part("light",warm,u,2.38,face+6.451,1.92,.18,.08,true);
+      for(const a of [-1,0,1])box(ink,u+a*.977,1.334,face+6.29,.056,1.936,.081,true);
+      for(const a of [-1,1]) {
+        const grip=u+a*.077;
+        box(steel,grip,1.245,face+6.202,.036,.6,.039,true);
+        for(const y of [.96,1.53])box(steel,grip,y,face+6.241,.035,.035,.092,true);
+      }
+      box(ink,u,.192,face+6.388,2.016,.329,.25,true);
+      box(ink,u,2.39,face+6.388,2.016,.26,.25,true);
+      part("light","#cee9e6",u,2.38,face+6.256,1.92,.129,.026,true);
     }
     box(ink,x+s*6.63,.598,face+3.46,6.64,1.14,1.294,true);
     box(panel,x+s*6.63,1.19,face+3.46,6.73,.127,1.32,true);
     solids.add(x+s*6.63,face+3.46,6.73,1.32,1.26);
     box(ink,x+s*4.75,1.487,face+3.398,.653,.478,.16,true);
     part("light","#8cccb2",x+s*4.75,1.493,face+3.315,.587,.336,.014,true);
+    // Recessed scanner, belt, drawer and a narrow rail under the counter.
+    box("#272e32",x+s*7.22,1.259,face+3.37,3.6,.02,.804,true);
+    box(steel,x+s*4.75,1.261,face+3.042,.56,.019,.339,true);
+    box(ink,x+s*4.75,1.272,face+3.042,.407,.01,.241,true);
+    part("light","#f14e38",x+s*4.75,1.28,face+3.042,.32,.008,.014,true);
+    box(steel,x+s*4.75,.94,face+3.965,.729,.175,.301,true);
+    box(ink,x+s*4.75,.94,face+4.125,.24,.032,.025,true);
+    box(green,x+s*6.63,.69,face+2.801,6.56,.721,.037,true);
+    box(gold,x+s*6.63,1.074,face+2.78,6.56,.041,.048,true);
+    box(steel,x+s*6.63,.22,face+2.795,6.56,.078,.036,true);
     for(const i of [2.8,6.4,10]) {
-      part("light","#fff5dc",x+s*i,3.731,mid,1.27,.053,.37,true);
+      box(steel,x+s*i,3.753,mid,1.36,.062,.45,true);
+      part("light","#fff5dc",x+s*i,3.715,mid,1.27,.053,.37,true);
       part("column",gold,x+s*i,.56,face-1.61,.158,1.08,.158,true);
       solids.add(x+s*i,face-1.61,.163,.163,1.1);
     }
     box(steel,x+s*6.87,4.691,mid,2.54,.998,2.49,true);
     for(let i=0;i<6;i++)box(ink,x+s*6.87,4.38+.11*i,mid-1.26,2.28,.048,.032,true);
   }
+  for(const s of [-1,1])box(steel,x+s*1.23,3.455,face+6.25,.036,.659,.033,true);
+  box(ink,x,2.943,face+6.25,3.126,.48,.111,true);
+  sign(9,x,2.943,face+6.186,0,-1,3.02,.396);
   box("#d1bda0",x,.036,mid,24.67,.038,7.5,true);
+  for(let i=-19;i<=19;i++)box("#ae9980",x+i*.61,.056,mid,.013,.004,7.5,true);
+  for(let i=0;i<12;i++)box("#ae9980",x,.057,face+.3+i*.61,24.45,.004,.013,true);
+  box(steel,x,.049,face,1.919,.023,.336,true);
+  box(ink,x,.063,face+1.11,2.311,.015,1.654,true);
+  for(let i=0;i<12;i++)box("#3b474b",x,.073,face+.405+i*.13,2.148,.008,.045,true);
+  box(ink,x,2.985,face,2.086,.492,.168,true);
+  part("light","#fff5dc",x,2.741,face-.072,1.881,.051,.178,true);
   city.pavingTops.add(x,mid,24.67,7.5,.055);
-  box(panel,x,3.986,face+3.161,25.78,.417,9.13);
-  solids.add(x,face+3.161,25.78,9.13,4.23,3.779);
-  box(green,x,3.69,face-.197,25.73,1.02,.62);
-  box(gold,x,3.222,face-.22,25.74,.1,.64);
-  sign(2,x,3.739,face-.51,0,-1,7.9,.889);
+  box(panel,x,marketRoof.top-.417/2,marketRoof.z,marketRoof.length,.417,marketRoof.width);
+  solids.add(x,marketRoof.z,marketRoof.length,marketRoof.width,4.23,3.779);
+  // Mount the shop name on the outer fascia. The projecting roof hid
+  // the top of the letters when the board was flush with the windows.
+  box(green,x,3.69,face-1.274,25.8,1.02,.352);
+  box(gold,x,3.222,face-1.294,25.81,.1,.378);
+  sign(2,x,3.733,face-1.456,0,-1,7.9,.851);
+  for(const s of [-1,1]) {
+    box(green,x+s*12.689,3.496,face-.562,.397,.634,1.427);
+    box(gold,x+s*12.697,3.222,face-.558,.409,.1,1.462);
+  }
   shade.building(x,mid,25,7.5,4.21);
   shade.pool(x,face,13,false,.8);
 }
@@ -215,7 +254,7 @@ function driveway(city:City,side:number,edge:number,sign:Sign) {
 
 export function fillingStation(city:City,b:Block) {
   const {box,part,solids}=city;
-  const {sign,finish}=lettering(city);
+  const {sign,stock,finish}=lettering(city);
   const half=b.width/2,outer=b.z-half,edge=b.length/2;
   // Keep the public garden and both footpaths on the other half of the lot.
   greenBlock(city,{...b,z:b.z+half/2,width:half},true);
@@ -265,6 +304,6 @@ export function fillingStation(city:City,b:Block) {
   }
   part("sidewalk","#bbb8ab",x,-.06,outer+1.25,b.length-5,.24,2.5);
   shelter(city,sign);
-  market(city,sign);
+  market(city,sign,stock);
   finish();
 }

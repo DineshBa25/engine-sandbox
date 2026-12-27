@@ -208,3 +208,7 @@
 - Skyhawk landing practice uses the normal flight model. It gives height cues and leaves alignment, throttle, flare and braking to the pilot. The reference run used clear weather and default control response. Check wet-runway stopping distances and phone tilt during the flare. Below 560 × 352 CSS pixels, scroll past the chart to reach Runway 36 final.
 - Physical phones, motion sensors, hardware gamepads, haptics, sustained frame rates and long-session memory are unverified. Browser emulation cannot establish those results.
 - Vite can vary the order of shared stylesheet links on the aircraft pages. All three builds produced identical measurements for the 260 compact flight layouts. Recheck when adding selectors shared between camera controls and instruments.
+
+## Shopping at Alder Market
+
+The market is open for walking. The checkouts, coolers, ventilation grille and meter are scenery. The beverage stock is painted on shelf fronts, so there is no individual item handling or payment. The exterior door opening has no sliding glass. Refuelling and payment estimates still happen at the pumps. The two roof masks keep the shop and pump islands free of falling rain. The road surface still has one shared wetness value. Water carried under the canopy by tyres and the time needed for a sheltered bay to dry are unmodelled.

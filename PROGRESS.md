@@ -1872,6 +1872,12 @@ The camera on foot now checks the engine and each exhaust tip against city walls
 
 The browser captures cover a rainy night from inside the car and outside the garage. At Alder Fuel both reference cars still showed separate beams on the wall and stronger red reflections under braking. The production build and all 740 tests passed. The door test checked all 1,640 residential bays, including the 82 where a parked vehicle intercepted the original two-metre test ray outside the door.
 
+## Walk through Alder Market
+
+The side walls on Library Street now have continuous masonry courses, rainwater heads and downpipes, a meter cabinet on the east side and a ventilation grille on the west. The canopy no longer obscures the shop name from the front walk. Enter between the yellow bollards and follow the tiled centre aisle past the checkout belts to the backlit drinks coolers.
+
+The rainy-night walk exposed drops in front of the shelves. Each roof now blocks falling rain in the shared world. The rain layer gets quieter under the pump canopy and softer again inside the shop. The Integra and Sierra retained their separate headlight patterns. Both drove to the pump, stopped, dispensed fuel, paused, resumed and cut off the pump on restart. The build and 741 tests passed.
+
 ## Next
 
-Add visible construction details to the blank end walls of the Alder Fuel market. Preserve both headlight patterns, the parking spaces and the path to the pumps.
+Keep a driver leaving a car at a pump beside the vehicle. The sidewalk search can place them on the far side of the canopy.

@@ -1,5 +1,6 @@
 import * as T from "three";
 import { seeded } from "../plan";
+import { marketRoof, pumpRoof } from "../fuel";
 import { depth, entrance } from "../motors/lot";
 import { flagship, room } from "../cafe/plan";
 import { books, store, cart } from "../books/plan";
@@ -23,9 +24,12 @@ export function rainfall(world:T.Group,front:WeatherFront) {
   const trainX={value:0};
   const ferry={value:new T.Vector3()};
   const coach={value:new T.Vector4(1e5,1e5,1,0)};
+  const shelter=(r:typeof marketRoof)=>({value:new T.Vector4(r.x,r.z,r.length/2,r.width/2)});
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,
+      market:shelter(marketRoof),pumps:shelter(pumpRoof),
+      stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
       bookstore:{value:new T.Vector4(books.x-store.half,books.z+store.back,books.x+store.half,books.z+1.88)},
       cart:{value:new T.Vector2(cart.x,cart.z)},
@@ -34,8 +38,8 @@ export function rainfall(world:T.Group,front:WeatherFront) {
     vertexShader:`
       attribute vec4 drop;
       uniform vec2 speed;
-      uniform vec4 cafe, track, showroom, coach, bookstore;
-      uniform vec2 cart;
+      uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps;
+      uniform vec2 cart, stationTops;
       uniform vec3 ferry;
       uniform float rain, seconds, trainX;
       varying float alpha;
@@ -52,6 +56,8 @@ export function rainfall(world:T.Group,front:WeatherFront) {
         float exposure=smoothstep(1.9,3.7,dist)*(1.-smoothstep(13.,27.,dist));
         if(p.y<0. || (p.y<27. && abs(p.x+970.)<42. && abs(p.z-1680.)<50.)) exposure=0.;
         if(p.y<5. && all(lessThan(abs(p.xz-showroom.xy),showroom.zw))) exposure=0.;
+        if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
+        if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
         vec2 rel=p.xz-coach.xy;
         if(p.y<ferry.y+3.1 && all(lessThan(abs(p.xz-ferry.xz),vec2(12.5,4.48)))) exposure=0.;
         if(p.y<2.82 && abs(dot(rel,coach.zw))<3.96 && abs(dot(rel,vec2(-coach.w,coach.z)))<1.18) exposure=0.;

@@ -8,6 +8,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give 68 signal approaches a left-turn lane with a tapered entrance, extended stop bar, paired signals and separate queues. Check opposing through traffic on the first green and keep the bridge sidewalks clear.
 - [x] Let pedestrians pass a waiting truck at the Alder Fuel entrance and keep following vehicles clear of its bed.
 - [x] Build Alder Fuel on Library Street and test arrival, parking, metered refueling, pause, resume and ignition cutoff for both reference vehicles.
+- [x] Give Alder Market masonry walls, service equipment, a legible canopy sign, stocked coolers and a tiled walk from the entrance between the checkouts.
+- [x] Shelter the store and forecourt from falling rain and attenuate the rain sound under each roof.
 - [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
 - [x] Give 261 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.
