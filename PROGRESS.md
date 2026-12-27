@@ -1866,6 +1866,12 @@ The stereo image now follows each engine block and both exhaust outlets on foot.
 
 The production build and 739 tests passed. On each aircraft, a third touch moved flaps and trim while holding the yoke and rudder across eight emulated sizes, from 320 × 480 to 1366 × 768. The test now checks that flaps return on resume and tracks the new yoke after each intentional pause. The Skyhawk climbed, the aircraft switch transferred to the jet over the city and the jet landed at 174 ft/min before shutdown. Physical phones remain unverified.
 
+## Hear the shutter close at 61 Airport Road
+
+The camera on foot now checks the engine and each exhaust tip against city walls. The residential garage door shades light and muffles sound along its moving lower edge. At night the two headlight patches on the driveway faded to the surrounding pavement level when the door closed. Both the Integra and Sierra sounded quieter through the shutter and regained their open-door levels on the way up. The high-frequency loss and overall attenuation are approximations.
+
+The browser captures cover a rainy night from inside the car and outside the garage. At Alder Fuel both reference cars still showed separate beams on the wall and stronger red reflections under braking. The production build and all 740 tests passed. The door test checked all 1,640 residential bays, including the 82 where a parked vehicle intercepted the original two-metre test ray outside the door.
+
 ## Next
 
-Check sound at solid walls and garage entrances with the shutter closed, moving and open.
+Add visible construction details to the blank end walls of the Alder Fuel market. Preserve both headlight patterns, the parking spaces and the path to the pumps.

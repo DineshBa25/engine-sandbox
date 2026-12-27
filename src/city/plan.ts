@@ -129,7 +129,7 @@ export function seeded(seed: number) {
 // Bucket building footprints so driving does not require raycasting the skyline.
 export function obstacles() {
   type Contact=(x:number,z:number,radius:number)=>boolean;
-  type Solid=Block & {height:number;base:number;contact?:Contact;overhang?:number};
+  type Solid=Block & {height:number;base:number;contact?:Contact;overhang?:number;clearance?:number};
   const cells = new Map<number,Solid[]>();
   const key = (x: number, z: number) => Math.floor(x/100)*1000 + Math.floor(z/100);
   function add(x: number, z: number, length: number, width: number, height: number, base=-Infinity,contact?:Contact) {
@@ -161,7 +161,9 @@ export function obstacles() {
       const batch=cells.get(i*1000+j);
       if(!batch)continue;
       for(const b of batch){
-        if(beam ? b.contact!==undefined : b.overhang===undefined) continue;
+        // A sliding shutter has its own optical clearance. Keep the
+        // conservative vehicle collision test separate as it opens.
+        if(beam ? b.contact!==undefined && b.clearance===undefined : b.overhang===undefined) continue;
         // Eaves, trim and a little room for the camera near plane.
         const margin=beam ? 0:1,overhang=beam ? 0:b.overhang!;
         const halfX=b.length/2+margin,halfZ=b.width/2+margin;
@@ -181,7 +183,7 @@ export function obstacles() {
         const far=Math.min(reach,dx ? (dx>0 ? x1:x0)/dx:Infinity,dz ? (dz>0 ? z1:z0)/dz:Infinity);
         if(far<near)continue;
         const a=y+dy*near,c=y+dy*far;
-        if(Math.min(a,c)>b.height+margin*.2 || Math.max(a,c)<b.base-margin*.2)continue;
+        if(Math.min(a,c)>b.height+margin*.2 || Math.max(a,c)<(b.clearance??b.base)-margin*.2)continue;
         reach=near;
       }
     }

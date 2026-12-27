@@ -210,7 +210,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
 
   const audio = createAudioEngine(integra ? "integra":v8 ? "sierra":model==="sierra" ? "sierraTurbo":undefined);
   const listeners = new AbortController();
-  let listener:EngineListener={perspective:"exterior",opening:0,hood:0,frontL:1,frontR:1,tailL:1,tailR:1};
+  let listener:EngineListener={perspective:"exterior",opening:0,hood:0,
+    frontL:1,frontR:1,tailL:1,tailR:1,frontWall:0,tailWallL:0,tailWallR:0};
   window.addEventListener("engine:perspective",e=>{
     listener=(e as CustomEvent<EngineListener>).detail;
   },{signal:listeners.signal});

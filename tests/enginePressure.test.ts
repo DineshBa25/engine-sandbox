@@ -126,6 +126,29 @@ test("the engine and outlets swap ears together and return to the centered drivi
   }
 });
 
+test("a shutter muffles one outlet before fully covering the engine and both tips",()=>{
+  const signal={rpm:775,load:0,boost:0,ignition:1,stage:0,straight:0,
+    growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0,
+    frontL:.42,frontR:.31,tailL:.28,tailR:.22};
+  const run=pressureEngine(48000,firingOrder,1498),clear=pressureEngine(48000,firingOrder,1498);
+  const [l,r,a,b]=Array.from({length:4},()=>new Float32Array(24000));
+  const energy=(x:Float32Array)=>x.subarray(12000).reduce((v,s)=>v+s*s,0);
+  for(const [frontWall,tailWallL,tailWallR] of [[0,0,0],[0,1,0],[1,1,1],[0,0,0]]){
+    run(l,{...signal,frontWall,tailWallL,tailWallR},r);
+    clear(a,signal,b);
+    if(frontWall){
+      assert.ok(energy(l)<.16*energy(a) && energy(r)<.16*energy(b));
+      assert.ok(energy(l)>.002*energy(a));
+    }else if(tailWallL){
+      assert.deepEqual(r,b);
+      assert.ok(energy(l)<energy(a));
+    }else{
+      assert.ok(l.subarray(18000).every((v,i)=>Math.abs(v-a[18000+i])<1e-6));
+      assert.ok(r.subarray(18000).every((v,i)=>Math.abs(v-b[18000+i])<1e-6));
+    }
+  }
+});
+
 test("a camera change starts near the original sound and settles into the new perspective",()=>{
   const signal:EngineSignal={rpm:2500,load:.65,boost:.82,ignition:1,stage:0,straight:0,
     growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};

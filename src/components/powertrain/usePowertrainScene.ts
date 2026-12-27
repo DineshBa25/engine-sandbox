@@ -592,7 +592,7 @@ export function usePowertrainScene({
       }
       const onStreet=sceneModeRef.current==="drive";
       listen?.(inSeat ? "cabin":!onStreet && view==="Engine" ? "engine":"exterior",
-        tires.opening,onStreet && !!street.pose);
+        tires.opening,onStreet && !!street.pose,driveEnvironment.sightLine);
       // Show gear changes on the next frame. Ordinary readings remain sampled.
       if (!displayed || showedRear!==rearCamera || now - lastReadout > 100 || shifterChanged(displayed,state)) {
         if (sceneModeRef.current==="drive") {

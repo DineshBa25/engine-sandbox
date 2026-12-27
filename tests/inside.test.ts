@@ -177,10 +177,17 @@ test("residential bays have a working shutter, a clear drive-in lane and a safet
     const outside=at(8),inside=at(-4.29);
     assert.equal(city.homes.nearby(outside),a);
     assert.ok(blocked(at(0)));
+    // End just beyond the jamb. A car parked on the drive can intercept
+    // the same ray less than two metres beyond the open door.
+    const through=(h:number)=>city.solids.beamReach(e.x,h,inside.z,e.x,h,at(.5).z);
+    assert.ok(through(.5)<1 && through(1.55)<1,a.number);
     garageAction(a,outside,"sierra").use();
     city.homes.step(.5,outside,"sierra");
     assert.ok(e.travel>0 && e.travel<1 && blocked(at(0)));
+    assert.equal(through(.5),1,a.number);
+    assert.ok(through(1.55)<1,a.number);
     city.homes.step(2,outside,"sierra");
+    assert.equal(through(1.55),1,a.number);
     for(let v=.25;v>=-5.5;v-=.25)assert.ok(!city.solids.blocked(e.x,at(v).z,garageFloor,1.2),a.number);
     assert.ok(blocked(at(-7.12)));
     assert.ok(garageAction(a,at(-3),"sierra").blocked);
@@ -193,6 +200,7 @@ test("residential bays have a working shutter, a clear drive-in lane and a safet
     garageAction(a,inside,"sierra").use();
     city.homes.step(2,inside,"sierra");
     assert.ok(blocked(at(0)));
+    assert.ok(through(.5)<1,a.number);
     count++;
   }
   assert.ok(count>1300);

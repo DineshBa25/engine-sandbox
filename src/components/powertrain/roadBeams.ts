@@ -92,8 +92,12 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     point.y-=ground;
     point.multiplyScalar(1/scale);
     axis.set(light.position.x<0 ? -range:range,0,0).applyQuaternion(root.quaternion).add(point);
-    const hit=reach(point.x,point.y,point.z,axis.x,axis.y,axis.z);
-    light.distance=scale*Math.min(range,hit*range+.55);
+    const depth=reach(point.x,point.y,point.z,axis.x,axis.y,axis.z)*range;
+    // Three fades a spotlight to zero at its range. Leave the struck
+    // face lit, but shorten the fade on a close headlight or fog beam
+    // so the pavement beyond a thin shutter stays dark.
+    const fade=light.position.x<0 ? Math.min(.55,.105*depth):.55;
+    light.distance=scale*Math.min(range,depth+fade);
   }
   function update(rig:T.Group,lamps:number,brake:boolean,reverse:boolean,reach:Reach,mode:BeamMode="auto") {
     root.position.copy(rig.position);

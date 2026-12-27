@@ -39,6 +39,7 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
   const cc=v8 ? l84.cc:inlineFours[model==="integra" ? "integra":"sierra"].cc;
   const signal:EngineSignal & SourceLevels={rpm:0,load:0,boost:0,ignition:0,stage:0,straight:0,
     frontL:1,frontR:1,tailL:1,tailR:1,
+    frontWall:0,tailWallL:0,tailWallR:0,
     growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
   const names=Object.keys(signal) as (keyof EngineSignal)[];
   const master=ctx.createGain();
@@ -112,6 +113,9 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
     signal.frontR=s.frontR??1;
     signal.tailL=s.tailL??1;
     signal.tailR=s.tailR??1;
+    signal.frontWall=s.frontWall??0;
+    signal.tailWallL=s.tailWallL??0;
+    signal.tailWallR=s.tailWallR??0;
     send();
     const gain=s.volume*(v8 ? .94:1.12);
     master.gain.setTargetAtTime(s.running ? gain:0,ctx.currentTime,.024);

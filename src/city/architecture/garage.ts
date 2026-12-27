@@ -13,6 +13,14 @@ function shutter(city:City,e:Entrance,style:number){
   const {x,z,side}=e;
   const wood=style===3 || style===2,paint=wood ? oak:style===4 ? "#415668":"#d9d3c4";
   const h=.691,top=garageFloor+4*h;
+  const sheet=city.solids.add(x,z,4.67,.16,2.94,-Infinity,()=>e.travel<.98);
+  sheet.clearance=garageFloor;
+  e.draw.push(travel=>{
+    // As each section rounds the head track, its vertical projection
+    // shrinks by h*(1-cos(bend)). Follow the actual bottom seal.
+    const f=travel*4,n=Math.min(3,Math.floor(f));
+    sheet.clearance=garageFloor+h*(n+1-Math.cos((f-n)*Math.PI/2));
+  });
   for(let j=0;j<4;j++){
     const y=top-(j+.5)*h;
     function piece(c:string,u:number,a:number,d:number,l:number,t:number,w:number){
@@ -101,7 +109,6 @@ export function garageBay(city:City,e:Entrance,color:string,trim:string,style:nu
     box(steel,u,1.856,-3.681,.211,.088,.085);
   }
   city.part("light","#ffe7b8",x,2.018,center-side*3.32,4.674,.047,.117,true);
-  city.solids.add(x,z,4.67,.16,2.94,-Infinity,()=>e.travel<.98);
   shutter(city,e,style);
 }
 

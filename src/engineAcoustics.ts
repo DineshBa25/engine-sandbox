@@ -1,6 +1,9 @@
 // The same sample renderer runs in the audio thread and the compatibility
 // path. Keep its DSP self-contained so the browser can load it as a worklet.
-export type SourceLevels={frontL:number;frontR:number;tailL:number;tailR:number};
+export type SourceLevels={
+  frontL:number;frontR:number;tailL:number;tailR:number;
+  frontWall:number;tailWallL:number;tailWallR:number;
+};
 export type EngineSignal = Partial<SourceLevels> & {
   rpm:number; load:number; boost:number; ignition:number; stage:number;
   straight:number; growl:number; rumble:number; dirt:number; hiss:number;
@@ -74,6 +77,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   const solenoid=band(v8 ? 127:194,1.12);
   const cabin=low(v8 ? 435:580), bass=low(28);
   const tailBass=low(28),tailWall=low(7150);
+  const throughFront=low(530),throughTail=low(530);
   const flutter=low(11), rush=low(510), rasp=low(2350);
   const wall=low(7150), block=band(v8 ? 246:361,1.43), rocker=band(5150,1.1);
   const plenum=band(small ? 550:292,1.29),timing=band(small ? 2200:1670,1.03);
@@ -143,6 +147,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,
     jitter:0,breath:0,cut:0,cab:0,bay:0,ring:0,
     frontL:1,frontR:1,tailL:1,tailR:1,
+    frontWall:0,tailWallL:0,tailWallR:0,
   };
 
   function bankPressure(r:number,z:number,idle:number,motion:number,airFlow:number,tailNoise:number) {
@@ -293,13 +298,16 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     // Use the actual initial viewpoint. Subsequent camera and roof changes
     // crossfade for about 66 ms (95%) on the audio clock, even at low FPS.
     const frontL=p.frontL??1,frontR=p.frontR??1,tailL=p.tailL??1,tailR=p.tailR??1;
+    const frontWall=p.frontWall??0,tailWallL=p.tailWallL??0,tailWallR=p.tailWallR??0;
     if(live && !state.lastLive){
       state.cab=p.cab;state.bay=p.bay;
       state.frontL=frontL;state.frontR=frontR;state.tailL=tailL;state.tailR=tailR;
+      state.frontWall=frontWall;state.tailWallL=tailWallL;state.tailWallR=tailWallR;
     }
     // Skip the second signal path in chase and cabin views once the
     // crossfade from walking is below the shutdown threshold.
     const split=other && (frontL!==1 || frontR!==1 || tailL!==1 || tailR!==1 ||
+      frontWall || tailWallL || tailWallR || Math.max(state.frontWall,state.tailWallL,state.tailWallR)>.00001 ||
       Math.min(state.frontL,state.frontR,state.tailL,state.tailR)<.99999);
     if(crank!==state.cranking || live!==state.lastLive)state.first=1;
     if(state.cranking && firing){state.runOut=1;state.afterStart=1;}
@@ -409,9 +417,18 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
         // Keep the compressor linked so it cannot pull the image to center.
         const rear=prime ? 0:(tail*exhaust+upper*(p.resonance-.4)*.8)*(crank ? .51:1);
         const back=tailWall(rear-tailBass(rear));
-        const front=pressure-back;
-        out[i]=limit(scale*(front*state.frontL+back*state.tailL)/envelope,knee);
-        other[i]=limit(scale*(front*state.frontR+back*state.tailR)/envelope,knee);
+        // More bass than treble survives a blocked path. Keep both low
+        // passes warm on foot and fade each obstruction on the audio clock.
+        state.frontWall+=viewSlew*(frontWall-state.frontWall);
+        state.tailWallL+=viewSlew*(tailWallL-state.tailWallL);
+        state.tailWallR+=viewSlew*(tailWallR-state.tailWallR);
+        const block=pressure-back;
+        const front=block+state.frontWall*(.32*throughFront(block)-block);
+        const loss=.32*throughTail(back)-back;
+        const left=front*state.frontL+(back+state.tailWallL*loss)*state.tailL;
+        const right=front*state.frontR+(back+state.tailWallR*loss)*state.tailR;
+        out[i]=limit(scale*left/envelope,knee);
+        other[i]=limit(scale*right/envelope,knee);
       }else{
         out[i]=limit(scale*pressure/envelope,knee);
       }
