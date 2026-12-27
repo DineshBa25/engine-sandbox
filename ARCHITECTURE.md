@@ -1873,3 +1873,11 @@ The director converts its requested true speed to indicated knots at local air d
 Each flap track has a rounded fixed nose and a wider moving canoe. A narrow joint separates the cap from the housing. The two cover seams follow the shoulders. The moving parts stay in the existing track mesh. The [extended 737 flap photograph](https://commons.wikimedia.org/wiki/File:A_fully_extended_flap.jpg) informed the profile. The contour and dimensions are estimates.
 
 The window seats lean 37 mm closer to the glass. The forward eye moves 45 mm forward to see the engine past the reveal. The aft eye moves 104 mm aft to open the view along the trailing edge. The default glance varies with horizontal field of view to retain the winglet on narrow screens. The pilot, aisle and exterior cameras are unchanged.
+
+## 738 control stand
+
+The flight deck builds the control stand on the first pilot view. The lever slots and scale texture share a curved profile. The flap handle moves to the selected gate while the existing gauge follows the moving surfaces. The [737 flight controls reference](https://static1.1.sqspcdn.com/static/f/1003521/14628641/1318581726933/B737NG%2BFlight%2BControls.pdf#page=21) locates the gates at 1 and 15. The trim wheels and pointers follow trim on the simulation clock. Each start lever follows its own engine switch.
+
+The [reverse idle stop](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=718) holds the two lift handles until their respective cowls pass 60% deployment. Both thrust grips stay at idle through the engine model’s stow interlock. This is a visual linkage. The existing spool logic still governs engine thrust.
+
+The [CDU layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1091) informs the two sloping keyboards, six line keys per side and the function rows. The captain sees runway 36 threshold bearing, range and ground speed from horizontal airspeed, slip and crosswind. The right display uses fuel, flow, height above the field, indicated speed and independent N1 readings. Both pages are original to this simulator.

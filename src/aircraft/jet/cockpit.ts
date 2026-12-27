@@ -7,7 +7,8 @@ import {deckPoint} from "./body";
 import {flightDeckWindows} from "./livery";
 import {modePanel} from "./modePanel";
 import {panelScreens,overheadPanel,screenLocations} from "./instruments";
-import {detents,type Jet} from "./flight";
+import type {Jet} from "./flight";
+import {controlStand} from "./controlStand";
 
 const panel="#46515f",rim="#121923",charcoal="#252e3b";
 
@@ -159,33 +160,6 @@ function instrumentPanel(root:T.Group,mat:T.Material){
   };
 }
 
-function quadrant(root:T.Group,b:Builder,mat:T.Material){
-  const make=(side:number)=>{
-    const z=side*.125;
-    b.box(charcoal,[-15.21,3.345,z],.39,.03,.053);
-    b.box(rim,[-15.21,3.361,z],.318,.006,.014);
-    const flap=side<0;
-    const count=flap ? detents.length:4;
-    for(let i=0;i<count;i++){
-      const x=-15.344+.268*i/(count-1);
-      b.box(steel,[x,3.363,z+side*.019],.005,.004,.011);
-    }
-    const lever=place(root,[-15.21,3.306,z],flap ? "Flap lever":"Speedbrake lever");
-    const part=model();
-    part.box(steel,[0,.098,0],.018,.189,.012);
-    part.box(flap ? paint:charcoal,[0,.192,0],.046,.036,.062);
-    part.box(flap ? panel:steel,[0,.211,0],.009,.003,.049);
-    finish(lever,part.finish(),mat);
-    return lever;
-  };
-  const flap=make(-1),spoiler=make(1);
-  return (s:Jet)=>{
-    const detent=detents.indexOf(s.flaps);
-    flap.rotation.z=.733-1.466*(detent<0 ? s.flaps/40:detent/(detents.length-1));
-    spoiler.rotation.z=.676-1.365*s.spoilers;
-  };
-}
-
 export function flightDeck(parent:T.Group){
   const root=place(parent,[0,0,0],"Flight deck");
   const b=model(),lit=model(),mat=alloy(.488,.165);
@@ -198,8 +172,6 @@ export function flightDeck(parent:T.Group){
   windscreen(b);
   glareshield(b,lit);
   soft(b,shadow,[-15.148,4.788,0],1.347,.103,1.072,.021);
-  soft(b,panel,[-14.837,3.121,0],1.655,.304,.617,.026);
-  b.box(rim,[-15.175,3.289,0],.671,.083,.62);
   const modes=modePanel(root,b,mat);
   const banks=[
     ["LANDING","TAXI","BEACON","LOGO","WING"],
@@ -214,8 +186,8 @@ export function flightDeck(parent:T.Group){
     if(i%3===1)b.add(new T.CylinderGeometry(.018,.024,.032,10),silver,[x,4.707,z]);
     if(i%3===2)lit.box(j%4 ? "#7de8b2":"#faa657",[x,4.721,z],.01,.014,.024);
   }
-  const handles=quadrant(root,b,mat);
-  const yokes:T.Group[]=[],columns:T.Group[]=[],levers:T.Group[]=[];
+  const handles=controlStand(root,b,mat);
+  const yokes:T.Group[]=[],columns:T.Group[]=[];
   for(const side of [-1,1]){
     const z=side*.673;
     soft(b,navy,[-14.826,3.387,z],.56,.154,.538,.045);
@@ -251,18 +223,6 @@ export function flightDeck(parent:T.Group){
       handle.box("#d72e20",[.02,.093,d*.159],.021,.015,.022);
     }
     finish(g,handle.finish(),mat);
-    const controls=place(root,[-15.207,3.307,side*.05],"Thrust lever");
-    const t=model();
-    t.box(steel,[0,.076,0],.029,.177,.042);
-    t.add(new T.CylinderGeometry(.037,.036,.083,16).rotateX(Math.PI/2),paint,[0,.181,0]);
-    t.box(rim,[-.048,.191,0],.071,.027,.026);
-    finish(controls,t.finish(),mat);levers.push(controls);
-    b.box(panel,[-15.179,3.342,side*.236],.644,.034,.134);
-    for(let i=0;i<8;i++)for(let j=0;j<4;j++){
-      const u=-15.382+i*.049,v=side*(.183+j*.034);
-      b.box(rim,[u,3.368,v],.038,.017,.026);
-      lit.box("#e4c082",[u,3.378,v],.012,.004,.009);
-    }
   }
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
@@ -274,6 +234,5 @@ export function flightDeck(parent:T.Group){
     handles(s);
     for(const column of columns)column.rotation.z=-s.elevator*.113;
     for(const g of yokes)g.rotation.x=-s.aileron*1.05;
-    for(const g of levers)g.rotation.z=1.15*s.throttle-.526;
   }};
 }

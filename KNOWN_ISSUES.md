@@ -352,3 +352,9 @@ The switches, key lights and windows present the existing simulated director. In
 ## 738 passenger sight lines
 
 Check passenger camera rotation, zoom and the glance back into the cabin on actual devices. The projection test uses a geometric approximation of the texture cutouts. It checks framing and visible surfaces before overlays, glass, texture filtering and browser effects. The clearance sweep tests sampled poses and omits intentional rail contacts. It cannot certify continuous motion or contact between faces inside a single mesh.
+
+## 738 pedestal
+
+The two computer pages are read-only. The modeled keys do not accept flight plans. The speedbrake scale includes an armed marking but the existing flight model has no separate armed state. Gate spacing, trim wheel gearing, trim indication speed and lever dimensions are visual estimates. The active controls still use the existing flight inputs.
+
+The clearance sweep excludes intentional mount contacts and does not cover arbitrary combinations of control positions. Confirm yoke clearance in turns, legibility of the scales, throttle motion and the nighttime brightness from the pilot seat in a live browser. The pedestal behind the start levers still needs radio and fire panel detail.

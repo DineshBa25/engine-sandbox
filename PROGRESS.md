@@ -2214,6 +2214,14 @@ The isolated runner passed 50 jet checks. In a separate check, 210 rays from the
 
 The isolated runner passed 50 jet checks. A separate sweep found no unintended crossings in the tested trailing edge geometry over 41 detailed positions and nine lightweight detents. The wingtip projection stayed within the camera frame for four window seats across eleven viewport sizes. Six of those 44 combinations previously cropped the tip. The software comparisons include 320 × 640 portrait and 480 × 270 landscape. Live gameplay and device checks remain open.
 
+## 738 control stand
+
+[Compare the cockpit, power settings and displays](docs/738-control-stand.svg). The stand now has curved tracks, moving trim wheels, separate reverse handles and start levers, a parking brake light and two live flight computer pages. The keycaps are modeled and the pages are read-only.
+
+All 53 isolated jet checks passed. A 101-position sweep found no unintended crossings between the tested stand components after moving the two reverse pivots. The neutral yoke left all 1,458 sampled sightlines clear across nine displays with the gear handle up and down. A manual switch sequence checked the full flap selector range, trim travel, spoilers, individual engine cutoff, brake light, reverse idle and stow.
+
+Two guided circuits in the isolated simulation matched `82cf1a1` exactly on touchdown rate, fuel and stopping position. The normal circuit stopped at x = −1,012.71 m after a 175.55 ft/min touchdown. A go-around with grip set to 0.60 stopped at x = −1,255.00 m after a 175.82 ft/min touchdown. These runs exercise flight and cockpit code without a browser or physical device.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

@@ -1,11 +1,13 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,beginGoAround,canGoAround,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,beginGoAround,canGoAround,detents,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
 import {strip,knots} from "../src/aircraft/flight";
 import {applyJetSwitch,jetInputs} from "../src/aircraft/jet/inputs";
+import {flightPages} from "../src/aircraft/jet/flightComputers";
+import {flapHandleAngle,reverseHandle} from "../src/aircraft/jet/controlStand";
 import {modeState} from "../src/aircraft/jet/modePanel";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
@@ -13,6 +15,57 @@ import {overflight,lap} from "../src/city/aviation/liner";
 import {divide} from "../src/city/highlands/shore";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
+
+test("738 flap gate follows the selected detent while the wing travels",()=>{
+  const s=jetFlight("runway");
+  const start=flapHandleAngle(s.flaps);
+  assert.equal(applyJetSwitch(s,"KeyF"),true);
+  assert.equal(s.flaps,10);
+  assert.equal(s.flapAngle,5);
+  assert.ok(flapHandleAngle(s.flaps)<start);
+  advanceJet(s,sticks(),.5);
+  assert.ok(s.flapAngle>5 && s.flapAngle<10);
+  assert.equal(applyJetSwitch(s,"KeyF",true),true);
+  assert.equal(flapHandleAngle(s.flaps),start);
+  for(let i=1;i<detents.length;i++)assert.ok(flapHandleAngle(detents[i])<flapHandleAngle(detents[i-1]));
+});
+
+test("738 reverse lever waits at the idle stop during cowl deployment",()=>{
+  const s=jetFlight("runway");
+  assert.equal(reverseHandle(0),0);
+  assert.equal(reverseHandle(.08),0);
+  const idle=reverseHandle(.6);
+  assert.ok(idle>0 && idle===reverseHandle(.15));
+  assert.equal(applyJetSwitch(s,"KeyV"),true);
+  advanceJet(s,sticks(),.6);
+  for(const e of s.engines)assert.equal(reverseHandle(e.reverse),idle);
+  advanceJet(s,sticks(),.8);
+  for(const e of s.engines)assert.ok(reverseHandle(e.reverse)>idle);
+  assert.equal(applyJetSwitch(s,"KeyV"),true);
+  advanceJet(s,sticks(),1);
+  for(const e of s.engines)assert.equal(reverseHandle(e.reverse),0);
+});
+
+test("738 navigation page tracks runway bearing, wind and guidance handoff",()=>{
+  const s=jetFlight("final");
+  assert.equal(flightPages(s)[0][1],"FINAL");
+  Object.assign(s,{auto:false,x:strip.start,z:1852,heading:-Math.PI*2.5,speed:50,climb:0,windZ:10});
+  const [nav]=flightPages(s);
+  assert.deepEqual(nav.slice(1),["MANUAL","PORT ALDER 36","270","090","1.00 NM",Math.round(60*knots)+" KT"]);
+  s.z=0;
+  assert.equal(flightPages(s)[0][4],"---");
+  s.x-=1852;
+  assert.equal(flightPages(s)[0][4],"180");
+  s.engines[0].n1=38.2;
+  s.engines[1].n1=0;
+  s.engines[0].flow=630;
+  s.engines[1].flow=0;
+  s.fuel-=135;
+  const [,progress]=flightPages(s);
+  assert.equal(progress[2],"135 KG");
+  assert.equal(progress[3],"630 KG/H");
+  assert.equal(progress[6],"38.2 / 0.0");
+});
 
 test("a 738 switch only requests takeover when the aircraft accepts the action",()=>{
   for(const start of ["hangar","departure","final"] as const){

@@ -2691,3 +2691,9 @@ The isolated runner sampled both panels 5,020 times at 0.1 simulated second inte
 Compared with `9e43a64`, the detailed wings and tail stay at 54 meshes, with 18,044 → 19,244 triangles and 867,304 → 906,472 bytes of vertex attributes and indices per scene traversal. The lightweight version stays at 42 meshes, with 13,732 → 14,164 triangles and 647,896 → 663,448 bytes. The passenger camera adjustment adds no meshes or textures.
 
 At 480 × 270, the visible main and aft flap skins from seat 24A at flaps 30 increased from 2.25% to 7.64% of pixels. At flaps 5 the 10F engine projection increased from 5.19% to 6.90%. Both results use the same pose before and after. WebGL frame times, draw calls and physical phone behavior remain open.
+
+## 738 control stand and flight computer displays
+
+Compared with `82cf1a1`, the pilot deck goes from 22 to 31 meshes, 16,054 to 23,016 triangles and 1,186,992 to 1,534,184 bytes of attributes and indices counted per mesh. The new scale map is 512 × 384. The 512 × 448 computer map shares legends and both screens. Together they add 1,664 KiB of base RGBA pixels before mipmaps or canvas copies. Keyboard bodies join the existing fixed mesh.
+
+Only the pilot camera updates the deck. The two pages compare formatted readings at most twice per simulated second during a flight. At 20 model updates per second, 5,380 calls on a guided circuit advanced the computer texture to version 503. With a go-around, 10,097 calls reached version 932. A paused model made no further changes. These are texture versions and geometry counts. Browser draw calls, frame time and device memory remain unmeasured.
