@@ -4,6 +4,7 @@ import {soft} from "../../city/highlands/interiors/decor";
 import {deckPoint} from "./body";
 import {flightDeckWindows} from "./livery";
 import {steeringAngle} from "./noseGear";
+import {maxSteer} from "./taxi";
 import {finish,paint,place,silver,steel,type V} from "./shape";
 import type {Jet} from "./flight";
 
@@ -78,7 +79,7 @@ export function sidewalls(root:T.Group,b:Builder,mat:T.Material){
   b.addOwned(new T.CylinderGeometry(.111,.111,.017,32).rotateX(Math.PI/2),edge,[x,y,1.088]);
   b.addOwned(new T.CylinderGeometry(.068,.068,.066,24).rotateX(Math.PI/2),rim,[x,y,1.056]);
   for(let i=-4;i<=4;i++){
-    const a=i*.165;
+    const a=i*maxSteer/4;
     const at=(r:number):V=>[x-r*Math.sin(a),y+r*Math.cos(a),1.09];
     b.span(i===0 ? "#ffc065":paint,at(i%4===0 ? .113:.123),at(.138),.006);
   }

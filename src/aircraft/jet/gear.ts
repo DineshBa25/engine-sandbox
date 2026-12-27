@@ -5,6 +5,7 @@ import {loft} from "../geometry";
 import {stowedAngle} from "./mainWell";
 import {noseGear} from "./noseGear";
 import type {Jet} from "./flight";
+import {mainOffset,mainStation} from "./taxi";
 
 function wheel(nose:boolean,lite:boolean){
   const b=model();
@@ -66,7 +67,7 @@ export function landingGear(parent:T.Group,lite=false){
   const steer=noseGear(parent,material,front,lite);
   const legs=[-1,1].map(side=>{
     const r=.57,h=2.115;
-    const pivot=place(parent,[1.67,h,side*2.855],"Main bogie");
+    const pivot=place(parent,[mainStation,h,side*mainOffset],"Main bogie");
     const strut=place(pivot,[0,r-h,0]);
     const b=model(),l=h-r;
     // Keep the wheelbase, but rake the top of the main leg forward into
@@ -134,7 +135,7 @@ export function landingGear(parent:T.Group,lite=false){
       const folded=(1-s.gear)*stowedAngle;
       pivot.rotation.x=folded*side;
       for(const pose of braces)pose(l-s.compression);
-      for(const t of tires)t.rotation.z=s.groundRoll/r;
+      for(const t of tires)t.rotation.z=(s.groundRoll+(side*mainOffset+t.position.z)*s.groundYaw)/r;
     };
   });
   return (s:Jet,night=0)=>{

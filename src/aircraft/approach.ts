@@ -1,5 +1,6 @@
 import * as T from "three";
 import { strip } from "./flight";
+import { exits,taxi } from "./taxiways";
 import type { WeatherFront } from "../city/weather/conditions";
 
 export const glideAngles=[2.5,2+5/6,3+1/6,3.5];
@@ -29,10 +30,10 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       lens(x,.3,s*(strip.halfWidth+.4),warm,.15,0,0,edge);
       cases.push(new T.Matrix4().makeScale(.21,.22,.21).setPosition(x,.11,s*(strip.halfWidth+.4)));
     }
-    for(const exit of [-27,-550]) for(let i=0;i<6;i++)
-      lens(exit+s*10,.12,-21-i*5.8,"#289cff",.117);
+    for(const {x} of exits) for(let i=0;i<6;i++)
+      lens(x+s*taxi.halfWidth,.12,-21-i*5.8,"#289cff",.117);
     for(let x=-12;x>=-576;x-=18) {
-      if(s>0 && (Math.abs(x+27)<11 || Math.abs(x+550)<11)) continue;
+      if(s>0 && exits.some(e=>Math.abs(x-e.x)<taxi.halfWidth+1)) continue;
       lens(x,.11,-82+s*33,"#2796ff",.092);
     }
   }

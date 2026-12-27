@@ -1,0 +1,69 @@
+import {knots,strip} from "../flight";
+import {exits,jetStand,paved,taxi} from "../taxiways";
+import {clamp,rad} from "./engines";
+import type {Jet} from "./flight";
+
+// Axle stations in the rendered 738. Positive X is aft, positive Z is port.
+export const mainStation=1.67,noseStation=-13.93,mainOffset=2.855;
+export const wheelbase=mainStation-noseStation;
+export const maxSteer=78*rad;
+export const maxCurvature=Math.tan(maxSteer)/wheelbase;
+
+// The simulator has one shared ground steering axis. Small commands stay
+// on the pedals. Larger commands blend in the tiller at taxi speeds.
+// Speed scheduling is an assistance model for touch, key and pad users.
+export function taxiSteering(command:number,speed:number){
+  // Retain the fine correction around center used to counter split thrust.
+  const pedal=clamp(command*.584/(1+(speed/9)**2),-7*rad,7*rad);
+  const kts=speed*knots;
+  const fade=clamp((25-kts)/15);
+  const authority=(maxSteer-7*rad)*fade*fade*(3-2*fade)/(1+(kts/6)**2);
+  const hand=clamp((Math.abs(command)-.2)/.8);
+  return pedal+Math.sign(command)*authority*hand*hand;
+}
+
+function clearOfStands(x:number,z:number){
+  return z>=-92 || (Math.abs(x-jetStand.x)<=jetStand.halfWidth && z>=-115);
+}
+
+export function onJetPavement(s:Jet,taxiing:boolean){
+  // Keep high speed and touchdown checks on the runway. A paved exit
+  // cannot rescue an off-strip landing or a high-speed excursion.
+  if(!taxiing || s.speed*knots>25)
+    return s.x>=strip.end && s.x<=strip.start && Math.abs(s.z)<=strip.halfWidth-3.6;
+  const cos=Math.cos(s.heading),sin=Math.sin(s.heading);
+  if(s.z< -70){
+    // Keep the extremities out of the occupied light-aircraft row. The
+    // wingtips are aft of the main axle on this swept wing.
+    const tipX=s.x+5.3*cos,tipZ=s.z+5.3*sin;
+    if(!clearOfStands(tipX+17.9*sin,tipZ-17.9*cos) ||
+       !clearOfStands(tipX-17.9*sin,tipZ+17.9*cos) ||
+       !clearOfStands(s.x-18.7*cos,s.z-18.7*sin) ||
+       !clearOfStands(s.x+20.77*cos,s.z+20.77*sin))return false;
+  }
+  const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
+  return paved(x-mainOffset*sin,z+mainOffset*cos,.44)
+    && paved(x+mainOffset*sin,z-mainOffset*cos,.44)
+    && paved(s.x+noseStation*cos,s.z+noseStation*sin,.31);
+}
+
+export function taxiCue(s:Jet){
+  if(s.height>0 || s.auto || s.failed || s.speed*knots>25 || s.z>-4)return;
+  if(s.z>taxi.apron){
+    const exit=exits.find(e=>Math.abs(e.x-s.x)<16);
+    if(exit)return "Taxi "+exit.name;
+  }
+  if(s.z>-42)return;
+  const dx=s.x-jetStand.x;
+  if(Math.abs(dx)<jetStand.halfWidth && s.z<taxi.parallel-2 && Math.sin(s.heading)>.77){
+    const remaining=s.z+noseStation*Math.sin(s.heading)-jetStand.stop;
+    const offset=dx+noseStation*Math.cos(s.heading);
+    if(remaining< -1.5)return "J1 · Past stop";
+    if(remaining<=1.5){
+      if(Math.abs(offset)>2 || Math.abs(Math.cos(s.heading))>.13)return "J1 · Align";
+      return s.brake && s.speed<.1 ? "J1 · Parked":"J1 · Stop";
+    }
+    return "J1 · "+Math.round(remaining)+" m";
+  }
+  return "J1 · "+Math.round(Math.abs(dx))+" m";
+}

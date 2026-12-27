@@ -2260,10 +2260,16 @@ With the new lights, the pilot initiated a guided go-around from 453 ft on the 3
 
 The production release at `e8adf11` includes the flap guides, landing gear, cockpit stand, navigation displays and runway lighting. All four public HTML pages and 25 linked files matched the local build. A separate Chromium run fetched the public 738 with the normal frame loop at 400 × 320, entered the [pilot seat](docs/738-live-runway.jpg), selected Flaps 10 and 5 by touch and switched to [24A on final](docs/738-live-window.jpg). Both captures came from the live deployment. The development preview request after release hit the hosting rate limit.
 
-In the next development build, both consoles now meet the lower window frames and floor. Compare the [previous outboard panel](docs/738-side-before.jpg) with the [new console](docs/738-side-after.jpg). At the runway start the captain's steering wheel and pedals move with [left](docs/738-steer-left.jpg) and [right](docs/738-steer-right.jpg) touch inputs, and return to center on release. The [night view](docs/738-side-night.jpg) shows the smaller steering marks are dimmer than the primary displays. The left, right and forward views passed at eight emulated sizes from 320 px wide to 1366 × 768. All 811 tests passed and the production build succeeded.
+Both consoles now meet the lower window frames and floor. Compare the [previous outboard panel](docs/738-side-before.jpg) with the [new console](docs/738-side-after.jpg). At the runway start the captain's steering wheel and pedals move with [left](docs/738-steer-left.jpg) and [right](docs/738-steer-right.jpg) touch inputs, and return to center on release. The [night view](docs/738-side-night.jpg) shows the smaller steering marks are dimmer than the primary displays. The left, right and forward views passed at eight emulated sizes from 320 px wide to 1366 × 768. All 811 tests passed and the production build succeeded.
+
+## 738 taxi from runway 36 to J1 · 2026-12-27
+
+The [previous turn](docs/738-taxi-before.jpg) ended with a runway excursion at 5 kt. Both exits now have painted curves and support the jet's three landing gears. Turn right onto [A](docs/738-taxi-exit.jpg) at walking pace, then left onto the [parallel taxiway](docs/738-taxi-rain.jpg). Slow before the right turn into J1. The cue counts down to the nose wheel stop bar. Set Park to confirm [parking](docs/738-taxi-park.jpg).
+
+In Chromium at 844 × 390, both the dry daytime and rainy night touch runs reached J1 at 090° and stopped at 0 kt. The [wet cockpit view](docs/738-taxi-deck.jpg) shows the terminal and parking confirmation. Stepped browser frames exercised the actual flight controls. Physics runs placed the nose wheels within half a metre of the mark. A separate wet runway check used simultaneous brakes and rudder at 59 kt. All 815 tests passed and the production build succeeded.
 
 ## Next
 
-Inspect manual takeover during flap cleanup and compare tight taxi turns with the steering and stand geometry before extending the connection to a second airport.
+Test manual takeover during flap cleanup. Start cold at J1 and push back onto the taxiway. Extend the runway exits to reach the apron after a full landing roll.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

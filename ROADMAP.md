@@ -5,7 +5,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## Flight expansion
 
 - [x] Connect the 738 side consoles to the glazing and floor. Link the captain's steering indicator to the nose fork and check the handwheel against the footwell.
-- [ ] Separate low-speed tiller travel from pedal steering, check the resulting turning radius at Port Alder and retain smooth high-speed steering.
+- [x] Blend low-speed tiller travel into the shared steering axis. Turn off runway 36 through A, follow the parallel taxiway and park the 738 at J1.
+- [ ] Start cold at J1, push back to the parallel line, give the crew a hold-short cue and connect the far end of the landing roll to the apron. Check an independent steering axis for hardware users.
 - [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
 - [x] Improve wet night approach lighting on 18 and 36. Check the threshold identifiers, touchdown bars, glide indications and reflections from the cockpit in Chromium.
 - [ ] Compare the same 450 ft approach on a physical phone. Check glare, flash visibility and legibility of the flight displays.

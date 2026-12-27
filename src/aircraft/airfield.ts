@@ -7,6 +7,7 @@ import { buildRunway } from "./runway";
 import { harbor, river, seeded } from "../city/plan";
 import { lighting, skyDome } from "../city/lighting";
 import { strip } from "./flight";
+import { exits,taxi } from "./taxiways";
 import { garages, lane, run } from "../city/parking/sites";
 
 export const createAirfield=buildNow(buildAirfield);
@@ -54,8 +55,9 @@ export function* buildAirfield(light=lighting()) {
   yield;
   yield* buildRunway(world, random, light.lamps,light.front);
   const asphalt = paint("#4c515a", 0, 0.96);
-  for (const x of [-27, -550]) {
-    box(world, asphalt, [x, -0.025, -31], [20, 0.044, 30]);
+  for (const {x} of exits) {
+    box(world, asphalt, [x,-.025,(taxi.apron-strip.halfWidth)/2],
+      [2*taxi.halfWidth,.044,-taxi.apron-strip.halfWidth]);
   }
 
   return { world, sky };

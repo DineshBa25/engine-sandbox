@@ -1,5 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
+import {exits,jetStand,taxi} from "../../aircraft/taxiways";
 import type { City } from "../scenery";
 import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
@@ -41,11 +42,32 @@ function ramp(city:City) {
     c.strokeStyle=amber;
     c.lineWidth=.28;
     c.beginPath();
-    c.moveTo(-550,-46);
-    c.arcTo(-550,-66,-524,-66,16);
-    c.arcTo(-27,-66,-27,-46,16);
-    c.lineTo(-27,-46);
+    const [a,b]=exits;
+    c.moveTo(b.x,taxi.apron);
+    c.arcTo(b.x,taxi.parallel,a.x,taxi.parallel,taxi.radius);
+    c.arcTo(a.x,taxi.parallel,a.x,taxi.apron,taxi.radius);
+    c.lineTo(a.x,taxi.apron);
     c.stroke();
+    // J1 sits between S05 and S06. The stop mark is for the nose wheels.
+    c.save();
+    c.translate(jetStand.x,0);
+    for(const side of [-1,1]){
+      c.beginPath();
+      c.moveTo(side*taxi.radius,taxi.parallel);
+      c.arcTo(0,taxi.parallel,0,jetStand.stop,taxi.radius);
+      c.lineTo(0,jetStand.stop);
+      c.stroke();
+      c.strokeStyle="#ffedd3";c.lineWidth=.18;
+      c.beginPath();c.moveTo(side*jetStand.halfWidth,-84);
+      c.lineTo(side*jetStand.halfWidth,-113);c.lineTo(0,-113);c.stroke();
+      c.strokeStyle=amber;c.lineWidth=.28;
+    }
+    c.fillStyle=amber;
+    c.fillRect(-3,jetStand.stop-.2,6,.4);
+    c.fillRect(-5,-104,10,5);
+    c.fillStyle="#17222b";c.font="bold 4px sans-serif";c.textAlign="center";
+    c.fillText("J1",-0.06,-100);
+    c.restore();
     for(const [i,x] of stands.entries()) {
       c.fillStyle="#ffe6ab";
       c.fillRect(x-.124,-108,.248,42);
@@ -68,7 +90,7 @@ function ramp(city:City) {
   const tarmac=new T.Mesh(ground,material);
   tarmac.receiveShadow=true;
   city.world.add(tarmac);
-  for(const x of [-27,-550]) {
+  for(const {x} of exits) {
     for(const z of [-29,-28]) {
       city.box(amber,x,.006,z,19.8,.009,.225);
       for(let j=-6;j<=6;j++) city.box(amber,x+j*1.48,.013,z+2,1,.009,.236,true);

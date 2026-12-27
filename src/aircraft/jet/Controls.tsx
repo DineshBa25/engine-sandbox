@@ -14,6 +14,7 @@ import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
+import {taxiCue} from "./taxi";
 import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
@@ -162,8 +163,8 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
   const prompt=enginePrompt(s);
   const alert=jetAlert(s);
   const landing=jetLandingCue(s);
-  const info=alert || landing || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
-    prompt ? prompt.text:s.brake ? "Release Park":
+  const info=alert || landing || prompt?.text || taxiCue(s) || (s.auto ? s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm":s.leg:
+    s.brake ? "Release Park":
     s.height===0 ? groundCue(s,s.throttle,vRotate,pull):"Hand flying");
   const measures=[
     ["IAS",Math.round(s.ias),"kt"],["Height",Math.round(s.height*feet),"ft"],

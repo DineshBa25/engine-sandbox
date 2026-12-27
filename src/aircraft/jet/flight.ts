@@ -1,6 +1,7 @@
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
 import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
+import {mainStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const dispatchFuel=6450; // kg
@@ -8,7 +9,6 @@ export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
 const gearLimit=270;
-const wheelbase=15.6, maxSteer=.584, maxCurvature=Math.tan(maxSteer)/wheelbase;
 // Simulation assumptions. Full wheel braking uses 94% of the available
 // tire force along the runway, leaving some authority for steering.
 const tireFriction=.45, brakeFriction=.423;
@@ -46,7 +46,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     x:final ? 2420:air ? -1730:strip.start-30,z:start==="city" ? -895:0,
     heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
-    groundRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
+    groundRoll:0,groundYaw:0,noseRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
     failed:"",turnBias:0,phase:0,overspeed:false,
   };
@@ -290,7 +290,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const engineYaw=thrustDifference*engineOffset/(mass*yawRadius*yawRadius)*groundYawTime*clamp(s.speed/3);
   const turn=ground ? s.speed*Math.tan(s.steer)/wheelbase+engineYaw:
     (lift*Math.sin(s.bank)+q*.735*s.slip)/(mass*Math.max(20,s.speed*Math.cos(gamma)));
-  s.steer=follow(s.steer,ground ? s.rudder*maxSteer/(1+(s.speed/9)**2):0,.24,dt);
+  s.steer=follow(s.steer,ground ? taxiSteering(s.rudder,s.speed):0,.24,dt);
   s.yawRate=follow(s.yawRate,turn,ground ? groundYawTime:.234,dt);
   const braking=s.pedal*brakeFriction;
   if(ground){
@@ -300,13 +300,17 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     const limit=Math.min(s.speed*maxCurvature,lateral/Math.max(1,s.speed));
     s.yawRate=clamp(s.yawRate,-limit,limit);
   }
+  const previousHeading=s.heading;
   s.heading+=s.yawRate*dt+s.slip-prevSlip;
   const resistance=gravity*supported*(.014+braking*grip);
   const accel=(thrust*Math.cos(s.alpha)-q*cd)/mass-gravity*Math.sin(gamma)-resistance;
   const old=s.speed;
   s.speed=Math.max(0,s.speed+accel*dt);
   if(ground){
-    s.groundRoll+=(old+s.speed)*.5*dt;
+    const roll=(old+s.speed)*.5*dt,yaw=s.yawRate*dt;
+    s.groundRoll+=roll;
+    s.groundYaw+=yaw;
+    s.noseRoll+=Math.hypot(roll,wheelbase*yaw);
     if(!s.speed)s.yawRate=0;
   }
   // Resolve lift perpendicular to the velocity, not the nose. This lets a
@@ -330,11 +334,18 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   }
   s.compression=s.height===0 ? .157*clamp(s.touchdown/540)*Math.exp(-4*(s.elapsed-s.landingTime)):0;
   const distance=dt*Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
-  s.x-=Math.cos(s.heading-s.slip)*distance;
-  s.z-=Math.sin(s.heading-s.slip)*distance;
+  // On pavement the rear axle follows the tangent of the turn. Rotate
+  // the model origin about that axle so the main tires don't slide sideways.
+  const bearing=s.heading-s.slip-(ground ? .5*s.yawRate*dt:0);
+  s.x-=Math.cos(bearing)*distance;
+  s.z-=Math.sin(bearing)*distance;
+  if(ground && s.heading!==previousHeading){
+    s.x+=mainStation*(Math.cos(previousHeading)-Math.cos(s.heading));
+    s.z+=mainStation*(Math.sin(previousHeading)-Math.sin(s.heading));
+  }
   s.z+=s.windZ*dt;
-  if(!s.failed && s.height===0 && (s.x<strip.end || s.x>strip.start || Math.abs(s.z)>strip.halfWidth-3.6))
-    s.failed="Runway excursion";
+  if(!s.failed && s.height===0 && !onJetPavement(s,ground))
+    s.failed=s.z< -strip.halfWidth && ground && s.speed*knots<=25 ? "Taxiway excursion":"Runway excursion";
 }
 
 export function advanceJet(s:Jet,c:Controls,delta:number,grip=1,rate=1,windEastKt=0){

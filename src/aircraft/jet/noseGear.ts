@@ -97,6 +97,6 @@ export function noseGear(parent:T.Group,mat:T.Material,tire:T.BufferGeometry,lit
     for(const pose of braces)pose();
     fork.position.y=-travel+s.compression;
     fork.rotation.y=-steeringAngle(s);
-    for(const t of tires)t.rotation.z=s.groundRoll/radius;
+    for(const t of tires)t.rotation.z=s.noseRoll/radius;
   };
 }

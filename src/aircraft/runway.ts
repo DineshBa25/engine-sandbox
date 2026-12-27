@@ -1,6 +1,7 @@
 import * as T from "three";
 import { buildCanvasMap, canvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { strip } from "./flight";
+import { exits,taxi } from "./taxiways";
 import { approachLights } from "./approach";
 import type { WeatherFront } from "../city/weather/conditions";
 import { wetPavement } from "../city/weather/pavement";
@@ -58,6 +59,19 @@ function* pavement(random: () => number) {
       const x = (i % 2 ? -250 : -1240) + (random() - 0.5) * 280;
       c.fillRect(x, (random() - 0.5) * 6, 10 + random() * 40, 0.22);
     }
+    // Lead-off lines follow the turn all the way onto both taxiways.
+    for(const {x} of exits){
+      for(const side of [-1,1]){
+        c.beginPath();
+        c.moveTo(x+side*taxi.radius,0);
+        c.arcTo(x,0,x,-strip.halfWidth,taxi.radius);
+        c.lineWidth=.49;c.strokeStyle="#382c1d";c.stroke();
+        c.lineWidth=.22;c.strokeStyle="#ffc345";c.stroke();
+      }
+      c.fillStyle="#4c515a";
+      c.fillRect(x-taxi.halfWidth,-15.6,taxi.halfWidth*2,.63);
+      c.fillStyle="#ffc345";c.fillRect(x-.11,-15.6,.22,.63);
+    }
   });
   return asphalt;
 }
@@ -74,20 +88,20 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   approachLights(world,lamps,front);
   const black = paint("#22262d");
   const amber = paint("#ffba27");
-  for (const [index, x] of [-27, -550].entries()) {
+  for (const {name,x} of exits) {
     const sign = paint("#ffffff");
     sign.map = canvasMap(512, 128, c => {
       c.fillStyle = "#fcb02b";
       c.fillRect(0, 0, 512, 128);
       c.fillStyle = "#11151f";
       c.font = "bold 90px sans-serif";
-      c.fillText(index ? "B" : "A", 47, 94);
+      c.fillText(name, 47, 94);
       c.fillRect(160, 57, 278, 18);
       c.fill(new Path2D("M390 20L477 66L390 112Z"));
     });
     box(world, black, [x + 16, 0.36, -21], [0.22, 0.96, 3.7]);
     mesh(world, new T.PlaneGeometry(3.62, 0.89), sign, [x + 16.12, 0.36, -21]).rotation.y = Math.PI / 2;
-    box(world, amber, [x, 0, -31], [0.25, 0.009, 30]);
+    box(world,amber,[x,0,(taxi.apron-strip.halfWidth)/2],[.25,.009,-taxi.apron-strip.halfWidth]);
   }
   const white = paint("#f5f6fc");
   const orange = paint("#f2491f");

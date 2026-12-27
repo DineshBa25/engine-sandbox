@@ -379,4 +379,8 @@ Opening radii, the retraction stop, seals and the fairing around each leg are es
 
 ## 738 side consoles
 
-The tiller follows the existing blended ground steering input. It has no separate input axis or hydraulic override. The simulation still limits nose deflection to about 33.5° at rest and reduces it with speed. The reference aircraft can reach 78° with its steering wheel. Tight taxi turns remain a limitation. The marker travel, panel widths and storage recesses are estimates. The latch, mask stowage, chart tray, air outlet and light knobs are fixed. The sight lines and clearances were checked at selected positions. Phone hardware and off-axis viewing still need review.
+The tiller follows the existing blended ground steering input. It has no separate input axis or hydraulic override. The 78° limit applies at rest. The speed schedule and handwheel response are estimates. The marker travel, panel widths and storage recesses are estimates. The latch, mask stowage, chart tray, air outlet and light knobs are fixed. The sight lines and clearances were checked at selected positions. Phone hardware and off-axis viewing still need review.
+
+## Port Alder jet taxi
+
+J1 is a parking destination. Cold starts at the stand, pushback and a connection from the far end of the landing roll are still open. Taxi below 25 kt and slow to walking pace for the corners. Ground clearance uses wheel footprints and selected wingtip, nose and tail points near the occupied row. It does not track collisions with individual vehicles or people. There is no ground controller or automatic taxi clearance.

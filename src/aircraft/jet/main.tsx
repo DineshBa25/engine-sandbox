@@ -12,6 +12,7 @@ import {conditions,setWeather,watchWeather,weather} from "../../city/weather/con
 import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {canGoAround,jetAlert,jetLandingCue} from "./flight";
+import {taxiCue} from "./taxi";
 import type {View} from "./views";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
@@ -114,7 +115,7 @@ function App(){
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
-        warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing}
+        warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing ?? taxiCue(s)}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {setup}

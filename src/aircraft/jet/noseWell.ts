@@ -1,10 +1,11 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {finish,navy,silver,steel} from "./shape";
+import {noseStation} from "./taxi";
 
 type Builder=ReturnType<typeof model>;
 export const wellFront=-16.19,wellAft=-12.935,wellWidth=.39;
-export const noseTrunnion=-13.93,noseHeight=2.13;
+export const noseTrunnion=noseStation,noseHeight=2.13;
 const center=(wellFront+wellAft)/2,length=wellAft-wellFront;
 const liner="#566774",seam="#111a26",panel="#364a5c";
 const hinge=.362,slope=.037,rake=-Math.atan(slope);
