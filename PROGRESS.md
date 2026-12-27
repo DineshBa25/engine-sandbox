@@ -1958,6 +1958,14 @@ The Integra and Sierra now cast separate shadows behind the yield post. Light co
 
 In Chromium the Integra started at x = −1025 m, made a steering correction on the approach and stopped at x = −1052.015 m. The refuelling prompt appeared after engine shutdown. The mobile and desktop captures use browser emulation.
 
+## Seeing pedestrians from Alder Fuel
+
+Both driveways now have a braced overhead lamp and a pedestrian yield sign level with the row of painted triangles. The arm reaches over the outer pump lane while the footing stays clear. The first closer pole position interfered with through traffic. Moving the footing back and placing it beside the yield triangles restored both outer lanes and kept the sign clear of the Walk button in the 844 × 390 daylight check.
+
+In the rainy Integra drive the car stopped for a pedestrian with a dog at x = −1015.047 m. The driver crossed the sidewalk, turned right onto Library Street and stopped at x = −1003.045 m, z = −279.636 m. The production build and 754 tests passed. See PERFORMANCE.md for the matching daylight and rain captures.
+
+On the public deployment at 0338da0 both the Skyhawk and the jet extended and retracted flaps, changed trim and retained the yoke and rudder positions during three simultaneous touches. Chromium touch emulation covered 320 × 480 and 844 × 390. The estimated open area ranged from 68.5% to 80.6%, with no overlap at the horizon. Physical phones remain untested.
+
 ## Next
 
-Review the pedestrian yield signs, pole geometry and night lighting from both fuel station exits.
+Drive the next leg from Library Street toward the waterfront. Check the street lighting, lane markings and the first merge from the driver’s seat in both reference cars.

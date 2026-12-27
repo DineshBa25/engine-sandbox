@@ -1,6 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof, coolerFace, coolerOffsets } from "./fuel";
+import { drivewayLight, paintYield, yieldTile } from "./architecture/drivewayLights";
 import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
@@ -18,27 +19,29 @@ const {x,z}=station;
 // All signs, pump faces and canopy lettering share a single atlas and draw.
 function lettering(city:City) {
   const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED",
-    "1","2","3","4","YIELD TO PEDESTRIANS","COLD  DRINKS",
+    "1","2","3","4","COLD  DRINKS",
     ...flavours.map(k=>cans[k].name.toUpperCase()+"   "+cost(k))];
   const rows=labels.length+shelfRows;
   const map=canvasMap(512,64*rows,c=>{
     c.textAlign="center";
     c.textBaseline="middle";
     labels.forEach((text,i)=>{
-      c.fillStyle=i>=10 ? cans[flavours[i-10]].sleeve:i===1 || i===3 ? ink:i>=4 ? gold:green;
+      c.fillStyle=i>=9 ? cans[flavours[i-9]].sleeve:i===1 || i===3 ? ink:i>=4 ? gold:green;
       c.fillRect(0,i*64,512,64);
-      c.fillStyle=i>=10 ? "#fffdeb":i>=4 ? ink:i===1 ? warm:"#fffdeb";
-      c.font="900 "+(i===8 ? 42:i>=4 ? 51:43)+"px sans-serif";
+      c.fillStyle=i>=9 ? "#fffdeb":i>=4 ? ink:i===1 ? warm:"#fffdeb";
+      c.font="900 "+(i>=4 ? 51:43)+"px sans-serif";
       c.fillText(text,256,i*64+34,462);
     });
+    paintYield(c);
     marketStock(c,labels.length*64);
   });
   const points:number[]=[],uv:number[]=[],index:number[]=[];
-  function sign(row:number,u:number,y:number,v:number,dx:number,dz:number,w:number,h:number) {
+  function sign(row:number|"yield",u:number,y:number,v:number,dx:number,dz:number,w:number,h:number) {
     const first=points.length/3;
     for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
       points.push(u+a*w*dz/2,y+b*h/2,v-a*w*dx/2);
-      uv.push(.5+a*(row>=4 && row<8 ? .062:.49),1-(row+.5-b*.47)/rows);
+      if(row==="yield")uv.push((yieldTile.x+a*yieldTile.half)/512,1-(yieldTile.y-b*yieldTile.half)/(64*rows));
+      else uv.push(.5+a*(row>=4 && row<8 ? .062:.49),1-(row+.5-b*.47)/rows);
     }
     index.push(first,first+1,first+2,first,first+2,first+3);
   }
@@ -153,7 +156,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
           box(steel,u,y,coolerFace+.24,1.971,.024,.412,true);
           box(ink,u,y-.018,coolerFace+.027,1.984,.066,.023,true);
           if(row%2===1)for(const slot of slots)if(Math.abs(slot.x-u)<1)
-            sign(10+flavours.indexOf(slot.drink),slot.x,y-.018,coolerFace+.012,0,-1,.573,.064);
+            sign(9+flavours.indexOf(slot.drink),slot.x,y-.018,coolerFace+.012,0,-1,.573,.064);
         }
         for(const a of [-1,1]) {
           box(ink,u+a*.974,1.323,coolerFace+.2,.071,2.004,.428,true);
@@ -207,7 +210,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
   }
   for(const s of [-1,1])box(steel,x+s*1.23,3.455,face+6.25,.036,.659,.033,true);
   box(ink,x,2.943,face+6.25,3.126,.48,.111,true);
-  sign(9,x,2.943,face+6.186,0,-1,3.02,.396);
+  sign(8,x,2.943,face+6.186,0,-1,3.02,.396);
   box("#d1bda0",x,.036,mid,24.67,.038,7.5,true);
   for(let i=-19;i<=19;i++)box("#ae9980",x+i*.61,.056,mid,.013,.004,7.5,true);
   for(let i=0;i<12;i++)box("#ae9980",x,.057,face+.3+i*.61,24.45,.004,.013,true);
@@ -237,7 +240,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
 // Carry the public footpath across both entrances. Vehicle ramps meet
 // its level strip on the street side and the forecourt side.
 function driveway(city:City,side:number,edge:number,sign:Sign) {
-  const {box,part,solids,shade}=city;
+  const {box,part}=city;
   const at=(distance:number)=>x+side*(edge-distance);
   const concrete="#c9c4b6";
   const ramp=(a:number,b:number,start:number,end:number)=>{
@@ -256,10 +259,10 @@ function driveway(city:City,side:number,edge:number,sign:Sign) {
 
   // Yield teeth point at exiting traffic. Leave the other lane open to
   // cars turning in, and keep the narrow edge strips out of the footpath.
-  const teeth:number[]=[];
+  const teeth:number[]=[],yieldStart=4.45,yieldEnd=5.06;
   for(let j=0;j<7;j++) {
     const v=z+side*(1.1+j*.65);
-    teeth.push(at(4.45),.031,v-side*.204,at(5.06),.031,v,at(4.45),.031,v+side*.204);
+    teeth.push(at(yieldStart),.031,v-side*.204,at(yieldEnd),.031,v,at(yieldStart),.031,v+side*.204);
   }
   const g=new T.BufferGeometry();
   g.setAttribute("position",new T.Float32BufferAttribute(teeth,3));
@@ -275,14 +278,8 @@ function driveway(city:City,side:number,edge:number,sign:Sign) {
     box("#3c4145",at(3.48),.024,z+s*3.54,.222,.009,6.85,true);
     for(let i=0;i<15;i++)box(steel,at(3.48),.031,z+s*(.4+i*.45),.198,.008,.09,true);
   }
-  const u=at(5.75),v=z+side*10.62;
-  box(steel,u,1.79,v,.093,3.58,.093,true);
-  solids.add(u,v,.105,.105,3.63);
-  box(ink,u,2.78,v,.149,.635,1.94,true);
-  sign(8,u-side*.078,2.78,v,-side,0,1.87,.54);
-  box(ink,u,3.55,v-side*1.12,.115,.114,2.34,true);
-  part("light",warm,u,3.46,v-side*2.16,.462,.101,.71,true);
-  shade.pool(u,v-side*4.5,12,true,.87);
+  const u=at((yieldStart+yieldEnd)/2),v=drivewayLight(city,u,z,side);
+  sign("yield",u-side*.133,2.615,v,-side,0,.914,.914);
 }
 
 export function fillingStation(city:City,b:Block) {

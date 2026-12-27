@@ -222,3 +222,7 @@ An occupied door swing can force an exit on the passenger side. If both sides ar
 ## Rear lamp detail
 
 Emitter spacing and brightness are estimates. The clear inserts on the Sierra’s center housing are cosmetic. There is no cargo lamp switch. Distant traffic uses simplified light geometry.
+
+## Driveway crossings
+
+The yield sign art is a simulation reference. The face uses a fixed texture brightness, so its white background cannot respond to a headlight like retroreflective sheeting. The crossing uses an approximate light pool and estimated fixture output. Visibility changes with distance, rain, the windshield and the camera. No field illuminance or sign compliance has been measured.

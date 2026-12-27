@@ -8,6 +8,7 @@ import {marketLevels} from "../src/city/architecture/marketSound";
 import {cost,marketVisit,slots,tills,scannerZ} from "../src/city/architecture/marketGoods";
 import {frontDoorExit,walkaround,overlapsBody,type Walkaround} from "../src/city/parked";
 import {scenery} from "../src/city/scenery";
+import {lampLimit,streetLamps} from "../src/city/streetLamps";
 import {directions} from "../src/city/navigation";
 import {blocks,home} from "../src/city/plan";
 import {stoppedTelemetry} from "../src/components/powertrain/layout";
@@ -102,7 +103,19 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
   const city=scenery(new T.Group());
   fillingStation(city,blocks.find(b=>b.x===station.x && b.z===-270)!);
+  const poles=city.shade.posts.filter(p=>p.crossing);
+  assert.equal(poles.length,2);
+  const illuminate=streetLamps(poles,city.solids.beamReach);
+  const lamps=new Float32Array(4*lampLimit),rays=new Float32Array(4*lampLimit);
   for(const side of [-1,1]) {
+    const lens=poles.find(p=>p.facing===-side)!;
+    const lane=station.z+side*2.8;
+    assert.ok(illuminate(lens.x,.018,lane,1.45,0,lamps,rays));
+    assert.ok(lamps[3]>0 && lamps[3]<1);
+    assert.deepEqual([...rays.slice(0,3)],[1,1,1]);
+    assert.ok(!illuminate(station.x,.018,lane,1.45,0,lamps,rays));
+    assert.ok(!city.solids.blocked(lens.x,lane,.018,1.25));
+    assert.ok(city.solids.blocked(lens.x,lens.z+side*5.05,.018,.38));
     const row=station.z+side*6;
     const through=(dx:number,h:number)=>city.solids.beamReach(station.x+dx,h,row-2,station.x+dx,h,row+2);
     assert.ok(city.solids.blocked(station.x,row,.018,.38));

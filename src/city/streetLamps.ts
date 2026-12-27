@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
 
-export type Lamp={x:number;y:number;z:number;facing:number};
+export type Lamp={x:number;y:number;z:number;facing:number;crossing?:boolean};
 type Reach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>number;
 export const lampLimit=4;
 const cell=(n:number)=>Math.floor(n/32);
@@ -27,11 +27,12 @@ export function streetLamps(posts:readonly Lamp[],reach:Reach) {
     if(!row || y<-.25 || y>6)return false;
     let count=0;
     for(const p of row) {
-      const u=(x-p.x)/along,v=(z-p.z)/across;
+      // The lower forecourt fixtures cover a single driveway.
+      const u=(x-p.x)/(p.crossing ? 14:along),v=(z-p.z)/(p.crossing ? 10:across);
       const d=u*u+v*v;
       if(d>=1)continue;
       const spill=MathUtils.smoothstep((z-p.z)*p.facing,-8,-1);
-      const gain=spill*(1-MathUtils.smoothstep(d,.38,1));
+      const gain=spill*(1-MathUtils.smoothstep(d,.38,1))*(p.crossing ? .52:1);
       if(gain===0)continue;
       const front=Number(reach(p.x,p.y,p.z,x-dx,y+.97,z-dz)===1);
       const roof=Number(reach(p.x,p.y,p.z,x,y+1.3,z)===1);

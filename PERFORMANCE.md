@@ -2277,3 +2277,11 @@ The change reuses one 256 × 1 RGBA8 traffic texture and adds one four-component
 A Node CPU sample alternated views along a 65 m pass of the fuel station. Each of four runs measured 25,000 updates after 4,000 warm-up steps, with a moving bumper and the map upload flag. With the nearby solids enabled, median and 95th percentile time were 6.62 and 20.86 microseconds on low and 12.79 and 52.10 with fog lamps. Traffic alone measured 1.12 and 1.75 on low, 1.75 and 3.60 with fog. This excludes rendering and GPU transfer.
 
 The rainy drive through the pump lane used the wipers and live mirrors. At 844 × 390 the entry frame used 1,390 draws, the rolling view used 1,392 and the stop used 1,391. The stopped phone view at 320 × 480 used 1,319. Both builds produced these counts. Software-rendered Chromium with touch emulation cannot establish device frame rates.
+
+## Pedestrian lighting at both exits
+
+At 844 × 390 the daylight approach used 864 draws and 1,469,043 triangles, up 528 triangles with unchanged draws. The rainy stop at the yield markings used 872 draws and 1,502,413 triangles, up 611 triangles. The sign faces use unused pixels beside the existing number labels. Removing one 512 × 64 text row saves 128 KiB of uncompressed RGBA storage before mipmaps. JavaScript and CSS grew by 761 bytes at gzip level six to 1,206,650.
+
+In the same rainy stop, the pedestrian’s shirt at (486,126) over 8 × 22 pixels rose from 146.4 to 174.6 in weighted eight-bit RGB. The dog at (555,185) over 12 × 8 pixels rose from 174.9 to 188.4. The sidewalk at (280,193) over 105 × 17 pixels rose from 171.9 to 191.5. None of these samples contained pixels above 248 on all three channels. The coefficients were 0.2126, 0.7152 and 0.0722 applied to the displayed values. These measurements describe the Chromium software render with emulated input.
+
+The Sierra at the Union Square exit on the wet low beam frame changed from 269 draws and 1,288,117 triangles to 270 and 1,291,037. The same view on high beams also added one draw and 2,920 triangles. That is the largest increase among the two close approaches.
