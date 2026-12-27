@@ -1806,6 +1806,18 @@ The production build and 723 tests passed. Chromium touch emulation covered reve
 
 The production build and 725 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Time the intake and exhaust pulses for the Integra and Sierra
+
+The Integra now routes cylinders 1 and 4 through one exhaust port and 2 and 3 through the other. The Sierra carries the spacing between firings on each bank through to its outlet. At a steady 2,400 rpm, the Sierra retained strong 60 and 100 Hz components either side of the Integra’s 80 Hz firing note. The starter in both cars follows the speed of the crank against compression.
+
+I listened to exterior and closed-cabin runs and compared the previous and revised AudioWorklets using identical 763-step control traces for each car. At 55% volume, Sierra idle from 1.55 to 2.40 s rose from −37.70 to −31.68 dBFS RMS after a 250–4,600 Hz bandpass. Over 4.2 to 4.5 s the 128 Hz bin in the Integra fell from 18.6% to 13.9% of the signal power using Welch’s method with 4 Hz bins. At full volume the largest sample in the stereo engine and wheel comparisons reached 0.891 of full scale. The runs exclude other traffic and ambient weather.
+
+Optimizing the renderer preserved all four matched engine WAVs sample for sample at 16 bits. The stereo wheel mixes differed at most by one quantization step, including when repeating an unchanged browser run. The Sierra switched between the 5.3 L and 2.7 L and released both contexts before the Integra started. The control checks covered eight emulated screen sizes.
+
+The simulator ran a fresh drive with each powertrain at 50 steps per second on runway 36. Both accelerated for seven seconds without ignition cuts or contacts, then stopped. Peak speeds were 64 mph for the Sierra and 65 mph for the Integra. In a separate real-time pass on Ridge Highway, the change in filter on moving into the Sierra cabin was abrupt.
+
+The production build and 726 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Compare starter, steady throttle, exhaust and cabin timbre against reference recordings. Listen for weak low-frequency notes on the V8 and buzz from the Integra at high load.
+Smooth the transition between the exterior, cabin and engine-bay audio. Measure the change during a live camera switch and check the full street mix again.

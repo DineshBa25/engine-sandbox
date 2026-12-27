@@ -25,6 +25,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Model the Integra CVT’s full-throttle steps, fix crank speed during priming and keep pumping audible when the injectors cut on lift.
 - [x] Repeat Harbor drive with the V8 in night rain. Reach all five destinations with live traffic.
 - [x] Connect the tires to speed, load transfer, slip, damping and surface. Record dry, wet, closed-cabin and gravel comparisons in stereo.
+- [x] Model the Integra’s paired ports, stagger exhaust and induction by crank angle, and compare the Sierra’s unequal bank spacing against the four at the same RPM.
 - [ ] Compare both engine tracks in the full road mix on mobile devices.
 
 ## P0 · Reliable entry and input

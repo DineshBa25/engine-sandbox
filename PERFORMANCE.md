@@ -2090,3 +2090,7 @@ The production build adds 2,418 bytes of JS for 3,025,390 in total. Combined JS 
 ## Give the player audible tire contact on pavement and gravel · 2026-12-26
 
 Production JS increased by 3,704 bytes to 3,029,094. Combined JS and CSS gzip rose by 1,586 bytes to 1,176,637. A 24 kHz texture allocates 707,520 bytes of sample data once the player rolls with sound enabled. The first drive on gravel adds 1,408,000 bytes for stone impacts. Control changes run at most once every 16 ms. Actual audio thread cost on phones remains unmeasured.
+
+## Time the intake and exhaust pulses for the Integra and Sierra · 2026-12-26
+
+The production JS increased by 3,389 bytes to 3,032,483. Combined JS and CSS gzip rose by 1,292 bytes to 1,177,929. The renderer keeps filter history in preallocated numeric arrays and shares one state object between audio blocks. A minified Node 24 replay of 763 controls per car used 128-sample blocks at 48 kHz. Median process CPU times over three measured runs after a warm-up fell from 957 to 612 ms in the Sierra and 1,082 to 542 ms in the Integra relative to 798de63. The 15.26 s runs include no scene rendering or speaker output. The results describe the test host. Mobile CPU usage remains unmeasured.

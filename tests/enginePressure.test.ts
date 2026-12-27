@@ -50,3 +50,30 @@ test("the GM and Acura profiles respond to load, fuel cut, cabin isolation and s
     assert.equal(power(),0);
   }
 });
+
+test("the Sierra keeps cross-plane half orders while the Integra fires twice per revolution",()=>{
+  // At 2400 RPM, the shaft runs at 40 Hz. A cross-plane bank's unequal
+  // intervals put energy on either side of the inline four's 80 Hz note.
+  function levels(order:readonly number[],cc:number) {
+    const rate=48000;
+    const pcm=new Float32Array(rate);
+    const render=pressureEngine(rate,order,cc);
+    const p={rpm:2400,load:.85,boost:cc===1498 ? .74:0,ignition:1,stage:0,straight:0,
+      growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
+    render(pcm,p);
+    render(pcm,p);
+    function peak(hz:number){
+      let x=0,y=0;
+      const step=2*Math.PI*hz/rate;
+      for(let i=0;i<pcm.length;i++){
+        x+=Math.cos(step*i)*pcm[i];
+        y+=Math.sin(step*i)*pcm[i];
+      }
+      return Math.hypot(x,y)*2/rate;
+    }
+    return {lower:peak(60),twice:peak(80),upper:peak(100),fourth:peak(160)};
+  }
+  const gm=levels(l84.order,l84.cc),acura=levels(firingOrder,1498);
+  assert.ok(Math.min(gm.lower,gm.upper)>2*gm.twice && gm.fourth>.02);
+  assert.ok(acura.twice>4*Math.max(acura.lower,acura.upper) && acura.twice>.02);
+});
