@@ -35,6 +35,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Restore the crossing signal, bus stops and station lifts on raised sidewalks. Use actual pavement heights when testing on foot.
 - [x] Form the 80 signalized corners along Pine Avenue with separate ramps, tactile strips and a clear landing. Align pedestrian paths, pole bases and the height used for wheel contact.
 - [x] Give walkers room to pass on the sidewalk and across the stripes. Slow the crossing stream when someone is stepping off a perpendicular ramp.
+- [x] Place gutter inlets along actual block edges, show runoff in rain and sound the two frame edges under each passing wheel.
 - [x] Give a stopped driver time to move on green before the opposing left turn starts. Recheck both reference vehicles and allow turns past a car that remains stopped.
 - [x] Give 263 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.

@@ -1723,3 +1723,11 @@ Traffic already checked the speed of an opposing driver and allowed stationary s
 On a sidewalk circuit a walker can spend part of a stride stepping sideways. Their distance around the block advances more slowly during that step. The walker checks for pavement, fixed objects, vehicles and nearby people. A pet stays on its established route with its owner. On a zebra crossing the available width narrows toward each ramp or signal mast. The traffic snapshot carries lateral positions during a pass and still accepts earlier snapshots.
 
 At the intersection of two paths, the simulation estimates how far apart people will be when the player reaches the other path. A walker can slow down and follow behind the player. This distinction between turning and slowing draws on [Olivier and colleagues' study of two walkers](https://pubmed.ncbi.nlm.nih.gov/23665066/). Distances and timing are tuned for the simulator.
+
+### Curb drainage
+
+The [WSDOT hydraulics manual, page 126](https://wsdot.wa.gov/publications/manuals/fulltext/M23-03/M23-03.03Revision.pdf#page=126) gives the 500 × 610 mm grating dimensions used here. The 35 mm frame, spacing and corner setbacks are choices for Port Alder. The frame sits flush with a 690 mm gutter. Every block face has an inlet 8 m from each end and evenly spaced inlets between them.
+
+Both directions of travel use the same distance along a block. Each road vertex carries that distance from the first inlet, the signed distance across the street, inlet spacing and a flag for the adjacent block. The shader adds concrete, joints, iron and a film of water to the existing street. It can turn the paint atlas around for a left turn without moving a grate.
+
+The same survey indexes frames in 32 m squares. Each wheel sweeps from its last position to its current position. Both edges can trigger within one update. A discontinuity, a stationary vehicle or a vehicle on another level suppresses impacts. The steel sound shares the forecourt's stereo positioning, tyre resonance and cabin filter.

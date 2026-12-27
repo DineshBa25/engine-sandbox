@@ -6,6 +6,7 @@ import {garageAction} from "../../city/architecture/homeAccess";
 import { fuelSystem } from "../../city/fuel";
 import { tireExposure } from "../../city/weather/shelter";
 import { forecourtRide } from "../../city/forecourtRide";
+import { grateRide } from "../../city/drainage";
 import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
@@ -27,6 +28,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   const tank=fuelSystem(model);
   const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
   const apron=forecourtRide(axles);
+  const grates=grateRide(axles);
   window.addEventListener("pagehide",tank.save);
   let empty=false;
   function checkFuel(driving:boolean) {
@@ -106,7 +108,11 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     }
     city.honk(model,cabin,session.pose ? undefined:session.drivePad.readHorn());
     const beam=session.headlights.mode(model,state.running);
-    if(tires)tires.apron=apron(driver,dt,walker ? 0:Math.abs(tires.speed));
+    if(tires){
+      const speed=walker ? 0:Math.abs(tires.speed);
+      tires.apron=apron(driver,dt,speed);
+      tires.grates=grates(driver,dt,speed);
+    }
     session.encounter=city.update(driver,camera,{
       basket:session.market.basket,
       mirror,axles,tires:walker ? undefined:tires,

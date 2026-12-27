@@ -273,3 +273,7 @@ The sloped corners cover the signalized stretch of Pine Avenue. Other districts 
 Drivers turning left allow three seconds for a stopped player to start on green. After that they judge the gap using movement. A late launch can still conflict with a car already in the turn. Three rainy views from the new walking route also submitted more geometry. Check those views on physical phones.
 
 People on sidewalk circuits check the nearby crowd before changing sides. They can still wait in a narrow space, especially with a dog. The crossing logic estimates a short stretch of movement. A sudden change in direction can still make two walkers stop close together.
+
+## Street drainage
+
+Runoff is a visual approximation. Water follows the nearest grate, without a drainage network, catchment volumes or simulated flooding. The frame is flush and the contact test uses the middle of the tread. A tire brushing the edge may stay quiet. The sound belongs to the player vehicle.

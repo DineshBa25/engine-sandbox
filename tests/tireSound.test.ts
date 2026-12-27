@@ -2,11 +2,49 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {rollingLevels,type TireContact} from "../src/city/tireSound";
 import {forecourtRide,type JointHit} from "../src/city/forecourtRide";
+import {grateRide} from "../src/city/drainage";
 import {station} from "../src/city/fuel";
 import {home} from "../src/city/plan";
 import {integraLayout,vehicleLayout,unitsPerMetre as scale} from "../src/components/powertrain/layout";
 
 const sedan:TireContact={speed:20,radius:.322,lateral:0,slip:0,brakeSlip:0,bump:0,gravel:false,cabin:false};
+test("street inlet strikes follow the near wheels in both directions, including fast passes",()=>{
+  for(const layout of [integraLayout,vehicleLayout])for(const sign of [-1,1])for(const speed of [5,36]) {
+    const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
+    const ride=grateRide(axles);
+    const driver={...home.truck,heading:Math.PI/2,x:-992.345-axles.half};
+    const hits:(JointHit&{time:number})[]=[];
+    for(let i=0;i<=Math.ceil(12/(.03*speed));i++){
+      driver.z=-404+sign*(6-i*.03*speed);
+      for(const hit of ride(driver,.03,speed))hits.push({...hit,time:i*.03+hit.delay});
+    }
+    assert.equal(hits.length,4);
+    assert.ok(hits.every(h=>h.steel && h.side===-1));
+    assert.equal(hits[0].front,sign>0);
+    assert.ok(Math.abs((hits[1].time-hits[0].time)*speed-.68)<1e-6);
+    assert.ok(Math.abs((hits[2].time-hits[0].time)*speed-(axles.rear-axles.front))<1e-6);
+  }
+});
+
+test("a transverse crossing on Market Street stays silent off the grate, when parked or after a warp",()=>{
+  const ride=grateRide({front:-1.4,rear:1.4,half:.8});
+  const driver={...home.truck,x:-982,z:-413.145,heading:0};
+  assert.equal(ride(driver,.05,24).length,0);
+  driver.x-=1.2;
+  const hit=ride(driver,.05,24);
+  assert.equal(hit.length,2);
+  assert.ok(hit.every(h=>h.front && h.side===1));
+  driver.x+=1.2;
+  assert.equal(ride(driver,.05,0).length,0);
+  driver.x-=10;
+  assert.equal(ride(driver,.05,6).length,0);
+  driver.z=-416.45;
+  for(let i=0;i<20;i++){
+    driver.x+=.6;
+    assert.equal(ride(driver,.05,12).length,0);
+  }
+});
+
 test("the tyre strikes at both ends of the pad follow each wheelbase in either direction",()=>{
   for(const layout of [integraLayout,vehicleLayout])for(const direction of [-1,1]) {
     const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};

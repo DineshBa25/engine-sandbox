@@ -2410,3 +2410,11 @@ For a controlled comparison the browser set both walkers on the original landing
 ## Pedestrians at the Pine Avenue crossing
 
 On a rainy 320 × 480 crossing that started on Walk, the first four views matched the previous build exactly in draw and triangle counts. At the curb, both drew 1,668,172 triangles in 424 calls across all passes. At the meeting point both drew 1,664,024 in 396. The views diverge after that because the walker now reaches the far sidewalk. These are Chromium software WebGL samples. The production JavaScript and CSS total grew by 1,510 bytes to 1,221,321 bytes gzip.
+
+## Market Street gutters
+
+The road gained 133,056 bytes of vertex data for 1,636 block faces. Its 5,844 inlets share the road draw and use no new image textures. The 32 m lookup grid occupies 3,724 cells. Production scripts and styles grew by 2,309 bytes gzip to 1,223,630.
+
+All ten matched software WebGL views from the sidewalk had identical draw and triangle counts before and after. At 320 × 480, daylight took 354 calls and 1,317,972 triangles. Night rain took 581 calls and 1,110,820 triangles. These counts exclude the cost of extra shading instructions. They do not establish a hardware frame rate.
+
+The 48 kHz stereo tyre render at 6 m/s placed the strongest responses 457 ms apart in the Integra and 634 ms apart in the Sierra. For a right-side pass the added signal was about three times as strong in the right channel by RMS. The highest absolute sample across the four new clips was 0.1512 or less on a scale of 0 to 1. These tests isolate the tyre mix.

@@ -46,6 +46,8 @@ At a signalized corner, face the crossing from the sidewalk. Check the street na
 
 On Library Street, keep walking along the sidewalk as someone approaches. Where there is room they step aside, then return to their route. Leave extra space for people walking dogs.
 
+Near Market Street, look down at the curb beside the streetlight. In rain, water gathers in the gutter and runs toward the iron grate. Drive slowly over one with the wheels on one side. Each axle makes two short taps, farther apart on the Sierra.
+
 At the Library Street stop, choose **Wait for bus** or **Board bus** when the doors open. At the Market Street lift, choose **Take train** for the River Line to Crown Exchange.
 
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.

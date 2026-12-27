@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
+import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
+import { drainage, inlet } from "../src/city/drainage";
 import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
   ridgeJunction, stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
@@ -44,6 +45,29 @@ test("painted approaches and bare junctions cover each connected block exactly o
   assert.equal(new Set(lanes.map(l=>l.offset)).size,2);
   assert.ok(localOffset>travelWidth/2 && medianOffset+travelWidth/2<halfRoad-2.5);
   road.dispose();
+});
+
+test("both ends of a block, including reversed turn bays, paint inlets exactly where the wheels find them",()=>{
+  const {profiles,cells}=drainage();
+  const count=[...profiles.values()].reduce((n,e)=>n+Number(e.left)+Number(e.right),0);
+  assert.equal(count,4*blocks.length);
+  const surface=roadSurface(),p=surface.getAttribute("position"),g=surface.getAttribute("gutter");
+  const key=(x:number,z:number)=>[Math.round(x*1000),Math.round(z*1000)].join();
+  const iron=new Set([...cells.values()].flat().map(f=>key(f.x,f.z)));
+  for(let i=0;i<p.count;i+=4)for(const side of [0,1]){
+    const a=i+side,b=a+2;
+    if(!g.getW(a))continue;
+    const start=g.getX(a),end=g.getX(b),pitch=g.getZ(a);
+    const first=Math.ceil(Math.min(start,end)/pitch),last=Math.floor(Math.max(start,end)/pitch);
+    for(let k=first;k<=last;k++){
+      const t=(k*pitch-start)/(end-start),other=i+1-side;
+      const at=(u:number,v:number,w:number)=>u+(v-u)*t+(w-u)*inlet.centre/(2*halfRoad);
+      const x=at(p.getX(a),p.getX(b),p.getX(other)),z=at(p.getZ(a),p.getZ(b),p.getZ(other));
+      assert.ok(iron.delete(key(x,z)),`no matching wheel contact at ${x}, ${z}`);
+    }
+  }
+  assert.equal(iron.size,0);
+  surface.dispose();
 });
 
 test("both directions of every bend meet the next lane with continuous position and heading",()=>{

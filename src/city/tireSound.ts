@@ -16,6 +16,7 @@ export type TireContact={
   opening?:number;
   grooves?:{left:number;right:number;alignment:number};
   apron?:ApronContact;
+  grates?:JointHit[];
 };
 
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
@@ -229,9 +230,10 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
       return;
     }
     // A narrow joint can arrive between continuous control updates.
-    if(contact.apron?.hits.length) {
+    if(contact.apron?.hits.length || contact.grates?.length) {
       strike??=apronSounds(ctx,mix,contact.radius);
-      for(const hit of contact.apron.hits)strike(now,hit);
+      if(contact.apron)for(const hit of contact.apron.hits)strike(now,hit);
+      if(contact.grates)for(const hit of contact.grates)strike(now,hit);
     }
     // Cap automation density on high-refresh displays.
     if(last>=0 && now-last<.016)return;

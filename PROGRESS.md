@@ -2056,6 +2056,12 @@ The first person with an umbrella blocked a 320 px phone view 2.63 m into a walk
 
 With Forward held from the same parking spot, both the daylight and rainy night runs covered 30.4 m and reached the opposite sidewalk. A second 320 px touch run entered on Walk and passed the oncoming umbrella on the stripes. All 773 tests passed. The jet check now tests that the two flap buttons remain available during a guided approach in all eight layouts.
 
+## Library Street storm drains
+
+The old atlas repeated the same blurred rectangle at the curb every 16 m. Concrete joints, weathered iron frames, crossbars and bolts now follow actual blocks. In rain, water darkens the gutter and moves toward each inlet. No frame crosses a stop bar or runs out across a river span.
+
+In Chromium the Integra at sunset and the Sierra in night rain drove along the curb at Market Street. Each triggered four right-channel impacts at the inlet and stopped without contact. The recordings compare both tyre mixes in the cabin and outside. All 776 tests passed, including the comparison between frame positions in the road mesh and the wheel survey.
+
 ## Next
 
-Inspect the curb and intersection geometry on the approach to Market Street. Check the shorter sightlines beneath the River Line and preserve space for the bus stops, lifts and garage entrances.
+Check the walk to Market Street under the River Line. The sidewalk looked dry in the rain beside the new gutter. Check each landing against signal poles, bus stops, lifts and garage entrances.

@@ -4,6 +4,8 @@ import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan
 import { bayLength, bayTaper, junctions, lanes, minorApproach, reverseLane, stopBar } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
+import { drainage, inlet, type Edge } from "./drainage";
+import { gutterFinish } from "./architecture/gutter";
 
 const span=2*halfRoad, pixels=512, density=pixels/span;
 // A 56 m approach runs up the last 896 rows of the atlas. Preserve 32
@@ -148,16 +150,6 @@ function markings(c:CanvasRenderingContext2D,offset:number,bay=false) {
       if(bay ? side<0 : divided || side>0)marker(x,divided ? inner-.22:0,"#ffdd83");
       marker(x,outer+.115,"#e9e7dc");
     }
-    strip(7.78,.44,"#828483");
-    strip(7.56,.035,"#222b30");
-    for(let x=1;x<length;x+=2) stripe(x,7.56,x,8,.024,"#41424a");
-    for(let x=3.12;x<length;x+=span) {
-      c.fillStyle="#1e262a";
-      c.fillRect(x,7.44,.88,.53);
-      c.fillStyle="#65707a";
-      for(let i=0;i<10;i++) c.fillRect(x+.05+i*.083,7.47,.04,.46);
-      c.fillRect(x,7.69,.88,.045);
-    }
     c.restore();
   }
   c.restore();
@@ -187,7 +179,9 @@ function asphaltMap(random:City["random"]) {
 }
 
 export function roadSurface() {
-  const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
+  const positions:number[]=[],uvs:number[]=[],indices:number[]=[],gutters:number[]=[];
+  const {profiles}=drainage();
+  let edge:Edge|undefined;
   // All boundaries meet edge to edge. End the strip at the stop line on
   // signal approaches so no parking guides or centerlines cross the zebra.
   function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false) {
@@ -196,6 +190,12 @@ export function roadSurface() {
     const half=offset ? halfRoad : plain/2-.5;
     for(const u of [start,end]) for(const side of [-1,1]) {
       positions.push(x+dx*u-dz*side*halfRoad,0,z+dz*u+dx*side*halfRoad);
+      // Keep station and side in block coordinates, even where the far
+      // lane's turn arrow needs the atlas to run in the opposite direction.
+      const direction=dx+dz;
+      if(edge)gutters.push(u*direction-halfRoad-inlet.setback,side*direction*halfRoad,
+        edge.pitch,Number(side*direction<0 ? edge.left:edge.right));
+      else gutters.push(0,0,0,0);
       if(bay)uvs.push((side+1)/2,(u-start)/2/height);
       else uvs.push((u-start)/span,(center+side*half)/height);
     }
@@ -205,6 +205,7 @@ export function roadSurface() {
   for(const lane of lanes) {
     const {from,to,dx,dz,length,offset}=lane;
     if(dx<0 || dz<0) continue;
+    edge=profiles.get(lane);
     const start=from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
     const end=length-(to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
     if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
@@ -219,6 +220,7 @@ export function roadSurface() {
   const surface=new T.BufferGeometry();
   surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   surface.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
+  surface.setAttribute("gutter",new T.Float32BufferAttribute(gutters,4));
   surface.setIndex(indices);
   surface.computeVertexNormals();
   return surface;
@@ -229,6 +231,7 @@ export function pavement({world,random,shade,front}:City) {
   shade.receive(asphalt.material,1,true);
   wetPavement(asphalt.material,front);
   paintReturn(asphalt.material);
+  gutterFinish(asphalt.material);
   asphalt.receiveShadow=true;
   world.add(asphalt);
 }
