@@ -46,7 +46,7 @@ export function fuelRate(kind:RoadModel,s:Power) {
   return idle*(1+Math.max(0,s.engineRpm-850)/3200)+kw*(kind==="sierra" ? .38:.34);
 }
 
-function alongside(p:Pose) {
+export function pumpBeside(p:Pose) {
   if(Math.abs(p.x-station.x)>11 || Math.abs(p.z-station.z)>11 || Math.abs(p.height)>.5) return;
   if(Math.abs(Math.sin(p.heading))>.39) return;
   return pumps.find(pump=>{
@@ -87,7 +87,7 @@ export function fuelSystem(kind:RoadModel) {
     }
   }
   function step(p:Pose,s:Power,dt:number,walking:boolean):Pass|undefined {
-    const here=walking ? undefined:alongside(p);
+    const here=walking ? undefined:pumpBeside(p);
     if(bay!==here) {
       stop();
       receipt=false;

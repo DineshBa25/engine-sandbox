@@ -51,7 +51,8 @@ import { fetchCamera } from "./park/camera";
 import { atPark, towardGate, windowSeat, type FetchVisit } from "./park/fetch";
 import { atMotors, bar, insideHall, testDriveAt, toDoors } from "./motors/lot";
 import type { RoadModel } from "./fleet/specs";
-import { operateLatch, overlapsBody, walkaround, type Walkaround } from "./parked";
+import { frontDoorExit, operateLatch, overlapsBody, walkaround, type Walkaround } from "./parked";
+import { pumpBeside } from "./fuel";
 import { join, talk, type Conversation } from "./conversation";
 import type { directions } from "./navigation";
 import { door, counter, insideCafe, isFlagship, sit, type Seat } from "./cafe/plan";
@@ -239,7 +240,9 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     const beside=bay && [1.67,-1.67,1.52,-1.52].map(offset=>({
       x:driver.x-offset*Math.sin(driver.heading),z:driver.z+offset*Math.cos(driver.heading)
     })).find(p=>!city.blocked(p.x,p.z,driver.height,.34) && !overlapsBody(kind,driver,p.x,p.z));
-    const point=beside || curbside(driver,city.blocked);
+    const pump=pumpBeside(driver);
+    const atDoor=pump && frontDoorExit(driver,kind,city.blocked);
+    const point=pump ? atDoor:beside || curbside(driver,city.blocked);
     if (!point) return false;
     const nearest=city.cafes.reduce((closest,c)=>Math.hypot(point.x-c.x,point.z-c.z)<Math.hypot(point.x-closest.x,point.z-closest.z) ? c:closest);
     const heading=entry(point) ? Math.PI/2:atPark(point) ? towardGate(point):atMotors(point) ? toDoors(point):atStadium(point) ? gateHeading(point) :
@@ -251,7 +254,8 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       Math.atan2(point.z-nearest.z-nearest.side*4,point.x-nearest.x):driver.heading;
     session.pose={...home.truck,...point,height:groundAt(point.x,point.z),heading,pitch:entry(point) ? .22:atStadium(point) ? .259:atCrown(point) ? .22:0};
     const floor=parkingY(point.x,point.z,driver.height);
-    if(bay)session.pose.height=city.paving(point.x,point.z)??0;
+    if(bay || atDoor)session.pose.height=city.paving(point.x,point.z)??0;
+    if(atDoor)Object.assign(session.pose,atDoor);
     const aim=entryAim(point);
     if(aim) session.pose.heading=Math.atan2(point.z-aim.z,point.x-aim.x);
     if(atClub(point)) Object.assign(session.pose,{heading:0,pitch:-.14});

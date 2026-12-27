@@ -50,9 +50,29 @@ function obstructed(door:Handle,driver:Pose,blocked:Obstruction) {
   return false;
 }
 
+// At a pump the sidewalk may be on the other side of the island. Look
+// for a stance beside the driver's handle, then try the passenger side.
+export function frontDoorExit(driver:Pose,kind:RoadModel,blocked:Obstruction) {
+  const c=Math.cos(driver.heading),s=Math.sin(driver.heading);
+  const half=roadBodies[kind].width/2;
+  for(const side of [1,-1]) {
+    const door=hinges(kind).find(h=>h.row==="Front" && h.side===side)!;
+    if(obstructed(door,driver,blocked))continue;
+    for(const gap of [1.51,1.19,.94,.71,.55]) {
+      const along=door.handle+.56,lateral=side*(half+gap);
+      const x=driver.x+c*along-s*lateral,z=driver.z+s*along+c*lateral;
+      if(overlapsBody(kind,driver,x,z,door.name,.39) || blocked(x,z,driver.height,.39))continue;
+      // Do not step over a low separator to reach a clear point beyond it.
+      const mid=side*(half+gap/2);
+      if(blocked(driver.x+c*along-s*mid,driver.z+s*along+c*mid,driver.height,.39))continue;
+      return {x,z,heading:driver.heading+Math.atan2(side*gap,along-door.handle),pitch:-.27};
+    }
+  }
+}
+
 export function walkaround(state:Walkaround,driver:Pose,eye:Pose|undefined,blocked?:Obstruction,kind:RoadModel="integra") {
   state.reach=state.blocked=undefined;
-  if(!eye || eye.height!==0 || Math.hypot(driver.x-eye.x,driver.z-eye.z)>7) {
+  if(!eye || Math.abs(eye.height-driver.height)>.26 || Math.hypot(driver.x-eye.x,driver.z-eye.z)>7) {
     state.open=undefined;
     return;
   }

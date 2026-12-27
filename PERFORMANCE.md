@@ -2183,3 +2183,7 @@ At 844 × 390 in touch Chromium, the east wall from the Integra rose from 264 dr
 In the same parking position, the two Integra headlamp patches averaged 221 and 229 on the red channel, with 188 between them (7 × 7 pixels around x = 411, 472 and 443 at y = 175). On the Sierra the 17 × 17 wet pavement samples at x = 386 and 473, y = 317 rose from 114 and 123 to 209 and 223 under braking. The change in material preserved both patterns.
 
 Short 44.1 kHz Web Audio taps on the isolated rain gain before the master measured 0.01673 to 0.00566 RMS in the shop (−9.4 dB) and 0.01549 to 0.01021 in the driver's seat at a pump (−3.6 dB). Open pavement measured 0.01592 and 0.01404. The noise source and its slow level modulation run on the audio clock, so short takes vary. These are relative digital levels under emulation.
+
+## Leaving the car at the pump
+
+The exit search runs when switching to walking. It adds no geometry or per-frame queries. Facing the pumps in the Integra at night in rain, the 844 × 390 parked view stayed at 271 total draws and 1,307,507 triangles. The 320 × 480 walking view now looks at the full car and pump instead of the distant sidewalk. That view went from 233 total draws and 1,077,215 triangles to 481 and 1,934,612. With the door open it measured 479 and 1,896,182. The two walking cameras cover different parts of the world. The nearby car is a more expensive view and needs a physical phone benchmark. Production JavaScript totals 3,058,196 B (+541). The per-file gzip level 6 sum for JavaScript and CSS is 1,189,018 B (+190).

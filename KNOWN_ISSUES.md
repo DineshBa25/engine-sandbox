@@ -212,3 +212,7 @@
 ## Shopping at Alder Market
 
 The market is open for walking. The checkouts, coolers, ventilation grille and meter are scenery. The beverage stock is painted on shelf fronts, so there is no individual item handling or payment. The exterior door opening has no sliding glass. Refuelling and payment estimates still happen at the pumps. The two roof masks keep the shop and pump islands free of falling rain. The road surface still has one shared wetness value. Water carried under the canopy by tyres and the time needed for a sheltered bay to dry are unmodelled.
+
+## Door clearance at the pumps
+
+An occupied door swing can force an exit on the passenger side. If both sides are blocked the car stays occupied until there is room. Entry and exit switch the camera immediately. The player can operate the door separately on foot. The Sierra and Integra use modelled handle positions. Other fleet cars use approximate clearance. At night, the dark paint and cabin of the Integra remain difficult to see under the canopy lights.

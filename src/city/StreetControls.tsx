@@ -11,6 +11,7 @@ import { menu } from "./coffee";
 import { door, insideCafe, seatAt } from "./cafe/plan";
 import { ask, leaveChat } from "./conversation";
 import { latchLabels } from "../components/powertrain/integra/latches";
+import { vehicles } from "../components/powertrain/vehicles";
 import { TransitControls } from "./rail/TransitControls";
 import { BusControls } from "./bus/BusControls";
 import { WalkPad } from "./WalkPad";
@@ -396,7 +397,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         (encounter || reply || carrying || reach) && <div className="street-chat walk-prompt" data-brake={street.seat?.race && button==="Brake now" || undefined}>
         <div>
           <strong>{reach ? latchLabels[reach]:reply ? street.speaker : drinkFirst ? street.shop : encounter?.name}</strong>
-          <span>{reach ? blocked ?? (reach==="Hood" ? "1.5L turbo":reach==="Hatch" ? "Cargo bay":"Acura Integra"):
+          <span>{reach ? blocked ?? vehicles[model].name:
             reply ?? (drinkFirst ? menu[street.drink??"house"].name+" to go" : encounter?.line)}</span>
         </div>
         {button && <TouchButton key={button+(reach??"")} onClick={()=>{if(!street.chat)street.action=true;}}>

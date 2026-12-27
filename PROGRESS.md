@@ -1878,6 +1878,12 @@ The side walls on Library Street now have continuous masonry courses, rainwater 
 
 The rainy-night walk exposed drops in front of the shelves. Each roof now blocks falling rain in the shared world. The rain layer gets quieter under the pump canopy and softer again inside the shop. The Integra and Sierra retained their separate headlight patterns. Both drove to the pump, stopped, dispensed fuel, paused, resumed and cut off the pump on restart. The build and 741 tests passed.
 
+## Step out beside the pump
+
+Walk at a dispenser now places you by a clear front door facing the handle. On the raised forecourt, both cars offered the correct driver door and vehicle name. The previous exit could put the driver on the sidewalk across the forecourt. Inspection now compares the car and pedestrian heights instead of requiring sea level.
+
+At 844 × 390, both cars reached a pump, refuelled, stopped dispensing on restart and shut down. On foot, the driver door opened and closed on each car. Re-entry restored the refuel prompt at exactly the parked coordinates. Saved volumes from exit to re-entry held at 39.4443 L for the Integra and 74.5667 L for the Sierra. The Integra also opened on a 320 × 480 rainy night. The production build and 741 tests passed.
+
 ## Next
 
-Keep a driver leaving a car at a pump beside the vehicle. The sidewalk search can place them on the far side of the canopy.
+Bring canopy lighting onto the parked cars and into open cabins. Check the dark Integra and red Sierra in rain, and compare the cost of the close view on a phone.

@@ -1531,3 +1531,9 @@ The market uses the same five wall footprints for the rendered shell and the obs
 The lettering atlas includes four shelf patterns. Cooler uprights, shelves and handles sit in front of the product strips, with collision extending to the handles. Local scenery batches carry the checkout hardware, exterior service equipment, downspouts and hooded lights. The store has a clear centre aisle and an open entrance.
 
 The rain shader tests drop positions against the roof footprints and heights in `fuel.ts`. This preserves the view of rainfall outside from either side of the threshold and keeps the open path between the two roofs exposed. The street audio mixer fades its rain bed over the outer metre of each roof. The storefront walls also filter passing traffic. Neither shelter changes the weather clock, pavement wetness or wheel grip.
+
+## Getting out at a pump
+
+The same `pumpBeside` predicate identifies a refuelling stop and chooses a local exit before the general sidewalk search. `frontDoorExit` rotates each candidate into world space using the vehicle heading and the front handle position. It tries the driver side first, then the passenger side. Each candidate needs room for the door arc, the pedestrian and the path from the sill. A blocked pair leaves the player in the car.
+
+On foot the inspection range uses the height difference between the car and pedestrian. This keeps a handle reachable across the 18 mm paving step and excludes a car on another floor. Door prompts use the selected vehicle name.

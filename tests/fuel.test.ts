@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {capacity,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
+import {frontDoorExit,walkaround,overlapsBody,type Walkaround} from "../src/city/parked";
 import {scenery} from "../src/city/scenery";
 import {directions} from "../src/city/navigation";
 import {blocks,home} from "../src/city/plan";
@@ -37,6 +38,19 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
     assert.ok(city.solids.blocked(pump.x,pump.z));
     for(const dir of [-1,1]) {
       const p={...car,x:pump.x,z:pump.z+dir*2.85};
+      for(const kind of ["integra","sierra"] as const) for(const heading of [0,Math.PI]) {
+        const here={...p,heading,height:.018};
+        const exit=frontDoorExit(here,kind,city.solids.blocked);
+        assert.ok(exit);
+        const eye={...exit,height:city.pavingTops.height(exit.x,exit.z)!};
+        assert.equal(eye.height,.018);
+        assert.ok(Math.hypot(eye.x-here.x,eye.z-here.z)<3);
+        const state:Walkaround={};
+        walkaround(state,here,eye,city.solids.blocked,kind);
+        assert.ok(state.reach==="FrontLeftDoor" || state.reach==="FrontRightDoor");
+        assert.equal(state.blocked,undefined);
+        assert.ok(!overlapsBody(kind,here,eye.x,eye.z,state.reach));
+      }
       for(let x=station.x-46.9;x<=station.x+46.9;x+=.3) {
         assert.ok(!city.solids.blocked(x,p.z,0,1.2));
         const y=city.pavingTops.height(x,p.z);

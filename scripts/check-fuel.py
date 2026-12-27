@@ -116,6 +116,35 @@ def check(browser, args, model):
     assert read()==after
     page.keyboard.up("s")
     print(model,"restart stopped pump",after,flush=True)
+    tap("Stop engine")
+    step(8)
+    parked=step(2)
+    assert not parked[3]
+    tap("Walk")
+    step(8)
+    # Walking away flushes the fuel used during the restart. Until this
+    # change of bay, small amounts of idle consumption stay in memory.
+    at_exit=read()
+    assert 0<=after-at_exit<=.05,(after,at_exit)
+    prompt=page.locator(".walk-prompt")
+    def door(action):
+        if args.capture:
+            page.evaluate("streetFrame()")
+            page.screenshot(path=args.capture/f"{model}-{action.lower()}-door.png")
+        prompt.wait_for(timeout=8000)
+        name="GMC Sierra 1500" if model=="sierra" else "Acura Integra"
+        assert "Driver door" in prompt.inner_text() and name in prompt.inner_text(),prompt.inner_text()
+        prompt.locator("button",has_text=action+" door").tap(timeout=8000)
+        step(24)
+    door("Open")
+    door("Close")
+    assert "Open door" in prompt.inner_text()
+    tap("Back to car")
+    back=step(12)
+    page.get_by_role("button",name="Refuel").wait_for(timeout=8000)
+    assert not back[3] and abs(parked[0]-back[0])<.01 and abs(parked[1]-back[1])<.01
+    assert read()==at_exit,(at_exit,read())
+    print(model,"driver door cycled, back at pump",back,"litres",at_exit,read(),flush=True)
     assert not errors,errors[:5]
     page.close()
 
