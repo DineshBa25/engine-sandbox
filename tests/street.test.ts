@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { junctions, crossings, signalColor, walkTime, lanes } from "../src/city/junctions";
+import { junctions, crossings, signalColor, walkTime, lanes, usesBay } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { home, inWater } from "../src/city/plan";
 import { fleet } from "../src/city/fleet";
@@ -77,7 +77,8 @@ test("drivers turn continuously, maintain space, queue at red lights and brake f
               Math.abs(dx*z-dz*x)>(l.width+r.width*c+r.length*s)/2;
           }
           assert.ok(clear(car.heading,a,b) || clear(other.heading,b,a),[t,car.id,other.id].join(","));
-          if(car.lane===other.lane) assert.ok(Math.hypot(dx,dz)>4.95);
+          if(car.lane===other.lane && usesBay(car.lane,car.next)===usesBay(other.lane,other.next))
+            assert.ok(Math.hypot(dx,dz)>4.95);
         }
       if (!buckets.has(key)) buckets.set(key,[]);
       buckets.get(key)!.push(car);

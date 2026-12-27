@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { advance, flyover, newFlight } from "../src/aircraft/flight";
 import { home } from "../src/city/plan";
+import { junctions } from "../src/city/junctions";
 import { lighting } from "../src/city/lighting";
 import { cityTraffic } from "../src/city/mobility";
 import { scenery } from "../src/city/scenery";
@@ -138,6 +139,30 @@ test("rain wraps around the camera, not the pilot; dry weather has no live glint
   shower(0,0,21,0);
   puddles(car,21,[],car,driver);
   assert.ok(!glints.visible && !rain.visible);
+});
+
+test("rain reflects both Library Street signals at the active lenses, including a pedestrian hold",()=>{
+  const world=new T.Group();
+  const draw=reflections(scenery(world,{value:1},weatherFront("Rain")));
+  const glints=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const n=junctions.find(j=>j.x===-1000 && j.z===-420)!;
+  const eye={...home.truck,x:n.x,z:n.z+40};
+  const m=new T.Matrix4(),color=new T.Color();
+  for(const hold of [false,true]) {
+    draw(eye,48-n.offset+18,[],eye,undefined,hold ? new Set([n.index]):undefined);
+    const offsets=[];
+    for(let i=0;i<glints.count;i++) {
+      glints.getMatrixAt(i,m);
+      const {x,y,z}=new T.Vector3().setFromMatrixPosition(m);
+      // The adjacent signals on Market share this Z coordinate.
+      if(Math.abs(x-n.x)>8 || Math.abs(z-n.z+8.76)>.001)continue;
+      glints.getColorAt(i,color);
+      assert.equal(color.r>color.g,hold);
+      assert.ok(Math.abs(y-(hold ? 6.71:5.55))<.001);
+      offsets.push(Math.round((x-n.x)*100));
+    }
+    assert.deepEqual(offsets.sort((a,b)=>a-b),[72,355]);
+  }
 });
 
 test("tire spray trails the moving axle in either rolling gear and stops on dry roads",()=>{

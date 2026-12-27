@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Point, Pose } from "./plan";
 import { sidewalkRoutes, walkers } from "./footpaths";
+import type { RoadUser } from "./fleet/footprint";
 export { pedestrianRoute } from "./footpaths";
 import type { Crosswalks } from "./crosswalks";
 import { crowd, dogPosition, type Resident } from "./people";
@@ -122,7 +123,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     queued=false;
     actors.finish();
   }
-  function update(eye:Pose,time:number,driver:Point,walking:boolean,events:StreetEvents={}) {
+  function update(eye:Pose,time:number,driver:RoadUser,walking:boolean,events:StreetEvents={}) {
     const {horn=false,match,toss,remote,chat,order,speaker,broadcast}=events;
     actors.begin();
     frameTime=time;

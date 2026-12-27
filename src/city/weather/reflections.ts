@@ -5,7 +5,7 @@ import type { Motorist } from "../mobility";
 import { fogLayout, lampLayout } from "../fleet/lamps";
 import { trafficBody } from "../fleet/specs";
 import type { RoadFrame } from "../roadFrame";
-import { crossings, signalColor } from "../junctions";
+import { activeLens, lensHeights, signalLayout } from "../signalLayout";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
@@ -62,6 +62,7 @@ export function reflections({world,front,shade}:City) {
   world.add(mesh);
   const amber=new T.Color("#ffbf5e"), white=new T.Color("#c8eaff"), tail=new T.Color("#ff2020");
   const green=new T.Color("#18ff99"), blue=new T.Color("#279eff");
+  const signalTints=[tail,amber,green];
   function lamp(x:number,y:number,z:number,c:T.Color,size:number,power:number,dx=0,dz=0) {
     const i=mesh.count;
     if(i>=capacity) return;
@@ -102,12 +103,11 @@ export function reflections({world,front,shade}:City) {
       vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);
       if(car.duty) lamp(car.x,1.96,car.z,Math.floor(seconds*6)%2 ? tail:blue,2,1.26);
     }
-    for(const node of crossings) {
+    for(const {node,arms} of signalLayout) {
       if(!close(node.x,node.z)) continue;
-      for(const {dx,dz,offset:laneOffset} of node.exits) {
-        const color=held?.has(node.index) ? "red":signalColor(node,!!dx,seconds);
-        lamp(node.x-8.76*dx+dz*laneOffset,6.13,node.z-8.76*dz-dx*laneOffset,
-          color==="green" ? green : color==="amber" ? amber:tail,1.11,.69,dx,dz);
+      for(const {exit:{dx,dz},heads} of arms) {
+        const active=activeLens(node,!!dx,seconds,held);
+        for(const {x,z} of heads) lamp(x,lensHeights[active],z,signalTints[active],1.11,.69,dx,dz);
       }
     }
     for(const post of shade.posts) if(close(post.x,post.z)) lamp(post.x,7.36,post.z,amber,1.66,.54);

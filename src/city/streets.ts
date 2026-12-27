@@ -15,7 +15,9 @@ function bridge(city: City, z: number) {
     solids.add(center,edge,134,.3,1.2);
     for (let x=-64;x<=64;x+=4) box("#425261",center+x,.48,edge,.14,1,.14);
     for (const dx of [-39,39]) {
-      box("#687681",center+dx,-2,edge,5,5,4);
+      // Keep the pier caps under the deck. The former top at +0.5 m
+      // broke through both the sidewalk and the outside shoulder.
+      box("#687681",center+dx,-3.05,edge,5,2.9,4);
       if (z !== -420) continue;
       box(paint,center+dx,17.5,edge,2.4,35,2);
       part("light","#fff1b9",center+dx,35.1,edge,2.2,.26,1.9);

@@ -1,4 +1,4 @@
-import { lanes, tangent, turnLength, type Lane } from "../junctions";
+import { lanes, legLength, type Lane } from "../junctions";
 import type { Motorist } from "../mobility";
 import type { Point } from "../plan";
 
@@ -24,7 +24,7 @@ export const loop=corners.flatMap(([x,z],i)=>{
   return path;
 });
 export const onward=(lane:Lane)=>loop[(loop.indexOf(lane)+1)%loop.length];
-const length=(l:Lane)=>l.length-2*tangent+turnLength(l,onward(l));
+const length=(l:Lane)=>legLength(l,onward(l));
 
 function stop(name:string,x:number,z:number,distance:number) {
   const lane=loop.find(l=>l.from.x===x && l.from.z===z)!;

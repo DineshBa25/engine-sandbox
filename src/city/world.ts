@@ -14,6 +14,7 @@ import { estates } from "./highlands/heights";
 import { buildGlasshouse } from "./highlands/glasshouse";
 import { buildDistricts } from "./districts";
 import { streetNetwork } from "./streets";
+import { driverBody } from "./fleet/footprint";
 import { waterfront } from "./waterfront";
 import { connect, positions, lastSeen, type Vehicle } from "./traffic";
 import { airport } from "./aviation/apron";
@@ -217,6 +218,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       if(!frame.lift || (Number.isFinite(frame.lift.started) && typeof frame.lift.down==="boolean")) lift.set(frame.lift);
     }
     const driver=positions.truck;
+    const roadUser=driverBody(driver,(lights??road)?.kind);
     const garage=siteAt(p.x,p.z);
     // Simulation and radio keep running, but don't submit the entire city
     // to the camera and shadow passes from inside a windowless basement.
@@ -231,7 +233,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     while (dt>0) {
       const tick=Math.min(dt,.05);
       seconds+=tick;
-      flow.step(tick,seconds,driver,pedestrian,light.front);
+      flow.step(tick,seconds,roadUser,pedestrian,light.front);
       dt-=tick;
     }
     nearby.length=0;
@@ -283,7 +285,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     remote.place(p,positions[peer],!!live);
     sky.position.copy(camera.position).sub(world.position).divideScalar(world.scale.x);
     const match=stadium.update(p,seconds,frame?.penalties);
-    const encounter=life.update(p,seconds,driver,!!walker,{horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
+    const encounter=life.update(p,seconds,roadUser,!!walker,{horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
       riders:flow.riders,firstPerson:events.firstPerson,
       order:order??road?.order,speaker:speaker??road?.speaker,broadcast,aircraft:tracks,buses:flow.buses});
     const walkSignal=walker?.height===0 ? flow.pedestrians.cue(walker,seconds):undefined;

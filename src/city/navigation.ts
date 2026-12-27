@@ -1,4 +1,4 @@
-import { lanes, turnSign, type Lane } from "./junctions";
+import { bayEntry, bayOffsetAt, bayProgress, bayTaper, lanes, turnSign, usesBay, type Lane } from "./junctions";
 import { forecourt, station as fuelStation } from "./fuel";
 import { laneCenter, soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
@@ -18,9 +18,9 @@ export type Guidance={
   next:number; street?:string; stage?:number;
 };
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
-const onLane=(lane:Lane,d:number)=>({
-  x:lane.from.x+lane.dx*d-lane.dz*lane.offset,
-  z:lane.from.z+lane.dz*d+lane.dx*lane.offset,
+const onLane=(lane:Lane,d:number,offset=lane.offset)=>({
+  x:lane.from.x+lane.dx*d-lane.dz*offset,
+  z:lane.from.z+lane.dz*d+lane.dx*offset,
 });
 const along=(lane:Lane,p:Point)=>Math.max(0,Math.min(lane.length,
   (p.x-lane.from.x)*lane.dx+(p.z-lane.from.z)*lane.dz));
@@ -120,8 +120,6 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
   function update(p:Driver) {
     const road=match(p,route);
     const d=along(road,p);
-    const snapped=onLane(road,d);
-    const gap=distance(snapped,p);
     state.street=undefined;
     // Route to the actual curb cut, then onto the forecourt. Off-road
     // matching would otherwise send a driver at a pump back to the grid.
@@ -149,7 +147,15 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     if(road===route[1]) route.shift();
     if(road!==route[0] || (route.length===1 && d>along(road,goal))) route=plan(road,d,goal,goal.lane);
     const end=route[route.length-1];
-    state.points=[snapped,...route.slice(1).map(l=>l.from),onLane(end,along(end,goal))];
+    const bay=route[1] && usesBay(road,route[1]);
+    const snapped=onLane(road,d,bay ? bayOffsetAt(road,bayProgress(road,d)):road.offset);
+    const gap=distance(snapped,p);
+    state.points=[snapped];
+    if(bay) for(let i=0;i<=4;i++) {
+      const u=road.length-bayEntry+bayTaper*i/4;
+      if(u>d)state.points.push(onLane(road,u,bayOffsetAt(road,i/4)));
+    }
+    state.points.push(...route.slice(1).map(l=>l.from),onLane(end,along(end,goal)));
     if(fuel)state.points.push(forecourt);
     state.instruction="Arrive";
     let metres=0;

@@ -2104,3 +2104,17 @@ The production JS grew by 1,298 bytes to 3,033,781. Combined JS and CSS gzip gre
 Production JavaScript grew by 673 bytes to 3,034,454. Combined JavaScript and CSS gzip grew by 495 bytes to 1,178,924. The flap indicator uses the existing simulation angle and HUD updates.
 
 Across 65 Chromium viewport and safe area configurations per aircraft and control size, the horizon remained clear. The lowest measured unmasked share of the central flight area was 61.5% on the runway with trim open and 60.4% over the city. On an 844 × 390 approach with trim closed, 83.5% remained clear in the Skyhawk and 84.0% in the 738. These are screen coverage measurements. Frame rate on mobile hardware remains unmeasured for this release.
+
+## Turn lanes and driveway clearance · 2026-12-27
+
+Production JavaScript grew by 6,265 bytes to 3,040,719. Combined JavaScript and CSS gzip increased by 2,581 bytes to 1,181,505. The shared asphalt texture grew from 512 × 1152 to 512 × 2048, an extra 1.75 MiB at four bytes per pixel before mipmaps. The new approach strips add 136 triangles to the existing pavement mesh. Both signal heads share the existing lens and wet reflection batches.
+
+| Chromium 844 × 390 | Main draws before / after | Main triangles before / after |
+| --- | --- | --- |
+| Library Street, Integra, daylight chase | 210 / 210 | 1,098,034 / 1,107,946 |
+| Market approach, Sierra, rain at night, clear driver | 217 / 217 | 1,256,332 / 1,266,248 |
+| Grand Avenue bridge, Sierra, rain at night, chase | 176 / 176 | 1,092,320 / 1,102,418 |
+
+Reusing queue slots, caching vehicle lengths and lane headings, and limiting body projections to nearby vehicles reduced median process CPU cost from 1.95 to 1.37 ms per 50 ms step in the unminified Node 24 replay. The optimized simulation produced identical traffic packets on all 3,000 steps of a separate moving-driver replay with 2,211 participants.
+
+For the minified traffic benchmark, five alternating runs of 1,500 steps after a 2,200-step warm-up took a median 1.72 ms of main-thread CPU time on 24b6d31 and 1.81 ms here. The replay included buses, cyclists and a stationary player at Alder Fuel. The shared host was also running browser tests. These measurements exclude drawing and the rest of the game. The visual captures used software WebGL and preceded the final traffic optimization. Actual phone frame rates remain unmeasured.

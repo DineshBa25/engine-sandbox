@@ -9,6 +9,7 @@ import { taxiStands } from "../src/city/taxi/stands";
 import { sidewalkRoutes, personAt, walkers } from "../src/city/footpaths";
 import { dogPosition, type Resident } from "../src/city/people";
 import { home } from "../src/city/plan";
+import { driverBody } from "../src/city/fleet/footprint";
 
 test("sidewalk circuits and their dog leads clear the curb, street lamps and building footprints",()=>{
   const brush=new Proxy({},{get:()=>()=>brush});
@@ -78,6 +79,21 @@ test("a car pulling up while a walker is crossing lets them finish without jumpi
   assert.ok(d>.04 && d<.08);
   for(let i=3;i<51;i++)step(i*.05,-.25);
   assert.ok(Math.hypot(first.x-person.x,first.z-person.z)>2);
+});
+
+test("pedestrians can pass a waiting truck's nose but yield to the bed protruding into their path",()=>{
+  function step(behind:boolean) {
+    const route=sidewalkRoutes().find(p=>!p.inner && !p.running)!;
+    const first=personAt(route,0,0);
+    const c=Math.cos(first.facing),s=Math.sin(first.facing);
+    const driver=driverBody({x:first.x+.8*c-2.85*s,z:first.z+.8*s+2.85*c,
+      heading:first.facing+(behind ? -1:1)*Math.PI/2},"sierra");
+    let person=first;
+    for(const t of [0,.05])walkers([route],t,first,driver,false,undefined,p=>{if(p.id===first.id)person=p;});
+    return person.walking;
+  }
+  assert.equal(step(false),true);
+  assert.equal(step(true),false);
 });
 
 test("walkers yield to a person on the footpath then resume at walking pace",()=>{

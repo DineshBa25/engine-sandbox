@@ -1,25 +1,92 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { junctions, lanes, minorApproach, stopBar } from "./junctions";
+import { bayLength, bayTaper, junctions, lanes, minorApproach, reverseLane, stopBar } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 
 const span=2*halfRoad, pixels=512, density=pixels/span;
-const plain=4, height=span*2+plain;
+// A 56 m approach runs up the last 896 rows of the atlas. Preserve 32
+// pixels per metre across the paint and use 16 along the direction of travel.
+const plain=4, bayRows=bayLength/2, height=span*2+plain+bayRows;
+const yellow="#f2b342", white="#e5e3d7";
+
+function turnBay(c:CanvasRenderingContext2D,edge:number) {
+  // u increases towards the stop bar, positive v is the through lane.
+  // Double yellow on the opposing side, a tapered neutral area and a
+  // dotted white opening leading to the solid lane line.
+  const far=-edge+.28;
+  c.save();
+  c.beginPath();
+  c.moveTo(0,edge);
+  c.lineTo(bayTaper,far);
+  c.lineTo(0,far);
+  c.closePath();
+  c.save();
+  c.clip();
+  c.fillStyle="#171b212e";
+  c.fillRect(0,-edge,bayTaper,edge*2);
+  c.beginPath();
+  for(let u=2;u<bayTaper;u+=4) {
+    c.moveTo(u-edge,edge);
+    c.lineTo(u+edge,-edge);
+  }
+  c.strokeStyle="#dba244";
+  c.lineWidth=.24;
+  c.stroke();
+  c.restore();
+  c.strokeStyle=c.fillStyle=yellow;
+  c.lineWidth=.11;
+  c.beginPath();
+  c.moveTo(0,edge-.055);
+  c.lineTo(bayTaper,far);
+  c.lineTo(bayLength,far);
+  c.moveTo(0,far);
+  c.lineTo(bayTaper,far);
+  c.stroke();
+  c.fillStyle=white;
+  for(let u=.65;u<bayTaper;u+=3.2) c.fillRect(u,edge-.09,.91,.18);
+  c.fillRect(bayTaper,edge-.1,bayLength-bayTaper,.2);
+
+  // The shaft bends to the driver's left. Stretch the word longitudinally
+  // to keep it legible from a seated eye height.
+  for(const u of [bayTaper+1.2,bayLength-8]) {
+    c.beginPath();
+    c.moveTo(u,.21);
+    c.lineTo(u+3.18,.21);
+    c.quadraticCurveTo(u+4.37,.21,u+4.37,-.42);
+    c.lineTo(u+6.05,-.42);
+    c.lineTo(u+4.04,-1.35);
+    c.lineTo(u+2.03,-.42);
+    c.lineTo(u+3.7,-.42);
+    c.quadraticCurveTo(u+3.7,-.17,u+3.01,-.17);
+    c.lineTo(u,-.17);
+    c.closePath();
+    c.fill();
+  }
+  c.translate(bayTaper+11.7,.06);
+  c.rotate(Math.PI/2);
+  c.scale(.023,.083);
+  c.font="900 40px sans-serif";
+  c.textAlign="center";
+  c.textBaseline="middle";
+  c.fillText("ONLY",0,0,93);
+  c.restore();
+}
 
 // Paint in metres, with u along the street and v towards the right curb.
 // Both cross sections and an unmarked junction swatch share one material.
-function markings(c:CanvasRenderingContext2D,offset:number) {
+function markings(c:CanvasRenderingContext2D,offset:number,bay=false) {
   const divided=offset===medianOffset;
   const inner=offset-travelWidth/2,outer=offset+travelWidth/2;
-  const yellow="#f2b342", white="#e5e3d7";
+  const length=bay ? bayLength:span;
   const rng=seeded(divided ? 183:415);
   c.save();
-  c.setTransform(density,0,0,-density,0,(divided ? 1.5:.5)*pixels);
+  if(bay)c.setTransform(0,-density/2,density,0,pixels/2,height*density);
+  else c.setTransform(density,0,0,-density,0,(divided ? 1.5:.5)*pixels);
   function strip(y:number,width:number,color:string) {
     c.fillStyle=color;
-    c.fillRect(0,y-width/2,span,width);
+    c.fillRect(0,y-width/2,length,width);
   }
   function stripe(x:number,y:number,u:number,v:number,width:number,color:string) {
     c.beginPath();
@@ -29,14 +96,15 @@ function markings(c:CanvasRenderingContext2D,offset:number) {
     c.strokeStyle=color;
     c.stroke();
   }
-  if(divided) {
+  if(bay) turnBay(c,inner);
+  else if(divided) {
     strip(0,2*inner,"#171b212e");
     for(let x=2;x<span;x+=4) stripe(x-inner,inner,x+inner,-inner,.24,"#dba244");
   }
   for(const side of [-1,1]) {
     c.save();
     if(side<0) {
-      c.translate(span,0);
+      c.translate(length,0);
       c.rotate(Math.PI);
     }
     // Street grime at the curb and two gently polished wheel tracks.
@@ -44,14 +112,14 @@ function markings(c:CanvasRenderingContext2D,offset:number) {
     shadow.addColorStop(0,"#0d141b00");
     shadow.addColorStop(1,"#0d141b80");
     c.fillStyle=shadow;
-    c.fillRect(0,5.4,span,halfRoad-5.4);
+    c.fillRect(0,5.4,length,halfRoad-5.4);
     for(const wheel of [offset-.79,offset+.79]) {
       const path=c.createLinearGradient(0,wheel-.47,0,wheel+.47);
       path.addColorStop(0,"#070c1100");
       path.addColorStop(.5,"#070c113a");
       path.addColorStop(1,"#070c1100");
       c.fillStyle=path;
-      c.fillRect(0,wheel-.47,span,.94);
+      c.fillRect(0,wheel-.47,length,.94);
     }
     // Bitumen seams in the shoulder, kept out of the lane paint.
     let y=5.62+rng()*.51;
@@ -60,7 +128,7 @@ function markings(c:CanvasRenderingContext2D,offset:number) {
       stripe(x,y,x+.25,next,.032,"#16171ac4");
       y=next;
     }
-    strip(inner-.055,.11,yellow);
+    if(!bay || side<0) strip(inner-.055,.11,yellow);
     strip(outer,.12,white);
     // Short parking guides leave an unmarked shoulder on local streets.
     if(!divided) for(const x of [1,9]) {
@@ -76,18 +144,20 @@ function markings(c:CanvasRenderingContext2D,offset:number) {
       c.fillStyle=lens;
       c.fillRect(x-.052,y-.049,.104,.098);
     }
-    for(const x of [4,12]) {
-      if(divided || side>0)marker(x,divided ? inner-.22:0,"#ffdd83");
+    for(let x=4;x<length;x+=8) {
+      if(bay ? side<0 : divided || side>0)marker(x,divided ? inner-.22:0,"#ffdd83");
       marker(x,outer+.115,"#e9e7dc");
     }
     strip(7.78,.44,"#828483");
     strip(7.56,.035,"#222b30");
-    for(let x=1;x<span;x+=2) stripe(x,7.56,x,8,.024,"#41424a");
-    c.fillStyle="#1e262a";
-    c.fillRect(3.12,7.44,.88,.53);
-    c.fillStyle="#65707a";
-    for(let i=0;i<10;i++) c.fillRect(3.17+i*.083,7.47,.04,.46);
-    c.fillRect(3.12,7.69,.88,.045);
+    for(let x=1;x<length;x+=2) stripe(x,7.56,x,8,.024,"#41424a");
+    for(let x=3.12;x<length;x+=span) {
+      c.fillStyle="#1e262a";
+      c.fillRect(x,7.44,.88,.53);
+      c.fillStyle="#65707a";
+      for(let i=0;i<10;i++) c.fillRect(x+.05+i*.083,7.47,.04,.46);
+      c.fillRect(x,7.69,.88,.045);
+    }
     c.restore();
   }
   c.restore();
@@ -104,8 +174,13 @@ function asphaltMap(random:City["random"]) {
     }
     c.drawImage(c.canvas,0,0,pixels,pixels,0,pixels,pixels,pixels);
     c.drawImage(c.canvas,0,0,pixels,plain*density,0,2*pixels,pixels,plain*density);
+    for(let u=0;u<bayLength;u+=span) {
+      const h=Math.min(span,bayLength-u)*density;
+      c.drawImage(c.canvas,0,0,pixels,h,0,(height-bayRows+u/2)*density,pixels,h/2);
+    }
     markings(c,localOffset);
     markings(c,medianOffset);
+    markings(c,medianOffset,true);
   });
   map.wrapS=T.RepeatWrapping;
   return map;
@@ -115,23 +190,30 @@ export function roadSurface() {
   const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
   // All boundaries meet edge to edge. End the strip at the stop line on
   // signal approaches so no parking guides or centerlines cross the zebra.
-  function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0) {
+  function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false) {
     const base=positions.length/3;
-    const center=offset ? height-(offset===medianOffset ? 1.5:.5)*span : plain/2;
+    const center=offset ? height-(offset===medianOffset ? 1.5:.5)*span : bayRows+plain/2;
     const half=offset ? halfRoad : plain/2-.5;
     for(const u of [start,end]) for(const side of [-1,1]) {
       positions.push(x+dx*u-dz*side*halfRoad,0,z+dz*u+dx*side*halfRoad);
-      uvs.push((u-start)/span,(center+side*half)/height);
+      if(bay)uvs.push((side+1)/2,(u-start)/2/height);
+      else uvs.push((u-start)/span,(center+side*half)/height);
     }
     indices.push(base,base+1,base+3,base,base+3,base+2);
   }
   for(const node of junctions) quad(node.x,node.z,1,0,-halfRoad,halfRoad);
-  for(const {from,to,dx,dz,length,offset} of lanes) {
+  for(const lane of lanes) {
+    const {from,to,dx,dz,length,offset}=lane;
     if(dx<0 || dz<0) continue;
     const start=from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
     const end=length-(to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
     if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
-    quad(from.x,from.z,dx,dz,start,end,offset);
+    const reverse=reverseLane(lane);
+    // Point each swatch toward its own junction. The regular strip fills
+    // the space between them without a decal or a second layer of asphalt.
+    if(reverse.leftBay)quad(from.x,from.z,-dx,-dz,-start-bayLength,-start,offset,true);
+    if(lane.leftBay)quad(from.x,from.z,dx,dz,end-bayLength,end,offset,true);
+    quad(from.x,from.z,dx,dz,start+(reverse.leftBay ? bayLength:0),end-(lane.leftBay ? bayLength:0),offset);
     if(end<length-halfRoad) quad(from.x,from.z,dx,dz,end,length-halfRoad);
   }
   const surface=new T.BufferGeometry();
@@ -164,9 +246,14 @@ function paintReturn(material:T.MeshStandardMaterial) {
         vec2 laneUv=vMapUv*vec2(${span.toFixed(1)},${height.toFixed(1)});
         vec2 footprint=max(fwidth(laneUv),vec2(.004));
         vec3 roadReturn=vec3(0.);
-        if(laneUv.y>${plain.toFixed(1)} && footprint.x<5.) {
+        bool bay=laneUv.y<${bayRows.toFixed(1)};
+        if(bay) {
+          laneUv=vec2(laneUv.y*2.,laneUv.x-${halfRoad.toFixed(1)});
+          footprint=footprint.yx*vec2(2.,1.);
+        } else laneUv.y-=${bayRows.toFixed(1)};
+        if((bay || laneUv.y>${plain.toFixed(1)}) && footprint.x<5.) {
           float local=step(${(plain+span).toFixed(1)},laneUv.y);
-          float lateral=abs(laneUv.y-(${(plain+halfRoad).toFixed(1)}+local*${span.toFixed(1)}));
+          float lateral=abs(bay ? laneUv.y:laneUv.y-(${(plain+halfRoad).toFixed(1)}+local*${span.toFixed(1)}));
           float offset=mix(${medianOffset.toFixed(2)},${localOffset.toFixed(2)},local);
           float innerEdge=offset-${(travelWidth/2).toFixed(3)};
           float outerEdge=offset+${(travelWidth/2).toFixed(3)};
@@ -180,6 +267,14 @@ function paintReturn(material:T.MeshStandardMaterial) {
           glint*=min(1.,.12/footprint.y)*min(1.,.22/footprint.x);
           vec2 backscatter=line*(.060-.032*wet)+glint*1.85;
           roadReturn=backscatter.x*vec3(1.,.59,.069)+backscatter.y*vec3(1.,.99,.92);
+          if(bay && lateral<innerEdge+.21) {
+            // Sample paint coverage for the taper, arrows and dotted opening.
+            // Only the opposing yellow edge retains a row of raised lenses.
+            float ink=smoothstep(.11,.54,diffuseColor.r);
+            vec3 tint=mix(vec3(1.,.59,.069),vec3(1.,.99,.92),smoothstep(.08,.41,diffuseColor.b));
+            roadReturn=ink*tint*(.060-.032*wet);
+            if(laneUv.y<0.)roadReturn+=glint.x*1.85*vec3(1.,.59,.069);
+          }
         }
       #endif`);
   };

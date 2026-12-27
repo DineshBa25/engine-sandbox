@@ -1,5 +1,6 @@
 import { blocks, district, motors, paws, seeded, type Block, type Point } from "./plan";
 import { dogPosition, type Resident } from "./people";
+import type { RoadUser } from "./fleet/footprint";
 
 // Parameterise by distance, including the corner arcs. Preserve the same
 // period as a rectangular circuit so the population stays evenly staggered.
@@ -67,7 +68,7 @@ function closeTo(p:Point,b:Block,range:number) {
 
 // Preserve the time spent waiting, not just the current pose. Otherwise a
 // stopped walker will snap through a car or sprint away when it moves.
-export function walkers(paths:Path[],time:number,eye:Point,driver:Point,walking:boolean,pet:number|undefined,
+export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walking:boolean,pet:number|undefined,
   appear:(p:Resident)=>void) {
   for(const path of paths) {
     if (!closeTo(eye,path.block,86)) continue;
@@ -79,12 +80,21 @@ export function walkers(paths:Path[],time:number,eye:Point,driver:Point,walking:
     // them inside its buffer when the next step takes them farther away.
     function clear(pos:Point,i:number,dog=false) {
       if(walking && Math.hypot(pos.x-eye.x,pos.z-eye.z)<=.81)return false;
-      const gap=Math.hypot(pos.x-driver.x,pos.z-driver.z);
-      if(gap>3.16)return true;
+      const x=pos.x-driver.x,z=pos.z-driver.z;
+      if(x*x+z*z>25)return true;
+      let px=driver.x,pz=driver.z,clearance=3.16;
+      if(driver.footprint) {
+        const {c,s,front,rear,radius}=driver.footprint;
+        const along=Math.min(rear,Math.max(front,x*c+z*s));
+        px+=along*c;
+        pz+=along*s;
+        clearance=radius+.4;
+      }
+      if(Math.hypot(pos.x-px,pos.z-pz)>clearance)return true;
       const last=personAt(path,i,time-dt);
       const before=dog ? dogPosition(last,time):last;
       const dx=pos.x-before.x,dz=pos.z-before.z;
-      return dx*(before.x-driver.x)+dz*(before.z-driver.z)>=0;
+      return dx*(before.x-px)+dz*(before.z-pz)>=0;
     }
     for(let i=0;i<people.length;i++) {
       const p=people[i],q=people[(i+1)%people.length];

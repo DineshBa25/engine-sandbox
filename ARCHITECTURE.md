@@ -1475,3 +1475,13 @@ For listening context we used a [Silverado 5.3 start and idle](https://freesound
 The final camera and vehicle rig determine the listener position. Chase and driver views keep the engine centered. On foot, the component of the vehicle direction along the camera’s right axis drives a [StereoPannerNode](https://webaudio.github.io/web-audio-api/#StereoPannerNode). Gain falls with inverse distance past 2.25 m and fades to silence from 54 to 72 m. [AudioParam.setTargetAtTime](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setTargetAtTime) smooths pan and gain. The renderer also blends cabin filtering and engine-bay detail on the sample clock, reaching 95% of a new setting in about 66 ms. Both the worklet and fallback use the same blend.
 
 The Integra passes the fraction of actual moonroof travel to the engine and tire mixers. This progressively admits airborne tire noise, wind, spray and engine sound. The cabin still provides some insulation with the roof open.
+
+## Left turns in a painted median
+
+A lane qualifies when it has a wide median, a signal at the end and enough approach length for a separate queue. Market Street keeps the median clear for rail columns. The [FHWA intersection guide](https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-06/fhwasa13027.pdf#page=268) informed the split between taper and storage. The markings follow the examples in [MUTCD Part 3, Figures 3B-21 and 3B-22](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part3.pdf#page=44). The 32 m taper and 24 m queue fit Port Alder's block lengths and simulated traffic speeds.
+
+A cubic curve brings a left-turning vehicle onto the road axis with zero lateral slope at both ends. Steering, position and the next turn on the map use that curve. Wheel travel is projected onto the street axis for simulation. Route lengths include the extra travel across the taper. A vehicle commits before entering the taper so dispatch cannot make it jump sideways across a solid line.
+
+Each approach keeps a shared queue up to the split. A vehicle can pass a waiting driver in the other lane once that driver's rear clears the taper. Opposing through traffic has priority on green, even on the first tick before it accelerates. Both signal faces use the same phase and pedestrian hold. The wet road renderer projects the active lens at its actual position and height.
+
+Driveway clearance uses the vehicle rig's contact offsets and radius. The traffic check projects that span onto the following driver's path. A walker checks the nearest point along the span, allowing passage in front of a stopped pickup while its bed still occupies the lane behind it.

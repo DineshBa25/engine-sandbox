@@ -28,6 +28,10 @@ Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For dev
 | [Alder Air 738](http://127.0.0.1:4173/jet.html) | Hangar with Fly manually and Board flight actions |
 | [Skyhawk flyover](http://127.0.0.1:4173/aircraft.html?city) · [738 flyover](http://127.0.0.1:4173/jet.html?city) | Chase camera above the city |
 
+## Driving downtown
+
+When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.
+
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.

@@ -1832,6 +1832,14 @@ Manual pilots can move the flaps from the upper right of the Skyhawk and 738 scr
 
 Chromium touch emulation covered all four Skyhawk and nine 738 flap settings, full travel and retraction, and using flaps and trim while holding the yoke and rudder. The flight journey included a Skyhawk climb to 39 ft at 75 kt, a transfer to the 738 at 1,575 ft and 188 kt, touchdown at 174 ft/min and engine shutdown. The production build and 727 tests passed. Physical phone verification remains open.
 
+## Give Port Alder dedicated left turns
+
+Library Street gained eight left-turn lanes, Grand Avenue 30 and Ferry Boulevard 30. The median opens at the dotted line, then a solid line and two arrows mark the turn queue. The stop bar spans both lanes. Both signal heads reflect in rain. Bridge supports no longer protrude through the sidewalks.
+
+The first Sierra drive stopped at the Alder Fuel entrance after about 2.43 km. A following pickup overlapped the bed while pedestrians waited in open space ahead. After the driveway clearance fix, a Chromium gamepad replay drove 7,924.62 m from Pine Hills to Ridge Highway through Crown Center, Alder Fuel and Harbor Pier with no reported contact. The same build supplied the complete drive before the final signal reflection and CPU changes. Separate tests covered pedestrian braking at the opposite driveway, parking, pumping fuel, and ignition cutoff on both vehicles.
+
+The Integra entered the turn lane at Library and Market in night rain, waited for the opposing stream, turned onto Market and stopped after 123 m with no contact. Chromium rendered the cabin and mirrors at eight sizes from 320 × 480 to 1366 × 768. Flight checks covered Skyhawk climb, transfer to the 738, landing and shutdown. The production build and 732 tests passed. Touchscreen and gamepad tests used emulation.
+
 ## Next
 
-Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.
+Check the lane widths, shoulders, wet paint and tire response on the climb from the Ridge Highway gateway. Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.

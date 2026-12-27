@@ -1,27 +1,43 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
-import { crossingCenter, crossingDepth, junctions, lanes, mustStop, stopLanes, stopBar, tangent, turnLength } from "../src/city/junctions";
-import { cityTraffic, locate, touchesCar, turnCurvature } from "../src/city/mobility";
+import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
+  stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
+import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
+import { driverBody } from "../src/city/fleet/footprint";
 import { roadSurface } from "../src/city/roadSurface";
 
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
   const road=roadSurface();
   const p=road.getAttribute("position"),normal=road.getAttribute("normal"),uv=road.getAttribute("uv");
-  let area=0;
+  let area=0,bays=0;
   for(let i=0;i<p.count;i+=4) {
     const width=Math.hypot(p.getX(i+1)-p.getX(i),p.getZ(i+1)-p.getZ(i));
     const length=Math.hypot(p.getX(i+2)-p.getX(i),p.getZ(i+2)-p.getZ(i));
     area+=length*width;
     assert.equal(width,2*halfRoad);
     assert.ok(normal.getY(i)>.999 && length>0);
-    const paint=uv.getY(i+1)-uv.getY(i)>.3;
-    assert.equal(paint,length>2*halfRoad);
+    // The turn swatch runs along V, regular streets and junctions along U.
+    if(uv.getX(i+1)!==uv.getX(i)) {
+      assert.ok(Math.abs(length-bayLength)<.001);
+      assert.ok(uv.getY(i+2)>uv.getY(i));
+      bays++;
+    } else {
+      const painted=uv.getY(i+1)-uv.getY(i)>.2;
+      if(length>2*halfRoad)assert.ok(painted);
+      if(!painted)assert.ok(length===2*halfRoad || Math.abs(length-(stopBar-halfRoad))<.001);
+    }
   }
   const total=junctions.length*(2*halfRoad)**2+
     lanes.reduce((sum,l)=>sum+(l.length-2*halfRoad)*halfRoad,0);
   assert.ok(Math.abs(area-total)<1e-5);
+  assert.equal(bays,lanes.filter(l=>l.leftBay).length);
+  assert.ok(bays>0);
+  for(const lane of lanes.filter(l=>l.leftBay)) {
+    assert.ok(lane.to.signal && lane.offset===medianOffset && !(lane.dx && lane.from.z===-420));
+    assert.ok(lane.length>bayEntry+(reverseLane(lane).leftBay ? bayEntry:stopBar));
+  }
   assert.ok(stopBar-.2-crossingCenter-crossingDepth/2>=1.22);
   assert.equal(new Set(lanes.map(l=>l.offset)).size,2);
   assert.ok(localOffset>travelWidth/2 && medianOffset+travelWidth/2<halfRoad-2.5);
@@ -60,6 +76,77 @@ test("the stem of each T and both minor approaches on a signed through route sto
     assert.ok(through.every(e=>!mustStop(e.to.exits.find(l=>l.to===node)!)));
   }
   assert.ok(lanes.every(l=>l.to.x!==-1000 || l.to.z!==1260 || !mustStop(l)));
+});
+
+test("a Sierra waiting diagonally at Alder Fuel keeps approaching traffic behind its tailgate",()=>{
+  const flow=cityTraffic();
+  const lane=lanes.find(l=>l.from.x===-1000 && l.from.z===-324 && l.dz===1)!;
+  flow.cars.length=1;
+  const car=flow.cars[0];
+  Object.assign(car,{lane,next:lane.to.exits.find(l=>l.dx===-1),distance:3,speed:8,cruise:9});
+  locate(car);
+  const waiting=driverBody({x:-1006.63,z:-299.10,heading:5.37},"sierra");
+  for(let i=0;i<160;i++)flow.step(.05,i*.05,waiting);
+  assert.ok(car.blockedByPlayer && car.speed===0 && car.z<-309 && car.z>-313);
+  const clear=driverBody({x:-1011,z:-297.8,heading:0},"sierra");
+  for(let i=160;i<260;i++)flow.step(.05,i*.05,clear);
+  assert.ok(!car.blockedByPlayer && car.z>waiting.z);
+});
+
+test("Library at Market forms two queues each way and gives oncoming through traffic the first green",()=>{
+  const flow=cityTraffic();
+  const inbound=lanes.find(l=>l.to.x===-1000 && l.to.z===-420 && l.dz===-1)!;
+  const opposite=lanes.find(l=>l.to===inbound.to && l.dz===1)!;
+  flow.cars.length=4;
+  for(const [i,car] of flow.cars.entries()) {
+    const lane=i<2 ? inbound:opposite;
+    const next=lane.to.exits.find(l=>l.to!==lane.from && turnSign(lane,l)===(i%2 ? 0:-1))!;
+    Object.assign(car,{lane,next,distance:lane.length-(i%2 ? 80:70),speed:8,cruise:9});
+    locate(car);
+  }
+  const [left,through,otherLeft,otherThrough]=flow.cars;
+  const exits=flow.cars.map(c=>c.next);
+  const cleared=new Set<number>();
+  assert.ok(Array.from({length:20},(_,i)=>turnSignal(left,i/20)).some(s=>s<0));
+  const firstGreen=17;
+  for(let i=0;i<=690;i++) {
+    const time=i*.05;
+    flow.step(.05,48-inbound.to.offset+time);
+    flow.cars.forEach((c,index)=>{if(c.lane===exits[index])cleared.add(index);});
+    if(time===16) {
+      assert.equal(left.x,otherLeft.x);
+      assert.equal(left.x,inbound.to.x);
+      assert.ok(Math.abs(through.x-inbound.to.x-medianOffset)<1e-6);
+      assert.ok(Math.abs(otherThrough.x-inbound.to.x+medianOffset)<1e-6);
+      for(const c of flow.cars) {
+        assert.ok(c.speed<1e-6);
+        assert.ok(Math.abs(c.lane.length-c.distance-stopBar-trafficBody(c).length/2)<.01);
+      }
+    }
+    if(time===firstGreen+.5) {
+      assert.ok(through.admitted && otherThrough.admitted);
+      assert.ok(!left.admitted && !otherLeft.admitted);
+    }
+    if(time<firstGreen)assert.ok(flow.cars.every(c=>!c.admitted));
+  }
+  assert.equal(cleared.size,4);
+});
+
+test("a taper shares the same pose and steering with a flight joining mid-turn",()=>{
+  const a=cityTraffic(),b=cityTraffic();
+  const lane=lanes.find(l=>l.leftBay && l.dz===-1)!;
+  const next=lane.to.exits.find(l=>turnSign(lane,l)<0)!;
+  const car=a.cars[0];
+  Object.assign(car,{lane,next,distance:lane.length-bayEntry+bayTaper*.25});
+  locate(car);
+  assert.ok(turnCurvature(car)<0);
+  assert.ok(b.restore(a.snapshot()));
+  const copy=b.cars[0];
+  assert.ok(Math.hypot(car.x-copy.x,car.z-copy.z)<.001);
+  assert.ok(Math.abs(car.heading-copy.heading)<1e-5);
+  car.distance+=bayTaper*.5;
+  locate(car);
+  assert.ok(turnCurvature(car)>0);
 });
 
 test("a driver stops behind the bar at Birch, waits for through traffic, then turns",()=>{

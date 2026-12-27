@@ -1,4 +1,4 @@
-import { lanes, tangent, turnLength, type Lane } from "../junctions";
+import { committedToApproach, lanes, legLength, type Lane } from "../junctions";
 import type { Motorist } from "../mobility";
 import { routesFrom } from "../taxi/routes";
 import type { Resident } from "../people";
@@ -64,7 +64,7 @@ export function navigate(job:Job,b:Rider) {
     return;
   }
   // Compute a new route only when entering a block or choosing a detour.
-  const manual=b.admitted || b.bike.chosen;
+  const manual=b.admitted || b.bike.chosen || committedToApproach(b.lane,b.distance);
   if(job.route[0]!==b.lane || (manual && job.route[1]!==b.next)) {
     if(job.route[1]===b.lane && !manual) job.route.shift();
     else {
@@ -78,7 +78,7 @@ export function navigate(job:Job,b:Rider) {
   let metres=stop.distance-b.distance;
   for(let i=0;i<job.route.length-1;i++) {
     const l=job.route[i];
-    metres+=l.length-2*tangent+turnLength(l,job.route[i+1]);
+    metres+=legLength(l,job.route[i+1]);
   }
   job.remaining=metres;
 }

@@ -1,4 +1,4 @@
-import { lanes, tangent, turnLength, turnSign, type Lane } from "../junctions";
+import { lanes, legLength, turnSign, type Lane } from "../junctions";
 import { halfRoad, motors, paws, type Point } from "../plan";
 
 export const bayOffset=halfRoad-1.4;
@@ -42,7 +42,7 @@ export type Itinerary={from:Rank;to:Rank;path:Lane[];metres:number};
 export function itinerary(from:Rank,to:Rank,path:Lane[]):Itinerary {
   let metres=to.distance-from.distance;
   for(let i=1;i<path.length;i++) {
-    metres+=path[i-1].length-2*tangent+turnLength(path[i-1],path[i]);
+    metres+=legLength(path[i-1],path[i]);
   }
   return {from,to,path,metres};
 }
@@ -62,7 +62,7 @@ export function routesFrom(start:Lane,closed:ReadonlySet<Lane>) {
     open.delete(lane);
     for(const next of lane.to.exits) {
       if(next.to===lane.from || closed.has(next)) continue;
-      const distance=best+lane.length-2*tangent+turnLength(lane,next)+
+      const distance=best+legLength(lane,next)+
         (turnSign(lane,next) ? 22:0)+(lane.to.signal ? 45:0);
       // Identical bends taken in a different order can differ by a few
       // ulps. Keep the first route when the distances agree to a micron.

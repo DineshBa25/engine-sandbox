@@ -5,6 +5,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## Port Alder reference drive
 
 - [x] Align the two opposing travel lanes, route matching, turns, signals and stop bars. Inspect the Integra on Market Street, the Sierra in Pine Hills and the rainy approach to Ridge Highway.
+- [x] Give 68 signal approaches a left-turn lane with a tapered entrance, extended stop bar, paired signals and separate queues. Check opposing through traffic on the first green and keep the bridge sidewalks clear.
+- [x] Let pedestrians pass a waiting truck at the Alder Fuel entrance and keep following vehicles clear of its bed.
 - [x] Build Alder Fuel on Library Street and test arrival, parking, metered refueling, pause, resume and ignition cutoff for both reference vehicles.
 - [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
 - [x] Give 261 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.

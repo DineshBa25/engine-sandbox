@@ -1,7 +1,7 @@
 import type { ParkingSpace } from "../fleet";
 import { menu, type Drink } from "../coffee";
 import { bodies, modelFor, parkedId } from "../fleet/specs";
-import { lanes, type Lane } from "../junctions";
+import { committedToApproach, lanes, type Lane } from "../junctions";
 import type { Motorist } from "../mobility";
 import type { Point } from "../plan";
 import { roadName } from "../streetNames";
@@ -71,7 +71,7 @@ export function roadside(parking:ParkingSpace[],cars:Motorist[]) {
     const site=sites[next];
     next=(next+1)%sites.length;
     if(closed.has(site.lane)) return;
-    const available=patrol.filter(c=>!c.admitted && c.wait<8 && !c.blockedByPlayer &&
+    const available=patrol.filter(c=>!c.admitted && !committedToApproach(c.lane,c.distance) && c.wait<8 && !c.blockedByPlayer &&
       (c.lane!==site.lane || site.stop-c.distance>Math.max(16,c.speed*c.speed/6)));
     const score=(c:Motorist)=>c.lane===site.lane ? 0:
       c.lane.length-c.distance+Math.hypot(c.lane.to.x-site.x,c.lane.to.z-site.z);
@@ -101,8 +101,11 @@ export function roadside(parking:ParkingSpace[],cars:Motorist[]) {
       release();
       return;
     }
+    // On the incident block the patrol needs the curb, never the median.
+    if(unit.lane===site.lane && unit.lane.leftBay && !committedToApproach(unit.lane,unit.distance))
+      unit.next=unit.lane.to.exits.find(e=>e.dx===unit.lane.dx && e.dz===unit.lane.dz)!;
     if(unit.lane!==site.lane) {
-      if(!unit.admitted) {
+      if(!unit.admitted && !committedToApproach(unit.lane,unit.distance)) {
         // Avoid a newly parked player without changing a committed turn.
         if(!closed.has(path[index+1])) detourAttempt=undefined;
         else if(!closed.has(site.lane) && detourAttempt!==path[index+1]) {

@@ -8,9 +8,9 @@ import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
 import { unitsPerMetre as scale, vehicleLayout } from "./layout";
-import { isTestDrive, type VehicleModel } from "./vehicles";
+import type { VehicleModel } from "./vehicles";
 import { roadBeams } from "./roadBeams";
-import { bodies } from "../../city/fleet/specs";
+import { contactShape } from "../../city/fleet/footprint";
 import { walkingCamera, type StreetSession } from "../../city/walk";
 import { roadVelocity, type RoadFrame } from "../../city/roadFrame";
 import { service } from "../../city/coffee";
@@ -31,10 +31,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     empty=emptyTank;
     window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{emptyTank}}));
   }
-  const size=isTestDrive(model) ? bodies[model]:undefined;
-  const end=size ? (size.length-size.width)/2 : 1.45;
-  const samples = model === "sierra" ? [-1,1,2.65] : [-end,0,end];
-  const radius=size ? size.width/2:1.2;
+  const {samples,radius,waterRadius}=contactShape(model);
   let city: ReturnType<typeof createCity> | undefined;
   const sky = new T.HemisphereLight("#f4f8ff", "#b0bad1", 1.45);
   const sun = new T.DirectionalLight("#fff1da", 2.35);
@@ -135,7 +132,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       const previous=position.y/scale;
       const floor=parkingY(x,z,previous);
       if (floor!==undefined && Math.abs(floor-previous)>1.6) return true;
-      if (!accessible(x,z) || inWater(x,z,size ? radius:1.1) || city.blocked(x,z,floor??groundAt(x,z),radius)) return true;
+      if (!accessible(x,z) || inWater(x,z,waterRadius) || city.blocked(x,z,floor??groundAt(x,z),radius)) return true;
     }
     return false;
   }
