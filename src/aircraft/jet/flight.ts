@@ -298,7 +298,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const engineYaw=thrustDifference*engineOffset/(mass*yawRadius*yawRadius)*groundYawTime*clamp(s.speed/3);
   const turn=ground ? s.speed*Math.tan(s.steer)/wheelbase+engineYaw:
     (lift*Math.sin(s.bank)+q*.735*s.slip)/(mass*Math.max(20,s.speed*Math.cos(gamma)));
-  s.steer=follow(s.steer,ground ? taxiSteering(s.rudder,s.speed):0,.24,dt);
+  s.steer=follow(s.steer,ground ? guidance?.steering ?? taxiSteering(s.rudder,s.speed):0,.24,dt);
   s.yawRate=follow(s.yawRate,turn,ground ? groundYawTime:.234,dt);
   const braking=s.pedal*brakeFriction;
   if(ground){

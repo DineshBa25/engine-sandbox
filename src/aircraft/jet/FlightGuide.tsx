@@ -15,7 +15,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
   const hangar=s.start==="hangar";
   const takeover=!hangar && s.auto && !s.failed && !sim.paused;
   const landing=["Final","Flare","Rollout","Arrived"].includes(s.leg);
-  return <FlightGuide initial={landing ? "Landing":s.start==="runway" && !s.height ? "Takeoff":"Controls"}
+  return <FlightGuide initial={landing ? "Landing":(s.start==="runway" || s.start==="stand") && !s.height ? "Takeoff":"Controls"}
     status={hangar ? "Alder Air 738":s.failed ? "Flight ended":sim.paused ? "Paused":s.auto ? s.leg:"Manual flight"}
     action={hangar ? {label:"Fly manually",run:fly}:takeover ? {label:"Take controls",run:sim.takeControls}:undefined}
     close={close} keys={keys} pages={{
@@ -34,7 +34,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
           <li><strong>Lift off.</strong> At 131 kt {inverted ? "push the yoke up":"pull the yoke down"} for a few seconds. Relax the controls as you climb and raise the gear.</li>
         </ol>
         <p><strong>To stop on the runway,</strong> set thrust to idle and hold the wheel brake. Above 20 kt you can use Spoilers and Rev. Below 3 kt, tap Park and Stow.</p>
-        <p><strong>Cold start at J1.</strong> Choose Stand J1. Tap Push back to release the brake. Use Hold push or the brake pedal to stop the tractor, then Resume push. At the end choose Set park. B operates the same sequence. Once the tug is clear, start the engines, select Flaps 5 and release the parking brake. Follow the line to A, turn right and stop before the hold line.</p>
+        <p><strong>Cold start at J1.</strong> Choose Stand J1. Tap Push back to release the brake. Use Hold push or the brake pedal to stop the tractor, then Resume push. At the end choose Set park. B operates the same sequence. Once the tug is clear, start the engines. For manual taxi, select Flaps 5 and release the parking brake. Follow the line to A, turn right and stop before the hold line.</p>
+        <p><strong>Guided taxi.</strong> At idle with Park on, choose Taxi A for automatic flap selection and taxi. The jet waits at the hold line. Choose Depart 36 to enter the runway and fly the harbor circuit, or Take controls to continue by hand.</p>
         <p><strong>Taxi to J1.</strong> From runway 36, creep forward at idle. At about 4 kt turn right onto A, then left onto the parallel yellow line. Larger rudder inputs engage the tiller at low speed. Slow before turning right toward J1. Stop on the nose wheel mark and set Park.</p>
       </>,
       Landing:<ol>
@@ -45,6 +46,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff. Turn about 2–3° into it at 137 kt and straighten the nose for touchdown.</li>
         <li><strong>Flare.</strong> Below 39 ft near the runway, look for Idle · Flare. Set thrust to idle and ease the nose up.</li>
         <li><strong>Flare assist.</strong> Enable it in Flight control settings. Line up at 120–155 kt with wings level, gear down, flaps 25 or more and spoilers stowed. At the cue, idle thrust and center the yoke. You still steer and brake. Move the yoke or add power to take over.</li>
+        <li><strong>Return to J1.</strong> After a guided landing, choose Taxi to J1 at the stop. Follow the right turn at C and the green lights past B. Use Take controls at any time. For a manual landing stop straight on runway 36 before C, set Park with both engines idling, then choose Taxi to J1 from the flight menu. After parking at J1 open the menu to stop both engines.</li>
         <li><strong>Rollout.</strong> The descent rate shows for six seconds. Use Spoilers and Rev and hold the wheel brake. Tap Rev again to cancel reverse. Below 3 kt, tap Park and Stow.</li>
       </ol>
     }}/>;

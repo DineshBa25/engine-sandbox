@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
 import { strip } from "../src/aircraft/flight";
+import { arrivalExit, elbow, returnLane, taxi } from "../src/aircraft/taxiways";
 import { airframe } from "../src/city/aviation/airframe";
 import { airport } from "../src/city/aviation/apron";
 import { airTraffic, stands } from "../src/city/aviation/traffic";
@@ -86,7 +87,12 @@ test("the fleet is full-scale, shares the same apron in both modes and leaves ta
   for(let z=-178;z<=-16;z++) assert.ok(!city.solids.blocked(-27,z,0,5.6));
   // Keep buildings and the viewing party outside the jet sweep on A.
   for(let z=-66;z<=-16;z++) assert.ok(!city.solids.blocked(-27,z,0,19));
-  for(let x=-550;x< -27;x++) assert.ok(!city.solids.blocked(x,-66,0,5.6));
+  for(let z=returnLane.cz;z<=-strip.halfWidth;z++)assert.ok(!city.solids.blocked(arrivalExit.x,z,0,19));
+  for(let j=0;j<=24;j++){
+    const {x,z}=elbow(j*Math.PI/48);
+    assert.ok(!city.solids.blocked(x,z,0,19));
+  }
+  for(let x=returnLane.cx;x< -27;x++)assert.ok(!city.solids.blocked(x,taxi.parallel,0,19),"obstruction at "+x);
   for(const seconds of [0,21,61,119,220]) {
     const tracks=flightLine.map((_,id)=>flightAt(seconds,id));
     scan(seconds);

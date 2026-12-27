@@ -2274,8 +2274,16 @@ Choose **Stand J1** in the hangar or flight menu for a parked 738 with the [trac
 
 The first 320 × 480 camera [cropped the tractor](docs/738-tug-crop.jpg). Rotating the orbit target with the aircraft [keeps it visible](docs/738-tug-phone.jpg). The night test paused and resumed the push in rain. The dry 844 × 390 run continued through fan startup and three taps on Extend flaps to [the runway hold line](docs/738-tug-hold-short.jpg). Chromium hit tests covered eight sizes from 320 × 480 to 1366 × 768. The production build and 816 tests passed. Physical devices remain untested.
 
+## Port Alder 738 round trip · 2026-12-27
+
+Start at **Stand J1** and push back. After the tractor clears, start the engines. Choose **Taxi A** for guided taxi or **Release park** to taxi manually. The jet [waits at the runway](docs/738-circuit-holdline.jpg) for **Depart 36**. That command lines up and flies the harbor circuit. Take controls hands the same aircraft back to the pilot.
+
+The [previous landing stop](docs/738-exit-before.jpg) left the aircraft beyond the last available exit. The [new exit C](docs/738-exit-c.jpg) connects to the terminal. At the stop choose **Taxi to J1**. The jet stows its spoilers, turns right and follows [the illuminated parallel taxiway](docs/738-circuit-parallel2.jpg) to the apron. Once [parked at J1](docs/738-circuit-park.jpg), open the flight menu and choose **Stop engines**.
+
+Chromium completed the local guided trip at 320 × 480 in daylight and in night rain. The 844 × 390 wet run went around at 256 ft, [climbed over the runway](docs/738-circuit-second.jpg), flew a second approach and landed at 176 fpm. The 320 px wet run repeated that maneuver. A separate manual handoff at 15 kt on the return taxi retained steering and brake controls. Touch hit checks covered eight emulated layouts through 1366 × 768. The production build and 819 tests passed. Reproduce the wet trip with `python scripts/check-jet-circuit.py --port 4173 --rain --go-around` against a local preview. These results cover Port Alder and browser emulation only.
+
 ## Next
 
-Continue through departure, then test manual takeover during flap cleanup. Extend the runway exits to reach the apron after a full landing roll.
+Check tug dispatch on a second departure and build the first continuous outbound leg to a second airport.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

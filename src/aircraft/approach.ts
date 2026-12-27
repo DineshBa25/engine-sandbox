@@ -1,6 +1,6 @@
 import * as T from "three";
 import { strip } from "./flight";
-import { exits,taxi } from "./taxiways";
+import { arrivalExit,elbow,exits,jetStand,returnLane,taxi } from "./taxiways";
 import type { WeatherFront } from "../city/weather/conditions";
 
 export const glideAngles=[2.5,2+5/6,3+1/6,3.5];
@@ -27,15 +27,41 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
   }
   for(const s of [-1,1]) {
     for(let x=strip.start-10;x>strip.end;x-=60) {
+      if(s<0 && exits.some(e=>Math.abs(e.x-x)<taxi.halfWidth))continue;
       lens(x,.3,s*(strip.halfWidth+.4),warm,.15,0,0,edge);
       cases.push(new T.Matrix4().makeScale(.21,.22,.21).setPosition(x,.11,s*(strip.halfWidth+.4)));
     }
     for(const {x} of exits) for(let i=0;i<6;i++)
       lens(x+s*taxi.halfWidth,.12,-21-i*5.8,"#289cff",.117);
+    // Blue edges follow the two radii independently. A closer spacing
+    // on the outside of the bend makes it readable in rain.
+    for(let i=0;i<=4;i++){
+      const {x,z}=elbow(Math.PI*i/8,s*taxi.halfWidth);
+      lens(x,.12,z,"#289cff",.112);
+    }
+    for(let x=returnLane.cx+24;x<taxi.minX;x+=24)
+      lens(x,.11,taxi.parallel+s*taxi.halfWidth,"#289cff",.106);
     for(let x=-12;x>=-576;x-=18) {
       if(s>0 && exits.some(e=>Math.abs(x-e.x)<taxi.halfWidth+1)) continue;
       lens(x,.11,-82+s*33,"#2796ff",.092);
     }
+  }
+  // Alternating lead-off lights end at the holding position. Green
+  // centerline lights then guide the pilot past B to the J1 turn.
+  const green="#30ef94";
+  for(let i=0;i<=5;i++)
+    lens(arrivalExit.x,.031,-18-i*5.5,i<3 && i%2===0 ? "#ffcd4d":green,.09);
+  for(let i=0;i<=4;i++){
+    const {x,z}=elbow(Math.PI*i/8);
+    lens(x,.031,z,green,.092);
+  }
+  const steps=Math.ceil((jetStand.x-taxi.radius-returnLane.cx)/15);
+  for(let i=1;i<=steps;i++)
+    lens(returnLane.cx+(jetStand.x-taxi.radius-returnLane.cx)*i/steps,.031,taxi.parallel,green,.087);
+  for(let i=1;i<=4;i++){
+    const a=Math.PI*i/8;
+    lens(jetStand.x-taxi.radius*(1-Math.sin(a)),.031,
+      taxi.parallel-taxi.radius*(1-Math.cos(a)),green,.086);
   }
   for(const {x,approach:s} of thresholds) {
     for(let i=-5;i<=5;i++) {
@@ -129,7 +155,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
           radius=max(min(radius,4.),1.25*metresPerPixel);
           power=visible*(1.-smoothstep(2800.,5000.,distanceM));
         } else if(optic.w==0.) {
-          // Blue taxiway lights retain their shorter range.
+          // Taxiway lights retain their shorter range.
           power=visible*(1.-smoothstep(750.,3000.,distanceM))*(.24+.76*lamps);
         } else {
           bool edge=optic.w==${edge}.;
@@ -178,7 +204,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
           // light position on a flat water film and spread it along the
           // viewing ray to approximate the roughness of wet asphalt.
           float height=toEye.y/scale;
-          if(approach || optic.w==0. || optic.w==${identifier}. || power<.01 ||
+          if(approach || optic.w==${identifier}. || power<.01 ||
               distanceM>230. || height<=0. || height>32.) {
             gl_Position=vec4(2.,2.,2.,1.);
             return;
@@ -193,7 +219,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
           point=vec2(position.x+.39,position.y*2.);
           power*=wet*(.12+.65*lamps)*(1.-smoothstep(100.,230.,distanceM))
             *(1.-smoothstep(12.,32.,height));
-          signal=-1.;
+          signal=optic.w==0. ? -2. : -1.;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(pavement.x,.014,pavement.y,1.);
           return;
         }
@@ -206,11 +232,28 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       varying vec2 point;
       varying float power,signal;
       varying vec2 pavement;
+      // Reject reflected light outside the asphalt, including the inner
+      // grass island at the curved exit. Z is pavement.y in the shader.
+      bool taxiPavement(vec2 p){
+        if(p.y>-${strip.halfWidth.toFixed(1)})return false;
+        if(p.x<${taxi.minX.toFixed(1)}){
+          if(p.y>=${returnLane.cz.toFixed(1)})
+            return abs(p.x - ${arrivalExit.x.toFixed(1)})<=${taxi.halfWidth.toFixed(1)};
+          if(p.x>=${returnLane.cx.toFixed(1)})
+            return abs(p.y - ${taxi.parallel.toFixed(1)})<=${taxi.halfWidth.toFixed(1)};
+          float d=length(p-vec2(${returnLane.cx.toFixed(1)},${returnLane.cz.toFixed(1)}));
+          return abs(d-${taxi.radius.toFixed(1)})<=${taxi.halfWidth.toFixed(1)};
+        }
+        if(p.y<=${taxi.apron.toFixed(1)})return p.x<=${taxi.maxX.toFixed(1)} && p.y>=-178.;
+        return ${exits.slice(0,2).map(e=>"abs(p.x - "+e.x.toFixed(1)+")<="+taxi.halfWidth.toFixed(1)).join(" || ")};
+      }
       void main(){
         float r=dot(point,point);
         float falloff=1.-smoothstep(.08,.27,r)+.23*exp(-1.8*r);
         if(signal<0.) {
-          if(abs(pavement.y)>${strip.halfWidth.toFixed(1)} || pavement.x<${strip.end.toFixed(1)}
+          if(signal< -1.5){
+            if(!taxiPavement(pavement))discard;
+          }else if(abs(pavement.y)>${strip.halfWidth.toFixed(1)} || pavement.x<${strip.end.toFixed(1)}
             || pavement.x>${strip.start.toFixed(1)}) discard;
           float ripple=.8+.2*sin(pavement.x*4.6+sin(pavement.y*32.));
           falloff=smoothstep(-.11,.01,point.x)*(1.-smoothstep(.04,.89,point.x))

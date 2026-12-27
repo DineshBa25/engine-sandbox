@@ -1,3 +1,4 @@
+import {taxiLeg} from "./taxiGuide";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {canvasMap} from "../geometry";
@@ -15,7 +16,7 @@ const altitude=String(Math.round(circuitHeight*feet/100)*100).padStart(5,"0");
 // altitude remains available for a missed approach. The director supplies
 // the speed reference. Neither window repeats the live air data.
 export function modeState(s:Jet){
-  const active=s.auto && !s.failed && s.leg!=="Rollout" && s.leg!=="Arrived";
+  const active=s.auto && !s.failed && !taxiLeg(s) && s.leg!=="Rollout" && s.leg!=="Arrived";
   const approach=active && (s.leg==="Final" || s.leg==="Flare");
   const toga=active && (s.leg==="Departure" || s.leg==="Go-around");
   const vnav=active && !approach && !toga;

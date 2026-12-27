@@ -1,5 +1,5 @@
 import {knots,strip} from "../flight";
-import {exits,jetStand,paved,taxi} from "../taxiways";
+import {arrivalExit,exits,jetStand,paved,taxi} from "../taxiways";
 import {clamp,rad} from "./engines";
 import type {Jet} from "./flight";
 
@@ -48,12 +48,19 @@ export function onJetPavement(s:Jet,taxiing:boolean){
 }
 
 export function taxiCue(s:Jet){
-  if(s.height>0 || s.auto || s.failed || s.speed*knots>25 || s.z>-4)return;
+  if(s.height>0 || s.auto || s.failed || s.speed*knots>25)return;
+  if(s.z>-4){
+    if(s.landingTime>=0 && s.x<exits[1].x && s.x>arrivalExit.x-10 && Math.cos(s.heading)>.8){
+      const distance=s.x-arrivalExit.x-taxi.radius;
+      return distance<3 ? "Taxi C →":"Exit C · "+Math.round(distance)+" m";
+    }
+    return;
+  }
   if(s.tug?.phase==="clear" && s.landingTime<0){
     const a=exits[0];
     if(s.z<taxi.apron && s.x<a.x-16)return "Taxi A · "+Math.round(a.x-s.x)+" m";
     if(Math.abs(s.x-a.x)<18 && s.z< -16 && Math.sin(s.heading)<-.5){
-      const gap=-29-(s.z+noseStation*Math.sin(s.heading));
+      const gap=taxi.hold-(s.z-18.7*Math.sin(s.heading));
       return gap>10 ? "Hold line · "+Math.round(gap)+" m":gap>=0 ? "Hold short":"Runway 36";
     }
   }

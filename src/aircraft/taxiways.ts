@@ -1,18 +1,38 @@
 import {strip} from "./flight";
 
-// Metres in the common Port Alder world. The concrete apron begins at
-// the far ends of the two connectors. The parallel line serves both.
-export const exits=[{name:"A",x:-27},{name:"B",x:-550}] as const;
-export const taxi={halfWidth:10,apron:-46,parallel:-66,radius:16,minX:-588,maxX:-8};
+// Metres in Port Alder. A and B open onto the terminal apron. C serves
+// runway 36 arrivals via the narrower northern extension of the parallel.
+export const arrivalExit={name:"C",x:-1300} as const;
+export const exits=[{name:"A",x:-27},{name:"B",x:-550},arrivalExit] as const;
+export const taxi={halfWidth:10,hold:-29,apron:-46,parallel:-66,radius:16,minX:-588,maxX:-8};
 export const jetStand={x:-240,stop:-107,halfWidth:22};
+export const returnLane={
+  cx:arrivalExit.x+taxi.radius,cz:taxi.parallel+taxi.radius,
+  left:arrivalExit.x-taxi.halfWidth,
+  upper:taxi.parallel+taxi.halfWidth,
+  lower:taxi.parallel-taxi.halfWidth,
+};
 
-// Support the whole tire footprint at a join. The three pavement rectangles
-// meet without a gap, even when front and rear axles are on different ones.
+// Centerline and lateral offsets of C's elbow, from eastbound to southbound.
+export function elbow(angle:number,offset=0){
+  const radius=taxi.radius+offset;
+  return {x:returnLane.cx-radius*Math.cos(angle),z:returnLane.cz-radius*Math.sin(angle)};
+}
+
+// Support the whole tire footprint where surfaces meet. Front and rear
+// axles can occupy different pieces of pavement in the same turn.
 export function paved(x:number,z:number,margin:number){
   if(x<strip.end+margin || x>strip.start-margin || z>strip.halfWidth-margin)return false;
   if(z>=-strip.halfWidth+margin)return true;
+  if(x<taxi.minX+margin){
+    if(x<returnLane.left+margin || z<returnLane.lower+margin)return false;
+    const half=taxi.halfWidth-margin;
+    if(z>=returnLane.cz)return Math.abs(x-arrivalExit.x)<=half;
+    if(x>=returnLane.cx)return Math.abs(z-taxi.parallel)<=half;
+    return Math.abs(Math.hypot(x-returnLane.cx,z-returnLane.cz)-taxi.radius)<=half;
+  }
   if(z<=taxi.apron-margin){
-    if(x<taxi.minX+margin || x>taxi.maxX-margin)return false;
+    if(x>taxi.maxX-margin)return false;
     if(z>=-89+margin)return true;
     // The row of light aircraft is occupied. Only J1 has a jet lead-in.
     return Math.abs(x-jetStand.x)<=jetStand.halfWidth-margin && z>=-113+margin;

@@ -4,7 +4,8 @@ import {knots} from "../src/aircraft/flight";
 import {advanceJet,enginePrompt,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
 import {noseStation,onJetPavement,taxiCue,taxiSteering} from "../src/aircraft/jet/taxi";
-import {exits,jetStand,taxi} from "../src/aircraft/taxiways";
+import {beginLineup,beginTaxiIn,beginTaxiOut} from "../src/aircraft/jet/taxiGuide";
+import {elbow,exits,jetStand,paved,taxi} from "../src/aircraft/taxiways";
 
 test("738 tiller assistance fades to pedal travel by 25 knots",()=>{
   const rad=Math.PI/180;
@@ -108,3 +109,67 @@ test("J1 pushback holds on request, tracks the tow pin and waits for the brake b
   assert.ok(s.x>fixed[0]+15 && taxiCue(s)?.startsWith("Taxi A"));
   assert.equal(s.failed,"");
 });
+
+test("the C exit supports the full tire footprint around both sides of the bend",()=>{
+  for(let i=0;i<=24;i++){
+    for(const side of [-1,1]){
+      const inside=elbow(i*Math.PI/48,side*(taxi.halfWidth-.5));
+      const edge=elbow(i*Math.PI/48,side*(taxi.halfWidth-.2));
+      assert.ok(paved(inside.x,inside.z,.44));
+      assert.ok(!paved(edge.x,edge.z,.44));
+    }
+  }
+});
+
+for(const grip of [1,.74]){
+  test("738 flies from J1 back to J1 without resetting the airframe at grip "+grip,()=>{
+    const s=jetFlight("stand"),c=sticks();
+    function advance(seconds:number){
+      advanceJet(s,c,seconds,grip);
+      assert.equal(s.failed,"");
+    }
+    assert.ok(!beginTaxiOut(s));
+    applyJetSwitch(s,"KeyB");
+    advance(60);
+    applyJetSwitch(s,"KeyB");
+    advance(28);
+    startParkedEngines(s);
+    assert.ok(!beginTaxiOut(s));
+    advance(40);
+    assert.ok(beginTaxiOut(s));
+    assert.ok(!beginLineup(s));
+    advance(80);
+    assert.equal(s.leg,"Hold short");
+    assert.ok(s.brake && !s.speed && s.flapAngle===5);
+    // The radome is 4.77 m ahead of the nose wheels.
+    const nose=s.z-18.7*Math.sin(s.heading);
+    assert.ok(nose<taxi.hold-1 && nose>taxi.hold-4);
+    const position=[s.x,s.z,s.heading];
+    advance(10);
+    assert.ok(beginLineup(s));
+    assert.deepEqual([s.x,s.z,s.heading],position);
+    advance(55);
+    assert.ok(s.ias>10 && Math.abs(s.z)<.5 && Math.cos(s.heading)>.9999);
+    advance(97);
+    assert.ok(s.height>300 && !s.gear && !s.flapAngle);
+    assert.ok(!beginTaxiIn(s));
+    advance(178);
+    assert.ok(s.touchdown>0 && s.brake && !s.speed && !s.height);
+    assert.ok(!beginTaxiOut(s) && !beginTaxiIn({...s,reverse:true}));
+    const before=[s.x,s.z,s.heading,s.elapsed,s.fuel];
+    assert.ok(beginTaxiIn(s));
+    assert.deepEqual([s.x,s.z,s.heading,s.elapsed,s.fuel],before);
+    advance(130);
+    assert.equal(s.leg,"Taxi J1");
+    assert.ok(Math.abs(s.z-taxi.parallel)<.1 && s.ias<16 && !s.flapAngle);
+    const manual={...s,engines:s.engines.map(e=>({...e}))};
+    advanceJet(manual,{...c,brakes:1},.1,grip);
+    assert.ok(!manual.auto && manual.pedal>s.pedal && Math.hypot(manual.x-s.x,manual.z-s.z)<1);
+    advance(160);
+    assert.ok(!s.auto && s.brake && !s.speed && !s.flaps && !s.spoiler);
+    assert.equal(taxiCue(s),"J1 · Parked");
+    assert.ok(Math.hypot(s.x+noseStation*Math.cos(s.heading)-jetStand.x,
+      s.z+noseStation*Math.sin(s.heading)-jetStand.stop)<.5);
+    assert.ok(s.fuel<before[4] && s.elapsed>before[3]+289);
+  });
+}

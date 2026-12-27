@@ -48,6 +48,15 @@ function ramp(city:City) {
     c.arcTo(a.x,taxi.parallel,a.x,taxi.apron,taxi.radius);
     c.lineTo(a.x,taxi.apron);
     c.stroke();
+    // Carry the return lane straight past B, with a second lead-in for
+    // southbound pilots turning onto B from the north.
+    c.beginPath();
+    c.moveTo(taxi.minX,taxi.parallel);
+    c.lineTo(b.x+taxi.radius,taxi.parallel);
+    c.moveTo(b.x-taxi.radius,taxi.parallel);
+    c.arcTo(b.x,taxi.parallel,b.x,taxi.apron,taxi.radius);
+    c.lineTo(b.x,taxi.apron);
+    c.stroke();
     // J1 sits between S05 and S06. The stop mark is for the nose wheels.
     c.save();
     c.translate(jetStand.x,0);
@@ -91,7 +100,7 @@ function ramp(city:City) {
   tarmac.receiveShadow=true;
   city.world.add(tarmac);
   for(const {x} of exits) {
-    for(const z of [-29,-28]) {
+    for(const z of [taxi.hold,taxi.hold+1]) {
       city.box(amber,x,.006,z,19.8,.009,.225);
       for(let j=-6;j<=6;j++) city.box(amber,x+j*1.48,.013,z+2,1,.009,.236,true);
     }

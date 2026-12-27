@@ -15,6 +15,7 @@ import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
 import {towAction,towCue,towing} from "./pushback";
+import {canTaxiIn,canTaxiOut,canLineup} from "./taxiGuide";
 import {taxiCue} from "./taxi";
 import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
@@ -132,10 +133,15 @@ function GuidedActions({sim}:Props) {
   const s=sim.state;
   if(s.failed)return <TouchButton onClick={()=>sim.start(s.start,sim.view)}>Try again</TouchButton>;
   return <>
-    <TouchButton onClick={()=>{
-      sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;
-      sim.redraw();
-    }}>{sim.rate}x speed</TouchButton>
+    {s.leg==="Hold short" ?
+      <TouchButton key="depart" disabled={!canLineup(s)} onClick={sim.lineUp}
+        title="Line up and fly the guided circuit">Depart 36</TouchButton> :
+      canTaxiIn(s) ?
+      <TouchButton key="taxi" onClick={sim.taxiIn}>Taxi to J1</TouchButton> :
+      <TouchButton key="speed" onClick={()=>{
+        sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;
+        sim.redraw();
+      }}>{sim.rate}x speed</TouchButton>}
     <TouchButton className="primary" onClick={sim.takeControls}>Take controls</TouchButton>
   </>;
 }
@@ -248,6 +254,10 @@ function GroundControls({sim}:Props) {
         if(s.reverse) sim.toggle("KeyV");
         if(s.spoiler) sim.toggle("KeyZ");
       }}>Stow</TouchButton>
+      {park}
+    </div>;
+    if(canTaxiOut(s))return <div className="jet-rollout stopped">
+      <TouchButton onClick={sim.taxiOut} title="Guided taxi to the runway hold line">Taxi A</TouchButton>
       {park}
     </div>;
     const prompt=enginePrompt(s);

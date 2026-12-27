@@ -13,6 +13,7 @@ import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {canGoAround,jetAlert,jetLandingCue} from "./flight";
 import {towCue,towing} from "./pushback";
+import {canTaxiIn,canTaxiOut} from "./taxiGuide";
 import {taxiCue} from "./taxi";
 import type {View} from "./views";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
@@ -84,7 +85,18 @@ function App(){
     <TouchButton aria-keyshortcuts="O" disabled={!available || sim.paused}
       title="Runway 36 up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."
       onClick={e=>{if(sim.goAround())e.currentTarget.closest("dialog")?.close();}}>Go around</TouchButton>;
+  const groundAction=!s.auto && !s.failed && (canTaxiOut(s) ?
+    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiOut())e.currentTarget.closest("dialog")?.close();}}>Taxi A</TouchButton>
+    : canTaxiIn(s) ?
+    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiIn())e.currentTarget.closest("dialog")?.close();}}>Taxi to J1</TouchButton>
+    : ground==="J1 · Parked" && s.engines.some(e=>e.enabled) &&
+    <TouchButton disabled={sim.paused} onClick={e=>{
+      for(const engine of s.engines)engine.enabled=false;
+      sim.redraw();
+      e.currentTarget.closest("dialog")?.close();
+    }}>Stop engines</TouchButton>);
   const setup=<FlightSetup controls={controls} manual={manual} jet>
+            {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed || towing(s)}
@@ -123,6 +135,7 @@ function App(){
         menu={<>
           {setup}
           {map}
+          {groundAction}
           <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
           <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
           <TouchButton onClick={fly}>Runway</TouchButton>

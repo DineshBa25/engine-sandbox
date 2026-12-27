@@ -5,6 +5,7 @@ import {applyJetSwitch,jetInputs} from "./inputs";
 import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
+import {beginTaxiIn,beginTaxiOut,beginLineup} from "./taxiGuide";
 import {towing} from "./pushback";
 import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
@@ -73,8 +74,8 @@ export function session(refresh:()=>void,controller:PilotController){
     sim.rate=1;
     sim.state.auto=false;
   }
-  function goAround(){
-    if(sim.paused || !beginGoAround(sim.state))return false;
+  function guide(begin:typeof beginGoAround){
+    if(sim.paused || !begin(sim.state))return false;
     // Keep the same aircraft, clock and camera. Retire any held lever
     // or yoke contacts before handing the controls back to guidance.
     release();
@@ -83,6 +84,10 @@ export function session(refresh:()=>void,controller:PilotController){
     redraw();
     return true;
   }
+  const goAround=()=>guide(beginGoAround);
+  const taxiIn=()=>guide(beginTaxiIn);
+  const taxiOut=()=>guide(beginTaxiOut);
+  const lineUp=()=>guide(beginLineup);
   function takeControls(){
     if(sim.paused || sim.state.failed || !sim.state.auto)return;
     manual();
@@ -165,7 +170,9 @@ export function session(refresh:()=>void,controller:PilotController){
         jetInputs(c,sim.input,held,pad?.lever);
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
+        const guided=s.auto;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation,sim.windEastKt);
+        if(guided && (!s.auto || s.leg==="Hold short" || s.leg==="Arrived"))sim.rate=1;
       }
       scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused || finished);
       if(!finished && s.failed){
@@ -193,6 +200,6 @@ export function session(refresh:()=>void,controller:PilotController){
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   return Object.assign(sim,{mount,command,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
-    start,power,takeControls,goAround,toggle,release,audio,redraw});
+    start,power,takeControls,taxiIn,taxiOut,lineUp,goAround,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

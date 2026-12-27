@@ -1,10 +1,11 @@
+import {taxiDirector,taxiLeg,type TaxiLeg} from "./taxiGuide";
 import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,vRef,vRotate,type Jet} from "./flight";
 import {clamp,rad,follow,netThrust,atmosphere} from "./engines";
 import {feet,knots} from "../flight";
 
 export const flareHeight=12; // metres above the runway
 
-export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived"|"Go-around";
+export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived"|"Go-around"|TaxiLeg;
 
 const flarePath=-.002;
 export const harborTurn=-2180,baseTurn=3390,turnRadius=1140; // local circuit in metres
@@ -50,7 +51,8 @@ export function flarePull(s:Jet,q:number,mass:number,gamma:number) {
 
 // A right-hand circuit crosses the harbor, then lines up on 36. The
 // director drives the same throttle, yoke, gear and flaps as a human.
-export function director(s:Jet,q:number,mass:number,dt:number){
+export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pull:number;brakes:number;steering?:number}{
+  if(taxiLeg(s))return taxiDirector(s,dt);
   const atm=atmosphere(s.height);
   const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.95,.95));
   const desired=(s.x+233)*Math.tan(3*rad);

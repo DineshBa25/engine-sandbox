@@ -2745,3 +2745,18 @@ With the same initial right turn at idle, the prior physics reported a runway ex
 The tractor is built on the first stand start. Its body and towbar share one mesh. Four spinning wheels reuse the same geometry and one beacon changes color. Together they submit six meshes and 3,968 triangles before any shadow passes. No new texture or light is allocated. At a distance beyond 175 m on either horizontal axis, or above 100 m, the group is hidden. The jet entry changed from 33.50 to 34.97 kB gzip. The runway and guided starts do not build the tractor.
 
 In a 60 Hz simulation of an uninterrupted push from J1, the main axle covered 44.83 m in 54.38 s. The peak nose axle speed was 4.56 km/h and the maximum fork angle was 47.23°. Setting the brake immediately yielded a clear tug at 80.25 s. The tug's final tow eye was 9.03 m to the side of the lead-in. These are simulated times. Browser checks used software WebGL and stepped frames on emulated screens.
+
+## Port Alder stand-to-stand circuit · 2026-12-27
+
+In matching 844 × 390 dry daylight Chromium captures on final, the chase view at a full stop changed from 374 draws and 1,282,708 triangles to 378 and 1,283,784. The cockpit at the same stop changed from 296 draws and 1,158,623 triangles to 298 and 1,159,725. The new pavement uses 52 triangles and a repeating 256 × 256 texture. Taxi lights share the approach light draw. The jet entry grew from 34.97 to 35.52 kB gzip. Draw counts include shadow passes. These are stepped software WebGL measurements. Physical phone frame rates remain unmeasured.
+
+At 60 Hz with 120 Hz physics substeps and no wind, the guided jet took 74.25 s from brake release after startup to the hold on dry pavement, and 73.85 s at 0.74 grip. The nose cleared the first solid bar by 2.22 m and 2.03 m respectively. Lateral deviation during the takeoff roll stayed below 0.88 m. Both circuits passed 17 s with the flaps fully retracted over the city.
+
+| Simulated route | Taxi in | Nose axle error at J1 | Total time | Fuel used |
+| --- | ---: | ---: | ---: | ---: |
+| Dry | 284.9 s | 0.25 m | 806.4 s | 273.3 kg |
+| Wet | 263.4 s | 0.33 m | 789.7 s | 271.4 kg |
+| Dry with go-around | 284.9 s | 0.25 m | 1,033.3 s | 402.2 kg |
+| Wet with go-around | 263.3 s | 0.33 m | 1,016.5 s | 400.2 kg |
+
+Time runs from the pushback command through setting Park at J1. These runs started the fans two seconds after tug clearance, allowed 40 s for startup, waited four seconds at A and two after rollout. The wet aircraft rolled about 136 m farther down the runway, shortening the taxi to C. Taxi speed peaked below 15 kt. The simulated missed approach began at about 256 ft.
