@@ -2269,3 +2269,11 @@ A 324 × 84 pixel pavement crop at (500,192) went from 29.45% of pixels above 24
 Across 14 matched Chromium frames at 844 × 390 and 320 × 480, the Integra used four fewer draws and the Sierra used two more across all passes. The added geometry cost 1,360–1,439 triangles on the Integra and 1,776–1,855 on the Sierra. Sharing the wheel cap finish kept the Integra at 98 meshes, down from 100. Gzip level six JavaScript and CSS grew by 315 bytes to 1,205,229. These counts come from software WebGL with emulated touch.
 
 At night the brightest center lamp row in the 844 × 390 Integra view rose from 18 to 219 mean red on braking and fell to 18 on release. The Sierra rose from 33 to 228 and fell to 33. These eight-bit screen samples show display contrast only.
+
+## Headlight visibility around obstacles
+
+The change reuses one 256 × 1 RGBA8 traffic texture and adds one four-component uniform to pavement materials. JavaScript and CSS grew by 660 bytes at gzip level six to 1,205,889 bytes. The Sierra signpost view on high beams held at 867 draws and 1,472,931 triangles. The Integra at the wet corner held at 267 draws and 1,289,491 triangles. In the Sierra sign view the 154 × 40 patch at (368,154) gained 9.75 mean RGB levels. The darkest change in the shadow was −26 and the brightest change alongside was +71.
+
+A Node CPU sample alternated views along a 65 m pass of the fuel station. Each of four runs measured 25,000 updates after 4,000 warm-up steps, with a moving bumper and the map upload flag. With the nearby solids enabled, median and 95th percentile time were 6.62 and 20.86 microseconds on low and 12.79 and 52.10 with fog lamps. Traffic alone measured 1.12 and 1.75 on low, 1.75 and 3.60 with fog. This excludes rendering and GPU transfer.
+
+The rainy drive through the pump lane used the wipers and live mirrors. At 844 × 390 the entry frame used 1,390 draws, the rolling view used 1,392 and the stop used 1,391. The stopped phone view at 320 × 480 used 1,319. Both builds produced these counts. Software-rendered Chromium with touch emulation cannot establish device frame rates.

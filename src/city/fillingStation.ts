@@ -72,6 +72,7 @@ function shelter(city:City,sign:Sign) {
       const u=x+dx;
       box(panel,u,2.54,row,.53,5.08,.53);
       box(steel,u,.64,row,.63,1.28,.63,true);
+      solids.add(u,row,.63,.63,5.08);
       box(green,u,4.06,row,.56,.42,.56,true);
     }
     for(let i=-2;i<=2;i++) {
@@ -83,13 +84,16 @@ function shelter(city:City,sign:Sign) {
     }
     shade.pool(x,row,19,true,.9);
     box("#bdb9ae",x,.112,row,16,.192,1.42);
-    solids.add(x,row,16,1.42,2.22);
+    // Light passes over the concrete base and through the gaps between
+    // the cabinets. Keep the whole island impassable at ground level.
+    solids.add(x,row,16,1.42,.208);
     for(const s of [-1,1]) {
       box(gold,x,.14,row+s*.71,16,.117,.04,true);
       const post=x+s*7.62;
       for(const d of [-.42,.42]) {
         part("column",gold,post,.724,row+d,.173,1.1,.173,true);
         part("column",ink,post,1.054,row+d,.179,.16,.179,true);
+        solids.add(post,row+d,.173,.173,1.274);
       }
     }
   }
@@ -99,6 +103,7 @@ function shelter(city:City,sign:Sign) {
     box(green,u,.85,v,1.112,.94,.68,true);
     box(panel,u,1.56,v,1.13,.684,.691,true);
     box(green,u,2.037,v,1.21,.284,.75,true);
+    solids.add(u,v,1.18,.73,2.179);
     box(steel,u,2.482,v,.09,.72,.09,true);
     box(gold,u,2.94,v,.765,.735,.105,true);
     for(const s of [-1,1]) {

@@ -127,9 +127,10 @@ export function seeded(seed: number) {
 }
 
 // Bucket building footprints so driving does not require raycasting the skyline.
+export type BeamBlock=Block & {height:number;base:number;clearance?:number};
 export function obstacles() {
   type Contact=(x:number,z:number,radius:number)=>boolean;
-  type Solid=Block & {height:number;base:number;contact?:Contact;overhang?:number;clearance?:number};
+  type Solid=BeamBlock & {contact?:Contact;overhang?:number};
   const cells = new Map<number,Solid[]>();
   const key = (x: number, z: number) => Math.floor(x/100)*1000 + Math.floor(z/100);
   function add(x: number, z: number, length: number, width: number, height: number, base=-Infinity,contact?:Contact) {
@@ -147,6 +148,22 @@ export function obstacles() {
     return cells.get(key(x,z))?.some(b => y < b.height && y+radius >= b.base &&
       Math.abs(x-b.x) < b.length/2 + radius && Math.abs(z-b.z) < b.width/2 + radius &&
       (!b.contact || b.contact(x,z,radius))) ?? false;
+  }
+  // The first shared grid cell owns the visit, including long walls
+  // spanning the whole query. No per-frame list of buildings or rays.
+  function forEachBeamBlock(x:number,z:number,radius:number,visit:(b:BeamBlock)=>void) {
+    const left=Math.floor((x-radius)/100),right=Math.floor((x+radius)/100);
+    const first=Math.floor((z-radius)/100),last=Math.floor((z+radius)/100);
+    for(let i=left;i<=right;i++)for(let j=first;j<=last;j++){
+      const batch=cells.get(i*1000+j);
+      if(!batch)continue;
+      for(const b of batch) {
+        if(b.contact && b.clearance===undefined)continue;
+        if(Math.abs(b.x-x)>radius+b.length/2 || Math.abs(b.z-z)>radius+b.width/2)continue;
+        if(i>left && b.x-b.length/2-5<i*100 || j>first && b.z-b.width/2-5<j*100)continue;
+        visit(b);
+      }
+    }
   }
   // The same 100 m cells cover both physical collisions and the chase
   // camera. Only marked buildings have a signed overhang at the street.
@@ -191,5 +208,5 @@ export function obstacles() {
   }
   const cameraReach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>trace(x,y,z,ex,ey,ez,false);
   const beamReach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>trace(x,y,z,ex,ey,ez,true);
-  return { add, blocked, cameraReach, beamReach };
+  return { add, blocked, cameraReach, beamReach, forEachBeamBlock };
 }

@@ -277,7 +277,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     // Keep the full traffic simulation and collision list during a walk.
     // Only the vehicle instances depend on the final camera direction.
     const lit=lights && (lights.beam!=="auto" || light.lamps.value>0);
-    city.shade.blockers.begin(driver,world.scale.x,lit ? lights.kind:undefined,lights?.beam);
+    city.shade.blockers.begin(driver,world.scale.x,lit ? lights.kind:undefined,lights?.beam,city.solids);
     if(!walkView)renderTraffic(p);
     instruments?.(flow.trip,seconds);
     if(outside.visible){

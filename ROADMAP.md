@@ -21,6 +21,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Carry water onto the sheltered concrete at each contact patch, let prints dry, and exit beside the car across the whole forecourt.
 - [x] Separate the twenty wet canopy reflections at driver height. Keep both brake reflections bright and the road visible at the corner of Alder Market.
 - [x] Separate the high brake lamps and side stop segments from the running lights on the Integra and Sierra. Carry the circuit into nearby traffic.
+- [x] Let the paired beams continue past posts and wall corners. Limit road shadows independently for obstacles, traffic, fog lamps and garage shutters.
 - [x] Bring daylight through the windscreen and side windows of the Integra and Sierra. Keep night and studio lighting independent.
 - [x] Ground the player car on illuminated pavement using the actual wheel heights. Follow the swinging Integra and Sierra doors on foot.
 - [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.

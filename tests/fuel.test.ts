@@ -102,6 +102,13 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
   const city=scenery(new T.Group());
   fillingStation(city,blocks.find(b=>b.x===station.x && b.z===-270)!);
+  for(const side of [-1,1]) {
+    const row=station.z+side*6;
+    const through=(dx:number,h:number)=>city.solids.beamReach(station.x+dx,h,row-2,station.x+dx,h,row+2);
+    assert.ok(city.solids.blocked(station.x,row,.018,.38));
+    assert.ok(through(0,.18)<1 && through(0,.7)===1);
+    for(const dx of [-7.62,-6,-3,3,6,7.62])assert.ok(through(dx,1.04)<1);
+  }
   for(const x of [forecourt.x,station.x+.8,station.x-27]) {
     const here={...car,...forecourt,x,height:.018};
     assert.ok(onForecourt(here));

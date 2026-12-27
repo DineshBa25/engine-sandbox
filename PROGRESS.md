@@ -1952,6 +1952,12 @@ The Integra hatch strip and the Sierra cab lamp now illuminate when the driver p
 
 The production build and 752 tests passed. In Chromium with emulated touch, both center lamps lit during daytime and returned to their initial brightness on nighttime brake release. The 14 matched captures include clear and rainy views, portrait and landscape. See PERFORMANCE.md for the screen samples.
 
+## Paired shadows at the Library Street exit
+
+The Integra and Sierra now cast separate shadows behind the yield post. Light continues to the open side of the market corner. Concrete islands stay impassable and the spaces between pump cabinets admit beams. The production build and 754 tests passed. The comparisons include low, high and fog beams, walking beside the Integra, the Sierra on a dry road, and a wet drive on the approach to pump 1.
+
+In Chromium the Integra started at x = −1025 m, made a steering correction on the approach and stopped at x = −1052.015 m. The refuelling prompt appeared after engine shutdown. The mobile and desktop captures use browser emulation.
+
 ## Next
 
-Check headlight spill around the corner at Alder Market and the narrow signpost beside the Library Street exit.
+Review the pedestrian yield signs, pole geometry and night lighting from both fuel station exits.
