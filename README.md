@@ -38,6 +38,8 @@ In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Loo
 
 Look for the winding road sign beyond Alder Heights and the pavement warning before Cedar Pass. On the way back, a truck on a yellow diamond marks the descent to Port Alder. The steepest section reaches 12%. Slow for the 25 mph zone by the welcome sign before Westview Drive. On a clear stretch at night, switch between low and high beams to see the reflectors along the shoulder. In rain, follow the lamp reflections down the slope to the striped median. Keep straight across Westview to return to Library Street.
 
+Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**. The timber gateways stand halfway down the block. Follow the Plaza Way or Union Sq sign to walk through Pine Hills. Look back toward the lanterns to see the Library St sign.
+
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
 
 ## Hear and inspect a shift

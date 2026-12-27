@@ -1,6 +1,7 @@
 import {house} from "./architecture/homes";
 import {fencedYard} from "./architecture/yards";
 import {greenway} from "./commons";
+import {libraryGate, pathHalf, type TrailGate} from "./architecture/greenway";
 import {lawnHeight,curbHeight} from "./paving";
 import {approach,faceYaw,level} from "./inside/addresses";
 import { seeded, type Block } from "./plan";
@@ -74,7 +75,7 @@ function backyard(city:City,x:number,z:number,side:number,space:number,style:num
   }
 }
 
-export function residential(city:City,b:Block,driveways:ParkingSpace[]) {
+export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:TrailGate[]) {
   const {x,z,length:l,width:w}=b;
   const {random,choose,box,solids,tree}=city;
   // Lot accents never consume the shared generator used by shops and taxis.
@@ -82,7 +83,13 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[]) {
   const lots=Math.floor(l/28),width=l/lots;
   const reserve=Math.max(2.55,w/2-48);
   const infill=seeded(1+Math.round((x+3700)*4096+z+1700));
-  city.pavingTops.add(x,z,l-2*inset,w-2*inset,lawnHeight);
+  const gate=libraryGate(b,inset);
+  if(gate) {
+    gates?.push(gate);
+    // Stop the lawn at the path. Its height would mask the foot of the ramp.
+    const depth=w/2-inset-pathHalf;
+    for(const s of [-1,1])city.pavingTops.add(x,z+s*(depth/2+pathHalf),l-2*inset,depth,lawnHeight);
+  } else city.pavingTops.add(x,z,l-2*inset,w-2*inset,lawnHeight);
   for(const side of [-1,1]) for(let i=0;i<lots;i++) {
     const left=x-l/2+i*width;
     const cx=left+width/2-Math.max(0,15.6-width/2);
@@ -103,7 +110,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[]) {
     const style=Math.floor((filled ? infill():detail())*5);
     const home=house(city,cx,cz,side,h,finish(siding),finish(slate),style);
     const garage=cx+9.5;
-    tile(grass,edge,end,z,cz);
+    tile(grass,edge,end,gate ? z+side*pathHalf:z,cz);
     tile(grass,edge,cx-.76,cz,front);
     const span=Math.abs(front-cz);
     city.part("sidewalk",style===2 ? "#c47f5c":"#dcd1bd",cx,.004,(front+cz)/2,1.52,2*(lawnHeight-.004),span);
@@ -142,7 +149,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[]) {
     const maxTree=(Math.abs(curb-cz)-8-8.4)/.41;
     tree(cx-8,curb-side*8,Math.min(maxTree,7+roll()*6),roll()<.45,filled ? "#487854":undefined);
   }
-  greenway(city,b,reserve);
+  greenway(city,b,reserve,gate);
 }
 
 export function parkAtHome(city:City,spaces:ParkingSpace[]) {

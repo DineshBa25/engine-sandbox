@@ -1,5 +1,6 @@
 import type {City} from "./scenery";
 import type {Block} from "./plan";
+import { trailEntrance, type TrailGate } from "./architecture/greenway";
 
 const timber="#a5653a",steel="#354842",chalk="#f6e7c5";
 
@@ -51,13 +52,18 @@ function parterre(city:City,x:number,z:number,width:number,depth:number,accent:s
 
 // Keep a clear east-west path between the two rows of private gardens.
 // The six trees use the same four rolls each as the old scattered planting.
-export function greenway(city:City,b:Block,reserve:number){
+export function greenway(city:City,b:Block,reserve:number,gate?:TrailGate){
   const {x,z,length:l}=b;
-  city.box("#d6c7a8",x,.137,z,l-5,.033,2.54);
-  city.pavingTops.add(x,z,l-5,2.54,.154);
+  if(gate) trailEntrance(city,gate);
+  else {
+    city.box("#d6c7a8",x,.137,z,l-5,.033,2.54);
+    city.pavingTops.add(x,z,l-5,2.54,.154);
+  }
   for(let i=0;i<6;i++){
-    const u=x+((i+.285+city.random()*.43)/6-.5)*(l-7);
+    let u=x+((i+.285+city.random()*.43)/6-.5)*(l-7);
     const v=z+(i%2 ? 1:-1)*Math.min(reserve-.53,2.86+city.random()*.43);
+    // Keep the canopy off the timber roof without disturbing later seed rolls.
+    if(gate && Math.abs(u-gate.x)<5.2)u=gate.x+gate.side*5.2;
     city.tree(u,v,7+city.random()*7,true);
   }
   if(reserve<8)return;

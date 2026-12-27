@@ -2030,6 +2030,10 @@ At sunset, the Integra's forward view lost the median, asphalt and edge line for
 
 On the same approach in the Sierra, wet streaks ended in a straight line across the carriageway. The rain pass now follows each surveyed change of slope and returns to a single quad per streak on level streets. The [FHWA study on wet pavement markings](https://www.fhwa.dot.gov/publications/research/safety/15065/002.cfm) describes how surface water affects night visibility. The simulation uses an artistic approximation.
 
+## Pine Hills on foot
+
+The first return drive passed the path to Plaza Way without any visible indication of the entrance. A timber gateway marks each of 12 residential paths along Library Street. The entrance from Westview has planted borders, a pair of lanterns and street names facing both ways. Walking across each block now takes two gradual slopes in place of the abrupt 94 mm height changes.
+
 ## Next
 
-Inspect the residential stretch of Library Street from both cabins and the sidewalk. The long timber fences and repeated trees around Westview make it difficult to distinguish the blocks. Check driveways, pedestrian routes and the placement of storm drains near the crossings.
+Break up the long timber fences beside Library Street and inspect the street edge at walking height. From the paths, the conical trees and flat lawn still need work.

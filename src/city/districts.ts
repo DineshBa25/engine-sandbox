@@ -19,6 +19,7 @@ import { isFlagship, room } from "./cafe/plan";
 import { coffeeHouse } from "./cafe/interior";
 import { fillingStation } from "./fillingStation";
 import { greenBlock, residential, parkAtHome } from "./neighborhood";
+import { trailSigns, type TrailGate } from "./architecture/greenway";
 import {square} from "./commons";
 import { terraceBlock } from "./parking/sites";
 import { parkApron } from "./parking/terrace";
@@ -149,6 +150,7 @@ export function* buildDistricts(city: City) {
   const roofs=rooftops(city);
   const halls=lobbies(city);
   const driveways:City["parking"]=[];
+  const gates:TrailGate[]=[];
   for(const b of blocks) {
     const { x,z,length:l,width:w } = b;
     const name = district(x,z);
@@ -187,12 +189,13 @@ export function* buildDistricts(city: City) {
           else tree(p.x,p.z,h,fir);
         }
       }
-    } else if (houses) residential(city,b,driveways);
+    } else if (houses) residential(city,b,driveways,gates);
     else yield* skyline(city,b,sign,roofs.build,halls.build);
     yield;
   }
   // Preserve established curbside model IDs before assigning home parking.
   parkAtHome(city,driveways);
+  trailSigns(city,gates);
   const fittings=roofs.finish();
   return Object.assign((x:number,z:number,y=0,time=0)=>{
     update(x,z);

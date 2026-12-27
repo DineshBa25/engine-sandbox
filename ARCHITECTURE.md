@@ -1691,3 +1691,9 @@ Wheel animation, transmission input speed and tire scrub follow the measured tre
 The engine publishes `firing` and `load` with crank angle and shaft speed. In gear, load is the positive torque sent to the converter or clutch divided by the engine’s rated peak. That input already includes boost response, transmission torque reduction and limiter effects. Free revs use the torque curve. The gauges show the corresponding N·m and mechanical hp at the current crank speed.
 
 The pressure renderer smooths effective throttle and torque separately. The former governs inlet roar, pumping and turbo bypass. The latter drives cylinder charge, the pressure difference between the V8 banks and the four’s shared exhaust. Fuel cut suppresses combustion flashes and new vapor while leaving the crank, valve motion, existing puffs and compression noise in motion. Neutral and an open manual clutch prevent road speed alone from cutting fuel.
+
+### Paths through Pine Hills
+
+The residential builder detects a lot boundary along Library Street. Only blocks with a public greenway get an entrance. Both street names come from the avenue and street grid, and the two faces of each sign share one atlas and one indexed mesh. Timber, stone, roof tiles, flower beds and lanterns use the existing scenery batches. The lanterns contribute to light pools, the nearby vehicle light list and the rain pass.
+
+The grass stops at the edges of each 2.54 m path. Each end rises from the 60 mm sidewalk to 154 mm over 2.35 m. The visible rotated slab and the height lookup use the same grade. The nearest evergreen moves inward if it would touch the roof. The move preserves the tree count and random sequence. The [FHWA pedestrian facilities guide](https://safety.fhwa.dot.gov/saferjourney1/library/pdf/pedfacguide.pdf#page=83) informed the lateral clearances. These are pedestrian walks.

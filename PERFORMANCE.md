@@ -2364,3 +2364,16 @@ Two 844 × 390 Chromium drives started on Highway 8 at x = −997.23 m, z = 1318
 | Sierra, rain, 20 mph | 602 / 602 | 1,691,254 / 1,692,968 |
 
 The 19 scripts and eight stylesheets compressed with gzip at level six grew by 407 bytes in total to 1,214,086 bytes. The flight journey started the Skyhawk, climbed through 39 ft at 75 kt, switched to the 738 over the city and completed a guided landing at 174 ft/min and shutdown. Browser runs used emulated touch and software WebGL. Physical phone GPU timing remains unmeasured.
+
+## Pine Hills pedestrian entrances
+
+The two drives on Library Street started at z = 1256 m. The Integra at sunset and the Sierra in night rain both passed the paths and stopped without a blocked movement. The two walks started at Plaza Way's sign and looked back from inside the park. The comparison included 320 × 480, 844 × 390, 768 × 1024 and 1366 × 768 in Chromium with touch emulation. Across 19 matched images the largest increases were two draws and 6,516 triangles. The largest relative geometry change was 0.401% rounded up. These counts include all passes and give no physical-device frame rate.
+
+| Render | Draws before / after | Triangles before / after |
+| --- | ---: | ---: |
+| Approach in the Integra | 600 / 601 | 1,993,862 / 2,000,150 |
+| Approach in the Sierra | 576 / 577 | 1,751,132 / 1,757,428 |
+| 320 px on foot | 249 / 250 | 1,509,298 / 1,514,758 |
+| Night on foot | 384 / 385 | 1,958,582 / 1,964,806 |
+
+All sign faces share a 512 × 384 canvas with three street names. The base RGBA image takes 768 KiB before mipmaps. The gzip size of scripts and stylesheets rose by 1,596 bytes to 1,215,682 bytes.

@@ -14,12 +14,14 @@ const alongZ=["Northpoint Rd","Hawthorn St","Granite Blvd","Foundry St","Ash St"
 // indices, keep the same street name on both sides and in both directions.
 export const streetNames=[...alongX,...alongZ];
 
+export const streetAt=(x:number)=>alongZ[streets.indexOf(x)];
+
 export function roadName(lane:Lane) {
-  return lane.dx ? alongX[avenues.indexOf(lane.from.z)]:alongZ[streets.indexOf(lane.from.x)];
+  return lane.dx ? alongX[avenues.indexOf(lane.from.z)]:streetAt(lane.from.x);
 }
 
 // Each signal is built from an outbound lane that points back at the
 // approaching driver. Its origin is the intersection under the sign.
 export function crossStreet(exit:Lane) {
-  return exit.dx ? alongZ[streets.indexOf(exit.from.x)]:alongX[avenues.indexOf(exit.from.z)];
+  return exit.dx ? streetAt(exit.from.x):alongX[avenues.indexOf(exit.from.z)];
 }
