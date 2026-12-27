@@ -36,9 +36,19 @@ export function lampFinishes() {
   const leftSignal=lamp(0x90410f,0xff6700);
   const rightSignal=leftSignal.clone();
   const reverseLamp=lamp(0x69707b,0xf0f9ff);
+  const stopLamp=lamp(0x63030b,0xff0309);
   const projector=lamp(0x8494a3,0xe3f1ff);
   const fogLamp=lamp(0x526073,0xfff1dc);
-  return {leftSignal,rightSignal,reverseLamp,projector,fogLamp};
+  return {leftSignal,rightSignal,reverseLamp,stopLamp,projector,fogLamp};
+}
+
+// The outer light guides also serve as tails. Only the service brake
+// energizes the stop segments and the high lamp above the rear glass.
+export function rearLights(tail:T.MeshStandardMaterial,stop:T.MeshStandardMaterial,brake:boolean,mode:BeamMode="auto",ambient=0) {
+  // Above the knee of the neutral tone mapper, adding more energy
+  // turns the small red lenses pink. Spread it over the new arrays.
+  tail.emissiveIntensity=brake ? 1.54:.44*(mode==="auto" ? ambient:1);
+  stop.emissiveIntensity=brake ? 1.76:0;
 }
 
 export function updateLights(m:ReturnType<typeof lampFinishes>,indicators:Pick<Indicators,"left"|"right">,reverse:boolean,

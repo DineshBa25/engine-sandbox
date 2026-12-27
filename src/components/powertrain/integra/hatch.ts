@@ -94,7 +94,21 @@ export function stampHatch(body:Body, hatch:Body, roof:Panel, deck:Panel) {
     sheet(roof,()=>glassWidth,a,b,Math.max(3,Math.ceil((b-a)*42)),mat);
   }
   surface(skin,m.paint,samples(-1,1,152,u=>samples(sill(rear),threshold,40,y=>end(true,u,y))));
-  line(lid,m.tail,samples(-.316,.316,24,u=>roof(1.038,u)),.007);
+  // A shallow brow follows the rear glass. Aim the emitting face aft,
+  // keeping the LED cells on the moving hatch through its full travel.
+  const strip=(x:number,u:number,h:number):Point=>{
+    const [a,b,c]=roof(x,u);
+    return [a,b+h,c];
+  };
+  surface(lid,m.trim,samples(-.341,.341,28,u=>[
+    strip(1.016,u,.001),strip(1.056,u,.019),strip(1.069,u,.024),strip(1.081,u,.001),
+  ]));
+  for(let i=-8;i<8;i++) {
+    const start=i*.04;
+    surface(lid,m.stopLamp,[start+.001,start+.039].map(u=>[
+      strip(1.071,u,.023),strip(1.083,u,.002)
+    ]));
+  }
   for(const s of sides) {
     const forward=samples(rearGlass,glassEnd,40,x=>roof(x,glassWidth*s));
     const rim=[...forward,...samples(1,0,23,t=>deck(t,s*top(t))).slice(1),

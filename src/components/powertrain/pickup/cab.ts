@@ -86,6 +86,10 @@ export function cab({ skin, detail, m }: Body,doors:CrewDoors) {
     box(detail, m.paint, [3.12, 5.408, z], [6.81, 0.062, 0.26], 0.03);
   }
   box(detail, m.black, [roofBack, 5.16, 0], [0.28, 0.28, 1.94], 0.11);
-  box(detail, m.tailLamp, [roofBack + 0.14, 5.16, 0], [0.05, 0.17, 1.24], 0.025);
+  box(detail, m.ruby, [roofBack + .135, 5.16, 0], [.05,.208,1.28], .024);
+  for(let i=0;i<8;i++)
+    box(detail,m.stopLamp,[roofBack+.16,5.16,(i-3.5)*.15],[.022,.163,.141]);
+  for(const sign of sides)
+    box(detail,m.steel,[roofBack+.135,5.16,sign*.762],[.047,.174,.193],.019);
   box(detail, m.black, [5.93, 5.51, -2.4], [0.65, 0.24, 0.28], 0.11).rotation.z = 0.19;
 }

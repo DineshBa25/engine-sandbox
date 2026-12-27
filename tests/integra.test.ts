@@ -50,6 +50,7 @@ test("the rear glass, spoiler and inner lamps lift together above a clear cargo 
   }
   assert.ok(rods.scale.x>.7);
   assert.ok(skin.children.some(o=>o instanceof T.Mesh && o.material===rig.m.tail));
+  assert.ok(skin.children.some(o=>o instanceof T.Mesh && o.material===rig.m.stopLamp));
   for(const z of [-.48,0,.48]) for(const y of [.733,.87,1.034,1.16]) assert.equal(rear(z,y),undefined);
   const floor=new T.Raycaster(new T.Vector3(1.777,1.36,0),new T.Vector3(0,-1,0)).intersectObject(rig.body)[0];
   assert.equal(floor.object.parent?.name,"Cargo");

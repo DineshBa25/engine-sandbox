@@ -2263,3 +2263,9 @@ The dynamic geometry is allocated on the first wet print. Three four-float attri
 At 844 × 390 the cockpit view around the corner at x = −1035 m and z = −278.27 m used 267 draws and 1,289,491 triangles on both builds. The four matched views at the corner including high beams and two walking positions had identical draw and triangle counts. There are no additional textures, passes or instance attributes. Gzip level six JavaScript and CSS increased by 520 bytes to 1,204,914 bytes.
 
 A 324 × 84 pixel pavement crop at (500,192) went from 29.45% of pixels above 248 in every channel to zero. In a separate diagnostic view facing the wall, 24.21% of a 296 × 111 crop at (546,174) exceeded the threshold with just the canopy reflections enabled. The same region in the revised full scene was below the threshold throughout. Two 26 × 26 samples behind the Integra at y = 299, centered on x = 392 and 473, rose from 177 and 173 mean red to 248 and 252 while braking. Colour samples are screen values. The concurrent Chromium software renders include GPU readback and do not measure physical phone frame rates.
+
+## Separate brake lamps
+
+Across 14 matched Chromium frames at 844 × 390 and 320 × 480, the Integra used four fewer draws and the Sierra used two more across all passes. The added geometry cost 1,360–1,439 triangles on the Integra and 1,776–1,855 on the Sierra. Sharing the wheel cap finish kept the Integra at 98 meshes, down from 100. Gzip level six JavaScript and CSS grew by 315 bytes to 1,205,229. These counts come from software WebGL with emulated touch.
+
+At night the brightest center lamp row in the 844 × 390 Integra view rose from 18 to 219 mean red on braking and fell to 18 on release. The Sierra rose from 33 to 228 and fell to 33. These eight-bit screen samples show display contrast only.

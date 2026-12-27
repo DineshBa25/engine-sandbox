@@ -10,7 +10,7 @@ import { createIntegra } from "./integra";
 import { installBay } from "./integra/bay";
 import { driverCamera } from "./driverCamera";
 import { transaxle, exhaustRoute } from "./integra/transaxle";
-import { updateLights, type Indicators } from "./roadLights";
+import { rearLights, updateLights, type Indicators } from "./roadLights";
 import {
   clamp,
   createBeltSpan,
@@ -1068,7 +1068,7 @@ export function engineAssembly(
     const outputSpeed = state.outputRpm * Math.PI / 30;
     // Brake lights follow the simulator brake state even after the driver
     // releases Drive Mode, rather than remaining stuck at their last value.
-    tailLightMaterial.emissiveIntensity = state.brake > 2 ? 4.8 : 0.44;
+    rearLights(tailLightMaterial,vehicle.lamps.stopLamp,state.brake>2,beam,ambient);
     updateLights(vehicle.lamps,signals,state.transmission==="R",beam,ambient);
     // Do not draw the cutaway (including its shadow pass) through a shut hood.
     const exposed=!driving || appliedCutaway || !body.visible || !!bay?.visible;

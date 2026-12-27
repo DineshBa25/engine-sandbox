@@ -6,7 +6,7 @@ import { rollingSierra } from "../components/powertrain/pickup/complete";
 import { createIntegra } from "../components/powertrain/integra";
 import { installBay } from "../components/powertrain/integra/bay";
 import { inspection } from "../components/powertrain/integra/inspection";
-import { optics, updateLights } from "../components/powertrain/roadLights";
+import { optics, rearLights, updateLights } from "../components/powertrain/roadLights";
 import { isTestDrive, selectedVehicle, type VehicleModel } from "../components/powertrain/vehicles";
 import { fleetModels } from "./fleet/catalog";
 import { paintwork } from "./fleet/controls";
@@ -36,20 +36,21 @@ function rollingCar(kind:VehicleModel) {
   }
   if(kind==="sierra") {
     const {truck:root,steeringWheel,wheels,calipers,tailLightMaterial,lamps}=rollingSierra();
-    function apply(s:RoadFrame) {
+    function apply(s:RoadFrame,ambient:number) {
       steeringWheel.rotation.z=s.steer*11.5;
-      tailLightMaterial.emissiveIntensity=s.brake ? 4.8:.44;
-      updateLights(lamps,s,s.reverse);
+      rearLights(tailLightMaterial,lamps.stopLamp,s.brake,s.beam,ambient);
+      updateLights(lamps,s,s.reverse,s.beam,ambient);
     }
     return {root,wheels,calipers,apply,panels:inspection(root)};
   }
   const car=createIntegra();
   installBay(car,true);
   const panels=inspection(car.body);
-  function apply(s:RoadFrame) {
+  function apply(s:RoadFrame,ambient:number) {
     car.steeringWheel.rotation.z=s.steer*11.5;
-    car.m.tail.emissiveIntensity=s.brake ? 4.8:.44;
-    updateLights(car.m,s,s.reverse);
+    rearLights(car.m.tail,car.m.stopLamp,s.brake,s.beam,ambient);
+    updateLights(car.m,s,s.reverse,s.beam,ambient);
+    car.showLights();
   }
   return {root:car.root,wheels:car.wheels,panels,apply};
 }
@@ -65,14 +66,15 @@ function companion(kind:VehicleModel) {
   });
   const parked:RoadFrame={kind,paint:"",seated:false,velocity:0,spin:[0,0,0,0],steer:0,leftSteer:0,rightSteer:0,
     brake:false,reverse:false,left:false,right:false,phase:0};
-  let previous:RoadFrame|undefined;
-  function update(s=parked,dt=0,front?:WeatherFront) {
+  let previous:RoadFrame|undefined,previousLight=-1;
+  function update(s=parked,dt=0,front?:WeatherFront,ambient=0) {
     panels?.(s.open??"",dt,s.roofOpen);
     wipers?.update(front?.rain.value??0,front?.clock.value??0,dt,s.seated,s.wipe);
-    if(previous===s) return;
+    if(previous===s && previousLight===ambient) return;
     previous=s;
+    previousLight=ambient;
     driver.visible=s.seated;
-    apply(s);
+    apply(s,ambient);
     for(const {hub,wheel,index,caliper} of hubs) {
       const yaw=index===0 ? s.leftSteer:index===1 ? s.rightSteer:0;
       if(hub===wheel) wheel.rotation.set(0,yaw,s.spin[index],"YXZ");
@@ -117,11 +119,11 @@ export function roadCompanion() {
     const {model,paint}=selectedVehicle();
     show(model,paint);
   }
-  function update(s:RoadFrame|undefined,dt:number,front?:WeatherFront) {
+  function update(s:RoadFrame|undefined,dt:number,front?:WeatherFront,ambient=0) {
     if(s) show(s.kind,s.paint);
     else if(live) saved();
     live=!!s;
-    models.get(selected!)!.update(s,dt,front);
+    models.get(selected!)!.update(s,dt,front,ambient);
   }
   function change(event:StorageEvent) {
     if(!live && (event.key==="sim.model" || event.key==="sim.paint")) saved();

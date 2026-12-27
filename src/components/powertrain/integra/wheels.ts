@@ -44,7 +44,9 @@ function wheel(m:Finishes,s:number) {
   disc(.063,.065,.071,m.alloy);
   disc(.032,.012,.103,m.trim);
   lathe(m.satin,[[.032,.11],[.03,.111],[.029,.11]],32);
-  for(const d of sides) line(group,m.reflector,[[d*.014,-.02,.111*s],[d*.005,0,.111*s],[d*.002,.021,.111*s]],.0028);
+  // Machine the raised emblem with the cap ring. The two strokes keep
+  // their full geometry and share the wheel's existing brightwork draw.
+  for(const d of sides) line(group,m.satin,[[d*.014,-.02,.111*s],[d*.005,0,.111*s],[d*.002,.021,.111*s]],.0028);
 
   // Five paired Y spokes. Each blade has return faces, a raised machined
   // highlight and a concave valley at its root.

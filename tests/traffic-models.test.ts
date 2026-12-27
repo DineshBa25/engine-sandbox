@@ -100,7 +100,7 @@ for(const kind of ["sierra","integra"] as const) test(kind+" traffic GLB keeps t
   const tris=batch.reduce((n,m)=>n+triangles(m.geometry),0);
   assert.ok(tris<20000 && tris>10000);
   const lamps=batch.find(m=>m.geometry.attributes.lens)!;
-  assert.deepEqual(new Set(lamps.geometry.attributes.lens.array),new Set([0,1,3]));
+  assert.deepEqual(new Set(lamps.geometry.attributes.lens.array),new Set([0,1,3,4]));
   const state=new T.Color();
   lamps.getColorAt(0,state);
   assert.equal(state.r,1);

@@ -52,7 +52,19 @@ test("the plane sees all road rigs, with the right per-corner roll, steering, pa
     root.traverse(c=>{if(c instanceof T.Mesh) materials.set(c.material.name,c.material);});
     assert.equal(materials.get("paint")!.color.getHex(),0xddeeaa,kind);
     if(kind==="integra" || kind==="sierra") {
-      assert.equal(materials.get(kind==="integra" ? "tail":"tailLamp")!.emissiveIntensity,4.8);
+      const tail=materials.get(kind==="integra" ? "tail":"tailLamp")!;
+      const stop=materials.get("stopLamp")!;
+      assert.equal(tail.emissiveIntensity,1.54);
+      assert.equal(stop.emissiveIntensity,1.76);
+      const released={...s,kind,brake:false};
+      car.update(released,.05,undefined,1);
+      assert.equal(tail.emissiveIntensity,.44);
+      assert.equal(stop.emissiveIntensity,0);
+      car.update(released,.05,undefined,0);
+      assert.equal(tail.emissiveIntensity,0);
+      car.update({...released,beam:"high"},.05);
+      assert.equal(tail.emissiveIntensity,.44);
+      assert.equal(stop.emissiveIntensity,0);
       assert.equal(materials.get("leftSignal")!.emissiveIntensity,3.4);
       assert.equal(materials.get("rightSignal")!.emissiveIntensity,0);
       assert.equal(materials.get("reverseLamp")!.emissiveIntensity,2.5);

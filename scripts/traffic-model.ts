@@ -31,7 +31,8 @@ export async function trafficModel(source:T.Group) {
       if(p.name==="Interior" || p.name.endsWith("DoorCard")) interior=true;
     }
     if(pivot && name==="seal") return;
-    const tag=child.material.vertexColors ? "cabin":
+    // The Integra also uses vertex colours for its batched front optics.
+    const tag=child.material.vertexColors && name!=="led" ? "cabin":
       name==="tail" || name==="tailLamp" ? "brake" :
       name==="leftSignal" || name==="rightSignal" ? "signal":name;
     if(!materials.has(tag)) {
@@ -49,7 +50,7 @@ export async function trafficModel(source:T.Group) {
     if(pivot) geo.translate(-pivot.position.x,-pivot.position.y,-pivot.position.z);
     // Absolute error in metres. Bias the budget toward the silhouette, glass
     // and headlights rather than parts only visible through tinted windows.
-    const lens=["signal","brake","led","reverseLamp"].includes(tag);
+    const lens=["signal","brake","stopLamp","led","reverseLamp"].includes(tag);
     const error=interior ? .019:pivot ? .007:tag==="paint" || tag==="glass" || lens ? .0016:.006;
     const pos=geo.attributes.position, normal=geo.attributes.normal;
     const indices=geo.index ? new Uint32Array(geo.index.array) : Uint32Array.from({length:pos.count},(_,i)=>i);
@@ -80,6 +81,6 @@ export async function trafficModel(source:T.Group) {
   console.log(source.name,triangles,"traffic triangles");
   assert.equal(wheels.size,4);
   assert.ok(triangles<25000);
-  for(const tag of ["paint","brake","signal","glass"]) assert.ok(materials.has(tag));
+  for(const tag of ["paint","brake","stopLamp","led","signal","glass"]) assert.ok(materials.has(tag));
   return car;
 }

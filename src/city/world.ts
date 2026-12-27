@@ -87,7 +87,7 @@ type RoadEvents={
 
 export const createCity=buildNow(buildCity);
 
-export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront)=>void) {
+export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront,ambient:number)=>void) {
   const resume=vehicle==="truck" ? handoff:undefined;
   const light=lighting();
   yield "Airfield";
@@ -231,7 +231,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     outside.visible=vehicle!=="truck" || !enclosed(garage,p);
     const covered=garage ? T.MathUtils.smoothstep(garage.base-p.height,.08,2.55):0;
     light.step(timeOfDay(),dt,seconds+dt,p.height,covered);
-    syncCar?.(road,dt,light.front);
+    syncCar?.(road,dt,light.front,light.lamps.value);
     previous=now;
     if (!lastDriver || Math.hypot(lastDriver.x-driver.x,lastDriver.z-driver.z)>9) flow.clearSpawn(driver);
     lastDriver=driver;

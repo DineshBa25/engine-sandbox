@@ -1946,6 +1946,12 @@ The twenty overhead panels used to merge into a broad white patch beside the sho
 
 The Integra stopped before a pedestrian with a dog at the exit, crossed the raised sidewalk and turned right onto Library Street. After unwinding the steering it was within 0.1 m of the lane center. The production build and 752 tests passed. Chromium captured the road from the seat and on foot, low and high beams, and the rear of the car before and during braking. The Integra driver views include 320 × 480, 844 × 390, 768 × 1024 and 1366 × 768. These were software-rendered browser checks with emulated touch.
 
+## Independent brake lamps at the Library Street exit
+
+The Integra hatch strip and the Sierra cab lamp now illuminate when the driver presses the brake. The outer tail guides stay dim after release at night. Red stop segments brighten within the outer lamps on both cars. All four road and traffic models were rebuilt, including the Integra traffic headlamp rows.
+
+The production build and 752 tests passed. In Chromium with emulated touch, both center lamps lit during daytime and returned to their initial brightness on nighttime brake release. The 14 matched captures include clear and rainy views, portrait and landscape. See PERFORMANCE.md for the screen samples.
+
 ## Next
 
-Separate the high stop lamps on the two reference cars from the side tail lamps. Check beam spill when one headlight meets the corner or a narrow post.
+Check headlight spill around the corner at Alder Market and the narrow signpost beside the Library Street exit.

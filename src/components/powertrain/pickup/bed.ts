@@ -34,6 +34,10 @@ export function bed({ skin, detail, m }: Body) {
       box(detail, m.tailLamp, [tail - 0.47, y, sign * 4.62], [0.85, 0.15, 0.07], 0.035);
     }
     box(detail, m.tailLamp, [tail + 0.122, 1.14, sign * 4.34], [0.09, 1.24, 0.12], 0.04);
+    // Two stop arrays inside each C-shaped running light, clear of the
+    // white reversing lens and the independent amber turn signal.
+    for(const y of [.727,1.519]) for(let i=0;i<4;i++)
+      box(detail,m.stopLamp,[tail+.13,y,sign*(3.91+.098*i)],[.054,.15,.089]);
     box(detail, m.reverseLamp, [tail + 0.12, .98, sign * 4.03], [0.09, 0.25, 0.33], 0.04);
     box(detail, sign>0 ? m.leftSignal:m.rightSignal, [tail + 0.12, 1.25, sign * 4.03], [0.09, 0.22, 0.33], 0.04);
     box(detail, m.rubber, [tail + 0.18, 0.8, sign * 3.64], [0.034, 3.25, 0.038]);

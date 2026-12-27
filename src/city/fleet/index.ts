@@ -27,7 +27,9 @@ function lightMaterial(lamps:{value:number}) {
       float powered=step(0.,instanceColor.r);
       vec3 tail = mix(vec3(.32,.005,.007),vec3(2.,.033,.015),max(0.,instanceColor.r));
       tail.r+=lamps*(powered*.46-.18);
-      if(lens > 2.5) {
+      if(lens > 3.5) {
+        tail=mix(vec3(.076,.001,.003),vec3(2.,.016,.008),max(0.,instanceColor.r));
+      } else if(lens > 2.5) {
         float beam=powered*step(position.x,-1.3);
         tail=vec3(.74,.88,1.)*mix(.75,.075+beam*1.7,lamps);
       } else if(lens > 1.5) {
@@ -77,7 +79,7 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     geo.applyMatrix4(child.matrixWorld);
     if (pivot) geo.translate(-pivot.position.x,-pivot.position.y,-pivot.position.z);
     if (!geo.attributes.normal) geo.computeVertexNormals();
-    const lens=["brake","signal","sequential","led"].indexOf(child.material.name.toLowerCase());
+    const lens=["brake","signal","sequential","led","stoplamp"].indexOf(child.material.name.toLowerCase());
     const set = pivot ? wheels.get(pivot)! : child.material.name==="paint" ? paint :
       lens>=0 ? lamps : child.material.transparent ? glass:fixed;
     if(set===lamps) geo.setAttribute("lens",
