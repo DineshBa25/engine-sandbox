@@ -1,4 +1,4 @@
-import { crossingCenter, crossingDepth, crossings, junctions, pineAvenue, walkTime, type Junction } from "./junctions";
+import { crossingCenter, crossingDepth, crossings, hasRamps, junctions, walkTime, type Junction } from "./junctions";
 import { bridges, river, type Point } from "./plan";
 import type { Resident } from "./people";
 import { roadName } from "./streetNames";
@@ -14,21 +14,21 @@ export type WalkCue={street:string; phase:WalkPhase; remaining:number};
 function path(node:Junction,v:number) {
   // Use the inner half of each ramp, with 0.8 m to pass a player on
   // the outer half. The old bend led directly through the new landing.
-  if(node.z===pineAvenue)return crossingCenter-.25;
+  if(hasRamps(node))return crossingCenter-.25;
   const a=Math.min(1,Math.max(0,(Math.abs(v)-6.4)/2));
   return crossingCenter+1.1*a*a*(3-2*a);
 }
 
 // Keep both shoulders on the stripes. Narrow the passing space as the
-// route approaches the Pine ramps, or return to the surveyed curve
+// route approaches the ramps, or return to the surveyed curve
 // before reaching a roadside mast at the older crossings.
 function sideRoom(node:Junction,v:number,offset:number,across:number) {
   const half=crossingDepth/2-.32;
   const margin=Math.min(1,Math.max(0,(Math.abs(v)-4.2)/2.2));
-  const pine=node.z===pineAvenue;
+  const ramp=hasRamps(node);
   const base=path(node,v);
-  const low=(crossingCenter-half-base)*(1-margin)+(pine ? -.47:0)*margin;
-  const high=(crossingCenter+half-base)*(1-margin)+(pine ? .61:0)*margin;
+  const low=(crossingCenter-half-base)*(1-margin)+(ramp ? -.47:0)*margin;
+  const high=(crossingCenter+half-base)*(1-margin)+(ramp ? .61:0)*margin;
   const delta=across-base;
   // Once the walker has chosen a side, follow it past the player.
   const sign=offset ? Math.sign(offset) : delta<=0 ? 1:-1;

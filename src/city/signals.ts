@@ -1,5 +1,6 @@
 import * as T from "three";
-import { crossingCenter, crossingDepth, pineAvenue, stopBar, type Junction } from "./junctions";
+import { crossingCenter, crossingDepth, hasRamps, marketStreet, stopBar, type Junction } from "./junctions";
+import { exchange } from "./architecture/trail";
 import { activeLens, lensHeights, mastOffset as mast, signalCount, signalLayout } from "./signalLayout";
 import { travelWidth } from "./plan";
 import type { City } from "./scenery";
@@ -39,11 +40,15 @@ export function trafficLights(city: City) {
     for (let i=-7;i<=7;i+=2) block("#e7e6db",crossingCenter,i,.013,crossingDepth,.87,.022);
     // Tuck the shaft onto the flat corner island. A short return at
     // the top preserves the arm and signal lenses over their lanes.
-    const ramp=node.z===pineAvenue;
-    const pole=ramp ? 8.48:10.2,shaft=ramp ? -pole:mast,plate=ramp ? 6.24:6.68;
+    const ramp=hasRamps(node);
+    // Leave the continuous mural walk on Exchange clear. Extend the
+    // arm past the landing without moving the heads above the road.
+    const mural=node.x===exchange && node.z===marketStreet;
+    const pole=mural && dz===1 ? 11.94:ramp ? 8.48:10.2;
+    const shaft=mural && dx===-1 ? -11.94:ramp ? -8.48:mast,plate=ramp ? 6.24:6.68;
     block("#394957",shaft,pole,3.67,.24,.24,7.34);
     block("#6f7b80",shaft,pole,.4,.48,.48,.8);
-    if(ramp)block("#354451",(mast+shaft)/2,pole,7.08,shaft-mast+.22,.24,.26);
+    if(ramp)block("#354451",(mast+shaft)/2,pole,7.08,Math.abs(shaft-mast)+.22,.24,.26);
     const lastHead=heads[heads.length-1].v;
     block("#354451",mast,(pole+lastHead)/2,7.08,.22,pole-lastHead+.52,.26);
     block("#203641",mast,plate,6.63,.15,4.39,.638);
@@ -51,6 +56,7 @@ export function trafficLights(city: City) {
     street(blade++,exit,sx,sz);
     block("#253545",shaft,pole,2.55,.68,.68,.56);
     const [px,pz]=at(shaft,pole);
+    if(ramp)city.anchor(px,pz);
     const base=ramp ? .48:.3;
     solids.add(px,pz,base,base,7.3);
     const [headX,headZ]=at(mast,6.6);

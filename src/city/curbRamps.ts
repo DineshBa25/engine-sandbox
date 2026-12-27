@@ -1,35 +1,39 @@
 import * as T from "three";
 import { model } from "./harbor/model";
-import { crossings, pineAvenue } from "./junctions";
+import { crossings, hasRamps } from "./junctions";
 import { curbHeight as h } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
 import type { groundShade } from "./shade";
+import { concreteFinish } from "./weather/concrete";
+import type { WeatherFront } from "./weather/conditions";
 
 // The residential blocks along Pine have a 2.5 m sidewalk on both axes.
 // All dimensions start at the intersection of the two curb faces.
 export const walkWidth=2.5;
 const run=.75,flare=.625,start=run+flare,end=start+1.4,extent=end+flare;
-const corners=new Set(crossings.filter(n=>n.z===pineAvenue).map(n=>n.x));
+const corners=crossings.filter(hasRamps);
+const signal=(x:number,z:number)=>corners.some(n=>n.x===x && n.z===z);
 const walk="#bbb8ab",lip="#a29d8f",concrete="#c7c4b8";
 type Point=[number,number,number];
 
 // When a parked car leaves the player on a corner, stand on the flat
 // landing behind the two ramps. Leave the inside line to passing walkers.
-export function pineLanding(p:Location){
-  const dz=p.z-pineAvenue;
-  if(Math.abs(dz)<halfRoad || Math.abs(dz)>halfRoad+extent)return;
+export function rampLanding(p:Location){
   const offset=halfRoad+walkWidth-.1;
-  for(const x of corners){
-    const dx=p.x-x;
+  for(const {x,z} of corners){
+    const dx=p.x-x,dz=p.z-z;
+    if(Math.abs(dz)<halfRoad || Math.abs(dz)>halfRoad+extent)continue;
     if(Math.abs(dx)>=halfRoad && Math.abs(dx)<=halfRoad+extent)
-      return {x:x+Math.sign(dx)*offset,z:pineAvenue+Math.sign(dz)*offset};
+      return {x:x+Math.sign(dx)*offset,z:z+Math.sign(dz)*offset};
   }
 }
 
 function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
   const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(sx-sz,sx+sz));
-  city.part("corner","#ffffff",x,0,z,1,1,1,true,q);
+  // This is the actual top surface of the block. It must remain present
+  // even when the fasteners on the nearby poles are too small to draw.
+  city.part("corner","#ffffff",x,0,z,1,1,1,false,q);
   const {add}=city.pavingTops;
   add(x+sx*run/2,z+sz*run/2,run,run,h);
   const middle=(run+walkWidth)/2;
@@ -51,7 +55,7 @@ function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
 
 export function residentialWalk(city:City,{x,z,length:l,width:w}:Block) {
   const edgeX=(s:number)=>x+s*l/2,edgeZ=(s:number)=>z+s*w/2;
-  const cut=(a:number,b:number)=>edgeZ(b)+b*halfRoad===pineAvenue && corners.has(edgeX(a)+a*halfRoad);
+  const cut=(a:number,b:number)=>signal(edgeX(a)+a*halfRoad,edgeZ(b)+b*halfRoad);
   function slab(left:number,right:number,near:number,far:number,trimmed:boolean){
     city.part(trimmed ? "approach":"sidewalk",walk,(left+right)/2,h-.12,(near+far)/2,right-left,.24,far-near);
   }
@@ -65,6 +69,57 @@ export function residentialWalk(city:City,{x,z,length:l,width:w}:Block) {
   }
 }
 
+// Downtown paving can fill a whole block or stop at a garage entrance.
+// Trim only the ends that touch a signal. The two bands follow the
+// L-shaped casting and leave the entire depth of the garage lane open.
+export function downtownWalk(city:City,left:number,right:number,near:number,far:number){
+  function slab(x0:number,x1:number,z0:number,z1:number,cut:boolean){
+    city.part(cut ? "approach":"sidewalk",walk,(x0+x1)/2,h-.12,(z0+z1)/2,x1-x0,.24,z1-z0);
+  }
+  function end(z:number,sign:number){
+    const street=z-sign*halfRoad;
+    const a=signal(left-halfRoad,street),b=signal(right+halfRoad,street);
+    if(!a && !b)return z;
+    if(a)placeCorner(city,left,z,1,sign);
+    if(b)placeCorner(city,right,z,-1,sign);
+    const middle=z+sign*walkWidth,inside=z+sign*extent;
+    slab(left+(a ? extent:0),right-(b ? extent:0),Math.min(z,middle),Math.max(z,middle),true);
+    slab(left+(a ? walkWidth:0),right-(b ? walkWidth:0),Math.min(middle,inside),Math.max(middle,inside),true);
+    return inside;
+  }
+  const a=end(near,1),b=end(far,-1);
+  slab(left,right,a,b,a!==near || b!==far);
+}
+
+// Attach hardware to the actual shaft, which may stand beyond the
+// crossing. Batch just the fasteners close enough to see from the street.
+export function signalBases(world:T.Group){
+  const m=model();
+  m.box("#424c50",[0,.814,0],.429,.035,.429);
+  for(const a of [-.165,.165])for(const b of [-.165,.165]){
+    m.addOwned(new T.CylinderGeometry(.037,.037,.013,8),"#263444",[a,.837,b]);
+    m.addOwned(new T.CylinderGeometry(.025,.025,.048,6),"#99a5a6",[a,.864,b]);
+  }
+  const mesh=new T.InstancedMesh(m.finish(),new T.MeshStandardMaterial({vertexColors:true,roughness:.72}),corners.length*4);
+  mesh.name="Traffic signal anchors";
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  mesh.frustumCulled=false;
+  mesh.count=0;
+  world.add(mesh);
+  const points:Location[]=[],matrix=new T.Matrix4();
+  function add(x:number,z:number){points.push({x,z});}
+  function update(x:number,z:number,height:number){
+    mesh.count=0;
+    for(const p of points){
+      if((p.x-x)**2+(p.z-z)**2+height*height>70**2)continue;
+      mesh.setMatrixAt(mesh.count++,matrix.makeTranslation(p.x,0,p.z));
+    }
+    mesh.visible=mesh.count>0;
+    if(mesh.visible)mesh.instanceMatrix.needsUpdate=true;
+  }
+  return {add,update};
+}
+
 // One L-shaped casting, rotated to all four corners. Each flare meets
 // the run on a diagonal. The two runs share the level turning area.
 export function cornerGeometry(){
@@ -72,12 +127,6 @@ export function cornerGeometry(){
   const flat=(x:number,z:number,w:number,d:number)=>
     m.box(walk,[x+w/2,h-.12,z+d/2],w,.24,d);
   flat(0,0,run,run);
-  // Base plate and anchors at the foot of the signal shaft.
-  m.box("#424c50",[.48,.814,.48],.429,.035,.429);
-  for(const a of [.315,.645])for(const b of [.315,.645]){
-    m.addOwned(new T.CylinderGeometry(.037,.037,.013,8),"#263444",[a,.837,b]);
-    m.addOwned(new T.CylinderGeometry(.025,.025,.048,6),"#99a5a6",[a,.864,b]);
-  }
   flat(run,run,walkWidth-run,walkWidth-run);
   for(const alongX of [true,false]){
     if(alongX) flat(walkWidth,run,extent-walkWidth,walkWidth-run);
@@ -106,9 +155,10 @@ export function cornerGeometry(){
   return m.finish();
 }
 
-export function cornerMaterial(shade:ReturnType<typeof groundShade>){
+export function cornerMaterial(shade:ReturnType<typeof groundShade>,front:WeatherFront){
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.94});
   shade.receive(material,1,true);
+  concreteFinish(material,front);
   const lit=material.onBeforeCompile;
   material.customProgramCacheKey=()=>"curb-ramps";
   material.onBeforeCompile=(s,renderer)=>{

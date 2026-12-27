@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {Block} from "../plan";
 import type {City} from "../scenery";
+import {downtownWalk} from "../curbRamps";
 import {garages,entranceAt,lane,run} from "./sites";
 import {lobbyPrints} from "./salonArt";
 import {buildLobbyDecor,lobbyStyles as styles} from "./salon";
@@ -20,11 +21,11 @@ import type {Pose} from "../plan";
 
 export function paving(city:City,{x,z,length:l,width:w}:Block) {
   const g=garages.find(a=>!a.private && Math.abs(a.x-x)<l/2 && Math.abs(a.z-z)<w/2);
-  if(!g) return city.part("sidewalk","#bbb8ab",x,-.06,z,l,.24,w);
   const a=x-l/2,c=x+l/2,b=z-w/2,d=z+w/2;
   function slab(left:number,right:number,front:number,back:number) {
-    city.part("sidewalk","#bbb8ab",(left+right)/2,-.06,(front+back)/2,right-left,.24,back-front);
+    downtownWalk(city,left,right,front,back);
   }
+  if(!g)return slab(a,c,b,d);
   slab(a,g.x-lane,b,d);
   slab(g.x+lane,c,b,d);
   // Keep the ticket lane flush with the road all the way to the ramp.

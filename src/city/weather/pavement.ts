@@ -1,6 +1,20 @@
 import type * as T from "three";
 import type { WeatherFront } from "./conditions";
 
+export const aggregate=`
+      float seed(vec2 p) {
+        vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
+        a+=dot(a,a.yzx+33.33);
+        return fract((a.x+a.y)*a.z);
+      }
+      float patches(vec2 p) {
+        vec2 i=floor(p),f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(seed(i),seed(i+vec2(1.,0.)),f.x),
+                   mix(seed(i+vec2(0.,1.)),seed(i+1.),f.x),f.y);
+      }
+`;
+
 // Streets are generated on XZ, but the runway is a rotated XY plane. Sample in
 // metres, before either simulator applies its floating origin or vehicle scale.
 type Forecourt={declarations:string;paint:string};
@@ -21,17 +35,7 @@ export function wetPavement(material:T.MeshStandardMaterial,front:WeatherFront,s
     shader.fragmentShader=`
       varying vec2 pavement;
       uniform float wet, rain, clock;
-      float seed(vec2 p) {
-        vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
-        a+=dot(a,a.yzx+33.33);
-        return fract((a.x+a.y)*a.z);
-      }
-      float patches(vec2 p) {
-        vec2 i=floor(p),f=fract(p);
-        f=f*f*(3.-2.*f);
-        return mix(mix(seed(i),seed(i+vec2(1.,0.)),f.x),
-                   mix(seed(i+vec2(0.,1.)),seed(i+1.),f.x),f.y);
-      }
+      ${aggregate}
       ${pad?.declarations??""}
     `+shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
       float water=wet${pad ? "*rainExposure(pavement)":""};

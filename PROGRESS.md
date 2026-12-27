@@ -2062,6 +2062,12 @@ The old atlas repeated the same blurred rectangle at the curb every 16 m. Concre
 
 In Chromium the Integra at sunset and the Sierra in night rain drove along the curb at Market Street. Each triggered four right-channel impacts at the inlet and stopped without contact. The recordings compare both tyre mixes in the cabin and outside. All 776 tests passed, including the comparison between frame positions in the road mesh and the wheel survey.
 
+## Market Street crossings
+
+Seventy-two corners now give each crossing its own graded approach and warning panel. Concrete darkens and catches rain under the streetlights. A 320 px night walk showed both tactile strips clear of the signal base. A separate survey found continuous paving across 570,312 samples around the new corners and checked the ten public garage lanes.
+
+The original Exchange Street photo route exposed a blocked path along the curb. Two longer arms keep that walk open. Moving the anchor hardware to a shared batch brought city geometry back within the original budget and kept the paving visible at altitude. All 776 tests passed after the corrections.
+
 ## Next
 
-Check the walk to Market Street under the River Line. The sidewalk looked dry in the rain beside the new gutter. Check each landing against signal poles, bus stops, lifts and garage entrances.
+At Alder Fuel the driver still sees rain hitting the glass three seconds after stopping under the canopy. Follow the glass and blade motion from the street to the pump in both cars.

@@ -1731,3 +1731,9 @@ The [WSDOT hydraulics manual, page 126](https://wsdot.wa.gov/publications/manual
 Both directions of travel use the same distance along a block. Each road vertex carries that distance from the first inlet, the signed distance across the street, inlet spacing and a flag for the adjacent block. The shader adds concrete, joints, iron and a film of water to the existing street. It can turn the paint atlas around for a left turn without moving a grate.
 
 The same survey indexes frames in 32 m squares. Each wheel sweeps from its last position to its current position. Both edges can trigger within one update. A discontinuity, a stationary vehicle or a vehicle on another level suppresses impacts. The steel sound shares the forecourt's stereo positioning, tyre resonance and cabin filter.
+
+### Market Street landings
+
+Both kinds of block use the same corner casting. The downtown builder cuts two bands out of the ends of each solid slab so a corner can meet a garage driveway without covering the ramp. The paving survey follows both sloping faces. The 60 mm rise, 750 mm run, 1.4 m clear width and 610 mm tactile field draw on [U.S. Access Board R304 and R305](https://www.access-board.gov/prowag/complete.html).
+
+The two shafts on the mural side of Exchange stand beyond the flares. Their longer arms keep the lights in the same positions. Only the fasteners disappear beyond 70 m. The casting shares the visibility range of the rest of the sidewalk. The ground shader samples concrete in city coordinates, with fine aggregate, broom marks, rain rings and roughness tied to surface water.

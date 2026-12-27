@@ -1,5 +1,7 @@
 import * as T from "three";
 import type { groundShade } from "./shade";
+import { concreteFinish } from "./weather/concrete";
+import type { WeatherFront } from "./weather/conditions";
 import {bays,flank} from "./architecture/homeBays";
 
 // Work in metres on the original block, not scene coordinates: the plane
@@ -147,9 +149,10 @@ export function facadeMaterial(lamps:{value:number},residential=false) {
   return material;
 }
 
-export function sidewalkMaterial(shade:ReturnType<typeof groundShade>,tiles=true) {
+export function sidewalkMaterial(shade:ReturnType<typeof groundShade>,front:WeatherFront,tiles=true) {
   const material=new T.MeshStandardMaterial({roughness:.94});
   shade.receive(material,1,true);
+  concreteFinish(material,front);
   if(!tiles)material.customProgramCacheKey=()=>"sidewalk-approach";
   const shadows=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
@@ -169,7 +172,8 @@ export function sidewalkMaterial(shade:ReturnType<typeof groundShade>,tiles=true
       vec2 aa=fwidth(paving)*.55+.001;
       bool path=yard>.5 && edgeDistance.x<2.;
       vec2 pitch=yard<.5 ? vec2(1.65) : path ? vec2(.38,.235):vec2(2.4,2.72);
-      vec2 slab=paving/pitch;
+      // Adjacent sections cut to the same ramp share one joint grid.
+      vec2 slab=(${tiles} ? paving:site.xz)/pitch;
       if(path)slab.x+=mod(floor(slab.y),2.)*.5;
       vec2 gap=abs(fract(slab+.5)-.5)*pitch;
       vec2 seams=1.-smoothstep(vec2(.011)-aa,vec2(.011)+aa,gap);
@@ -179,7 +183,8 @@ export function sidewalkMaterial(shade:ReturnType<typeof groundShade>,tiles=true
       diffuseColor.rgb*=.95+n*.09-line*fine*.52;
       float border=yard<.5 ? .32 : path ? .11:.223;
       float boundary=1.-smoothstep(.011,.045,abs(curb-border));
-      diffuseColor.rgb*=1.+.185*(1.-smoothstep(border-.03,border+.01,curb))-.58*fine*boundary;
+      if(${tiles})diffuseColor.rgb*=1.+.185*(1.-smoothstep(border-.03,border+.01,curb))-.58*fine*boundary;
+      else diffuseColor.rgb*=1.-.44*fine*(1.-smoothstep(.003,.012+max(aa.x,aa.y),curb));
       if(yard>.5) {
         diffuseColor.rgb*=mix(vec3(.46,.42,.39),vec3(1.),smoothstep(border-.02,border,curb));
         // Faint, feathered wheel tracks on concrete, away from the front walk.

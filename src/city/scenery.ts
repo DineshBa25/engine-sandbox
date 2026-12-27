@@ -2,7 +2,7 @@ import { buildNow } from "./entry";
 import { InstanceBatch, type Binding } from "./instanceBatch";
 import { groundShade } from "./shade";
 import {pavement} from "./paving";
-import {cornerGeometry,cornerMaterial} from "./curbRamps";
+import {cornerGeometry,cornerMaterial,signalBases} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
@@ -75,8 +75,9 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const facade = facadeMaterial(lamps);
   const home = facadeMaterial(lamps,true);
   const roofs=roofMaterial();
-  const paving = sidewalkMaterial(shade);
-  const approach=sidewalkMaterial(shade,false),corner=cornerMaterial(shade);
+  const paving = sidewalkMaterial(shade,front);
+  const anchors=signalBases(world);
+  const approach=sidewalkMaterial(shade,front,false),corner=cornerMaterial(shade,front);
   const cedar=fenceMaterial();
   const grass=turfMaterial(shade);
   const needles=new T.MeshLambertMaterial({vertexColors:true});
@@ -185,10 +186,11 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const eye = new T.Vector3();
   function detail(x: number, z: number, height: number, hazeDepth=Infinity) {
     eye.set(x,height,z);
+    anchors.update(x,z,height);
     for (const {mesh,range} of tiles) {
       const bounds=mesh.boundingBox!;
       mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<range;
     }
   }
-  return { addresses, homes, shopDoor, market, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
+  return { addresses, homes, shopDoor, market, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

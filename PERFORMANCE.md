@@ -2418,3 +2418,9 @@ The road gained 133,056 bytes of vertex data for 1,636 block faces. Its 5,844 in
 All ten matched software WebGL views from the sidewalk had identical draw and triangle counts before and after. At 320 × 480, daylight took 354 calls and 1,317,972 triangles. Night rain took 581 calls and 1,110,820 triangles. These counts exclude the cost of extra shading instructions. They do not establish a hardware frame rate.
 
 The 48 kHz stereo tyre render at 6 m/s placed the strongest responses 457 ms apart in the Integra and 634 ms apart in the Sierra. For a right-side pass the added signal was about three times as strong in the right channel by RMS. The highest absolute sample across the four new clips was 0.1512 or less on a scale of 0 to 1. These tests isolate the tyre mix.
+
+## Market Street corner castings
+
+The original Exchange Street photo walk caught an obstruction and the first layout exceeded the 650 batch limit. A new shared batch now draws the anchors near the camera. All the paving remains in the scene at flight distance. The original photo walk and the original geometry budget both passed.
+
+The final rainy 320 × 480 approach to Market Street went from 593 to 596 calls and from 1,220,264 to 1,254,988 triangles. The close view of the tactile panel went from 456 to 459 calls and from 876,510 to 890,678 triangles. The three views near the curb and one tablet view all added less than 2.9% by triangle count. These are software WebGL samples. The production JS and CSS total was 1,224,840 bytes gzip, up 1,210.

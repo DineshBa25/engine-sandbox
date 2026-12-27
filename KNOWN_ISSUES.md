@@ -268,7 +268,7 @@ The hydrants are solid scenery. Fire crews cannot connect hoses yet. The blue le
 
 ## Crossing Pine Avenue
 
-The sloped corners cover the signalized stretch of Pine Avenue. Other districts still have full-height curbs at many crossings. The slope and flares affect wheel contact, while the individual tactile dots use a shader. The measurements are simulation checks and do not certify accessibility.
+The sloped corners cover the signalized stretch of Pine Avenue and 18 intersections on Market Street. The two Market Street bridgeheads need a different design for the narrow decks. Other districts still have full-height curbs at many crossings. The slope and flares affect wheel contact, while the individual tactile dots use a shader. The measurements are simulation checks and do not certify accessibility.
 
 Drivers turning left allow three seconds for a stopped player to start on green. After that they judge the gap using movement. A late launch can still conflict with a car already in the turn. Three rainy views from the new walking route also submitted more geometry. Check those views on physical phones.
 
