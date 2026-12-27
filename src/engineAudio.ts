@@ -1,9 +1,15 @@
 import { roadSound, type RoadEngine } from "./engineVoice";
 import { audioOutput } from "./audioOutput";
 
-export type AudioUpdate = {
+export type EngineListener={
+  perspective:"exterior"|"cabin"|"engine";
+  opening:number;
+  pan:number;
+  level:number;
+};
+
+export type AudioUpdate = Partial<EngineListener> & {
   stage?: "prime"|"crank"|"flare"|null;
-  perspective?: "exterior"|"cabin"|"engine";
   rpm: number;
   cylinders: number;
   load?: number;

@@ -9,6 +9,7 @@ export type TireContact={
   bump:number;
   gravel:boolean;
   cabin:boolean;
+  opening?:number;
 };
 
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
@@ -31,7 +32,7 @@ export function rollingLevels(contact:TireContact,moisture:number) {
     tread:tread*(.34-.12*gravel),
     spray:load*wet*.27*(1-.63*gravel),
     stones:motion*gravel*(.11+.24*load),
-    wind:motion*(speed/31)**2*.18,
+    wind:motion*(speed/31)**2*.18*(1+(contact.cabin ? unit(contact.opening??0)*1.45:0)),
     squeal:scrub*1.03,
     bump:motion*unit((contact.bump-.13)/.84),
     pan:Math.max(-.32,Math.min(.32,contact.lateral*.045)),
@@ -135,8 +136,9 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
     right.pressure.setTargetAtTime(.7*(1+v.pan),now,.045);
     // The cabin attenuates airborne spray and hiss more than structure-borne
     // vibration. A bump briefly excites the lower suspension resonance.
-    shell.frequency.setTargetAtTime(contact.cabin ? 1360:8900,now,.061);
-    mix.gain.setTargetAtTime(contact.cabin ? .69:.91,now,.048);
+    const open=unit(contact.opening??0);
+    shell.frequency.setTargetAtTime(contact.cabin ? 1360+3650*open:8900,now,.061);
+    mix.gain.setTargetAtTime(contact.cabin ? .69+.12*open:.91,now,.048);
     cavity(now,v.cavity+v.speed*1.4,v.low*(1+.075*rough));
     tread(now,540+v.speed*(27-5*v.truck),v.tread);
     spray(now,2850+v.speed*39,v.spray*(1+.13*rough));

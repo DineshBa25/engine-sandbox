@@ -9,6 +9,11 @@ const {front,back,edge}=opening;
 const centre=new T.Vector3(front,1.385,0);
 const slide=.378;
 const duration=1.65;
+
+// Glass travel, including a partial reversal or an automatic rain closure.
+export function openFraction(pane?:T.Object3D) {
+  return pane ? T.MathUtils.clamp((pane.position.x-front)/slide,0,1):0;
+}
 type Roof=(x:number,u:number,offset?:number)=>Point;
 
 // First unseat the glass, then follow the falling roofline into the pocket.

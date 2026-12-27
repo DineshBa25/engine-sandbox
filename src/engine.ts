@@ -1,7 +1,7 @@
 import {l84,l84Torque,sierraV8} from "./sierraEngine";
 import { vehicleTuning } from "./controls/vehicleTuning";
 import {graphicsPaused} from "./components/graphics";
-import {createAudioEngine} from "./engineAudio";
+import {createAudioEngine,type EngineListener} from "./engineAudio";
 import type { BlockedTravel } from "./components/powertrain/roadContact";
 import { chassisFor } from "./components/powertrain/dynamics";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
@@ -210,9 +210,9 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
 
   const audio = createAudioEngine(integra ? "integra":v8 ? "sierra":model==="sierra" ? "sierraTurbo":undefined);
   const listeners = new AbortController();
-  let perspective:"cabin"|"engine"|"exterior"="exterior";
+  let listener:EngineListener={perspective:"exterior",opening:0,pan:0,level:1};
   window.addEventListener("engine:perspective",e=>{
-    perspective=(e as CustomEvent<typeof perspective>).detail;
+    listener=(e as CustomEvent<EngineListener>).detail;
   },{signal:listeners.signal});
   let rollingGear:"D"|"R"="D";
   let blockedTravel:BlockedTravel|null=null;
@@ -731,7 +731,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       rpm: state.rpm,
       cylinders: config.cylinders,
       stage:state.startupStage,
-      perspective,
+      perspective:listener.perspective,opening:listener.opening,pan:listener.pan,level:listener.level,
       boost: state.induction==="TURBO" ? state.boost:0,
       load: throttleFactor*(state.shiftBlend>0 ? .4:variator?.torque??1),
       firing: state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&

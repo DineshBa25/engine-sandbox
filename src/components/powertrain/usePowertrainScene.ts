@@ -40,6 +40,8 @@ import { roadContact, type BlockedTravel } from "./roadContact";
 import { roadMotion } from "./roadMotion";
 import { createDriveEnvironment } from "./createDriveEnvironment";
 import { engineAssembly } from "./engineAssembly";
+import { engineListener } from "./engineListener";
+import { openFraction } from "./integra/moonroof";
 import { inspection } from "./integra/inspection";
 import { automaticWipers } from "./wipers";
 import { autoDetail } from "./autoDetail";
@@ -169,7 +171,7 @@ export function usePowertrainScene({
     const sampleTerrain=terrainRide(layout,chassis,driveEnvironment.paving);
     let grade=0;
     let travel:WheelLifts;
-    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false};
+    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false,opening:0};
     const previousTravel={fl:0,fr:0,rl:0,rr:0};
     function settle(dt=0,reset=true) {
       const scale=unitsPerMetre,yaw=vehicleRig.rotation.y;
@@ -207,6 +209,8 @@ export function usePowertrainScene({
     const capture=()=>road(telemetryRef.current,wipers?.phase);
     const cup=takeaway(body,model,street);
     const movePanels=test ? undefined:inspection(body);
+    const roof=integra ? body.getObjectByName("Moonroof"):undefined;
+    const listen=test ? undefined:engineListener(camera,vehicleRig,layout.chassisFrameCenterX);
     if(!test) paintwork(body,paint);
     assembly.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
@@ -577,12 +581,16 @@ export function usePowertrainScene({
         tires.slip=dynamics.slip;
         tires.brake=state.brake/100;
         tires.gravel=vehicleRig.position.z>=trailStart*unitsPerMetre;
-        tires.cabin=inSeat && !street.roofOpen;
+        tires.cabin=inSeat;
+        tires.opening=inSeat ? openFraction(roof):0;
         driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat,tires);
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
         start = positions.truck;
       }
+      const onStreet=sceneModeRef.current==="drive";
+      listen?.(inSeat ? "cabin":!onStreet && view==="Engine" ? "engine":"exterior",
+        tires.opening,onStreet && !!street.pose);
       // Show gear changes on the next frame. Ordinary readings remain sampled.
       if (!displayed || showedRear!==rearCamera || now - lastReadout > 100 || shifterChanged(displayed,state)) {
         if (sceneModeRef.current==="drive") {

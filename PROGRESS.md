@@ -1818,6 +1818,14 @@ The simulator ran a fresh drive with each powertrain at 50 steps per second on r
 
 The production build and 726 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Follow the engine from the cabin onto the sidewalk
+
+Both engines now blend between camera views. In the Chromium check, the Integra roof slid through 42% open with cabin filtering at 0.773, reached 0.46 fully open and returned to 1 when shut. Walking away reduced engine gain from 0.859 to 0.223 for the Integra and from 0.828 to 0.208 for the Sierra. Both returned to centered, full-level cabin audio when the driver got back in.
+
+Stereo engine recordings at 2,400 rpm and 55% volume preserved centered exterior levels. Moving the Sierra source from one side to the other changed left and right RMS from 0.1195 and 0.0199 to 0.0199 and 0.1198. During the Integra roof segment RMS rose from 0.0686 to 0.0799 compared with 7e33ab8. Control checks covered eight emulated layouts. The comparison player switched recordings at the same point in the drive and played at five viewport sizes.
+
+The production build and 727 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
+
 ## Next
 
-Smooth the transition between the exterior, cabin and engine-bay audio. Measure the change during a live camera switch and check the full street mix again.
+Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.

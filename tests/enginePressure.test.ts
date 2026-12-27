@@ -77,3 +77,26 @@ test("the Sierra keeps cross-plane half orders while the Integra fires twice per
   assert.ok(Math.min(gm.lower,gm.upper)>2*gm.twice && gm.fourth>.02);
   assert.ok(acura.twice>4*Math.max(acura.lower,acura.upper) && acura.twice>.02);
 });
+
+test("a camera change starts near the original sound and settles into the new perspective",()=>{
+  const signal:EngineSignal={rpm:2500,load:.65,boost:.82,ignition:1,stage:0,straight:0,
+    growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
+  function sample(cab:number,bay:number,switchView:boolean){
+    const run=pressureEngine(48000,firingOrder,1498);
+    const pcm=new Float32Array(12000);
+    const target={...signal,cab,bay};
+    run(pcm,switchView ? signal:target);
+    run(pcm,target);
+    return pcm;
+  }
+  const exterior=sample(0,0,false);
+  for(const [cab,bay] of [[1,0],[0,1]]){
+    const destination=sample(cab,bay,false);
+    const change=sample(cab,bay,true);
+    const difference=(a:Float32Array,b:Float32Array,from:number)=>
+      a.subarray(from,from+128).reduce((s,x,i)=>s+(x-b[from+i])**2,0);
+    const step=difference(exterior,destination,0);
+    assert.ok(step>.001 && difference(change,exterior,0)<step*.035);
+    assert.ok(difference(change,destination,11000)<step*.00001);
+  }
+});

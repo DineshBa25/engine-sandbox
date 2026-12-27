@@ -79,7 +79,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   const pinion=band(v8 ? 2150:2930,2.12);
   const clutch=band(418,1.35);
   const fan=band(small ? 1540:946,.64);
-  const fanSlew=pole(.57), pumpSlew=pole(3.6);
+  const fanSlew=pole(.57), pumpSlew=pole(3.6), viewSlew=pole(7.2);
   // Angles measured from firing TDC. Track the valve events by crank
   // angle through speed changes. The opening angles are approximations.
   const blowdown=(v8 ? 134:128)*order.length/720;
@@ -117,7 +117,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     cranking:false,lastLive:false,runOut:0,afterStart:0,suction:0,fanSpeed:0,
     bankCharge:0,bankGap:1,bankNote:0,venting:0,puff:0,lip:0,
     a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,
-    jitter:0,breath:0,cut:0,
+    jitter:0,breath:0,cut:0,cab:0,bay:0,
   };
 
   function bankPressure(r:number,z:number,idle:number,motion:number,airFlow:number,tailNoise:number,train:number) {
@@ -234,6 +234,9 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       state.cranking=state.lastLive=false;
       return;
     }
+    // Use the actual initial viewpoint. Subsequent camera and roof changes
+    // crossfade for about 66 ms (95%) on the audio clock, even at low FPS.
+    if(live && !state.lastLive){state.cab=p.cab;state.bay=p.bay;}
     if(crank!==state.cranking || live!==state.lastLive)state.first=1;
     if(state.cranking && firing){state.runOut=1;state.afterStart=1;}
     state.lastLive=live;state.cranking=crank;
@@ -249,6 +252,8 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     const edge=.45+p.growl;
     const n=out.length;
     for(let i=0;i<n;i++) {
+      state.cab+=viewSlew*(p.cab-state.cab);
+      state.bay+=viewSlew*(p.bay-state.bay);
       state.rpm+=rateSlew*(target-state.rpm);
       state.effort+=airSlew*(drive-state.effort);
       state.air+=airSlew*(boost-state.air);
@@ -283,7 +288,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       const surge=airMeter(r);
       const bankSound=v8 ? bankPressure(r,z,idle,motion,airFlow,tailNoise,train):0;
       const wind=inductionAir(z);
-      const hardware=valvetrain(r,z,motion,train,p.bay);
+      const hardware=valvetrain(r,z,motion,train,state.bay);
       const spool=v8 ? 0:turbocharger(r,z,wind);
       const coast=firing ? 1:.27;
       // With the injectors cut, compression and pumping still move air
@@ -315,7 +320,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       mix+=state.first*(crank ? .23:.09)*(r+wind)+state.runOut*(.46*teeth+.53*engage+.18*wind);
       const clean=mix-bass(mix);
       const closed=cabin(clean);
-      const pressure=wall(clean+p.cab*(.75*closed-.85*clean));
+      const pressure=wall(clean+state.cab*(.75*closed-.85*clean));
       state.breath+=.002*(Math.abs(pressure)-state.breath);
       const scale=state.amp*(v8 ? .55:.63)*(.78+.16*state.effort);
       const x=scale*pressure/(.86+.6*state.breath);

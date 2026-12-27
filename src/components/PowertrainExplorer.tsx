@@ -83,10 +83,6 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
   const bodyVisibleRef = useRef(true);
   const driverViewRef = useRef(false);
   const [driverView,setDriverView] = useState(false);
-  useEffect(()=>{
-    const detail=driving && driverView ? "cabin":!driving && view==="Engine" ? "engine":"exterior";
-    window.dispatchEvent(new CustomEvent("engine:perspective",{detail}));
-  },[driving,driverView,view]);
   const sceneModeRef = useRef<PowertrainSceneMode>(driving ? "drive" : "explore");
   const telemetryRef = useRef<DrivetrainTelemetry>(stoppedTelemetry);
   const [readout, setReadout] = useState<VehicleReadout>(stoppedTelemetry);

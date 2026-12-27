@@ -2094,3 +2094,7 @@ Production JS increased by 3,704 bytes to 3,029,094. Combined JS and CSS gzip ro
 ## Time the intake and exhaust pulses for the Integra and Sierra · 2026-12-26
 
 The production JS increased by 3,389 bytes to 3,032,483. Combined JS and CSS gzip rose by 1,292 bytes to 1,177,929. The renderer keeps filter history in preallocated numeric arrays and shares one state object between audio blocks. A minified Node 24 replay of 763 controls per car used 128-sample blocks at 48 kHz. Median process CPU times over three measured runs after a warm-up fell from 957 to 612 ms in the Sierra and 1,082 to 542 ms in the Integra relative to 798de63. The 15.26 s runs include no scene rendering or speaker output. The results describe the test host. Mobile CPU usage remains unmeasured.
+
+## Follow the engine from the cabin onto the sidewalk · 2026-12-26
+
+The production JS grew by 1,298 bytes to 3,033,781. Combined JS and CSS gzip grew by 500 bytes to 1,178,429. A 15.26 s trace at 48 kHz in 128-sample blocks took 612 ms of process CPU time for the Sierra and 461 ms for the Integra in the minified Node benchmark. Medians of three runs after warm-up on the same host for 7e33ab8 were 656 and 490 ms respectively. These numbers vary with host load and exclude Web Audio routing, scene rendering and device playback.

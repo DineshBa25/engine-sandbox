@@ -43,6 +43,10 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
   const master=ctx.createGain();
   master.gain.value=0;
   master.connect(ctx.destination);
+  const panner=ctx.createStereoPanner?.();
+  panner?.connect(master);
+  const input=panner??master;
+  let previousPan=0;
   let node:AudioWorkletNode|undefined,local:ScriptProcessorNode|undefined;
   let disposed=false;
   const sent={...signal};
@@ -60,7 +64,7 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
     const generate=pressureEngine(ctx.sampleRate,order,cc);
     local=ctx.createScriptProcessor(1024,0,1);
     local.onaudioprocess=e=>generate(e.outputBuffer.getChannelData(0),signal);
-    local.connect(master);
+    local.connect(input);
   }
   function dropNode() {
     if(!node)return;
@@ -84,7 +88,7 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
         try { compatible(); } catch { /* The device may have been closed. */ }
       };
       send(true);
-      node.connect(master);
+      node.connect(input);
     } catch {
       dropNode();
       try { compatible(); } catch { /* Audio is optional on interrupted devices. */ }
@@ -105,10 +109,19 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
     signal.hiss=s.noise;
     signal.burble=s.burble;
     signal.raw=s.audioMode==="COMBUSTION" ? s.combustion:0;
-    signal.cab=Number(s.perspective==="cabin");
+    signal.cab=s.perspective==="cabin" ? 1-.54*(s.opening??0):0;
     signal.bay=Number(s.perspective==="engine");
     send();
-    master.gain.setTargetAtTime(s.running ? s.volume*(v8 ? .94:1.12):0,ctx.currentTime,.024);
+    const pan=s.pan??0;
+    if(panner && previousPan!==pan){
+      panner.pan.setTargetAtTime(pan,ctx.currentTime,.035);
+      previousPan=pan;
+    }
+    // A mono source loses 3 dB per ear at the center of an equal-power
+    // panner. Preserve the existing centered mix and cap the nearer ear.
+    const balance=panner ? 1/Math.cos((1-Math.abs(pan))*Math.PI/4):1;
+    const gain=s.volume*(v8 ? .94:1.12)*(s.level??1)*balance;
+    master.gain.setTargetAtTime(s.running ? gain:0,ctx.currentTime,.024);
   }
   return {ready,get worklet(){return !!node;},update,
     // The real starter and ignition follow the simulated stages, including
@@ -120,6 +133,7 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
       disposed=true;
       dropNode();
       if(local){local.onaudioprocess=null;local.disconnect();}
+      panner?.disconnect();
       master.disconnect();
     }};
 }
