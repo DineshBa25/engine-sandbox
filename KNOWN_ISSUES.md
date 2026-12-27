@@ -300,3 +300,9 @@ Cars, vans, Route 7 buses and cyclists can wait beyond the line for a left turn.
 Cyclists use the same lanes as motor traffic. Hand signals, the check over the shoulder and the speed of the push-off are estimates. The bicycle lamps project directional reflections onto wet pavement. They do not light walls or cast shadows.
 
 The Integra and Sierra each reflect two white reversing lenses. Other playable cars still share the existing white spill behind the car. Each side combines brake, turn and reverse illumination in one short cone. Wet reflections use separate lens positions. The brightest overlapping colours can wash out. The wet surface estimates brightness and spread and does not reproduce a particular road material. At the distance where traffic switches to simplified models, the indicator reflections also stop.
+
+## Library Street lobbies
+
+The new glass wraps ten regular corner lobbies between the shopping district and the wider blocks toward the harbor. The alley faces, parking structures and hotel driveways keep their earlier finishes. The glazing shows the room and the street through it. The glass has no live mirror image of passing traffic. The planters sit on fixed sills. Use the front or back door to enter.
+
+The roof check affects falling rain at ground level. The exterior drip line, runoff, wind-driven rain, the sound of a shower through each wall and the change in grip under individual lobby awnings remain unmodeled. The street-facing print uses the same design as the print in the room. Adjacent Cassia buildings repeat that design.

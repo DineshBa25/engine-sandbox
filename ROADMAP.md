@@ -5,7 +5,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## Port Alder reference drive
 
 - [x] Fit turn pockets in the ten short blocks of Grand and Ferry. Replay the Route 7 queue at Library, preserve pedestrian clearance and check a delayed start on green.
-- [ ] Open the long blank walls at the base of the Library Street towers. Show the occupied lobbies from Grand Avenue and the street from inside.
+- [x] Open ten lobby walls along Library Street. Carry the glass around the corner and keep rain out of the rooms and covered entries.
+- [ ] Give the entrance at Beacon Square its own street-facing display without blocking the garage. Check the turn into the ramp from Grand Avenue and the view back from reception.
 - [x] Draw the two left-turn paths at 32 junctions with opposing turn lanes. Give each side its own waiting position, preserve bus clearance and compare first-green misses.
 - [x] Reflect turn signals on wet pavement and keep brake, hazard and reverse light visible together. Follow the same flash as the lamp mesh on each side of the player car, moving traffic and Route 7.
 - [x] Let couriers and Route 7 buses wait past the stripes on green. Keep bus turns, steering and arrival distances aligned. Check the hand signal and the two bicycle light reflections in the rain.

@@ -4,6 +4,7 @@ import type {City} from "../scenery";
 import {downtownWalk} from "../curbRamps";
 import {garages,entranceAt,lane,run} from "./sites";
 import {lobbyPrints} from "./salonArt";
+import {streetWindows} from "./streetWindows";
 import {buildLobbyDecor,lobbyStyles as styles} from "./salon";
 import {collection,display} from "./arrival/collection";
 import {stoneFloors} from "./arrival/stone";
@@ -42,12 +43,14 @@ export function lobbies(city:City) {
   const install=collection();
   const towers=offices(city);
   const tiles=stoneFloors();
+  const windows=streetWindows(city.front);
   const rooms:{room:T.Group;lounge:T.Group;prepare:Prepare;exhibit:ReturnType<typeof install>}[]=[];
   const suites:ReturnType<typeof penthouse>[]=[];
   const lifts:ReturnType<typeof streetCar>[]=[];
+  const roofs:{roof:T.Vector4;canopy:T.Vector4}[]=[];
   const H=lobbyHeight;
   const glass="#243f4b",gold="#ba905d",light="#ffe8ab";
-  function* build(cx:number,face:number,side:number,len:number,wid:number,canopy:string,drive?:typeof hotels[number],officeFloor?:number) {
+  function* build(cx:number,face:number,side:number,len:number,wid:number,canopy:string,drive?:typeof hotels[number],officeFloor?:number,streetEnd:0|1|-1=0) {
     const g=entranceAt(cx,face);
     const style=drive?.style??Math.floor(Math.abs(Math.sin(cx*12.26+face)*713))%4;
     const {wood,wall,detail}=styles[style];
@@ -68,7 +71,14 @@ export function lobbies(city:City) {
     }
     box(wood,0,H-.132,wid/2,len,.264,wid);
     const half=len/2;
-    box(wall,(-half+left)/2,H/2,wid/2,left+half,H,wid,true);
+    const canopyWidth=span*.81,canopyDepth=2.633,canopyCentre=1.052;
+    // One cover spans both identical entrance canopies and the room
+    // between them. Garage and hotel entrances sit off the tower axis.
+    roofs.push({
+      roof:new T.Vector4(cx,Z(wid/2),half,wid/2),
+      canopy:new T.Vector4(cx+mid,Z(wid/2),canopyWidth/2,wid/2-.12+canopyCentre+canopyDepth/2),
+    });
+    if(streetEnd!==-1)box(wall,(-half+left)/2,H/2,wid/2,left+half,H,wid,true);
     if(g || drive){
       if(!drive)box(wood,3.25,H/2,wid/2,2.5,H,wid,true);
       box(wall,(13.56+half)/2,H/2,wid/2,half-13.56,H,wid,true);
@@ -85,17 +95,18 @@ export function lobbies(city:City) {
         box(wood,9,4.521,-1.56,10.26,1.026,3.288);
         glow(9,3.977,-3.08,9.68,.061,.125);
       }
-    } else box(wall,(right+half)/2,H/2,wid/2,half-right,H,wid,true);
+    } else if(streetEnd!==1)box(wall,(right+half)/2,H/2,wid/2,half-right,H,wid,true);
     for(const s of [-1,1]){
       const u=mid+s*(span/2-.17);
-      if(!drive || s<0)box(wood,u,H/2,wid/2,.34,H,wid,true);
+      if(s!==streetEnd && (!drive || s<0))box(wood,u,H/2,wid/2,.34,H,wid,true);
       const d=s<0 ? .12:wid-.12;
       box(wood,mid,4.77,d,span,1.35,.4);
       const opening=2.12;
       const width=span/2-opening;
       for(const sign of [-1,1]){
         const v=mid+sign*(opening+width/2);
-        box(glass,v,2.087,d,width,4.13,.184,true);
+        if(streetEnd && s<0)city.solids.add(cx+v,Z(d),width,.184,4.152,0);
+        else box(glass,v,2.087,d,width,4.13,.184,true);
         box(wood,v,.43,d,width,.68,.399);
         for(let j=0;j<=3;j++){
           const a=mid+sign*(opening+width*j/3);
@@ -104,7 +115,7 @@ export function lobbies(city:City) {
         }
         glow(v,3.933,d+s*.128,width,.094,.059);
       }
-      box(canopy,mid,4.012,d+s*1.052,span*.81,.274,2.633);
+      box(canopy,mid,4.012,d+s*canopyCentre,canopyWidth,.274,canopyDepth);
       glow(mid,3.847,d+s*2.224,span*.78,.034,.111);
       box(wood,mid,.123,d+s*1.287,4.17,.026,2.428);
     }
@@ -167,6 +178,11 @@ export function lobbies(city:City) {
     room.name="Lobby / "+(g?.name??drive?.name??styles[style].name);
     room.position.set(cx+mid,0,face);
     room.scale.z=-side;
+    if(streetEnd){
+      const inset=span/2-.34;
+      city.solids.add(cx+streetEnd*(half+inset)/2,Z(wid/2),half-inset,wid,H,0);
+      windows(room,streetEnd,half,span,wid,H,styles[style],box,glow);
+    }
     if(hasLift)lifts.push(streetCar(room,city,cx+mid,Z(lobbyFace),lobbyFace,.14,detail,wood,g?.levels??1));
     room.add(tiles(span,wid,wall,wood,!!hasLift));
     if(drive){
@@ -234,5 +250,5 @@ export function lobbies(city:City) {
       if(e)return e;
     }
   }
-  return {build,update,encounter,officeAt:towers.at};
+  return {build,update,encounter,officeAt:towers.at,roofs};
 }

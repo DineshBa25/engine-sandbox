@@ -50,6 +50,7 @@ import {spaPoint} from "../src/city/parking/spa/plan";
 import {spaCentre,spaY} from "../src/city/parking/sites";
 import {scenery} from "../src/city/scenery";
 import {streetNetwork} from "../src/city/streets";
+import {rainCover} from "../src/city/weather/rain";
 import {districts} from "../src/city/districts";
 import {directions} from "../src/city/navigation";
 import {groups,distance} from "../src/city/directory";
@@ -1943,6 +1944,67 @@ test("street displays and concierge directions match the venue and lift without 
   }
 });
 
+test("rain stops at lobby roofs and at the paired entrance awnings, leaving the sidewalk exposed",()=>{
+  const {cover,coverCount,move}=rainCover(labels.lobbyRoofs);
+  const covered=(x:number,z:number)=>{
+    move(x,z);
+    return cover.value.slice(0,coverCount.value).some(v=>Math.abs(v.x-x)<v.z && Math.abs(v.y-z)<v.w);
+  };
+  for(const {roof,canopy} of labels.lobbyRoofs) {
+    assert.ok(covered(roof.x,roof.y));
+    for(const s of [-1,1]) {
+      const outside=roof.y+s*(roof.w+1.8);
+      assert.ok(covered(canopy.x,outside));
+      assert.ok(!covered(roof.x+s*(roof.z-.5),outside));
+    }
+  }
+  // Check the uniform budget in every 16 m cell across downtown.
+  for(let x=-1824;x<=224;x+=16)for(let z=-1248;z<=-192;z+=16) {
+    move(x,z);
+    assert.ok(coverCount.value<=cover.value.length);
+  }
+  move(-1031.5,-824);
+  assert.ok(coverCount.value>0);
+  move(0,1300);
+  assert.equal(coverCount.value,0);
+});
+
+test("Library Street windows wrap the corner but keep the lobby entrance clear",()=>{
+  const glass=new Set<T.Material>();
+  let corners=0;
+  for(const room of world.children) {
+    if(!room.name.startsWith("Lobby / "))continue;
+    const panes=room.getObjectByName("Library Street glazing");
+    if(!panes)continue;
+    assert.ok(panes instanceof T.InstancedMesh);
+    assert.equal(panes.count,3);
+    assert.ok(panes.material.transparent && !panes.material.depthWrite);
+    glass.add(panes.material);
+    const {x,z}=room.position;
+    const matrix=new T.Matrix4();
+    panes.getMatrixAt(2,matrix);
+    const side=Math.sign(-1000-x);
+    const facade=x+matrix.elements[12],mid=z+14*room.scale.z;
+    assert.equal(Math.sign(facade-x),side);
+    assert.ok(!blocked(facade+side,mid,.1,.39) && !blocked(x+11*side,mid,.14,.39));
+    assert.ok(blocked(facade,mid,.14,.39) && blocked(facade,mid,1.6,.39));
+    for(const sign of [-1,1])assert.ok(blocked(x+sign*5,z,.14,.39));
+    assert.ok(!blocked(x,z,.14,.39));
+    const print=room.getObjectByName("Library Street print");
+    assert.equal(!!print,side<0);
+    if(print) {
+      const original=room.getObjectByName("Lobby landscape") as T.Mesh;
+      assert.ok(print instanceof T.Mesh);
+      assert.equal(print.material,original.material);
+      assert.ok(print.position.x<original.position.x);
+      assert.equal(print.rotation.y,-original.rotation.y);
+    }
+    corners++;
+  }
+  assert.equal(corners,10);
+  assert.equal(glass.size,1);
+});
+
 test("lobby prints share a texture only when the artwork and lettering match",()=>{
   const rooms=world.children.filter(o=>o.name.startsWith("Lobby / "));
   const maps=new Set<T.Texture>(),gallery=new Set<T.Texture>(),desks=new Set<T.Texture>();
@@ -1955,7 +2017,7 @@ test("lobby prints share a texture only when the artwork and lettering match",()
       if(!map)continue;
       if(map.image.width===1024 && map.image.height===384) {
         gallery.add(map);
-        pictures++;
+        if(mesh.name!=="Library Street print")pictures++;
       }
       if(mesh.name==="Valet sign")desks.add(map);
       if(mesh.name==="Lettering" && mesh.position.x===5.11)maps.add(map);

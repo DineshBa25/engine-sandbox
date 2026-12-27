@@ -136,6 +136,7 @@ export function landscape(group:T.Group,b:Builder,lit:Builder,index:number,wallX
     }
   });
   const frame=new T.Mesh(new T.PlaneGeometry(7.187,2.696),new T.MeshBasicMaterial({map}));
+  frame.name="Lobby landscape";
   frame.position.set(wallX+.38,2.642,13.793);
   frame.rotation.y=Math.PI/2;
   group.add(frame);

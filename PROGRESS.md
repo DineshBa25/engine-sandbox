@@ -2144,6 +2144,14 @@ A late bus at Market needed more time for its rear to clear the stripes than the
 
 All 789 tests passed. On the local release in Chromium, each car started on the brake at Grand Avenue, drove through Library Street on green and stopped with no collision. The Sierra covered 60.09 m in night rain and the Integra covered 61.87 m in daylight. The drives used touch ignition and keyboard pedals, with the dashboard hidden for the Integra. Captures at 320, 390, 768, 844 and 1366 CSS pixels used browser emulation and software WebGL. The saved street view shows through traffic passing Route 7 while the bus waits for the light. The exit times above come from the separate fixed-step traffic replay.
 
+## Library Street at eye level
+
+Opened 60 side bays and brought the glazing around the corners of ten furnished lobbies. At Aria the street is visible between the columns behind the window seat. At Cassia the original landscape stays on the gallery wall and another impression faces the sidewalk. The entrance still faces Grand.
+
+A rainy walk inside Aria revealed drops falling across the closed lift doors. The rain shader now reads the 254 lobby roofs and their entrance canopies. The new captures show the dry lift, beads on the glass at 320 CSS pixels, and rain still falling over Library Street.
+
+All 791 tests passed. Chromium ran the release with software WebGL in daylight and night rain. Walked from Grand into both buildings and up to the sills. Walking toward the street and entrance glass from outside stopped the pedestrian at the frame. The Integra covered 61.87 m and the Sierra covered 60.09 m across Library Street on green, with a full stop and no reported contact. Captures included 320 and 390 pixel phones, 844 pixel landscape, tablet and desktop sizes in emulation.
+
 ## Next
 
-Open the street-facing sides of the lobbies around Grand Avenue and Library Street. From the crossing the lower storeys look like long blank walls, even where furnished rooms are directly behind them.
+The Beacon Square wall beside the ramp still looks blank from Library Street. Connect it to the paint studio on B4 and check both the driver’s approach and the view from the sidewalk.

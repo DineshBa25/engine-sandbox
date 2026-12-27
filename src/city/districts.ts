@@ -5,7 +5,7 @@ import {registerBlock} from "./inside/listings";
 import { rooftops } from "./architecture/roofs";
 import { isBooks } from "./books/plan";
 import { bookshop } from "./books/interior";
-import { blocks, district, motors, paws, type Block } from "./plan";
+import { blocks, district, halfRoad, motors, paws, type Block } from "./plan";
 import { dogPark, planting } from "./park/grounds";
 import { motorHall, garden } from "./motors/hall";
 import type { City } from "./scenery";
@@ -83,7 +83,12 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       let shop;
       const canopy=choose(["#c45c38","#304652","#316961","#c28d3f"]);
       if(hall) {
-        yield* lobby(cx,face,side,len,wid,canopy,drive,office ? shaft:undefined);
+        // The regular 29 m lobbies along Library have room for six bays.
+        // Keep garage ramps and hotel porte-cochères on their own plans.
+        const streetEnd=drive || garage || wid!==depth ? 0 :
+          i===0 && x-l/2-halfRoad===-1000 ? -1 :
+          i===count-1 && x+l/2+halfRoad===-1000 ? 1:0;
+        yield* lobby(cx,face,side,len,wid,canopy,drive,office ? shaft:undefined,streetEnd);
         yield;
       } else if (shopfront) {
         if(cafe) coffeeHouse(city,len,wid);
@@ -203,5 +208,5 @@ export function* buildDistricts(city: City) {
     update(x,z);
     fittings(x,z,y,time);
     halls.update(x,z,y,time);
-  },{hotel:halls.encounter,officeAt:halls.officeAt});
+  },{hotel:halls.encounter,officeAt:halls.officeAt,lobbyRoofs:halls.roofs});
 }

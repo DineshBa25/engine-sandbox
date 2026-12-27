@@ -9,9 +9,34 @@ import { passage as crossing } from "../ferry/line";
 import type { WeatherFront } from "./conditions";
 import type { Bus } from "../bus/line";
 
+type LobbyRoof={roof:T.Vector4;canopy:T.Vector4};
+
+// Rain disappears 27 m from the eye. Cache the roofs needed anywhere
+// in this 16 m cell, including the 2.25 m overhang at either entrance.
+// The densest downtown cells fit in sixteen pairs of rectangles.
+export function rainCover(roofs:readonly LobbyRoof[]) {
+  const cover={value:Array.from({length:32},()=>new T.Vector4())};
+  const coverCount={value:0};
+  let lastX=Infinity,lastZ=Infinity;
+  function move(x:number,z:number) {
+    const cx=Math.round(x/16)*16,cz=Math.round(z/16)*16;
+    if(cx===lastX && cz===lastZ)return;
+    lastX=cx;lastZ=cz;
+    let n=0;
+    for(const {roof,canopy} of roofs) {
+      if(Math.abs(cx-roof.x)>35+roof.z || Math.abs(cz-roof.y)>35+canopy.w)continue;
+      cover.value[n++].copy(roof);
+      cover.value[n++].copy(canopy);
+    }
+    coverCount.value=n;
+  }
+  return {cover,coverCount,move};
+}
+
 // A repeating volume of drops in city coordinates. Wrap relative to each
 // camera (including the reversing camera), never relative to its heading.
-export function rainfall(world:T.Group,front:WeatherFront) {
+export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRoof[]=[]) {
+  const {cover,coverCount,move}=rainCover(roofs);
   const rand=seeded(91003);
   const count=18500;
   const drops=new Float32Array(count*4);
@@ -27,7 +52,7 @@ export function rainfall(world:T.Group,front:WeatherFront) {
   const shelter=(r:typeof marketRoof)=>({value:new T.Vector4(r.x,r.z,r.length/2,r.width/2)});
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,
+    uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
       market:shelter(marketRoof),pumps:shelter(pumpRoof),
       stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
@@ -39,6 +64,8 @@ export function rainfall(world:T.Group,front:WeatherFront) {
       attribute vec4 drop;
       uniform vec2 speed;
       uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps;
+      uniform vec4 cover[${cover.value.length}];
+      uniform int coverCount;
       uniform vec2 cart, stationTops;
       uniform vec3 ferry;
       uniform float rain, seconds, trainX;
@@ -58,6 +85,16 @@ export function rainfall(world:T.Group,front:WeatherFront) {
         if(p.y<5. && all(lessThan(abs(p.xz-showroom.xy),showroom.zw))) exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
         if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
+        if(p.y<5.45 && exposure>0.) {
+          for(int i=0;i<coverCount;i+=2) {
+            vec4 room=cover[i],awning=cover[i+1];
+            if(all(lessThan(abs(p.xz-room.xy),room.zw)) ||
+               (p.y<4.149 && all(lessThan(abs(p.xz-awning.xy),awning.zw)))) {
+              exposure=0.;
+              break;
+            }
+          }
+        }
         vec2 rel=p.xz-coach.xy;
         if(p.y<ferry.y+3.1 && all(lessThan(abs(p.xz-ferry.xz),vec2(12.5,4.48)))) exposure=0.;
         if(p.y<2.82 && abs(dot(rel,coach.zw))<3.96 && abs(dot(rel,vec2(-coach.w,coach.z)))<1.18) exposure=0.;
@@ -93,6 +130,11 @@ export function rainfall(world:T.Group,front:WeatherFront) {
   material.forceSinglePass=true;
   const mesh=new T.Mesh(geometry,material);
   mesh.name="Port Alder precipitation";
+  const eye=new T.Vector3();
+  mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+    mesh.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
+    move(eye.x,eye.z);
+  };
   mesh.frustumCulled=false;
   mesh.visible=false;
   mesh.renderOrder=2;

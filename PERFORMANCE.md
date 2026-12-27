@@ -2547,3 +2547,32 @@ No vehicle overlaps were detected at 100 ms intervals within 20 m of the signals
 The road atlas remains 512 × 2048. The twenty extra signal heads share the existing instanced material and include the wet-pavement lens positions. JS and CSS together grew by 397 bytes to 1,231,125 bytes compressed at gzip level six.
 
 In matched street views on Grand looking toward Library, daylight held at 559 calls including shadows and increased from 2,015,655 to 2,019,055 triangles. Night rain held at 767 calls and went from 1,647,555 to 1,651,299 triangles. These counts are from Chromium with software WebGL. Frame times on physical phones remain unmeasured.
+
+## Windows on Library Street
+
+Local release builds before and after opening ten lobbies. Matched camera positions and clocks at Grand and Library in Chromium with software WebGL. All passes including shadows. Walking views are 910 × 534. Driving views are 844 × 390. Device frame times remain open.
+
+| Camera | Calls before | Calls after | Triangles before | Triangles after | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Night rain · corner | 244 | 250 | 1,052,400 | 1,061,708 | +0.88% |
+| Night rain · Aria entrance | 222 | 229 | 1,068,154 | 1,078,654 | +0.98% |
+| Night rain · Aria across the curb | 318 | 322 | 1,354,150 | 1,362,664 | +0.63% |
+| Night rain · Cassia across the curb | 805 | 811 | 1,566,254 | 1,574,380 | +0.52% |
+| Night rain · inside Aria | 1169 | 1179 | 1,654,424 | 1,665,324 | +0.66% |
+| Night rain · inside Cassia | 779 | 783 | 1,534,534 | 1,542,648 | +0.53% |
+| Night rain · Cassia sidewalk | 243 | 252 | 1,091,978 | 1,102,086 | +0.93% |
+| Night rain · at the wheel, stopped | 1037 | 1044 | 1,765,890 | 1,776,390 | +0.59% |
+| Night rain · crossing Library | 1018 | 1023 | 1,750,734 | 1,759,254 | +0.49% |
+| Daylight · corner | 243 | 249 | 1,010,766 | 1,020,074 | +0.92% |
+| Daylight · Aria entrance | 222 | 229 | 1,027,582 | 1,038,082 | +1.02% |
+| Daylight · Aria across the curb | 328 | 332 | 1,437,516 | 1,446,030 | +0.59% |
+| Daylight · Cassia across the curb | 813 | 819 | 1,557,140 | 1,565,266 | +0.52% |
+| Daylight · inside Aria | 971 | 981 | 2,057,504 | 2,068,404 | +0.53% |
+| Daylight · inside Cassia | 783 | 787 | 1,507,554 | 1,515,668 | +0.54% |
+| Daylight · Cassia sidewalk | 240 | 249 | 1,051,494 | 1,061,602 | +0.96% |
+| Daylight · at the wheel, stopped | 391 | 397 | 1,444,972 | 1,454,680 | +0.67% |
+| Daylight · crossing Library | 359 | 364 | 1,436,674 | 1,445,194 | +0.59% |
+
+Each room adds one glass draw and one planter draw when visible. The fascia, metalwork, stone and lights reuse the city batches. Five rooms show a second print using their existing artwork. No new texture files. JS and CSS went from 1,231,125 to 1,232,748 bytes at gzip level six.
+
+The precipitation mesh keeps the same 18,500 drop limit. Scanning the downtown 16 m cells found at most nine of 254 lobby roofs in range of a camera. Each roof and its canopies take two of the 32 available vec4 entries. A camera moving to a new cell updates the list. A comparison with the first glazing prototype at Aria showed the streaks across the lift were gone. Exterior streaks and the wet pane remained visible.

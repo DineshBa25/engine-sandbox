@@ -100,12 +100,12 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   yield "Streets";
   const city = scenery(outside,light.lamps,light.front);
   const rooms=interiors(world,city.cut);
-  const shower=rainfall(outside,light.front);
   const spray=tireSpray(outside,light.front);
   const tyrePrints=wetTracks(outside,light.front);
   const signals = streetNetwork(city);
   yield "Downtown";
   const labels = yield* buildDistricts(city);
+  const shower=rainfall(outside,light.front,labels.lobbyRoofs);
   yield "Transit";
   taxiStands(city);
   yield;
