@@ -283,7 +283,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(!walkView)renderTraffic(p);
     instruments?.(flow.trip,seconds);
     if(outside.visible){
-      if(!walkView)city.detail(p.x,p.z,p.height);
+      if(!walkView)city.detail(p.x,p.z,p.height,light.hazeDepth);
       ridge(p.z);
       trail(p.z);
       labels(p.x,p.z,p.height,seconds);
@@ -365,7 +365,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       city.view.prepare(outside.visible && !house.room.visible ? camera:undefined);
       renderTraffic(walkView);
       const {x,z,height}=walkView;
-      if(outside.visible)city.detail(x,z,height);
+      if(outside.visible)city.detail(x,z,height,light.hazeDepth);
     }
   }
   return { world, rooms, cameraReach:city.solids.cameraReach, beamReach:city.solids.beamReach, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,

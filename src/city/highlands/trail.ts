@@ -5,6 +5,7 @@ import { model } from "../harbor/model";
 import { seeded } from "../plan";
 import type { City } from "../scenery";
 import { center, edge, groundAt, roadWidth, rowAt, stride, summit, trailStart } from "./route";
+import {highwaySigns} from "./warnings";
 
 const ink="#283640",timber="#84583b",iron="#697785",white="#f6f1db",yellow="#ffb834";
 const matte=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -75,6 +76,7 @@ function tree() {
 export const wilderness=buildNow(buildWilderness);
 
 export function* buildWilderness(city:City) {
+  const roadside=highwaySigns(city);
   const scrub=seeded(3914);
   const random=seeded(716532),foliage=tree(),rock=new T.DodecahedronGeometry(.5),shrub=new T.IcosahedronGeometry(.5);
   const leaf=matte(),stone=new T.MeshLambertMaterial(),anchor=new T.Object3D();
@@ -94,7 +96,6 @@ export function* buildWilderness(city:City) {
     const grass=["#597337","#b39c52","#849246"].map(paint=>({
       paint,blades:[] as [number,number,number][],
     }));
-    let hasRoadside=false;
     const far=zone(start+100,1100);
     for(const [geometry,count,parent] of [
       [foliage,mountain ? 148:85,group],[foliage,130,far],
@@ -137,18 +138,16 @@ export function* buildWilderness(city:City) {
       for(const side of [-1,1]) {
         const u=side*(roadWidth(z)+1.04),x=center(z)+u,y=groundAt(x,z);
         if(z<trailStart-75 && z>2140 && side* Math.sin(z/133)>.35) {
-          hasRoadside=true;
           const nx=center(z+4)+u;
           slope.box(iron,[x,y+.39,z],.13,.93,.14);
           slope.span("#a2a7a5",[x,y+.716,z],[nx,groundAt(nx,z+4)+.716,z+4],.218);
           if(z%16===0) slope.box(yellow,[x,y+.897,z],.149,.18,.095);
         } else if(z%32===0) {
-          hasRoadside=true;
           slope.box(mountain ? timber:white,[x,y+.535,z],.127,1.18,.114);
           slope.box(mountain ? yellow:ink,[x,y+.954,z],.135,.196,.12);
+          if(z<trailStart)roadside.marker(x,y,z,side);
         }
         if(z>trailStart+38 && z<6120) {
-          hasRoadside=true;
           // Random clumps of blades, broken shale and moss at the edge
           // of the worn path. Keep a separate stream from collidable trees.
           for(let j=0;j<6;j++) {
@@ -174,7 +173,9 @@ export function* buildWilderness(city:City) {
       }
     }
     for(const {paint,blades} of grass) if(blades.length) slope.faces(paint,blades);
-    if(hasRoadside) group.add(new T.Mesh(slope.finish(),leaf));
+    roadside.install(slope,start,start+200);
+    roadside.finish(group);
+    if(slope.vertices) group.add(new T.Mesh(slope.finish(),leaf));
   }
   const signs=[
     [1306,"RIDGE HIGHWAY","Alder Heights   /   Cedar Pass"],

@@ -132,6 +132,9 @@ test("the high beam adds range above the cutoff and preserves the near field",()
   assert.ok(highPattern(0,0)>.57);
   assert.ok(highPattern(-.2,0)<highPattern(0,0)*.1);
   assert.ok(highPattern(.2,0)>highPattern(-.2,0)); // retained shoulder light
+  // An elevated sign about 6 m off axis at 20 m must survive 8-bit map quantization.
+  assert.ok(255*highPattern(.30,.08)>2 && 255*highPattern(-.30,.08)>2);
+  assert.equal(distribution(.30,.08),0);
   assert.ok(highPattern(0,-.18)*376>=distribution(0,-.18)*154);
   assert.equal(fogPattern(0,-.01),0);
   assert.ok(fogPattern(.47,-.087)>.53);

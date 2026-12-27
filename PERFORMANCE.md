@@ -2329,3 +2329,14 @@ The updated production build used 1,211,234 bytes of JS and CSS at gzip level si
 From 16.06 m/s the Sierra stopped in 27.12 m before and 28.52 m after the change on wet pavement. From 16.10 m/s the Integra stopped in 18.81 m before and 19.35 m after in the dry. Each pair used the same 12% downhill segment, automatic transmission, emulated accelerator and full brake. Distances integrate ground speed at 50 Hz from the pedal change. The original simulation held ideal peak grip. The new one had brief pressure reductions and wheel recovery.
 
 The wet Sierra cabin replay peaked at 0.1483 and the exterior at 0.1996. The last 50 ms of each were silent. The 48 kHz stereo recordings isolate tires and brakes at unity street gain. The tests used stepped Chromium with selected software WebGL frames.
+
+## Returning from Alder Heights in night rain
+
+The production build measured 1,213,339 gzip bytes of JS and CSS at level six, up 2,105 bytes. The new signs share one 512 × 512 canvas texture. At the crest they added two draws and 308 triangles in isolation. Culling static tiles behind the weather reduced submissions overall.
+
+| Sierra, 844 × 390 | Previous draws | New draws | Previous triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Crest, dipped beams | 613 | 589 | 1,762,457 | 1,503,969 |
+| Braked near Westview | 627 | 601 | 1,972,044 | 1,707,976 |
+
+These totals include all passes in the captured frames. The crest low beam image with signs changed by at most five levels per colour channel after adding weather culling. In a fixed 17 × 18 pixel region around the grade sign, mean weighted RGB was 62.3 with low beams, 62.5 with the previous high beams and 68.7 with the wider high beam. This measures the visible effect on the rendered image. Chromium used a stepped simulation clock and software WebGL, so these captures cannot establish hardware frame rates.

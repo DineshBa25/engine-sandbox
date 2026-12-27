@@ -1677,3 +1677,9 @@ The Westview approach and the two landings form their own set of instance batche
 The drivetrain integrates one equivalent braked wheel with a slip curve and pressure feedback. The contact force budget already accounts for the incline, lateral acceleration and surface grip. The controller releases fluid pressure as slip approaches the peak and reapplies it as the wheel recovers. Below 3 m/s the blend returns to a static brake hold. The rear parking brake remains independent.
 
 Wheel animation, transmission input speed and tire scrub follow the measured tread speed. The chassis, speedometer and collision checks follow ground speed. Each pressure release increments a counter that triggers the next valve sound. Spring pitch and steering reserve use longitudinal contact force after removing the effects of grade and air drag from the observed change in speed.
+
+### Highway 8 signs and weather visibility
+
+`city/highlands/warnings.ts` puts the crest, speed, junction, bend and pavement signs, the city emblem and the delineator patches in a single 512 × 512 atlas. Each 200 m section shares its existing scenery group. The supports belong to the roadside mesh and the panel normals follow the local highway tangent. Both these panels and the city route signs use `reflectiveSigns`. Its front faces return light from unobstructed lamps and its backs stay grey. The high beam distributes some light outside the central hotspot while keeping the existing dipped component.
+
+`lighting.hazeDepth` uses the current exponential fog density in city metres. The static scenery pass tests the nearest corner of each tile along the forward viewing axis, with a separate test for a rear camera when active. The 2.65 optical depth threshold leaves less than 0.1% of the original colour. Clear skies, deferred viewpoints and orthographic cameras bypass this extra test. Collision, navigation and traffic remain independent of tile visibility.

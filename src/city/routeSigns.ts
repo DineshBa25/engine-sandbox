@@ -63,12 +63,18 @@ export function routeSigns(city:City) {
   }
   for(const lane of speedSigns)install(lane,false);
   for(const lane of stopLanes)if(lane.to.z===-1440 && lane.dz===-1)install(lane,true);
+  const mesh=reflectiveSigns(city,routePanels(),positions,uv,indices);
+  mesh.name="Speed limits and waterfront arrows";
+  city.world.add(mesh);
+}
+
+export function reflectiveSigns(city:City,map:T.Texture,positions:number[],uv:number[],indices:number[]) {
   const geo=new T.BufferGeometry();
   geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  const metal=new T.MeshLambertMaterial({map:routePanels(),side:T.DoubleSide,alphaTest:.4});
+  const metal=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.4});
   metal.onBeforeCompile=shader=>{
     city.shade.blockers.apply(shader);
     shader.fragmentShader="#define STREET_RETROREFLECTION\n"+shader.fragmentShader.replace(
@@ -79,7 +85,5 @@ export function routeSigns(city:City) {
       "#include <opaque_fragment>",`if(gl_FrontFacing)outgoingLight=min(outgoingLight,1.45*diffuseColor.rgb);
         #include <opaque_fragment>`);
   };
-  const mesh=new T.Mesh(geo,metal);
-  mesh.name="Speed limits and waterfront arrows";
-  city.world.add(mesh);
+  return new T.Mesh(geo,metal);
 }

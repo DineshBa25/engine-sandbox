@@ -171,11 +171,11 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     palette.clear();
   }
   const eye = new T.Vector3();
-  function detail(x: number, z: number, height: number) {
+  function detail(x: number, z: number, height: number, hazeDepth=Infinity) {
     eye.set(x,height,z);
     for (const {mesh,range} of tiles) {
       const bounds=mesh.boundingBox!;
-      mesh.visible=view.intersects(bounds) && bounds.distanceToPoint(eye)<range;
+      mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<range;
     }
   }
   return { addresses, homes, shopDoor, market, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };

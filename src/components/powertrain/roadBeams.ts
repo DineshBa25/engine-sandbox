@@ -19,12 +19,13 @@ export function distribution(right:number,up:number) {
   return beam*(.8*throwLight+.2*skirt);
 }
 
-// The upper beam keeps the dipped foreground and gains a central
-// long-distance lobe. The bumper lights wash both road edges, with a
-// symmetric top edge below the lower beam's oncoming cutoff.
+// Keep the dipped foreground. Spread a small part of the high beam
+// around the hotspot to pick up elevated signs and the outside of bends.
 export function highPattern(right:number,up:number) {
-  return .41*distribution(right,up)+.59*Math.exp(-79*right*right-159*(up+.006)**2);
+  const x=right*right,y=(up+.006)**2;
+  return .41*distribution(right,up)+.544*Math.exp(-79*x-159*y)+.046*Math.exp(-9*x-48*y);
 }
+// Bumper lights wash both road edges below the lower beam's cutoff.
 export function fogPattern(right:number,up:number) {
   return (1-smooth(up,-.044,-.019))*Math.exp(-2.6*right*right-38*(up+.10)**2);
 }

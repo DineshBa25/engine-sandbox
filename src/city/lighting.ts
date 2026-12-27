@@ -93,7 +93,10 @@ export function lighting() {
     return phase.value!==times.indexOf(timeOfDay()) ||
       front.rain.value!==Number(condition==="Rain") || front.fog.value!==Number(condition==="Fog");
   }
-  return {sky,step,illuminate,lamps,front,transitioning,get daylight(){return daylight;}};
+  // Once the foreground contributes under one part in a thousand, haze
+  // covers a static tile. Keep all geometry during clear weather.
+  return {sky,step,illuminate,lamps,front,transitioning,get daylight(){return daylight;},
+    get hazeDepth(){return density>.00051 ? 2.65/density:Infinity;}};
 }
 export type Lighting=ReturnType<typeof lighting>;
 

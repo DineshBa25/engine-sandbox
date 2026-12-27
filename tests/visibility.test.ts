@@ -155,3 +155,25 @@ test("city supersampling is budgeted without downscaling CSS pixels or the studi
   assert.equal(scenePixelRatio(3840,2160,2,true),1);
   assert.equal(scenePixelRatio(390,844,3,true),2);
 });
+
+test("haze culls only tiles entirely beyond the depth of both driving cameras",()=>{
+  const world=new T.Group(),view=cityView(world);
+  world.scale.setScalar(4.5);
+  world.position.set(-450,0,0);
+  const front=new T.PerspectiveCamera(100,2,.1,20000),mirror=front.clone();
+  mirror.rotation.y=Math.PI;
+  const tile=(x:number,z:number)=>new T.Box3().setFromCenterAndSize(
+    new T.Vector3(x+100,0,z),new T.Vector3(8,8,10));
+  view.prepare(front,mirror);
+  for(const side of [-1,1]){
+    assert.ok(view.intersects(tile(500,side*1004),1000));
+    assert.ok(!view.intersects(tile(0,side*1006),1000));
+    assert.ok(view.intersects(tile(0,side*1006)));
+  }
+  view.prepare(front);
+  assert.ok(!view.intersects(tile(0,990),1000));
+  front.rotation.y=Math.PI/2;
+  view.prepare(front);
+  assert.ok(view.intersects(tile(-1002,0),1000));
+  assert.ok(!view.intersects(tile(-1010,0),1000));
+});

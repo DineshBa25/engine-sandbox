@@ -105,7 +105,19 @@ export function cityView(world:T.Group) {
     }
     return {candidates,draw};
   }
-  const intersects=(box:T.Box3)=>deferred || !active || frustum.intersectsBox(box) ||
-    (mirrored && rear.intersectsBox(box));
+  // FogExp2 uses forward depth, not distance from the driver. For a
+  // perspective camera clip W is that depth. Test the nearest corner of
+  // each tile, accounting for the car's world scale and the mirror pose.
+  function within(box:T.Box3,matrix:T.Matrix4,depth:number) {
+    if(!Number.isFinite(depth))return true;
+    const m=matrix.elements,x=m[3],y=m[7],z=m[11];
+    const scale=Math.sqrt(x*x+y*y+z*z);
+    if(!scale)return true;
+    const {min,max}=box;
+    return m[15]+x*(x<0 ? max.x:min.x)+y*(y<0 ? max.y:min.y)+z*(z<0 ? max.z:min.z)<=depth*scale;
+  }
+  const intersects=(box:T.Box3,depth=Infinity)=>deferred || !active ||
+    (frustum.intersectsBox(box) && within(box,clip,depth)) ||
+    (mirrored && rear.intersectsBox(box) && within(box,rearClip,depth));
   return {defer,waitForCamera,prepare,sees,intersects,batch};
 }

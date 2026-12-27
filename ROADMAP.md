@@ -38,6 +38,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Complete Harbor drive in active traffic with the Integra in night rain and the Sierra in clear daylight.
 - [x] Taper Library Street into two 3.66 m lanes on Ridge Highway, add shoulder rumble strips, and follow wet reflections uphill beyond the final navigation cue.
 - [x] Light the Library Street approach from Birch Lane, sign it at 25 mph and make both sides of Westview stop for highway traffic.
+- [x] Mark the return from Alder Heights with a grade warning, a slower speed zone, the Port Alder gateway and the Westview junction. Check the reflectors at night and the approach to Cedar Pass by day.
 - [x] Keep the cabin map visible without guidance above Alder Heights. Show roads, driveways, water, the bridge, elevation and signed grade in both directions.
 - [ ] Check sunset transitions, compare wet and dry stopping distances on the grade and refine the Cedar Pass turnout.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.

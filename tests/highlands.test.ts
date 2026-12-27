@@ -47,6 +47,7 @@ import {chairs} from "../src/city/highlands/interiors/banquet";
 import {estates} from "../src/city/highlands/heights";
 import {buildTerrain} from "../src/city/highlands/terrain";
 import {wilderness} from "../src/city/highlands/trail";
+import {warnings} from "../src/city/highlands/warnings";
 import {scenery} from "../src/city/scenery";
 import {streetNetwork} from "../src/city/streets";
 import {districts} from "../src/city/districts";
@@ -466,6 +467,26 @@ test("Ridge Highway connects to a clear, graded two-way forest drive with a brid
   assert.ok(Math.max(...trace.map(p=>p.x))-Math.min(...trace.map(p=>p.x))>80);
   assert.ok(roadWidth(summit)>14);
   for(const d of stops) assert.ok(!blocked(d.x,d.z,groundAt(d.x,d.z),1.2));
+});
+
+test("Highway 8 signposts stay on the shoulder with the reflective face towards traffic",()=>{
+  const faces:T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>[]=[];
+  city.world.traverse(o=>{
+    if(o instanceof T.Mesh && o.name==="Highway 8 signs and delineators")faces.push(o);
+  });
+  assert.equal(new Set(faces.map(f=>f.material.map)).size,1);
+  for(const [z,side,kind] of warnings) {
+    const x=center(z)+side*(roadWidth(z)+1.04);
+    assert.ok(blocked(x,z,groundAt(x,z),.2),kind);
+    assert.ok(faces.some(({geometry})=>{
+      const {position,normal}=geometry.attributes;
+      for(let i=0;i<position.count;i+=4) {
+        if(Math.abs(position.getX(i)-position.getX(i+1))<.6)continue;
+        if(Math.abs((position.getZ(i)+position.getZ(i+1))/2-z)<.1 && normal.getZ(i)*side>.9)return true;
+      }
+      return false;
+    }),kind);
+  }
 });
 
 test("simulated tire and pedestrian elevations agree with the visible mesh at and off the road",()=>{

@@ -248,3 +248,9 @@ City traffic still turns at the end of the grid. The new approach check accounts
 ## Brake pressure and wheel slip
 
 The [Bosch ABS description](https://www.bosch-mobility.com/en/solutions/braking-systems/antilock-braking-system/) informs the pressure feedback. The simulator uses one equivalent wheel across a uniform surface. Left and right tires cannot encounter different friction coefficients yet. The slip curve, wheel inertia, valve times and synthesized pump sound are estimates. The stopping distances describe gameplay only.
+
+## Highway signs and light measurements
+
+The [FHWA warning sign guidance](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/chapter2c.pdf) informs the symbols. Positions and sizes fit Port Alder’s terrain and sight lines. The hill plaque reports the steepest part of the descent. The 25 and 35 mph limits are posted for the driver. The game does not enforce them automatically.
+
+The [IIHS headlight tests](https://www.iihs.org/ratings/about-our-tests/headlights) cover straight roads and bends. The game uses a shared beam pattern and custom sign response. Screen brightness depends on exposure, viewing angle and weather. The pixel comparison cannot establish real headlamp range or compliance. Text on the small plaques can be difficult to read at a distance on a narrow phone.

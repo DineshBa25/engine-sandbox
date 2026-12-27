@@ -2012,6 +2012,12 @@ The player vehicles now vary hydraulic pressure when the wheels begin to slip. T
 
 The 844 × 390 Chromium touch checks measured 34 pressure releases on the wet Sierra descent and 26 for the Integra in dry sunset conditions. Both held at zero speed after the stop. The production build and all 762 tests passed.
 
+## Highway 8 into Port Alder
+
+Returning drivers pass a 12% descent warning and a reduced speed sign before the timber gateway. The next signs mark 25 mph and the Westview Drive intersection. On the way uphill, a winding road sign introduces the forest bends and another warning marks the end of the pavement before the gravel course.
+
+Both cars descended from the crest and braked before Westview in Chromium. The Sierra in night rain came to rest at z = 1,319.42 m and the Integra at sunset at z = 1,322.89 m. The new high beam picks up the grade warning at the edge of the pattern. Rain and fog now hide distant static tiles once the entire tile is effectively obscured.
+
 ## Next
 
-Check visibility from the crest through Westview after sunset and the approach to the gravel at Cedar Pass.
+Compare the two engines during launch and gear changes. Check whether exhaust pressure follows actual engine output as the transmission reduces torque.

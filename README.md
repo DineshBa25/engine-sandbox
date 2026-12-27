@@ -36,7 +36,9 @@ Follow Library Street past the end of Harbor drive to climb Ridge Highway. The s
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
 
-On the way back down, compare a light brake application with a hard stop. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
+Look for the winding road sign beyond Alder Heights and the pavement warning before Cedar Pass. On the way back, a truck on a yellow diamond marks the descent to Port Alder. The steepest section reaches 12%. Slow for the 25 mph zone by the welcome sign before Westview Drive. On a clear stretch at night, switch between low and high beams to see the reflectors along the shoulder.
+
+Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
 
 ## On a small screen
 
