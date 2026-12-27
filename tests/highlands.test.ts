@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import {accessible,center,course,edge,groundAt,lodge,roadWidth,stops,summit,trailStart,walkingHint} from "../src/city/highlands/route";
+import {ridgeMap,ridgeReading} from "../src/city/highlands/dashboard";
 import {houseKit} from "../src/city/highlands/houseKit";
 import {buildGarden} from "../src/city/highlands/veranda/garden";
 import {buildGlasshouse} from "../src/city/highlands/glasshouse";
@@ -416,6 +417,35 @@ test("pool: predict first contact, gate shots, replace a scratched cue, clear an
   game.reset();
   assert.equal(game.strokes+game.scratches+game.cleared,0);
   assert.ok(balls.every(b=>!b.sunk));
+});
+
+test("dashboard follows the ridge with no destination and reverses the road grade on the return trip",()=>{
+  assert.equal(ridgeReading(-1002,1240,Math.PI/2),undefined);
+  assert.equal(ridgeReading(-1002,1438,Math.PI/2),"Hwy 8   11 m   +12%");
+  assert.equal(ridgeReading(-998,1438,-Math.PI/2),"Hwy 8   11 m   -12%");
+  assert.match(ridgeReading(-1000,summit,0)!,/Forest Rd 8.*307 m/);
+  assert.equal(ridgeReading(lodge.x,lodge.z,0),undefined);
+  const path:number[][]=[],names:string[]=[];
+  const mock=new Proxy({
+    canvas:{width:640,height:310},
+    beginPath:()=>path.push([NaN,NaN]),
+    moveTo:(a:number,b:number)=>path.push([a,b]),
+    lineTo:(a:number,b:number)=>path.push([a,b]),
+    fillText:(s:string)=>names.push(s),
+  },{get:(obj,key)=>Reflect.get(obj,key)??(()=>{})}) as unknown as CanvasRenderingContext2D;
+  for(const z of [1640,2916,trailStart,5280,summit]) {
+    path.length=0;
+    ridgeMap(mock,center(z),z,Math.PI/2,1.63);
+    assert.ok(path.some(([a,b],i)=>{
+      if(!i)return false;
+      const [u,v]=path[i-1];
+      return u>=-z && a<=-z && u>a && Math.abs(v+(b-v)*(-z-u)/(a-u)-center(z))<.35;
+    }),"missing road at "+z);
+  }
+  assert.ok(names.includes("Glasshouse") && names.includes("Alder Creek"));
+  names.length=0;
+  ridgeMap(mock,-1002,1640,Math.PI/2,1.63,stops[1]);
+  assert.ok(!names.includes("Glasshouse"));
 });
 
 test("Ridge Highway connects to a clear, graded two-way forest drive with a bridge and turnaround",()=>{

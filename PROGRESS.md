@@ -1848,6 +1848,12 @@ In Chromium with an emulated gamepad the Sierra covered 985.13 m from the city b
 
 The production build and 736 tests passed. The Sierra's wet cabin and mirrors rendered at eight emulated sizes from 320 × 480 to 1366 × 768. The dashboard map lacked a road under the arrow above Alder Heights. Physical phone verification remains open.
 
+## Extend the dashboard map from Library Street to Eagle Lookout
+
+In the Sierra and Integra, the road vanished from the in-car map when the last city street left the display. The vehicle arrow now follows the same surveyed road, even without route guidance. Lake Alder, the estate drives, the change to gravel and the single-lane bridge help locate the next bend. At the same point near the start of the climb, the dashboard displayed 11 m and +12% going up and 11 m and −12% coming down.
+
+The Integra drove 985.25 m uphill from Library Street in daylight with the driver camera selected. It stopped in the first bend at 40 m elevation. The five sampled map frames followed the road and kept the mirrors active. The simulator recorded no contact. Steering and pinch zoom worked together at eight sizes from 320 × 480 to 1366 × 768. The Integra drew parking guides at both steering angles. The Sierra restored the forward view and zoom with the brake held after reversing. The production build and all 737 tests passed. Browser checks used emulated touch, a simulated gamepad and software WebGL.
+
 ## Next
 
-Follow the road on the in-car navigation screen beyond Library Street. Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.
+Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.

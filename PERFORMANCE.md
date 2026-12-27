@@ -2133,3 +2133,19 @@ The 844 × 390 browser comparison covered the gateway, sunset climb, wet night a
 | Sierra at the shoulder grooves | 33 | 119,068 |
 
 The 48 kHz stereo Web Audio test moved tire contact from right at 15.24 m/s to left at 24.384 m/s. The Integra's near and far channel RMS measured 0.02734 and 0.01591 at 50 impacts/s, then 0.03590 and 0.02672 at 80. For the Sierra those pairs measured 0.03219 and 0.01768, then 0.04119 and 0.02964. Peak magnitude stayed below 0.19 for both isolated tire renders.
+
+## Dashboard navigation in the mountains
+
+Compared with 8da165f the production JavaScript grew by 3,132 bytes to 3,048,668. JavaScript and CSS together increased by 1,475 bytes to 1,184,974 at gzip level 6. The map reuses the existing dashboard texture, geometry and update interval of at least 80 ms.
+
+The software Chromium canvas benchmark drew 600 moving positions after 150 warm-up frames. It used the actual navigation renderer on a 640 × 310 canvas and sampled pixels every 32 updates. Three runs per location gave the following median times. The old display showed only an arrow and a header in the mountains.
+
+| Location | 8da165f | First pass | Final |
+| --- | ---: | ---: | ---: |
+| Alder Heights | 0.089 ms | 1.321 ms | 0.337 ms |
+| Ridge Highway bend | 0.110 ms | 0.798 ms | 0.208 ms |
+| Alder Creek | 0.107 ms | 1.188 ms | 0.514 ms |
+
+Skipping distant city streets, drawing the straight approach with fewer points and culling offscreen labels reduced the first pass cost. These are separate browser runs on a shared host. They exclude WebGL, mirrors, texture upload and other gameplay work. A sampled Crown Center dashboard image was pixel-identical to 8da165f.
+
+Before and after at 1366 × 768, the four cabin views kept their draw and triangle counts. The Sierra used 228 calls and 1,524,691 triangles at the lake and 95 calls and 509,808 triangles at Alder Creek. The Integra used 108 calls and 870,752 triangles at the end of pavement and 212 calls and 1,504,326 triangles on the return through Alder Heights. All four views rendered mirrors.

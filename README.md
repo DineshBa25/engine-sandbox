@@ -34,6 +34,8 @@ When approaching Market Street on Library Street, look for the gap in the stripe
 
 Follow Library Street past the end of Harbor drive to climb Ridge Highway. The striped median narrows into a double yellow line. Beyond Alder Heights, listen for the rumble on either shoulder. Turn sound on and use headphones to hear which tires crossed the edge line.
 
+In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
+
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.

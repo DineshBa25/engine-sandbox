@@ -1493,3 +1493,11 @@ At the city boundary a 92 m taper carries Library Street's median and 3.35 m lan
 The terrain shader reads two distances from the paved strip's UVs. The across-road distance projects lateral offset onto the centerline normal. The longitudinal distance accumulates the surveyed lengths, including grade. The shader draws the paint, wheel paths, reflectors and milled slots in the asphalt pass. Headlamp returns use the same occlusion as city streets. For nearby reflections the renderer fits the wet plane to the two surrounding survey rows and measures eye height above that plane.
 
 From station Z 2120 to 4410 each of the four tires samples a 305 mm strip centered 410 mm beyond the white line. Average overlap per side sets the volume and stereo balance. Speed projected along the road divided by slot spacing sets the impact rate. The first audible contact creates the impact buffer. The strip feeds the tire mixer, so the cabin filter and street volume also apply. Run `python scripts/check-tire-sound.py` for isolated stereo passes with both reference vehicles.
+
+## Dashboard navigation in the mountains
+
+The in-car map uses a heading-up projection, like the [Sierra navigation orientation described in the owner's manual](https://www.gmc.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2021/gmc/sierra-1500/2021-gmc-sierra-1500-owners-manual.pdf#page=172). It draws a 2D view at 1.63 pixels per metre. The base map stays under the destination line. Street names and turns have priority over the road number, elevation and grade. Reversing, selecting the radio and using the clear camera retain their existing display modes.
+
+`ridgeMap` samples the same alignment as the terrain mesh. The estate plots, villa garage and Lake Alder waterline come from their world coordinates. The lake outline samples both banks at ten-metre intervals and is cached on first use. The road beyond Cedar Pass uses cumulative distance along the bends to keep gravel dashes fixed during motion. Names remain upright and leave room for the vehicle arrow and route endpoint.
+
+`ridgeReading` compares surveyed elevations five metres either side of the driver, clipped to the road ends. It divides rise by plan distance and projects the slope onto vehicle heading. Opposite headings give opposite grade signs. The reading disappears off road.

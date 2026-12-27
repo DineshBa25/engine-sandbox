@@ -1,21 +1,11 @@
 import * as T from "three";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
-import {groundAt,lodge} from "./route";
+import {groundAt,lodge,lakeBank} from "./route";
 import {treesClear} from "./tram/line";
 
 // One texel per metre of shoreline. The same survey drives the reflection,
 // shallows, and field of granite boulders at the waterline.
-function bank(z:number,side:number){
-  let shore=-788;
-  if(groundAt(shore,z)>=9)return shore;
-  let high=side>0 ? -474:-929;
-  for(let i=0;i<13;i++){
-    const mid=(high+shore)*.5;
-    if(groundAt(mid,z)>9)high=mid;else shore=mid;
-  }
-  return shore;
-}
 export function shoreline(world:T.Group,nearCabin:(x:number,z:number)=>boolean){
   const random=seeded(4981);
   const data=new Uint8Array(4*546);
@@ -26,7 +16,7 @@ export function shoreline(world:T.Group,nearCabin:(x:number,z:number)=>boolean){
   for(let i=0;i<546;i++){
     const z=1467+i;
     for(const sign of [-1,1]){
-      const x=bank(z,sign);
+      const x=lakeBank(z,sign);
       const k=i*4+(sign>0 ? 2:0);
       const d=Math.round((x+950)*100);
       data[k]=d>>8;

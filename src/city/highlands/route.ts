@@ -152,6 +152,17 @@ function interpolate(v:number,t:number,offsets:number[],a:number[],b:number[]) {
   const l=a[i],h=b[i+1];
   return f<t ? l*(1-t)+b[i]*(t-f)+h*f:l*(1-f)+a[i+1]*(f-t)+h*t;
 }
+// Trace the waterline on both sides of Lake Alder at its 9 m surface.
+export function lakeBank(z:number,side:number){
+  let shore=-788;
+  if(groundAt(shore,z)>=9)return shore;
+  let high=side>0 ? -474:-929;
+  for(let i=0;i<13;i++){
+    const mid=(high+shore)*.5;
+    if(groundAt(mid,z)>9)high=mid;else shore=mid;
+  }
+  return shore;
+}
 export function accessible(x:number,z:number) {
   return x>=-2730 && x<=770 && (z<=1290 || z<6234 && Math.abs(x-center(z))<=
     (z<2110 ? 115:Math.abs(z-5280)<21 ? 3.25:52));

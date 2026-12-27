@@ -1,6 +1,8 @@
 import { lookGestures } from "../../controls/lookGestures";
 import * as T from "three";
 import { roads, river, harbor, bridges, district } from "../../city/plan";
+import { mapRange, ridgeMap, ridgeReading } from "../../city/highlands/dashboard";
+import { edge } from "../../city/highlands/route";
 import { metric, type Guidance } from "../../city/navigation";
 import { board } from "../../city/roadside/dispatch";
 import { driverAnchor } from "../../city/fleet/interiors";
@@ -106,14 +108,7 @@ function instruments(c:CanvasRenderingContext2D,state:DrivetrainTelemetry,signal
   }
 }
 
-function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:Guidance) {
-  const {width,height}=c.canvas;
-  c.fillStyle="#132a2d";c.fillRect(0,0,width,height);
-  c.save();
-  c.translate(width/2,height*.6);
-  c.rotate(rig.rotation.y);
-  c.scale(1.63,1.63);
-  c.translate(rig.position.z/scale,-rig.position.x/scale);
+function streetMap(c:CanvasRenderingContext2D) {
   c.fillStyle="#1d536c";
   c.fillRect(-river.end,river.north,river.end-harbor,river.south-river.north);
   c.fillRect(-harbor,-3900,2600,6200);
@@ -127,6 +122,20 @@ function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:G
   }
   c.lineWidth=15;c.strokeStyle="#506570";c.stroke();
   c.lineWidth=1;c.strokeStyle="#263f47";c.stroke();
+}
+
+function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:Guidance) {
+  const {width,height}=c.canvas;
+  c.fillStyle="#132a2d";c.fillRect(0,0,width,height);
+  c.save();
+  c.translate(width/2,height*.6);
+  c.rotate(rig.rotation.y);
+  const zoom=1.63;
+  c.scale(zoom,zoom);
+  const x=rig.position.x/scale,z=rig.position.z/scale;
+  c.translate(z,-x);
+  if(z<edge+mapRange)streetMap(c);
+  ridgeMap(c,x,z,rig.rotation.y,zoom,guide?.points[guide.points.length-1]);
   if(guide?.points.length) {
     c.beginPath();
     for(const p of guide.points) c.lineTo(-p.z,p.x);
@@ -150,10 +159,10 @@ function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:G
   c.fillStyle="#10181f";c.fillRect(0,0,width,48);
   c.fillStyle="#cae8f2";c.font="bold 29px sans-serif";
   const title=guide ? guide.instruction+(guide.next ? "  "+metric(guide.next):""):
-    district(rig.position.x/scale,rig.position.z/scale);
+    district(x,z);
   c.fillText(title,16,34,331);
   c.fillStyle="#6ce7d9";c.font="bold 24px sans-serif";c.textAlign="right";
-  c.fillText(guide?.street??guide?.destination??"PORT ALDER",620,34,260);
+  c.fillText(guide?.street??guide?.destination??ridgeReading(x,z,rig.rotation.y)??"PORT ALDER",620,34,260);
   c.textAlign="left";
 }
 
