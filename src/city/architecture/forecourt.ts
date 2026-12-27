@@ -1,5 +1,5 @@
 import * as T from "three";
-import { pumpRoof, fuelPad as pad } from "../fuel";
+import { apron, pumpRoof, fuelPad as pad } from "../fuel";
 import type { City } from "../scenery";
 import { wetPavement } from "../weather/pavement";
 import { shelterGLSL } from "../weather/shelter";
@@ -46,8 +46,8 @@ const paint=`
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.89,.96,1.)*metal,channel);
 `;
 
-export function forecourtSurface(city:City,z:number,length:number,width:number) {
-  const {x}=pumpRoof;
+export function forecourtSurface(city:City) {
+  const {x,z,length,width}=apron;
   const geometry=new T.BoxGeometry(length,.212,width).translate(x,-.088,z);
   const material=new T.MeshStandardMaterial({roughness:.91});
   city.shade.receive(material,.52,true);

@@ -286,7 +286,7 @@ export function fillingStation(city:City,b:Block) {
   const half=b.width/2,outer=b.z-half,edge=b.length/2;
   // Keep the public garden and both footpaths on the other half of the lot.
   greenBlock(city,{...b,z:b.z+half/2,width:half},true);
-  forecourtSurface(city,b.z-half/2+1.25,b.length-5,half-2.5);
+  forecourtSurface(city);
   for(const s of [-1,1]) {
     const side=x+s*(edge-1.25);
     for(const [begin,end] of [[outer,z-7],[z+7,b.z]])

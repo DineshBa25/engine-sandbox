@@ -1,11 +1,21 @@
 import type { DrivetrainTelemetry } from "../engine";
 import type { RoadModel } from "./fleet/specs";
-import type { Pose } from "./plan";
+import { blocks, type Pose } from "./plan";
 import type { Pass } from "./parking/access";
 
 // The two central lanes pass between the paired islands, entered from
 // Library Street or Union Square. Metres in the shared city coordinates.
 export const station={name:"Alder Fuel",x:-1055,z:-295};
+export const stationBlock=blocks.find(b=>b.x===station.x && b.z===-270)!;
+export const apron={
+  x:station.x,z:stationBlock.z-stationBlock.width/4+1.25,
+  length:stationBlock.length-5,width:stationBlock.width/2-2.5,
+};
+// Safe door access covers the entire lot. The hose still reaches
+// only a correctly aligned car beside a dispenser.
+export function onForecourt(p:Pick<Pose,"x"|"z"|"height">) {
+  return Math.abs(p.x-apron.x)<apron.length/2 && Math.abs(p.z-apron.z)<apron.width/2 && Math.abs(p.height)<.5;
+}
 export const marketFront=station.z+16.1;
 export const coolerOffsets=Array.from({length:5},(_,i)=>1.5+i*2.16);
 export const coolerFace=marketFront+6.29;

@@ -3,15 +3,16 @@ import type { Pose } from "./plan";
 import type { WheelStations } from "./weather/shelter";
 
 export type JointHit={side:number;front:boolean;steel:boolean;speed:number;delay:number};
-export type ApronContact={concrete:number;hits:JointHit[]};
+export type WheelPath={u:number;v:number;continuous:boolean};
+export type ApronContact={concrete:number;hits:JointHit[];wheels:WheelPath[]};
 
 // Max 100 ms of travel. Sweep the leading and trailing wheels across
 // both lips of each drain so even fast passes catch the narrow slots.
 export function forecourtRide(axles:WheelStations) {
   const wheels=[axles.front,axles.rear].flatMap((x,i)=>[-1,1].map(side=>({
-    x,z:side*axles.half,side,front:i===0,u:0,v:0,
+    x,z:side*axles.half,side,front:i===0,u:0,v:0,continuous:false,
   })));
-  const state:ApronContact={concrete:0,hits:[]};
+  const state:ApronContact={concrete:0,hits:[],wheels};
   let ready=false;
   return (driver:Pose,dt:number,speed:number)=>{
     const x=driver.x-station.x,z=driver.z-station.z;
@@ -27,7 +28,8 @@ export function forecourtRide(axles:WheelStations) {
       const du=u-w.u,dv=v-w.v;
       const distance=du*du+dv*dv;
       // Ignore spawn, warp, parked suspension movement and teleports.
-      if(ready && dt>0 && speed>.25 && distance<(.28+Math.min(.1,dt)*speed*1.6)**2) {
+      w.continuous=ready && distance<(.28+Math.min(.1,dt)*speed*1.6)**2;
+      if(w.continuous && dt>0 && speed>.25) {
         const cross=(a:number,da:number,b:number,db:number,line:number,limit:number,steel=false)=>{
           if((a<line)===(a+da<line))return;
           const t=(line-a)/da;

@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {capacity,coolerFace,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
+import {capacity,coolerFace,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,onForecourt,pumpBeside,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
 import {doorTrack,marketDoor} from "../src/city/architecture/marketDoor";
 import {marketLevels} from "../src/city/architecture/marketSound";
@@ -102,6 +102,18 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
   const city=scenery(new T.Group());
   fillingStation(city,blocks.find(b=>b.x===station.x && b.z===-270)!);
+  for(const x of [forecourt.x,station.x+.8,station.x-27]) {
+    const here={...car,...forecourt,x,height:.018};
+    assert.ok(onForecourt(here));
+    assert.equal(pumpBeside(here),undefined);
+    for(const kind of ["integra","sierra"] as const) {
+      const exit=frontDoorExit(here,kind,city.solids.blocked);
+      assert.ok(exit && Math.hypot(exit.x-here.x,exit.z-here.z)<3);
+      assert.equal(city.pavingTops.height(exit.x,exit.z),.018);
+    }
+    assert.equal(onForecourt({...here,height:5}),false);
+    assert.equal(onForecourt({...here,z:station.z-29}),false);
+  }
   for(const pump of pumps) {
     assert.ok(city.solids.blocked(pump.x,pump.z));
     for(const dir of [-1,1]) {

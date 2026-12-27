@@ -1,4 +1,5 @@
 import { buildNow } from "./entry";
+import { stationBlock } from "./fuel";
 import { storefronts } from "./retail/identity";
 import {registerBlock} from "./inside/listings";
 import { rooftops } from "./architecture/roofs";
@@ -156,7 +157,7 @@ export function* buildDistricts(city: City) {
     const park = !port && (random()<.115 || (z>-324 && z<-216 && x < -630));
     const green=park || Math.abs(z)<108;
     const terrace=terraceBlock(x,z);
-    const fuel=x===-1055 && z===-270;
+    const fuel=b===stationBlock;
     if(fuel) fillingStation(city,b);
     else if(name===motors.name) motorHall(city,b);
     else if(houses || green) greenBlock(city,b,green && !terrace);

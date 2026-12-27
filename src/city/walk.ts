@@ -52,7 +52,7 @@ import { atPark, towardGate, windowSeat, type FetchVisit } from "./park/fetch";
 import { atMotors, bar, insideHall, testDriveAt, toDoors } from "./motors/lot";
 import type { RoadModel } from "./fleet/specs";
 import { frontDoorExit, operateLatch, overlapsBody, walkaround, type Walkaround } from "./parked";
-import { insideMarket, pumpBeside } from "./fuel";
+import { insideMarket, onForecourt } from "./fuel";
 import { cost, isCan, marketVisit } from "./architecture/marketGoods";
 import { join, talk, type Conversation } from "./conversation";
 import type { directions } from "./navigation";
@@ -242,9 +242,9 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     const beside=bay && [1.67,-1.67,1.52,-1.52].map(offset=>({
       x:driver.x-offset*Math.sin(driver.heading),z:driver.z+offset*Math.cos(driver.heading)
     })).find(p=>!city.blocked(p.x,p.z,driver.height,.34) && !overlapsBody(kind,driver,p.x,p.z));
-    const pump=pumpBeside(driver);
-    const atDoor=pump && frontDoorExit(driver,kind,city.blocked);
-    const point=pump ? atDoor:beside || curbside(driver,city.blocked);
+    const apron=onForecourt(driver);
+    const atDoor=apron ? frontDoorExit(driver,kind,city.blocked):undefined;
+    const point=apron ? atDoor:beside || curbside(driver,city.blocked);
     if (!point) return false;
     const nearest=city.cafes.reduce((closest,c)=>Math.hypot(point.x-c.x,point.z-c.z)<Math.hypot(point.x-closest.x,point.z-closest.z) ? c:closest);
     const heading=entry(point) ? Math.PI/2:atPark(point) ? towardGate(point):atMotors(point) ? toDoors(point):atStadium(point) ? gateHeading(point) :

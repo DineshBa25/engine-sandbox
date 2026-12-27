@@ -14,6 +14,8 @@ import { rainfall } from "../src/city/weather/rain";
 import { reflections } from "../src/city/weather/reflections";
 import { center, groundAt } from "../src/city/highlands/route";
 import { tireSpray } from "../src/city/weather/spray";
+import { wetTracks } from "../src/city/weather/tracks";
+import { forecourtRide } from "../src/city/forecourtRide";
 import { exposure, tireExposure } from "../src/city/weather/shelter";
 import { canopyLights, pumpRoof, marketRoof } from "../src/city/fuel";
 import { roadVelocity } from "../src/city/roadFrame";
@@ -204,6 +206,49 @@ test("the Sierra rolls onto dry concrete one axle at a time, reversing the spray
   car.x=x-length/2;
   show(car,[],car,{kind:"sierra",velocity:-7},axles);
   assert.ok(Math.abs(spray.geometry.attributes.origin.getX(0)-car.x-axles.front)<.0001);
+});
+
+test("water carried in on the tread follows the four tyres and dries after parking",()=>{
+  const world=new T.Group(),front=weatherFront("Clear");
+  const mark=wetTracks(world,front);
+  const ride=forecourtRide({front:-1.37,rear:1.37,half:.78});
+  const car={...home.truck,x:0,z:pumpRoof.z-2.8,heading:0,height:0};
+  const tire={speed:4,radius:.322,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false};
+  function roll(x:number) {
+    car.x=pumpRoof.x+x;
+    front.clock.value+=.05;
+    mark({...tire,apron:ride(car,.05,4)});
+  }
+  for(let i=0;i<=80;i++)roll(16-i*.2);
+  assert.equal(world.children.length,0);
+  front.wet.value=1;
+  roll(0);
+  assert.equal(world.children.length,0);
+  for(let i=0;i<=80;i++)roll(16-i*.2);
+  const tracks=world.getObjectByName("Wet tyre tracks at Alder Fuel") as T.Mesh<T.InstancedBufferGeometry>;
+  const {startEdge,endEdge,transfer}=tracks.geometry.attributes;
+  const n=tracks.geometry.instanceCount;
+  assert.ok(tracks.visible && n>100 && n<=320);
+  const sides=new Set<number>();
+  let arrival=0,centre=0;
+  for(let i=0;i<n;i++) {
+    const u=startEdge.getX(i);
+    sides.add(Math.round(startEdge.getY(i)*100));
+    assert.ok(Math.abs(u-endEdge.getX(i)-.2)<.00001);
+    assert.ok(Math.abs(Math.abs(endEdge.getW(i))-.095)<.00001);
+    if(u>8 && u<10)arrival=Math.max(arrival,transfer.getY(i));
+    if(Math.abs(u)<1)centre=Math.max(centre,transfer.getY(i));
+  }
+  assert.deepEqual(sides,new Set([-358,-202]));
+  assert.ok(arrival>.25 && centre<arrival*.3);
+  for(let i=0;i<40;i++)roll(0);
+  roll(-9);
+  assert.equal(tracks.geometry.instanceCount,n,"parked wheels and teleports leave no stroke");
+  mark();
+  assert.ok(tracks.visible,"the walker can inspect the parked car’s tracks");
+  front.clock.value+=25;
+  mark();
+  assert.ok(!tracks.visible && tracks.geometry.instanceCount===0);
 });
 
 test("wet approaches reflect the twenty separate Alder Fuel fixtures at their actual height",()=>{

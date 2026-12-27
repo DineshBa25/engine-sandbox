@@ -1934,6 +1934,12 @@ Alder Fuel now has a jointed concrete pad, two slotted drains and worn asphalt a
 
 Driving across either drain now gives a short double impact at each axle. The quieter concrete cuts, tyre resonance, cabin attenuation and left and right contact timing follow the vehicle. The Integra and Sierra crossed in both browser runs with 16 steel impacts and 20 concrete impacts each. The simulated steering and wheelbase set the timing. Stereo replays in the cabin and outside used the captured engine settings. The build and 751 tests passed.
 
+## Wet tyres and stepping out at Alder Fuel
+
+The Integra and Sierra leave temporary tyre tracks as they enter the sheltered pump lanes. A small steering correction on the entry run displaced the Integra’s path. Both cars came to a stop between the dispensers. Walking at this position previously moved the driver to the street. Walk now uses the clear space beside a front door anywhere on the paved apron. The driver could look back at fresh tracks, wait for them to fade, and get back into each car at the original coordinates with the engine off. The hose still requires a stop beside a dispenser.
+
+The build and 752 tests passed. Chromium with touch emulation also extended and retracted flaps and changed trim with the yoke and rudder held in the Skyhawk and jet, at 320 × 480 and 844 × 390. The usable scene estimates ranged from 68.5% to 80.6%. These checks still need physical phone coverage.
+
 ## Next
 
-Track the water brought into the shelter on the treads. Check that the tracks follow turns, age while parked and stop at a vehicle change or fast travel.
+Check headlight spill at the edges of Alder Market and the exit onto Library Street. Compare the Integra and Sierra from the driver’s seat and on foot in rain and on dry pavement.

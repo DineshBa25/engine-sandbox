@@ -45,6 +45,7 @@ import type { Locals } from "./conversation";
 import { rainfall } from "./weather/rain";
 import { reflections } from "./weather/reflections";
 import { tireSpray } from "./weather/spray";
+import { wetTracks } from "./weather/tracks";
 import { tireExposure, type WheelStations } from "./weather/shelter";
 import type { WeatherFront, SurfaceState } from "./weather/conditions";
 import type { Service } from "./coffee";
@@ -99,6 +100,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const shower=rainfall(outside,light.front);
   const glints=reflections(city);
   const spray=tireSpray(outside,light.front);
+  const tyrePrints=wetTracks(outside,light.front);
   const signals = streetNetwork(city);
   yield "Downtown";
   const labels = yield* buildDistricts(city);
@@ -262,6 +264,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor);
     glints(p,seconds,flow.cars,driver,lights??road,flow.pedestrians.held);
     spray(p,flow.cars,driver,lights??road,events.axles);
+    tyrePrints(events.tires);
     broadcast=setAt(seconds,cue);
     const ferry=harbor(seconds,broadcast);
     ferryPosition.x=ferry.x;
