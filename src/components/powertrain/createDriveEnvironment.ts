@@ -109,6 +109,8 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     }
     city.honk(model,cabin,session.pose ? undefined:session.drivePad.readHorn());
     const beam=session.headlights.mode(model,state.running);
+    const {left,right,phase}=session.indicators;
+    const brake=!walker && state.brake>2,reverse=!walker && state.transmission==="R";
     if(tires){
       const speed=walker ? 0:Math.abs(tires.speed);
       tires.apron=apron(driver,dt,speed);
@@ -119,7 +121,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       mirror,axles,tires:walker ? undefined:tires,wipers:walker ? undefined:wipers,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,
       walker:session.pose,capture,chat:session.chat?.from,putting:session.seat?.golf?.sound,
-      lights:bodyVisible ? {kind:model,beam,brake:state.brake>2 && !session.pose,velocity:session.pose ? 0:roadVelocity(state)}:undefined,
+      lights:bodyVisible ? {kind:model,beam,brake,reverse,left,right,phase,velocity:walker ? 0:roadVelocity(state)}:undefined,
       order:service(session.pending),speaker:railSpeaker(session.transit)??busSpeaker(session.bus)??ferrySpeaker(session.sailing),radio:session.radio,
     });
     session.song=session.radio ? city.broadcast.track.title:undefined;
@@ -134,7 +136,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     const target=session.pose ?? driver;
     sun.target.position.set(target.x*scale,ground+target.height*scale,target.z*scale);
     city.light.illuminate(scene,sky,sun,scale);
-    beams.update(rig,city.light.lamps.value,!walker && state.brake>2,!walker && state.transmission==="R",city.beamReach,beam);
+    beams.update(rig,city.light.lamps.value,brake,reverse,city.beamReach,beam,session.indicators);
   }
   let arrivedUntil=0;
   function blocked(position:T.Vector3,yaw:number) {

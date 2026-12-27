@@ -1,9 +1,10 @@
 import * as T from "three";
 import type { City } from "../scenery";
 import type { Pose } from "../plan";
-import type { Motorist } from "../mobility";
-import { fogLayout, lampLayout } from "../fleet/lamps";
-import { roadBodies, trafficBody } from "../fleet/specs";
+import { turnSignal, type Motorist } from "../mobility";
+import { coachSignals, driverSignals, fogLayout, hazardsLit, lampLayout, type TurnLenses } from "../fleet/lamps";
+import { modelFor, roadBodies, roadModel, trafficBody, type TrafficModel } from "../fleet/specs";
+import type { Site } from "../roadside/dispatch";
 import { bicycleFrame, headlamp, tailLamp } from "../cycling/frame";
 import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
@@ -13,7 +14,7 @@ import { canopyLights, marketFront, marketRoof, pumpRoof } from "../fuel";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
-export function reflections({world,front,shade}:City) {
+export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:TrafficModel)=>TurnLenses|undefined) {
   const capacity=960;
   const samples=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
   // A streak can span 26 metres. Split it along the viewing ray on the
@@ -135,6 +136,7 @@ export function reflections({world,front,shade}:City) {
   const at=new T.Matrix4();
   world.add(mesh);
   const amber=new T.Color("#ffbf5e"), white=new T.Color("#c8eaff"), tail=new T.Color("#ff2020");
+  const indicator=new T.Color("#ff9214"),backup=new T.Color("#ecf4ff");
   const green=new T.Color("#18ff99"), blue=new T.Color("#279eff");
   const panel=new T.Color("#fffae8");
   const signalTints=[tail,amber,green];
@@ -155,7 +157,18 @@ export function reflections({world,front,shade}:City) {
       lamp(u-length*.48*a,height*.54,v-length*.48*b,tail,.68,braking ? 1.18:.38,-a,-b);
     }
   }
-  return (p:Pose,seconds:number,cars:Motorist[],driver:Pose,lights?:Pick<RoadFrame,"kind"|"brake"|"beam">,held?:Set<number>)=>{
+  // Lens positions are local to the nose-negative rig. +Z is the left
+  // side. A traffic heading, unlike a player heading, points forwards.
+  function flash(x:number,z:number,a:number,b:number,lenses:TurnLenses,s:number,bars=0) {
+    const {front:f,rear:r,side}=lenses;
+    lamp(x+a*f.x-b*s*f.z,f.y,z+b*f.x+a*s*f.z,indicator,.52,1.42,-a,-b);
+    // The Mustang lights red segments from the inside out.
+    const lateral=s*(bars ? .32+.096*bars:r.z);
+    lamp(x+a*r.x-b*lateral,r.y,z+b*r.x+a*lateral,bars ? tail:indicator,.55,bars ? bars*.55:1.65,a,b);
+    if(side)lamp(x+a*side.x-b*s*side.z,side.y,z+b*side.x+a*s*side.z,indicator,.42,.6,-b*s,a*s);
+  }
+  type Lights=Pick<RoadFrame,"kind"|"brake"|"beam">&Partial<Pick<RoadFrame,"left"|"right"|"phase"|"reverse">>;
+  return (p:Pose,seconds:number,cars:Motorist[],driver:Pose,lights?:Lights,held?:Set<number>,disabled?:Site)=>{
     mesh.count=0;
     mesh.visible=front.wet.value>.001;
     if(!mesh.visible) return;
@@ -185,14 +198,27 @@ export function reflections({world,front,shade}:City) {
       const fog=lights.beam==="fog" && fogLayout(lights.kind);
       const a=Math.cos(driver.heading),b=Math.sin(driver.heading);
       const {length,width,height}=roadBodies[lights.kind];
+      const level=lights.beam==="auto" ? lamps.value:1;
+      const signals=driverSignals[lights.kind]??getSignals?.(lights.kind);
       const offset=(back-fore)*.5;
       body.set(driver.x+offset*a,driver.z+offset*b,a,b);
       bounds.set(2/length,2/width,2/height);
       for(let s=-1;s<=1;s+=2) {
-        lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,lights.beam==="high" ? 1.37:.82,-a,-b);
+        lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,lights.beam==="high" ? 1.37:.82*level,-a,-b);
         if(fog)lamp(driver.x-a*fog.front-b*fog.z*s,fog.y,driver.z-b*fog.front+a*fog.z*s,white,.95,.52,-a,-b);
-        lamp(driver.x+a*back-b*backZ*s,backY,driver.z+b*back+a*backZ*s,tail,.68,lights.brake ? 1.72:.31,a,b);
+        lamp(driver.x+a*back-b*backZ*s,backY,driver.z+b*back+a*backZ*s,tail,.68,lights.brake ? 1.72:.31*level,a,b);
+        if(signals && (s>0 ? lights.left:lights.right))
+          flash(driver.x,driver.z,a,b,signals,s,lights.kind==="mustang" ? lights.phase:0);
+        const r=signals?.reverse;
+        if(lights.reverse && r)
+          lamp(driver.x+a*r.x-b*s*r.z,r.y,driver.z+b*r.x+a*s*r.z,backup,.52,1.36,a,b);
       }
+    }
+    const hazards=hazardsLit(seconds);
+    if(disabled && hazards && close(disabled.x,disabled.z)) {
+      const kind=modelFor(disabled.id,false,false),signals=getSignals?.(kind);
+      if(signals)for(let s=-1;s<=1;s+=2)
+        flash(disabled.x,disabled.z,-disabled.dir,0,signals,s,kind==="mustang" ? 3:0);
     }
     for(const car of cars) {
       if(!close(car.x,car.z)) continue;
@@ -206,7 +232,27 @@ export function reflections({world,front,shade}:City) {
         lamp(lens.x,lens.y,lens.z,white,.42,.36,axis[0],axis[2]);
         continue;
       }
-      vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);
+      if(car.bus) {
+        // The low beams are below the windscreen. The stop lamps flank
+        // the advert, with a third strip above the destination display.
+        const a=Math.cos(car.heading),b=Math.sin(car.heading);
+        for(let s=-1;s<=1;s+=2) {
+          lamp(car.x+a*3.98-b*s*.79,.834,car.z+b*3.98+a*s*.79,white,.72,.82,a,b);
+          lamp(car.x-a*3.997-b*s*.964,1.165,car.z-b*3.997+a*s*.964,tail,.64,car.braking ? .84:.26,-a,-b);
+          if(car.braking)lamp(car.x-a*3.997-b*s*.964,1.555,car.z-b*3.997+a*s*.964,tail,.64,.77,-a,-b);
+        }
+        if(car.braking)lamp(car.x-a*3.979,2.556,car.z-b*3.979,tail,1.04,.62,-a,-b);
+      } else vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);
+      if(car.bus || (car.x-p.x)**2+(car.z-p.z)**2+p.height**2<74**2) {
+        const phase=turnSignal(car,seconds),both=car.duty==="service" && hazards;
+        if(phase || both) {
+          const kind=car.bus ? undefined:roadModel(car);
+          const signals=kind ? getSignals?.(kind):coachSignals;
+          const bars=kind==="mustang" ? both || Math.abs(phase)>.46 ? 3:Math.abs(phase)>.23 ? 2:1:0;
+          if(signals)for(let s=-1;s<=1;s+=2)if(both || s*phase<0)
+            flash(car.x,car.z,-Math.cos(car.heading),-Math.sin(car.heading),signals,s,bars);
+        }
+      }
       if(car.duty) lamp(car.x,1.96,car.z,Math.floor(seconds*6)%2 ? tail:blue,2,1.26);
     }
     for(const {node,arms} of signalLayout) {

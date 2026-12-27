@@ -9,6 +9,7 @@ import { driverAnchor } from "./interiors";
 import { cabBeacon } from "../taxi/stands";
 import type { Trip } from "../taxi/service";
 import { turnCurvature, turnSignal, type Motorist } from "../mobility";
+import { hazardsLit } from "./lamps";
 import { silhouette } from "./distant";
 import type { Point, Pose } from "../plan";
 import type { City } from "../scenery";
@@ -64,6 +65,7 @@ function batch(world:T.Group, geometry:T.BufferGeometry, material:T.Material, co
 // instances. The number of draw calls doesn't grow with the number of cars.
 function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value:number},shade?:City["shade"]) {
   const stock=new T.Color();
+  const front=new T.Box3(),rear=new T.Box3(),point=new T.Vector3();
   const fixed:T.BufferGeometry[] = [], paint:T.BufferGeometry[] = [], lamps:T.BufferGeometry[] = [];
   const glass:T.BufferGeometry[]=[];
   const wheels = new Map<T.Object3D,T.BufferGeometry[]>();
@@ -80,6 +82,16 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     if (pivot) geo.translate(-pivot.position.x,-pivot.position.y,-pivot.position.z);
     if (!geo.attributes.normal) geo.computeVertexNormals();
     const lens=["brake","signal","sequential","led","stoplamp"].indexOf(child.material.name.toLowerCase());
+    // Survey one side once while flattening the actual lamps. Ignore
+    // mirror repeaters and roof markers when locating the main clusters.
+    if(lens===1 || lens===2) {
+      const p=geo.attributes.position,limit=trafficBodies[kind].length*.35;
+      for(let i=0;i<p.count;i++) {
+        point.fromBufferAttribute(p,i);
+        if(point.z>0 && Math.abs(point.x)>limit && point.y<1.8)
+          (point.x<0 ? front:rear).expandByPoint(point);
+      }
+    }
     const set = pivot ? wheels.get(pivot)! : child.material.name==="paint" ? paint :
       lens>=0 ? lamps : child.material.transparent ? glass:fixed;
     if(set===lamps) geo.setAttribute("lens",
@@ -139,7 +151,7 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     if (i===capacity) return far(matrix,color,"lane" in car);
     shell.setColorAt(i,color);
     const phase="lane" in car ? turnSignal(car,time):0;
-    const flash=hazards && time*1.42%1<.54 ? 1:0;
+    const flash=hazards && hazardsLit(time) ? 1:0;
     tail.setColorAt(i,lampState.setRGB("lane" in car ? Number(car.braking):-1,Math.max(flash,-phase),Math.max(flash,phase)));
     shell.setMatrixAt(i,matrix);
     cabin.setMatrixAt(i,matrix);
@@ -163,7 +175,9 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     distantBody.setMatrixAt(distantBody.count++,matrix);
     distantTrim.setMatrixAt(distantTrim.count++,matrix);
   }
-  return { all,add,far,stock };
+  const signals=front.isEmpty() || rear.isEmpty() ? undefined:
+    {front:front.getCenter(new T.Vector3()),rear:rear.getCenter(new T.Vector3())};
+  return { all,add,far,stock,signals };
 }
 
 export const fleet=buildNow(buildFleet);
@@ -224,6 +238,8 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
   all.push(shadow,lights,beacons,drivers);
   const seat=new T.Matrix4();
   const taxiYellow=new T.Color("#ffbd1c");
+  const available=(kind:TrafficModel)=>models.has(kind) ? kind:kind==="sierra" ? "pickup":"camry";
+  const signals=(kind:TrafficModel)=>models.get(available(kind))?.signals;
   function show(car:Body,eye:Pose,time:number,disabled?:number,seated?:ReadonlySet<number>) {
     const deck="outdoorDeck" in car && car.outdoorDeck;
     if(deck && !deck.visible)return;
@@ -248,7 +264,7 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     matrix.makeRotationY(Math.PI-car.heading).setPosition(car.x,floor+lift+.009,car.z);
     const planned="lane" in car ? roadModel(car):car.kind;
     if(display && !models.has(display)) return;
-    const kind=models.has(planned) ? planned:planned==="sierra" ? "pickup":"camry";
+    const kind=available(planned);
     const vehicle=models.get(kind)!;
     const paint="paint" in car && car.paint ? finish.set(car.paint):display ? vehicle.stock:cab ? taxiYellow:car.responder ? palette[0] : palette[(car.id*47+Math.floor(car.id/11))%palette.length];
     const adjacent=deck && Math.abs(eye.height-floor)>3.7;
@@ -301,5 +317,5 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
       }
     }
   }
-  return Object.assign(draw,{register,parkedNear});
+  return Object.assign(draw,{register,parkedNear,signals});
 }

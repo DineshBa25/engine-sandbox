@@ -297,3 +297,5 @@ The pedestrian interval runs every cycle even at quiet corners. A late vehicle c
 Cars, vans, Route 7 buses and cyclists can wait beyond the line for a left turn. A blocked exit or a late arrival can still cost another green. Port Alder has no separate protected arrow phase. The bus follows a circular centre path. Wheel steering follows curvature but the simulation does not solve tire slip or suspension loads for traffic.
 
 Cyclists use the same lanes as motor traffic. Hand signals, the check over the shoulder and the speed of the push-off are estimates. The bicycle lamps project directional reflections onto wet pavement. They do not light walls or cast shadows.
+
+The Integra and Sierra each reflect two white reversing lenses. Other playable cars still share the existing white spill behind the car. Each side combines brake, turn and reverse illumination in one short cone. Wet reflections use separate lens positions. The brightest overlapping colours can wash out. The wet surface estimates brightness and spread and does not reproduce a particular road material. At the distance where traffic switches to simplified models, the indicator reflections also stop.

@@ -84,7 +84,7 @@ type RoadEvents={
   mirror?:T.Camera;
   walker?:Pose; capture?:()=>RoadFrame; chat?:Locals;
   firstPerson?:Rider;
-  lights?:Pick<RoadFrame,"kind"|"brake"|"velocity"|"beam">;
+  lights?:Pick<RoadFrame,"kind"|"brake"|"velocity"|"beam"|"left"|"right"|"phase"|"reverse">;
   order?:Service; speaker?:number; radio?:boolean;
 };
 
@@ -101,7 +101,6 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const city = scenery(outside,light.lamps,light.front);
   const rooms=interiors(world,city.cut);
   const shower=rainfall(outside,light.front);
-  const glints=reflections(city);
   const spray=tireSpray(outside,light.front);
   const tyrePrints=wetTracks(outside,light.front);
   const signals = streetNetwork(city);
@@ -150,6 +149,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const instruments=vehicle==="truck" ? dashboard(outside):undefined;
   yield "Vehicles";
   const drawCars = yield* buildFleet(world,[...city.parking,...bays.map(r=>({...r,cab:true})),...inventory,...garages.terraceCars],light.lamps,city.shade,city.view);
+  const glints=reflections(city,drawCars.signals);
   yield "Lighting";
   yield* buildPackCityShading(world);
   // Nothing above this point has been uploaded or attached to a live scene.
@@ -270,7 +270,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     liveLoop.buses=flow.buses;
     buses(p,seconds);
     shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor);
-    glints(p,seconds,flow.cars,driver,lights??road,held);
+    const call=flow.service.call;
+    glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);
     tyrePrints(events.tires);
     broadcast=setAt(seconds,cue);
@@ -278,7 +279,6 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     ferryPosition.x=ferry.x;
     ferryPosition.z=ferry.z;
     lift.update(seconds);
-    const call=flow.service.call;
     board.current=call && destination(call);
     sceneKit(call,p,seconds);
     parkingRow=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);

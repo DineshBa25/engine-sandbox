@@ -1,7 +1,7 @@
-import {test} from "node:test";
+import {test,type TestContext} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {lampFinishes,updateLights} from "../src/components/powertrain/roadLights";
+import {indicatorState,lampFinishes,updateLights} from "../src/components/powertrain/roadLights";
 import {distribution,roadBeams,highPattern,fogPattern} from "../src/components/powertrain/roadBeams";
 import {unitsPerMetre as scale} from "../src/components/powertrain/layout";
 import {lampLayout,fogLayout,lampSwitch} from "../src/city/fleet/lamps";
@@ -97,14 +97,19 @@ test("body pitch, a wall in one beam and reversed steering axes preserve lamp se
   assert.equal(scene.children.length,0);
 });
 
-test("wet glints track each actual housing, including the Sierra's asymmetric overhangs",t=>{
+function rainyStreet(t:TestContext) {
   const document=globalThis.document;
   t.after(()=>Object.assign(globalThis,{document}));
   const brush=new Proxy({},{get:()=>()=>brush});
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
   const world=new T.Group();
-  const glints=reflections(scenery(world,{value:1},weatherFront("Rain")));
+  const draw=reflections(scenery(world,{value:1},weatherFront("Rain")));
   const mesh=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  return {draw,mesh};
+}
+
+test("wet glints track each actual housing, including the Sierra's asymmetric overhangs",t=>{
+  const {draw:glints,mesh}=rainyStreet(t);
   const m=new T.Matrix4();
   for(const kind of ["integra","sierra"] as const) {
     const l=lampLayout(kind);
@@ -125,6 +130,44 @@ test("wet glints track each actual housing, including the Sierra's asymmetric ov
     assert.ok(first.distanceTo(new T.Vector3(f.z,f.y,-f.front))<1e-5);
     glints(p,0,[],p,{kind,brake:true,beam:"high"});
     assert.equal(mesh.count,4);
+  }
+});
+
+test("a turn flashes on just its own side while braking and reversing in rain",t=>{
+  const {draw,mesh}=rainyStreet(t),p={...home.truck,x:0,z:0,heading:Math.PI/2};
+  const m=new T.Matrix4(),c=new T.Color();
+  for(const kind of ["integra","sierra"] as const) {
+    const beams=roadBeams(new T.Scene(),kind),rig=new T.Group();
+    const [right,left]=beams.root.children.filter((n):n is T.SpotLight=>n instanceof T.SpotLight && n.name.endsWith("rear lamp"));
+    const switches=indicatorState();
+    function render() {
+      beams.update(rig,1,true,true,()=>1,"auto",switches);
+      draw(p,0,[],p,{kind,brake:true,reverse:true,...switches});
+      const amber:number[]=[],white:number[]=[];
+      for(let i=0;i<mesh.count;i++) {
+        mesh.getMatrixAt(i,m);
+        mesh.getColorAt(i,c);
+        if(c.r>c.g && c.g>.1)amber.push(Math.sign(m.elements[12]));
+        if(m.elements[14]>0 && c.b>c.r)white.push(m.elements[12]);
+      }
+      const z=kind==="sierra" ? .864:.52;
+      assert.ok(white.length===2 && Math.abs(white[0]-z)<1e-5 && Math.abs(white[1]+z)<1e-5);
+      return amber;
+    }
+    const count=kind==="sierra" ? 3:2;
+    switches.select("left");
+    assert.deepEqual(render(),Array(count).fill(-1));
+    assert.ok(left.color.g>right.color.g && right.color.b>5 && right.color.r>8);
+    switches.tick(.4,0);
+    assert.deepEqual(render(),[]);
+    assert.ok(left.color.equals(right.color));
+    switches.select("right");
+    assert.deepEqual(render(),Array(count).fill(1));
+    assert.ok(right.color.g>left.color.g);
+    switches.select("hazards");
+    assert.equal(render().length,count*2);
+    assert.ok(left.color.equals(right.color));
+    beams.dispose();
   }
 });
 

@@ -38,6 +38,8 @@ Choose **Cycle the city** on the map or [join a Market Street courier](http://12
 
 [Ride Route 7](http://127.0.0.1:4173/?city&ride=7) to follow the Market Loop. The bus needs more time than a car to pull forward on green. It can wait beyond the crossing with the wheels straight before turning onto Maple Street, Grand Avenue, Library Street or Market Street.
 
+In **Night** and **Rain**, park the Integra or Sierra outside the roof at Alder Fuel. In chase view, try the left and right arrows, then the hazard triangle while holding the brake. Watch the amber flashes over the red light on the pavement. Shift into **R** while stopped to see the two white reversing lights. On a keyboard, use **Z** for left, **V** for right and **X** for hazards.
+
 Follow Library Street past the end of Harbor drive to climb Ridge Highway. The striped median narrows into a double yellow line. Beyond Alder Heights, listen for the rumble on either shoulder. Turn sound on and use headphones to hear which tires crossed the edge line.
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.

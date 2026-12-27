@@ -1,5 +1,29 @@
 import {roadBodies,type RoadModel} from "./specs";
 
+// Rig-space centres in metres. The moving fleet uses its own transformed
+// lamp geometry, including the centred origin of the traffic pickup.
+type Lens={x:number;y:number;z:number};
+export type TurnLenses={front:Lens;rear:Lens;reverse?:Lens;side?:Lens};
+export const driverSignals:Partial<Record<RoadModel,TurnLenses>>={
+  integra:{
+    front:{x:-2.004,y:.743,z:.852},rear:{x:2.023,y:.831,z:.759},
+    reverse:{x:2.27,y:.8,z:.52},
+  },
+  sierra:{
+    front:{x:-2.246,y:1.116,z:.81},rear:{x:3.63,y:.992,z:.864},
+    reverse:{x:3.63,y:.934,z:.864},side:{x:-2.096,y:1.097,z:.987},
+  },
+};
+
+// The bus mesh faces +X. Express its lenses in the same nose-negative
+// coordinates used by the other vehicles, reflecting the lateral axis.
+export const coachSignals:TurnLenses={
+  front:{x:-3.986,y:.72,z:.786},rear:{x:3.998,y:1.364,z:.964},
+  side:{x:-1.067,y:.801,z:1.19},
+};
+
+export const hazardsLit=(time:number)=>time*1.42%1<.54;
+
 // Lens coordinates in metres from the vehicle rig. The Sierra's origin
 // sits forward of the body center. These offsets follow its bumper meshes.
 export function lampLayout(kind:RoadModel) {

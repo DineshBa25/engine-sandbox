@@ -2118,6 +2118,14 @@ Replayed the same daylight approach to Maple Street from a saved queue. Before t
 
 With a 320 × 480 touch viewport the panel used to hide both grips and a drawer control covered part of Bell. The six riding controls now fit in one row. Checked hit targets in the handlebar view at 320 × 480, 400 × 320, 568 × 320 and 844 × 390 and tested the chase view at 768 × 1024 and 1366 × 768. Reached Exchange Street after 99 m of riding with Left, Sprint, Bell, Bars and Chase input. These were browser checks with software rendering. The production build and 783 tests passed.
 
+Over ten simulated minutes in clear weather, the five buses covered 6.37 km in total across 55 blocks, up from 5.80 km across 50 blocks. The 116 cyclists finished 1,978 blocks over 283.87 km, up from 1,877 over 269.24 km despite taking fewer left turns. We also checked simultaneous yoke, rudder and flap input on the production site at 9f9efce.
+
+## Reading a turn through the rain
+
+The Integra and Sierra now cast an amber reflection on the signalling side. Both sides flash with hazards, even while the brakes are held. Selecting reverse adds two white glints at the reversing lamps. Traffic uses the positions, colors and timing of the model's actual lights. Route 7 has separate tail and stop intensities, a high stop strip and a side repeater.
+
+Compared seven night rain states per car outside Alder Market and two phases of the bus signal on Market Street in Chromium. Took both cars to the pump, parked, dispensed fuel, restarted to stop the pump and checked the driver door and return to the pump on foot. The production build and 784 tests passed.
+
 ## Next
 
-Follow the remaining long queues on Market Street. Check total distances and completed journeys as well as waits at individual lights.
+Trace the remaining 111-second wait in the ten-minute traffic replay. Compare the same intersection in rain and daylight and check how often a driver can clear the turn on the first green.

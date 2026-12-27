@@ -1384,6 +1384,14 @@ The two low beam projectors sample one shared texture. The cutoff drops 1% on th
 
 Body heading, bank and pitch orient the lights. Each active lamp tests the existing obstacle grid at lens height, limiting range at the first static obstruction. The camera uses its existing overhang and clearance rules. The light trace skips those camera margins.
 
+### Indicators on wet pavement
+
+The lamp state used for the player mesh also drives the light cast behind the car and the wet street. The left and right cones independently add the flashing colour to the steady brake and reverse contributions. The rain pass projects each illuminated lens at its own height and lateral distance. The auto headlamp and tail reflections track the lighting transition as pavement dries. Flight observers read the same flags in the existing road frame.
+
+The fleet measures the front and rear clusters while flattening each model. It uses one side of the symmetric body and filters out mirror repeaters and high markers. A vehicle facing along its lane has the opposite heading convention to a player rig. A negative traffic turn therefore uses the positive local Z lamp. The Mustang rear reflection grows outwards with its three red segments. Route 7 uses its own side repeater, two brake levels and high stop strip. The wet pass takes the same clock as the turn relay or the roadside hazard switch.
+
+The [FHWA Lighting Handbook](https://highways.dot.gov/sites/fhwa.dot.gov/files/2023-05/FHWA-Lighting-Handbook_0.pdf#page=43) describes how water changes the directional reflection of light from pavement. [FMVSS 108](https://www.law.cornell.edu/cfr/text/49/571.108) lists lamp colours and activation. Coordinates follow the game models and intensities are visual estimates.
+
 ## Give each vehicle a distinct dual-tone horn
 
 The [Acura parts catalog](https://www.acuraautomotiveparts.org/v/2025/acura/integra/electrical--horn) identifies separate high and low horn hardware. [HELLA’s S98 data sheet](https://www.hella.com/horns/assets/documents/2245_Product-Information-Sheets_Horns_CSA_HELLA_EN_S98.pdf) provides an example of paired diaphragm horns. The game models the Integra with a short 400/500 Hz pair and the Sierra with a lower 345/425 Hz pair. Both frequencies are estimates. The street sound graph caches three harmonic profiles. The two voices have different attack and release times. Driver view reduces gain and lowers the filter cutoff. Traffic uses the same bank with lateral position and distance.

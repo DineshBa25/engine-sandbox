@@ -141,6 +141,11 @@ test("both runway ends use directional thresholds, reciprocal centerlines and fo
 test("traffic uses its existing lamp pass and keeps parked cars unpowered",()=>{
   const world=new T.Group();
   const draw=fleet(world,[home.truck],{value:1});
+  for(const kind of [...Object.keys(bodies),...Object.keys(streetBodies)]) {
+    const pair=draw.signals(kind as keyof typeof bodies|keyof typeof streetBodies)!;
+    assert.ok(pair && pair.front.x<-1 && pair.rear.x>1,kind);
+    assert.ok(pair.front.z>.4 && pair.rear.z>.4,kind);
+  }
   const batches=world.children.filter(m=>m instanceof T.InstancedMesh && m.geometry.attributes.lens) as T.InstancedMesh[];
   assert.equal(batches.length,Object.keys(bodies).length+Object.keys(streetBodies).length);
   for(const m of batches) {

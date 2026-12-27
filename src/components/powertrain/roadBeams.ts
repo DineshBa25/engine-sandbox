@@ -3,6 +3,7 @@ import {normalSpread as spread,wideSpread as fogAngle} from "../../city/beamShad
 import {fogLayout,lampLayout,type BeamMode} from "../../city/fleet/lamps";
 import type {RoadModel} from "../../city/fleet/specs";
 import {unitsPerMetre as scale,vehicleLayout} from "./layout";
+import type {Indicators} from "./roadLights";
 
 const dip=.08;
 const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
@@ -57,6 +58,7 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
   const pitch=new T.Quaternion(),angles=new T.Euler();
   const point=new T.Vector3(),axis=new T.Vector3();
   const stop=new T.Color("#ff1620"),white=new T.Color("#ecf4ff");
+  const turn=new T.Color(model==="mustang" ? "#ff3911":"#ff9214");
   const front:T.SpotLight[]=[],rear:T.SpotLight[]=[];
   root.name="Road lighting";
   root.visible=false;
@@ -100,7 +102,8 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     const fade=light.position.x<0 ? Math.min(.55,.105*depth):.55;
     light.distance=scale*Math.min(range,depth+fade);
   }
-  function update(rig:T.Group,lamps:number,brake:boolean,reverse:boolean,reach:Reach,mode:BeamMode="auto") {
+  function update(rig:T.Group,lamps:number,brake:boolean,reverse:boolean,reach:Reach,mode:BeamMode="auto",
+    indicators?:Pick<Indicators,"left"|"right"|"phase">) {
     root.position.copy(rig.position);
     root.position.y+=ground;
     pitch.setFromEuler(angles.set(-(rig.userData.bank??0),0,-(rig.userData.pitch??0),"ZXY"));
@@ -121,9 +124,13 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     }
     const red=(brake ? 8.5:1.45*lamps), clear=reverse ? 6.5:0;
     for(const tail of rear) {
-      tail.color.copy(stop).multiplyScalar(red);
-      if(clear)tail.color.setRGB(tail.color.r+clear*white.r,tail.color.g+clear*white.g,tail.color.b+clear*white.b);
-      tail.intensity=(red+clear)>0 ? scale:0;
+      // Each side uses one existing light for the diffuse spill. Keep
+      // the brake and backup contributions when the indicator flashes.
+      const on=tail.position.z>0 ? indicators?.left:indicators?.right;
+      const flash=on ? 3.4*(model==="mustang" ? indicators!.phase/3:1):0;
+      tail.color.setRGB(red*stop.r+clear*white.r+flash*turn.r,
+        red*stop.g+clear*white.g+flash*turn.g,red*stop.b+clear*white.b+flash*turn.b);
+      tail.intensity=red+clear+flash>0 ? scale:0;
       limit(tail,reverse ? 6.5:4.2,reach);
     }
   }
