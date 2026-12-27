@@ -12,9 +12,9 @@ import {conditions,setWeather,watchWeather,weather} from "../../city/weather/con
 import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {canGoAround,jetAlert,jetLandingCue} from "./flight";
-import {towCue,towing} from "./pushback";
+import {canCallTug,towCue,towing} from "./pushback";
 import {canTaxiIn,canTaxiOut} from "./taxiGuide";
-import {taxiCue} from "./taxi";
+import {standPosition,taxiCue} from "./taxi";
 import type {View} from "./views";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
@@ -89,8 +89,11 @@ function App(){
     <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiOut())e.currentTarget.closest("dialog")?.close();}}>Taxi A</TouchButton>
     : canTaxiIn(s) ?
     <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiIn())e.currentTarget.closest("dialog")?.close();}}>Taxi to J1</TouchButton>
-    : ground==="J1 · Parked" && s.engines.some(e=>e.enabled) &&
+    : canCallTug(s) ?
+    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.requestTug())e.currentTarget.closest("dialog")?.close();}}>Call tug</TouchButton>
+    : standPosition(s)?.parked && s.engines.some(e=>e.enabled) &&
     <TouchButton disabled={sim.paused} onClick={e=>{
+      if(sim.paused || !standPosition(s)?.parked || s.auto || s.failed)return;
       for(const engine of s.engines)engine.enabled=false;
       sim.redraw();
       e.currentTarget.closest("dialog")?.close();

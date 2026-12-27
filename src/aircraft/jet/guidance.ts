@@ -78,6 +78,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   const track=(z:number,heading:number,direction:number)=>steer(heading+direction*Math.atan((s.z-z)/527));
   switch(s.leg){
     case "Departure":
+      s.referenceKnots=circuitSpeed*knots;
       s.throttle=1;
       return {stick:0,pull:clamp((s.ias-vRotate+3)/7)*.896,brakes:0};
     case "Go-around":

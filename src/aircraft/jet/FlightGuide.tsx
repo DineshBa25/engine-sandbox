@@ -46,8 +46,9 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff. Turn about 2–3° into it at 137 kt and straighten the nose for touchdown.</li>
         <li><strong>Flare.</strong> Below 39 ft near the runway, look for Idle · Flare. Set thrust to idle and ease the nose up.</li>
         <li><strong>Flare assist.</strong> Enable it in Flight control settings. Line up at 120–155 kt with wings level, gear down, flaps 25 or more and spoilers stowed. At the cue, idle thrust and center the yoke. You still steer and brake. Move the yoke or add power to take over.</li>
-        <li><strong>Return to J1.</strong> After a guided landing, choose Taxi to J1 at the stop. Follow the right turn at C and the green lights past B. Use Take controls at any time. For a manual landing stop straight on runway 36 before C, set Park with both engines idling, then choose Taxi to J1 from the flight menu. After parking at J1 open the menu to stop both engines.</li>
         <li><strong>Rollout.</strong> The descent rate shows for six seconds. Use Spoilers and Rev and hold the wheel brake. Tap Rev again to cancel reverse. Below 3 kt, tap Park and Stow.</li>
+        <li><strong>Return to J1.</strong> Choose Taxi to J1 when stopped after landing. For a manual arrival, stop straight on runway 36 before C, set Park with both engines idling and select Taxi to J1 from the menu. The stand display shows distance and steering corrections as you approach the nose wheel mark.</li>
+        <li><strong>Fly again.</strong> Once parked, open the flight menu and stop both engines. Choose Call tug. The tractor waits for the fans to slow, lines up and backs onto the tow pin. Choose Push back when connected. The next flight uses the fuel remaining in this jet.</li>
       </ol>
     }}/>;
 }

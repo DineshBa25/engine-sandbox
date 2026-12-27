@@ -6,7 +6,7 @@ import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {beginTaxiIn,beginTaxiOut,beginLineup} from "./taxiGuide";
-import {towing} from "./pushback";
+import {callTug,towing} from "./pushback";
 import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
 import {hangarReadout} from "./hangarReadout";
@@ -88,6 +88,16 @@ export function session(refresh:()=>void,controller:PilotController){
   const taxiIn=()=>guide(beginTaxiIn);
   const taxiOut=()=>guide(beginTaxiOut);
   const lineUp=()=>guide(beginLineup);
+  function requestTug(){
+    if(sim.paused || !callTug(sim.state))return false;
+    release();
+    sim.generation++;
+    sim.rate=1;
+    // The tow pin is hidden by the glare shield and the chase view.
+    // Frame the connection as on a cold start, keeping the live aircraft.
+    view("Exterior");
+    return true;
+  }
   function takeControls(){
     if(sim.paused || sim.state.failed || !sim.state.auto)return;
     manual();
@@ -200,6 +210,6 @@ export function session(refresh:()=>void,controller:PilotController){
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   return Object.assign(sim,{mount,command,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
-    start,power,takeControls,taxiIn,taxiOut,lineUp,goAround,toggle,release,audio,redraw});
+    start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,goAround,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

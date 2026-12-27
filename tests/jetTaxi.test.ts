@@ -5,7 +5,9 @@ import {advanceJet,enginePrompt,jetFlight,startParkedEngines,sticks} from "../sr
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
 import {noseStation,onJetPavement,taxiCue,taxiSteering} from "../src/aircraft/jet/taxi";
 import {beginLineup,beginTaxiIn,beginTaxiOut} from "../src/aircraft/jet/taxiGuide";
-import {elbow,exits,jetStand,paved,taxi} from "../src/aircraft/taxiways";
+import {callTug,canCallTug,standZ} from "../src/aircraft/jet/pushback";
+import {dockingCue} from "../src/city/aviation/docking";
+import {elbow,exits,jetStand,paved,taxi,tugBay} from "../src/aircraft/taxiways";
 
 test("738 tiller assistance fades to pedal travel by 25 knots",()=>{
   const rad=Math.PI/180;
@@ -173,3 +175,73 @@ for(const grip of [1,.74]){
     assert.ok(s.fuel<before[4] && s.elapsed>before[3]+289);
   });
 }
+
+test("J1 guidance uses the nose axle to correct left and right and confirms Park",()=>{
+  const s={...jetFlight("stand"),tug:undefined,brake:false};
+  assert.equal(dockingCue({...s,x:s.x+1,z:standZ+12})?.steer,-1);
+  assert.equal(dockingCue({...s,x:s.x-1,z:standZ+12})?.steer,1);
+  assert.equal(dockingCue({...s,z:standZ+3.2})?.text,"3.2 m");
+  assert.equal(dockingCue(s)?.text,"STOP");
+  assert.ok(!canCallTug(s));
+  s.brake=true;
+  assert.equal(dockingCue(s)?.text,"OK");
+  assert.equal(dockingCue({...s,z:standZ-2})?.text,"PAST");
+  assert.equal(dockingCue({...s,x:s.x-3})?.text,"ALIGN");
+  assert.ok(!canCallTug({...s,x:s.x-3}));
+  assert.ok(!canCallTug({...s,z:standZ-2}));
+});
+
+test("a returning 738 can connect a tractor and fly again on its remaining fuel",()=>{
+  const s=jetFlight("final"),c=sticks();
+  const advance=(seconds:number)=>{
+    advanceJet(s,c,seconds,.74);
+    assert.equal(s.failed,"");
+  };
+  advance(70);
+  assert.ok(beginTaxiIn(s));
+  advance(275);
+  assert.equal(taxiCue(s),"J1 · Parked");
+  assert.ok(!callTug(s));
+  const pose=[s.x,s.z,s.heading],fuel=s.fuel,clock=s.elapsed;
+  for(const e of s.engines)e.enabled=false;
+  assert.ok(callTug(s));
+  const t=s.tug!;
+  assert.ok(!callTug(s));
+  advance(12);
+  assert.deepEqual([t.x,t.z],[tugBay.x,tugBay.z]);
+  assert.ok(s.engines.every(e=>!e.lit && e.n1>1));
+  const phases=new Set<string>();
+  for(let i=0;i<500 && t.phase!=="ready";i++){
+    const {x,z}=t;
+    phases.add(t.phase);
+    assert.ok(!applyJetSwitch(s,"KeyB") && !applyJetSwitch(s,"Digit1"));
+    advance(.1);
+    assert.ok(Math.hypot(t.x-x,t.z-z)<.28);
+    assert.ok(s.engines.every(e=>!e.enabled));
+  }
+  assert.deepEqual([...phases],["wait","approach","check","couple","secure"]);
+  assert.equal(t.phase,"ready");
+  assert.deepEqual([s.x,s.z,s.heading],pose);
+  assert.equal(s.fuel,fuel);
+  assert.ok(s.elapsed>clock+45);
+  assert.ok(Math.hypot(t.x-s.x-noseStation*Math.cos(s.heading),
+    t.z-s.z-noseStation*Math.sin(s.heading))<1e-6);
+  assert.ok(applyJetSwitch(s,"KeyB"));
+  advance(.1);
+  assert.ok(Math.abs(s.x-pose[0])<.01 && Math.abs(s.z-pose[1])<.01);
+  advance(60);
+  assert.ok(s.landingTime<0 && !s.touchdown && Math.abs(s.z-taxi.parallel)<.001);
+  assert.ok(applyJetSwitch(s,"KeyB"));
+  advance(30);
+  assert.ok(Math.hypot(t.x-tugBay.x,t.z-tugBay.z)<.001);
+  startParkedEngines(s);
+  advance(40);
+  assert.ok(beginTaxiOut(s));
+  advance(88);
+  assert.ok(beginLineup(s));
+  advance(330);
+  assert.ok(beginTaxiIn(s));
+  advance(280);
+  assert.equal(taxiCue(s),"J1 · Parked");
+  assert.ok(s.fuel<fuel-200 && s.landingTime>clock);
+});

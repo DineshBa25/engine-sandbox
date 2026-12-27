@@ -262,7 +262,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
-    scan(seconds);
+    scan(seconds,events.jet);
     flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);
     fly(flights.tracks,seconds);
     for(const t of flights.tracks)tracks[t.id]=t;

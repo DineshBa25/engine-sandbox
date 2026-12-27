@@ -5,6 +5,7 @@ import {fanX,fanY,fanZ,nose,pilotEye,windowX,type V} from "./shape";
 import type {Jet} from "./flight";
 import type {Listener,Perspective} from "./sound";
 import {clamp} from "./engines";
+import {tugInbound} from "./pushback";
 
 export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby"|"Nose";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
@@ -90,7 +91,12 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       if(cut && mounted)orbit.target.add(new T.Vector3(fanX,fanY,fanZ));
       if(cut)camera.position.set(-.13,.15,4.61);
       else if(v==="Chase")camera.position.set(43,9,-3);
-      else if(s.tug && s.tug.phase!=="clear"){
+      else if(s.tug && tugInbound(s.tug)){
+        // Watch the approach from the equipment bay side. The fuselage
+        // hides the first part of the maneuver from the cold-start angle.
+        orbit.target.set(-9,3,0).applyAxisAngle(up,-last);
+        camera.position.set(-14,8,-34);
+      }else if(s.tug && s.tug.phase!=="clear"){
         orbit.target.set(-4.2,4.25,0).applyAxisAngle(up,-last);
         camera.position.set(-12,7.25,40);
       }else camera.position.set(-26,3.5,29);

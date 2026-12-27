@@ -8,7 +8,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Blend low-speed tiller travel into the shared steering axis. Turn off runway 36 through A, follow the parallel taxiway and park the 738 at J1.
 - [x] Start the 738 at J1 with engines off. Push back onto the parallel taxiway, disconnect, start the engines and taxi to the hold line on A.
 - [x] Fly from J1 through the hold on A to runway 36. Return by C after a wet go-around, park at J1 and shut down.
-- [ ] Allow a returning aircraft to request another tug. Check an independent steering axis for hardware users.
+- [x] Show steering and stop distance at J1, call the tug from the service bay and fly a second circuit on the remaining fuel.
+- [ ] Check an independent steering axis for hardware users.
 - [ ] Extend the local flight beyond the harbor turn to a second airport. Check fuel reserve, descent planning, return guidance and a continuous handoff to the streets.
 - [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
 - [x] Improve wet night approach lighting on 18 and 36. Check the threshold identifiers, touchdown bars, glide indications and reflections from the cockpit in Chromium.

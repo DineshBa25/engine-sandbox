@@ -1,6 +1,8 @@
 import * as T from "three";
+import {tugBay} from "../taxiways";
 import {model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
+import {frontAxle,rearAxle} from "./tugApproach";
 import type {Jet} from "./flight";
 import {alloy,finish,paint,place,shadow,silver,steel,teal,tire} from "./shape";
 
@@ -59,22 +61,27 @@ export function tractor(scene:T.Scene){
     wheel.box(paint,[0,.302,s*.186],.036,.09,.012);
   }
   const tireMesh=wheel.finish();
-  const wheels=[-8.376,-5.402].map(x=>[-1,1].map(side=>{
+  const wheels=[-frontAxle,-rearAxle].map(x=>[-1,1].map(side=>{
     const m=finish(root,tireMesh,mat,"Tractor tire");
     m.position.set(x,.393,side*.836);
+    m.rotation.order="YXZ";
     return m;
   })).flat();
   const beacon=new T.MeshBasicMaterial({toneMapped:false});
   const lamp=finish(root,new T.CylinderGeometry(.079,.093,.135,12),beacon);
   lamp.castShadow=lamp.receiveShadow=false;
   lamp.position.set(-7.693,2.193,.739);
+  const parked={...tugBay,heading:Math.PI/2,roll:0,phase:"clear",steer:0};
   return (s:Jet)=>{
-    const t=s.tug;
-    root.visible=!!t && s.height<100 && Math.abs(t.x-s.x)<175 && Math.abs(t.z-s.z)<175;
-    if(!t || !root.visible)return;
+    const t=s.tug??parked;
+    root.visible=s.start!=="hangar" && s.height<100 && Math.abs(t.x-s.x)<175 && Math.abs(t.z-s.z)<175;
+    if(!root.visible)return;
     root.position.set(t.x-s.x,-s.height,t.z-s.z);
     root.rotation.y=-t.heading;
-    for(const w of wheels)w.rotation.z=t.roll/.393;
+    for(const w of wheels){
+      w.rotation.z=t.roll/.393;
+      if(w.position.x===-frontAxle)w.rotation.y=-t.steer;
+    }
     const flash=t.phase!=="clear" && (s.elapsed*1.5)%1<.25;
     beacon.color.setHex(flash ? 0xffd858:0xb55e08);
   };

@@ -81,10 +81,55 @@ def check(browser, args):
     fast()
     advance(136 if args.rain else 189, "exit", "Taxi C")
     advance(110, "parallel", "Taxi J1")
-    advance(430, "park", "J1 · Parked")
+    if args.turnaround:
+        tap("Camera views")
+        tap("Cockpit")
+        advance(395, "docking", "Stand J1")
+        advance(35, "park", "J1 · Parked")
+    else:
+        advance(430, "park", "J1 · Parked")
     tap("Flight menu")
     tap("Stop engines")
     advance(170, "shutdown", "Start engines")
+    if args.turnaround:
+        tap("Call tug")
+        page.keyboard.press("b")
+        page.keyboard.press("1")
+        advance(5, "coast", "Fans slowing")
+        assert page.get_by_role("slider", name="Thrust").is_disabled()
+        advance(91, "tractor", "Tug inbound")
+        # The wait for fan coastdown and the drive to the measured stop
+        # both vary. Sample the short brake check before the pin moves.
+        page.evaluate("a=>advanceGraphics(a)", [42, 100, False])
+        for _ in range(23):
+            if "Brake check" in page.locator("body").inner_text():
+                break
+            page.evaluate("a=>advanceGraphics(a)", [4, 100, False])
+        advance(3, "check", "Brake check")
+        advance(63, "coupling", "Connecting")
+        advance(120, "connected", "Push back")
+        tap("Push back")
+        advance(220, "return", "Hold push")
+        advance(390, "stop2", "Set park")
+        tap("Set park")
+        advance(300, "disconnect", "Start engines")
+        tap("Start engines")
+        advance(400, "restart", "Taxi A")
+        tap("Taxi A")
+        fast()
+        advance(202, "hold2", "Depart 36")
+        tap("Depart 36")
+        fast()
+        tap("Camera views")
+        tap("Chase")
+        advance(206, "second-climb", "Climb")
+        advance(634, "land2", "Taxi to J1")
+        tap("Taxi to J1")
+        fast()
+        advance(735, "stand2", "J1 · Parked")
+        tap("Flight menu")
+        tap("Stop engines")
+        advance(200, "shutdown2", "Call tug")
 
 
 if __name__ == "__main__":
@@ -93,6 +138,7 @@ if __name__ == "__main__":
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--rain", action="store_true")
     cli.add_argument("--go-around", action="store_true")
+    cli.add_argument("--turnaround", action="store_true", help="Dispatch the tractor and fly a second circuit")
     options = cli.parse_args()
     if options.capture:
         options.capture.mkdir(parents=True, exist_ok=True)

@@ -47,6 +47,19 @@ export function onJetPavement(s:Jet,taxiing:boolean){
     && paved(s.x+noseStation*cos,s.z+noseStation*sin,.31);
 }
 
+// Cross-track error is positive to the pilot's right on the J1 lead-in.
+// Use the same nose wheel reference for the stand display, the parking
+// message and the interlock on the tractor call.
+export function standPosition(s:Jet){
+  const dx=s.x-jetStand.x;
+  if(s.height>0 || Math.abs(dx)>=jetStand.halfWidth || s.z>=taxi.parallel-2 || Math.sin(s.heading)<=.77)return;
+  const remaining=s.z+noseStation*Math.sin(s.heading)-jetStand.stop;
+  const offset=dx+noseStation*Math.cos(s.heading);
+  const aligned=Math.abs(offset)<=2 && Math.abs(Math.cos(s.heading))<=.13;
+  const parked=aligned && Math.abs(remaining)<=1.5 && s.brake && s.speed<.1;
+  return {remaining,offset,aligned,parked};
+}
+
 export function taxiCue(s:Jet){
   if(s.height>0 || s.auto || s.failed || s.speed*knots>25)return;
   if(s.z>-4){
@@ -69,16 +82,14 @@ export function taxiCue(s:Jet){
     if(exit)return "Taxi "+exit.name;
   }
   if(s.z>-42)return;
-  const dx=s.x-jetStand.x;
-  if(Math.abs(dx)<jetStand.halfWidth && s.z<taxi.parallel-2 && Math.sin(s.heading)>.77){
-    const remaining=s.z+noseStation*Math.sin(s.heading)-jetStand.stop;
-    const offset=dx+noseStation*Math.cos(s.heading);
-    if(remaining< -1.5)return "J1 · Past stop";
-    if(remaining<=1.5){
-      if(Math.abs(offset)>2 || Math.abs(Math.cos(s.heading))>.13)return "J1 · Align";
-      return s.brake && s.speed<.1 ? "J1 · Parked":"J1 · Stop";
+  const stand=standPosition(s);
+  if(stand){
+    if(stand.remaining< -1.5)return "J1 · Past stop";
+    if(stand.remaining<=1.5){
+      if(!stand.aligned)return "J1 · Align";
+      return stand.parked ? "J1 · Parked":"J1 · Stop";
     }
-    return "J1 · "+Math.round(remaining)+" m";
+    return "J1 · "+Math.round(stand.remaining)+" m";
   }
-  return "J1 · "+Math.round(Math.abs(dx))+" m";
+  return "J1 · "+Math.round(Math.abs(s.x-jetStand.x))+" m";
 }

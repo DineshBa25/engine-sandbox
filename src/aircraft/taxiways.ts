@@ -6,6 +6,8 @@ export const arrivalExit={name:"C",x:-1300} as const;
 export const exits=[{name:"A",x:-27},{name:"B",x:-550},arrivalExit] as const;
 export const taxi={halfWidth:10,hold:-29,apron:-46,parallel:-66,radius:16,minX:-588,maxX:-8};
 export const jetStand={x:-240,stop:-107,halfWidth:22};
+// Tow eye of the tractor waiting beside J1, clear of the jet engines.
+export const tugBay={x:jetStand.x+10.5,z:-98};
 export const returnLane={
   cx:arrivalExit.x+taxi.radius,cz:taxi.parallel+taxi.radius,
   left:arrivalExit.x-taxi.halfWidth,

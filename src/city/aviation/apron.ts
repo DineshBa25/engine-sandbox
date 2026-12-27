@@ -1,6 +1,8 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
-import {exits,jetStand,taxi} from "../../aircraft/taxiways";
+import type {Jet} from "../../aircraft/jet/flight";
+import {standDisplay} from "./docking";
+import {exits,jetStand,taxi,tugBay} from "../../aircraft/taxiways";
 import type { City } from "../scenery";
 import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
@@ -76,6 +78,18 @@ function ramp(city:City) {
     c.fillRect(-5,-104,10,5);
     c.fillStyle="#17222b";c.font="bold 4px sans-serif";c.textAlign="center";
     c.fillText("J1",-0.06,-100);
+    c.restore();
+    // Equipment bay on the right of the J1 lead-in.
+    c.save();
+    c.translate(tugBay.x,tugBay.z);
+    c.strokeStyle="#fcf5de";c.lineWidth=.18;
+    c.strokeRect(-2.05,-10.1,4.1,10.65);
+    c.fillStyle=amber;
+    for(const edge of [-2.65,2.65]){
+      for(let i=0;i<13;i++)c.fillRect(edge-.28,-9.9+i*.8,.56,.41);
+    }
+    c.font="bold 1.85px sans-serif";
+    c.fillText("TUG",0,2.74);
     c.restore();
     for(const [i,x] of stands.entries()) {
       c.fillStyle="#ffe6ab";
@@ -257,5 +271,9 @@ export function airport(city:City) {
     else hangar(city,-60-i*72,i);
   }
   groundCrew(city);
-  return tower(city);
+  const radar=tower(city),display=standDisplay(city);
+  return (seconds:number,jet?:Jet)=>{
+    radar(seconds);
+    display(jet);
+  };
 }

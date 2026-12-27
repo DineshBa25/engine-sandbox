@@ -14,7 +14,7 @@ import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats} from "./views";
-import {towAction,towCue,towing} from "./pushback";
+import {canCallTug,towAction,towCue,towing,tugBusy} from "./pushback";
 import {canTaxiIn,canTaxiOut,canLineup} from "./taxiGuide";
 import {taxiCue} from "./taxi";
 import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
@@ -239,7 +239,7 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
 function TugControl({sim}:Props) {
   const t=sim.state.tug;
   if(!t)return null;
-  return <TouchButton key={t.phase} disabled={t.phase==="disconnect"} aria-keyshortcuts="B"
+  return <TouchButton key={t.phase} disabled={tugBusy(t)} aria-keyshortcuts="B"
     onClick={()=>sim.toggle("KeyB")}>{towAction(t)}</TouchButton>;
 }
 
@@ -262,7 +262,12 @@ function GroundControls({sim}:Props) {
     </div>;
     const prompt=enginePrompt(s);
     if(!prompt || !s.brake)return park;
-    if(prompt.start)return <TouchButton onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton>;
+    if(prompt.start){
+      const start=<TouchButton onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton>;
+      return canCallTug(s) ? <div className="jet-rollout stopped">
+        <TouchButton onClick={sim.requestTug}>Call tug</TouchButton>{start}
+      </div> : start;
+    }
     if(!prompt.spool)return <span>{prompt.text}</span>;
     const shaft=prompt.spool;
     const [left,right]=s.engines.map(engine=>Math.round(engine[shaft]));

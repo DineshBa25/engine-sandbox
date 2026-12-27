@@ -2742,7 +2742,7 @@ With the same initial right turn at idle, the prior physics reported a runway ex
 
 ## J1 ground operations · 2026-12-27
 
-The tractor is built on the first stand start. Its body and towbar share one mesh. Four spinning wheels reuse the same geometry and one beacon changes color. Together they submit six meshes and 3,968 triangles before any shadow passes. No new texture or light is allocated. At a distance beyond 175 m on either horizontal axis, or above 100 m, the group is hidden. The jet entry changed from 33.50 to 34.97 kB gzip. The runway and guided starts do not build the tractor.
+The tractor is built on the first stand start. Its body and towbar share one mesh. Four spinning wheels reuse the same geometry and one beacon changes color. Together they submit six meshes and 3,968 triangles before any shadow passes. No new texture or light is allocated. At a distance beyond 175 m on either horizontal axis, or above 100 m, the group is hidden. The jet entry changed from 33.50 to 34.97 kB gzip. In this first version only a stand start built the tractor. See the later J1 turnaround measurements for the updated approach.
 
 In a 60 Hz simulation of an uninterrupted push from J1, the main axle covered 44.83 m in 54.38 s. The peak nose axle speed was 4.56 km/h and the maximum fork angle was 47.23°. Setting the brake immediately yielded a clear tug at 80.25 s. The tug's final tow eye was 9.03 m to the side of the lead-in. These are simulated times. Browser checks used software WebGL and stepped frames on emulated screens.
 
@@ -2760,3 +2760,15 @@ At 60 Hz with 120 Hz physics substeps and no wind, the guided jet took 74.25 s f
 | Wet with go-around | 263.3 s | 0.33 m | 1,016.5 s | 400.2 kg |
 
 Time runs from the pushback command through setting Park at J1. These runs started the fans two seconds after tug clearance, allowed 40 s for startup, waited four seconds at A and two after rollout. The wet aircraft rolled about 136 m farther down the runway, shortening the taxi to C. Taxi speed peaked below 15 kt. The simulated missed approach began at about 256 ft.
+
+## J1 turnaround
+
+The 738 builds the tractor on its first approach within 175 m of the service bay on both horizontal axes below 100 m. The board uses a 256 × 128 canvas texture and redraws only when the displayed cue changes. The jet entry grew from 35.52 to 35.86 kB gzip.
+
+| Daylight Chromium at 900 × 460 | Draws before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Cold start at J1 | 309 → 310 | 925,524 → 926,018 |
+| Return to J1, pilot view | 507 → 509 | 1,356,025 → 1,357,155 |
+| Return to J1, chase view | 592 → 594 | 1,445,950 → 1,447,318 |
+
+The comparison uses stepped software WebGL against 6154093. Physical phone frame rates remain unmeasured. A dry simulation started with 6,450 kg and finished its two circuits with 6,169.8 kg and 5,890.3 kg respectively, including the scripted waits. After the first shutdown the tug left its bay at 18.6 s, stopped at 33.4 s, began reversing at 35.0 s and was ready at 47.9 s. Across 45 combinations of parking offset and heading, every repeat push reached the parallel taxiway and the following guided taxi reached the hold on A. Peak inbound tractor speed was 1.551 m/s.

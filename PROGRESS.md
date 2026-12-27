@@ -2282,8 +2282,16 @@ The [previous landing stop](docs/738-exit-before.jpg) left the aircraft beyond t
 
 Chromium completed the local guided trip at 320 × 480 in daylight and in night rain. The 844 × 390 wet run went around at 256 ft, [climbed over the runway](docs/738-circuit-second.jpg), flew a second approach and landed at 176 fpm. The 320 px wet run repeated that maneuver. A separate manual handoff at 15 kt on the return taxi retained steering and brake controls. Touch hit checks covered eight emulated layouts through 1366 × 768. The production build and 819 tests passed. Reproduce the wet trip with `python scripts/check-jet-circuit.py --port 4173 --rain --go-around` against a local preview. These results cover Port Alder and browser emulation only.
 
+## A second flight from J1 · 2026-12-27
+
+The [old view from the stand](docs/738-dock-before.jpg) gave the captain no outside reference for the stop. The new [J1 docking board](docs/738-dock-inbound.jpg) shows the steering correction and metres remaining to the nose wheel mark. Watch for STOP and set Park for [green OK](docs/738-dock-parked.jpg).
+
+After returning, open **Flight menu → Stop engines**. Choose **Call tug** to watch the [tractor leave its bay](docs/738-tug-call.jpg). Keep Park set through fan coastdown, the brake check and coupling. Choose **Push back** once connected. Use **Set park** when the turn is complete and wait for **Start engines**. The next departure uses the fuel left from the first flight. Choosing **Stand J1** instead starts a fresh flight.
+
+Daylight and rainy night Chromium runs each flew two guided circuits on one aircraft. The 320 × 480 wet run landed at 175 and 177 feet per minute and shut down twice at J1. Touch checks at eight emulated sizes from 320 × 480 through 1366 × 768 covered dispatch, the alternate engine restart, coupling and departure controls. The production build and 821 tests passed. Run `python scripts/check-jet-circuit.py --port 4173 --rain --turnaround` against the preview to exercise a second flight in rain.
+
 ## Next
 
-Check tug dispatch on a second departure and build the first continuous outbound leg to a second airport.
+Build the first continuous outbound leg from Port Alder toward a second airport.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

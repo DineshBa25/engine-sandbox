@@ -8,6 +8,7 @@ import {tireGrip} from "../../city/weather/conditions";
 import {aimNoseLight} from "./noseGear";
 import {airliner} from "./airframe";
 import {hangar} from "./hangar";
+import {tugBay} from "../taxiways";
 import {tractor} from "./tractor";
 import {cabin} from "./cabin";
 import {flightDeck} from "./cockpit";
@@ -100,7 +101,6 @@ export function jetScene(host:HTMLElement){
       scene.environmentIntensity=.61;
       landing.intensity=0;
     }
-    if(s.tug)tug??=tractor(scene);
     if(view==="Cabin")seats??=cabin(craft.plane);
     if(view==="Pilot")deck??=flightDeck(craft.plane);
     if(seats)seats.visible=view==="Cabin";
@@ -128,6 +128,8 @@ export function jetScene(host:HTMLElement){
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,flying ? field?.light.front.rain.value:0);
     lens.update(s,craft.plane);
+    if(flying && s.height<100 && Math.abs(s.x-tugBay.x)<175 && Math.abs(s.z-tugBay.z)<175)
+      tug??=tractor(scene);
     tug?.(s);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
     if(view==="Pilot")deck?.update(s);
