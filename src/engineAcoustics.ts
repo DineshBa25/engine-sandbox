@@ -17,17 +17,17 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     const history=new Float64Array(1);
     return (x:number)=>history[0]+=c*(x-history[0]);
   }
-  // Band-pass section for a stationary acoustic mode of the pipe or air box.
+  // One band-pass section per acoustic mode. Share the processing code
+  // across all sections, with two delay values (m, n) local to each.
   function band(hz:number,q:number) {
-    const w=tau*hz/rate, alpha=Math.sin(w)/(2*q);
-    const a=2*Math.cos(w)/(1+alpha), b=(alpha-1)/(1+alpha), k=alpha/(1+alpha);
-    const history=new Float64Array(2);
-    return (x:number)=>{
-      const y=x*k+history[0];
-      history[0]=a*y+history[1];
-      history[1]=b*y-x*k;
-      return y;
-    };
+    const w=tau*hz/rate,alpha=Math.sin(w)/(2*q);
+    return {a:2*Math.cos(w)/(1+alpha),b:(alpha-1)/(1+alpha),k:alpha/(1+alpha),m:0,n:0};
+  }
+  function filter(f:ReturnType<typeof band>,x:number) {
+    const y=x*f.k+f.m;
+    f.m=f.a*y+f.n;
+    f.n=f.b*y-x*f.k;
+    return y;
   }
   // The branch lengths set the return time. A partial negative reflection
   // at each outlet turns an outgoing pressure pulse into a rarefaction.
@@ -45,12 +45,12 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   // Separate cast outlets on the L15CA feed a common turbine. The L84
   // branches remain distinct through the two banks up to the cross-pipe.
   const left=pipe(v8 ? 3.21:small ? 1.46:2.0,.43,3100);
-  const right=pipe(v8 ? 5.87:1.12,v8 ? .53:.38,2160);
+  const right=pipe(v8 ? 4.16:1.12,v8 ? .49:.38,2160);
   const turbineIn=low(540);
   const bankBody=band(50,1.17);
-  const firingBass=band(58,.78);
-  const logResonance=band(226,.94);
-  const manifoldBlast=band(150,.84);
+  const firingBass=band(46,1.46);
+  const logResonance=band(218,1.2);
+  const manifoldBlast=band(154,.86);
   const lifters=band(817,1.91);
   const collectorAir=band(v8 ? 345:655,.89);
   const chargeAir=band(small ? 1120:674,.98);
@@ -68,7 +68,9 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   const inductionAir=band(small ? 2400:1770,.8);
   const stem=band(small ? 3450:2520,2.35);
   const turbine=band(3600,1.46);
-  const starter=band(v8 ? 870:1210,1.85);
+  const starter=band(v8 ? 762:1220,2.25);
+  const flywheel=band(v8 ? 124:206,1.74);
+  const solenoid=band(v8 ? 127:194,1.12);
   const cabin=low(v8 ? 435:580), bass=low(28);
   const flutter=low(11), rush=low(510), rasp=low(2350);
   const wall=low(7150), block=band(v8 ? 246:361,1.43), rocker=band(5150,1.1);
@@ -99,12 +101,32 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   const runner=v8 ? [1.01,.93,1.04,.86,.92,1.03,.9,1.09]:[1.03,.96,1,.91];
   const rateSlew=pole(6.6), airSlew=pole(5.2), tailSlew=pole(10);
   const portRing=band(375,1.87);
-  const lowPort=band(117,1.12);
-  const portFall=1-pole(51);
+  const lowPort=band(101,1.06);
+  const portFall=1-pole(76);
   const bypass=band(1550,1.93);
   const outlet=band(91,1.03);
   const tailpipe=band(284,1.73);
   const puffFall=1-pole(37);
+  // Propagation from each port to its collector. The four cylinder head
+  // has two short internal paths. The truck has a log on each bank with
+  // a longer run to the front cylinder. Lengths and hot-gas speed are
+  // effective acoustic estimates, separate from the downstream pipes.
+  const lengths=v8 ? [.57,.54,.45,.42,.33,.31,.21,.18]:
+    small ? [.195,.126,.119,.186]:[.31,.26,.23,.19];
+  const transit=order.map(c=>Math.round(lengths[c-1]*rate/515));
+  const cycleSize=Math.max(...transit)+1;
+  const pulses=new Float32Array(cycleSize);
+  const slots=new Uint8Array(cycleSize);
+  let cursor=0;
+  const collectorLip=low(v8 ? 1220:660);
+  const airHorn=band(small ? 454:253,1.27);
+  const airColumn=band(small ? 164:119,.94);
+  const coil=pipe(2.51,.41,1240);
+  const spoolWind=low(1440);
+  const inductionRoar=band(small ? 735:561,1.34);
+  const turbulenceBody=band(small ? 372:204,1.33);
+  const runnerRush=low(890);
+  const velocity=low(82);
   const randomState=new Uint32Array([0x5a4d2c5f]);
   function random() {
     randomState[0]=Math.imul(randomState[0],1664525)+1013904223;
@@ -117,38 +139,44 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     cranking:false,lastLive:false,runOut:0,afterStart:0,suction:0,fanSpeed:0,
     bankCharge:0,bankGap:1,bankNote:0,venting:0,puff:0,lip:0,
     a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,
-    jitter:0,breath:0,cut:0,cab:0,bay:0,
+    jitter:0,breath:0,cut:0,cab:0,bay:0,ring:0,
   };
 
-  function bankPressure(r:number,z:number,idle:number,motion:number,airFlow:number,tailNoise:number,train:number) {
+  function bankPressure(r:number,z:number,idle:number,motion:number,airFlow:number,tailNoise:number) {
     const pressure=Math.abs(state.bankCharge);
-    const overlap=.44+1.12*pressure;
-    const separated=Math.max(0,1-state.rpm/2900);
-    const puffSound=outlet(state.lip*(1+.72*z))*1.05+
-      tailpipe(state.lip*.74+state.puff*(1.34*r+.79*z))+
-      state.puff*(.61*airFlow+.45*tailNoise+.56*train);
+    const overlap=.3+.8*pressure;
+    const separated=Math.max(0,1-state.rpm/2800);
+    // The common muffler sees positive mass flow from both banks. Only
+    // the pressure difference across the crossover changes sign. Preserve
+    // the common note when the two banks are close together at high rpm.
+    const pulse=collectorLip(state.lip);
+    const puffSound=filter(outlet,pulse*(1+.4*z))*(.82+.6*idle)+
+      filter(tailpipe,pulse*.51+state.puff*(.91*r+.5*z))+
+      state.puff*(.65*airFlow+.22*tailNoise);
     state.lip*=pulseFall;
     state.puff*=puffFall;
-    const bankSound=puffSound*separated*2.12+firingBass(state.a+state.b+.74*z)*(.63+idle*.82)+
-      logResonance(state.bankNote*(1+.57*z))*.59+
-      portRing(state.bankCharge*(1+.44*r))*(.42+.46*state.effort)+
-      lowPort(state.bankCharge)*(.39+.64*idle)+
-      manifoldBlast(r)*(.46+1.12*state.effort+.28*idle+overlap)+
-      lifters(z)*(.1+.18*motion+.2*pressure)*(.58+.18*state.bankGap);
+    const bankSound=puffSound*(.81*separated+.19)+
+      filter(firingBass,state.a+state.b+.31*z)*(.63+idle*2.36)+
+      filter(logResonance,state.bankNote*(1+.35*z))*.41+
+      filter(portRing,state.bankCharge*(1+.33*r))*(.24+.20*state.effort)+
+      filter(lowPort,state.bankCharge)*(.68+.92*idle)+
+      filter(manifoldBlast,pulse*(.9+.32*r)+r*(.3+.74*state.effort+overlap))+
+      filter(lifters,pulse+.32*z)*(.085+.11*motion+.17*pressure)*(.58+.18*state.bankGap)+
+      pulse*(.25+(.43+.3*motion)*state.effort);
     state.bankNote*=pulseFall;
     state.bankCharge*=portFall;
     return bankSound;
   }
 
   function valvetrain(r:number,z:number,motion:number,train:number,bay:number) {
-    const tick=stem((state.mechanical+.31)*(r+.3*z));
-    const hiss=timing(z)*(.12+.48*state.mechanical)+rocker(r)*(.08+.22*state.mechanical);
-    const texture=(plenum(z)*.73+block(r)*1.04+leak(z)*.82)*
+    const tick=filter(stem,(state.mechanical+.31)*(r+.3*z));
+    const hiss=filter(timing,z)*(.12+.48*state.mechanical)+filter(rocker,r)*(.08+.22*state.mechanical);
+    const texture=(filter(plenum,z)*.73+filter(block,r)*1.04+leak(z)*.82)*
       (.19+1.72*state.effort+.46*motion)*(.78+.42*state.mechanical+.34*(state.a+state.b));
-    const cooling=fan(z)*(.043+.092*state.fanSpeed+.29*state.afterStart)*(.44+.48*state.mechanical+motion);
+    const cooling=filter(fan,z)*(.043+.092*state.fanSpeed+.29*state.afterStart)*(.44+.48*state.mechanical+motion);
     const topEnd=(tick*.144+hiss*.38+state.mechanical*.074*r)*(.48+.38*motion)*(v8 ? .83:1);
-    return (topEnd+cooling+train*(small ? .52:.34)*(.6+.38*motion))*(.84+2*bay)+
-      texture*(small ? .87:.83);
+    return (topEnd+cooling+train*(small ? .42:.34)*(.5+.36*motion))*(.47+2*bay)+
+      texture*(small ? .62:.71);
   }
 
   function turbocharger(r:number,z:number,wind:number) {
@@ -158,9 +186,9 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     const flow=state.air*state.air;
     state.turbinePhase+=(670+1680*flow)/rate;
     if(state.turbinePhase>=1)state.turbinePhase-=1;
-    const spool=turbine(r)*(.071*flow+.4*state.venting)+
-      Math.sin(tau*state.turbinePhase)*.011*flow+wind*(.09*flow+.29*state.venting)+
-      bypass(z)*state.venting*(1.26+.67*state.valves);
+    const spool=filter(turbine,r)*(.059*flow+.22*state.venting)+
+      Math.sin(tau*state.turbinePhase)*.014*flow+wind*(.057*flow+.17*state.venting)+
+      filter(bypass,z)*state.venting*(.88+.36*state.valves);
     return spool;
   }
 
@@ -168,11 +196,18 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     // Intake draw has a softer leading edge. Turbulent flow is strongest
     // while the port is open and as charge builds under throttle.
     const opening=intakeRise(state.draw);
-    const breathNoise=chargeAir(r)*(.36+.38*state.valves+.6*opening);
-    const airBox=intake(intakeMouth(opening)+.27*breathNoise)*(.36+.70*state.effort);
-    const reed=induction(airBox+.12*spray+.21*breathNoise);
-    return (airBox*.34+reed*.26)*(.21+state.effort*.88+motion*.41)*edge+
-      breathNoise*(.067+.42*state.effort+.18*motion);
+    const breathNoise=filter(chargeAir,r)*(.36+.38*state.valves+.6*opening);
+    const airBox=filter(intake,intakeMouth(opening)+.27*breathNoise)*(.36+.70*state.effort);
+    const reed=filter(induction,airBox+.12*spray+.21*breathNoise);
+    const draw=filter(airColumn,opening)*(1-.62*motion)+filter(airHorn,opening)*(.38+.66*motion);
+    // A full airbox has a broad roar with a pulsing edge as each valve
+    // opens. Modulate the air at the port before the duct filters it.
+    const flow=runnerRush(r)*(.26+.72*state.valves+.51*opening);
+    const roar=(filter(turbulenceBody,flow)*1.07+filter(inductionRoar,flow)*.94)*
+      (.22+.93*motion)*state.effort;
+    const attack=opening-velocity(opening);
+    return roar*(small ? 1.53:1.41)+(draw*(small ? .58:.32)+attack*.19+airBox*.37+reed*.28)*(.14+state.effort*.77+motion*.37)*edge+
+      breathNoise*(.046+.24*state.effort+.1*motion);
   }
 
   function cycle(ripple:number,idle:number,motion:number,firing:boolean,crank:boolean,prime:boolean,burble:number) {
@@ -182,10 +217,10 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     if(step>0 && state.phase>=1) {
       state.phase-=1;
       const cylinder=order[state.event];
-      state.jitter=random()*(v8 ? .42:.31);
+      state.jitter=random()*(v8 ? .33:.21);
       const charge=firing ? .5+state.effort*1.12+state.flare*.87+state.afterStart*.18 :
         (crank ? .19:prime ? 0:.185+.31*motion+state.cut*burble*.25);
-      const power=charge*runner[cylinder-1]*(1+random()*(.105+(v8 ? .38:.21)*idle));
+      const power=charge*runner[cylinder-1]*(1+random()*(.092+(v8 ? .41:.24)*idle));
       cylinderPressures[state.event]=power;
       state.event=(state.event+1)%order.length;
       state.clack+=power;
@@ -193,8 +228,14 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     }
     if(state.phase>=outAt && state.phase-step<outAt){
       const slot=(state.event+outIndex)%order.length;
-      const second=secondPort[slot];
-      const released=cylinderPressures[slot];
+      const due=(cursor+transit[slot])%cycleSize;
+      pulses[due]=cylinderPressures[slot];
+      slots[due]=slot;
+    }
+    const released=pulses[cursor];
+    if(released) {
+      const slot=slots[cursor],second=secondPort[slot];
+      pulses[cursor]=0;
       if(second)state.b+=released;
       else state.a+=released;
       state.plume=released*(1+random()*.24);
@@ -203,15 +244,17 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
         // A short gap leaves more residual pressure in that manifold.
         const gap=bankGaps[slot];
         state.bankGap=gap;
-        state.bankCharge=released*(1.62-.31*gap)*(second ? -1:1);
-        state.bankNote+=state.bankCharge;
+        const difference=released*(1.36-.17*gap)*(second ? -1:1);
+        state.bankCharge+=difference;
+        state.bankNote+=difference;
         // At low engine speed the puff dies away before the next blowdown.
         // A longer gap lets the pressure fall before the next puff.
-        const wake=released*(second ? .71:1.25)*(.42+.34*gap);
+        const wake=released*(second ? .79:1.19)*(1+.31*idle*(gap-2));
         state.lip+=wake;
         state.puff=wake;
       }
     }
+    if(++cursor===cycleSize)cursor=0;
     if(state.phase>=inAt && state.phase-step<inAt){
       const slot=(state.event+inIndex)%order.length;
       state.draw+=cylinderPressures[slot]*(1+.11*random());
@@ -227,10 +270,11 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       out.fill(0);
       state.engaged=false;
       state.rpm=0;state.phase=1;state.event=0;
-      state.fanSpeed=state.suction=state.runOut=state.afterStart=0;
+      state.fanSpeed=state.suction=state.runOut=state.afterStart=state.ring=0;
       state.puff=state.lip=state.venting=state.draw=state.valves=state.plume=0;
       state.a=state.b=state.clack=state.mechanical=state.bankCharge=state.bankNote=0;
       cylinderPressures.fill(0);
+      pulses.fill(0);
       state.cranking=state.lastLive=false;
       return;
     }
@@ -243,7 +287,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     if(firing && !state.engaged && state.rpm<680)state.flare=1;
     if(state.engaged && !firing)state.cut=state.effort;
     state.engaged=firing;
-    const target=live ? (crank ? Math.min(p.rpm,v8 ? 185:231):p.rpm):0;
+    const target=live && !prime ? p.rpm:0;
     const drive=p.load;
     const boost=v8 ? 0:p.boost;
     const rushLevel=(.5+p.hiss*1.4);
@@ -271,53 +315,63 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       state.suction+=pumpSlew*(Math.min(1,motion*1.6)*(1-state.effort)-state.suction);
       const rough=flutter(r)*2.6+idle*state.jitter;
       cycle(rough,idle,motion,firing,crank,prime,p.burble);
-      const spray=(state.a+state.b)*(.21+.15*state.effort)*r;
+      const spray=(state.a+state.b)*(.16+.15*state.effort)*r;
       const l=left(state.a*(1+.23*r)),h=(v8 || small) ? right(state.b*(1+.27*z)):0;
       const vent=exhaustRise(l+h);
       const collector=small ? vent+state.air*.67*(turbineIn(vent)-vent):vent;
       const throat=underfloor(collector);
-      const wave=packing(throat+.35*collector);
+      const wave=packing(throat+.35*collector+(small ? .38*coil(throat):0));
       const airFlow=rush(r)*(.27+.37*state.effort)+.18*rasp(z);
-      const bassMode=body(wave+.32*collector+.79*airFlow*(.49+state.effort));
-      const bark=frontBox(wave+.61*collector+.47*airFlow);
-      const upper=snarl(throat+.4*spray+.27*airFlow);
+      const bassMode=filter(body,wave+.32*collector+.79*airFlow*(.49+state.effort));
+      const bark=filter(frontBox,wave+.61*collector+.47*airFlow);
+      const upper=filter(snarl,throat+.4*spray+.27*airFlow);
       const portSound=intakePressure(r,spray,motion,edge);
-      const train=valveSeat(z)*(.29+.44*state.valves+.7*state.mechanical);
-      const tailNoise=collectorAir(z)*(.41+.72*state.plume);
-      const uneven=v8 ? bankBody(l-h):0;
+      const train=filter(valveSeat,z)*(.29+.44*state.valves+.7*state.mechanical);
+      const tailNoise=filter(collectorAir,z)*(.41+.72*state.plume);
+      const uneven=v8 ? filter(bankBody,l-h):0;
       const surge=airMeter(r);
-      const bankSound=v8 ? bankPressure(r,z,idle,motion,airFlow,tailNoise,train):0;
-      const wind=inductionAir(z);
+      const bankSound=v8 ? bankPressure(r,z,idle,motion,airFlow,tailNoise):0;
+      const wind=filter(inductionAir,z);
       const hardware=valvetrain(r,z,motion,train,state.bay);
       const spool=v8 ? 0:turbocharger(r,z,wind);
       const coast=firing ? 1:.27;
       // With the injectors cut, compression and pumping still move air
       // through the cylinders. Retain engine order under engine braking.
-      const compression=overrun(wave+.58*collector+state.clack*.6)*state.suction;
+      const compression=filter(overrun,wave+.58*collector+state.clack*.6)*state.suction;
       const turbulence=(.1+state.effort+.34*motion)*coast;
-      const exhaust=bassMode*(v8 ? .64:.84)*(.31+p.rumble)+
+      const exhaust=bassMode*(v8 ? .48:.91)*(.31+p.rumble)+
         bark*(v8 ? .48:.37)+upper*(v8 ? .93:.34)*edge+
-        (v8 ? .41*(l-h)+.5*uneven+bankSound:.1*collector)+wave*.24+compression*(small ? .78:.67)+
-        tailNoise*(.14+state.effort*.78+.39*motion)*(1+1.87*surge)*grit+
+        (v8 ? .28*(l-h)+.54*uneven+bankSound:.16*collector)+wave*.35+compression*(small ? .78:.67)+
+        tailNoise*(.09+state.effort*.58+.28*motion)*(1+1.87*surge)*grit+
         (.016+.084*p.straight)*grit*spray;
-      const inlet=portSound+wind*.13*turbulence*rushLevel+spool*rushLevel;
+      const inlet=portSound+spoolWind(wind)*.12*turbulence*rushLevel+spool*rushLevel;
       let mix=tail*exhaust+inlet*(small ? 1.13:.86)+
         hardware+airFlow*turbulence*.58+(.065+p.raw*.48)*(state.a+state.b+spray);
       mix+=upper*(p.resonance-.4)*.8;
       state.draw*=intakeFall;state.valves*=tickFall;state.plume*=pulseFall;
       state.a*=pulseFall;state.b*=pulseFall;state.clack*=tickFall;state.mechanical*=tickFall;
-      const teeth=pinion(r),engage=clutch(r+z);
+      const teeth=filter(pinion,r),engage=filter(clutch,r+z);
+      const thump=state.first>.00001 ? filter(solenoid,state.first*(1+1.3*z)):0;
       if(crank || prime) {
-        // The starter slows as the next cylinder comes up on compression.
+        // Engage the pinion, then slow it as each cylinder compresses.
+        // The motor freewheels briefly as the running engine overtakes it.
         const crankLoad=.5+.5*Math.cos(tau*state.phase+.39);
-        const speed=prime ? 865:(v8 ? 161:121)*state.rpm/60*(1.11-.24*crankLoad);
-        state.starterPhase=(state.starterPhase+speed/rate)%1;
-        const motor=Math.sin(tau*state.starterPhase)+.32*Math.sin(3*tau*state.starterPhase);
-        mix=prime ? (.003*motor+.017*wind):mix*.51+
-          (.133*motor+.84*starter(r)+.31*wind+.29*teeth+.47*engage)*(.29+.52*crankLoad+.58*state.mechanical)+
-          (.34*r+2.32*engage+1.08*teeth)*state.first;
+        state.ring=prime ? 0:(v8 ? 168:109)*state.rpm/60*(1.1-.21*crankLoad);
+        state.starterPhase=(state.starterPhase+(prime ? 865:state.ring)/rate)%1;
+        const angle=tau*state.starterPhase;
+        const motor=Math.sin(angle)+.28*Math.sin(2*angle)+.17*Math.sin(3*angle);
+        const knock=filter(flywheel,state.clack+.43*engage);
+        const bite=(v8 ? .11:.13)*motor+filter(starter,r)*.62+wind*.22+.16*teeth+.48*engage;
+        mix=prime ? .004*motor+.012*wind:mix*.51+knock*1.26+
+          bite*(.26+.58*crankLoad+.42*state.mechanical)+
+          (.28*r+1.73*engage+.71*teeth)*state.first+.85*thump;
+      } else if(state.runOut>.0001){
+        state.ring*=1-5/rate;
+        state.starterPhase=(state.starterPhase+state.ring/rate)%1;
+        mix+=state.runOut*(.14*Math.sin(tau*state.starterPhase)+.46*teeth+.53*engage+.18*wind);
       }
-      mix+=state.first*(crank ? .23:.09)*(r+wind)+state.runOut*(.46*teeth+.53*engage+.18*wind);
+      mix+=state.first*(crank ? .13:.05)*(r+wind);
+      if(!live)mix+=.58*thump;
       const clean=mix-bass(mix);
       const closed=cabin(clean);
       const pressure=wall(clean+state.cab*(.75*closed-.85*clean));

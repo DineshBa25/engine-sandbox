@@ -1501,3 +1501,11 @@ The in-car map uses a heading-up projection, like the [Sierra navigation orienta
 `ridgeMap` samples the same alignment as the terrain mesh. The estate plots, villa garage and Lake Alder waterline come from their world coordinates. The lake outline samples both banks at ten-metre intervals and is cached on first use. The road beyond Cedar Pass uses cumulative distance along the bends to keep gravel dashes fixed during motion. Names remain upright and leave room for the vehicle arrow and route endpoint.
 
 `ridgeReading` compares surveyed elevations five metres either side of the driver, clipped to the road ends. It divides rise by plan distance and projects the slope onto vehicle heading. Opposite headings give opposite grade signs. The reading disappears off road.
+
+## Carry each cylinder pulse to its collector
+
+The [Acura 1.5 L turbo description](https://acuranews.com/en-US/releases/release-0d5860f808ceb9825e662cfd5a076ff9-acura-15-liter-turbo-engine) describes the two paths through the head. The [Integra press kit](https://hondanews.com/en-US/releases/release-5d911be38cf30e49d54f6cb45202df3b-2023-acura-integra-press-kit) describes the coil exhaust and sound at high load. A short reflected path after the turbine models the coil. Inlet noise depends on valve opening, load and engine speed. Valve noise recedes at idle. The starter follows crank speed through compression and coasts briefly after ignition.
+
+In the Sierra V8, gas flows from both cylinder banks toward the muffler. Adding their pressure preserves the main firing tone. Subtracting a portion of the opposite branch preserves the uneven bank pulses at the crossover. This separation follows the distinction between firing and sub-firing orders in [SAE 2003-01-1645](https://saemobilus.sae.org/papers/exhaust-system-design-sound-quality-2003-01-1645).
+
+The processor queues blowdown events in a fixed ring. Each cylinder contributes its own delay based on estimated effective length and 515 m/s hot-gas propagation speed. These delays are shorter than the interval between successive firings throughout the supported rev range. Stationary acoustic modes share one band-pass routine with independent delay states. The worklet and fallback use the same code.

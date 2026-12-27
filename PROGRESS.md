@@ -1854,6 +1854,12 @@ In the Sierra and Integra, the road vanished from the in-car map when the last c
 
 The Integra drove 985.25 m uphill from Library Street in daylight with the driver camera selected. It stopped in the first bend at 40 m elevation. The five sampled map frames followed the road and kept the mirrors active. The simulator recorded no contact. Steering and pinch zoom worked together at eight sizes from 320 × 480 to 1366 × 768. The Integra drew parking guides at both steering angles. The Sierra restored the forward view and zoom with the brake held after reversing. The production build and all 737 tests passed. Browser checks used emulated touch, a simulated gamepad and software WebGL.
 
+## Retune the Sierra V8 and Integra turbo under load
+
+The Sierra now carries the common V8 firing tone through the exhaust while retaining the uneven spacing of each bank. The Integra has a short reflected exhaust path, quieter mechanical noise at idle and more intake sound as airflow rises. The starter follows crank speed and briefly runs free as the engine catches. All three available engines use the same updated processor in the worklet and compatibility path.
+
+The 844 × 390 browser drives reached 64 mph in the Sierra and 65 mph in the Integra, then stopped. Each car's captured inputs were also replayed through both audio versions with dry tires, wet tires and a closed cabin on wet pavement. Listening checks included starts, full throttle, lift and braking. The sound remains synthesized. The build and 738 tests passed.
+
 ## Next
 
 Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.

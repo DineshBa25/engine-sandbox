@@ -2149,3 +2149,13 @@ The software Chromium canvas benchmark drew 600 moving positions after 150 warm-
 Skipping distant city streets, drawing the straight approach with fewer points and culling offscreen labels reduced the first pass cost. These are separate browser runs on a shared host. They exclude WebGL, mirrors, texture upload and other gameplay work. A sampled Crown Center dashboard image was pixel-identical to 8da165f.
 
 Before and after at 1366 × 768, the four cabin views kept their draw and triangle counts. The Sierra used 228 calls and 1,524,691 triangles at the lake and 95 calls and 509,808 triangles at Alder Creek. The Integra used 108 calls and 870,752 triangles at the end of pavement and 212 calls and 1,504,326 triangles on the return through Alder Heights. All four views rendered mirrors.
+
+## Compare the Sierra and Integra audio processors
+
+A 15.26 s capture supplied the same 763 drivetrain updates to each version at 48 kHz in blocks of 128 samples. In four alternating pairs of Node 24 runs with the minified processor, each process discarded one warm-up replay and kept three CPU times per car. Across the twelve readings per version, median CPU time changed from 429.5 to 354 ms for the Sierra V8 and from 386 to 337 ms for the Integra relative to 8000db8. Sharing the band-pass routine kept both replays sample-identical to the slower first pass with separate closures. The host was shared and timings varied. This measures synthesis and output scaling alone. Phone audio deadlines still need measurement.
+
+In Chromium, five-second isolated renders of all three engines matched sample for sample after the filter optimization. Ten stereo WAV comparisons that included tire audio differed by at most one 16-bit step, including in the tire-only controls.
+
+The production build grew by 1,079 JavaScript bytes and 607 bytes across separately gzipped JavaScript and CSS assets at compression level six. No samples are downloaded.
+
+In isolated stock exhaust renders at 2,400 rpm and 85% load, the V8's 160 Hz amplitude rose from 0.096 to 0.203, with overall RMS at 0.256 in both runs. The 60 Hz and 100 Hz components measured 0.099 and 0.092. The Integra's 80 Hz amplitude rose from 0.082 to 0.139. At 750 rpm its share of energy at and above 2 kHz fell from 22.1% to 7.8%. Each measurement uses the last second of a two-second hold before master gain. These are digital levels and give no calibration in acoustic decibels.

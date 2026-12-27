@@ -76,6 +76,30 @@ test("the Sierra keeps cross-plane half orders while the Integra fires twice per
   const gm=levels(l84.order,l84.cc),acura=levels(firingOrder,1498);
   assert.ok(Math.min(gm.lower,gm.upper)>2*gm.twice && gm.fourth>.02);
   assert.ok(acura.twice>4*Math.max(acura.lower,acura.upper) && acura.twice>.02);
+  // Keep the common firing note present through the crossover and
+  // the turbo. A strong bank difference alone can drown it out.
+  assert.ok(gm.fourth>Math.max(gm.lower,gm.upper));
+  assert.ok(acura.twice>acura.fourth);
+});
+
+test("port transit and starter release survive audio block boundaries",()=>{
+  for(const [order,cc] of [[l84.order,5328],[firingOrder,1498],[firingOrder,2727]] as const) {
+    const rate=44100;
+    const p:EngineSignal={rpm:0,load:0,boost:0,ignition:0,stage:1,straight:0,
+      growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
+    const batch=pressureEngine(rate,order,cc),blocks=pressureEngine(rate,order,cc);
+    const a=new Float32Array(12288),b=new Float32Array(a.length);
+    for(const [stage,rpm] of [[1,0],[2,205],[0,1340],[0,5710],[0,0]]) {
+      p.stage=stage;p.rpm=rpm;p.ignition=Number(!stage && !!rpm);
+      batch(a,p);
+      for(let i=0;i<b.length;i+=128)blocks(b.subarray(i,i+128),p);
+      // A silent block can sleep early after the shutdown envelope
+      // falls below 1e-5. Live samples must match exactly.
+      if(stage || rpm)assert.deepEqual(a,b);
+      else assert.ok(a.every((s,i)=>Math.abs(s-b[i])<1e-5));
+      assert.ok(a.every(Number.isFinite));
+    }
+  }
 });
 
 test("a camera change starts near the original sound and settles into the new perspective",()=>{
