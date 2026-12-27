@@ -2234,6 +2234,12 @@ All 56 isolated jet checks passed. Ground travel matched the map at −12, 0 and
 
 The isolated runner passed 58 jet checks. Across both detail levels, the clearance sweep found no unintended crossings among the tested surfaces in 172 retraction and 150 steering and compression poses. A reduced-grip go-around replay sampled 582 intermediate gear positions over two cycles. Both doors met at each stow and the beam stayed off in transit. The flight stopped at x = −1,255.00 m with 6,137.90 kg of fuel. Browser and physical-device checks remain open.
 
+## 738 exposed main wheels
+
+[Compare the belly, gear and wheel wells](docs/738-main-gear.svg). The wheels fold into two openings with rubber seals. Their outboard hubcaps remain visible, and the braces clear the inner tire sidewalls after repositioning their lower pins.
+
+The isolated runner passed 59 jet checks. Clearance checks found no unintended crossings against the tested fixed surfaces, flaps or spoilers over 91 detailed and 37 lightweight poses and 61 further compressed or ground poses. A separate check of the moving parts covered 46 retraction and nine compression poses on one side outside intended joints. Rays from below reached both caps and their surrounding tires on both detail levels. Actual browser flight and mobile testing remain open.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

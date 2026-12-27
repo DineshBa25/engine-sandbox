@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import {landingGear} from "../src/aircraft/jet/gear";
+import {shell} from "../src/aircraft/jet/body";
+import {mainWells} from "../src/aircraft/jet/mainWell";
 import {model} from "../src/city/harbor/model";
 import {leadingEdge} from "../src/aircraft/jet/leadingEdge";
 import {flapNeedle,leadingLight} from "../src/aircraft/jet/instruments";
@@ -98,6 +101,41 @@ test("the slats cover the cove at takeoff and open a slot for landing",()=>{
           assert.equal(hit?.object.name,position===2 ? undefined:"Slat skins and tracks");
         }
       }
+    }
+  }
+});
+
+test("both retracted main wheels seal the belly and restore full rim detail on extension",()=>{
+  for(const lite of [false,true]){
+    const parent=new T.Group(),well=model(),s=jetFlight("city");
+    const gear=landingGear(parent,lite);
+    const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+    mainWells(well,lite);
+    parent.add(new T.Mesh(well.finish(),mat));
+    for(const side of [-1,1]){
+      parent.add(new T.Mesh(shell(side),mat),new T.Mesh(shell(side,.016),mat));
+    }
+    gear(s);
+    parent.updateMatrixWorld(true);
+    const wheels=parent.children.filter(q=>q.name==="Main bogie");
+    assert.equal(wheels.length,2);
+    for(const wheel of wheels){
+      const tire=wheel.getObjectByName("Tire") as T.Mesh;
+      const side=Math.sign(wheel.position.z);
+      const fromBelow=(r:number)=>{
+        const ray=new T.Raycaster(new T.Vector3(1.67+r,-1,1.35*side),new T.Vector3(0,1,0));
+        return ray.intersectObject(parent,true)[0]?.object.name;
+      };
+      assert.ok(wheel.visible);
+      assert.equal(fromBelow(0),"Outboard hubcap");
+      assert.equal(fromBelow(.44),"Tire");
+      assert.ok(tire.geometry.drawRange.count<tire.geometry.getIndex()!.count);
+    }
+    s.gear=.01;
+    gear(s);
+    for(const wheel of wheels){
+      const tire=wheel.getObjectByName("Tire") as T.Mesh;
+      assert.equal(tire.geometry.drawRange.count,tire.geometry.getIndex()!.count);
     }
   }
 });

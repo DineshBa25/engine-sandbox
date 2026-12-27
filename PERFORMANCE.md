@@ -2705,3 +2705,9 @@ The navigation display reuses the same 256 × 256 region on the existing cockpit
 ## 738 nose wheel well
 
 Compared with `a62f759`, the combined visible body and gear at full extension changed from 18 to 24 meshes and 34,412 to 37,476 triangles. Unique visible geometry buffers grew from 605,088 to 786,872 bytes. They include attributes and indices with shared wheels counted once. At full retraction, visible meshes changed from 5 to 7 and triangles from 11,396 to 13,792. The lightweight version at full extension increased from 20,588 to 22,188 triangles and from 456,432 to 531,368 unique geometry bytes. No extra spotlight or image texture is used. Frame time and renderer draw calls remain unmeasured.
+
+## 738 exposed wheels in cruise
+
+The comparison covers the body, wings, empennage and gear. Visible detailed geometry at full extension increased from 78 meshes and 56,720 triangles at `ac5b870` to 80 meshes and 62,721 triangles. The corresponding unique attribute and index buffers grew from 1,693,344 to 1,862,546 bytes. The lightweight model rose from 36,352 to 41,737 triangles at full extension.
+
+The previous cruise view omitted both main assemblies. Keeping them visible brought the detailed cruise view from 33,036 to 54,349 triangles before optimization. Skipping the covered hardware at full stow removed 6,336 triangles for a total of 48,013 in 73 meshes. The lightweight cruise view uses 34,325 triangles in 61 meshes. Counts use the active index ranges. They do not predict mobile frame times. Neither version adds a texture or light.

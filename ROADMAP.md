@@ -4,8 +4,10 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Flight expansion
 
+- [x] Fit exposed outboard main wheels, seals and leg channels to the 738. Test both detail levels through retraction, extension and suspension compression.
+- [ ] Inspect fully stowed wheels, the mounting points of the braces and the wing-root seams in a browser. Measure desktop and mobile cost with the city visible.
 - [x] Fit a recessed nose wheel well with hinged doors, an independent steering fork, moving axle and lamps. Check both detail levels through retraction and suspension travel.
-- [ ] Verify the nose gear in a live night taxi, takeoff and landing. Inspect the main wheel openings and exposed outboard wheel faces in cruise.
+- [ ] Verify the nose gear in a live night taxi, takeoff and landing. Confirm the beam follows steering and switches off during retraction.
 - [x] Align the 738 navigation map with the runway, ground track and circuit geometry. Model linked rudder pedals and toe braking at both seats.
 - [ ] Check the map, wind arrow, turn trend, pedal travel and cockpit legibility during a crosswind flight in a browser with the touch overlay enabled.
 - [x] Fit the 738 pedestal, trim wheels, flap gates, thrust and start levers. Link both display units to live flight data and compare takeoff, go-around and rollout.

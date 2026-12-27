@@ -1897,3 +1897,9 @@ The [737 operations manual](https://toulouse747.com/wp-content/uploads/2018/12/B
 The wheel well shares station boundaries with the fuselage. Both the painted skin and the backing omit the same keel strips. The rim connects those strips to a sloped sill under the level roof. The doors open over the first 19% of extension and retrace that curve during retraction. The fork steers and compresses beneath a fixed trunnion. Support rods run to brackets on the rear wall. The stowed gear is hidden only at zero travel.
 
 The two fork lamps share one existing beam. Its origin and target follow steering, and its height follows the axle. It illuminates with the city lights only while the gear is selected down and fully extended. The light stays attached to the airframe to keep the scene light count stable.
+
+## 738 main landing gear
+
+The [737 gear description](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1457) describes seals around the wheels and aerodynamic covers on the outside hubs. The model keeps both main assemblies visible through the full stroke. The outboard tires and cap faces lie along the sloping belly at the upper stop. Tapered shields follow the legs into channels in the wing roots.
+
+At assembly, `mainWell.ts` cuts paired wells through the fairing, shell, glazing backing and lower wing. Edges inherit the original paint coordinates and normals. Each rubber seal opens into the leg channel. The brace anchors sit above the inner sidewalls even under compression. Both main wheels use the same indexed geometry. At full stow the draw range skips the internal hub hardware. All indices return as soon as the legs start moving.

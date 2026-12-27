@@ -3,6 +3,7 @@ import {loft} from "../geometry";
 import {model} from "../../city/harbor/model";
 import {alloy,arcs,coat,ellipse,finish,navy,nose,paint,steel,tail,type V} from "./shape";
 import {noseWell,wellFront,wellAft,wellWidth,wellSill} from "./noseWell";
+import {mainOpenings,mainWells} from "./mainWell";
 import {skinMap} from "./livery";
 
 // Station, crown, keel, half beam. Cabin walls and the opaque glass backing
@@ -67,7 +68,7 @@ export function shell(side:number,inset=0){
   const uv:number[]=[];
   for(const [x] of frames)for(let i=0;i<=n;i++)uv.push((x-nose)/(tail-nose),1-i/n);
   geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-  return geo;
+  return mainOpenings(geo,side,false);
 }
 
 
@@ -103,8 +104,10 @@ export function body(parent:T.Group,lite=false){
   const b=model();
   noseOpening(b);
   noseWell(b,lite);
-  b.add(ellipse([[-5.73,2.032,.041,1.03],[-5.04,2,.316,1.75],[-3.439,1.964,.591,2.072],
-    [.325,1.9,.659,2.201],[3.401,1.934,.629,2.16],[5.385,1.937,.451,1.831],[6.658,1.861,.115,1.203]]),navy,[0,0,0]);
+  mainWells(b,lite);
+  const belly=ellipse([[-5.73,2.032,.041,1.03],[-5.04,2,.316,1.75],[-3.439,1.964,.591,2.072],
+    [.325,1.9,.659,2.201],[3.401,1.934,.629,2.16],[5.385,1.937,.451,1.831],[6.658,1.861,.115,1.203]]);
+  b.addOwned(mainOpenings(mainOpenings(belly,1),-1),navy,[0,0,0]);
   b.add(new T.CylinderGeometry(.136,.129,.082,16).rotateZ(Math.PI/2),"#252931",[tail,4.793,0]);
   b.add(new T.SphereGeometry(.046,12,7),paint,[nose+.022,3.059,0]);
   for(const s of [-1,1]){

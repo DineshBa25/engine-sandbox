@@ -1,5 +1,6 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
+import {mainOpenings} from "./mainWell";
 import {loft} from "../geometry";
 import {alloy,ellipse,finish,paint,place,steel,wing,type V} from "./shape";
 import {rad} from "./engines";
@@ -82,10 +83,12 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
     const top=samples.map(u=>point(r,u,1)),bottom=samples.map(u=>point(r,u,-1));
     const rib:V[]=[];
     for(let i=0;i<n;i++)rib.push(top[i],bottom[i],top[i+1],top[i+1],bottom[i],bottom[i+1]);
-    b.faces("#71828f",rib);
+    if(cove && r[0]<3.1)b.addOwned(mainOpenings(loft([top,bottom]),side),"#71828f",[0,0,0]);
+    else b.faces("#71828f",rib);
     return [...top,...bottom.reverse(),top[0]];
   });
-  b.add(loft(rows),cove ? "#7c8f9e":spoiler ? "#b1c0c9":wing,[0,0,0]);
+  const shape=loft(rows);
+  b.addOwned(cove && A[0]<3.1 ? mainOpenings(shape,side):shape,cove ? "#7c8f9e":spoiler ? "#b1c0c9":wing,[0,0,0]);
   if(cove || lite)return;
   const seams=spoiler ? [0]:[0,.5];
   for(const t of seams){
@@ -168,14 +171,17 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
   const alloyRail=lite ? undefined:new T.MeshStandardMaterial({color:steel,roughness:.3,metalness:.54});
   const root=between(main[1],main[2],.075);
   // The wing-body blend is fixed, including the inner edge of the cove.
-  fixed.add(skin([main[0],main[1],root],side,.513,1),wing,[0,0,0]);
+  fixed.addOwned(mainOpenings(skin([main[0],main[1],root],side,.513,1),side),wing,[0,0,0]);
   fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
   const rows=[root,main[2],main[3],main[4]];
   for(let i=0;i<3;i++){
     const A=rows[i],B=rows[i+1];
     const gap=.014/(B[0]-A[0]);
     const first=between(A,B,gap),last=between(A,B,1-gap);
-    if(lite)fixed.add(skin([A,B],side,.513,hingeU),wing,[0,0,0]);
+    if(lite){
+      const shape=skin([A,B],side,.513,hingeU);
+      fixed.addOwned(i===0 ? mainOpenings(shape,side):shape,wing,[0,0,0]);
+    }
     else{
       panel(fixed,A,B,side,.513,hingeU,"cove",false);
       // A bay has one straight hinge. Keep the panel gaps but draw its blades together.

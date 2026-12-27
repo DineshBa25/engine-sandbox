@@ -367,4 +367,8 @@ The two sets of pedals share rudder and both toe brakes respond to one command. 
 
 ## 738 nose gear
 
-The nose bay uses a simplified door linkage, telescoping supports and visual snubbers. The wheel animation still follows recorded ground travel. Tire spin-down and independent hydraulic lock failures are unmodeled. The collision sweep excludes intentional hinge, axle, piston and bracket contacts. It checks sampled positions of separate meshes. Check hinge seams and light aim under night taxi and landing conditions in a browser. The main wheels still need their own exposed seals and hubcaps when retracted.
+The nose bay uses a simplified door linkage, telescoping supports and visual snubbers. The wheel animation still follows recorded ground travel. Tire spin-down and independent hydraulic lock failures are unmodeled. The collision sweep excludes intentional hinge, axle, piston and bracket contacts. It checks sampled positions of separate meshes. Check hinge seams and light aim under night taxi and landing conditions in a browser.
+
+## 738 main wheels
+
+Opening radii, the retraction stop, seals and the fairing around each leg are estimates. The seals are rigid. At the upper stop, omitting covered hub hardware changed three edge pixels in one 440 × 273 oblique software view. Check for a flash of rim detail during the first and last frames of travel, especially at night. Verify the new wing-root cuts, lighting, loading time and frame cost on physical devices before release.

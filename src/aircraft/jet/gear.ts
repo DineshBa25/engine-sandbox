@@ -1,6 +1,8 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {alloy,finish,place,steel,shadow,tire,silver,paint} from "./shape";
+import {loft} from "../geometry";
+import {stowedAngle} from "./mainWell";
 import {noseGear} from "./noseGear";
 import type {Jet} from "./flight";
 
@@ -26,9 +28,41 @@ function wheel(nose:boolean,lite:boolean){
   return b.finish().scale(r,r,r);
 }
 
+
+
+// Order the shared wheel indices once. At full stow the outboard caps
+// and tire carcasses occlude the interior hub hardware. Keep the complete
+// rims, bolts, barrels and both sidewalls available as soon as a leg moves.
+function stowedWheels(geometry:T.BufferGeometry){
+  const p=geometry.getAttribute("position"),index=geometry.getIndex()!;
+  const surface:number[]=[],hardware:number[]=[];
+  const casing=(i:number)=>p.getX(i)**2+p.getY(i)**2>.286**2;
+  for(let i=0;i<index.count;i+=3){
+    const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+    const batch=casing(a) || casing(b) || casing(c) ? surface:hardware;
+    batch.push(a,b,c);
+  }
+  geometry.setIndex(surface.concat(hardware));
+  const visible=surface.length,total=index.count;
+  return (stowed:boolean)=>geometry.setDrawRange(0,stowed ? visible:total);
+}
+
+function wheelCover(lite:boolean){
+  const cap=model();
+  const points=[[.001,.233],[.083,.233],[.216,.209],[.261,.202],[.286,.185],[.289,.171]];
+  cap.addOwned(new T.LatheGeometry(points.map(([r,h])=>new T.Vector2(r,h)),lite ? 16:32).rotateX(Math.PI/2),paint,[0,0,0]);
+  cap.addOwned(new T.CylinderGeometry(.041,.044,.018,12).rotateX(Math.PI/2),steel,[0,0,.235]);
+  if(!lite)for(let j=0;j<6;j++){
+    const a=j*Math.PI/3;
+    cap.addOwned(new T.CylinderGeometry(.012,.012,.011,6).rotateX(Math.PI/2),shadow,[.23*Math.cos(a),.23*Math.sin(a),.209]);
+  }
+  return cap.finish();
+}
+
 export function landingGear(parent:T.Group,lite=false){
   const material=alloy(.547,.241);
-  const main=wheel(false,lite),front=wheel(true,lite);
+  const main=wheel(false,lite),front=wheel(true,lite),cap=wheelCover(lite);
+  const limit=stowedWheels(main);
   const steer=noseGear(parent,material,front,lite);
   const legs=[-1,1].map(side=>{
     const r=.57,h=2.115;
@@ -42,9 +76,11 @@ export function landingGear(parent:T.Group,lite=false){
     const rod=(y:number,radius:number,len:number,colour:string)=>{
       b.add(new T.CylinderGeometry(radius,radius,len*stretch,14).rotateZ(angle),colour,[-rake*y/l,y,0]);
     };
-    rod(l*.461,.07,l*.952,"#e1edf9");
+    // Keep the lower piston between the two tire sidewalls. The
+    // collars and brace pins sit above the fully compressed tire.
+    rod(l*.461,.039,l*.952,"#e1edf9");
     rod(l*.736,.134,l*.528,steel);
-    for(const y of [.18,.519,.61,.893])rod(l*y,.144,.058,silver);
+    for(const y of [.464,.519,.61,.893])rod(l*y,.144,.058,silver);
     b.add(new T.CylinderGeometry(r*.214,r*.218,r*1.107,14).rotateX(Math.PI/2),steel,[0,0,0]);
     b.span(shadow,[-.087-rake*.086,l*.086,0],[-.299-rake*.384,l*.384,0],.047);
     b.span(steel,[-.299-rake*.384,l*.384,0],[-.099-rake*.597,l*.597,0],.046);
@@ -67,26 +103,43 @@ export function landingGear(parent:T.Group,lite=false){
         bar.quaternion.setFromUnitVectors(up,delta.normalize());
       });
     };
-    brace(-rake,-side*.967,.247,.109,steel);
-    brace(-.848,-side*.174,.26,.09,silver);
+    brace(-rake,-side*.967,.488,.109,steel);
+    brace(-.848,-side*.174,.68,.09,silver);
     b.add(new T.CylinderGeometry(.112,.112,.224,16).rotateZ(Math.PI/2),steel,[-rake,l,0]);
-    b.add(new T.BoxGeometry(.701,.94,.061).rotateZ(angle),"#a4b2bb",[-rake*.65,l*.65,side*.359]);
-    b.add(new T.BoxGeometry(.509,.749,.019).rotateZ(angle),shadow,[-rake*.65,l*.65,side*.312]);
+    // Fair the outer face of the leg into the sloping belly at stow.
+    const rows=[.409,.61,.829,.988].map(u=>{
+      const gap=.389-.296*(u-.409)/.579;
+      const x=-rake*u,y=l*u,w=.342;
+      const p=(dx:number,dz:number):[number,number,number]=>[x+dx,y,side*(gap+dz)];
+      return [p(-w,-.026),p(-w,.006),p(w,.006),p(w,-.026),p(-w,-.026)];
+    });
+    b.addOwned(loft(rows),paint,[0,0,0]);
+    for(const edge of [rows[0],rows[rows.length-1]]){
+      b.faces(steel,[edge[0],edge[1],edge[2],edge[2],edge[3],edge[0]]);
+    }
+    for(const u of [.5,.78]){
+      const x=-rake*u,y=l*u;
+      b.span(steel,[x,y,side*.09],[x,y,side*(.38-.296*(u-.409)/.579)],.052);
+    }
     const leg=finish(strut,b.finish(),material,"Main strut");
     const tires=[-1,1].map(d=>{
       const obj=finish(strut,main,material,"Tire");
       obj.position.z=d*r*.43;
+      if(d===side)finish(obj,cap,material,"Outboard hubcap").scale.z=d;
       return obj;
     });
     return (s:Jet)=>{
-      pivot.visible=s.gear>.046;
       strut.position.y=r-h+s.compression;
       leg.scale.y=1-s.compression/l;
-      const folded=(1-s.gear)*Math.PI*.5;
+      const folded=(1-s.gear)*stowedAngle;
       pivot.rotation.x=folded*side;
       for(const pose of braces)pose(l-s.compression);
       for(const t of tires)t.rotation.z=s.groundRoll/r;
     };
   });
-  return (s:Jet,night=0)=>{steer(s,night);legs.forEach(update=>update(s));};
+  return (s:Jet,night=0)=>{
+    limit(s.gear===0);
+    steer(s,night);
+    for(const update of legs)update(s);
+  };
 }
