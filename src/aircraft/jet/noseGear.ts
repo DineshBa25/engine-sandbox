@@ -7,6 +7,9 @@ import type {Jet} from "./flight";
 const radius=.343;
 const travel=noseHeight-radius;
 
+export function steeringAngle(s:Pick<Jet,"steer"|"gear">){
+  return s.steer*Math.min(1,Math.max(0,(s.gear-.94)/.06));
+}
 
 // One mobile-budget beam centered between the two fork lamps. Keep
 // the light attached to the plane so stowing the gear does not change
@@ -93,7 +96,7 @@ export function noseGear(parent:T.Group,mat:T.Material,tire:T.BufferGeometry,lit
     pivot.rotation.z=-(1-s.gear)*Math.PI*.5;
     for(const pose of braces)pose();
     fork.position.y=-travel+s.compression;
-    fork.rotation.y=-s.steer*Math.min(1,Math.max(0,(s.gear-.94)/.06));
+    fork.rotation.y=-steeringAngle(s);
     for(const t of tires)t.rotation.z=s.groundRoll/radius;
   };
 }

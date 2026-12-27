@@ -13,7 +13,9 @@ function footwells(b:Builder){
   b.box(shadow,[-15.866,3.105,0],.069,.306,2.39);
   for(const seat of stations){
     const sideWall=Math.sign(seat)*1.012;
-    b.box(shadow,[-15.536,3.235,sideWall],.714,.54,.048);
+    // Drop the captain's return below the sweep of the steering hoop.
+    const top=seat>0 ? 3.394:3.505;
+    b.box(shadow,[-15.536,(top+2.965)/2,sideWall],.714,top-2.965,.048);
     b.box(frame,[-15.536,3.033,sideWall*.964],.694,.118,.03);
     b.box(frame,[-15.758,3.035,seat],.145,.128,.15);
     for(const side of [-1,1]){

@@ -10,6 +10,7 @@ import {panelScreens,overheadPanel,screenLocations} from "./instruments";
 import type {Jet} from "./flight";
 import {rudderPedals} from "./pedals";
 import {controlStand} from "./controlStand";
+import {sidewalls} from "./sidewalls";
 
 const panel="#46515f",rim="#121923",charcoal="#252e3b";
 
@@ -189,6 +190,7 @@ export function flightDeck(parent:T.Group){
   }
   const handles=controlStand(root,b,mat);
   const pedals=rudderPedals(root,b,mat);
+  const steering=sidewalls(root,b,mat);
   const yokes:T.Group[]=[],columns:T.Group[]=[];
   for(const side of [-1,1]){
     const z=side*.673;
@@ -196,7 +198,6 @@ export function flightDeck(parent:T.Group){
     b.box(charcoal,[-14.826,3.143,z],.417,.347,.39);
     soft(b,shadow,[-14.529,3.778,z],.151,.995,.536,.059,0,0,-.152);
     soft(b,panel,[-14.439,4.247,z],.181,.282,.382,.046);
-    soft(b,charcoal,[-14.969,3.607,1.341*side],1.634,.306,.303,.089);
     const column=place(root,[-15.503,2.967,z],"Control column");
     const shaft=model();
     shaft.span(charcoal,[0,0,0],[.019,.586,0],.077);
@@ -230,6 +231,7 @@ export function flightDeck(parent:T.Group){
     modes(s);
     handles(s);
     pedals(s);
+    steering(s);
     for(const column of columns)column.rotation.z=-s.elevator*.113;
     for(const g of yokes)g.rotation.x=-s.aileron*1.05;
   }};

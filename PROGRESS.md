@@ -2256,8 +2256,14 @@ The production build and all 811 tests passed. Chromium ran the rainy approach t
 
 With the new lights, the pilot initiated a guided go-around from 453 ft on the 320 px viewport. The 738 selected Flaps 15, accelerated to 191 kt with Flaps 0 selected on downwind and returned to 30 on final. It touched down at 175 ft/min and stopped. This run used 4× after the missed approach. The browser runs used stepped simulation time and emulated screens. The hardware check remains open.
 
+## 738 production check and side consoles
+
+The production release at `e8adf11` includes the flap guides, landing gear, cockpit stand, navigation displays and runway lighting. All four public HTML pages and 25 linked files matched the local build. A separate Chromium run fetched the public 738 with the normal frame loop at 400 × 320, entered the [pilot seat](docs/738-live-runway.jpg), selected Flaps 10 and 5 by touch and switched to [24A on final](docs/738-live-window.jpg). Both captures came from the live deployment. The development preview request after release hit the hosting rate limit.
+
+In the next development build, both consoles now meet the lower window frames and floor. Compare the [previous outboard panel](docs/738-side-before.jpg) with the [new console](docs/738-side-after.jpg). At the runway start the captain's steering wheel and pedals move with [left](docs/738-steer-left.jpg) and [right](docs/738-steer-right.jpg) touch inputs, and return to center on release. The [night view](docs/738-side-night.jpg) shows the smaller steering marks are dimmer than the primary displays. The left, right and forward views passed at eight emulated sizes from 320 px wide to 1366 × 768. All 811 tests passed and the production build succeeded.
+
 ## Next
 
-Inspect the cockpit sidewalls and manual takeover during flap cleanup, then continue the connection to a second airport.
+Inspect manual takeover during flap cleanup and compare tight taxi turns with the steering and stand geometry before extending the connection to a second airport.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

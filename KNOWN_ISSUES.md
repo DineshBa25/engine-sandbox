@@ -376,3 +376,7 @@ The nose bay uses a simplified door linkage, telescoping supports and visual snu
 ## 738 main wheels
 
 Opening radii, the retraction stop, seals and the fairing around each leg are estimates. The seals are rigid. At the upper stop, omitting covered hub hardware changed three edge pixels in one 440 × 273 oblique software view. Check for a flash of rim detail during the first and last frames of travel, especially at night. Verify the new wing-root cuts, lighting, loading time and frame cost on physical devices before release.
+
+## 738 side consoles
+
+The tiller follows the existing blended ground steering input. It has no separate input axis or hydraulic override. The simulation still limits nose deflection to about 33.5° at rest and reduces it with speed. The reference aircraft can reach 78° with its steering wheel. Tight taxi turns remain a limitation. The marker travel, panel widths and storage recesses are estimates. The latch, mask stowage, chart tray, air outlet and light knobs are fixed. The sight lines and clearances were checked at selected positions. Phone hardware and off-axis viewing still need review.

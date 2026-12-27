@@ -8,6 +8,8 @@ import { wipers } from "../src/aircraft/jet/wipers";
 import { shell } from "../src/aircraft/jet/body";
 import { flightDeckWindows } from "../src/aircraft/jet/livery";
 import { arcs, nose, pilotEye, tail } from "../src/aircraft/jet/shape";
+import { sidewalls } from "../src/aircraft/jet/sidewalls";
+import { model } from "../src/city/harbor/model";
 
 function throughPane(x:number,arc:number) {
   return flightDeckWindows.some(pane=>{
@@ -23,13 +25,21 @@ function throughPane(x:number,arc:number) {
 // Intersect the actual loft, then read the same texture coordinates as
 // the cutouts. The captain sits closer to the left side.
 function windowView(side:number) {
-  const wall=new T.Mesh(shell(side),new T.MeshBasicMaterial({side:T.DoubleSide}));
+  const material=new T.MeshBasicMaterial({side:T.DoubleSide});
+  const wall=new T.Mesh(shell(side),material);
+  const consoles=new T.Group(),builder=model();
+  sidewalls(consoles,builder,material);
+  consoles.add(new T.Mesh(builder.finish(),material));
+  consoles.updateMatrixWorld(true);
   const origin=new T.Vector3(...pilotEye);
   return (bearing:number,elevation:number)=>{
     const yaw=bearing*Math.PI/180;
     const direction=new T.Vector3(-Math.cos(yaw), Math.tan(elevation*Math.PI/180), side*Math.sin(yaw)).normalize();
-    const [hit]=new T.Raycaster(origin,direction).intersectObject(wall);
+    const ray=new T.Raycaster(origin,direction);
+    const [hit]=ray.intersectObject(wall);
     assert.ok(hit?.uv);
+    ray.far=hit.distance;
+    if(ray.intersectObject(consoles).length)return false;
     return throughPane(nose+hit.uv.x*(tail-nose), (1-hit.uv.y)*arcs);
   };
 }
@@ -112,17 +122,21 @@ test("the nose well opens through both shell layers while the neighboring belly 
   mat.dispose();
 });
 
-test("nose steering moves the lamps and wheels without turning the wheel well doors",()=>{
+test("the tiller follows nose steering without turning the wheel well doors",()=>{
   for(const lite of [false,true]){
     const group=new T.Group(),gear=landingGear(group,lite),s=jetFlight("runway");
     const left=group.getObjectByName("Left nose door")!;
     const right=group.getObjectByName("Right nose door")!;
     const fork=group.getObjectByName("Nose steering")!;
+    const turn=sidewalls(group,model(),new T.MeshBasicMaterial());
+    const tiller=group.getObjectByName("Nose wheel steering tiller")!;
     const lamp=new T.SpotLight();
     const pose=()=>{
       gear(s,1);
+      turn(s);
       aimNoseLight(lamp,s,1);
       group.updateMatrixWorld(true);
+      assert.ok(tiller.rotation.z===-fork.rotation.y);
     };
     pose();
     const hinges=[left.matrixWorld.clone(),right.matrixWorld.clone()];
@@ -132,6 +146,9 @@ test("nose steering moves the lamps and wheels without turning the wheel well do
     assert.ok(left.matrixWorld.equals(hinges[0]) && right.matrixWorld.equals(hinges[1]));
     assert.ok(Math.abs(fork.getWorldPosition(new T.Vector3()).y-axle.y-.13)<1e-6);
     assert.ok(lamp.intensity>0 && lamp.target.position.z<0 && fork.rotation.y<0);
+    s.steer=-.45;
+    pose();
+    assert.ok(tiller.rotation.z<0 && lamp.target.position.z>0);
     s.gearDown=false;s.compression=0;s.gear=.5;
     pose();
     assert.equal(lamp.intensity,0);
