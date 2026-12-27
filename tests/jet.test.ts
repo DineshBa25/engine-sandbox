@@ -8,6 +8,8 @@ import {strip,knots} from "../src/aircraft/flight";
 import {applyJetSwitch,jetInputs} from "../src/aircraft/jet/inputs";
 import {flightPages} from "../src/aircraft/jet/flightComputers";
 import {flapHandleAngle,reverseHandle} from "../src/aircraft/jet/controlStand";
+import {direction,navigationData,trendPoint} from "../src/aircraft/jet/navigation";
+import {rudderPedals} from "../src/aircraft/jet/pedals";
 import {modeState} from "../src/aircraft/jet/modePanel";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
@@ -44,6 +46,66 @@ test("738 reverse lever waits at the idle stop during cowl deployment",()=>{
   assert.equal(applyJetSwitch(s,"KeyV"),true);
   advanceJet(s,sticks(),1);
   for(const e of s.engines)assert.equal(reverseHandle(e.reverse),0);
+});
+
+test("738 pedals move in opposition while the toe brakes follow park and manual pressure",()=>{
+  const root=new T.Group(),mat=new T.MeshBasicMaterial(),fixed=model();
+  const update=rudderPedals(root,fixed,mat);
+  const s=jetFlight("runway"),c=sticks();
+  const left=root.getObjectByName("Left rudder pedals")!;
+  const right=root.getObjectByName("Right rudder pedals")!;
+  update(s);
+  const neutral=left.position.x,park=left.rotation.z;
+  assert.equal(right.position.x,neutral);
+  assert.equal(applyJetSwitch(s,"KeyB"),true);
+  update(s);
+  const released=left.rotation.z;
+  assert.ok(released<park);
+  for(const sign of [1,-1]){
+    c.yaw=sign;c.brakes=.5;
+    advanceJet(s,c,3);
+    update(s);
+    assert.ok(Math.abs(left.position.x-neutral-.1*sign)<.0001);
+    assert.ok(Math.abs(right.position.x-neutral+.1*sign)<.0001);
+    assert.ok(Math.abs(left.rotation.z-(park+released)/2)<.0001);
+    assert.equal(left.rotation.z,right.rotation.z);
+  }
+  fixed.finish().dispose();
+  for(const mesh of root.children)(mesh as T.Mesh).geometry.dispose();
+  mat.dispose();
+});
+
+test("738 track, speed and runway range match actual ground travel in crosswind",()=>{
+  for(const wind of [-12,0,12]){
+    const s=jetFlight("city");
+    s.heading=0;
+    s.slip=.02;
+    const x=s.x,z=s.z,dt=1/120;
+    advanceJet(s,sticks(),dt,1,1,wind);
+    const {track,ground,range,bearing}=navigationData(s);
+    assert.ok(Math.abs(Math.atan2(z-s.z,x-s.x)-track)<1e-9);
+    assert.ok(Math.abs(Math.hypot(x-s.x,z-s.z)/dt-ground)<1e-8);
+    const [nav]=flightPages(s);
+    assert.equal(nav[4],bearing);
+    assert.equal(nav[5],range.toFixed(2)+" NM");
+    assert.equal(nav[6],Math.round(ground*knots)+" KT");
+  }
+  const parked=jetFlight("runway");
+  parked.heading=-rad;
+  assert.equal(direction(navigationData(parked).track),"359");
+});
+
+test("738 map trend starts along ground track and bends with bank",()=>{
+  const [straight,ahead]=trendPoint(80,0,30);
+  assert.equal(straight,0);
+  assert.equal(ahead,-2400);
+  const radius=80*30/(Math.PI/2);
+  const bank=Math.atan(80**2/(gravity*radius));
+  for(const side of [-1,1]){
+    const [x,y]=trendPoint(80,bank*side,30);
+    assert.ok(Math.abs(x-side*radius)<1e-8);
+    assert.ok(Math.abs(y+radius)<1e-8);
+  }
 });
 
 test("738 navigation page tracks runway bearing, wind and guidance handoff",()=>{

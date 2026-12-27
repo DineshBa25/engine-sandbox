@@ -2697,3 +2697,7 @@ At 480 × 270, the visible main and aft flap skins from seat 24A at flaps 30 inc
 Compared with `82cf1a1`, the pilot deck goes from 22 to 31 meshes, 16,054 to 23,016 triangles and 1,186,992 to 1,534,184 bytes of attributes and indices counted per mesh. The new scale map is 512 × 384. The 512 × 448 computer map shares legends and both screens. Together they add 1,664 KiB of base RGBA pixels before mipmaps or canvas copies. Keyboard bodies join the existing fixed mesh.
 
 Only the pilot camera updates the deck. The two pages compare formatted readings at most twice per simulated second during a flight. At 20 model updates per second, 5,380 calls on a guided circuit advanced the computer texture to version 503. With a go-around, 10,097 calls reached version 932. A paused model made no further changes. These are texture versions and geometry counts. Browser draw calls, frame time and device memory remain unmeasured.
+
+## 738 map and pedal assembly
+
+The navigation display reuses the same 256 × 256 region on the existing cockpit texture and its existing refresh schedule. The two pedal meshes each include both crew positions. Fixed rails and footwells join the cockpit batch. Relative to `e1d6501`, the pilot deck changed from 31 to 33 meshes, 23,016 to 25,364 triangles and 1,534,184 to 1,685,072 bytes of vertex attributes and indices. No additional maps were allocated. CPU drawing time and WebGL frame costs still need measurement on devices.

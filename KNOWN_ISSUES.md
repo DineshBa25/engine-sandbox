@@ -358,3 +358,9 @@ Check passenger camera rotation, zoom and the glance back into the cabin on actu
 The two computer pages are read-only. The modeled keys do not accept flight plans. The speedbrake scale includes an armed marking but the existing flight model has no separate armed state. Gate spacing, trim wheel gearing, trim indication speed and lever dimensions are visual estimates. The active controls still use the existing flight inputs.
 
 The clearance sweep excludes intentional mount contacts and does not cover arbitrary combinations of control positions. Confirm yoke clearance in turns, legibility of the scales, throttle motion and the nighttime brightness from the pilot seat in a live browser. The pedestal behind the start levers still needs radio and fire panel detail.
+
+## 738 map and pedals
+
+The 5 NM map has no range selector. The circuit is a reference for the local director. Roll-in, energy and final corrections can carry the actual path away from the drawn arcs. The trend assumes coordinated flight at constant bank and ground speed. Wind is the simulator’s lateral component. The map retains the simulator’s zero magnetic variation. The runway has a minimum display width of five pixels.
+
+The two sets of pedals share rudder and both toe brakes respond to one command. Independent left and right wheel braking and rudder adjustment are outside the current model. Check pedal visibility behind the column, map readability and wind indications during live flight. A view of the isolated footwell omits the pressure vessel.

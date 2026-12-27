@@ -7,7 +7,7 @@ export const flareHeight=12; // metres above the runway
 export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived"|"Go-around";
 
 const flarePath=-.002;
-const baseTurn=3390;
+export const harborTurn=-2180,baseTurn=3390,turnRadius=1140; // local circuit in metres
 export const circuitHeight=355; // metres above field elevation
 export const circuitSpeed=84; // true m/s through the two turns
 
@@ -62,7 +62,7 @@ export function director(s:Jet,q:number,mass:number,dt:number){
     s.flaps=5;
     s.leg="Climb";
   }
-  if(s.leg==="Climb" && s.x< -2180)s.leg="Harbor turn";
+  if(s.leg==="Climb" && s.x<harborTurn)s.leg="Harbor turn";
   if(s.leg==="Harbor turn" && s.heading>Math.PI-.09)s.leg="City";
   if(s.leg==="City" && s.x>baseTurn){
     s.leg="Base turn";
@@ -74,7 +74,6 @@ export function director(s:Jet,q:number,mass:number,dt:number){
   if(s.leg==="Rollout" && s.speed<.08)s.leg="Arrived";
   const steer=(heading:number)=>clamp((heading-s.heading)*2.58-s.yawRate*1.75,-.584,.584);
   const track=(z:number,heading:number,direction:number)=>steer(heading+direction*Math.atan((s.z-z)/527));
-  const radius=1140;
   switch(s.leg){
     case "Departure":
       s.throttle=1;
@@ -92,10 +91,10 @@ export function director(s:Jet,q:number,mass:number,dt:number){
       if(s.height>9)s.gearDown=false;
       // Capture altitude during the turn, including a small overshoot.
       path=clamp((circuitHeight-s.height)*.0027,-.022,.154);
-      bank=s.leg==="Climb" ? track(0,0,1):Math.atan(s.speed**2/(gravity*radius));
+      bank=s.leg==="Climb" ? track(0,0,1):Math.atan(s.speed**2/(gravity*turnRadius));
       break;
     case "City":
-      bank=track(-radius*2,Math.PI,-1);
+      bank=track(-turnRadius*2,Math.PI,-1);
       path=clamp((circuitHeight-s.height)*.0027,-.055,.074);
       speed=downwind(s,mass,atm.sigma);
       break;

@@ -8,6 +8,7 @@ import {flightDeckWindows} from "./livery";
 import {modePanel} from "./modePanel";
 import {panelScreens,overheadPanel,screenLocations} from "./instruments";
 import type {Jet} from "./flight";
+import {rudderPedals} from "./pedals";
 import {controlStand} from "./controlStand";
 
 const panel="#46515f",rim="#121923",charcoal="#252e3b";
@@ -187,6 +188,7 @@ export function flightDeck(parent:T.Group){
     if(i%3===2)lit.box(j%4 ? "#7de8b2":"#faa657",[x,4.721,z],.01,.014,.024);
   }
   const handles=controlStand(root,b,mat);
+  const pedals=rudderPedals(root,b,mat);
   const yokes:T.Group[]=[],columns:T.Group[]=[];
   for(const side of [-1,1]){
     const z=side*.673;
@@ -195,11 +197,6 @@ export function flightDeck(parent:T.Group){
     soft(b,shadow,[-14.529,3.778,z],.151,.995,.536,.059,0,0,-.152);
     soft(b,panel,[-14.439,4.247,z],.181,.282,.382,.046);
     soft(b,charcoal,[-14.969,3.607,1.341*side],1.634,.306,.303,.089);
-    b.box(shadow,[-15.693,3.105,z],.089,.262,.507);
-    for(const d of [-1,1]){
-      b.add(new T.BoxGeometry(.092,.144,.166).rotateZ(-.26),steel,[-15.601,3.129,z+.128*d]);
-      b.box(rim,[-15.675,3.246,z+.128*d],.13,.101,.168);
-    }
     const column=place(root,[-15.503,2.967,z],"Control column");
     const shaft=model();
     shaft.span(charcoal,[0,0,0],[.019,.586,0],.077);
@@ -232,6 +229,7 @@ export function flightDeck(parent:T.Group){
     screens(s);
     modes(s);
     handles(s);
+    pedals(s);
     for(const column of columns)column.rotation.z=-s.elevator*.113;
     for(const g of yokes)g.rotation.x=-s.aileron*1.05;
   }};

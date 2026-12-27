@@ -3,6 +3,7 @@ import {canvasMap} from "../geometry";
 import {feet,degrees} from "../flight";
 import {finish,type V} from "./shape";
 import {detents,leadingTarget,type Jet} from "./flight";
+import {navigation} from "./navigation";
 import {modeState} from "./modePanel";
 import {hangarReadout} from "./hangarReadout";
 
@@ -59,29 +60,6 @@ function attitude(c:Brush,s:Jet){
   label(c,"V/S  "+Math.round(s.climb*feet*6)*10,128,249,13);
 }
 
-function nav(c:Brush,s:Jet){
-  c.save();c.translate(128,178);
-  for(const r of [47,91,135])dial(c,0,0,r,Math.PI,2*Math.PI,"#64707c",1);
-  c.save();c.rotate(-s.heading);
-  for(let j=0;j<72;j++){
-    line(c,0,-134,0,j%6 ? -129:-123,white,1.1);
-    if(j%6===0)label(c,String(j*5),0,-106,11);
-    c.rotate(Math.PI/36);
-  }
-  // Map projectors use -X as north and -Z as east.
-  c.translate(s.z*.022,-s.x*.022);
-  c.strokeStyle=green;c.lineWidth=2;c.strokeRect(4.7,-60,27,76);
-  line(c,0,-34,0,1,white,4);
-  c.beginPath();c.moveTo(0,0);c.lineTo(0,-48);
-  c.bezierCurveTo(0,-89,50,-89,50,-48);c.lineTo(50,74);
-  c.bezierCurveTo(50,110,0,110,0,74);c.lineTo(0,0);
-  c.strokeStyle=rose;c.lineWidth=2.5;c.stroke();
-  c.restore();
-  line(c,-10,3,10,3);line(c,0,-11,0,15);line(c,-4,14,4,14);
-  c.restore();
-  label(c,"TRK   "+String(heading(s)).padStart(3,"0")+" M",128,20,16,green);
-  label(c,"P. ALDER   /   RW 36",128,235,15,rose);
-}
 function instruments(c:Brush,s:Jet){
   for(const [j,e] of s.engines.entries()){
     for(const [i,value,max] of [[0,e.n1,104],[1,e.egt,950]]){
@@ -171,7 +149,7 @@ function highLift(c:Brush,s:Jet){
 export function panelScreens(root:T.Group){
   const display=hangarReadout();
   let ctx!:Brush,last=-1,lastFuel=-1,lastFlap=-1,lastLeading=-1,lastSpoilers=-1;
-  const draws=[attitude,nav,instruments,systems,highLift];
+  const draws=[attitude,navigation,instruments,systems,highLift];
   const size=4*256+96;
   const texture=canvasMap(size,256,c=>ctx=c);
   const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});

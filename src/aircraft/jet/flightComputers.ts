@@ -2,28 +2,24 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
 import {canvasMap,loft} from "../geometry";
-import {degrees,feet,knots,strip} from "../flight";
+import {feet} from "../flight";
+import {direction,navigationData} from "./navigation";
 import {dispatchFuel,type Jet} from "./flight";
 import {finish,steel,type V} from "./shape";
 
 type Builder=ReturnType<typeof model>;
 type Brush=CanvasRenderingContext2D;
 const black="#101821",panel="#404d5a",ink="#f7e7bc";
-const direction=(a:number)=>String((Math.round(a*degrees)%360+360)%360).padStart(3,"0");
 
 // The local circuit has no FMC flight plan. Give the captain a live
 // runway reference and the first officer a performance summary.
 export function flightPages(s:Jet){
-  const north=s.x-strip.start,east=s.z;
-  const nm=Math.hypot(north,east)/1852;
-  const horizontal=Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
-  const track=s.heading-s.slip;
-  const ground=Math.hypot(horizontal*Math.cos(track),horizontal*Math.sin(track)-s.windZ);
+  const {range,bearing,gs}=navigationData(s);
   const [a,b]=s.engines;
   const mode=s.failed ? "STOPPED":s.start==="hangar" ? "HANGAR":s.auto ? s.leg.toUpperCase():"MANUAL";
   return [
     ["NAV STATUS",mode,"PORT ALDER 36",direction(s.heading),
-      nm<.001 ? "---":direction(Math.atan2(east,north)),nm.toFixed(2)+" NM",Math.round(ground*knots)+" KT"],
+      bearing,range.toFixed(2)+" NM",gs+" KT"],
     ["PROGRESS",Math.round(s.fuel)+" KG",Math.max(0,Math.round(dispatchFuel-s.fuel))+" KG",
       Math.round(a.flow+b.flow)+" KG/H",Math.round(s.height*feet)+" FT",
       Math.round(s.ias)+" KT",a.n1.toFixed(1)+" / "+b.n1.toFixed(1)]

@@ -2222,6 +2222,12 @@ All 53 isolated jet checks passed. A 101-position sweep found no unintended cros
 
 Two guided circuits in the isolated simulation matched `82cf1a1` exactly on touchdown rate, fuel and stopping position. The normal circuit stopped at x = −1,012.71 m after a 175.55 ft/min touchdown. A go-around with grip set to 0.60 stopped at x = −1,255.00 m after a 175.82 ft/min touchdown. These runs exercise flight and cockpit code without a browser or physical device.
 
+## 738 navigation and linked flight controls
+
+[Compare crosswind, approach, go-around and rudder pedal views](docs/738-navigation-and-pedals.svg). A 12 kt wind blowing east at 75 m/s airspeed changes track to 005° while the nose stays at 000°. The track-up map shows both values, the runway, flight director circuit and a 30-second trend. Both pilots now have moving rudder bars and toe brakes on slotted guides.
+
+All 56 isolated jet checks passed. Ground travel matched the map at −12, 0 and +12 kt crosswind. The normal circuit and reduced-grip go-around retained the same leg sequence, elapsed samples, touchdown rate, fuel and stopping position as the preceding control stand checkpoint. A 165-pose check of 11 rudder positions, five brake settings and three column positions found no crossings between the tested pedals and fixed cockpit, columns or yokes. The evidence uses isolated simulation and software projections. Live browser and physical device checks remain open.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.
