@@ -624,7 +624,8 @@ export function usePowertrainScene({
       }
       const showCar=sceneModeRef.current==="drive" && body.visible && !appliedCutaway;
       shadow.update(showCar,driveEnvironment.lampLevel);
-      illuminateCar(vehicleRig,showCar,driveEnvironment.lampLevel,street.inspection.open,state.running,realDt,driveEnvironment.nearbyLamps);
+      illuminateCar(vehicleRig,showCar,driveEnvironment.lampLevel,street.inspection.open,state.running,realDt,
+        driveEnvironment.nearbyLamps,driveEnvironment.daylight);
       cup(now,camera,seated,showCar,state.vehicleSpeed);
       const showLabels = labelsVisibleRef.current || !!hoveredAnnotation;
       if (showLabels || labelsActive)

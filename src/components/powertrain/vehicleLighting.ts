@@ -126,25 +126,41 @@ function mapLamps(body:T.Group,row:Cabin,truck:boolean) {
 function interior(truck:boolean) {
   const {height:y,front:x,rear:back}=truck ? layout.sierra:layout.integra;
   return `
-    if(vehicleLights.y>0.) {
+    if(vehicleLights.y+vehicleLights.w>0.) {
       vec3 cabin=(roadFromWorld*vec4(worldPoint,1.)).xyz;
       float ceiling=${fixed(y)}-cabin.y;
-      vec3 delta=vec3(${fixed(x)}-cabin.x,ceiling,-cabin.z);
-      vec3 rear=vec3(${fixed(back)}-cabin.x,ceiling,-cabin.z);
       float mask=smoothstep(-.03,.085,ceiling)*smoothstep(.14,.32,cabin.y);
       mask*=1.-smoothstep(${truck?".81,1.":".68,.86"},abs(cabin.z));
       mask*=smoothstep(-.97,-.62,cabin.x)*(1.-smoothstep(${truck?"1.37,1.61":"1.02,1.29"},cabin.x));
       vec3 cn=mat3(roadFromWorld)*N*${fixed(scale)};
-      float front=(.42+max(dot(cn,delta)*inversesqrt(.025+dot(delta,delta)),0.))/(.22+dot(delta,delta));
-      float row=(.39+max(dot(cn,rear)*inversesqrt(.025+dot(rear,rear)),0.))/(.24+dot(rear,rear));
-      vec3 radiance=vec3(1.,.763,.515)*mask*vehicleLights.y*(front+.69*row);
-      reflectedLight.indirectDiffuse+=radiance*(diffuseColor.rgb*1.24+.004);
+      if(vehicleLights.y>0.) {
+        vec3 delta=vec3(${fixed(x)}-cabin.x,ceiling,-cabin.z);
+        vec3 rear=vec3(${fixed(back)}-cabin.x,ceiling,-cabin.z);
+        float front=(.42+max(dot(cn,delta)*inversesqrt(.025+dot(delta,delta)),0.))/(.22+dot(delta,delta));
+        float row=(.39+max(dot(cn,rear)*inversesqrt(.025+dot(rear,rear)),0.))/(.24+dot(rear,rear));
+        vec3 radiance=vec3(1.,.763,.515)*mask*vehicleLights.y*(front+.69*row);
+        reflectedLight.indirectDiffuse+=radiance*(diffuseColor.rgb*1.24+.004);
+      }
+      if(vehicleLights.w>0. && mask>0.) {
+        // Broad areas of sky seen through the windscreen and two side
+        // windows. Lose sky near the floor and behind the front seats.
+        float front=1.-smoothstep(.05,.56,cabin.x);
+        float opening=1.-smoothstep(.47,.98,ceiling);
+        float facing=.76*max(cn.y,0.)+.46*abs(cn.z)+.5*front*max(-cn.x,0.);
+        vec3 sky=vec3(.94,.97,1.05)*vehicleLights.w*mask*(.27+.73*opening);
+        reflectedLight.indirectDiffuse+=sky*diffuseColor.rgb*(.58+facing);
+        vec3 ray=mat3(roadFromWorld)*reflect(-V,N)*${fixed(scale)};
+        float window=max(abs(ray.z),front*max(-ray.x,0.));
+        float sheen=smoothstep(.52,1.,window)*smoothstep(-.16,.35,ray.y);
+        float gloss=1.-roughnessFactor;
+        reflectedLight.indirectSpecular+=sky*(.015+.024*facing+(.017+.075*gloss)*sheen);
+      }
     }
   `;
 }
 
 export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:VehicleModel,axles:RoadLayout) {
-  const levels={value:new T.Vector3()};
+  const levels={value:new T.Vector4()},trimLevels={value:new T.Vector4()};
   const bulbs={value:new Float32Array(4*lampLimit)},rays={value:new Float32Array(4*lampLimit)};
   const axis={value:new T.Vector4()};
   const mid=(axles.frontAxleX+axles.rearAxleX)/(2*scale);
@@ -155,6 +171,14 @@ export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:
   const courtesy=courtesyLight(model);
   const cabin=interior(model==="sierra");
   const lenses=model==="integra" || model==="sierra" ? mapLamps(body,layout[model],model==="sierra"):undefined;
+  // A door card moves separately from the seats. The pickup reuses some
+  // trim materials outside the cab, so keep the spatial mask as well.
+  const trim=new Set<T.Material>();
+  if(lenses)body.traverse(part=>{
+    if(part.name==="Interior" || part.name.endsWith("DoorCard"))part.traverse(mesh=>{
+      if(mesh instanceof T.Mesh)trim.add(mesh.material);
+    });
+  });
   const seen=new Set<T.MeshStandardMaterial>();
   function apply(mesh:T.Object3D,exterior=false) {
     if(!(mesh instanceof T.Mesh))return;
@@ -167,18 +191,18 @@ export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:
     m.customProgramCacheKey=()=>key+"/forecourt/"+(inside ? model:"shell");
     m.onBeforeCompile=(shader,renderer)=>{
       compile.call(m,shader,renderer);
-      shader.uniforms.vehicleLights=levels;
+      shader.uniforms.vehicleLights=inside && trim.has(m) ? trimLevels:levels;
       shader.uniforms.roadwayLights=bulbs;
       shader.uniforms.roadwayRays=rays;
       shader.uniforms.streetAxis=axis;
       if(inside)shader.uniforms.roadFromWorld=fromWorld;
-      shader.fragmentShader=`uniform vec3 vehicleLights;
+      shader.fragmentShader=`uniform vec4 vehicleLights;
         uniform vec4 roadwayLights[${lampLimit}],roadwayRays[${lampLimit}],streetAxis;
         ${inside ? "uniform mat4 roadFromWorld;":""}
         ${fixtures}
       `+shader.fragmentShader.replace("#include <lights_fragment_end>",`
         #include <lights_fragment_end>
-        if(vehicleLights.x+vehicleLights.y+vehicleLights.z>0.) {
+        if(vehicleLights.x+vehicleLights.y+vehicleLights.z+vehicleLights.w>0.) {
           vec3 worldPoint=cameraPosition-vViewPosition*mat3(viewMatrix);
           vec3 N=normal*mat3(viewMatrix);
           vec3 V=normalize(vViewPosition)*mat3(viewMatrix);
@@ -191,7 +215,7 @@ export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:
   }
   body.traverse(mesh=>apply(mesh));
   for(const wheel of wheels)wheel.traverse(mesh=>apply(mesh,true));
-  return (rig:T.Group,enabled:boolean,lamps:number,open:Latch|undefined,running:boolean,dt:number,nearby?:StreetLamps)=>{
+  return (rig:T.Group,enabled:boolean,lamps:number,open:Latch|undefined,running:boolean,dt:number,nearby?:StreetLamps,daylight=0)=>{
     const {x,y,z}=rig.position;
     const near=enabled && Math.abs(x/scale-roof.x)<roof.length/2+7 &&
       Math.abs(z/scale-roof.z)<roof.width/2+7 && Math.abs(y)<scale;
@@ -205,9 +229,15 @@ export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:
         street=lamps;
       }
     }
-    levels.value.set(near ? .17+.83*lamps:0,dome,street);
+    let sky=enabled && lenses ? daylight:0;
+    if(near && sky>0) {
+      const edge=Math.min(roof.length/2-Math.abs(x/scale-roof.x),roof.width/2-Math.abs(z/scale-roof.z));
+      sky*=1-.65*T.MathUtils.smoothstep(edge,-1.5,2);
+    }
+    levels.value.set(near ? .17+.83*lamps:0,dome,street,0);
+    trimLevels.value.copy(levels.value).w=sky;
     lenses?.(dome);
-    if(dome>0) {
+    if(dome>0 || sky>0) {
       body.updateWorldMatrix(true,false);
       // The pickup uses model units around its engine. The Integra body
       // already uses metres and has its origin at tyre contact height.

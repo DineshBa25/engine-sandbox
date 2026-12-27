@@ -2223,3 +2223,11 @@ For a controlled stereo comparison the Chromium offline graph used a fixed noise
 The isolated filling station uses 13 meshes, 13,306 triangles and 114,052 bytes of geometry and instance buffers before approaching the shop. Once nearby, three instanced batches add 336 cans and one mesh serves both checkout screens. That takes the station to 17 meshes, 46,914 triangles, four textures and 144,060 bytes. The can labels and screen textures load on first approach. The hand and cup holder each create their detailed model on first use. No model files or audio recordings are downloaded for this activity.
 
 On the Integra daylight walk, the shelf view at 320 × 480 rose from 140 to 144 draws and from 908,974 to 942,614 triangles across all passes. The production JavaScript total rose by 8,839 bytes to 3,082,785. With CSS, gzip level 6 rose by 3,655 bytes to 1,198,769. A 48 kHz Chromium offline render registered one 2,380 Hz beep at 3.55 seconds. The five-second clip peaked at −23.1 dBFS before listening gain.
+
+## Window light on Market Street
+
+The production JavaScript bundles grew by 1,401 bytes to 3,084,186. With CSS, gzip level 6 grew by 504 bytes to 1,199,273. The effect adds arithmetic to the existing vehicle shader and updates one shared inverse body matrix while the cabin is lit. It adds no textures, geometry, shadow maps or separate light passes.
+
+At 844 × 390, starting the engine and switching to the driver camera in the Integra kept 1,044 draws and 4,694,396 triangles across all passes. The Sierra stayed at 1,379 draws and 4,333,962 triangles. Chromium used software WebGL. Draw counts cannot establish frame rates on a phone.
+
+In the 900 × 620 passenger view, a 300 × 170 sample starting at (540, 220) covers the seat and part of the door. The portion below 6 out of 255 in screen luma fell from 97.0% to 1.1% for the Integra and from 98.8% to 2.9% for the Sierra. Luma uses weights of 0.2126, 0.7152 and 0.0722 on screenshot RGB. This measures shadow detail in the screenshot. It does not measure illuminance.

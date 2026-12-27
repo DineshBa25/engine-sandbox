@@ -1914,6 +1914,12 @@ From a parked Integra in daylight and a Sierra in night rain, the driver walked 
 
 Chromium touch emulation covered the 320 × 480 shelf view, 390 × 844 register, landscape walking, tablet and desktop. Moving the can up cleared the small phone prompt. The production build and 747 tests passed. Physical devices remain untested.
 
+## Daylight in the cabin
+
+The first shopping drive exposed how much detail disappeared in shadow during the day. Window light now reveals the vent mesh and shifter on the Integra, the steering controls and stitched armrest in the Sierra and both cars’ door trim.
+
+Chromium repeated engine starts and low-speed Market Street drives in both cars. Checks covered 320 × 480 and 844 × 390 through the windscreen, the console, and 900 × 620 passenger, sunset, wet daylight, night rain and chase views. All 16 pairs kept their original draw counts and triangle counts. Both 900 × 620 rainy night frames matched pixel for pixel. In daylight, samples of the street, hood, speed readout, sky and navigation display also matched. The production build and 747 tests passed. These checks used touch emulation and software WebGL.
+
 ## Next
 
-Return daylight to the dark dashboard, seats and console. Compare the driver’s view in the Integra and Sierra in daylight, at sunset, and in rain.
+Recess the two cup holders in each centre console. Seat the drink on the bottom and lift it clear of the rim before moving it towards the driver.

@@ -24,7 +24,7 @@ export function lighting() {
   const sky={phase,direction,haze,cloud,seconds:front.clock};
   const mist=new T.Color();
   const fillColor=new T.Color(), groundColor=new T.Color(), keyColor=new T.Color();
-  let ambient=0, direct=0, density=0, reflection=0;
+  let ambient=0, direct=0, density=0, reflection=0, daylight=0;
   const indoorSky=new T.Color("#fff6eb"),indoorBounce=new T.Color("#c2b8b3"),indoorKey=new T.Color("#fffaf0");
   function step(target:TimeOfDay,dt:number,seconds=front.clock.value+dt,altitude=0,covered=0) {
     front.step(weather(),dt,seconds);
@@ -59,6 +59,7 @@ export function lighting() {
     }
     // The airport and vehicles on the ground stay lit even from above the cloud base.
     lamps.value+=(1-lamps.value)*(.59*front.rain.value+.74*front.fog.value);
+    daylight=(1-lamps.value)*(1-covered);
     // Reuse the scene lights for the overhead fixtures below street level.
     // Don't change the city's clock, and blend back through the ramp opening.
     if(covered>0) {
@@ -92,7 +93,7 @@ export function lighting() {
     return phase.value!==times.indexOf(timeOfDay()) ||
       front.rain.value!==Number(condition==="Rain") || front.fog.value!==Number(condition==="Fog");
   }
-  return {sky,step,illuminate,lamps,front,transitioning};
+  return {sky,step,illuminate,lamps,front,transitioning,get daylight(){return daylight;}};
 }
 export type Lighting=ReturnType<typeof lighting>;
 
