@@ -21,7 +21,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
     close={close} keys={keys} pages={{
       Controls:<>
         <p><strong>Look around.</strong> Drag to look and pinch or scroll to zoom. Tap the camera to change views. Choose Nose for a clear view ahead.</p>
-        <p><strong>Fly by hand.</strong> Drag the yoke to steer or bank. Tap the instruments to adjust flaps and trim. Changing a flight control disconnects automatic flight. Gear changes on the ground and reverse in the air are ignored.</p>
+        <p><strong>Fly by hand.</strong> Tap Take controls to leave guided flight. Moving a flight control also disconnects guidance. Drag the yoke to steer or bank. Use − and + beside Flaps to select one notch at a time. The bar tracks flap travel. Tap Trim for pitch adjustments.</p>
         <p><strong>Explore.</strong> Open the flight menu for the map or Full panel. The map pauses the flight while you choose a flyover or approach. Tap the plane icon to return to Flight view.</p>
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
         <p>The Alder Air 738 is a simplified simulation for play only.</p>
@@ -37,7 +37,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       </>,
       Landing:<ol>
         <li><strong>Approach.</strong> Final starts a guided approach at 137 kt with flaps 30 and gear down. Tap Take controls to continue from your current position. The amber line on the gear button disappears when travel ends.</li>
-        <li><strong>Slow down.</strong> In manual flight, choose Deploy spoilers in the flight menu. Tap Spoilers beside the gear to stow them before the flare.</li>
+        <li><strong>Slow down.</strong> In manual flight, tap Spoilers beside Gear to deploy them. Tap again to stow them before the flare. Reverse becomes available on the runway.</li>
         <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff. Turn about 2–3° into it at 137 kt and straighten the nose for touchdown.</li>
         <li><strong>Flare.</strong> Below 39 ft near the runway, look for Idle · Flare. Set thrust to idle and ease the nose up.</li>
         <li><strong>Flare assist.</strong> Enable it in Flight control settings. Line up at 120–155 kt with wings level, gear down, flaps 25 or more and spoilers stowed. At the cue, idle thrust and center the yoke. You still steer and brake. Move the yoke or add power to take over.</li>

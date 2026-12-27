@@ -60,8 +60,18 @@ def check(browser, port, capture):
         page.locator(".flight-hud").wait_for(timeout=240000)
         # Wait for the live physics loop before testing the filtered flight surfaces.
         page.evaluate("stepFrame()")
-        tap("Flaps and trim")
+        assert button("Extend flaps").is_visible() and button("Retract flaps").is_visible()
+        flap = page.get_by_role("meter",name="Flap position")
+        start = 5 if jet else 0
+        assert float(flap.get_attribute("aria-valuenow"))==start
+        pinned = button("Extend flaps").bounding_box()
         tap("Extend flaps")
+        assert "Flaps 10" in page.locator(".flap-step").text_content()
+        page.evaluate("advanceGraphics([8,50,false])")
+        assert start < float(flap.get_attribute("aria-valuenow")) < 10
+        assert flap.get_attribute("data-moving")=="true"
+        tap("Adjust trim")
+        assert button("Extend flaps").bounding_box()==pinned
         tap("Nose down trim")
         changes = page.locator(".hud-adjust").text_content()
         assert "Flaps 10" in changes
@@ -77,6 +87,7 @@ def check(browser, port, capture):
         print(mode,"flaps, trim and saved settings passed",flush=True)
         tap("Pause")
         assert not button("Flaps and trim").count()
+        assert not button("Extend flaps").count() and not button("Adjust trim").count()
         assert not page.locator(".hud-adjust").count()
         assert not page.locator(".flight-stick").count()
         tap("Resume")
@@ -113,6 +124,12 @@ def check(browser, port, capture):
         assert page.get_by_role("button",name="Flight view",exact=True).is_visible()
         assert page.locator(".sim-console").is_visible()
         assert page.evaluate("localStorage.getItem('sim.flight-panel.v1')")== "full"
+        if not jet:
+            # The aircraft selector transferred us to a flyover. Parking
+            # is interlocked in the air, so test the switch on the runway.
+            assert button("Parking brake").is_disabled()
+            tap("Reset flight")
+            assert button("Parking brake").is_enabled()
         for w,h in [(320,480),(400,320),(568,320),(716,375),(768,1024),(1366,768)]:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")

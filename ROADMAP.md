@@ -76,6 +76,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Defer painting the 16 levels hidden by the parking facades. Compare the first frame on arrival, partway through the approach and after preparation, including occupied bays.
 - [x] Show the first visit to Port Alder loading in each simulator, cancel on immediate exit and offer recovery after a failed build.
 - [x] Keep flight warnings clear of the center and controls on short screens while adjusting flaps, trim, mixture or the camera. Exercise both yoke sizes.
+- [x] Expose manual flap steps and a trim shortcut on both aircraft. Show flap travel and keep the 738 spoiler switch accessible beside Gear.
 - [x] Read vertical speed and altitude on the same small-screen instrument strip. Check both manual approaches, long values, edges and the center of the runway.
 - [x] Adjust Skyhawk mixture from Flight view with the yoke and rudder held. Show fuel flow and RPM and verify the throttle and mixture tracks stay visible.
 - [x] Limit Park engagement to the ground below 3 kt for both aircraft. Check keyboard, controller and Full panel, and preserve wheel brake pressure and 738 approach guidance.

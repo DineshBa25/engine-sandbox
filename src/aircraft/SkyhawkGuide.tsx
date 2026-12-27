@@ -24,7 +24,7 @@ export function SkyhawkGuide({data,inverted,paused,settings,close,start}:Props){
       Controls:<>
         <p><strong>Choose a view.</strong> Tap the camera and choose Nose for a clear runway view. Drag to look around and pinch to zoom.</p>
         <p><strong>Fly by hand.</strong> On the yoke, {lift} to raise the nose. Move sideways to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right to slow down.</p>
-        <p><strong>Adjust the aircraft.</strong> In Flight view, tap the instrument strip to change flaps or trim. The flight menu has mixture, control settings and Full panel. Tap the plane icon to return to Flight view.</p>
+        <p><strong>Adjust the aircraft.</strong> Tap − or + beside Flaps for 10° steps. The bar tracks flap travel. Tap Trim to adjust pitch. Open the flight menu for mixture, control settings and Full panel. Tap the plane icon to return to Flight view.</p>
         <p><strong>Try an assisted start.</strong> Take off starts a new flight at full power. Pitch the yoke to take over. The climb assist ends at about 115 ft.</p>
         <p>The Skyhawk is a simulation for play only.</p>
       </>,

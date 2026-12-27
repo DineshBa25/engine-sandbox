@@ -1826,6 +1826,12 @@ Stereo engine recordings at 2,400 rpm and 55% volume preserved centered exterior
 
 The production build and 727 tests passed. Chromium touch emulation covered reversing, braking, routes, cameras, a Skyhawk climb to 39 ft at 75 kt, transfer to the 738, touchdown at 174 ft/min and shutdown. The final runs logged no console or HTTP errors. Physical phone verification remains open.
 
+## Reach flaps directly in Flight view
+
+Manual pilots can move the flaps from the upper right of the Skyhawk and 738 screens. The number shows the selected setting and the bar follows the wing surfaces. Opening Trim on the left keeps the flap buttons in place. The 738 shows automatic flap selection in guided flight and keeps Spoilers beside Gear in manual flight.
+
+Chromium touch emulation covered all four Skyhawk and nine 738 flap settings, full travel and retraction, and using flaps and trim while holding the yoke and rudder. The flight journey included a Skyhawk climb to 39 ft at 75 kt, a transfer to the 738 at 1,575 ft and 188 kt, touchdown at 174 ft/min and engine shutdown. The production build and 727 tests passed. Physical phone verification remains open.
+
 ## Next
 
 Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.

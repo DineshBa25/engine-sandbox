@@ -157,6 +157,7 @@
   display:flex; align-items:center; justify-content:center; gap:6px; padding:5px 5px 5px 12px;
   position:absolute; bottom:0; left:50%; max-width:100%; width:max-content; transform:translateX(-50%);
 }
+.hud-auto small { display:block; color:#ace5ff; white-space:nowrap; font-size:10px; }
 .flight-hud .hud-sheet {
   position:absolute; z-index:4; top:calc(var(--hit) + 6px);
   width:min(388px,100%); max-height:calc(100% - var(--hit) - 6px);
@@ -164,22 +165,41 @@
   overflow:auto; box-shadow:0 14px 38px #0005; overscroll-behavior:contain;
 }
 .hud-sheet[hidden] { display:none; }
-.flight-hud .hud-adjust {
-  left:50%; transform:translateX(-50%); width:min(100%,370px);
-  display:grid; grid-template-columns:1fr 1fr; gap:6px;
+/* Keep the flap switches in the same place when trim opens. The space
+   between groups stays clear for looking around and pinching to zoom. */
+.flight-hud .hud-surfaces {
+  position:absolute; top:calc(var(--hit) + 6px); right:0; width:100%;
+  display:flex; flex-direction:row-reverse; justify-content:space-between; gap:6px;
   padding:0; border:0; background:none; overflow:visible; box-shadow:none;
+  pointer-events:none;
 }
-.hud-adjust .step {
+.hud-surfaces > * { pointer-events:auto; }
+.flight-hud .hud-trim {
+  display:flex; align-items:center; gap:5px; white-space:nowrap;
+  border:var(--line); border-radius:11px; background:var(--tint);
+  font-variant-numeric:tabular-nums;
+}
+.hud-trim svg { width:13px; height:13px; color:#ace5ff; }
+.city-map ~ .flight-hud .hud-trim { margin-left:calc(var(--hit) + 6px); }
+.hud-surfaces .step {
+  width:min(152px,calc(50% - 3px));
   display:flex; align-items:center; justify-content:space-between; padding:0; gap:0;
   color:white; font:600 12px var(--sim-font); white-space:nowrap;
   background:#0d1c2cea; border-radius:11px; box-shadow:inset 0 0 0 1px #d3edff4f;
 }
-.hud-adjust .step button {
+.hud-surfaces .step button {
   display:grid; place-items:center; min-width:var(--hit); padding:0;
   background:#fff1; border-radius:11px; border:0; font-size:17px;
 }
-.hud-adjust .step button:disabled { opacity:.42; }
-.hud-adjust .step button:active { background:#ffffff32; }
+.hud-surfaces .step button:disabled { opacity:.42; }
+.hud-surfaces .step button:active { background:#ffffff32; }
+.flap-step > span { position:relative; }
+.flap-step [role=meter] {
+  position:absolute; bottom:-5px; left:0; width:100%; height:3px;
+  background:#ffffff38; border-radius:3px; overflow:hidden;
+}
+.flap-step [role=meter] i { display:block; height:100%; background:#ace5ff; transform-origin:left; }
+.flap-step [data-moving=true] i { background:#ffb56a; }
 .flight-hud .hud-mixture {
   left:50%; transform:translateX(-50%); width:min(100%,370px);
   display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px;
@@ -198,16 +218,16 @@
   color:#ace5ff; font:650 11px/1.25 var(--sim-mono);
 }
 .mixture-readings span:first-child { color:white; }
-:is(.hud-adjust,.hud-mixture) + .hud-message { margin-top:calc(var(--hit) + 10px); }
-/* Leave a sightline between the groups as the targets grow. Both
-   rows fit within the first 90px of a 320px-high landscape display. */
-.flight-hud[data-large=true] .hud-adjust {
-  grid-template-columns:repeat(2,minmax(auto,152px)); justify-content:space-between;
-}
-.flight-hud[data-large=true] .hud-adjust .step { --hit:44px; }
-.flight-hud[data-large=true] .hud-adjust + .hud-message { margin-top:54px; }
+:is(.hud-surfaces,.hud-mixture) + .hud-message { margin-top:calc(var(--hit) + 10px); }
+.flight-hud[data-large=true] .hud-surfaces .step { --hit:44px; }
+.flight-hud[data-large=true] .hud-trim { min-height:44px; }
+.flight-hud[data-large=true] .hud-surfaces + .hud-message { margin-top:54px; }
 @media(max-height:340px) {
   .flight-hud[data-large=true] { top:calc(var(--safe-top) + 4px); }
+  /* Reserve the height above the large yoke for touchdown and brake cues.
+     Keep the buttons at 44px and take the space out of their labels. */
+  .hud-surfaces .flap-step { width:142px; font-size:11px; }
+  .flight-hud .hud-trim { padding-inline:6px; }
 }
 .flight-hud .hud-menu { left:0; }
 .hud-menu .sim-header { height:auto; display:flex; flex-wrap:wrap; gap:5px; padding:0 0 8px; background:none; }
@@ -322,10 +342,13 @@
 /* A warning below two tool rows can cover the sightline on a short
    phone. Rest it just above the live controls, using their actual height
    so a larger yoke or longer label never collides with the message. */
-@media(max-height:400px) {
-  .flight-hud:has(.hud-message ~ .hud-inputs):has(.hud-adjust,.hud-mixture,.hud-views:not([hidden])) {
+@media(max-height:470px) {
+  .flight-hud:has(.hud-message ~ .hud-inputs):has(.hud-surfaces,.hud-mixture,.hud-views:not([hidden])) {
     display:flex; flex-direction:column;
     & .hud-message { margin:auto auto 4px; padding-block:3px; line-height:14px; }
+    @media(max-height:340px) {
+      & .hud-message { margin-bottom:2px; padding:1px 7px; }
+    }
     & .hud-inputs { position:relative; }
   }
 }
@@ -359,7 +382,7 @@
 }
 @media(max-width:380px) {
   .flight-hud .hud-tape { font-size:12px; }
-  .hud-adjust .step { font-size:11px; }
+  .hud-surfaces .step, .flight-hud .hud-trim { font-size:11px; }
   .hud-tape span, .hud-tape span:nth-child(n+3) { padding:0 3px; }
   .hud-tape small { font-size:8px; margin-left:2px; }
   .flight-hud .sim-slider {padding-inline:6px;}

@@ -15,7 +15,7 @@ SIZES = [(400, 320), (320, 480)] + layout["VIEWS"]
 SIGHT = """safe=>{
   const rect=e=>e.getBoundingClientRect(), canvas=rect(document.querySelector('.sim-stage canvas'));
   const [t,r,b,l]=safe, w=innerWidth, h=innerHeight;
-  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-adjust .step,.hud-mixture,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility!=="hidden");
+  const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-surfaces .step,.hud-mixture,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility!=="hidden");
   const masks=items.map(rect), errors=[];
   for(const e of items) {
     const box=rect(e), x=box.x+box.width*.5, y=box.y+box.height*.5;
@@ -29,7 +29,7 @@ SIGHT = """safe=>{
          box.height-parseFloat(style.borderTopWidth)-parseFloat(style.borderBottomWidth)<3)
         errors.push(['missing slider track', e.ariaLabel]);
     }
-    if(e.matches('.flight-hud[data-large=true] .hud-adjust button') && Math.min(box.width,box.height)<44)
+    if(e.matches('.flight-hud[data-large=true] .hud-surfaces button') && Math.min(box.width,box.height)<44)
       errors.push(['small target',e.ariaLabel,box.width,box.height]);
     if(e.matches('button,.sim-slider,.step') && e.scrollWidth>e.clientWidth+1)
       errors.push(['overflow',e.textContent,e.scrollWidth,e.clientWidth]);
@@ -199,7 +199,11 @@ def check(browser, args, jet):
                 assert page.locator(".hud-views").is_visible()
                 third_finger("Camera views", (-20, 0))
                 assert not page.locator(".hud-views").is_visible()
-            third_finger("Flaps and trim", (0, 20))
+            # Flaps must be reachable in the default view, before opening any tools.
+            third_finger("Extend flaps", (20, 0))
+            assert "Flaps 10" in page.locator(".flap-step").text_content()
+            third_finger("Retract flaps", (-20, 0))
+            third_finger("Adjust trim", (0, 20))
             assert page.locator(".hud-adjust").is_visible(), "Third finger could not open flap controls"
             original = page.locator(".hud-adjust").text_content()
             # Regrip the rudder with the yoke still held.

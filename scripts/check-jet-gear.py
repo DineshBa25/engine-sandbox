@@ -65,14 +65,19 @@ def check(browser, args):
         tap("City")
         advance(3)
         assert button("Gear UP").is_visible()
+        assert button("Spoilers").get_attribute("aria-pressed")=="false"
         before=page.locator(".hud-power").bounding_box()
+        tap("Spoilers")
+        assert button("Spoilers").get_attribute("aria-pressed")=="true"
+        tap("Spoilers")
+        assert button("Spoilers").get_attribute("aria-pressed")=="false"
         tap("Flight menu")
         tap("Deploy spoilers")
         advance(4)
         assert button("Spoilers").get_attribute("aria-pressed")=="true"
         assert page.locator(".hud-power").bounding_box()==before
         assert not button("Reverse thrust").count()
-        for w,h in flight["SIZES"] if args.capture else [(400,320)]:
+        for w,h in flight["SIZES"]:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
             advance(1,bool(args.capture))
@@ -101,7 +106,7 @@ def check(browser, args):
         flight["tap_while_holding"](page,cdp,[p],button("Spoilers"))
         advance(2)
         assert roll()>60
-        assert not button("Spoilers").count() and button("Gear UP").is_visible()
+        assert button("Spoilers").get_attribute("aria-pressed")=="false" and button("Gear UP").is_visible()
         cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
         tap("Flight menu")
         tap("Full panel")
@@ -113,7 +118,7 @@ def check(browser, args):
         advance(3)
         travel("Gear DN","Lowering")
         tap("Spoilers")
-        assert not button("Spoilers").count()
+        assert button("Spoilers").get_attribute("aria-pressed")=="false"
         travel("Gear DN","Lowering")
         print("Stow with yoke held, full panel handoff and gear travel passed",flush=True)
         page.close()
@@ -121,10 +126,16 @@ def check(browser, args):
         return
     tap("Flight menu")
     tap("Final")
+    if not args.baseline:
+        assert "Auto · Flaps 30" in page.locator(".hud-auto").inner_text()
+        assert not button("Extend flaps").count()
     tap("Camera views")
     tap("Nose")
     advance(3)
     tap("Take controls")
+    if not args.baseline:
+        assert button("Extend flaps").is_visible() and button("Retract flaps").is_visible()
+        assert "Flaps 30" in page.locator(".flap-step").text_content()
     status(None)
     travel("Gear DN","Down")
     tap("Gear DN")

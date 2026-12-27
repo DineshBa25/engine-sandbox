@@ -5,7 +5,7 @@ import type { PilotController } from "../../controls/pilotController";
 import { TouchTakeover, useControllerStatus } from "../../controls/ControllerPanel";
 import { useTiltActive } from "../../controls/TiltPanel";
 import type { Tilt } from "../../controls/tilt";
-import { FlightAdjustments, HudInputs } from "../FlightHud";
+import { FlightAdjustments, HudInputs, type FlightAdjustmentProps } from "../FlightHud";
 import { FlightStick, FlightPedals, type useFlightControls } from "../../controls/FlightPad";
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
@@ -119,11 +119,11 @@ export function Workshop({sim,fineLevers}:PowerProps){
     </div>
   </section>;
 }
-export function JetAdjustments({sim}:Props){
-  return <FlightAdjustments flaps={sim.state.flaps} trim={sim.state.trim}
-    flapLimit={detents[detents.length-1]} trimLimits={[-6,8]}
-    moveFlaps={dir=>sim.toggle("KeyF",dir<0)}
-    moveTrim={dir=>sim.toggle(dir<0 ? "BracketLeft" : "BracketRight")}/>;
+export function jetAdjustments(sim:Session):FlightAdjustmentProps {
+  const {flaps,flapAngle,trim}=sim.state;
+  return {flaps,flapAngle,trim,flapLimit:detents[detents.length-1],trimLimits:[-6,8],
+    moveFlaps:dir=>sim.toggle("KeyF",dir<0),
+    moveTrim:dir=>sim.toggle(dir<0 ? "BracketLeft" : "BracketRight")};
 }
 
 function GuidedActions({sim}:Props) {
@@ -192,7 +192,7 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
           <TouchButton aria-pressed={s.brake} disabled={!canTogglePark(s)}
             title="Set below 3 kt on the ground (B)" onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
           <GearButton sim={sim}/>
-          <JetAdjustments sim={sim}/>
+          <FlightAdjustments {...jetAdjustments(sim)}/>
           <SpoilerButton sim={sim}/>
           <TouchButton disabled={s.height>0} aria-pressed={s.reverse} onClick={()=>sim.toggle("KeyV")}>Rev</TouchButton>
         </>}
@@ -262,18 +262,22 @@ function GroundControls({sim}:Props) {
 export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeof useFlightControls>}) {
   const s=sim.state, axes=sim.input;
   if(s.failed || s.auto) return <div className="hud-auto">
-    {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}</span>}
+    {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}
+      <small>Auto · Flaps {s.flaps}</small>
+    </span>}
     <GuidedActions sim={sim}/>
   </div>;
   return <HudInputs controls={controls} {...pilotInputs(sim)} inset={controls.options.jetInset} lift={controls.options.jetLift}
     yoke={(roll,pitch)=>{axes.roll=roll;axes.pitch=pitch;}}
     rudder={(yaw,held)=>{axes.yaw=yaw;axes.rudderHeld=held;sim.redraw();}}
     stop={brake=>{axes.brakes=brake;sim.redraw();}}>
+    {/* Spoilers stay on the left through touchdown. A fresh set of
+        buttons prevents a held gear touch from engaging reverse. */}
     {s.height===0 ? <GroundControls sim={sim}/> :
-      s.spoiler ? <div className="jet-rollout airborne">
-        <GearButton sim={sim}/>
+      <div className="jet-rollout airborne">
         <SpoilerButton sim={sim}/>
-      </div> : <GearButton sim={sim}/>}
+        <GearButton sim={sim}/>
+      </div>}
     <Power sim={sim} fine={controls.options.fineLevers}/>
   </HudInputs>;
 }

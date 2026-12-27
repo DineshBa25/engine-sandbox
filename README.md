@@ -31,7 +31,8 @@ Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For dev
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.
-- Tap the airspeed and heading strip during manual flight to adjust flaps and trim. You can keep steering while you adjust.
+- In manual flight, use **−** and **+** beside **Flaps** at the upper right. The number is the selected setting. The bar tracks actual travel and turns amber while moving. Tap **Trim** or the instrument strip to adjust pitch trim while steering.
+- On a guided 738 flight, tap **Take controls** first. In the air, **Spoilers** and **Gear** sit above thrust. On rollout at low thrust, **Rev** replaces Gear.
 - Use **Flight menu** in the upper left to open **Controls** or **Full panel**. Tap **Flight view** in the expanded header to return. Both aircraft remember the panel choice.
 - To fly with fewer buttons, enable **Keep flight controls visible** in settings, then choose **Hide UI**. The eye restores your tools. With this option off, Hide UI also hides the touch controls.
 - In Road view, **Vehicle tools** opens the engineering controls. To switch modes from the city map, scroll down to **Choose aircraft**. The car brakes while the map stays open.

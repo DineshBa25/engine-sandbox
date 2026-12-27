@@ -350,7 +350,9 @@ Both aircraft expose Nose in the active flight camera menu and Full panel. `pilo
 
 ## Change flaps and pitch trim without covering the approach
 
-The compact instrument strip acts as a toggle during manual flight. `FlightAdjustments` provides the same four actions in both aircraft and the expanded jet controls. The jet uses its existing flap detents and half-degree trim commands. The Skyhawk uses ten-degree flap increments and quarter-degree trim. Pause, a change of mode or another menu dismisses the strip.
+`FlightHud` keeps both flap switches on the right during manual flight. Tapping Trim or the instrument strip opens pitch trim adjustments on the left without moving either flap button. The gap between the groups accepts camera gestures. Menus, cameras and mixture temporarily use this space. Pause removes the switches. During automatic 738 flight the leg readout shows the selected flap setting until the pilot takes over.
+
+`FlightAdjustments` reads the selected setting from `flaps` and the actual position from `flapAngle`, the same input used to animate the wings. Its bar changes from amber to blue when the two agree. The [Skyhawk flap switch](https://santamonicaflyers.com/wp-content/uploads/2025/03/N5322P-POH.pdf#page=172) steps through 0°, 10°, 20° and 30°. The [737NG flap lever](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=773) has positions UP, 1, 2, 5, 10, 15, 25, 30 and 40. Both 738 layouts share `jetAdjustments` and use the same switch logic as the keyboard.
 
 `python scripts/check-flight-view.py --port 4173 --adjust` checks both open and closed states. Add `--nose --capture .cache/flight-adjust-views` to exercise the two adjustments while holding both touch axes. The capture uses touch for the axes and a separate pointer for the adjustments. `check-flight-menu.py` also taps each control using a touch screen.
 
@@ -806,7 +808,7 @@ The vehicle studio remembers the camera position, orientation and projection of 
 
 ## Vertical speed on a small flight display
 
-Both aircraft share the flight instrument strip. A two-row CSS grid at widths up to 620 CSS pixels places altitude and vertical speed in the third column. Airspeed, heading and the adjustment arrow span both rows. The same readings and accessible names serve both arrangements. The single tap target still opens flaps and trim. No extra flight state or instrument update loop is needed.
+Both aircraft share the flight instrument strip. A two-row CSS grid at widths up to 620 CSS pixels places altitude and vertical speed in the third column. Airspeed, heading and the adjustment arrow span both rows. The same readings and accessible names serve both arrangements. The instrument strip can still expand the trim controls. No extra flight state or instrument update loop is needed.
 
 ## Jet landing gear position and low approach alerts
 
@@ -1286,7 +1288,7 @@ Each jet physics step now stores the effective ground-only reverse request only 
 
 ## Operate airborne 738 spoilers without leaving Flight view
 
-The manual 738 flight menu offers Deploy spoilers while airborne with the spoiler switch off. A deployed switch shares the existing gear row in Flight view. The same `SpoilerButton` operates the switch in the compact view, on rollout and in Full panel. The landing gear has a separate button and keeps its travel indicator. The switch still drives the existing gradual motion and limited in-flight travel. Stowing restores the original gear row. Guided flight, the hangar and ground deployment keep their previous controls. The type size uses the width available to the buttons, including changes from side insets and a large yoke.
+In manual 738 flight the Spoilers button stays to the left of Gear above the thrust lever. The flight menu also offers Deploy spoilers while airborne with the switch off. The same `SpoilerButton` operates the switch in the compact view, on rollout and in Full panel. The landing gear has a separate button and keeps its travel indicator. The switch still drives the existing gradual motion and limited in-flight travel. Stowing keeps the switches in place. On rollout the simulator mounts fresh Spoilers and Rev buttons so a held touch cannot activate a new command. Guided flight, the hangar and ground deployment keep their previous controls. The type size uses the width available to the buttons, including changes from side insets and a large yoke.
 
 ## Prevent parking brake engagement in flight and during the ground roll
 

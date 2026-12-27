@@ -9,6 +9,10 @@ import { feet, degrees } from "./flight";
 import "./flightHud.css";
 
 type Controls = ReturnType<typeof useFlightControls>;
+export type FlightAdjustmentProps = {
+  flaps:number; flapAngle:number; trim:number; flapLimit:number; trimLimits:[number,number];
+  moveFlaps:(direction:-1|1)=>void; moveTrim:(direction:-1|1)=>void;
+};
 type HudProps = {
   controls: Controls;
   data: {ias:number; height:number; heading:number; climb:number};
@@ -20,7 +24,7 @@ type HudProps = {
   nav: ReactNode;
   menu: ReactNode;
   cameras: ReactNode;
-  adjustments?: ReactNode;
+  adjustments?: FlightAdjustmentProps | false;
   mixture?: {value:number; rpm:number; flow:number; change:(value:number)=>void};
   children?: ReactNode;
 };
@@ -85,7 +89,11 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
       {pause && <TouchButton className="hud-button" aria-label={paused ? "Resume" : "Pause"} data-paused={paused}
         aria-keyshortcuts="Space" onClick={()=>{setOpen(null);pause();}}><Icon name={paused ? "play" : "pause"}/></TouchButton>}
     </div>
-    {adjusting && <section className="hud-sheet hud-adjust" aria-label="Landing controls">{adjustments}</section>}
+    {adjustments && !paused && (!open || adjusting) &&
+      <section className={adjusting ? "hud-surfaces hud-sheet hud-adjust" : "hud-surfaces"}
+        aria-label="Landing controls">
+        <FlightAdjustments {...adjustments} openTrim={adjusting ? undefined : ()=>setOpen("adjust")}/>
+      </section>}
     {open==="mixture" && !paused && mixture && <section className="hud-sheet hud-mixture" aria-label="Engine mixture">
       <PowerSlider name="Mixture" value={Math.round(mixture.value)} change={mixture.change} fine={controls.options.fineLevers}/>
       <div className="mixture-readings">
@@ -114,21 +122,27 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
   </div>;
 }
 
-export function FlightAdjustments({flaps,trim,flapLimit,trimLimits,moveFlaps,moveTrim}:{
-  flaps:number; trim:number; flapLimit:number; trimLimits:[number,number];
-  moveFlaps:(direction:-1|1)=>void; moveTrim:(direction:-1|1)=>void;
-}) {
+export function FlightAdjustments({flaps,flapAngle,trim,flapLimit,trimLimits,moveFlaps,moveTrim,openTrim}:
+  FlightAdjustmentProps & {openTrim?:()=>void}) {
+  const trimLabel = "Trim "+Number(trim.toFixed(2));
   return <>
-    <div className="step">
+    <div className="step flap-step" role="group" aria-label={"Flaps "+flaps}>
       <TouchButton aria-label="Retract flaps" disabled={flaps<=0} onClick={()=>moveFlaps(-1)}>−</TouchButton>
-      Flaps {flaps}
+      <span>Flaps {flaps}
+        <i role="meter" aria-label="Flap position" aria-valuemin={0} aria-valuemax={flapLimit}
+          aria-valuenow={Number(flapAngle.toFixed(1))} data-moving={flapAngle!==flaps}>
+          <i style={{transform:`scaleX(${flapAngle/flapLimit})`}}/>
+        </i>
+      </span>
       <TouchButton aria-label="Extend flaps" disabled={flaps>=flapLimit} onClick={()=>moveFlaps(1)}>+</TouchButton>
     </div>
-    <div className="step">
+    {openTrim ? <TouchButton className="hud-trim" aria-label="Adjust trim" aria-description={trimLabel} onClick={openTrim}>
+      {trimLabel}<Icon name="down"/>
+    </TouchButton> : <div className="step">
       <TouchButton aria-label="Nose down trim" disabled={trim<=trimLimits[0]} onClick={()=>moveTrim(-1)}>−</TouchButton>
-      Trim {Number(trim.toFixed(2))}
+      {trimLabel}
       <TouchButton aria-label="Nose up trim" disabled={trim>=trimLimits[1]} onClick={()=>moveTrim(1)}>+</TouchButton>
-    </div>
+    </div>}
   </>;
 }
 

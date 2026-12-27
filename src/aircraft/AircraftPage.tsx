@@ -3,7 +3,7 @@ import { CityOpening } from "../components/CityOpening";
 import { CityMap } from "../city/CityMap";
 import { destinations } from "../city/plan";
 import { useEffect, useState } from "react";
-import { FlightAdjustments, FlightHud, HudInputs } from "./FlightHud";
+import { FlightHud, HudInputs } from "./FlightHud";
 import { SkyhawkGuide } from "./SkyhawkGuide";
 import { PowerSlider, CameraBar, Icon, SceneHeading, SoundTool, Tool } from "../components/SimulatorUI";
 import SimulatorNav from "../components/SimulatorNav";
@@ -141,9 +141,9 @@ export default function AircraftPage() {
           {runway && !clean && !focus && <CityMap vehicle="plane" travel={travel} approach={approach} onFlightPause={setMapOpen} />}
           {hud ? <FlightHud controls={controls} data={data} guided={data.autoClimb} paused={frozen} pause={togglePause}
             mixture={paused ? undefined : {value:data.mixture,rpm:data.rpm,flow:data.flow,change:mixture=>edit({mixture})}}
-            adjustments={!paused && <FlightAdjustments flaps={data.flaps} trim={data.trim} flapLimit={30}
-              trimLimits={[-10,10]} moveFlaps={dir=>edit({flaps:data.flaps+10*dir})}
-              moveTrim={dir=>edit({trim:data.trim+.25*dir})}/>}
+            adjustments={!paused && {flaps:data.flaps,flapAngle:data.flapAngle,trim:data.trim,flapLimit:30,
+              trimLimits:[-10,10],moveFlaps:dir=>edit({flaps:data.flaps+10*dir}),
+              moveTrim:dir=>edit({trim:data.trim+.25*dir})}}
             warning={warning} advisory={landingResult(data)}
             nav={nav} cameras={<>{camerasBar}{view==="cockpit" && <PilotTools glance={glance}/>}</>}
             menu={<>

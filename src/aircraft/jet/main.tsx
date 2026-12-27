@@ -13,7 +13,7 @@ import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {jetAlert,jetLandingCue} from "./flight";
 import type {View} from "./views";
-import {FlightControls,JetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
+import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
 import {JetGuide} from "./FlightGuide";
 import {FlightHud} from "../FlightHud";
@@ -107,7 +107,7 @@ function App(){
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
-        adjustments={manual && <JetAdjustments sim={sim}/>}
+        adjustments={manual && jetAdjustments(sim)}
         warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>

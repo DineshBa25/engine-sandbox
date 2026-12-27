@@ -2098,3 +2098,9 @@ The production JS increased by 3,389 bytes to 3,032,483. Combined JS and CSS gzi
 ## Follow the engine from the cabin onto the sidewalk · 2026-12-26
 
 The production JS grew by 1,298 bytes to 3,033,781. Combined JS and CSS gzip grew by 500 bytes to 1,178,429. A 15.26 s trace at 48 kHz in 128-sample blocks took 612 ms of process CPU time for the Sierra and 461 ms for the Integra in the minified Node benchmark. Medians of three runs after warm-up on the same host for 7e33ab8 were 656 and 490 ms respectively. These numbers vary with host load and exclude Web Audio routing, scene rendering and device playback.
+
+## Reach flaps directly in Flight view · 2026-12-26
+
+Production JavaScript grew by 673 bytes to 3,034,454. Combined JavaScript and CSS gzip grew by 495 bytes to 1,178,924. The flap indicator uses the existing simulation angle and HUD updates.
+
+Across 65 Chromium viewport and safe area configurations per aircraft and control size, the horizon remained clear. The lowest measured unmasked share of the central flight area was 61.5% on the runway with trim open and 60.4% over the city. On an 844 × 390 approach with trim closed, 83.5% remained clear in the Skyhawk and 84.0% in the 738. These are screen coverage measurements. Frame rate on mobile hardware remains unmeasured for this release.
