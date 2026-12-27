@@ -213,7 +213,7 @@ test("water carried in on the tread follows the four tyres and dries after parki
   const mark=wetTracks(world,front);
   const ride=forecourtRide({front:-1.37,rear:1.37,half:.78});
   const car={...home.truck,x:0,z:pumpRoof.z-2.8,heading:0,height:0};
-  const tire={speed:4,radius:.322,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false};
+  const tire={speed:4,radius:.322,lateral:0,slip:0,brakeSlip:0,bump:0,gravel:false,cabin:false};
   function roll(x:number) {
     car.x=pumpRoof.x+x;
     front.clock.value+=.05;

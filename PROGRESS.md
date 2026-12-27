@@ -2006,6 +2006,12 @@ In 252 staged encounters, cars leaving Westview or turning across a driver retur
 
 A 390 × 844 touch run started the Skyhawk, climbed to 39 ft, switched to the 738 over Port Alder and checked the manual pause and the guided approach. The simulator reported a 174 ft/min touchdown. After takeover both engine switches responded to shutdown. The production build and 760 tests passed.
 
+## Anti-lock braking down to Westview
+
+The player vehicles now vary hydraulic pressure when the wheels begin to slip. The pressure releases trigger short pump and valve sounds. The shaft and wheel animation slow relative to the car under braking. The suspension accounts for the distinction between free rolling downhill and holding the car on the same grade.
+
+The 844 × 390 Chromium touch checks measured 34 pressure releases on the wet Sierra descent and 26 for the Integra in dry sunset conditions. Both held at zero speed after the stop. The production build and all 762 tests passed.
+
 ## Next
 
-Compare braking on the grade in rain and clear weather. Check the sunset drive through Alder Heights and the turn into Cedar Pass.
+Check visibility from the crest through Westview after sunset and the approach to the gravel at Cedar Pass.

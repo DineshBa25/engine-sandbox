@@ -8,7 +8,8 @@ export type TireContact={
   radius:number;
   lateral:number;
   slip:number;
-  brake:number;
+  brakeSlip:number;
+  absPulses?:number;
   bump:number;
   gravel:boolean;
   cabin:boolean;
@@ -26,8 +27,8 @@ export function rollingLevels(contact:TireContact,moisture:number) {
   const load=motion*(speed/26)**1.08;
   const gravel=Number(contact.gravel);
   const slip=unit((contact.slip-.041)/.113);
-  const brake=unit((contact.brake-.6)/.4);
-  const scrub=motion*unit(slip+brake*.35)*(1-.49*wet)*(1-gravel);
+  const brake=unit((contact.brakeSlip-.055)/.105);
+  const scrub=motion*unit(slip+brake*.39)*(1-.49*wet)*(1-gravel);
   // Ring and air-cavity resonances fall as the tire diameter increases.
   const cavity=67/Math.max(.24,contact.radius);
   const tread=load*(1+.25*truck);
@@ -85,6 +86,31 @@ function apronSounds(ctx:BaseAudioContext,mix:AudioNode,radius:number) {
     gain.gain.value=(hit.steel ? .136:.041)*force*(1+.23*truck+.076*variation)*(hit.front ? 1:.89);
     source.connect(gain).connect(pan).connect(mix);
     source.start(now+hit.delay);
+  };
+}
+
+// One hydraulic release excites a short valve click and a lower, damped
+// pump vibration. Use the physics counter so holding the pedal alone
+// cannot start a repeating sound.
+function brakeValve(ctx:BaseAudioContext,mix:AudioNode) {
+  const rate=Math.min(ctx.sampleRate,24000);
+  const buffer=ctx.createBuffer(1,Math.ceil(.095*rate),rate);
+  const data=buffer.getChannelData(0);
+  let seed=71;
+  for(let i=0;i<data.length;i++) {
+    const t=i/rate,w=2*Math.PI*t;
+    seed=Math.imul(16807,seed)>>>0;
+    const tick=(seed/2147483648-1+.4*Math.sin(w*740))*Math.exp(-350*t);
+    const pump=(.65*Math.sin(w*137)+.34*Math.sin(w*275)+.22*Math.sin(w*410))*Math.exp(-53*t);
+    data[i]=Math.min(1,t*950)*(tick+pump);
+  }
+  return (pulse:number,cabin:boolean,truck:number)=>{
+    const valve=ctx.createBufferSource(),gain=ctx.createGain();
+    valve.buffer=buffer;
+    valve.playbackRate.value=1-.14*truck+.032*Math.sin(pulse*2.31);
+    gain.gain.value=cabin ? .126:.047;
+    valve.connect(gain).connect(mix);
+    valve.start();
   };
 }
 
@@ -191,12 +217,15 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
   }
   let distance=0,last=-1;
   let strike:ReturnType<typeof apronSounds>|undefined;
+  let valve:ReturnType<typeof brakeValve>|undefined;
+  let lastPulse=0;
   return (contact:TireContact|undefined,wet:number)=>{
     const now=ctx.currentTime;
     if(!contact || Math.abs(contact.speed)<.15){
       if(last>=0)mix.gain.setTargetAtTime(0,now,.043);
       if(last>=0)shoulder?.gain.setTargetAtTime(0,now,.018);
       last=-1;
+      lastPulse=0;
       return;
     }
     // A narrow joint can arrive between continuous control updates.
@@ -207,6 +236,12 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
     // Cap automation density on high-refresh displays.
     if(last>=0 && now-last<.016)return;
     const v=rollingLevels(contact,wet);
+    const pulse=contact.absPulses??0;
+    if(pulse && pulse!==lastPulse) {
+      valve??=brakeValve(ctx,mix);
+      valve(pulse,contact.cabin,v.truck);
+    }
+    lastPulse=pulse;
     if(last>=0)distance+=v.speed*Math.min(.15,now-last);
     last=now;
     const rough=Math.sin(distance*.67)+.51*Math.sin(distance*1.97);

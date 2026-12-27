@@ -2321,3 +2321,11 @@ Compressed JS and CSS totaled 1,210,547 bytes (+380). Early 844 × 390 captures 
 From the seat, mean weighted RGB on the left crossing rose from 9.7 to 86.5 and on the right from 20.5 to 103.2 on a 0–255 scale. The boxes began at (169,173) and (526,174) and measured 48 × 8 and 46 × 9 pixels. The two rain reflections on the road also remained distinct. The layout check sampled 12,424 walking positions against lamps, benches and signs and found no obstruction from those fixtures.
 
 On the Integra drive, the first highway frame after the crossing rose from 138,914 to 251,042 main triangles before the visibility fix. Keeping the junction objects in separate batches brought it back to 139,778 with 54 main draws (originally 50). Mean absolute pixel change between the lit and optimized versions was less than 0.002 on an 8-bit scale. Farther up the highway the stopped view used 50 draws and 148,738 triangles, 36 triangles above the original. The tradeoff on approach at z = 1176 m was 97 main draws versus 78, or 221 versus 201 across all passes.
+
+### Braking downhill
+
+The updated production build used 1,211,234 bytes of JS and CSS at gzip level six, up 687 bytes. No scene geometry or textures were added. The slip calculation runs at a maximum step of 1/600 s only while braking at speed.
+
+From 16.06 m/s the Sierra stopped in 27.12 m before and 28.52 m after the change on wet pavement. From 16.10 m/s the Integra stopped in 18.81 m before and 19.35 m after in the dry. Each pair used the same 12% downhill segment, automatic transmission, emulated accelerator and full brake. Distances integrate ground speed at 50 Hz from the pedal change. The original simulation held ideal peak grip. The new one had brief pressure reductions and wheel recovery.
+
+The wet Sierra cabin replay peaked at 0.1483 and the exterior at 0.1996. The last 50 ms of each were silent. The 48 kHz stereo recordings isolate tires and brakes at unity street gain. The tests used stepped Chromium with selected software WebGL frames.

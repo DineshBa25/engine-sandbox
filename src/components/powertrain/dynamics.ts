@@ -49,9 +49,12 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
     rack=side=yaw=ax=prevSpeed=0;
     motion.turn(0,1);
   }
-  function step(dt:number,speed:number,key:number,grip:number,tune=steeringDefaults,roadFront=0,roadRear=0) {
+  function step(dt:number,speed:number,key:number,grip:number,tune=steeringDefaults,roadFront=0,roadRear=0,grade=0) {
     const steps=Math.max(1,Math.ceil(dt*150)),h=dt/steps;
-    const accel=dt>0 ? clamp((speed-prevSpeed)/dt,-12,12):0;
+    // The force at the contact patches pitches the springs. Gravity along
+    // the slope and aerodynamic drag at CG height change speed independently.
+    const accel=dt>0 ? clamp((speed-prevSpeed)/dt+g*grade+c.drag*speed*Math.abs(speed)/c.mass,-12,12):0;
+    const normal=g*Math.sqrt(1-grade*grade);
     prevSpeed=speed;
     const limit=c.mu*g*grip;
     const lock=tune.lock*Math.PI/180;
@@ -81,7 +84,7 @@ export function handling(c:Chassis,motion:RoadMotion,halfTrack:number) {
       let lateral=u*desired;
       state.slip=0;
       if(blend>0) {
-        const front=clamp(c.front-ax*c.cg/(L*g),.2,.83);
+        const front=clamp(c.front-ax*c.cg/(L*normal),.2,.83);
         const slipF=delta-Math.atan2(side+a*yaw,u);
         const slipR=-Math.atan2(side-b*yaw,u);
         state.slip=blend*Math.max(Math.abs(slipF),Math.abs(slipR));

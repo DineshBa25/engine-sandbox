@@ -66,3 +66,38 @@ test("each automatic stops sooner on dry streets than on rain or wet dirt at the
     assert.ok(dry>19 && rain>dry+4 && trail>rain+6 && trail<50,model+" "+distances.join(", "));
   }
 });
+
+test("hydraulic releases follow wheel slip while the pedal stays down on Ridge Highway",()=>{
+  for(const model of ["sierra","integra"] as const) {
+    const chassis=chassisFor(model);
+    for(const grip of [1,wet])for(const grade of [-.12,.12]) {
+      const {drive,step,stop}=bench(model,60,grip);
+      try {
+        drive(100,0);
+        let car=step();
+        for(let i=0;i<900 && car.vehicleSpeed<16;i++)car=step();
+        assert.ok(car.vehicleSpeed>=16);
+        drive(0,30,grade);
+        for(let i=0;i<18;i++)car=step();
+        assert.ok(!car.absActive && car.brakeSlip!<.065);
+        drive(0,100,grade);
+        let pulses=0,low=1,high=0;
+        for(let i=0;i<300 && car.vehicleSpeed;i++) {
+          car=step();
+          const tread=car.outputRpm*Math.PI*chassis.radius/30;
+          assert.ok(Math.abs(tread-car.vehicleSpeed*(1-car.brakeSlip!))<1e-7);
+          assert.ok(car.brakeSlip!<.22);
+          if(car.brake===100 && car.absActive) {
+            pulses=car.absPulses!;
+            low=Math.min(low,car.brakePressure!);
+            high=Math.max(high,car.brakePressure!);
+          }
+        }
+        assert.ok(pulses>3 && high-low>.035);
+        assert.ok(!car.absActive && car.brakeSlip===0 && car.brakePressure===1);
+        assert.equal(car.vehicleSpeed,0);
+        assert.equal(step().vehicleSpeed,0);
+      } finally { stop(); }
+    }
+  }
+});

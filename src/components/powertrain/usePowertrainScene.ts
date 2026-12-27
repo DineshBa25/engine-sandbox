@@ -173,7 +173,7 @@ export function usePowertrainScene({
     const sampleTerrain=terrainRide(layout,chassis,driveEnvironment.paving);
     let grade=0;
     let travel:WheelLifts;
-    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false,opening:0,
+    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brakeSlip:0,absPulses:0,bump:0,gravel:false,cabin:false,opening:0,
       grooves:{left:0,right:0,alignment:0}};
     const previousTravel={fl:0,fr:0,rl:0,rr:0};
     function settle(dt=0,reset=true) {
@@ -410,7 +410,7 @@ export function usePowertrainScene({
         frameRef.current?.(view);
       }
     };
-    const updateDriveMode = (state: DrivetrainTelemetry, wheelAngularSpeed: number, dt: number) => {
+    const updateDriveMode = (state: DrivetrainTelemetry, dt: number) => {
       if (sceneModeRef.current !== "drive") return;
       const travelMode=street.boardLoop || street.joinRide || street.joinFerry || street.album.start;
       street.album.start=false;
@@ -454,7 +454,9 @@ export function usePowertrainScene({
       const lastYaw = vehicleRig.rotation.y;
       const lateral = Math.round(Math.abs(dynamics.lateral)*5)/5;
       const grip = tireGrip(Math.round(driveEnvironment.wetAt(vehicleRig)*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
-      const speed=wheelAngularSpeed*layout.rollingRadius/unitsPerMetre;
+      // Slip slows the wheels relative to the vehicle. Integrate the road
+      // position from the chassis velocity, not the shaft tachometer.
+      const speed=state.vehicleSpeed*(state.rollingGear==="R" ? -1:1);
       if(crossing?.update(driveEnvironment.surroundings,driveEnvironment.sightLine,dt,
         vehicleRig.position.x/unitsPerMetre,vehicleRig.position.z/unitsPerMetre,-lastYaw,
         state.running && state.transmission==="D" && state.rollingGear==="D",
@@ -483,7 +485,7 @@ export function usePowertrainScene({
         lastDriveBrake = input.brake;
       }
 
-      const path=dynamics.step(dt,speed,input.steering,grip*normalLoad(roadGrade),tuning.read().steering);
+      const path=dynamics.step(dt,speed,input.steering,grip*normalLoad(roadGrade),tuning.read().steering,0,0,roadGrade);
       const travel=path.distance*unitsPerMetre*Math.cos(incline.rotation.z);
       const yawDelta=-path.rotation;
       if (Math.abs(yawDelta) > 0.000001) {
@@ -546,7 +548,7 @@ export function usePowertrainScene({
       const draw = resolution.frame(inactive && !covered ? undefined : now,covered);
       const outputSpeed = state.outputRpm * Math.PI / 30;
       const wheelAngularSpeed = outputSpeed * (state.rollingGear==="R" ? -1:1);
-      updateDriveMode(state, wheelAngularSpeed, dt);
+      updateDriveMode(state, dt);
       const inSeat=!!cockpit && driverViewRef.current && sceneModeRef.current==="drive" && !street.pose;
       const rearCamera=inSeat && state.transmission==="R" && street.drivePad.rearCamera();
       vehicleRig.visible=!rearCamera && !(inSeat && street.drivePad.clearDriver());
@@ -586,7 +588,8 @@ export function usePowertrainScene({
         tires.speed=state.vehicleSpeed;
         tires.lateral=dynamics.lateral;
         tires.slip=dynamics.slip;
-        tires.brake=state.brake/100;
+        tires.brakeSlip=state.brakeSlip??0;
+        tires.absPulses=state.absActive ? state.absPulses??0:0;
         tires.gravel=vehicleRig.position.z>=trailStart*unitsPerMetre;
         tires.cabin=inSeat;
         tires.opening=inSeat ? openFraction(roof):0;

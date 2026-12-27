@@ -1,4 +1,5 @@
 import type { Chassis } from "./dynamics";
+import type {serviceBrake} from "./serviceBrake";
 
 export const roadDefaults={grip:1,grade:0,lateral:0,launchGain:1,brakeForce:1,coastDecay:.72,creep:.38,speedLimit:36};
 type RoadTuning=typeof roadDefaults;
@@ -27,7 +28,8 @@ export function normalLoad(grade:number) {
 // Longitudinal acceleration in the vehicle frame. Positive is forward.
 // The axle can turn against the selected gear during a hill start.
 export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"|"R",
-  thrust:number,brake:number,overrun:number,allowRollback:boolean,parkingBrake=false) {
+  thrust:number,brake:number,overrun:number,allowRollback:boolean,parkingBrake=false,
+  hydraulic?:ReturnType<typeof serviceBrake>,dt=0) {
   const speed=Math.abs(velocity);
   const reverse=gear==="R";
   const normal=9.81*normalLoad(t.grade);
@@ -48,8 +50,10 @@ export function acceleration(c:Chassis,t:RoadTuning,velocity:number,gear:"D"|"N"
   // A rear brake resisting forward motion unloads its tires. Resisting
   // rollback loads them. The service brake already includes the rear axle.
   const rearBrake=parkingBrake ? grip*(1-c.front)/(1+direction*transfer) : 0;
-  const brakes=Math.max(brake*10.4*t.brakeForce,rearBrake);
   const retard=overrun*t.coastDecay/c.mass+Math.min(2,Math.max(0,speed-limit));
+  const full=10.4*t.brakeForce;
+  const service=hydraulic?.step(dt,speed,brake,full,grip,retard-drive*direction)??brake*full;
+  const brakes=Math.max(service,rearBrake);
   const loss=c.drag*speed*speed/c.mass+.012*normal*Math.min(1,speed*3);
   const along=Math.max(-grip,drive*direction-brakes-retard)-loss-gravity*direction;
   return direction*(speed ? along:Math.max(0,along));

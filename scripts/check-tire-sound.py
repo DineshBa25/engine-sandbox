@@ -26,14 +26,15 @@ render="""async ({model,mode,trace})=>{
     await engine.ready;
     if(!engine.worklet)throw Error("Missing engine processor");
   }
-  const contact={speed:0,lateral:0,radius:truck?.45:.322,slip:0,brake:0,bump:0,cabin:cab,gravel:false};
+  const contact={speed:0,lateral:0,radius:truck?.45:.322,slip:0,brakeSlip:0,bump:0,cabin:cab,gravel:false};
   function step(i){
     const t=i/50;
     let wet=mode==='dry'?0:1;
     if(trace){
       const row=trace[i],v=row.settings;
       contact.speed=row.vehicleSpeed;
-      contact.brake=row.brake/100;
+      contact.brakeSlip=row.brakeSlip??0;
+      contact.absPulses=row.absActive ? row.absPulses:0;
       engine.update({rpm:v.rpm,cylinders:truck ? 8:4,throttle:row.throttle,
         stage:v.stage===1?"prime":v.stage===2?"crank":null,
         running:!!(v.rpm||v.stage),firing:!!v.ignition,load:v.load,boost:v.boost,

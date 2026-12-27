@@ -775,3 +775,20 @@ test("exhaust leaves the actual outlets, stays behind the moving car, then clear
     assert.ok(!vapor.visible);
   }
 });
+
+test("gravity alone does not squat the springs while braking on a slope loads the downhill axle",()=>{
+  const {d,car}=rig("sierra");
+  for(const sign of [1,-1]){
+    d.reset();
+    const grade=.12*sign;
+    const step=(v:number)=>d.step(1/60,v,0,normalLoad(grade),undefined,0,0,grade);
+    let speed=0;
+    for(let i=0;i<180;i++){
+      speed-=(9.81*grade+car.drag*speed*Math.abs(speed)/car.mass)/60;
+      step(speed);
+    }
+    assert.ok(Math.abs(d.ride.pitch)<.0001);
+    for(let i=0;i<180;i++)step(0);
+    assert.ok(sign*d.ride.pitch<-.003);
+  }
+});

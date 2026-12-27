@@ -354,6 +354,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Let gravity overcome automatic creep on a steep hill. Preserve the selected gear and reverse shaft rotation during rollback. Verify uphill acceleration in Drive and Reverse.
 - [x] Let the disengaged manual car roll downhill, then drive uphill in first or reverse. Check brake hold, shaft rotation and shifts during rollback.
 - [x] Add optional east and west winds for manual flight in both aircraft. Measure drift in the shared city, keep wheels and guided flights steady and base landing advice on the track over the runway.
+- [x] Model hydraulic release under hard braking, couple wheel slip to shaft speed and tire sound, and separate gravity from suspension load on Ridge Highway.
 - Compare vehicle acceleration, braking, incline starts and tire contact across drivetrains. Test wind, ground effect, engine response, approach guidance and touchdown handling.
 - Improve routes and cross-mode activity in Port Alder. Prioritize safe road joins and terrain contact, then destinations, airport operations and estate exploration.
 - Review materials, architecture, cockpit lighting and weather in motion. Preserve detailed models and verify asset rights.

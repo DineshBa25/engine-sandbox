@@ -1671,3 +1671,9 @@ Library Street crosses Westview as it becomes Highway 8. The city lane graph end
 Lamps alternate down both stretches of Library Street. Two more arms face across Westview. All share the static ground shading, car light grid and rain pass. The forest-side landings have an open line to the benches. Moving a rock and shrub out of this space preserves the placement of the 5,250 trees.
 
 The Westview approach and the two landings form their own set of instance batches. This keeps the visibility bounds of citywide objects, especially the sidewalk mesh, from reaching across the intersection when viewed toward the mountains. Distance limits and instance geometry stay the same.
+
+### Braking on a slope
+
+The drivetrain integrates one equivalent braked wheel with a slip curve and pressure feedback. The contact force budget already accounts for the incline, lateral acceleration and surface grip. The controller releases fluid pressure as slip approaches the peak and reapplies it as the wheel recovers. Below 3 m/s the blend returns to a static brake hold. The rear parking brake remains independent.
+
+Wheel animation, transmission input speed and tire scrub follow the measured tread speed. The chassis, speedometer and collision checks follow ground speed. Each pressure release increments a counter that triggers the next valve sound. Spring pitch and steering reserve use longitudinal contact force after removing the effects of grade and air drag from the observed change in speed.

@@ -6,7 +6,7 @@ import {station} from "../src/city/fuel";
 import {home} from "../src/city/plan";
 import {integraLayout,vehicleLayout,unitsPerMetre as scale} from "../src/components/powertrain/layout";
 
-const sedan:TireContact={speed:20,radius:.322,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false};
+const sedan:TireContact={speed:20,radius:.322,lateral:0,slip:0,brakeSlip:0,bump:0,gravel:false,cabin:false};
 test("the tyre strikes at both ends of the pad follow each wheelbase in either direction",()=>{
   for(const layout of [integraLayout,vehicleLayout])for(const direction of [-1,1]) {
     const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
@@ -45,7 +45,7 @@ test("a fast sample catches both steel edges but parking, stepping out and warpi
 
 test("rolling sound follows the wheels on lift, through reverse and down to rest",()=>{
   const dry=rollingLevels(sedan,0);
-  const stop=rollingLevels({...sedan,speed:0,brake:1,slip:.4,bump:.81,gravel:true},1);
+  const stop=rollingLevels({...sedan,speed:0,brakeSlip:.15,slip:.4,bump:.81,gravel:true},1);
   for(const k of ["low","wind","tread","spray","stones","squeal","bump"] as const)assert.equal(stop[k],0);
   assert.deepEqual(rollingLevels({...sedan,speed:-20},0),dry);
   const fast=rollingLevels({...sedan,speed:30},0);
@@ -72,7 +72,7 @@ test("wetness, slip, weight transfer and suspension compression affect separate 
   assert.equal(wet.pan,-side.pan);
   const pass=rollingLevels({...sedan,gravel:true,bump:.62,slip:.2},.4);
   assert.ok(pass.stones>0 && pass.bump>0 && pass.squeal===0);
-  const easy=rollingLevels({...sedan,brake:.3},0);
-  const stop=rollingLevels({...sedan,brake:.97},0);
+  const easy=rollingLevels({...sedan,brakeSlip:.03},0);
+  const stop=rollingLevels({...sedan,brakeSlip:.14},0);
   assert.ok(stop.squeal>easy.squeal && easy.squeal===0);
 });

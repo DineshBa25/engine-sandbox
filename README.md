@@ -36,11 +36,13 @@ Follow Library Street past the end of Harbor drive to climb Ridge Highway. The s
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
 
+On the way back down, compare a light brake application with a hard stop. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
+
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.
 - In manual flight, use **−** and **+** beside **Flaps** at the upper right. The number is the selected setting. The bar tracks actual travel and turns amber while moving. Tap **Trim** or the instrument strip to adjust pitch trim while steering.
-- On a guided 738 flight, tap **Take controls** first. In the air, **Spoilers** and **Gear** sit above thrust. On rollout at low thrust, **Rev** replaces Gear.
+- On a guided 738 flight, moving Flaps or Trim gives you manual control. Opening Trim alone keeps the guide flying. You can also tap **Take controls**. In the air, **Spoilers** and **Gear** sit above thrust. On rollout at low thrust, **Rev** replaces Gear.
 - Use **Flight menu** in the upper left to open **Controls** or **Full panel**. Tap **Flight view** in the expanded header to return. Both aircraft remember the panel choice.
 - To fly with fewer buttons, enable **Keep flight controls visible** in settings, then choose **Hide UI**. The eye restores your tools. With this option off, Hide UI also hides the touch controls.
 - In Road view, **Vehicle tools** opens the engineering controls. To switch modes from the city map, scroll down to **Choose aircraft**. The car brakes while the map stays open.

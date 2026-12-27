@@ -4,6 +4,7 @@ import {graphicsPaused} from "./components/graphics";
 import {createAudioEngine,type EngineListener} from "./engineAudio";
 import type { BlockedTravel } from "./components/powertrain/roadContact";
 import { chassisFor } from "./components/powertrain/dynamics";
+import { serviceBrake } from "./components/powertrain/serviceBrake";
 import { acceleration, converterTarget, roadDefaults, truckTorque } from "./components/powertrain/tractiveForce";
 import { integraVariator } from "./components/powertrain/integra/stepShift";
 import { cvt, integraTorque, isTestDrive, pulleyRatio, type VehicleModel } from "./components/powertrain/vehicles";
@@ -19,6 +20,10 @@ export type DrivetrainTelemetry = {
   throttleTarget?: number;
   status?: string;
   brake: number;
+  brakePressure?:number;
+  brakeSlip?:number;
+  absActive?:boolean;
+  absPulses?:number;
   parkingBrake?: boolean;
   vehicleSpeed: number;
   turbineRpm: number;
@@ -201,6 +206,9 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const startupCrankDuration = 0.4;
   const startupFlareDuration = 0.46;
   const car = chassisFor(model);
+  // Approximate reflected wheel inertia / (vehicle mass * radius squared).
+  const hydraulic=serviceBrake(car.radius>.4 ? .049:.036);
+  const wheelSpeed=(speed:number)=>speed*(1-hydraulic.slip)*30/(Math.PI*car.radius);
   const spec=sticks[model];
   const stick=spec && stickShift(spec,engineConfigs.I4.redline);
   let manual=false;
@@ -473,7 +481,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       // direction does not hold it against gravity.
       const canRollBack=!manual || (state.running && !inStartup);
       const a=acceleration(car,state.driveTuning,velocity,openClutch ? "N":state.transmission,
-        thrust,state.brake/100,overrun,canRollBack,state.parkingBrake);
+        thrust,state.brake/100,overrun,canRollBack,state.parkingBrake,hydraulic,dt);
       // Stop at zero for one step before starting in the opposite direction.
       const next=velocity+a*dt;
       // A solid resists motion into it, including gravity and idle creep.
@@ -481,6 +489,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const blocked=blockedTravel==="both" || (next>0 ? blockedTravel==="D":blockedTravel==="R");
       state.vehicleSpeed=blocked || next*velocity<0 ? 0:Math.abs(next);
       if(state.vehicleSpeed)rollingGear=next<0 ? "R":"D";
+      else hydraulic.reset(state.brake/100);
     }
 
     if (!state.running) {
@@ -492,7 +501,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       state.converterOutputTorque = 0;
     } else if (manual && stick && !inStartup) {
       // Backward input-shaft rotation cannot lock the engine to the wheels.
-      const wheelRpm=velocity*(reverse ? -1:1)*30/(Math.PI*car.radius);
+      const wheelRpm=wheelSpeed(velocity)*(reverse ? -1:1);
       const drive=stick.step(dt,wheelRpm,rpm,throttleFactor,torqueCurve(rpm,throttleFactor),idle);
       const leverage=drive.reduction*.92/car.radius;
       roll(drive.output*leverage,drive.overrun*leverage);
@@ -521,7 +530,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       // The converter can slip while gravity turns the turbine backwards.
       // Use signed speed for the gearbox, with stall as the low end of the map.
       const alongGear=reverse ? -velocity : velocity;
-      const wheelRpm=alongGear*30/(Math.PI*car.radius);
+      const wheelRpm=wheelSpeed(alongGear);
       if (variable) {
         const cruise = driveModes[state.driveMode].desiredRpm - 700;
         if(variator && !reverse){
@@ -565,7 +574,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       const engineBrake=overrun*(12+.005*rpm)*gearRatio;
       roll(turbineTorque*gearRatio*.92/car.radius,engineBrake/car.radius);
 
-      const wheelRpmNext=state.vehicleSpeed*30/(Math.PI*car.radius);
+      const wheelRpmNext=wheelSpeed(state.vehicleSpeed);
       const turbineRpmNext=wheelRpmNext*gearRatio*(rollingGear===state.transmission ? 1:-1);
       const rpmTarget=converterTarget(idleTarget,Math.max(0,turbineRpmNext),throttleFactor,state.converterLockup);
       const response=6+22*state.converterLockup;
@@ -583,7 +592,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       // even during startup or with the engine stopped.
       reduction=stick.reduction;
       const opposed=state.inGear && rollingGear!==state.transmission;
-      state.turbineRpm=state.vehicleSpeed*30*reduction/(Math.PI*car.radius)*(opposed ? -1:1);
+      state.turbineRpm=wheelSpeed(state.vehicleSpeed)*reduction*(opposed ? -1:1);
       if(clutchLocked)rpm=state.turbineRpm;
       if(openClutch)state.converterLockup=0;
     }
@@ -609,7 +618,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     state.rpm = clamp(rpm, 0, redline + 800);
     state.crank += (state.rpm / 60) * Math.PI * 2 * dt;
     // Coasting, shifting and switching off must not freeze the last loaded readings.
-    state.outputRpm = state.vehicleSpeed * 60 / (Math.PI * 2 * car.radius);
+    state.outputRpm = wheelSpeed(state.vehicleSpeed);
     state.converterSlip = manual ? Math.abs(state.rpm-state.turbineRpm):Math.max(0, state.rpm - state.turbineRpm);
     state.converterSpeedRatio = clamp(state.turbineRpm / Math.max(state.rpm, 1), 0, 1);
     if (!state.running || !state.inGear || inStartup) state.converterTorqueRatio = 1;
@@ -628,6 +637,10 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
           throttleTarget: state.throttleTarget,
           status,
           brake: state.brake,
+          brakePressure:hydraulic.pressure,
+          brakeSlip:hydraulic.slip,
+          absActive:hydraulic.active,
+          absPulses:hydraulic.pulses,
           parkingBrake: state.parkingBrake,
           vehicleSpeed: state.vehicleSpeed,
           turbineRpm: state.turbineRpm,
@@ -930,6 +943,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     // Keep the first pose still through scene preparation and the input
     // guard. Preserve the selected gear and any deliberate parking brake.
     if (typeof detail.openingRoad === "boolean" && detail.openingRoad !== state.openingRoad) {
+      hydraulic.reset();
       state.openingRoad = detail.openingRoad;
       // The first live tick must not integrate the final loading interval.
       if (!state.openingRoad) state.last = 0;
@@ -947,6 +961,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     if (typeof detail.brake === "number") setBrake(detail.brake);
     if (detail.reset || detail.blockedTravel!==undefined) blockedTravel=detail.blockedTravel??null;
     if (detail.reset) {
+      hydraulic.reset();
       state.vehicleSpeed = 0;
       if(manual && stick) {
         stick.reset();

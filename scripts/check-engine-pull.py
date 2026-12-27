@@ -41,8 +41,8 @@ window.AudioWorkletNode=class extends Worklet {
   }
 };
 window.addEventListener('engine:drivetrain',e=>{
-  const {gear,engineRpm,vehicleSpeed,transmission,brake,reduction,turbineRpm,throttle}=e.detail;
-  if(window.recordMotor)pull.push({gear,engineRpm,vehicleSpeed,transmission,brake,reduction,turbineRpm,throttle,settings:{...values}});
+  const {gear,engineRpm,vehicleSpeed,transmission,brake,brakeSlip,absActive,absPulses,reduction,turbineRpm,throttle}=e.detail;
+  if(window.recordMotor)pull.push({gear,engineRpm,vehicleSpeed,transmission,brake,brakeSlip,absActive,absPulses,reduction,turbineRpm,throttle,settings:{...values}});
 });
 // The long straight on runway 36 avoids intersections and cross traffic.
 localStorage.setItem("port-alder.v1.truck",JSON.stringify({
