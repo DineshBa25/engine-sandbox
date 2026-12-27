@@ -1,17 +1,18 @@
 import * as T from "three";
 import type { Characters } from "../residents/geometry";
 import type { portraits } from "../residents/portrait";
-import { turnCurvature } from "../mobility";
-import { turnSign } from "../junctions";
+import { bayEntry, stopBar, tangent, turnLead, turnSign, usesBay } from "../junctions";
 import type { Pose } from "../plan";
-import { wheelRadius as r, wheelbase, pedalAngle, type Rider } from "./dispatch";
+import { bicycle, wheelRadius as r, wheelbase, pedalAngle, type Rider } from "./dispatch";
 import { exchange } from "./orders";
+import { bicycleFrame, headlamp, tailLamp } from "./frame";
 
 const rubber="#161c24",steel="#b8c8ce",night="#243844",white="#fff0cd";
 const jerseys=["#0b918e","#ce4852","#2a6098","#eda835","#af5391","#3a805a"];
 const frames=["#f59a24","#6bcbb8","#b8c7cd","#b23726","#358fae","#efd137"];
 const faces=["#c67946","#eab997","#874c36","#d99565","#f1c6a2","#683f35"];
 const half=wheelbase/2;
+const {smoothstep}=T.MathUtils;
 
 export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
   const {box,part,limb,ball,torso,shadows,root}=m;
@@ -19,7 +20,9 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
   const rim=m.batch("Alloy rims",new T.TorusGeometry(r-.052,.011,5,40),128);
   const lamps=m.batch("Bicycle lights",new T.SphereGeometry(.5,8,6),128,
     new T.MeshBasicMaterial({toneMapped:false}));
-  const turn=new T.Matrix4(),matrix=new T.Matrix4(),frame=new T.Matrix4();
+  const {frame,turn,align}=bicycleFrame();
+  const matrix=new T.Matrix4();
+  const grip=new T.Vector3(),reach=new T.Vector3(),bend=new T.Vector3();
 
   function wheel(x:number,rotation:number,near:boolean) {
     part(tire,rubber,x,r,0,1,1,1);
@@ -36,20 +39,15 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
   function draw(b:Rider,time:number,near:boolean,first:boolean) {
     const id=b.bike.number;
     const paint=frames[id%frames.length],coat=jerseys[(id*5)%jerseys.length],skin=faces[Math.floor(id/3)%faces.length];
-    const k=turnCurvature(b);
-    const lean=Math.atan(k*b.speed*b.speed/9.81);
-    const stop=Math.max(0,1-b.speed/.95);
+    const stop=align(b);
     const spin=-b.odometer/r;
     const crank=pedalAngle(b.odometer);
     m.anchor(b.x,.004,b.z,b.heading,1);
     part(shadows,rubber,0,.016,0,1.85,1,.483);
-    root.multiply(matrix.makeRotationX(lean-.065*stop));
-    frame.copy(root);
+    root.copy(frame);
 
     wheel(-half,spin,near);
     // Steer around the front hub independently of frame lean and wheel roll.
-    turn.makeTranslation(half,0,0).multiply(matrix.makeRotationY(-Math.atan(wheelbase*k)))
-      .multiply(matrix.makeTranslation(-half,0,0));
     root.multiply(turn);
     wheel(half,spin,near);
     for(const s of [-1,1]) {
@@ -65,7 +63,7 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
     limb(night,.389,.75,0,.344,1.011,0,.044);
     limb(night,.344,1.011,0,.467,1.052,0,.041);
     part(box,rubber,.409,1.011,0,.092,.064,.115);
-    part(lamps,"#ffffd7",.458,1.011,0,.016,.051,.088);
+    part(lamps,"#ffffd7",headlamp.x,headlamp.y,headlamp.z,.016,.051,.088);
     if(near) {
       part(ball,steel,.44,1.088,-.142,.07,.052,.07);
       part(box,night,.42,1.069,-.168,.038,.017,.061);
@@ -92,7 +90,7 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
     }
     limb(night,-.104,.314,-.076,-.104,.314,.076,.18);
     part(box,night,-.53,.701,0,.403,.029,.167);
-    part(lamps,b.braking ? "#ff3929":"#b01013",-.739,.695,0,.034,.045,.088);
+    part(lamps,b.braking ? "#ff3929":"#b01013",tailLamp.x,tailLamp.y,tailLamp.z,.034,.045,.088);
     const order=b.bike.drop;
     const phase=order ? order.elapsed-exchange:-exchange;
     const pass=Math.max(0,Math.min(1,phase/.56));
@@ -114,7 +112,18 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
     const hip=1.026+.012*Math.sin(2*crank)-.048*stop;
     const tilt=b.bike.sprint && b.speed>5 ? -.563:-.371;
     const shoulder=-.236-.43*Math.sin(tilt),sy=hip+.43*Math.cos(tilt);
-    const signal=!b.admitted && b.lane.length-b.distance<28 && b.speed>1.35 ? turnSign(b.lane,b.next):0;
+    // Look over the shoulder before signalling, including before the
+    // taper into a turn bay. Put both hands back on the bars to steer.
+    const side=order ? 0:turnSign(b.lane,b.next);
+    const remaining=b.lane.length-b.distance;
+    const approach=remaining-stopBar-bicycle.length/2;
+    const checkAt=usesBay(b.lane,b.next) ? bayEntry+9:stopBar+31;
+    const check=smoothstep(remaining,checkAt-3,checkAt)*(1-smoothstep(remaining,checkAt,checkAt+4));
+    const toBend=remaining-tangent+turnLead(b.lane,b.next,side);
+    const cruising=smoothstep(toBend,2,6)*smoothstep(b.speed,1.1,2.4);
+    // Show the turn again while waiting at the line or beyond the stripes.
+    const waiting=(1-smoothstep(b.speed,.12,1))*(1-smoothstep(approach,0,2))*smoothstep(toBend,.1,.66);
+    const signal=side*Math.max(cruising,waiting)*(1-smoothstep(remaining,checkAt-6,checkAt-2));
     if(!first) {
       part(ball,night,-.236,hip,0,.304,.217,.342);
       part(torso,coat,-.236,hip,0,.938,1,.929,tilt);
@@ -142,6 +151,7 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
       const cx=shoulder+.134,cy=sy+.227;
       limb(skin,shoulder,sy,.001,cx,cy,0,.129);
       root.multiply(matrix.makeTranslation(cx,0,0));
+      if(side)root.multiply(matrix.makeRotationY(-side*(1.32*check+.32*waiting)));
       portrait(id+5000,time,cy,skin,coat,near,false,false,true);
       part(ball,night,-.012,cy+.094,0,.342,.171,.302);
       part(ball,paint,-.012,cy+.117,0,.35,.172,.311);
@@ -166,13 +176,25 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
       part(ball,night,knee,ky,z,.145,.147,.145);
       limb(night,knee,ky,z,ankle,height,z-foot*.139,.105);
       part(ball,white,ankle+.05,height,z-foot*.139,.258,.119,.117);
-      const pointing=s===signal;
+      const pointing=Math.max(0,s*signal)*Math.PI/2;
       const offer=s>0 ? Math.max(0,Math.min(1,1+phase*2.5,(1.03-phase)*2.15)):0;
-      const hand=pointing ? shoulder+.052:.427+(px-.427)*offer;
-      const hy=pointing ? sy:1.065+(py-1.045)*offer;
-      const hz=pointing ? s*.818:s*.26+(pz-.202)*offer;
-      const elbow=pointing ? shoulder:.164+(hand-.29)*.57*offer,ey=pointing ? sy-.025:sy-.248;
-      const ez=pointing ? s*.534:s*.283+hz*.29*offer;
+      grip.set(.422,1.05,s*.26).applyMatrix4(turn);
+      if(offer) {
+        grip.x+=(px-grip.x)*offer;
+        grip.y+=(py+.02-grip.y)*offer;
+        grip.z+=(pz+.058-grip.z)*offer;
+      }
+      // Sweep the glove out on an arc. Solve the elbow below the
+      // shoulder-to-glove line, with a slight outward bend on each side.
+      const along=Math.cos(pointing),out=Math.sin(pointing);
+      const hand=shoulder+(grip.x-shoulder)*along+.035*out;
+      const hy=sy+(grip.y-sy)*along;
+      const hz=s*.175+(grip.z-s*.175)*along+s*.647*out;
+      reach.set(hand-shoulder,hy-sy,hz-s*.175);
+      const length2=reach.lengthSq();
+      bend.set(0,-1,s*.3);
+      bend.addScaledVector(reach,-bend.dot(reach)/length2).setLength(Math.sqrt(Math.max(0,.325**2-length2/4)));
+      const elbow=shoulder+reach.x*.5+bend.x,ey=sy+reach.y*.5+bend.y,ez=s*.175+reach.z*.5+bend.z;
       if(first) limb(coat,-.211,sy-.091,s*.218,elbow,ey,ez,.127);
       else limb(coat,shoulder,sy,.175*s,elbow,ey,ez,.127);
       limb(coat,elbow,ey,ez,hand,hy,hz,.087);

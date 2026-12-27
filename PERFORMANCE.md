@@ -2478,3 +2478,21 @@ The production JS and CSS grew by 716 bytes to 1,227,969 bytes gzip. The driving
 For a separate Node timing comparison, alternated builds over eight runs of 1,200 steps each with transit. Discarding two warmups, the median elapsed time per step rose from 2.095 to 2.352 ms. Median process CPU time rose from 2.097 to 2.500 ms. The new build includes computing signal holds on every step. These are local simulation costs on a shared host, independent of rendering. Physical phone frame times remain unmeasured.
 
 A 2,600-step CPU profile attributed 47.3% of samples inside the bundled module to the vehicle step, 19.8% to junction reservations, 10.9% to building queues and 8.7% to positioning vehicles. Computing the additional red holds accounted for 1.5%. These shares describe the revised simulation. The profile does not isolate the causes of the increase in elapsed time.
+
+## Market Loop and bicycle turns
+
+Replayed ten minutes with transit in 50 ms steps. As in `npm run bench:signals`, sampled queues once per second on 168 signalized approaches along Library, Market and Pine. The vehicle rows exclude buses and bicycles. The walk counts include 903 intervals across all 94 signals.
+
+| Metric | 266d630 clear | Revised clear | Revised rain |
+| --- | ---: | ---: | ---: |
+| Vehicles clearing the sampled approaches | 3,377 | 3,464 | 3,073 |
+| Mean queue | 1.34 | 1.30 | 1.25 |
+| Peak queue | 11 | 12 | 12 |
+| 95th percentile elapsed wait when stopped | 44.15 s | 42.55 s | 43.35 s |
+| Longest observed wait | 142.40 s | 111.10 s | 105.60 s |
+| Walk phases with seven positive samples | 897 | 895 | 886 |
+| Walk phases with six positive samples | 6 | 8 | 17 |
+
+Production JS and CSS grew by 743 bytes to 1,228,712 bytes compressed with gzip level six. The new waiting flag fits the existing traffic packet. Both bike lights use the existing pavement reflection batch. In the 320 × 480 handlebar view both builds drew 339 calls and 1,287,102 triangles including shadows. At Maple, 9.69 seconds after green, the daylight street view changed from 254 to 262 calls and 1,398,438 to 1,416,910 triangles with traffic in different positions. These are Chromium software WebGL counts.
+
+Across all signalized left turns in the clear run, the 95th percentile elapsed wait for stopped buses fell from 118.60 to 46.25 seconds, excluding scheduled door dwell. For riders it fell from 99 to 43.50 seconds. Buses finished 12 such turns, up from 11. Riders finished 56, down from 66. The vehicles choose routes as they finish each block, so changes in the order of arrivals can change where they go.

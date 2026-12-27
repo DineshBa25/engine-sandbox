@@ -15,6 +15,8 @@ import { bays } from "../src/city/taxi/routes";
 import { trafficBody, isTaxi } from "../src/city/fleet/specs";
 import { scenery } from "../src/city/scenery";
 import { crowd } from "../src/city/people";
+import { weatherFront } from "../src/city/weather/conditions";
+import { reflections } from "../src/city/weather/reflections";
 import type { createCity } from "../src/city/world";
 
 const brush=new Proxy({},{get:()=>()=>brush});
@@ -118,6 +120,35 @@ test("spoked bicycle wheels have a full wheelbase, with no duplicate rider at th
   draw(true);
   assert.equal(faces.count,0);
   assert.equal(tires.count,2);
+});
+
+test("the two wet-road light sources stay on the leaning bicycle and brighten at the brake",()=>{
+  const city=scenery(new T.Group(),{value:1},weatherFront("Rain"));
+  const actors=crowd(city),wet=reflections(city),b=cityTraffic([],true).riders[0];
+  const lamps=city.world.getObjectByName("Bicycle lights") as T.InstancedMesh;
+  const glints=city.world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const aim=glints.geometry.getAttribute("beam");
+  b.distance=b.lane.length-2;
+  b.speed=4;
+  locate(b);
+  const eye={...home.truck,x:b.x,z:b.z};
+  actors.begin();
+  actors.cyclists([b],eye,1);
+  actors.finish();
+  assert.equal(lamps.count,2);
+  wet(eye,1,[b],eye);
+  for(const i of [0,1]){
+    const light=new T.Matrix4(),source=new T.Matrix4();
+    lamps.getMatrixAt(1-i,light);
+    glints.getMatrixAt(i,source);
+    assert.ok(new T.Vector3().setFromMatrixPosition(light).distanceTo(new T.Vector3().setFromMatrixPosition(source))<.0001);
+  }
+  assert.ok(aim.getX(0)*aim.getX(1)+aim.getY(0)*aim.getY(1)<-.95);
+  const tail=aim.getW(0),front=aim.getW(1);
+  b.braking=true;
+  wet(eye,2,[b],eye);
+  assert.ok(aim.getW(0)>tail*2);
+  assert.equal(aim.getW(1),front);
 });
 
 test("a detour reroutes the courier, each delivery pulls off the road at the correct storefront",()=>{

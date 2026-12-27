@@ -294,4 +294,6 @@ The starter uses estimated tooth counts, reductions and acoustic resonances. The
 
 The pedestrian interval runs every cycle even at quiet corners. A late vehicle can delay **Walk** by up to six seconds without reducing clearance. If the exit stays blocked longer, there may be less time to start. The audible indication follows the crossing the player is facing. It has no real-world sound level calibration or directional speakers on individual poles.
 
-Only cars and vans can move beyond the line to wait for a left turn. Buses and cyclists wait at the line for an opening. A blocked exit can still cost several cycles. Port Alder has no separate protected arrow phase.
+Cars, vans, Route 7 buses and cyclists can wait beyond the line for a left turn. A blocked exit or a late arrival can still cost another green. Port Alder has no separate protected arrow phase. The bus follows a circular centre path. Wheel steering follows curvature but the simulation does not solve tire slip or suspension loads for traffic.
+
+Cyclists use the same lanes as motor traffic. Hand signals, the check over the shoulder and the speed of the push-off are estimates. The bicycle lamps project directional reflections onto wet pavement. They do not light walls or cast shadows.

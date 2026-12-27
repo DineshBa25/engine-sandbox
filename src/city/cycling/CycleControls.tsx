@@ -12,7 +12,7 @@ export function CycleControls({street}:{street:StreetSession}) {
   const crossing=b.lane.to.exits.find(l=>l.to===b.lane.from)!;
   const metres=Math.round(b.odometer-start);
   const waiting=b.speed<.12;
-  const status=ready || waiting && job.reply ? "At curb":waiting ? b.blockedByPlayer ? "Yielding":distance<14 && b.lane.to.signal ? "At signal":"In traffic":
+  const status=ready || waiting && job.reply ? "At curb":waiting ? b.blockedByPlayer || b.staged ? "Yielding":distance<14 && b.lane.to.signal ? "At signal":"In traffic":
     Math.round(b.speed*2.237)+" mph";
   return <div className="on-foot on-wheel">
     <aside className="cycle-order" aria-label="Delivery">

@@ -1728,6 +1728,16 @@ Between seconds three and nine of green a stopped car or van can advance straigh
 
 See the [FHWA guide to permissive left turns, section 4.3.1](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter4.htm) and the [SGI driver's handbook on waiting with wheels straight](https://sgi.sk.ca/documents/37148/138037/drivers_handbook.pdf/cdd760de-a90c-401e-9a5e-f2d60b4041e2#page=65). The distances and timing limits above are specific to the simulator.
 
+### Couriers and Route 7
+
+Riders can move up from second three until second six of green. They stop 6 m before the centre, leaving 85 cm of straight travel to start pedalling before the curve. The hand signal follows the distance to the turn or bay entry, with a shoulder check before extension. The rider can signal again when stopped. The glove moves back to the rotating grip before the bend. The elbow bends down and out as the distance between the shoulder and glove changes. These gestures draw on the [Oregon Bicycle Manual](https://www.oregon.gov/odot/DMV/Pages/Online_Bicycle_Manual/Section_5.aspx).
+
+The same frame and fork transforms place the two bicycle lights and their wet-pavement sources. The front lens turns with the fork. The rack light follows frame lean and gets brighter during braking. Each light faces away from the other, so a viewer in front of the bicycle sees the white reflection.
+
+The 8 m bus can start pulling forward from second three until second five. It waits 4.2 m before the centre, keeping 30 cm between the back bumper and the near stripes. Its centre follows a 6.05 or 7.75 m radius through the turn. Route distance, door arrival estimates, wheel steering, following gaps and the oncoming player check use this path. Dry corner speeds target 1.85 m/s² of lateral acceleration. The dimensions and speed are simulation estimates. For scale, see [NACTO on transit turn radii](https://nacto.org/publication/transit-street-design-guide/intersections/transit-route-turns/turn-radii/) and the [8.7 m BYD midibus](https://bydeurope.com/pdp-bus-model-8-7).
+
+Bit 20 of the sixth traffic value identifies a bus or bicycle waiting to turn. Lower bits retain the door timer, sprint or parcel delivery data. The receiver accepts a waiting flag only for a vehicle already admitted to a signalized left turn. A car still uses bit two.
+
 ### Passing on foot
 
 On a sidewalk circuit a walker can spend part of a stride stepping sideways. Their distance around the block advances more slowly during that step. The walker checks for pavement, fixed objects, vehicles and nearby people. A pet stays on its established route with its owner. On a zebra crossing the available width narrows toward each ramp or signal mast. The traffic snapshot carries lateral positions during a pass and still accepts earlier snapshots.

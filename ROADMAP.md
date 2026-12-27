@@ -4,6 +4,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Port Alder reference drive
 
+- [x] Let couriers and Route 7 buses wait past the stripes on green. Keep bus turns, steering and arrival distances aligned. Check the hand signal and the two bicycle light reflections in the rain.
 - [x] Let one driver wait beyond the Market Street stripes on green, reserve space at the far exit and hold the next signal until the turn clears. Check that a flight joining mid-turn sees the same traffic.
 - [x] Give pedestrians seven seconds to start and 15 seconds of clearance. Check the hand, countdown and audible signal on Market Street and let through drivers maintain speed on a clear green.
 - [x] Align the two opposing travel lanes, route matching, turns, signals and stop bars. Inspect the Integra on Market Street, the Sierra in Pine Hills and the rainy approach to Ridge Highway.

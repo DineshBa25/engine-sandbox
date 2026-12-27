@@ -6,6 +6,7 @@ import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions
   ridgeJunction, signalCycle, stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
+import { dwell, loop, onward } from "../src/city/bus/line";
 import { contactShape, driverBody } from "../src/city/fleet/footprint";
 import { weatherFront } from "../src/city/weather/conditions";
 import { roadSurface } from "../src/city/roadSurface";
@@ -256,6 +257,66 @@ test("one delivery van can wait beyond the Market stripes and finish after a con
   }
   assert.ok(van.lane===destination && !van.staged);
   assert.ok(cross.admitted);
+});
+
+test("the wet Market Loop and a courier can wait clear of the stripes, then finish the turn",()=>{
+  const corners=loop.filter(lane=>turnSign(lane,onward(lane))<0);
+  assert.equal(corners.length,4);
+  const plaza=lanes.find(l=>l.to.x===-890 && l.to.z===-420 && l.dx===-1)!;
+  for(const lane of [...corners,plaza]) {
+    const flow=cityTraffic([],true),all=flow.cars.slice(),rain=weatherFront("Rain");
+    const unit=lane===plaza ? flow.riders[0]:flow.buses[0];
+    const {to}=lane,half=trafficBody(unit).length/2;
+    const exit=lane===plaza ? to.exits.find(l=>l.dz===1)!:onward(lane);
+    const opposite=reverseLane(to.exits.find(l=>l.dx===lane.dx && l.dz===lane.dz)!);
+    Object.assign(unit,{lane,next:exit,distance:lane.length-stopBar-half,speed:0});
+    if(unit.bus)unit.bus.elapsed=dwell;
+    locate(unit);
+    const straight=unit.heading;
+    const oncoming=all.slice(0,10);
+    for(const [i,c] of oncoming.entries()) {
+      Object.assign(c,{lane:opposite,next:reverseLane(lane),distance:opposite.length-16-8*i,speed:0,cruise:3});
+      locate(c);
+    }
+    // Isolate the queue but retain stable IDs in the full handoff packet.
+    flow.cars.splice(0,all.length,unit,...oncoming);
+    let turned=false;
+    for(let i=0;i<=600;i++) {
+      const seconds=signalCycle-to.offset+(lane.dx ? 0:17)+i*.05;
+      const {x,z}=unit;
+      flow.step(.05,seconds,undefined,undefined,rain);
+      assert.ok(Math.hypot(unit.x-x,unit.z-z)<=unit.speed*.05+.0001);
+      if(i<60)assert.ok(!unit.admitted);
+      if(i===220) {
+        assert.ok(unit.staged && unit.speed<.001 && Math.abs(unit.heading-straight)<1e-9);
+        assert.ok(lane.length-unit.distance+half<crossingCenter-crossingDepth/2);
+        assert.ok(oncoming.some(c=>c.admitted && c.lane===opposite));
+        const flight=cityTraffic([],true);
+        flow.cars.splice(0,flow.cars.length,...all);
+        if(unit.bike)unit.bike.sprint=true;
+        const packet=flow.snapshot();
+        flow.cars.splice(0,all.length,unit,...oncoming);
+        assert.ok(flight.restore(packet));
+        const copy=flight.cars[unit.id];
+        assert.ok(copy.staged && copy.admitted);
+        if(unit.bus)assert.equal(copy.bus!.elapsed,dwell);
+        if(unit.bike) {
+          assert.ok(copy.bike!.sprint && !copy.bike!.drop);
+          unit.bike.sprint=false;
+        }
+        packet[unit.id*6+5]-=1;
+        assert.ok(!flight.restore(packet));
+      }
+      if(unit.lane===exit)break;
+      if(Math.abs(turnCurvature(unit))>.01){
+        turned=true;
+        assert.ok(!unit.staged);
+        if(unit.bus)assert.ok(Math.abs(turnCurvature(unit))*unit.speed**2<1.86);
+      }
+      if(i>=340)assert.ok(flow.signalHolds(seconds).has(to.index));
+    }
+    assert.ok(turned && unit.lane===exit && !unit.staged);
+  }
 });
 
 test("a taper shares the same pose and steering with a flight joining mid-turn",()=>{

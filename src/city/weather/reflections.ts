@@ -4,6 +4,7 @@ import type { Pose } from "../plan";
 import type { Motorist } from "../mobility";
 import { fogLayout, lampLayout } from "../fleet/lamps";
 import { roadBodies, trafficBody } from "../fleet/specs";
+import { bicycleFrame, headlamp, tailLamp } from "../cycling/frame";
 import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
 import { center, edge, roadWidth, rowAt, trailStart } from "../highlands/route";
@@ -137,6 +138,7 @@ export function reflections({world,front,shade}:City) {
   const green=new T.Color("#18ff99"), blue=new T.Color("#279eff");
   const panel=new T.Color("#fffae8");
   const signalTints=[tail,amber,green];
+  const bike=bicycleFrame(),lens=new T.Vector3();
   function lamp(x:number,y:number,z:number,c:T.Color,size:number,power:number,dx=0,dz=0) {
     const i=mesh.count;
     if(i>=capacity) return;
@@ -195,7 +197,13 @@ export function reflections({world,front,shade}:City) {
     for(const car of cars) {
       if(!close(car.x,car.z)) continue;
       if(car.bike) {
-        lamp(car.x,.84,car.z,tail,.38,.18);
+        bike.align(car);
+        lens.copy(tailLamp).applyMatrix4(bike.frame);
+        const axis=bike.frame.elements;
+        lamp(lens.x,lens.y,lens.z,tail,.38,car.braking ? .44:.14,-axis[0],-axis[2]);
+        bike.frame.multiply(bike.turn);
+        lens.copy(headlamp).applyMatrix4(bike.frame);
+        lamp(lens.x,lens.y,lens.z,white,.42,.36,axis[0],axis[2]);
         continue;
       }
       vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);

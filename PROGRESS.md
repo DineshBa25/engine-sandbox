@@ -2112,6 +2112,12 @@ In ten minutes at 50 ms per step, the same stopped left-turn driver led the queu
 
 The production build and 781 tests passed. Drove the Integra past the left turn from Airport Road to Laurel Street and stopped with no contact at 844 × 390. The van test covers crosswalk clearance, opposing traffic and a flight joining during the wait.
 
+## Couriers and Route 7 on Market Street
+
+Replayed the same daylight approach to Maple Street from a saved queue. Before the change the bus was still at the stop line 22.27 seconds after green. This time it advanced 12.5 m, waited with its rear bumper 30 cm beyond the stripes and completed the turn onto Maple. At Plaza Way a courier rode 7.58 m past the original waiting point, signalled while stopped and brought both hands back to the bars to turn. Checked the front and rear bicycle reflections in night rain.
+
+With a 320 × 480 touch viewport the panel used to hide both grips and a drawer control covered part of Bell. The six riding controls now fit in one row. Checked hit targets in the handlebar view at 320 × 480, 400 × 320, 568 × 320 and 844 × 390 and tested the chase view at 768 × 1024 and 1366 × 768. Reached Exchange Street after 99 m of riding with Left, Sprint, Bell, Bars and Chase input. These were browser checks with software rendering. The production build and 783 tests passed.
+
 ## Next
 
-Check where the remaining long queues form. Use the traffic profile to trim repeated checks at junctions while keeping the crossing, player and exit protections.
+Follow the remaining long queues on Market Street. Check total distances and completed journeys as well as waits at individual lights.

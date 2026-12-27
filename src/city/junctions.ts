@@ -60,7 +60,7 @@ export const bayEntry=stopBar+bayLength;
 export function reverseLane(lane:Lane) {
   return lane.to.exits.find(exit=>exit.to===lane.from)!;
 }
-// The same arc lengths drive traffic, route previews and taxi meters.
+// The same arc lengths drive traffic, route previews, bus arrivals and taxi meters.
 export const tangent = 10.8;
 export function turnSign(a: Lane, b: Lane) {
   return a.dx*b.dz-a.dz*b.dx;
@@ -82,23 +82,23 @@ export function bayProgress(lane:Lane,distance:number) {
 export const bayOffsetAt=(lane:Lane,t:number)=>lane.offset*(1-t*t*(3-2*t));
 export const baySlope=(lane:Lane,t:number)=>-6*lane.offset*t*(1-t)/bayTaper;
 // A left turn under a signal has a straight waiting position just
-// beyond the stripes. Even the 6.18 m delivery van clears the near
-// crosswalk before the driver starts turning across the opposing lane.
-const leftHold=5.15;
-export function turnRadius(a:Lane,b:Lane,sign:number) {
-  if(sign<0 && a.to.signal)return leftHold+b.offset;
+// beyond the stripes. The bus advances another 95 cm before steering,
+// leaving its rear bumper 30 cm clear of the 8.5 m inner stripe edge.
+const leftHold=(bus:boolean)=>bus ? 4.2:5.15;
+export function turnRadius(a:Lane,b:Lane,sign:number,bus=false) {
+  if(sign<0 && a.to.signal)return leftHold(bus)+b.offset;
   return tangent-Math.max(sign*approachOffset(a,sign),sign*b.offset);
 }
-export function turnLead(a:Lane,b:Lane,sign:number) {
-  if(sign<0 && a.to.signal)return tangent-leftHold;
+export function turnLead(a:Lane,b:Lane,sign:number,bus=false) {
+  if(sign<0 && a.to.signal)return tangent-leftHold(bus);
   return Math.max(0,sign*(approachOffset(a,sign)-b.offset));
 }
-export function turnLength(a: Lane, b: Lane) {
+export function turnLength(a: Lane, b: Lane, bus=false) {
   const sign = turnSign(a,b);
   if(!sign)return tangent*2;
   // Round the corner by replacing a radius on each straight leg with
   // a quarter circle. Both legs may extend beyond the tangency points.
-  return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign)*(Math.PI/2-2);
+  return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign,bus)*(Math.PI/2-2);
 }
 
 // Integrate the extra wheel travel over the common taper once. Keep this
@@ -108,8 +108,8 @@ for(let i=0;i<64;i++) {
   const t=(i+.5)/64;
   taperExtra+=(Math.hypot(1,6*medianOffset*t*(1-t)/bayTaper)-1)*bayTaper/64;
 }
-export function legLength(lane:Lane,next:Lane) {
-  return lane.length-2*tangent+turnLength(lane,next)+(usesBay(lane,next) ? taperExtra:0);
+export function legLength(lane:Lane,next:Lane,bus=false) {
+  return lane.length-2*tangent+turnLength(lane,next,bus)+(usesBay(lane,next) ? taperExtra:0);
 }
 export const crossings = junctions.filter(node => {
   // Select through junctions only: a crosswalk needs pavement at both ends.

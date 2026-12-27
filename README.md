@@ -34,6 +34,10 @@ When approaching Market Street on Library Street, look for the gap in the stripe
 
 On Market Street at Union Square, watch for a driver waiting to turn left just beyond the crosswalk. Leave the exit clear. If the light changes while a turn is underway, the other directions stay red until the vehicle clears the junction.
 
+Choose **Cycle the city** on the map or [join a Market Street courier](http://127.0.0.1:4173/?city&ride=bike). Choose **Left** before Exchange Street. In chase view, watch the rider check traffic and signal. Tap **Bars** to see the junction from the saddle. A rider can move past the stripes on green, put a foot down and wait for oncoming traffic. In rain, look for the white reflection ahead and the red brake reflection behind.
+
+[Ride Route 7](http://127.0.0.1:4173/?city&ride=7) to follow the Market Loop. The bus needs more time than a car to pull forward on green. It can wait beyond the crossing with the wheels straight before turning onto Maple Street, Grand Avenue, Library Street or Market Street.
+
 Follow Library Street past the end of Harbor drive to climb Ridge Highway. The striped median narrows into a double yellow line. Beyond Alder Heights, listen for the rumble on either shoulder. Turn sound on and use headphones to hear which tires crossed the edge line.
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
