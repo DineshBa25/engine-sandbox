@@ -31,6 +31,17 @@ test("roadway lighting follows the lens, falls off behind it and respects a roof
   assert.ok(!sample(-32,3));
 });
 
+test("vehicle highlights on Library Street follow the block and fade behind the pole",()=>{
+  const bulbs=new Float32Array(lampLimit*4),rays=new Float32Array(lampLimit*4);
+  const field=streetLamps([{x:-995,y:7.34,z:-1424,facing:-1,alongZ:true}],()=>1);
+  const sample=(x:number,z:number)=>field(x,0,z,0,-2,bulbs,rays);
+  assert.ok(sample(-998,-1424));
+  assert.equal(bulbs[3],1);
+  assert.ok(sample(-996,-1398) && bulbs[3]>0 && bulbs[3]<1);
+  assert.ok(!sample(-978,-1424) && !sample(-986,-1424));
+  assert.ok(!sample(-995,-1394));
+});
+
 test("the map lamps follow the doors, hold after closing, then fade on a restart",()=>{
   for(const model of ["integra","sierra"] as const) {
     const light=courtesyLight(model);

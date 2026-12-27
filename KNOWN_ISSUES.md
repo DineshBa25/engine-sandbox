@@ -234,3 +234,7 @@ The second check covers the player approaching along the opposite lane. A car al
 ## Signed corridors
 
 The limits cover Library Street on the downtown side of the airport and Harbor Drive. Other streets retain the previous cruise model. The simulated sign finish has a small brightness floor and a limited peak to keep the lettering readable. Real sheeting performance and local legal compliance have not been measured. A bus or tall truck can temporarily hide the far-side arrow.
+
+## Promenade and street lighting
+
+The new rails cover the two stretches adjoining Harbor Pier. They do not extend around the entire shoreline. The pickets are a visual effect, with collision at the rail. Lamp colour and output are artistic estimates. The baked pools do not account for moving shadows cast by people. Screen brightness measurements do not establish real illuminance or lighting compliance.

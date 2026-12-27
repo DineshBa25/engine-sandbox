@@ -6,6 +6,7 @@ import { setAt } from "./festival/show";
 import type { City } from "./scenery";
 import { observationWheel } from "./harbor/wheel";
 import { boardwalk } from "./harbor/boardwalk";
+import { promenade } from "./harbor/promenade";
 import { bay } from "./harbor/bay";
 import { riverTraffic } from "./harbor/river";
 import { clubhouse } from "./harbor/club";
@@ -49,6 +50,7 @@ export function waterfront(city: City) {
   }
   for (const x of [river.north,river.south]) box("#7f8382",x,-1.2,-841,1.5,2.4,1226);
   box("#7f8382",-705,-1.2,river.end,126,2.4,1.5);
+  promenade(city);
   for(let x=-2700;x<710;x+=18) {
     if((x>river.north-10 && x<river.south+10) || Math.abs(x-pier.x)<pier.width/2) continue;
     if(Math.abs(x-soundPier.x)>8) tree(x,harbor+3,7.6);

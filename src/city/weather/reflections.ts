@@ -190,7 +190,7 @@ export function reflections({world,front,shade}:City) {
       }
     }
     for(const post of shade.posts) if(close(post.x,post.z))
-      lamp(post.x,post.y,post.z,amber,post.crossing ? .92:1.66,post.crossing ? .29:.54);
+      lamp(post.x,post.y,post.z,amber,post.y<5 ? .92:1.66,post.y<5 ? .29:post.alongZ ? .42:.54);
     if(!mesh.count) { mesh.visible=false;return; }
     for(const a of [samples,mesh.instanceMatrix,mesh.instanceColor!]) {
       a.clearUpdateRanges();

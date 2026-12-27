@@ -3,8 +3,8 @@ import type {Block} from "./plan";
 
 const timber="#a5653a",steel="#354842",chalk="#f6e7c5";
 
-function bench(city:City,x:number,z:number,side:number){
-  for(const s of [-1,1])city.box(steel,x+.83*s,.396,z,.107,.491,.614,true);
+export function bench(city:City,x:number,z:number,side:number,ground=.15){
+  for(const s of [-1,1])city.box(steel,x+.83*s,(.642+ground)/2,z,.107,.642-ground,.614,true);
   for(let i=-1;i<=1;i++)city.box(timber,x,.652,z+i*.19,2.46,.097,.168,true);
   for(let i=0;i<3;i++)city.box(timber,x,.793+i*.163,z+.272*side,2.46,.14,.085,true);
   city.solids.add(x,z,2.46,.68,1.2);

@@ -1,19 +1,19 @@
 import { MathUtils } from "three";
 
-export type Lamp={x:number;y:number;z:number;facing:number;crossing?:boolean};
+export type Lamp={x:number;y:number;z:number;facing:number;crossing?:boolean;alongZ?:boolean};
 type Reach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>number;
 export const lampLimit=4;
 const cell=(n:number)=>Math.floor(n/32);
 const along=29,across=15;
 
-// All lamps on these frontages have their long throw parallel to X. Bin
-// each lens into the few cells reached by its light so the driver looks up
-// one small list. The wet-road pass also uses these lens coordinates.
+// Bin each lens along its street so the driver looks up one small list.
+// The wet-road pass also uses these lens coordinates.
 export function streetLamps(posts:readonly Lamp[],reach:Reach) {
   const cells=new Map<number,Lamp[]>();
   for(const post of posts) {
-    for(let i=cell(post.x-along);i<=cell(post.x+along);i++)
-      for(let j=cell(post.z-across);j<=cell(post.z+across);j++) {
+    const rx=post.alongZ ? across:along,rz=post.alongZ ? along:across;
+    for(let i=cell(post.x-rx);i<=cell(post.x+rx);i++)
+      for(let j=cell(post.z-rz);j<=cell(post.z+rz);j++) {
         const key=i*1000+j;
         const row=cells.get(key);
         if(row)row.push(post);
@@ -27,12 +27,14 @@ export function streetLamps(posts:readonly Lamp[],reach:Reach) {
     if(!row || y<-.25 || y>6)return false;
     let count=0;
     for(const p of row) {
-      // The lower forecourt fixtures cover a single driveway.
-      const u=(x-p.x)/(p.crossing ? 14:along),v=(z-p.z)/(p.crossing ? 10:across);
+      // Short driveway and promenade fixtures have a smaller pool of light.
+      const short=p.y<5;
+      const forward=p.alongZ ? z-p.z:x-p.x,side=p.alongZ ? x-p.x:z-p.z;
+      const u=forward/(short ? 14:along),v=side/(short ? 10:across);
       const d=u*u+v*v;
       if(d>=1)continue;
-      const spill=MathUtils.smoothstep((z-p.z)*p.facing,-8,-1);
-      const gain=spill*(1-MathUtils.smoothstep(d,.38,1))*(p.crossing ? .52:1);
+      const spill=MathUtils.smoothstep(side*p.facing,-8,-1);
+      const gain=spill*(1-MathUtils.smoothstep(d,.38,1))*(short ? .52:1);
       if(gain===0)continue;
       const front=Number(reach(p.x,p.y,p.z,x-dx,y+.97,z-dz)===1);
       const roof=Number(reach(p.x,p.y,p.z,x,y+1.3,z)===1);

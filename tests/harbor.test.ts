@@ -37,6 +37,15 @@ test("Harbor Pier is accessible on foot without opening up water for cars",()=>{
   assert.ok(city.solids.blocked(pier.x,pier.wheelZ,40,2));
 });
 
+test("the guardrail follows the edge while the waterfront walk and pier stay open",()=>{
+  for(let x=pier.x-210;x<=-780;x+=.25){
+    assert.ok(!city.solids.blocked(x,harbor+4.36,0,.39));
+    if(Math.abs(x-pier.x)>pier.width/2+.5)
+      assert.ok(city.solids.blocked(x,harbor+.32,0,.39));
+  }
+  assert.ok(!city.solids.blocked(pier.x,harbor+.32,0,.39));
+});
+
 test("all pier walking circuits keep people and dogs off the counters, railings, seats and posts",()=>{
   for(let i=0;i<32;i++) for(let time=0;time<=130;time+=.125) {
     const p=stroller(i,time);

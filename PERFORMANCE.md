@@ -2297,3 +2297,9 @@ In Node 24, seven alternating runs of 240 traffic steps with transit after 60 wa
 On Library Street just beyond Market, the parked Integra at 844 × 390 went from 307 draws and 1,202,054 triangles to 308 and 1,202,176. The final rainy Sierra stop changed from 107 draws and 449,794 triangles to 108 and 450,228. The sign texture uses 256 KiB of RGBA before mipmaps. Production JS and CSS totalled 1,208,250 bytes at gzip level six, up 1,206 bytes.
 
 In the rainy Sierra view at z = −1423 m the W1-7 arrow at (419,133) over 14 × 7 pixels measured 76.8 on low beams and 141.4 on high beams using weighted eight-bit RGB. Both views showed the black arrow on the yellow panel. Measurements use Chromium with emulated touch and software WebGL.
+
+## Library Street lamps and promenade
+
+In the Sierra at the wet stop, the 844 × 390 capture went from 108 draws and 450,228 triangles to 109 and 460,850. A first pass with round fittings used 464,066 triangles. Square footings, end caps and lantern bases saved 3,216 triangles there. In the 320 × 480 parked Integra the change was from 79 draws and 409,476 triangles to 80 and 416,906. The guardrail infill uses one instanced draw and one 64 × 4 mask. Compressed JS and CSS grew 1,098 bytes to 1,209,348 at gzip level six.
+
+At the same Sierra low beam position in rain, the pedestrian’s shirt at (684,150) over 16 × 18 pixels rose from 16.1 to 49.0 in weighted eight-bit RGB. After driving from z = −1352 m and braking, the cyclist’s jacket at (425,149) over 9 × 9 pixels rose from 18.1 to 72.1. On foot, the side of the parked Integra at (200,232) over 62 × 33 pixels rose from 4.4 to 34.3. No sample had a pixel above 248 on all three channels. These are Chromium software render measurements with emulated touch.

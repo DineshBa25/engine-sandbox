@@ -1980,6 +1980,12 @@ The Integra drove toward Harbor Drive in daylight and braked at z = −1420.76 m
 
 On the public site at fba694c, Chromium extended and retracted the flaps and changed trim on both aircraft while holding the yoke and rudder. The emulated 320 × 480 and 844 × 390 viewports retained 68.5% to 80.6% open area. No control touched the horizon. Physical phones remain untested.
 
+## Lighting the last crossing and the waterfront walk
+
+Library Street now has 26 lamps between Airport Road and Harbor Drive. The promenade beside Harbor Pier has 28 lanterns, 27 benches and two guardrail sections. The new lights reveal the cyclist and the pedestrian under an umbrella, reflect in rain and light the doors of the parked Integra.
+
+The 500 m path check sampled a walking line at 25 cm intervals and verified the pier opening. Both reference vehicles drove to the Harbor Drive stop again without blocked travel. The browser checks included walking, chase view, low and high beams, rain and daylight, and emulated sizes of 320 × 480, 844 × 390, 768 × 1024 and 1366 × 768. The production build and 758 tests passed.
+
 ## Next
 
-Improve lighting on the last block and check pedestrian and cyclist visibility from the driver’s seat and on foot.
+Finish the full Harbor drive in rain and compare a tap on each reference car’s horn with holding it from the seat.

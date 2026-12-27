@@ -1,6 +1,7 @@
 import { bridges, river } from "./plan";
 import type { City } from "./scenery";
 import { trafficLights } from "./signals";
+import { libraryLights } from "./libraryLights";
 import { pavement } from "./roadSurface";
 
 function bridge(city: City, z: number) {
@@ -43,5 +44,6 @@ export function streetNetwork(city: City) {
   pavement(city);
   city.box("#494e55",-27,-.035,-193,16,.065,30);
   for (const z of bridges) bridge(city,z);
+  libraryLights(city);
   return trafficLights(city);
 }
