@@ -106,16 +106,39 @@ function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,A:Stati
   const [x,low,z]=section(r,.724,-1,false,side);
   const radius=.102+r[4]*.084,y=low-radius-.046;
   const length=r[3]-x;
+  const n=alloyRail ? 16:12;
   fixed.add(ellipse([
-    [-1.39,.036,.005,.008],[-1.17,.048,radius*.53,radius*.51],
-    [-.57,.024,radius*1.1,radius*.86],[-.095,0,radius,radius*.87],
-    [-.094,0,.002,.002]
-  ],16),paint,[x,y,z]);
+    [-1.39,.036,0,0],[-1.34,.036,radius*.31,radius*.325],
+    [-1.17,.048,radius*.63,radius*.68],[-.57,.024,radius*1.1,radius*1.03],
+    [-.095,0,radius,radius*1.01],[-.094,0,0,0]
+  ],n),paint,[x,y,z]);
+  // Maintain the upper clearance under the aft leaf. Broaden the sides
+  // of the canoe and round the removable tail cap below that envelope.
+  type Ring=[number,number,number,number];
+  const shoulder:Ring=[length*.9,-.012,radius*.81,radius*.935];
+  const waist:Ring=[length+.105,-.026,radius*.713,radius*.828];
+  const joint:Ring=[length+.26,-.035,radius*.64,radius*.711];
+  const cap:Ring=[length+.272,-.035,radius*.64,radius*.711];
   moving.add(ellipse([
-    [-.065,0,.002,.002],[-.064,0,radius,radius*.87],
-    [length*.46,.005,radius*.98,radius*.85],[length*.91,-.012,radius*.81,radius*.74],
-    [length+.52,-.054,.054,.05],[length+.73,-.064,.008,.009]
-  ],16),paint,[x,y,z]);
+    [-.065,0,0,0],[-.064,0,radius,radius*1.01],
+    [length*.46,.005,radius*.98,radius*1.038],shoulder,waist,joint
+  ],n),paint,[x,y,z]);
+  moving.add(ellipse([joint,cap],n),"#65727d",[x,y,z]);
+  moving.add(ellipse([cap,[length+.404,-.042,radius*.523,radius*.583],
+    [length+.481,-.044,radius*.363,radius*.406],
+    [length+.524,-.045,radius*.188,radius*.212],
+    [length+.539,-.045,0,0]
+  ],n),"#d5dfe5",[x,y,z]);
+  if(alloyRail){
+    // The two cover seams run down the curved shoulders to the joint.
+    for(const d of [-1,1]){
+      const seam=[shoulder,waist,joint].map(([u,v,h,w]):V[]=>{
+        const a=Math.SQRT1_2;
+        return [[u,v+h*a+.004,d*w*a],[u,v+h*a,d*(w*a+.005)]];
+      });
+      moving.add(loft(seam),"#788592",[x,y,z]);
+    }
+  }
   // Match both sides of the bracket to the lower skin in this bay.
   const bracket=[-1,1].map(d=>{
     const row=between(A,B,t+d*.038/(B[0]-A[0]));

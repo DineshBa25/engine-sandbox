@@ -2685,3 +2685,9 @@ The detailed pair shares one 424-vertex mesh. Interpolating the 25 cached half-p
 Three.js r186 counts against `42e8e4e` went from 21 to 22 deck meshes and 14,206 to 16,054 triangles. The instrument windows and 14 raised caps share the same map. The new 1472 × 128 texture uses 736 KiB at the base RGBA level, down from 1024 KiB.
 
 The isolated runner sampled both panels 5,020 times at 0.1 simulated second intervals through departure, a missed approach at 60 m and a second arrival at 0.74 runway grip. The map version ended at 15 versus 3,923 including initialization. The new panel updates on reference or mode changes. The primary displays still update independently. Both flights reached the same position, touchdown rate and fuel value. Map versions indicate requests to update the texture. They do not measure actual driver uploads or frame rate.
+
+## 738 fairing profile and cabin framing
+
+Compared with `9e43a64`, the detailed wings and tail stay at 54 meshes, with 18,044 → 19,244 triangles and 867,304 → 906,472 bytes of vertex attributes and indices per scene traversal. The lightweight version stays at 42 meshes, with 13,732 → 14,164 triangles and 647,896 → 663,448 bytes. The passenger camera adjustment adds no meshes or textures.
+
+At 480 × 270, the visible main and aft flap skins from seat 24A at flaps 30 increased from 2.25% to 7.64% of pixels. At flaps 5 the 10F engine projection increased from 5.19% to 6.90%. Both results use the same pose before and after. WebGL frame times, draw calls and physical phone behavior remain open.

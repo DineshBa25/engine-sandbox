@@ -2208,6 +2208,12 @@ The isolated runner passed 49 jet checks. A separate sweep found no intersection
 
 The isolated runner passed 50 jet checks. In a separate check, 210 rays from the captain’s eye reached the six numeric windows without striking hardware. A 502-second simulated wet flight with a go-around ended at the same position, touchdown rate and fuel level as the previous model. The mode panel texture version dropped from 3,923 to 15. Actual WebGL output, mobile controls and device performance remain unverified.
 
+## 738 track housings and passenger views
+
+[Compare the fairings and cabin views](docs/738-cabin-wing.svg). The track covers now end in rounded caps. The new passenger eye positions let a rear passenger see all three housings at flaps 30 in the landscape projection. The front passengers see more of the engine and leading edge.
+
+The isolated runner passed 50 jet checks. A separate sweep found no unintended crossings in the tested trailing edge geometry over 41 detailed positions and nine lightweight detents. The wingtip projection stayed within the camera frame for four window seats across eleven viewport sizes. Six of those 44 combinations previously cropped the tip. The software comparisons include 320 × 640 portrait and 480 × 270 landscape. Live gameplay and device checks remain open.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

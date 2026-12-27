@@ -33,7 +33,14 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     if(seat==="Aisle")return [g==="rear" ? 0:Math.PI,-.12,84];
     const side=seat.endsWith("A") ? 1:-1;
     if(g==="rear")return [-1.32*side,-.103,82];
-    return seat.startsWith("24") ? [1.29*side,-.143,68]:[1.799*side,-.295,69];
+    // Aim along the flap span from row 24 and over the engine from 10.
+    // Keep the winglet inside the frame when rotating a narrow display.
+    const aft=seat.startsWith("24");
+    const portrait=clamp((1.52-camera.aspect)/.98);
+    const fov=aft ? 58+12*portrait:62+11*portrait;
+    const half=Math.atan(camera.aspect*Math.tan(fov*Math.PI/360));
+    const yaw=aft ? Math.max(.98,1.495-.764*half):Math.max(1.915,2.14-.752*half);
+    return [yaw*side,aft ? -.207+.036*portrait:-.286+.028*portrait,fov];
   }});
   function fit(){
     const aspect=camera.aspect;
@@ -68,7 +75,11 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     if(pilot)position.splice(0,3,...pilotEye);
     if(passenger){
       if(chair==="Aisle")position.splice(0,3,-8,4.247,0);
-      else position.splice(0,3,windowX(parseInt(chair)-1),4.122,chair.endsWith("A") ? 1.638:-1.638);
+      else{
+        // Lean toward the glass and look across the centre of the reveal.
+        const x=windowX(parseInt(chair)-1)+(chair.startsWith("24") ? .104:-.045);
+        position.splice(0,3,x,4.122,chair.endsWith("A") ? 1.675:-1.675);
+      }
     }
     look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined,pilot && !hangar);
     if(orbit.enabled){

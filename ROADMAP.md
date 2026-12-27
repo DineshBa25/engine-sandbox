@@ -4,6 +4,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Flight expansion
 
+- [x] Round the 738 track housings, model cap joints and seams and reframe seats 10A, 10F, 24A and 24F around the moving wing. Check all nine detents and intermediate clearances.
+- [ ] Inspect the full extension and retraction cycle from both sides in a browser. Watch the cap, carriage and aft flap from below and during spoiler deployment on rollout.
 - [x] Fit a modeled mode control panel above the 738 displays. Check the selected speed, window blanking, heading changes, go-around and manual handoff.
 - [ ] Verify the six windows, key lights and toggle movement from the pilot presets and with touch zoom. Confirm active mode changes in a rendered circuit and wet landing.
 - [x] Reshape the 738 windscreen, fit the side posts and replace the intruding rods with exterior blades. Verify the sweep, intermittent dwell, pause and park behavior.

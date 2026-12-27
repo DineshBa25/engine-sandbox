@@ -348,3 +348,7 @@ The outline, arm linkage and blade clearance are approximations of the curved fu
 ## 738 guidance panel
 
 The switches, key lights and windows present the existing simulated director. Individual knobs and buttons do not accept clicks or select independent autopilot modes. Course and heading refer to the Port Alder circuit. The model has no separate pilot-selected V/S mode. The physical switch positions change together when guidance engages or disengages. Confirm the small markings, night contrast and switch animation in the browser. The close-up software projections do not verify display readability through mobile overlays.
+
+## 738 passenger sight lines
+
+Check passenger camera rotation, zoom and the glance back into the cabin on actual devices. The projection test uses a geometric approximation of the texture cutouts. It checks framing and visible surfaces before overlays, glass, texture filtering and browser effects. The clearance sweep tests sampled poses and omits intentional rail contacts. It cannot certify continuous motion or contact between faces inside a single mesh.

@@ -1867,3 +1867,9 @@ The scene passes the current rain intensity and flight clock through the airfram
 The cockpit maps the circuit to the [737NG mode control panel layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=567). A single texture covers the board and the faces of its raised keys. The switches share a pivot axis and follow guidance engagement. The primary flight display shows the active guidance mode and speed reference above the airspeed tape.
 
 The director converts its requested true speed to indicated knots at local air density. This is a one-way instrument feed. Manual takeover retains the latest speed reference. The heading window shows the next straight leg, with 360 for runway 36 and 180 for downwind. The altitude window shows the 355 m circuit and missed approach reference rounded to hundreds of feet. The [managed speed window blanks during VNAV](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=213). The V/S window stays blank without a selected vertical speed mode. Current airspeed, altitude and vertical speed remain on the primary display.
+
+## 738 flap fairings and passenger cameras
+
+Each flap track has a rounded fixed nose and a wider moving canoe. A narrow joint separates the cap from the housing. The two cover seams follow the shoulders. The moving parts stay in the existing track mesh. The [extended 737 flap photograph](https://commons.wikimedia.org/wiki/File:A_fully_extended_flap.jpg) informed the profile. The contour and dimensions are estimates.
+
+The window seats lean 37 mm closer to the glass. The forward eye moves 45 mm forward to see the engine past the reveal. The aft eye moves 104 mm aft to open the view along the trailing edge. The default glance varies with horizontal field of view to retain the winglet on narrow screens. The pilot, aisle and exterior cameras are unchanged.
