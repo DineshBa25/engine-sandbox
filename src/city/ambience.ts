@@ -29,6 +29,7 @@ import { insideBooks } from "./books/plan";
 import type { Service } from "./coffee";
 import { line, speed, type Passage } from "./rail/line";
 import type { WalkCue } from "./crosswalks";
+import { walkTone } from "./walkTone";
 import type { Call } from "./roadside/dispatch";
 import { atWork } from "./roadside/crew";
 import type { Track } from "./aviation/pattern";
@@ -204,7 +205,7 @@ function soundscape(context:AudioContext) {
     }
     closing=warning;
   }
-  let nextWalk=0;
+  const crossingTone=walkTone(context,output);
   let nextRepair=0;
   let lastChime=-1;
   const prop=context.createStereoPanner(),flyby=context.createGain();
@@ -248,10 +249,7 @@ function soundscape(context:AudioContext) {
   function update(eye:Pose,sounds:StreetSounds) {
     const {cars,dogs,walking,alarm,ferry,train,match,rain,order,signal,call,broadcast,radio}=sounds;
     const now=context.currentTime;
-    if(signal?.phase==="walk" && now>=nextWalk) {
-      chirp(0,880,760,.089,.056);
-      nextWalk=now+.21;
-    }
+    crossingTone(signal?.phase==="walk");
     railSound(eye,train,now);
     if(call && atWork(call) && now>nextRepair) {
       const v=Math.max(0,1-Math.hypot(eye.x-call.site.x,eye.z-call.site.z,eye.height)/16);
@@ -426,7 +424,10 @@ function soundscape(context:AudioContext) {
     scan:()=>chirp(0,2380,2380,.083,.069),
     ding:()=>{chirp(0,880,879,.72,.055);chirp(.21,660,659,.94,.048);},
     serve:()=>{chirp(0,1090,970,.37,.072);chirp(.105,1480,1390,.39,.04);},
-    quiet:()=>output.gain.setTargetAtTime(0,context.currentTime,.02)};
+    quiet:()=>{
+      crossingTone(false);
+      output.gain.setTargetAtTime(0,context.currentTime,.02);
+    }};
 }
 
 export function streetAudio() {

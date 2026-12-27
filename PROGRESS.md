@@ -2096,6 +2096,14 @@ Listened to the engine processor in isolation and through a two-pole 180 Hz high
 
 Recorded and listened to the Integra and both Sierra engines in Chromium. Compared 15.86-second drives in the 1.5 L and 5.3 L cars with the same pedal inputs on the previous production build from before both audio changes. During cranking from 0.18 to 0.58 s, the exterior signal above 2.5 kHz dropped 11.23 dB on the V8 and 11.59 dB on the Integra. Both still have a distinct engagement and motor sound. The engine processor kept reporting the falling shaft speed for 28 updates after the ignition cut in each drive. The last 100 ms of all four new cabin and exterior WAV files were silent to within one 16-bit sample unit. The production build and 779 tests passed.
 
+## Crossing Market Street at Library
+
+Replaced a 2.5-second start window with up to seven seconds and extended clearance to 15 seconds. The raised hand flashes alongside steady amber digits, then remains lit without digits. The walk tone ran at nine taps per second in Chromium at 44.1 and 48 kHz with 10, 30 and 60 updates per second. The previous chirp produced seven, nine and ten sounds respectively over the same two seconds.
+
+In two uninterrupted walks from the staged curb, held the touch control at 40.77 seconds into the cycle. The display showed **Walk** at the start, ten seconds while crossing and no crossing cue on the far sidewalk. Both the 320 × 480 rainy night and 844 × 390 daylight runs covered 23.86 m. Compared close-ups at 1366 × 768 and 768 × 1024. All four views used browser emulation.
+
+Then checked through traffic and restored early admission on a clear green. A tracked car on Market maintained 9.41 m/s without braking through the observed approach. The Integra followed the first Harbor drive cue from Pine Hills and stopped 27 m before the turn. The longer crossing phase still costs about 9% of sampled vehicle throughput over five minutes. The production build and all 780 tests passed.
+
 ## Next
 
-Give pedestrians time to clear the 16 m crossing at Market and Library. Coordinate the walk interval, countdown, audible indication and red lights.
+Check signal queues along the reference drive for missed green intervals, especially where a slow turn holds through traffic. Preserve pedestrian clearance and the exit checks.

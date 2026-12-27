@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
 import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
-  ridgeJunction, stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
+  ridgeJunction, signalCycle, stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { contactShape, driverBody } from "../src/city/fleet/footprint";
@@ -120,6 +120,30 @@ test("a Sierra waiting diagonally at Alder Fuel keeps approaching traffic behind
   assert.ok(!car.blockedByPlayer && car.z>waiting.z);
 });
 
+test("an empty Library Street stays at cruising speed on green and stops at the bar on amber",()=>{
+  const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===-420 && l.dz===-1)!;
+  const next=lane.to.exits.find(l=>l.dz===-1)!;
+  for(const phase of [17,29,34]){
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const car=flow.cars[0];
+    Object.assign(car,{lane,next,speed:11,cruise:11,distance:lane.length-45});
+    locate(car);
+    for(let i=0;i<116;i++){
+      flow.step(.05,signalCycle-lane.to.offset+phase+i*.05);
+      if(phase===17){
+        assert.equal(car.speed,11);
+        assert.equal(car.braking,false);
+      }else assert.equal(car.admitted,false);
+    }
+    if(phase===17)assert.equal(car.lane,next);
+    else{
+      assert.ok(Math.abs(car.speed)<1e-9);
+      assert.ok(Math.abs(lane.length-car.distance-stopBar-trafficBody(car).length/2)<.01);
+    }
+  }
+});
+
 test("Library at Market forms two queues each way and gives oncoming through traffic the first green",()=>{
   const flow=cityTraffic();
   const inbound=lanes.find(l=>l.to.x===-1000 && l.to.z===-420 && l.dz===-1)!;
@@ -138,7 +162,7 @@ test("Library at Market forms two queues each way and gives oncoming through tra
   const firstGreen=17;
   for(let i=0;i<=690;i++) {
     const time=i*.05;
-    flow.step(.05,48-inbound.to.offset+time);
+    flow.step(.05,signalCycle-inbound.to.offset+time);
     flow.cars.forEach((c,index)=>{if(c.lane===exits[index])cleared.add(index);});
     if(time===16) {
       assert.equal(left.x,otherLeft.x);
@@ -162,7 +186,7 @@ test("Library at Market forms two queues each way and gives oncoming through tra
 test("a left turn at Pine gives the driver time to start on green without waiting on a parked car",()=>{
   const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===400 && l.dz===1)!;
   const next=lane.to.exits.find(l=>l.dx===1)!;
-  const green=48-lane.to.offset+17;
+  const green=signalCycle-lane.to.offset+17;
   for(const model of ["integra","sierra"] as const)for(const delay of [1.7,Infinity]){
     const flow=cityTraffic();
     flow.cars.length=1;

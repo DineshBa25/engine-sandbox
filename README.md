@@ -42,7 +42,7 @@ Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**.
 
 Look for small blue markers beside the striped median. Each one lines up with a red hydrant on that side of Library Street, between the garden fence and the park entrance.
 
-At a signalized corner, face the crossing from the sidewalk. Check the street name and wait for **Walk**. **Finish crossing** shows the seconds left once you are on the stripes. At Pine Avenue, follow either yellow strip down its ramp. The signal disappears as you walk away on the far sidewalk. Turn around to check the crossing back.
+At a signalized corner, face the crossing from the sidewalk. Check the street name and wait for **Walk**. A fast tapping sound accompanies the white walking figure when sound is on. You have up to seven seconds to start. A flashing hand means **Finish crossing** if you're on the stripes, or **Wait** at the curb. The amber digits count down to the steady hand. At Pine Avenue, follow either yellow strip down its ramp. The signal disappears as you walk away on the far sidewalk. Turn around to check the crossing back.
 
 On Library Street, keep walking along the sidewalk as someone approaches. Where there is room they step aside, then return to their route. Leave extra space for people walking dogs.
 

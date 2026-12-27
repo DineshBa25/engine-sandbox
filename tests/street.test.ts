@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { junctions, crossings, signalColor, walkTime, lanes, usesBay } from "../src/city/junctions";
+import { junctions, crossings, signalColor, signalCycle, walkTime, lanes, usesBay } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { home, inWater } from "../src/city/plan";
 import { fleet } from "../src/city/fleet";
@@ -31,7 +31,7 @@ test("both directions of the intersection are red for the entire pedestrian inte
   assert.ok(crossings.length>50);
   for (const node of crossings) {
     const phases=new Set();
-    for (let i=0;i<96;i++) {
+    for (let i=0;i<2*signalCycle;i++) {
       const x=signalColor(node,true,i/2),z=signalColor(node,false,i/2);
       assert.ok(x==="red" || z==="red");
       if (walkTime(node,i/2)>=0) assert.equal(x+z,"redred");

@@ -1,11 +1,9 @@
-import { crossingCenter, crossingDepth, crossings, hasRamps, junctions, walkTime, type Junction } from "./junctions";
+import { crossingCenter, crossingDepth, crossings, hasRamps, junctions, walkCountdown, walkTime, walkWindow, type Junction } from "./junctions";
 import { bridges, river, type Point } from "./plan";
 import type { Resident } from "./people";
 import { roadName } from "./streetNames";
 
-const curb=12.2;
 const crossing=8.64;
-export const lastEntry=2.5;
 export type WalkPhase="wait"|"walk"|"finish";
 export type WalkCue={street:string; phase:WalkPhase; remaining:number};
 
@@ -46,22 +44,25 @@ export function crosswalks() {
   const groups=crossings.map(node=>{
     // At a bridgehead only the landward zebra connects two full sidewalks.
     const bank=bridges.includes(node.z) && Math.abs(node.x-(river.south+river.north)/2)<100;
+    // Wait on the level landing behind the ramp. Leave the perpendicular
+    // stream and the approach to the tactile strip clear.
+    const curb=hasRamps(node) ? 10.6:12.2;
     const people=node.exits.flatMap(({dx,dz},i)=>{
       if(bank && dx!==Math.sign(node.x-(river.south+river.north)/2)) return [];
       const id=node.index*4+i;
-      const pace=1.31+(id%11)*.039;
+      const pace=1.18+(id%11)*.043;
       const end=23.8+(id%9)*.94;
       const initial=Math.max(-end,-curb-pace*Math.max(0,-walkTime(node,0)-6-(id%9)));
-      return [{id,dx,dz,pace,end,speed:1.82+(id%7)*.064,delay:(id%8)*.138,
+      return [{id,dx,dz,pace,end,delay:(id%8)*.138,
         v:initial,dir:1,walking:false,side:0,turn:0}];
     });
-    return {node,people};
+    return {node,people,curb};
   });
   const count=groups.reduce((n,g)=>n+g.people.length,0);
   function phase(node:Junction,seconds:number):WalkPhase {
     const clock=walkTime(node,seconds);
-    return clock>=0 && clock<lastEntry && !state[node.index] ? "walk":
-      held.has(node.index) || clock>=lastEntry ? "finish":"wait";
+    return clock>=0 && clock<walkWindow && !state[node.index] ? "walk":
+      held.has(node.index) || clock>=walkWindow ? "finish":"wait";
   }
   function step(dt:number,seconds:number,driver:Point|undefined,walker:Point|undefined,
       clearing:(node:Junction)=>boolean) {
@@ -75,9 +76,9 @@ export function crosswalks() {
       vz+=((z-lastZ)/dt-vz)*blend;
     }else vx=vz=0;
     lastX=x;lastZ=z;
-    for(const {node,people} of groups) {
+    for(const {node,people,curb} of groups) {
       const clock=walkTime(node,seconds);
-      const active=clock>=0 && clock<lastEntry;
+      const active=clock>=0 && clock<walkWindow;
       // A vehicle admitted on green owns its exit until its rear bumper
       // clears. Don't release a pedestrian into a jammed intersection.
       const occupied=active && clearing(node);
@@ -89,9 +90,7 @@ export function crosswalks() {
         if(Math.min(dx,dz)<crossing && Math.max(dx,dz)>8.14 && Math.max(dx,dz)<11.52) held.add(node.index);
       }
       for(const p of people) {
-        const onRoad=p.v>=-curb && p.v<curb;
-        const advance=dt*(onRoad ? p.speed:p.pace);
-        let next=p.v+advance;
+        let next=p.v+dt*p.pace;
         const enter=p.v<=-curb && next>-curb;
         if(enter && (!active || clock<p.delay || occupied)) next=-curb;
         let side=p.side;
@@ -111,7 +110,7 @@ export function crosswalks() {
               const t=distance/crossingSpeed;
               const remaining=ahead+forward*Math.max(t,0);
               if(t<1.7 && distance*Math.sign(crossingSpeed)>-1 && remaining>0 &&
-                Math.abs(remaining-Math.max(0,t)*(onRoad ? p.speed:p.pace))<1.65){
+                Math.abs(remaining-Math.max(0,t)*p.pace)<1.65){
                 next=p.v+(next-p.v)*Math.min(1,Math.max(0,(remaining-1.15)/1.1));
               }
             }else if(ahead<5 && ahead>(side ? -1.15:0) && Math.abs(across-path(node,p.v))<(side ? 1.4:.8))
@@ -182,7 +181,7 @@ export function crosswalks() {
       const status=phase(node,seconds);
       // A countdown is a clearance interval, not an invitation to start.
       return {street:roadName(lane),phase:status==="finish" && !onStreet ? "wait":status,
-        remaining:t>=0 ? Math.ceil(13-t):0};
+        remaining:walkCountdown(t)};
     }
   }
   function snapshot() {
@@ -207,7 +206,7 @@ export function crosswalks() {
     let i=0;
     held.clear();
     lastX=lastZ=NaN;
-    for(const {node,people} of groups) for(const p of people) {
+    for(const {node,people,curb} of groups) for(const p of people) {
       const v=data[i++];
       p.v=Math.abs(v+curb)<.00001 ? -curb:v;
       p.dir=Math.sign(data[i]);

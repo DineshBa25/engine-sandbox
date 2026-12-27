@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { advance, flyover, newFlight } from "../src/aircraft/flight";
 import { home } from "../src/city/plan";
-import { junctions } from "../src/city/junctions";
+import { junctions, signalCycle } from "../src/city/junctions";
 import { lighting } from "../src/city/lighting";
 import { cityTraffic } from "../src/city/mobility";
 import { scenery } from "../src/city/scenery";
@@ -194,7 +194,7 @@ test("rain reflects both Library Street signals at the active lenses, including 
   const eye={...home.truck,x:n.x,z:n.z+40};
   const m=new T.Matrix4(),color=new T.Color();
   for(const hold of [false,true]) {
-    draw(eye,48-n.offset+18,[],eye,undefined,hold ? new Set([n.index]):undefined);
+    draw(eye,signalCycle-n.offset+18,[],eye,undefined,hold ? new Set([n.index]):undefined);
     const offsets=[];
     for(let i=0;i<glints.count;i++) {
       glints.getMatrixAt(i,m);

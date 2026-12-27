@@ -137,15 +137,24 @@ const stops=new Uint8Array(lanes.length);
 for(const lane of stopLanes)stops[lane.index]=1;
 export const mustStop=(lane:Lane)=>stops[lane.index]===1;
 
-// Opposing traffic shares a green interval. The clearance interval before
-// the exclusive pedestrian phase lets a committed turn leave the junction.
+// Leave the two vehicle phases and block-to-block offsets intact. After
+// the last turn clears, allow 7 s to start and 3.5 ft/s from curb to curb.
+// The final three seconds of clearance show a steady hand, without digits.
+export const walkStart=35, walkWindow=7, walkBuffer=3;
+export const walkClearance=Math.ceil(2*halfRoad/(3.5*.3048));
+export const countdownLength=walkClearance-walkBuffer;
+export const signalCycle=walkStart+walkWindow+walkClearance;
 export function signalTime(node: Junction, seconds: number) {
-  return (seconds+node.offset)%48;
+  return (seconds+node.offset)%signalCycle;
 }
 export function signalColor(node: Junction, alongX: boolean, seconds: number) {
   const t = signalTime(node, seconds) - (alongX ? 0 : 17);
   return t < 0 || t >= 15 ? "red" : t < 12 ? "green" : "amber";
 }
 export function walkTime(node: Junction, seconds: number) {
-  return signalTime(node,seconds)-35;
+  return signalTime(node,seconds)-walkStart;
+}
+export function walkCountdown(t:number) {
+  if(t<walkWindow)return 0;
+  return Math.max(0,Math.ceil(walkWindow+countdownLength-t));
 }

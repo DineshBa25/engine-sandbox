@@ -4,6 +4,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Port Alder reference drive
 
+- [x] Give pedestrians seven seconds to start and 15 seconds of clearance. Check the hand, countdown and audible signal on Market Street and let through drivers maintain speed on a clear green.
 - [x] Align the two opposing travel lanes, route matching, turns, signals and stop bars. Inspect the Integra on Market Street, the Sierra in Pine Hills and the rainy approach to Ridge Highway.
 - [x] Give 68 signal approaches a left-turn lane with a tapered entrance, extended stop bar, paired signals and separate queues. Check opposing through traffic on the first green and keep the bridge sidewalks clear.
 - [x] Let pedestrians pass a waiting truck at the Alder Fuel entrance and keep following vehicles clear of its bed.

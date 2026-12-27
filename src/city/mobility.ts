@@ -313,11 +313,12 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           leader=candidate;
         }
         if(!car)continue;
-        // On a through road, request passage before braking for a clear
-        // intersection. Keep turns and controlled approaches at the line.
+        // Ask for a clear through path at braking distance. At a signal
+        // limit the request to two seconds of travel, inside the amber
+        // interval. The green, pedestrian and exit checks still apply.
         const room=lane.length-car.distance-stopBar-nose(car);
-        if(room>5 && (!priority[lane.index] || car.next!==throughExit[lane.index] ||
-           room>Math.min(crossSeconds*car.speed,1+car.speed**2/((car.bus || car.bike ? 4.6:7)*traction)) ||
+        if(room>5 && (!(node.signal || priority[lane.index]) || car.next!==throughExit[lane.index] ||
+           room>Math.min((node.signal ? 2:crossSeconds)*car.speed,1+car.speed**2/((car.bus || car.bike ? 4.6:7)*traction)) ||
            car.blockedByPlayer || car.next===diverted || closed.has(car.next)))continue;
         if (!lane.leftBay && !car.bus && !car.cab && !car.duty && (car.next===diverted || closed.has(car.next) ||
             !car.bike?.chosen && car.wait>24 && queues[car.next.index].length>6)) {

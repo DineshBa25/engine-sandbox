@@ -1706,7 +1706,11 @@ Each hydrant faces the road. The three outlets follow a [Mueller drawing](https:
 
 The walking camera samples each slab. `atStreetLevel` accepts the road through the top of a footpath at 154 mm, including the sloped aprons. It excludes basements, pier decks and upper floors. Traffic, other walkers, crossing cues, outdoor rain, the Exchange Street viewfinder and street activities use this same range. Boarding checks use it again when the player acts. Station boundaries, vehicle doors and trip state still determine which actions are available.
 
-The hand and countdown mark clearance time. A person on the stripes sees the time remaining. Someone waiting on the sidewalk sees **Wait** during that interval. See [FHWA guidance on pedestrian signals](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part4r1.pdf#page=76).
+Each junction keeps its offset and two vehicle phases. On green a through driver can request an open exit at braking distance, limited to two seconds of travel. Turns still queue at the line. A vehicle already in the intersection can delay the walk indication. A pedestrian still on the stripes holds conflicting traffic on red.
+
+The 57-second cycle allows seven seconds to start at second 35. Crossing 16 m at 3.5 ft/s takes just under 15 seconds. The flashing hand counts down the first 12 seconds of clearance. The steady hand covers the last three seconds. The player cue and the instanced signal faces share the same clock. Nearby walkers keep their individual sidewalk pace of 1.18 to 1.61 m/s. See [FHWA pedestrian timing and audible signals, parts 4I and 4K](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part4r1.pdf) and [walking speed observations](https://www.fhwa.dot.gov/publications/research/safety/04091/02.cfm).
+
+The walk sound uses one sample buffer per audio context, synthesized from an 880 Hz fundamental with two harmonics. The audio clock repeats it nine times per second during **Walk**. Each active update renews a 180 ms stop time to prevent a stalled renderer sustaining the signal. Leaving the corner or losing the walk indication fades the pulse and stops playback within 12 ms.
 
 ### Pine Avenue curb ramps
 

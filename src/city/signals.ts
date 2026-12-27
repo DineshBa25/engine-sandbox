@@ -55,6 +55,10 @@ export function trafficLights(city: City) {
     const [sx,sz]=at(mast+.087,plate);
     street(blade++,exit,sx,sz);
     block("#253545",shaft,pole,2.55,.68,.68,.56);
+    // A rain hood projects above both outward faces. Its mount wraps the
+    // shaft below the housing and leaves the landing clear at foot level.
+    block("#1a2530",shaft+.07,pole-.07,2.845,.85,.85,.034);
+    block("#60707d",shaft,pole,2.22,.32,.32,.09);
     const [px,pz]=at(shaft,pole);
     if(ramp)city.anchor(px,pz);
     const base=ramp ? .48:.3;

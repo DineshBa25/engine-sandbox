@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
-import {crossings,hasRamps,lanes,marketStreet,pineAvenue,type Junction} from "../src/city/junctions";
+import {crossings,hasRamps,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
@@ -45,8 +45,9 @@ test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the
   }
   assert.equal(cue(413,1)?.phase,"walk");
   assert.equal(p.height,curbHeight);
-  assert.equal(cue(413,4)?.phase,"wait");
-  assert.deepEqual(cue(400,5),{street:"Pine Ave",phase:"finish",remaining:8});
+  assert.equal(cue(413,6.95)?.phase,"walk");
+  assert.equal(cue(413,7)?.phase,"wait");
+  assert.deepEqual(cue(400,11),{street:"Pine Ave",phase:"finish",remaining:8});
   assert.equal(cue(387,10),undefined);
   assert.equal(p.height,curbHeight);
   p.heading=-Math.PI/2;
@@ -146,7 +147,7 @@ test("each pedestrian completes a crossing on land, clear of buildings, poles an
 });
 
 const node=crossings.find(n=>n.x===-350 && n.z===-420)!;
-const start=35-node.offset+48;
+const start=walkStart-node.offset+signalCycle;
 const eye={x:node.x+9.85,z:node.z+1};
 
 test("occupied exits delay WALK, signs count down and a person still on the stripes holds all red",()=>{
@@ -161,18 +162,23 @@ test("occupied exits delay WALK, signs count down and a person still on the stri
   }
   assert.equal(check(0,0,true)?.phase,"wait");
   for(let i=1;i<30;i++) people.step(.05,start+i*.05,undefined,undefined,()=>true);
-  assert.equal(check(1.5,12)?.phase,"walk");
-  for(let i=31;i<84;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
-  assert.deepEqual(check(4.2,9),{street:"Market St",phase:"finish",remaining:9});
-  assert.equal(people.cue({...eye,z:node.z+12},start+4.2)?.phase,"wait");
+  assert.equal(check(1.5,13)?.phase,"walk");
+  for(let i=31;i<140;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
+  // Only the hand flashes. The number stays lit for a full second.
+  assert.deepEqual(check(7,12),{street:"Market St",phase:"finish",remaining:12});
+  assert.equal(check(7.5,25)?.remaining,12);
+  assert.equal(check(8,11)?.remaining,11);
+  assert.equal(people.cue({...eye,z:node.z+12},start+8)?.phase,"wait");
   const replica=crosswalks();
   replica.restore(people.snapshot());
   assert.deepEqual(replica.snapshot(),people.snapshot());
   assert.deepEqual(replica.held,people.held);
-  for(let i=85;i<280;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
-  assert.deepEqual(check(14,0,false,eye),{street:"Market St",phase:"finish",remaining:0});
+  for(let i=161;i<360;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
+  assert.equal(check(18,1)?.remaining,1);
+  assert.equal(check(19,0)?.remaining,0);
+  assert.deepEqual(check(22,0,false,eye),{street:"Market St",phase:"finish",remaining:0});
   assert.ok(people.held.has(node.index));
-  assert.equal(check(14.05,0)?.phase,"wait");
+  assert.equal(check(22.05,0)?.phase,"wait");
   assert.ok(!people.held.has(node.index));
 });
 

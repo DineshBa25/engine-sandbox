@@ -2450,3 +2450,9 @@ A Node benchmark replayed eight seconds of 48 kHz stereo in 3,000 blocks of 128 
 ## Starter and rundown
 
 The production JS and CSS grew by 180 bytes to 1,226,662 bytes gzip. The starter now runs its gear and clutch filters only while engaged or releasing. In the same eight-second 48 kHz Node benchmark, median CPU time for the Sierra changed from 322.5 to 272 ms and the Integra from 332.5 to 293 ms. Individual runs ranged from 215 to 659 ms under variable host load. The figures cannot establish a speedup on a phone.
+
+## Pedestrian signals and traffic
+
+The JS and CSS grew by 591 bytes to 1,227,253 bytes gzip. All 752 display faces still share one instanced draw. The atlas grew from 1664 × 96 to 1456 × 168, adding 339,456 bytes at four bytes per pixel before mipmaps. Each corner adds two boxes to static geometry. The 1366 × 768 daylight close-up at Market and Library used 302 calls in both builds and 1,212,286 versus 1,212,118 triangles. The 768 × 1024 rainy night view changed from 251 to 260 calls and 1,033,762 to 1,048,004 triangles. Moving traffic and people differed between frames.
+
+With transit enabled, 3,000 steps of 100 ms sampled 168 approaches along Library, Market and Pine. The old timing produced 1,759 through and turning exits in five minutes. Lengthening the pedestrian interval yielded 1,572. Requesting an open path at braking distance on green brought that up to 1,605. Across 50,232 lane observations the mean stopped queue rose from 1.21 to 1.33 vehicles and the 95th percentile fell from six to five.
