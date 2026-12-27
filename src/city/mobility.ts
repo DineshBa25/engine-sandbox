@@ -1,4 +1,4 @@
-import { bayEntry, bayOffsetAt, bayProgress, baySlope, bayStorage, bayTaper, committedToApproach,
+import { approachOffset, bayEntry, bayOffsetAt, bayProgress, baySlope, bayStorage, bayTaper, committedToApproach,
   junctions, lanes, mustStop, reverseLane, signalColor, stopBar, tangent, turnLead, turnLength,
   turnRadius, turnSign, usesBay, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
@@ -26,6 +26,7 @@ export type Motorist = Point & {
 };
 
 const laneStart = tangent;
+const leftSeconds=5.5,crossSeconds=3.2;
 
 // Right is positive; keep the signal active while queued and on the turn
 // until the outgoing lane takes over. Vary the relay timing by vehicle.
@@ -176,18 +177,24 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   // A city frame can run two traffic ticks at one player pose. Retain the
   // last measured velocity across those ticks instead of alternating between
   // double speed and zero. Drop stale samples after a stop or relocation.
-  let lastX=NaN,lastZ=NaN,still=0,vx=0,vz=0;
+  let lastX=NaN,lastZ=NaN,still=0,vx=0,vz=0,ax=0,az=0;
   function driverMotion(driver:Point|undefined,dt:number) {
     const x=driver?.x??NaN,z=driver?.z??NaN;
     const dx=x-lastX,dz=z-lastZ;
     still+=dt;
     if(!driver || !(dx*dx+dz*dz<81) || still<=0) {
-      vx=vz=still=0;
+      vx=vz=ax=az=still=0;
     } else if(dx || dz) {
-      vx=dx/still;
-      vz=dz/still;
+      const u=dx/still,v=dz/still;
+      // Smooth the measured acceleration across repeated pose samples.
+      // Bound the effect of an irregular frame or a fast direction change.
+      const k=still/(still+.15);
+      ax+=k*(Math.max(-4,Math.min(4,(u-vx)/still))-ax);
+      az+=k*(Math.max(-4,Math.min(4,(v-vz)/still))-az);
+      vx=u;
+      vz=v;
       still=0;
-    } else if(still>=.15)vx=vz=still=0;
+    } else if(still>=.15)vx=vz=ax=az=still=0;
     lastX=x;
     lastZ=z;
   }
@@ -200,8 +207,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   // The reverse of an outbound lane leads into this junction. Side roads
   // yield at the line. A left turn needs a gap across the opposing lane,
   // including on a permissive green. Reservations handle admitted traffic.
-  function approaching(exit:Lane,driver:Point|undefined,left:boolean) {
-    const seconds=left ? 5.5:3.2;
+  function approaching(exit:Lane,driver:RoadUser|undefined,left:boolean) {
+    const seconds=left ? leftSeconds:crossSeconds;
     const line=left ? 0:stopBar;
     for(const other of queues[reverse[exit.index]]) {
       if(other.admitted)continue;
@@ -217,15 +224,25 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
       if(other.speed>.5 && gap<seconds*other.speed)return true;
       break;
     }
-    if(!driver)return false;
+    return !!driver && driverApproaching(exit,driver,left);
+  }
+  function driverApproaching(exit:Lane,driver:RoadUser,left:boolean) {
     const x=driver.x-exit.from.x,z=driver.z-exit.from.z;
     const along=x*exit.dx+z*exit.dz;
     if(along<(left ? -5:0) || along>exit.length ||
         Math.abs(x*exit.dz-z*exit.dx-exit.offset)>2.25)return false;
     const closing=-vx*exit.dx-vz*exit.dz;
-    return along<stopBar || (closing>.45 && along-line<seconds*closing);
+    if(along<stopBar)return true;
+    if(closing<=.45)return false;
+    if(!left)return along-stopBar<crossSeconds*closing;
+    const acceleration=Math.max(0,-ax*exit.dx-az*exit.dz);
+    // Project the initial pull-away for 1.5 s, then coast through the
+    // balance of the 5.5 s gap. A stationary vehicle can still be passed.
+    const front=driver.footprint,launch=1.5;
+    const travel=leftSeconds*closing+launch*(leftSeconds-launch/2)*acceleration;
+    return along-(front ? front.radius-front.front:0)<travel;
   }
-  function yieldToTraffic(car:Motorist,driver:Point|undefined,stop:boolean) {
+  function yieldToTraffic(car:Motorist,driver:RoadUser|undefined,stop:boolean) {
     const {to,dx,dz}=car.lane;
     const left=turnSign(car.lane,car.next)<0;
     if(!left && !stop)return false;
@@ -236,7 +253,23 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     return false;
   }
 
-  function reserveJunctions(seconds:number,driver:Point|undefined,diverted:Lane|undefined) {
+  // A driver can pull away after the left turn was reserved. Keep the
+  // reservation, but check again until the turning vehicle must commit.
+  function leftTurnGap(car:Motorist,driver:RoadUser,grip:number) {
+    const {lane,next,distance}=car;
+    const opposing=throughExit[lane.index];
+    if(!opposing || !driverApproaching(opposing,driver,true))return Infinity;
+    const r=turnRadius(lane,next,-1),half=nose(car);
+    const space=approachOffset(lane,-1)+opposing.offset-body(car).width/2-(driver.footprint?.radius??1.2)-.45;
+    // At arc distance s the front corner swings at most
+    // s²/(2r) + half*s/r towards the opposing lane.
+    const hold=Math.sqrt(half*half+2*r*Math.max(0,space))-half;
+    const gap=lane.length-tangent+turnLead(lane,next,-1)+hold-distance;
+    if(gap<car.speed*car.speed/(2*5.4*grip))return Infinity;
+    return Math.max(0,gap-.35);
+  }
+
+  function reserveJunctions(seconds:number,driver:RoadUser|undefined,diverted:Lane|undefined) {
     // Reserve the junction for the longest-waiting approach, but never
     // enter a blocked exit. Yellow is a stop unless already committed.
     for (const node of junctions) {
@@ -382,6 +415,13 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
             +ahead.distance-laneStart-spacing(car,ahead));
         }
         car.blockedByPlayer=false;
+        if(driver && car.admitted && sign<0 && remaining>0) {
+          const room=leftTurnGap(car,driver,grip);
+          if(room<gap) {
+            gap=room;
+            car.blockedByPlayer=true;
+          }
+        }
         for(let i=0;i<(walker ? 2:1);i++) {
           const target=i ? walker:driver;
           if(!target) continue;
@@ -521,6 +561,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
 const laneIndex = new Map(lanes.map((lane,i)=>[lane,i]));
 const headings=lanes.map(lane=>Math.atan2(lane.dz,lane.dx));
 const reverse = lanes.map(lane => reverseLane(lane).index);
+const throughExit=lanes.map(lane=>lane.to.exits.find(e=>e.dx===lane.dx && e.dz===lane.dz));
 const approaches=junctions.map(node=>node.exits.flatMap(exit=>{
   const lane=reverseLane(exit);
   return lane.leftBay ? [{lane,bay:false},{lane,bay:true}] : [{lane,bay:false}];

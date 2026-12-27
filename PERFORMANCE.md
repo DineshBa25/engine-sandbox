@@ -2285,3 +2285,9 @@ At 844 × 390 the daylight approach used 864 draws and 1,469,043 triangles, up 5
 In the same rainy stop, the pedestrian’s shirt at (486,126) over 8 × 22 pixels rose from 146.4 to 174.6 in weighted eight-bit RGB. The dog at (555,185) over 12 × 8 pixels rose from 174.9 to 188.4. The sidewalk at (280,193) over 105 × 17 pixels rose from 171.9 to 191.5. None of these samples contained pixels above 248 on all three channels. The coefficients were 0.2126, 0.7152 and 0.0722 applied to the displayed values. These measurements describe the Chromium software render with emulated input.
 
 The Sierra at the Union Square exit on the wet low beam frame changed from 269 draws and 1,288,117 triangles to 270 and 1,291,037. The same view on high beams also added one draw and 2,920 triangles. That is the largest increase among the two close approaches.
+
+## Library Street at Willow
+
+At z = −318.4 m the 844 × 390 Chromium captures before and after the change both used 305 draw calls and 1,257,650 triangles for the Integra. In rain the Sierra used 320 and 1,347,034 in both captures. The production JavaScript and CSS grew by 394 bytes at gzip level six. There is no new geometry or texture.
+
+In Node 24, seven alternating runs of 240 traffic steps with transit after 60 warm-up steps gave median times of 1.069 ms before and 0.585 ms after per 50 ms step. Run averages varied from 0.49 to 6.39 ms on the shared host. This check bounds the cost in this replay. The variance is too large to infer a speedup or predict physical device frame rates.

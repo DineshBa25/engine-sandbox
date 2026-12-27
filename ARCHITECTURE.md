@@ -1633,3 +1633,9 @@ If a static object covers a projector axis, pavement can use up to 25 m of the h
 The regulatory sign uses the red triangle, curved arrow and walking silhouette of the [FHWA R1-5 layout](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/Chapter2br1.pdf#page=18). It faces exiting traffic beside the painted yield triangles. The two panels sample the same 192 × 192 region beside the pump numbers in the station atlas.
 
 Each footing stands 10.62 m from the driveway center, outside the through path of a car passing the dispensers. A braced arm places the lens 4.603 m above the apron on the approaching driver’s side of the footpath. [FHWA crosswalk guidance](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements) motivated that placement. The baked light falls across the pedestrian route. The vehicle paint lighting and rain reflection use the lens position, with a shorter throw and dimmer return than the main street fixtures.
+
+## Left turns after a driver starts moving
+
+A turn can be reserved while an oncoming driver is stationary. Traffic now rechecks the approach until the turning car has too little space to brake. The car keeps its reservation while waiting, then finishes the same turn once the opposing lane clears. The stop position bounds the sideways sweep of the leading corner along the arc, leaving room for the approaching vehicle’s collision radius and 45 cm of clearance.
+
+The 5.5 s gap for one opposing lane follows the [FHWA discussion of left turns from the major road](https://www.fhwa.dot.gov/publications/research/safety/humanfac/01103/ch1.cfm). The simulator projects up to 1.5 s of measured acceleration, then constant speed. A low pass filter and a 4 m/s² cap limit the effect of variable frame timing. Both traffic ticks in the same render frame see the same estimate.

@@ -1966,6 +1966,12 @@ In the rainy Integra drive the car stopped for a pedestrian with a dog at x = �
 
 On the public deployment at 0338da0 both the Skyhawk and the jet extended and retracted flaps, changed trim and retained the yoke and rudder positions during three simultaneous touches. Chromium touch emulation covered 320 × 480 and 844 × 390. The estimated open area ranged from 68.5% to 80.6%, with no overlap at the horizon. Physical phones remain untested.
 
+## Library Street from the fuel station to Market
+
+At Willow, a Mini had already reserved a left turn when the player started moving. The Mini crossed the player’s path and stopped the Integra at z = −319.68 m and the Sierra at −321.41 m. It now waits clear of the through lane and resumes after the driver passes. A stationary player can still be passed.
+
+Both Chromium runs started the engine at z = −296 m, crossed Willow under power and braked behind traffic waiting at the Market Street red light. The Integra stopped at −386.63 m in daylight and the Sierra at −389.11 m in night rain. Neither drive recorded blocked travel. The earlier test with the throttle held into the queue made contact with a stopped car. The production build and 755 tests passed.
+
 ## Next
 
-Drive the next leg from Library Street toward the waterfront. Check the street lighting, lane markings and the first merge from the driver’s seat in both reference cars.
+Check the change of speed and the line of sight to the end of Library Street at Harbor Drive, including the final stop in rain.

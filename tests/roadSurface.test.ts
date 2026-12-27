@@ -5,7 +5,8 @@ import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions
   stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
-import { driverBody } from "../src/city/fleet/footprint";
+import { contactShape, driverBody } from "../src/city/fleet/footprint";
+import { weatherFront } from "../src/city/weather/conditions";
 import { roadSurface } from "../src/city/roadSurface";
 
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
@@ -173,6 +174,31 @@ test("a driver stops behind the bar at Birch, waits for through traffic, then tu
   }
   assert.ok(stopped>=16 && passed && driver.admitted);
   assert.equal(other.lane,next);
+});
+
+test("a reserved turn at Willow waits if a driver pulls away on Library, then clears",()=>{
+  const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===-324 && l.dz===1)!;
+  const next=lane.to.exits.find(e=>e.dx===1)!;
+  for(const kind of ["integra","sierra"] as const)for(const launch of [true,false]){
+    const flow=cityTraffic();
+    const turning=flow.cars.find(c=>c.lane===lane && c.next===next)!;
+    flow.cars.splice(0,flow.cars.length,turning);
+    const weather=weatherFront(kind==="sierra" ? "Rain":"Clear");
+    const {samples,radius}=contactShape(kind);
+    let granted=Infinity,held=false;
+    for(let tick=0;tick<300 && turning.lane===lane;tick++){
+      // Start just after the reservation, eight ticks into the initial gap.
+      const t=launch ? Math.max(0,(2*Math.floor(tick/2)-granted-8)*.05):0;
+      const travel=t<3 ? 1.5*t*t:13.5+9*(t-3);
+      const p={x:-1000+medianOffset,z:-296-travel,heading:Math.PI/2};
+      flow.step(.05,tick*.05,driverBody(p,kind),undefined,weather);
+      if(turning.admitted)granted=Math.min(granted,tick);
+      if(turning.blockedByPlayer && turning.speed<.1)held=true;
+      for(const offset of samples)assert.ok(!touchesCar(turning,p.x,p.z+offset,radius));
+    }
+    assert.equal(held,launch);
+    assert.ok(Number.isFinite(granted) && turning.lane===next);
+  }
 });
 
 test("a left turn off Airport Road yields across the opposing lane even on split city ticks",()=>{

@@ -226,3 +226,7 @@ Emitter spacing and brightness are estimates. The clear inserts on the Sierra’
 ## Driveway crossings
 
 The yield sign art is a simulation reference. The face uses a fixed texture brightness, so its white background cannot respond to a headlight like retroreflective sheeting. The crossing uses an approximate light pool and estimated fixture output. Visibility changes with distance, rain, the windshield and the camera. No field illuminance or sign compliance has been measured.
+
+## Turning across a moving driver
+
+The second check covers the player approaching along the opposite lane. A car already too far into the turn to stop will continue through. A late swerve, sudden launch or deliberately driving into queued traffic can still produce a collision. The projected gap is a simulation estimate.
