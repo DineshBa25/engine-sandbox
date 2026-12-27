@@ -3,16 +3,21 @@ import type { WeatherFront } from "./conditions";
 
 // Streets are generated on XZ, but the runway is a rotated XY plane. Sample in
 // metres, before either simulator applies its floating origin or vehicle scale.
-export function wetPavement(material:T.MeshStandardMaterial,front:WeatherFront,runway=false) {
+type Forecourt={declarations:string;paint:string};
+export function wetPavement(material:T.MeshStandardMaterial,front:WeatherFront,surface:"street"|"runway"|Forecourt="street") {
+  const pad=typeof surface==="object" ? surface:undefined;
   const base=material.onBeforeCompile;
-  material.customProgramCacheKey=()=>runway ? "wet-runway":"wet-streets";
+  material.customProgramCacheKey=()=>pad ? "wet-forecourt":surface==="runway" ? "wet-runway":"wet-streets";
   material.onBeforeCompile=(shader,renderer)=>{
     base.call(material,shader,renderer);
     shader.uniforms.wet=front.wet;
     shader.uniforms.rain=front.rain;
     shader.uniforms.clock=front.clock;
     shader.vertexShader="varying vec2 pavement;\n"+shader.vertexShader.replace(
-      "#include <begin_vertex>","#include <begin_vertex>\npavement="+(runway?"position.xy;":"position.xz;"));
+      "#include <begin_vertex>","#include <begin_vertex>\npavement="+(surface==="runway"?"position.xy;":"position.xz;"));
+    // Apply the aggregate and joint colours before shade and street lighting.
+    if(pad)shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",
+      "#include <color_fragment>\n"+pad.paint);
     shader.fragmentShader=`
       varying vec2 pavement;
       uniform float wet, rain, clock;
@@ -27,16 +32,18 @@ export function wetPavement(material:T.MeshStandardMaterial,front:WeatherFront,r
         return mix(mix(seed(i),seed(i+vec2(1.,0.)),f.x),
                    mix(seed(i+vec2(0.,1.)),seed(i+1.),f.x),f.y);
       }
+      ${pad?.declarations??""}
     `+shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-      if(wet>0.) {
+      float water=wet${pad ? "*rainExposure(pavement)":""};
+      if(water>0.) {
         vec2 p=pavement;
         float low=patches(p*.34)*.62+patches(p*1.37)*.27+patches(p*5.)*.11;
-        float film=smoothstep(.48,.71,low)*wet;
+        float film=smoothstep(.48,.71,low)*water;
         // Retain retroreflective paint as the surrounding asphalt gets dark.
-        float stripe=smoothstep(.12,.47,diffuseColor.r);
-        diffuseColor.rgb*=1.-wet*(.46+.22*film)*(1.-stripe*.89);
-        roughnessFactor=mix(roughnessFactor,.48-.33*film,wet);
-        if(rain>0.) {
+        float stripe=${pad ? "0.":"smoothstep(.12,.47,diffuseColor.r)"};
+        diffuseColor.rgb*=1.-water*(.46+.22*film)*(1.-stripe*.89);
+        roughnessFactor=mix(roughnessFactor,.48-.33*film,water);
+        if(rain>0.${pad ? " && water==wet":""}) {
           vec2 cell=mat2(.8,.6,-.6,.8)*p*2.31;
           float age=clock*(.86+seed(floor(cell))*.91)+seed(floor(cell)-7.);
           vec2 id=floor(cell)+floor(age)*.353;

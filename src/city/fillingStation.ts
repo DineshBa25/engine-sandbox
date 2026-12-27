@@ -5,6 +5,7 @@ import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
 import { marketGlazing } from "./architecture/marketGlazing";
+import { forecourtSurface } from "./architecture/forecourt";
 import { marketStock, shelfRows } from "./architecture/marketStock";
 import { cans, cost, flavours, slots } from "./architecture/marketGoods";
 import { ledge, marketDisplays } from "./architecture/marketDisplays";
@@ -285,11 +286,7 @@ export function fillingStation(city:City,b:Block) {
   const half=b.width/2,outer=b.z-half,edge=b.length/2;
   // Keep the public garden and both footpaths on the other half of the lot.
   greenBlock(city,{...b,z:b.z+half/2,width:half},true);
-  const pave=(u:number,v:number,l:number,w:number)=>{
-    box("#666b70",u,-.088,v,l,.212,w);
-    city.pavingTops.add(u,v,l,w,.018);
-  };
-  pave(x,b.z-half/2+1.25,b.length-5,half-2.5);
+  forecourtSurface(city,b.z-half/2+1.25,b.length-5,half-2.5);
   for(const s of [-1,1]) {
     const side=x+s*(edge-1.25);
     for(const [begin,end] of [[outer,z-7],[z+7,b.z]])

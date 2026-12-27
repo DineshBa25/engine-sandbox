@@ -4,10 +4,11 @@ import type { createCity } from "../../city/world";
 import { createCityEntry, waitForCityFiles } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
 import { fuelSystem } from "../../city/fuel";
+import { tireExposure } from "../../city/weather/shelter";
 import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY } from "../../city/parking/sites";
-import { unitsPerMetre as scale, vehicleLayout } from "./layout";
+import { unitsPerMetre as scale, vehicleLayout, type RoadLayout } from "./layout";
 import type { VehicleModel } from "./vehicles";
 import { roadBeams } from "./roadBeams";
 import { contactShape } from "../../city/fleet/footprint";
@@ -19,10 +20,11 @@ import { busSpeaker } from "../../city/bus/ride";
 import { ferrySpeaker } from "../../city/ferry/ride";
 import type { DrivetrainTelemetry } from "../../engine";
 
-export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, camera:T.PerspectiveCamera, canvas:HTMLCanvasElement, session:StreetSession, paint:string) {
+export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, camera:T.PerspectiveCamera, canvas:HTMLCanvasElement, session:StreetSession, paint:string,layout:RoadLayout) {
   scene.add(camera);
   const walk=walkingCamera(session,camera,canvas,model);
   const tank=fuelSystem(model);
+  const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
   window.addEventListener("pagehide",tank.save);
   let empty=false;
   function checkFuel(driving:boolean) {
@@ -104,7 +106,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     const beam=session.headlights.mode(model,state.running);
     session.encounter=city.update(driver,camera,{
       basket:session.market.basket,
-      mirror,tires:walker ? undefined:tires,
+      mirror,axles,tires:walker ? undefined:tires,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,
       walker:session.pose,capture,chat:session.chat?.from,putting:session.seat?.golf?.sound,
       lights:bodyVisible ? {kind:model,beam,brake:state.brake>2 && !session.pose,velocity:session.pose ? 0:roadVelocity(state)}:undefined,
@@ -152,7 +154,10 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     get daylight() { return city?.light.daylight??0; },
     get nearbyLamps() { return city?.nearbyLamps; },
     get front() { return city?.world.visible ? city.light.front:undefined; },
-    get wet() { return city?.light.front.wet.value??0; },
+    wetAt(rig:T.Group) {
+      const wet=city?.light.front.wet.value??0;
+      return wet ? wet*tireExposure(rig.position.x/scale,rig.position.z/scale,-rig.rotation.y,axles):0;
+    },
     get surroundings() { return city?.surroundings; },
     get sightLine() { return city?.beamReach; },
     get station() { return session.radio ? city?.broadcast:undefined; },

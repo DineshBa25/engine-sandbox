@@ -1589,3 +1589,9 @@ The Integra has two openings in line behind the selector. The Sierra positions t
 The deck definitions use each vehicle’s own coordinates. The floor sits 52 mm below the plate in both models. A drink rests on that floor. When the player takes a sip the container rises vertically by 66 mm in the car’s frame before it moves towards the camera. The existing stopped-speed condition still applies.
 
 The [2025 Integra owner’s manual](https://techinfo.honda.com/rjanisis/pubs/OM/AH/B3S52525IOM/enu/details/131236047-7768.html) and [GMC Sierra interior guide](https://www.gmc.com/content/dam/gmc/na/us/english/index/about/download-brochures/2022-models/02-pdf/GMTR22CT100FO_MY22_GMC%20SIERRALD_080822.pdf#page=3) provide layout references. The 88 mm openings and depth are simulator dimensions chosen to accommodate the tapered cups and 66 mm cans.
+
+## Water at Alder Fuel
+
+The [Seattle fueling station guidance](https://www.seattle.gov/documents/Departments/SDCI/Codes/ClarificationSheetAttachment2.pdf#page=4) informed the change from asphalt to an isolated concrete pad. The two grated channels, 4 by 3.7 m joint spacing and tread wear are drawn on a single slab in city metres. Its top is still 18 mm above datum. Existing lane paint, beam occlusion and wheel height probes keep the same coordinates.
+
+The pump canopy and market overhang define both the CPU and shader exposure functions in `weather/shelter.ts`. Falling rain stops at the roof line. Surface wetness fades over an estimated 2.8 m under the canopy and 1.1 m at the storefront. The average at the four wheel positions scales road grip and wet contact noise. Spray follows each trailing tyre, including the front tyres when backing up. A filament of reflected light samples the ground it touches, so overhead lamps still appear in the open approach. The active car masks elevated sources with a soft ellipsoid centred between its lamp positions.

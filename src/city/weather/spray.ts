@@ -4,6 +4,7 @@ import type { Pose } from "../plan";
 import type { RoadFrame } from "../roadFrame";
 import { roadBodies, trafficBody } from "../fleet/specs";
 import type { WeatherFront } from "./conditions";
+import { exposure, type WheelStations } from "./shelter";
 
 // Keep all spray in one draw. Each trailing tire gets one quad stream whose
 // particles age in the shader, so traffic doesn't allocate per-drop objects.
@@ -19,7 +20,7 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   geometry.setAttribute("seed",new T.BufferAttribute(seed,1));
   const origin=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);
-  const travel=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3).setUsage(T.DynamicDrawUsage);
+  const travel=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);
   geometry.setAttribute("origin",origin);
   geometry.setAttribute("travel",travel);
   const material=new T.ShaderMaterial({
@@ -28,7 +29,7 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
     vertexShader:`
       uniform float wet, seconds;
       attribute vec4 origin;
-      attribute vec3 travel;
+      attribute vec4 travel;
       attribute float seed;
       varying float alpha;
       varying vec2 puff;
@@ -48,7 +49,7 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
         float h=.09+age*(.28+.73*intensity)*(.31+s*.79);
         vec4 at=modelViewMatrix*vec4(p.x,h,p.y,1.);
         at.xy+=position.xy*(.104+age*.44)*length(modelMatrix[0].xyz);
-        alpha=wet*(.07+.15*intensity)*smoothstep(1.6,5.,speed)*(1.-age)*(1.-age);
+        alpha=wet*travel.w*(.07+.15*intensity)*smoothstep(1.6,5.,speed)*(1.-age)*(1.-age);
         puff=position.xy;
         gl_Position=projectionMatrix*at;
       }`,
@@ -65,23 +66,28 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   mesh.visible=false;
   mesh.name="Tire spray";
   world.add(mesh);
-  function tires(x:number,z:number,{length,width}:ReturnType<typeof trafficBody>,heading:number,speed:number,id:number) {
+  function tires(x:number,z:number,{length,width}:ReturnType<typeof trafficBody>,heading:number,speed:number,id:number,
+    axles?:WheelStations,reverse=false) {
     if(speed<=1.6 || geometry.instanceCount>=capacity) return;
     const dx=Math.cos(heading), dz=Math.sin(heading);
+    const trail=axles ? (reverse ? -axles.front:axles.rear):length*.33;
     for(let side=-1;side<=1;side+=2) {
+      const track=side*(axles?.half??(width*.5-.12));
+      const u=x-trail*dx-track*dz,v=z-trail*dz+track*dx;
+      const amount=exposure(u,v);
+      if(!amount || geometry.instanceCount>=capacity)continue;
       const i=geometry.instanceCount++;
-      const track=side*(width*.5-.12);
-      origin.setXYZW(i,x-length*.33*dx-track*dz,z-length*.33*dz+track*dx,side,(id%97)*71+side*33);
-      travel.setXYZ(i,dx,dz,speed);
+      origin.setXYZW(i,u,v,side,(id%97)*71+side*33);
+      travel.setXYZW(i,dx,dz,speed,amount);
     }
   }
-  return (p:Pose,cars:Motorist[],driver:Pose,car?:Pick<RoadFrame,"kind"|"velocity">)=>{
+  return (p:Pose,cars:Motorist[],driver:Pose,car?:Pick<RoadFrame,"kind"|"velocity">,axles?:WheelStations)=>{
     geometry.instanceCount=0;
     mesh.visible=false;
     if(front.wet.value<.01 || p.height>50) return;
     const close=(x:number,z:number)=>(p.x-x)**2+(p.z-z)**2<68**2;
     if(car && close(driver.x,driver.z))
-      tires(driver.x,driver.z,roadBodies[car.kind],driver.heading+(car.velocity<0 ? 0:Math.PI),Math.abs(car.velocity),0);
+      tires(driver.x,driver.z,roadBodies[car.kind],driver.heading+(car.velocity<0 ? 0:Math.PI),Math.abs(car.velocity),0,axles,car.velocity<0);
     for(const c of cars) if(!c.bike && close(c.x,c.z)) tires(c.x,c.z,trafficBody(c),c.heading,c.speed,c.id+1);
     if(!geometry.instanceCount) return;
     origin.needsUpdate=travel.needsUpdate=true;

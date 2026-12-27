@@ -155,7 +155,7 @@ export function usePowertrainScene({
       isEnabled: () => sceneModeRef.current === "drive" && !street.pose,
     });
 
-    const driveEnvironment = createDriveEnvironment(scene, model,camera,renderer.domElement,street,paint);
+    const driveEnvironment = createDriveEnvironment(scene, model,camera,renderer.domElement,street,paint,layout);
 
     const vehicleRig = new THREE.Group();
     vehicleRig.name = model + "-rig";
@@ -453,7 +453,7 @@ export function usePowertrainScene({
       lastPosition.copy(vehicleRig.position);
       const lastYaw = vehicleRig.rotation.y;
       const lateral = Math.round(Math.abs(dynamics.lateral)*5)/5;
-      const grip = tireGrip(Math.round(driveEnvironment.wet*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
+      const grip = tireGrip(Math.round(driveEnvironment.wetAt(vehicleRig)*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
       const speed=wheelAngularSpeed*layout.rollingRadius/unitsPerMetre;
       if(crossing?.update(driveEnvironment.surroundings,driveEnvironment.sightLine,dt,
         vehicleRig.position.x/unitsPerMetre,vehicleRig.position.z/unitsPerMetre,-lastYaw,

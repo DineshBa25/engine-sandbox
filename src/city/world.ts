@@ -45,6 +45,7 @@ import type { Locals } from "./conversation";
 import { rainfall } from "./weather/rain";
 import { reflections } from "./weather/reflections";
 import { tireSpray } from "./weather/spray";
+import { tireExposure, type WheelStations } from "./weather/shelter";
 import type { WeatherFront, SurfaceState } from "./weather/conditions";
 import type { Service } from "./coffee";
 import { viaduct } from "./rail/viaduct";
@@ -71,6 +72,7 @@ export type CitySnapshot={
 let handoff:CitySnapshot|undefined;
 
 type RoadEvents={
+  axles?:WheelStations;
   basket?:import("./architecture/marketGoods").Basket;
   tires?:import("./tireSound").TireContact;
   jet?:Jet;
@@ -259,7 +261,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     buses(p,seconds);
     shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor);
     glints(p,seconds,flow.cars,driver,lights??road,flow.pedestrians.held);
-    spray(p,flow.cars,driver,lights??road);
+    spray(p,flow.cars,driver,lights??road,events.axles);
     broadcast=setAt(seconds,cue);
     const ferry=harbor(seconds,broadcast);
     ferryPosition.x=ferry.x;
@@ -295,7 +297,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const walkSignal=walker?.height===0 ? flow.pedestrians.cue(walker,seconds):undefined;
     camera.getWorldDirection(facing);
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
-      market:city.shopDoor,tires:events.tires,wet:light.front.wet.value*(1-covered),
+      market:city.shopDoor,tires:events.tires,wet:light.front.wet.value*(1-covered)*
+        (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles):1),
       rain:light.front.rain.value*(rooms.indoor ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,

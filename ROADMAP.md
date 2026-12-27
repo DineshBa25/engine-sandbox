@@ -16,6 +16,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Take a can from a refrigerated shelf, use a self checkout and bring the drink back to the car.
 - [x] Recess both front drink holders in the Integra and Sierra, with rubber liners and a vertical lift before sipping.
 - [x] Light moving vehicles from nearby streetlamps and check the roof, trim, wet road and driver views at Alder Coffee.
+- [x] Separate the concrete pump pad from the asphalt and let shelter change grip, spray, tyre hiss and wet light reflections at Alder Fuel.
 - [x] Bring daylight through the windscreen and side windows of the Integra and Sierra. Keep night and studio lighting independent.
 - [x] Ground the player car on illuminated pavement using the actual wheel heights. Follow the swinging Integra and Sierra doors on foot.
 - [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.

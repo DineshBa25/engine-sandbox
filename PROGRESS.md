@@ -1926,6 +1926,10 @@ Following a purchase at each checkout, the orange soda now sits inside the front
 
 A separate check against the live production site at 6e50b06 exercised both aircraft at 320 × 480 and 844 × 390. With the yoke and rudder held, a third touch extended and retracted the flaps and adjusted trim. Screenshots show Flaps 10 in each aircraft. These checks used Chromium touch emulation. Physical phones remain untested.
 
+## Crossing the pump pad in rain
+
+Alder Fuel now has a jointed concrete pad, two slotted drains and worn asphalt approaches. The twenty overhead fixtures reflect on exposed pavement. The brighter red brake reflections remain visible on the approach, while sheltered wheels regain grip and throw less spray. The Integra drove through at night in rain and the Sierra in daylight. Both braked to a stop beyond the second drain. Captures include the driver’s seat, rear chase view, mirrors and walking on phones, tablet and desktop sizes in Chromium. The build and 749 tests passed, followed by 23 focused checks after adjusting glare.
+
 ## Next
 
-Compare the wet approach to Alder Fuel with the sheltered concrete. Check the rain boundary, wheel spray and reflected lamps at the canopy edge on the Harbor drive.
+Match the sound of each tyre crossing the steel drains and the quieter concrete joints to the vehicle’s wheelbase and speed.

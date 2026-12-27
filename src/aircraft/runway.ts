@@ -66,7 +66,7 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   const { box, rod } = sharedShapes();
   const surface=yield* pavement(random);
   yield;
-  wetPavement(surface,front,true);
+  wetPavement(surface,front,"runway");
   const runway = mesh(world, new T.PlaneGeometry(strip.start - strip.end, 2 * strip.halfWidth),
     surface, [(strip.end + strip.start) / 2, 0, 0]);
   runway.rotation.x = -Math.PI / 2;

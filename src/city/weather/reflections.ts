@@ -3,10 +3,12 @@ import type { City } from "../scenery";
 import type { Pose } from "../plan";
 import type { Motorist } from "../mobility";
 import { fogLayout, lampLayout } from "../fleet/lamps";
-import { trafficBody } from "../fleet/specs";
+import { roadBodies, trafficBody } from "../fleet/specs";
 import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
 import { center, edge, roadWidth, rowAt, trailStart } from "../highlands/route";
+import { shelterGLSL } from "./shelter";
+import { canopyLights, pumpRoof } from "../fuel";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
@@ -16,16 +18,24 @@ export function reflections({world,front,shade}:City) {
   const geometry=new T.PlaneGeometry();
   geometry.setAttribute("beam",samples);
   const grade=new T.Vector3();
+  const body=new T.Vector4(),bounds=new T.Vector3();
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade}},
+    uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade},body:{value:body},bounds:{value:bounds}},
     vertexShader:`
       attribute vec4 beam;
       uniform float wet;
       uniform vec3 grade;
+      uniform vec4 body;
+      uniform vec3 bounds;
+      varying vec3 rayStart,rayDelta;
       varying vec3 tint;
       varying vec2 at, spot;
       float roadY(float z) { return grade.y+(z-grade.x)*grade.z; }
+      vec3 carSpace(vec2 point,float h) {
+        vec2 d=point-body.xy;
+        return vec3(dot(d,body.zw),dot(d,vec2(-body.w,body.z)),h)*bounds-vec3(0.,0.,1.);
+      }
       void main(){
         vec3 eye=(cameraPosition-modelMatrix[3].xyz)/length(modelMatrix[0].xyz);
         eye.y-=roadY(eye.z);
@@ -39,15 +49,28 @@ export function reflections({world,front,shade}:City) {
         vec2 center=src.xz+diff*level;
         spot=position.xy*2.;
         at=center+stretch*spot.x*axis+vec2(axis.y,-axis.x)*spot.y*beam.z;
+        // A roof lamp shining toward the camera can be masked by the
+        // parked car. Transform both ends of the ray once per vertex.
+        rayStart=vec3(0.,0.,2.);
+        rayDelta=vec3(0.);
+        if(src.y>2. && bounds.x>0.) {
+          rayStart=carSpace(at,0.);
+          rayDelta=carSpace(src.xz,src.y)-rayStart;
+        }
         float facing=1.-smoothstep(4.,28.,eye.y);
         tint=instanceColor*aim*facing*beam.w*wet*(1.-smoothstep(51.,118.,d));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(at.x,roadY(at.y)+.031,at.y,1.);
       }`,
     fragmentShader:`
+      ${shelterGLSL}
       varying vec3 tint;
       varying vec2 at, spot;
+      varying vec3 rayStart,rayDelta;
       uniform float seconds;
       void main(){
+        float t=clamp(-dot(rayStart,rayDelta)/max(.001,dot(rayDelta,rayDelta)),0.,1.);
+        vec3 nearBody=rayStart+rayDelta*t;
+        float visible=smoothstep(.72,1.27,dot(nearBody,nearBody));
         vec2 cell=floor(at*vec2(68.,97.)+sin(at.yx*17.+seconds*3.));
         vec3 p=fract(cell.xyx*vec3(.1181,.103,.0973));
         p+=dot(p,p.yzx+33.33);
@@ -55,7 +78,7 @@ export function reflections({world,front,shade}:City) {
         float width=spot.y+(grain-.5)*.27;
         float core=exp(-39.*width*width-4.*spot.x*spot.x);
         float glow=max(0.,1.-length(spot));
-        gl_FragColor=vec4(tint,(core+.45*glow*glow)*(.43+grain*.57));
+        gl_FragColor=vec4(tint,(core+.45*glow*glow)*(.43+grain*.57)*rainExposure(at)*visible);
         #include <colorspace_fragment>
       }`,
   });
@@ -67,6 +90,7 @@ export function reflections({world,front,shade}:City) {
   world.add(mesh);
   const amber=new T.Color("#ffbf5e"), white=new T.Color("#c8eaff"), tail=new T.Color("#ff2020");
   const green=new T.Color("#18ff99"), blue=new T.Color("#279eff");
+  const panel=new T.Color("#fffae8");
   const signalTints=[tail,amber,green];
   function lamp(x:number,y:number,z:number,c:T.Color,size:number,power:number,dx=0,dz=0) {
     const i=mesh.count;
@@ -99,10 +123,15 @@ export function reflections({world,front,shade}:City) {
     mesh.visible=p.height-grade.y<30;
     if(!mesh.visible)return;
     const close=(x:number,z:number)=>(x-p.x)**2+(z-p.z)**2<118**2;
+    bounds.set(0,0,0);
     if(lights && close(driver.x,driver.z)) {
       const {front:fore,frontY,frontZ,back,backY,backZ}=lampLayout(lights.kind);
       const fog=lights.beam==="fog" && fogLayout(lights.kind);
       const a=Math.cos(driver.heading),b=Math.sin(driver.heading);
+      const {length,width,height}=roadBodies[lights.kind];
+      const offset=(back-fore)*.5;
+      body.set(driver.x+offset*a,driver.z+offset*b,a,b);
+      bounds.set(2/length,2/width,2/height);
       for(let s=-1;s<=1;s+=2) {
         lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,lights.beam==="high" ? 1.37:.82,-a,-b);
         if(fog)lamp(driver.x-a*fog.front-b*fog.z*s,fog.y,driver.z-b*fog.front+a*fog.z*s,white,.95,.52,-a,-b);
@@ -123,6 +152,13 @@ export function reflections({world,front,shade}:City) {
       for(const {exit:{dx,dz},heads} of arms) {
         const active=activeLens(node,!!dx,seconds,held);
         for(const {x,z} of heads) lamp(x,lensHeights[active],z,signalTints[active],1.11,.69,dx,dz);
+      }
+    }
+    if(close(pumpRoof.x,pumpRoof.z)) {
+      for(const row of canopyLights.rows) for(let i=-2;i<=2;i++) {
+        const x=pumpRoof.x+i*canopyLights.spacing;
+        lamp(x,canopyLights.y,pumpRoof.z+row,panel,1.28,.085);
+        lamp(x,canopyLights.y,pumpRoof.z-row,panel,1.28,.085);
       }
     }
     for(const post of shade.posts) if(close(post.x,post.z)) lamp(post.x,post.y,post.z,amber,1.66,.54);

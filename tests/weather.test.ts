@@ -14,8 +14,10 @@ import { rainfall } from "../src/city/weather/rain";
 import { reflections } from "../src/city/weather/reflections";
 import { center, groundAt } from "../src/city/highlands/route";
 import { tireSpray } from "../src/city/weather/spray";
+import { exposure, tireExposure } from "../src/city/weather/shelter";
+import { canopyLights, pumpRoof, marketRoof } from "../src/city/fuel";
 import { roadVelocity } from "../src/city/roadFrame";
-import { stoppedTelemetry, unitsPerMetre } from "../src/components/powertrain/layout";
+import { stoppedTelemetry, unitsPerMetre, vehicleLayout } from "../src/components/powertrain/layout";
 import { createPickup } from "../src/components/powertrain/pickup";
 import { createIntegra } from "../src/components/powertrain/integra";
 import { automaticWipers } from "../src/components/powertrain/wipers";
@@ -180,6 +182,43 @@ test("rain reflects both Library Street signals at the active lenses, including 
     }
     assert.deepEqual(offsets.sort((a,b)=>a-b),[72,355]);
   }
+});
+
+test("the Sierra rolls onto dry concrete one axle at a time, reversing the spray source in reverse",()=>{
+  const {x,z,length}=pumpRoof;
+  const axles={front:vehicleLayout.frontAxleX/unitsPerMetre,rear:vehicleLayout.rearAxleX/unitsPerMetre,
+    half:vehicleLayout.wheelCenterZ/unitsPerMetre};
+  assert.equal(exposure(marketRoof.x,marketRoof.z),0);
+  assert.equal(exposure(x+length/2,z),1);
+  assert.ok(Math.abs(exposure(x+length/2-1.4,z)-.5)<1e-10);
+  assert.equal(tireExposure(x,z,Math.PI/4,axles),0);
+  const car={...home.truck,x:x+length/2-1.7,z:z-2.8,heading:0};
+  assert.equal(tireExposure(car.x,car.z,car.heading,axles),.5);
+  const world=new T.Group(),show=tireSpray(world,weatherFront("Rain"));
+  const spray=world.getObjectByName("Tire spray") as T.Mesh<T.InstancedBufferGeometry>;
+  show(car,[],car,{kind:"sierra",velocity:7},axles);
+  assert.equal(spray.geometry.instanceCount,2);
+  assert.ok(Math.abs(spray.geometry.attributes.origin.getX(0)-car.x-axles.rear)<.0001);
+  show(car,[],car,{kind:"sierra",velocity:-7},axles);
+  assert.equal(spray.geometry.instanceCount,0);
+  car.x=x-length/2;
+  show(car,[],car,{kind:"sierra",velocity:-7},axles);
+  assert.ok(Math.abs(spray.geometry.attributes.origin.getX(0)-car.x-axles.front)<.0001);
+});
+
+test("wet approaches reflect the twenty separate Alder Fuel fixtures at their actual height",()=>{
+  const world=new T.Group(),draw=reflections(scenery(world,{value:1},weatherFront("Rain")));
+  const glints=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const car={...home.truck,x:pumpRoof.x+23,z:pumpRoof.z};
+  draw(car,1,[],car);
+  const positions=new Set<string>(),m=new T.Matrix4();
+  for(let i=0;i<glints.count;i++) {
+    glints.getMatrixAt(i,m);
+    const [x,y,z]=m.elements.slice(12,15);
+    if(Math.abs(y-canopyLights.y)<.001)positions.add([x,z.toFixed(2)].join("/"));
+  }
+  for(const dz of canopyLights.rows)for(const side of [-1,1])for(let i=-2;i<=2;i++)
+    assert.ok(positions.has([pumpRoof.x+i*canopyLights.spacing,(pumpRoof.z+side*dz).toFixed(2)].join("/")));
 });
 
 test("tire spray trails the moving axle in either rolling gear and stops on dry roads",()=>{
