@@ -328,3 +328,9 @@ The flight equations, cockpit strings and actuator motion have been checked in i
 The guided maneuver is for the runway 36 circuit with both engines operating. It does not provide an instrument missed approach for other airports or single-engine guidance. Manual controls remain available outside the supported handoff conditions. A request below 200 ft from manual flight or 75 ft under guidance is ignored. As with other guided legs, the wind setting takes effect when the pilot takes control.
 
 The flight model and command handlers were exercised independently. The production build, browser controls, visible clearance of the scenery and physical device behavior still need verification for this change.
+
+## 738 model review
+
+The flap travel, fairing profiles, gear linkage and cockpit dimensions are approximations. The gear braces interpolate between the fittings. The lower display shows simulated values and the existing mode strip shows current readings. Neither reproduces a certified avionics suite. The wing clearance sweep sampled discrete poses and excluded the intended contact of the rail with each housing.
+
+The software comparison uses flat colors, analytical window masks and a simple background. Inspect actual WebGL shading, text, window transparency, camera controls, gear motion and frame times before release. Check the wing from below and from both rear cabin seats during deployment. Verify day and night readability on mobile with the touch overlays active. Physical devices remain untested.

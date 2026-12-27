@@ -95,25 +95,58 @@ function instruments(c:Brush,s:Jet){
   for(const [i,text] of ["N1","EGT","N2","KG/H"].entries())label(c,text,128,[52,151,208,236][i],16,green);
 }
 
+// One shared atlas. The lower centre display sits below the engine readout.
+export const screenLocations:[number,number][]=[
+  [0,.668],[0,.373],[0,0],[0,-.373],[0,-.668],[-.287,0]
+];
+
+function systems(c:Brush,s:Jet){
+  label(c,"FLIGHT CONTROLS",128,25,17,white);
+  for(const [i,name] of ["AIL","ELEV","RUD","TRIM"].entries()){
+    const v=[s.aileron,s.elevator,s.rudder,s.trim/10][i];
+    const y=55+i*27;
+    label(c,name,38,y+5,14);
+    line(c,79,y,226,y,"#708595",2);
+    line(c,152,y-5,152,y+5,white,2);
+    const x=152+70*Math.max(-1,Math.min(1,v));
+    line(c,x,y-7,x,y+7,green,5);
+  }
+  label(c,"FLAPS   "+s.flapAngle.toFixed(1),74,175,16,green);
+  label(c,"SPLR "+Math.round(100*s.spoilers)+"%",192,175,15);
+  label(c,s.gear===1 ? "GEAR DOWN":s.gear===0 ? "GEAR UP":"GEAR TRANSIT",128,205,15,s.gear===1 ? green:amber);
+  label(c,"FUEL   "+Math.round(s.fuel)+" KG",128,234,17,white);
+}
+
 export function panelScreens(root:T.Group){
   const display=hangarReadout();
-  let ctx!:Brush,last=-1;
-  const texture=canvasMap(1280,256,c=>ctx=c);
+  let ctx!:Brush,last=-1,lastFuel=-1;
+  const draws=[attitude,nav,instruments,systems];
+  const size=draws.length*256;
+  const texture=canvasMap(size,256,c=>ctx=c);
   const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
-  for(const [i,z] of [.963,.489,0,-.489,-.963].entries()){
-    const g=new T.PlaneGeometry(.388,.364);
-    const uv=g.attributes.uv;
-    for(let j=0;j<uv.count;j++)uv.setX(j,(uv.getX(j)+i)/5);
-    const m=finish(root,g,material,"Flight display");
-    m.position.set(-15.631,3.584,z);
-    m.rotation.y=Math.PI/2;
+  // Both pilots see the same PFD and ND. Paint each once, then map
+  // the four atlas tiles onto all six display faces in one draw.
+  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+  for(const [i,[y,z]] of screenLocations.entries()){
+    const tile=[0,1,2,1,0,3][i],k=i*4;
+    for(const row of [1,-1])for(const col of [0,1]){
+      positions.push(.028,y+row*.1195,z+.122-col*.244);
+      uv.push((tile+col)/draws.length,(row+1)/2);
+    }
+    indices.push(k,k+2,k+1,k+2,k+3,k+1);
   }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  geometry.setIndex(indices);
+  finish(root,geometry,material,"Flight display");
   return (s:Jet)=>{
     if(Math.abs(s.elapsed-last)<.068)return;
     last=s.elapsed;
-    if(!display.changed(s))return;
-    ctx.fillStyle=ink;ctx.fillRect(0,0,1280,256);
-    for(const [i,draw] of [attitude,nav,instruments,nav,attitude].entries()){
+    if(!display.changed(s) && lastFuel===Math.round(s.fuel))return;
+    lastFuel=Math.round(s.fuel);
+    ctx.fillStyle=ink;ctx.fillRect(0,0,size,256);
+    for(const [i,draw] of draws.entries()){
       ctx.save();ctx.translate(256*i,0);ctx.beginPath();ctx.rect(0,0,256,256);ctx.clip();
       draw(ctx,s);ctx.restore();
     }
@@ -139,7 +172,7 @@ export function placard(root:T.Group,at:V,w:number,h:number,labels:string[],over
     labels.forEach((name,i)=>{
       const x=i*width;
       c.strokeStyle="#bbc2bb";c.lineWidth=3;c.strokeRect(x+5,8,width-10,240);
-      label(c,name,x+width/2,42,22);
+      label(c,name,x+width/2,42,overhead ? 22:26);
       if(overhead)label(c,"OFF     ON",x+width/2,95,21);
       for(const s of [-1,1]){
         c.fillStyle="#252c32";c.fillRect(x+width/2+s*34-17,135,34,69);
@@ -157,8 +190,8 @@ export function placard(root:T.Group,at:V,w:number,h:number,labels:string[],over
     flightReadouts(s).forEach((value,i)=>{
       if(previous[i]===value)return;
       previous[i]=value;
-      ctx.fillStyle=ink;ctx.fillRect(i*width+14,57,width-28,48);
-      label(ctx,value,(i+.5)*width,93,value.length>4 ? 24:30,amber);
+      ctx.fillStyle=ink;ctx.fillRect(i*width+8,53,width-16,69);
+      label(ctx,value,(i+.5)*width,102,value.length>4 ? 28:34,amber);
       map.needsUpdate=true;
     });
   };

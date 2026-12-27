@@ -17,6 +17,18 @@ const frames=[
   [19.42,5.06,4.278,.537],[20.248,4.99,4.593,.273],[tail,4.912,4.674,.148],
 ];
 
+// Sample the same loft as the pressure vessel for the inside windshield
+// trim. Arc is measured down from the crown, as in the glazing mask.
+export function deckPoint(x:number,arc:number,side:number,inset:number):V{
+  const i=frames.findIndex(row=>row[0]>=x);
+  const a=frames[i-1],b=frames[i];
+  const t=(x-a[0])/(b[0]-a[0]);
+  const top=a[1]+t*(b[1]-a[1]),low=a[2]+t*(b[2]-a[2]);
+  const beam=a[3]+t*(b[3]-a[3]);
+  const angle=arc*Math.PI/arcs;
+  return [x,(top+low)/2+((top-low)/2-inset)*Math.cos(angle),side*(beam-inset)*Math.sin(angle)];
+}
+
 export function shell(side:number,inset=0){
   const n=52;
   const geo=loft(frames.map(([x,top,low,r])=>Array.from({length:n+1},(_,i):V=>{

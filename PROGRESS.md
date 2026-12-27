@@ -2182,6 +2182,14 @@ Added **Go around** to the 738 flight menu and Full panel settings, with **O** a
 
 In the flight equations, all 72 approaches completed a go-around and landed. A separate regression case flew two attempts before landing in the wet. The standalone runner passed 36 jet cases and skipped the two requiring the map or Three.js geometry. Isolated command checks exercised paused and active sessions, held inputs and four camera choices. The full build, rendered flight and mobile checks are still pending.
 
+## 738 wing and flight deck geometry
+
+[Compare the wing and cockpit meshes](docs/738-geometry.svg). Fixed track fairings and seam strips used to pass through the deployed flaps. The revised wings have moving two-element flaps, separate housings, folding main gear braces and recessed spoilers. The captain now looks through fitted frames over a lower brow at an inclined six-display panel. The yokes pivot with the columns and the throttle, flap and speedbrake levers move with their controls.
+
+A CPU geometry check used the project mesh builders with Three.js r186, stripping TypeScript annotations and substituting canvas calls. Both wings cleared the tested contacts at each whole degree from 0° to 40° with varied spoiler and aileron inputs. Both main gear assemblies cleared the flap and spoiler skins at 20 gear positions for each of nine detents and at full compression with the gear down. The lightweight wing also passed the nine detents.
+
+The forward projection at 552 × 310 exposed 50.5% of the frame to the outside, up from 42.6%. In the panel preset the captain’s two displays each passed nine visibility rays at 320 × 480, 320 × 640, 390 × 844, 844 × 390, 1024 × 768, 1366 × 768 and 1920 × 1080. Browser gameplay and physical device verification remain open.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

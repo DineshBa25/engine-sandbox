@@ -19,18 +19,16 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
   let range=1;
   const position:V=[0,0,0];
-  const glance=(g:Glance)=>{
-    if(view==="Pilot"){
-      if(g==="panel")position.splice(0,3,-14.719,4.219,.673);
-      else position.splice(0,3,...pilotEye);
-    }
-  };
   const look=pilotLook(camera,canvas,invalidate,{position,angles:(g:Glance):V=>{
-    glance(g);
     if(view==="Pilot"){
-      if(g==="panel")return [-.391,-.622,72];
+      if(g==="panel"){
+        if(camera.aspect>=1)return [-.236,-.671,55];
+        // Keep both captain's displays inside the portrait frame.
+        const fov=2*Math.atan(.367/camera.aspect)*180/Math.PI;
+        return [-.06,-.633,clamp(fov,52,80)];
+      }
       if(g==="left" || g==="right")return [g==="left" ? 1.37:-1.37,-.104,82];
-      return [0,-.148,72];
+      return [0,-.108,camera.aspect<1 ? 69:64];
     }
     if(seat==="Aisle")return [g==="rear" ? 0:Math.PI,-.12,84];
     const side=seat.endsWith("A") ? 1:-1;
@@ -67,6 +65,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     camera.near=pilot || passenger || cut ? .018:hangar ? .057:.21;
     sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
+    if(pilot)position.splice(0,3,...pilotEye);
     if(passenger){
       if(chair==="Aisle")position.splice(0,3,-8,4.247,0);
       else position.splice(0,3,windowX(parseInt(chair)-1),4.122,chair.endsWith("A") ? 1.638:-1.638);

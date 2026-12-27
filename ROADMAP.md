@@ -4,6 +4,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Flight expansion
 
+- [x] Separate the 738 flap leaves, fairings, spoiler panels and main gear linkage. Fit the windshield framing and the six display positions to the flight deck. Check the moving geometry and captain’s sight lines.
+- [ ] Prioritize a rendered 738 model pass before further route expansion. Inspect the wing root, flap slots, gear cycle and fairings from 24A, 24F and a low exterior view. Verify cockpit framing on narrow phones, side glances, night lighting and readable controls.
 - [x] Accelerate out of the harbor turn, retract the 738 flaps in stages and slow for base. Check clean flight, actuator travel and pilot takeover in the flight model.
 - [x] Add a guided go-around from the current approach. Test a repeat circuit, engine response, positive climb before gear retraction, takeover and wet rollout in the flight equations.
 - [ ] Fly the missed approach in the browser. Verify the touch command, return to normal speed, terrain clearance and a second landing in the same session.

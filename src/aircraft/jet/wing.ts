@@ -1,0 +1,196 @@
+import * as T from "three";
+import {model} from "../../city/harbor/model";
+import {loft} from "../geometry";
+import {alloy,ellipse,finish,paint,place,steel,wing,type V} from "./shape";
+import {rad} from "./engines";
+import type {Jet} from "./flight";
+
+type Builder=ReturnType<typeof model>;
+type Control=(s:Jet)=>void;
+// Each station carries span, height, leading and trailing edges, thickness.
+export type Station=[number,number,number,number,number];
+export const main:Station[]=[
+  [1.31,2.197,-4.68,3.843,.881],[2,2.233,-4.235,3.511,.85],
+  [5.72,2.62,-2.289,2.85,.509],[7.5,2.816,-1.415,2.953,.467],
+  [12.09,3.348,.923,4.059,.323],[16.68,3.918,3.247,5.263,.183],
+  [16.984,4.012,3.468,5.324,.153],[17.198,4.233,3.7,5.339,.116],
+  [17.386,4.63,3.939,5.36,.101],[17.886,6.336,5.028,5.523,.065],
+  [17.895,6.401,5.114,5.478,.021],
+];
+
+export function section([z,y,a,b,h]:Station,u:number,upper:number,vertical=false,side=1):V{
+  const x=a+(b-a)*u;
+  const foil=5*(.2969*Math.sqrt(u)-.126*u-.3516*u*u+.2843*u**3-.1035*u**4);
+  const thickness=h*foil*upper;
+  if(vertical)return [x,y,side*thickness];
+  const angle=Math.max(0,Math.min(1,(z-16.81)*1.77))*1.253;
+  return [x,y+thickness*Math.cos(angle)+h*.484*u*(1-u),side*(z-thickness*Math.sin(angle))];
+}
+
+export function skin(stations:Station[],side:number,from:number,to:number,vertical=false){
+  const n=22;
+  return loft(stations.map(row=>Array.from({length:n*2+1},(_,i)=>{
+    const u=from+(to-from)*(.5-.5*Math.cos(i*Math.PI/n));
+    return section(row,u,i<n ? 1:-1,vertical,side);
+  })));
+}
+
+function between(a:Station,b:Station,t:number):Station{
+  return a.map((v,i)=>v+(b[i]-v)*t) as Station;
+}
+
+// Work in the chord plane of each section. Rotating about an oblique 3D
+// axis would swing a flap tip sideways into its neighbour. The two linear
+// terms keep every station on the swept hinge at the same span, including
+// where the outboard panel changes sweep. No per-frame vertex copies.
+function hinge(group:T.Group,a:V,b:V){
+  const dx=(b[0]-a[0])/(b[2]-a[2]),dy=(b[1]-a[1])/(b[2]-a[2]);
+  const x=a[0]-a[2]*dx,y=a[1]-a[2]*dy;
+  group.matrixAutoUpdate=false;
+  return (angle:number,aft=0,down=0)=>{
+    const c=Math.cos(angle),s=Math.sin(angle),k=1-c;
+    group.matrix.set(
+      c,-s,k*dx+s*dy,k*x+s*y+aft,
+      s, c,k*dy-s*dx,k*y-s*x-down,
+      0, 0,1,0,
+      0, 0,0,1
+    );
+    group.matrixWorldNeedsUpdate=true;
+  };
+}
+
+type Profile="cove"|"spoiler"|"main"|"aft"|"aileron";
+
+// Closed chord sections with independent end ribs. Panel lines are thin
+// strips on the actual upper skin and travel with the assembly.
+function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kind:Profile,lite:boolean){
+  const spoiler=kind==="spoiler",cove=kind==="cove";
+  const n=spoiler || cove ? 8:14;
+  const samples=Array.from({length:n+1},(_,i)=>u0+(u1-u0)*(.5-.5*Math.cos(i*Math.PI/n)));
+  const point=(r:Station,u:number,upper:number)=>{
+    if(cove || spoiler){
+      const p=section(r,u,spoiler ? 1:upper,false,side);
+      if(spoiler && upper<0)p[1]-=.024;
+      if(cove && upper>0)p[1]-=.038;
+      return p;
+    }
+    // Round the exposed nose of each leaf, retaining the wing profile aft.
+    const t=Math.min(1,(u-u0)/.024);
+    return section(r,u,upper*Math.sqrt(t*(2-t)),false,side);
+  };
+  const rows=[A,B].map(r=>{
+    const top=samples.map(u=>point(r,u,1)),bottom=samples.map(u=>point(r,u,-1));
+    const rib:V[]=[];
+    for(let i=0;i<n;i++)rib.push(top[i],bottom[i],top[i+1],top[i+1],bottom[i],bottom[i+1]);
+    b.faces("#71828f",rib);
+    return [...top,...bottom.reverse(),top[0]];
+  });
+  b.add(loft(rows),cove ? "#7c8f9e":spoiler ? "#b1c0c9":wing,[0,0,0]);
+  if(cove || lite)return;
+  const seams=spoiler ? [0]:[0,.5];
+  for(const t of seams){
+    const left=between(A,B,t),right=between(A,B,t+.014/(B[0]-A[0]));
+    const line=[left,right].map(r=>samples.map(u=>{
+      const p=point(r,u,1);
+      p[1]+=.002;
+      return p;
+    }));
+    b.add(loft(line),"#657987",[0,0,0]);
+  }
+}
+
+// The nose of each track housing stays with the spar. The canoe behind
+// the joint rides below the flap. A sliding rail bridges the opening.
+function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,A:Station,B:Station,t:number,side:number,alloyRail:T.Material|undefined){
+  const r=between(A,B,t);
+  const [x,low,z]=section(r,.724,-1,false,side);
+  const radius=.102+r[4]*.084,y=low-radius-.046;
+  const length=r[3]-x;
+  fixed.add(ellipse([
+    [-1.39,.036,.005,.008],[-1.17,.048,radius*.53,radius*.51],
+    [-.57,.024,radius*1.1,radius*.86],[-.095,0,radius,radius*.87],
+    [-.094,0,.002,.002]
+  ],16),paint,[x,y,z]);
+  moving.add(ellipse([
+    [-.065,0,.002,.002],[-.064,0,radius,radius*.87],
+    [length*.46,.005,radius*.98,radius*.85],[length*.91,-.012,radius*.81,radius*.74],
+    [length+.52,-.054,.054,.05],[length+.73,-.064,.008,.009]
+  ],16),paint,[x,y,z]);
+  // Match both sides of the bracket to the lower skin in this bay.
+  const bracket=[-1,1].map(d=>{
+    const row=between(A,B,t+d*.038/(B[0]-A[0]));
+    const a=section(row,.765,-1,false,side),b=section(row,.818,-1,false,side);
+    a[1]-=.002;
+    b[1]-=.002;
+    const c:V=[b[0],y,b[2]],e:V=[a[0],y,a[2]];
+    moving.faces(steel,[a,b,c,a,c,e]);
+    return [a,b,c,e,a];
+  });
+  moving.add(loft(bracket),"#738190",[0,0,0]);
+  if(!alloyRail)return;
+  const start=new T.Vector3(x-.16,y,z),end=new T.Vector3();
+  const link=finish(parent,new T.BoxGeometry(1,.082,.078).translate(.5,0,0),alloyRail,"Flap carriage");
+  link.position.copy(start);
+  return ()=>{
+    end.set(x+.14,y,z).applyMatrix4(group.matrix).sub(start);
+    link.scale.x=end.length();
+    link.rotation.z=Math.atan2(end.y,end.x);
+  };
+}
+
+const hingeU=.724;
+
+export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[]){
+  const mat=alloy(.35,.26);
+  const alloyRail=lite ? undefined:new T.MeshStandardMaterial({color:steel,roughness:.3,metalness:.54});
+  const root=between(main[1],main[2],.075);
+  // The wing-body blend is fixed, including the inner edge of the cove.
+  fixed.add(skin([main[0],main[1],root],side,.513,1),wing,[0,0,0]);
+  fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
+  const rows=[root,main[2],main[3],main[4]];
+  for(let i=0;i<3;i++){
+    const A=rows[i],B=rows[i+1];
+    const gap=.014/(B[0]-A[0]);
+    const first=between(A,B,gap),last=between(A,B,1-gap);
+    if(lite)fixed.add(skin([A,B],side,.513,hingeU),wing,[0,0,0]);
+    else{
+      panel(fixed,A,B,side,.513,hingeU,"cove",false);
+      const count=[2,1,3][i];
+      for(let j=0;j<count;j++){
+        const a=between(A,B,j/count+gap),b=between(A,B,(j+1)/count-gap);
+        const blade=place(parent,[0,0,0],"Spoiler");
+        const lift=hinge(blade,section(a,.517,1,false,side),section(b,.517,1,false,side));
+        const tray=model();
+        panel(tray,a,b,side,.517,.721,"spoiler",false);
+        finish(blade,tray.finish(),mat,"Spoiler skin");
+        controls.push(s=>lift(.986*s.spoilers));
+      }
+    }
+
+    const flap=place(parent,[0,0,0],"Fowler flap");
+    const aft=place(flap,[0,0,0],"Aft flap");
+    const pivot=(g:T.Group,u:number)=>hinge(g,section(A,u,0,false,side),section(B,u,0,false,side));
+    const travel=pivot(flap,.727),slot=pivot(aft,.904);
+    const leaf=model(),edge=model();
+    panel(leaf,first,last,side,.727,.9,"main",lite);
+    panel(edge,first,last,side,.904,1,"aft",lite);
+    finish(aft,edge.finish(),mat,"Aft flap skin");
+    const housing=model();
+    const rail=track(parent,fixed,housing,flap,A,B,[.775,.83,.77][i],side,alloyRail);
+    finish(flap,leaf.finish(),mat,"Main flap skin");
+    finish(flap,housing.finish(),mat,"Track fairing");
+    controls.push(s=>{
+      const t=s.flapAngle/40,extension=t*(1.7-.7*t);
+      const extra=Math.max(0,(s.flapAngle-10)/30);
+      travel(-(s.flapAngle-10*extra)*rad,.5*extension,.112*t);
+      slot(-10*extra*rad,.084*extra,.021*extra);
+      rail?.();
+    });
+  }
+  const outer=place(parent,[0,0,0],"Aileron");
+  const edge=model();
+  panel(edge,between(main[4],main[5],.003),between(main[4],main[5],.997),side,.729,1,"aileron",lite);
+  finish(outer,edge.finish(),mat,"Aileron skin");
+  const roll=hinge(outer,section(main[4],.729,0,false,side),section(main[5],.729,0,false,side));
+  controls.push(s=>roll(side*s.aileron*.358));
+}

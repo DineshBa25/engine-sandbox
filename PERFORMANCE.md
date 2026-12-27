@@ -2649,3 +2649,15 @@ Replayed the simulator equations in standalone V8 at 10, 30 and 60 updates per s
 All 72 flights reached the next rollout and stopped on the strip. Across these runs the gear retraction command came at 297–339 ft/min of climb. Sink at the eventual touchdown was 174.75–176.34 ft/min and at least 389 m remained after stopping. In the 60 Hz wet final at 80 ft the jet descended to 17.86 m above the strip, began raising the gear after 3.05 seconds and ultimately stopped with 390.70 m remaining.
 
 The first handoff design permitted four hard landings in 144 combined boundary cases. With the revised guard all 72 requests at 76 ft in manual mode were rejected and all 72 at 450 ft were accepted. An additional 216 manual handoffs at 201 ft tested idle engines, residual control deflection, and both together. During 15 seconds of recovery all 216 remained airborne and were climbing at the end. These tests exclude terrain meshes, rendering and device input. Frame time and actual touch targets require browser verification.
+
+## 738 wing, landing gear and instrument panel
+
+Counts from Three.js r186 scene traversal at full detail against `f974992`. Each mesh instance contributes its indexed or non-indexed triangle count.
+
+| Assembly | Meshes before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Wings and tail | 52 → 50 | 9,824 → 12,664 |
+| Landing gear | 9 → 13 | 22,888 → 23,016 |
+| Flight deck | 17 → 20 | 8,730 → 13,948 |
+
+All six display faces use one mesh. Reusing the two pilots’ PFD and ND regions reduces the canvas from 1280 × 256 to 1024 × 256. This saves 256 KiB per base-level RGBA upload. The cockpit still loads on demand. The geometry adds five mesh instances overall with the deck active. GPU timing, actual draw calls after culling and mobile performance remain unmeasured.
