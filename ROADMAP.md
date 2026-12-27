@@ -14,6 +14,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Glaze the display bays at Alder Market and fit automatic doors that sense approaches from both sides and hold for a stationary customer.
 - [x] Open the street and rain mix with the entrance. Position the motor over the door and the cooler fans along the back wall. Listen from the forecourt and inside.
 - [x] Take a can from a refrigerated shelf, use a self checkout and bring the drink back to the car.
+- [x] Recess both front drink holders in the Integra and Sierra, with rubber liners and a vertical lift before sipping.
 - [x] Light moving vehicles from nearby streetlamps and check the roof, trim, wet road and driver views at Alder Coffee.
 - [x] Bring daylight through the windscreen and side windows of the Integra and Sierra. Keep night and studio lighting independent.
 - [x] Ground the player car on illuminated pavement using the actual wheel heights. Follow the swinging Integra and Sierra doors on foot.

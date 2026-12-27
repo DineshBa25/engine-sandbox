@@ -1920,6 +1920,12 @@ The first shopping drive exposed how much detail disappeared in shadow during th
 
 Chromium repeated engine starts and low-speed Market Street drives in both cars. Checks covered 320 × 480 and 844 × 390 through the windscreen, the console, and 900 × 620 passenger, sunset, wet daylight, night rain and chase views. All 16 pairs kept their original draw counts and triangle counts. Both 900 × 620 rainy night frames matched pixel for pixel. In daylight, samples of the street, hood, speed readout, sky and navigation display also matched. The production build and 747 tests passed. These checks used touch emulation and software WebGL.
 
+## Fitting drinks in the two front consoles
+
+Following a purchase at each checkout, the orange soda now sits inside the front Integra well and the driver-side Sierra well. The cans lift vertically before moving across the trim. Chromium replayed the walks and sips, opened both sets of doors in the fleet viewer and downloaded both detailed models. The downloads matched the exported files byte for byte. Sampling all four exported openings at 24 angles found a 52 mm drop from the plate to the pad and an unobstructed 66 mm passage. The production build and 747 tests passed.
+
+A separate check against the live production site at 6e50b06 exercised both aircraft at 320 × 480 and 844 × 390. With the yoke and rudder held, a third touch extended and retracted the flaps and adjusted trim. Screenshots show Flaps 10 in each aircraft. These checks used Chromium touch emulation. Physical phones remain untested.
+
 ## Next
 
-Recess the two cup holders in each centre console. Seat the drink on the bottom and lift it clear of the rim before moving it towards the driver.
+Compare the wet approach to Alder Fuel with the sheltered concrete. Check the rain boundary, wheel spray and reflected lamps at the canopy edge on the Harbor drive.

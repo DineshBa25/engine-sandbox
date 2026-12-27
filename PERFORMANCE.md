@@ -2231,3 +2231,9 @@ The production JavaScript bundles grew by 1,401 bytes to 3,084,186. With CSS, gz
 At 844 × 390, starting the engine and switching to the driver camera in the Integra kept 1,044 draws and 4,694,396 triangles across all passes. The Sierra stayed at 1,379 draws and 4,333,962 triangles. Chromium used software WebGL. Draw counts cannot establish frame rates on a phone.
 
 In the 900 × 620 passenger view, a 300 × 170 sample starting at (540, 220) covers the seat and part of the door. The portion below 6 out of 255 in screen luma fell from 97.0% to 1.1% for the Integra and from 98.8% to 2.9% for the Sierra. Luma uses weights of 0.2126, 0.7152 and 0.0722 on screenshot RGB. This measures shadow detail in the screenshot. It does not measure illuminance.
+
+## Recessed drink holders
+
+Matched 768 × 1024 cabin captures at Alder Market stayed at 649 draws for the Integra and 927 for the Sierra across all passes. Geometry rose by 2,680 triangles in the Integra frame and 2,808 in the Sierra frame. The revised console uses existing trim materials and introduces no new textures. The two detailed GLB files grew by 50,628 and 64,940 bytes respectively. Their combined increase is 115,568 bytes. The production JavaScript total grew by 1,118 bytes to 3,085,304. JavaScript and CSS at gzip level 6 grew by 474 bytes to 1,199,747.
+
+The live site at 6e50b06 was checked separately with Chromium touch emulation. With larger controls and the yoke and rudder held, the occupied control rectangles left 69.3% of the jet view and 68.5% of the Skyhawk view open at 320 × 480. At 844 × 390 these values were 80.6% and 80.3%. The rectangles missed the horizon band in all four checks.

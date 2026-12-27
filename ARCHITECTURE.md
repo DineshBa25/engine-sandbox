@@ -1581,3 +1581,11 @@ City lighting supplies a daylight weight derived from the same weather and time 
 The fragment shader evaluates broad areas of sky in the body frame. The windscreen contribution falls away behind the front seats. The side windows contribute on both sides and brighter reflections follow the view across rounded surfaces. The roof, pillars and floor bound the effect even for materials the Sierra also uses outside. The ordinary night, courtesy and service lighting remain independent.
 
 The dark end of [Khronos PBR Neutral](https://github.com/KhronosGroup/ToneMapping/blob/main/PBR_Neutral/pbrNeutral.glsl) compresses the original low values in the cabin. The correction acts on indirect light before tone mapping. It leaves scene exposure, street illumination and the instrument textures alone.
+
+## Centre console geometry and drink motion
+
+The Integra has two openings in line behind the selector. The Sierra positions them across the console. Both decks use the same code for the outer trim, upper plate, tapered rubber liners, four fins per well and raised rings. Each plate has two holes through its thickness. Rigid parts join the existing interior material batches. The fleet viewer loads the detailed exported models. Traffic uses its existing separate low-detail meshes.
+
+The deck definitions use each vehicle’s own coordinates. The floor sits 52 mm below the plate in both models. A drink rests on that floor. When the player takes a sip the container rises vertically by 66 mm in the car’s frame before it moves towards the camera. The existing stopped-speed condition still applies.
+
+The [2025 Integra owner’s manual](https://techinfo.honda.com/rjanisis/pubs/OM/AH/B3S52525IOM/enu/details/131236047-7768.html) and [GMC Sierra interior guide](https://www.gmc.com/content/dam/gmc/na/us/english/index/about/download-brochures/2022-models/02-pdf/GMTR22CT100FO_MY22_GMC%20SIERRALD_080822.pdf#page=3) provide layout references. The 88 mm openings and depth are simulator dimensions chosen to accommodate the tapered cups and 66 mm cans.

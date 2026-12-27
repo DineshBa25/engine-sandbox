@@ -4,13 +4,14 @@ import { driverAnchor } from "../../city/fleet/interiors";
 import type { StreetSession } from "../../city/walk";
 import type { VehicleModel } from "./vehicles";
 import { unitsPerMetre } from "./layout";
+import { consoles, cupDepth, cupSeat } from "./consoleWells";
 
 // The two large models and the F-150 have molded wells. The other
 // consoles receive a removable rubber holder behind the selector.
 export function cupHolder(kind:VehicleModel) {
   switch(kind) {
-    case "sierra":return new T.Vector3(-.496,1.549,.265);
-    case "integra":return new T.Vector3(-.041,.674,0);
+    case "sierra":
+    case "integra":return cupSeat(consoles[kind]);
     case "pickup":return new T.Vector3(-.485,.935,-.077);
     case "carrera":return new T.Vector3(.076,.497,0);
     case "runner":return new T.Vector3(-.390,.942,-.046);
@@ -28,6 +29,7 @@ export function takeaway(body:T.Group,kind:VehicleModel,session:StreetSession) {
   const {cup,fill}=cupModel();
   const holder=cupHolder(kind);
   const unit=kind==="sierra" ? unitsPerMetre:1;
+  const rise=kind==="sierra" || kind==="integra" ? (cupDepth+.014)*unit:0;
   const insert=new T.Mesh(new T.CylinderGeometry(.053,.055,.045,24,1,true),
     new T.MeshStandardMaterial({color:0x171a1e,roughness:.7,side:T.DoubleSide}));
   insert.position.copy(holder);
@@ -62,7 +64,9 @@ export function takeaway(body:T.Group,kind:VehicleModel,session:StreetSession) {
     cup.rotation.set(0,0,0);
     if(!drinking) return;
     const t=(now-start)/1140;
-    const reach=T.MathUtils.smoothstep(t,0,.45);
+    // Lift vertically in the body frame before crossing the trim ring.
+    cup.position.y+=rise*T.MathUtils.smoothstep(t,0,.155);
+    const reach=T.MathUtils.smoothstep(t,rise ? .155:0,.45);
     atMouth.set(.65*(1-reach),-.48-.84*T.MathUtils.smoothstep(t,.71,1),-.87);
     atMouth.applyQuaternion(camera.quaternion).add(camera.position);
     body.worldToLocal(atMouth);

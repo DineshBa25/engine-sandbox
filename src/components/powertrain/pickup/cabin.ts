@@ -1,6 +1,7 @@
 import * as T from "three";
 import { box, line, sides, type Body } from "./parts";
 import { dashboard } from "./dashboard";
+import { consoles, consoleWells } from "../consoleWells";
 
 export function cabin(body:Body) {
   const {detail,m}=body;
@@ -13,18 +14,11 @@ export function cabin(body:Body) {
   box(detail,m.steel,[-1.916,4.48,0],[.016,.3,1.18]);
 
   // Long console with twin cup holders and a stitched split armrest.
-  box(detail,m.lining,[-.19,1.065,0],[3.81,.74,1.31],.15);
-  box(detail,m.steel,[-.872,1.438,0],[1.91,.104,1.248],.047);
-  box(detail,m.black,[-.867,1.493,0],[1.825,.066,1.162],.033);
+  box(detail,m.lining,[-.19,.976,0],[3.81,.562,1.31],.09);
+  consoleWells(detail,consoles.sierra,m.steel,m.black,m.rubber);
+  box(detail,m.lining,[.994,1.298,0],[1.769,.278,1.263],.075);
   box(detail,leather,[.994,1.517,0],[1.812,.36,1.32],.133);
   for(const sign of sides) {
-    const cup=new T.Mesh(new T.CylinderGeometry(.238,.238,.034,28),m.rubber);
-    cup.position.set(-.496,1.532,.265*sign);
-    const ring=new T.Mesh(new T.TorusGeometry(.226,.018,6,28),m.steel);
-    ring.rotation.x=Math.PI/2;
-    ring.position.copy(cup.position);
-    ring.position.y+=.018;
-    detail.add(cup,ring);
     line(detail,piping,[[.228,1.695,sign*.491],[1.751,1.695,sign*.491]],.009);
     box(detail,m.rubber,[2.04,3.86,sign*3.74],[.44,2.71,.17],.07).rotation.x=-sign*.26;
     line(detail,leather,[[-3.291,2.58,sign*4.13],[-1.303,5.045,sign*3.49]],.134);

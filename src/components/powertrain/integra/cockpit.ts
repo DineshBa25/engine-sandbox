@@ -1,5 +1,6 @@
 import * as T from "three";
 import { box } from "../bodyGeometry";
+import { consoles, consoleWells } from "../consoleWells";
 import { specBadge } from "./doors";
 import { assemble } from "./assembly";
 import { line, samples, sides, surface, type Body, type Point } from "./surfaces";
@@ -79,9 +80,8 @@ function centreStack(body:Body) {
 }
 
 function consoleBox({detail,m}:Body) {
-  box(detail,m.black,[-.093,.522,0],[.901,.262,.243],.066);
-  box(detail,m.satin,[-.142,.645,0],[.49,.033,.218],.016);
-  box(detail,m.trim,[-.145,.659,0],[.47,.014,.201],.007);
+  box(detail,m.black,[-.093,.501,0],[.901,.22,.243],.028);
+  consoleWells(detail,consoles.integra,m.satin,m.trim,m.rubber);
   box(detail,m.alloy,[-.193,.668,-.015],[.169,.009,.103],.004);
   box(detail,m.leather,[-.189,.681,-.019],[.15,.025,.086],.012);
   const lever=new T.Group();
@@ -99,14 +99,7 @@ function consoleBox({detail,m}:Body) {
     box(detail,m.alloy,[-.262+i*.042,.673,.069],[.035,.016,.041],.007);
     box(detail,i===0 ? m.stitch:m.reflector,[-.256+i*.042,.682,.069],[.004,.002,.017]);
   }
-  for(const x of [-.041,.057]) {
-    const well=new T.Mesh(new T.CylinderGeometry(.046,.044,.016,24),m.lining);
-    well.position.set(x,.666,0);
-    const lip=new T.Mesh(new T.TorusGeometry(.046,.003,6,32),m.satin);
-    lip.rotation.x=Math.PI/2;
-    lip.position.set(x,.674,0);
-    detail.add(lip,well);
-  }
+  box(detail,m.black,[.23,.616,0],[.237,.07,.194],.018);
   box(detail,m.leather,[.23,.67,0],[.25,.087,.206],.038);
   for(const s of sides) {
     line(detail,m.stitch,[[.138,.711,.076*s],[.318,.711,.076*s]],.0011);

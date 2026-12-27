@@ -13,6 +13,7 @@ import { rearView } from "../src/components/powertrain/integra/rearView";
 import { createPickup } from "../src/components/powertrain/pickup";
 import { createIntegra } from "../src/components/powertrain/integra";
 import { cupHolder, takeaway } from "../src/components/powertrain/takeaway";
+import { consoles, cupDepth, cupSeat } from "../src/components/powertrain/consoleWells";
 import { streetSession } from "../src/city/walk";
 
 const kinds=Object.keys(fleetModels) as Model[];
@@ -26,11 +27,23 @@ test("a takeaway sits on the console of each car, stays put in motion and can be
     root.position.y=0;
     root.updateMatrixWorld(true);
     const center=cupHolder(kind),unit=kind==="sierra" ? scale:1;
-    for(let i=0;i<8;i++) {
-      const angle=i*Math.PI/4;
-      const from=new T.Vector3(.05*Math.sin(angle),.19,.05*Math.cos(angle)).multiplyScalar(unit).add(center);
+    const deck=kind==="integra" || kind==="sierra" ? consoles[kind]:undefined;
+    const hit=(at:T.Vector3,r:number,angle:number)=>{
+      const from=new T.Vector3(r*Math.sin(angle),.19,r*Math.cos(angle)).multiplyScalar(unit).add(at);
       const top=new T.Raycaster(from,new T.Vector3(0,-1,0),0,.25*unit).intersectObject(root)[0];
-      assert.ok(top && Math.abs(top.point.y-center.y)<.015*unit,kind);
+      assert.ok(top,kind);
+      return (top.point.y-at.y)/unit;
+    };
+    for(const seat of deck ? [center,cupSeat(deck,1)]:[center]) {
+      for(let i=0;i<8;i++) {
+        const angle=i*Math.PI/4;
+        if(deck) {
+          // A 66 mm can must clear all four fins down to the rubber pad.
+          near(hit(seat,.033,angle),0);
+          near(hit(seat,0,angle),0);
+          assert.ok(hit(seat,.044,angle)>cupDepth,kind);
+        } else assert.ok(Math.abs(hit(seat,.05,angle))<.015,kind);
+      }
     }
     const session=streetSession();
     session.drink="bay";
@@ -46,6 +59,12 @@ test("a takeaway sits on the console of each car, stays put in motion and can be
     session.action=true;
     display(200,camera,true,true,0);
     assert.ok(!session.carrying && cup.visible);
+    if(deck) {
+      display(370,camera,true,true,0);
+      near(cup.position.x,center.x);
+      near(cup.position.z,center.z);
+      assert.ok(new T.Box3().setFromObject(cup,true).min.y>deck.top+.01*unit,kind);
+    }
     display(1500,camera,true,true,0);
     assert.equal(cup.visible,false);
   }
