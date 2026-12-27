@@ -231,6 +231,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if (!lastDriver || Math.hypot(lastDriver.x-driver.x,lastDriver.z-driver.z)>9) flow.clearSpawn(driver);
     lastDriver=driver;
     const pedestrian=walker?.height===0 ? walker : road?.walker && road.walker.height<1 ? road.walker:undefined;
+    city.shopDoor.step(dt,walker??road?.walker);
     while (dt>0) {
       const tick=Math.min(dt,.05);
       seconds+=tick;

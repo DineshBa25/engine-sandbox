@@ -19,6 +19,9 @@ Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})},
 const city=scenery(new T.Group());
 streetNetwork(city);
 districts(city);
+// Fixed-size moving parts such as storefront glazing also update their
+// instance matrices. Track the meshes added by sidewalk life separately.
+const beforeSidewalks=new Set(city.world.children);
 const life=sidewalks(city);
 const driver=home.truck;
 const blocked=city.solids.blocked;
@@ -131,7 +134,7 @@ test("busy crowds stay inside instancing budgets, including talking faces and um
   for(let i=0;i<30;i++) {
     life.update({...driver,...local(-18+1.32*i,4)},i*1.71,driver,true);
     const counts=new Map<string,number>();
-    for(const m of city.world.children) if(m instanceof T.InstancedMesh && m.instanceMatrix.usage===T.DynamicDrawUsage && m.name) {
+    for(const m of city.world.children) if(!beforeSidewalks.has(m) && m instanceof T.InstancedMesh && m.instanceMatrix.usage===T.DynamicDrawUsage && m.name) {
       assert.ok(m.count<m.instanceMatrix.count,m.name);
       counts.set(m.name,m.count);
     }

@@ -1898,6 +1898,10 @@ The production build and 743 tests passed. In Chromium with touch emulation at 3
 
 The streetlamps illuminate the player car as it rolls past Alder Coffee. In 844 × 390 Chromium side views the mean display brightness of the Integra’s doors rose from 4.1 to 10.8 and the Sierra’s from 6.5 to 14.7. The road beside the cars held at 44.8 in rain and 29.1 in dry conditions. Both cars started, drove north under the lamps and stopped. The clear driver views at night and the daylight Integra chase view matched the previous build pixel for pixel. Browser captures also covered the dashboard, the view after walking to the curb and the Integra in rain from 320 × 480 to 1366 × 768. The production build and 744 tests passed.
 
+## Walk through Alder Market
+
+The front windows now frame a pair of sliding doors. In Chromium with touch emulation I walked from the pump lane to the coolers in daylight and again on a rainy night. I stood still in the doorway for 5.5 seconds of simulation time, watched the doors close from inside and walked back out through them. Both walks used the 844 × 390 directional pad with keyboard input for the turn. The rainy approach also used the pad at 320 × 480. The daylight approach cost two additional draws and 708 triangles. The production build and all 744 tests passed.
+
 ## Next
 
-Fit sliding doors and display glazing to the open front of Alder Market. Walk in from the pump lane, stop in the opening, let the doors close after entering and walk back out.
+Give the moving doors and cooler bank distinct sounds that fade with distance. Check how rain and street noise change as the doors slide open, then make the checkout usable.

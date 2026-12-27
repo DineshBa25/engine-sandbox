@@ -3,6 +3,7 @@ import { InstanceBatch, type Binding } from "./instanceBatch";
 import { groundShade } from "./shade";
 import {pavement} from "./paving";
 import {homeAccess} from "./architecture/homeAccess";
+import {marketDoor} from "./architecture/marketDoor";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
@@ -42,6 +43,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const solids = obstacles();
   const pavingTops=pavement();
   const homes=homeAccess();
+  const shopDoor=marketDoor();
   const addresses=directory();
   const parking: ParkingSpace[] = [];
   const salons: Salon[] = [];
@@ -169,5 +171,5 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.visible=view.intersects(bounds) && bounds.distanceToPoint(eye)<range;
     }
   }
-  return { addresses, homes, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
+  return { addresses, homes, shopDoor, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

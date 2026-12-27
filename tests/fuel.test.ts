@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {capacity,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
+import {doorTrack} from "../src/city/architecture/marketDoor";
 import {frontDoorExit,walkaround,overlapsBody,type Walkaround} from "../src/city/parked";
 import {scenery} from "../src/city/scenery";
 import {directions} from "../src/city/navigation";
@@ -59,8 +60,32 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
       assert.ok(fuelSystem("sierra").step(p,off,0,false)?.take);
     }
   }
+  const door=city.shopDoor;
+  const atDoor={x:station.x,z:doorTrack,height:.055};
+  const blocked=()=>city.solids.blocked(station.x,doorTrack,0,.38);
+  assert.ok(blocked());
+  door.step(3,{...atDoor,height:4.3});
+  assert.equal(door.gap,0);
+  door.step(.5,{...atDoor,z:doorTrack-3});
+  assert.ok(door.gap>.23 && blocked());
+  door.step(2,atDoor);
+  assert.ok(door.gap>.94 && !blocked());
   for(let z=station.z+12;z<station.z+22;z+=.1)
     assert.ok(!city.solids.blocked(station.x,z,0,.38));
+  // The presence curtain holds for a stationary customer. Approaching
+  // from the shop then interrupts the closing stroke immediately.
+  door.step(6,atDoor);
+  assert.ok(!blocked());
+  door.step(2);
+  assert.ok(door.gap>.94);
+  door.step(1.5);
+  const closing=door.gap;
+  assert.ok(closing>.4 && closing<.7);
+  door.step(.05,{...atDoor,z:doorTrack+3});
+  assert.ok(door.gap>closing);
+  door.step(6);
+  assert.equal(door.gap,0);
+  assert.ok(blocked());
   assert.ok(city.solids.blocked(station.x+3,station.z+16.1,0,.38));
   assert.ok(city.solids.blocked(station.x,station.z,5.2,.1));
   // The level sidewalk continues across both cuts. A wheel climbs

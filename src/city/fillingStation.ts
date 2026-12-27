@@ -4,6 +4,7 @@ import { station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof 
 import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
+import { marketGlazing } from "./architecture/marketGlazing";
 import { marketStock, shelfRows } from "./architecture/marketStock";
 import type { Block } from "./plan";
 import type { City } from "./scenery";
@@ -125,7 +126,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
     sign(2,x+s*12.604,2.73,mid,s,0,4.19,.536);
     box("#6b6961",x+s*11,.16,face-.129,3,.28,.081,true);
     box("#c6c8be",x+s*11,.305,face-.145,3,.052,.094,true);
-    // The display windows and the open double doorway share a transom.
+    // The display windows and the double doorway share a transom.
     box(steel,x+s*5.31,.359,face,8.62,.676,.21);
     solids.add(x+s*5.31,face,8.62,.24,3.5);
     for(let i=0;i<5;i++)box(ink,x+s*(1+i*2.12),1.66,face,.112,3.28,.178,true);
@@ -182,6 +183,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
   for(let i=-19;i<=19;i++)box("#ae9980",x+i*.61,.056,mid,.013,.004,7.5,true);
   for(let i=0;i<12;i++)box("#ae9980",x,.057,face+.3+i*.61,24.45,.004,.013,true);
   box(steel,x,.049,face,1.919,.023,.336,true);
+  marketGlazing(city);
   box(ink,x,.063,face+1.11,2.311,.015,1.654,true);
   for(let i=0;i<12;i++)box("#3b474b",x,.073,face+.405+i*.13,2.148,.008,.045,true);
   box(ink,x,2.985,face,2.086,.492,.168,true);
