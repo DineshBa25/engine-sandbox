@@ -37,7 +37,7 @@ render="""async ({model,mode,trace})=>{
       contact.absPulses=row.absActive ? row.absPulses:0;
       engine.update({rpm:v.rpm,cylinders:truck ? 8:4,throttle:row.throttle,
         stage:v.stage===1?"prime":v.stage===2?"crank":null,
-        running:!!(v.rpm||v.stage),firing:!!v.ignition,load:v.load,boost:v.boost,
+        running:v.stage!==3&&!!(v.rpm||v.stage),firing:!!v.ignition,load:v.load,boost:v.boost,
         audioMode:"SYNTH",volume:.55,resonance:v.resonance,rumble:v.rumble,
         growl:v.growl,burble:v.burble,dirt:v.dirt,noise:v.hiss,combustion:.4,
         perspective:cab?"cabin":"exterior",exhaust:"STOCK"});
@@ -95,7 +95,8 @@ def record(page,folder,model,mode,trace=None):
     if trace:
         print(model,mode,"peak",round(peak,4),"pull",round(power(5,9),5),
               "lift",round(power(10.5,11.1),5),flush=True)
-        assert power(15.12,15.25)<.0001 and power(1.35,1.88)>.005
+        end=len(trace)/50
+        assert power(end-.12,end)<.0001 and power(1.35,1.88)>.005
     elif mode=="shoulder":
         # The same strip passes under the right wheels on departure and
         # the left wheels when returning from the shoulder.

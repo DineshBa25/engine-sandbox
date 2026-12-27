@@ -13,7 +13,7 @@ root=Path(__file__).resolve().parents[1]
 render="""async (model)=>{
   let seed=340;
   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const ctx=new OfflineAudioContext(1,48000*5,48000);
+  const ctx=new OfflineAudioContext(1,48000*6,48000);
   const g=build(ctx,model);
   await g.ready;
   if (model && !g.worklet) throw Error("Audio worklet failed to initialize");
@@ -22,14 +22,15 @@ render="""async (model)=>{
     let load=Math.min(1,Math.max(0,(t-1.75)*2.6));
     if(t>3.65)load=0;
     let rpm=t<.18 ? 110:t<.58 ? 340:t<1.04 ? 750+1650*Math.sin(Math.PI*(t-.58)/.46):
-      t<1.75 ? 750+17*Math.sin(t*11):t<3.65 ? 750+3150*(t-1.75)/1.9:3900-1730*(t-3.65);
+      t<1.75 ? 750+17*Math.sin(t*11):t<3.65 ? 750+3150*(t-1.75)/1.9:
+      t<4.6 ? 3900-1730*(t-3.65):2256.5*Math.exp(-4*(t-4.6));
     const boost=t<=3.65 ? load*Math.min(1,Math.max(0,(rpm-850)/1250)):Math.exp(-(t-3.65)*8);
     g.update({rpm,cylinders:model==="sierra" ? 8:4,stage:t<.18?"prime":t<.58?"crank":null,throttle:100*load,running:t<4.6,load,boost,
       firing:t>=.58&&t<=3.65,audioMode:"SYNTH",volume:.55,resonance:.4,rumble:.7,
       growl:.55,burble:.6,dirt:.55,noise:.35,combustion:.4,exhaust:"STOCK"});
   }
   update(0);
-  const events=Array.from({length:149},(_,i)=>ctx.suspend((i+1)/30));
+  const events=Array.from({length:179},(_,i)=>ctx.suspend((i+1)/30));
   const done=ctx.startRendering();
   for(let i=0;i<events.length;i++){
     await events[i];
@@ -84,9 +85,9 @@ def main():
                 idle,pull,lift=rms(1.25,1.7),rms(2.7,3.6),rms(4.05,4.45)
                 print(model,"peak",round(peak,5),"RMS idle, pull, lift",
                       [round(x,5) for x in (idle,pull,lift)],flush=True)
-                assert idle>.0005 and pull>idle and rms(4.96,5)<.001
+                assert idle>.0005 and pull>idle and rms(5.96,6)<.001
                 if not args.before:
-                    assert pull>lift*1.5
+                    assert pull>lift*1.5 and rms(4.96,5)>.0005
                     clips.append(data)
             if not args.before:
                 assert clips[0]!=clips[1]

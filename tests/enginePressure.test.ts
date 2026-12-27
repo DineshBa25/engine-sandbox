@@ -89,14 +89,14 @@ test("the Sierra keeps cross-plane half orders while the Integra fires twice per
   assert.ok(turbo.twice>1.35*turbo.fourth);
 });
 
-test("port transit and starter release survive audio block boundaries",()=>{
+test("port transit, starter release and rundown survive audio block boundaries",()=>{
   for(const [order,cc] of [[l84.order,5328],[firingOrder,1498],[firingOrder,2727]] as const) {
     const rate=44100;
     const p:EngineSignal={rpm:0,load:0,boost:0,ignition:0,stage:1,straight:0,
       growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
     const batch=pressureEngine(rate,order,cc),blocks=pressureEngine(rate,order,cc);
     const a=new Float32Array(12288),b=new Float32Array(a.length);
-    for(const [stage,rpm] of [[1,0],[2,205],[0,1340],[0,5710],[0,0]]) {
+    for(const [stage,rpm] of [[1,0],[2,205],[0,1340],[0,5710],[3,730],[3,205],[0,0]]) {
       p.stage=stage;p.rpm=rpm;p.ignition=Number(!stage && !!rpm);
       batch(a,p);
       for(let i=0;i<b.length;i+=128)blocks(b.subarray(i,i+128),p);

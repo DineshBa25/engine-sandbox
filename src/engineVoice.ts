@@ -94,11 +94,14 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
   }
   const ready=attach();
   function update(s:AudioUpdate) {
-    signal.rpm=s.running ? s.rpm:0;
+    // Keep following the flywheel after a normal shutdown. An aborted
+    // start or a newly loaded, stationary car has no running tail.
+    const coast=!s.running && s.rpm>80 && signal.rpm>0 && (signal.stage===0 || signal.stage===3);
+    signal.rpm=s.running || coast ? s.rpm:0;
     signal.ignition=Number(s.firing!==false && s.running);
-    signal.stage=s.stage==="prime" ? 1:s.stage==="crank" ? 2:0;
-    signal.load=s.load??s.throttle/100;
-    signal.throttle=s.throttle/100;
+    signal.stage=coast ? 3:s.stage==="prime" ? 1:s.stage==="crank" ? 2:0;
+    signal.load=s.running ? s.load??s.throttle/100:0;
+    signal.throttle=s.running ? s.throttle/100:0;
     signal.boost=s.boost??0;
     signal.straight=Number(s.exhaust==="STRAIGHT");
     signal.growl=s.growl;
@@ -119,13 +122,18 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
     signal.tailWallR=s.tailWallR??0;
     send();
     const gain=s.volume*(v8 ? .94:1.12);
-    master.gain.setTargetAtTime(s.running ? gain:0,ctx.currentTime,.024);
+    master.gain.setTargetAtTime(s.running || coast ? gain:0,ctx.currentTime,.024);
   }
   return {ready,get worklet(){return !!node;},update,
     // The real starter and ignition follow the simulated stages, including
     // an interrupted start or a pause. No sounds are queued in advance.
     triggerStartup(_prime:number,_crank:number,_flare:number){signal.stage=1;},
-    cancelStartup(){signal.stage=0;signal.rpm=0;signal.ignition=0;send();},
+    cancelStartup(){
+      if(signal.stage===0 && signal.rpm>80)signal.stage=3;
+      else signal.stage=signal.rpm=0;
+      signal.load=signal.throttle=signal.ignition=0;
+      send();
+    },
     quiet(){master.gain.setTargetAtTime(0,ctx.currentTime,.021);},
     dispose() {
       disposed=true;

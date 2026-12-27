@@ -5,6 +5,7 @@ export type SourceLevels={
   frontWall:number;tailWallL:number;tailWallR:number;
 };
 export type EngineSignal = Partial<SourceLevels> & {
+  // Stages on the audio thread are 0 normal, 1 prime, 2 crank, 3 rundown.
   rpm:number; load:number; throttle?:number; boost:number; ignition:number; stage:number;
   straight:number; growl:number; rumble:number; dirt:number; hiss:number;
   resonance:number; burble:number; raw:number; cab:number; bay:number;
@@ -86,7 +87,12 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   const intakeMouth=low(small ? 1030:1770);
   const overrun=band(small ? 228:139,1.27);
   const pinion=band(v8 ? 2150:2930,2.12);
-  const clutch=band(418,1.35);
+  const clutch=band(v8 ? 337:486,2.43);
+  // Effective ring teeth and armature revolutions per mesh cycle. The
+  // starter reduction and pinion size differ between the two engines.
+  const ringTeeth=v8 ? 168:small ? 113:109;
+  const motorRatio=v8 ? 4.2/11:3.8/10;
+  const releaseFall=1-pole(v8 ? 2.9:3.75);
   const fan=band(small ? 1540:946,.64);
   const fanSlew=pole(.57), pumpSlew=pole(3.6), viewSlew=pole(7.2);
   // Angles measured from firing TDC. Track the valve events by crank
@@ -143,11 +149,11 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   // Keep numeric history in reusable storage on the audio thread.
   const state={
     draw:0,valves:0,plume:0,phase:1,event:0,rpm:0,
-    effort:0,throttle:0,air:0,amp:0,flare:0,engaged:false,first:0,
+    effort:0,throttle:0,air:0,amp:0,flare:0,engaged:false,engagement:0,
     cranking:false,lastLive:false,runOut:0,afterStart:0,suction:0,fanSpeed:0,
     bankCharge:0,bankGap:1,bankNote:0,venting:0,puff:0,lip:0,
-    a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,
-    jitter:0,breath:0,cut:0,cab:0,bay:0,ring:0,rotor:0,
+    a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,armature:0,
+    jitter:0,breath:0,cut:0,cab:0,bay:0,meshStep:0,rotor:0,
     frontL:1,frontR:1,tailL:1,tailR:1,
     frontWall:0,tailWallL:0,tailWallR:0,
   };
@@ -236,6 +242,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   function cycle(ripple:number,idle:number,motion:number,firing:boolean,crank:boolean,prime:boolean,burble:number) {
     // Phase advances through a firing interval at the measured crank speed.
     const step=state.rpm*order.length/(120*rate)*(1+ripple*.08);
+    if(crank)state.meshStep=step*(2*ringTeeth/order.length);
     state.phase+=step;
     if(step>0 && state.phase>=1) {
       state.phase-=1;
@@ -285,6 +292,26 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     }
   }
 
+  function turnStarter(r:number,z:number,load:number,crank:boolean) {
+    // Both shafts slow against the same compression stroke. Once the
+    // overrunning clutch releases, only the motor keeps spinning.
+    if(!crank)state.meshStep*=1-6/rate;
+    state.armature=(state.armature+state.meshStep*motorRatio)%1;
+    const rotor=Math.sin(tau*state.armature);
+    const whir=filter(starter,r)*.14+rotor*(v8 ? .094:.068);
+    if(!crank)return state.runOut*(whir+.066*filter(clutch,z));
+    state.starterPhase=(state.starterPhase+state.meshStep)%1;
+    const angle=tau*state.starterPhase;
+    const mesh=Math.sin(angle)+.37*Math.sin(2*angle)+.13*Math.sin(3*angle);
+    const gear=filter(pinion,r+mesh*.29);
+    const hub=filter(clutch,r+z);
+    const knock=filter(flywheel,state.clack+.09*hub);
+    const contact=filter(solenoid,state.engagement*(1+.24*z));
+    const bite=whir+(v8 ? .066:.072)*mesh+.068*gear+.13*hub;
+    return knock*2.04+bite*(.35+.64*load+.56*state.mechanical)+
+      (.32*hub+.15*gear)*state.engagement+.78*contact;
+  }
+
   // Bound hard transients in each ear even at full gain with the open
   // exhaust. Most of the signal stays below the second, soft knee.
   function limit(x:number,knee:number) {
@@ -295,7 +322,8 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
 
   return function render(out:Float32Array,p:EngineSignal,other?:Float32Array) {
     const live=p.rpm>0 || p.stage===1;
-    const firing=p.ignition>0 && live;
+    const rundown=p.stage===3;
+    const firing=p.ignition>0 && live && !rundown;
     const crank=p.stage===2 && live, prime=p.stage===1 && live;
     if(!live && state.amp<.00001) {
       out.fill(0);
@@ -303,7 +331,8 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       state.engaged=false;
       state.effort=state.throttle=state.air=state.rotor=0;
       state.rpm=0;state.phase=1;state.event=0;
-      state.fanSpeed=state.suction=state.runOut=state.afterStart=state.ring=0;
+      state.fanSpeed=state.suction=state.runOut=state.afterStart=state.meshStep=0;
+      state.starterPhase=state.armature=0;
       state.puff=state.lip=state.venting=state.draw=state.valves=state.plume=0;
       state.a=state.b=state.clack=state.mechanical=state.bankCharge=state.bankNote=0;
       cylinderPressures.fill(0);
@@ -325,13 +354,15 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     const split=other && (frontL!==1 || frontR!==1 || tailL!==1 || tailR!==1 ||
       frontWall || tailWallL || tailWallR || Math.max(state.frontWall,state.tailWallL,state.tailWallR)>.00001 ||
       Math.min(state.frontL,state.frontR,state.tailL,state.tailR)<.99999);
-    if(crank!==state.cranking || live!==state.lastLive)state.first=1;
+    if(crank && !state.cranking)state.engagement=1;
     if(state.cranking && firing){state.runOut=1;state.afterStart=1;}
+    if(prime || crank)state.runOut=0;
     state.lastLive=live;state.cranking=crank;
     if(firing && !state.engaged && state.rpm<680)state.flare=1;
     if(state.engaged && !firing)state.cut=state.effort;
     state.engaged=firing;
     const target=live && !prime ? p.rpm:0;
+    const amplitude=rundown ? Math.min(1,target/490):live ? 1:0;
     const drive=p.load,throttle=p.throttle??drive;
     const boost=v8 ? 0:p.boost;
     const rushLevel=(.5+p.hiss*1.4);
@@ -347,19 +378,21 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       state.effort+=airSlew*(drive-state.effort);
       state.throttle+=airSlew*(throttle-state.throttle);
       state.air+=airSlew*(boost-state.air);
-      state.amp+=tailSlew*((live ? 1:0)-state.amp);
+      state.amp+=tailSlew*(amplitude-state.amp);
       state.flare*=1-7/rate;
       state.afterStart*=1-2.2/rate;
-      state.runOut*=1-22/rate;
+      state.runOut*=releaseFall;
       state.cut*=1-10/rate;
       const r=random(),z=random();
-      state.first*=1-122/rate;
+      if(crank)state.engagement*=1-122/rate;
       const motion=Math.min(1,state.rpm/5600);
       const idle=1-Math.min(1,state.rpm/1900);
       // The belt and cooling fan coast down more slowly than inlet flow.
       state.fanSpeed+=fanSlew*(motion-state.fanSpeed);
       state.suction+=pumpSlew*(Math.min(1,motion*1.6)*(1-state.throttle)-state.suction);
-      const rough=flutter(r)*2.6+idle*state.jitter;
+      // The maximum resistance occurs just before compression TDC.
+      const resistance=crank || rundown ? Math.cos(tau*state.phase+.42):0;
+      const rough=flutter(r)*2.6+idle*state.jitter-resistance*(v8 ? .96:1.46);
       cycle(rough,idle,motion,firing,crank,prime,p.burble);
       const spray=(state.a+state.b)*(.16+.15*state.effort)*r;
       const l=left(state.a*(1+.23*r)),h=(v8 || small) ? right(state.b*(1+.27*z)):0;
@@ -395,33 +428,18 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
         tailNoise*(.09+state.effort*.39+.28*motion)*(1+1.87*surge)*grit+
         (.016+.084*p.straight)*grit*spray;
       const inlet=portSound+spoolWind(wind)*.12*turbulence*rushLevel+spool*rushLevel;
-      let mix=tail*exhaust+inlet*(small ? 1.13:.86)+
-        hardware+airFlow*turbulence*.58+(.065+p.raw*.48)*(state.a+state.b+spray);
-      mix+=upper*(p.resonance-.4)*.8;
+      const rear=(tail*exhaust+upper*(p.resonance-.4)*.8)*(prime ? 0:crank ? .51:1);
+      const underHood=inlet*(small ? 1.13:.86)+hardware+airFlow*turbulence*.58+
+        (.065+p.raw*.48)*(state.a+state.b+spray);
+      let mix=rear+underHood;
       state.draw*=intakeFall;state.valves*=tickFall;state.plume*=pulseFall;
       state.a*=pulseFall;state.b*=pulseFall;state.clack*=tickFall;state.mechanical*=tickFall;
-      const teeth=filter(pinion,r),engage=filter(clutch,r+z);
-      const thump=state.first>.00001 ? filter(solenoid,state.first*(1+1.3*z)):0;
-      if(crank || prime) {
-        // Engage the pinion, then slow it as each cylinder compresses.
-        // The motor freewheels briefly as the running engine overtakes it.
-        const crankLoad=.5+.5*Math.cos(tau*state.phase+.39);
-        state.ring=prime ? 0:(v8 ? 168:109)*state.rpm/60*(1.1-.21*crankLoad);
-        state.starterPhase=(state.starterPhase+(prime ? 865:state.ring)/rate)%1;
-        const angle=tau*state.starterPhase;
-        const motor=Math.sin(angle)+.28*Math.sin(2*angle)+.17*Math.sin(3*angle);
-        const knock=filter(flywheel,state.clack+.43*engage);
-        const bite=(v8 ? .11:.13)*motor+filter(starter,r)*.62+wind*.22+.16*teeth+.48*engage;
-        mix=prime ? .004*motor+.012*wind:mix*.51+knock*1.26+
-          bite*(.26+.58*crankLoad+.42*state.mechanical)+
-          (.28*r+1.73*engage+.71*teeth)*state.first+.85*thump;
-      } else if(state.runOut>.0001){
-        state.ring*=1-5/rate;
-        state.starterPhase=(state.starterPhase+state.ring/rate)%1;
-        mix+=state.runOut*(.14*Math.sin(tau*state.starterPhase)+.46*teeth+.53*engage+.18*wind);
-      }
-      mix+=state.first*(crank ? .13:.05)*(r+wind);
-      if(!live)mix+=.58*thump;
+      if(prime){
+        state.starterPhase=(state.starterPhase+865/rate)%1;
+        mix=.004*Math.sin(tau*state.starterPhase)+.012*wind;
+      }else if(crank)mix=rear+underHood*.28+turnStarter(r,z,.5+.5*resistance,true);
+      else if(rundown)mix=rear+.3*underHood+3.6*filter(flywheel,state.clack);
+      else if(state.runOut>.0001)mix+=turnStarter(r,z,0,false);
       const clean=mix-bass(mix);
       const closed=cabin(clean);
       const pressure=wall(clean+state.cab*(.75*closed-.85*clean));
@@ -436,7 +454,6 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
         // The exhaust passes through the same linear filters as the main
         // mix. Subtracting it leaves the starter, block, turbo and intake.
         // Keep the compressor linked so it cannot pull the image to center.
-        const rear=prime ? 0:(tail*exhaust+upper*(p.resonance-.4)*.8)*(crank ? .51:1);
         const back=tailWall(rear-tailBass(rear));
         // More bass than treble survives a blocked path. Keep both low
         // passes warm on foot and fade each obstruction on the audio clock.

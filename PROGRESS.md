@@ -2092,6 +2092,10 @@ Recorded both vehicles on Runway 36 before and after the sound change using Chro
 
 Listened to the engine processor in isolation and through a two-pole 180 Hz high-pass filter. In the 1.68 to 2.48 s idle window the Sierra lost 4.76 dB with the filter, down from 6.43 dB. The strongest full-range peak was 43.75 Hz. On the Integra it moved from 127.5 to 77.5 Hz. The new exterior peaks over the whole run were 0.398 and 0.455 of full scale. A controlled 4,800 rpm test checks that the V8's 320 Hz firing note stays within 6 dB of the stronger bank peak.
 
+## From starter engagement to the last compression stroke
+
+Recorded and listened to the Integra and both Sierra engines in Chromium. Compared 15.86-second drives in the 1.5 L and 5.3 L cars with the same pedal inputs on the previous production build from before both audio changes. During cranking from 0.18 to 0.58 s, the exterior signal above 2.5 kHz dropped 11.23 dB on the V8 and 11.59 dB on the Integra. Both still have a distinct engagement and motor sound. The engine processor kept reporting the falling shaft speed for 28 updates after the ignition cut in each drive. The last 100 ms of all four new cabin and exterior WAV files were silent to within one 16-bit sample unit. The production build and 779 tests passed.
+
 ## Next
 
-Reduce the burst of noise at starter engagement and follow the crank through the last compression strokes at shutdown.
+Give pedestrians time to clear the 16 m crossing at Market and Library. Coordinate the walk interval, countdown, audible indication and red lights.

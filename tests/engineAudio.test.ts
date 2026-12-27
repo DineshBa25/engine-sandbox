@@ -1,6 +1,31 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createAudioEngine} from "../src/engineAudio";
+import {roadSound} from "../src/engineVoice";
+
+test("only a running engine coasts to rest after the stop button",()=>{
+  let level=0;
+  const ctx={
+    currentTime:0,
+    createGain:()=>({gain:{value:0,setTargetAtTime(v:number){level=v;}},connect(){},disconnect(){}}),
+  } as unknown as AudioContext;
+  const sound=roadSound(ctx,"integra");
+  const input={rpm:210,cylinders:4,running:true,throttle:0,volume:.55,audioMode:"SYNTH" as const,
+    resonance:.4,rumble:.7,growl:.5,burble:.6,dirt:.5,noise:.35,combustion:0,exhaust:"STOCK"};
+  sound.update({...input,stage:"crank",firing:false});
+  sound.cancelStartup();
+  sound.update({...input,running:false});
+  assert.equal(level,0);
+  sound.update({...input,rpm:760});
+  sound.cancelStartup();
+  sound.update({...input,running:false});
+  assert.ok(level>0);
+  sound.update({...input,running:false,volume:0});
+  assert.equal(level,0);
+  sound.update({...input,running:false,rpm:60});
+  assert.equal(level,0);
+  sound.dispose();
+});
 
 test("audio stays dormant at startup and releases exactly one graph on vehicle swap",()=>{
   let created=0, closed=0, stopped=0;

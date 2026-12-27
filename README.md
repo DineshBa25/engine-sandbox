@@ -66,6 +66,8 @@ Release the pedal at speed. When fuel cuts off, the crank keeps turning while th
 
 Compare the two cars in chase view. At idle, listen for the staggered beats of the Sierra's two cylinder banks. At higher revs their shared firing note comes forward. The Integra has a more regular beat. Hold the pedal through a CVT step, then lift to hear the brief rush as the compressor slows and air recirculates.
 
+Park and switch off. The low pulses slow with the crankshaft after the fuel cuts. On restart, listen for the pinion engaging and the motor slowing as each piston compresses the air. Press Stop during cranking to cancel the start.
+
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.

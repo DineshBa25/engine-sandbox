@@ -287,3 +287,5 @@ The underground ramp dries with depth. The simulator does not track water carrie
 ## Engine listening conditions
 
 Crossover delay, the transfer through the turbine and the compressor speed response are acoustic estimates. The comparison uses synthesized sound. Filtering below 180 Hz helps isolate the higher harmonics, but loudspeaker distortion, enclosure resonance, automatic gain control and cabin acoustics vary. A physical speaker comparison against the two real vehicles remains open.
+
+The starter uses estimated tooth counts, reductions and acoustic resonances. The gear model affects the sound. Battery voltage, winding temperature and the force required to turn a cold engine are outside this calculation.

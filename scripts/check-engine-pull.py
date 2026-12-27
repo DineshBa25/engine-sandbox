@@ -115,7 +115,7 @@ def check(browser,args,car):
     advance(176)
     advance(7)
     page.get_by_role("button",name="Stop engine",exact=True).tap()
-    advance(20)
+    advance(50)
     page.evaluate("window.recordMotor=false")
     page.keyboard.up("s")
     trip=page.evaluate("window.pull")
@@ -128,7 +128,7 @@ def check(browser,args,car):
           "max rpm",round(max(r["engineRpm"] for r in trip)),
           "mph",round(max(r["vehicleSpeed"] for r in trip)*2.237),
           "end speed",trip[-1]["vehicleSpeed"],"errors",errors[:2],flush=True)
-    assert len(trip)==763 and trip[474]["vehicleSpeed"]>20
+    assert len(trip)==793 and trip[474]["vehicleSpeed"]>20
     high=[r for r in trip if r["throttle"]>98]
     cuts=sum(not r["settings"]["ignition"] for r in high)
     print("Cut frames under full pedal",cuts,flush=True)
@@ -138,6 +138,11 @@ def check(browser,args,car):
         peak_torque=519.3 if car=="sierra" else 260
         assert all(abs(r["settings"]["load"]-r["inputTorque"]/peak_torque)<.001 for r in high)
         assert all(r["settings"]["throttle"]>.97 for r in high)
+        rundown=[r for r in trip if r["settings"]["stage"]==3]
+        assert len(rundown)>15
+        assert all(not r["settings"]["ignition"] and not r["settings"]["load"] for r in rundown)
+        # The drivetrain publishes just before the matching audio update.
+        assert all(abs(r["engineRpm"]-r["settings"]["rpm"])<1 for r in rundown[1:])
     assert trip[-1]["vehicleSpeed"]<.1 and not trip[-1]["settings"]["rpm"]
     assert not errors,errors[:3]
     assert any(r["settings"]["load"]>.8 and r["engineRpm"]>2000 for r in trip)
@@ -152,6 +157,9 @@ def check(browser,args,car):
         pcm=array("h",data)
         rms=(sum(x*x for x in pcm)/len(pcm))**.5/32767
         print(car,mode,"peak",round(peak,5),"rms",round(rms,5),flush=True)
+        if not args.before:
+            assert max(map(abs,pcm[round(15.02*48000):round(15.18*48000)]))>20
+            assert max(map(abs,pcm[-4800:]))<=1
         with wave.open(str(out/(car+"-"+mode+".wav")),"wb") as f:
             f.setparams((1,2,48000,0,"NONE",""))
             f.writeframes(data)

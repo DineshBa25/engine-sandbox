@@ -2446,3 +2446,7 @@ Four isolated 48 kHz stereo renders use a constant speed of 6 m/s through the Or
 The production JS and CSS total 1,226,482 bytes gzip, up 124 bytes. At 48 kHz the extra V8 return path holds 109 floats (436 bytes) and a damping value. The Integra adds a scalar compressor state. Neither change adds geometry, downloaded audio or per-event buffers.
 
 A Node benchmark replayed eight seconds of 48 kHz stereo in 3,000 blocks of 128 frames per run. After two warmups the median CPU time over eight alternating runs changed from 337.5 to 336 ms for the Sierra and 304 to 319 ms for the Integra. The range across individual runs was 244 to 500 ms on this shared host. These results measure synthesis cost. Device latency and dropped audio buffers still need hardware checks.
+
+## Starter and rundown
+
+The production JS and CSS grew by 180 bytes to 1,226,662 bytes gzip. The starter now runs its gear and clutch filters only while engaged or releasing. In the same eight-second 48 kHz Node benchmark, median CPU time for the Sierra changed from 322.5 to 272 ms and the Integra from 332.5 to 293 ms. Individual runs ranged from 215 to 659 ms under variable host load. The figures cannot establish a speedup on a phone.
