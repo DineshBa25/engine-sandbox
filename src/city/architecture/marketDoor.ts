@@ -35,8 +35,15 @@ export function marketDoor() {
       if(opening && speed<0)speed=0;
       speed+=MathUtils.clamp((opening ? target:-target)-speed,-acceleration*tick,acceleration*tick);
       gap=MathUtils.clamp(gap+speed*tick,0,travel);
+      if(gap===0 || gap===travel)speed=0;
     }
     if(gap!==previous)render?.(gap);
   }
-  return {step,get gap(){return gap;},connect(update:(gap:number)=>void){render=update;render(gap);}};
+  return {
+    step,
+    get gap(){return gap;},
+    get speed(){return speed;},
+    get opening(){return gap/travel;},
+    connect(update:(gap:number)=>void){render=update;render(gap);},
+  };
 }

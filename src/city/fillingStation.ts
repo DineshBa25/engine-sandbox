@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof } from "./fuel";
+import { station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof, coolerFace, coolerOffsets } from "./fuel";
 import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
@@ -131,8 +131,8 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
     solids.add(x+s*5.31,face,8.62,.24,3.5);
     for(let i=0;i<5;i++)box(ink,x+s*(1+i*2.12),1.66,face,.112,3.28,.178,true);
     box(ink,x+s*5.28,2.741,face,8.58,.09,.21,true);
-    for(let j=0;j<5;j++) {
-      const u=x+s*(1.5+j*2.16);
+    for(const [j,offset] of coolerOffsets.entries()) {
+      const u=x+s*offset;
       box(ink,u,1.28,face+6.92,2.055,2.535,.797,true);
       solids.add(u,face+6.75,2.055,1.14,2.56);
       for(let k=0;k<shelfRows;k++) {
@@ -142,7 +142,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
         stock((k+j+(s<0 ? 1:0))%shelfRows,u,y+.187,face+6.344);
         for(const a of [-1,1])box(panel,u+a*.482,y,face+6.285,.22,.045,.02,true);
       }
-      for(const a of [-1,0,1])box(ink,u+a*.977,1.334,face+6.29,.056,1.936,.081,true);
+      for(const a of [-1,0,1])box(ink,u+a*.977,1.334,coolerFace,.056,1.936,.081,true);
       for(const a of [-1,1]) {
         const grip=u+a*.077;
         box(steel,grip,1.245,face+6.202,.036,.6,.039,true);

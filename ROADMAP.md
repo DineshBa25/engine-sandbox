@@ -12,6 +12,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Shelter the store and forecourt from falling rain and attenuate the rain sound under each roof.
 - [x] Leave the car by a clear front door at the pump, operate its latch on foot and return to the parked vehicle.
 - [x] Glaze the display bays at Alder Market and fit automatic doors that sense approaches from both sides and hold for a stationary customer.
+- [x] Open the street and rain mix with the entrance. Position the motor over the door and the cooler fans along the back wall. Listen from the forecourt and inside.
 - [x] Light moving vehicles from nearby streetlamps and check the roof, trim, wet road and driver views at Alder Coffee.
 - [x] Ground the player car on illuminated pavement using the actual wheel heights. Follow the swinging Integra and Sierra doors on foot.
 - [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.

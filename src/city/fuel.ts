@@ -7,6 +7,8 @@ import type { Pass } from "./parking/access";
 // Library Street or Union Square. Metres in the shared city coordinates.
 export const station={name:"Alder Fuel",x:-1055,z:-295};
 export const marketFront=station.z+16.1;
+export const coolerOffsets=Array.from({length:5},(_,i)=>1.5+i*2.16);
+export const coolerFace=marketFront+6.29;
 export const pumpRoof={x:station.x,z:station.z,length:24.23,width:22.23,top:6.2875};
 export const canopyLights={y:5.01,spacing:4,rows:[2.4,8.66],length:.84,width:.6};
 export const marketRoof={x:station.x,z:marketFront+3.161,length:25.78,width:9.13,top:4.1945};

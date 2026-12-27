@@ -1902,6 +1902,12 @@ The streetlamps illuminate the player car as it rolls past Alder Coffee. In 844 
 
 The front windows now frame a pair of sliding doors. In Chromium with touch emulation I walked from the pump lane to the coolers in daylight and again on a rainy night. I stood still in the doorway for 5.5 seconds of simulation time, watched the doors close from inside and walked back out through them. Both walks used the 844 × 390 directional pad with keyboard input for the turn. The rainy approach also used the pad at 320 × 480. The daylight approach cost two additional draws and 708 triangles. The production build and all 744 tests passed.
 
+## Hear the entrance from the cooler aisle
+
+The rollers and motor follow the measured speed of the door leaves. Rain and traffic carry through the opening, with the cooler fans behind them. In a controlled Chromium stereo render the mix rose by 7.1 dB with the doors open at a listener position 1.6 m inside. Listening to the first pass exposed a prominent motor buzz. The second pass reduced that tone and added roller variation and a tap when the seals meet.
+
+On the rainy walk the motor reached the opening and closing rates and the seals sounded once. Muting stopped both machinery sources and unmuting restarted them without an extra tap. Touch emulation also covered three simultaneous inputs on both aircraft across eight sizes from 320 × 480 to 1366 × 768. Flaps and trim responded with the yoke and rudder held. The production build and 745 tests passed. Physical devices remain untested.
+
 ## Next
 
-Give the moving doors and cooler bank distinct sounds that fade with distance. Check how rain and street noise change as the doors slide open, then make the checkout usable.
+Make a stop at Alder Market playable. Let the driver pick a drink from the cooler, take it to a checkout and hear the scanner. Keep the car accessible after leaving.

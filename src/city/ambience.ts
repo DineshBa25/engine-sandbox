@@ -2,6 +2,8 @@ import { tireSound, type TireContact } from "./tireSound";
 import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
 import { insideMarket, stationRainGain } from "./fuel";
+import { marketSound } from "./architecture/marketSound";
+import type { marketDoor } from "./architecture/marketDoor";
 import { audioOutput } from "../audioOutput";
 import type { Motorist } from "./mobility";
 import {nocturne} from "./highlands/interiors/score";
@@ -40,6 +42,7 @@ import {underwaterAudio,type Listening} from "./parking/tidewater/sound";
 import {jetSound,propagation} from "../aircraft/jet/sound";
 import type {Jet} from "../aircraft/jet/flight";
 type StreetSounds={
+  market:ReturnType<typeof marketDoor>;
   tires?:TireContact; wet:number;
   jet?:Jet;heading?:number;
   jazz?:Phrase;
@@ -234,6 +237,7 @@ function soundscape(context:AudioContext) {
   const rooftop=chimes(chirp);
   const hydrophone=underwaterAudio(chirp);
   const cinema=soundtrack(chirp);
+  const market=marketSound(context,output,noise);
   let lastNote=-1,lastPulse=-1,lastCall=-1;
   let liner:ReturnType<typeof jetSound>|undefined;
   function update(eye:Pose,sounds:StreetSounds) {
@@ -324,9 +328,10 @@ function soundscape(context:AudioContext) {
     const ashore=eye.height===0 || eye.height===crown.level;
     const indoors=walking && (insideMarket(eye) || insideHall(eye) || insideCafe(eye) || insideBooks(eye) ||
       (eye.height===line.deck && Math.abs(eye.z-line.z)<1.58));
-    const exposed=walking && ashore && !indoors;
-    patter.frequency.setTargetAtTime(exposed ? 2210:815,now,.15);
-    shower.gain.setTargetAtTime(rain*stationRainGain(eye)*(exposed ? .164:.088)*(.92+.08*Math.sin(now*1.53)),now,.12);
+    const opening=market(eye,sounds.market,walking && gain>0);
+    const exposed=walking && ashore && !indoors ? 1:opening;
+    patter.frequency.setTargetAtTime(815+1395*exposed,now,.15);
+    shower.gain.setTargetAtTime(rain*stationRainGain(eye)*(.088+.076*exposed)*(.92+.08*Math.sin(now*1.53)),now,.12);
     const wave=.5+.34*Math.sin(now*1.13)+.16*Math.sin(now*2.54);
     const poolside=walking ? Math.max(0,1-Math.hypot(eye.x-lodge.x-pool.x,
       Math.max(0,Math.abs(eye.z-lodge.z-pool.z)-pool.width/2))/15):0;
@@ -381,9 +386,10 @@ function soundscape(context:AudioContext) {
     hiss.gain.setTargetAtTime(pressure*.194,now,.027);
     wail.gain.setTargetAtTime(.046*alarm,now,.08);
     siren.frequency.setTargetAtTime(870+295*Math.sin(now*5.7),now,.028);
-    level.gain.setTargetAtTime(Math.min(.13,road*.17)*(indoors ? .33:1),now,.12);
+    const street=indoors ? opening:1;
+    level.gain.setTargetAtTime(Math.min(.13,road*.17)*(.33+.67*street),now,.12);
     panner.pan.setTargetAtTime(balance/road,now,.1);
-    filter.frequency.setTargetAtTime(indoors ? 253:290+fastest*40,now,.12);
+    filter.frequency.setTargetAtTime(253+(37+fastest*40)*street,now,.12);
     if (now>nextChirp && rain<.4 && !indoors) {
       if (timeOfDay()==="Night") {
         for(let i=0;i<4;i++) for(let j=0;j<3;j++)

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {capacity,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
-import {doorTrack} from "../src/city/architecture/marketDoor";
+import {doorTrack,marketDoor} from "../src/city/architecture/marketDoor";
+import {marketLevels} from "../src/city/architecture/marketSound";
 import {frontDoorExit,walkaround,overlapsBody,type Walkaround} from "../src/city/parked";
 import {scenery} from "../src/city/scenery";
 import {directions} from "../src/city/navigation";
@@ -13,6 +14,32 @@ import {stoppedTelemetry} from "../src/components/powertrain/layout";
 const car={...home.truck,x:pumps[0].x,z:pumps[0].z+2.85};
 const off=stoppedTelemetry;
 const idle={...off,running:true,engineRpm:820};
+
+test("the opening admits street noise and directs the cooler sound toward the entrance",()=>{
+  const door=marketDoor();
+  const street={...car,x:station.x-.85,z:marketFront-1,heading:-Math.PI/2};
+  const entry={...street,x:station.x,z:marketFront+.1};
+  const aisle={...entry,z:marketFront+5.4};
+  const listen=(p:typeof car)=>marketLevels(p,door)!;
+  assert.equal(listen(street).fan,0);
+  assert.equal(listen(entry).portal,0);
+  assert.equal(listen({...street,z:station.z}),undefined);
+  door.step(.6,street);
+  const partial=listen(entry).portal;
+  assert.ok(door.speed>0 && partial>0);
+  door.step(2,entry);
+  assert.equal(door.speed,0);
+  assert.ok(listen(entry).portal>partial && listen(entry).portal>.99);
+  assert.ok(listen(aisle).portal<partial && listen(aisle).fan>listen(entry).fan);
+  assert.ok(listen(street).fan>0 && listen(street).fanPan<0);
+  assert.ok(listen({...street,heading:Math.PI/2}).fanPan>0);
+  door.step(3,aisle);
+  assert.ok(door.speed<0);
+  door.step(3,aisle);
+  assert.equal(door.speed,0);
+  assert.equal(listen(street).fan,0);
+  assert.ok(listen(aisle).fan>0);
+});
 
 test("the market, its overhang and the pump lane shelter listeners while the open walk and rooftops stay exposed",()=>{
   const aisle={x:station.x,z:marketFront+3,height:0},entry={...aisle,z:marketFront-.9};

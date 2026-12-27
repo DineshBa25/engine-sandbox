@@ -293,7 +293,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const walkSignal=walker?.height===0 ? flow.pedestrians.cue(walker,seconds):undefined;
     camera.getWorldDirection(facing);
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
-      tires:events.tires,wet:light.front.wet.value*(1-covered),
+      market:city.shopDoor,tires:events.tires,wet:light.front.wet.value*(1-covered),
       rain:light.front.rain.value*(rooms.indoor ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,

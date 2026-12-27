@@ -2211,3 +2211,9 @@ At the Market Street start outside Alder Coffee, the rainy Integra chase stayed 
 ## Glazed entrance at Alder Market
 
 In an isolated station build the geometry and instance buffers grew from 89,656 to 112,580 bytes. The station now has 13 meshes and 13,274 triangles including instances, up from 11 and 12,566. The two existing textures still serve the whole station. The moving glazing uses the procedural shop window shader. The 844 × 390 daylight approach to the closed entrance rose from 296 draws and 1,553,308 triangles across all passes to 298 and 1,554,016. After entering, traffic in the opposite direction can change counts with timing. The production JavaScript total is 3,071,171 bytes. Gzip level 6 JavaScript plus CSS grew by 1,106 bytes to 1,194,077.
+
+## Market street sound and stereo checks
+
+The two machinery voices share the existing street noise buffer. The graph starts on foot when the doors move in range or fans become audible. It stops the sources on mute, on leaving earshot or on returning to the car. The combined JavaScript size grew by 2,775 bytes to 3,073,946. Gzipped JavaScript and CSS grew by 1,037 bytes to 1,195,114. On the rainy approach at 320 × 480 the closed and opening views still submitted 278 and 277 draws respectively, with 1,447,780 and 1,447,658 triangles across all passes.
+
+For a controlled stereo comparison the Chromium offline graph used a fixed noise seed, 48 kHz, 20 updates per second and 90% volume. At 1.6 m inside the doors with steady rain and one road vehicle, mean square levels in one-second windows rose from −43.7 dBFS with the doors shut to −36.6 dBFS with them open. The previous graph measured −44.5 dBFS in both windows. At 22 m outside the absolute sample difference stayed below 0.00000001. The 16-second round trip peaked at −15.6 dBFS before listening gain. These measurements describe the simulation signal. Physical sound levels depend on the playback device.
