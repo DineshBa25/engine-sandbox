@@ -15,24 +15,41 @@ import { canopyLights, marketFront, marketRoof, pumpRoof } from "../fuel";
 export function reflections({world,front,shade}:City) {
   const capacity=960;
   const samples=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
-  const geometry=new T.PlaneGeometry();
+  // A streak can span 26 metres. Split it along the viewing ray on the
+  // ridge so a change in grade can't bury the far end under the asphalt.
+  // Reserve the first two triangles for the flat city in the same buffer.
+  const segments=8;
+  const geometry=new T.PlaneGeometry(1,1,segments,1);
+  const bottom=segments+1;
+  geometry.setIndex([0,bottom,segments,bottom,bottom+segments,segments,...geometry.index!.array]);
   geometry.setAttribute("beam",samples);
   const grade=new T.Vector3();
+  // 118 m lamp range plus the streak and a survey interval on either side.
+  const radius=34;
+  const elevations=new Float32Array(2*radius+1);
+  let lastRow=-1;
   const body=new T.Vector4(),bounds=new T.Vector3();
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade},body:{value:body},bounds:{value:bounds}},
+    uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade},elevations:{value:elevations},
+      body:{value:body},bounds:{value:bounds}},
     vertexShader:`
       attribute vec4 beam;
       uniform float wet;
       uniform vec3 grade;
+      uniform float elevations[${elevations.length}];
       uniform vec4 body;
       uniform vec3 bounds;
       varying vec3 rayStart,rayDelta;
       varying vec3 tint;
       varying vec2 at, spot;
       varying vec3 panelRay;
-      float roadY(float z) { return grade.y+(z-grade.x)*grade.z; }
+      float roadY(float z) {
+        if(grade.x==0.)return 0.;
+        float row=clamp(z*.25-floor(grade.x*.25)+${radius}.,0.,${elevations.length-1}.);
+        int i=min(int(row),${elevations.length-2});
+        return mix(elevations[i],elevations[i+1],row-float(i));
+      }
       vec3 carSpace(vec2 point,float h) {
         vec2 d=point-body.xy;
         return vec3(dot(d,body.zw),dot(d,vec2(-body.w,body.z)),h)*bounds-vec3(0.,0.,1.);
@@ -140,14 +157,23 @@ export function reflections({world,front,shade}:City) {
     mesh.count=0;
     mesh.visible=front.wet.value>.001;
     if(!mesh.visible) return;
-    // The paved ridge is level across each surveyed row. Anchor nearby
-    // lamp glints to its local grade, even above the old 30 m altitude cap.
+    // The paved ridge is level across each 4 m survey row. Update the
+    // height profile only when crossing a row, including the level join.
     grade.set(0,0,0);
     if(p.z>=edge && p.z<trailStart && Math.abs(p.x-center(p.z))<roadWidth(p.z)+4) {
       const z=edge+Math.floor((p.z-edge)/4)*4;
       const a=rowAt(z),b=rowAt(z+4),slope=(b.y-a.y)/4;
       grade.set(p.z,a.y+slope*(p.z-z),slope);
+      if(z!==lastRow) {
+        lastRow=z;
+        for(let i=0;i<elevations.length;i++) {
+          const station=z+4*(i-radius);
+          elevations[i]=station<edge ? 0:rowAt(station).y;
+        }
+      }
     }
+    if(grade.x)geometry.setDrawRange(6,segments*6);
+    else geometry.setDrawRange(0,6);
     mesh.visible=p.height-grade.y<30;
     if(!mesh.visible)return;
     const close=(x:number,z:number)=>(x-p.x)**2+(z-p.z)**2<118**2;

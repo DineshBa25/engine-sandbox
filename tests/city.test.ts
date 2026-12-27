@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { advance, depart, flyover, strip } from "../src/aircraft/flight";
-import { buildAirfield, createAirfield } from "../src/aircraft/airfield";
+import { buildAirfield, createAirfield, fieldSurface } from "../src/aircraft/airfield";
 import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
 import { blocks, bridges, destinations, district, harbor, laneCenter, inWater, river, roads } from "../src/city/plan";
 import { scenery } from "../src/city/scenery";
@@ -37,6 +37,31 @@ function generate(steps?:number[]) {
 }
 const lobbySteps:number[]=[];
 const city = generate(lobbySteps);
+
+test("fields keep short triangles under Westview, the flight horizon and the water and runway gaps",()=>{
+  const surface=fieldSurface();
+  const field=new T.Mesh(surface);
+  const down=new T.Raycaster();
+  function sample(x:number,z:number) {
+    down.set(new T.Vector3(x,1,z),new T.Vector3(0,-1,0));
+    return down.intersectObject(field)[0];
+  }
+  const hit=sample(-997.23,1299);
+  assert.ok(hit?.face && hit.uv);
+  assert.ok(hit.uv.distanceTo(new T.Vector2(-997.23,-1299))<.001);
+  const p=surface.getAttribute("position");
+  for(const i of [hit.face.a,hit.face.b,hit.face.c]) {
+    assert.ok(Math.abs(p.getX(i)-hit.point.x)<=512 && Math.abs(p.getZ(i)-hit.point.z)<=512);
+  }
+  assert.ok(sample(84000,72000));
+  assert.equal(sample(-1000,harbor-1),undefined);
+  assert.equal(sample((river.north+river.south)/2,river.end-1),undefined);
+  assert.ok(sample((river.north+river.south)/2,river.end+1));
+  assert.equal(sample((strip.end+strip.start)/2,strip.halfWidth-1),undefined);
+  assert.ok(sample((strip.end+strip.start)/2,strip.halfWidth+1));
+  surface.dispose();
+  field.material.dispose();
+});
 
 test("airfield painting can stop early and yields between batches of grass and tarmac",()=>{
   const start=paintCalls;

@@ -21,40 +21,8 @@ export function* buildAirfield(light=lighting()) {
   const grass = paint("#ffffff", 0, 1);
   grass.map = yield* buildCanvasMap(1024, 1024, paintFields);
   grass.map.wrapS = grass.map.wrapT = T.RepeatWrapping;
-  // Cut a real opening for the runway instead of relying on depth precision
-  // between two overlapping planes at shallow viewing angles.
-  const terrain = new T.Shape();
-  const extent = 100000;
-  // ShapeGeometry rotates onto XZ, so negate Z for the shoreline.
-  terrain.moveTo(-extent, -extent);
-  terrain.lineTo(-extent, -harbor);
-  terrain.lineTo(river.north, -harbor);
-  terrain.lineTo(river.north, -river.end);
-  terrain.lineTo(river.south, -river.end);
-  terrain.lineTo(river.south, -harbor);
-  terrain.lineTo(extent, -harbor);
-  terrain.lineTo(extent, -extent);
-  terrain.closePath();
-  const opening = new T.Path();
-  opening.moveTo(strip.end, -strip.halfWidth);
-  opening.lineTo(strip.start, -strip.halfWidth);
-  opening.lineTo(strip.start, strip.halfWidth);
-  opening.lineTo(strip.end, strip.halfWidth);
-  opening.closePath();
-  terrain.holes.push(opening);
-  for(const g of garages)if(!g.private) {
-    const hole=new T.Path();
-    hole.moveTo(g.x-lane,-g.z);
-    hole.lineTo(g.x+lane,-g.z);
-    hole.lineTo(g.x+lane,-g.z-run);
-    hole.lineTo(g.x-lane,-g.z-run);
-    hole.closePath();
-    terrain.holes.push(hole);
-  }
   grass.map.repeat.set(1 / 1350, 1 / 1350);
-  const surface = new T.ShapeGeometry(terrain);
-  surface.rotateX(-Math.PI / 2);
-  const ground = mesh(world, surface, grass, [0, -0.09, 0]);
+  const ground = mesh(world, fieldSurface(), grass, [0, -0.09, 0]);
   ground.receiveShadow = true;
 
   yield;
@@ -91,4 +59,42 @@ export function* buildAirfield(light=lighting()) {
   }
 
   return { world, sky };
+}
+
+// A single 200 km polygon can clip across the road at grazing camera angles.
+// Keep the broad flight horizon, but bound triangle spans around the city and
+// use the exact edges of each opening so no field covers a ramp or the strip.
+export function fieldSurface() {
+  const openings = [
+    [river.north, river.south, harbor, river.end],
+    [strip.end, strip.start, -strip.halfWidth, strip.halfWidth],
+    ...garages.filter(g => !g.private).map(g => [g.x - lane, g.x + lane, g.z, g.z + run]),
+  ];
+  const xs = new Set([-100000, -10000, 10000, 100000]);
+  const zs = new Set([harbor, 10000, 100000]);
+  for (let x = -3584; x <= 2048; x += 512) xs.add(x);
+  for (let z = -1024; z <= 2560; z += 512) zs.add(z);
+  for (const [left, right, near, far] of openings) {
+    xs.add(left).add(right);
+    zs.add(near).add(far);
+  }
+  const columns = [...xs].sort((a, b) => a - b);
+  const rows = [...zs].sort((a, b) => a - b);
+  const stride = columns.length;
+  const positions: number[] = [], uv: number[] = [], indices: number[] = [];
+  for (const z of rows) for (const x of columns) {
+    const i = positions.length / 3;
+    positions.push(x, 0, z);
+    uv.push(x, -z);
+    if (x === columns[stride - 1] || z === rows[rows.length - 1]) continue;
+    // All boundaries are grid lines, so the lower corner identifies the cell.
+    if (openings.some(([a, b, c, d]) => x >= a && x < b && z >= c && z < d)) continue;
+    indices.push(i, i + stride, i + 1, i + 1, i + stride, i + stride + 1);
+  }
+  const surface = new T.BufferGeometry();
+  surface.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  surface.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  surface.setIndex(indices);
+  surface.computeVertexNormals();
+  return surface;
 }

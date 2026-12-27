@@ -2024,6 +2024,12 @@ The Integra and Sierra now use the torque delivered to the clutch or converter f
 
 At 41 mph on lift, the Sierra previously showed 19% load with zero input torque. Both cars now showed zero on overrun. With the crank turning through 720° in the assembly check, each piston lit once under power and stayed dark during fuel cut. On the live 982a06f release, the jet and Skyhawk also retained both control axes during flap and trim input at 320 × 480 and 844 × 390 in Chromium.
 
+## Westview at road level
+
+At sunset, the Integra's forward view lost the median, asphalt and edge line for part of the return from Highway 8. A diagnostic tint identified the field below the road. Shorter ground triangles around the city restored the marked approach and intersection while retaining the horizon and the holes for parking ramps, water and the runway.
+
+On the same approach in the Sierra, wet streaks ended in a straight line across the carriageway. The rain pass now follows each surveyed change of slope and returns to a single quad per streak on level streets. The [FHWA study on wet pavement markings](https://www.fhwa.dot.gov/publications/research/safety/15065/002.cfm) describes how surface water affects night visibility. The simulation uses an artistic approximation.
+
 ## Next
 
-Check the route from Westview toward the residential streets from inside both vehicles. Look for changes in pavement and roadside detail that can help drivers recognize the city approach at speed.
+Inspect the residential stretch of Library Street from both cabins and the sidewalk. The long timber fences and repeated trees around Westview make it difficult to distinguish the blocks. Check driveways, pedestrian routes and the placement of storm drains near the crossings.

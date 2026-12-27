@@ -40,7 +40,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Light the Library Street approach from Birch Lane, sign it at 25 mph and make both sides of Westview stop for highway traffic.
 - [x] Mark the return from Alder Heights with a grade warning, a slower speed zone, the Port Alder gateway and the Westview junction. Check the reflectors at night and the approach to Cedar Pass by day.
 - [x] Keep the cabin map visible without guidance above Alder Heights. Show roads, driveways, water, the bridge, elevation and signed grade in both directions.
-- [ ] Check sunset transitions, compare wet and dry stopping distances on the grade and refine the Cedar Pass turnout.
+- [x] Compare wet and dry stopping distances on the grade. Follow the sunset and rainy approaches across Westview, including the ground under the road and the reflections at the foot of the hill.
+- [ ] Refine the Cedar Pass turnout and inspect the transition to gravel from the driver's seat.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [x] Compare the Integra in rain and the Sierra in clear weather. Switch high and low beams and bumper fog lamps. Check that dipping brings the fog pair back.
 - [x] Give cars and buses individual shadows in the left and right beams. Inspect a stationary taxi on Airport Road in clear weather and rain.

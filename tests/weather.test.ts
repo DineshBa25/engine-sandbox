@@ -162,6 +162,28 @@ test("wet lamp reflections follow the local grade above 30 metres and fade from 
   assert.ok(!glints.visible && !glints.count);
 });
 
+test("a lamp streak across the Westview approach follows the grade into the level junction",()=>{
+  const world=new T.Group();
+  const draw=reflections(scenery(world,{value:1},weatherFront("Rain")));
+  const mesh=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const {grade,elevations}=(mesh.material as T.ShaderMaterial).uniforms;
+  for(const z of [1318,1300.5,1280.1,1261,1318]) {
+    const x=-997.23,p={...home.truck,x,z,height:groundAt(x,z)};
+    draw(p,2,[],p,{kind:"sierra",brake:true});
+    if(z===1261) {
+      assert.equal(mesh.geometry.drawRange.count,6);
+      continue;
+    }
+    assert.ok(mesh.geometry.drawRange.count>6);
+    const rows=elevations.value;
+    for(let d=0;d<30;d+=.5) {
+      const i=(z-d)/4-Math.floor(grade.value.x/4)+(rows.length-1)/2,j=Math.floor(i);
+      const h=rows[j]+(i-j)*(rows[j+1]-rows[j]);
+      assert.ok(Math.abs(h-groundAt(x,z-d))<1e-5);
+    }
+  }
+});
+
 test("rain reflects both Library Street signals at the active lenses, including a pedestrian hold",()=>{
   const world=new T.Group();
   const draw=reflections(scenery(world,{value:1},weatherFront("Rain")));

@@ -2350,3 +2350,17 @@ In a Chromium run from startup through full acceleration, lift and stopping, the
 The 844 × 390 studio check showed 515 N·m and 313 hp at roughly 4,326 rpm on the Sierra. On the Integra it showed 241 N·m and 197 hp near 5,842 rpm. The same test checked the bars at 320 × 480, 768 × 1,024 and 1,366 × 768. Stepping each assembly in 5° increments gave one visible ignition interval per cylinder over 720° under load, zero with fuel cut and unchanged piston travel.
 
 In each 15.26 s engine capture the load control matched input torque divided by rated peak in all 307 samples above 98% throttle. The Sierra reached 64 mph and the Integra 65 mph, with zero blocked movements. Exterior and cabin peak levels were 0.392 and 0.371 for the Sierra and 0.444 and 0.358 for the Integra at the test gain.
+
+## Ground and wet reflections at Westview
+
+Two 844 × 390 Chromium drives started on Highway 8 at x = −997.23 m, z = 1318 m. In the low-beam Sierra view the top part of both reflections previously ended at the same depth. In a fixed crop (248 ≤ x < 544, 160 ≤ y < 196) there were 305 amber pixels before and 986 after the survey change. The sample used R > 70, R > 1.4 B and G > 1.2 B in the captured 8-bit image. This is a coverage check, not a measurement of light intensity.
+
+| View | Draws before / after | Triangles before / after |
+| --- | ---: | ---: |
+| Integra, sunset, 28 mph | 628 / 628 | 1,919,148 / 1,920,690 |
+| Integra, crossing Westview | 613 / 613 | 1,899,772 / 1,901,318 |
+| Sierra, rain, low beam | 597 / 597 | 1,700,132 / 1,701,828 |
+| Sierra, rain, high beam | 598 / 598 | 1,700,196 / 1,701,896 |
+| Sierra, rain, 20 mph | 602 / 602 | 1,691,254 / 1,692,968 |
+
+The 19 scripts and eight stylesheets compressed with gzip at level six grew by 407 bytes in total to 1,214,086 bytes. The flight journey started the Skyhawk, climbed through 39 ft at 75 kt, switched to the 738 over the city and completed a guided landing at 174 ft/min and shutdown. Browser runs used emulated touch and software WebGL. Physical phone GPU timing remains unmeasured.
