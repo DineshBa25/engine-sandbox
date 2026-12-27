@@ -1940,6 +1940,12 @@ The Integra and Sierra leave temporary tyre tracks as they enter the sheltered p
 
 The build and 752 tests passed. Chromium with touch emulation also extended and retracted flaps and changed trim with the yoke and rudder held in the Skyhawk and jet, at 320 × 480 and 844 × 390. The usable scene estimates ranged from 68.5% to 80.6%. These checks still need physical phone coverage.
 
+## Reading the road beside Alder Market in rain
+
+The twenty overhead panels used to merge into a broad white patch beside the shop from a low seat. Each now projects its own rectangular footprint, with a softer reflection near the shop corner. The paired headlights on the wall and the two red reflections behind the Integra remain visible. A 324 × 84 sample at the corner went from 29.45% near-white to zero. The Sierra’s wet wall view also cleared. Its four dry views at the Library Street exit matched the original pixels.
+
+The Integra stopped before a pedestrian with a dog at the exit, crossed the raised sidewalk and turned right onto Library Street. After unwinding the steering it was within 0.1 m of the lane center. The production build and 752 tests passed. Chromium captured the road from the seat and on foot, low and high beams, and the rear of the car before and during braking. The Integra driver views include 320 × 480, 844 × 390, 768 × 1024 and 1366 × 768. These were software-rendered browser checks with emulated touch.
+
 ## Next
 
-Check headlight spill at the edges of Alder Market and the exit onto Library Street. Compare the Integra and Sierra from the driver’s seat and on foot in rain and on dry pavement.
+Separate the high stop lamps on the two reference cars from the side tail lamps. Check beam spill when one headlight meets the corner or a narrow post.

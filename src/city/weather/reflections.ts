@@ -8,7 +8,7 @@ import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
 import { center, edge, roadWidth, rowAt, trailStart } from "../highlands/route";
 import { shelterGLSL } from "./shelter";
-import { canopyLights, pumpRoof } from "../fuel";
+import { canopyLights, marketFront, marketRoof, pumpRoof } from "../fuel";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
@@ -31,6 +31,7 @@ export function reflections({world,front,shade}:City) {
       varying vec3 rayStart,rayDelta;
       varying vec3 tint;
       varying vec2 at, spot;
+      varying vec3 panelRay;
       float roadY(float z) { return grade.y+(z-grade.x)*grade.z; }
       vec3 carSpace(vec2 point,float h) {
         vec2 d=point-body.xy;
@@ -43,12 +44,27 @@ export function reflections({world,front,shade}:City) {
         vec2 diff=eye.xz-src.xz;
         float d=max(length(diff),.001);
         vec2 axis=diff/d;
-        float aim=length(beam.xy)>.5 ? smoothstep(.1,.79,dot(axis,beam.xy)) : 1.;
+        // For a rectangular panel the first two components hold the
+        // half extents of the diffuser instead of a facing direction.
+        bool panel=beam.z==0.;
+        float aim=!panel && length(beam.xy)>.5 ? smoothstep(.1,.79,dot(axis,beam.xy)) : 1.;
         float level=clamp(src.y/(src.y+max(.05,eye.y)),.02,.95);
         float stretch=min(13.,.44+d*level*.39);
+        float breadth=beam.z;
+        panelRay=vec3(0.);
+        if(panel) {
+          // The virtual image of the diffuser shrinks on the ground
+          // as the observer gets lower. Retain a rough asphalt lobe.
+          vec2 halfImage=beam.xy*(1.-level);
+          breadth=.28+2.6*dot(abs(axis.yx),halfImage);
+          stretch=.32+2.6*dot(abs(axis),halfImage)+min(3.6,.165*d*level);
+          // Fade the grazing streak in opacity, after colour conversion.
+          float slope=d*level/src.y;
+          panelRay=vec3(src.xz,1./(1.+.18*slope*slope));
+        }
         vec2 center=src.xz+diff*level;
         spot=position.xy*2.;
-        at=center+stretch*spot.x*axis+vec2(axis.y,-axis.x)*spot.y*beam.z;
+        at=center+stretch*spot.x*axis+vec2(axis.y,-axis.x)*spot.y*breadth;
         // A roof lamp shining toward the camera can be masked by the
         // parked car. Transform both ends of the ray once per vertex.
         rayStart=vec3(0.,0.,2.);
@@ -66,11 +82,23 @@ export function reflections({world,front,shade}:City) {
       varying vec3 tint;
       varying vec2 at, spot;
       varying vec3 rayStart,rayDelta;
+      varying vec3 panelRay;
       uniform float seconds;
       void main(){
         float t=clamp(-dot(rayStart,rayDelta)/max(.001,dot(rayDelta,rayDelta)),0.,1.);
         vec3 nearBody=rayStart+rayDelta*t;
         float visible=smoothstep(.72,1.27,dot(nearBody,nearBody));
+        if(panelRay.z>0.) {
+          visible*=panelRay.z;
+          // Trace from the canopy to the actual wet point. A streak can
+          // pass around the shop corner, but not through the end wall.
+          if(at.y>${marketFront}) {
+            float u=(${marketFront}-panelRay.y)/(at.y-panelRay.y);
+            float side=abs(mix(panelRay.x,at.x,u)-(${marketRoof.x}.));
+            float height=${canopyLights.y}*(1.-u);
+            visible*=max(smoothstep(12.38,12.62,side),smoothstep(4.,4.2,height));
+          }
+        }
         vec2 cell=floor(at*vec2(68.,97.)+sin(at.yx*17.+seconds*3.));
         vec3 p=fract(cell.xyx*vec3(.1181,.103,.0973));
         p+=dot(p,p.yzx+33.33);
@@ -157,8 +185,8 @@ export function reflections({world,front,shade}:City) {
     if(close(pumpRoof.x,pumpRoof.z)) {
       for(const row of canopyLights.rows) for(let i=-2;i<=2;i++) {
         const x=pumpRoof.x+i*canopyLights.spacing;
-        lamp(x,canopyLights.y,pumpRoof.z+row,panel,1.28,.085);
-        lamp(x,canopyLights.y,pumpRoof.z-row,panel,1.28,.085);
+        for(let side=-1;side<=1;side+=2)
+          lamp(x,canopyLights.y,pumpRoof.z+side*row,panel,0,.085,canopyLights.length/2,canopyLights.width/2);
       }
     }
     for(const post of shade.posts) if(close(post.x,post.z)) lamp(post.x,post.y,post.z,amber,1.66,.54);

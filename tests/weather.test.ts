@@ -256,11 +256,17 @@ test("wet approaches reflect the twenty separate Alder Fuel fixtures at their ac
   const glints=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
   const car={...home.truck,x:pumpRoof.x+23,z:pumpRoof.z};
   draw(car,1,[],car);
+  const beams=glints.geometry.getAttribute("beam");
   const positions=new Set<string>(),m=new T.Matrix4();
   for(let i=0;i<glints.count;i++) {
     glints.getMatrixAt(i,m);
     const [x,y,z]=m.elements.slice(12,15);
-    if(Math.abs(y-canopyLights.y)<.001)positions.add([x,z.toFixed(2)].join("/"));
+    if(Math.abs(y-canopyLights.y)<.001) {
+      assert.ok(Math.abs(beams.getX(i)*2-canopyLights.length)<1e-6);
+      assert.ok(Math.abs(beams.getY(i)*2-canopyLights.width)<1e-6);
+      assert.equal(beams.getZ(i),0,"use a rectangular diffuser");
+      positions.add([x,z.toFixed(2)].join("/"));
+    }
   }
   for(const dz of canopyLights.rows)for(const side of [-1,1])for(let i=-2;i<=2;i++)
     assert.ok(positions.has([pumpRoof.x+i*canopyLights.spacing,(pumpRoof.z+side*dz).toFixed(2)].join("/")));

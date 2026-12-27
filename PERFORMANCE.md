@@ -2257,3 +2257,9 @@ Two wet station drives in Chromium compared the wheel traces with 5afbb6d before
 The two wheel paths were visible behind each vehicle at x ≈ −1049 m. Over image rows 272–328, the largest column mean drops in brightness in the left and right wheel regions were 21 and 9 points in the Integra’s night drive and 26 and 11 in the Sierra’s daytime rain on a 0–255 RGB mean scale. Noise, weather and moving lights can also change pixel values.
 
 The dynamic geometry is allocated on the first wet print. Three four-float attributes at 512 instances use 24 KiB. The maximum is 1,024 triangles. The forecourt exit fix and water effect together added 3,761 JavaScript bytes or 1,423 bytes to gzipped JavaScript and CSS. These are software rendering checks. Physical device frame times remain unmeasured.
+
+## Rain at the end of Alder Market
+
+At 844 × 390 the cockpit view around the corner at x = −1035 m and z = −278.27 m used 267 draws and 1,289,491 triangles on both builds. The four matched views at the corner including high beams and two walking positions had identical draw and triangle counts. There are no additional textures, passes or instance attributes. Gzip level six JavaScript and CSS increased by 520 bytes to 1,204,914 bytes.
+
+A 324 × 84 pixel pavement crop at (500,192) went from 29.45% of pixels above 248 in every channel to zero. In a separate diagnostic view facing the wall, 24.21% of a 296 × 111 crop at (546,174) exceeded the threshold with just the canopy reflections enabled. The same region in the revised full scene was below the threshold throughout. Two 26 × 26 samples behind the Integra at y = 299, centered on x = 392 and 473, rose from 177 and 173 mean red to 248 and 252 while braking. Colour samples are screen values. The concurrent Chromium software renders include GPU readback and do not measure physical phone frame rates.
