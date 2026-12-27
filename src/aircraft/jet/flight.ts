@@ -1,6 +1,6 @@
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
-import {director,flareHeight,flarePull,type Leg} from "./guidance";
+import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const dispatchFuel=6450; // kg
@@ -37,6 +37,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const flaps=final ? 30:air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,switches?.[0]?.enabled),turbofan(throttle,switches?.[1]?.enabled)];
   return {
+    referenceKnots:final ? vRef:circuitSpeed*knots,
     start,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
     spoiler:false,spoilers:0,reverse:false,brake:start==="hangar" || start==="runway",
@@ -117,6 +118,7 @@ export function beginGoAround(s:Jet) {
   s.heading=Math.atan2(Math.sin(s.heading),Math.cos(s.heading));
   s.auto=true;
   s.leg="Go-around";
+  s.referenceKnots=circuitSpeed*knots;
   s.flareActive=false;
   s.throttle=1;
   s.flaps=15;

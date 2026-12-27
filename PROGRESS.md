@@ -2202,6 +2202,12 @@ The isolated TypeScript and Three.js runner passed 48 jet checks. Rays through a
 
 The isolated runner passed 49 jet checks. A separate sweep found no intersections between the moving assembly and either side of the fuselage at 97 positions. The captain’s 552 × 310 forward projection retained 50.9% outside visibility against 50.5% at `9123ef6`. The shell openings and the modeled cockpit cleared all 63 sampled side rays at yaw magnitudes 70° through 95°. No browser or physical-device flight was possible for this check.
 
+## 738 mode control panel
+
+[Compare the old strip with the new controls on departure, downwind and final](docs/738-mode-panel.svg). The 3D panel carries course selectors, a heading knob, speed and altitude controls, a vertical speed wheel, a disconnect bar, raised keys and moving switches. The speed window tracks the director reference and blanks in VNAV. The dedicated flap and gear panel retains its indications.
+
+The isolated runner passed 50 jet checks. In a separate check, 210 rays from the captain’s eye reached the six numeric windows without striking hardware. A 502-second simulated wet flight with a go-around ended at the same position, touchdown rate and fuel level as the previous model. The mode panel texture version dropped from 3,923 to 15. Actual WebGL output, mobile controls and device performance remain unverified.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

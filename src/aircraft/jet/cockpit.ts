@@ -5,7 +5,8 @@ import {alloy,finish,navy,paint,place,silver,steel,shadow,type V} from "./shape"
 import {loft} from "../geometry";
 import {deckPoint} from "./body";
 import {flightDeckWindows} from "./livery";
-import {panelScreens,placard,screenLocations} from "./instruments";
+import {modePanel} from "./modePanel";
+import {panelScreens,overheadPanel,screenLocations} from "./instruments";
 import {detents,type Jet} from "./flight";
 
 const panel="#46515f",rim="#121923",charcoal="#252e3b";
@@ -92,11 +93,6 @@ function glareshield(b:Builder,lit:Builder){
     }
     for(let i=0;i<4;i++)b.box("#171d25",[-15.79,3.945-i*.017,1.005*side],.026,.011,.049);
     for(let i=0;i<5;i++)b.box(rim,[-16.106+i*.023,3.999,.53*side],.009,.006,.339);
-  }
-  for(let i=0;i<8;i++){
-    const z=.138*(i-3.5);
-    b.add(new T.CylinderGeometry(.016,.018,.026,14).rotateZ(-Math.PI/2),steel,[-15.802,3.888,z]);
-    b.box(paint,[-15.788,3.893,z],.004,.015,.004);
   }
 }
 
@@ -204,7 +200,7 @@ export function flightDeck(parent:T.Group){
   soft(b,shadow,[-15.148,4.788,0],1.347,.103,1.072,.021);
   soft(b,panel,[-14.837,3.121,0],1.655,.304,.617,.026);
   b.box(rim,[-15.175,3.289,0],.671,.083,.62);
-  const modes=placard(root,[-15.823,3.919,0],1.104,.094,["GEAR","A/T","IAS","HDG","ALT","V/S","AP","FLAPS"]);
+  const modes=modePanel(root,b,mat);
   const banks=[
     ["LANDING","TAXI","BEACON","LOGO","WING"],
     ["L PACK","L BLEED","ISOL","R BLEED","R PACK"],
@@ -212,7 +208,7 @@ export function flightDeck(parent:T.Group){
     ["GEN 1","BUS","BAT","STBY","GEN 2"],
     ["L WIPER","PROBE","WINDOW","PITOT","R WIPER"]
   ];
-  banks.forEach((labels,i)=>placard(root,[-15.582+i*.225,4.73,0],1.029,.217,labels,true));
+  banks.forEach((labels,i)=>overheadPanel(root,[-15.582+i*.225,4.73,0],1.029,.217,labels));
   for(let i=0;i<14;i++)for(let j=0;j<10;j++){
     const x=-15.688+i*.081,z=(j-4.5)*.095;
     if(i%3===1)b.add(new T.CylinderGeometry(.018,.024,.032,10),silver,[x,4.707,z]);

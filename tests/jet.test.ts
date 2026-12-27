@@ -6,6 +6,7 @@ import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
 import {strip,knots} from "../src/aircraft/flight";
 import {applyJetSwitch,jetInputs} from "../src/aircraft/jet/inputs";
+import {modeState} from "../src/aircraft/jet/modePanel";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
 import {overflight,lap} from "../src/city/aviation/liner";
@@ -415,6 +416,23 @@ test("the cockpit strip follows the actual gear, flap travel and flight mode",()
   assert.equal(data[7],"28");
 });
 
+test("the MCP holds a speed reference through takeover and changes mode on a go-around",()=>{
+  const c=sticks(),s=jetFlight("final");
+  const start=modeState(s);
+  assert.ok(start.active && start.approach && !start.vnav);
+  assert.equal(start.speed,"137");
+  s.ias=143;
+  assert.equal(modeState(s).speed,"137");
+  s.ias=137;
+  assert.ok(beginGoAround(s));
+  assert.ok(modeState(s).toga && !modeState(s).approach);
+  const selected=modeState(s).speed;
+  c.roll=.2;
+  advanceJet(s,c,.1);
+  assert.ok(!modeState(s).active);
+  assert.equal(modeState(s).speed,selected);
+});
+
 test("engine light-off, independent spools, wind down, fuel and slow motion",()=>{
   const s=jetFlight(),c=sticks();
   const [left,right]=s.engines;
@@ -448,6 +466,14 @@ test("passenger circuit uses aerodynamic controls from rotation through a wet ro
     while(s.elapsed<295 && s.leg!=="Arrived"){
       advanceJet(s,c,dt,grip);
       legs.add(s.leg);
+      if(s.leg==="City"){
+        const m=modeState(s);
+        assert.ok(m.vnav && m.active);
+        assert.equal(m.heading,"180");
+        assert.equal(m.speed,"");
+        assert.ok(s.referenceKnots>150 && s.referenceKnots<205);
+      }
+      if(s.leg==="Final")assert.ok(modeState(s).approach && modeState(s).heading==="360");
       assert.ok(!s.failed && !s.stalled && !s.warning && !s.overspeed);
       if(s.flaps!==selections[selections.length-1]){
         if(s.flaps===0 || s.flaps===1){
@@ -467,6 +493,7 @@ test("passenger circuit uses aerodynamic controls from rotation through a wet ro
       if(s.height===0)assert.ok(s.x>strip.end && Math.abs(s.z)<1.2);
     }
     assert.equal(legs.size,9);
+    assert.equal(modeState(s).active,false);
     assert.deepEqual(selections,[5,1,0,1,5,15,25,30]);
     assert.ok(clean>12);
     assert.ok(maxBank>.44 && maxBank<.69 && maxHeight>330);

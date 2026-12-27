@@ -8,7 +8,8 @@ export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Fl
 
 const flarePath=-.002;
 const baseTurn=3390;
-const circuitSpeed=84; // true m/s through the two turns
+export const circuitHeight=355; // metres above field elevation
+export const circuitSpeed=84; // true m/s through the two turns
 
 // The local circuit reaches acceleration height in a steep turn. Wait
 // for roll-out before trading lift for speed. The speeds below are game
@@ -84,22 +85,22 @@ export function director(s:Jet,q:number,mass:number,dt:number){
       if(s.climb>1.5)s.gearDown=false;
       // Build the climb progressively as the fans spool up.
       bank=track(0,0,1);
-      path=clamp((355-s.height)*.0027,0,clamp(.09+(s.ias-vRef)*.003,.045,.14));
+      path=clamp((circuitHeight-s.height)*.0027,0,clamp(.09+(s.ias-vRef)*.003,.045,.14));
       break;
     case "Climb":
     case "Harbor turn":
       if(s.height>9)s.gearDown=false;
       // Capture altitude during the turn, including a small overshoot.
-      path=clamp((355-s.height)*.0027,-.022,.154);
+      path=clamp((circuitHeight-s.height)*.0027,-.022,.154);
       bank=s.leg==="Climb" ? track(0,0,1):Math.atan(s.speed**2/(gravity*radius));
       break;
     case "City":
       bank=track(-radius*2,Math.PI,-1);
-      path=clamp((355-s.height)*.0027,-.055,.074);
+      path=clamp((circuitHeight-s.height)*.0027,-.055,.074);
       speed=downwind(s,mass,atm.sigma);
       break;
     case "Base turn":{
-      const target=Math.max(198,355-54*(s.heading-Math.PI));
+      const target=Math.max(198,circuitHeight-54*(s.heading-Math.PI));
       path=clamp((target-s.height-44)*.00188,-.076,.032);
       const remaining=Math.max(.14,1-Math.cos(s.heading));
       const r=clamp((-s.z+12)/remaining,s.turnBias*.76,s.turnBias*1.19);
@@ -121,6 +122,8 @@ export function director(s:Jet,q:number,mass:number,dt:number){
       brakes=s.ias>50 ? .751:.654;
       return {stick:0,pull:-.155,brakes};
   }
+  // Read-only cockpit reference. Convert the speed request to indicated knots.
+  s.referenceKnots=speed*knots*Math.sqrt(atm.sigma);
   const {pull,targetCl}=pathPitch(s,q,mass,path,gamma);
   const stick=clamp((bank-s.bank)*2.18-s.rollRate*.65,-1,1);
   // Drag feed-forward plus a speed servo accounts for spool lag and avoids

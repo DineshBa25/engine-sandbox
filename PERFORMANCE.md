@@ -2679,3 +2679,9 @@ Grouping spoilers along common hinges saved six detailed meshes. World positions
 Against `9123ef6`, the full body including the wipers goes from five to six meshes and 11,300 to 12,204 triangles. The flight deck retains 21 meshes and drops from 14,254 to 14,206 triangles. The lightweight flyover uses fixed parked arms and retains five body meshes.
 
 The detailed pair shares one 424-vertex mesh. Interpolating the 25 cached half-poses uses 63,600 bytes of keyframe data. Each motion update marks 5,088 position bytes for upload. The position version stayed unchanged during pause, dry parking and the intermittent dwell. These are geometry measurements. WebGL timings are still open.
+
+## 738 guidance panel
+
+Three.js r186 counts against `42e8e4e` went from 21 to 22 deck meshes and 14,206 to 16,054 triangles. The instrument windows and 14 raised caps share the same map. The new 1472 × 128 texture uses 736 KiB at the base RGBA level, down from 1024 KiB.
+
+The isolated runner sampled both panels 5,020 times at 0.1 simulated second intervals through departure, a missed approach at 60 m and a second arrival at 0.74 runway grip. The map version ended at 15 versus 3,923 including initialization. The new panel updates on reference or mode changes. The primary displays still update independently. Both flights reached the same position, touchdown rate and fuel value. Map versions indicate requests to update the texture. They do not measure actual driver uploads or frame rate.

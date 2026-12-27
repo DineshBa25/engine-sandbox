@@ -344,3 +344,7 @@ Inspect the inboard hinges from underneath and the slat gaps from the forward ca
 ## 738 windshield
 
 The outline, arm linkage and blade clearance are approximations of the curved fuselage. The two blades run together. Rain intensity selects the speed automatically. The overhead selectors are decorative and the geometry does not erase any rain texture. The first officer’s seat still obstructs part of a far rearward glance to the right. Review the glass edges, night reflections, apparent blade contact and rain in WebGL. The software projections use the window masks and substitute a flat sky and ground.
+
+## 738 guidance panel
+
+The switches, key lights and windows present the existing simulated director. Individual knobs and buttons do not accept clicks or select independent autopilot modes. Course and heading refer to the Port Alder circuit. The model has no separate pilot-selected V/S mode. The physical switch positions change together when guidance engages or disengages. Confirm the small markings, night contrast and switch animation in the browser. The close-up software projections do not verify display readability through mobile overlays.

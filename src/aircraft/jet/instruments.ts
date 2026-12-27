@@ -3,6 +3,7 @@ import {canvasMap} from "../geometry";
 import {feet,degrees} from "../flight";
 import {finish,type V} from "./shape";
 import {detents,leadingTarget,type Jet} from "./flight";
+import {modeState} from "./modePanel";
 import {hangarReadout} from "./hangarReadout";
 
 const ink="#080e18",white="#e3f6fd",green="#63f7b1",amber="#ffbc5a",rose="#ea7bec";
@@ -49,7 +50,10 @@ function attitude(c:Brush,s:Jet){
     c.fillStyle=ink;c.fillRect(x-25,104,51,27);
     label(c,String(Math.round(v)),x,124,v<1000 ? 19:15,white);
   }
-  label(c,s.auto ? "LNAV   CMD   VNAV":"   FD    MANUAL   ",128,18,16,green);
+  const modes=modeState(s);
+  const mode=modes.toga ? "TO/GA":modes.approach ? "APP":modes.vnav ? "LNAV  VNAV":"";
+  label(c,modes.active ? mode+"  CMD":"MANUAL",128,18,14,green);
+  if(modes.active)label(c,String(Math.round(s.referenceKnots)),28,19,15,rose);
   label(c,s.stalled ? "STALL":s.overspeed ? "OVERSPEED":String(heading(s)).padStart(3,"0")+" MAG",128,229,17,s.warning || s.overspeed ? amber:white);
   label(c,"KT",28,229,14,green);label(c,"FT",226,229,14,green);
   label(c,"V/S  "+Math.round(s.climb*feet*6)*10,128,249,13);
@@ -113,7 +117,8 @@ function systems(c:Brush,s:Jet){
   }
   label(c,"FLAPS   "+s.flapAngle.toFixed(1),74,175,16,green);
   label(c,"SPLR "+Math.round(100*s.spoilers)+"%",192,175,15);
-  label(c,s.gear===1 ? "GEAR DOWN":s.gear===0 ? "GEAR UP":"GEAR TRANSIT",128,205,15,s.gear===1 ? green:amber);
+  const gear=flightReadouts(s)[0];
+  label(c,"GEAR "+(gear==="TRANS" ? "TRANSIT":gear),128,205,15,s.gear===1 ? green:amber);
   label(c,"FUEL   "+Math.round(s.fuel)+" KG",128,234,17,white);
 }
 
@@ -216,18 +221,15 @@ export function flightReadouts(s:Jet){
     s.auto ? "CMD":"OFF",String(Math.round(s.flapAngle))];
 }
 
-export function placard(root:T.Group,at:V,w:number,h:number,labels:string[],overhead=false){
-  let ctx!:Brush,last=-1;
+export function overheadPanel(root:T.Group,at:V,w:number,h:number,labels:string[]){
   const width=1024/labels.length;
-  const previous:string[]=[];
   const map=canvasMap(1024,256,c=>{
-    ctx=c;
     c.fillStyle="#414a56";c.fillRect(0,0,1024,256);
     labels.forEach((name,i)=>{
       const x=i*width;
       c.strokeStyle="#bbc2bb";c.lineWidth=3;c.strokeRect(x+5,8,width-10,240);
-      label(c,name,x+width/2,42,overhead ? 22:26);
-      if(overhead)label(c,"OFF     ON",x+width/2,95,21);
+      label(c,name,x+width/2,42,22);
+      label(c,"OFF     ON",x+width/2,95,21);
       for(const s of [-1,1]){
         c.fillStyle="#252c32";c.fillRect(x+width/2+s*34-17,135,34,69);
         c.fillStyle=s>0 ? green:amber;c.fillRect(x+width/2+s*34-10,146,20,13);
@@ -236,17 +238,5 @@ export function placard(root:T.Group,at:V,w:number,h:number,labels:string[],over
   });
   const m=finish(root,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
   m.position.set(...at);
-  if(overhead)m.rotation.set(Math.PI/2,Math.PI/2,0,"YXZ");
-  else m.rotation.y=Math.PI/2;
-  return (s:Jet)=>{
-    if(Math.abs(s.elapsed-last)<.1)return;
-    last=s.elapsed;
-    flightReadouts(s).forEach((value,i)=>{
-      if(previous[i]===value)return;
-      previous[i]=value;
-      ctx.fillStyle=ink;ctx.fillRect(i*width+8,53,width-16,69);
-      label(ctx,value,(i+.5)*width,102,value.length>4 ? 28:34,amber);
-      map.needsUpdate=true;
-    });
-  };
+  m.rotation.set(Math.PI/2,Math.PI/2,0,"YXZ");
 }
