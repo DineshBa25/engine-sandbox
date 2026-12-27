@@ -294,13 +294,13 @@ function Simulator({model, paint, choose, driving, setDriving}: {
               <div className="card-label">TORQUE / POWER</div>
               <div className="bars">
                 <div className="bar">
-                  <div className="bar-label">TORQUE</div>
+                  <div className="bar-label">TORQUE <span id="torqueValue">0 N·m</span></div>
                   <div className="bar-track">
                     <div className="bar-fill" id="torqueFill"></div>
                   </div>
                 </div>
                 <div className="bar">
-                  <div className="bar-label">POWER</div>
+                  <div className="bar-label">POWER <span id="powerValue">0 hp</span></div>
                   <div className="bar-track">
                     <div className="bar-fill" id="powerFill"></div>
                   </div>

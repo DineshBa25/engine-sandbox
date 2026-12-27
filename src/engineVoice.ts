@@ -37,7 +37,7 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
   const v8=model==="sierra";
   const order=v8 ? l84.order:firingOrder;
   const cc=v8 ? l84.cc:inlineFours[model==="integra" ? "integra":"sierra"].cc;
-  const signal:EngineSignal & SourceLevels={rpm:0,load:0,boost:0,ignition:0,stage:0,straight:0,
+  const signal:EngineSignal & SourceLevels & {throttle:number}={rpm:0,load:0,throttle:0,boost:0,ignition:0,stage:0,straight:0,
     frontL:1,frontR:1,tailL:1,tailR:1,
     frontWall:0,tailWallL:0,tailWallR:0,
     growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
@@ -98,6 +98,7 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
     signal.ignition=Number(s.firing!==false && s.running);
     signal.stage=s.stage==="prime" ? 1:s.stage==="crank" ? 2:0;
     signal.load=s.load??s.throttle/100;
+    signal.throttle=s.throttle/100;
     signal.boost=s.boost??0;
     signal.straight=Number(s.exhaust==="STRAIGHT");
     signal.growl=s.growl;

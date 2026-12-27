@@ -254,3 +254,9 @@ The [Bosch ABS description](https://www.bosch-mobility.com/en/solutions/braking-
 The [FHWA warning sign guidance](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/chapter2c.pdf) informs the symbols. Positions and sizes fit Port Alder’s terrain and sight lines. The hill plaque reports the steepest part of the descent. The 25 and 35 mph limits are posted for the driver. The game does not enforce them automatically.
 
 The [IIHS headlight tests](https://www.iihs.org/ratings/about-our-tests/headlights) cover straight roads and bends. The game uses a shared beam pattern and custom sign response. Screen brightness depends on exposure, viewing angle and weather. The pixel comparison cannot establish real headlamp range or compliance. Text on the small plaques can be difficult to read at a distance on a narrow phone.
+
+## Engine sound and workshop load
+
+The [2024 Sierra specifications](https://www.gmc.com/content/dam/gmc/na/us/english/index/about/download-brochures/2024-models/new/GMTR23CT3002024SIERRALDFYO_032224_FINAL.pdf#page=18) and [2025 Integra specifications](https://www.acura.com/-/media/Files/Vehicles/INTEGRA/2025/Acura_2025_Integra_Fact_Sheet.pdf#page=7) give peak ratings. Intermediate torque, inlet flow, exhaust resonances and shift intervention are estimates. Recordings use procedural synthesis. The comparison does not establish an acoustic match to either factory car.
+
+The load percentage measures simulated positive crank torque relative to rated peak torque. It excludes accessories and idle compensation. A zero reading can coexist with idle fuel use. The cylinder glow illustrates combustion timing and may be hard to see at full speed. Use slow motion to follow one cylinder.

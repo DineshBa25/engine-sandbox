@@ -40,6 +40,12 @@ Look for the winding road sign beyond Alder Heights and the pavement warning bef
 
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
 
+## Hear and inspect a shift
+
+In the workshop, open **Show panels** and expand **Telemetry**. Start the engine, select Drive and hold the accelerator. The bars show crank torque in N·m and power in hp. **Load** is the share of the engine’s peak torque in use. In the 5.3 L Sierra, watch it dip as the ten-speed shifts even with the pedal held down. In the Integra, listen for the turbo building pressure and the CVT changing ratio.
+
+Release the pedal at speed. When fuel cuts off, the crank keeps turning while the flashes in the cutaway stop. Near idle, combustion resumes. A running engine can show zero output at idle because the gauge shows useful driving torque.
+
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.

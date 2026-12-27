@@ -50,12 +50,13 @@ const tanks:Record<RoadModel,number>={
   miata:11.89,pickup:26,mini:11.6,carrera:16.9,runner:23,
 };
 export const capacity=(kind:RoadModel)=>tanks[kind]*gallon;
-type Power=Pick<DrivetrainTelemetry,"running"|"engineRpm"|"inputTorque"|"throttle"|"vehicleSpeed"|"timeScale">;
+type Power=Pick<DrivetrainTelemetry,"running"|"firing"|"engineRpm"|"inputTorque"|"throttle"|"vehicleSpeed"|"timeScale">;
 
 // Approximate fuel flow in L/h from positive shaft work and accessory load.
 // Closed-throttle overrun cuts injection until the engine approaches idle.
 export function fuelRate(kind:RoadModel,s:Power) {
-  if(!s.running || s.throttle<1 && s.vehicleSpeed>2 && s.engineRpm>1550) return 0;
+  const injecting=s.firing ?? !(s.throttle<1 && s.vehicleSpeed>2 && s.engineRpm>1550);
+  if(!s.running || !injecting) return 0;
   const idle=kind==="sierra" ? 1.55:kind==="integra" ? .68:tanks[kind]*.055;
   const kw=Math.max(0,s.inputTorque)*s.engineRpm*Math.PI/30000;
   return idle*(1+Math.max(0,s.engineRpm-850)/3200)+kw*(kind==="sierra" ? .38:.34);

@@ -66,11 +66,11 @@ export function tailVapor(scene:T.Scene,assembly:T.Group,model:VehicleModel) {
   let cursor=0,budget=0,heat=0,phase=0;
   const v=new T.Vector3(),matrix=new T.Matrix4();
   return (s:DrivetrainTelemetry,dt:number,cold:boolean)=>{
-    const firing=s.running && s.engineRpm>540;
-    heat=T.MathUtils.clamp(heat+dt*(firing ? .04+s.throttle*.0007:-.012),0,1);
+    const firing=s.running && s.firing!==false && s.engineRpm>540;
+    const load=s.load ?? s.throttle/100;
+    heat=T.MathUtils.clamp(heat+dt*(firing ? .04+load*.07:-.012),0,1);
     if(firing) {
       assembly.updateWorldMatrix(true,false);
-      const load=s.throttle/100;
       const velocity=scale*(.85+1.65*load+s.engineRpm/4100);
       budget+=dt*Math.min(33,9+s.engineRpm/135);
       v.copy(exit).transformDirection(assembly.matrixWorld);

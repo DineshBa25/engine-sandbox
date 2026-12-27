@@ -2340,3 +2340,13 @@ The production build measured 1,213,339 gzip bytes of JS and CSS at level six, u
 | Braked near Westview | 627 | 601 | 1,972,044 | 1,707,976 |
 
 These totals include all passes in the captured frames. The crest low beam image with signs changed by at most five levels per colour channel after adding weather culling. In a fixed 17 × 18 pixel region around the grade sign, mean weighted RGB was 62.3 with low beams, 62.5 with the previous high beams and 68.7 with the wider high beam. This measures the visible effect on the rendered image. Chromium used a stepped simulation clock and software WebGL, so these captures cannot establish hardware frame rates.
+
+## Engine response under load
+
+The production build measured 1,213,679 gzip bytes for JS and CSS at level six, up 340 bytes. The audio processor adds one smoothed throttle value. No additional oscillators, audio files or geometry are required. The workshop refreshes numerical output and bar positions at up to 30 Hz.
+
+In a Chromium run from startup through full acceleration, lift and stopping, the first Sierra gear change previously held audio load at 40% for eight consecutive 20 ms samples. It now falls from 85% to 34% and climbs back to 97%. For the exterior track from 2.95 to 6.10 seconds, the 30–155 Hz band rose from 17.6% to 23.6% of total energy using a Hann window. Unweighted RMS level was −16.38 dBFS before and −16.39 after. The 48 kHz mono renders isolate the engine worklet. No device loudness inference is possible.
+
+The 844 × 390 studio check showed 515 N·m and 313 hp at roughly 4,326 rpm on the Sierra. On the Integra it showed 241 N·m and 197 hp near 5,842 rpm. The same test checked the bars at 320 × 480, 768 × 1,024 and 1,366 × 768. Stepping each assembly in 5° increments gave one visible ignition interval per cylinder over 720° under load, zero with fuel cut and unchanged piston travel.
+
+In each 15.26 s engine capture the load control matched input torque divided by rated peak in all 307 samples above 98% throttle. The Sierra reached 64 mph and the Integra 65 mph, with zero blocked movements. Exterior and cabin peak levels were 0.392 and 0.371 for the Sierra and 0.444 and 0.358 for the Integra at the test gain.

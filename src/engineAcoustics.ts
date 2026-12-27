@@ -5,7 +5,7 @@ export type SourceLevels={
   frontWall:number;tailWallL:number;tailWallR:number;
 };
 export type EngineSignal = Partial<SourceLevels> & {
-  rpm:number; load:number; boost:number; ignition:number; stage:number;
+  rpm:number; load:number; throttle?:number; boost:number; ignition:number; stage:number;
   straight:number; growl:number; rumble:number; dirt:number; hiss:number;
   resonance:number; burble:number; raw:number; cab:number; bay:number;
 };
@@ -141,7 +141,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   // Keep numeric history in reusable storage on the audio thread.
   const state={
     draw:0,valves:0,plume:0,phase:1,event:0,rpm:0,
-    effort:0,air:0,amp:0,flare:0,engaged:false,first:0,
+    effort:0,throttle:0,air:0,amp:0,flare:0,engaged:false,first:0,
     cranking:false,lastLive:false,runOut:0,afterStart:0,suction:0,fanSpeed:0,
     bankCharge:0,bankGap:1,bankNote:0,venting:0,puff:0,lip:0,
     a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,
@@ -167,7 +167,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       filter(firingBass,state.a+state.b+.31*z)*(.63+idle*2.36)+
       filter(logResonance,state.bankNote*(1+.35*z))*.41+
       filter(portRing,state.bankCharge*(1+.33*r))*(.24+.20*state.effort)+
-      filter(lowPort,state.bankCharge)*(.68+.92*idle)+
+      filter(lowPort,state.bankCharge)*(.68+.92*idle+.55*state.effort)+
       filter(manifoldBlast,pulse*(.9+.32*r)+r*(.3+.74*state.effort+overlap))+
       filter(lifters,pulse+.32*z)*(.085+.11*motion+.17*pressure)*(.58+.18*state.bankGap)+
       pulse*(.25+(.43+.3*motion)*state.effort);
@@ -180,7 +180,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     const tick=filter(stem,(state.mechanical+.31)*(r+.3*z));
     const hiss=filter(timing,z)*(.12+.48*state.mechanical)+filter(rocker,r)*(.08+.22*state.mechanical);
     const texture=(filter(plenum,z)*.73+filter(block,r)*1.04+leak(z)*.82)*
-      (.19+1.72*state.effort+.46*motion)*(.78+.42*state.mechanical+.34*(state.a+state.b));
+      (.19+1.12*state.effort+.46*motion)*(.78+.42*state.mechanical+.34*(state.a+state.b));
     const cooling=filter(fan,z)*(.043+.092*state.fanSpeed+.29*state.afterStart)*(.44+.48*state.mechanical+motion);
     const topEnd=(tick*.144+hiss*.38+state.mechanical*.074*r)*(.48+.38*motion)*(v8 ? .83:1);
     return (topEnd+cooling+train*(small ? .42:.34)*(.5+.36*motion))*(.47+2*bay)+
@@ -189,7 +189,8 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
 
   function turbocharger(r:number,z:number,wind:number) {
     // The recirculation valve vents stored boost as the throttle closes.
-    const relief=Math.max(0,state.air-state.effort);
+    // Reducing torque during a CVT step doesn't close the throttle plate.
+    const relief=Math.max(0,state.air-state.throttle);
     state.venting=Math.max(relief,state.venting*(1-9/rate));
     const flow=state.air*state.air;
     state.turbinePhase+=(670+1680*flow)/rate;
@@ -212,7 +213,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     // opens. Modulate the air at the port before the duct filters it.
     const flow=runnerRush(r)*(.26+.72*state.valves+.51*opening);
     const roar=(filter(turbulenceBody,flow)*1.07+filter(inductionRoar,flow)*.94)*
-      (.22+.93*motion)*state.effort;
+      (.22+.93*motion)*state.throttle;
     const attack=opening-velocity(opening);
     return roar*(small ? 1.53:1.41)+(draw*(small ? .58:.32)+attack*.19+airBox*.37+reed*.28)*(.14+state.effort*.77+motion*.37)*edge+
       breathNoise*(.046+.24*state.effort+.1*motion);
@@ -286,6 +287,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       out.fill(0);
       other?.fill(0);
       state.engaged=false;
+      state.effort=state.throttle=state.air=0;
       state.rpm=0;state.phase=1;state.event=0;
       state.fanSpeed=state.suction=state.runOut=state.afterStart=state.ring=0;
       state.puff=state.lip=state.venting=state.draw=state.valves=state.plume=0;
@@ -316,7 +318,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     if(state.engaged && !firing)state.cut=state.effort;
     state.engaged=firing;
     const target=live && !prime ? p.rpm:0;
-    const drive=p.load;
+    const drive=p.load,throttle=p.throttle??drive;
     const boost=v8 ? 0:p.boost;
     const rushLevel=(.5+p.hiss*1.4);
     const tail=p.straight ? 1.37:1;
@@ -329,6 +331,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       state.bay+=viewSlew*(p.bay-state.bay);
       state.rpm+=rateSlew*(target-state.rpm);
       state.effort+=airSlew*(drive-state.effort);
+      state.throttle+=airSlew*(throttle-state.throttle);
       state.air+=airSlew*(boost-state.air);
       state.amp+=tailSlew*((live ? 1:0)-state.amp);
       state.flare*=1-7/rate;
@@ -341,7 +344,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       const idle=1-Math.min(1,state.rpm/1900);
       // The belt and cooling fan coast down more slowly than inlet flow.
       state.fanSpeed+=fanSlew*(motion-state.fanSpeed);
-      state.suction+=pumpSlew*(Math.min(1,motion*1.6)*(1-state.effort)-state.suction);
+      state.suction+=pumpSlew*(Math.min(1,motion*1.6)*(1-state.throttle)-state.suction);
       const rough=flutter(r)*2.6+idle*state.jitter;
       cycle(rough,idle,motion,firing,crank,prime,p.burble);
       const spray=(state.a+state.b)*(.16+.15*state.effort)*r;
@@ -368,10 +371,14 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       // through the cylinders. Retain engine order under engine braking.
       const compression=filter(overrun,wave+.58*collector+state.clack*.6)*state.suction;
       const turbulence=(.1+state.effort+.34*motion)*coast;
+      // Retain the unequal bank pulses under load on the truck. The
+      // smaller turbo four sends both ports through one resonant exhaust.
+      const port=v8 ? .28*(l-h)+(.54+.45*state.effort)*uneven+bankSound :
+        collector*(.16+(small ? .31*state.effort:0));
       const exhaust=bassMode*(v8 ? .48:.91)*(.31+p.rumble)+
-        bark*(v8 ? .48:.37)+upper*(v8 ? .93:.34)*edge+
-        (v8 ? .28*(l-h)+.54*uneven+bankSound:.16*collector)+wave*.35+compression*(small ? .78:.67)+
-        tailNoise*(.09+state.effort*.58+.28*motion)*(1+1.87*surge)*grit+
+        bark*(v8 ? .48:.37)+upper*(v8 ? .93:small ? .48:.34)*edge+
+        port+wave*.35+compression*(small ? .78:.67)+
+        tailNoise*(.09+state.effort*.39+.28*motion)*(1+1.87*surge)*grit+
         (.016+.084*p.straight)*grit*spray;
       const inlet=portSound+spoolWind(wind)*.12*turbulence*rushLevel+spool*rushLevel;
       let mix=tail*exhaust+inlet*(small ? 1.13:.86)+

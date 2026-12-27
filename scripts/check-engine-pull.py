@@ -41,8 +41,8 @@ window.AudioWorkletNode=class extends Worklet {
   }
 };
 window.addEventListener('engine:drivetrain',e=>{
-  const {gear,engineRpm,vehicleSpeed,transmission,brake,brakeSlip,absActive,absPulses,reduction,turbineRpm,throttle}=e.detail;
-  if(window.recordMotor)pull.push({gear,engineRpm,vehicleSpeed,transmission,brake,brakeSlip,absActive,absPulses,reduction,turbineRpm,throttle,settings:{...values}});
+  const {gear,engineRpm,vehicleSpeed,transmission,brake,brakeSlip,absActive,absPulses,reduction,turbineRpm,throttle,inputTorque}=e.detail;
+  if(window.recordMotor)pull.push({gear,engineRpm,vehicleSpeed,transmission,brake,brakeSlip,absActive,absPulses,reduction,turbineRpm,throttle,inputTorque,settings:{...values}});
 });
 // The long straight on runway 36 avoids intersections and cross traffic.
 localStorage.setItem("port-alder.v1.truck",JSON.stringify({
@@ -135,6 +135,9 @@ def check(browser,args,car):
     if not args.before:
         assert cuts==0
         assert max(r["engineRpm"] for r in trip[29:60])>1050
+        peak_torque=519.3 if car=="sierra" else 260
+        assert all(abs(r["settings"]["load"]-r["inputTorque"]/peak_torque)<.001 for r in high)
+        assert all(r["settings"]["throttle"]>.97 for r in high)
     assert trip[-1]["vehicleSpeed"]<.1 and not trip[-1]["settings"]["rpm"]
     assert not errors,errors[:3]
     assert any(r["settings"]["load"]>.8 and r["engineRpm"]>2000 for r in trip)

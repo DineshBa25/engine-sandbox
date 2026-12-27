@@ -864,6 +864,8 @@ export function engineAssembly(
         turboHotMaterial.emissiveIntensity = turboHeat;
         turboColdMaterial.emissiveIntensity = state.running && state.turbo ? 0.22 + state.throttle / 100 * 0.35 : 0.08;
         intakeMaterial.emissiveIntensity = state.running ? 0.14 + state.throttle / 100 * 0.24 : 0.05;
+        const burning=state.running && state.engineRpm>520 && state.firing!==false;
+        const load=state.load ?? state.throttle/100;
         pistonData.forEach((cylinderState) => {
           const { piston, rod, cheeks, valves, springs, exhaustMaterial, x, phase } = cylinderState;
           const angle = state.crankAngle + phase;
@@ -885,15 +887,15 @@ export function engineAssembly(
             valves[i].position.y=1.18-lift;
             springs[i].scale.y=1-lift/.32;
           }
-          cylinderState.exhaustProgress = strokeIndex === 3 ? strokePhase : -1;
+          cylinderState.exhaustProgress = burning && strokeIndex === 3 ? strokePhase : -1;
 
-          const exhaustHeat = exhaustLift * (0.3 + state.throttle * 0.007);
+          const exhaustHeat = burning ? exhaustLift * (0.3 + load * 0.7):0;
           exhaustMaterial.emissive.setRGB(0.48, 0.04, 0.01);
           exhaustMaterial.emissiveIntensity = 0.05 + exhaustHeat * 1.4;
 
-          const firing = state.running && state.engineRpm>520 && strokeIndex === 2 && strokePhase < 0.13;
+          const firing = burning && strokeIndex === 2 && strokePhase < 0.13;
           piston.material.emissive.set(firing ? "#e64a19" : "#120807");
-          piston.material.emissiveIntensity = firing ? 1.35 : 0;
+          piston.material.emissiveIntensity = firing ? .8+.8*load : 0;
         });
 
         const activeExhaust = pistonData.reduce(

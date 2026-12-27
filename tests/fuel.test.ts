@@ -259,6 +259,8 @@ test("fuel use follows shaft load, ignition and closed-throttle overrun",()=>{
   assert.ok(fuelRate("sierra",idle)>fuelRate("integra",idle));
   assert.ok(fuelRate("integra",cruise)>fuelRate("integra",idle));
   assert.equal(fuelRate("integra",{...cruise,throttle:0}),0);
+  assert.equal(fuelRate("integra",{...cruise,firing:false}),0);
+  assert.ok(fuelRate("integra",{...cruise,throttle:0,inputTorque:0,firing:true})>0);
   const f=fuelSystem("integra");
   const help=f.step(forecourt,{...idle,inputTorque:180},50000,false);
   assert.equal(f.litres,0);

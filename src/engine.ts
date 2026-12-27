@@ -43,6 +43,8 @@ export type DrivetrainTelemetry = {
   transmission: "N" | "D" | "R";
   rollingGear: "D" | "R";
   running: boolean;
+  firing?:boolean;
+  load?:number;
   turbo: boolean;
   cylinders?:number;
   boost?: number;
@@ -54,6 +56,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const integra = model === "integra";
   const v8=sierraV8(model);
   const preset=isTestDrive(model) ? testDrives[model]:undefined;
+  // Compare combustion work per cycle with the same engine at peak torque.
+  const ratedTorque=preset?.torque ?? (integra ? integraTorque(1800):v8 ? l84Torque(4100):truckTorque(2100,true));
   const variable=integra || preset?.gears.length===0;
   let variableRatio = cvt.low;
   const variator=integra ? integraVariator():undefined;
@@ -66,6 +70,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
   const exhaustValue = document.getElementById("exhaustValue");
   const limiterValue = document.getElementById("limiterValue");
   const loadValue = document.getElementById("loadValue");
+  const torqueValue = document.getElementById("torqueValue");
+  const powerValue = document.getElementById("powerValue");
   const torqueFill = document.getElementById("torqueFill") as HTMLDivElement | null;
   const powerFill = document.getElementById("powerFill") as HTMLDivElement | null;
   const limiterToggle = document.getElementById("limiterToggle");
@@ -130,6 +136,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     timeScale: 1,
     prevTimeScale: 1,
     running: false,
+    load: 0,
+    torqueNm: 0,
     singleCylinder: false,
     gear: 1,
     driveMode: "NORMAL" as "ECO" | "NORMAL" | "SPORT" | "SPORT_PLUS",
@@ -361,14 +369,13 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     writeReading(exhaustValue, state.exhaust);
     writeReading(limiterValue, state.limiter ? "ON" : "OFF");
 
-    const load = Math.round(clamp(state.throttle + (rpm / config.redline) * 40, 0, 100));
-    writeReading(loadValue, `${load}%`);
-
-    const torqueNm = torqueCurve(rpm, state.throttle / 100);
-    const powerHp = (torqueNm * rpm) / 7121;
-    const maxTorque = preset?.torque ?? (integra ? 260:v8 ? 519.3:583);
+    const {torqueNm,load}=state;
+    const powerHp = torqueNm * state.rpm / 7121;
+    writeReading(loadValue, `${Math.round(load*100)}%`);
+    writeReading(torqueValue, `${Math.round(torqueNm)} N·m`);
+    writeReading(powerValue, `${Math.round(powerHp)} hp`);
     const maxPower = preset ? preset.torque*preset.redline*.8/7121 : integra ? 200:v8 ? 355:310;
-    if (torqueFill) torqueFill.style.width = `${clamp((torqueNm / maxTorque) * 100, 0, 100)}%`;
+    if (torqueFill) torqueFill.style.width = `${load*100}%`;
     if (powerFill) powerFill.style.width = `${clamp((powerHp / maxPower) * 100, 0, 100)}%`;
 
     if (rpmNeedle) {
@@ -623,9 +630,19 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
     state.converterSpeedRatio = clamp(state.turbineRpm / Math.max(state.rpm, 1), 0, 1);
     if (!state.running || !state.inGear || inStartup) state.converterTorqueRatio = 1;
 
+    // One combustion state feeds the gauges, audio, fuel meter and cutaway.
+    // The wheels cannot drive a free-revving engine through an open clutch.
+    const cut=coasting && state.inGear && !openClutch && state.vehicleSpeed>2 && state.rpm>1550;
+    const firing=state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&
+      !cut && !state.limiterBounce;
+    // Input torque already includes spool, shift intervention and fuel
+    // limiting. In neutral, estimate crank output with the unloaded curve.
+    state.torqueNm=!firing || inStartup ? 0:state.inGear ?
+      state.converterInputTorque:torqueCurve(state.rpm,throttleFactor);
+    state.load=clamp(state.torqueNm/ratedTorque,0,1);
     const idleDisplay = config.idle;
     const status = !state.running ? "Off" : state.startupStage === "flare" ? "Start" :
-      state.startupStage || (rpm < idleDisplay + 100 ? "Idle" :
+      state.startupStage || (cut ? "Cut":rpm < idleDisplay + 100 ? "Idle" :
         state.limiter && rpm > config.redline - 200 ? "Limit" : "Load");
     if(publish) window.dispatchEvent(
       new CustomEvent<DrivetrainTelemetry>("engine:drivetrain", {
@@ -636,6 +653,8 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
           throttle: state.throttle,
           throttleTarget: state.throttleTarget,
           status,
+          firing,
+          load:state.load,
           brake: state.brake,
           brakePressure:hydraulic.pressure,
           brakeSlip:hydraulic.slip,
@@ -747,10 +766,9 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       stage:state.startupStage,
       ...listener,
       boost: state.induction==="TURBO" ? state.boost:0,
-      load: throttleFactor*(state.shiftBlend>0 ? .4:variator?.torque??1),
-      firing: state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&
-        !(coasting && state.vehicleSpeed>2 && state.rpm>1550) && !state.limiterBounce,
-      throttle: state.throttle,
+      load: state.load,
+      firing,
+      throttle: preset ? state.throttle:throttleFactor*100,
       running: state.running || Boolean(state.startupStage),
       audioMode: state.audioMode,
       volume: state.muted ? 0 : volumeSlider ? Number(volumeSlider.value) / 100 : 0.3,

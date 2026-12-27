@@ -532,9 +532,18 @@ summary .sim-icon { color: var(--sim-dim); }
 }
 
 .bar-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   font-size: 10px;
   color: var(--text-muted);
   letter-spacing: 0.2em;
+}
+
+.bar-label span {
+  font: 600 13px ui-monospace, monospace;
+  color: var(--text-primary);
+  letter-spacing: normal;
 }
 
 .bar-track {
@@ -548,7 +557,6 @@ summary .sim-icon { color: var(--sim-dim); }
   height: 100%;
   width: 0%;
   background: linear-gradient(90deg, #30303a, var(--accent));
-  transition: width 160ms ease;
 }
 
 .controls-panel .controls {

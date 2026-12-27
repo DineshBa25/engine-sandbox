@@ -33,7 +33,7 @@ export function crossPlane(engine:T.Group,steel:T.MeshStandardMaterial,dark:T.Me
   const root=new T.Group();
   engine.add(root);
   const heads:T.Object3D[]=[],pistons:T.Object3D[]=[],pipes:T.Object3D[]=[];
-  const dynamic:Array<(angle:number,lit:boolean)=>void>=[];
+  const dynamic:Array<(angle:number,flash:number)=>void>=[];
   const box=(w:number,h:number,d:number,m:T.Material,x:number,y:number,z=0)=>{
     const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);
     o.position.set(x,y,z);
@@ -185,14 +185,14 @@ export function crossPlane(engine:T.Group,steel:T.MeshStandardMaterial,dark:T.Me
         bank.add(valve,coil,push,rocker);
         return {valve,coil,push,rocker};
       });
-      dynamic.push((angle,lit)=>{
+      dynamic.push((angle,flash)=>{
         const theta=angle+phase;
         const z=Math.sin(theta)*radius,y=Math.cos(theta)*radius,rise=pinRise(rodLength,z);
         piston.position.set(x,y+rise,0);
         rod.position.set(x,y+rise/2,z/2);
         rod.rotation.x=Math.atan2(-z,rise);
         const stroke=theta%(4*Math.PI);
-        crown.emissive.setRGB(lit && stroke>=2*Math.PI && stroke<2.135*Math.PI ? 1.15:0,.015,0);
+        crown.emissive.setRGB(stroke>=2*Math.PI && stroke<2.135*Math.PI ? flash:0,.015,0);
         for(let j=0;j<2;j++){
           const {valve,coil,push,rocker}=valves[j];
           const t=stroke/Math.PI-(j ? 3:0);
@@ -220,7 +220,8 @@ export function crossPlane(engine:T.Group,steel:T.MeshStandardMaterial,dark:T.Me
     const angle=state.crankAngle;
     crank.rotation.x=angle;
     cam.rotation.x=angle*.5;
-    const lit=state.running && state.engineRpm>510 && state.status!=="Limit";
-    for(const move of dynamic)move(angle,lit);
+    const burning=state.running && state.engineRpm>510 && (state.firing ?? state.status!=="Limit");
+    const flash=burning ? .64+.74*(state.load ?? state.throttle/100):0;
+    for(const move of dynamic)move(angle,flash);
   };
 }

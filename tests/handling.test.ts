@@ -757,6 +757,31 @@ test("fleet cutaways follow the crank and opposed piston pairs move together",()
   }
 });
 
+test("the reference cars report crank load under power and cut combustion on overrun",()=>{
+  for(const [model,peak] of [["integra",260],["sierra",519.3]] as const) {
+    const {step,drive,stop}=bench(model,60);
+    try {
+      drive(100,0);
+      for(let i=0;i<420;i++){
+        const t=step();
+        if(t.throttle>98){
+          assert.ok(t.firing && t.load!==undefined,model);
+          assert.ok(Math.abs(t.load-t.inputTorque/peak)<.0001);
+        }
+      }
+      drive(0,0);
+      for(let i=0;i<54;i++)step();
+      const coast=step();
+      assert.ok(coast.running && coast.engineRpm>1550 && coast.vehicleSpeed>2);
+      assert.equal(coast.firing,false);
+      assert.equal(coast.load,0);
+      drive(25,0);
+      for(let i=0;i<30;i++)step();
+      assert.ok(step().firing);
+    } finally {stop();}
+  }
+});
+
 test("exhaust leaves the actual outlets, stays behind the moving car, then clears",()=>{
   for(const id of Object.keys(vehicles) as VehicleModel[]) {
     const scene=new T.Scene(),assembly=new T.Group();
@@ -771,7 +796,7 @@ test("exhaust leaves the actual outlets, stays behind the moving car, then clear
     emit(stoppedTelemetry,.01,true);
     vapor.getMatrixAt(0,matrix);
     assert.ok(new T.Vector3().setFromMatrixPosition(matrix).distanceTo(previous)<.1,id);
-    emit(stoppedTelemetry,1,true);
+    emit({...stoppedTelemetry,running:true,engineRpm:3100,firing:false},1,true);
     assert.ok(!vapor.visible);
   }
 });

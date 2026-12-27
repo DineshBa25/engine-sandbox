@@ -2018,6 +2018,12 @@ Returning drivers pass a 12% descent warning and a reduced speed sign before the
 
 Both cars descended from the crest and braked before Westview in Chromium. The Sierra in night rain came to rest at z = 1,319.42 m and the Integra at sunset at z = 1,322.89 m. The new high beam picks up the grade warning at the edge of the pattern. Rain and fog now hide distant static tiles once the entire tile is effectively obscured.
 
+## Combustion through a shift
+
+The Integra and Sierra now use the torque delivered to the clutch or converter for sound and gauges. Pedal position still controls inlet flow and turbo recirculation. The V8 retains more of the pressure difference between banks under load. The Integra gives more weight to the shared collector and less to broadband noise. The workshop shows torque in N·m and power in hp beside the bars.
+
+At 41 mph on lift, the Sierra previously showed 19% load with zero input torque. Both cars now showed zero on overrun. With the crank turning through 720° in the assembly check, each piston lit once under power and stayed dark during fuel cut. On the live 982a06f release, the jet and Skyhawk also retained both control axes during flap and trim input at 320 × 480 and 844 × 390 in Chromium.
+
 ## Next
 
-Compare the two engines during launch and gear changes. Check whether exhaust pressure follows actual engine output as the transmission reduces torque.
+Check the route from Westview toward the residential streets from inside both vehicles. Look for changes in pavement and roadside detail that can help drivers recognize the city approach at speed.
