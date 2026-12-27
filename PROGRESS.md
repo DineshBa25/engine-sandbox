@@ -2170,8 +2170,14 @@ The Sierra drive exposed a gold reflection across the B1 sign. Following the slo
 
 In the matched 844 × 390 Chromium drives, the truck stopped 18.85 m from the ticket point and 1.59 m below street level with no reported contact. All four shots retained their draw counts. The production build and 792 tests passed.
 
+## Alder Air 738 over the city
+
+The guided circuit used to stay at Flaps 5 until it selected 15. It now levels off over the harbor, accelerates when the wings are nearly level, retracts to 1 and UP, then extends through 1, 5 and 15 before the base turn. On a dry departure with the usual fuel load it flew clean for 17.73 seconds and stopped with 527 m of runway left.
+
+Thirty independent trajectory replays finished without a stall warning, overspeed or runway excursion. A separate standalone V8 runner exercised 34 cases from `tests/jet.test.ts`, including manual takeover during retraction and the cockpit readout. The destination and 3D terrain cases require their full dependencies. Browser and full build verification remain open because the cloud workspace failed to start.
+
 ## Next
 
-Start the flight expansion by flying the 738 and comparing the pilot’s inputs, instruments and moving surfaces throughout a departure and arrival. Keep the gate-to-gate route and second city on the roadmap.
+Build and fly the revised guided circuit. Watch the flap motion from seat 24A and the cockpit, check the mobile controls over the harbor, and take over during retraction. Then work on go-around and a route beyond Port Alder.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

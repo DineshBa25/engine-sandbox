@@ -2623,3 +2623,21 @@ Repeated the Sierra night drive in rain on the Beacon Studio build and after the
 | Braking on the ramp | 1,078 | 2,085,804 | 2,087,470 | +0.080% |
 
 The extra triangles subdivide the active reflections in the entrance view. The ramp profile uses 27 floats. All ten public underground garages passed the strip height and enclosed deck checks. The estate and above-ground parkades keep their existing paths. These counts do not establish phone frame rates.
+
+## 738 downwind acceleration
+
+Replayed the guided departure at 60 updates per simulated second with the default 6,450 kg fuel load, calm air and the dry runway. The comparison used the flight, guidance and engine functions from `1d2433a` and the revision, with TypeScript annotations removed in a standalone V8 runtime. The original trajectory reproduced the earlier 20,155.52 m circuit and 629.43 m landing roll.
+
+| Measurement | Previous | Revised |
+| --- | ---: | ---: |
+| Time with flaps fully retracted | 0 s | 17.73 s |
+| Peak indicated speed | 163.95 kt | 195.31 kt |
+| Largest downward rate on city leg | 571 ft/min | 179 ft/min |
+| Circuit duration | 276.1 s | 269.0 s |
+| Simulated fuel used | 184.97 kg | 180.69 kg |
+| Sink at touchdown | 175.31 ft/min | 175.55 ft/min |
+| Runway remaining after stop | 526.97 m | 527.29 m |
+
+After one warmup each, seven interleaved unpaced circuits took a median 28.9 µs before and 26.2 µs after per 1/60 s physics update. The ranges overlapped at 24.6–32.2 and 24.6–32.5 µs. This measures the equations only. It excludes rendering, input, audio, TypeScript compilation and phone performance.
+
+Across 30 runs with 850, 3,200 and 6,450 kg starting fuel, 10, 30, 47, 60 and 120 updates per second, and runway grip 1.0 or 0.74, the flaps stayed fully up for 17.7–20.9 seconds. Every run finished on the runway, with at least 390 m remaining. No run triggered a stall warning or overspeed.

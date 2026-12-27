@@ -316,3 +316,9 @@ Jumping the test clock with a vehicle parked across a sidewalk can put a pedestr
 ## Wet pavement at underground entrances
 
 The reflection correction covers the first ramp of the ten public underground garages. It uses the opening and depth of the ramp to estimate how far rain and streetlights reach. The private uphill estate and above-ground parkades use different layouts and need separate checks. The entrance drive was tested in a browser with the car already facing the garage.
+
+## 738 guided circuit
+
+The short clean segment is still a local flight at about 1,165 ft above runway level. The city leg uses estimated speeds for the simulated weight and a fixed distance to slow before base. Long-range navigation, stand-to-stand operations and a second destination are still open.
+
+The flight equations, cockpit strings and actuator motion have been checked in isolation. The updated build still needs compilation and the full browser flight pass. Check the cabin wings, cockpit, mobile travel meter and manual takeover during retraction before production.

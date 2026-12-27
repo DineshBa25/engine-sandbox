@@ -443,11 +443,23 @@ test("passenger circuit uses aerodynamic controls from rotation through a wet ro
   for(const [dt,grip] of [[.1,1],[1/47,.74]]){
     const s=jetFlight("departure"),c=sticks();
     const legs=new Set<string>();
-    let maxBank=0,maxHeight=0;
+    const selections=[s.flaps];
+    let maxBank=0,maxHeight=0,clean=0;
     while(s.elapsed<295 && s.leg!=="Arrived"){
       advanceJet(s,c,dt,grip);
       legs.add(s.leg);
-      assert.ok(!s.failed && !s.stalled && !s.overspeed);
+      assert.ok(!s.failed && !s.stalled && !s.warning && !s.overspeed);
+      if(s.flaps!==selections[selections.length-1]){
+        if(s.flaps===0 || s.flaps===1){
+          assert.ok(s.leg==="City" && s.gear===0 && s.height>305 && Math.abs(s.bank)<16*rad);
+        }
+        selections.push(s.flaps);
+      }
+      if(s.flapAngle===0){
+        assert.ok(s.ias>180 && s.ias<205 && Math.abs(s.height-355)<10);
+        clean+=dt;
+      }
+      if(s.leg==="Base turn")assert.ok(s.flapAngle>=15);
       assert.ok(s.load<1.62 && s.load>.45);
       maxBank=Math.max(maxBank,Math.abs(s.bank));maxHeight=Math.max(maxHeight,s.height);
       if(s.height>80 && s.leg==="Climb")assert.ok(s.gear<.39);
@@ -455,11 +467,35 @@ test("passenger circuit uses aerodynamic controls from rotation through a wet ro
       if(s.height===0)assert.ok(s.x>strip.end && Math.abs(s.z)<1.2);
     }
     assert.equal(legs.size,9);
+    assert.deepEqual(selections,[5,1,0,1,5,15,25,30]);
+    assert.ok(clean>12);
     assert.ok(maxBank>.44 && maxBank<.69 && maxHeight>330);
     assert.ok(s.touchdown>40 && s.touchdown<360 && s.brake);
     assert.ok(s.x>strip.end+145 && s.speed<.1);
     assert.ok(s.engines.every(e=>e.n1<26) && s.fuel<6450);
   }
+});
+
+test("taking over during cleanup keeps the requested notch and the cockpit follows the actuator",()=>{
+  const s=jetFlight("departure"),c=sticks();
+  while(s.flaps===5 && s.elapsed<110)advanceJet(s,c,.1);
+  assert.equal(s.flaps,1);
+  assert.ok(s.flapAngle>4 && s.flapAngle<5);
+  assert.equal(flightReadouts(s)[7],"5");
+  c.roll=.1;
+  advanceJet(s,c,.1);
+  c.roll=0;
+  assert.ok(!s.auto);
+  advanceJet(s,c,5);
+  assert.ok(s.ias>182);
+  assert.equal(s.flaps,1);
+  assert.equal(s.flapAngle,1);
+  assert.equal(flightReadouts(s)[7],"1");
+  assert.ok(applyJetSwitch(s,"KeyF"));
+  assert.equal(s.flaps,2);
+  assert.equal(s.flapAngle,1);
+  advanceJet(s,c,.75);
+  assert.equal(flightReadouts(s)[7],"2");
 });
 
 test("manual rotation, coordinated banking, trim, inversion of control and brake response",()=>{

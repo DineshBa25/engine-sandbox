@@ -4,6 +4,9 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Flight expansion
 
+- [x] Accelerate out of the harbor turn, retract the 738 flaps in stages and slow for base. Check clean flight, actuator travel and pilot takeover in the flight model.
+- [ ] Verify the clean segment and a takeover from the cabin in a rendered flight. Check the wings, flight instruments and touch meter against the same actuator.
+
 - [ ] Fly the Alder Air 738 through a complete departure and arrival. Start with cockpit visibility, control access on phones and the relationship between inputs, instruments and moving surfaces. Improve the cabin, exterior, engines, sound, fuel use, flight model and ground handling against published aircraft references.
 - [ ] Connect Port Alder to a distinct second city in the shared world. Extend the route to long-haul distances with continuous navigation, fuel, time, weather, coastlines, mountains, settlements and city lighting. Measure streaming cost and stability on approach.
 - [ ] Build a much larger international hub with multiple long runways, working approaches, taxiways, gates, ground services and widebody clearances. Connect the terminal to walkable streets, transit and driving destinations.

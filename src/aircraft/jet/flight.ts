@@ -3,6 +3,7 @@ import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbof
 import {director,flareHeight,flarePull,type Leg} from "./guidance";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
+export const dispatchFuel=6450; // kg
 export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
@@ -36,7 +37,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
     x:final ? 2420:air ? -1730:strip.start-30,z:start==="city" ? -895:0,
     heading:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
-    pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:6450,
+    pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
     groundRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
     failed:"",turnBias:0,phase:0,overspeed:false,
@@ -165,6 +166,12 @@ export function polar(alpha:number,flap:number,gear:number,spoilers:number,heigh
   return {cl,cd,critical};
 }
 
+// Share the actuator with the pitch director. Looking ahead must never
+// advance a second clock or move the surface ahead of the display.
+export function flapAfter(s:Jet,seconds:number){
+  return s.flapAngle+clamp(s.flaps-s.flapAngle,-seconds*1.92,seconds*1.78);
+}
+
 function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:number){
   const ground=s.height<=0;
   const atm=atmosphere(s.height);
@@ -188,7 +195,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.elevator=follow(s.elevator,pull,.209,dt);
   s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes),.24,dt);
   s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
-  s.flapAngle+=clamp(s.flaps-s.flapAngle,-dt*1.92,dt*1.78);
+  s.flapAngle=flapAfter(s,dt);
   s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:.48:0,.374,dt);
   let thrust=0;
   for(const e of s.engines){

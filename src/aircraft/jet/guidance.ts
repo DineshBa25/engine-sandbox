@@ -1,18 +1,44 @@
-import {camber,gravity,vRef,vRotate,type Jet} from "./flight";
+import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,vRef,vRotate,type Jet} from "./flight";
 import {clamp,rad,follow,netThrust,atmosphere} from "./engines";
-import {knots} from "../flight";
+import {feet,knots} from "../flight";
 
 export const flareHeight=12; // metres above the runway
 
 export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived";
 
 const flarePath=-.002;
+const baseTurn=3390;
+const circuitSpeed=84; // true m/s through the two turns
+
+// The local circuit reaches acceleration height in a steep turn. Wait
+// for roll-out before trading lift for speed. The speeds below are game
+// estimates in indicated knots at dispatch mass, scaled for wing loading.
+function downwind(s:Jet,mass:number,sigma:number) {
+  const scale=Math.sqrt(mass/(emptyLoaded+dispatchFuel));
+  const remaining=baseTurn-s.x;
+  if(remaining>3650) {
+    if(s.height*feet<1000 || Math.abs(s.bank)>15*rad || s.gear>0 || s.warning)return circuitSpeed;
+    // Even on a light aircraft, accelerate past the turn speed first.
+    if(s.flaps===5 && s.ias>=Math.max(166,168*scale))s.flaps=1;
+    else if(s.flaps===1 && s.flapAngle===1 && s.ias>=182*scale)s.flaps=0;
+    return 195*scale/(knots*Math.sqrt(sigma));
+  }
+  // Leave space for fan spin-down and deceleration. Wait for the
+  // intermediate notch before asking for the next one.
+  if(s.flaps===0 && s.ias<=191*scale)s.flaps=1;
+  else if(s.flaps===1 && s.flapAngle===1 && s.ias<=180*scale)s.flaps=5;
+  else if(s.flaps===5 && s.flapAngle===5 && remaining<1290 && s.ias<190)s.flaps=15;
+  return circuitSpeed;
+}
 
 // The optional flare aid uses only the pitch part of the director.
 function pathPitch(s:Jet,q:number,mass:number,path:number,gamma:number) {
   const targetLoad=(Math.cos(gamma)+clamp((path-gamma)*s.speed*.53/gravity,-.46,.445))/Math.cos(s.bank);
   const targetCl=targetLoad*mass*gravity/Math.max(q,1000);
-  const incidence=clamp((targetCl-camber(s.flapAngle))/5.08,-.04,.239);
+  // Lead the camber change by one second on the straight to compensate
+  // for elevator and airframe lag. Manual flare aid uses actual travel.
+  const flap=s.leg==="City" ? flapAfter(s,1):s.flapAngle;
+  const incidence=clamp((targetCl-camber(flap))/5.08,-.04,.239);
   const pull=clamp((incidence-.082-s.trim*rad+.61*(incidence-s.alpha)-.34*s.pitchRate)/.219,-1,1);
   return {pull,targetCl};
 }
@@ -27,11 +53,11 @@ export function director(s:Jet,q:number,mass:number,dt:number){
   const atm=atmosphere(s.height);
   const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.95,.95));
   const desired=(s.x+233)*Math.tan(3*rad);
-  let bank=0,speed=84,path=0,brakes=0;
+  let bank=0,speed=circuitSpeed,path=0,brakes=0;
   if(s.leg==="Departure" && s.height>.05)s.leg="Climb";
   if(s.leg==="Climb" && s.x< -2180)s.leg="Harbor turn";
   if(s.leg==="Harbor turn" && s.heading>Math.PI-.09)s.leg="City";
-  if(s.leg==="City" && s.x>3390){
+  if(s.leg==="City" && s.x>baseTurn){
     s.leg="Base turn";
     s.turnBias=Math.abs(s.z)/2;
   }
@@ -49,13 +75,14 @@ export function director(s:Jet,q:number,mass:number,dt:number){
     case "Climb":
     case "Harbor turn":
       if(s.height>9)s.gearDown=false;
-      path=clamp((355-s.height)*.0027,0,.154);
+      // Capture altitude during the turn, including a small overshoot.
+      path=clamp((355-s.height)*.0027,-.022,.154);
       bank=s.leg==="Climb" ? track(0,0,1):Math.atan(s.speed**2/(gravity*radius));
       break;
     case "City":
       bank=track(-radius*2,Math.PI,-1);
       path=clamp((355-s.height)*.0027,-.055,.074);
-      if(s.x>2100)s.flaps=15;
+      speed=downwind(s,mass,atm.sigma);
       break;
     case "Base turn":{
       const target=Math.max(198,355-54*(s.heading-Math.PI));
@@ -85,7 +112,8 @@ export function director(s:Jet,q:number,mass:number,dt:number){
   // Drag feed-forward plus a speed servo accounts for spool lag and avoids
   // waiting for a large speed loss when adding flaps or climbing away.
   const cd=.022+.017*s.gear+.00078*s.flapAngle+.000054*s.flapAngle**2+.041*targetCl**2;
-  const thrust=mass*(gravity*Math.sin(path)+clamp((speed-s.speed)*.251,-1.32,2.32))+q*cd;
+  const acceleration=clamp((speed-s.speed)*.251,-1.32,s.leg==="City" ? 1.7:2.32);
+  const thrust=mass*(gravity*Math.sin(path)+acceleration)+q*cd;
   const needed=(Math.sqrt(Math.max(.047,thrust/(2*netThrust(98,atm.sigma,s.mach))))*98-21)/77;
   s.throttle=s.leg==="Flare" ? 0:follow(s.throttle,clamp(needed),.366,dt);
   return {pull,stick,brakes};
