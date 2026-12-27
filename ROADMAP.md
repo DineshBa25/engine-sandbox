@@ -4,6 +4,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Port Alder reference drive
 
+- [x] Draw the two left-turn paths at 32 junctions with opposing turn lanes. Give each side its own waiting position, preserve bus clearance and compare first-green misses.
 - [x] Reflect turn signals on wet pavement and keep brake, hazard and reverse light visible together. Follow the same flash as the lamp mesh on each side of the player car, moving traffic and Route 7.
 - [x] Let couriers and Route 7 buses wait past the stripes on green. Keep bus turns, steering and arrival distances aligned. Check the hand signal and the two bicycle light reflections in the rain.
 - [x] Let one driver wait beyond the Market Street stripes on green, reserve space at the far exit and hold the next signal until the turn clears. Check that a flight joining mid-turn sees the same traffic.

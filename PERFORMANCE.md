@@ -2502,3 +2502,25 @@ Across all signalized left turns in the clear run, the 95th percentile elapsed w
 Compared the same 844 × 390 chase view at Alder Market against 9f9efce. All 14 pairs had identical draw counts including shadows (523–526 for the Integra, 954–957 for the Sierra). The existing reflection batch gained 0–12 triangles per frame. At the Route 7 stop, the two bus signal phases held at 716 and 717 calls, with 10 and 16 additional triangles respectively. Production JS and CSS grew by 1,220 bytes to 1,229,932 bytes compressed with gzip level six.
 
 In a fixed 40 × 38 pixel patch behind the left lamp, the Integra left flash changed the mean RGB from (118, 6, 23) to (184, 108, 19) and the Sierra from (93, 4, 21) to (155, 80, 11). The right side changed by at most two levels per channel. Both patches matched between flashes. With hazards and brakes together, the green channel rose on both sides from 26/20 to 117/128 on the Integra and 12/11 to 86/96 on the Sierra. These are rendered pixel and geometry comparisons in Chromium with SwiftShader. Device frame rates remain unmeasured.
+
+## Opposing left turns at 32 intersections
+
+Ran the same ten-minute simulation, 50 ms steps and transit settings as the Market Street comparison. The 64 left-turn pockets span 32 intersections. For the first-green check, count the leading car or van in each pocket with its nose within 1 m of the bar and at least 0.3 seconds of waiting at the start of green. Count a miss if that same driver still heads the waiting queue at 11.5 seconds. Wait percentiles here use half-second observations of stopped vehicles in the pockets.
+
+| Measure | Clear before | Clear after | Rain before | Rain after |
+| --- | ---: | ---: | ---: | ---: |
+| Misses / sampled starts | 11 / 137 | 0 / 125 | 5 / 105 | 1 / 123 |
+| 95th percentile left wait (s) | 58.35 | 39.35 | 48.95 | 40.60 |
+| Longest left wait (s) | 111.10 | 54.20 | 99.70 | 72.20 |
+| Exits from the 64 approaches, all directions | 1,443 | 1,518 | 1,125 | 1,249 |
+| Exits on the broader 168 approaches | 3,464 | 3,360 | 3,073 | 2,923 |
+| Longest stopped wait on those 168 approaches (s) | 111.10 | 102.80 | 105.60 | 102.10 |
+| All city blocks completed by cars and vans | 44,229 | 44,120 | 38,090 | 37,970 |
+| Total bus distance (km) | 6.37 | 6.10 | 7.31 | 5.70 |
+| Walk intervals with six positive one-second samples out of 903 | 8 | 11 | 17 | 18 |
+
+Every other measured crossing interval had seven Walk samples. No vehicle body overlaps were detected at the sampled signals within 20 m of the junction, checked every 100 ms. The two sets of approaches overlap and measure different movements. In the normal simulation, route choices depend on the order in which vehicles reach junctions. The change improved the paired lanes while the broader set had fewer exits. The busiest clear-weather queue grew from 12 to 13.
+
+A separate diagnostic gave each driver an individual sequence of random route choices, starting with the same vehicles as in the normal run. With clear weather, missed starts fell from 13 of 149 to zero of 141 and total bus distance increased from 6.299 km to 6.670 km. With rain, bus mileage was 6.673 km before and 6.664 km after, and first-green misses fell from 19 of 138 to zero of 129. This diagnostic changes the source of route choices only in the test harness.
+
+The 512 × 2048 road texture and the road mesh keep their dimensions. The first matched view at Grand and Library drew 320 calls and 1,169,942 triangles by day, 480 calls and 1,446,976 triangles in night rain, including shadows. Each matched its own earlier view. Production JS and CSS grew by 796 bytes to 1,230,728 bytes compressed with gzip level six. These are software WebGL counts, with hardware frame times still open.

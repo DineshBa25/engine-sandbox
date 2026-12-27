@@ -1,6 +1,6 @@
 import { approachOffset, bayEntry, bayOffsetAt, bayProgress, baySlope, bayStorage, bayTaper, committedToApproach, crossingCenter, crossingDepth,
   crossings, junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
-  turnRadius, turnSign, usesBay, type Lane } from "./junctions";
+  turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
 import { destinations, medianOffset, seeded, type Point } from "./plan";
@@ -56,11 +56,13 @@ export function turnCurvature({lane,next,distance,curbTurn,bus}:Motorist) {
   const sign=turnSign(lane,next);
   if (!sign) return 0;
   if(lane.leftBay && sign<0) {
-    const progress=bayProgress(lane,distance);
+    const shift=lane.pairedBay && !bus && lane.length-distance<stopBar;
+    const progress=shift ? shiftProgress(lane.length-distance):bayProgress(lane,distance);
     if(progress>0 && progress<1) {
-      const slope=baySlope(lane,progress);
-      const bend=6*lane.offset*(2*progress-1)/(bayTaper*bayTaper);
-      return bend*Math.min(1,progress*bayTaper,(1-progress)*bayTaper)/(1+slope*slope)**1.5;
+      const length=shift ? shiftLength:bayTaper;
+      const slope=shift ? shiftSlope(progress):baySlope(lane,progress);
+      const bend=6*(shift ? turnShift:lane.offset)*(2*progress-1)/(length*length);
+      return bend*Math.min(1,progress*length,(1-progress)*length)/(1+slope*slope)**1.5;
     }
   }
   const radius=turnRadius(lane,next,sign,!!bus);
@@ -79,6 +81,11 @@ export function locate(car: Motorist) {
     const progress=bayProgress(lane,distance);
     v=bayOffsetAt(lane,progress);
     car.heading+=Math.atan(baySlope(lane,progress));
+    if(lane.pairedBay && !car.bus && lane.length-distance<stopBar) {
+      const t=shiftProgress(lane.length-distance);
+      v-=turnShift*t*t*(3-2*t);
+      car.heading+=Math.atan(shiftSlope(t));
+    }
   }
   if (sign && distance>lane.length-tangent) {
     const start = lane.length-tangent+turnLead(lane,next,sign,!!car.bus);
@@ -299,7 +306,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const opposing=lane.to===ridgeJunction && lane.dz===1 ? highway:throughExit[lane.index];
     if(!opposing || !driverApproaching(opposing,driver,true))return Infinity;
     const r=turnRadius(lane,next,-1,!!car.bus),half=nose(car);
-    const space=approachOffset(lane,-1)+opposing.offset-body(car).width/2-(driver.footprint?.radius??1.2)-.45;
+    const offset=lane.pairedBay && !car.bus ? -turnShift:approachOffset(lane,-1);
+    const space=offset+opposing.offset-body(car).width/2-(driver.footprint?.radius??1.2)-.45;
     // At arc distance s the front corner swings at most
     // s²/(2r) + half*s/r towards the opposing lane.
     const hold=Math.sqrt(half*half+2*r*Math.max(0,space))-half;
@@ -308,13 +316,17 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     return Math.max(0,gap-.35);
   }
 
-  // One left turn may wait inside on green. Opposing through traffic
-  // and right turns keep their right of way until the last one clears.
+  // Only opposing left turns from paired median pockets follow separate
+  // arcs. A bus needs the full center of the intersection.
+  function canPassLeft(car:Motorist,other:Motorist) {
+    return car.lane.pairedBay && !car.bus && !other.bus && turnSign(other.lane,other.next)<0;
+  }
+  // Each side independently yields to through traffic and right turns.
   function releaseTurn(car:Motorist,crossing:Set<Motorist>,seconds:number,driver?:RoadUser) {
     const {lane}=car;
     const opposing=throughExit[lane.index]!;
     if(!exitOpen(car))return;
-    for(const other of crossing)if(other.lane.index===reverse[opposing.index])return;
+    for(const other of crossing)if(other.lane.index===reverse[opposing.index] && !canPassLeft(car,other))return;
     if(signalColor(lane.to,!!lane.dx,seconds)==="green" && approaching(opposing,undefined,true))return;
     if(driver && driverApproaching(opposing,driver,true))return;
     car.staged=false;
@@ -376,6 +388,14 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         }
         const left=turnSign(lane,car.next)<0;
         const elapsed=node.signal && left ? signalTime(node,seconds)-(lane.dx ? 0:17):0;
+        // A longer-waiting bus opposite needs the full turn. Give it
+        // the same chance to request entry as the car across from it
+        // once the through queues start, even if one exit was blocked.
+        if(bay && lane.pairedBay && elapsed<3 && !car.bus && !car.duty) {
+          const opposite=queues[reverse[throughExit[lane.index]!.index]];
+          if(opposite.some(c=>c.bus && !c.admitted && !c.blockedByPlayer && c.wait>car.wait &&
+            usesBay(c.lane,c.next) && c.lane.length-c.distance-stopBar-nose(c)<.1 && exitOpen(c)))continue;
+        }
         // Let both through queues start. Only advance a stopped driver
         // with time to move beyond the stripes before the end of green.
         // Leave six seconds of green for a rider starting from rest and
@@ -394,6 +414,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
               other.next===car.next && !other.staged && !yieldInside)) continue;
           if (other.lane.dx===-lane.dx && other.lane.dz===-lane.dz) {
             const opposingLeft=turnSign(other.lane,other.next)<0;
+            if(left && canPassLeft(car,other))continue;
             if(!left && (!opposingLeft || other.staged))continue;
             if(mayStage && !opposingLeft){yieldInside=true;continue;}
           }
@@ -547,6 +568,9 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // whenever a driver crosses into the left-turn lane.
         if(bay && remaining<=bayEntry+travel && remaining>=stopBar+bayStorage) {
           const slope=baySlope(lane,bayProgress(lane,distance+travel*.5));
+          car.distance+=travel/Math.sqrt(1+slope*slope);
+        } else if(bay && lane.pairedBay && !car.bus && remaining<=stopBar+travel && remaining>=stopBar-shiftLength) {
+          const slope=shiftSlope(shiftProgress(remaining-travel*.5));
           car.distance+=travel/Math.sqrt(1+slope*slope);
         } else car.distance+=travel;
         car.odometer+=travel;

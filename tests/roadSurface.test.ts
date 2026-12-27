@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
-import { bayEntry, bayLength, bayTaper, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
-  ridgeJunction, signalCycle, stopLanes, stopBar, tangent, turnLength, turnSign } from "../src/city/junctions";
+import { bayEntry, bayLength, bayTaper, carHold, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
+  ridgeJunction, signalCycle, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { dwell, loop, onward } from "../src/city/bus/line";
@@ -182,6 +182,69 @@ test("Library at Market forms two queues each way and gives oncoming through tra
     if(time<firstGreen)assert.ok(flow.cars.every(c=>!c.admitted));
   }
   assert.equal(cleared.size,4);
+});
+
+test("opposing vans clear both widths of paired left turns after the through queues pass",()=>{
+  for(const z of [-804,400])for(const rain of [false,true]){
+    const flow=cityTraffic(),front=rain ? weatherFront("Rain"):undefined;
+    const westbound=lanes.find(l=>l.to.x===-1000 && l.to.z===z && l.dz===1)!;
+    const eastbound=reverseLane(westbound.to.exits.find(l=>l.dz===1)!);
+    assert.ok(westbound.pairedBay && eastbound.pairedBay);
+    const vans=[flow.cars[4],flow.cars[18]],through=flow.cars.slice(6,16);
+    flow.cars.splice(0,flow.cars.length,...vans,...through);
+    for(const [i,c] of flow.cars.entries()){
+      const lane=i%2 ? eastbound:westbound;
+      const next=lane.to.exits.find(e=>e.to!==lane.from && turnSign(lane,e)===(i<2 ? -1:0))!;
+      const behind=stopBar+trafficBody(c).length/2+8*Math.max(0,Math.floor(i/2)-1);
+      Object.assign(c,{lane,next,distance:lane.length-behind,speed:0,cruise:i<2 ? 10:4});
+      locate(c);
+    }
+    const exits=vans.map(c=>c.next);
+    // Each van must stay on its side of the bisector between the arc
+    // centers even if the other driver stops anywhere along the turn.
+    const x=carHold+exits[0].offset+turnShift, norm=Math.hypot(x,carHold);
+    let waiting=false;
+    for(let i=0;i<=450;i++){
+      flow.step(.05,signalCycle-westbound.to.offset+17+i*.05,undefined,undefined,front);
+      if(i<60)assert.ok(vans.every(c=>!c.admitted));
+      if(vans.every(c=>c.staged && c.speed<.01) && through.some(c=>c.admitted)){
+        waiting=true;
+        for(const c of vans)assert.ok(Math.abs(c.z-z)+trafficBody(c).length/2<crossingCenter-crossingDepth/2);
+      }
+      for(const [index,c] of vans.entries()){
+        const {length,width}=trafficBody(c);
+        assert.equal(length,6.18);
+        const u=Math.cos(c.heading),v=Math.sin(c.heading);
+        const center=(index ? -1:1)*((c.x+1000)*x-(c.z-z)*carHold);
+        const edge=(length*Math.abs(u*x-v*carHold)+width*Math.abs(v*x+u*carHold))/2;
+        assert.ok((center-edge)/norm>.30);
+      }
+    }
+    assert.ok(waiting && vans.every((c,i)=>c.lane===exits[i] && !c.staged));
+  }
+});
+
+test("a waiting Route 7 bus gets its turn across a paired bay without cutting off a through car",()=>{
+  const flow=cityTraffic([],true),bus=flow.buses[0];
+  const lane=loop.find(l=>l.to.x===-1000 && l.to.z===-420)!;
+  const opposite=reverseLane(lane.to.exits.find(e=>e.dz===lane.dz)!);
+  const [left,through]=flow.cars;
+  flow.cars.splice(0,flow.cars.length,bus,left,through);
+  for(const c of flow.cars){
+    const from=c===bus ? lane:opposite;
+    const next=c===through ? reverseLane(lane):from.to.exits.find(e=>turnSign(from,e)<0)!;
+    Object.assign(c,{lane:from,next,distance:from.length-stopBar-trafficBody(c).length/2,
+      speed:0,wait:c===bus ? 40:12});
+    locate(c);
+  }
+  const front=weatherFront("Rain"),exit=bus.next;
+  for(let i=0;i<=360;i++){
+    flow.step(.05,signalCycle-lane.to.offset+17+i*.05,undefined,undefined,front);
+    if(i===20)assert.ok(through.admitted && !bus.admitted && !left.admitted);
+    if(i===64)assert.ok(bus.staged && !left.admitted);
+    if(bus.lane===lane && bus.admitted)assert.ok(!left.admitted);
+  }
+  assert.equal(bus.lane,exit);
 });
 
 test("a left turn at Pine gives the driver time to start on green without waiting on a parked car",()=>{

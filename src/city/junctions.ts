@@ -10,7 +10,7 @@ export type Lane = {
   index: number;
   from: Junction; to: Junction;
   dx: number; dz: number;
-  length: number; busy: boolean; offset: number; leftBay: boolean;
+  length: number; busy: boolean; offset: number; leftBay: boolean; pairedBay: boolean;
 };
 
 export const junctions: Junction[] = [];
@@ -40,7 +40,7 @@ for (const road of roads) {
         const distance = Math.hypot(to.x-from.x,to.z-from.z);
         const lane = { index:lanes.length, from,to, dx:(to.x-from.x)/distance, dz:(to.z-from.z)/distance,
           offset:laneCenter(alongX,alongX ? z : x), length:distance, busy:b <= -216 && b >= -1440 && a > -2320 && a < 400,
-          leftBay:false };
+          leftBay:false, pairedBay:false };
         from.exits.push(lane);
         lanes.push(lane);
       }
@@ -84,7 +84,14 @@ export const baySlope=(lane:Lane,t:number)=>-6*lane.offset*t*(1-t)/bayTaper;
 // A left turn under a signal has a straight waiting position just
 // beyond the stripes. The bus advances another 95 cm before steering,
 // leaving its rear bumper 30 cm clear of the 8.5 m inner stripe edge.
-const leftHold=(bus:boolean)=>bus ? 4.2:5.15;
+export const carHold=5.15;
+const leftHold=(bus:boolean)=>bus ? 4.2:carHold;
+// Where both left turns have a median pocket, ease to the left after
+// the stop bar. Finish straight before the cyclist's waiting position.
+// This moves the two arcs apart without moving any wheels in the queues.
+export const turnShift=.55, shiftLength=stopBar-carHold-.85;
+export const shiftProgress=(remaining:number)=>Math.min(1,Math.max(0,(stopBar-remaining)/shiftLength));
+export const shiftSlope=(t:number)=>-6*turnShift*t*(1-t)/shiftLength;
 export function turnRadius(a:Lane,b:Lane,sign:number,bus=false) {
   if(sign<0 && a.to.signal)return leftHold(bus)+b.offset;
   return tangent-Math.max(sign*approachOffset(a,sign),sign*b.offset);
@@ -98,18 +105,22 @@ export function turnLength(a: Lane, b: Lane, bus=false) {
   if(!sign)return tangent*2;
   // Round the corner by replacing a radius on each straight leg with
   // a quarter circle. Both legs may extend beyond the tangency points.
-  return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign,bus)*(Math.PI/2-2);
+  // The offset takes the same distance off the straight exit.
+  const shift=a.pairedBay && sign<0 && !bus ? turnShift:0;
+  return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign,bus)*(Math.PI/2-2)-shift;
 }
 
 // Integrate the extra wheel travel over the common taper once. Keep this
 // out of turnLength, which is also the exit threshold in lane coordinates.
-let taperExtra=0;
+let taperExtra=0,shiftExtra=0;
 for(let i=0;i<64;i++) {
   const t=(i+.5)/64;
   taperExtra+=(Math.hypot(1,6*medianOffset*t*(1-t)/bayTaper)-1)*bayTaper/64;
+  shiftExtra+=(Math.hypot(1,shiftSlope(t))-1)*shiftLength/64;
 }
 export function legLength(lane:Lane,next:Lane,bus=false) {
-  return lane.length-2*tangent+turnLength(lane,next,bus)+(usesBay(lane,next) ? taperExtra:0);
+  const extra=usesBay(lane,next) ? taperExtra+(lane.pairedBay && !bus ? shiftExtra:0):0;
+  return lane.length-2*tangent+turnLength(lane,next,bus)+extra;
 }
 export const crossings = junctions.filter(node => {
   // Select through junctions only: a crosswalk needs pavement at both ends.
@@ -124,6 +135,10 @@ export const crossings = junctions.filter(node => {
 for(const lane of lanes) {
   lane.leftBay=lane.to.signal && lane.offset===medianOffset && !(lane.dx && lane.from.z===-420) &&
     lane.length>=bayEntry+(lane.from.signal ? bayEntry:stopBar)+2;
+}
+for(const lane of lanes)if(lane.leftBay) {
+  const through=lane.to.exits.find(l=>l.dx===lane.dx && l.dz===lane.dz)!;
+  lane.pairedBay=reverseLane(through).leftBay;
 }
 
 // The fourth leg at Westview is the drivable highway beyond the city

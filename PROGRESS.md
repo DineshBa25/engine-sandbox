@@ -2126,6 +2126,14 @@ The Integra and Sierra now cast an amber reflection on the signalling side. Both
 
 Compared seven night rain states per car outside Alder Market and two phases of the bus signal on Market Street in Chromium. Took both cars to the pump, parked, dispensed fuel, restarted to stop the pump and checked the driver door and return to the pump on foot. The production build and 784 tests passed.
 
+## Opposing left turns at Grand and Library
+
+A station wagon and pickup reached the head of their turn lanes a tenth of a second apart. At the next green only the pickup could enter. The wagon waited through a second cycle. With the same vehicles, positions and individual waits restored, the wagon moved 56.95 seconds earlier in both wet and dry runs. In daylight it cleared the intersection at 111.85 seconds on the simulation clock, down from 179.40. The pickup still cleared by 115 seconds.
+
+Added dotted guides and tire wear at all 32 junctions with matched turn lanes. Both drivers can wait inside on green while through traffic passes. Route 7 still needs the full turn. At Market and Library an early test in rain found a 100-second stop for one bus. Holding an opposing left request during the through traffic startup interval let it move after 43 seconds. A bus on the other axis at Grand still had a long wait.
+
+Checked the view on foot inside and outside the crossing. Both streams stayed stopped when the player was in the crosswalk. A first drive let the idle car creep forward, so both timed passes used the brake until green. With a controlled clock and live traffic the Integra drove 64.83 m in clear daylight and the Sierra drove 63.61 m in night rain. Both stopped beyond Grand without a recorded collision. The production build and 786 tests passed, including two 6.18 m vans meeting at each receiving lane width in clear weather and rain. PERFORMANCE.md records the narrower and broader traffic results.
+
 ## Next
 
-Trace the remaining 111-second wait in the ten-minute traffic replay. Compare the same intersection in rain and daylight and check how often a driver can clear the turn on the first green.
+Follow the bus queue on Grand Avenue approaching Library Street from the south. It shares a lane with through traffic. Check the opposing flow and the space available beyond the far crosswalk.
