@@ -148,6 +148,31 @@ test("rain wraps around the camera, not the pilot; dry weather has no live glint
   assert.ok(!glints.visible && !rain.visible);
 });
 
+test("wet lamp reflections follow the strips of the first descent and leave the enclosed decks dry",()=>{
+  const world=new T.Group(),draw=reflections(scenery(world,{value:1},weatherFront("Rain")));
+  const mesh=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const {portal,descent}=(mesh.material as T.ShaderMaterial).uniforms;
+  const lights={kind:"sierra",brake:true} as const;
+  for(const garage of garages.filter(g=>!g.private && !g.above)) {
+    const p={...home.truck,...worldPoint(garage,9,1.65),height:rampY(garage,1,9)};
+    draw(p,2,[],p);
+    const streetLights=mesh.count;
+    draw(p,2,[],p,lights);
+    assert.ok(mesh.visible && mesh.count===streetLights+4 && mesh.geometry.drawRange.count>6);
+    assert.equal(portal.value.x,garage.x);
+    assert.equal(portal.value.y,garage.z);
+    for(const [u,height] of descent.value.entries())
+      assert.ok(Math.abs(height-rampY(garage,1,u))<1e-6);
+    const below={...p,height:floorY(garage,2)};
+    draw(below,3,[],below,lights);
+    assert.ok(!mesh.visible && !mesh.count);
+    const street={...p,...worldPoint(garage,-12,9),height:0};
+    draw(street,4,[],street,lights);
+    assert.ok(mesh.visible && mesh.count>=4 && !portal.value.z);
+    assert.equal(mesh.geometry.drawRange.count,6);
+  }
+});
+
 test("wet lamp reflections follow the local grade above 30 metres and fade from the air",()=>{
   const world=new T.Group();
   const draw=reflections(scenery(world,{value:1},weatherFront("Rain")));

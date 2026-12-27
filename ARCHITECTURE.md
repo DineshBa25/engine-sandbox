@@ -1819,3 +1819,9 @@ The lobby builder takes 1.1 m from the solid wall facing Library and records the
 The street window shares all ten colours, the moulded paint sample geometry design and the five wheel patterns with the B4 studio. One instanced draw carries the curved samples. The shader estimates two white highlights from the reflected eye direction and widens them at distance to reduce flicker. The sample shape follows the visual principle of [curved automotive paint displays](https://www.stardustcolors.co.uk/accessories/111-paint-speedshapes.html) and [BASF colour samples](https://www.basf.com/dam/jcr%3Ad2a126d1-7959-3705-b0dd-d1cc2d8f4198/basf/www/us/press-photos/en/photos/2018/06/BASF_ACT_Trendbook_2018-19_Press-Kit_19_EN.PDF#page=8). All geometry and artwork are generated in the simulator.
 
 A walker within 2.85 m of the samples can try the nearest colour. Selection calls the same studio control used by the buttons downstairs. The window reads the colour back from the display car, so the lamp and prompt follow a change made on either level. The studio retains that car when the detailed underground floor unloads. The window supplies no vehicle keys.
+
+## Wet pavement at underground entrances
+
+The wet asphalt shader samples the public garage’s first descent at the same one-metre intervals used by the deck mesh. Each streak uses the eight segments already in the ridge geometry. The entrance position and lane half-width apply only to the approach and the ramp. The lookup extends one streetlight streak width behind each retaining wall so triangles at a rail cannot reach up to street height. It ends at the back wall.
+
+The eye and the reflected point use local pavement height. Exterior sources fade at the mouth. Vehicle lamps inside the portal follow the same 0.08 to 2.55 m shelter transition as tyre grip and spray. The enclosed deck test skips the entire batch out of view of the street. Surface streets keep the two-triangle path outside the entrance.

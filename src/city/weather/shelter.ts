@@ -20,8 +20,9 @@ export function exposure(x:number,z:number) {
 
 // Use the local street level at each garage. The estate entrance is
 // well above sea level. Rain can still reach the upper part of a ramp.
+export const garageDrying={start:.08,end:2.55};
 export function garageCover(garage:Garage|undefined,height:number) {
-  return garage && !garage.above ? MathUtils.smoothstep(garage.base-height,.08,2.55):0;
+  return garage && !garage.above ? MathUtils.smoothstep(garage.base-height,garageDrying.start,garageDrying.end):0;
 }
 
 // Metres from the rig origin. On the Sierra the front axle is much

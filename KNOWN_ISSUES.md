@@ -311,4 +311,8 @@ The roof check affects falling rain at ground level. The exterior drip line, run
 
 Paint samples preview a finish on the B4 display car during the current city session. The active car on the street keeps its own finish. Collecting a display car can advance the studio to another colour. The five wheels are display pieces. The inspection strips and painted surfaces use estimated highlights, so use the window for a visual comparison only. The sidewalk controls select colour by where you stand, and the car model is selected downstairs.
 
-Jumping the test clock with a vehicle parked across a sidewalk can put a pedestrian in the car’s path and stop it. A continuous run cleared the ticket lane. A second issue appeared on the descent in rain. A streetlight reflected above the sloping pavement at street height.
+Jumping the test clock with a vehicle parked across a sidewalk can put a pedestrian in the car’s path and stop it. A continuous run cleared the ticket lane.
+
+## Wet pavement at underground entrances
+
+The reflection correction covers the first ramp of the ten public underground garages. It uses the opening and depth of the ramp to estimate how far rain and streetlights reach. The private uphill estate and above-ground parkades use different layouts and need separate checks. The entrance drive was tested in a browser with the car already facing the garage.

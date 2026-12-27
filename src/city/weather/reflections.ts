@@ -9,7 +9,8 @@ import { bicycleFrame, headlamp, tailLamp } from "../cycling/frame";
 import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
 import { center, edge, roadWidth, rowAt, trailStart } from "../highlands/route";
-import { shelterGLSL } from "./shelter";
+import { garageDrying, shelterGLSL } from "./shelter";
+import { apron, enclosed, lane, rampFall, run, siteAt } from "../parking/sites";
 import { canopyLights, marketFront, marketRoof, pumpRoof } from "../fuel";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
@@ -26,6 +27,10 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
   geometry.setIndex([0,bottom,segments,bottom,bottom+segments,segments,...geometry.index!.array]);
   geometry.setAttribute("beam",samples);
   const grade=new T.Vector3();
+  // Public ramps descend along +Z. Use the same one-metre strips as
+  // the rendered deck and the same depth fade as the tyre contact patch.
+  const portal=new T.Vector3();
+  const descent=Float32Array.from({length:run+1},(_,i)=>-rampFall(i));
   // 118 m lamp range plus the streak and a survey interval on either side.
   const radius=34;
   const elevations=new Float32Array(2*radius+1);
@@ -34,11 +39,13 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade},elevations:{value:elevations},
-      body:{value:body},bounds:{value:bounds}},
+      portal:{value:portal},descent:{value:descent},body:{value:body},bounds:{value:bounds}},
     vertexShader:`
       attribute vec4 beam;
       uniform float wet;
       uniform vec3 grade;
+      uniform vec3 portal;
+      uniform float descent[${descent.length}];
       uniform float elevations[${elevations.length}];
       uniform vec4 body;
       uniform vec3 bounds;
@@ -46,9 +53,17 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
       varying vec3 tint;
       varying vec2 at, spot;
       varying vec3 panelRay;
-      float roadY(float z) {
+      float roadY(vec2 p) {
+        // Extend the profile under the walls by one full streetlamp
+        // streak width. A quad straddling a rail must not stretch from the
+        // sloped floor up to street height. Stop at the back of the garage.
+        if(portal.z>0. && abs(p.x-portal.x)<portal.z+3.32 && p.y<portal.y+${run+apron}.) {
+          float u=clamp(p.y-portal.y,0.,${run}.);
+          int i=min(int(u),${run-1});
+          return mix(descent[i],descent[i+1],u-float(i));
+        }
         if(grade.x==0.)return 0.;
-        float row=clamp(z*.25-floor(grade.x*.25)+${radius}.,0.,${elevations.length-1}.);
+        float row=clamp(p.y*.25-floor(grade.x*.25)+${radius}.,0.,${elevations.length-1}.);
         int i=min(int(row),${elevations.length-2});
         return mix(elevations[i],elevations[i+1],row-float(i));
       }
@@ -58,7 +73,7 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
       }
       void main(){
         vec3 eye=(cameraPosition-modelMatrix[3].xyz)/length(modelMatrix[0].xyz);
-        eye.y-=roadY(eye.z);
+        eye.y-=roadY(eye.xz);
         vec3 src=instanceMatrix[3].xyz;
         vec2 diff=eye.xz-src.xz;
         float d=max(length(diff),.001);
@@ -94,7 +109,17 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
         }
         float facing=1.-smoothstep(4.,28.,eye.y);
         tint=instanceColor*aim*facing*beam.w*wet*(1.-smoothstep(51.,118.,d));
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(at.x,roadY(at.y)+.031,at.y,1.);
+        float pavement=roadY(at);
+        if(portal.z>0.) {
+          // An exterior lamp cannot shine through the retaining walls.
+          // Let its streak end at the mouth while the car's own lights
+          // can still reflect off the wet part of the descent.
+          bool outside=abs(src.x-portal.x)>portal.z || src.z<portal.y-3.5;
+          float cover=outside ? smoothstep(0.,.09,-pavement)
+            : smoothstep(${garageDrying.start},${garageDrying.end},-pavement);
+          tint*=1.-cover;
+        }
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(at.x,pavement+.031,at.y,1.);
       }`,
     fragmentShader:`
       ${shelterGLSL}
@@ -175,6 +200,7 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
     // The paved ridge is level across each 4 m survey row. Update the
     // height profile only when crossing a row, including the level join.
     grade.set(0,0,0);
+    portal.set(0,0,0);
     if(p.z>=edge && p.z<trailStart && Math.abs(p.x-center(p.z))<roadWidth(p.z)+4) {
       const z=edge+Math.floor((p.z-edge)/4)*4;
       const a=rowAt(z),b=rowAt(z+4),slope=(b.y-a.y)/4;
@@ -186,8 +212,17 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
           elevations[i]=station<edge ? 0:rowAt(station).y;
         }
       }
+    } else {
+      const g=siteAt(p.x,p.z);
+      if(g && !g.private && !g.above) {
+        if(enclosed(g,p)) {
+          mesh.visible=false;
+          return;
+        }
+        if(Math.abs(p.x-g.x)<lane+1)portal.set(g.x,g.z,lane);
+      }
     }
-    if(grade.x)geometry.setDrawRange(6,segments*6);
+    if(grade.x || portal.z)geometry.setDrawRange(6,segments*6);
     else geometry.setDrawRange(0,6);
     mesh.visible=p.height-grade.y<30;
     if(!mesh.visible)return;

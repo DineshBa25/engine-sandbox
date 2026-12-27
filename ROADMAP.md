@@ -2,6 +2,14 @@
 
 Start each checkpoint with the open defects and the latest measured results. Keep the existing mechanical models, inspection views and shared Port Alder world intact.
 
+## Flight expansion
+
+- [ ] Fly the Alder Air 738 through a complete departure and arrival. Start with cockpit visibility, control access on phones and the relationship between inputs, instruments and moving surfaces. Improve the cabin, exterior, engines, sound, fuel use, flight model and ground handling against published aircraft references.
+- [ ] Connect Port Alder to a distinct second city in the shared world. Extend the route to long-haul distances with continuous navigation, fuel, time, weather, coastlines, mountains, settlements and city lighting. Measure streaming cost and stability on approach.
+- [ ] Build a much larger international hub with multiple long runways, working approaches, taxiways, gates, ground services and widebody clearances. Connect the terminal to walkable streets, transit and driving destinations.
+- [ ] Verify both directions gate to gate, with manual and guided flight, a go-around, a wet or night arrival and a trip into the new city. Preserve local flying, driving and walking.
+- [ ] Explore an A380-class double-decker as a stretch goal. Measure four-engine simulation, two passenger decks, steering, wingtip clearance and stand compatibility before expanding the fleet.
+
 ## Port Alder reference drive
 
 - [x] Fit turn pockets in the ten short blocks of Grand and Ferry. Replay the Route 7 queue at Library, preserve pedestrian clearance and check a delayed start on green.
@@ -48,6 +56,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Place gutter inlets along actual block edges, show runoff in rain and sound the two frame edges under each passing wheel.
 - [x] Share the wiper motor position between the blades, windshield droplets and sound. Check the return to park under the pump canopy in the Integra and Sierra.
 - [x] Follow the front and rear axles underground so grip, wheel noise and spray respond to the ramp and dry deck.
+- [x] Keep brake reflections on the first underground slope and stop exterior streetlight streaks at the ramp entrance.
 - [x] Give a stopped driver time to move on green before the opposing left turn starts. Recheck both reference vehicles and allow turns past a car that remains stopped.
 - [x] Give 263 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.

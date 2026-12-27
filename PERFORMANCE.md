@@ -2610,3 +2610,16 @@ Ran the same city geometry benchmark on the earlier source, both intermediate co
 | Beacon Studio window | 1,354 | 7,074,421 | 192,552,828 |
 
 The display step added 518,274 buffer bytes. Across the three changes the increase was 551,354 bytes (0.29%). This comparison measures geometry storage. Concurrent browser jobs and software rasterisation prevent a useful mobile frame time estimate.
+
+## Wet pavement at underground entrances
+
+Repeated the Sierra night drive in rain on the Beacon Studio build and after the reflection change. Chromium rendered the same four views at 844 × 390 with software WebGL. Total draw calls including shadow passes were unchanged in each pair.
+
+| Frame | Calls per build | Earlier triangles | New triangles | Change |
+| --- | ---: | ---: | ---: | ---: |
+| Waiting | 1,107 | 1,978,646 | 1,980,372 | +0.087% |
+| Gate open | 1,148 | 2,217,312 | 2,219,034 | +0.078% |
+| At the crest | 1,136 | 2,162,172 | 2,163,964 | +0.083% |
+| Braking on the ramp | 1,078 | 2,085,804 | 2,087,470 | +0.080% |
+
+The extra triangles subdivide the active reflections in the entrance view. The ramp profile uses 27 floats. All ten public underground garages passed the strip height and enclosed deck checks. The estate and above-ground parkades keep their existing paths. These counts do not establish phone frame rates.

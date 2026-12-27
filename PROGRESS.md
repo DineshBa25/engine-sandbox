@@ -2164,6 +2164,14 @@ In daylight the Integra started 1.70 m right of the centre line. Tapping **Take 
 
 On production a9fe8ce the Skyhawk and jet flap buttons changed the simulated surfaces on both runway tests. Tapping retract on a guided jet approach selected Flaps 25 and returned control. At 320 × 480 and 844 × 390 the controls stayed clear of the horizon. These were browser checks, with physical phone testing still open.
 
+## Wet pavement at underground entrances
+
+The Sierra drive exposed a gold reflection across the B1 sign. Following the slope removed the streak over the sign. A second pass carried the surface under the guardrail to fix a smaller streak along the wall. Both brake lamps still cast separate red reflections on wet concrete.
+
+In the matched 844 × 390 Chromium drives, the truck stopped 18.85 m from the ticket point and 1.59 m below street level with no reported contact. All four shots retained their draw counts. The production build and 792 tests passed.
+
 ## Next
 
-Walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.
+Start the flight expansion by flying the 738 and comparing the pilot’s inputs, instruments and moving surfaces throughout a departure and arrival. Keep the gate-to-gate route and second city on the roadmap.
+
+For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.
