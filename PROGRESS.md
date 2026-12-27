@@ -2042,6 +2042,14 @@ The Integra and Sierra passed the same uninterrupted panels on either side of th
 
 All five bus stops and both River Line lifts sit on paving 60 mm above the road. The old height check hid the arrival and boarding actions on that paving. In Chromium the Market Street lift now offers **Take train**, and the camera follows the rider to the train bound for Crown Exchange. At Library Street the player started and cancelled a wait, then boarded a bus with its doors open and stepped back onto the same sidewalk. At Pine Avenue the walking signal now appears before stepping off the curb. The daytime and rainy night runs both showed nine seconds and then eight seconds left in the crossing.
 
+## Pine Avenue on foot
+
+The old signal bases stood in the walking line. At all 20 signalized intersections the bases now sit beside the ramps. Each of the 80 corners has a flat landing between the two grades. Pedestrians have room to pass between the landing and the signal. From the opposite sidewalk the crossing behind the player no longer tells them to wait.
+
+## Starting on green
+
+When the Integra waited at the red light on Library Street, an oncoming pickup took the left turn as soon as the light changed. It cut across the Integra's lane and the simulator registered a collision. Opposing turns now give the driver at the stop bar time to start. In Chromium the Integra at sunset and the Sierra in night rain both crossed Pine Avenue from a standing start and braked to a stop beyond it. Neither run registered a collision.
+
 ## Next
 
-Move signal poles clear of the pedestrian route on Pine Avenue, slope the curb at crossings and retire the instruction once the crossing is behind you.
+Inspect the curb and intersection geometry on the approach to Market Street. Check the shorter sightlines beneath the River Line and preserve space for the bus stops, lifts and garage entrances.

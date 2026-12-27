@@ -2,7 +2,8 @@ import {house} from "./architecture/homes";
 import {fencedYard} from "./architecture/yards";
 import {greenway} from "./commons";
 import {libraryGate, pathHalf, type TrailGate} from "./architecture/greenway";
-import {lawnHeight,curbHeight} from "./paving";
+import {lawnHeight} from "./paving";
+import {residentialWalk,walkWidth as inset} from "./curbRamps";
 import {approach,faceYaw,level} from "./inside/addresses";
 import { seeded, type Block } from "./plan";
 import type { City } from "./scenery";
@@ -13,17 +14,13 @@ const siding=["#929f91","#e1d4af","#70889b","#ab6048","#f4e3cc","#d8c6ab","#dcd6
 const slate=["#4c545b","#65524e","#454c56","#844d3a"];
 const lawn=["#7d9951","#8ca058","#779557","#85a25a","#95a959"];
 const trim="#f6ead6",oak="#a16341",iron="#37444b";
-const inset=2.5;
 
 // Split the block into actual adjacent surfaces. A sidewalk slab stretching
 // beneath the lawn otherwise wins the depth test from the flight camera.
 export function greenBlock(city:City,b:Block,park:boolean) {
   const {x,z,length:l,width:w}=b;
   const inner=l-2*inset,depth=w-2*inset;
-  for(const s of [-1,1]) {
-    city.part("sidewalk","#bbb8ab",x,curbHeight-.12,z+s*(w-inset)/2,l,.24,inset);
-    city.part("sidewalk","#bbb8ab",x+s*(l-inset)/2,curbHeight-.12,z,inset,.24,depth);
-  }
+  residentialWalk(city,b);
   if(!park) return;
   city.pavingTops.add(x,z,inner,depth,lawnHeight);
   city.pavingTops.add(x,z,inner,3,.149);

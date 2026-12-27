@@ -2,6 +2,7 @@ import { buildNow } from "./entry";
 import { InstanceBatch, type Binding } from "./instanceBatch";
 import { groundShade } from "./shade";
 import {pavement} from "./paving";
+import {cornerGeometry,cornerMaterial} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
@@ -66,7 +67,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const shapes = {
     box: unit, wall: unit, home:unit, sidewalk:unit, cabin, roof: gable(), hip:hipRoof(), pine: new T.ConeGeometry(.5,1,7),
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
-    light: unit, fence:unit, turf:unit, fir:firCrown(),
+    light: unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -75,6 +76,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const home = facadeMaterial(lamps,true);
   const roofs=roofMaterial();
   const paving = sidewalkMaterial(shade);
+  const approach=sidewalkMaterial(shade,false),corner=cornerMaterial(shade);
   const cedar=fenceMaterial();
   const grass=turfMaterial(shade);
   const needles=new T.MeshLambertMaterial({vertexColors:true});
@@ -95,7 +97,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   function part(shape: Shape, color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
     if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
-    if(shape==="sidewalk")pavingTops.add(x,z,length,width,y+height/2);
+    if(shape==="sidewalk" || shape==="approach")pavingTops.add(x,z,length,width,y+height/2);
     // A single city-wide bounding sphere kept every tree and post in the
     // draw list. Tile the dense shapes, leaving sparse scenery batched.
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
@@ -167,6 +169,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   function* finishSteps() {
     for (const { shape, local, instances } of batches.values()) {
       const material = shape==="turf" ? grass : shape==="fir" ? needles :
+        shape==="corner" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;

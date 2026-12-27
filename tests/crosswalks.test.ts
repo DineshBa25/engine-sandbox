@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
-import {crossings,lanes,type Junction} from "../src/city/junctions";
+import {crossings,lanes,pineAvenue,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
-import {home,inWater} from "../src/city/plan";
+import {halfRoad,home,inWater} from "../src/city/plan";
 import {curbHeight} from "../src/city/paving";
 import {streetSession,walkingCamera} from "../src/city/walk";
 import type {createCity} from "../src/city/world";
@@ -45,10 +45,39 @@ test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the
   assert.equal(p.height,curbHeight);
   assert.equal(cue(413,4)?.phase,"wait");
   assert.deepEqual(cue(400,5),{street:"Pine Ave",phase:"finish",remaining:8});
-  assert.equal(cue(387,10)?.phase,"wait");
+  assert.equal(cue(387,10),undefined);
   assert.equal(p.height,curbHeight);
+  p.heading=-Math.PI/2;
+  assert.equal(cue(387,10)?.phase,"wait");
   assert.equal(cue(383,12),undefined);
   walk.dispose();
+});
+
+test("Pine Avenue has two clear curb ramps with level landings at each signal pole",()=>{
+  const route=crossings.filter(n=>n.z===pineAvenue);
+  assert.ok(route.length>0);
+  for(const node of route)for(const sx of [-1,1])for(const sz of [-1,1]){
+    const x=node.x+sx*halfRoad,z=node.z+sz*halfRoad;
+    assert.ok(city.solids.blocked(x+sx*.48,z+sz*.48,0,.08));
+    for(const alongX of [false,true]){
+      const point=(a:number,d:number)=>[x+sx*(alongX ? a:d),z+sz*(alongX ? d:a)] as const;
+      const height=(a:number,d:number)=>city.pavingTops.height(...point(a,d))!;
+      for(const a of [1.39,1.85,2.75]){
+        for(let i=0;i<=10;i++){
+          const d=i*.075;
+          assert.ok(Math.abs(height(a,d)-i*.006)<1e-6,[x,z,a,d,height(a,d)].join(","));
+        }
+        for(const d of [.3,1,1.5,2.01]){
+          assert.ok(!city.solids.blocked(...point(a,d),0,.3),[x,z,a,d].join(","));
+          if(d>=1)assert.equal(height(a,d),curbHeight);
+        }
+      }
+      for(const a of [1.0625,3.0875]){
+        assert.ok(Math.abs(height(a,.1)-.03)<1e-6);
+        assert.ok(Math.abs(height(a,.6)-.048)<1e-6);
+      }
+    }
+  }
 });
 
 test("each pedestrian completes a crossing on land, clear of buildings, poles and moving traffic",()=>{

@@ -1707,3 +1707,13 @@ Each hydrant faces the road. The three outlets follow a [Mueller drawing](https:
 The walking camera samples each slab. `atStreetLevel` accepts the road through the top of a footpath at 154 mm, including the sloped aprons. It excludes basements, pier decks and upper floors. Traffic, other walkers, crossing cues, outdoor rain, the Exchange Street viewfinder and street activities use this same range. Boarding checks use it again when the player acts. Station boundaries, vehicle doors and trip state still determine which actions are available.
 
 The hand and countdown mark clearance time. A person on the stripes sees the time remaining. Someone waiting on the sidewalk sees **Wait** during that interval. See [FHWA guidance on pedestrian signals](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part4r1.pdf#page=76).
+
+### Pine Avenue curb ramps
+
+The residential builder shortens adjoining slabs at the 20 signals. A shared L-shaped corner supplies two perpendicular ramps, flared edges and a level turn. A 750 mm run rises 60 mm. Each ramp is 1.4 m wide. The two tactile strips are 610 mm deep and follow the slope. Dimensions draw on [U.S. Access Board sections R304 and R305](https://www.access-board.gov/prowag/technical.html).
+
+The pavement sampler takes the higher of the running and lateral grades on each flare. They intersect along the same diagonal used for the mesh. The posts sit on the small square beside both ramps. A short upper bracket lets the overhead lenses stay over their existing lanes. People walking the crossing take the inside line. When there is room, someone leaving a car at a corner starts on the outer part of the landing.
+
+### Left turns when the light changes
+
+Traffic already checked the speed of an opposing driver and allowed stationary simulated queues to start. The first green now also accounts for a stationary player. For three seconds, left turns yield when the front of the player's vehicle faces the junction in the opposing lane and is within 4.5 m behind the bar or up to 3 m beyond it. The existing checks on speed, acceleration and remaining braking distance still apply. The interval uses the low end of the startup range in the [FHWA Traffic Detector Handbook](https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm).

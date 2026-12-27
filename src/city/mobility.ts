@@ -1,5 +1,5 @@
 import { approachOffset, bayEntry, bayOffsetAt, bayProgress, baySlope, bayStorage, bayTaper, committedToApproach,
-  junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, stopBar, tangent, turnLead, turnLength,
+  junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
   turnRadius, turnSign, usesBay, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
@@ -252,14 +252,27 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const travel=seconds*closing+launch*(seconds-launch/2)*acceleration;
     return along-(front ? front.radius-front.front:0)<travel;
   }
-  function yieldToTraffic(car:Motorist,driver:RoadUser|undefined,stop:boolean) {
+  // At the start of green the player, like the first through car in an AI
+  // queue, can still be on the brake. Allow a short start-up interval for
+  // a vehicle facing the junction with its nose near the opposing stop bar.
+  function startingOnGreen(exit:Lane,driver:RoadUser,seconds:number) {
+    const {from,dx,dz,offset}=exit,body=driver.footprint;
+    if(!from.signal || !body || body.c*dx+body.s*dz<.9)return false;
+    const elapsed=signalTime(from,seconds)-(dx ? 0:17);
+    if(elapsed<0 || elapsed>=3)return false;
+    const x=driver.x+body.front*body.c-from.x,z=driver.z+body.front*body.s-from.z;
+    const gap=x*dx+z*dz-body.radius-stopBar;
+    return gap>=-3 && gap<=4.5 && Math.abs(x*dz-z*dx-offset)<1.5;
+  }
+  function yieldToTraffic(car:Motorist,driver:RoadUser|undefined,stop:boolean,seconds:number) {
     const {to,dx,dz}=car.lane;
     const left=turnSign(car.lane,car.next)<0;
     if(!left && !stop)return false;
     if(to===ridgeJunction && driver && driverApproaching(highway,driver,!stop))return true;
     for(const exit of to.exits) {
       if(stop && !!exit.dx!==!!dx && approaching(exit,driver,false))return true;
-      if(left && exit.dx===dx && exit.dz===dz && approaching(exit,driver,true))return true;
+      if(left && exit.dx===dx && exit.dz===dz &&
+        (approaching(exit,driver,true) || driver && startingOnGreen(exit,driver,seconds)))return true;
     }
     return false;
   }
@@ -318,7 +331,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           const gap=car.lane.length-car.distance-nose(car)-stopBar;
           if(gap>.08 || car.speed>.02 || car.wait<.85)continue;
         }
-        if(yieldToTraffic(car,driver,stop))continue;
+        if(yieldToTraffic(car,driver,stop,seconds))continue;
         if (leader && leader.distance-car.distance < spacing(car,leader)+.6) continue;
         // Opposing straight movements can run together. A stream on one
         // approach may follow its leader along the same curved path.

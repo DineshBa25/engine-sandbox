@@ -42,7 +42,7 @@ Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**.
 
 Look for small blue markers beside the striped median. Each one lines up with a red hydrant on that side of Library Street, between the garden fence and the park entrance.
 
-At a signalized corner, face the crossing from the sidewalk. Check the street name and wait for **Walk**. **Finish crossing** shows the seconds left once you are on the stripes.
+At a signalized corner, face the crossing from the sidewalk. Check the street name and wait for **Walk**. **Finish crossing** shows the seconds left once you are on the stripes. At Pine Avenue, follow either yellow strip down its ramp. The signal disappears as you walk away on the far sidewalk. Turn around to check the crossing back.
 
 At the Library Street stop, choose **Wait for bus** or **Board bus** when the doors open. At the Market Street lift, choose **Take train** for the River Line to Crown Exchange.
 

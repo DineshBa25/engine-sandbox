@@ -147,9 +147,10 @@ export function facadeMaterial(lamps:{value:number},residential=false) {
   return material;
 }
 
-export function sidewalkMaterial(shade:ReturnType<typeof groundShade>) {
+export function sidewalkMaterial(shade:ReturnType<typeof groundShade>,tiles=true) {
   const material=new T.MeshStandardMaterial({roughness:.94});
   shade.receive(material,1,true);
+  if(!tiles)material.customProgramCacheKey=()=>"sidewalk-approach";
   const shadows=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     shadows.call(material,shader,renderer);
@@ -185,7 +186,7 @@ export function sidewalkMaterial(shade:ReturnType<typeof groundShade>) {
         if(!path) diffuseColor.rgb*=1.-.105*exp(-9.*pow(abs(d.x-1.54),2.));
       }
       // Rust-coloured tactile tiles at both corners of each zebra crossing.
-      if(yard<.5 && min(d.x,d.y)<.94 && min(d.x,d.y)>.4 && abs(max(d.x,d.y)-1.85)<1.17) {
+      if(${tiles} && yard<.5 && min(d.x,d.y)<.94 && min(d.x,d.y)>.4 && abs(max(d.x,d.y)-1.85)<1.17) {
         vec2 dotCell=fract(paving*16.)-.5;
         float bump=1.-smoothstep(.17,.29,length(dotCell));
         diffuseColor.rgb*=vec3(1.,.47,.19)*(.88+.3*bump*fine);

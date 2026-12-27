@@ -33,6 +33,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Mark the 12 residential paths off Library Street with the connecting street on each face. Replace the step at either sidewalk with a 4% slope and light each entrance.
 - [x] Break up the long side fences along Library Street with stone piers, climbing plants and shrubs. Detail the firs and lawns, and pair each hydrant with a blue road marker.
 - [x] Restore the crossing signal, bus stops and station lifts on raised sidewalks. Use actual pavement heights when testing on foot.
+- [x] Form the 80 signalized corners along Pine Avenue with separate ramps, tactile strips and a clear landing. Align pedestrian paths, pole bases and the height used for wheel contact.
+- [x] Give a stopped driver time to move on green before the opposing left turn starts. Recheck both reference vehicles and allow turns past a car that remains stopped.
 - [x] Give 263 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.
 - [x] Test automatic braking for a walker in the path of the Integra and Sierra and prevent pedestrians freezing when their next step would increase clearance.

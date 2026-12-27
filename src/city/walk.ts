@@ -1,5 +1,6 @@
 import { WalkKeys } from "./walkKeys";
 import { atStreetLevel } from "./paving";
+import { pineLanding } from "./curbRamps";
 import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
 import * as T from "three";
@@ -169,6 +170,8 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
       }
     }
   }
+  const landing=spot && pineLanding(spot);
+  if(landing && !blocked(landing.x,landing.z,0,.45))return landing;
   for(const side of [-1,1]) {
     if (spot) break;
     const px=x-Math.sin(driver.heading)*side*2.4,pz=z+Math.cos(driver.heading)*side*2.4;

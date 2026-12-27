@@ -1,4 +1,4 @@
-import { crossingCenter, crossings, junctions, walkTime, type Junction } from "./junctions";
+import { crossingCenter, crossings, junctions, pineAvenue, walkTime, type Junction } from "./junctions";
 import { bridges, river, type Point } from "./plan";
 import type { Resident } from "./people";
 import { roadName } from "./streetNames";
@@ -11,7 +11,10 @@ export type WalkCue={street:string; phase:WalkPhase; remaining:number};
 
 // u follows the zebra stripes around the signal mast. v is the distance
 // from the centreline along the direction in which the person is walking.
-function path(v:number) {
+function path(node:Junction,v:number) {
+  // Use the inner half of each ramp, with 0.8 m to pass a player on
+  // the outer half. The old bend led directly through the new landing.
+  if(node.z===pineAvenue)return crossingCenter-.25;
   const a=Math.min(1,Math.max(0,(Math.abs(v)-6.4)/2));
   return crossingCenter+1.1*a*a*(3-2*a);
 }
@@ -62,7 +65,7 @@ export function crosswalks() {
         const enter=p.v<=-curb && next>-curb;
         if(enter && (!active || clock<p.delay || occupied)) next=-curb;
         if(nearCar || nearPerson) {
-          const u=path(next);
+          const u=path(node,next);
           const x=node.x+p.dx*u-p.dz*next*p.dir,z=node.z+p.dz*u+p.dx*next*p.dir;
           if(nearCar) {
             const du=(driver.x-node.x)*p.dx+(driver.z-node.z)*p.dz;
@@ -86,7 +89,7 @@ export function crosswalks() {
     for(const {node,people} of groups) {
       if(Math.abs(node.x-eye.x)>120 || Math.abs(node.z-eye.z)>120) continue;
       for(const {id,dx,dz,dir,v,walking} of people) {
-        const u=path(v);
+        const u=path(node,v);
         const x=node.x+dx*u-dz*v*dir,z=node.z+dz*u+dx*v*dir;
         const height=.018+.107*Math.min(1,Math.max(0,(Math.abs(v)-7.78)/.55));
         appear({x,z,id,walking,height,coffee:id%5===0,phone:!walking && id%3===0 && id%5!==0,
@@ -106,6 +109,12 @@ export function crosswalks() {
       if(!lane) continue;
       const t=walkTime(node,seconds);
       const onStreet=Math.abs(lane.dz*x-lane.dx*z)<crossing;
+      // Keep the countdown while looking around on the road. Once off
+      // it, show the signal only when facing back toward the crossing.
+      if(!onStreet && eye.heading!==undefined){
+        const toward=lane.dz ? Math.cos(eye.heading)*Math.sign(x):Math.sin(eye.heading)*Math.sign(z);
+        if(toward<.35)continue;
+      }
       const status=phase(node,seconds);
       // A countdown is a clearance interval, not an invitation to start.
       return {street:roadName(lane),phase:status==="finish" && !onStreet ? "wait":status,

@@ -48,6 +48,7 @@ for (const road of roads) {
     previous = node;
   }
 }
+export const pineAvenue=400;
 export const crossingCenter = halfRoad+1.85, crossingDepth = 2.7;
 export const stopBar = crossingCenter+crossingDepth/2+1.5;
 export const bayStorage=24, bayTaper=32, bayLength=bayStorage+bayTaper;
@@ -104,7 +105,7 @@ export const crossings = junctions.filter(node => {
   // Select through junctions only: a crosswalk needs pavement at both ends.
   const {x,z} = node;
   node.signal = node.exits.length === 4 && x >= -2320 && x <= 540 &&
-    ([-1300,-804,-420,400].includes(z) || (z < -216 && (x === -1220 || x === -490)));
+    ([-1300,-804,-420,pineAvenue].includes(z) || (z < -216 && (x === -1220 || x === -490)));
   return node.signal;
 });
 

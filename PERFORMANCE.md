@@ -2394,3 +2394,15 @@ The 196 fir crowns share one 252-triangle mesh in nine batches with 320 m cells.
 ## Crossing and boarding from the curb
 
 The new checks read the height already sampled for the walking camera. They add 86 bytes to the compressed scripts and stylesheets, now 1,217,898 bytes. In Chromium at 320 × 480 the rainy view waiting at Pine Avenue submitted 421 draws and 1,660,440 triangles. During the eight-second countdown it submitted 323 draws and 1,459,700 triangles. The train departure from Market Street at 844 × 390 submitted 540 draws and 2,062,398 triangles. These are software-rendered samples.
+
+Five matched views of the daytime walk and three matched views at transit stops had identical triangle and draw counts before and after the prompt fix. Both frames taken in the roadway were pixel-identical. The changed pixels were at the sidewalk, stop and station.
+
+## Pine Avenue ramps and signal bases
+
+The 80 corners use eight batches of one shared mesh. Across 12,960 samples, the rendered slope and the walking and wheel surface agreed to within 0.001 mm. Another 320 rays checked the hardware at the bases of the relocated signals. Compressed scripts and stylesheets total 1,219,811 bytes, up 1,913 bytes.
+
+In Chromium with software rendering, the 844 × 390 daylight view at the curb went from 689 to 691 draws and from 2,262,888 to 2,270,270 triangles. The rainy 320 × 480 view at the curb went from 421 to 423 draws and from 1,660,440 to 1,668,362 triangles.
+
+When the car is parked on the corner the walk starts farther from the signal pole. Of 22 views taken from the same parking position, 19 differed by less than 1% in triangle count. Two rainy 320 × 480 views on the stripes added 44 draws and up to 10.8% more triangles. Looking across the road in rain at 844 × 390 added 35 draws and 14.8% more triangles. These samples include the change in viewpoint.
+
+For a controlled comparison the browser set both walkers on the original landing at (−990.72, 409.28). Their positions matched at the curb and at both countdown readings. In those three portrait views the new crossing added two draws and 5,120 triangles each. The landscape view of the eight-second countdown added two draws and 5,192 triangles. The largest increase was under 0.36%. A separate walk from 5.7 m farther back stopped behind a pedestrian in both versions. None of these tests measures a physical phone's frame rate.

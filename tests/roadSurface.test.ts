@@ -135,6 +135,33 @@ test("Library at Market forms two queues each way and gives oncoming through tra
   assert.equal(cleared.size,4);
 });
 
+test("a left turn at Pine gives the driver time to start on green without waiting on a parked car",()=>{
+  const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===400 && l.dz===1)!;
+  const next=lane.to.exits.find(l=>l.dx===1)!;
+  const green=48-lane.to.offset+17;
+  for(const model of ["integra","sierra"] as const)for(const delay of [1.7,Infinity]){
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const left=flow.cars[0];
+    Object.assign(left,{lane,next,speed:0,distance:lane.length-stopBar-trafficBody(left).length/2});
+    locate(left);
+    let admitted=false;
+    for(let i=0;i<190;i++){
+      const t=i*.05,z=418.7-1.5*Math.max(0,t-delay)**2;
+      const driver=driverBody({x:-1000+medianOffset,z,heading:Math.PI/2},model);
+      flow.step(.05,green+t,driver);
+      for(const offset of contactShape(model).samples)
+        assert.ok(!touchesCar(left,driver.x,z+offset,driver.footprint!.radius));
+      if(left.admitted){
+        assert.ok(delay===Infinity ? t>=3:z<395,`${model} turn at ${t}, driver z=${z}`);
+        admitted=true;
+        break;
+      }
+    }
+    assert.ok(admitted);
+  }
+});
+
 test("a taper shares the same pose and steering with a flight joining mid-turn",()=>{
   const a=cityTraffic(),b=cityTraffic();
   const lane=lanes.find(l=>l.leftBay && l.dz===-1)!;
