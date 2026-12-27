@@ -71,7 +71,7 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
     surface, [(strip.end + strip.start) / 2, 0, 0]);
   runway.rotation.x = -Math.PI / 2;
   runway.receiveShadow = true;
-  approachLights(world,lamps);
+  approachLights(world,lamps,front);
   const black = paint("#22262d");
   const amber = paint("#ffba27");
   for (const [index, x] of [-27, -550].entries()) {

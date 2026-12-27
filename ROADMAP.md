@@ -5,7 +5,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## Flight expansion
 
 - [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
-- [ ] Improve wet night approach lighting. Keep the threshold and runway alignment visible through the windshield without washing out the instruments. Compare the same 450 ft approach on a physical phone.
+- [x] Improve wet night approach lighting on 18 and 36. Check the threshold identifiers, touchdown bars, glide indications and reflections from the cockpit in Chromium.
+- [ ] Compare the same 450 ft approach on a physical phone. Check glare, flash visibility and legibility of the flight displays.
 
 - [x] Fit exposed outboard main wheels, seals and leg channels to the 738. Test both detail levels through retraction, extension and suspension compression.
 - [ ] Inspect fully stowed wheels, the mounting points of the braces and the wing-root seams in a browser. Measure desktop and mobile cost with the city visible.
@@ -20,7 +21,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fit a modeled mode control panel above the 738 displays. Check the selected speed, window blanking, heading changes, go-around and manual handoff.
 - [ ] Verify the six windows, key lights and toggle movement from the pilot presets and with touch zoom. Confirm active mode changes in a rendered circuit and wet landing.
 - [x] Reshape the 738 windscreen, fit the side posts and replace the intruding rods with exterior blades. Verify the sweep, intermittent dwell, pause and park behavior.
-- [ ] Check the moving wipers, night glass and approach sight line in a rainy browser flight.
+- [x] Check the moving wipers, night glass and approach sight line in a rainy browser flight.
 - [x] Model the 738 inboard flaps, slats, guide tracks, cockpit flap gauge, leading edge lights and gear selector. Check the slot opening on both wings and actuator reversal.
 - [ ] Compare the wing at flaps up, 5 and 30 in the browser. Watch the gauge, leading edge lights and landing gear indications from the captain’s seat during retraction and a go-around.
 - [x] Separate the 738 flap leaves, fairings, spoiler panels and main gear linkage. Fit the windshield framing and the six display positions to the flight deck. Check the moving geometry and captain’s sight lines.

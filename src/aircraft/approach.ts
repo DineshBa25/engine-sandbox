@@ -1,5 +1,6 @@
 import * as T from "three";
 import { strip } from "./flight";
+import type { WeatherFront } from "../city/weather/conditions";
 
 export const glideAngles=[2.5,2+5/6,3+1/6,3.5];
 const rad=Math.PI/180;
@@ -8,7 +9,13 @@ export const thresholds=[
   {x:strip.end,approach:-1,number:18},
 ] as const;
 
-export function approachLights(world:T.Group,lamps:{value:number}) {
+// The fourth optical parameter is the lamp family, or the display slot
+// within a PAPI bar for units with a positive transition angle.
+const edge=1,threshold=2,center=3,touchdown=4,identifier=5;
+const foot=.3048;
+const caution=Math.min(2000*foot,(strip.start-strip.end)/2);
+
+export function approachLights(world:T.Group,lamps:{value:number},front?:WeatherFront) {
   const optics:T.Matrix4[]=[], cases:T.Matrix4[]=[], colors:T.Color[]=[];
   const params:number[]=[];
   const warm="#fff4d3", red="#ff1720";
@@ -19,7 +26,7 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
   }
   for(const s of [-1,1]) {
     for(let x=strip.start-10;x>strip.end;x-=60) {
-      lens(x,.3,s*(strip.halfWidth+.4),warm,.15);
+      lens(x,.3,s*(strip.halfWidth+.4),warm,.15,0,0,edge);
       cases.push(new T.Matrix4().makeScale(.21,.22,.21).setPosition(x,.11,s*(strip.halfWidth+.4)));
     }
     for(const exit of [-27,-550]) for(let i=0;i<6;i++)
@@ -31,9 +38,35 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
   }
   for(const {x,approach:s} of thresholds) {
     for(let i=-5;i<=5;i++) {
-      lens(x-s,.084,i*2.9,"#23ff9b",.138,s);
-      lens(x-s,.084,i*2.9,red,.138,-s);
+      lens(x-s,.084,i*2.9,"#23ff9b",.138,s,0,threshold);
+      lens(x-s,.084,i*2.9,red,.138,-s,0,threshold);
     }
+    // Streets cross the extended centreline beyond both ends. A pair of
+    // directional REIL units identifies each end inside the field boundary.
+    for(const side of [-1,1]){
+      const z=side*(strip.halfWidth+40*foot);
+      cases.push(new T.Matrix4().makeScale(.5,.56,.65).setPosition(x-s,.28,z));
+      lens(x-s+s*.26,.43,z,"#f6fbff",.24,s,0,identifier);
+
+      // Three flush fixtures per bar, at 100 ft intervals. Stop at
+      // midfield on this 1600 m strip, with no overlap between directions.
+      const zone=Math.min(3000*foot,(strip.start-strip.end)/2);
+      for(let i=1;i*100*foot<=zone;i++){
+        for(let j=0;j<3;j++){
+          lens(x-s*i*100*foot,.036,side*(37.5+5*j)*foot,warm,.084,s,0,touchdown);
+        }
+      }
+    }
+  }
+  // Flush centreline lights: alternating red/white then solid red near
+  // the far end. Direction matters when landing on the reciprocal runway.
+  for(let x=strip.end+20;x<strip.start;x+=15) for(const {x:start,approach:s} of thresholds) {
+    const remaining=strip.start-strip.end-Math.abs(start-x);
+    lens(x,.034,0,remaining<300 || (remaining<900 && (x-strip.end-20)%30===0) ? red:warm,.079,s,0,center);
+  }
+  // Paint the glide path last so a white lamp in the same distant
+  // pixel cannot turn a red indication into a false white.
+  for(const {x,approach:s} of thresholds) {
     // A four-unit PAPI on the pilot's left. Each lens switches from red to
     // white at a different angle; on a 3-degree approach the inner two are red.
     for(const [i,a] of glideAngles.entries()) {
@@ -42,34 +75,40 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
       lens(u+s*.36,.48,z,"#fffce2",.35,s,a,3-i);
     }
   }
-  // Flush centreline lights: alternating red/white then solid red near
-  // the far end. Direction matters when landing on the reciprocal runway.
-  for(let x=strip.end+20;x<strip.start;x+=15) for(const {x:start,approach:s} of thresholds) {
-    const remaining=strip.start-strip.end-Math.abs(start-x);
-    lens(x,.034,0,remaining<300 || (remaining<900 && (x-strip.end-20)%30===0) ? red:warm,.079,s);
-  }
   const bases=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:"#e1aa52"}),cases.length);
   cases.forEach((matrix,i)=>bases.setMatrixAt(i,matrix));
-  const geometry=new T.PlaneGeometry();
+  // Each lamp shares one instance with its reflection. The second quad
+  // (z=1) is a patch on the ground and only submitted on wet pavement.
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute([0,1].flatMap(z=>[
+    -.5,.5,z, .5,.5,z, -.5,-.5,z, .5,-.5,z,
+  ]),3));
+  geometry.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);
   geometry.setAttribute("optic",new T.InstancedBufferAttribute(new Float32Array(params),4));
   const viewport=new T.Vector4(), screenHeight={value:1};
   const sources=new T.InstancedMesh(geometry,new T.ShaderMaterial({
-    uniforms:{lamps,screenHeight},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms:{lamps,screenHeight,clock:front?.clock??{value:.25},
+      rain:front?.rain??{value:0},fog:front?.fog??{value:0},wet:front?.wet??{value:0}},
+    // Premultiplied light. Only PAPI cores attenuate the background.
+    transparent:true,depthWrite:false,blending:T.CustomBlending,
+    blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
     // At approach distances, a lens and its housing can share a depth
     // sample. Keep depth testing against intervening scenery.
     polygonOffset:true,polygonOffsetUnits:-2,
     vertexShader:`
       attribute vec4 optic;
       uniform float lamps;
-      uniform float screenHeight;
+      uniform float screenHeight,clock,rain,fog,wet;
       varying vec3 tint;
       varying vec2 point;
-      varying float power;
+      varying float power,signal;
+      varying vec2 pavement;
       void main(){
         vec4 local=instanceMatrix[3];
         vec4 at=modelViewMatrix*local;
         vec3 toEye=cameraPosition-(modelMatrix*local).xyz;
         bool approach=optic.z>0.;
+        signal=approach ? 1.:0.;
         float visible=optic.y==0. ? 1.:smoothstep(.82,.96,normalize(toEye).x*optic.y);
         tint=instanceColor;
         if(approach) {
@@ -79,33 +118,111 @@ export function approachLights(world:T.Group,lamps:{value:number}) {
         float scale=length(modelMatrix[0].xyz);
         float distanceM=length(toEye)/scale;
         float radius=max(optic.x,distanceM*(approach ? .00156:.00072)*(.2+.8*lamps));
+        float metresPerPixel=max(.0001,-2.*at.z/(projectionMatrix[1][1]*screenHeight*scale));
         if(approach) {
           // Far away, adjacent red and white lights can land in one pixel.
           // Anchor the inner lamp. Spread only the distant glow along the
           // bar, keeping the physical cases and transition angles unchanged.
-          float metresPerPixel = -2.*at.z / (projectionMatrix[1][1]*screenHeight*scale);
           float extra=max(0.,2.6*metresPerPixel-9.);
           at.xy+=modelViewMatrix[2].xy*optic.y*optic.w*extra;
           radius=max(min(radius,4.),1.25*metresPerPixel);
+          power=visible*(1.-smoothstep(2800.,5000.,distanceM));
+        } else if(optic.w==0.) {
+          // Blue taxiway lights retain their shorter range.
+          power=visible*(1.-smoothstep(750.,3000.,distanceM))*(.24+.76*lamps);
+        } else {
+          bool edge=optic.w==${edge}.;
+          bool threshold=optic.w==${threshold}.;
+          bool center=optic.w==${center}.;
+          bool touchdown=optic.w==${touchdown}.;
+          bool flash=optic.w==${identifier}.;
+          float along=abs(toEye.x)/max(.01,length(toEye));
+          if(edge) {
+            float remaining=toEye.x>0. ? local.x-(${strip.end.toFixed(1)}) : ${strip.start.toFixed(1)}-local.x;
+            if(remaining<${caution.toFixed(2)})tint=mix(tint,vec3(1.,.47,.015),smoothstep(.3,.88,along));
+          }
+          // At a shallow angle multiple lamps share the same screen pixel.
+          // Reduce their combined intensity while preserving the runway shape.
+          float slope=abs(toEye.y)/max(.01,length(toEye));
+          float spacing=edge ? 60. : center ? 15. : 30.48;
+          float pitch=spacing*slope/metresPerPixel;
+          float coverage=clamp(pitch,.085,1.);
+          if(threshold)coverage=clamp(2.9/metresPerPixel,.22,1.);
+          if(touchdown)coverage*=clamp(1.524/metresPerPixel,.24,1.);
+          // Once the runway is only a few pixels wide, the bars merge
+          // into the edge lights. Preserve the two edges and green sill.
+          float overlap=smoothstep(2.5,7.,metresPerPixel);
+          if(touchdown)coverage*=1.-.78*overlap;
+          if(center || edge)coverage*=1.-.26*overlap;
+          radius=max(optic.x,metresPerPixel*(edge ? .95 : threshold ? .88 : .73));
+          float reach=1.-smoothstep(2900.,4700.,distanceM);
+          power=visible*reach*coverage*(.32+.68*lamps);
+          if(flash) {
+            // Paired unidirectional identifiers flash twice a second. Fade
+            // near the runway and above their approach cone.
+            float pulse=1.-smoothstep(.07,.22,fract(clock*2.));
+            radius=max(optic.x,1.45*metresPerPixel);
+            power=visible*reach*pulse*smoothstep(45.,150.,distanceM)*(1.-smoothstep(.12,.3,slope));
+          }
+          power*=1.-rain*.25*smoothstep(900.,3600.,distanceM);
+        }
+        power*=1.-fog*smoothstep(300.,1500.,distanceM);
+        if(power<.001) {
+          gl_Position=vec4(2.,2.,2.,1.);
+          return;
+        }
+        pavement=vec2(0.);
+        if(position.z>0.) {
+          // Project the reflection toward the eye. Start at the reflected
+          // light position on a flat water film and spread it along the
+          // viewing ray to approximate the roughness of wet asphalt.
+          float height=toEye.y/scale;
+          if(approach || optic.w==0. || optic.w==${identifier}. || power<.01 ||
+              distanceM>230. || height<=0. || height>32.) {
+            gl_Position=vec4(2.,2.,2.,1.);
+            return;
+          }
+          vec2 ray=toEye.xz/scale;
+          vec2 axis=ray/max(.01,length(ray));
+          float fraction=local.y/(height+local.y);
+          float span=min(.46,1.65/(height+1.));
+          float width=clamp(.33+length(ray)*.006,.33,1.5);
+          pavement=local.xz+ray*(fraction+(position.x+.39)*span)
+            +vec2(axis.y,-axis.x)*position.y*width;
+          point=vec2(position.x+.39,position.y*2.);
+          power*=wet*(.12+.65*lamps)*(1.-smoothstep(100.,230.,distanceM))
+            *(1.-smoothstep(12.,32.,height));
+          signal=-1.;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(pavement.x,.014,pavement.y,1.);
+          return;
         }
         at.xy+=position.xy*radius*scale*8.;
-        power=visible*(approach ? 1.-smoothstep(2800.,5000.,distanceM)
-                               : (1.-smoothstep(750.,3000.,distanceM))*(.24+.76*lamps));
         point=position.xy*4.;
         gl_Position=projectionMatrix*at;
       }`,
     fragmentShader:`
       varying vec3 tint;
       varying vec2 point;
-      varying float power;
+      varying float power,signal;
+      varying vec2 pavement;
       void main(){
         float r=dot(point,point);
         float falloff=1.-smoothstep(.08,.27,r)+.23*exp(-1.8*r);
-        gl_FragColor=vec4(tint,power*falloff);
+        if(signal<0.) {
+          if(abs(pavement.y)>${strip.halfWidth.toFixed(1)} || pavement.x<${strip.end.toFixed(1)}
+            || pavement.x>${strip.start.toFixed(1)}) discard;
+          float ripple=.8+.2*sin(pavement.x*4.6+sin(pavement.y*32.));
+          falloff=smoothstep(-.11,.01,point.x)*(1.-smoothstep(.04,.89,point.x))
+            *exp(-4.*point.y*point.y)*ripple;
+        }
+        float intensity=min(1.,power*falloff);
+        gl_FragColor=vec4(tint,max(0.,signal)*intensity);
         #include <colorspace_fragment>
+        gl_FragColor.rgb*=intensity;
       }`,
   }),optics.length);
   sources.onBeforeRender=renderer=>{
+    geometry.setDrawRange(0,front && front.wet.value>0 ? 12:6);
     renderer.getCurrentViewport(viewport);
     screenHeight.value=Math.max(1,viewport.w/renderer.getPixelRatio());
   };

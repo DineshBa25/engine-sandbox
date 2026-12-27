@@ -108,7 +108,7 @@ test("a switch can be reversed mid-transition; illumination agrees in metre and 
   assert.equal(light.lamps.value,0);
 });
 
-test("both runway ends use directional thresholds, reciprocal centerlines and four left-side glide lamps",()=>{
+test("both runway ends have paired identifiers, directional touchdown bars and reciprocal guidance",()=>{
   const group=new T.Group();
   approachLights(group,{value:1});
   const mesh=group.getObjectByName("Runway 18/36 lights") as T.InstancedMesh;
@@ -129,6 +129,20 @@ test("both runway ends use directional thresholds, reciprocal centerlines and fo
     assert.deepEqual([2,3,4].map(whites),[0,2,4]);
     assert.equal(row.filter(p=>p.x===x-s && p.s===s && !p.red).length,11);
     assert.equal(row.filter(p=>p.x===x-s && p.s===-s && p.red).length,11);
+    for(const side of [-1,1]) {
+      const lights=row.filter(p=>p.angle===0 && p.s===s && p.z*side>0);
+      const beacons=lights.filter(p=>Math.abs(p.z)>strip.halfWidth);
+      assert.equal(beacons.length,1);
+      assert.ok(Math.abs(beacons[0].x-x)<1);
+      assert.ok(Math.abs(Math.abs(beacons[0].z)-strip.halfWidth-12.192)<.001);
+      const bars=lights.filter(p=>Math.abs(p.z)<strip.halfWidth &&
+        Math.abs(x-p.x)>2 && Math.abs(x-p.x)<(strip.start-strip.end)/2);
+      assert.equal(bars.length,26*3);
+      for(let i=1;i<=26;i++){
+        const bar=bars.filter(p=>Math.abs((x-p.x)*s-30.48*i)<.001);
+        assert.deepEqual(bar.map(p=>Math.round(p.z*side*1000)).sort(),[11430,12954,14478]);
+      }
+    }
     const center=row.filter(p=>p.s===s && p.z===0 && Math.abs(x-p.x)>2);
     assert.ok(center.length>=100);
     for(const lens of center) {

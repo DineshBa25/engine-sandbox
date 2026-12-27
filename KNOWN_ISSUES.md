@@ -333,7 +333,11 @@ The flight model and command handlers were exercised independently. The producti
 
 The flap travel, fairing profiles, gear linkage and cockpit dimensions are approximations. The gear braces interpolate between the fittings. The lower display shows simulated values and the existing mode strip shows current readings. Neither reproduces a certified avionics suite. The wing clearance sweep sampled discrete poses and excluded the intended contact of the rail with each housing.
 
-Chromium now covers the pilot and side views, all four window seats on final, gear movement from below and a rainy night go-around. The new guide positions, plate thicknesses and clearances are visual estimates. The clearance sweep checks each axle against its two guide slots at sampled angles. Intersections between other features within the same mesh remain possible. The runway is difficult to distinguish through rain from 450 ft at night. Review approach lights, instrument readability and shadow bias at low sun angles on physical devices.
+Chromium now covers the pilot and side views, all four window seats on final, gear movement from below and a rainy night go-around. The new guide positions, plate thicknesses and clearances are visual estimates. The clearance sweep checks each axle against its two guide slots at sampled angles. Intersections between other features within the same mesh remain possible. Review instrument readability and shadow bias at low sun angles on physical devices.
+
+## Port Alder runway lighting
+
+The runway at 450 ft on final spans only a few pixels on a small screen. Lamp size, fog attenuation, flash duration and the spread of reflections on wet pavement are visual estimates. Minification can merge the touchdown bars into the side rows. The model spreads the four PAPI indications on screen when they would otherwise overlap. Ground reflections cover the runway only and fade with height and distance. Verify brightness, glare and motion on phone hardware, particularly in rain. Port Alder has streets on the extended centerline. It has no full approach gantry or certified low-visibility capability.
 
 ## 738 leading edge
 

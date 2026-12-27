@@ -1,4 +1,4 @@
-"""Measure daylight and night PAPI colors at both runway ends in Chromium."""
+"""Measure PAPI colors and check paired identifier flashes at both runway ends in Chromium."""
 import argparse
 from pathlib import Path
 import shutil
@@ -35,6 +35,12 @@ with sync_playwright() as pw:
                         errors.append((w,h,dpr,night,row))
                 print(w,h,dpr,"night" if night else "day",*[row["colors"] for row in rows],flush=True)
             print("correct groups",count,"of 36",flush=True)
+        if not args.baseline:
+            for end in page.evaluate("lights.identifiers()"):
+                print("REIL",end["number"],end["samples"],flush=True)
+                for i,pair in enumerate(end["samples"]):
+                    assert len(pair)==2
+                    assert (max(pair)<80 if i%2 else min(pair)>180),end
         assert not errors,errors[:4]
     finally:
         browser.close()

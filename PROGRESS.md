@@ -2248,8 +2248,16 @@ All 811 tests passed and the production build succeeded. In Chromium the [rainy 
 
 The previous four development commits also received their first browser review. A separate run started the Skyhawk at 1,523 rpm, climbed, switched to the 738, landed at 174 ft/min and shut down the engines. Camera checks covered eight emulated viewports from 320 px wide to 1366 × 768. Physical hardware remains untested.
 
+## Rain and fog on runway 36
+
+At 452 ft on final, the glide indicators were almost the only approach lights visible through the rain. Compare the [previous flight](docs/738-rain-before.jpg) with [the same approach](docs/738-rain-after.jpg). Paired flashes identify the threshold. The pilot can follow the [touchdown bars](docs/738-rain-threshold.jpg) and see [lamp reflections during rollout](docs/738-rain-rollout.jpg). The [fog approach](docs/738-fog-approach.jpg) shows the nearer lights appearing first.
+
+The production build and all 811 tests passed. Chromium ran the rainy approach through the cockpit at 320 × 480, 400 × 320, 390 × 844, 844 × 390, 768 × 1024 and 1366 × 768. A separate touch run changed daylight to sunset and night, then cycled through rain and fog. Both the rainy and daylight guided landings ended at 0 kt after 174 ft/min touchdowns.
+
+With the new lights, the pilot initiated a guided go-around from 453 ft on the 320 px viewport. The 738 selected Flaps 15, accelerated to 191 kt with Flaps 0 selected on downwind and returned to 30 on final. It touched down at 175 ft/min and stopped. This run used 4× after the missed approach. The browser runs used stepped simulation time and emulated screens. The hardware check remains open.
+
 ## Next
 
-Check low visibility approach lighting and the cockpit sidewalls. Inspect manual takeover during flap cleanup, then continue the connection to a second airport.
+Inspect the cockpit sidewalls and manual takeover during flap cleanup, then continue the connection to a second airport.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.
