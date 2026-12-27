@@ -54,7 +54,7 @@ export function shell(side:number,inset=0){
   const geo=loft(frames.map(([x,top,low,r])=>Array.from({length:n+1},(_,i):V=>{
     const a=i*Math.PI/n,cy=(top+low)/2;
     return [x,cy+(top-cy-inset)*Math.cos(a),side*Math.max(0,r-inset)*Math.sin(a)];
-  })));
+  })),undefined,side<0);
   // Leave the same four keel strips open in the painted shell and
   // the opaque window backing. Preserve the original loft normals.
   const old=geo.getIndex()!,keep:number[]=[];

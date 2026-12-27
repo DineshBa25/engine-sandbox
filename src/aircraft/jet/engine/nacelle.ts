@@ -27,7 +27,8 @@ export function housing(cut=false,lite=false){
     }
     b.add(shape,colour,[0,0,0]);
   }
-  band(lip,silver,true);
+  // The intake profile runs from the outside aft edge into the fan.
+  band([...lip].reverse(),silver,true);
   band(cowl,navy,true);
   band(barrel,"#42505b",true);
   band(core,"#777e87");

@@ -4,6 +4,9 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Flight expansion
 
+- [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
+- [ ] Improve wet night approach lighting. Keep the threshold and runway alignment visible through the windshield without washing out the instruments. Compare the same 450 ft approach on a physical phone.
+
 - [x] Fit exposed outboard main wheels, seals and leg channels to the 738. Test both detail levels through retraction, extension and suspension compression.
 - [ ] Inspect fully stowed wheels, the mounting points of the braces and the wing-root seams in a browser. Measure desktop and mobile cost with the city visible.
 - [x] Fit a recessed nose wheel well with hinged doors, an independent steering fork, moving axle and lamps. Check both detail levels through retraction and suspension travel.

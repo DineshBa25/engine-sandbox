@@ -41,7 +41,10 @@ export function jetScene(host:HTMLElement){
   const key=new T.DirectionalLight();
   key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);
-  key.shadow.normalBias=.012;
+  // Offset the receiver by one shadow texel. A small depth allowance
+  // covers the rest of the filter footprint on sloped metal skins.
+  key.shadow.normalBias=52/key.shadow.mapSize.x;
+  key.shadow.bias=-.00012;
   Object.assign(key.shadow.camera,{left:-26,right:26,bottom:-26,top:26,near:1,far:80});
   key.shadow.camera.updateProjectionMatrix();
   const rim=new T.DirectionalLight(0xc2daff,1.21);

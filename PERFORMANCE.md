@@ -2711,3 +2711,13 @@ Compared with `a62f759`, the combined visible body and gear at full extension ch
 The comparison covers the body, wings, empennage and gear. Visible detailed geometry at full extension increased from 78 meshes and 56,720 triangles at `ac5b870` to 80 meshes and 62,721 triangles. The corresponding unique attribute and index buffers grew from 1,693,344 to 1,862,546 bytes. The lightweight model rose from 36,352 to 41,737 triangles at full extension.
 
 The previous cruise view omitted both main assemblies. Keeping them visible brought the detailed cruise view from 33,036 to 54,349 triangles before optimization. Skipping the covered hardware at full stow removed 6,336 triangles for a total of 48,013 in 73 meshes. The lightweight cruise view uses 34,325 triangles in 61 meshes. Counts use the active index ranges. They do not predict mobile frame times. Neither version adds a texture or light.
+
+## 738 shadow and linkage review · 2026-12-27
+
+Chromium 156 on Linux with SwiftShader, DPR 1. At 1072 × 560 on final from seat 24A, the full frame including shadow passes used 196 draw calls both before and after. Submitted triangles rose from 892,462 to 901,528 (+1.02%). The detailed model batches all 16 guides into existing flap meshes. The new parts add no textures. The Vite jet entry is 32.22 kB gzip.
+
+On separate runs without competing tests, eight warm hangar frames from 24A at 844 × 390 (844 × 261 canvas) took median 1,331 ms before and 1,143 ms after, including synchronous pixel readback. Both used 141 calls. These are software rendering times. The small sample cannot establish a speedup or a mobile frame rate. Avoid comparing timings from the approach captures, which overlapped other jobs.
+
+At 452 ft and Flaps 30, a strip of paint clear of panel joints in the two JPEG captures had a mean absolute brightness difference between adjacent rows of 12.97 before and 1.33 after on a 0–255 scale. Sample columns 630–759 within five pixels of round(0.17x + 127), using 0.2126R + 0.7152G + 0.0722B. This measures the local ripple only.
+
+A separate geometric sweep checked both cheeks of all 16 guides every 0.25° from 0 to 40°. For each of the 5,152 samples, subtracting the 14 mm axle radius from the shortest distance to the fixed triangles gave 1.987–2.000 mm clearance. The first version pinched by up to 2.77 mm before correcting the slot offset direction.

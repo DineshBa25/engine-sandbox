@@ -16,7 +16,7 @@ const at=(a:Station,b:Station,z:number)=>between(a,b,(z-a[0])/(b[0]-a[0]));
 
 // The two sides of a strip share their chord samples. Close the ends
 // independently so the rib normals cannot round over a deployed edge.
-function strip(b:Builder,A:Station,B:Station,points:number[],outer:Profile,inner:Profile,colour:string,openAt?:number){
+function strip(b:Builder,A:Station,B:Station,outward:number,points:number[],outer:Profile,inner:Profile,colour:string,openAt?:number){
   const rings=[A,B].map(r=>{
     const a=points.map(u=>outer(r,u)),c=points.map(u=>inner(r,u));
     const cap:V[]=[];
@@ -24,7 +24,7 @@ function strip(b:Builder,A:Station,B:Station,points:number[],outer:Profile,inner
     if(r[0]!==openAt)b.faces(rib,cap);
     return [...a,...c.reverse(),a[0]];
   });
-  b.addOwned(loft(rings),colour,[0,0,0]);
+  b.addOwned(loft(rings,undefined,outward>0),colour,[0,0,0]);
 }
 
 function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],mat:T.Material){
@@ -41,7 +41,7 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
   fixed.addOwned(skin([B,main[2],at(main[2],main[3],6.46)],side,0,join),silver,[0,0,0]);
   const points=[0,.0005,.002,.005,.009,.013,.018,.023,.029,.04,.06,.078,.096,.115,join];
   // Recess only the underside. The upper skin wraps over the fixed nose.
-  strip(fixed,A,B,points,(r,u)=>section(r,u,1,false,side),(r,u)=>{
+  strip(fixed,A,B,side,points,(r,u)=>section(r,u,1,false,side),(r,u)=>{
     const p=lower(r,u);
     if(u>=.023 && u<=.115)p[1]+=u>=.078 ? .121:.068;
     return p;
@@ -58,7 +58,7 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
   const leaf=model(),nose=model();
   for(const [a,b] of [[left,split],[split,right]]){
     const start=row(a+.013),end=row(b-.013);
-    strip(leaf,start,end,[.023,.029,.04,.06,.078,.089],lower,(r,u)=>{
+    strip(leaf,start,end,-side,[.023,.029,.04,.06,.078,.089],lower,(r,u)=>{
       const p=lower(r,u);
       p[1]+=.029;
       return p;
@@ -72,7 +72,7 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
       p[1]+=inner ? .043+.043*tip:t<.59 ? 0:.043*(1-tip);
       return p;
     };
-    strip(nose,start,end,[.0915,.096,.099,.102,.105,.108,.11,.112,.113,.1138,.114],
+    strip(nose,start,end,-side,[.0915,.096,.099,.102,.105,.108,.11,.112,.113,.1138,.114],
       (r,u)=>profile(r,u,false),(r,u)=>profile(r,u,true),silver);
     for(const t of [.14,.86]){
       const r=between(start,end,t);
@@ -141,7 +141,7 @@ function cove(fixed:Builder,A:Station,B:Station,side:number,slots:[number,number
   const low:Profile=(r,u)=>section(r,u,-1,false,side);
   const points=[front,.065,.072,.08,.09,.10,.11,join];
   for(const face of [lip,low]){
-    fixed.addOwned(loft([A,B].map(r=>points.map(u=>face(r,u)))),recess,[0,0,0]);
+    fixed.addOwned(loft([A,B].map(r=>points.map(u=>face(r,u))),undefined,face===lip ? side>0:side<0),recess,[0,0,0]);
   }
   const wall=(a:number,b:number,top:Profile,bottom:Profile)=>{
     const r=at(A,B,a),s=at(A,B,b);
@@ -187,7 +187,7 @@ function slats(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Co
       if(a>=b)continue;
       const slots:[number,number][]=[];
       const r0=row(a===start ? a+.009:a),r1=row(b===end ? b-.009:b);
-      strip(panels,r0,r1,nose,top,back,silver,main[3][0]);
+      strip(panels,r0,r1,side,nose,top,back,silver,main[3][0]);
       if(!lite)for(const t of [.092,.226,.774,.908]){
         const z=start+t*(end-start);
         if(z<a || z>=b)continue;

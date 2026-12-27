@@ -2240,8 +2240,16 @@ The isolated runner passed 58 jet checks. Across both detail levels, the clearan
 
 The isolated runner passed 59 jet checks. Clearance checks found no unintended crossings against the tested fixed surfaces, flaps or spoilers over 91 detailed and 37 lightweight poses and 61 further compressed or ground poses. A separate check of the moving parts covered 46 retraction and nine compression poses on one side outside intended joints. Rays from below reached both caps and their surrounding tires on both detail levels. Actual browser flight and mobile testing remain open.
 
+## 738 wing and go-around review
+
+Seat 24A showed a ripple across the port wing on final. The corrected normals and shadow offsets clear the painted surfaces. Aft flap rollers now travel in paired slots under the main leaves. Compare the [original](docs/738-wing-before.jpg) and [revised](docs/738-wing-after.jpg) WebGL captures at 136 kt, 452 ft and Flaps 30.
+
+All 811 tests passed and the production build succeeded. In Chromium the [rainy night go-around](docs/738-missed-approach.jpg) started at 453 ft on a 320 × 480 touch viewport. The jet selected 15, climbed, reached zero flaps downwind and returned to 30 for landing. The [wet rollout](docs/738-wet-landing.jpg) ended at 0 kt after a 175 ft/min touchdown. This run used guided flight, 4× after the missed approach and stepped browser frames with selected WebGL draws.
+
+The previous four development commits also received their first browser review. A separate run started the Skyhawk at 1,523 rpm, climbed, switched to the 738, landed at 174 ft/min and shut down the engines. Camera checks covered eight emulated viewports from 320 px wide to 1366 × 768. Physical hardware remains untested.
+
 ## Next
 
-Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.
+Check low visibility approach lighting and the cockpit sidewalls. Inspect manual takeover during flap cleanup, then continue the connection to a second airport.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

@@ -36,7 +36,7 @@ export function ellipse(rows:[number,number,number,number][],n=40){
   return loft(rows.map(([x,y,ry,rz])=>Array.from({length:n+1},(_,i):V=>{
     const a=i*2*Math.PI/n;
     return [x,y+ry*Math.cos(a),-rz*Math.sin(a)];
-  })));
+  })),undefined,true);
 }
 export function ringX(radius:number,width:number,n=44){
   return new T.TorusGeometry(radius,width,6,n).rotateY(Math.PI/2);

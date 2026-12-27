@@ -7,8 +7,48 @@ import {mainWells} from "../src/aircraft/jet/mainWell";
 import {model} from "../src/city/harbor/model";
 import {leadingEdge} from "../src/aircraft/jet/leadingEdge";
 import {flapNeedle,leadingLight} from "../src/aircraft/jet/instruments";
-import {between,main,section,trailingEdge} from "../src/aircraft/jet/wing";
+import {aftTrack} from "../src/aircraft/jet/flapTracks";
+import {between,hinge,main,section,skin,trailingEdge} from "../src/aircraft/jet/wing";
 import {advanceJet,jetFlight,sticks,detents,type Jet} from "../src/aircraft/jet/flight";
+
+test("the two wing boxes face outward for directional shadow sampling",()=>{
+  for(const side of [-1,1]){
+    const wing=skin(main.slice(0,6),side,.12,.513);
+    const box=new T.Mesh(wing,new T.MeshBasicMaterial());
+    for(let i=1;i<=5;i++){
+      const station=between(main[i-1],main[i],.5);
+      const [x,y,z]=section(station,.36,0,false,side);
+      for(const d of [-1,1]){
+        const ray=new T.Raycaster(new T.Vector3(x,y+d,z),new T.Vector3(0,-d,0));
+        const hit=ray.intersectObject(box)[0];
+        assert.ok(hit && d*(hit.point.y-y)>0);
+      }
+    }
+  }
+});
+
+test("aft flap roller clears both slot walls through the steepest inboard travel",()=>{
+  const a=between(main[1],main[2],.075),b=main[2],r=between(a,b,.14);
+  const fixed=model(),moving=model(),leaf=new T.Group();
+  const rotate=hinge(leaf,section(a,.904,0),section(b,.904,0));
+  const slide=(t:number)=>{
+    rotate(-t*Math.PI/18,.084*t,.021*t);
+    return leaf.matrix;
+  };
+  const axle=aftTrack(fixed,moving,u=>section(r,u,-1),slide);
+  const rail=fixed.finish(),idx=rail.getIndex()!,vertices=rail.getAttribute("position");
+  const tri=new T.Triangle(),near=new T.Vector3();
+  for(let j=0;j<=40;j++)for(const side of [-1,1]){
+    const point=axle.clone().applyMatrix4(slide(j/40));
+    point.z+=side*.033;
+    let gap=Infinity;
+    for(let i=0;i<idx.count;i+=3){
+      tri.setFromAttributeAndIndices(vertices,idx.getX(i),idx.getX(i+1),idx.getX(i+2));
+      gap=Math.min(gap,tri.closestPointToPoint(point,near).distanceTo(point)-.014);
+    }
+    assert.ok(gap>.0019 && gap<.0021,JSON.stringify({j,side,gap}));
+  }
+});
 
 // Look down through both flap leaves at each track. This exercises the
 // actual triangles and nested transforms, including the change of sweep.

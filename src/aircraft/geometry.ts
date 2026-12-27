@@ -86,7 +86,9 @@ export function* buildCanvasMap(width:number,height:number,draw:(ctx:CanvasRende
 
 // Stitch successive cross sections. Duplicate the seam to keep the texture
 // coordinates independent on each side of the airframe.
-export function loft(rows: Point[][], uv?: (point: Point) => [number, number]) {
+// A mirrored section needs opposite winding. Retain its original diagonal
+// and vertex order for attachment coordinates, openings and texture seams.
+export function loft(rows: Point[][], uv?: (point: Point) => [number, number], flip=false) {
   const positions: number[] = [];
   const indices: number[] = [];
   const uvs: number[] = [];
@@ -96,7 +98,8 @@ export function loft(rows: Point[][], uv?: (point: Point) => [number, number]) {
     if (uv) uvs.push(...uv(p));
     if (!i || !j) return;
     const k = i * width + j;
-    indices.push(k - width - 1, k - width, k, k - width - 1, k, k - 1);
+    if (flip) indices.push(k - width - 1, k, k - width, k - width - 1, k - 1, k);
+    else indices.push(k - width - 1, k - width, k, k - width - 1, k, k - 1);
   }));
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));

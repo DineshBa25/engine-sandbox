@@ -1,5 +1,6 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
+import {aftTrack} from "./flapTracks";
 import {mainOpenings} from "./mainWell";
 import {loft} from "../geometry";
 import {alloy,ellipse,finish,paint,place,steel,wing,type V} from "./shape";
@@ -33,7 +34,7 @@ export function skin(stations:Station[],side:number,from:number,to:number,vertic
   return loft(stations.map(row=>Array.from({length:n*2+1},(_,i)=>{
     const u=from+(to-from)*(.5-.5*Math.cos(i*Math.PI/n));
     return section(row,u,i<n ? 1:-1,vertical,side);
-  })));
+  })),undefined,!vertical && side>0);
 }
 
 export function between(a:Station,b:Station,t:number):Station{
@@ -87,7 +88,7 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
     else b.faces("#71828f",rib);
     return [...top,...bottom.reverse(),top[0]];
   });
-  const shape=loft(rows);
+  const shape=loft(rows,undefined,side>0);
   b.addOwned(cove && A[0]<3.1 ? mainOpenings(shape,side):shape,cove ? "#7c8f9e":spoiler ? "#b1c0c9":wing,[0,0,0]);
   if(cove || lite)return;
   const seams=spoiler ? [0]:[0,.5];
@@ -98,7 +99,7 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
       p[1]+=.002;
       return p;
     }));
-    b.add(loft(line),"#657987",[0,0,0]);
+    b.add(loft(line,undefined,side>0),"#657987",[0,0,0]);
   }
 }
 
@@ -204,6 +205,19 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     const leaf=model(),edge=model();
     panel(leaf,first,last,side,.727,.9,"main",lite);
     panel(edge,first,last,side,.904,1,"aft",lite);
+    const slide=(t:number)=>{
+      slot(-10*t*rad,.084*t,.021*t);
+      return aft.matrix;
+    };
+    if(!lite){
+      // Clear the separate main track fairing in each bay. The aft leaf
+      // starts rounding at .904 chord and reaches full thickness by .928.
+      for(const t of (i===1 ? [.18,.59]:[.14,.46,.926])){
+        const r=between(A,B,t);
+        aftTrack(leaf,edge,u=>section(r,u,-1,false,side),slide);
+      }
+      slide(0);
+    }
     finish(aft,edge.finish(),mat,"Aft flap skin");
     const housing=model();
     const rail=track(parent,fixed,housing,flap,A,B,[.775,.83,.77][i],side,alloyRail);
@@ -213,7 +227,7 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
       const t=s.flapAngle/40,extension=t*(1.7-.7*t);
       const extra=Math.max(0,(s.flapAngle-10)/30);
       travel(-(s.flapAngle-10*extra)*rad,.5*extension,.112*t);
-      slot(-10*extra*rad,.084*extra,.021*extra);
+      slide(extra);
       rail?.();
     });
   }
