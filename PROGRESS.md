@@ -1986,6 +1986,12 @@ Library Street now has 26 lamps between Airport Road and Harbor Drive. The prome
 
 The 500 m path check sampled a walking line at 25 cm intervals and verified the pier opening. Both reference vehicles drove to the Harbor Drive stop again without blocked travel. The browser checks included walking, chase view, low and high beams, rain and daylight, and emulated sizes of 320 × 480, 844 × 390, 768 × 1024 and 1366 × 768. The production build and 758 tests passed.
 
+## Tap or hold the horn
+
+Hold the horn on screen or press H for a sustained note. A tap gives a short toot. The Integra uses a brighter 400/500 Hz pair and the Sierra a lower 335/435 Hz pair with a longer release. Each simulated diaphragm starts and stops separately. Compared the original, tap, hold and cabin renders in Chromium. Verified horn and brake together, transfer to the keyboard and release. The production build and 759 tests passed.
+
+The Sierra completed all five stops in night rain, covering 7.92 km to Ridge Highway with no collisions detected in the automated drive.
+
 ## Next
 
-Finish the full Harbor drive in rain and compare a tap on each reference car’s horn with holding it from the seat.
+Check how a pilot can change flaps and trim from the guided jet departure and approach on a small touch screen.

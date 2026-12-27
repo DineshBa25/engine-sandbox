@@ -78,7 +78,7 @@ type State={
   balloon?:BalloonTrip;
   pose?:Pose; encounter?:Encounter; carrying:boolean; reply?:string; speaker?:string;
   drink?:Drink; shop?:string; pending?:Order; offer?:number;
-  cafeDistance?:number; brewing?:boolean; horn?:boolean;
+  cafeDistance?:number; brewing?:boolean;
   ride?:Ride; rideSeconds?:number; gateDistance?:number;
   match?:Visit; stadiumDistance?:number;
   fetch?:FetchVisit;

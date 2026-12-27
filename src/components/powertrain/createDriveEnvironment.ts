@@ -104,7 +104,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
         arrivedUntil=city.seconds+6;
       }
     }
-    if (session.horn) { city.honk(model,cabin); session.horn=false; }
+    city.honk(model,cabin,session.pose ? undefined:session.drivePad.readHorn());
     const beam=session.headlights.mode(model,state.running);
     if(tires)tires.apron=apron(driver,dt,walker ? 0:Math.abs(tires.speed));
     session.encounter=city.update(driver,camera,{

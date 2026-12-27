@@ -63,6 +63,8 @@ export function roadPad() {
   let waitForLift=false;
   let triggerDown=false, waitForTrigger=false;
   const holds = new Set<BrakeHold>();
+  const hornSources=new Set<"key"|"button">();
+  let tapped=false;
   const panelOnly = () => holds.size === 1 && holds.has("panel");
   const listeners = new Set<() => void>();
   function publish(next:typeof state) {
@@ -93,6 +95,8 @@ export function roadPad() {
       publish({steering,throttle,brake,generation:state.generation,stickLocked});
   }
   function release(afterImpact=false) {
+    hornSources.clear();
+    tapped=false;
     // A moving obstacle can overlap a stopped car for several frames. Once
     // the driver has released every control, don't restart centering each frame.
     if (afterImpact && controller.isCentered()) return;
@@ -111,6 +115,20 @@ export function roadPad() {
   });
   return {
     tilt, controller, release,
+    horn(source:"key"|"button",pressed:boolean) {
+      if(!pressed)hornSources.delete(source);
+      else if(!holds.size) {
+        if(!hornSources.size)tapped=true;
+        hornSources.add(source);
+      }
+    },
+    readHorn() {
+      // A press and release between animation frames still needs one toot.
+      const pulse=tapped;
+      tapped=false;
+      if(hornSources.size)return "held" as const;
+      if(pulse)return "tap" as const;
+    },
     cutPower() {
       // Ignition off and both parking brake transitions cancel old gas input.
       // The same hands must still be able to steer and brake while coasting.

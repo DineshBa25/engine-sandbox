@@ -111,7 +111,7 @@ export function DriveActions({street,state,driverView,model}:{
       })}
     </div>
     <span className="drive-guide">W gas · S brake · A/D steer · Shift fine · {state.manual ? "1–"+sticks[model]!.gears.length+" shift · N neutral · B reverse · Q clutch" : "1/2/3 R/N/D · H horn · R reset · "+(driverView ? "Drag to look":"Drag to orbit")}</span>
-    <RoadControls pad={drivePad} lights={<HeadlightSettings model={model} lights={street.headlights}/>} manual={!!state.manual} honk={()=>street.horn=true} options={options} setOptions={setOptions}/>
+    <RoadControls pad={drivePad} lights={<HeadlightSettings model={model} lights={street.headlights}/>} manual={!!state.manual} options={options} setOptions={setOptions}/>
     <Shifter key={generation} model={model} state={state}/>
   </div>;
 }

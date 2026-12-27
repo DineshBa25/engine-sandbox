@@ -204,7 +204,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         if(e.code==="KeyS") street.match.choice=0;
         if(e.code==="KeyD") street.match.choice=1;
       }
-      if (e.code==="KeyH" && !street.pose) street.horn=true;
+      if (e.code==="KeyH" && !street.pose) street.drivePad.horn("key",true);
       if(!street.pose) {
         if(e.code==="KeyL") street.headlights.toggleHigh();
         if(e.code==="KeyJ") street.radio=!street.radio;
@@ -213,10 +213,16 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         if(e.code==="KeyV") street.indicators.select("right");
       }
     }
+    function releaseHorn(e:KeyboardEvent) {
+      if(e.code==="KeyH")street.drivePad.horn("key",false);
+    }
     window.addEventListener("keydown",shortcut);
+    window.addEventListener("keyup",releaseHorn);
     return ()=>{
       window.clearInterval(handle);
       window.removeEventListener("keydown",shortcut);
+      window.removeEventListener("keyup",releaseHorn);
+      street.drivePad.horn("key",false);
     };
   },[street]);
   const {pose,encounter,reply,carrying,ride,match,tower,crossing,loan,garageDoor}=street;

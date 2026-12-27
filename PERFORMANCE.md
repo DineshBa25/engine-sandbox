@@ -2303,3 +2303,9 @@ In the rainy Sierra view at z = −1423 m the W1-7 arrow at (419,133) over 14 ×
 In the Sierra at the wet stop, the 844 × 390 capture went from 108 draws and 450,228 triangles to 109 and 460,850. A first pass with round fittings used 464,066 triangles. Square footings, end caps and lantern bases saved 3,216 triangles there. In the 320 × 480 parked Integra the change was from 79 draws and 409,476 triangles to 80 and 416,906. The guardrail infill uses one instanced draw and one 64 × 4 mask. Compressed JS and CSS grew 1,098 bytes to 1,209,348 at gzip level six.
 
 At the same Sierra low beam position in rain, the pedestrian’s shirt at (684,150) over 16 × 18 pixels rose from 16.1 to 49.0 in weighted eight-bit RGB. After driving from z = −1352 m and braking, the cyclist’s jacket at (425,149) over 9 × 9 pixels rose from 18.1 to 72.1. On foot, the side of the parked Integra at (200,232) over 62 × 33 pixels rose from 4.4 to 34.3. No sample had a pixel above 248 on all three channels. These are Chromium software render measurements with emulated touch.
+
+### Driver horns and the full wet route
+
+The production build totaled 1,210,111 bytes of compressed JS and CSS (+763). Chromium rendered isolated tap and held samples at unity street gain. Integra and Sierra tap RMS fell to zero in the 400–500 ms window. Held RMS stayed at 0.03172 and 0.03286 respectively. Exterior peak amplitudes were 0.12116 and 0.10689. Two horn oscillators stayed active across a touch to keyboard transfer and both stopped on release.
+
+The Sierra completed the five-stop Harbor drive in night rain under scripted gamepad input with traffic active. It traveled 7,924.6 m and stopped within 0.2 m of Ridge Highway with zero recorded collisions. The last view logged 99 main draws and 561,976 triangles. Stepped browser playback measures route progression, not real-time frame rate.

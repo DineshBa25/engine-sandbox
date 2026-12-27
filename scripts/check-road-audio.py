@@ -16,6 +16,8 @@ window.customVoices=[];
 const periodic=OscillatorNode.prototype.setPeriodicWave;
 OscillatorNode.prototype.setPeriodicWave=function(wave){
   periodic.call(this,wave);
+  const stop=this.stop.bind(this);
+  this.stop=(t)=>{this.stopped=true;stop(t)};
   customVoices.push(this);
 };
 window.AudioContext=class extends Device {
@@ -112,6 +114,25 @@ def check(browser,args):
         print(view,"horn",voices,flush=True)
     button("Chase").tap()
     step()
+    # Hold the foot brake while a second finger sounds the horn. A key
+    # can take over the same pair of diaphragms until both sources lift.
+    held=press("brake")
+    b=button("Horn").bounding_box()
+    point={"x":b["x"]+b["width"]/2,"y":b["y"]+b["height"]/2,"id":2}
+    started=page.evaluate("customVoices.length")
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[held,point]})
+    assert step()[-1]==100
+    def stopped():
+        return page.evaluate("n=>customVoices.slice(n).map(v=>!!v.stopped)",started)
+    assert stopped()==[False,False],stopped()
+    page.keyboard.down("h")
+    release()
+    step()
+    assert stopped()==[False,False],stopped()
+    page.keyboard.up("h")
+    step()
+    assert stopped()==[True,True],stopped()
+    print("Both horn voices held through touch and H, then released",flush=True)
     for w,h in flight["SIZES"]:
         page.set_viewport_size({"width":w,"height":h})
         page.evaluate("settle()")

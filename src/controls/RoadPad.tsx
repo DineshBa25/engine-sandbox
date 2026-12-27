@@ -1,4 +1,5 @@
 import { watchHeldScroll } from "./heldScroll";
+import { usePointerDrag } from "./usePointerDrag";
 import { TuningLink, TuningPanel } from "./TuningPanel";
 import { CityGraphics } from "./CityGraphics";
 import { setCityQuality } from "../city/quality";
@@ -164,9 +165,20 @@ function RoadStick({pad,vibrate,tiltActive,solo}:{pad:RoadPad; vibrate:boolean; 
   </div>;
 }
 
-export function RoadControls({pad, honk, manual, options, setOptions, lights}:{
+function HornButton({pad}:{pad:RoadPad}) {
+  const drag=usePointerDrag(()=>pad.horn("button",true),()=>{},()=>pad.horn("button",false),false);
+  useLayoutEffect(()=>()=>pad.horn("button",false),[pad]);
+  return <button type="button" aria-label="Horn" title="Horn (H)" {...drag}
+    onClick={event=>{
+      // Pointer users already sounded the horn on press. Keep the native
+      // activation path for keyboard and assistive technology.
+      if(event.detail===0){pad.horn("button",true);pad.horn("button",false);}
+    }}><Icon name="horn"/></button>;
+}
+
+export function RoadControls({pad, manual, options, setOptions, lights}:{
   lights:React.ReactNode;
-  pad:RoadPad; honk:()=>void; manual:boolean;
+  pad:RoadPad; manual:boolean;
   options:RoadSettings; setOptions:(options:RoadSettings)=>void;
 }) {
   const [editing,setEditing] = useState(false);
@@ -217,7 +229,7 @@ export function RoadControls({pad, honk, manual, options, setOptions, lights}:{
       <TouchButton onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">
         <Icon name="adjust"/>
       </TouchButton>
-      <TouchButton aria-label="Horn" title="Horn (H)" onClick={honk}><Icon name="horn"/></TouchButton>
+      <HornButton pad={pad}/>
     </div>
     <div className="road-pedals" key={generation}>
       {!solo && (["brake","throttle"] as const).map(axis=>{

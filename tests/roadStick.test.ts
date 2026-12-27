@@ -2,6 +2,23 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {roadDefaults, roadPad, roadSettings, stickPosition} from "../src/controls/road";
 
+test("the horn preserves a tap between frames, shares a hold and cancels behind the map",()=>{
+  const pad=roadPad();
+  pad.horn("button",true);
+  pad.horn("button",false);
+  assert.equal(pad.readHorn(),"tap");
+  assert.equal(pad.readHorn(),undefined);
+  pad.horn("key",true);
+  assert.equal(pad.readHorn(),"held");
+  pad.horn("button",true);
+  pad.horn("key",false);
+  assert.equal(pad.readHorn(),"held");
+  const close=pad.hold("map");
+  pad.horn("button",true);
+  close();
+  assert.equal(pad.readHorn(),undefined);
+});
+
 test("one-thumb driving is opt-in, with two independent analog axes and vertical slack",()=>{
   const options=roadDefaults;
   assert.equal(options.joystick,false);

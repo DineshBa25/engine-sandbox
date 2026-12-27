@@ -124,7 +124,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const stadium=matchday(outside,resume?.penalties);
   const lift=glassLift(outside);
   const ferryPosition={x:0,z:0};
-  let hornUntil=-1;
+  let hornUntil=-1,nextHonk=0;
+  let releaseHorn:(()=>void)|undefined;
   yield "Harbor";
   const harbor=waterfront(city);
   yield;
@@ -185,6 +186,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(liveLoop.buses===flow.buses) liveLoop.buses=[];
     cancelLoading();
     if(vehicle==="truck") handoff=snapshot();
+    releaseHorn?.();
     audio?.dispose();
     traffic.dispose();
     city.shade.texture.dispose();
@@ -320,16 +322,27 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
         bays.some(r=>r!==flow.trip?.from && r!==flow.trip?.to && touchesCar(r,x,z,radius,height))));
   }
   function pause() {
+    releaseHorn?.();
+    releaseHorn=undefined;
     audio?.current?.quiet();
     traffic.pause();
     previous=0;
     nearby.length=0;
   }
   const cafes=city.storefronts.filter(shop=>shop.kind===0);
-  function honk(model:RoadFrame["kind"],cabin:boolean) {
-    if (seconds<hornUntil-.4) return;
-    audio?.current?.honk(0,model,cabin);
+  function honk(model:RoadFrame["kind"],cabin:boolean,press:"held"|"tap"|undefined) {
+    if(press==="held" && releaseHorn){
+      hornUntil=seconds+1;
+      return;
+    }
+    releaseHorn?.();
+    releaseHorn=undefined;
+    if(!press || seconds<nextHonk)return;
+    nextHonk=seconds+.09;
     hornUntil=seconds+1;
+    const stop=audio?.current?.honk(0,model,cabin,0,true);
+    if(press==="held")releaseHorn=stop;
+    else stop?.();
   }
   function greetDog(id:number) { life.greetDog(id,seconds); audio?.current?.woof(); }
   function serve() { audio?.current?.serve(); }

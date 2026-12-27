@@ -45,6 +45,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Test amber and white reflectors after dark on divided and undivided streets, with separate illumination and traffic shadows from each headlight.
 - [ ] Refine headlamp spill around building edges.
 - [x] Render separate dual-tone horns in the Integra and Sierra, compare cabin attenuation and confirm two live horn oscillators after audio recovery.
+- [x] Let the driver tap or hold the horn, preserve short taps and release after the final touch or key lifts.
 - [x] Couple the two reference cutaways and default synth to a four-stroke firing sequence. Inspect crank motion, listen to the two engines under equal RPM traces and verify both live engine cameras.
 - [x] Fit the Sierra with the L84 V8 and a ten-speed automatic, preserve the 2.7 L option and compare both reference vehicles under load, on lift and in the cabin.
 - [x] Model the Integra CVT’s full-throttle steps, fix crank speed during priming and keep pumping audible when the injectors cut on lift.

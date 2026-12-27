@@ -1655,3 +1655,7 @@ Twenty-six luminaires follow the connected blocks of Library Street. Each curb a
 The layout draws on [Seattle street and pedestrian lighting](https://streetsillustrated.seattle.gov/design-standards/lighting/) and [FHWA guidance on pedestrian contrast](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements). The last lamp on a block is upstream of the crossing and stands clear of the stop sign and curb ramp.
 
 Two guardrail sections run 514 m in total, from the warehouse wharf to Harbor Pier and then to the river. Pickets follow the [Seattle pedestrian rail spacing reference](https://streetsillustrated.seattle.gov/design-standards/structures/). A repeated mask keeps the gaps legible up close and averages them at longer distances. Each section has a continuous collision surface along its cap. The pier entrance remains open. Lanterns fit between existing trees and bench feet reach the lower waterfront slab.
+
+### Horn contacts and release
+
+Road controls track the H key and horn button independently. A press between physics ticks survives for the next tick as a tap. The city owns one release handle per driver and uses the audio clock for the minimum strike and tail. Traffic uses timed pulses. Two oscillators share a distance filter and panner but have their own onset, tuning and decay. The audio context caches the harmonic waveforms and short contact samples.
