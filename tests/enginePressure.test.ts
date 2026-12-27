@@ -54,11 +54,11 @@ test("the GM and Acura profiles respond to load, fuel cut, cabin isolation and s
 test("the Sierra keeps cross-plane half orders while the Integra fires twice per revolution",()=>{
   // At 2400 RPM, the shaft runs at 40 Hz. A cross-plane bank's unequal
   // intervals put energy on either side of the inline four's 80 Hz note.
-  function levels(order:readonly number[],cc:number) {
+  function levels(order:readonly number[],cc:number,rpm=2400) {
     const rate=48000;
     const pcm=new Float32Array(rate);
     const render=pressureEngine(rate,order,cc);
-    const p={rpm:2400,load:.85,boost:cc===1498 ? .74:0,ignition:1,stage:0,straight:0,
+    const p={rpm,load:.85,boost:cc===1498 ? .74:0,ignition:1,stage:0,straight:0,
       growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
     render(pcm,p);
     render(pcm,p);
@@ -71,7 +71,8 @@ test("the Sierra keeps cross-plane half orders while the Integra fires twice per
       }
       return Math.hypot(x,y)*2/rate;
     }
-    return {lower:peak(60),twice:peak(80),upper:peak(100),fourth:peak(160)};
+    const shaft=rpm/60;
+    return {lower:peak(1.5*shaft),twice:peak(2*shaft),upper:peak(2.5*shaft),fourth:peak(4*shaft)};
   }
   const gm=levels(l84.order,l84.cc),acura=levels(firingOrder,1498);
   assert.ok(Math.min(gm.lower,gm.upper)>2*gm.twice && gm.fourth>.02);
@@ -80,6 +81,12 @@ test("the Sierra keeps cross-plane half orders while the Integra fires twice per
   // the turbo. A strong bank difference alone can drown it out.
   assert.ok(gm.fourth>Math.max(gm.lower,gm.upper));
   assert.ok(acura.twice>acura.fourth);
+  // At 4800 RPM the old crossover nearly cancelled the 320 Hz firing
+  // note. Keep it within 6 dB of either bank peak under acceleration.
+  const fast=levels(l84.order,l84.cc,4800);
+  assert.ok(2*fast.fourth>Math.max(fast.lower,fast.upper));
+  const turbo=levels(firingOrder,1498,4800);
+  assert.ok(turbo.twice>1.35*turbo.fourth);
 });
 
 test("port transit and starter release survive audio block boundaries",()=>{

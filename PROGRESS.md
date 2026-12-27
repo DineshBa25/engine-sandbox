@@ -2086,6 +2086,12 @@ The grip multiplier rose from 0.74 at the ticket gate to 1.00 on the descent, wi
 
 With the same simulated idle near 750 rpm, the strongest components of the Sierra V8 and Integra were 50 Hz and 125 Hz respectively. A two-pole 180 Hz high-pass filter reduced idle RMS by 5.73 dB for the V8 and 1.83 dB for the Integra. Both lost about 2.4 dB during acceleration. This controlled comparison isolates the effect of reduced bass. It does not characterize a particular phone.
 
+## Sierra bank pulses and Integra induction
+
+Recorded both vehicles on Runway 36 before and after the sound change using Chromium at 844 × 390. Each 15.26-second run included startup, seven seconds under power, lift, braking and shutdown. The pedal and gear inputs matched across all 763 frames. Startup jitter varied by up to 12 rpm on the Sierra and 25 rpm on the Integra. The vehicles reached 64 and 65 mph respectively and stopped without impacts. The build and 778 tests passed.
+
+Listened to the engine processor in isolation and through a two-pole 180 Hz high-pass filter. In the 1.68 to 2.48 s idle window the Sierra lost 4.76 dB with the filter, down from 6.43 dB. The strongest full-range peak was 43.75 Hz. On the Integra it moved from 127.5 to 77.5 Hz. The new exterior peaks over the whole run were 0.398 and 0.455 of full scale. A controlled 4,800 rpm test checks that the V8's 320 Hz firing note stays within 6 dB of the stronger bank peak.
+
 ## Next
 
-Check whether the Sierra's uneven firing intervals within each bank remain audible on small speakers. Audition higher harmonics with both filtered and full-range recordings. Preserve the low firing note and compare levels before changing the mix.
+Reduce the burst of noise at starter engagement and follow the crank through the last compression strokes at shutdown.

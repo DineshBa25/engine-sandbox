@@ -64,6 +64,8 @@ In the workshop, open **Show panels** and expand **Telemetry**. Start the engine
 
 Release the pedal at speed. When fuel cuts off, the crank keeps turning while the flashes in the cutaway stop. Near idle, combustion resumes. A running engine can show zero output at idle because the gauge shows useful driving torque.
 
+Compare the two cars in chase view. At idle, listen for the staggered beats of the Sierra's two cylinder banks. At higher revs their shared firing note comes forward. The Integra has a more regular beat. Hold the pedal through a CVT step, then lift to hear the brief rush as the compressor slows and air recirculates.
+
 ## On a small screen
 
 - **Camera views** in the upper right includes **Nose** for a clear forward view, **Cockpit** for the panel and **Chase** to follow the aircraft from outside.

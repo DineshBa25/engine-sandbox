@@ -2440,3 +2440,9 @@ The 144 existing tire spray streams now carry two additional floats each, for 1,
 In the 844 × 390 driver views at the ticket gate both builds drew 3,710,873 triangles in 765 calls for the Integra and 3,253,487 in 1,088 for the Sierra. Final camera positions on B1 differed because both cars stopped sooner. The counts include mirrors and shadow passes in Chromium software WebGL.
 
 Four isolated 48 kHz stereo renders use a constant speed of 6 m/s through the Orchard House ramp. In the left channel, 2.4 to 4 kHz power dropped by 6.51 dB inside the Integra and 5.92 dB inside the Sierra between the wet approach and dry deck. Outside it dropped by 7.60 dB and 7.01 dB respectively. The two windows run from 0.6 to 1.3 s and 5.4 to 6.1 s. These are digital signal comparisons.
+
+## Exhaust and compressor response
+
+The production JS and CSS total 1,226,482 bytes gzip, up 124 bytes. At 48 kHz the extra V8 return path holds 109 floats (436 bytes) and a damping value. The Integra adds a scalar compressor state. Neither change adds geometry, downloaded audio or per-event buffers.
+
+A Node benchmark replayed eight seconds of 48 kHz stereo in 3,000 blocks of 128 frames per run. After two warmups the median CPU time over eight alternating runs changed from 337.5 to 336 ms for the Sierra and 304 to 319 ms for the Integra. The range across individual runs was 244 to 500 ms on this shared host. These results measure synthesis cost. Device latency and dropped audio buffers still need hardware checks.
