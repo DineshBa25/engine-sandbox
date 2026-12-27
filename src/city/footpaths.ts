@@ -1,6 +1,7 @@
 import { blocks, district, motors, paws, seeded, type Block, type Point } from "./plan";
 import { dogPosition, type Resident } from "./people";
 import type { RoadUser } from "./fleet/footprint";
+import type { City } from "./scenery";
 
 // Parameterise by distance, including the corner arcs. Preserve the same
 // period as a rectangular circuit so the population stays evenly staggered.
@@ -41,7 +42,7 @@ export function sidewalkRoutes() {
         id:10000+index*32+2*i+Number(!inner),
         distance:(i+.56*rand())*loop/n,
         dog:inner && i%3===0,
-        delay:0,
+        delay:0, side:0, target:0, turn:0, extra:0,
       }));
       return {block,inner,length,width,radius:5.5-inset,loop,people,speed,running,last:-1};
     });
@@ -50,16 +51,82 @@ export function sidewalkRoutes() {
 
 type Path=ReturnType<typeof sidewalkRoutes>[number];
 
-export function personAt(path:Path,i:number,time:number):Resident {
+export function personAt(path:Path,i:number,time:number,side=path.people[i].side):Resident {
   const {block,inner,length,width,radius,loop,running,people,speed}=path;
   const {id,distance,dog,delay}=people[i];
   const offset=distance+(time-delay)*speed;
   const p=pedestrianRoute(inner ? offset:-offset,length,width,radius);
   const stride=running ? .424:.302;
-  const travelled=offset*(loop-(8-2*Math.PI)*radius)/loop;
+  const travelled=offset*(loop-(8-2*Math.PI)*radius)/loop+people[i].extra;
+  const facing=p.facing+(inner ? 0:Math.PI);
+  if(side) {
+    p.x-=side*Math.sin(facing);
+    p.z+=side*Math.cos(facing);
+  }
   return {x:p.x+block.x,z:p.z+block.z,id,dog,walking:true,running,
     stridePhase:travelled*Math.PI/(2*stride),
-    facing:p.facing+(inner ? 0:Math.PI),coffee:!dog && !running && id%5===0};
+    facing,coffee:!dog && !running && id%5===0};
+}
+
+type Passage={city:Pick<City,"solids"|"pavingTops">; nearby:Resident[]};
+
+// Test the whole width of the walker. The ordinary route has already
+// been surveyed, but a side step can meet a post or a second walker.
+function space(p:Resident,{city,nearby}:Passage) {
+  return !city.solids.blocked(p.x,p.z,0,.3) &&
+    (city.pavingTops.height(p.x,p.z)??0)>0 &&
+    !nearby.some(other=>other.id!==p.id && (other.x-p.x)**2+(other.z-p.z)**2<.82**2);
+}
+
+// Positive offsets are to the walker's right. Keep the chosen side until
+// the other person passes instead of flipping sides near the centreline.
+function passTarget(path:Path,i:number,time:number,pos:Resident,eye:Point,passage:Passage){
+  const p=path.people[i],c=Math.cos(pos.facing),s=Math.sin(pos.facing);
+  const x=eye.x-pos.x,z=eye.z-pos.z;
+  const ahead=x*c+z*s,side=p.side+z*c-x*s;
+  if(ahead < -1.2 || ahead>5 || Math.abs(side)>1.5)return 0;
+  if(p.target)return p.target;
+  if(ahead<-.1 || Math.abs(side)>.87)return 0;
+  // Both routes stay at least 32 cm inside a 2.5 m sidewalk.
+  const min=path.inner ? -1.81:-1.06,max=path.inner ? .05:.8;
+  const sign=side<=0 ? 1:-1;
+  for(const direction of [sign,-sign]){
+    const offset=Math.min(max,Math.max(min,side+direction*.97));
+    if(Math.abs(offset-side)<.83)continue;
+    let clear=true;
+    for(let d=0;d<=2;d+=.4){
+      if(!space(personAt(path,i,time+d/path.speed,offset),passage)){ clear=false; break; }
+    }
+    if(clear)return offset;
+  }
+  return 0;
+}
+
+function sideStep(path:Path,i:number,time:number,dt:number,passage:Passage,clear:(pos:Point,i:number)=>boolean){
+  const p=path.people[i],step=path.speed*dt;
+  const limit=Math.min(dt*1.08,step*.83);
+  const lateral=Math.max(-limit,Math.min(limit,p.target-p.side));
+  // Spend part of the stride moving sideways. Preserve travelled
+  // distance for the gait even while slowing along the route.
+  let advance=Math.sqrt(step*step-lateral*lateral);
+  const side=p.side+lateral;
+  let next=personAt(path,i,time-dt+advance/path.speed,side);
+  if(!space(next,passage) || !clear(next,i)){
+    // If the player moved closer, open the gap before moving forward.
+    next=personAt(path,i,time-dt,side);
+    advance=0;
+    if(!lateral || !space(next,passage) || !clear(next,i)){
+      p.target=0;
+      p.delay+=dt;
+      return {...personAt(path,i,time),walking:false};
+    }
+  }
+  p.side=side;
+  p.delay+=dt-advance/path.speed;
+  p.extra+=Math.hypot(advance,lateral)-advance;
+  p.turn+=(Math.atan2(lateral,advance)-p.turn)*Math.min(1,dt*8);
+  next.facing+=p.turn;
+  return next;
 }
 
 function closeTo(p:Point,b:Block,range:number) {
@@ -69,17 +136,23 @@ function closeTo(p:Point,b:Block,range:number) {
 // Preserve the time spent waiting, not just the current pose. Otherwise a
 // stopped walker will snap through a car or sprint away when it moves.
 export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walking:boolean,pet:number|undefined,
-  appear:(p:Resident)=>void) {
+  appear:(p:Resident)=>void,passage?:Passage) {
   for(const path of paths) {
     if (!closeTo(eye,path.block,86)) continue;
     const {people,speed,loop}=path;
     const dt=time-path.last;
     path.last=time;
-    if(dt<0 || dt>.4) for(const p of people) p.delay=0;
+    if(dt<0 || dt>.4) for(const p of people) p.delay=p.side=p.target=p.turn=p.extra=0;
     // A car can pull up alongside someone already crossing. Do not trap
     // them inside its buffer when the next step takes them farther away.
     function clear(pos:Point,i:number,dog=false) {
-      if(walking && Math.hypot(pos.x-eye.x,pos.z-eye.z)<=.81)return false;
+      if(walking) {
+        const gap=(pos.x-eye.x)**2+(pos.z-eye.z)**2;
+        if(gap<=.81**2){
+          const last=personAt(path,i,time-dt);
+          if(dog || gap<=(last.x-eye.x)**2+(last.z-eye.z)**2)return false;
+        }
+      }
       const x=pos.x-driver.x,z=pos.z-driver.z;
       if(x*x+z*z>25)return true;
       let px=driver.x,pz=driver.z,clearance=3.16;
@@ -101,11 +174,25 @@ export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walki
       let person=personAt(path,i,time);
       if (dt>0 && dt<=.4) {
         const gap=q.distance-p.distance+(i===people.length-1 ? loop:0)+(p.delay-q.delay)*speed;
-        if(gap<(p.dog ? 2.5:1.2) || p.id===pet || !clear(person,i) ||
+        const yielding=gap<(p.dog ? 2.5:1.2) || p.id===pet;
+        if(passage && !p.dog && !yielding && (p.side || p.target ||
+          walking && Math.abs(person.x-eye.x)<6 && Math.abs(person.z-eye.z)<6)){
+          p.target=walking ? passTarget(path,i,time,person,eye,passage):0;
+          if(p.side || p.target){
+            appear(sideStep(path,i,time,dt,passage,clear));
+            continue;
+          }
+        }
+        if(yielding || !clear(person,i) ||
             (p.dog && !clear(dogPosition(person,time),i,true))) {
           p.delay+=dt;
           person=personAt(path,i,time);
           person.walking=false;
+        }
+        if(p.turn){
+          p.turn*=Math.max(0,1-dt*8);
+          if(Math.abs(p.turn)<.001)p.turn=0;
+          person.facing+=p.turn;
         }
       }
       appear(person);

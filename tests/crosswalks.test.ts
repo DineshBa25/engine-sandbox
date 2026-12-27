@@ -10,6 +10,8 @@ import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater} from "../src/city/plan";
 import {curbHeight} from "../src/city/paving";
 import {streetSession,walkingCamera} from "../src/city/walk";
+import {sidewalkRoutes,walkers} from "../src/city/footpaths";
+import type {Resident} from "../src/city/people";
 import type {createCity} from "../src/city/world";
 import {viaduct} from "../src/city/rail/viaduct";
 import {scenery} from "../src/city/scenery";
@@ -78,6 +80,45 @@ test("Pine Avenue has two clear curb ramps with level landings at each signal po
       }
     }
   }
+});
+
+test("walkers pass on Library Street and on the Pine Avenue stripes without stopping either person",()=>{
+  const driver={x:-996.45,z:418.7},eye={x:-990.72,z:418.7};
+  const paths=sidewalkRoutes(),people=crosswalks(),nearby:Resident[]=[];
+  const signal=crossings.find(n=>n.x===-1000 && n.z===pineAvenue)!;
+  const met=new Set<number>();
+  let restored=false;
+  for(let frame=0;frame<460;frame++){
+    const dt=.032,time=.46+frame*dt;
+    people.step(dt,time,driver,eye,()=>false);
+    const next:Resident[]=[];
+    function see(p:Resident){
+      const gap=Math.hypot(p.x-eye.x,p.z-eye.z);
+      if(gap>11)return;
+      next.push(p);
+      assert.ok(gap>.79 && !city.solids.blocked(p.x,p.z,0,.29));
+      if(gap<1.1){
+        assert.ok(p.walking);
+        met.add(p.id);
+        // The packet carries the crowd. At the far corner the player
+        // alone can keep the signal red and is sent separately.
+        if(p.id>>2===signal.index && Math.abs(p.z-signal.z)<halfRoad){
+          assert.ok(people.held.has(signal.index));
+          const replica=crosswalks();
+          replica.restore(people.snapshot());
+          assert.deepEqual(replica.snapshot(),people.snapshot());
+          assert.deepEqual(replica.held,people.held);
+          restored=true;
+        }
+      }
+    }
+    walkers(paths,time,eye,driver,true,undefined,see,{city,nearby});
+    people.draw(eye,see);
+    nearby.splice(0,nearby.length,...next);
+    if(frame>12)eye.z-=dt*2.35;
+  }
+  assert.ok(eye.z<386 && met.size>=2 && restored);
+  assert.ok(!people.held.has(signal.index));
 });
 
 test("each pedestrian completes a crossing on land, clear of buildings, poles and moving traffic",()=>{

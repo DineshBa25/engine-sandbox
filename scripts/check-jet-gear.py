@@ -127,8 +127,9 @@ def check(browser, args):
     tap("Flight menu")
     tap("Final")
     if not args.baseline:
-        assert "Auto · Flaps 30" in page.locator(".hud-auto").inner_text()
-        assert not button("Extend flaps").count()
+        assert button("Take controls").is_visible()
+        assert "Flaps 30" in page.locator(".flap-step").text_content()
+        assert button("Extend flaps").is_visible() and button("Retract flaps").is_enabled()
     tap("Camera views")
     tap("Nose")
     advance(3)

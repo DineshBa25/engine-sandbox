@@ -1717,3 +1717,9 @@ The pavement sampler takes the higher of the running and lateral grades on each 
 ### Left turns when the light changes
 
 Traffic already checked the speed of an opposing driver and allowed stationary simulated queues to start. The first green now also accounts for a stationary player. For three seconds, left turns yield when the front of the player's vehicle faces the junction in the opposing lane and is within 4.5 m behind the bar or up to 3 m beyond it. The existing checks on speed, acceleration and remaining braking distance still apply. The interval uses the low end of the startup range in the [FHWA Traffic Detector Handbook](https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm).
+
+### Passing on foot
+
+On a sidewalk circuit a walker can spend part of a stride stepping sideways. Their distance around the block advances more slowly during that step. The walker checks for pavement, fixed objects, vehicles and nearby people. A pet stays on its established route with its owner. On a zebra crossing the available width narrows toward each ramp or signal mast. The traffic snapshot carries lateral positions during a pass and still accepts earlier snapshots.
+
+At the intersection of two paths, the simulation estimates how far apart people will be when the player reaches the other path. A walker can slow down and follow behind the player. This distinction between turning and slowing draws on [Olivier and colleagues' study of two walkers](https://pubmed.ncbi.nlm.nih.gov/23665066/). Distances and timing are tuned for the simulator.

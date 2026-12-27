@@ -103,6 +103,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
   const actors=crowd(city);
   const walks=sidewalkRoutes();
   const near:Resident[]=[];
+  const passage={city,nearby:[] as Resident[]};
   const dogs:Point[]=[];
   let encounter:Encounter|undefined;
   let best:number;
@@ -130,6 +131,9 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     frameTime=time;
     count=0;
     queued ||= city.view.waitForCamera(finish);
+    const onFoot=walking && atStreetLevel(eye.height);
+    passage.nearby.length=0;
+    if(onFoot)for(const p of near)passage.nearby.push(p);
     near.length=dogs.length=0;
     best=walking ? 5.3 : 16;
     encounter=undefined;
@@ -187,10 +191,16 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     commuters(eye,time,appear,speaker);
     ferryRiders(eye,time,appear,speaker);
     if(events.buses) passengers(events.buses,eye,appear,speaker);
-    const onFoot=walking && atStreetLevel(eye.height);
+    // Street walkers share the player's paving survey. Keep the crossing
+    // height over the road markings when there is no slab below the feet.
+    function onPaving(person:Resident) {
+      if(Math.abs(person.x-eye.x)>86 || Math.abs(person.z-eye.z)>86)return;
+      person.height=city.pavingTops.height(person.x,person.z)??person.height;
+      appear(person);
+    }
     if (eye.height<78) {
-      walkers(walks,time,eye,driver,onFoot,time<excitedUntil ? pet:undefined,appear);
-      pedestrians?.draw(eye,appear);
+      walkers(walks,time,eye,driver,onFoot,time<excitedUntil ? pet:undefined,onPaving,passage);
+      pedestrians?.draw(eye,onPaving);
       if(service?.call) crew(service.call,eye,appear,say);
       for (const m of shops.meetings) {
         if (Math.abs(m.x-eye.x)>88 || Math.abs(m.z-eye.z)>88) continue;

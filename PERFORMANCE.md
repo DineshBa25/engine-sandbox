@@ -2406,3 +2406,7 @@ In Chromium with software rendering, the 844 × 390 daylight view at the curb we
 When the car is parked on the corner the walk starts farther from the signal pole. Of 22 views taken from the same parking position, 19 differed by less than 1% in triangle count. Two rainy 320 × 480 views on the stripes added 44 draws and up to 10.8% more triangles. Looking across the road in rain at 844 × 390 added 35 draws and 14.8% more triangles. These samples include the change in viewpoint.
 
 For a controlled comparison the browser set both walkers on the original landing at (−990.72, 409.28). Their positions matched at the curb and at both countdown readings. In those three portrait views the new crossing added two draws and 5,120 triangles each. The landscape view of the eight-second countdown added two draws and 5,192 triangles. The largest increase was under 0.36%. A separate walk from 5.7 m farther back stopped behind a pedestrian in both versions. None of these tests measures a physical phone's frame rate.
+
+## Pedestrians at the Pine Avenue crossing
+
+On a rainy 320 × 480 crossing that started on Walk, the first four views matched the previous build exactly in draw and triangle counts. At the curb, both drew 1,668,172 triangles in 424 calls across all passes. At the meeting point both drew 1,664,024 in 396. The views diverge after that because the walker now reaches the far sidewalk. These are Chromium software WebGL samples. The production JavaScript and CSS total grew by 1,510 bytes to 1,221,321 bytes gzip.

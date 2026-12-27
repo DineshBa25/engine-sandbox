@@ -2050,6 +2050,12 @@ The old signal bases stood in the walking line. At all 20 signalized intersectio
 
 When the Integra waited at the red light on Library Street, an oncoming pickup took the left turn as soon as the light changed. It cut across the Integra's lane and the simulator registered a collision. Opposing turns now give the driver at the stop bar time to start. In Chromium the Integra at sunset and the Sierra in night rain both crossed Pine Avenue from a standing start and braked to a stop beyond it. Neither run registered a collision.
 
+## Passing on Library Street
+
+The first person with an umbrella blocked a 320 px phone view 2.63 m into a walk. Moving the player farther from the corner exposed another conflict in the middle of the crossing, then a pedestrian approaching from the side at the exit. Walkers now check the space on both sides of a head-on encounter. At the exit they slow down when their paths would intersect. Feet follow the city paving survey, correcting a 65 mm gap above the Pine Hills sidewalk.
+
+With Forward held from the same parking spot, both the daylight and rainy night runs covered 30.4 m and reached the opposite sidewalk. A second 320 px touch run entered on Walk and passed the oncoming umbrella on the stripes. All 773 tests passed. The jet check now tests that the two flap buttons remain available during a guided approach in all eight layouts.
+
 ## Next
 
 Inspect the curb and intersection geometry on the approach to Market Street. Check the shorter sightlines beneath the River Line and preserve space for the bus stops, lifts and garage entrances.
