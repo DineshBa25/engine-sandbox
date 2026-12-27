@@ -81,17 +81,24 @@ export function bayProgress(lane:Lane,distance:number) {
 // animation and the map follow the same cubic curve.
 export const bayOffsetAt=(lane:Lane,t:number)=>lane.offset*(1-t*t*(3-2*t));
 export const baySlope=(lane:Lane,t:number)=>-6*lane.offset*t*(1-t)/bayTaper;
-// A right angle between different cross sections has unequal legs.
-// Use the shorter leg for the circle and continue straight for the excess.
+// A left turn under a signal has a straight waiting position just
+// beyond the stripes. Even the 6.18 m delivery van clears the near
+// crosswalk before the driver starts turning across the opposing lane.
+const leftHold=5.15;
 export function turnRadius(a:Lane,b:Lane,sign:number) {
+  if(sign<0 && a.to.signal)return leftHold+b.offset;
   return tangent-Math.max(sign*approachOffset(a,sign),sign*b.offset);
 }
 export function turnLead(a:Lane,b:Lane,sign:number) {
+  if(sign<0 && a.to.signal)return tangent-leftHold;
   return Math.max(0,sign*(approachOffset(a,sign)-b.offset));
 }
 export function turnLength(a: Lane, b: Lane) {
   const sign = turnSign(a,b);
-  return sign ? turnRadius(a,b,sign)*Math.PI/2+Math.abs(approachOffset(a,sign)-b.offset) : tangent*2;
+  if(!sign)return tangent*2;
+  // Round the corner by replacing a radius on each straight leg with
+  // a quarter circle. Both legs may extend beyond the tangency points.
+  return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign)*(Math.PI/2-2);
 }
 
 // Integrate the extra wheel travel over the common taper once. Keep this

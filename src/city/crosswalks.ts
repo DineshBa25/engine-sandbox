@@ -1,4 +1,4 @@
-import { crossingCenter, crossingDepth, crossings, hasRamps, junctions, walkCountdown, walkTime, walkWindow, type Junction } from "./junctions";
+import { crossingCenter, crossingDepth, crossings, hasRamps, junctions, signalCycle, walkCountdown, walkStart, walkTime, walkWindow, type Junction } from "./junctions";
 import { bridges, river, type Point } from "./plan";
 import type { Resident } from "./people";
 import { roadName } from "./streetNames";
@@ -39,6 +39,14 @@ function sideRoom(node:Junction,v:number,offset:number,across:number) {
 
 export function crosswalks() {
   const state=new Uint8Array(junctions.length);
+  // Borrow up to six seconds from the next green for a vehicle that
+  // needs time to clear. Keep the rest of the city's offsets unchanged.
+  const delays=new Uint8Array(junctions.length);
+  const maxDelay=60; // tenths of a second
+  function elapsed(node:Junction,seconds:number) {
+    const t=walkTime(node,seconds)-delays[node.index]/10;
+    return t < -walkStart ? t+signalCycle:t;
+  }
   const held=new Set<number>();
   let lastX=NaN,lastZ=NaN,vx=0,vz=0;
   const groups=crossings.map(node=>{
@@ -60,7 +68,7 @@ export function crosswalks() {
   });
   const count=groups.reduce((n,g)=>n+g.people.length,0);
   function phase(node:Junction,seconds:number):WalkPhase {
-    const clock=walkTime(node,seconds);
+    const clock=elapsed(node,seconds);
     return clock>=0 && clock<walkWindow && !state[node.index] ? "walk":
       held.has(node.index) || clock>=walkWindow ? "finish":"wait";
   }
@@ -77,12 +85,20 @@ export function crosswalks() {
     }else vx=vz=0;
     lastX=x;lastZ=z;
     for(const {node,people,curb} of groups) {
-      const clock=walkTime(node,seconds);
-      const active=clock>=0 && clock<walkWindow;
       // A vehicle admitted on green owns its exit until its rear bumper
       // clears. Don't release a pedestrian into a jammed intersection.
-      const occupied=active && clearing(node);
+      const raw=walkTime(node,seconds);
+      const occupied=raw>=0 && raw<walkWindow+delays[node.index]/10 && clearing(node);
+      if(raw>=0 && (occupied || state[node.index])) {
+        delays[node.index]=Math.min(maxDelay,Math.floor(raw*10));
+      }
       state[node.index]=Number(occupied);
+      const clock=elapsed(node,seconds);
+      if(raw<0){
+        if(clock>=0)held.add(node.index);
+        else delays[node.index]=0;
+      }
+      const active=clock>=0 && clock<walkWindow;
       const nearCar=driver && Math.abs(driver.x-node.x)<39 && Math.abs(driver.z-node.z)<39;
       const nearPerson=walker && Math.abs(walker.x-node.x)<38 && Math.abs(walker.z-node.z)<38;
       if(nearPerson) {
@@ -170,7 +186,7 @@ export function crosswalks() {
       const stripes=node.exits.filter(l=>Math.abs(l.dx*x+l.dz*z-crossingCenter)<1.52);
       const lane=stripes.find(l=>!!l.dz===acrossX) ?? stripes[0];
       if(!lane) continue;
-      const t=walkTime(node,seconds);
+      const t=elapsed(node,seconds);
       const onStreet=Math.abs(lane.dz*x-lane.dx*z)<crossing;
       // Keep the countdown while looking around on the road. Once off
       // it, show the signal only when facing back toward the crossing.
@@ -196,7 +212,12 @@ export function crosswalks() {
     }
     return data;
   }
-  function restore(data:Float32Array) {
+  function timing() {
+    // Preserve a pending wait as well as elapsed tenths. A flight that
+    // joins between traffic steps must see the same hand as the driver.
+    return Uint8Array.from(crossings,node=>delays[node.index] | (state[node.index]<<7));
+  }
+  function restore(data:Float32Array,offsets?:Uint8Array,seconds?:number) {
     if(!(data instanceof Float32Array))return;
     const stride=data.length/count;
     if(stride!==2 && stride!==3)return;
@@ -205,6 +226,18 @@ export function crosswalks() {
         stride===3 && !(Math.abs(data[i+2])<=1.3)) return;
     let i=0;
     held.clear();
+    state.fill(0);
+    delays.fill(0);
+    if(offsets instanceof Uint8Array && offsets.length===crossings.length) {
+      for(let j=0;j<offsets.length;j++){
+        const node=crossings[j];
+        const delay=offsets[j]&127;
+        if(delay>maxDelay)continue;
+        delays[node.index]=delay;
+        state[node.index]=offsets[j]>>7;
+        if(seconds!==undefined && walkTime(node,seconds)<0 && elapsed(node,seconds)>=0)held.add(node.index);
+      }
+    }
     lastX=lastZ=NaN;
     for(const {node,people,curb} of groups) for(const p of people) {
       const v=data[i++];
@@ -216,6 +249,6 @@ export function crosswalks() {
       if(p.v>-curb && p.v<crossing) held.add(node.index);
     }
   }
-  return {step,draw,snapshot,restore,phase,held,cue};
+  return {step,draw,snapshot,restore,timing,elapsed,phase,held,cue};
 }
 export type Crosswalks=ReturnType<typeof crosswalks>;

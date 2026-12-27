@@ -1706,11 +1706,13 @@ Each hydrant faces the road. The three outlets follow a [Mueller drawing](https:
 
 The walking camera samples each slab. `atStreetLevel` accepts the road through the top of a footpath at 154 mm, including the sloped aprons. It excludes basements, pier decks and upper floors. Traffic, other walkers, crossing cues, outdoor rain, the Exchange Street viewfinder and street activities use this same range. Boarding checks use it again when the player acts. Station boundaries, vehicle doors and trip state still determine which actions are available.
 
-Each junction keeps its offset and two vehicle phases. On green a through driver can request an open exit at braking distance, limited to two seconds of travel. Turns still queue at the line. A vehicle already in the intersection can delay the walk indication. A pedestrian still on the stripes holds conflicting traffic on red.
+Each junction keeps its offset and two vehicle phases. On green a through driver can request an open exit at braking distance, limited to two seconds of travel. Each reservation subtracts the space needed by drivers already heading for the same exit. The last rear bumper must have room to clear the far crosswalk by 56 cm. A pedestrian still on the stripes holds conflicting traffic on red.
 
 The 57-second cycle allows seven seconds to start at second 35. Crossing 16 m at 3.5 ft/s takes just under 15 seconds. The flashing hand counts down the first 12 seconds of clearance. The steady hand covers the last three seconds. The player cue and the instanced signal faces share the same clock. Nearby walkers keep their individual sidewalk pace of 1.18 to 1.61 m/s. See [FHWA pedestrian timing and audible signals, parts 4I and 4K](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part4r1.pdf) and [walking speed observations](https://www.fhwa.dot.gov/publications/research/safety/04091/02.cfm).
 
 The walk sound uses one sample buffer per audio context, synthesized from an 880 Hz fundamental with two harmonics. The audio clock repeats it nine times per second during **Walk**. Each active update renews a 180 ms stop time to prevent a stalled renderer sustaining the signal. Leaving the corner or losing the walk indication fades the pulse and stops playback within 12 ms.
+
+When a vehicle needs more time to clear, the pedestrian clock can start up to six seconds late. The local all-red period extends by the same amount into the next green. The pedestrian display, sound, movement and countdown use that clock. The vehicle and flight views exchange one byte per junction for the delay in tenths of a second and the occupied flag.
 
 ### Pine Avenue curb ramps
 
@@ -1721,6 +1723,10 @@ The pavement sampler takes the higher of the running and lateral grades on each 
 ### Left turns when the light changes
 
 Traffic already checked the speed of an opposing driver and allowed stationary simulated queues to start. The first green now also accounts for a stationary player. For three seconds, left turns yield when the front of the player's vehicle faces the junction in the opposing lane and is within 4.5 m behind the bar or up to 3 m beyond it. The existing checks on speed, acceleration and remaining braking distance still apply. The interval uses the low end of the startup range in the [FHWA Traffic Detector Handbook](https://www.fhwa.dot.gov/publications/research/operations/its/06108/04.cfm).
+
+Between seconds three and nine of green a stopped car or van can advance straight past the stripes and wait with its centre 5.15 m short of the junction centre. The front driver needs an open exit, a clear crossing and no approaching player. Opposing through traffic and right turns continue. Only one waiting left turn can occupy this position. After the last conflict clears, the turn follows a quarter circle of radius 5.15 m plus the outgoing lane offset. Straight sections at both ends preserve position, heading and distance at the lane boundaries. An extra bit in the existing traffic packet distinguishes a waiting vehicle from a committed turn. The lights and wet reflections share any resulting red hold.
+
+See the [FHWA guide to permissive left turns, section 4.3.1](https://ops.fhwa.dot.gov/publications/fhwahop08024/chapter4.htm) and the [SGI driver's handbook on waiting with wheels straight](https://sgi.sk.ca/documents/37148/138037/drivers_handbook.pdf/cdd760de-a90c-401e-9a5e-f2d60b4041e2#page=65). The distances and timing limits above are specific to the simulator.
 
 ### Passing on foot
 

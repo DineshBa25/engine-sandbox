@@ -65,6 +65,7 @@ import { encore, tracks as songs, validCue, setAt, type Cue } from "./festival/s
 // packet across that hand-off, never the old scene or its GPU buffers.
 export type CitySnapshot={
   seconds:number; data:Float32Array; surface:SurfaceState; people:Float32Array; service:Float32Array;
+  walkDelays?:Uint8Array;
   penalties:ReturnType<typeof matchday>["decisions"];
   lift:ReturnType<typeof glassLift>["run"];
   toss?:Toss;
@@ -165,7 +166,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   if(resume) {
     handoff=undefined;
     flow.restore(resume.data);
-    flow.pedestrians.restore(resume.people);
+    flow.pedestrians.restore(resume.people,resume.walkDelays,seconds);
     flow.service.restore(resume.service);
     light.front.restore(resume.surface);
     lift.set(resume.lift);
@@ -181,6 +182,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const peer = vehicle === "plane" ? "truck" : "plane";
   function snapshot():CitySnapshot {
     return {seconds,data:flow.snapshot(),surface:light.front.snapshot(),people:flow.pedestrians.snapshot(),
+      walkDelays:flow.pedestrians.timing(),
       penalties:stadium.decisions,lift:lift.run,toss,service:flow.service.snapshot(),cue,misses:flights.snapshot()};
   }
   function dispose() {
@@ -219,7 +221,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const frame=traffic.takeFrame();
     if (frame && flow.restore(frame.data)) {
       seconds=frame.seconds;
-      if(frame.people) flow.pedestrians.restore(frame.people);
+      if(frame.people) flow.pedestrians.restore(frame.people,frame.walkDelays,seconds);
       if(frame.service) flow.service.restore(frame.service);
       flights.restore(frame.misses);
       if(frame.surface) light.front.restore(frame.surface);
@@ -255,7 +257,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       if (car.duty==="responding") alarm=Math.max(alarm,Math.max(0,1-Math.hypot(car.x-p.x,car.z-p.z,p.height)/62)**2);
       if (Math.abs(car.x-p.x)<16 && Math.abs(car.z-p.z)<16) nearby.push(car);
     }
-    signals(seconds,flow.pedestrians);
+    const held=flow.signalHolds(seconds);
+    signals(seconds,flow.pedestrians,held);
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
@@ -267,7 +270,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     liveLoop.buses=flow.buses;
     buses(p,seconds);
     shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor);
-    glints(p,seconds,flow.cars,driver,lights??road,flow.pedestrians.held);
+    glints(p,seconds,flow.cars,driver,lights??road,held);
     spray(p,flow.cars,driver,lights??road,events.axles);
     tyrePrints(events.tires);
     broadcast=setAt(seconds,cue);

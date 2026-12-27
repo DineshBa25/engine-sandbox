@@ -32,6 +32,8 @@ Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For dev
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.
 
+On Market Street at Union Square, watch for a driver waiting to turn left just beyond the crosswalk. Leave the exit clear. If the light changes while a turn is underway, the other directions stay red until the vehicle clears the junction.
+
 Follow Library Street past the end of Harbor drive to climb Ridge Highway. The striped median narrows into a double yellow line. Beyond Alder Heights, listen for the rumble on either shoulder. Turn sound on and use headphones to hear which tires crossed the edge line.
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.

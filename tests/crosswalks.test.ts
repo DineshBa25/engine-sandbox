@@ -162,23 +162,30 @@ test("occupied exits delay WALK, signs count down and a person still on the stri
   }
   assert.equal(check(0,0,true)?.phase,"wait");
   for(let i=1;i<30;i++) people.step(.05,start+i*.05,undefined,undefined,()=>true);
-  assert.equal(check(1.5,13)?.phase,"walk");
-  for(let i=31;i<140;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
-  // Only the hand flashes. The number stays lit for a full second.
-  assert.deepEqual(check(7,12),{street:"Market St",phase:"finish",remaining:12});
-  assert.equal(check(7.5,25)?.remaining,12);
-  assert.equal(check(8,11)?.remaining,11);
-  assert.equal(people.cue({...eye,z:node.z+12},start+8)?.phase,"wait");
   const replica=crosswalks();
-  replica.restore(people.snapshot());
+  replica.restore(people.snapshot(),people.timing(),start+1.45);
+  assert.equal(replica.cue(eye,start+1.45)?.phase,"wait");
+  assert.equal(check(1.5,13)?.phase,"walk");
+  for(let i=31;i<170;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
+  assert.equal(check(8.45,13)?.phase,"walk");
+  // Only the hand flashes. The number stays lit for a full second.
+  assert.deepEqual(check(8.5,12),{street:"Market St",phase:"finish",remaining:12});
+  assert.equal(check(9,25)?.remaining,12);
+  assert.equal(check(9.5,11)?.remaining,11);
+  assert.equal(people.cue({...eye,z:node.z+12},start+9.5)?.phase,"wait");
+  replica.restore(people.snapshot(),people.timing(),start+9.5);
+  assert.deepEqual(replica.cue(eye,start+9.5),people.cue(eye,start+9.5));
   assert.deepEqual(replica.snapshot(),people.snapshot());
   assert.deepEqual(replica.held,people.held);
-  for(let i=161;i<360;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
-  assert.equal(check(18,1)?.remaining,1);
-  assert.equal(check(19,0)?.remaining,0);
-  assert.deepEqual(check(22,0,false,eye),{street:"Market St",phase:"finish",remaining:0});
+  for(let i=191;i<390;i++) people.step(.05,start+i*.05,undefined,undefined,()=>false);
+  assert.equal(check(19.5,1)?.remaining,1);
+  assert.equal(check(20.5,0)?.remaining,0);
+  assert.equal(check(22,0)?.phase,"finish");
+  replica.restore(people.snapshot(),people.timing(),start+22);
+  assert.ok(replica.held.has(node.index));
+  assert.deepEqual(check(23.5,0,false,eye),{street:"Market St",phase:"finish",remaining:0});
   assert.ok(people.held.has(node.index));
-  assert.equal(check(22.05,0)?.phase,"wait");
+  assert.equal(check(23.55,0)?.phase,"wait");
   assert.ok(!people.held.has(node.index));
 });
 

@@ -2456,3 +2456,25 @@ The production JS and CSS grew by 180 bytes to 1,226,662 bytes gzip. The starter
 The JS and CSS grew by 591 bytes to 1,227,253 bytes gzip. All 752 display faces still share one instanced draw. The atlas grew from 1664 × 96 to 1456 × 168, adding 339,456 bytes at four bytes per pixel before mipmaps. Each corner adds two boxes to static geometry. The 1366 × 768 daylight close-up at Market and Library used 302 calls in both builds and 1,212,286 versus 1,212,118 triangles. The 768 × 1024 rainy night view changed from 251 to 260 calls and 1,033,762 to 1,048,004 triangles. Moving traffic and people differed between frames.
 
 With transit enabled, 3,000 steps of 100 ms sampled 168 approaches along Library, Market and Pine. The old timing produced 1,759 through and turning exits in five minutes. Lengthening the pedestrian interval yielded 1,572. Requesting an open path at braking distance on green brought that up to 1,605. Across 50,232 lane observations the mean stopped queue rose from 1.21 to 1.33 vehicles and the 95th percentile fell from six to five.
+
+## Permissive turns at Union Square
+
+Run `npm run bench:signals` to replay ten minutes of seeded traffic with transit, using the simulator's 50 ms maximum step. The 168 approaches include signalized intersections on Market Street, Library Street and Pine Avenue. Counts exclude buses and bicycles. For each approach the benchmark samples the queue once per second and records the elapsed wait of each vehicle below 0.3 m/s. A vehicle stopped for a long time can therefore contribute multiple observations.
+
+| Metric | 78eff98 | Revised turns |
+| --- | ---: | ---: |
+| Vehicles clearing these approaches | 3,017 | 3,377 |
+| Mean queue across 100,632 lane observations | 1.42 | 1.34 |
+| 95th percentile queue | 6 | 5 |
+| 95th percentile elapsed wait | 101.55 s | 44.15 s |
+| Longest observed wait | 380 s | 142.4 s |
+| Pedestrian phases with seven positive one-second samples out of 903 | 871 | 897 |
+| Pedestrian phases with zero positive samples | 3 | 0 |
+
+In a separate replay at 100 ms per step, 3,246 and 3,465 vehicles cleared the same approaches. The 95th percentile elapsed waits were 89.6 and 43.5 seconds. The result depends on the timing of arrivals.
+
+The production JS and CSS grew by 716 bytes to 1,227,969 bytes gzip. The driving and flight views share 94 additional bytes of pedestrian timing per traffic packet. In matched 910 × 534 street views eight seconds into the green, both builds submitted 1,047 calls and 2,170,966 triangles by day, and 1,256 calls and 1,866,874 triangles in night rain. These counts include shadow passes. The browser ran on software WebGL.
+
+For a separate Node timing comparison, alternated builds over eight runs of 1,200 steps each with transit. Discarding two warmups, the median elapsed time per step rose from 2.095 to 2.352 ms. Median process CPU time rose from 2.097 to 2.500 ms. The new build includes computing signal holds on every step. These are local simulation costs on a shared host, independent of rendering. Physical phone frame times remain unmeasured.
+
+A 2,600-step CPU profile attributed 47.3% of samples inside the bundled module to the vehicle step, 19.8% to junction reservations, 10.9% to building queues and 8.7% to positioning vehicles. Computing the additional red holds accounted for 1.5%. These shares describe the revised simulation. The profile does not isolate the causes of the increase in elapsed time.

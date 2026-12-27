@@ -210,6 +210,54 @@ test("a left turn at Pine gives the driver time to start on green without waitin
   }
 });
 
+test("one delivery van can wait beyond the Market stripes and finish after a continuous opposing queue",()=>{
+  const flow=cityTraffic();
+  const lane=lanes.find(l=>l.to.x===-1110 && l.to.z===-420 && l.dx===1)!;
+  const node=lane.to;
+  const opposite=lanes.find(l=>l.to===node && l.dx===-1)!;
+  const side=lanes.find(l=>l.to===node && l.dz===-1)!;
+  const saved=flow.snapshot();
+  flow.cars.length=18;
+  const [van,follower,cross,...oncoming]=flow.cars.slice(4);
+  const half=trafficBody(van).length/2;
+  assert.equal(half,3.09);
+  function lineUp(c:typeof van,from:typeof lane,sign:number,behind:number){
+    const next=node.exits.find(e=>e.to!==from.from && turnSign(from,e)===sign)!;
+    Object.assign(c,{lane:from,next,distance:from.length-behind,speed:0,cruise:c===van ? 10:3});
+    locate(c);
+  }
+  lineUp(van,lane,-1,stopBar+half);
+  lineUp(follower,lane,0,23);
+  lineUp(cross,side,0,16);
+  oncoming.forEach((c,i)=>lineUp(c,opposite,0,16+8*i));
+  const destination=van.next;
+  for(let i=0;i<=240;i++){
+    const t=signalCycle-node.offset+i*.1;
+    flow.step(.1,t);
+    if(i<30)assert.ok(!van.admitted);
+    if(i>=70 && i<=170){
+      assert.ok(van.staged && van.admitted && !follower.admitted);
+      assert.equal(van.heading,0);
+      assert.ok(van.speed<1e-6);
+      assert.ok(node.x-van.x+half<crossingCenter-crossingDepth/2);
+      assert.ok(oncoming.some(c=>c.admitted && c.lane===opposite));
+    }
+    if(i===105){
+      saved.set(flow.snapshot());
+      const flight=cityTraffic();
+      assert.ok(flight.restore(saved));
+      assert.ok(flight.cars[van.id].staged);
+      assert.ok(Math.abs(flight.cars[van.id].x-van.x)<.001);
+    }
+    if(i>=170 && van.lane===lane){
+      assert.ok(flow.signalHolds(t).has(node.index));
+      assert.ok(!cross.admitted);
+    }
+  }
+  assert.ok(van.lane===destination && !van.staged);
+  assert.ok(cross.admitted);
+});
+
 test("a taper shares the same pose and steering with a flight joining mid-turn",()=>{
   const a=cityTraffic(),b=cityTraffic();
   const lane=lanes.find(l=>l.leftBay && l.dz===-1)!;

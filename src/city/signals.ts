@@ -83,10 +83,10 @@ export function trafficLights(city: City) {
   }
   world.add(lamps);
   const last=new Int8Array(faces.length).fill(-1);
-  function update(seconds:number,people?:Crosswalks) {
+  function update(seconds:number,people?:Crosswalks,held=people?.held) {
     walk.update(seconds,people);
     faces.forEach(({node,alongX},index)=>{
-      const active=activeLens(node,alongX,seconds,people?.held);
+      const active=activeLens(node,alongX,seconds,held);
       if(active===last[index]) return;
       last[index]=active;
       for (let i=0;i<3;i++) lamps.setColorAt(index*3+i,palette[i===active ? i : i+3]);

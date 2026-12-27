@@ -2104,6 +2104,14 @@ In two uninterrupted walks from the staged curb, held the touch control at 40.77
 
 Then checked through traffic and restored early admission on a clear green. A tracked car on Market maintained 9.41 m/s without braking through the observed approach. The Integra followed the first Harbor drive cue from Pine Hills and stopped 27 m before the turn. The longer crossing phase still costs about 9% of sampled vehicle throughput over five minutes. The production build and all 780 tests passed.
 
+## Permissive left turn on Market Street at Union Square
+
+A driver waiting at Union Square missed five consecutive greens. Saved the traffic before the first green and replayed it from the sidewalk. In both daylight and night rain the driver advanced 9.91 m beyond the old waiting position, stopped with the wheels straight and turned after oncoming traffic passed. In the rainy replay the car was turning 12.7 seconds after green and on Union Square at 16.3 seconds. In the original build it was still behind the bar.
+
+In ten minutes at 50 ms per step, the same stopped left-turn driver led the queue at both ends of a green 26 times across the sampled approaches, down from 126. The total across all movements fell from 140 of 1,124 observations to 39 of 1,176. At 100 ms sampling intervals the vehicle footprints near the 94 signalized intersections did not overlap in either run. No pedestrian signal lost its entire walk interval in the revised run. See PERFORMANCE.md for wait times and simulation cost.
+
+The production build and 781 tests passed. Drove the Integra past the left turn from Airport Road to Laurel Street and stopped with no contact at 844 × 390. The van test covers crosswalk clearance, opposing traffic and a flight joining during the wait.
+
 ## Next
 
-Check signal queues along the reference drive for missed green intervals, especially where a slow turn holds through traffic. Preserve pedestrian clearance and the exit checks.
+Check where the remaining long queues form. Use the traffic profile to trim repeated checks at junctions while keeping the crossing, player and exit protections.

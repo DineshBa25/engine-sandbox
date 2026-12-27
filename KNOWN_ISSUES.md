@@ -292,4 +292,6 @@ The starter uses estimated tooth counts, reductions and acoustic resonances. The
 
 ## Signal timing
 
-The pedestrian interval runs every cycle even at quiet corners. In a five-minute simulation, 1,605 vehicles cleared the sampled approaches, down from 1,759 with the shorter crossing interval. The signal can show less than seven seconds of **Walk** when a vehicle is still clearing. The audible indication follows the crossing the player is facing. It has no real-world sound level calibration or directional speakers on individual poles.
+The pedestrian interval runs every cycle even at quiet corners. A late vehicle can delay **Walk** by up to six seconds without reducing clearance. If the exit stays blocked longer, there may be less time to start. The audible indication follows the crossing the player is facing. It has no real-world sound level calibration or directional speakers on individual poles.
+
+Only cars and vans can move beyond the line to wait for a left turn. Buses and cyclists wait at the line for an opening. A blocked exit can still cost several cycles. Port Alder has no separate protected arrow phase.

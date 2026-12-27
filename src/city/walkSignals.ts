@@ -96,7 +96,7 @@ export function walkSignals(world:T.Group) {
   function update(seconds:number,people?:Crosswalks) {
     // Four corners, two faces each, all share the same exclusive phase.
     for(let i=0;i<nodes.length;i+=8) {
-      const node=nodes[i],t=walkTime(node,seconds);
+      const node=nodes[i],t=people ? people.elapsed(node,seconds):walkTime(node,seconds);
       const walk=people ? people.phase(node,seconds)==="walk":t>=0 && t<walkWindow;
       const count=walkCountdown(t);
       const index=walk ? columns:count && t%1>=.5 ? columns+count:count;
