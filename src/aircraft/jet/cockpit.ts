@@ -137,10 +137,26 @@ function instrumentPanel(root:T.Group,mat:T.Material){
     }
     b.box(charcoal,[.004,-.359,.662*side],.02,.251,.506);
   }
+  // Wheel-shaped handle beside the upper engine display. The pilot's
+  // selector and the three position lights reflect different states.
+  const zGear=-.1865;
+  soft(b,rim,[.01,.021,zGear],.03,.218,.086,.004);
+  b.box(charcoal,[.009,-.201,zGear],.018,.225,.083);
+  b.box(rim,[.02,-.18,zGear],.009,.159,.019);
+  for(const side of [-1,1]){
+    b.box(steel,[.024,-.18+side*.066,zGear],.008,.004,.062);
+  }
+  const selector=place(board,[.023,-.18,zGear],"Gear selector");
+  const wheel=model();
+  wheel.box(steel,[.042,0,0],.096,.012,.011);
+  wheel.addOwned(new T.CylinderGeometry(.021,.021,.026,20).rotateX(Math.PI/2),rim,[.092,0,0]);
+  wheel.addOwned(new T.CylinderGeometry(.012,.012,.029,14).rotateX(Math.PI/2),steel,[.092,0,0]);
+  finish(selector,wheel.finish(),mat);
   finish(board,b.finish(),mat,"Instrument bezels");
   const screens=panelScreens(board);
   return (s:Jet)=>{
     screens(s);
+    selector.rotation.z=s.gearDown ? -.72:.72;
     for(const needle of clocks)needle.rotation.x=-s.elapsed*Math.PI/30;
   };
 }

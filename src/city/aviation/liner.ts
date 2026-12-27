@@ -1,5 +1,5 @@
 import type * as T from "three";
-import {jetFlight,type Jet} from "../../aircraft/jet/flight";
+import {jetFlight,leadingTarget,type Jet} from "../../aircraft/jet/flight";
 import {airliner} from "../../aircraft/jet/airframe";
 import {clamp,rpm} from "../../aircraft/jet/engines";
 import type {Pose} from "../plan";
@@ -23,7 +23,8 @@ export function overflight(s:Jet,t:number){
   s.climb=192*Math.sin(phase)*2*Math.PI/lap;
   s.pitch=.064+s.climb/v;
   s.speed=Math.hypot(v,s.climb);s.elapsed=t;
-  s.flapAngle=10;
+  s.flaps=s.flapAngle=10;
+  s.leading=leadingTarget(s.flapAngle);
   for(const e of s.engines){
     e.n1=73+s.climb*2.4;e.n2=88+s.climb;
     e.fanAngle=(t*.73+s.height*.024)*rpm.fan*Math.PI/30;

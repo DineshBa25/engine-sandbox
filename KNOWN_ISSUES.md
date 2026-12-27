@@ -334,3 +334,9 @@ The flight model and command handlers were exercised independently. The producti
 The flap travel, fairing profiles, gear linkage and cockpit dimensions are approximations. The gear braces interpolate between the fittings. The lower display shows simulated values and the existing mode strip shows current readings. Neither reproduces a certified avionics suite. The wing clearance sweep sampled discrete poses and excluded the intended contact of the rail with each housing.
 
 The software comparison uses flat colors, analytical window masks and a simple background. Inspect actual WebGL shading, text, window transparency, camera controls, gear motion and frame times before release. Check the wing from below and from both rear cabin seats during deployment. Verify day and night readability on mobile with the touch overlays active. Physical devices remain untested.
+
+## 738 leading edge
+
+The slat profiles, hinge angles, track paths and actuator timing are estimates. The model uses a common actuator and a common gear position. Asymmetric faults and individual downlocks are outside this simulation. The lightweight aircraft omits the guide tracks. The geometry sweep checked separate meshes at sampled positions with simplified nacelles. It cannot exclude intersections within one mesh, between samples or in the detailed engine.
+
+Inspect the inboard hinges from underneath and the slat gaps from the forward cabin during a rendered flight. Verify gauge contrast, indication changes and the handle in both positions on a small phone. The software projections do not exercise WebGL materials, glass or touch controls.

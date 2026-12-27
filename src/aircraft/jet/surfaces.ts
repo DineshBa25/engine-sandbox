@@ -2,9 +2,10 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {tailArt} from "./livery";
-import {alloy,coat,ellipse,finish,mint,navy,paint,place,silver,steel,teal,wing} from "./shape";
+import {alloy,coat,ellipse,finish,mint,navy,paint,place,steel,teal,wing} from "./shape";
 import {rad as radians} from "./engines";
 import type {Jet} from "./flight";
+import {leadingEdge} from "./leadingEdge";
 import {main,section,skin,trailingEdge,type Station} from "./wing";
 
 const fin:Station[]=[[0,5.072,8.982,19.974,.591],[0,5.674,11.995,19.981,.55],
@@ -58,7 +59,7 @@ export function surfaces(parent:T.Group,lite=false){
   const b=model(),lit=model(),rudder=vertical(parent);
   const controls:((s:Jet)=>void)[]=[];
   for(const side of [-1,1]){
-    b.add(skin(main.slice(0,6),side,0,.12),silver,[0,0,0]);
+    leadingEdge(parent,b,side,lite,controls);
     b.add(skin(main.slice(0,6),side,.12,.513),wing,[0,0,0]);
     b.add(skin(main.slice(5,8),side,0,1),paint,[0,0,0]);
     b.add(skin(main.slice(7),side,0,1),navy,[0,0,0]);
@@ -68,17 +69,7 @@ export function surfaces(parent:T.Group,lite=false){
       const elevator=elevatorPanel(parent,tail[i],tail[i+1],side,.724,"Elevator");
       controls.push(s=>elevator(s.elevator*.386+s.trim*radians));
     }
-    for(let i=1;i<=5;i++){
-      b.span("#708693",section(main[i-1],.12,1,false,side),section(main[i],.12,1,false,side),.019);
-    }
     if(!lite){
-      for(const i of [1,2,3,4]){
-        const A=main[i],B=main[i+1];
-        for(let j=1;j<6;j++){
-          const r=A.map((a,k)=>a+(B[k]-a)*j/6) as Station;
-          b.span("#81939f",section(r,.015,1,false,side),section(r,.118,1,false,side),.017);
-        }
-      }
       for(const [j,y] of [[.07,.089],[.14,.052],[.235,.035]])b.span(j===.07 ? mint:teal,
         [4.153+j,4.524,side*17.425],[5.149+j,6.248-y,side*17.942],.054);
     }

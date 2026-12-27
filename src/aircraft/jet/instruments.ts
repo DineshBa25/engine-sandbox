@@ -2,7 +2,7 @@ import * as T from "three";
 import {canvasMap} from "../geometry";
 import {feet,degrees} from "../flight";
 import {finish,type V} from "./shape";
-import type {Jet} from "./flight";
+import {detents,leadingTarget,type Jet} from "./flight";
 import {hangarReadout} from "./hangarReadout";
 
 const ink="#080e18",white="#e3f6fd",green="#63f7b1",amber="#ffbc5a",rose="#ea7bec";
@@ -117,24 +117,74 @@ function systems(c:Brush,s:Jet){
   label(c,"FUEL   "+Math.round(s.fuel)+" KG",128,234,17,white);
 }
 
+// Space the detents around the dial and interpolate between them using
+// measured trailing-edge travel. The flap selector can move ahead of it.
+export function flapNeedle(deg:number){
+  const index=detents.findIndex(v=>v>=deg);
+  if(index<0)return detents.length-1;
+  if(index===0)return 0;
+  const start=detents[index-1];
+  return index-1+(deg-start)/(detents[index]-start);
+}
+
+export function leadingLight(s:Jet){
+  if(s.leading!==leadingTarget(s.flapAngle))return "TRANSIT";
+  return s.leading===0 ? "OFF":"EXT";
+}
+
+// The narrow panel sits between the engine display and the right ND.
+function highLift(c:Brush,s:Jet){
+  const bearing=(index:number)=>-Math.PI*.78+index*Math.PI*.195;
+  const mark=(a:number,r:number)=>[48+Math.cos(a)*r,47+Math.sin(a)*r];
+  dial(c,48,47,44,0,Math.PI*2,"#69727d",3);
+  for(const [i,angle] of detents.entries()){
+    const a=bearing(i);
+    const [x,y]=mark(a,34),[u,v]=mark(a,24),[m,n]=mark(a,28);
+    line(c,u,v,m,n,white,1.5);
+    label(c,angle ? String(angle):"UP",x,y+3,10);
+  }
+  label(c,"FLAPS",48,81,10);
+  const [x,y]=mark(bearing(flapNeedle(s.flapAngle)),23);
+  line(c,48,47,x,y,white,3);
+  dial(c,48,47,3,0,Math.PI*2,white,2);
+  const state=leadingLight(s);
+  const lamp=(text:string,x:number,y:number,w:number,colour:string)=>{
+    c.fillStyle="#202933";c.fillRect(x-w/2,y-10,w,21);
+    label(c,text,x,y+4,11,colour);
+  };
+  const off="#59616c";
+  lamp("LE TRANSIT",48,107,90,state==="TRANSIT" ? amber:off);
+  lamp("LE FLAPS EXT",48,131,90,state==="EXT" ? green:off);
+  const gear=s.gear===1 ? green:s.gear===0 ? off:"#ff725c";
+  label(c,"LANDING GEAR",48,165,11);
+  lamp("NOSE",48,185,44,gear);
+  lamp("LEFT",24,210,43,gear);
+  lamp("RIGHT",72,210,43,gear);
+  label(c,"UP",48,247,11);
+}
+
 export function panelScreens(root:T.Group){
   const display=hangarReadout();
-  let ctx!:Brush,last=-1,lastFuel=-1;
-  const draws=[attitude,nav,instruments,systems];
-  const size=draws.length*256;
+  let ctx!:Brush,last=-1,lastFuel=-1,lastFlap=-1,lastLeading=-1,lastSpoilers=-1;
+  const draws=[attitude,nav,instruments,systems,highLift];
+  const size=4*256+96;
   const texture=canvasMap(size,256,c=>ctx=c);
   const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
-  // Both pilots see the same PFD and ND. Paint each once, then map
-  // the four atlas tiles onto all six display faces in one draw.
+  // Both pilots share the same PFD and ND. The adjacent flap and gear
+  // indications occupy the final 96 pixels of this same draw and upload.
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
-  for(const [i,[y,z]] of screenLocations.entries()){
-    const tile=[0,1,2,1,0,3][i],k=i*4;
+  function face(y:number,z:number,w:number,h:number,tile:number,pixels:number){
+    const k=positions.length/3;
     for(const row of [1,-1])for(const col of [0,1]){
-      positions.push(.028,y+row*.1195,z+.122-col*.244);
-      uv.push((tile+col)/draws.length,(row+1)/2);
+      positions.push(.028,y+row*h/2,z+(.5-col)*w);
+      uv.push((tile*256+col*pixels)/size,(row+1)/2);
     }
     indices.push(k,k+2,k+1,k+2,k+3,k+1);
   }
+  for(const [i,[y,z]] of screenLocations.entries()){
+    face(y,z,.244,.239,[0,1,2,1,0,3][i],256);
+  }
+  face(.021,-.1865,.078,.208,4,96);
   const geometry=new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
@@ -143,7 +193,11 @@ export function panelScreens(root:T.Group){
   return (s:Jet)=>{
     if(Math.abs(s.elapsed-last)<.068)return;
     last=s.elapsed;
-    if(!display.changed(s) && lastFuel===Math.round(s.fuel))return;
+    if(!display.changed(s) && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
+      lastLeading===s.leading && lastSpoilers===s.spoilers)return;
+    lastFlap=s.flapAngle;
+    lastLeading=s.leading;
+    lastSpoilers=s.spoilers;
     lastFuel=Math.round(s.fuel);
     ctx.fillStyle=ink;ctx.fillRect(0,0,size,256);
     for(const [i,draw] of draws.entries()){

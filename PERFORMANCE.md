@@ -2661,3 +2661,15 @@ Counts from Three.js r186 scene traversal at full detail against `f974992`. Each
 | Flight deck | 17 → 20 | 8,730 → 13,948 |
 
 All six display faces use one mesh. Reusing the two pilots’ PFD and ND regions reduces the canvas from 1280 × 256 to 1024 × 256. This saves 256 KiB per base-level RGBA upload. The cockpit still loads on demand. The geometry adds five mesh instances overall with the deck active. GPU timing, actual draw calls after culling and mobile performance remain unmeasured.
+
+## 738 leading edge and gear selector
+
+Three.js r186 scene traversal against `cd0718d`. Buffer bytes include attributes and indices summed per mesh instance.
+
+| Assembly | Meshes before → after | Triangles before → after | Buffer bytes before → after |
+| --- | ---: | ---: | ---: |
+| Detailed wings and tail | 50 → 54 | 12,664 → 18,044 | 580,720 → 867,304 |
+| Lightweight wings and tail | 32 → 42 | 10,368 → 13,732 | 417,184 → 647,896 |
+| Flight deck | 20 → 21 | 13,948 → 14,254 | 1,051,596 → 1,074,824 |
+
+Grouping spoilers along common hinges saved six detailed meshes. World positions of all 1,824 spoiler vertices agreed within 2 × 10⁻¹⁵ m at five tested positions. The flap and gear panel shares the instrument mesh and increases the canvas from 1024 × 256 to 1120 × 256, adding 96 KiB per base-level RGBA upload. Actual GPU work, frame times and memory on mobile remain unmeasured.

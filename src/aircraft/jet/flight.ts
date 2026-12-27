@@ -18,6 +18,12 @@ export type Start="hangar"|"runway"|"departure"|"city"|"final";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
 
+// Leading-edge travel has three stops. The inboard flaps stop at 1.
+// Outboard slats travel farther to open the slot beyond flaps 5.
+export function leadingTarget(trailing:number):number{
+  return trailing>5 ? 2:trailing>0 ? 1:0;
+}
+
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
   const final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
@@ -28,10 +34,11 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   // A manual departure keeps the hangar switches. Leave the inspection
   // power setting behind so the jet always arrives on the runway at idle.
   const switches=start==="runway" && previous?.start==="hangar" ? previous.engines:undefined;
+  const flaps=final ? 30:air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,switches?.[0]?.enabled),turbofan(throttle,switches?.[1]?.enabled)];
   return {
     start,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
-    flaps:final ? 30:air || start==="hangar" ? 0:5,flapAngle:final ? 30:air || start==="hangar" ? 0:5,
+    flaps,flapAngle:flaps,leading:leadingTarget(flaps),
     spoiler:false,spoilers:0,reverse:false,brake:start==="hangar" || start==="runway",
     pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
@@ -226,6 +233,10 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes),.24,dt);
   s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
   s.flapAngle=flapAfter(s,dt);
+  // Use simulated seconds, including accelerated flights and reversals.
+  // This is visual actuator timing. The polar already includes slat lift.
+  const leading=leadingTarget(s.flapAngle);
+  s.leading+=clamp(leading-s.leading,-dt*.42,dt*.42);
   s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:.48:0,.374,dt);
   let thrust=0;
   for(const e of s.engines){

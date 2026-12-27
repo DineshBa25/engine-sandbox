@@ -35,7 +35,7 @@ export function skin(stations:Station[],side:number,from:number,to:number,vertic
   })));
 }
 
-function between(a:Station,b:Station,t:number):Station{
+export function between(a:Station,b:Station,t:number):Station{
   return a.map((v,i)=>v+(b[i]-v)*t) as Station;
 }
 
@@ -43,7 +43,7 @@ function between(a:Station,b:Station,t:number):Station{
 // axis would swing a flap tip sideways into its neighbour. The two linear
 // terms keep every station on the swept hinge at the same span, including
 // where the outboard panel changes sweep. No per-frame vertex copies.
-function hinge(group:T.Group,a:V,b:V){
+export function hinge(group:T.Group,a:V,b:V){
   const dx=(b[0]-a[0])/(b[2]-a[2]),dy=(b[1]-a[1])/(b[2]-a[2]);
   const x=a[0]-a[2]*dx,y=a[1]-a[2]*dy;
   group.matrixAutoUpdate=false;
@@ -155,16 +155,17 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     if(lite)fixed.add(skin([A,B],side,.513,hingeU),wing,[0,0,0]);
     else{
       panel(fixed,A,B,side,.513,hingeU,"cove",false);
+      // A bay has one straight hinge. Keep the panel gaps but draw its blades together.
       const count=[2,1,3][i];
+      const blade=place(parent,[0,0,0],"Spoiler");
+      const lift=hinge(blade,section(A,.517,1,false,side),section(B,.517,1,false,side));
+      const tray=model();
       for(let j=0;j<count;j++){
         const a=between(A,B,j/count+gap),b=between(A,B,(j+1)/count-gap);
-        const blade=place(parent,[0,0,0],"Spoiler");
-        const lift=hinge(blade,section(a,.517,1,false,side),section(b,.517,1,false,side));
-        const tray=model();
         panel(tray,a,b,side,.517,.721,"spoiler",false);
-        finish(blade,tray.finish(),mat,"Spoiler skin");
-        controls.push(s=>lift(.986*s.spoilers));
       }
+      finish(blade,tray.finish(),mat,"Spoiler skin");
+      controls.push(s=>lift(.986*s.spoilers));
     }
 
     const flap=place(parent,[0,0,0],"Fowler flap");

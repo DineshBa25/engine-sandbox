@@ -2190,6 +2190,12 @@ A CPU geometry check used the project mesh builders with Three.js r186, strippin
 
 The forward projection at 552 × 310 exposed 50.5% of the frame to the outside, up from 42.6%. In the panel preset the captain’s two displays each passed nine visibility rays at 320 × 480, 320 × 640, 390 × 844, 844 × 390, 1024 × 768, 1366 × 768 and 1920 × 1080. Browser gameplay and physical device verification remain open.
 
+## 738 leading edge and instrument panel
+
+[Compare the wing at flaps up, 5 and 30](docs/738-leading-edge.svg). The inboard panels unfold below the nose of the wing. The outer slats run along curved tracks and open a slot at landing settings. The cockpit now has a moving flap needle, leading edge lights, a wheel-shaped gear handle and three gear lights.
+
+The isolated TypeScript and Three.js runner passed 48 jet checks. Rays through all eight slat openings confirmed coverage at the first stop and an open slot at the second on both detail levels. A separate intersection sweep found no crossings between the tested leading edge meshes, fixed wing, pylons, body and simplified nacelles across 45 detailed and 11 lightweight poses. All 361 sampled rays to the gauge cleared the handle at both stops. This evidence covers geometry and simulation. Browser flights and physical device checks remain open.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.
