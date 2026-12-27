@@ -2,11 +2,12 @@ import * as T from "three";
 import {loft} from "../geometry";
 import {model} from "../../city/harbor/model";
 import {alloy,arcs,coat,ellipse,finish,navy,nose,paint,steel,tail,type V} from "./shape";
+import {noseWell,wellFront,wellAft,wellWidth,wellSill} from "./noseWell";
 import {skinMap} from "./livery";
 
 // Station, crown, keel, half beam. Cabin walls and the opaque glass backing
 // are sampled from the same stations so the windows stay flush at the nose.
-const frames=[
+const stations=[
   [nose,3.066,3.045,.013],[-18.64,3.351,2.842,.246],[-18.49,3.523,2.621,.467],
   [-18.22,3.714,2.389,.728],[-17.91,3.83,2.193,.936],[-17.59,3.891,2.012,1.13],
   [-17.13,3.977,1.857,1.32],[-16.625,4.076,1.699,1.48],[-16.48,4.119,1.66,1.52],
@@ -16,6 +17,24 @@ const frames=[
   [14.88,5.39,2.582,1.593],[16.217,5.301,3.068,1.309],[17.66,5.183,3.613,.973],
   [19.42,5.06,4.278,.537],[20.248,4.99,4.593,.273],[tail,4.912,4.674,.148],
 ];
+
+// Add frames exactly at the well ends. Interpolate the existing skin
+// stations so the cut does not change the windshield or nose profile.
+const frames:number[][]=[];
+for(const [i,row] of stations.entries()){
+  if(i){
+    const prev=stations[i-1];
+    for(const x of [wellFront,wellAft]){
+      if(prev[0]<x && x<row[0]){
+        const t=(x-prev[0])/(row[0]-prev[0]);
+        frames.push([x,...row.slice(1).map((v,j)=>prev[j+1]+t*(v-prev[j+1]))]);
+      }
+    }
+  }
+  frames.push(row);
+}
+const sections=52,lip=sections-4;
+const wellFrames=frames.filter(([x])=>x>=wellFront && x<=wellAft);
 
 // Sample the same loft as the pressure vessel for the inside windshield
 // trim. Arc is measured down from the crown, as in the glazing mask.
@@ -30,15 +49,42 @@ export function deckPoint(x:number,arc:number,side:number,inset:number):V{
 }
 
 export function shell(side:number,inset=0){
-  const n=52;
+  const n=sections;
   const geo=loft(frames.map(([x,top,low,r])=>Array.from({length:n+1},(_,i):V=>{
     const a=i*Math.PI/n,cy=(top+low)/2;
     return [x,cy+(top-cy-inset)*Math.cos(a),side*Math.max(0,r-inset)*Math.sin(a)];
   })));
+  // Leave the same four keel strips open in the painted shell and
+  // the opaque window backing. Preserve the original loft normals.
+  const old=geo.getIndex()!,keep:number[]=[];
+  for(let j=0;j<frames.length-1;j++){
+    const x=frames[j][0];
+    const end=x>=wellFront && x<wellAft ? lip:n;
+    const first=j*n*6;
+    for(let k=0;k<end*6;k++)keep.push(old.getX(first+k));
+  }
+  geo.setIndex(keep);
   const uv:number[]=[];
   for(const [x] of frames)for(let i=0;i<=n;i++)uv.push((x-nose)/(tail-nose),1-i/n);
   geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   return geo;
+}
+
+
+function noseOpening(b:ReturnType<typeof model>){
+  const quad=(p:V,q:V,r:V,t:V)=>b.faces(navy,[p,q,r,r,t,p]);
+  for(const side of [-1,1]){
+    // These points share the actual skin's ring and station coordinates.
+    const edge=(x:number,k=lip)=>deckPoint(x,k*arcs/sections,side,0);
+    const rail=(x:number,k=lip):V=>[x,wellSill(x),side*wellWidth*(sections-k)/(sections-lip)];
+    for(let i=1;i<wellFrames.length;i++){
+      const x=wellFrames[i-1][0],u=wellFrames[i][0];
+      quad(edge(x),edge(u),rail(u),rail(x));
+    }
+    for(const x of [wellFront,wellAft]){
+      for(let k=lip;k<sections;k++)quad(edge(x,k),edge(x,k+1),rail(x,k+1),rail(x,k));
+    }
+  }
 }
 
 export function body(parent:T.Group,lite=false){
@@ -55,6 +101,8 @@ export function body(parent:T.Group,lite=false){
     windows.push(glass);
   }
   const b=model();
+  noseOpening(b);
+  noseWell(b,lite);
   b.add(ellipse([[-5.73,2.032,.041,1.03],[-5.04,2,.316,1.75],[-3.439,1.964,.591,2.072],
     [.325,1.9,.659,2.201],[3.401,1.934,.629,2.16],[5.385,1.937,.451,1.831],[6.658,1.861,.115,1.203]]),navy,[0,0,0]);
   b.add(new T.CylinderGeometry(.136,.129,.082,16).rotateZ(Math.PI/2),"#252931",[tail,4.793,0]);

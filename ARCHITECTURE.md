@@ -1889,3 +1889,11 @@ The [expanded MAP presentation](https://toulouse747.com/wp-content/uploads/2018/
 The five-mile scale projects the runway from the shared strip endpoints and the nominal circuit from the director’s turn stations and radius. The route is magenta under guidance and dashed in manual flight. The [short-range trend vector](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1030) estimates the next 30 seconds at constant bank and ground speed. The line disappears on the ground, below 30 m/s or at extreme bank.
 
 The [pedal dimensions](https://www.homecockpit737.com/assets/pdf/BOEING-737-MEASUREMENTS.pdf#page=58) inform the 150 mm tread width, 230 mm height and 100 mm fore and aft movement. Each side links both crew stations. The [brake pedals above the rudder bars](https://assets.publishing.service.gov.uk/media/698c54d69db95e3291140b74/Boeing_737-8K5_G-TAWD_12-24.pdf#page=5) tilt with the filtered service brake input. Parking holds both forward. The simulator uses one service brake channel.
+
+## 738 nose landing gear
+
+The [737 operations manual](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1457) describes forward retraction, wheel snubbers and mechanically linked doors. The [door assembly reference](https://fliphtml5.com/ognnl/dxrm/B737_NG_B1%3AB2%28CFM56%29_-_ATA_29%2C_32/235/) places hinges on the outer edges of the bay. Dimensions, support geometry and the travel curve are simulator estimates.
+
+The wheel well shares station boundaries with the fuselage. Both the painted skin and the backing omit the same keel strips. The rim connects those strips to a sloped sill under the level roof. The doors open over the first 19% of extension and retrace that curve during retraction. The fork steers and compresses beneath a fixed trunnion. Support rods run to brackets on the rear wall. The stowed gear is hidden only at zero travel.
+
+The two fork lamps share one existing beam. Its origin and target follow steering, and its height follows the axle. It illuminates with the city lights only while the gear is selected down and fully extended. The light stays attached to the airframe to keep the scene light count stable.

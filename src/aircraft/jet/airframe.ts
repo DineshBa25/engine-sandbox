@@ -30,7 +30,7 @@ export function airliner(lite=false){
   function update(s:Jet,inside=false,cut=false,night=0,rain=0){
     pose(s);
     wipe?.(s.elapsed,rain);
-    skin(inside,night);wings(s);gear(s);
+    skin(inside,night);wings(s);gear(s,night);
     engines[0].root.visible=!cut;
     engines.forEach((e,i)=>e.update(s.engines[i]));
     flash.visible=s.elapsed%1.28<.124;

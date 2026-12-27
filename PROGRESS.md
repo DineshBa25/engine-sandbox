@@ -2228,6 +2228,12 @@ Two guided circuits in the isolated simulation matched `82cf1a1` exactly on touc
 
 All 56 isolated jet checks passed. Ground travel matched the map at −12, 0 and +12 kt crosswind. The normal circuit and reduced-grip go-around retained the same leg sequence, elapsed samples, touchdown rate, fuel and stopping position as the preceding control stand checkpoint. A 165-pose check of 11 rudder positions, five brake settings and three column positions found no crossings between the tested pedals and fixed cockpit, columns or yokes. The evidence uses isolated simulation and software projections. Live browser and physical device checks remain open.
 
+## 738 nose wheel well
+
+[Compare steering and retraction](docs/738-nose-gear.svg). The revised nose gear steers below two fuselage-mounted doors and folds forward into a lined opening. The paired lamps follow the fork and the beam turns off on a retraction command.
+
+The isolated runner passed 58 jet checks. Across both detail levels, the clearance sweep found no unintended crossings among the tested surfaces in 172 retraction and 150 steering and compression poses. A reduced-grip go-around replay sampled 582 intermediate gear positions over two cycles. Both doors met at each stow and the beam stayed off in transit. The flight stopped at x = −1,255.00 m with 6,137.90 kg of fuel. Browser and physical-device checks remain open.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

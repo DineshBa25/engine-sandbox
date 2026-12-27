@@ -5,6 +5,7 @@ import {createCityEntry,waitForCityFiles} from "../../city/entry";
 import {sceneResolution} from "../../city/resolution";
 import {type roadCompanion} from "../../city/companions";
 import {tireGrip} from "../../city/weather/conditions";
+import {aimNoseLight} from "./noseGear";
 import {airliner} from "./airframe";
 import {hangar} from "./hangar";
 import {cabin} from "./cabin";
@@ -51,8 +52,6 @@ export function jetScene(host:HTMLElement){
   scene.background=new T.Color("#121c28");
   scene.add(craft.plane,bay,key,rim,sky,stand);
   const landing=new T.SpotLight(0xffefda,0,180,.321,.52);
-  landing.position.set(-13,2.12,0);
-  landing.target.position.set(-81,0,0);
   craft.plane.add(landing,landing.target);
   let cutaway:ReturnType<typeof section>|undefined;
   let seats:T.Group|undefined,deck:ReturnType<typeof flightDeck>|undefined;
@@ -130,7 +129,7 @@ export function jetScene(host:HTMLElement){
       field.update(s,camera,{jet:s});
       field.light.illuminate(scene,sky,key,2);
       rim.intensity=.38-.24*field.light.lamps.value;
-      landing.intensity=s.gear*field.light.lamps.value*15000;
+      aimNoseLight(landing,s,field.light.lamps.value);
       if(!s.failed && s.height<500 && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
     }
     entry.render(renderer,scene,camera);

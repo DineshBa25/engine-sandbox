@@ -2701,3 +2701,7 @@ Only the pilot camera updates the deck. The two pages compare formatted readings
 ## 738 map and pedal assembly
 
 The navigation display reuses the same 256 × 256 region on the existing cockpit texture and its existing refresh schedule. The two pedal meshes each include both crew positions. Fixed rails and footwells join the cockpit batch. Relative to `e1d6501`, the pilot deck changed from 31 to 33 meshes, 23,016 to 25,364 triangles and 1,534,184 to 1,685,072 bytes of vertex attributes and indices. No additional maps were allocated. CPU drawing time and WebGL frame costs still need measurement on devices.
+
+## 738 nose wheel well
+
+Compared with `a62f759`, the combined visible body and gear at full extension changed from 18 to 24 meshes and 34,412 to 37,476 triangles. Unique visible geometry buffers grew from 605,088 to 786,872 bytes. They include attributes and indices with shared wheels counted once. At full retraction, visible meshes changed from 5 to 7 and triangles from 11,396 to 13,792. The lightweight version at full extension increased from 20,588 to 22,188 triangles and from 456,432 to 531,368 unique geometry bytes. No extra spotlight or image texture is used. Frame time and renderer draw calls remain unmeasured.

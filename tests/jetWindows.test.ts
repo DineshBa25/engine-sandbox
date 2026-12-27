@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { jetFlight } from "../src/aircraft/jet/flight";
+import { landingGear } from "../src/aircraft/jet/gear";
+import { aimNoseLight } from "../src/aircraft/jet/noseGear";
 import { wipers } from "../src/aircraft/jet/wipers";
 import { shell } from "../src/aircraft/jet/body";
 import { flightDeckWindows } from "../src/aircraft/jet/livery";
@@ -90,4 +93,58 @@ test("paired wipers follow the flight clock and finish the wet stroke before par
   assert.ok(v.version>waiting);
   wipe(0,0);
   assert.deepEqual(Array.from(v.array),parked);
+});
+
+test("the nose well opens through both shell layers while the neighboring belly stays closed",()=>{
+  const mat=new T.MeshBasicMaterial({side:T.DoubleSide});
+  for(const side of [-1,1])for(const inset of [0,.016]){
+    const wall=new T.Mesh(shell(side,inset),mat);
+    const solid=(x:number,z:number)=>{
+      const ray=new T.Raycaster(new T.Vector3(x,.5,z*side),new T.Vector3(0,1,0),0,1.7);
+      return ray.intersectObject(wall).length>0;
+    };
+    for(const x of [-15.95,-15.25,-14,-13.1]){
+      assert.ok(!solid(x,.14) && solid(x,.54));
+    }
+    assert.ok(solid(-16.4,.12) && solid(-12.7,.12));
+    wall.geometry.dispose();
+  }
+  mat.dispose();
+});
+
+test("nose steering moves the lamps and wheels without turning the wheel well doors",()=>{
+  for(const lite of [false,true]){
+    const group=new T.Group(),gear=landingGear(group,lite),s=jetFlight("runway");
+    const left=group.getObjectByName("Left nose door")!;
+    const right=group.getObjectByName("Right nose door")!;
+    const fork=group.getObjectByName("Nose steering")!;
+    const lamp=new T.SpotLight();
+    const pose=()=>{
+      gear(s,1);
+      aimNoseLight(lamp,s,1);
+      group.updateMatrixWorld(true);
+    };
+    pose();
+    const hinges=[left.matrixWorld.clone(),right.matrixWorld.clone()];
+    const axle=fork.getWorldPosition(new T.Vector3());
+    s.steer=.45;s.compression=.13;
+    pose();
+    assert.ok(left.matrixWorld.equals(hinges[0]) && right.matrixWorld.equals(hinges[1]));
+    assert.ok(Math.abs(fork.getWorldPosition(new T.Vector3()).y-axle.y-.13)<1e-6);
+    assert.ok(lamp.intensity>0 && lamp.target.position.z<0 && fork.rotation.y<0);
+    s.gearDown=false;s.compression=0;s.gear=.5;
+    pose();
+    assert.equal(lamp.intensity,0);
+    assert.ok(fork.rotation.y===0 && fork.getWorldPosition(new T.Vector3()).x<axle.x-1);
+    s.gear=.09;
+    pose();
+    const opening=left.rotation.x;
+    assert.ok(opening<0 && opening>-Math.PI/2 && opening===-right.rotation.x);
+    s.gear=0;
+    pose();
+    assert.ok(!fork.parent!.visible && left.rotation.x===0 && right.rotation.x===0);
+    s.gearDown=true;s.gear=.09;
+    pose();
+    assert.equal(left.rotation.x,opening);
+  }
 });
