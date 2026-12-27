@@ -13,7 +13,7 @@ export const signalLayout=crossings.map(node=>({
   node,
   arms:node.exits.map(exit=>{
     const {dx,dz,offset}=exit;
-    const bay=reverseLane(exit).leftBay;
+    const bay=!!reverseLane(exit).leftBay;
     const heads=(bay ? [offset,.72]:[offset]).map(v=>({
       v,
       x:node.x+dx*(mastOffset+.29)+dz*v,

@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
-import { bayEntry, bayLength, bayTaper, carHold, crossingCenter, crossingDepth, junctions, lanes, mustStop, reverseLane,
-  ridgeJunction, signalCycle, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
+import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane,
+  ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { dwell, loop, onward } from "../src/city/bus/line";
@@ -24,8 +24,9 @@ test("painted approaches and bare junctions cover each connected block exactly o
     assert.ok(normal.getY(i)>.999 && length>0);
     // The turn swatch runs along V, regular streets and junctions along U.
     if(uv.getX(i+1)!==uv.getX(i)) {
-      assert.ok(Math.abs(length-bayLength)<.001);
-      assert.ok(uv.getY(i+2)>uv.getY(i));
+      assert.ok([standardBay,compactBay].some(b=>Math.abs(length-b.length)<.001));
+      assert.equal(uv.getY(i),0);
+      assert.equal(uv.getY(i+2),28/64);
       bays++;
     } else {
       const painted=uv.getY(i+1)-uv.getY(i)>.2;
@@ -40,7 +41,7 @@ test("painted approaches and bare junctions cover each connected block exactly o
   assert.ok(bays>0);
   for(const lane of lanes.filter(l=>l.leftBay)) {
     assert.ok(lane.to.signal && lane.offset===medianOffset && !(lane.dx && lane.from.z===-420));
-    assert.ok(lane.length>bayEntry+(reverseLane(lane).leftBay ? bayEntry:stopBar));
+    assert.ok(lane.length-lane.leftBay!.entry-(reverseLane(lane).leftBay?.entry ?? stopBar)>=2);
   }
   assert.ok(stopBar-.2-crossingCenter-crossingDepth/2>=1.22);
   assert.equal(new Set(lanes.map(l=>l.offset)).size,2);
@@ -274,6 +275,25 @@ test("a left turn at Pine gives the driver time to start on green without waitin
   }
 });
 
+test("a delayed green at Grand still lets a stopped player start before an opposing left",()=>{
+  const lane=loop.find(l=>l.to.x===-1000 && l.to.z===-804)!;
+  const green=signalCycle-lane.to.offset;
+  const flow=cityTraffic(),left=flow.cars[0];
+  flow.cars.length=1;
+  Object.assign(left,{lane,next:onward(lane),speed:0,distance:lane.length-stopBar-trafficBody(left).length/2});
+  locate(left);
+  const delays=flow.pedestrians.timing();
+  delays[crossings.indexOf(lane.to)]=86;
+  flow.pedestrians.restore(flow.pedestrians.snapshot(),delays,green);
+  const driver=driverBody({x:-1017.55,z:-800.45,heading:Math.PI},"integra");
+  for(let i=0;i<=235;i++){
+    flow.step(.05,green+i*.05,driver);
+    if(i<172)assert.ok(flow.signalHolds(green+i*.05).has(lane.to.index));
+    if(i<232)assert.ok(!left.admitted);
+  }
+  assert.ok(left.admitted);
+});
+
 test("one delivery van can wait beyond the Market stripes and finish after a continuous opposing queue",()=>{
   const flow=cityTraffic();
   const lane=lanes.find(l=>l.to.x===-1110 && l.to.z===-420 && l.dx===1)!;
@@ -382,19 +402,54 @@ test("the wet Market Loop and a courier can wait clear of the stripes, then fini
   }
 });
 
+test("the short Grand Avenue pocket carries Route 7 past the taper before a following car pulls alongside",()=>{
+  const lane=loop.find(l=>l.to.x===-1000 && l.to.z===-804)!;
+  assert.equal(lane.leftBay,compactBay);
+  assert.ok(lane.pairedBay && reverseLane(lane).leftBay===compactBay);
+  for(const wet of [false,true]){
+    const flow=cityTraffic([],true),bus=flow.buses[0],through=flow.cars[1];
+    const front=wet ? weatherFront("Rain"):undefined;
+    flow.cars.splice(0,flow.cars.length,bus,through);
+    Object.assign(bus,{lane,next:onward(lane),speed:10.6,distance:28});
+    Object.assign(through,{lane,next:lane.to.exits.find(e=>e.dx===lane.dx),speed:10.6,distance:12});
+    locate(bus);
+    locate(through);
+    let left=false,right=false;
+    for(let k=0;k<440;k++){
+      const {x,z}=bus;
+      flow.step(.05,signalCycle-lane.to.offset+17+k*.05,undefined,undefined,front);
+      const curvature=turnCurvature(bus);
+      if(curvature<0)left=true;
+      if(curvature>0 && left)right=true;
+      assert.ok(Math.abs(curvature)*bus.speed**2<=1.86);
+      assert.ok(Math.hypot(bus.x-x,bus.z-z)<=bus.speed*.05+.0001);
+      if(lane.length-bus.distance+4>stopBar+compactBay.storage)
+        assert.ok(bus.distance-through.distance>=4+trafficBody(through).length/2+1.74);
+    }
+    assert.ok(left && right);
+    for(const c of flow.cars) {
+      assert.ok(!c.admitted && c.speed<1e-9);
+      assert.ok(Math.abs(lane.length-c.distance-trafficBody(c).length/2-stopBar)<.001);
+    }
+    assert.equal(bus.z,lane.to.z);
+    assert.equal(through.z,lane.to.z-medianOffset);
+  }
+});
+
 test("a taper shares the same pose and steering with a flight joining mid-turn",()=>{
   const a=cityTraffic(),b=cityTraffic();
   const lane=lanes.find(l=>l.leftBay && l.dz===-1)!;
   const next=lane.to.exits.find(l=>turnSign(lane,l)<0)!;
   const car=a.cars[0];
-  Object.assign(car,{lane,next,distance:lane.length-bayEntry+bayTaper*.25});
+  const {entry,taper}=lane.leftBay!;
+  Object.assign(car,{lane,next,distance:lane.length-entry+taper*.25});
   locate(car);
   assert.ok(turnCurvature(car)<0);
   assert.ok(b.restore(a.snapshot()));
   const copy=b.cars[0];
   assert.ok(Math.hypot(car.x-copy.x,car.z-copy.z)<.001);
   assert.ok(Math.abs(car.heading-copy.heading)<1e-5);
-  car.distance+=bayTaper*.5;
+  car.distance+=taper*.5;
   locate(car);
   assert.ok(turnCurvature(car)>0);
 });

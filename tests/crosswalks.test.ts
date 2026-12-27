@@ -189,6 +189,31 @@ test("occupied exits delay WALK, signs count down and a person still on the stri
   assert.ok(!people.held.has(node.index));
 });
 
+test("a late bus clears before a full WALK and its countdown survive the flight handoff",()=>{
+  const people=crosswalks(),flight=crosswalks();
+  // The rear bumper clears between two tenths in a rainy turn.
+  for(let k=0;k<=175;k++) {
+    const t=start+k*.05;
+    people.step(.05,t,undefined,undefined,()=>k<175);
+    assert.equal(people.phase(node,t),"wait");
+  }
+  flight.restore(people.snapshot(),people.timing(),start+8.75);
+  for(let k=176;k<616;k++){
+    const t=start+k*.05;
+    for(const view of [people,flight]) {
+      view.step(.05,t,undefined,undefined,()=>false);
+      assert.ok(Math.abs(view.elapsed(node,t)-(k-176)*.05)<1e-8);
+      if(k<316)assert.equal(view.phase(node,t),"walk");
+      if(k>=440)assert.ok(view.held.has(node.index));
+    }
+    if(k===440) {
+      flight.restore(people.snapshot(),people.timing(),t);
+      assert.ok(flight.held.has(node.index));
+      assert.equal(flight.cue(eye,t)?.remaining,6);
+    }
+  }
+});
+
 test("every signal displays the street a driver would turn onto here, not a block away",()=>{
   const signs=city.world.getObjectByName("Street names") as T.InstancedMesh;
   let i=0;

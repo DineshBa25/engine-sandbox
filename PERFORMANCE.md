@@ -2524,3 +2524,26 @@ Every other measured crossing interval had seven Walk samples. No vehicle body o
 A separate diagnostic gave each driver an individual sequence of random route choices, starting with the same vehicles as in the normal run. With clear weather, missed starts fell from 13 of 149 to zero of 141 and total bus distance increased from 6.299 km to 6.670 km. With rain, bus mileage was 6.673 km before and 6.664 km after, and first-green misses fell from 19 of 138 to zero of 129. This diagnostic changes the source of route choices only in the test harness.
 
 The 512 × 2048 road texture and the road mesh keep their dimensions. The first matched view at Grand and Library drew 320 calls and 1,169,942 triangles by day, 480 calls and 1,446,976 triangles in night rain, including shadows. Each matched its own earlier view. Production JS and CSS grew by 796 bytes to 1,230,728 bytes compressed with gzip level six. These are software WebGL counts, with hardware frame times still open.
+
+## Short turn lanes on Grand Avenue and Ferry Boulevard
+
+Ten minutes at 50 ms per step with the full transit fleet. The twenty approaches are the two ends of ten 110 m blocks. Each now has a dedicated left-turn pocket. Count a car or van when it reaches the next block, including through and right-turn movements. The wait distribution samples stopped cars and vans every half second.
+
+| Measure | Clear before | Clear after | Rain before | Rain after |
+| --- | ---: | ---: | ---: | ---: |
+| Exits from the 20 approaches | 427 | 512 | 387 | 434 |
+| 95th percentile wait there (s) | 46.00 | 35.25 | 45.40 | 35.95 |
+| Longest sampled wait there (s) | 99.10 | 91.40 | 102.10 | 48.85 |
+| Exits on the wider 168 approaches | 3,360 | 3,477 | 2,923 | 2,882 |
+| Longest sampled wait on those 168 approaches (s) | 102.80 | 99.80 | 102.10 | 109.90 |
+| All blocks completed by cars and vans | 44,120 | 44,269 | 37,970 | 38,536 |
+| All five buses combined (km) | 6.100 | 7.064 | 5.702 | 5.704 |
+| Longest stopped bus wait (s) | 54.70 | 56.65 | 102.65 | 75.00 |
+
+Across the wider approaches, rainy exits fell 1.4%. The same ten minutes with a separate route sequence for each driver gave 2,918 to 2,925 rainy exits and 3,329 to 3,326 clear exits. On the 20 new approaches the same comparison gave 460 to 488 rainy exits and 511 to 527 clear exits. Route choices in ordinary play depend on arrival order. The fixed sequences are a diagnostic.
+
+No vehicle overlaps were detected at 100 ms intervals within 20 m of the signals or along the short approaches out to 59 m. For each weather run, 894 complete pedestrian intervals were observed every 50 ms through the end of the latest possible WALK. Each showed 140 positive samples. The largest delay was 5.1 seconds in clear weather and 8.6 in rain. The previous whole-second check ended before a late invitation could finish. It would miss up to three seconds of the new window.
+
+The road atlas remains 512 × 2048. The twenty extra signal heads share the existing instanced material and include the wet-pavement lens positions. JS and CSS together grew by 397 bytes to 1,231,125 bytes compressed at gzip level six.
+
+In matched street views on Grand looking toward Library, daylight held at 559 calls including shadows and increased from 2,015,655 to 2,019,055 triangles. Night rain held at 767 calls and went from 1,647,555 to 1,651,299 triangles. These counts are from Chromium with software WebGL. Frame times on physical phones remain unmeasured.

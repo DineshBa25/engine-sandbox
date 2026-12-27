@@ -1,4 +1,4 @@
-import { bayEntry, bayOffsetAt, bayProgress, bayTaper, lanes, turnSign, usesBay, type Lane } from "./junctions";
+import { bayOffsetAt, bayProgress, lanes, turnSign, usesBay, type Lane } from "./junctions";
 import { forecourt, station as fuelStation } from "./fuel";
 import { laneCenter, soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
@@ -152,7 +152,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     const gap=distance(snapped,p);
     state.points=[snapped];
     if(bay) for(let i=0;i<=4;i++) {
-      const u=road.length-bayEntry+bayTaper*i/4;
+      const u=road.length-road.leftBay!.entry+road.leftBay!.taper*i/4;
       if(u>d)state.points.push(onLane(road,u,bayOffsetAt(road,i/4)));
     }
     state.points.push(...route.slice(1).map(l=>l.from),onLane(end,along(end,goal)));

@@ -10,7 +10,7 @@ export type Lane = {
   index: number;
   from: Junction; to: Junction;
   dx: number; dz: number;
-  length: number; busy: boolean; offset: number; leftBay: boolean; pairedBay: boolean;
+  length: number; busy: boolean; offset: number; leftBay?: ReturnType<typeof turnPocket>; pairedBay: boolean;
 };
 
 export const junctions: Junction[] = [];
@@ -40,7 +40,7 @@ for (const road of roads) {
         const distance = Math.hypot(to.x-from.x,to.z-from.z);
         const lane = { index:lanes.length, from,to, dx:(to.x-from.x)/distance, dz:(to.z-from.z)/distance,
           offset:laneCenter(alongX,alongX ? z : x), length:distance, busy:b <= -216 && b >= -1440 && a > -2320 && a < 400,
-          leftBay:false, pairedBay:false };
+          pairedBay:false };
         from.exits.push(lane);
         lanes.push(lane);
       }
@@ -54,8 +54,19 @@ export const marketStreet=-420;
 export const hasRamps=({x,z}:Point)=>z===pineAvenue || (z===marketStreet && x!==-780 && x!==-630);
 export const crossingCenter = halfRoad+1.85, crossingDepth = 2.7;
 export const stopBar = crossingCenter+crossingDepth/2+1.5;
-export const bayStorage=24, bayTaper=32, bayLength=bayStorage+bayTaper;
-export const bayEntry=stopBar+bayLength;
+// Keep the 32:24 taper to storage proportions of the painted approach.
+// On a 110 m block two 41 m pockets leave 2.6 m of neutral median.
+// The shorter storage still takes an 8 m bus and a van with a gap.
+function turnPocket(length:number) {
+  const taper=length*4/7,storage=length-taper;
+  let extra=0;
+  for(let i=0;i<64;i++) {
+    const t=(i+.5)/64;
+    extra+=(Math.hypot(1,6*medianOffset*t*(1-t)/taper)-1)*taper/64;
+  }
+  return {length,taper,storage,entry:stopBar+length,extra};
+}
+export const standardBay=turnPocket(56), compactBay=turnPocket(41);
 
 export function reverseLane(lane:Lane) {
   return lane.to.exits.find(exit=>exit.to===lane.from)!;
@@ -69,18 +80,19 @@ export function turnSign(a: Lane, b: Lane) {
 // the through lane all the way up to the intersection.
 export const approachOffset=(lane:Lane,sign:number)=>sign<0 && lane.leftBay ? 0:lane.offset;
 export function usesBay(lane:Lane,next:Lane) {
-  return lane.leftBay && turnSign(lane,next)<0;
+  return !!lane.leftBay && turnSign(lane,next)<0;
 }
 export function committedToApproach(lane:Lane,distance:number) {
-  return lane.leftBay && lane.length-distance<=bayEntry;
+  return !!lane.leftBay && lane.length-distance<=lane.leftBay.entry;
 }
 export function bayProgress(lane:Lane,distance:number) {
-  return Math.max(0,Math.min(1,(distance-lane.length+bayEntry)/bayTaper));
+  const bay=lane.leftBay!;
+  return Math.max(0,Math.min(1,(distance-lane.length+bay.entry)/bay.taper));
 }
 // The slope is zero at both ends of the lane change. Traffic, steering
 // animation and the map follow the same cubic curve.
 export const bayOffsetAt=(lane:Lane,t:number)=>lane.offset*(1-t*t*(3-2*t));
-export const baySlope=(lane:Lane,t:number)=>-6*lane.offset*t*(1-t)/bayTaper;
+export const baySlope=(lane:Lane,t:number)=>-6*lane.offset*t*(1-t)/lane.leftBay!.taper;
 // A left turn under a signal has a straight waiting position just
 // beyond the stripes. The bus advances another 95 cm before steering,
 // leaving its rear bumper 30 cm clear of the 8.5 m inner stripe edge.
@@ -110,16 +122,15 @@ export function turnLength(a: Lane, b: Lane, bus=false) {
   return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign,bus)*(Math.PI/2-2)-shift;
 }
 
-// Integrate the extra wheel travel over the common taper once. Keep this
+// Integrate the extra wheel travel after the stop bar once. Keep this
 // out of turnLength, which is also the exit threshold in lane coordinates.
-let taperExtra=0,shiftExtra=0;
+let shiftExtra=0;
 for(let i=0;i<64;i++) {
   const t=(i+.5)/64;
-  taperExtra+=(Math.hypot(1,6*medianOffset*t*(1-t)/bayTaper)-1)*bayTaper/64;
   shiftExtra+=(Math.hypot(1,shiftSlope(t))-1)*shiftLength/64;
 }
 export function legLength(lane:Lane,next:Lane,bus=false) {
-  const extra=usesBay(lane,next) ? taperExtra+(lane.pairedBay && !bus ? shiftExtra:0):0;
+  const extra=usesBay(lane,next) ? lane.leftBay!.extra+(lane.pairedBay && !bus ? shiftExtra:0):0;
   return lane.length-2*tangent+turnLength(lane,next,bus)+extra;
 }
 export const crossings = junctions.filter(node => {
@@ -133,12 +144,14 @@ export const crossings = junctions.filter(node => {
 // Reserve the viaduct median on Market St. Where both ends have signals
 // leave a hatched separator between opposing entries, even on the bridge.
 for(const lane of lanes) {
-  lane.leftBay=lane.to.signal && lane.offset===medianOffset && !(lane.dx && lane.from.z===-420) &&
-    lane.length>=bayEntry+(lane.from.signal ? bayEntry:stopBar)+2;
+  if(!lane.to.signal || lane.offset!==medianOffset || (lane.dx && lane.from.z===marketStreet))continue;
+  const available=(lane.length-2*stopBar-2)/(lane.from.signal ? 2:1);
+  if(available>=standardBay.length)lane.leftBay=standardBay;
+  else if(available>=compactBay.length)lane.leftBay=compactBay;
 }
 for(const lane of lanes)if(lane.leftBay) {
   const through=lane.to.exits.find(l=>l.dx===lane.dx && l.dz===lane.dz)!;
-  lane.pairedBay=reverseLane(through).leftBay;
+  lane.pairedBay=!!reverseLane(through).leftBay;
 }
 
 // The fourth leg at Westview is the drivable highway beyond the city

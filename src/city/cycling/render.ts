@@ -1,7 +1,7 @@
 import * as T from "three";
 import type { Characters } from "../residents/geometry";
 import type { portraits } from "../residents/portrait";
-import { bayEntry, stopBar, tangent, turnLead, turnSign, usesBay } from "../junctions";
+import { stopBar, tangent, turnLead, turnSign, usesBay } from "../junctions";
 import type { Pose } from "../plan";
 import { bicycle, wheelRadius as r, wheelbase, pedalAngle, type Rider } from "./dispatch";
 import { exchange } from "./orders";
@@ -117,7 +117,7 @@ export function bicycles(m:Characters,portrait:ReturnType<typeof portraits>) {
     const side=order ? 0:turnSign(b.lane,b.next);
     const remaining=b.lane.length-b.distance;
     const approach=remaining-stopBar-bicycle.length/2;
-    const checkAt=usesBay(b.lane,b.next) ? bayEntry+9:stopBar+31;
+    const checkAt=usesBay(b.lane,b.next) ? b.lane.leftBay!.entry+9:stopBar+31;
     const check=smoothstep(remaining,checkAt-3,checkAt)*(1-smoothstep(remaining,checkAt,checkAt+4));
     const toBend=remaining-tangent+turnLead(b.lane,b.next,side);
     const cruising=smoothstep(toBend,2,6)*smoothstep(b.speed,1.1,2.4);

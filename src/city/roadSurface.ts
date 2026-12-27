@@ -1,15 +1,16 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { bayLength, bayTaper, carHold, junctions, lanes, minorApproach, reverseLane, stopBar, turnShift } from "./junctions";
+import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
 import { gutterFinish } from "./architecture/gutter";
 
 const span=2*halfRoad, pixels=512, density=pixels/span;
-// A 56 m approach runs up the last 896 rows of the atlas. Preserve 32
-// pixels per metre across the paint and use 16 along the direction of travel.
+// Both lengths use the same swatch. Keep 32 pixels per metre across
+// the paint and compress only the longitudinal spacing on short blocks.
+const {length:bayLength,taper:bayTaper}=standardBay;
 const plain=4, bayRows=bayLength/2, height=span*2+plain+bayRows;
 const yellow="#f2b342", white="#e5e3d7";
 
@@ -155,18 +156,19 @@ function markings(c:CanvasRenderingContext2D,offset:number,bay=false) {
   c.restore();
 }
 
-// Fit both dotted turn guides in half of the junction row. The other
-// half remains unmarked. No extra pavement, texture or draw call.
+// Three junction patches share the row with unmarked asphalt. Grand
+// and Library need guides on both axes, each exiting into a divided road.
 const guideScale=(plain*density-4)/span;
-function turnGuides(c:CanvasRenderingContext2D,exitOffset:number) {
-  const x=exitOffset===localOffset ? pixels/8:3*pixels/8;
+const localGuide=.125, dividedGuide=.375, bothGuides=.625;
+function turnGuides(c:CanvasRenderingContext2D,patch:number) {
+  const x=patch*pixels;
   c.save();
   // Downsample the full 16 m patch so the grain keeps its street scale.
   const size=span*guideScale;
   c.imageSmoothingQuality="high";
   c.drawImage(c.canvas,0,0,pixels,pixels,x-size/2,2*pixels+2,size,size);
   c.setTransform(guideScale,0,0,-guideScale,x,2*pixels+plain*density/2);
-  const radius=carHold+exitOffset;
+  const radius=carHold+(patch===localGuide ? localOffset:medianOffset);
   const center=-radius-turnShift;
   const edge=-halfRoad+.45;
   function sweep(r:number,width:number,color:string) {
@@ -177,7 +179,8 @@ function turnGuides(c:CanvasRenderingContext2D,exitOffset:number) {
     c.lineWidth=width;
     c.stroke();
   }
-  for(let side=0;side<2;side++) {
+  const turns=patch===bothGuides ? 4:2;
+  for(let side=0;side<turns;side++) {
     c.setLineDash([]);
     for(const wheel of [radius-.79,radius+.79]) {
       sweep(wheel,.74,"#070c1117");
@@ -185,7 +188,7 @@ function turnGuides(c:CanvasRenderingContext2D,exitOffset:number) {
     }
     c.setLineDash([.61,1.22]);
     sweep(radius+travelWidth/2,.2,white);
-    c.rotate(Math.PI);
+    c.rotate(2*Math.PI/turns);
   }
   c.restore();
 }
@@ -205,8 +208,9 @@ function asphaltMap(random:City["random"]) {
       const h=Math.min(span,bayLength-u)*density;
       c.drawImage(c.canvas,0,0,pixels,h,0,(height-bayRows+u/2)*density,pixels,h/2);
     }
-    turnGuides(c,localOffset);
-    turnGuides(c,medianOffset);
+    turnGuides(c,localGuide);
+    turnGuides(c,dividedGuide);
+    turnGuides(c,bothGuides);
     markings(c,localOffset);
     markings(c,medianOffset);
     markings(c,medianOffset,true);
@@ -233,10 +237,10 @@ export function roadSurface() {
       if(edge)gutters.push(u*direction-halfRoad-inlet.setback,side*direction*halfRoad,
         edge.pitch,Number(side*direction<0 ? edge.left:edge.right));
       else gutters.push(0,0,0,0);
-      if(bay)uvs.push((side+1)/2,(u-start)/2/height);
-      else if(guide)uvs.push((guide===localOffset ? .125:.375)+u*guideScale/pixels,
+      if(bay)uvs.push((side+1)/2,u===start ? 0:bayRows/height);
+      else if(guide)uvs.push(guide+u*guideScale/pixels,
         (center+side*halfRoad*guideScale/density)/height);
-      else uvs.push(offset ? (u-start)/span:.51+.48*(u-start)/span,(center+side*half)/height);
+      else uvs.push(offset ? (u-start)/span:.76+.23*(u-start)/span,(center+side*half)/height);
     }
     indices.push(base,base+1,base+3,base,base+3,base+2);
   }
@@ -244,7 +248,8 @@ export function roadSurface() {
     const through=node.signal && node.exits.find(l=>reverseLane(l).pairedBay);
     if(through) {
       const exit=node.exits.find(l=>!!l.dx!==!!through.dx)!;
-      quad(node.x,node.z,through.dx,through.dz,-halfRoad,halfRoad,0,false,exit.offset);
+      const patch=reverseLane(exit).pairedBay ? bothGuides:exit.offset===localOffset ? localGuide:dividedGuide;
+      quad(node.x,node.z,through.dx,through.dz,-halfRoad,halfRoad,0,false,patch);
     } else quad(node.x,node.z,1,0,-halfRoad,halfRoad);
   }
   for(const lane of lanes) {
@@ -257,9 +262,10 @@ export function roadSurface() {
     const reverse=reverseLane(lane);
     // Point each swatch toward its own junction. The regular strip fills
     // the space between them without a decal or a second layer of asphalt.
-    if(reverse.leftBay)quad(from.x,from.z,-dx,-dz,-start-bayLength,-start,offset,true);
-    if(lane.leftBay)quad(from.x,from.z,dx,dz,end-bayLength,end,offset,true);
-    quad(from.x,from.z,dx,dz,start+(reverse.leftBay ? bayLength:0),end-(lane.leftBay ? bayLength:0),offset);
+    const first=start+(reverse.leftBay?.length ?? 0),last=end-(lane.leftBay?.length ?? 0);
+    if(reverse.leftBay)quad(from.x,from.z,-dx,-dz,-first,-start,offset,true);
+    if(lane.leftBay)quad(from.x,from.z,dx,dz,last,end,offset,true);
+    quad(from.x,from.z,dx,dz,first,last,offset);
     if(end<length-halfRoad) quad(from.x,from.z,dx,dz,end,length-halfRoad);
   }
   const surface=new T.BufferGeometry();
@@ -299,7 +305,7 @@ function paintReturn(material:T.MeshStandardMaterial) {
           laneUv=vec2(laneUv.y*2.,laneUv.x-${halfRoad.toFixed(1)});
           footprint=footprint.yx*vec2(2.,1.);
         } else laneUv.y-=${bayRows.toFixed(1)};
-        if(!bay && laneUv.y<=${plain.toFixed(1)} && laneUv.x<${halfRoad.toFixed(1)}) {
+        if(!bay && laneUv.y<=${plain.toFixed(1)} && laneUv.x<${(span*.75).toFixed(1)}) {
           roadReturn=vec3(1.,.99,.92)*smoothstep(.11,.54,diffuseColor.r)*(.060-.032*wet);
         } else if((bay || laneUv.y>${plain.toFixed(1)}) && footprint.x<5.) {
           float local=step(${(plain+span).toFixed(1)},laneUv.y);

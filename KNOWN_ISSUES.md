@@ -1,6 +1,6 @@
 # Known issues and outstanding checks
 
-- The opposing turn paths need a median pocket in both directions. The bus still uses the centre of the junction alone. One bus approaching Library on Grand waited about 103 seconds during a rainy run. Bus mileage and queue lengths vary as drivers choose routes. The comparisons in PERFORMANCE.md separate the ordinary simulation from a run with the same sequence of route choices per driver.
+- The 41 m turn pockets can hold two large vehicles. Longer queues still reach into the shared lane. A bus keeps the centre to itself while turning. In rain the longest bus wait was 75 seconds at Library and Market. A wider set of 168 approaches had 1.4% fewer exits in rain. Bus mileage and queue lengths vary as drivers choose routes. The comparisons in PERFORMANCE.md separate the ordinary simulation from a run with the same sequence of route choices per driver.
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
 - In the Skyhawk, tap the question mark in the hangar or flight menu. In Full panel the guide is in Flight control settings. Opening the guide suspends the flight. Tilt and controller input reset when it closes. Verify controller recentering and scrolling on phones.
 - A fresh Skyhawk begins with the crank at 90°. After manual stepping or engine shutdown the propeller can stop in front of the pilot. The crank retains the actual final angle. Nose view gives a clear forward view at any propeller position.
@@ -293,7 +293,7 @@ The starter uses estimated tooth counts, reductions and acoustic resonances. The
 
 ## Signal timing
 
-The pedestrian interval runs every cycle even at quiet corners. A late vehicle can delay **Walk** by up to six seconds without reducing clearance. If the exit stays blocked longer, there may be less time to start. The audible indication follows the crossing the player is facing. It has no real-world sound level calibration or directional speakers on individual poles.
+The pedestrian interval runs every cycle even at quiet corners. A late vehicle can delay **Walk** by up to nine seconds without reducing clearance. If the exit stays blocked longer, there may be less time to start. The audible indication follows the crossing the player is facing. It has no real-world sound level calibration or directional speakers on individual poles.
 
 Cars, vans, Route 7 buses and cyclists can wait beyond the line for a left turn. A blocked exit or a late arrival can still cost another green. Port Alder has no separate protected arrow phase. The bus follows a circular centre path. Wheel steering follows curvature but the simulation does not solve tire slip or suspension loads for traffic.
 

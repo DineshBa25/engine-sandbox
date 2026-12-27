@@ -38,7 +38,7 @@ Choose **Cycle the city** on the map or [join a Market Street courier](http://12
 
 [Ride Route 7](http://127.0.0.1:4173/?city&ride=7) to follow the Market Loop. The bus needs more time than a car to pull forward on green. It can wait beyond the crossing with the wheels straight before turning onto Maple Street, Grand Avenue, Library Street or Market Street.
 
-At **Library Street and Grand Avenue**, look for the two white dotted curves between the crossings. Cars can pull forward from opposite left-turn lanes and wait for oncoming traffic to pass. Leave a bus room to swing wide. To watch from the corner, stand behind the tactile paving so traffic can start on green.
+At **Library Street and Grand Avenue**, both streets have dotted left-turn guides. There are two short turn lanes on each 110 m block of Grand Avenue and Ferry Boulevard through the centre of town, one facing each way. Enter through the white dashes before the arrows. Cars can pull forward from opposite left-turn lanes and wait for oncoming traffic to pass. Leave a bus room to swing wide. To watch from the corner, stand back from the crosswalk so traffic can start on green.
 
 In **Night** and **Rain**, park the Integra or Sierra outside the roof at Alder Fuel. In chase view, try the left and right arrows, then the hazard triangle while holding the brake. Watch the amber flashes over the red light on the pavement. Shift into **R** while stopped to see the two white reversing lights. On a keyboard, use **Z** for left, **V** for right and **X** for hazards.
 

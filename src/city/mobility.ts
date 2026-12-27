@@ -1,6 +1,6 @@
-import { approachOffset, bayEntry, bayOffsetAt, bayProgress, baySlope, bayStorage, bayTaper, committedToApproach, crossingCenter, crossingDepth,
+import { approachOffset, bayOffsetAt, bayProgress, baySlope, compactBay, committedToApproach, crossingCenter, crossingDepth,
   crossings, junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
-  turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, type Lane } from "./junctions";
+  turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
 import { destinations, medianOffset, seeded, type Point } from "./plan";
@@ -41,7 +41,7 @@ const highway:SightLine={from:ridgeJunction,dx:0,dz:1,offset:medianOffset,length
 // Right is positive; keep the signal active while queued and on the turn
 // until the outgoing lane takes over. Vary the relay timing by vehicle.
 export function turnSignal(car:Motorist,time:number) {
-  const signalAt=usesBay(car.lane,car.next) ? bayEntry+13:Math.max(36,car.speed*3.5);
+  const signalAt=usesBay(car.lane,car.next) ? car.lane.leftBay!.entry+13:Math.max(36,car.speed*3.5);
   if (!car.curbSignal && car.lane.length-car.distance>signalAt) return 0;
   const turn=car.curbSignal || turnSign(car.lane,car.next);
   if(!turn) return 0;
@@ -59,7 +59,7 @@ export function turnCurvature({lane,next,distance,curbTurn,bus}:Motorist) {
     const shift=lane.pairedBay && !bus && lane.length-distance<stopBar;
     const progress=shift ? shiftProgress(lane.length-distance):bayProgress(lane,distance);
     if(progress>0 && progress<1) {
-      const length=shift ? shiftLength:bayTaper;
+      const length=shift ? shiftLength:lane.leftBay.taper;
       const slope=shift ? shiftSlope(progress):baySlope(lane,progress);
       const bend=6*(shift ? turnShift:lane.offset)*(2*progress-1)/(length*length);
       return bend*Math.min(1,progress*length,(1-progress)*length)/(1+slope*slope)**1.5;
@@ -280,7 +280,9 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   function startingOnGreen(exit:Lane,driver:RoadUser,seconds:number) {
     const {from,dx,dz,offset}=exit,body=driver.footprint;
     if(!from.signal || !body || body.c*dx+body.s*dz<.9)return false;
-    const elapsed=signalTime(from,seconds)-(dx ? 0:17);
+    // The first green follows the actual end of pedestrian clearance.
+    // Use the same clock as the all-red hold at a fractional handoff.
+    const elapsed=dx ? pedestrians.elapsed(from,seconds)+walkStart:signalTime(from,seconds)-17;
     if(elapsed<0 || elapsed>=3)return false;
     const x=driver.x+body.front*body.c-from.x,z=driver.z+body.front*body.s-from.z;
     const gap=x*dx+z*dz-body.radius-stopBar;
@@ -402,7 +404,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // seven for the longer bus to cross the stripes on wet pavement.
         const mayStage=elapsed>=3 && elapsed<(car.bus ? 5:car.bike ? 6:9) && room<.1 && car.speed<.3 &&
           !car.blockedByPlayer &&
-          !(driver && driverApproaching(throughExit[lane.index]!,driver,true));
+          !(driver && (driverApproaching(throughExit[lane.index]!,driver,true) ||
+            startingOnGreen(throughExit[lane.index]!,driver,seconds)));
         let yieldInside=yieldToTraffic(car,driver,stop,seconds);
         if(yieldInside && !mayStage)continue;
         if (leader && leader.distance-car.distance < spacing(car,leader)+.6) continue;
@@ -504,12 +507,12 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         const car=queue[j];
         const { lane, next, distance } = car;
         const sign=turnSign(lane,next);
-        const bay=lane.leftBay && sign<0;
+        const bay=sign<0 ? lane.leftBay:undefined;
         let ahead=bay ? bayLeader:throughLeader;
         const adjacent=bay ? throughLeader:bayLeader;
         // Until its rear clears the taper, a car in either queue can
         // still occupy the common lane. Beyond that point allow passing.
-        if(adjacent?.lane===lane && lane.length-adjacent.distance+nose(adjacent)>stopBar+bayStorage &&
+        if(adjacent?.lane===lane && lane.length-adjacent.distance+nose(adjacent)>stopBar+lane.leftBay!.storage &&
           (ahead?.lane!==lane || adjacent.distance<ahead.distance))ahead=adjacent;
         const remaining = lane.length-distance;
         let gap = car.admitted ? Infinity : remaining-stopBar-nose(car);
@@ -551,7 +554,14 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // Limit the bus to about 1.85 m/s² of lateral acceleration on
         // the arc. Standing passengers feel the tightest corners most.
         const curveSpeed2=sign && car.bus ? 1.85*turnRadius(lane,next,sign,true):26;
-        const corner = sign ? Math.sqrt(grip*(curveSpeed2+7*Math.max(0,remaining-tangent))) : Infinity;
+        let corner = sign ? Math.sqrt(grip*(curveSpeed2+7*Math.max(0,remaining-tangent))) : Infinity;
+        if(bay && (bay===compactBay || car.bus) && remaining>stopBar+bay.storage) {
+          // Peak curvature of the cubic occurs at either end. Brake
+          // before the dotted opening, then hold speed until straight.
+          const radius=bay.taper*bay.taper/(6*lane.offset);
+          const before=Math.max(0,remaining-bay.entry);
+          corner=Math.min(corner,Math.sqrt(grip*((car.bus ? 1.85:2.5)*radius+3*before)));
+        }
         // Start slowing sooner in poor visibility. The hard gap cap still
         // applies when a pedestrian steps out or another vehicle cuts in.
         const boost=car.bike?.sprint ? 1.48:car.duty==="responding" ? 1.24:1;
@@ -566,7 +576,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // Distance on the approach is measured along the street axis.
         // Project wheel travel at the midpoint instead of gaining speed
         // whenever a driver crosses into the left-turn lane.
-        if(bay && remaining<=bayEntry+travel && remaining>=stopBar+bayStorage) {
+        if(bay && remaining<=bay.entry+travel && remaining>=stopBar+bay.storage) {
           const slope=baySlope(lane,bayProgress(lane,distance+travel*.5));
           car.distance+=travel/Math.sqrt(1+slope*slope);
         } else if(bay && lane.pairedBay && !car.bus && remaining<=stopBar+travel && remaining>=stopBar-shiftLength) {

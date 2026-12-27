@@ -1486,7 +1486,9 @@ The Integra passes the fraction of actual moonroof travel to the engine and tire
 
 ## Left turns in a painted median
 
-A lane qualifies when it has a wide median, a signal at the end and enough approach length for a separate queue. Market Street keeps the median clear for rail columns. The [FHWA intersection guide](https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-06/fhwasa13027.pdf#page=268) informed the split between taper and storage. The markings follow the examples in [MUTCD Part 3, Figures 3B-21 and 3B-22](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part3.pdf#page=44). The 32 m taper and 24 m queue fit Port Alder's block lengths and simulated traffic speeds.
+A lane qualifies when it has a wide median, a signal at the end and enough approach length for a separate queue. Market Street keeps the median clear for rail columns. The [FHWA intersection guide](https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-06/fhwasa13027.pdf#page=268) informed the split between taper and storage. The markings follow the examples in [MUTCD Part 3, Figures 3B-21 and 3B-22](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part3.pdf#page=44). Most approaches have a 32 m taper and 24 m of storage. The two ends of a 110 m downtown block share 84.6 m between stop bars. On Grand and Ferry each end gets a 41 m pocket, leaving 2.6 m of neutral median. The same texture coordinates map the 32 to 24 proportions onto 23.43 m of taper and 17.57 m of storage. That holds an 8 m bus, 1.75 m of space and a 6.18 m van. The dimensions are simulation choices.
+
+Short pockets and bus turns use the peak curvature of the taper to start braking before entry. The minimum radius of the cubic is the square of the taper length divided by six times the lateral offset. Buses target at most 1.85 m/s² of lateral acceleration and other drivers target 2.5 m/s² on the short taper, scaled by tire grip. The steering, indicator, cyclist's shoulder check, map and queue split use the same pocket dimensions.
 
 A cubic curve brings a left-turning vehicle onto the road axis with zero lateral slope at both ends. Steering, position and the next turn on the map use that curve. Wheel travel is projected onto the street axis for simulation. Route lengths include the extra travel across the taper. A vehicle commits before entering the taper so dispatch cannot make it jump sideways across a solid line.
 
@@ -1720,7 +1722,7 @@ The 57-second cycle allows seven seconds to start at second 35. Crossing 16 m at
 
 The walk sound uses one sample buffer per audio context, synthesized from an 880 Hz fundamental with two harmonics. The audio clock repeats it nine times per second during **Walk**. Each active update renews a 180 ms stop time to prevent a stalled renderer sustaining the signal. Leaving the corner or losing the walk indication fades the pulse and stops playback within 12 ms.
 
-When a vehicle needs more time to clear, the pedestrian clock can start up to six seconds late. The local all-red period extends by the same amount into the next green. The pedestrian display, sound, movement and countdown use that clock. The vehicle and flight views exchange one byte per junction for the delay in tenths of a second and the occupied flag.
+When a vehicle needs more time to clear, the pedestrian clock can start up to nine seconds late. The handoff rounds the delay up to a tenth so the invitation never starts before the far crossing clears. Both views keep the offset through the first vehicle green so a left turn gives the oncoming driver three seconds from the actual start of green. The local all-red period extends by the same amount into the next green. The pedestrian display, sound, movement and countdown use that clock. The vehicle and flight views exchange one byte per junction for the delay in tenths of a second and the occupied flag.
 
 ### Pine Avenue curb ramps
 
@@ -1738,11 +1740,11 @@ See the [FHWA guide to permissive left turns, section 4.3.1](https://ops.fhwa.do
 
 ### Opposing turn lanes
 
-At 32 intersections, both approaches on one axis have a median pocket. As the centre of a car passes the stop bar, its path shifts 55 cm left over 6.7 m. A cubic curve brings the wheels straight again 6 m before the junction centre. This separates the left turns while keeping the original queues, crosswalks and receiving lanes. Wheel travel includes the curve and the shorter straight exit. Each driver still yields to the opposing through lane and checks for room after the far crossing.
+At 42 intersections, 44 pairs of opposing approaches have median pockets. Both axes qualify at Library Street where it crosses Grand Avenue and Ferry Boulevard. As the centre of a car passes the stop bar, its path shifts 55 cm left over 6.7 m. A cubic curve brings the wheels straight again 6 m before the junction centre. This separates the left turns while keeping the original queues, crosswalks and receiving lanes. Wheel travel includes the curve and the shorter straight exit. Each driver still yields to the opposing through lane and checks for room after the far crossing.
 
 The outside corners of a 6.18 × 2.16 m van sweep a radius of roughly 10.26 m on the widest turn. The two arc centres are 21.17 m apart. The bus needs more space and keeps its own path and exclusive turn. For the first three seconds of green an opposing car in a paired turn lane waits for a longer-waiting bus with an open exit to make its request. Emergency vehicles retain priority.
 
-Two 124 × 124 pixel patches in the existing 512 × 2048 asphalt texture carry the tire wear and white dotted lines for the two receiving lane offsets. The 61 cm marks and 1.22 m gaps follow the [MUTCD guidance for line extensions](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B08). The [FHWA intersection guide](https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-06/fhwasa13027.pdf#page=278) describes how markings can help opposing drivers follow separate paths. The offsets and waiting distances are simulator choices.
+Three 124 × 124 pixel patches in the existing 512 × 2048 asphalt texture carry the tire wear and white dotted lines for the two receiving lane offsets and the four-way pattern. The remaining quarter of the row supplies plain pavement. The 61 cm marks and 1.22 m gaps follow the [MUTCD guidance for line extensions](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B08). The [FHWA intersection guide](https://highways.fhwa.dot.gov/sites/fhwa.dot.gov/files/2022-06/fhwasa13027.pdf#page=278) describes how markings can help opposing drivers follow separate paths. The offsets and waiting distances are simulator choices.
 
 ### Couriers and Route 7
 

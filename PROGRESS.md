@@ -2134,6 +2134,16 @@ Added dotted guides and tire wear at all 32 junctions with matched turn lanes. B
 
 Checked the view on foot inside and outside the crossing. Both streams stayed stopped when the player was in the crosswalk. A first drive let the idle car creep forward, so both timed passes used the brake until green. With a controlled clock and live traffic the Integra drove 64.83 m in clear daylight and the Sierra drove 63.61 m in night rain. Both stopped beyond Grand without a recorded collision. The production build and 786 tests passed, including two 6.18 m vans meeting at each receiving lane width in clear weather and rain. PERFORMANCE.md records the narrower and broader traffic results.
 
+## Short blocks on Grand and Ferry
+
+Replayed the wet queue that left Route 7 stopped for 102.65 seconds at Grand and Library. With the same traffic, pedestrians and waiting times restored as the bus entered the block at second 312, it cleared the junction at 332.75 instead of 441.90. Starting later at second 365, after the bus had already stopped, saved only 4.1 seconds at the exit. The earlier opportunity to separate the queues mattered.
+
+Twenty approaches now fit two lanes in the last part of the block. The bus slows before moving into the median. Its peak lateral acceleration on the short taper in the isolated approach was 1.67 m/s² in the dry and 1.23 m/s² in rain. Cars behind can pull alongside once the bus clears the opening. Both streets have curved guides at the two Library Street intersections.
+
+A late bus at Market needed more time for its rear to clear the stripes than the signal allowed. The pedestrian phase can now move by up to nine seconds. A new handoff check exposed a floating point error at the start of green. The driver and the opposing turn now use the same clock. PERFORMANCE.md records both the improvements and the slower queues.
+
+All 789 tests passed. On the local release in Chromium, each car started on the brake at Grand Avenue, drove through Library Street on green and stopped with no collision. The Sierra covered 60.09 m in night rain and the Integra covered 61.87 m in daylight. The drives used touch ignition and keyboard pedals, with the dashboard hidden for the Integra. Captures at 320, 390, 768, 844 and 1366 CSS pixels used browser emulation and software WebGL. The saved street view shows through traffic passing Route 7 while the bus waits for the light. The exit times above come from the separate fixed-step traffic replay.
+
 ## Next
 
-Follow the bus queue on Grand Avenue approaching Library Street from the south. It shares a lane with through traffic. Check the opposing flow and the space available beyond the far crosswalk.
+Open the street-facing sides of the lobbies around Grand Avenue and Library Street. From the crossing the lower storeys look like long blank walls, even where furnished rooms are directly behind them.

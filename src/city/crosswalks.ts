@@ -39,12 +39,16 @@ function sideRoom(node:Junction,v:number,offset:number,across:number) {
 
 export function crosswalks() {
   const state=new Uint8Array(junctions.length);
-  // Borrow up to six seconds from the next green for a vehicle that
-  // needs time to clear. Keep the rest of the city's offsets unchanged.
+  // A bus finishing a permissive turn in rain can take nearly nine
+  // seconds to clear the far stripes. Shift WALK and its clearance
+  // together. Retain at least three seconds of the next 12 s green.
   const delays=new Uint8Array(junctions.length);
-  const maxDelay=60; // tenths of a second
+  const maxDelay=90; // tenths of a second
   function elapsed(node:Junction,seconds:number) {
-    const t=walkTime(node,seconds)-delays[node.index]/10;
+    const delay=delays[node.index],raw=walkTime(node,seconds);
+    // Subtracting fractional seconds can leave a tiny negative value
+    // at the exact change of indication. Keep the same frame in flight.
+    const t=delay ? Math.round((raw-delay/10)*1e8)/1e8:raw;
     return t < -walkStart ? t+signalCycle:t;
   }
   const held=new Set<number>();
@@ -90,13 +94,17 @@ export function crosswalks() {
       const raw=walkTime(node,seconds);
       const occupied=raw>=0 && raw<walkWindow+delays[node.index]/10 && clearing(node);
       if(raw>=0 && (occupied || state[node.index])) {
-        delays[node.index]=Math.min(maxDelay,Math.floor(raw*10));
+        // The flight handoff stores tenths. Round up so a clear exit
+        // between samples cannot consume the first part of WALK.
+        delays[node.index]=Math.min(maxDelay,Math.ceil(raw*10-1e-8));
       }
       state[node.index]=Number(occupied);
       const clock=elapsed(node,seconds);
       if(raw<0){
         if(clock>=0)held.add(node.index);
-        else delays[node.index]=0;
+        // A driver on the next approach has only just seen green.
+        // Keep its start time through that phase, including on handoff.
+        else if(raw>=12-walkStart)delays[node.index]=0;
       }
       const active=clock>=0 && clock<walkWindow;
       const nearCar=driver && Math.abs(driver.x-node.x)<39 && Math.abs(driver.z-node.z)<39;
