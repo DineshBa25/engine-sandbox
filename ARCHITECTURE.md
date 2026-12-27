@@ -1485,3 +1485,11 @@ A cubic curve brings a left-turning vehicle onto the road axis with zero lateral
 Each approach keeps a shared queue up to the split. A vehicle can pass a waiting driver in the other lane once that driver's rear clears the taper. Opposing through traffic has priority on green, even on the first tick before it accelerates. Both signal faces use the same phase and pedestrian hold. The wet road renderer projects the active lens at its actual position and height.
 
 Driveway clearance uses the vehicle rig's contact offsets and radius. The traffic check projects that span onto the following driver's path. A walker checks the nearest point along the span, allowing passage in front of a stopped pickup while its bed still occupies the lane behind it.
+
+## Ridge Highway lanes, wet reflections and tire sound
+
+At the city boundary a 92 m taper carries Library Street's median and 3.35 m lanes into a double yellow centerline and 3.66 m travel lanes. The [FHWA Lake Lowell corridor study](https://highways.dot.gov/media/46266#page=127) informed the lane width. The [FHWA rumble strip guide](https://highways.dot.gov/sites/fhwa.dot.gov/files/2022-06/fhwasa16115.pdf#page=36) informed the 0.3048 m spacing. The local taper length, strip offset and extent fit this simulated route.
+
+The terrain shader reads two distances from the paved strip's UVs. The across-road distance projects lateral offset onto the centerline normal. The longitudinal distance accumulates the surveyed lengths, including grade. The shader draws the paint, wheel paths, reflectors and milled slots in the asphalt pass. Headlamp returns use the same occlusion as city streets. For nearby reflections the renderer fits the wet plane to the two surrounding survey rows and measures eye height above that plane.
+
+From station Z 2120 to 4410 each of the four tires samples a 305 mm strip centered 410 mm beyond the white line. Average overlap per side sets the volume and stereo balance. Speed projected along the road divided by slot spacing sets the impact rate. The first audible contact creates the impact buffer. The strip feeds the tire mixer, so the cabin filter and street volume also apply. Run `python scripts/check-tire-sound.py` for isolated stereo passes with both reference vehicles.

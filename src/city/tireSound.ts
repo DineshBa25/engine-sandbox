@@ -1,3 +1,5 @@
+import {groovePitch} from "./highlands/highway";
+
 // Driven by the same wheel velocities, tire slip angles and damper travel
 // used by the chassis. Do not derive road speed from the engine or selector.
 export type TireContact={
@@ -10,6 +12,7 @@ export type TireContact={
   gravel:boolean;
   cabin:boolean;
   opening?:number;
+  grooves?:{left:number;right:number;alignment:number};
 };
 
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
@@ -26,8 +29,14 @@ export function rollingLevels(contact:TireContact,moisture:number) {
   // Ring and air-cavity resonances fall as the tire diameter increases.
   const cavity=67/Math.max(.24,contact.radius);
   const tread=load*(1+.25*truck);
+  const grooves=contact.grooves;
+  const along=speed*(grooves?.alignment??0);
+  const left=grooves?.left??0,right=grooves?.right??0;
   return {
     speed,cavity,truck,
+    impacts:along/groovePitch,
+    rumble:(1-gravel)*unit(left+right)*unit((along-1)/13)*(.29+.06*truck),
+    side:.73*(right-left)/Math.max(.01,right+left),
     low:tread*(.72+.26*gravel),
     tread:tread*(.34-.12*gravel),
     spray:load*wet*.27*(1-.63*gravel),
@@ -81,6 +90,31 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
   }
   const cavity=band(1.25),tread=band(.83),spray=band(.92),air=band(.61);
   const scrub=band(21),stones=band(.62),jounce=band(1.73);
+  // A short, damped impact at each slot, with small differences in depth
+  // and edge texture. The distance between grooves sets the repetition rate.
+  let shoulder:ReturnType<typeof milledStrip>|undefined;
+  function milledStrip(){
+    const rate=24000,step=375;
+    const buffer=ctx.createBuffer(1,rate*2,rate);
+    const data=buffer.getChannelData(0);
+    let seed=8439;
+    const random=()=>(seed=Math.imul(seed,16807)>>>0)/4294967296;
+    for(let i=0;i<data.length;i+=step) {
+      const depth=.81+.19*random(),ring=2*Math.PI*(147+random()*15)/rate;
+      for(let j=0;j<step;j++) {
+        const a=j*ring;
+        const impact=Math.sin(a)+.42*Math.sin(a*2.31)+.29*(random()-.5);
+        data[i+j]=depth*impact*Math.exp(-j/96)*Math.min(1,j/9,(step-j)/35);
+      }
+    }
+    const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+    source.buffer=buffer;
+    source.loop=true;
+    gain.gain.value=0;
+    source.connect(gain).connect(pan).connect(mix);
+    source.start();
+    return {gain:gain.gain,rate:source.playbackRate,pan:pan.pan,hz:rate/step};
+  }
   // Loose aggregate hits the wheel wells in short, uneven clusters.
   // Store this texture only after leaving the paved road. Replaying it
   // faster raises the rate of stone strikes as well as their pitch.
@@ -120,6 +154,7 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
     const now=ctx.currentTime;
     if(!contact || Math.abs(contact.speed)<.15){
       if(last>=0)mix.gain.setTargetAtTime(0,now,.043);
+      if(last>=0)shoulder?.gain.setTargetAtTime(0,now,.018);
       last=-1;
       return;
     }
@@ -151,5 +186,13 @@ export function tireSound(ctx:BaseAudioContext,output:AudioNode) {
       grit.rate.setTargetAtTime(.59+Math.min(1,v.speed*.032)+.016*rough,now,.077);
     }
     jounce(now,87,v.bump*2.45,v.bump>.05 ? .012:.094);
+    if(v.rumble>0)shoulder??=milledStrip();
+    if(shoulder) {
+      shoulder.gain.setTargetAtTime(v.rumble,now,.019);
+      if(v.rumble>0) {
+        shoulder.rate.setTargetAtTime(v.impacts/shoulder.hz,now,.018);
+        shoulder.pan.setTargetAtTime(v.side,now,.026);
+      }
+    }
   };
 }

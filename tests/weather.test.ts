@@ -12,6 +12,7 @@ import { entrance } from "../src/city/motors/lot";
 import { conditions, weatherFront, weather, setWeather, watchWeather, tireGrip } from "../src/city/weather/conditions";
 import { rainfall } from "../src/city/weather/rain";
 import { reflections } from "../src/city/weather/reflections";
+import { center, groundAt } from "../src/city/highlands/route";
 import { tireSpray } from "../src/city/weather/spray";
 import { roadVelocity } from "../src/city/roadFrame";
 import { stoppedTelemetry, unitsPerMetre } from "../src/components/powertrain/layout";
@@ -139,6 +140,22 @@ test("rain wraps around the camera, not the pilot; dry weather has no live glint
   shower(0,0,21,0);
   puddles(car,21,[],car,driver);
   assert.ok(!glints.visible && !rain.visible);
+});
+
+test("wet lamp reflections follow the local grade above 30 metres and fade from the air",()=>{
+  const world=new T.Group();
+  const draw=reflections(scenery(world,{value:1},weatherFront("Rain")));
+  const glints=world.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  const z=3101,x=center(z)-2,height=groundAt(x,z);
+  const truck={...home.truck,x,z,height};
+  const lights={kind:"sierra",brake:true} as const;
+  draw(truck,2,[],truck,lights);
+  assert.ok(height>30 && glints.visible && glints.count===4);
+  const grade=(glints.material as T.ShaderMaterial).uniforms.grade.value;
+  assert.ok(Math.abs(grade.y-height)<1e-6 && Math.abs(grade.z)>.001);
+  assert.ok(Math.abs(grade.y+(z+1-grade.x)*grade.z-groundAt(x,z+1))<1e-6);
+  draw({...truck,height:height+50},2,[],truck,lights);
+  assert.ok(!glints.visible && !glints.count);
 });
 
 test("rain reflects both Library Street signals at the active lenses, including a pedestrian hold",()=>{

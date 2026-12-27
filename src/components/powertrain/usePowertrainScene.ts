@@ -171,7 +171,8 @@ export function usePowertrainScene({
     const sampleTerrain=terrainRide(layout,chassis,driveEnvironment.paving);
     let grade=0;
     let travel:WheelLifts;
-    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false,opening:0};
+    const tires={speed:0,radius:chassis.radius,lateral:0,slip:0,brake:0,bump:0,gravel:false,cabin:false,opening:0,
+      grooves:{left:0,right:0,alignment:0}};
     const previousTravel={fl:0,fr:0,rl:0,rr:0};
     function settle(dt=0,reset=true) {
       const scale=unitsPerMetre,yaw=vehicleRig.rotation.y;
@@ -179,6 +180,7 @@ export function usePowertrainScene({
       const road=sampleTerrain(x,z,yaw,dt,reset,vehicleRig.position.y/scale);
       const {pitch,bank}=road;
       grade=road.grade;
+      tires.grooves=road.grooves;
       vehicleRig.position.y=road.height*scale;
       incline.rotation.set(bank,0,pitch,"ZXY");
       incline.position.copy(contact).applyQuaternion(incline.quaternion).negate().add(contact);

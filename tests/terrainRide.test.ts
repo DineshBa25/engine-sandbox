@@ -1,7 +1,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {center,groundAt,trailStart,summit} from "../src/city/highlands/route";
+import {center,edge,groundAt,roadWidth,trailStart,summit} from "../src/city/highlands/route";
+import {grooveContact,grooveStart,grooveEnd,highwayEdges,highwaySlope,normalScale,taperEnd} from "../src/city/highlands/highway";
+import {medianOffset,travelWidth} from "../src/city/plan";
 import {chassisFor} from "../src/components/powertrain/dynamics";
 import {terrainRide} from "../src/components/powertrain/terrainRide";
 import {suspension} from "../src/components/powertrain/suspension";
@@ -18,6 +20,37 @@ function pickup(assembly:T.Group) {
     {revealWhenOpen:[],hideWhenOpen:[]},()=>{},()=>{},roadMotion(3.804,4/scale,false));
   return {hubs:wheels.map(w=>w.parent!),layout:vehicleLayout};
 }
+
+test("Ridge Highway tapers out of the city and keeps the shoulder outside both travel lanes",()=>{
+  const {inner,outer}=highwayEdges(edge);
+  assert.equal((inner+outer)/2,medianOffset);
+  assert.ok(Math.abs(outer-inner-travelWidth)<1e-6);
+  for(let z=taperEnd;z<grooveEnd;z+=4) {
+    const {inner,outer}=highwayEdges(z);
+    assert.ok(Math.abs(outer-inner-3.66)<1e-6);
+    const projection=normalScale(z);
+    assert.ok(roadWidth(z)*projection>4.4);
+    for(const sign of [-1,1]) {
+      const at=(d:number)=>grooveContact(center(z)+d*sign/projection,z,.085);
+      assert.equal(at(1.96),0);
+      assert.equal(at(outer),0);
+      assert.equal(at(4.2),z>=grooveStart?1:0);
+      assert.equal(at(4.6),0);
+    }
+  }
+});
+
+test("the Sierra crosses the right strip uphill and the left strip when turned around",()=>{
+  const ride=terrainRide(vehicleLayout,chassisFor("sierra"));
+  const z=2500,x=center(z)-(4.2-vehicleLayout.wheelCenterZ/scale)/normalScale(z);
+  const yaw=Math.atan2(1,-highwaySlope(z));
+  const up=ride(x,z,yaw,0,true).grooves;
+  assert.ok(up.right>.9 && !up.left && up.alignment>.99);
+  const down=ride(x,z,yaw+Math.PI,0,true).grooves;
+  assert.ok(down.left>.9 && !down.right && down.alignment>.99);
+  assert.ok(ride(x,z,yaw+Math.PI/2,0,true).grooves.alignment<1e-6);
+  assert.deepEqual(ride(center(trailStart)-4.2,trailStart,yaw,0,true).grooves,{left:0,right:0,alignment:0});
+});
 
 test("Cedar Pass has sustained descents, steep climbs, articulating ruts and a level crossing",()=>{
   let climb=0,descent=0,banked=0,twisted=0;

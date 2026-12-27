@@ -2118,3 +2118,18 @@ Production JavaScript grew by 6,265 bytes to 3,040,719. Combined JavaScript and 
 Reusing queue slots, caching vehicle lengths and lane headings, and limiting body projections to nearby vehicles reduced median process CPU cost from 1.95 to 1.37 ms per 50 ms step in the unminified Node 24 replay. The optimized simulation produced identical traffic packets on all 3,000 steps of a separate moving-driver replay with 2,211 participants.
 
 For the minified traffic benchmark, five alternating runs of 1,500 steps after a 2,200-step warm-up took a median 1.72 ms of main-thread CPU time on 24b6d31 and 1.81 ms here. The replay included buses, cyclists and a stationary player at Alder Fuel. The shared host was also running browser tests. These measurements exclude drawing and the rest of the game. The visual captures used software WebGL and preceded the final traffic optimization. Actual phone frame rates remain unmeasured.
+
+## Ridge Highway surfaces and shoulder audio
+
+Relative to 1a1d0cd the production build adds 4,817 bytes of JavaScript, reaching 3,045,536. JavaScript and CSS together grew by 1,994 bytes to 1,183,499 with gzip level 6. The road uses the same 1024 × 1024 terrain texture and geometry. The new shader evaluates the paint per pixel. The rumble strip allocates a 187.5 KiB mono sample buffer on first audible contact.
+
+The 844 × 390 browser comparison covered the gateway, sunset climb, wet night at Alder Heights and first bend in chase and clear driver views. All eight matched main views retained their draw calls and triangles. These captures preceded the tire sound change. Software WebGL timings cannot establish physical device frame rates or shader cost.
+
+| Chase camera | Draw calls | Triangles |
+| --- | ---: | ---: |
+| Sierra at the gateway | 67 | 474,502 |
+| Integra climbing at sunset | 47 | 217,862 |
+| Sierra in rain at night | 61 | 188,063 |
+| Sierra at the shoulder grooves | 33 | 119,068 |
+
+The 48 kHz stereo Web Audio test moved tire contact from right at 15.24 m/s to left at 24.384 m/s. The Integra's near and far channel RMS measured 0.02734 and 0.01591 at 50 impacts/s, then 0.03590 and 0.02672 at 80. For the Sierra those pairs measured 0.03219 and 0.01768, then 0.04119 and 0.02964. Peak magnitude stayed below 0.19 for both isolated tire renders.

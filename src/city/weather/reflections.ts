@@ -6,6 +6,7 @@ import { fogLayout, lampLayout } from "../fleet/lamps";
 import { trafficBody } from "../fleet/specs";
 import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
+import { center, edge, roadWidth, rowAt, trailStart } from "../highlands/route";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
@@ -14,16 +15,20 @@ export function reflections({world,front,shade}:City) {
   const samples=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
   const geometry=new T.PlaneGeometry();
   geometry.setAttribute("beam",samples);
+  const grade=new T.Vector3();
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    uniforms:{wet:front.wet,seconds:front.clock},
+    uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade}},
     vertexShader:`
       attribute vec4 beam;
       uniform float wet;
+      uniform vec3 grade;
       varying vec3 tint;
       varying vec2 at, spot;
+      float roadY(float z) { return grade.y+(z-grade.x)*grade.z; }
       void main(){
         vec3 eye=(cameraPosition-modelMatrix[3].xyz)/length(modelMatrix[0].xyz);
+        eye.y-=roadY(eye.z);
         vec3 src=instanceMatrix[3].xyz;
         vec2 diff=eye.xz-src.xz;
         float d=max(length(diff),.001);
@@ -36,7 +41,7 @@ export function reflections({world,front,shade}:City) {
         at=center+stretch*spot.x*axis+vec2(axis.y,-axis.x)*spot.y*beam.z;
         float facing=1.-smoothstep(4.,28.,eye.y);
         tint=instanceColor*aim*facing*beam.w*wet*(1.-smoothstep(51.,118.,d));
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(at.x,.031,at.y,1.);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(at.x,roadY(at.y)+.031,at.y,1.);
       }`,
     fragmentShader:`
       varying vec3 tint;
@@ -81,8 +86,18 @@ export function reflections({world,front,shade}:City) {
   }
   return (p:Pose,seconds:number,cars:Motorist[],driver:Pose,lights?:Pick<RoadFrame,"kind"|"brake"|"beam">,held?:Set<number>)=>{
     mesh.count=0;
-    mesh.visible=front.wet.value>.001 && p.height<30;
+    mesh.visible=front.wet.value>.001;
     if(!mesh.visible) return;
+    // The paved ridge is level across each surveyed row. Anchor nearby
+    // lamp glints to its local grade, even above the old 30 m altitude cap.
+    grade.set(0,0,0);
+    if(p.z>=edge && p.z<trailStart && Math.abs(p.x-center(p.z))<roadWidth(p.z)+4) {
+      const z=edge+Math.floor((p.z-edge)/4)*4;
+      const a=rowAt(z),b=rowAt(z+4),slope=(b.y-a.y)/4;
+      grade.set(p.z,a.y+slope*(p.z-z),slope);
+    }
+    mesh.visible=p.height-grade.y<30;
+    if(!mesh.visible)return;
     const close=(x:number,z:number)=>(x-p.x)**2+(z-p.z)**2<118**2;
     if(lights && close(driver.x,driver.z)) {
       const {front:fore,frontY,frontZ,back,backY,backZ}=lampLayout(lights.kind);

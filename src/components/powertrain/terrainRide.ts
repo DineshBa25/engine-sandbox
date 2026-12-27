@@ -1,5 +1,6 @@
 import * as T from "three";
 import {edge,groundAt} from "../../city/highlands/route";
+import {grooveContact,grooveStart,grooveEnd,highwaySlope} from "../../city/highlands/highway";
 import {parkingY} from "../../city/parking/sites";
 import {unitsPerMetre as scale,type RoadLayout} from "./layout";
 import {bridgeJoint} from "./suspension";
@@ -20,7 +21,8 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
   const angles=new T.Euler(0,0,0,"ZXY");
   const height=()=>({value:0,rate:0});
   const pitch=height(),bank=height(),bounce=height();
-  const result={pitch:0,bank:0,height:0,grade:0,lifts};
+  const grooves={left:0,right:0,alignment:0};
+  const result={pitch:0,bank:0,height:0,grade:0,lifts,grooves};
   let previous=0,verticalSpeed=0;
   const limit=c.cg>.7 ? .151:.087;
 
@@ -29,6 +31,9 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
     state.value+=state.rate*t;
   }
   let x=0,z=0,cos=1,sin=0,reference=0;
+  function contact(u:number,v:number) {
+    return grooveContact(x+cos*u+sin*v,z+cos*v-sin*u,tread);
+  }
   function sample(u:number,v:number) {
     const px=x+cos*u+sin*v,pz=z+cos*v-sin*u;
     const floor=parkingY(px,pz,reference);
@@ -53,6 +58,12 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
   return (px:number,pz:number,yaw:number,dt:number,reset=false,height=reset ? groundAt(px,pz):result.height)=>{
     reference=height;
     x=px;z=pz;cos=Math.cos(yaw);sin=Math.sin(yaw);
+    if(z>=grooveStart-5 && z<grooveEnd+5) {
+      const dx=highwaySlope(z);
+      grooves.alignment=Math.abs(sin-cos*dx)/Math.hypot(1,dx);
+      grooves.left=(contact(f,w)+contact(r,rear))*.5;
+      grooves.right=(contact(f,-w)+contact(r,-rear))*.5;
+    } else grooves.left=grooves.right=grooves.alignment=0;
     const fl=sample(f,w),fr=sample(f,-w),rl=sample(r,rear),rr=sample(r,-rear);
     const grade=(rl+rr-fl-fr)/2/(r-f);
     const slope=Math.atan(grade);

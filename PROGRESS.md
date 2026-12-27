@@ -1840,6 +1840,14 @@ The first Sierra drive stopped at the Alder Fuel entrance after about 2.43 km. A
 
 The Integra entered the turn lane at Library and Market in night rain, waited for the opposing stream, turned onto Market and stopped after 123 m with no contact. Chromium rendered the cabin and mirrors at eight sizes from 320 × 480 to 1366 × 768. Flight checks covered Skyhawk climb, transfer to the 738, landing and shutdown. The production build and 732 tests passed. Touchscreen and gamepad tests used emulation.
 
+## Climb Ridge Highway
+
+The city median now tapers into two 3.66 m lanes. Pavement markers and edge lines pick up the headlamps. Two tail reflections remain visible as the truck climbs past 30 m in the rain and brighten when the driver brakes. Beyond the homes, either side of the car can trigger the shoulder rumble.
+
+In Chromium with an emulated gamepad the Sierra covered 985.13 m from the city boundary, climbed 40.02 m and stopped in a bend with no reported contact. The recorded poses put only the right wheels over the strip during this maneuver. The isolated Web Audio test produced 50 and 80 impacts per second on opposite sides in both vehicles. It used scripted tire contacts at 15.24 and 24.384 m/s.
+
+The production build and 736 tests passed. The Sierra's wet cabin and mirrors rendered at eight emulated sizes from 320 × 480 to 1366 × 768. The dashboard map lacked a road under the arrow above Alder Heights. Physical phone verification remains open.
+
 ## Next
 
-Check the lane widths, shoulders, wet paint and tire response on the climb from the Ridge Highway gateway. Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.
+Follow the road on the in-car navigation screen beyond Library Street. Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.

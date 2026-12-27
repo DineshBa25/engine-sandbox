@@ -20,6 +20,7 @@ render="""async ({model,mode,trace})=>{
   street.connect(ctx.destination);
   const rolling=wheelSound(ctx,street);
   const truck=model==='sierra',cab=mode==='cabin';
+  const shoulder=mode==="shoulder" ? makeShoulderTest(truck):null;
   const engine=trace ? build(ctx,model):null;
   if(engine){
     await engine.ready;
@@ -39,6 +40,10 @@ render="""async ({model,mode,trace})=>{
         audioMode:"SYNTH",volume:.55,resonance:v.resonance,rumble:v.rumble,
         growl:v.growl,burble:v.burble,dirt:v.dirt,noise:v.hiss,combustion:.4,
         perspective:cab?"cabin":"exterior",exhaust:"STOCK"});
+    }else if(shoulder){
+      wet=0;
+      contact.speed=t<.4||t>=6.3?0:t<3.4?15.24:24.384;
+      contact.grooves=shoulder(t>=1.3&&t<2.95 ? 1:t>=4.15&&t<5.8 ? -1:0);
     }else{
       contact.speed=t<.4||t>6.3?0:20;
       wet=Number(t>=1.4&&t<3.4);
@@ -90,6 +95,19 @@ def record(page,folder,model,mode,trace=None):
         print(model,mode,"peak",round(peak,4),"pull",round(power(5,9),5),
               "lift",round(power(10.5,11.1),5),flush=True)
         assert power(15.12,15.25)<.0001 and power(1.35,1.88)>.005
+    elif mode=="shoulder":
+        # The same strip passes under the right wheels on departure and
+        # the left wheels when returning from the shoulder.
+        for a,side,hz in [(1.7,1,50),(4.55,0,80)]:
+            near=power(a,a+1,side)
+            far=power(a,a+1,1-side)
+            channel=pcm[round(a*48000)*2+side:round((a+1)*48000)*2:2]
+            def tone(f):
+                w=math.tau*f/48000
+                return abs(sum(v*complex(math.cos(w*j),math.sin(w*j)) for j,v in enumerate(channel)))
+            print(model,mode,hz,"Hz, near and far RMS",round(near,5),round(far,5),"peak",round(peak,4),flush=True)
+            assert near>far*1.22 and tone(hz)>max(tone(hz-4),tone(hz+4))*3
+        assert power(6.75,6.88)<.0001
     else:
         levels=[power(i+.78,i+1.27) for i in range(6)]
         print(model,mode,"peak",round(peak,4),"dry,wet,cabin,gravel,slip,dry",
@@ -106,6 +124,21 @@ def main():
     args.capture.mkdir(parents=True,exist_ok=True)
     source=(root/"src/engineAudio.ts").read_text()+"""
 import {tireSound} from "./city/tireSound";
+import {terrainRide} from "./components/powertrain/terrainRide";
+import {integraLayout,vehicleLayout,unitsPerMetre} from "./components/powertrain/layout";
+import {chassisFor} from "./components/powertrain/dynamics";
+import {center} from "./city/highlands/route";
+import {normalScale, highwaySlope, grooveOffset, highwayEdges} from "./city/highlands/highway";
+window.makeShoulderTest=(truck)=>{
+  const layout=truck ? vehicleLayout:integraLayout;
+  const ride=terrainRide(layout,chassisFor(truck?"sierra":"integra"));
+  const z=2150,heading=Math.PI/2+Math.atan(highwaySlope(z));
+  const strip=highwayEdges(z).outer+grooveOffset;
+  return side=>{
+    const across=side ? strip-side*layout.wheelCenterZ/unitsPerMetre:1.95;
+    return ride(center(z)-across/normalScale(z),z,heading,.02,true).grooves;
+  };
+};
 window.wheelSound=tireSound;
 window.build=buildGraph;
 """
@@ -121,6 +154,7 @@ window.build=buildGraph;
             page.add_script_tag(content=script)
             for model in ["integra","sierra"]:
                 record(page,args.capture,model,"surface")
+                record(page,args.capture,model,"shoulder")
                 if args.pulls:
                     trace=json.loads((args.pulls/(model+".json")).read_text())
                     for mode in ("dry","wet","cabin"):

@@ -4,8 +4,10 @@ import { buildCanvasMap } from "../../aircraft/geometry";
 import {bands,edge,ledge,ridgeEnd,rowAt,stride,tracks,trailHalfWidth,trailStart} from "./route";
 import type {City} from "../scenery";
 import {villa,lane,run} from "../parking/sites";
+import {normalScale} from "./highway";
+import {highwayPaint} from "./highwayPaint";
 
-function* material() {
+function* material(city:City) {
   // One repeating atlas: asphalt, rutted earth, gravel and forest floor.
   const map=yield* buildCanvasMap(1024,1024,function*(c){
     let seed=844;
@@ -34,10 +36,9 @@ function* material() {
         c.fillRect(x+rand()*252,rand()*1024,rand()*(i ? 4:1.5),rand()*5);
       }
     }
-    c.fillStyle="#f6edce";
-    for(const x of [12,241]) c.fillRect(x,0,3,1024);
-    c.fillStyle="#ffbc48";
-    for(const x of [124,130]) c.fillRect(x,0,2.5,1024);
+    // Faint longitudinal paving joints. Lane paint follows the survey.
+    c.fillStyle="#171d231d";
+    for(const x of [58,103,153,198])c.fillRect(x,0,1,1024);
   });
   map.wrapT=T.RepeatWrapping;
   map.anisotropy=4;
@@ -49,6 +50,7 @@ function* material() {
       "#include <begin_vertex>\nsurface=position.xz+vec2(position.y*.31,0.);");
     shader.fragmentShader="varying vec2 surface;\n"+shader.fragmentShader.replace("#include <map_fragment>",`
       vec2 texel=vMapUv;
+      #include <highway_paint>
       if(texel.x>.75){
         vec2 field=surface/vec2(12.,37.);
         texel=vec2(.757+.235*fract(field.x),field.y);
@@ -58,6 +60,7 @@ function* material() {
       }else{
         #include <map_fragment>
       }`);
+    highwayPaint(shader,city);
   };
   return mat;
 }
@@ -68,7 +71,8 @@ const left=-1,right=-2,trackLeft=-3,trackRight=-4;
 export const terrain=buildNow(buildTerrain);
 
 export function* buildTerrain(city:City) {
-  const mat=yield* material();
+  const mat=yield* material(city);
+  let station=0;
   const roadTiles:T.Mesh[]=[];
   // Resolve the small palette once per build, including color management.
   const palette=new Map<string,T.Color>();
@@ -90,8 +94,11 @@ export function* buildTerrain(city:City) {
             color=new T.Color(tint);
             palette.set(tint,color);
           }
+          const asphalt=!far && tile===0;
           for(const row of [a,b]) {
             const {x,y,w,z:along,heights}=row;
+            const scale=asphalt ? normalScale(along):1;
+            if(asphalt && row===b)station+=Math.hypot(b.z-a.z,b.x-a.x,b.y-a.y);
             for(const idx of [i,j]) {
               const road=idx<0;
               const d=road ? 0:bands[idx];
@@ -103,7 +110,8 @@ export function* buildTerrain(city:City) {
                 (tile*256+(idx===i ? 6:250))/1024;
               points.push(x+offset,h,along);
               rgb.push(color.r,color.g,color.b);
-              uv.push(u,along/(tile===1 ? 24:40));
+              if(asphalt)uv.push(.125+offset*scale/128,station/40);
+              else uv.push(u,along/(tile===1 ? 24:40));
             }
           }
           faces.push(k,k+2,k+3,k,k+3,k+1);

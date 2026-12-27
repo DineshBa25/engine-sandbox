@@ -15,7 +15,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Reproduce conflicts with left-turning traffic on Airport Road. Check the opposing lane before admitting a turn and keep the player's velocity consistent across city substeps.
 - [x] Connect the two long airfield frontages to the road network with sidewalks, airfield fencing, public access and an overlook.
 - [x] Complete Harbor drive in active traffic with the Integra in night rain and the Sierra in clear daylight.
-- [ ] Check sunset transitions, wet braking and the Ridge Highway climb beyond the final navigation cue.
+- [x] Taper Library Street into two 3.66 m lanes on Ridge Highway, add shoulder rumble strips, and follow wet reflections uphill beyond the final navigation cue.
+- [ ] Check sunset transitions, compare wet and dry stopping distances on the grade and refine the Cedar Pass turnout.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [x] Compare the Integra in rain and the Sierra in clear weather. Switch high and low beams and bumper fog lamps. Check that dipping brings the fog pair back.
 - [x] Give cars and buses individual shadows in the left and right beams. Inspect a stationary taxi on Airport Road in clear weather and rain.
