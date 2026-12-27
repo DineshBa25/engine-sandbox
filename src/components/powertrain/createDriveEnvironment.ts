@@ -148,6 +148,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     bay:(rig:T.Group)=>city?.homes.nearby(pose(rig))?.entrance,
     paving:(x:number,z:number,r:number)=>city?.world.visible ? city.paving(x,z,r):undefined,
     get lampLevel() { return city?.light.lamps.value??0; },
+    get nearbyLamps() { return city?.nearbyLamps; },
     get front() { return city?.world.visible ? city.light.front:undefined; },
     get wet() { return city?.light.front.wet.value??0; },
     get surroundings() { return city?.surroundings; },

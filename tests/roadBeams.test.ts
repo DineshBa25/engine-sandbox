@@ -10,6 +10,26 @@ import {weatherFront} from "../src/city/weather/conditions";
 import {reflections} from "../src/city/weather/reflections";
 import {scenery} from "../src/city/scenery";
 import {courtesyLight} from "../src/components/powertrain/vehicleLighting";
+import {lampLimit,streetLamps} from "../src/city/streetLamps";
+
+test("roadway lighting follows the lens, falls off behind it and respects a roof over the bonnet",()=>{
+  const walls=obstacles();
+  const bulbs=new Float32Array(lampLimit*4),rays=new Float32Array(lampLimit*4);
+  const field=streetLamps([{x:-32,y:7.36,z:0,facing:1}],walls.beamReach);
+  const sample=(x:number,z:number,h=0)=>field(x,h,z,2,0,bulbs,rays);
+  assert.ok(sample(-32,3));
+  assert.equal(bulbs[3],1);
+  assert.deepEqual([...rays.slice(0,3)],[1,1,1]);
+  assert.ok(sample(-32,-4) && bulbs[3]>0 && bulbs[3]<1);
+  assert.ok(!sample(-32,-9) && !sample(-32,0,-2));
+  assert.ok(sample(-6,0) && bulbs[3]>0 && bulbs[3]<1);
+  assert.ok(!sample(-2,0));
+  walls.add(-34,3,1.6,4,3.1,2.9);
+  assert.ok(sample(-32,3));
+  assert.deepEqual([...rays.slice(0,3)],[0,1,1]);
+  walls.add(-32,1,12,.18,9);
+  assert.ok(!sample(-32,3));
+});
 
 test("the map lamps follow the doors, hold after closing, then fade on a restart",()=>{
   for(const model of ["integra","sierra"] as const) {

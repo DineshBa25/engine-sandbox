@@ -1,11 +1,41 @@
 import * as T from "three";
 import { canopyLights as led, pumpRoof as roof } from "../../city/fuel";
-import { unitsPerMetre as scale, vehicleLayout } from "./layout";
+import { lampLimit, type StreetLamps } from "../../city/streetLamps";
+import { unitsPerMetre as scale, vehicleLayout, type RoadLayout } from "./layout";
 import type { VehicleModel } from "./vehicles";
 import type { Latch } from "./integra/latches";
 
 const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
 const fixed=(n:number)=>n.toFixed(6);
+
+// The lens has a tight reflection on paint and glass and a broader return
+// on trim. The two ends of a car can pass under a roof at different times.
+const roadway=`
+  if(vehicleLights.z>0.) {
+    vec3 streetPoint=(worldPoint-vec3(0.,${fixed(ground)},0.))/${fixed(scale)};
+    float station=clamp(dot(streetAxis.xy,streetPoint.xz-streetAxis.zw),-1.,1.);
+    vec3 weights=vec3(max(-station,0.),1.-abs(station),max(station,0.));
+    vec3 reflection=reflect(-V,N);
+    float rim=1.-clamp(dot(N,V),0.,1.);
+    float gloss=1.-smoothstep(.19,.79,roughnessFactor);
+    for(int i=0;i<${lampLimit};i++) {
+      vec4 source=roadwayLights[i];
+      if(source.w==0.)break;
+      vec3 delta=source.xyz-streetPoint;
+      float reach=dot(weights,roadwayRays[i].xyz);
+      float d2=dot(delta,delta)+.01;
+      float gain=source.w*vehicleLights.z*reach*54./(11.+d2);
+      vec3 warm=vec3(1.,.659,.365)*gain;
+      vec3 L=delta*inversesqrt(d2);
+      float direct=max(dot(N,L),0.);
+      reflectedLight.indirectDiffuse+=warm*diffuseColor.rgb*(.16+.86*direct);
+      float spread=.009+.28*roughnessFactor*roughnessFactor+.42/d2;
+      float lobe=spread/(spread+max(0.,1.-dot(L,reflection)));
+      reflectedLight.indirectSpecular+=warm*gloss*(.42+rim*rim)*
+        (.016*(.33+direct)+1.8*lobe*lobe*smoothstep(.0,.18,direct));
+    }
+  }
+`;
 
 // Evaluate the closest rectangle in the regular array. A view ray reflected
 // by the clearcoat meets the same physical lights that are visible overhead.
@@ -113,8 +143,12 @@ function interior(truck:boolean) {
   `;
 }
 
-export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:VehicleModel) {
-  const levels={value:new T.Vector2()};
+export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:VehicleModel,axles:RoadLayout) {
+  const levels={value:new T.Vector3()};
+  const bulbs={value:new Float32Array(4*lampLimit)},rays={value:new Float32Array(4*lampLimit)};
+  const axis={value:new T.Vector4()};
+  const mid=(axles.frontAxleX+axles.rearAxleX)/(2*scale);
+  const half=(axles.rearAxleX-axles.frontAxleX)/(2*scale);
   const fromWorld={value:new T.Matrix4()};
   const metres=new T.Matrix4().makeScale(1/scale,1/scale,1/scale);
   metres.setPosition(0,-ground/scale,0);
@@ -134,17 +168,22 @@ export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:
     m.onBeforeCompile=(shader,renderer)=>{
       compile.call(m,shader,renderer);
       shader.uniforms.vehicleLights=levels;
+      shader.uniforms.roadwayLights=bulbs;
+      shader.uniforms.roadwayRays=rays;
+      shader.uniforms.streetAxis=axis;
       if(inside)shader.uniforms.roadFromWorld=fromWorld;
-      shader.fragmentShader=`uniform vec2 vehicleLights;
+      shader.fragmentShader=`uniform vec3 vehicleLights;
+        uniform vec4 roadwayLights[${lampLimit}],roadwayRays[${lampLimit}],streetAxis;
         ${inside ? "uniform mat4 roadFromWorld;":""}
         ${fixtures}
       `+shader.fragmentShader.replace("#include <lights_fragment_end>",`
         #include <lights_fragment_end>
-        if(vehicleLights.x+vehicleLights.y>0.) {
+        if(vehicleLights.x+vehicleLights.y+vehicleLights.z>0.) {
           vec3 worldPoint=cameraPosition-vViewPosition*mat3(viewMatrix);
           vec3 N=normal*mat3(viewMatrix);
           vec3 V=normalize(vViewPosition)*mat3(viewMatrix);
           ${forecourt}
+          ${roadway}
           ${inside ? cabin:""}
         }
       `);
@@ -152,12 +191,21 @@ export function vehicleLighting(body:T.Group,wheels:readonly T.Object3D[],model:
   }
   body.traverse(mesh=>apply(mesh));
   for(const wheel of wheels)wheel.traverse(mesh=>apply(mesh,true));
-  return (rig:T.Group,enabled:boolean,lamps:number,open:Latch|undefined,running:boolean,dt:number)=>{
+  return (rig:T.Group,enabled:boolean,lamps:number,open:Latch|undefined,running:boolean,dt:number,nearby?:StreetLamps)=>{
     const {x,y,z}=rig.position;
     const near=enabled && Math.abs(x/scale-roof.x)<roof.length/2+7 &&
       Math.abs(z/scale-roof.z)<roof.width/2+7 && Math.abs(y)<scale;
     const dome=courtesy(dt,open,running,enabled);
-    levels.value.set(near ? .17+.83*lamps:0,dome);
+    let street=0;
+    if(enabled && lamps>0 && nearby) {
+      const c=Math.cos(rig.rotation.y),s=-Math.sin(rig.rotation.y);
+      const u=x/scale+c*mid,v=z/scale+s*mid;
+      if(nearby(u,y/scale,v,c*half,s*half,bulbs.value,rays.value)) {
+        axis.value.set(c/half,s/half,u,v);
+        street=lamps;
+      }
+    }
+    levels.value.set(near ? .17+.83*lamps:0,dome,street);
     lenses?.(dome);
     if(dome>0) {
       body.updateWorldMatrix(true,false);

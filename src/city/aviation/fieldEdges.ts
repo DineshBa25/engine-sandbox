@@ -138,7 +138,7 @@ export function fieldEdges(city:City) {
         box(metal,x,7.49,at(9.33),.13,.12,2.85,true);
         box(frame,x,7.49,at(7.8),.48,.157,1.12,true);
         part("light","#fff1ca",x,7.38,at(7.8),.424,.074,.954,true);
-        city.shade.streetlight(x,at(7.8));
+        city.shade.streetlight(x,7.38,at(7.8),-side);
         solids.add(x,z,.25,.25,7.6);
         // White curb reflectors on the traffic-facing edge of the verge.
         for(const offset of [-10,10]) {

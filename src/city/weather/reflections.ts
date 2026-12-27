@@ -125,7 +125,7 @@ export function reflections({world,front,shade}:City) {
         for(const {x,z} of heads) lamp(x,lensHeights[active],z,signalTints[active],1.11,.69,dx,dz);
       }
     }
-    for(const post of shade.posts) if(close(post.x,post.z)) lamp(post.x,7.36,post.z,amber,1.66,.54);
+    for(const post of shade.posts) if(close(post.x,post.z)) lamp(post.x,post.y,post.z,amber,1.66,.54);
     if(!mesh.count) { mesh.visible=false;return; }
     for(const a of [samples,mesh.instanceMatrix,mesh.instanceColor!]) {
       a.clearUpdateRanges();

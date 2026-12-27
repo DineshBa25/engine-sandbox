@@ -125,7 +125,7 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       solids.add(pole,curb-side*.38,.2,.2,7.6);
       box("#384653",pole,7.5,curb+side*.75,.16,.15,2.5,true);
       part("light","#fff3cf",pole,7.36,curb+side*1.59,.45,.13,1,true);
-      city.shade.streetlight(pole,curb+side*1.59);
+      city.shade.streetlight(pole,7.36,curb+side*1.59,side);
       city.shade.pool(cx,face+side*2,9,!shopfront,.73);
       if (random()<.55) {
         const carZ = curb+side*1.4;

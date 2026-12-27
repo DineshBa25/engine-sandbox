@@ -1894,6 +1894,10 @@ Soft shadows now follow the car’s wheel contacts, including the floor under th
 
 The production build and 743 tests passed. In Chromium with touch emulation at 320 × 480 and 844 × 390, a third finger extended and retracted the flaps and adjusted trim on both the Skyhawk and 738 while the yoke and rudder stayed held. This sweep used the larger controls on the opposite side. It did not include physical devices.
 
+## Pass under the Market Street lamps
+
+The streetlamps illuminate the player car as it rolls past Alder Coffee. In 844 × 390 Chromium side views the mean display brightness of the Integra’s doors rose from 4.1 to 10.8 and the Sierra’s from 6.5 to 14.7. The road beside the cars held at 44.8 in rain and 29.1 in dry conditions. Both cars started, drove north under the lamps and stopped. The clear driver views at night and the daylight Integra chase view matched the previous build pixel for pixel. Browser captures also covered the dashboard, the view after walking to the curb and the Integra in rain from 320 × 480 to 1366 × 768. The production build and 744 tests passed.
+
 ## Next
 
-Outside Alder Coffee at night the streetlamps light the wet road while the Integra’s roof and boot remain nearly black. Check how nearby lamps reach the two reference cars along Market Street and how the lighting changes under the elevated tracks.
+Fit sliding doors and display glazing to the open front of Alder Market. Walk in from the pump lane, stop in the opening, let the doors close after entering and walk back out.

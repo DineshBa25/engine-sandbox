@@ -1,11 +1,12 @@
 import * as T from "three";
 import {trafficShadows} from "./beamShadows";
+import type { Lamp } from "./streetLamps";
 
 // Bake the static sun once in city coordinates. This keeps long building shadows
 // available in flight without expanding the high-resolution vehicle shadow map.
 export function groundShade(lamps={value:0}) {
   const blockers=trafficShadows();
-  const posts:{x:number;z:number}[]=[];
+  const posts:Lamp[]=[];
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
   canvas.height = 1536;
@@ -73,9 +74,9 @@ export function groundShade(lamps={value:0}) {
         totalEmissiveRadiance+=lamps*diffuseColor.rgb*spill*streetFill*(1.-smoothstep(.22,4.2,site.y));`);
     };
   }
-  function streetlight(x:number,z:number) {
+  function streetlight(x:number,y:number,z:number,facing:number) {
     pool(x,z,14);
-    posts.push({x,z});
+    posts.push({x,y,z,facing});
   }
   return { blockers, building, foliage, pool, streetlight, posts, receive, texture };
 }

@@ -211,7 +211,7 @@ export function usePowertrainScene({
     level();
     const wipers=automaticWipers(body);
     const detail=autoDetail(body,parkedImage.invalidate);
-    const illuminateCar=vehicleLighting(body,car.wheels,model);
+    const illuminateCar=vehicleLighting(body,car.wheels,model,layout);
     const road=captureRoad(model,paint,car.wheels,motion,street);
     const capture=()=>road(telemetryRef.current,wipers?.phase);
     const cup=takeaway(body,model,street);
@@ -624,7 +624,7 @@ export function usePowertrainScene({
       }
       const showCar=sceneModeRef.current==="drive" && body.visible && !appliedCutaway;
       shadow.update(showCar,driveEnvironment.lampLevel);
-      illuminateCar(vehicleRig,showCar,driveEnvironment.lampLevel,street.inspection.open,state.running,realDt);
+      illuminateCar(vehicleRig,showCar,driveEnvironment.lampLevel,street.inspection.open,state.running,realDt,driveEnvironment.nearbyLamps);
       cup(now,camera,seated,showCar,state.vehicleSpeed);
       const showLabels = labelsVisibleRef.current || !!hoveredAnnotation;
       if (showLabels || labelsActive)
