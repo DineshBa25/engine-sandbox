@@ -120,7 +120,8 @@ export function jetScene(host:HTMLElement){
     dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
     if(flying && view==="Chase")framing.chase("jet");
-    craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",flying ? field?.light.lamps.value:0);
+    craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
+      flying ? field?.light.lamps.value:0,flying ? field?.light.front.rain.value:0);
     lens.update(s,craft.plane);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
     if(view==="Pilot")deck?.update(s);

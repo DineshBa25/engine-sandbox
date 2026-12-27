@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { wipers } from "../src/aircraft/jet/wipers";
 import { shell } from "../src/aircraft/jet/body";
 import { flightDeckWindows } from "../src/aircraft/jet/livery";
 import { arcs, nose, pilotEye, tail } from "../src/aircraft/jet/shape";
@@ -53,4 +54,40 @@ test("the side frames retain a solid lower wall and a pillar between the panes",
   }
   assert.equal(throughPane(-14.48,2),false);
   assert.equal(throughPane(-14.7,3.05),false);
+});
+
+test("paired wipers follow the flight clock and finish the wet stroke before parking",()=>{
+  const root=new T.Group(),wipe=wipers(root);
+  const mesh=root.getObjectByName("Windshield wipers") as T.Mesh;
+  const v=mesh.geometry.getAttribute("position") as T.BufferAttribute;
+  const parked=Array.from(v.array);
+  wipe(2,0);
+  assert.deepEqual(Array.from(v.array),parked);
+  const dry=v.version;
+  wipe(2.25,.5);
+  assert.ok(v.version>dry);
+  const moving=v.version;
+  wipe(2.25,.5);
+  assert.equal(v.version,moving);
+  for(let i=0;i<v.count/2;i++){
+    const j=i+v.count/2;
+    assert.equal(v.getX(i),v.getX(j));
+    assert.equal(v.getY(i),v.getY(j));
+    assert.equal(v.getZ(i),-v.getZ(j));
+  }
+  wipe(2.5,0);
+  assert.ok(Math.max(...Array.from(v.array).filter((_,i)=>i%3===1))>4.5);
+  wipe(3,0);
+  assert.deepEqual(Array.from(v.array),parked);
+  wipe(3.5,.15);
+  assert.ok(v.version>moving);
+  wipe(4.1,.15);
+  assert.deepEqual(Array.from(v.array),parked);
+  const waiting=v.version;
+  wipe(9.9,.15);
+  assert.equal(v.version,waiting);
+  wipe(10.25,.15);
+  assert.ok(v.version>waiting);
+  wipe(0,0);
+  assert.deepEqual(Array.from(v.array),parked);
 });

@@ -1,4 +1,5 @@
 import * as T from "three";
+import {wipers} from "./wipers";
 import {body} from "./body";
 import {surfaces} from "./surfaces";
 import {landingGear} from "./gear";
@@ -10,6 +11,7 @@ export function airliner(lite=false){
   const plane=new T.Group();
   plane.name="Alder Air / N738PA";
   const skin=body(plane,lite);
+  const wipe=lite ? undefined:wipers(plane);
   const wings=surfaces(plane,lite);
   const gear=landingGear(plane,lite);
   const engines=[nacelle(plane,1,lite),nacelle(plane,-1,lite)];
@@ -25,8 +27,9 @@ export function airliner(lite=false){
     plane.position.set(0,-pivot,0).applyQuaternion(plane.quaternion);
     plane.position.y+=pivot+Math.max(0,droop-s.height)-s.compression;
   }
-  function update(s:Jet,inside=false,cut=false,night=0){
+  function update(s:Jet,inside=false,cut=false,night=0,rain=0){
     pose(s);
+    wipe?.(s.elapsed,rain);
     skin(inside,night);wings(s);gear(s);
     engines[0].root.visible=!cut;
     engines.forEach((e,i)=>e.update(s.engines[i]));

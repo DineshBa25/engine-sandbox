@@ -42,11 +42,11 @@ function pane(c:CanvasRenderingContext2D,points:readonly (readonly [number,numbe
 }
 // Longitudinal station and arc distance down from the crown of the fuselage.
 export const flightDeckWindows=[
-  [[-16.676,.031],[-15.45,.031],[-15.094,1.14],[-15.994,1.315],[-16.411,.784]],
+  [[-16.676,.031],[-15.801,.036],[-15.715,.584],[-15.57,.973],[-15.46,1.175],[-15.262,1.426],[-15.994,1.315],[-16.411,.784]],
   // Follow the cockpit sill at 3.8–3.9 m as the nose flares into the cabin.
-  [[-15.92,1.377],[-15.047,1.212],[-14.527,1.318],[-14.527,2.645],
+  [[-15.92,1.371],[-15.181,1.481],[-14.527,1.69],[-14.527,2.645],
    [-15.30,2.435],[-15.54,2.295],[-15.86,1.987]],
-  [[-14.435,1.361],[-13.737,1.59],[-13.737,2.70],[-14.435,2.677]],
+  [[-14.435,1.721],[-13.737,1.831],[-13.737,2.70],[-14.435,2.677]],
 ] as const;
 
 export function skinMap(side:number,inside=false,lite=false){

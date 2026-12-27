@@ -25,11 +25,13 @@ function windscreen(b:Builder){
         for(let j=0;j<count;j++)b.span(rim,at(j/count),at((j+1)/count),.022);
       }
     }
-    const post=(i:number,j:number)=>{
-      const a=front[i],p=sidePane[j];
-      return deckPoint((a[0]+p[0])/2,(a[1]+p[1])/2,side,.028);
+    const post=(t:number)=>{
+      const a=front[front.length-2],b=front[front.length-3];
+      const [u,v]=sidePane;
+      const mid=(i:number)=>((a[i]+u[i])*(1-t)+(b[i]+v[i])*t)*.5;
+      return deckPoint(mid(0),mid(1),side,.019);
     };
-    b.span(panel,post(3,0),post(2,1),.063);
+    for(let i=0;i<4;i++)b.span(panel,post(i/4),post((i+1)/4),.042);
     // Make the lining meet the sill instead of leaving the exterior paint
     // visible through the ends of the glare shield.
     const lining:V[][]=[];
@@ -44,12 +46,12 @@ function windscreen(b:Builder){
     b.add(loft(lining),"#303a45",[0,0,0]);
     const divider=(sidePane[2][0]+aft[0][0])/2;
     const upright=(arc:number)=>deckPoint(divider,arc,side,.032);
-    for(let i=0;i<6;i++)b.span(panel,upright(1.32+i*.227),upright(1.32+(i+1)*.227),.074);
+    for(let i=0;i<6;i++)b.span(panel,upright(1.69+i*.163),upright(1.69+(i+1)*.163),.074);
     const sill=deckPoint(-15.86,1.987,side,.05);
     b.span(charcoal,sill,[-14.54,3.778,1.711*side],.065);
     b.span(panel,[-15.93,3.831,1.075*side],[-15.845,3.882,1.361*side],.077);
   }
-  for(const [x,end] of [[-16.662,-16.48],[-16.48,-15.46]]){
+  for(const [x,end] of [[-16.662,-16.48],[-16.48,front[1][0]]]){
     b.span(charcoal,deckPoint(x,0,1,.024),deckPoint(end,0,1,.024),.058);
   }
 }

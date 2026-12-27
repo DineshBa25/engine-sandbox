@@ -65,7 +65,15 @@ export function body(parent:T.Group,lite=false){
       b.span(steel,[-16.05+d,3.277,s*(1.6+d*.16)],[-16.235+d,3.31,s*(1.816+d*.164)],.046);
       b.span("#52657a",[-16.235+d,3.31,s*(1.816+d*.164)],[-16.46+d,3.31,s*(1.816+d*.164)],.023);
     }
-    b.span("#172639",[-16.545,4.056,.122*s],[-16.122,4.008,.61*s],.034);
+    const spindle=(h:number)=>deckPoint(-16.69,.13,s,-h);
+    b.span("#222c36",spindle(-.007),spindle(.055),.043);
+    b.add(new T.CylinderGeometry(.023,.026,.017,12),steel,spindle(.065));
+    if(lite){
+      for(let j=0;j<7;j++){
+        const arm=(u:number)=>deckPoint(-16.69+.41*u+.48*Math.max(0,u-.53),.13+1.21*u,s,-.024);
+        b.span("#202934",arm(j*.119),arm((j+1)*.119),.018);
+      }
+    }
     b.add(new T.SphereGeometry(.126,12,6).scale(1.6,.38,1),steel,[-15.62,3.732,s*1.696]);
   }
   for(const x of [-10.78,-3.671,5.23,10.261]){

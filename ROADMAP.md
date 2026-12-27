@@ -4,6 +4,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Flight expansion
 
+- [x] Reshape the 738 windscreen, fit the side posts and replace the intruding rods with exterior blades. Verify the sweep, intermittent dwell, pause and park behavior.
+- [ ] Check the moving wipers, night glass and approach sight line in a rainy browser flight. Review the mode control panel from the captain’s seat.
 - [x] Model the 738 inboard flaps, slats, guide tracks, cockpit flap gauge, leading edge lights and gear selector. Check the slot opening on both wings and actuator reversal.
 - [ ] Compare the wing at flaps up, 5 and 30 in the browser. Watch the gauge, leading edge lights and landing gear indications from the captain’s seat during retraction and a go-around.
 - [x] Separate the 738 flap leaves, fairings, spoiler panels and main gear linkage. Fit the windshield framing and the six display positions to the flight deck. Check the moving geometry and captain’s sight lines.

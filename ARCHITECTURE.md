@@ -1855,3 +1855,9 @@ Each wing has two inboard Krueger flaps with folding noses and four outboard sla
 The actual trailing flap angle sets the target for `Jet.leading`. The three stops are retracted, extended at flaps 1 through 5 and fully extended above 5. The inboard flaps stop at the first extension. The visual actuator moves at an estimated 0.42 stages per simulated second in either direction. The existing lift model already accounts for flap deployment. The dial tracks the actual trailing flap angle between detents. Leading edge lights follow travel and extension. The gear handle follows the command while all three lights read the simulated gear position.
 
 References include the [FAA description of 737 slat tracks](https://www.faa.gov/lessons_learned/transport_airplane/accidents/B18616), [737NG operations manual, Flight Controls](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=797) and [Boeing’s inboard flap bullnose assembly](https://shop.boeing.com/cpd/bpp_114a1110-14).
+
+## 738 windshield and rain response
+
+The front glass mask and cabin trim share the same corner stations. The intermediate points in the upper edge compensate for curvature across the fuselage. Each side post follows the middle of the gap between panes. The body holds the two fixed spindles. The full airframe adds a single dynamic mesh for both wipers. It interpolates 25 poses fitted over the outer surface of the nose. Both interior and exterior views use those vertices.
+
+The scene passes the current rain intensity and flight clock through the airframe. The simulator automatically selects park, intermittent, low or high. Each stroke finishes before parking. The seven-second intermittent cycle follows the [737NG wiper selector description](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=551). Automatic selection and continuous sweep rates are simulation choices.

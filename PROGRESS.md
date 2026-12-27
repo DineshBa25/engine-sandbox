@@ -2196,6 +2196,12 @@ The forward projection at 552 × 310 exposed 50.5% of the frame to the outside, 
 
 The isolated TypeScript and Three.js runner passed 48 jet checks. Rays through all eight slat openings confirmed coverage at the first stop and an open slot at the second on both detail levels. A separate intersection sweep found no crossings between the tested leading edge meshes, fixed wing, pylons, body and simplified nacelles across 45 detailed and 11 lightweight poses. All 361 sampled rays to the gauge cleared the handle at both stops. This evidence covers geometry and simulation. Browser flights and physical device checks remain open.
 
+## 738 windshield and rain response
+
+[Compare the nose, window outlines, cockpit and moving wipers](docs/738-windshield.svg). Lowering the top of the front panes restores the roof above them. A curved pillar follows each frame. Two rods that protruded into the flight deck gave way to exterior wiper assemblies with spindles, arms, clips, backing and rubber.
+
+The isolated runner passed 49 jet checks. A separate sweep found no intersections between the moving assembly and either side of the fuselage at 97 positions. The captain’s 552 × 310 forward projection retained 50.9% outside visibility against 50.5% at `9123ef6`. The shell openings and the modeled cockpit cleared all 63 sampled side rays at yaw magnitudes 70° through 95°. No browser or physical-device flight was possible for this check.
+
 ## Next
 
 Run the full suite and fly the revised circuit in the browser. Watch flap motion from seat 24A and the cockpit, take control during retraction and try the missed approach on a narrow phone. Then work on the connection to a second airport.

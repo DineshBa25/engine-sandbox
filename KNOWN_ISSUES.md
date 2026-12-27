@@ -340,3 +340,7 @@ The software comparison uses flat colors, analytical window masks and a simple b
 The slat profiles, hinge angles, track paths and actuator timing are estimates. The model uses a common actuator and a common gear position. Asymmetric faults and individual downlocks are outside this simulation. The lightweight aircraft omits the guide tracks. The geometry sweep checked separate meshes at sampled positions with simplified nacelles. It cannot exclude intersections within one mesh, between samples or in the detailed engine.
 
 Inspect the inboard hinges from underneath and the slat gaps from the forward cabin during a rendered flight. Verify gauge contrast, indication changes and the handle in both positions on a small phone. The software projections do not exercise WebGL materials, glass or touch controls.
+
+## 738 windshield
+
+The outline, arm linkage and blade clearance are approximations of the curved fuselage. The two blades run together. Rain intensity selects the speed automatically. The overhead selectors are decorative and the geometry does not erase any rain texture. The first officer’s seat still obstructs part of a far rearward glance to the right. Review the glass edges, night reflections, apparent blade contact and rain in WebGL. The software projections use the window masks and substitute a flat sky and ground.

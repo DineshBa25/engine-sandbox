@@ -2673,3 +2673,9 @@ Three.js r186 scene traversal against `cd0718d`. Buffer bytes include attributes
 | Flight deck | 20 → 21 | 13,948 → 14,254 | 1,051,596 → 1,074,824 |
 
 Grouping spoilers along common hinges saved six detailed meshes. World positions of all 1,824 spoiler vertices agreed within 2 × 10⁻¹⁵ m at five tested positions. The flap and gear panel shares the instrument mesh and increases the canvas from 1024 × 256 to 1120 × 256, adding 96 KiB per base-level RGBA upload. Actual GPU work, frame times and memory on mobile remain unmeasured.
+
+## 738 windshield and wipers
+
+Against `9123ef6`, the full body including the wipers goes from five to six meshes and 11,300 to 12,204 triangles. The flight deck retains 21 meshes and drops from 14,254 to 14,206 triangles. The lightweight flyover uses fixed parked arms and retains five body meshes.
+
+The detailed pair shares one 424-vertex mesh. Interpolating the 25 cached half-poses uses 63,600 bytes of keyframe data. Each motion update marks 5,088 position bytes for upload. The position version stayed unchanged during pause, dry parking and the intermittent dwell. These are geometry measurements. WebGL timings are still open.
