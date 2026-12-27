@@ -4,7 +4,8 @@ import type { Pose } from "../plan";
 import type { RoadFrame } from "../roadFrame";
 import { roadBodies, trafficBody } from "../fleet/specs";
 import type { WeatherFront } from "./conditions";
-import { exposure, type WheelStations } from "./shelter";
+import { exposure, garageCover, type WheelStations } from "./shelter";
+import { siteAt } from "../parking/sites";
 
 // Keep all spray in one draw. Each trailing tire gets one quad stream whose
 // particles age in the shader, so traffic doesn't allocate per-drop objects.
@@ -21,8 +22,10 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   geometry.setAttribute("seed",new T.BufferAttribute(seed,1));
   const origin=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);
   const travel=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage);
+  const slope=new T.InstancedBufferAttribute(new Float32Array(capacity*2),2).setUsage(T.DynamicDrawUsage);
   geometry.setAttribute("origin",origin);
   geometry.setAttribute("travel",travel);
+  geometry.setAttribute("roadSlope",slope);
   const material=new T.ShaderMaterial({
     uniforms:{wet:front.wet,seconds:front.clock},
     transparent:true,depthWrite:false,
@@ -30,6 +33,7 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
       uniform float wet, seconds;
       attribute vec4 origin;
       attribute vec4 travel;
+      attribute vec2 roadSlope;
       attribute float seed;
       varying float alpha;
       varying vec2 puff;
@@ -43,10 +47,11 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
         float s=randomAt(id+cycle*2.71);
         float side=randomAt(id*.68+cycle);
         float intensity=smoothstep(1.6,15.,speed);
-        vec2 drift=travel.xy*(.09+age*speed*(.086+.096*s));
+        float trail=.09+age*speed*(.086+.096*s);
+        vec2 drift=travel.xy*trail;
         vec2 fan=vec2(-travel.y,travel.x)*((side-.5)*(.31+.86*age)+origin.z*.18);
         vec2 p=origin.xy-drift+fan;
-        float h=.09+age*(.28+.73*intensity)*(.31+s*.79);
+        float h=roadSlope.x+roadSlope.y*trail+.09+age*(.28+.73*intensity)*(.31+s*.79);
         vec4 at=modelViewMatrix*vec4(p.x,h,p.y,1.);
         at.xy+=position.xy*(.104+age*.44)*length(modelMatrix[0].xyz);
         alpha=wet*travel.w*(.07+.15*intensity)*smoothstep(1.6,5.,speed)*(1.-age)*(1.-age);
@@ -67,18 +72,24 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   mesh.name="Tire spray";
   world.add(mesh);
   function tires(x:number,z:number,{length,width}:ReturnType<typeof trafficBody>,heading:number,speed:number,id:number,
-    axles?:WheelStations,reverse=false) {
+    axles?:WheelStations,reverse=false,pose?:Pose) {
     if(speed<=1.6 || geometry.instanceCount>=capacity) return;
     const dx=Math.cos(heading), dz=Math.sin(heading);
     const trail=axles ? (reverse ? -axles.front:axles.rear):length*.33;
+    // Height at the trailing axle and grade in the direction of the spray.
+    const grade=pose ? Math.sin(pose.pitch)*(reverse ? 1:-1):0;
+    const height=(pose?.height??0)+grade*trail;
+    const cover=pose && (height || grade) ? garageCover(siteAt(x,z),height):0;
+    if(cover===1)return;
     for(let side=-1;side<=1;side+=2) {
       const track=side*(axles?.half??(width*.5-.12));
       const u=x-trail*dx-track*dz,v=z-trail*dz+track*dx;
-      const amount=exposure(u,v);
+      const amount=exposure(u,v)*(1-cover);
       if(!amount || geometry.instanceCount>=capacity)continue;
       const i=geometry.instanceCount++;
       origin.setXYZW(i,u,v,side,(id%97)*71+side*33);
       travel.setXYZW(i,dx,dz,speed,amount);
+      slope.setXY(i,height,grade);
     }
   }
   return (p:Pose,cars:Motorist[],driver:Pose,car?:Pick<RoadFrame,"kind"|"velocity">,axles?:WheelStations)=>{
@@ -87,10 +98,10 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
     if(front.wet.value<.01 || p.height>50) return;
     const close=(x:number,z:number)=>(p.x-x)**2+(p.z-z)**2<68**2;
     if(car && close(driver.x,driver.z))
-      tires(driver.x,driver.z,roadBodies[car.kind],driver.heading+(car.velocity<0 ? 0:Math.PI),Math.abs(car.velocity),0,axles,car.velocity<0);
+      tires(driver.x,driver.z,roadBodies[car.kind],driver.heading+(car.velocity<0 ? 0:Math.PI),Math.abs(car.velocity),0,axles,car.velocity<0,driver);
     for(const c of cars) if(!c.bike && close(c.x,c.z)) tires(c.x,c.z,trafficBody(c),c.heading,c.speed,c.id+1);
     if(!geometry.instanceCount) return;
-    origin.needsUpdate=travel.needsUpdate=true;
+    origin.needsUpdate=travel.needsUpdate=slope.needsUpdate=true;
     mesh.visible=true;
   };
 }

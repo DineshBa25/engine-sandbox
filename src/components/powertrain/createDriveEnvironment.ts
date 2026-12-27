@@ -4,7 +4,7 @@ import type { createCity } from "../../city/world";
 import { createCityEntry, waitForCityFiles } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
 import { fuelSystem } from "../../city/fuel";
-import { exposure, tireExposure } from "../../city/weather/shelter";
+import { exposure, garageCover, tireExposure } from "../../city/weather/shelter";
 import type { WiperMotion } from "../../city/weather/wiperMotor";
 import { forecourtRide } from "../../city/forecourtRide";
 import { grateRide } from "../../city/drainage";
@@ -171,13 +171,13 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       const u=axles.front+(model==="sierra" ? .89:.68);
       const x=rig.position.x/scale+u*Math.cos(rig.rotation.y);
       const z=rig.position.z/scale-u*Math.sin(rig.rotation.y);
-      const garage=siteAt(x,z);
-      const covered=garage ? T.MathUtils.smoothstep(garage.base-rig.position.y/scale,.08,2.55):0;
+      const covered=garageCover(siteAt(x,z),rig.position.y/scale-u*Math.sin(rig.userData.pitch??0));
       return city.light.front.rain.value*exposure(x,z)*(1-covered);
     },
     wetAt(rig:T.Group) {
       const wet=city?.light.front.wet.value??0;
-      return wet ? wet*tireExposure(rig.position.x/scale,rig.position.z/scale,-rig.rotation.y,axles):0;
+      return wet ? wet*tireExposure(rig.position.x/scale,rig.position.z/scale,-rig.rotation.y,axles,
+        rig.position.y/scale,rig.userData.pitch):0;
     },
     get surroundings() { return city?.surroundings; },
     get sightLine() { return city?.beamReach; },

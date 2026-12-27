@@ -2076,6 +2076,16 @@ The Integra drove 49.6 m and the Sierra 50.8 m through the bay, stopping at the 
 
 On the public site at 2899ed9, Chromium touch emulation at 320 × 480 and 844 × 390 retained yoke and rudder inputs while a third touch changed flaps and trim. The Skyhawk and jet both extended and retracted. Across the four views, 68.5% to 80.6% of the screen remained open with the central horizon clear. Physical phone checks remain open.
 
+## Orchard House parking ramp
+
+On the original drive the Integra and Sierra both reached B1 with dry windshields while the tires still used the full wet-weather reduction. The simulation now samples the front and rear axles separately and uses their average for grip and wheel noise. Tire spray follows the grade and comes from the trailing wheels.
+
+The grip multiplier rose from 0.74 at the ticket gate to 1.00 on the descent, with 36 readings in the Integra and 38 in the Sierra. With the same inputs as the original runs, the Integra stopped 1.33 m earlier and the Sierra stopped 1.59 m earlier. Neither hit the wall. These are in-game measurements. The production build and 778 tests passed, including coverage of the public underground garages, the estate, a rooftop deck and reversing on the ramp.
+
+## Listening with reduced bass
+
+With the same simulated idle near 750 rpm, the strongest components of the Sierra V8 and Integra were 50 Hz and 125 Hz respectively. A two-pole 180 Hz high-pass filter reduced idle RMS by 5.73 dB for the V8 and 1.83 dB for the Integra. Both lost about 2.4 dB during acceleration. This controlled comparison isolates the effect of reduced bass. It does not characterize a particular phone.
+
 ## Next
 
-Follow the tires and windshield through a covered parking deck in rain. Check where visible precipitation, tire spray, grip and wheel noise change relative to the roof and ramp.
+Check whether the Sierra's uneven firing intervals within each bank remain audible on small speakers. Audition higher harmonics with both filtered and full-range recordings. Preserve the low firing note and compare levels before changing the mix.

@@ -281,3 +281,5 @@ Runoff is a visual approximation. Water follows the nearest grate, without a dra
 ## Automatic wipers
 
 Blade speed, sensor sensitivity, microphone perspective and the motor sounds are simulation choices. The two reference vehicles have automatic operation in the game regardless of factory options. Light rain occurs during weather transitions and near roof edges. The windshield samples the two Alder Fuel roofs and underground garage depth. Other overhangs can still admit rain. No separate wiper stalk or washer control is available.
+
+The underground ramp dries with depth. The simulator does not track water carried through the ticket gate, a clogged drain or standing water on B1. Open parking structures still use the outdoor weather on lower floors. The spray follows the player's grade and assumes level pavement for background traffic.

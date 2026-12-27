@@ -2432,3 +2432,11 @@ Production scripts and styles grew by 1,334 bytes gzip to 1,226,174. The blades 
 In eight-second stereo renders at 48 kHz, the rain stopped at five seconds. The Integra made its final return at 5.20 s and the Sierra at 5.50 s. Each produced eight reversals. Absolute peaks in the cabin were 0.06375 and 0.07376 respectively. From outside they were 0.03113 and 0.03125. The final second was silent in all four isolated mixes.
 
 The eight matched cabin renders at Alder Fuel include the change to the Market Street anchor batch. The approaches added 14,496 triangles and no draws. At the pump, both cars added 9,568 triangles and dropped one draw across the main view and mirrors. Across all eight views the triangle count grew by less than 0.5%. A separate run with rasterization suppressed checked the glass and audio events through the exit in each vehicle.
+
+## Orchard House descent
+
+The 144 existing tire spray streams now carry two additional floats each, for 1,152 bytes of instance data. The existing shader positions each spray stream using the axle height and the grade. The production JS and CSS grew by 184 bytes to 1,226,358 bytes gzip.
+
+In the 844 × 390 driver views at the ticket gate both builds drew 3,710,873 triangles in 765 calls for the Integra and 3,253,487 in 1,088 for the Sierra. Final camera positions on B1 differed because both cars stopped sooner. The counts include mirrors and shadow passes in Chromium software WebGL.
+
+Four isolated 48 kHz stereo renders use a constant speed of 6 m/s through the Orchard House ramp. In the left channel, 2.4 to 4 kHz power dropped by 6.51 dB inside the Integra and 5.92 dB inside the Sierra between the wet approach and dry deck. Outside it dropped by 7.60 dB and 7.01 dB respectively. The two windows run from 0.6 to 1.3 s and 5.4 to 6.1 s. These are digital signal comparisons.

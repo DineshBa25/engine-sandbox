@@ -1,5 +1,6 @@
 import { MathUtils } from "three";
 import { marketRoof, pumpRoof } from "../fuel";
+import { siteAt, type Garage } from "../parking/sites";
 
 // Water reaches a short way in from the drip line. The open canopy
 // admits more wind and wheel splash than the narrow entrance overhang.
@@ -17,10 +18,26 @@ export function exposure(x:number,z:number) {
   return 1;
 }
 
+// Use the local street level at each garage. The estate entrance is
+// well above sea level. Rain can still reach the upper part of a ramp.
+export function garageCover(garage:Garage|undefined,height:number) {
+  return garage && !garage.above ? MathUtils.smoothstep(garage.base-height,.08,2.55):0;
+}
+
 // Metres from the rig origin. On the Sierra the front axle is much
 // closer to that origin than the rear axle, particularly when reversing.
 export type WheelStations={front:number;rear:number;half:number};
-export function tireExposure(x:number,z:number,heading:number,wheels:WheelStations) {
+export function tireExposure(x:number,z:number,heading:number,wheels:WheelStations,height=0,pitch=0) {
+  if(height || pitch) {
+    const site=siteAt(x,z);
+    if(site && !site.above) {
+      // The pose origin can be off-centre. Project each axle separately
+      // so the trailing pair retains wet grip longer when descending.
+      const grade=-Math.sin(pitch);
+      return 1-.5*(garageCover(site,height+grade*wheels.front)
+        +garageCover(site,height+grade*wheels.rear));
+    }
+  }
   if(Math.abs(x-pumpRoof.x)>17 || Math.abs(z-pumpRoof.z)>28)return 1;
   const c=Math.cos(heading),s=Math.sin(heading);
   const dx=-s*wheels.half,dz=c*wheels.half;

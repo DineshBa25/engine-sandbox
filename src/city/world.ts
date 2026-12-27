@@ -47,7 +47,7 @@ import { rainfall } from "./weather/rain";
 import { reflections } from "./weather/reflections";
 import { tireSpray } from "./weather/spray";
 import { wetTracks } from "./weather/tracks";
-import { tireExposure, type WheelStations } from "./weather/shelter";
+import { garageCover, tireExposure, type WheelStations } from "./weather/shelter";
 import type { WeatherFront, SurfaceState } from "./weather/conditions";
 import type { Service } from "./coffee";
 import { viaduct } from "./rail/viaduct";
@@ -233,7 +233,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     // Simulation and radio keep running, but don't submit the entire city
     // to the camera and shadow passes from inside a windowless basement.
     outside.visible=vehicle!=="truck" || !enclosed(garage,p);
-    const covered=garage ? T.MathUtils.smoothstep(garage.base-p.height,.08,2.55):0;
+    const covered=garageCover(garage,p.height);
     light.step(timeOfDay(),dt,seconds+dt,p.height,covered);
     syncCar?.(road,dt,light.front,light.lamps.value);
     previous=now;
@@ -305,8 +305,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const walkSignal=localWalker ? flow.pedestrians.cue(localWalker,seconds):undefined;
     camera.getWorldDirection(facing);
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
-      market:city.shopDoor,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*(1-covered)*
-        (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles):1),
+      market:city.shopDoor,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*
+        (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles,driver.height,driver.pitch):1-covered),
       rain:light.front.rain.value*(rooms.indoor ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,

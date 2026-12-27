@@ -52,6 +52,8 @@ At the Market Street lights, follow the yellow warning panels down to the stripe
 
 In rain, switch to **Driver** in the Integra or Sierra. Listen for the blades reversing, then pull under the Alder Fuel canopy. They finish the return stroke before parking. The windshield clears while rain continues to fall outside the bay.
 
+At **Orchard House**, take a parking ticket and ease down the ramp. The tires regain grip as each axle reaches cover. Listen for the wet tire noise to fade on the way to B1. The rooftop at Seaport Terrace stays exposed to rain.
+
 At the Library Street stop, choose **Wait for bus** or **Board bus** when the doors open. At the Market Street lift, choose **Take train** for the River Line to Crown Exchange.
 
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.

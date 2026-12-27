@@ -17,6 +17,7 @@ import { tireSpray } from "../src/city/weather/spray";
 import { wetTracks } from "../src/city/weather/tracks";
 import { forecourtRide } from "../src/city/forecourtRide";
 import { exposure, tireExposure } from "../src/city/weather/shelter";
+import { garages, orchard, terraces, worldPoint, floorY, rampY } from "../src/city/parking/sites";
 import { canopyLights, pumpRoof, marketRoof } from "../src/city/fuel";
 import { roadVelocity } from "../src/city/roadFrame";
 import { stoppedTelemetry, unitsPerMetre, vehicleLayout } from "../src/components/powertrain/layout";
@@ -229,6 +230,34 @@ test("the Sierra rolls onto dry concrete one axle at a time, reversing the spray
   car.x=x-length/2;
   show(car,[],car,{kind:"sierra",velocity:-7},axles);
   assert.ok(Math.abs(spray.geometry.attributes.origin.getX(0)-car.x-axles.front)<.0001);
+});
+
+test("garage grip and spray follow the axles down the ramp and clear on the underground deck",()=>{
+  const wheels={front:-1.25,rear:2.52,half:.84};
+  for(const g of garages) {
+    const {x,z}=worldPoint(g,10,1.6);
+    const heading=g.private ? Math.PI:-Math.PI/2;
+    assert.equal(tireExposure(x,z,heading,wheels,g.base),1);
+    assert.equal(tireExposure(x,z,heading,wheels,floorY(g,1)),0);
+  }
+  const roof=terraces[0],p=worldPoint(roof,28,1);
+  assert.equal(tireExposure(p.x,p.z,0,wheels,floorY(roof,roof.levels)),1);
+  const world=new T.Group(),show=tireSpray(world,weatherFront("Rain"));
+  const spray=world.getObjectByName("Tire spray") as T.Mesh<T.InstancedBufferGeometry>;
+  const car={...home.truck,...worldPoint(orchard,10,1.6),heading:-Math.PI/2,height:rampY(orchard,1,10),pitch:-Math.atan(.2)};
+  const wet=tireExposure(car.x,car.z,car.heading,wheels,car.height,car.pitch);
+  function plume(velocity:number) {
+    show(car,[],car,{kind:"sierra",velocity},wheels);
+    return spray.geometry.attributes.travel.getW(0);
+  }
+  const forward=plume(6),back=plume(-6);
+  assert.ok(forward>wet && wet>back && Math.abs((forward+back)/2-wet)<1e-6);
+  assert.ok(spray.geometry.attributes.roadSlope.getX(0)<car.height);
+  car.height=floorY(orchard,1);
+  car.pitch=0;
+  plume(6);
+  assert.equal(spray.geometry.instanceCount,0);
+  assert.equal(spray.visible,false);
 });
 
 test("water carried in on the tread follows the four tyres and dries after parking",()=>{
