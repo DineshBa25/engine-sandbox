@@ -321,4 +321,10 @@ The reflection correction covers the first ramp of the ten public underground ga
 
 The short clean segment is still a local flight at about 1,165 ft above runway level. The city leg uses estimated speeds for the simulated weight and a fixed distance to slow before base. Long-range navigation, stand-to-stand operations and a second destination are still open.
 
-The flight equations, cockpit strings and actuator motion have been checked in isolation. The updated build still needs compilation and the full browser flight pass. Check the cabin wings, cockpit, mobile travel meter and manual takeover during retraction before production.
+The flight equations, cockpit strings and actuator motion have been checked in isolation. The first guidance checkpoint passed its Vercel check. A full browser flight pass remains open. Check the cabin wings, cockpit, mobile travel meter and manual takeover during retraction before production.
+
+## 738 go-around
+
+The guided maneuver is for the runway 36 circuit with both engines operating. It does not provide an instrument missed approach for other airports or single-engine guidance. Manual controls remain available outside the supported handoff conditions. A request below 200 ft from manual flight or 75 ft under guidance is ignored. As with other guided legs, the wind setting takes effect when the pilot takes control.
+
+The flight model and command handlers were exercised independently. The production build, browser controls, visible clearance of the scenery and physical device behavior still need verification for this change.

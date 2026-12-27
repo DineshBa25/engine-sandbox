@@ -2641,3 +2641,11 @@ Replayed the guided departure at 60 updates per simulated second with the defaul
 After one warmup each, seven interleaved unpaced circuits took a median 28.9 µs before and 26.2 µs after per 1/60 s physics update. The ranges overlapped at 24.6–32.2 and 24.6–32.5 µs. This measures the equations only. It excludes rendering, input, audio, TypeScript compilation and phone performance.
 
 Across 30 runs with 850, 3,200 and 6,450 kg starting fuel, 10, 30, 47, 60 and 120 updates per second, and runway grip 1.0 or 0.74, the flaps stayed fully up for 17.7–20.9 seconds. Every run finished on the runway, with at least 390 m remaining. No run triggered a stall warning or overspeed.
+
+## 738 missed approach
+
+Replayed the simulator equations in standalone V8 at 10, 30 and 60 updates per simulated second. Each run began either on the runway with a guided departure or on final. At each start and update rate both runway grip values, 1 and 0.74, were used. The guided requests were at 80, 150, 350 and 450 ft. Two more runs per combination took over manually just before the request, with trim set to −6 at 210 ft or +8 at 340 ft.
+
+All 72 flights reached the next rollout and stopped on the strip. Across these runs the gear retraction command came at 297–339 ft/min of climb. Sink at the eventual touchdown was 174.75–176.34 ft/min and at least 389 m remained after stopping. In the 60 Hz wet final at 80 ft the jet descended to 17.86 m above the strip, began raising the gear after 3.05 seconds and ultimately stopped with 390.70 m remaining.
+
+The first handoff design permitted four hard landings in 144 combined boundary cases. With the revised guard all 72 requests at 76 ft in manual mode were rejected and all 72 at 450 ft were accepted. An additional 216 manual handoffs at 201 ft tested idle engines, residual control deflection, and both together. During 15 seconds of recovery all 216 remained airborne and were climbing at the end. These tests exclude terrain meshes, rendering and device input. Frame time and actual touch targets require browser verification.

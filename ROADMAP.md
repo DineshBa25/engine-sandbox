@@ -5,6 +5,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## Flight expansion
 
 - [x] Accelerate out of the harbor turn, retract the 738 flaps in stages and slow for base. Check clean flight, actuator travel and pilot takeover in the flight model.
+- [x] Add a guided go-around from the current approach. Test a repeat circuit, engine response, positive climb before gear retraction, takeover and wet rollout in the flight equations.
+- [ ] Fly the missed approach in the browser. Verify the touch command, return to normal speed, terrain clearance and a second landing in the same session.
 - [ ] Verify the clean segment and a takeover from the cabin in a rendered flight. Check the wings, flight instruments and touch meter against the same actuator.
 
 - [ ] Fly the Alder Air 738 through a complete departure and arrival. Start with cockpit visibility, control access on phones and the relationship between inputs, instruments and moving surfaces. Improve the cabin, exterior, engines, sound, fuel use, flight model and ground handling against published aircraft references.

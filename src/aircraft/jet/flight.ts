@@ -87,6 +87,36 @@ export function jetAlert(s:Jet) {
   if (!left.lit || !right.lit || left.n1<19 || right.n1<19) return "Starting engines";
 }
 
+// Guard both the visible control and the actual command. A touch may
+// finish after the aircraft has descended through the acceptance height.
+// These limits describe the simulator's runway 36 circuit only.
+export function canGoAround(s:Jet) {
+  // A hand-flown final can have idle engines, a nose-down trim setting
+  // and residual elevator deflection. Reserve more height for recovery.
+  const minimum=s.auto ? 75:200;
+  return !s.failed && s.start!=="hangar" && s.leg!=="Go-around" && s.landingTime<0 &&
+    s.height*feet>=minimum && s.height*feet<=600 && s.climb<=0 && s.climb>=-5.5 &&
+    s.x>=strip.start-120 && s.x<=strip.start+4000 && Math.abs(s.z)<=40 &&
+    Math.cos(s.heading)>=Math.cos(6*rad) && Math.abs(s.bank)<=15*rad && Math.abs(s.pitchRate)<.08 &&
+    s.pitch>=-2*rad && s.pitch<=10*rad && s.ias>=128 && s.ias<=155 &&
+    s.flapAngle>=25 && !s.warning && !s.stalled &&
+    !s.spoiler && s.spoilers<.02 && s.fuel>300 && s.engines.every(e=>e.lit && e.enabled && e.n1>=20);
+}
+
+export function beginGoAround(s:Jet) {
+  if(!canGoAround(s))return false;
+  // The second final has a heading near 360 degrees. Keep the same
+  // bearing, but let the outbound tracking loop steer toward zero.
+  s.heading=Math.atan2(Math.sin(s.heading),Math.cos(s.heading));
+  s.auto=true;
+  s.leg="Go-around";
+  s.flareActive=false;
+  s.throttle=1;
+  s.flaps=15;
+  s.brake=false;
+  return true;
+}
+
 function descendingFinal(s:Jet) {
   return s.height>0 && (s.leg==="Final" || s.leg==="Flare") && s.climb<0 && s.landingTime<0;
 }

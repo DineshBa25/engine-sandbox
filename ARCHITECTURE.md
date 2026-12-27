@@ -1833,3 +1833,11 @@ In a guided departure the jet retains Flaps 5 while turning over the harbor. The
 The takeoff sequence follows the pattern in the [737 NG Flight Crew Training Manual, Takeoff and Initial Climb](https://p7aviation.com/LMS/wp-content/uploads/2023/03/B737-NG-FCTM_Rev_21.pdf#page=133). Speeds, mass scaling, the altitude gate and distances are simulator tuning for this short circuit. The speed thresholds scale with the square root of the ratio of current mass to dispatch mass. A floor on the first threshold keeps the aircraft accelerating past its turn speed even at light weights.
 
 `flapAfter` computes actuator travel from current position to selected detent. Aerodynamics, instruments and meshes share the integrated position. The downwind pitch controller estimates camber one second ahead to counter elevator lag. This preview never writes to the aircraft state. Taking control leaves the last target and current actuator position intact.
+
+## Guided go-around on runway 36
+
+`canGoAround` gates the menu and the action itself. The two height floors account for the greater altitude loss possible during a manual handoff. The action also checks runway alignment, descent rate, bank, pitch, airspeed, flap deployment, spoiler position, fuel and engine state. The guards describe the local flight model. They have no operational meaning outside the simulator.
+
+The session releases held inputs, changes to normal replay speed and keeps the current camera and aircraft. The guide selects Flaps 15, commands thrust, winds trim toward neutral at one degree per second and waits for a climb above 1.5 m/s before raising the gear. Once the gear is up and height, speed and flap conditions allow, it selects Flaps 5 and rejoins the same outbound climb. Normalizing the heading keeps the outbound tracker from commanding a full turn after the first circuit. The underlying engines, control surfaces, time and fuel continue from the moment of the request.
+
+The sequence draws on the [go-around procedure described in the accident investigation report](https://skybrary.aero/sites/default/files/bookshelf/4550.pdf#page=78). Acceptance thresholds, pilot handoff, turn geometry and controller tuning are specific to this simulator.

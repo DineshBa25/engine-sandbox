@@ -4,7 +4,7 @@ import {feet,knots} from "../flight";
 
 export const flareHeight=12; // metres above the runway
 
-export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived";
+export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived"|"Go-around";
 
 const flarePath=-.002;
 const baseTurn=3390;
@@ -55,6 +55,12 @@ export function director(s:Jet,q:number,mass:number,dt:number){
   const desired=(s.x+233)*Math.tan(3*rad);
   let bank=0,speed=circuitSpeed,path=0,brakes=0;
   if(s.leg==="Departure" && s.height>.05)s.leg="Climb";
+  // Rejoin the outbound leg after the gear is in and the aircraft has
+  // enough energy to start retracting the approach flaps.
+  if(s.leg==="Go-around" && s.gear===0 && s.height>90 && s.ias>157 && s.flapAngle===15){
+    s.flaps=5;
+    s.leg="Climb";
+  }
   if(s.leg==="Climb" && s.x< -2180)s.leg="Harbor turn";
   if(s.leg==="Harbor turn" && s.heading>Math.PI-.09)s.leg="City";
   if(s.leg==="City" && s.x>baseTurn){
@@ -72,6 +78,14 @@ export function director(s:Jet,q:number,mass:number,dt:number){
     case "Departure":
       s.throttle=1;
       return {stick:0,pull:clamp((s.ias-vRotate+3)/7)*.896,brakes:0};
+    case "Go-around":
+      // Unwind pilot trim progressively to restore elevator authority.
+      s.trim+=clamp(-s.trim,-dt,dt);
+      if(s.climb>1.5)s.gearDown=false;
+      // Build the climb progressively as the fans spool up.
+      bank=track(0,0,1);
+      path=clamp((355-s.height)*.0027,0,clamp(.09+(s.ias-vRef)*.003,.045,.14));
+      break;
     case "Climb":
     case "Harbor turn":
       if(s.height>9)s.gearDown=false;

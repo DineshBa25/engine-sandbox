@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {advanceJet,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {advanceJet,beginGoAround,canGoAround,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
@@ -496,6 +496,58 @@ test("taking over during cleanup keeps the requested notch and the cockpit follo
   assert.equal(s.flapAngle,1);
   advanceJet(s,c,.75);
   assert.equal(flightReadouts(s)[7],"2");
+});
+
+test("a go-around keeps the same aircraft and can be flown twice before a wet landing",()=>{
+  const s=jetFlight("final"),c=sticks();
+  const step=()=>advanceJet(s,c,.1,.74);
+  for(let attempt=0;attempt<2;attempt++){
+    while((s.leg!=="Final" || s.height>30) && s.elapsed<550 && !s.failed)step();
+    assert.ok(s.leg==="Final" && !s.failed);
+    const before=structuredClone(s);
+    assert.ok(beginGoAround(s));
+    assert.equal(s.leg,"Go-around");
+    assert.equal(s.flaps,15);
+    assert.equal(s.throttle,1);
+    assert.ok(!beginGoAround(s));
+    assert.deepEqual([s.x,s.z,s.height,s.speed,s.elapsed,s.fuel,s.flapAngle,s.engines],
+      [before.x,before.z,before.height,before.speed,before.elapsed,before.fuel,before.flapAngle,before.engines]);
+    assert.ok(Math.cos(s.heading-before.heading)>.999999);
+    while(s.gearDown && s.elapsed-before.elapsed<9 && !s.failed){
+      step();
+      assert.ok(s.height>0 && !s.warning && !s.stalled);
+      if(s.climb<=0)assert.equal(s.gear,1);
+    }
+    assert.ok(!s.gearDown && s.climb>0 && s.gear>.9);
+    assert.ok(s.fuel<before.fuel);
+    while(s.leg!=="City" && s.elapsed-before.elapsed<140 && !s.failed)step();
+    assert.ok(s.leg==="City" && s.gear===0 && s.flapAngle===5);
+  }
+  while(s.leg!=="Arrived" && s.elapsed<800 && !s.failed)step();
+  assert.ok(!s.failed && s.brake && s.touchdown>0 && s.touchdown<360);
+  assert.ok(s.x>strip.end+145 && Math.abs(s.z)<1);
+});
+
+test("go-around rechecks a late request and releases the guide on pilot input",()=>{
+  const s=jetFlight("final"),c=sticks();
+  for(const change of [{height:22},{climb:-6},{heading:.14},{z:50},{fuel:0},{spoiler:true},
+    {height:23,auto:false,ias:129,trim:-6,pitchRate:-.065},{landingTime:0}]){
+    const rejected={...s,...change},before=structuredClone(rejected);
+    assert.ok(!beginGoAround(rejected));
+    assert.deepEqual(rejected,before);
+  }
+  s.engines[1].enabled=false;
+  assert.ok(!canGoAround(s));
+  s.engines[1].enabled=true;
+  s.auto=false;
+  s.trim=-6;
+  assert.ok(beginGoAround(s) && s.auto);
+  advanceJet(s,c,1);
+  assert.ok(s.trim>-6 && s.trim<0 && s.flapAngle>15 && s.flapAngle<30);
+  const trim=s.trim;
+  c.roll=.1;
+  advanceJet(s,c,.1);
+  assert.ok(!s.auto && s.trim===trim);
 });
 
 test("manual rotation, coordinated banking, trim, inversion of control and brake response",()=>{

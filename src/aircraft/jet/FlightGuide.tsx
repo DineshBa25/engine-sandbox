@@ -5,7 +5,7 @@ const keys=[
   ["W / S","Increase or decrease thrust"],["↓ / ↑","Pitch up or down"],["A / D","Roll or steer"],
   ["Q / E","Left or right rudder"],["Shift","Gentle inputs"],["B / X","Park below 3 kt or hold wheel brakes"],
   ["F / Shift F","Extend or retract flaps"],["G / Z / V","Gear, spoilers and reverse"],
-  ["[ / ]","Trim nose down or up"],["1 / 2","Left or right engine switch"],["Space","Pause or resume"]
+  ["[ / ]","Trim nose down or up"],["1 / 2","Left or right engine switch"],["O","Guided go-around"],["Space","Pause or resume"]
 ] as const;
 
 type Props={sim:Session;fly:()=>void;close:()=>void;inverted:boolean};
@@ -37,6 +37,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       </>,
       Landing:<ol>
         <li><strong>Approach.</strong> Final starts a guided approach at 137 kt with flaps 30 and gear down. Tap Take controls to continue from your current position. The amber line on the gear button disappears when travel ends.</li>
+        <li><strong>Go around.</strong> On a steady final to runway 36, open Flight menu and tap Go around or press O. In Full panel use Flight control settings. The guide adds power, climbs and flies another circuit. Use Take controls to return to manual flight.</li>
+        <li><strong>Availability.</strong> Use it up to 600 ft with at least 75 ft on a guided final or 200 ft when flying manually. The guide checks alignment, descent, fuel and both engines. Keep 128–155 kt, flaps 25 or more and spoilers stowed.</li>
         <li><strong>Slow down.</strong> In manual flight, tap Spoilers beside Gear to deploy them. Tap again to stow them before the flare. Reverse becomes available on the runway.</li>
         <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff. Turn about 2–3° into it at 137 kt and straighten the nose for touchdown.</li>
         <li><strong>Flare.</strong> Below 39 ft near the runway, look for Idle · Flare. Set thrust to idle and ease the nose up.</li>

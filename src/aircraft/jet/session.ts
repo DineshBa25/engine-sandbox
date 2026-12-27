@@ -5,7 +5,7 @@ import {applyJetSwitch,jetInputs} from "./inputs";
 import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
-import {advanceJet,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
+import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
 import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
@@ -72,6 +72,16 @@ export function session(refresh:()=>void,controller:PilotController){
     sim.rate=1;
     sim.state.auto=false;
   }
+  function goAround(){
+    if(sim.paused || !beginGoAround(sim.state))return false;
+    // Keep the same aircraft, clock and camera. Retire any held lever
+    // or yoke contacts before handing the controls back to guidance.
+    release();
+    sim.generation++;
+    sim.rate=1;
+    redraw();
+    return true;
+  }
   function takeControls(){
     if(sim.paused || sim.state.failed || !sim.state.auto)return;
     manual();
@@ -89,6 +99,7 @@ export function session(refresh:()=>void,controller:PilotController){
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed)return;
+    if(code==="KeyO"){goAround();return;}
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{
@@ -110,7 +121,7 @@ export function session(refresh:()=>void,controller:PilotController){
     const events=new AbortController(),options={signal:events.signal};
     const keys=["KeyA","KeyD","KeyQ","KeyE","KeyW","KeyS","KeyX","ShiftLeft","ShiftRight",
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
@@ -181,6 +192,6 @@ export function session(refresh:()=>void,controller:PilotController){
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   return Object.assign(sim,{mount,command,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
-    start,power,takeControls,toggle,release,audio,redraw});
+    start,power,takeControls,goAround,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

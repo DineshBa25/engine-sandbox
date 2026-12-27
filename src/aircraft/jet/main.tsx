@@ -11,7 +11,7 @@ import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
 import {session} from "./session";
 import {JetMap} from "./JetMap";
-import {jetAlert,jetLandingCue} from "./flight";
+import {canGoAround,jetAlert,jetLandingCue} from "./flight";
 import type {View} from "./views";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
@@ -75,7 +75,13 @@ function App(){
   const landing=jetLandingCue(s);
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
+  const available=canGoAround(s);
+  const goAround=(available || (s.leg==="Final" && s.height>0 && !s.failed)) &&
+    <TouchButton aria-keyshortcuts="O" disabled={!available || sim.paused}
+      title="Runway 36 up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."
+      onClick={e=>{if(sim.goAround())e.currentTarget.closest("dialog")?.close();}}>Go around</TouchButton>;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
+            {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed}
                 onClick={()=>sim.toggle(i ? "Digit2":"Digit1")}>
@@ -119,6 +125,7 @@ function App(){
           <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
           <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
+          {goAround}
           {manual && s.height>0 && !s.spoiler &&
             <TouchButton onClick={()=>sim.toggle("KeyZ")}>Deploy spoilers</TouchButton>}
         </>}>
