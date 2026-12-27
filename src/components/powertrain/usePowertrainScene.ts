@@ -212,7 +212,7 @@ export function usePowertrainScene({
     const cup=takeaway(body,model,street);
     const movePanels=test ? undefined:inspection(body);
     const roof=integra ? body.getObjectByName("Moonroof"):undefined;
-    const listen=test ? undefined:engineListener(camera,vehicleRig,layout.chassisFrameCenterX);
+    const listen="engine" in car ? engineListener(camera,assembly,car.engine,model,body.getObjectByName("Hood")):undefined;
     if(!test) paintwork(body,paint);
     assembly.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;

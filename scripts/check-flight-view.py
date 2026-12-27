@@ -237,6 +237,11 @@ def check(browser, args, jet):
                 target = page.get_by_role("button", name=name, exact=True)
                 tap_while_holding(page, cdp, [], target, offset)
                 assert page.locator(".flight-stick").is_visible() != paused, (w, h, name)
+                assert page.locator(".flap-step").is_visible() != paused, (w, h, name, "flaps")
+            if args.focus:
+                # Pause unmounts the flight inputs. Keep checking identity
+                # through tool toggles against the newly resumed yoke.
+                page.locator(".flight-stick").evaluate("e=>window.yokeBeforeHide=e")
 
     def hide_tools():
         page.locator(".flight-stick").evaluate("e=>window.yokeBeforeHide=e")
@@ -346,6 +351,7 @@ def check(browser, args, jet):
         if args.focus:
             tap("Show tools")
             assert page.locator(".flight-stick").evaluate("e=>e===window.yokeBeforeHide")
+            assert page.locator(".flap-step").is_visible()
             assert page.get_by_role("button",name="Camera views").is_visible()
             assert not page.locator(".hud-menu").is_visible()
             hide_tools()

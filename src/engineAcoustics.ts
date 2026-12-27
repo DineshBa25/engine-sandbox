@@ -1,6 +1,7 @@
 // The same sample renderer runs in the audio thread and the compatibility
 // path. Keep its DSP self-contained so the browser can load it as a worklet.
-export type EngineSignal = {
+export type SourceLevels={frontL:number;frontR:number;tailL:number;tailR:number};
+export type EngineSignal = Partial<SourceLevels> & {
   rpm:number; load:number; boost:number; ignition:number; stage:number;
   straight:number; growl:number; rumble:number; dirt:number; hiss:number;
   resonance:number; burble:number; raw:number; cab:number; bay:number;
@@ -72,6 +73,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
   const flywheel=band(v8 ? 124:206,1.74);
   const solenoid=band(v8 ? 127:194,1.12);
   const cabin=low(v8 ? 435:580), bass=low(28);
+  const tailBass=low(28),tailWall=low(7150);
   const flutter=low(11), rush=low(510), rasp=low(2350);
   const wall=low(7150), block=band(v8 ? 246:361,1.43), rocker=band(5150,1.1);
   const plenum=band(small ? 550:292,1.29),timing=band(small ? 2200:1670,1.03);
@@ -140,6 +142,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     bankCharge:0,bankGap:1,bankNote:0,venting:0,puff:0,lip:0,
     a:0,b:0,clack:0,mechanical:0,turbinePhase:0,starterPhase:0,
     jitter:0,breath:0,cut:0,cab:0,bay:0,ring:0,
+    frontL:1,frontR:1,tailL:1,tailR:1,
   };
 
   function bankPressure(r:number,z:number,idle:number,motion:number,airFlow:number,tailNoise:number) {
@@ -262,12 +265,21 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     }
   }
 
-  return function render(out:Float32Array,p:EngineSignal) {
+  // Bound hard transients in each ear even at full gain with the open
+  // exhaust. Most of the signal stays below the second, soft knee.
+  function limit(x:number,knee:number) {
+    const y=x/(1+Math.abs(x)*knee);
+    const over=Math.abs(y)-.66;
+    return over<=0 ? y:Math.sign(y)*(.66+.205*over/(.205+over));
+  }
+
+  return function render(out:Float32Array,p:EngineSignal,other?:Float32Array) {
     const live=p.rpm>0 || p.stage===1;
     const firing=p.ignition>0 && live;
     const crank=p.stage===2 && live, prime=p.stage===1 && live;
     if(!live && state.amp<.00001) {
       out.fill(0);
+      other?.fill(0);
       state.engaged=false;
       state.rpm=0;state.phase=1;state.event=0;
       state.fanSpeed=state.suction=state.runOut=state.afterStart=state.ring=0;
@@ -280,7 +292,15 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     }
     // Use the actual initial viewpoint. Subsequent camera and roof changes
     // crossfade for about 66 ms (95%) on the audio clock, even at low FPS.
-    if(live && !state.lastLive){state.cab=p.cab;state.bay=p.bay;}
+    const frontL=p.frontL??1,frontR=p.frontR??1,tailL=p.tailL??1,tailR=p.tailR??1;
+    if(live && !state.lastLive){
+      state.cab=p.cab;state.bay=p.bay;
+      state.frontL=frontL;state.frontR=frontR;state.tailL=tailL;state.tailR=tailR;
+    }
+    // Skip the second signal path in chase and cabin views once the
+    // crossfade from walking is below the shutdown threshold.
+    const split=other && (frontL!==1 || frontR!==1 || tailL!==1 || tailR!==1 ||
+      Math.min(state.frontL,state.frontR,state.tailL,state.tailR)<.99999);
     if(crank!==state.cranking || live!==state.lastLive)state.first=1;
     if(state.cranking && firing){state.runOut=1;state.afterStart=1;}
     state.lastLive=live;state.cranking=crank;
@@ -294,6 +314,7 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
     const tail=p.straight ? 1.37:1;
     const grit=.7+p.dirt*.6;
     const edge=.45+p.growl;
+    const knee=.31+.48*p.dirt;
     const n=out.length;
     for(let i=0;i<n;i++) {
       state.cab+=viewSlew*(p.cab-state.cab);
@@ -377,12 +398,24 @@ export function pressureEngine(rate:number,order:readonly number[],cc:number) {
       const pressure=wall(clean+state.cab*(.75*closed-.85*clean));
       state.breath+=.002*(Math.abs(pressure)-state.breath);
       const scale=state.amp*(v8 ? .55:.63)*(.78+.16*state.effort);
-      const x=scale*pressure/(.86+.6*state.breath);
-      // Bound hard transients even at full master gain with the open
-      // exhaust. Most of the signal stays below this second, soft knee.
-      const y=x/(1+Math.abs(x)*(.31+.48*p.dirt));
-      const over=Math.abs(y)-.66;
-      out[i]=over<=0 ? y:Math.sign(y)*(.66+.205*over/(.205+over));
+      const envelope=.86+.6*state.breath;
+      if(split){
+        state.frontL+=viewSlew*(frontL-state.frontL);
+        state.frontR+=viewSlew*(frontR-state.frontR);
+        state.tailL+=viewSlew*(tailL-state.tailL);
+        state.tailR+=viewSlew*(tailR-state.tailR);
+        // The exhaust passes through the same linear filters as the main
+        // mix. Subtracting it leaves the starter, block, turbo and intake.
+        // Keep the compressor linked so it cannot pull the image to center.
+        const rear=prime ? 0:(tail*exhaust+upper*(p.resonance-.4)*.8)*(crank ? .51:1);
+        const back=tailWall(rear-tailBass(rear));
+        const front=pressure-back;
+        out[i]=limit(scale*(front*state.frontL+back*state.tailL)/envelope,knee);
+        other[i]=limit(scale*(front*state.frontR+back*state.tailR)/envelope,knee);
+      }else{
+        out[i]=limit(scale*pressure/envelope,knee);
+      }
     }
+    if(other && !split)other.set(out);
   };
 }

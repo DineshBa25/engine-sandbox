@@ -1127,5 +1127,5 @@ export function engineAssembly(
       particle.scale.setScalar(scale);
     });
   }
-  return {body,cockpit,update,cutaway,driver,wheels:vehicle.wheels};
+  return {body,cockpit,update,cutaway,driver,wheels:vehicle.wheels,engine};
 }

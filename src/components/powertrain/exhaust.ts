@@ -23,8 +23,12 @@ export const outlets:Record<VehicleModel,Point[]>={
 
 export const sideExit=(model:VehicleModel)=>model==="runner" || model==="pickup";
 
+export function tailTips(model:VehicleModel) {
+  return outlets[model].map(([x,y,z])=>new T.Vector3(x*scale,y*scale+floor,z*scale));
+}
+
 export function tailVapor(scene:T.Scene,assembly:T.Group,model:VehicleModel) {
-  const tips=outlets[model].map(([x,y,z])=>new T.Vector3(x*scale,y*scale+floor,z*scale));
+  const tips=tailTips(model);
   const exit=sideExit(model) ? new T.Vector3(0,-.09,-1):new T.Vector3(1,-.04,0);
   // One fixed pool. World-space particles stay behind the moving car
   // instead of stretching and rotating along with the bumper.

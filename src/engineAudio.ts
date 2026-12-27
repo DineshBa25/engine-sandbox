@@ -1,11 +1,11 @@
 import { roadSound, type RoadEngine } from "./engineVoice";
+import type { SourceLevels } from "./engineAcoustics";
 import { audioOutput } from "./audioOutput";
 
-export type EngineListener={
+export type EngineListener=SourceLevels & {
   perspective:"exterior"|"cabin"|"engine";
   opening:number;
-  pan:number;
-  level:number;
+  hood:number;
 };
 
 export type AudioUpdate = Partial<EngineListener> & {

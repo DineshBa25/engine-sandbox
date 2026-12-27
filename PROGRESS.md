@@ -1860,6 +1860,12 @@ The Sierra now carries the common V8 firing tone through the exhaust while retai
 
 The 844 × 390 browser drives reached 64 mph in the Sierra and 65 mph in the Integra, then stopped. Each car's captured inputs were also replayed through both audio versions with dry tires, wet tires and a closed cabin on wet pavement. Listening checks included starts, full throttle, lift and braking. The sound remains synthesized. The build and 738 tests passed.
 
+## Walk from the grille to the tailpipes
+
+The stereo image now follows each engine block and both exhaust outlets on foot. Opening the Integra hood exposes more valve and fan sound as the panel lifts. In Chromium both cars shifted the balance toward the nearest source, faded down the street and returned to centered sound on re-entry. Tests also covered the Integra roof, the Sierra engine swap and a stationary start on a 12% grade. The centered browser recordings differed by at most one 16-bit step from the previous build.
+
+The production build and 739 tests passed. On each aircraft, a third touch moved flaps and trim while holding the yoke and rudder across eight emulated sizes, from 320 × 480 to 1366 × 768. The test now checks that flaps return on resume and tracks the new yoke after each intentional pause. The Skyhawk climbed, the aircraft switch transferred to the jet over the city and the jet landed at 174 ft/min before shutdown. Physical phones remain unverified.
+
 ## Next
 
-Check the street mix near solid walls and garage entrances. Compare the engine and exhaust at the front and rear of each vehicle.
+Check sound at solid walls and garage entrances with the shutter closed, moving and open.

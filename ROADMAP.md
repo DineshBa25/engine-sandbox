@@ -32,6 +32,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Model the Integra’s paired ports, stagger exhaust and induction by crank angle, and compare the Sierra’s unequal bank spacing against the four at the same RPM.
 - [x] Smooth engine sound between views, vary cabin filtering as the glass slides and place each running vehicle in stereo on foot.
 - [x] Separate the Sierra's V8 firing tone from the bank pulses, tune the Integra's intake and exhaust, and replay identical drivetrain inputs on dry and wet pavement and in the cabin.
+- [x] Position the block and tailpipes independently on foot, follow hood lift and compare the same idle from each end of both cars.
 - [ ] Compare both engine tracks in the full road mix on mobile devices.
 
 ## P0 · Reliable entry and input

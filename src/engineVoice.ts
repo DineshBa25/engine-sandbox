@@ -1,4 +1,4 @@
-import { pressureEngine, type EngineSignal } from "./engineAcoustics";
+import { pressureEngine, type EngineSignal, type SourceLevels } from "./engineAcoustics";
 import { firingOrder, inlineFours } from "./inlineFour";
 import { l84 } from "./sierraEngine";
 import type { AudioUpdate } from "./engineAudio";
@@ -26,7 +26,7 @@ function processor(names:string[]) {
       process(_,outputs,params){
         if(!this.active)return false;
         for(let i=0;i<names.length;++i)this.signal[names[i]]=params[names[i]][0];
-        this.voice(outputs[0][0],this.signal);
+        this.voice(outputs[0][0],this.signal,outputs[0][1]);
         return true;
       }
     }
@@ -37,16 +37,13 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
   const v8=model==="sierra";
   const order=v8 ? l84.order:firingOrder;
   const cc=v8 ? l84.cc:inlineFours[model==="integra" ? "integra":"sierra"].cc;
-  const signal:EngineSignal={rpm:0,load:0,boost:0,ignition:0,stage:0,straight:0,
+  const signal:EngineSignal & SourceLevels={rpm:0,load:0,boost:0,ignition:0,stage:0,straight:0,
+    frontL:1,frontR:1,tailL:1,tailR:1,
     growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
   const names=Object.keys(signal) as (keyof EngineSignal)[];
   const master=ctx.createGain();
   master.gain.value=0;
   master.connect(ctx.destination);
-  const panner=ctx.createStereoPanner?.();
-  panner?.connect(master);
-  const input=panner??master;
-  let previousPan=0;
   let node:AudioWorkletNode|undefined,local:ScriptProcessorNode|undefined;
   let disposed=false;
   const sent={...signal};
@@ -62,9 +59,9 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
   function compatible() {
     if(disposed || local || !Number.isFinite(ctx.sampleRate) || !ctx.createScriptProcessor)return;
     const generate=pressureEngine(ctx.sampleRate,order,cc);
-    local=ctx.createScriptProcessor(1024,0,1);
-    local.onaudioprocess=e=>generate(e.outputBuffer.getChannelData(0),signal);
-    local.connect(input);
+    local=ctx.createScriptProcessor(1024,0,2);
+    local.onaudioprocess=({outputBuffer:b})=>generate(b.getChannelData(0),signal,b.getChannelData(1));
+    local.connect(master);
   }
   function dropNode() {
     if(!node)return;
@@ -82,13 +79,13 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
       await ctx.audioWorklet.addModule(url);
       if(disposed)return;
       node=new AudioWorkletNode(ctx,"exhaust-pressure",{numberOfInputs:0,
-        numberOfOutputs:1,outputChannelCount:[1],processorOptions:{order,cc}});
+        numberOfOutputs:1,outputChannelCount:[2],processorOptions:{order,cc}});
       node.onprocessorerror=()=>{
         dropNode();
         try { compatible(); } catch { /* The device may have been closed. */ }
       };
       send(true);
-      node.connect(input);
+      node.connect(master);
     } catch {
       dropNode();
       try { compatible(); } catch { /* Audio is optional on interrupted devices. */ }
@@ -110,17 +107,13 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
     signal.burble=s.burble;
     signal.raw=s.audioMode==="COMBUSTION" ? s.combustion:0;
     signal.cab=s.perspective==="cabin" ? 1-.54*(s.opening??0):0;
-    signal.bay=Number(s.perspective==="engine");
+    signal.bay=s.perspective==="engine" ? 1:(s.hood??0)*.68;
+    signal.frontL=s.frontL??1;
+    signal.frontR=s.frontR??1;
+    signal.tailL=s.tailL??1;
+    signal.tailR=s.tailR??1;
     send();
-    const pan=s.pan??0;
-    if(panner && previousPan!==pan){
-      panner.pan.setTargetAtTime(pan,ctx.currentTime,.035);
-      previousPan=pan;
-    }
-    // A mono source loses 3 dB per ear at the center of an equal-power
-    // panner. Preserve the existing centered mix and cap the nearer ear.
-    const balance=panner ? 1/Math.cos((1-Math.abs(pan))*Math.PI/4):1;
-    const gain=s.volume*(v8 ? .94:1.12)*(s.level??1)*balance;
+    const gain=s.volume*(v8 ? .94:1.12);
     master.gain.setTargetAtTime(s.running ? gain:0,ctx.currentTime,.024);
   }
   return {ready,get worklet(){return !!node;},update,
@@ -133,7 +126,6 @@ export function roadSound(ctx:AudioContext,model:RoadEngine) {
       disposed=true;
       dropNode();
       if(local){local.onaudioprocess=null;local.disconnect();}
-      panner?.disconnect();
       master.disconnect();
     }};
 }

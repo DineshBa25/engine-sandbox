@@ -2159,3 +2159,11 @@ In Chromium, five-second isolated renders of all three engines matched sample fo
 The production build grew by 1,079 JavaScript bytes and 607 bytes across separately gzipped JavaScript and CSS assets at compression level six. No samples are downloaded.
 
 In isolated stock exhaust renders at 2,400 rpm and 85% load, the V8's 160 Hz amplitude rose from 0.096 to 0.203, with overall RMS at 0.256 in both runs. The 60 Hz and 100 Hz components measured 0.099 and 0.092. The Integra's 80 Hz amplitude rose from 0.082 to 0.139. At 750 rpm its share of energy at and above 2 kHz fell from 22.1% to 7.8%. Each measurement uses the last second of a two-second hold before master gain. These are digital levels and give no calibration in acoustic decibels.
+
+## Position the parked engine and exhaust
+
+The stereo build adds 944 bytes of JavaScript, or 354 bytes after separately compressing JavaScript and CSS. The worklet produces two channels. Driving keeps the original sample computation and copies it to the second ear. On foot the same firing simulation supplies both ears. No second motor or stereo panner runs in parallel.
+
+Four alternating sets of Node 24 runs replayed the same 15.26 seconds in 128-sample blocks. Each process discarded one warm-up run. For the Sierra, median CPU time across 12 samples was 506.5 ms before stereo, 469 ms centered and 484 ms with separate gains. For the Integra it was 468, 473.5 and 468.5 ms respectively. The shared host was also rendering frames. The timings overlap widely and cannot establish a speedup. The two centered traces were sample-identical to 73f568e in Node.
+
+At 55% volume in Chromium, the Sierra's left-channel RMS changed from 0.018 at the grille to 0.040 at the tailpipes and 0.020 walking away. The Integra measured 0.011, 0.018 and 0.008 respectively. Beside the passenger door the normalized first difference, a measure of high-frequency content, was 0.048 on the exhaust side and 0.147 on the engine side for the Sierra. For the Integra it was 0.107 and 0.303. With the old centered source the two ears had equal ratios for each car. These figures describe signal levels on the scripted path. They do not measure perceived loudness or physical SPL.

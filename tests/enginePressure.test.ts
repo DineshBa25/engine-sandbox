@@ -102,6 +102,30 @@ test("port transit and starter release survive audio block boundaries",()=>{
   }
 });
 
+test("the engine and outlets swap ears together and return to the centered driving mix",()=>{
+  const p:EngineSignal={rpm:1680,load:.35,boost:.23,ignition:1,stage:0,straight:0,
+    growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};
+  for(const [order,cc] of [[l84.order,5328],[firingOrder,1498],[firingOrder,2727]] as const){
+    const render=pressureEngine(48000,order,cc),opposite=pressureEngine(48000,order,cc);
+    const mono=pressureEngine(48000,order,cc);
+    const [a,b,c,d,ref]=Array.from({length:5},()=>new Float32Array(128));
+    for(let n=0;n<275;n++){
+      const side=n>=20 && n<140;
+      render(a,side ? {...p,frontL:1,frontR:.2,tailL:.25,tailR:.9}:p,b);
+      opposite(c,side ? {...p,frontL:.2,frontR:1,tailL:.9,tailR:.25}:p,d);
+      mono(ref,p);
+      assert.deepEqual(a,d);
+      assert.deepEqual(b,c);
+      if(n<20 || n>=250){
+        assert.deepEqual(a,ref);
+        assert.deepEqual(b,ref);
+      }
+      if(n===20)assert.ok(Math.abs(a[0]-ref[0])<.001 && Math.abs(b[0]-ref[0])<.001);
+      if(n===120)assert.ok(a.some((v,i)=>Math.abs(b[i]-v)>.02));
+    }
+  }
+});
+
 test("a camera change starts near the original sound and settles into the new perspective",()=>{
   const signal:EngineSignal={rpm:2500,load:.65,boost:.82,ignition:1,stage:0,straight:0,
     growl:.55,rumble:.7,dirt:.55,hiss:.35,resonance:.4,burble:.6,raw:0,cab:0,bay:0};

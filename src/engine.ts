@@ -210,7 +210,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
 
   const audio = createAudioEngine(integra ? "integra":v8 ? "sierra":model==="sierra" ? "sierraTurbo":undefined);
   const listeners = new AbortController();
-  let listener:EngineListener={perspective:"exterior",opening:0,pan:0,level:1};
+  let listener:EngineListener={perspective:"exterior",opening:0,hood:0,frontL:1,frontR:1,tailL:1,tailR:1};
   window.addEventListener("engine:perspective",e=>{
     listener=(e as CustomEvent<EngineListener>).detail;
   },{signal:listeners.signal});
@@ -731,7 +731,7 @@ export function initEngine(model: VehicleModel = "sierra", tuning = vehicleTunin
       rpm: state.rpm,
       cylinders: config.cylinders,
       stage:state.startupStage,
-      perspective:listener.perspective,opening:listener.opening,pan:listener.pan,level:listener.level,
+      ...listener,
       boost: state.induction==="TURBO" ? state.boost:0,
       load: throttleFactor*(state.shiftBlend>0 ? .4:variator?.torque??1),
       firing: state.running && state.startupStage!=="prime" && state.startupStage!=="crank" &&
