@@ -6,6 +6,7 @@ import {grooveContact,grooveStart,grooveEnd,highwayEdges,highwaySlope,normalScal
 import {medianOffset,travelWidth} from "../src/city/plan";
 import {chassisFor} from "../src/components/powertrain/dynamics";
 import {terrainRide} from "../src/components/powertrain/terrainRide";
+import {vehicleContact} from "../src/components/powertrain/vehicleContact";
 import {suspension} from "../src/components/powertrain/suspension";
 import {createTestCar} from "../src/components/powertrain/testCar";
 import {pickupDriveline} from "../src/components/powertrain/pickup/driveline";
@@ -20,6 +21,36 @@ function pickup(assembly:T.Group) {
     {revealWhenOpen:[],hideWhenOpen:[]},()=>{},()=>{},roadMotion(3.804,4/scale,false));
   return {hubs:wheels.map(w=>w.parent!),layout:vehicleLayout};
 }
+
+test("contact follows the paving through suspension bounce and fades off a single-wheel step",()=>{
+  const rig=new T.Group(),body=new T.Group(),panel=new T.Group();
+  panel.name="FrontLeftDoor";
+  body.add(panel);
+  const shadow=vehicleContact(rig,body,"sierra",vehicleLayout);
+  const surface=rig.getObjectByName("Vehicle contact") as T.Mesh<T.PlaneGeometry,T.ShaderMaterial>;
+  let bump=0;
+  const ride=terrainRide(vehicleLayout,chassisFor("sierra"),(x,z)=>.22+.05*(x+375)+.02*(z+424)+(x<-375 && z>-424 ? bump:0));
+  const {groundPlane}=ride(-375,-424,0,0,true);
+  assert.ok(Math.abs(groundPlane.dx-.05)<1e-6 && Math.abs(groundPlane.dz-.02)<1e-6);
+  const y=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
+  for(const bounce of [-.05,.08]) {
+    rig.position.y=(groundPlane.height+bounce)*scale;
+    shadow.place(groundPlane);
+    assert.ok(Math.abs((rig.position.y+surface.position.y-y)/scale-groundPlane.height-.006)<1e-6);
+  }
+  shadow.update(true,1);
+  assert.ok(surface.visible);
+  assert.equal(surface.material.uniforms.door.value.w,0);
+  panel.rotation.y=-1;
+  shadow.update(true,1);
+  assert.ok(surface.material.uniforms.door.value.w>.8);
+  shadow.update(false,1);
+  assert.ok(!surface.visible);
+  bump=.27;
+  shadow.place(ride(-375,-424,0,1/30).groundPlane);
+  shadow.update(true,1);
+  assert.ok(!surface.visible);
+});
 
 test("Ridge Highway tapers out of the city and keeps the shoulder outside both travel lanes",()=>{
   const {inner,outer}=highwayEdges(edge);

@@ -22,7 +22,8 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
   const height=()=>({value:0,rate:0});
   const pitch=height(),bank=height(),bounce=height();
   const grooves={left:0,right:0,alignment:0};
-  const result={pitch:0,bank:0,height:0,grade:0,lifts,grooves};
+  const groundPlane={height:0,dx:0,dz:0,warp:0};
+  const result={pitch:0,bank:0,height:0,grade:0,lifts,grooves,groundPlane};
   let previous=0,verticalSpeed=0;
   const limit=c.cg>.7 ? .151:.087;
 
@@ -67,8 +68,15 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
     const fl=sample(f,w),fr=sample(f,-w),rl=sample(r,rear),rr=sample(r,-rear);
     const grade=(rl+rr-fl-fr)/2/(r-f);
     const slope=Math.atan(grade);
-    const camber=Math.atan((fr+rr-fl-rl)/(2*(w+rear)));
+    const crossfall=(fl+rl-fr-rr)/(2*(w+rear));
+    const camber=Math.atan(-crossfall);
     const average=(fl+fr+rl+rr)*.25;
+    // Keep the actual ground under the axle midpoint separate from sprung
+    // height. The corner residual detects a wheel climbing a kerb or rut.
+    groundPlane.height=average;
+    groundPlane.dx=grade;
+    groundPlane.dz=crossfall;
+    groundPlane.warp=Math.abs((fl-fr)*.5-w*crossfall);
     if(reset) {
       pitch.value=slope;bank.value=camber;
       pitch.rate=bank.rate=bounce.value=bounce.rate=verticalSpeed=0;
@@ -100,3 +108,4 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
 }
 
 export type WheelLifts=ReturnType<ReturnType<typeof terrainRide>>["lifts"];
+export type GroundPlane=ReturnType<ReturnType<typeof terrainRide>>["groundPlane"];

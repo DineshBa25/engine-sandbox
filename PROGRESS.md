@@ -1888,6 +1888,12 @@ At 844 × 390, both cars reached a pump, refuelled, stopped dispensing on restar
 
 The pump panels now reflect across the passing bodywork. The two map lights and the rear cabin lamp fade on with a door in the Integra and Sierra, including away from the pumps. Chromium screenshots cover day, rain at night, driver and walking views, and screens from 320 × 480 to 1366 × 768. A six-position night drive in the Sierra recorded mean luma of 3.2, 3.4, 14.6, 14.5, 12.9 and 3.1 over the same area of the truck between (395,190) and (455,233) at 844 × 390. The baseline stayed between 3.1 and 3.2. The truck braked to a stop beyond the roof. The production build and 742 tests passed.
 
+## Shadows under the tyres and open doors
+
+Soft shadows now follow the car’s wheel contacts, including the floor under the rear bumper and the open door beside a pedestrian. The car has one extra draw in the chase view at every measured point of the pump drive. The Sierra started, drove past all four dispensers and stopped clear of the canopy. A daylight stop on the Ridge Highway grade and a rainy stop outside Alder Coffee confirmed that the nearby road kept its original brightness while the patch beneath each car darkened. The grade sample went from 34.7 to 16.7 and the city sample from 71.7 to 56.2 on a 0–255 scale. In the daylight Camry check at the same spot, the patch under the bumper went from 22.9 to 15.1 and the nearby road stayed at 87.1.
+
+The production build and 743 tests passed. In Chromium with touch emulation at 320 × 480 and 844 × 390, a third finger extended and retracted the flaps and adjusted trim on both the Skyhawk and 738 while the yoke and rudder stayed held. This sweep used the larger controls on the opposite side. It did not include physical devices.
+
 ## Next
 
-Check the contact between each tyre and the bright concrete under the panels. Keep the shadow off neighbouring roads and upper floors.
+Outside Alder Coffee at night the streetlamps light the wet road while the Integra’s roof and boot remain nearly black. Check how nearby lamps reach the two reference cars along Market Street and how the lighting changes under the elevated tracks.

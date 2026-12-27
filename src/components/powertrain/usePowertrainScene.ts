@@ -46,6 +46,7 @@ import { inspection } from "./integra/inspection";
 import { automaticWipers } from "./wipers";
 import { autoDetail } from "./autoDetail";
 import { vehicleLighting } from "./vehicleLighting";
+import { vehicleContact } from "./vehicleContact";
 import { createTestCar } from "./testCar";
 import { takeaway } from "./takeaway";
 import { shoot } from "../../city/architecture/album";
@@ -183,6 +184,7 @@ export function usePowertrainScene({
       grade=road.grade;
       tires.grooves=road.grooves;
       vehicleRig.position.y=road.height*scale;
+      shadow.place(road.groundPlane);
       incline.rotation.set(bank,0,pitch,"ZXY");
       incline.position.copy(contact).applyQuaternion(incline.quaternion).negate().add(contact);
       vehicleRig.userData.pitch=-pitch;
@@ -197,6 +199,7 @@ export function usePowertrainScene({
     const car = test ? test.install(assembly, motion, camera, renderer.domElement,addAnnotation)
       : engineAssembly(integra, assembly, layout, motion, camera, renderer, addAnnotation,v8);
     const {body,cockpit} = car;
+    const shadow=vehicleContact(vehicleRig,body,model,layout);
     const guides=parkingGuides(scene,model,layout.rearAxleX);
     const vapor=tailVapor(scene,assembly,model);
     const dynamics=handling(chassis,motion,layout.wheelCenterZ/unitsPerMetre);
@@ -619,9 +622,10 @@ export function usePowertrainScene({
         const panel=driving ? street.inspection.open ?? "":view;
         movingPanel=!!movePanels(intact ? panel:"",intact ? realDt:2,intact && (driving ? street.roofOpen:view==="Roof"));
       }
-      illuminateCar(vehicleRig,sceneModeRef.current==="drive" && body.visible && !appliedCutaway,
-        driveEnvironment.lampLevel,street.inspection.open,state.running,realDt);
-      cup(now,camera,seated,body.visible && !appliedCutaway && sceneModeRef.current==="drive",state.vehicleSpeed);
+      const showCar=sceneModeRef.current==="drive" && body.visible && !appliedCutaway;
+      shadow.update(showCar,driveEnvironment.lampLevel);
+      illuminateCar(vehicleRig,showCar,driveEnvironment.lampLevel,street.inspection.open,state.running,realDt);
+      cup(now,camera,seated,showCar,state.vehicleSpeed);
       const showLabels = labelsVisibleRef.current || !!hoveredAnnotation;
       if (showLabels || labelsActive)
         positionLabels(annotations, camera, mount, labelsVisibleRef.current, hoveredAnnotation);
