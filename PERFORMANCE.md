@@ -2424,3 +2424,11 @@ The 48 kHz stereo tyre render at 6 m/s placed the strongest responses 457 ms apa
 The original Exchange Street photo walk caught an obstruction and the first layout exceeded the 650 batch limit. A new shared batch now draws the anchors near the camera. All the paving remains in the scene at flight distance. The original photo walk and the original geometry budget both passed.
 
 The final rainy 320 × 480 approach to Market Street went from 593 to 596 calls and from 1,220,264 to 1,254,988 triangles. The close view of the tactile panel went from 456 to 459 calls and from 876,510 to 890,678 triangles. The three views near the curb and one tablet view all added less than 2.9% by triangle count. These are software WebGL samples. The production JS and CSS total was 1,224,840 bytes gzip, up 1,210.
+
+## Windshield motor and rain sensor
+
+Production scripts and styles grew by 1,334 bytes gzip to 1,226,174. The blades use their existing morph targets. The first audible sweep allocates three mono buffers with a combined 408,672 bytes of sample data at 24 kHz. Each reversal reuses the same short recording of the synthesized linkage and blade flip.
+
+In eight-second stereo renders at 48 kHz, the rain stopped at five seconds. The Integra made its final return at 5.20 s and the Sierra at 5.50 s. Each produced eight reversals. Absolute peaks in the cabin were 0.06375 and 0.07376 respectively. From outside they were 0.03113 and 0.03125. The final second was silent in all four isolated mixes.
+
+The eight matched cabin renders at Alder Fuel include the change to the Market Street anchor batch. The approaches added 14,496 triangles and no draws. At the pump, both cars added 9,568 triangles and dropped one draw across the main view and mirrors. Across all eight views the triangle count grew by less than 0.5%. A separate run with rasterization suppressed checked the glass and audio events through the exit in each vehicle.

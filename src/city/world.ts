@@ -77,6 +77,7 @@ type RoadEvents={
   axles?:WheelStations;
   basket?:import("./architecture/marketGoods").Basket;
   tires?:import("./tireSound").TireContact;
+  wipers?:import("./weather/wiperMotor").WiperMotion;
   jet?:Jet;
   putting?:import("./hotels/putting/round").Round["sound"];
   mirror?:T.Camera;
@@ -304,7 +305,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const walkSignal=localWalker ? flow.pedestrians.cue(localWalker,seconds):undefined;
     camera.getWorldDirection(facing);
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
-      market:city.shopDoor,tires:events.tires,wet:light.front.wet.value*(1-covered)*
+      market:city.shopDoor,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*(1-covered)*
         (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles):1),
       rain:light.front.rain.value*(rooms.indoor ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,

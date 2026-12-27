@@ -37,6 +37,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give walkers room to pass on the sidewalk and across the stripes. Slow the crossing stream when someone is stepping off a perpendicular ramp.
 - [x] Grade 72 Market Street corners and carry the rain response onto the sidewalk. Keep all six Exchange Street murals reachable and garage lanes open.
 - [x] Place gutter inlets along actual block edges, show runoff in rain and sound the two frame edges under each passing wheel.
+- [x] Share the wiper motor position between the blades, windshield droplets and sound. Check the return to park under the pump canopy in the Integra and Sierra.
 - [x] Give a stopped driver time to move on green before the opposing left turn starts. Recheck both reference vehicles and allow turns past a car that remains stopped.
 - [x] Give 263 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.

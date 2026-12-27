@@ -2,6 +2,7 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { samples } from "./bodyGeometry";
 import { rainGlass } from "./rainGlass";
+import { wiperMotor } from "../../city/weather/wiperMotor";
 
 const pivots=[.69,-.025];
 const names=["DriverWiper","PassengerWiper"];
@@ -68,24 +69,20 @@ export function wiperClip() {
     new T.NumberKeyframeTrack(name+".morphTargetInfluences",times,values)));
 }
 
-export function automaticWipers(root:T.Object3D) {
+export function automaticWipers(root:T.Object3D,truck=false) {
   const pane=root.getObjectByName("Windshield") as T.Mesh | undefined;
   if(!pane) return;
   const blades=names.map(name=>(root.getObjectByName(name) as T.Mesh).morphTargetInfluences!);
   const beads=rainGlass(pane.material as T.MeshStandardMaterial,pivots,arc);
-  let phase=0;
-  function update(rain:number,time:number,dt:number,occupied:boolean,remote?:number) {
-    const running=occupied && rain>.09;
-    if(remote!==undefined) phase=remote;
-    else if(running || phase>0) {
-      phase+=dt/period;
-      if(phase>=1) phase=running ? phase%1:0;
-    }
+  const motor=wiperMotor(truck);
+  function update(rain:number,time:number,dt:number,occupied:boolean,remote?:number,speed=0) {
+    motor.update(rain,dt,occupied,remote,speed);
+    const {phase,water,rest}=motor.motion;
     const amount=.5*(1-Math.cos(phase*2*Math.PI))*frames;
     for(const weights of blades) {
       for(let i=0;i<frames;i++) weights[i]=Math.max(0,1-Math.abs(i+1-amount));
     }
-    beads(rain,time,running || phase>0 ? phase:-1);
+    beads(water,time,rest<1 ? phase:-1,rest);
   }
-  return {update,get phase(){return phase;}};
+  return {update,motion:motor.motion,get phase(){return motor.motion.phase;}};
 }

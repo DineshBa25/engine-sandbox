@@ -209,11 +209,11 @@ export function usePowertrainScene({
       settle();
     }
     level();
-    const wipers=automaticWipers(body);
+    const wipers=automaticWipers(body,model==="sierra");
     const detail=autoDetail(body,parkedImage.invalidate);
     const illuminateCar=vehicleLighting(body,car.wheels,model,layout);
     const road=captureRoad(model,paint,car.wheels,motion,street);
-    const capture=()=>road(telemetryRef.current,wipers?.phase);
+    const capture=()=>road(telemetryRef.current,wipers?.phase,wipers?.motion.water);
     const cup=takeaway(body,model,street);
     const movePanels=test ? undefined:inspection(body);
     const roof=integra ? body.getObjectByName("Moonroof"):undefined;
@@ -581,7 +581,8 @@ export function usePowertrainScene({
       const wash=front ? street.parking?.wash:undefined;
       const spray=detail(wash,elapsed);
       if(front && (weather()==="Rain" || wash?.active)) street.roofOpen=false;
-      wipers?.update(wash ? spray:front?.rain.value??0,front?.clock.value??0,front ? realDt:2,!!front && !street.pose);
+      wipers?.update(wash ? spray:driveEnvironment.glassRain(vehicleRig),front?.clock.value??0,
+        front ? realDt:2,!!front && !street.pose,undefined,state.vehicleSpeed);
       if (sceneModeRef.current === "drive") {
         if (orbit.enabled && !street.pose && !inSeat) garageView.frame(vehicleRig,driveEnvironment.bay(vehicleRig),driveEnvironment.cameraReach);
         const mirror=cockpit?.pose(vehicleRig,state.transmission==="R",rearCamera);
@@ -593,7 +594,7 @@ export function usePowertrainScene({
         tires.gravel=vehicleRig.position.z>=trailStart*unitsPerMetre;
         tires.cabin=inSeat;
         tires.opening=inSeat ? openFraction(roof):0;
-        driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat,tires);
+        driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat,tires,wipers?.motion);
         if(draw) cockpit?.update(vehicleRig,state,now,renderer,scene,street.indicators,
           driveEnvironment.surroundings,motion.curvature*unitsPerMetre,street.guidance?.state,driveEnvironment.station);
         start = positions.truck;

@@ -50,6 +50,8 @@ Near Market Street, look down at the curb beside the streetlight. In rain, water
 
 At the Market Street lights, follow the yellow warning panels down to the striped crossing. The two crossings at either end of the river bridge have a different layout. On Exchange Street the route past all six murals stays open.
 
+In rain, switch to **Driver** in the Integra or Sierra. Listen for the blades reversing, then pull under the Alder Fuel canopy. They finish the return stroke before parking. The windshield clears while rain continues to fall outside the bay.
+
 At the Library Street stop, choose **Wait for bus** or **Board bus** when the doors open. At the Market Street lift, choose **Take train** for the River Line to Crown Exchange.
 
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.

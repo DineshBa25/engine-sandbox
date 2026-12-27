@@ -6,14 +6,17 @@ type Arc={base:number;start:number;swing:number;inner:number;outer:number};
 // but only the windshield (+V) and moonroof (-V) have chart UVs.
 export function rainGlass(glass:T.MeshStandardMaterial,pivots:number[],arc:Arc) {
   const drops={value:new T.Vector3(0,0,-1)};
+  const parked={value:0};
   glass.customProgramCacheKey=()=>"windshield";
   glass.onBeforeCompile=shader=>{
     shader.uniforms.drops=drops;
+    shader.uniforms.parked=parked;
     shader.vertexShader="varying vec2 paneUV;\n"+shader.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\npaneUV=uv;");
     shader.fragmentShader=`
       varying vec2 paneUV;
       uniform vec3 drops;
+      uniform float parked;
       float sincePass(vec2 p,float pivot) {
         vec2 q=vec2(pivot-p.x,p.y-${arc.base});
         float r=length(q);
@@ -47,7 +50,7 @@ export function rainGlass(glass:T.MeshStandardMaterial,pivots:number[],arc:Arc) 
     `+shader.fragmentShader.replace("#include <opaque_fragment>",`
       if(drops.x>.001 && abs(paneUV.y)>.001) {
         vec2 p=(paneUV-vec2(.5,0.))*vec2(1.6,.84);
-        float since=drops.z<0. || paneUV.y<0. ? 1.:min(sincePass(p,${pivots[0]}),sincePass(p,${pivots[1]}));
+        float since=drops.z<0. || paneUV.y<0. ? 1.:parked+min(sincePass(p,${pivots[0]}),sincePass(p,${pivots[1]}));
         vec2 film=(beads(p,since,43.)+beads(p,since,94.)*.67)*drops.x;
         outgoingLight=mix(outgoingLight,vec3(.034,.06,.09),min(1.,film.x));
         outgoingLight+=vec3(.74,.88,1.)*film.y*1.6;
@@ -55,5 +58,8 @@ export function rainGlass(glass:T.MeshStandardMaterial,pivots:number[],arc:Arc) 
       }
       #include <opaque_fragment>`);
   };
-  return (rain:number,time:number,phase:number)=>drops.value.set(rain,time,phase);
+  return (rain:number,time:number,phase:number,rest:number)=>{
+    parked.value=rest;
+    drops.value.set(rain,time,phase);
+  };
 }

@@ -1737,3 +1737,11 @@ The same survey indexes frames in 32 m squares. Each wheel sweeps from its last 
 Both kinds of block use the same corner casting. The downtown builder cuts two bands out of the ends of each solid slab so a corner can meet a garage driveway without covering the ramp. The paving survey follows both sloping faces. The 60 mm rise, 750 mm run, 1.4 m clear width and 610 mm tactile field draw on [U.S. Access Board R304 and R305](https://www.access-board.gov/prowag/complete.html).
 
 The two shafts on the mural side of Exchange stand beyond the flares. Their longer arms keep the lights in the same positions. Only the fasteners disappear beyond 70 m. The casting shares the visibility range of the rest of the sidewalk. The ground shader samples concrete in city coordinates, with fine aggregate, broom marks, rain rings and roughness tied to surface water.
+
+### Rain on the windshield
+
+The [2025 Integra manual](https://techinfo.honda.com/rjanisis/pubs/OM/AH/B3S52525IOM/enu/details/131236047-7082.html) describes intermittent, low and high operation. [GMC's controls guide](https://www.gmc.com/support/vehicle/climate-seat-controls/windshield-wiper-controls) describes the optional Rainsense function. The simulator assumes automatic operation for the two reference vehicles. Its two continuous speeds are 40 and 60 cycles per minute in the Integra and 38 and 56 in the Sierra. These choices use the ranges in [49 CFR 571.104, S4.1.1](https://www.law.cornell.edu/cfr/text/49/571.104) as a reference.
+
+A sample near the windshield checks the station roofs and underground parking independently of the wheels. A wash can supply its own spray. Rain intensity and road speed determine the requested sweep rate. The crank finishes the current cycle before changing gear or parking. Water already on the pane drains separately. The shared road packet carries water level and crank position to an observer in flight.
+
+The same crank drives both blade meshes, the cleared arcs in the glass shader, the rubber sound and the linkage. The blade tips slow at the ends of travel. Each reversal triggers one short impact, including the final return. The motor and rubber gains decay automatically if the renderer stops updating.

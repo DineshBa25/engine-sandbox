@@ -277,3 +277,7 @@ People on sidewalk circuits check the nearby crowd before changing sides. They c
 ## Street drainage
 
 Runoff is a visual approximation. Water follows the nearest grate, without a drainage network, catchment volumes or simulated flooding. The frame is flush and the contact test uses the middle of the tread. A tire brushing the edge may stay quiet. The sound belongs to the player vehicle.
+
+## Automatic wipers
+
+Blade speed, sensor sensitivity, microphone perspective and the motor sounds are simulation choices. The two reference vehicles have automatic operation in the game regardless of factory options. Light rain occurs during weather transitions and near roof edges. The windshield samples the two Alder Fuel roofs and underground garage depth. Other overhangs can still admit rain. No separate wiper stalk or washer control is available.

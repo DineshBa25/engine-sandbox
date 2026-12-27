@@ -2068,6 +2068,14 @@ Seventy-two corners now give each crossing its own graded approach and warning p
 
 The original Exchange Street photo route exposed a blocked path along the curb. Two longer arms keep that walk open. Moving the anchor hardware to a shared batch brought city geometry back within the original budget and kept the paving visible at altitude. All 776 tests passed after the corrections.
 
+## Under the Alder Fuel canopy
+
+In the first run both windshields still received full rain three seconds after stopping at the pump. The Integra and Sierra now sample the rain at the glass. Both use the motor position to move the blades, clear droplets and play the linkage sounds. They accelerate in heavy rain and finish the current cycle before stopping under the canopy. The production build and all 777 tests passed.
+
+The Integra drove 49.6 m and the Sierra 50.8 m through the bay, stopping at the pump and again outside. In both drives the glass reported full rain, then zero at the pump with the blades parked, then full rain again. After leaving cover, the sound graph registered seven further reversals for the Integra and six for the Sierra. Neither drive registered a collision.
+
+On the public site at 2899ed9, Chromium touch emulation at 320 × 480 and 844 × 390 retained yoke and rudder inputs while a third touch changed flaps and trim. The Skyhawk and jet both extended and retracted. Across the four views, 68.5% to 80.6% of the screen remained open with the central horizon clear. Physical phone checks remain open.
+
 ## Next
 
-At Alder Fuel the driver still sees rain hitting the glass three seconds after stopping under the canopy. Follow the glass and blade motion from the street to the pump in both cars.
+Follow the tires and windshield through a covered parking deck in rain. Check where visible precipitation, tire spray, grip and wheel noise change relative to the roof and ramp.

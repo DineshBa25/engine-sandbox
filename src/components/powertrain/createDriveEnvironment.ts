@@ -4,12 +4,13 @@ import type { createCity } from "../../city/world";
 import { createCityEntry, waitForCityFiles } from "../../city/entry";
 import {garageAction} from "../../city/architecture/homeAccess";
 import { fuelSystem } from "../../city/fuel";
-import { tireExposure } from "../../city/weather/shelter";
+import { exposure, tireExposure } from "../../city/weather/shelter";
+import type { WiperMotion } from "../../city/weather/wiperMotor";
 import { forecourtRide } from "../../city/forecourtRide";
 import { grateRide } from "../../city/drainage";
 import { home, inWater } from "../../city/plan";
 import { accessible, groundAt } from "../../city/highlands/route";
-import { parkingY } from "../../city/parking/sites";
+import { parkingY, siteAt } from "../../city/parking/sites";
 import { unitsPerMetre as scale, vehicleLayout, type RoadLayout } from "./layout";
 import type { VehicleModel } from "./vehicles";
 import { roadBeams } from "./roadBeams";
@@ -80,7 +81,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     return {...home.truck,x:rig.position.x/scale,z:rig.position.z/scale,heading:-rig.rotation.y,
       height:rig.position.y/scale,pitch:rig.userData.pitch??0,bank:rig.userData.bank??0};
   }
-  function update(rig: T.Group,dt:number,bodyVisible:boolean,capture:()=>RoadFrame,state:DrivetrainTelemetry,mirror?:T.Camera,cabin=false,tires?:TireContact) {
+  function update(rig: T.Group,dt:number,bodyVisible:boolean,capture:()=>RoadFrame,state:DrivetrainTelemetry,mirror?:T.Camera,cabin=false,tires?:TireContact,wipers?:WiperMotion) {
     if (!city) return;
     if(session.pose && session.valet.transfer) {
       session.keys.clear();
@@ -115,7 +116,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     }
     session.encounter=city.update(driver,camera,{
       basket:session.market.basket,
-      mirror,axles,tires:walker ? undefined:tires,
+      mirror,axles,tires:walker ? undefined:tires,wipers:walker ? undefined:wipers,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,
       walker:session.pose,capture,chat:session.chat?.from,putting:session.seat?.golf?.sound,
       lights:bodyVisible ? {kind:model,beam,brake:state.brake>2 && !session.pose,velocity:session.pose ? 0:roadVelocity(state)}:undefined,
@@ -163,6 +164,17 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     get daylight() { return city?.light.daylight??0; },
     get nearbyLamps() { return city?.nearbyLamps; },
     get front() { return city?.world.visible ? city.light.front:undefined; },
+    glassRain(rig:T.Group) {
+      if(!city?.world.visible || !city.light.front.rain.value)return 0;
+      // Sample at the windscreen, not the rear axle. An underground
+      // deck can also be dry while the surface above it is wet.
+      const u=axles.front+(model==="sierra" ? .89:.68);
+      const x=rig.position.x/scale+u*Math.cos(rig.rotation.y);
+      const z=rig.position.z/scale-u*Math.sin(rig.rotation.y);
+      const garage=siteAt(x,z);
+      const covered=garage ? T.MathUtils.smoothstep(garage.base-rig.position.y/scale,.08,2.55):0;
+      return city.light.front.rain.value*exposure(x,z)*(1-covered);
+    },
     wetAt(rig:T.Group) {
       const wet=city?.light.front.wet.value??0;
       return wet ? wet*tireExposure(rig.position.x/scale,rig.position.z/scale,-rig.rotation.y,axles):0;

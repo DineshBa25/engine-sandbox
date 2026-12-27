@@ -1,4 +1,6 @@
 import { tireSound, type TireContact } from "./tireSound";
+import { wiperSound } from "./weather/wiperSound";
+import type { WiperMotion } from "./weather/wiperMotor";
 import { atStreetLevel } from "./paving";
 import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
@@ -45,6 +47,7 @@ import type {Jet} from "../aircraft/jet/flight";
 type StreetSounds={
   market:ReturnType<typeof marketDoor>;
   tires?:TireContact; wet:number;
+  wipers?:WiperMotion;
   jet?:Jet;heading?:number;
   jazz?:Phrase;
   bowling?:LaneSounds;
@@ -143,6 +146,7 @@ function soundscape(context:AudioContext) {
   }
   const honk=streetHorns(context,output);
   let rolling:ReturnType<typeof tireSound>|undefined;
+  let sweep:ReturnType<typeof wiperSound>|undefined;
   function bell(distance=0) {
     const v=.048/(1+.13*distance);
     for(const t of [0,.139]) {
@@ -311,6 +315,9 @@ function soundscape(context:AudioContext) {
     const gain=mute?.dataset.value==="OFF" || document.hidden ? 0 : Number(volume?.value??30)/100;
     if(gain>0 && sounds.tires && sounds.tires.speed>.15)rolling??=tireSound(context,output);
     rolling?.(gain && !walking ? sounds.tires:undefined,sounds.wet);
+    const motion=gain && !walking ? sounds.wipers:undefined;
+    if(motion?.cpm)sweep??=wiperSound(context,output,motion.truck);
+    sweep?.(motion,!!sounds.tires?.cabin);
     if(sounds.jet && gain>0 && propagation(sounds.jet,eye,true).level>.01){
       liner??=jetSound(context,output);
       liner.update(sounds.jet,{...eye,heading:sounds.heading??eye.heading},"ground");

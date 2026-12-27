@@ -23,6 +23,7 @@ import { stoppedTelemetry, unitsPerMetre, vehicleLayout } from "../src/component
 import { createPickup } from "../src/components/powertrain/pickup";
 import { createIntegra } from "../src/components/powertrain/integra";
 import { automaticWipers } from "../src/components/powertrain/wipers";
+import { wiperMotor } from "../src/city/weather/wiperMotor";
 
 const brush = new Proxy({}, { get: () => () => brush });
 Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
@@ -322,6 +323,31 @@ test("tire spray trails the moving axle in either rolling gear and stops on dry 
   front.step("Clear",16,17);
   assert.equal(draw(8,"D"),0);
   assert.ok(!spray.visible);
+});
+
+test("rain motors change speed at park, finish the return under shelter and pause in mist",()=>{
+  for(const truck of [false,true]){
+    const {motion:m,update}=wiperMotor(truck);
+    const low=truck ? 38:40,high=truck ? 56:60;
+    update(1,.1,true);
+    assert.equal(m.cpm,low);
+    for(let i=0;i<11;i++)update(1,.1,true,undefined,18);
+    assert.equal(m.turns,1);
+    assert.equal(m.cpm,low);
+    for(let i=0;i<6;i++)update(1,.1,true,undefined,18);
+    assert.equal(m.cpm,high);
+    assert.equal(m.turns,2);
+    update(0,.02,true);
+    assert.ok(m.water>.9 && m.phase>0);
+    for(let i=0;i<60;i++)update(0,.05,true);
+    assert.deepEqual([m.water,m.phase,m.turns,m.cpm],[0,0,4,0]);
+    for(let i=0;i<40;i++)update(.2,.05,true);
+    assert.deepEqual([m.turns,m.phase,m.cpm],[6,0,0]);
+    for(let i=0;i<40;i++)update(.2,.05,true);
+    assert.ok(m.cpm===low && m.phase>0);
+    for(let i=0;i<40;i++)update(1,.05,false);
+    assert.deepEqual([m.turns,m.phase,m.cpm],[8,0,0]);
+  }
 });
 
 test("both wipers follow the curved pane within millimetres and park after the last sweep",()=>{

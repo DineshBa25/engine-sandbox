@@ -57,7 +57,7 @@ function rollingCar(kind:VehicleModel) {
 
 function companion(kind:VehicleModel) {
   const {root,wheels,panels,calipers,apply}=rollingCar(kind);
-  const wipers=automaticWipers(root);
+  const wipers=automaticWipers(root,kind==="sierra");
   const driver=seatedDriver(kind);
   root.add(driver);
   const hubs=wheels.map((wheel,i)=>{
@@ -69,7 +69,7 @@ function companion(kind:VehicleModel) {
   let previous:RoadFrame|undefined,previousLight=-1;
   function update(s=parked,dt=0,front?:WeatherFront,ambient=0) {
     panels?.(s.open??"",dt,s.roofOpen);
-    wipers?.update(front?.rain.value??0,front?.clock.value??0,dt,s.seated,s.wipe);
+    wipers?.update(s.glassWater??front?.rain.value??0,front?.clock.value??0,dt,s.seated,s.wipe);
     if(previous===s && previousLight===ambient) return;
     previous=s;
     previousLight=ambient;

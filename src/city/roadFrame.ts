@@ -18,7 +18,7 @@ type Pedestrian=Point & {height:number;facing:number;walking:boolean;running:boo
 export type RoadFrame={
   kind:RoadModel; paint:string; seated:boolean; walker?:Pedestrian; open?:Latch;
   beam?:import("./fleet/lamps").BeamMode;
-  velocity:number; wipe?:number; order?:Service; speaker?:number; roofOpen?:boolean;
+  velocity:number; wipe?:number; glassWater?:number; order?:Service; speaker?:number; roofOpen?:boolean;
   spin:number[]; leftSteer:number; rightSteer:number; steer:number;
   brake:boolean; reverse:boolean; left:boolean; right:boolean; phase:number;
 };
@@ -40,7 +40,7 @@ export function captureRoad(kind:RoadModel,paint:string,wheels:T.Object3D[],moti
     ordered[corner(hub.position)]=wheel;
   }
   let last:Pedestrian|undefined;
-  return (state:DrivetrainTelemetry,wipe?:number):RoadFrame=>{
+  return (state:DrivetrainTelemetry,wipe?:number,glassWater?:number):RoadFrame=>{
     const eye=street.spotter?.returnTo??street.pose;
     let walker:Pedestrian|undefined;
     if(eye && !street.trip && !street.cycle && !street.bus && !street.transit && !street.ride?.boarded && !street.match) {
@@ -55,7 +55,7 @@ export function captureRoad(kind:RoadModel,paint:string,wheels:T.Object3D[],moti
     last=walker;
     const {left,right,phase}=street.indicators;
     return {kind,paint,beam:street.headlights.mode(kind,state.running),seated:!eye,walker,open:walker && street.inspection.open,velocity:eye ? 0:roadVelocity(state),wipe,
-      order:service(street.pending),speaker:railSpeaker(street.transit)??busSpeaker(street.bus)??ferrySpeaker(street.sailing),
+      glassWater,order:service(street.pending),speaker:railSpeaker(street.transit)??busSpeaker(street.bus)??ferrySpeaker(street.sailing),
       roofOpen:kind==="integra" && street.roofOpen || undefined,
       spin:ordered.map(w=>w.rotation.z),leftSteer:motion.left.steer,rightSteer:motion.right.steer,steer:motion.steer,
       brake:!eye && state.brake>2,reverse:!eye && state.transmission==="R",left,right,phase};
@@ -71,6 +71,7 @@ export function validRoad(s:RoadFrame) {
   if(s.open!==undefined && (!s.walker || !isLatch(s.open) ||
     s.kind!=="integra" && !(s.kind==="sierra" && s.open.endsWith("Door")))) return false;
   if(s.wipe!==undefined && (!Number.isFinite(s.wipe) || s.wipe<0 || s.wipe>=1)) return false;
+  if(s.glassWater!==undefined && (!Number.isFinite(s.glassWater) || s.glassWater<0 || s.glassWater>1))return false;
   if(s.speaker!==undefined && s.speaker!==mae && !locals.some(r=>r.id===s.speaker) && !validPassenger(s.speaker)) return false;
   if(s.roofOpen!==undefined && (s.kind!=="integra" || typeof s.roofOpen!=="boolean")) return false;
   const o=s.order;
