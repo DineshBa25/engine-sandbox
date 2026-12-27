@@ -107,7 +107,7 @@ function App(){
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
       {hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
-        adjustments={manual && jetAdjustments(sim)}
+        adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
         warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>

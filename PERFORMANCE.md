@@ -2309,3 +2309,7 @@ At the same Sierra low beam position in rain, the pedestrian’s shirt at (684,1
 The production build totaled 1,210,111 bytes of compressed JS and CSS (+763). Chromium rendered isolated tap and held samples at unity street gain. Integra and Sierra tap RMS fell to zero in the 400–500 ms window. Held RMS stayed at 0.03172 and 0.03286 respectively. Exterior peak amplitudes were 0.12116 and 0.10689. Two horn oscillators stayed active across a touch to keyboard transfer and both stopped on release.
 
 The Sierra completed the five-stop Harbor drive in night rain under scripted gamepad input with traffic active. It traveled 7,924.6 m and stopped within 0.2 m of Ridge Highway with zero recorded collisions. The last view logged 99 main draws and 561,976 triangles. Stepped browser playback measures route progression, not real-time frame rate.
+
+### Guided jet flap controls
+
+The production build grew by 56 compressed JS and CSS bytes to 1,210,167. The 320 × 480 handoff on final kept 71.9% of the viewport outside the measured control rectangles with trim expanded, with no covered buttons or horizon overlap. The guided tests spanned 320 × 480, 400 × 320, 844 × 390, 768 × 1024 and 1366 × 768. The 738 and Skyhawk on the public 073304f build also passed the three-finger manual flap and trim checks in both phone orientations.

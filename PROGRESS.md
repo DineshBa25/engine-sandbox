@@ -1992,6 +1992,12 @@ Hold the horn on screen or press H for a sustained note. A tap gives a short too
 
 The Sierra completed all five stops in night rain, covering 7.92 km to Ridge Highway with no collisions detected in the automated drive.
 
+## Flaps on Board flight and Final
+
+Guided departures and approaches previously showed just a flap reading. Use − and + next to Flaps to take control and change one notch. Open Trim to inspect it before deciding whether to intervene. Both Flight view and Full panel support these actions.
+
+In Chromium the 738 switched from the cabin to the cockpit with flaps 5 to 10 while another finger panned the view. On final, retracting selected 25 from 30 and the position meter followed. Opening Trim left guidance engaged. A trim change restored manual control. The production build and 759 tests passed.
+
 ## Next
 
-Check how a pilot can change flaps and trim from the guided jet departure and approach on a small touch screen.
+Check visibility, right of way and traffic gaps at the transition from Library Street to Ridge Highway.

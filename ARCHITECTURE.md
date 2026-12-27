@@ -1659,3 +1659,7 @@ Two guardrail sections run 514 m in total, from the warehouse wharf to Harbor Pi
 ### Horn contacts and release
 
 Road controls track the H key and horn button independently. A press between physics ticks survives for the next tick as a tap. The city owns one release handle per driver and uses the audio clock for the minimum strike and tail. Traffic uses timed pulses. Two oscillators share a distance filter and panner but have their own onset, tuning and decay. The audio context caches the harmonic waveforms and short contact samples.
+
+### Guided jet controls
+
+The 738 now mounts the same flap and trim switches in manual and guided flight. Both panels dispatch to the keyboard switch handler. Only a valid change hands the aircraft to the player at 1×. A passenger switches to the cockpit on handoff. Other camera choices survive a switch press. Opening Trim just expands the controls. The selected notch and measured flap travel remain independent.

@@ -182,12 +182,15 @@ export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inve
       <div className="status">
         {prompt?.start ? <TouchButton className="primary" disabled={sim.paused}
           onClick={()=>{startParkedEngines(s);sim.redraw();}}>{prompt.text}</TouchButton> : <>
-          <small>{s.auto ? "Auto flight":landing && !s.height && !alert && !sim.paused ? "Touchdown":"Manual"}</small>
+          <small>{s.auto ? "± ends auto flight":landing && !s.height && !alert && !sim.paused ? "Touchdown":"Manual"}</small>
           <strong className={alert ? "alarm":""}>{sim.paused && !s.failed ? "Paused":info}</strong>
         </>}
       </div>
       {s.failed || s.auto ?
-        <GuidedActions key={sim.generation+"-"+sim.paused} sim={sim}/>:<>
+        <>
+          <GuidedActions key={sim.generation+"-"+sim.paused} sim={sim}/>
+          {!s.failed && <FlightAdjustments {...jetAdjustments(sim)}/>}
+        </>:<>
           <Power key={sim.generation + "-" + sim.paused} sim={sim} fine={fineLevers}/>
           <TouchButton aria-pressed={s.brake} disabled={!canTogglePark(s)}
             title="Set below 3 kt on the ground (B)" onClick={()=>sim.toggle("KeyB")}>Park</TouchButton>
@@ -263,7 +266,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
   const s=sim.state, axes=sim.input;
   if(s.failed || s.auto) return <div className="hud-auto">
     {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}
-      <small>Auto · Flaps {s.flaps}</small>
+      <small>± ends auto flight</small>
     </span>}
     <GuidedActions sim={sim}/>
   </div>;

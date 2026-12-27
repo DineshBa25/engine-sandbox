@@ -93,6 +93,9 @@ export function session(refresh:()=>void,controller:PilotController){
       sim.paused=!sim.paused;release();
     }else{
       if(sim.paused || !applyJetSwitch(s,code,back))return;
+      // A passenger who takes over needs the runway in view. Leave
+      // exterior and pilot camera choices alone. Validate the switch first.
+      if(s.auto && sim.view==="Cabin")return takeControls();
       manual();
     }
     redraw();

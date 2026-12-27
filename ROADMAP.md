@@ -245,6 +245,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Keep the pending flap or camera command through a new touch on throttle or thrust. Check the yoke, rudder and power through a fourth touch and its release.
 - [x] Detect a third finger on the flaps and trim controls while holding the yoke and rudder. Keep brake pressure through the 738 rollout and verify the expanded flight controls.
 - [x] Operate flaps and pitch trim from the compact instruments on each aircraft. Keep the horizon clear and the primary controls active.
+- [x] Expose flap and trim changes on guided departure and final in both jet views. Return a passenger to the cockpit after a valid input.
 - [x] Withhold unsafe 738 flare prompts and call Go around on low manual finals with power available. Check both sides, alert priority, a delayed recovery and normal touchdowns.
 - [x] Give both Skyhawk layouts the same flare height. Show the manual 738 flare cue and touchdown rate in both panels and retain access to the wheel brake, spoilers and reverse.
 - [x] Offer optional 738 flare help with an immediate manual override. Verify the approach, idle thrust, touchdown rate, braking and reset with touch.
