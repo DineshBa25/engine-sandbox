@@ -45,6 +45,7 @@ import { openFraction } from "./integra/moonroof";
 import { inspection } from "./integra/inspection";
 import { automaticWipers } from "./wipers";
 import { autoDetail } from "./autoDetail";
+import { vehicleLighting } from "./vehicleLighting";
 import { createTestCar } from "./testCar";
 import { takeaway } from "./takeaway";
 import { shoot } from "../../city/architecture/album";
@@ -207,6 +208,7 @@ export function usePowertrainScene({
     level();
     const wipers=automaticWipers(body);
     const detail=autoDetail(body,parkedImage.invalidate);
+    const illuminateCar=vehicleLighting(body,car.wheels,model);
     const road=captureRoad(model,paint,car.wheels,motion,street);
     const capture=()=>road(telemetryRef.current,wipers?.phase);
     const cup=takeaway(body,model,street);
@@ -617,6 +619,8 @@ export function usePowertrainScene({
         const panel=driving ? street.inspection.open ?? "":view;
         movingPanel=!!movePanels(intact ? panel:"",intact ? realDt:2,intact && (driving ? street.roofOpen:view==="Roof"));
       }
+      illuminateCar(vehicleRig,sceneModeRef.current==="drive" && body.visible && !appliedCutaway,
+        driveEnvironment.lampLevel,street.inspection.open,state.running,realDt);
       cup(now,camera,seated,body.visible && !appliedCutaway && sceneModeRef.current==="drive",state.vehicleSpeed);
       const showLabels = labelsVisibleRef.current || !!hoveredAnnotation;
       if (showLabels || labelsActive)

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { station, price, pumps, pumpRoof, marketFront, marketRoof } from "./fuel";
+import { station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof } from "./fuel";
 import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
@@ -69,10 +69,11 @@ function shelter(city:City,sign:Sign) {
       box(steel,u,.64,row,.63,1.28,.63,true);
       box(green,u,4.06,row,.56,.42,.56,true);
     }
-    for(const dx of [-8,-4,0,4,8]) {
+    for(let i=-2;i<=2;i++) {
+      const dx=i*canopyLights.spacing;
       box(steel,x+dx,5.055,z,.08,.05,22,true);
-      for(const dz of [2.4,8.66]) {
-        part("light","#fffae8",x+dx,5.01,z+side*dz,.84,.06,.6,true);
+      for(const dz of canopyLights.rows) {
+        part("light","#fffae8",x+dx,canopyLights.y,z+side*dz,canopyLights.length,.06,canopyLights.width,true);
       }
     }
     shade.pool(x,row,19,true,.9);

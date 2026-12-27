@@ -1884,6 +1884,10 @@ Walk at a dispenser now places you by a clear front door facing the handle. On t
 
 At 844 × 390, both cars reached a pump, refuelled, stopped dispensing on restart and shut down. On foot, the driver door opened and closed on each car. Re-entry restored the refuel prompt at exactly the parked coordinates. Saved volumes from exit to re-entry held at 39.4443 L for the Integra and 74.5667 L for the Sierra. The Integra also opened on a 320 × 480 rainy night. The production build and 741 tests passed.
 
+## Seeing the car at Alder Fuel after dark
+
+The pump panels now reflect across the passing bodywork. The two map lights and the rear cabin lamp fade on with a door in the Integra and Sierra, including away from the pumps. Chromium screenshots cover day, rain at night, driver and walking views, and screens from 320 × 480 to 1366 × 768. A six-position night drive in the Sierra recorded mean luma of 3.2, 3.4, 14.6, 14.5, 12.9 and 3.1 over the same area of the truck between (395,190) and (455,233) at 844 × 390. The baseline stayed between 3.1 and 3.2. The truck braked to a stop beyond the roof. The production build and 742 tests passed.
+
 ## Next
 
-Bring canopy lighting onto the parked cars and into open cabins. Check the dark Integra and red Sierra in rain, and compare the cost of the close view on a phone.
+Check the contact between each tyre and the bright concrete under the panels. Keep the shadow off neighbouring roads and upper floors.

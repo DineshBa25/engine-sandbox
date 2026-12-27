@@ -9,6 +9,24 @@ import {obstacles,home} from "../src/city/plan";
 import {weatherFront} from "../src/city/weather/conditions";
 import {reflections} from "../src/city/weather/reflections";
 import {scenery} from "../src/city/scenery";
+import {courtesyLight} from "../src/components/powertrain/vehicleLighting";
+
+test("the map lamps follow the doors, hold after closing, then fade on a restart",()=>{
+  for(const model of ["integra","sierra"] as const) {
+    const light=courtesyLight(model);
+    assert.equal(light(1,"Hood",false),0);
+    assert.equal(light(.1,"FrontLeftDoor",false),.5);
+    assert.equal(light(.1,"FrontLeftDoor",false),1);
+    assert.equal(light(model==="integra" ? 29:17,undefined,false),1);
+    assert.equal(light(.2,undefined,true),.5);
+    assert.equal(light(.2,undefined,true),0);
+    assert.equal(light(1,"RearRightDoor",true),1);
+    assert.equal(light(1,undefined,false,false),0);
+    assert.equal(light(.2,"FrontRightDoor",false),1);
+    for(let i=0;i<32;i++)light(1,undefined,false);
+    assert.equal(light(0,undefined,false),0);
+  }
+});
 
 test("a pair of separate near-field cores merges down the road below the cutoff",()=>{
   for(const kind of ["integra","sierra"] as const) {

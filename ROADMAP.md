@@ -11,6 +11,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Give Alder Market masonry walls, service equipment, a legible canopy sign, stocked coolers and a tiled walk from the entrance between the checkouts.
 - [x] Shelter the store and forecourt from falling rain and attenuate the rain sound under each roof.
 - [x] Leave the car by a clear front door at the pump, operate its latch on foot and return to the parked vehicle.
+- [x] Reflect the overhead panels on the car as it passes the pumps and light the Integra and Sierra cabins when a door opens.
 - [x] Connect Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway with continuous Harbor drive guidance.
 - [x] Give 261 minor approaches stop signs, street blades, stop lines and crossing markings. Make simulated traffic stop and check for an acceptable gap before proceeding.
 - [x] Guide drivers to the correct pump lane from both directions, keep both station footpaths level and put yield markings on the exit lanes.

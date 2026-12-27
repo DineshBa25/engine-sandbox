@@ -215,4 +215,4 @@ The market is open for walking. The checkouts, coolers, ventilation grille and m
 
 ## Door clearance at the pumps
 
-An occupied door swing can force an exit on the passenger side. If both sides are blocked the car stays occupied until there is room. Entry and exit switch the camera immediately. The player can operate the door separately on foot. The Sierra and Integra use modelled handle positions. Other fleet cars use approximate clearance. At night, the dark paint and cabin of the Integra remain difficult to see under the canopy lights.
+An occupied door swing can force an exit on the passenger side. If both sides are blocked the car stays occupied until there is room. Entry and exit switch the camera immediately. The player can operate the door separately on foot. The Sierra and Integra use modelled handle positions. Other fleet cars use approximate clearance. The canopy panels and courtesy lights approximate light spread and reflections. They do not trace individual shadows through seats or glass. The Sierra’s 18-second courtesy delay is an artistic setting. Only the Integra and Sierra have the door-triggered interior lighting.
