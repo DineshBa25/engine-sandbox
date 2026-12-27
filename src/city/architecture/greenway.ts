@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
-import { curbHeight, lawnHeight } from "../paving";
+import { curbHeight, lawnHeight, pathTop } from "../paving";
 import { halfRoad, type Block } from "../plan";
 import { ridgeJunction } from "../junctions";
 import { reflectiveSigns } from "../routeSigns";
@@ -8,7 +8,7 @@ import type { City } from "../scenery";
 import { streetAt } from "../streetNames";
 
 export const pathHalf=1.27;
-const pathTop=.154, ramp=2.35, setback=5.4, pier=2.34;
+const ramp=2.35, setback=5.4, pier=2.34;
 const iron="#243b3d",cream="#e9daba",timber="#a26136",cedar="#754226",stone="#938777";
 const face=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2);
 

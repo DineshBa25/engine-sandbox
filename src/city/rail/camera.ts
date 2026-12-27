@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { PerspectiveCamera } from "three";
 import type { StreetSession } from "../walk";
 import type { createCity } from "../world";
@@ -16,7 +17,7 @@ export function railCamera(street:StreetSession,camera:PerspectiveCamera) {
     if(!street.transit) {
       if(!street.encounter?.rail || !street.action || street.brewing || street.chat) return false;
       const station=entry(p);
-      if(!station || p.height!==0) return false;
+      if(!station || !atStreetLevel(p.height)) return false;
       street.transit={station,phase:"rising",started:seconds,countdown:0,view:0,direction:0,speed:0};
       street.action=street.changeSeat=street.taxiMenu=false;
       street.rank=street.reply=undefined;

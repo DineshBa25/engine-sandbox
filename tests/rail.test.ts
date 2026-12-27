@@ -12,6 +12,7 @@ import { districts } from "../src/city/districts";
 import { streetNetwork } from "../src/city/streets";
 import { sidewalks } from "../src/city/sidewalks";
 import { home } from "../src/city/plan";
+import { curbHeight } from "../src/city/paving";
 import { directions } from "../src/city/navigation";
 import { carriesUmbrella } from "../src/city/weather/umbrellas";
 import type { createCity } from "../src/city/world";
@@ -92,7 +93,7 @@ test("commuters exchange through open doors, not solid sides, and stay dry on th
 test("walk from the curb, wait, ride, switch seats, alight, return or take the street lift",()=>{
   for(const [i,destination] of railStops.entries()) {
     const driver={...home.truck,...destination};
-    const sim={seconds:leg*i+15,cafes:city.storefronts.filter(s=>!s.kind),blocked,ding(){}} as unknown as ReturnType<typeof createCity>;
+    const sim={seconds:leg*i+15,cafes:city.storefronts.filter(s=>!s.kind),paving:city.pavingTops.height,blocked,ding(){}} as unknown as ReturnType<typeof createCity>;
     const street=streetSession(),camera=new T.PerspectiveCamera();
     const walk=walkingCamera(street,camera,handlers as HTMLCanvasElement,"integra");
     assert.ok(walk.enter(sim,driver));
@@ -104,6 +105,8 @@ test("walk from the curb, wait, ride, switch seats, alight, return or take the s
     };
     assert.equal(entry(p),stops[i]);
     step(-10);
+    assert.equal(p.height,curbHeight);
+    step(-9.5);
     assert.equal(street.encounter?.rail,true);
     street.carrying=true;
     street.drink="cortado";
@@ -152,7 +155,7 @@ test("walk from the curb, wait, ride, switch seats, alight, return or take the s
     assert.equal(street.transit,undefined);
     assert.ok(street.carrying && street.drink==="cortado");
     assert.equal(entry(p),stops[0]);
-    assert.equal(p.height,0);
+    assert.equal(p.height,curbHeight);
     assert.ok(!blocked(p.x,p.z,0,.29));
     walk.dispose();
   }

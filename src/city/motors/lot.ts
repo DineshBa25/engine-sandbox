@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import { motors, type Point, type Pose } from "../plan";
 import { roadBodies, type Model } from "../fleet/specs";
 
@@ -56,7 +57,7 @@ export function touchesDisplay(x:number,z:number,y:number,radius:number) {
 }
 
 export function testDriveAt(eye:Pose) {
-  if(eye.height>0 || !atMotors(eye)) return;
+  if(!atStreetLevel(eye.height) || !atMotors(eye)) return;
   const inside=insideHall(eye);
   if(inside && eye.z<bar.z+2.1 && Math.abs(eye.x-entrance.x)>3.8) return;
   if(!inside && (eye.z<=entrance.z || eye.z>entrance.z+11)) return;

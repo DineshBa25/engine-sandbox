@@ -42,6 +42,10 @@ Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**.
 
 Look for small blue markers beside the striped median. Each one lines up with a red hydrant on that side of Library Street, between the garden fence and the park entrance.
 
+At a signalized corner, face the crossing from the sidewalk. Check the street name and wait for **Walk**. **Finish crossing** shows the seconds left once you are on the stripes.
+
+At the Library Street stop, choose **Wait for bus** or **Board bus** when the doors open. At the Market Street lift, choose **Take train** for the River Line to Crown Exchange.
+
 Compare a light brake application with a hard stop on the descent. Under heavy braking, listen for the valve pulses as the tires approach their grip limit. The speedometer follows the car even as wheel rotation slows. The parking brake acts separately at the rear.
 
 ## Hear and inspect a shift

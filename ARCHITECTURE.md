@@ -1701,3 +1701,9 @@ The grass stops at the edges of each 2.54 m path. Each end rises from the 60 mm 
 The two yards facing Library Street at each entrance share their fence line with the existing collision boundary. Stone piers have their own footprints. The planting stops short of signalized corners. Fir crowns use seven tiers of branches, shaded below and turned up at the top, informed by [Oregon State's Douglas fir photographs](https://landscapeplants.oregonstate.edu/plants/pseudotsuga-menziesii). Lawn grain follows city coordinates across adjoining lots.
 
 Each hydrant faces the road. The three outlets follow a [Mueller drawing](https://www.muellercompany.com/sites/muellercompany.com/files/uploads/media/fh-84_rev-l.pdf#page=1). Their 480 mm height follows the range in [Kettering's construction details](https://storage.googleapis.com/proudcity/ketteringoh/uploads/2020/01/KETTERING-STANDARD-CONSTRUCTION-DRAWINGS-January-2020.pdf#page=36). The two blue lenses share the road sign material. The six-inch offset from the median stripe follows [Riverside's marker guidance](https://www.rvcfire.org/pdf/fire-marshal/guideline-ofm/OFM-02%20-%20Private%20Fire%20Mains%202026.pdf?v=7669#page=15).
+
+### Street level
+
+The walking camera samples each slab. `atStreetLevel` accepts the road through the top of a footpath at 154 mm, including the sloped aprons. It excludes basements, pier decks and upper floors. Traffic, other walkers, crossing cues, outdoor rain, the Exchange Street viewfinder and street activities use this same range. Boarding checks use it again when the player acts. Station boundaries, vehicle doors and trip state still determine which actions are available.
+
+The hand and countdown mark clearance time. A person on the stripes sees the time remaining. Someone waiting on the sidewalk sees **Wait** during that interval. See [FHWA guidance on pedestrian signals](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part4r1.pdf#page=76).

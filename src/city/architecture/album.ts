@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { Pose } from "../plan";
 import type { StreetSession } from "../walk";
 import { exchange, trail } from "./trail";
@@ -15,7 +16,7 @@ export const newAlbum=():Album=>({photos:new Map(),shutter:false,start:false});
 // On a portrait screen, ease into a wider lens when looking at a print.
 // Keep the normal walk lens when looking down the street or away from it.
 export function streetLens(p:Pose,aspect:number) {
-  if(aspect>=1.39 || p.height!==0 || Math.abs(p.x-exchange-10)>5.6) return 72;
+  if(aspect>=1.39 || !atStreetLevel(p.height) || Math.abs(p.x-exchange-10)>5.6) return 72;
   const clamp=(v:number)=>Math.max(0,Math.min(v,1));
   const look=clamp((-Math.cos(p.heading)-.5)*2);
   const distance=Math.min(...trail.map(t=>Math.abs(p.z-t.z)));
@@ -26,7 +27,7 @@ export function streetLens(p:Pose,aspect:number) {
 }
 
 export function viewfinder(p:Pose) {
-  if(p.height!==0 || p.x<exchange+7.9 || p.x>exchange+12.7 || p.z>-331 || p.z< -604) return;
+  if(!atStreetLevel(p.height) || p.x<exchange+7.9 || p.x>exchange+12.7 || p.z>-331 || p.z< -604) return;
   const piece=trail.find(t=>Math.abs(p.z-t.z)<3.81);
   if(!piece) return;
   const depth=exchange+13.6-p.x;

@@ -2390,3 +2390,7 @@ Compared 19 matched views against the signed entrances. The Integra at sunset an
 | On the path | 264 / 266 | 1,619,312 / 1,652,010 |
 
 The 196 fir crowns share one 252-triangle mesh in nine batches with 320 m cells. Grass samples the same 128 × 128 single-channel texture at two scales, 16 KiB before mipmaps. Scripts and stylesheets total 1,217,812 bytes gzipped, an increase of 2,130 bytes.
+
+## Crossing and boarding from the curb
+
+The new checks read the height already sampled for the walking camera. They add 86 bytes to the compressed scripts and stylesheets, now 1,217,898 bytes. In Chromium at 320 × 480 the rainy view waiting at Pine Avenue submitted 421 draws and 1,660,440 triangles. During the eight-second countdown it submitted 323 draws and 1,459,700 triangles. The train departure from Market Street at 844 × 390 submitted 540 draws and 2,062,398 triangles. These are software-rendered samples.

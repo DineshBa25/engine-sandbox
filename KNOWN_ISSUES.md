@@ -265,3 +265,7 @@ The load percentage measures simulated positive crank torque relative to rated p
 ## Library Street gardens
 
 The hydrants are solid scenery. Fire crews cannot connect hoses yet. The blue lenses are only 118 mm across and can disappear at a distance on narrow screens. Detailed firs currently cover the residential stretch along Library Street. Other streets retain their existing tree models.
+
+## Crossing Pine Avenue
+
+On the far sidewalk the cue can still say **Wait** when the crossing is behind you. A signal pole occupies part of the area between the tactile strips. Pedestrians veer around the pole. The corner still has a full-height curb.

@@ -1,4 +1,5 @@
 import { tireSound, type TireContact } from "./tireSound";
+import { atStreetLevel } from "./paving";
 import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
 import { insideMarket, stationRainGain } from "./fuel";
@@ -325,7 +326,7 @@ function soundscape(context:AudioContext) {
     } else coffee.gain.setTargetAtTime(0,now,.044);
     const banks=Math.hypot(Math.max(0,river.north-eye.x,eye.x-river.south),Math.max(0,eye.z-river.end),eye.height);
     const bay=Math.max(0,1-Math.max(eye.z-harbor,0)/86,.48*(1-banks/25));
-    const ashore=eye.height===0 || eye.height===crown.level;
+    const ashore=atStreetLevel(eye.height) || eye.height===crown.level;
     const indoors=walking && (insideMarket(eye) || insideHall(eye) || insideCafe(eye) || insideBooks(eye) ||
       (eye.height===line.deck && Math.abs(eye.z-line.z)<1.58));
     const opening=market(eye,sounds.market,walking && gain>0);

@@ -5,6 +5,8 @@ import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { panelMotion } from "../src/components/powertrain/integra/panelMotion";
 import { home } from "../src/city/plan";
+import { curbHeight } from "../src/city/paving";
+import { sidewalks } from "../src/city/sidewalks";
 import { cityTraffic, locate, touchesCar } from "../src/city/mobility";
 import { turnSign } from "../src/city/junctions";
 import { arrival, curb, dispatchLoop, doors, dwell, loop, nearestBus, onward, stops } from "../src/city/bus/line";
@@ -66,8 +68,14 @@ test("the Market Loop follows 18 connected streets and five accessible curbs",()
   }
   assert.ok(bodySteps>=12);
   const render=step.value;
+  const crowd=sidewalks(city);
   for(const [i,b] of f.buses.entries()) {
     const stop=stops[i];
+    const height=city.pavingTops.height(stop.x,stop.z)!;
+    assert.equal(height,curbHeight);
+    const notice=(y:number)=>crowd.update({...home.truck,...stop,height:y},0,home.truck,true,{buses:f.buses});
+    assert.equal(notice(height)?.busStop,stop);
+    for(const level of [-3.1,10.82])assert.equal(notice(level)?.busStop,undefined);
     const {dx,dz}=b.lane;
     assert.equal(nearestBus(f.buses,stop,stop),b);
     for(const d of [-12,0,12]) {
@@ -167,7 +175,7 @@ test("doors only open while stopped, packets preserve dwell, and every bus leave
 test("a waiting rider sees passengers transfer, boards, changes seats and alights only at an open door",()=>{
   const taxis=cityTraffic([],true),street=streetSession(),camera=new T.PerspectiveCamera();
   const city={taxis,seconds:0,ding(){},blocked:()=>false} as unknown as ReturnType<typeof createCity>;
-  street.pose={...home.truck,x:stops[0].x,z:stops[0].z};
+  street.pose={...home.truck,x:stops[0].x,z:stops[0].z,height:curbHeight};
   const p=street.pose;
   const ride=()=>rideBus(street,camera,city);
   street.encounter=stopNotice(taxis.buses,p);

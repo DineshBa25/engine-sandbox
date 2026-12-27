@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { PerspectiveCamera } from "three";
 import { unitsPerMetre as scale, vehicleLayout } from "../../components/powertrain/layout";
 import type { StreetSession } from "../walk";
@@ -16,7 +17,7 @@ export function watch(street:StreetSession,camera:PerspectiveCamera,time:number)
   const p=street.pose!;
   if(!street.spectator) {
     if(!street.action || !street.encounter?.rowing || street.brewing || street.carrying ||
-       street.chat || p.height!==0 || !atClub(p)) return false;
+       street.chat || !atStreetLevel(p.height) || !atClub(p)) return false;
     const range=(c:Crew)=>{
       const q=row(c,time);
       return Math.hypot(p.x-q.x,p.z-q.z);

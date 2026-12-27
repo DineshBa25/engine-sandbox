@@ -2038,6 +2038,10 @@ The first return drive passed the path to Plaza Way without any visible indicati
 
 The Integra and Sierra passed the same uninterrupted panels on either side of the road. The 24 street-facing yards now have capped posts, stone piers, battens and staggered planting. Twelve red hydrants stand beside the walks, each aligned with a two-way blue reflector at the median. Checking the pedestrian routes at Pine Avenue exposed a pier too close to a turn. Narrowing its base and leaving the corners open restored clearance. The lawns now have mowing lines and fine grain. Along this stretch 196 firs have tiered, irregular branches.
 
+## Boarding from the sidewalk
+
+All five bus stops and both River Line lifts sit on paving 60 mm above the road. The old height check hid the arrival and boarding actions on that paving. In Chromium the Market Street lift now offers **Take train**, and the camera follows the rider to the train bound for Crown Exchange. At Library Street the player started and cancelled a wait, then boarded a bus with its doors open and stepped back onto the same sidewalk. At Pine Avenue the walking signal now appears before stepping off the curb. The daytime and rainy night runs both showed nine seconds and then eight seconds left in the crossing.
+
 ## Next
 
-Check why the crossing signal at Pine Avenue disappears on the sidewalk. Check whether the same step up from the roadway affects the Market Loop and River Line.
+Move signal poles clear of the pedestrian route on Pine Avenue, slope the curb at crossings and retire the instruction once the crossing is behind you.

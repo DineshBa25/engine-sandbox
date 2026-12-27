@@ -1,7 +1,10 @@
 // Survey the tops of drivable slabs when their geometry is built. Heights
 // are in city metres; underground parking and ramps take priority over these.
 type Slab={x:number;z:number;halfX:number;halfZ:number;y:number;gradeX?:number};
-export const lawnHeight=.127,curbHeight=.06;
+export const lawnHeight=.127,curbHeight=.06,pathTop=.154;
+// Street interactions follow people up the curb, across the lawn and
+// along the raised footpaths. Exclude basements, platforms and decks.
+export const atStreetLevel=(height:number)=>height>=0 && height<=pathTop+1e-6;
 export function pavement(){
   const cells=new Map<number,Slab[]>();
   const index=(v:number)=>Math.floor(v/32);

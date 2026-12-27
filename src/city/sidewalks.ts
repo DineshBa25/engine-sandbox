@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { Point, Pose } from "./plan";
 import { sidewalkRoutes, walkers } from "./footpaths";
+import { atStreetLevel } from "./paving";
 import type { RoadUser } from "./fleet/footprint";
 export { pedestrianRoute } from "./footpaths";
 import type { Crosswalks } from "./crosswalks";
@@ -186,8 +187,9 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     commuters(eye,time,appear,speaker);
     ferryRiders(eye,time,appear,speaker);
     if(events.buses) passengers(events.buses,eye,appear,speaker);
+    const onFoot=walking && atStreetLevel(eye.height);
     if (eye.height<78) {
-      walkers(walks,time,eye,driver,walking && eye.height===0,time<excitedUntil ? pet:undefined,appear);
+      walkers(walks,time,eye,driver,onFoot,time<excitedUntil ? pet:undefined,appear);
       pedestrians?.draw(eye,appear);
       if(service?.call) crew(service.call,eye,appear,say);
       for (const m of shops.meetings) {
@@ -232,15 +234,15 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       const priority=e.book && walking ? d*.105 : e.aid!==undefined ? d*.18 : e.cafe && walking && d<3.65 ? d*.24 : d;
       if (priority<best) { best=priority; encounter=e; }
     }
-    const station=walking && eye.height===0 && entry(eye);
-    if(walking && !eye.height && events.buses) encounter=stopNotice(events.buses,eye)??encounter;
+    const station=onFoot && entry(eye);
+    if(onFoot && events.buses) encounter=stopNotice(events.buses,eye)??encounter;
     if(station) encounter={...station,rail:true,name:"River Line / "+station.name,
       line:"Elevated train to "+other(station).name,action:"Take train",reply:""};
-    if(walking && eye.height===0 && atClub(eye)) encounter={x:eye.x,z:eye.z,rowing:true,name:club.name,
+    if(onFoot && atClub(eye)) encounter={x:eye.x,z:eye.z,rowing:true,name:club.name,
       line:"Doubles and quads on the river",action:"Watch crews",reply:""};
-    if(walking && eye.height===0 && byScope(eye)) encounter={x:eye.x,z:eye.z,spotting:true,
+    if(onFoot && byScope(eye)) encounter={x:eye.x,z:eye.z,spotting:true,
       name:"Port Alder / Runway 36",line:"Live aircraft in the pattern",action:"Follow aircraft",reply:""};
-    const port=walking && !eye.height && atPort(eye);
+    const port=onFoot && atPort(eye);
     if(port) encounter=sailingNotice(port,time);
     if(remote && Math.hypot(remote.x-eye.x,remote.z-eye.z,remote.height-eye.height)<130) {
       actors.draw({...remote,id:203,shirt:"#27726f"},time,true);

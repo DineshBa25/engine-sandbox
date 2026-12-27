@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { PerspectiveCamera } from "three";
 import { unitsPerMetre as scale, vehicleLayout } from "../../components/powertrain/layout";
 import type { StreetSession } from "../walk";
@@ -17,7 +18,7 @@ export function followFlight(street:StreetSession,camera:PerspectiveCamera,track
   const p=street.pose!;
   if(!street.spotter) {
     if(!street.action || !street.encounter?.spotting || street.brewing || street.carrying || street.chat ||
-      p.height!==0 || !byScope(p) || !tracks?.length) return false;
+      !atStreetLevel(p.height) || !byScope(p) || !tracks?.length) return false;
     const range=(t:Track)=>Math.hypot(t.x-lookout.x,t.z-lookout.z);
     const track=tracks.reduce((a,b)=>range(a)<range(b) ? a:b);
     street.spotter={track,scope:false,returnTo:{...p}};

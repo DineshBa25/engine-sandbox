@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { Resident } from "../people";
 import type { Pose } from "../plan";
 import type { Encounter } from "../sidewalks";
@@ -19,7 +20,7 @@ export function salesFloor(eye:Pose,time:number,appear:(person:Resident)=>void,s
     appear({x:x+s*9.17,z:z-3.6-reach+reach*Math.sin(t),id:85120+s,coffee:s>0,walking:true,
       facing:Math.atan2(Math.cos(t),-s*.31)});
   }
-  if(eye.height!==0) return;
+  if(!atStreetLevel(eye.height)) return;
   const slot=testDriveAt(eye);
   if(slot) {
     const spec=vehicles[slot.display];

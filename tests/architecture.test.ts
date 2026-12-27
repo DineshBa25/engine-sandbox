@@ -35,7 +35,7 @@ while(!marketStep.done) {
 const shops=marketStep.value;
 city.finish();
 const blocked=city.solids.blocked;
-const sim={blocked,seconds:0,cafes:city.storefronts.filter(s=>s.kind===0)} as unknown as ReturnType<typeof createCity>;
+const sim={blocked,seconds:0,paving:city.pavingTops.height,cafes:city.storefronts.filter(s=>s.kind===0)} as unknown as ReturnType<typeof createCity>;
 const batch=(name:string)=>city.world.getObjectByName(name) as T.InstancedMesh;
 
 test("storefronts, side walls and each window display can yield during city entry",()=>{
@@ -70,7 +70,7 @@ test("Exchange Street has one continuous photo walk past six real painted panels
     assert.ok(wall.visible);
     assert.equal(wall.position.z,t.z);
     wall.updateMatrixWorld();
-    const ray=new T.Raycaster(new T.Vector3(p.x,1.77,p.z),eye.getWorldDirection(new T.Vector3()),0,6.5);
+    const ray=new T.Raycaster(new T.Vector3(p.x,p.height+1.77,p.z),eye.getWorldDirection(new T.Vector3()),0,6.5);
     assert.ok(ray.intersectObject(wall).length,t.name);
     for(const aspect of [.46,.61,1,1.7]) {
       const a=streetLens(p,aspect)*Math.PI/360;

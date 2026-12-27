@@ -1,5 +1,6 @@
 import type {City} from "./scenery";
 import type {Block} from "./plan";
+import { pathTop } from "./paving";
 import { trailEntrance, type TrailGate } from "./architecture/greenway";
 
 const timber="#a5653a",steel="#354842",chalk="#f6e7c5";
@@ -57,7 +58,7 @@ export function greenway(city:City,b:Block,reserve:number,gate?:TrailGate){
   if(gate) trailEntrance(city,gate);
   else {
     city.box("#d6c7a8",x,.137,z,l-5,.033,2.54);
-    city.pavingTops.add(x,z,l-5,2.54,.154);
+    city.pavingTops.add(x,z,l-5,2.54,pathTop);
   }
   for(let i=0;i<6;i++){
     let u=x+((i+.285+city.random()*.43)/6-.5)*(l-7);

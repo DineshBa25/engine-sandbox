@@ -1,4 +1,5 @@
 import { WalkKeys } from "./walkKeys";
+import { atStreetLevel } from "./paving";
 import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
 import * as T from "three";
@@ -628,7 +629,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     if(!session.tower?.deck) p.height=session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
       (p.height<.5 ? city.paving?.(p.x,p.z):undefined)??walkingSurface(p.x,p.z,p.height);
     const deck=p.height || deckHeight(p.x,p.z);
-    if(!deck && !session.seat) session.crossing=city.crossing?.(p,city.seconds);
+    if(atStreetLevel(deck) && !session.seat) session.crossing=city.crossing?.(p,city.seconds);
     const eyeLevel=session.seat ? 1.424+p.height:1.77+deck+.023*Math.sin(bob);
     const desk=session.seat?.desk;
     const timepiece=session.seat?.watch;

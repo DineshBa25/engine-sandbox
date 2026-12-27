@@ -5,6 +5,7 @@ import {interiors} from "./inside/render";
 import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
 import { scenery } from "./scenery";
+import { atStreetLevel } from "./paving";
 import { groundAt } from "./highlands/route";
 import { buildParking } from "./parking";
 import { enclosed, siteAt } from "./parking/sites";
@@ -237,7 +238,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     previous=now;
     if (!lastDriver || Math.hypot(lastDriver.x-driver.x,lastDriver.z-driver.z)>9) flow.clearSpawn(driver);
     lastDriver=driver;
-    const pedestrian=walker?.height===0 ? walker : road?.walker && road.walker.height<1 ? road.walker:undefined;
+    const localWalker=walker && atStreetLevel(walker.height) ? walker:undefined;
+    const pedestrian=localWalker??(road?.walker && atStreetLevel(road.walker.height) ? road.walker:undefined);
     city.shopDoor.step(dt,walker??road?.walker);
     city.market.display?.(p,events.basket);
     while (dt>0) {
@@ -299,7 +301,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const encounter=life.update(p,seconds,roadUser,!!walker,{horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
       riders:flow.riders,firstPerson:events.firstPerson,
       order:order??road?.order,speaker:speaker??road?.speaker,broadcast,aircraft:tracks,buses:flow.buses});
-    const walkSignal=walker?.height===0 ? flow.pedestrians.cue(walker,seconds):undefined;
+    const walkSignal=localWalker ? flow.pedestrians.cue(localWalker,seconds):undefined;
     camera.getWorldDirection(facing);
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
       market:city.shopDoor,tires:events.tires,wet:light.front.wet.value*(1-covered)*

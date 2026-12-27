@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { PerspectiveCamera } from "three";
 import { unitsPerMetre as scale, vehicleLayout } from "../../components/powertrain/layout";
 import type { Point } from "../plan";
@@ -61,7 +62,7 @@ export function rideBus(street:StreetSession,camera:PerspectiveCamera,city:Retur
   if(!street.bus) {
     const quick=street.boardLoop;
     street.boardLoop=false;
-    if(!quick && (street.chat || street.brewing || street.seat || p.height!==0 ||
+    if(!quick && (street.chat || street.brewing || street.seat || !atStreetLevel(p.height) ||
       stopAt(p)!==(waiting??stop))) { street.waitBus=undefined; return false; }
     const cancel=waiting && street.action;
     street.action=false;

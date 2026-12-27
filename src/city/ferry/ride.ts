@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { PerspectiveCamera } from "three";
 import { unitsPerMetre as scale, vehicleLayout } from "../../components/powertrain/layout";
 import { pier } from "../plan";
@@ -88,7 +89,7 @@ export function rideFerry(street:StreetSession,camera:PerspectiveCamera,city:Wor
   if(!street.sailing) {
     const quick=street.joinFerry;
     street.joinFerry=false;
-    if(!quick && (!port || street.chat || street.brewing || p.height!==0 || atPort(p)!==port)) {
+    if(!quick && (!port || street.chat || street.brewing || !atStreetLevel(p.height) || atPort(p)!==port)) {
       street.waitFerry=undefined;
       return false;
     }

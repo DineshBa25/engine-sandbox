@@ -8,6 +8,9 @@ import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
 import {home,inWater} from "../src/city/plan";
+import {curbHeight} from "../src/city/paving";
+import {streetSession,walkingCamera} from "../src/city/walk";
+import type {createCity} from "../src/city/world";
 import {viaduct} from "../src/city/rail/viaduct";
 import {scenery} from "../src/city/scenery";
 import {crossStreet,roadName,streetNames} from "../src/city/streetNames";
@@ -15,13 +18,38 @@ import {streetNetwork} from "../src/city/streets";
 import {taxiStands} from "../src/city/taxi/stands";
 
 const brush=new Proxy({},{get:()=>()=>brush});
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+const handlers={addEventListener(){},removeEventListener(){}};
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})},window:handlers});
 const city=scenery(new T.Group());
 const lights=streetNetwork(city);
 districts(city);
 market(city);
 viaduct(city);
 taxiStands(city);
+
+test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the stripes",()=>{
+  const driver={...home.truck,x:-996.45,z:413,heading:Math.PI/2};
+  const street=streetSession(),people=crosswalks();
+  const walk=walkingCamera(street,new T.PerspectiveCamera(),handlers as HTMLCanvasElement,"integra");
+  const sim={blocked:city.solids.blocked,cafes:city.storefronts,paving:city.pavingTops.height,
+    seconds:1,crossing:people.cue} as unknown as ReturnType<typeof createCity>;
+  assert.ok(walk.enter(sim,driver));
+  const p=street.pose!;
+  function cue(z:number,seconds:number) {
+    p.z=z;
+    Object.assign(sim,{seconds});
+    walk.update(sim,driver,.02);
+    return street.crossing;
+  }
+  assert.equal(cue(413,1)?.phase,"walk");
+  assert.equal(p.height,curbHeight);
+  assert.equal(cue(413,4)?.phase,"wait");
+  assert.deepEqual(cue(400,5),{street:"Pine Ave",phase:"finish",remaining:8});
+  assert.equal(cue(387,10)?.phase,"wait");
+  assert.equal(p.height,curbHeight);
+  assert.equal(cue(383,12),undefined);
+  walk.dispose();
+});
 
 test("each pedestrian completes a crossing on land, clear of buildings, poles and moving traffic",()=>{
   const flow=cityTraffic();

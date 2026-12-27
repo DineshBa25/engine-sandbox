@@ -1,3 +1,4 @@
+import { atStreetLevel } from "../paving";
 import type { Pose, Point } from "../plan";
 import type { Encounter } from "../sidewalks";
 import type { Resident, crowd } from "../people";
@@ -18,7 +19,7 @@ export function parkLife(eye:Pose,time:number,actors:Actors,dogs:Point[],
   appear({x:cafe.x,z:cafe.z-2.09,id:90006,walking:false,facing:Math.PI/2,
     drink:"park",barista:true,height:.37});
   appear({x:x-1.24,z:z-.69,id:90004,shirt:"#fc812a",speaking:dog.phase==="Ready",walking:false,facing:1.17});
-  if(eye.height===0) {
+  if(atStreetLevel(eye.height)) {
     if(atGate(eye)) say({...gate,fetch:true,name:"Sasha / Paws Park",
       line:dog.phase!=="Ready" ? "Here she comes!":"Maple brought you her tennis ball.",action:"Play fetch",reply:""});
     if(eye.z>=z) say({...cafe,cafe:"park",name:"Dog Days Coffee",action:"Order coffee",
@@ -49,7 +50,7 @@ export function parkLife(eye:Pose,time:number,actors:Actors,dogs:Point[],
       ][i];
       for(const d of [-1,1]) appear({x:cx,z:cz+.53*d,id:90200+30*s+4*i+d,height:.064,
         seated:true,coffee:d===1,walking:false,facing:(s>0 ? Math.PI:0)+s*d*.43,speaking:talking===(d<0)});
-      if(eye.height===0 && (eye.x-x)*s>16)
+      if(atStreetLevel(eye.height) && (eye.x-x)*s>16)
         say({x:cx,z:cz,name:talking ? first:other,line:talking ? line:reply,action:"Listen in",
           locals:{topic:"park",speaker:90200+30*s+4*i+(talking ? -1:1),listener:90200+30*s+4*i+(talking ? 1:-1)},
           replyName:talking ? other:first,reply:talking ? reply:line});
