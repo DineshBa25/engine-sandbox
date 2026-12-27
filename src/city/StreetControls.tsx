@@ -8,6 +8,8 @@ import { atMotors, entrance, insideHall } from "./motors/lot";
 import { FetchControls } from "./park/FetchControls";
 import { atPark, gate } from "./park/fetch";
 import { menu } from "./coffee";
+import { isCan } from "./architecture/marketGoods";
+import { insideMarket } from "./fuel";
 import { door, insideCafe, seatAt } from "./cafe/plan";
 import { ask, leaveChat } from "./conversation";
 import { latchLabels } from "../components/powertrain/integra/latches";
@@ -234,6 +236,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   const visit=street.spotter,track=visit?.track;
   const exploring=!street.sailing && !visit && !street.cycle && !street.bus && !street.spectator && !street.transit && (!tower || tower.deck && tower.lens===undefined);
   const drinkFirst=carrying && !encounter?.rail && !encounter?.busStop && !encounter?.port;
+  const sip=isCan(street.drink) ? "Drink":"Sip coffee";
   const crew=street.spectator?.crews[street.spectator.index];
   const station=pose && Math.min(...stops.map(s=>Math.hypot(s.x-pose.x,s.z-pose.z)));
   const {reach,open,blocked}=street.inspection;
@@ -243,7 +246,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   if(pose && street.valet.transfer)return <ValetPass valet={street.valet} model={model}/>;
   let button=encounter?.action;
   if(street.brewing) button=undefined;
-  else if(drinkFirst) button="Sip coffee";
+  else if(drinkFirst) button=sip;
   else if(encounter?.book && loan.borrowed) button=encounter.book==="desk" ? "Ask Nell":"Return book";
   else if(reach) {
     const part=reach.endsWith("Door") ? "door":reach.toLowerCase();
@@ -293,11 +296,11 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7h16M6 7l2 14h8l2-14M5 7l1-4h12l1 4M7 11h10M8 16h8"/>
         </svg>
-        {moving ? menu[street.drink??"house"].name : "Sip coffee"}{!moving && <kbd>E</kbd>}
+        {moving ? menu[street.drink??"house"].name : sip}{!moving && <kbd>E</kbd>}
       </button>}
       {pose && carrying && encounter?.acceptsCoffee && !street.chat && !street.taxiMenu &&
         <button type="button" className="to-go" onClick={()=>street.offer=encounter.aid}>
-          Offer coffee to {encounter.name}<kbd>G</kbd>
+          Offer {isCan(street.drink) ? "drink":"coffee"} to {encounter.name}<kbd>G</kbd>
         </button>}
       {pose && !busy && !reach && !street.chat && street.rank && <button type="button" className="taxi-call" aria-expanded={street.taxiMenu}
         onClick={()=>street.taxiMenu=!street.taxiMenu}>Taxi<kbd>T</kbd></button>}
@@ -333,6 +336,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         <>Gate 04 &middot; {street.stadiumDistance} m</> : street.gateDistance!==undefined ? <>Alder Eye &middot; {street.gateDistance} m</>:
         street.waitFerry ? <>F1 &middot; Bay ferry</> :
         atPark(pose) ? <>Fetch &middot; {Math.round(Math.hypot(pose.x-gate.x,pose.z-gate.z))} m</> :
+        insideMarket(pose) ? street.market.held ? "Self checkout":carrying ? "Alder Market":"Cold drinks · Centre bays" :
         insideCafe(pose) ? <>Espresso bar &middot; {street.cafeDistance} m</> :
         roastery!==undefined && roastery<11 ? <>Roastery &middot; {Math.ceil(roastery)} m</> :
         encounter?.rowing ? <>River walk</> :

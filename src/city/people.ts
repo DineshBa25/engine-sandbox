@@ -6,6 +6,7 @@ import { characters } from "./residents/geometry";
 import { portraits } from "./residents/portrait";
 import { bicycles } from "./cycling/render";
 import { menu, type Drink } from "./coffee";
+import { isCan } from "./architecture/marketGoods";
 import { perform, type Act } from "./festival/players";
 export { dogPosition } from "./residents/dogs";
 
@@ -164,9 +165,14 @@ export function crowd(city:City,interior=false) {
       if(holding) {
         const angle=sip*.64,cx=hand+.042-.049*sip,cz=side-.057;
         const sleeve=menu[person.drink??"house"].sleeve;
-        part(tube,cream,cx,wrist+.026,cz,.102,.158,.102,angle);
-        part(tube,ink,cx-.086*Math.sin(angle),wrist+.026+.086*Math.cos(angle),cz,.111,.023,.111,angle);
-        part(tube,sleeve,cx,wrist+.026,cz,.108,.064,.108,angle);
+        if(isCan(person.drink)) {
+          part(tube,"#b8cace",cx,wrist+.026,cz,.066,.122,.066,angle);
+          part(tube,sleeve,cx,wrist+.026,cz,.067,.105,.067,angle);
+        } else {
+          part(tube,cream,cx,wrist+.026,cz,.102,.158,.102,angle);
+          part(tube,ink,cx-.086*Math.sin(angle),wrist+.026+.086*Math.cos(angle),cz,.111,.023,.111,angle);
+          part(tube,sleeve,cx,wrist+.026,cz,.108,.064,.108,angle);
+        }
       }
     }
     if(person.parcel) {

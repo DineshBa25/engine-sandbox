@@ -44,6 +44,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const pavingTops=pavement();
   const homes=homeAccess();
   const shopDoor=marketDoor();
+  const market:{display?:(p:import("./plan").Pose,basket?:import("./architecture/marketGoods").Basket)=>void}={};
   const addresses=directory();
   const parking: ParkingSpace[] = [];
   const salons: Salon[] = [];
@@ -171,5 +172,5 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.visible=view.intersects(bounds) && bounds.distanceToPoint(eye)<range;
     }
   }
-  return { addresses, homes, shopDoor, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
+  return { addresses, homes, shopDoor, market, pavingTops, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

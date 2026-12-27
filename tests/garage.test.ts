@@ -51,6 +51,35 @@ test("a takeaway sits on the console of each car, stays put in motion and can be
   }
 });
 
+test("the market can sits in the Integra and Sierra holders and stays there while moving",t=>{
+  const document=globalThis.document;
+  t.after(()=>Object.assign(globalThis,{document}));
+  const brush=new Proxy({},{get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const camera=new T.PerspectiveCamera();
+  for(const kind of ["integra","sierra"] as const) {
+    const body=new T.Group(),session=streetSession();
+    const update=takeaway(body,kind,session);
+    session.drink="orange";
+    session.carrying=session.action=true;
+    update(100,camera,true,true,9);
+    const holder=cupHolder(kind),can=body.getObjectByName("Alder 355 ml")!;
+    assert.ok(can.visible && session.carrying);
+    body.updateMatrixWorld(true);
+    const bounds=new T.Box3().setFromObject(can,true);
+    near(bounds.min.y,holder.y);
+    near(bounds.getCenter(new T.Vector3()).x,holder.x);
+    near(bounds.getSize(new T.Vector3()).x,.066*(kind==="sierra" ? scale:1));
+    session.action=true;
+    update(200,camera,true,true,0);
+    assert.ok(!session.carrying);
+    session.drink="house";
+    session.carrying=true;
+    update(1600,camera,true,true,0);
+    assert.ok(!can.visible);
+  }
+});
+
 test("all garage cars drive on the same ground as the Sierra using their modeled wheelbase",()=>{
   for(const kind of kinds) {
     const {root,layout,preset,animate}=createTestCar(kind,"");

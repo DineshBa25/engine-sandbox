@@ -2,6 +2,8 @@ import * as T from "three";
 import { unitsPerMetre as scale, vehicleLayout } from "../components/powertrain/layout";
 import type { Seat } from "./cafe/plan";
 import type { Encounter } from "./sidewalks";
+import { cans,isCan,scannerZ,scanTime,type Basket } from "./architecture/marketGoods";
+import { carryCan } from "./architecture/drinkCan";
 
 export const menu={
   ramp:{name:"Cinnamon latte",sleeve:"#157879",brew:"Steaming milk with a pinch of cinnamon...",taste:"Cinnamon, toasted sugar and silky foam."},
@@ -13,6 +15,7 @@ export const menu={
   match:{name:"Double espresso",sleeve:"#bf3128",brew:"Two shots coming up...",taste:"Strong enough for extra time."},
   showroom:{name:"Alder double shot",sleeve:"#c34c21",brew:"Pulling a double shot...",taste:"A little burnt caramel, then hazelnut."},
   park:{name:"Oat flat white",sleeve:"#127976",brew:"Steaming oat milk for your flat white...",taste:"Silky foam and toasted oats."},
+  ...cans,
 };
 export type Drink=keyof typeof menu;
 export type Order={x:number;z:number;shop:string;drink:Drink;ready:number;reply:string};
@@ -53,7 +56,24 @@ export function cupModel() {
   tab.position.set(.004,.088,.035);
   cup.add(tab);
   cup.visible=false;
+  const paper=cup.children.slice();
+  let can:ReturnType<typeof carryCan>|undefined;
   function fill(drink:Drink,unit:number) {
+    if(isCan(drink)) {
+      if(!can) {
+        can=carryCan();
+        cup.add(can.group);
+      }
+      can.group.visible=true;
+      can.fill(drink);
+      for(const child of paper)child.visible=false;
+      cup.scale.setScalar(unit);
+      return;
+    }
+    if(can?.group.visible) {
+      can.group.visible=false;
+      for(const child of paper)child.visible=true;
+    }
     const size=drink==="match" || drink==="sky" || drink==="showroom" || drink==="cortado" ? .76:1;
     sleeve.color.set(menu[drink].sleeve);
     cup.scale.setScalar(unit*size);
@@ -65,11 +85,13 @@ export function paperCup(camera:T.PerspectiveCamera) {
   const {cup,fill}=cupModel();
   camera.add(cup);
   let drinking=-Infinity;
+  let liftOff=-Infinity;
+  let lastScanner:number|undefined;
   const rest=new T.Vector3(), upright=new T.Quaternion();
   return {
-    hide(){cup.visible=false;drinking=-Infinity;},
+    hide(){cup.visible=false;drinking=liftOff=-Infinity;lastScanner=undefined;},
     sip(now:number){drinking=now;},
-    update(carrying:boolean,drink:Drink,now:number,bob:number,seat?:Seat) {
+    update(carrying:boolean,drink:Drink,now:number,bob:number,seat?:Seat,basket?:Basket) {
       const t=Math.min(1,(now-drinking)/.94);
       cup.visible=carrying || t<1;
       if(!cup.visible) return;
@@ -78,15 +100,36 @@ export function paperCup(camera:T.PerspectiveCamera) {
       cup.position.set(Math.min(1.12,camera.aspect*.91)*(1-.85*lift),
         -.861+.027*Math.sin(bob*.5)+.537*lift-(carrying ? 0:Math.max(0,t-.62)*2.8),-1.75+.97*lift);
       cup.rotation.set(.22-.87*lift,.17,-.11);
-      if(seat && (carrying || t<.42)) {
+      let scanner=basket?.paid ? undefined:basket?.till;
+      let weight=1;
+      if(isCan(drink)) {
+        // Keep the label clear of the walking controls in narrow views.
+        const half=1.75*Math.tan(camera.fov*Math.PI/360);
+        cup.position.x=half*Math.min(.65,.58*camera.aspect)*(1-.85*lift);
+        cup.position.y+=.861-(camera.aspect<.8 ? .15:.30)*half;
+        cup.rotation.y=Math.atan2(-cup.position.x,-cup.position.z);
+        if(scanner!==undefined) {
+          lastScanner=scanner;
+          liftOff=-Infinity;
+          if(basket?.readAt!==undefined)weight=1-T.MathUtils.smoothstep(basket.readAt-now,0,scanTime);
+        } else if(lastScanner!==undefined) {
+          if(liftOff===-Infinity)liftOff=now;
+          weight=1-T.MathUtils.smoothstep(now-liftOff,0,scanTime);
+          if(weight>0)scanner=lastScanner;
+          else lastScanner=undefined;
+        }
+      }
+      if((seat || scanner!==undefined) && (carrying || t<.42)) {
         // The cup is camera-parented for sipping. Keep the rest pose fixed
         // on the actual table or ledge even while looking around.
         const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
         upright.copy(camera.quaternion).invert();
-        rest.set(seat.cup.x*scale,ground+seat.cup.y*scale+.0685*cup.scale.y,seat.cup.z*scale)
+        const place=scanner===undefined ? seat!.cup:{x:scanner,y:1.286,z:scannerZ};
+        rest.set(place.x*scale,ground+place.y*scale+.0685*cup.scale.y,place.z*scale)
           .sub(camera.position).applyQuaternion(upright);
-        const down=carrying ? 1:1-T.MathUtils.smoothstep(t,0,.42);
+        const down=weight*(carrying ? 1:1-T.MathUtils.smoothstep(t,0,.42));
         cup.position.lerp(rest,down);
+        if(scanner!==undefined)cup.position.y+=.32*Math.sin(down*Math.PI);
         cup.quaternion.slerp(upright,down);
       }
     }

@@ -1908,6 +1908,12 @@ The rollers and motor follow the measured speed of the door leaves. Rain and tra
 
 On the rainy walk the motor reached the opening and closing rates and the seals sounded once. Muting stopped both machinery sources and unmuting restarted them without an extra tap. Touch emulation also covered three simultaneous inputs on both aircraft across eight sizes from 320 × 480 to 1366 × 768. Flaps and trim responded with the yoke and rudder held. The production build and 745 tests passed. Physical devices remain untested.
 
+## A drink for the drive
+
+From a parked Integra in daylight and a Sierra in night rain, the driver walked through the sliding doors, picked a can, scanned it, paid $2.25 and returned to the same car. Each visit used a different register. Both recorded one scan. The can appeared in the cup holder and disappeared after drinking while stopped. The scanner beep was audible in a separate stereo render through the city audio graph.
+
+Chromium touch emulation covered the 320 × 480 shelf view, 390 × 844 register, landscape walking, tablet and desktop. Moving the can up cleared the small phone prompt. The production build and 747 tests passed. Physical devices remain untested.
+
 ## Next
 
-Make a stop at Alder Market playable. Let the driver pick a drink from the cooler, take it to a checkout and hear the scanner. Keep the car accessible after leaving.
+Return daylight to the dark dashboard, seats and console. Compare the driver’s view in the Integra and Sierra in daylight, at sunset, and in rain.

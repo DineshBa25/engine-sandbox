@@ -1,10 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {capacity,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
+import {capacity,coolerFace,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
 import {doorTrack,marketDoor} from "../src/city/architecture/marketDoor";
 import {marketLevels} from "../src/city/architecture/marketSound";
+import {cost,marketVisit,slots,tills,scannerZ} from "../src/city/architecture/marketGoods";
 import {frontDoorExit,walkaround,overlapsBody,type Walkaround} from "../src/city/parked";
 import {scenery} from "../src/city/scenery";
 import {directions} from "../src/city/navigation";
@@ -14,6 +15,45 @@ import {stoppedTelemetry} from "../src/components/powertrain/layout";
 const car={...home.truck,x:pumps[0].x,z:pumps[0].z+2.85};
 const off=stoppedTelemetry;
 const idle={...off,running:true,engineRpm:820};
+
+test("a market drink must pass the customer side of a scanner before payment",()=>{
+  const visit=marketVisit();
+  const at=(x:number,z:number)=>({...car,x,z,heading:-Math.PI/2});
+  let now=0;
+  const step=(point:typeof car,action:boolean,dt=.3)=>visit.update(point,action,now+=dt);
+  const counter=at(tills[0],scannerZ-1);
+  for(const slot of slots) {
+    const bay=at(slot.x,coolerFace-1);
+    assert.equal(step({...bay,heading:Math.PI/2},true).choice,undefined);
+    assert.equal(visit.held,undefined);
+    assert.equal(step(bay,true).choice?.action,"Put back");
+    assert.equal(visit.held,slot.drink);
+    assert.equal(step(bay,true).choice?.action,"Take");
+    assert.equal(visit.held,undefined);
+    step(bay,true);
+    assert.equal(step(at(counter.x,scannerZ+1.5),true).scan,undefined);
+    assert.equal(step(counter,true).choice?.line,"Scanning…");
+    assert.equal(step(bay,false).choice?.action,"Put back");
+    assert.equal(visit.basket?.till,undefined);
+    assert.equal(step(counter,true).choice?.line,"Scanning…");
+    const other=at(tills[1],counter.z);
+    assert.equal(step(other,false).choice?.action,"Scan");
+    assert.equal(step(other,true).choice?.line,"Scanning…");
+    assert.equal(step(other,true,.1).purchase,undefined);
+    const read=step(other,false);
+    assert.ok(read.scan);
+    assert.equal(read.choice?.action,"Pay "+cost(slot.drink));
+    assert.equal(step(other,true).purchase,slot.drink);
+    assert.equal(step(other,true).purchase,undefined);
+    assert.equal(visit.held,undefined);
+    visit.clear();
+  }
+  step(at(slots[0].x,coolerFace-1),true);
+  step(at(slots[1].x,coolerFace-1),true);
+  assert.equal(visit.held,slots[1].drink);
+  step(at(station.x,marketFront-.1),false);
+  assert.equal(visit.basket,undefined);
+});
 
 test("the opening admits street noise and directs the cooler sound toward the entrance",()=>{
   const door=marketDoor();

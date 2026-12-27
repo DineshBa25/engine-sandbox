@@ -71,6 +71,7 @@ export type CitySnapshot={
 let handoff:CitySnapshot|undefined;
 
 type RoadEvents={
+  basket?:import("./architecture/marketGoods").Basket;
   tires?:import("./tireSound").TireContact;
   jet?:Jet;
   putting?:import("./hotels/putting/round").Round["sound"];
@@ -232,6 +233,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     lastDriver=driver;
     const pedestrian=walker?.height===0 ? walker : road?.walker && road.walker.height<1 ? road.walker:undefined;
     city.shopDoor.step(dt,walker??road?.walker);
+    city.market.display?.(p,events.basket);
     while (dt>0) {
       const tick=Math.min(dt,.05);
       seconds+=tick;
@@ -325,6 +327,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   }
   function greetDog(id:number) { life.greetDog(id,seconds); audio?.current?.woof(); }
   function serve() { audio?.current?.serve(); }
+  function scanDrink() { audio?.current?.scan(); }
   function bell() { audio?.current?.bell(); }
   function ding() { audio?.current?.ding(); }
   function throwBall(next:Toss) { toss=next; audio?.current?.woof(); }
@@ -348,6 +351,6 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   }
   return { world, rooms, cameraReach:city.solids.cameraReach, beamReach:city.solids.beamReach, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
     nearbyLamps:vehicle==="truck" ? streetLamps(city.shade.posts,city.solids.beamReach):undefined,
-    deckBlocked:life.blocked,crossing:flow.pedestrians.cue,ding,bell,throwBall,aircraft:tracks,get toss(){return toss;},
+    deckBlocked:life.blocked,crossing:flow.pedestrians.cue,ding,bell,scanDrink,throwBall,aircraft:tracks,get toss(){return toss;},
     encore:requestSong,get broadcast(){return broadcast;},get seconds() {return seconds;} };
 }

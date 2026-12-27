@@ -6,6 +6,8 @@ import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
 import { marketGlazing } from "./architecture/marketGlazing";
 import { marketStock, shelfRows } from "./architecture/marketStock";
+import { cans, cost, flavours, slots } from "./architecture/marketGoods";
+import { ledge, marketDisplays } from "./architecture/marketDisplays";
 import type { Block } from "./plan";
 import type { City } from "./scenery";
 
@@ -15,15 +17,16 @@ const {x,z}=station;
 // All signs, pump faces and canopy lettering share a single atlas and draw.
 function lettering(city:City) {
   const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED",
-    "1","2","3","4","YIELD TO PEDESTRIANS","COLD  DRINKS"];
+    "1","2","3","4","YIELD TO PEDESTRIANS","COLD  DRINKS",
+    ...flavours.map(k=>cans[k].name.toUpperCase()+"   "+cost(k))];
   const rows=labels.length+shelfRows;
   const map=canvasMap(512,64*rows,c=>{
     c.textAlign="center";
     c.textBaseline="middle";
     labels.forEach((text,i)=>{
-      c.fillStyle=i===1 || i===3 ? ink:i>=4 ? gold:green;
+      c.fillStyle=i>=10 ? cans[flavours[i-10]].sleeve:i===1 || i===3 ? ink:i>=4 ? gold:green;
       c.fillRect(0,i*64,512,64);
-      c.fillStyle=i>=4 ? ink:i===1 ? warm:"#fffdeb";
+      c.fillStyle=i>=10 ? "#fffdeb":i>=4 ? ink:i===1 ? warm:"#fffdeb";
       c.font="900 "+(i===8 ? 42:i>=4 ? 51:43)+"px sans-serif";
       c.fillText(text,256,i*64+34,462);
     });
@@ -135,6 +138,29 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
       const u=x+s*offset;
       box(ink,u,1.28,face+6.92,2.055,2.535,.797,true);
       solids.add(u,face+6.75,2.055,1.14,2.56);
+      box(ink,u,1.306,face+6.5,2.07,2.29,.076,true);
+      if(j===0) {
+        // Two open-front refrigerated bays flank the aisle. Align each
+        // price rail with the corresponding column of loose cans.
+        for(let row=0;row<8;row++) {
+          const y=ledge(row);
+          box(steel,u,y,coolerFace+.24,1.971,.024,.412,true);
+          box(ink,u,y-.018,coolerFace+.027,1.984,.066,.023,true);
+          if(row%2===1)for(const slot of slots)if(Math.abs(slot.x-u)<1)
+            sign(10+flavours.indexOf(slot.drink),slot.x,y-.018,coolerFace+.012,0,-1,.573,.064);
+        }
+        for(const a of [-1,1]) {
+          box(ink,u+a*.974,1.323,coolerFace+.2,.071,2.004,.428,true);
+          part("light","#def6eb",u+a*.931,1.323,coolerFace+.101,.014,1.925,.018,true);
+        }
+      } else {
+        glassCase(u,j,s);
+      }
+      box(ink,u,.192,face+6.388,2.016,.329,.25,true);
+      box(ink,u,2.39,face+6.388,2.016,.26,.25,true);
+      part("light","#cee9e6",u,2.38,face+6.256,1.92,.129,.026,true);
+    }
+    function glassCase(u:number,j:number,s:number) {
       for(let k=0;k<shelfRows;k++) {
         const y=.38+k*.48;
         box(steel,u,y,face+6.53,1.98,.057,.48,true);
@@ -148,9 +174,6 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
         box(steel,grip,1.245,face+6.202,.036,.6,.039,true);
         for(const y of [.96,1.53])box(steel,grip,y,face+6.241,.035,.035,.092,true);
       }
-      box(ink,u,.192,face+6.388,2.016,.329,.25,true);
-      box(ink,u,2.39,face+6.388,2.016,.26,.25,true);
-      part("light","#cee9e6",u,2.38,face+6.256,1.92,.129,.026,true);
     }
     box(ink,x+s*6.63,.598,face+3.46,6.64,1.14,1.294,true);
     box(panel,x+s*6.63,1.19,face+3.46,6.73,.127,1.32,true);
@@ -184,6 +207,7 @@ function market(city:City,sign:Sign,stock:ReturnType<typeof lettering>["stock"])
   for(let i=0;i<12;i++)box("#ae9980",x,.057,face+.3+i*.61,24.45,.004,.013,true);
   box(steel,x,.049,face,1.919,.023,.336,true);
   marketGlazing(city);
+  marketDisplays(city);
   box(ink,x,.063,face+1.11,2.311,.015,1.654,true);
   for(let i=0;i<12;i++)box("#3b474b",x,.073,face+.405+i*.13,2.148,.008,.045,true);
   box(ink,x,2.985,face,2.086,.492,.168,true);

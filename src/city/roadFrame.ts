@@ -47,9 +47,10 @@ export function captureRoad(kind:RoadModel,paint:string,wheels:T.Object3D[],moti
       const {x,z,heading}=eye;
       const height=eye.height || (insideCafe(eye) ? room.floor:insideBooks(eye) ? store.floor:deckHeight(x,z) || .02);
       const seated=!!street.seat;
+      const can=street.market.basket?.till===undefined ? street.market.held:undefined;
       const walking=street.sailing?.walking ?? (!!last && !seated && !street.loan.reading && Math.hypot(last.x-x,last.z-z)>.001);
       walker={x,z,height,seated,facing:seated ? Math.PI/2:heading+Math.PI,walking,running:walking && street.keys.has("shift"),
-        book:street.loan.reading || undefined,coffee:street.carrying && !street.loan.reading,drink:street.carrying ? street.drink:undefined};
+        book:street.loan.reading || undefined,coffee:(street.carrying || !!can) && !street.loan.reading,drink:street.carrying ? street.drink:can};
     }
     last=walker;
     const {left,right,phase}=street.indicators;

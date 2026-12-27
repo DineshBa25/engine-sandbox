@@ -52,7 +52,8 @@ import { atPark, towardGate, windowSeat, type FetchVisit } from "./park/fetch";
 import { atMotors, bar, insideHall, testDriveAt, toDoors } from "./motors/lot";
 import type { RoadModel } from "./fleet/specs";
 import { frontDoorExit, operateLatch, overlapsBody, walkaround, type Walkaround } from "./parked";
-import { pumpBeside } from "./fuel";
+import { insideMarket, pumpBeside } from "./fuel";
+import { cost, isCan, marketVisit } from "./architecture/marketGoods";
 import { join, talk, type Conversation } from "./conversation";
 import type { directions } from "./navigation";
 import { door, counter, insideCafe, isFlagship, sit, type Seat } from "./cafe/plan";
@@ -100,10 +101,11 @@ type State={
 };
 export function streetSession() {
   const state:State={carrying:false,inspection:{},radio:false};
+  const market=marketVisit();
   type WalkHold="map"|"picker"|"estate"|"directory";
   const holds=new Set<WalkHold>();
   // Parking-brake resets must not release a held walking key or walk pad.
-  return {...state,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),headlights:lampSwitch(),roofOpen:false,
+  return {...state,market,explore:{} as Explorer,valet:valet(),album:newAlbum(),loan:newLoan(),keys:new WalkKeys(),drivePad:roadPad(),toggle:false,action:false,indicators:indicatorState(),headlights:lampSwitch(),roofOpen:false,
     taxiMenu:false,skip:false,passenger:false,changeSeat:false,toggleStool:false,
     get walkBlocked() { return holds.size>0; },
     resetWalkInput() {
@@ -333,6 +335,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     session.action=session.toggle=false;
     session.offer=undefined;
     // The order stays at its counter; a collected drink goes in the car.
+    session.market.clear();
     if(!session.carrying) session.drink=session.shop=undefined;
     cup.hide();
     camera.near=.55;
@@ -345,6 +348,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   }
   function step(city:World,driver:Pose,dt:number,visible:boolean) {
     const p=session.pose!;
+    if(session.market.basket && !insideMarket(p))session.market.clear();
     rooms=city.rooms;
     if(explore(session,city,camera,dt)){
       cup.hide();
@@ -668,6 +672,19 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       Math.round(Math.hypot(kiosk.x-p.x,kiosk.z+1.62-p.z)),
       ...city.cafes.map(c=>Math.round(Math.hypot(c.x-p.x,c.z+c.side*2.72-p.z))));
     if (now>replyUntil || session.encounter?.demo) session.reply=undefined;
+    if(insideMarket(p) && !session.carrying && !session.pending && !session.chat && !loan.reading) {
+      const {choice,purchase,scan}=session.market.update(p,session.action,now);
+      session.action=false;
+      session.encounter=choice ? {x:p.x,z:p.z,...choice,reply:""}:undefined;
+      if(scan)city.scanDrink();
+      if(purchase) {
+        session.carrying=true;
+        session.drink=purchase;
+        session.shop=session.speaker="Alder Market";
+        session.reply="Paid "+cost(purchase)+" · "+menu[purchase].name;
+        replyUntil=now+3;
+      } else if(choice)session.reply=undefined;
+    }
     const e=session.encounter,order=session.pending;
     const claim=session.claim;
     session.claim=undefined;
@@ -703,6 +720,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       session.speaker=session.carrying ? session.shop:e?.replyName??e?.name;
       if (session.carrying) {
         session.carrying=false;
+        session.market.clear();
         cup.sip(now);
         session.reply=menu[session.drink??"house"].taste;
       } else if (e?.lift || e?.hotelLift) {
@@ -730,7 +748,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
         return;
       } else if (e?.locals) {
         join(session,kind,city.seconds,city.stadium.decisions);
-      } else if (e?.cafe) {
+      } else if (e?.cafe && !isCan(e.cafe)) {
         session.pending=orderAt(e,now);
         session.brewing=true;
         session.reply=menu[e.cafe].brew;
@@ -742,7 +760,10 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     }
     session.action=false;
     if(loan.reading || desk?.viewing || session.seat?.pool || session.seat?.golf || timepiece) cup.hide();
-    else cup.update(session.carrying,session.drink??"house",now,bob,session.seat);
+    else {
+      const held=session.market.held;
+      cup.update(session.carrying || !!held,held??session.drink??"house",now,bob,session.seat,session.market.basket);
+    }
   }
   function dispose() {
     exit();

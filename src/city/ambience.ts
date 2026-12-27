@@ -415,6 +415,7 @@ function soundscape(context:AudioContext) {
     }
   }
   return {context,honk,bell,woof,update,
+    scan:()=>chirp(0,2380,2380,.083,.069),
     ding:()=>{chirp(0,880,879,.72,.055);chirp(.21,660,659,.94,.048);},
     serve:()=>{chirp(0,1090,970,.37,.072);chirp(.105,1480,1390,.39,.04);},
     quiet:()=>output.gain.setTargetAtTime(0,context.currentTime,.02)};

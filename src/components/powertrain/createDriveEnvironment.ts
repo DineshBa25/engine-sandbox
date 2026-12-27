@@ -103,6 +103,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     if (session.horn) { city.honk(model,cabin); session.horn=false; }
     const beam=session.headlights.mode(model,state.running);
     session.encounter=city.update(driver,camera,{
+      basket:session.market.basket,
       mirror,tires:walker ? undefined:tires,
       firstPerson:session.cycle?.bars ? session.cycle.rider:undefined,
       walker:session.pose,capture,chat:session.chat?.from,putting:session.seat?.golf?.sound,
