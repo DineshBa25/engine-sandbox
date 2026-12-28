@@ -15,7 +15,7 @@ export type FlightAdjustmentProps = {
 };
 type HudProps = {
   controls: Controls;
-  data: {ias:number; height:number; heading:number; climb:number};
+  data: {ias:number; height:number; heading:number; climb:number; windZ:number};
   guided: boolean;
   paused: boolean;
   pause?: ()=>void;
@@ -65,7 +65,7 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
   },[open]);
   const message=paused ? "Paused" : warning || (!open && advisory);
   const course = (Math.round(data.heading*degrees)%360+360)%360;
-  const wind = guided ? 0 : controls.options.windEastKt;
+  const wind = guided && !data.windZ ? 0 : controls.options.windEastKt;
   const readings = <>
     <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
     <span aria-label="Heading">{String(course).padStart(3,"0")}°

@@ -2933,3 +2933,18 @@ The 900 × 460 Chromium rain capture with the lever extended and right roll held
 At 900 × 460 on manual final, the new Levers angle with the brake down used 150 draws and 291,133 triangles before the radio racks and 150 draws and 298,131 triangles after. Forward at 420 ft had 600 draws before and after. The revised stand adds 6,998 triangles to its fixed cockpit batch and scales mesh. Its single RGBA scale map grew from 512 × 384 to 512 × 1024, adding 1.25 MiB at the base level. The frequency readouts do not schedule per-frame uploads. These were software WebGL measurements.
 
 The camera picker check covered 75 viewport and inset combinations per mode with two control sizes and two sets of views. No sampled button blocked the central sight line. At 320 × 320 with large controls the six cockpit buttons are 44 CSS px tall and the main camera row is 31 CSS px high. Physical touch accuracy and frame rates remain unmeasured.
+
+## 738 crosswind and flight path display
+
+At 900 × 460 in Chromium with software WebGL, the primary display at 450 ft used 140 draws and 292,435 triangles both before and after. At 201 ft the previous build used 161 draws and 578,621 triangles. With the flight path vector and rising runway visible, it used 162 draws and 578,685 triangles. At 6 ft the figures were 170 and 628,347 before, 169 and 628,283 after. These samples include moving traffic. The symbols reuse the existing cockpit maps and meshes. The switch intersection runs only on a short press. These counts cannot establish hardware frame rates.
+
+At 60 Hz with runway grip 0.74, each of six 738 go-arounds began after 0.4 s of roll input in each direction at 34% wheel in wind, then 1 s at neutral. The calm baselines held neutral throughout. The following are simulated vertical speeds at contact in ft/min.
+
+| Runway | E 6 kt | Calm | W 6 kt |
+| --- | ---: | ---: | ---: |
+| Port Alder 36 | 175.25 | 175.02 | 175.70 |
+| Gannet Bay 09L | 162.13 | 175.53 | 196.65 |
+
+The east and west winds are across 36 and along 09L. Separate regression runs check one contact, less than 1 m lateral offset on contact and less than 0.2 m offset at rest. On 09L the difference between ground speed and airspeed at contact is within 1 kt of the selected wind component.
+
+On an emulated 400 × 320 screen with large controls and wind, the same-frame comparison with the short-screen styles disabled and enabled left 58.2% then 62.6% clear in the Skyhawk and 57.9% then 60.1% in the 738. The 4 CSS px sampling grid excludes control bounds and now includes the ILS indicator, previously missed. The jet figure excluding that indicator had been 59.7%. The sampled central horizon stayed clear. The throttle or thrust input remained 98 × 44 px, the yoke 100 × 100 px and each pedal 100 × 44 px. At 320 × 480 the revised figures were 67.3% for the Skyhawk and 66.9% for the jet. Physical-device legibility requires separate testing.

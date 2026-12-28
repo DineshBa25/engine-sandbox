@@ -2,6 +2,7 @@ type Point = { x:number; y:number };
 type Tap = Point & { time:number };
 type Look = {
   active:()=>boolean;
+  select?:(x:number,y:number)=>boolean;
   pan:(dx:number,dy:number)=>void;
   field:()=>number; // vertical field of view in degrees
   zoom:(field:number)=>void;
@@ -40,7 +41,7 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
       const [a,b] = pointers.values();
       spread = distance(a,b);
       field = look.field();
-    } else if (e.pointerType === "touch") {
+    } else if (e.pointerType === "touch" || look.select) {
       tap = {...p,time:e.timeStamp};
     }
   }
@@ -64,7 +65,9 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
   function end(e:PointerEvent) {
     if (!pointers.delete(e.pointerId)) return;
     if (e.type === "pointerup" && tap && e.timeStamp-tap.time<300) {
-      if (previous && tap.time-previous.time<350 && distance(tap,previous)<24) {
+      const picked=look.select && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5 && look.select(tap.x,tap.y);
+      if(picked || e.pointerType!=="touch")previous=undefined;
+      else if (previous && tap.time-previous.time<350 && distance(tap,previous)<24) {
         look.reset();
         previous = undefined;
       } else previous = tap;

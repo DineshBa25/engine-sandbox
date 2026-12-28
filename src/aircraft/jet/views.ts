@@ -12,7 +12,8 @@ export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby"|"Nose";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
 
-export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invalidate:()=>void){
+export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invalidate:()=>void,
+  select:(x:number,y:number)=>boolean){
   const orbit=new OrbitControls(camera,canvas);
   orbit.addEventListener("change",invalidate);
   orbit.zoomToCursor=true;
@@ -21,7 +22,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
   let range=1;
   const position:V=[0,0,0];
-  const look=pilotLook(camera,canvas,invalidate,{position,angles:(g:Glance):V=>{
+  const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
     if(view==="Pilot"){
       if(g==="levers"){
         // Look down from the captain’s eye. Keep the flap gate below

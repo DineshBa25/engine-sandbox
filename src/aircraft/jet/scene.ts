@@ -17,13 +17,14 @@ import {doorway} from "./doorway";
 import {cabin} from "./cabin";
 import {boardCamera} from "./lightBoard";
 import {flightDeck} from "./cockpit";
+import {hitsFpv} from "./avionics";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
 import {views,type View,type Seat} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement){
+export function jetScene(host:HTMLElement,selectFpv:()=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -42,7 +43,12 @@ export function jetScene(host:HTMLElement){
   host.append(callout);
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
-  const lens=views(camera,renderer.domElement,invalidate);
+  const lens=views(camera,renderer.domElement,invalidate,(x,y)=>{
+    if(!flying || view!=="Pilot" || showLights ||
+      !hitsFpv(camera,craft.plane,renderer.domElement.getBoundingClientRect(),x,y))return false;
+    selectFpv();
+    return true;
+  });
   const framing=aircraftFraming(camera,host,invalidate);
   const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight(),lastSun=new T.Vector3();

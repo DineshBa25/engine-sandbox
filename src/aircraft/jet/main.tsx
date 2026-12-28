@@ -138,6 +138,13 @@ function App(){
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </TouchButton>)}
             </div>}
+            {!hangar && <TouchCheckboxLabel className="touch-center" data-setting="Flight path vector">
+              <span>Flight path vector
+                <small>Show the actual flight path on both primary displays. In a crosswind, the white circle moves to the side of the nose.</small>
+              </span>
+              <input type="checkbox" aria-label="Flight path vector" aria-keyshortcuts="P"
+                disabled={sim.paused || !!s.failed} checked={s.flightPathVector} onChange={()=>sim.toggle("KeyP")}/>
+            </TouchCheckboxLabel>}
             <TouchCheckboxLabel className="touch-center" data-setting="Flare assist">
               <span>Flare assist
                 <small>On manual final, set thrust to idle and center the yoke. Below 39 ft the jet eases its nose up. Move the yoke or add power to take over.</small>

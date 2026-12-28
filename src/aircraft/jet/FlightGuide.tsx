@@ -6,6 +6,7 @@ const keys=[
   ["Q / E","Left or right rudder"],["Shift","Gentle inputs"],["B / X","Park below 3 kt or hold wheel brakes"],
   ["F / Shift F","Extend or retract flaps"],["G / Z / V","Gear, spoilers and reverse"],
   ["Shift Z","Arm or disarm speed brake for landing"],
+  ["P","Show or hide the flight path vector"],
   ["[ / ]","Trim nose down or up"],["1 / 2","Left or right engine switch"],["O","Guided go-around"],["Space","Pause or resume"]
 ] as const;
 
@@ -52,7 +53,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <li><strong>Go around.</strong> On a steady final to runway 36 or 09L, open Flight menu and tap Go around or press O. In Full panel use Flight control settings. The guide adds power, climbs and flies another circuit. Use Take controls to return to manual flight.</li>
         <li><strong>Availability.</strong> Use it up to 600 ft with at least 75 ft on a guided final or 200 ft when flying manually. The guide checks alignment, descent, fuel and both engines. Keep 128–155 kt, flaps 25 or more and spoilers stowed.</li>
         <li><strong>Slow down.</strong> In manual flight, tap Spoilers beside Gear to deploy them. Tap again to stow them before the flare. Reverse becomes available on the runway.</li>
-        <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff. Turn about 2–3° into it at 137 kt and straighten the nose for touchdown.</li>
+        <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff and continues if you select Go around. On runway 36, turn about 2–3° into it at 137 kt. In the flare, use opposite rudder to align the nose and steer into the wind to keep the wings level.</li>
+        <li><strong>Track and drift.</strong> Tap FPV above the pilot’s instruments or enable Flight path vector in Flight control settings. Choose Cockpit → PFD. The white circle shows your path over the ground. On a localizer approach the green runway rises toward the nose below 200 ft.</li>
         <li><strong>Flare.</strong> Below 39 ft near the runway, look for Idle · Flare. Set thrust to idle and ease the nose up.</li>
         <li><strong>Flare assist.</strong> Enable it in Flight control settings. Line up at 120–155 kt with wings level, gear down, flaps 25 or more and spoilers stowed. At the cue, idle thrust and center the yoke. You still steer and brake. Move the yoke or add power to take over.</li>
         <li><strong>Arm for landing.</strong> In manual flight, stow the spoilers and select Arm speed brake from Flight menu or Full panel settings. Look down with Cockpit → Levers. The lever moves to UP on touchdown above 60 kt at idle. A go-around cancels arming.</li>

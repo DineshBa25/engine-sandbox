@@ -397,3 +397,17 @@
   .flight-hud .sim-slider {padding-inline:6px;}
   .flight-hud .hud-power>button, .flight-hud .hud-power>span, .flight-hud .sim-slider span, .flight-hud .sim-slider output {font-size:10px;}
 }
+@media (max-width:480px) and (max-height:340px) {
+  /* Keep the runway clear on short screens. The landing cue is a
+     readout. Only the actual commands need a full-height touch area. */
+  .flight-hud[data-large=true] {
+    & .hud-power>span { min-height:24px; justify-self:center; padding:3px 6px; }
+    & .hud-tape span, & .hud-trim { padding-inline:3px; }
+    & .hud-tape small:not(.hud-wind) { margin-left:2px; }
+    & .hud-trim { gap:2px; }
+    /* Remove equal amounts from the casing and the slider padding so
+       the length of the throttle track stays the same. */
+    & .hud-power:has(.sim-slider:not(.fine-lever)) { width:calc(30vw - 16px); }
+    & .hud-power .sim-slider:not(.fine-lever) { padding:3px 2px 1px; }
+  }
+}

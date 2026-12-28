@@ -2414,6 +2414,16 @@ From the manual Final preset, the pilot armed the lever, cancelled and rearmed i
 
 The first enlarged camera layout overlapped Forward and Levers. All 75 screen and safe-area combinations then passed in both standard and large modes with the cockpit and the cabin selected. The 400 × 320 touch test with the pitch override and a second flare-assist engagement measured 190 ft/min. The pilot could arm from Full panel settings and disarm from Flight menu. The simulated NAV window changed from 109.90 for Gannet Bay to 110.50 for Port Alder. Both aircraft passed the six-size menu check including changing flaps and setting the parking brake while steering. This used Chromium touch emulation. The production build and 857 tests passed.
 
+## 738 crosswind recovery and flight path display
+
+Previously the 6 kt practice wind vanished when the pilot selected Go around. After manual roll inputs on final to 36, the guide now carries the wind around the entire circuit. In night rain the heading changed from [357° at 35 ft](docs/738-crosswind-flare.jpg) to [000° at 2 ft](docs/738-crosswind-align.jpg) with W 6 kt still showing. The [320 × 480 daylight run](docs/738-crosswind-phone.jpg) approached at 003° in E 6 kt. Both stopped on the runway with Taxi to J1 available, at recorded touchdown rates of 176 and 175 ft/min respectively. The browser used time acceleration and skipped intermediate draws.
+
+The [old display](docs/738-vector-before.jpg) showed attitude without a ground path marker. The [FPV key above the captain’s display](docs/738-vector-panel.jpg), P shortcut and Flight control settings now select a common flight path vector. In [a west wind](docs/738-vector-drift.jpg) the aircraft points to 000° and tracks 003°. The marker moves right. At [6 ft above the runway](docs/738-rising-runway.jpg) the green runway rises behind it. Touch and mouse activation of the 3D key left guidance engaged in seven Chromium viewports from 320 × 480 to 1440 × 900.
+
+On the preceding speed brake build a guided round trip in rain included a missed approach at each field, touchdown at 177 ft/min on 09L, a walk through Terminal B, luggage collection, a taxi to Ferry Pier, reboarding at B2 and a return to 36 at 179 ft/min. The jet taxied to J1 and shut down. The public build also completed a separate assisted manual landing with armed speed brakes. Full hand-flown legs and physical phone checks remain open.
+
+With larger controls on the 400 × 320 phone, compare the [Skyhawk before](docs/skyhawk-landing-before.jpg) and [after](docs/skyhawk-landing-compact.jpg), and the [jet before](docs/738-landing-before.jpg) and [after](docs/738-landing-compact.jpg). The indicator above the Skyhawk throttle now fits its text. Both aircraft keep the same yoke, pedal and lever input sizes. The jet’s [automatic rollout](docs/738-auto-rollout.jpg) and [taxi selection](docs/738-auto-taxi.jpg) no longer report manual control. Both aircraft passed the eight-size crosswind check. A separate 738 touch takeover at 4 ft recorded 191 ft/min before reverse, braking and parking. The build and 861 tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

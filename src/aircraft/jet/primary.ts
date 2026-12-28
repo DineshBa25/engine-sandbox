@@ -3,10 +3,41 @@ import {vRef,type Jet} from "./flight";
 import {clamp,rad} from "./engines";
 import {ink,white,amber,green,rose,label,line,type Brush} from "./glass";
 import {modeState} from "./modePanel";
-import {direction} from "./navigation";
-import {receiveApproach} from "./ils";
+import {direction,navigationData} from "./navigation";
+import {landingSignal} from "./ils";
 
-function horizon(c:Brush,s:Jet){
+// Express the ground vector in the moving pitch ladder's coordinates.
+// Both the vector and the navigation display use the same wind and slip.
+export function flightPathAngles(s:Jet){
+  const {track,ground}=navigationData(s),offset=track-s.heading;
+  return {drift:Math.atan2(Math.sin(offset),Math.cos(offset))*degrees,
+    path:Math.atan2(s.climb,ground)*degrees};
+}
+
+function vector(c:Brush,s:Jet){
+  const {drift,path}=flightPathAngles(s);
+  const x=3.4*drift,y=3.4*(s.pitch*degrees-path);
+  c.save();c.rotate(-s.bank);c.translate(x,y);
+  c.beginPath();
+  c.arc(0,0,4.6,0,2*Math.PI);
+  c.moveTo(-11,0);c.lineTo(-5,0);
+  c.moveTo(5,0);c.lineTo(11,0);
+  c.moveTo(0,-5);c.lineTo(0,-10);
+  c.lineWidth=3.5;c.strokeStyle=ink;c.stroke();
+  c.lineWidth=1.7;c.strokeStyle=white;c.stroke();
+  c.restore();
+}
+
+function risingRunway(c:Brush,loc:number,heightFt:number){
+  if(Math.abs(loc)>1 || heightFt>=2500)return;
+  const x=48*loc,y=7+41*clamp(heightFt/200);
+  c.beginPath();
+  c.moveTo(x-5,y);c.lineTo(x+5,y);c.lineTo(x+11,y+10);c.lineTo(x-11,y+10);c.closePath();
+  c.fillStyle=ink;c.fill();c.strokeStyle=green;c.lineWidth=2;c.stroke();
+  line(c,x,y+1,x,y+16,rose,2.5);
+}
+
+function horizon(c:Brush,s:Jet,loc?:number){
   c.save();
   c.translate(122,115);
   c.beginPath();c.rect(-71,-86,142,154);c.clip();
@@ -24,6 +55,9 @@ function horizon(c:Brush,s:Jet){
     if(w===24)for(const side of [-1,1])label(c,String(Math.abs(i)),36*side,y+4,12);
   }
   c.restore();
+  // During flare the runway rises behind the velocity marker.
+  if(loc!==undefined)risingRunway(c,loc,s.height*feet);
+  if(s.flightPathVector && s.height>0)vector(c,s);
   // Stationary bank scale. The sky pointer and slip bar move together.
   for(const bank of [-45,-30,-20,-10,0,10,20,30,45]){
     c.save();c.rotate(bank*rad);
@@ -91,10 +125,10 @@ function deviation(c:Brush,value:number,vertical=false){
 }
 
 export function attitude(c:Brush,s:Jet){
-  const modes=modeState(s),signal=receiveApproach(s);
+  const modes=modeState(s),signal=landingSignal(s);
   const mode=modes.toga ? "TO/GA":modes.approach ? "APP":modes.vnav ? "LNAV VNAV":"";
   const reference=modes.active ? Math.round(s.referenceKnots):signal ? vRef:undefined;
-  horizon(c,s);
+  horizon(c,s,signal?.loc);
   tape(c,s.ias,true,reference);
   tape(c,s.height*feet,false);
   if(signal){
@@ -102,7 +136,10 @@ export function attitude(c:Brush,s:Jet){
     if(signal.glide!==undefined)deviation(c,signal.glide,true);
   }
   if(reference!==undefined)label(c,String(reference),24,19,17,modes.active ? rose:green);
-  label(c,modes.active ? mode+" CMD":"MANUAL",128,19,15,green);
+  // The flight modes disengage on touchdown. Automatic rollout and
+  // taxi can still be steering and braking until the pilot takes over.
+  const status=modes.active ? mode+" CMD":s.auto && !s.failed ? "AUTO "+s.leg.toUpperCase():"MANUAL";
+  label(c,status,128,19,15,green);
   if(modes.active)label(c,modes.altitude,230,19,13,rose);
   label(c,"KT",25,221,13,green);label(c,"FT",230,221,13,green);
   const warning=s.stalled ? "STALL":s.overspeed ? "OVERSPEED":s.warning ? "HIGH AOA":"";

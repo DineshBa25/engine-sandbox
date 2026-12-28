@@ -9,6 +9,18 @@ import {label,line,type Brush} from "./glass";
 type Builder=ReturnType<typeof model>;
 const dark="#1f2732",pale="#e6e8df",silver="#a4adbc";
 const width=800,height=320;
+const efisCenter=.696,keyOffset=.019,keyX=-15.8,keyY=3.948;
+
+// Intersect the key face in aircraft space so zoom, pilot lean and bank
+// move the hit area with the actual switch. Leave the MTRS key clear.
+export function hitsFpv(camera:T.PerspectiveCamera,plane:T.Group,rect:DOMRect,x:number,y:number){
+  const u=2*(x-rect.left)/rect.width-1,v=1-2*(y-rect.top)/rect.height;
+  const eye=plane.worldToLocal(camera.position.clone());
+  const ray=plane.worldToLocal(new T.Vector3(u,v,0).unproject(camera)).sub(eye);
+  if(ray.x>=0)return false;
+  const hit=eye.addScaledVector(ray,(keyX-eye.x)/ray.x);
+  return Math.abs(hit.y-keyY)<.012 && Math.abs(Math.abs(hit.z-keyOffset)-efisCenter)<.017;
+}
 const digits=(n:number)=>String(Math.floor(n)%60).padStart(2,"0");
 function elapsed(t:number){
   return t>=3600 ? digits(t/3600)+":"+digits(t/60) : digits(t/60)+":"+digits(t);
@@ -127,7 +139,7 @@ export function deckFaces(root:T.Group,board:T.Group,b:Builder){
       disk(Math.cos(a),Math.sin(a));
       if(k)index.push(center,center+k+1,center+k);
     }
-    const mid=.696*side;
+    const mid=efisCenter*side;
     face(-15.812,3.919,mid,.263,.095,250,0,526,190);
     for(const [i,[u,v,r]] of [[82,55,17],[444,55,17],[173,102,13],[336,102,13]].entries()){
       const y=3.919+(.0475-v*.0005),axis=mid+.1315-u*.0005;
@@ -148,9 +160,9 @@ export function deckFaces(root:T.Group,board:T.Group,b:Builder){
       face(-15.787+reach,y,axis,.017,.012,252+i*48,206,40,30);
     }
     for(const d of [-1,1]){
-      const x=mid+d*.019;
-      b.box(dark,[-15.807,3.948,x],.013,.0155,.028);
-      face(-15.8,3.948,x,.028,.0155,250+(d===1 ? 197:273),21,56,31);
+      const x=mid+d*keyOffset;
+      b.box(dark,[keyX-.007,keyY,x],.013,.0155,.028);
+      face(keyX,keyY,x,.028,.0155,250+(d===1 ? 197:273),21,56,31);
       b.box(dark,[-15.806,3.909,mid+.1035*d],.014,.012,.011);
       b.box(steel,[-15.793,3.909,mid+.1035*d],.02,.005,.007);
     }
@@ -166,13 +178,19 @@ export function deckFaces(root:T.Group,board:T.Group,b:Builder){
   g.setAttribute("position",new T.Float32BufferAttribute(xyz,3));
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(index);
   finish(root,g,new T.MeshBasicMaterial({map:texture,toneMapped:false}),"EFIS, timers and caution lamps");
-  let last=-1,flight=-1,alerts=-1;
+  let last=-1,flight=-1,alerts=-1,fpv=false;
   return (s:Jet)=>{
     const f=deckCautions(s);
     const next=Number(f.flight)+2*Number(f.fuel)+4*Number(f.engine)+8*Number(f.gear);
     const second=s.start==="hangar" ? 0:Math.floor(s.elapsed);
     const air=Math.floor(s.airborneTime);
-    if(alerts===next && last===second && flight===air)return;
+    if(alerts===next && last===second && flight===air && fpv===s.flightPathVector)return;
+    if(fpv!==s.flightPathVector){
+      fpv=s.flightPathVector;
+      // Both physical FPV keys sample the same face in the EFIS map.
+      ctx.fillStyle=fpv ? "#a8e8bb":dark;
+      ctx.fillRect(462,23,26,4);
+    }
     if(last!==second || flight!==air)clock(ctx,s);
     flight=air;
     if(next!==alerts)warnings(ctx,f);

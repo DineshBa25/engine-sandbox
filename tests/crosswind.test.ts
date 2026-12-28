@@ -2,7 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advance, depart, feet, knots, newFlight, shortFinal, strip, windVelocityZ, type Control } from "../src/aircraft/flight";
 import { practiceCall, landingWarning } from "../src/aircraft/landing";
-import { advanceJet, jetAlert, jetFlight, jetLandingCue, sticks } from "../src/aircraft/jet/flight";
+import { advanceJet, beginGoAround, jetAlert, jetFlight, jetLandingCue, sticks } from "../src/aircraft/jet/flight";
+import { bay } from "../src/aircraft/gannet";
+import { spoilerMix } from "../src/aircraft/jet/spoilerMix";
+import { navigationData } from "../src/aircraft/jet/navigation";
+import { rad } from "../src/aircraft/jet/engines";
 import { loadFlightControls, windLabel } from "../src/controls/flight";
 
 test("practice wind defaults to calm and accepts only the two six-knot directions",()=>{
@@ -53,6 +57,53 @@ test("wheels and guided flights stay on track until the pilot takes over",()=>{
   advanceJet(approach,{...c,pitch:.01},1,1,1,-6);
   assert.ok(!approach.auto && approach.z>3);
   assert.equal(windVelocityZ(-6,1.5),3/knots);
+});
+
+test("738 missed approach retains the pilot’s wind and rolls out on the centreline at both airports",()=>{
+  for(const gannet of [false,true])for(const east of [-6,6]){
+    const s=jetFlight("final"),c=sticks();
+    if(gannet)Object.assign(s,{gannet,x:bay.x,z:bay.z+2420,heading:Math.PI/2});
+    s.auto=false;
+    const tick=(dt:number)=>advanceJet(s,c,dt,.74,1,east);
+    c.roll=-Math.sign(east)*.34;
+    tick(.4);
+    const {left,right}=spoilerMix(s);
+    assert.ok((left-right)*east>0);
+    c.roll*=-1;
+    tick(.4);
+    c.roll=0;
+    tick(1);
+    assert.ok(beginGoAround(s));
+    let crab=false,aligned=false,contacts=0;
+    const offset=()=>Math.abs(gannet ? s.x-bay.x:s.z);
+    while(!s.failed && s.elapsed<380 && s.leg!=="Arrived"){
+      const airborne=s.height>0;
+      tick(.1);
+      if(s.height){
+        assert.equal(s.windZ,-east/knots);
+        if(!gannet && s.leg==="Final" && s.height<45 && -Math.sin(s.heading)*east>2*rad*6)crab=true;
+        if(!gannet && s.height<.6 && Math.abs(Math.sin(s.heading))<.3*rad &&
+          s.rudder*east>0 && s.aileron*east<0)aligned=true;
+      }else{
+        if(airborne){
+          contacts++;
+          assert.ok(offset()<1);
+          assert.ok(s.touchdown>130 && s.touchdown<235);
+          if(gannet){
+            const {gs,tas}=navigationData(s);
+            assert.ok(Math.abs(s.speed*knots-s.ias-east)<1);
+            assert.ok(Math.abs(gs-tas-east)<=1);
+          }
+        }
+        assert.ok(offset()<1.5);
+      }
+    }
+    assert.equal(s.failed,"");
+    assert.equal(s.leg,"Arrived");
+    assert.equal(contacts,1);
+    if(!gannet)assert.ok(crab && aligned);
+    assert.ok(offset()<.2 && !s.recoveryWind && !s.windZ);
+  }
 });
 
 test("a low approach drifting away from the strip cannot offer a flare or engage assist",()=>{

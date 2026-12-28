@@ -19,9 +19,12 @@ export function navigationData(s:Jet){
   const path=s.heading-s.slip;
   const ground=Math.hypot(horizontal*Math.cos(path),horizontal*Math.sin(path)-s.windZ);
   const track=ground*knots<1 ? s.heading:runwayTrack(s,horizontal);
+  // On the wheels speed follows the pavement. Both fields are at the
+  // model's sea-level density, so the airspeed tape also reads TAS.
+  const tas=s.height===0 ? s.ias:s.speed*knots;
   return {
     range,gannet,bearing:range<.001 ? "---":direction(Math.atan2(east,north)),
-    track,ground,gs:Math.round(ground*knots),tas:Math.round(s.speed*knots)
+    track,ground,gs:Math.round(ground*knots),tas:Math.round(tas)
   };
 }
 

@@ -4,7 +4,8 @@ import {feet,strip} from "../src/aircraft/flight";
 import {bay} from "../src/aircraft/gannet";
 import {rad} from "../src/aircraft/jet/engines";
 import {advanceJet,beginGoAround,jetAlert,jetFlight,jetLandingCue,sticks} from "../src/aircraft/jet/flight";
-import {aimPoint,establishedManually,pathHeight,receiveApproach} from "../src/aircraft/jet/ils";
+import {aimPoint,establishedManually,landingSignal,pathHeight,receiveApproach} from "../src/aircraft/jet/ils";
+import {flightPathAngles} from "../src/aircraft/jet/primary";
 
 function inbound(east:boolean,d=2500,offset=0){
   return {...jetFlight("final"),auto:false,leg:"Descent" as const,
@@ -14,6 +15,13 @@ function inbound(east:boolean,d=2500,offset=0){
 
 for(const east of [false,true]){
   const name=east ? "09L":"36";
+  test(name+" landing display follows the localizer over the threshold and loses the glide pointer",()=>{
+    const s={...inbound(east,-150,4),height:5};
+    const a=landingSignal(s);
+    assert.ok(a && a.loc>0 && a.glide===undefined);
+    assert.equal(landingSignal({...s,height:0}),undefined);
+    assert.equal(landingSignal({...inbound(east,-4100),height:20}),undefined);
+  });
   test(name+" fly-to needles use the right runway axis, threshold width and three-degree path",()=>{
     for(const d of [0,400,6000,15000]){
       const s=inbound(east,d),a=receiveApproach(s);
@@ -67,4 +75,13 @@ test("a crab into wind keeps a centered ground track eligible",()=>{
   assert.ok(!establishedManually(s));
   s.windZ=Math.sqrt(s.speed**2-s.climb**2)*Math.sin(s.heading);
   assert.ok(establishedManually(s));
+});
+
+test("flight path vector reads drift across north independently of pitch and bank",()=>{
+  const s={...inbound(false),heading:357*rad,pitch:.04,bank:.08};
+  s.windZ=Math.sqrt(s.speed**2-s.climb**2)*Math.sin(s.heading);
+  const {drift,path}=flightPathAngles(s);
+  assert.ok(Math.abs(drift-3)<1e-6 && Math.abs(path+3)<.01);
+  assert.deepEqual(flightPathAngles({...s,pitch:-.15,bank:-.12}),{drift,path});
+  assert.ok(Math.abs(flightPathAngles({...s,windZ:0,slip:rad}).drift+1)<1e-6);
 });

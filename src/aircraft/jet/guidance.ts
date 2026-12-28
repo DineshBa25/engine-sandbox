@@ -3,7 +3,8 @@ import {turn,coastTurn} from "./homeCourse";
 import {bay,atBay} from "../gannet";
 import {crossing} from "./crossing";
 import {taxiDirector,taxiLeg,type TaxiLeg} from "./taxiGuide";
-import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,vRef,vRotate,type Jet} from "./flight";
+import {taxiSteering,wheelbase} from "./taxi";
+import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,rudderSlip,vRef,vRotate,type Jet} from "./flight";
 import {clamp,rad,follow,netThrust,atmosphere} from "./engines";
 import {feet,knots} from "../flight";
 
@@ -55,7 +56,7 @@ export function flarePull(s:Jet,q:number,mass:number,gamma:number) {
 
 // A right-hand circuit crosses the harbor, then lines up on 36. The
 // director drives the same throttle, yoke, gear and flaps as a human.
-export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pull:number;brakes:number;steering?:number}{
+export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pull:number;brakes:number;steering?:number;rudder?:number}{
   if(taxiLeg(s))return taxiDirector(s,dt);
   const atm=atmosphere(s.height);
   const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.95,.95));
@@ -65,7 +66,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   const x=east ? 60+s.z-bay.z:s.x,z=west ? s.x-bay.x:east ? bay.x-s.x:s.z;
   const axis=west ? -Math.PI/2:east ? Math.PI/2:0,heading=s.heading-axis;
   const desired=pathHeight(distanceToThreshold(s),east);
-  let bank=0,speed=circuitSpeed,path=0,brakes=0;
+  let bank=0,speed=circuitSpeed,path=0,brakes=0,rudder=0;
   if(s.leg==="Departure" && s.height>.05)s.leg="Climb";
   // Rejoin the outbound leg after the gear is in and the aircraft has
   // enough energy to start retracting the approach flaps.
@@ -89,7 +90,16 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   if(s.leg==="Final" && s.height<flareHeight)s.leg="Flare";
   if(s.leg==="Flare" && !s.height)s.leg="Rollout";
   if(s.leg==="Rollout" && s.speed<.08)s.leg="Arrived";
-  const steer=(heading:number)=>clamp((heading-s.heading)*2.58-s.yawRate*1.75,-.584,.584);
+  const steer=(course:number)=>{
+    // Resolve only the cross-track component of the wind. Use the
+    // velocity vector, including sideslip, while the nose straightens.
+    let error=course-s.heading;
+    if(s.recoveryWind){
+      const drift=s.windZ*Math.cos(course)/Math.max(1,s.speed*Math.cos(gamma));
+      error+=Math.asin(clamp(drift,-.2,.2))+s.slip;
+    }
+    return clamp(error*2.58-s.yawRate*1.75,-.584,.584);
+  };
   const track=(offset:number,course:number,direction:number)=>steer(axis+course+direction*Math.atan((z-offset)/527));
   switch(s.leg){
     case "Departure":
@@ -136,12 +146,26 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
       s.gearDown=true;s.flaps=30;
       path=s.leg==="Flare" ? flarePath:-slope+clamp((desired-s.height)*.0027,-.056,.042);
       bank=track(0,Math.round(heading/(2*Math.PI))*2*Math.PI,1);
+      if(s.leg==="Flare" && s.recoveryWind){
+        // Feed in downwind rudder from 6 m and counter its roll with
+        // the upwind aileron.
+        const align=clamp((6-s.height)/3);
+        rudder=clamp((s.slip-Math.sin(heading))/rudderSlip,-.45,.45)*align;
+        bank-=s.slip*.41;
+      }
       break;
     case "Rollout":
     case "Arrived":
       s.spoiler=true;s.reverse=s.ias>56;
       s.brake=s.leg==="Arrived";s.throttle=0;
       brakes=s.ias>50 ? .751:.654;
+      if(s.recoveryWind){
+        // Follow the runway with the same steering limits as the pilot.
+        const look=Math.max(18,s.speed*1.9);
+        const error=Math.atan2(z,look)-Math.sin(heading);
+        const lock=taxiSteering(1,s.speed);
+        return {stick:0,pull:-.155,brakes,steering:clamp(2*wheelbase*error/look,-lock,lock)};
+      }
       return {stick:0,pull:-.155,brakes};
   }
   // Read-only cockpit reference. Convert the speed request to indicated knots.
@@ -155,5 +179,5 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   const thrust=mass*(gravity*Math.sin(path)+acceleration)+q*cd;
   const needed=(Math.sqrt(Math.max(.047,thrust/(2*netThrust(98,atm.sigma,s.mach))))*98-21)/77;
   s.throttle=s.leg==="Flare" ? 0:follow(s.throttle,clamp(needed),.366,dt);
-  return {pull,stick,brakes};
+  return {pull,stick,brakes,rudder};
 }

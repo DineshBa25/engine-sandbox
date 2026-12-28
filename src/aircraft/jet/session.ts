@@ -133,6 +133,12 @@ export function session(refresh:()=>void,controller:PilotController){
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed || (sim.passenger && code!=="Space"))return;
+    if(code==="KeyP"){
+      if(s.start==="hangar" || sim.paused)return;
+      s.flightPathVector=!s.flightPathVector;
+      redraw();
+      return;
+    }
     if(code==="KeyO"){goAround();return;}
     if(code==="Space"){
       sim.paused=!sim.paused;release();
@@ -146,7 +152,7 @@ export function session(refresh:()=>void,controller:PilotController){
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host);
+    const scene=jetScene(host,()=>{if(!sim.editing)toggle("KeyP");});
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -157,7 +163,7 @@ export function session(refresh:()=>void,controller:PilotController){
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;

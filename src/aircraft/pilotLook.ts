@@ -6,6 +6,7 @@ const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, 
 
 type EyePoint={
   position: [number,number,number];
+  select?:(x:number,y:number)=>boolean;
   angles:(next:Glance)=>[number,number,number];
 };
 export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement, invalidate: () => void, eye?:EyePoint) {
@@ -56,6 +57,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
 
   function reset() { glance("forward"); }
   const gestures = lookGestures(canvas,{
+    select:eye?.select,
     active:()=>enabled, field:()=>camera.fov, zoom, reset,
     pan(dx,dy) {
       const scale = camera.fov / 72 * Math.PI / Math.max(1,Math.min(canvas.clientWidth, canvas.clientHeight * 1.45));

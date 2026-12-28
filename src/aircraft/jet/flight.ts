@@ -14,6 +14,7 @@ export const dispatchFuel=6450; // kg
 export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
+export const rudderSlip=.123; // radians at full rudder
 const gearLimit=270;
 // Simulation assumptions. Full wheel braking uses 94% of the available
 // tire force along the runway, leaving some authority for steering.
@@ -55,7 +56,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
-    lights:{} as Selection,
+    lights:{} as Selection,flightPathVector:false,
     leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,
     start,gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
@@ -66,6 +67,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
     x:b2 ? bay.x+bay.stop+noseStation:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:b2 ? bay.z-bay.gate:stand ? standZ:start==="city" ? -895:0,
     heading:b2 ? Math.PI:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
+    recoveryWind:false,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
     groundRoll:0,groundYaw:0,noseRoll:0,elapsed:0,lampTime:0,airborneTime:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || start==="gannet" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
@@ -139,6 +141,9 @@ export function beginGoAround(s:Jet) {
   // The second final has a heading near 360 degrees. Keep the same
   // bearing, but let the outbound tracking loop steer toward zero.
   s.heading=Math.atan2(Math.sin(s.heading),Math.cos(s.heading));
+  // Keep the air mass on a missed approach from hand flight. A guided
+  // departure or a guided Final preset still starts in calm air.
+  s.recoveryWind=s.windZ!==0;
   s.auto=true;
   s.gannet=atBay(s);s.returning=false;
   s.leg="Go-around";
@@ -248,20 +253,33 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.elapsed+=dt;
   if(!ground)s.airborneTime+=dt;
   const mass=emptyLoaded+s.fuel;
-  const q=.5*atm.rho*s.speed*s.speed*area;
+  if(s.auto && (c.pitch || c.roll || c.yaw || c.brakes || c.throttle))s.auto=false;
+  if(!s.auto || (ground && s.speed<.08))s.recoveryWind=false;
+  const wind=windEastKt && (!s.auto || s.recoveryWind) ? -windEastKt/knots:0;
+  // Introduce the practice wind progressively on liftoff, but retain
+  // the full drift through flare. The director needs it this step.
+  s.windZ=ground ? 0:wind;
+  if(s.windZ && s.climb>0 && !s.recoveryWind && s.landingTime<0)
+    s.windZ=windVelocityZ(windEastKt,s.height);
+  // Wheel speed and airspeed separate at contact. Carry the wind in
+  // dynamic pressure until taxi speed so a tailwind cannot add lift.
+  let airspeed=s.speed;
+  if(ground && s.landingTime>=0 && wind){
+    const w=wind*clamp((s.speed*knots-5)/15),path=s.heading-s.slip;
+    airspeed=Math.hypot(s.speed*Math.cos(path),s.speed*Math.sin(path)+w);
+  }
+  const q=.5*atm.rho*airspeed*airspeed*area;
   const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.995,.995));
   s.alpha=s.pitch-gamma;
-  s.ias=s.speed*knots*Math.sqrt(atm.sigma);
-  s.mach=s.speed/atm.sound;
-  if(s.auto && (c.pitch || c.roll || c.yaw || c.brakes || c.throttle))s.auto=false;
+  s.ias=airspeed*knots*Math.sqrt(atm.sigma);
+  s.mach=airspeed/atm.sound;
   const guidance=s.auto ? director(s,q,mass,dt):undefined;
   const tow=towing(s);
   const reverse=!tow && s.reverse && ground && s.gear>.96 && s.start!=="hangar";
   if(reverse || tow)s.throttle=0;
   else if(!guidance)s.throttle=clamp(s.throttle+dt*c.throttle*.312);
-  s.rudder=follow(s.rudder,rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
+  s.rudder=follow(s.rudder,guidance?.rudder??rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll,.158,dt);
-  s.windZ=windEastKt && !s.auto ? windVelocityZ(windEastKt,s.height):0;
   if(establishedManually(s))s.leg="Final";
   s.flareActive=canAssist(s,c);
   const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch;
@@ -329,7 +347,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     s.rollRate=0;
   }
   const prevSlip=s.slip;
-  s.slip=follow(s.slip,ground ? 0:s.rudder*.123+thrustDifference/116000*.098,.465,dt);
+  s.slip=follow(s.slip,ground ? 0:s.rudder*rudderSlip+thrustDifference/116000*.098,.465,dt);
   // Left thrust turns the nose right. With yaw damping, a constant moment
   // adds (moment / inertia) * response time to the steady turn rate.
   // Blend out before stopping so the parked jet cannot pivot on its tires.
@@ -347,7 +365,9 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     s.yawRate=clamp(s.yawRate,-limit,limit);
   }
   const previousHeading=s.heading;
-  s.heading+=s.yawRate*dt+s.slip-prevSlip;
+  // Tire slip decays on the ground without yawing the nose back into
+  // the airborne crab. Only wheel steering and engine yaw turn it.
+  s.heading+=s.yawRate*dt+(ground ? 0:s.slip-prevSlip);
   const resistance=gravity*supported*(.014+braking*grip);
   const accel=(thrust*Math.cos(s.alpha)-q*cd)/mass-gravity*Math.sin(gamma)-resistance;
   const old=s.speed;
@@ -390,6 +410,15 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     s.z+=mainStation*(Math.sin(previousHeading)-Math.sin(s.heading));
   }
   s.z+=s.windZ*dt;
+  if(!ground && !s.height && s.windZ){
+    // Preserve the velocity over the runway at wheel contact. Project
+    // it into the aircraft axes to avoid a discontinuity at heading 360.
+    const forward=s.speed*Math.cos(s.slip)-s.windZ*Math.sin(s.heading);
+    const lateral=s.speed*Math.sin(s.slip)+s.windZ*Math.cos(s.heading);
+    s.speed=Math.hypot(forward,lateral);
+    s.slip=Math.atan2(lateral,forward);
+    s.windZ=0;
+  }
   if(!s.failed && s.height===0 && !onJetPavement(s,ground))
     s.failed=s.z< -strip.halfWidth && ground && s.speed*knots<=25 ? "Taxiway excursion":"Runway excursion";
   landingSpeedBrake(s);

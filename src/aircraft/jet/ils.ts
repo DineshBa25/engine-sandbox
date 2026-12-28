@@ -16,13 +16,21 @@ const locSetback=305;
 // A front-course receiver tuned to the destination. One unit is full
 // scale (two dots). Positive deflections mean fly right or fly up.
 export function receiveApproach(s:Jet){
+  const signal=landingSignal(s);
+  return signal && signal.d>=0 ? signal:undefined;
+}
+
+// Keep the localizer available to the primary display over the runway.
+// The approach needles and glide path end at the threshold as before.
+export function landingSignal(s:Jet){
   if(s.height<=0 || s.failed || s.landingTime>=0 || s.leg==="Go-around")return;
   const east=atBay(s);
   if(s.returning ? east:s.gannet && !east)return;
   const d=distanceToThreshold(s);
-  if(d<0 || d>18*nm)return;
+  const length=east ? bay.length:portLength;
+  if(d< -length || d>18*nm)return;
   const offset=east ? bay.x-s.x:s.z;
-  const aerial=(east ? bay.length:portLength)+locSetback;
+  const aerial=length+locSetback;
   const range=Math.hypot(d+aerial,offset);
   const azimuth=Math.atan2(offset,d+aerial);
   if(range>18*nm || Math.abs(azimuth)>(range>10*nm ? 10:35)*rad)return;
@@ -35,7 +43,7 @@ export function receiveApproach(s:Jet){
   const loc=azimuth/Math.atan2(350/feet,aerial);
   const along=d+aimPoint(east);
   const angle=Math.atan2(s.height,along);
-  const glide=Math.hypot(along,offset)<=10*nm && Math.abs(Math.atan2(offset,along))<=8*rad &&
+  const glide=d>=0 && Math.hypot(along,offset)<=10*nm && Math.abs(Math.atan2(offset,along))<=8*rad &&
     angle<=slope*1.75 ? (slope-angle)/(.7*rad):undefined;
   return {runway:east ? "09L":"36",loc,glide,d,inbound};
 }
