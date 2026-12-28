@@ -2,7 +2,7 @@ import {gearMotion} from "./landingGear";
 import {bladesPerFan,fanHz,inboard} from "./fan";
 import {hpHz,ipHz} from "./core";
 import {groundSound} from "../jet/groundSound";
-import {engines} from "./dimensions";
+import {bodyGear,engines,noseGear} from "./dimensions";
 import type {Circuit} from "./circuit";
 
 type Eye={x:number;y:number;z:number;rightX:number;rightZ:number};
@@ -95,15 +95,30 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   });
   const wind=wash(compress,3.8,.55);
-  const roll=wash(compress,.84,.8),buffet=wash(compress,5.21,1.2);
-  const scrub=wash(compress,3.38,2.9);
+  const buffet=wash(compress,5.21,1.2);
+  function contactSound(x:number,offset:number){
+    const stereo=ctx.createStereoPanner(),bus=ctx.createGain();
+    bus.connect(stereo).connect(compress);
+    const strut=wash(bus,offset,.98),rattle=wash(bus,offset+.42,1.35);
+    return {bus,update(energy:number,deck:boolean,eye?:Eye){
+      const dx=x-(eye?.x??x),dz=-(eye?.z??0);
+      const distance=Math.max(3,Math.hypot(dx,dz,(eye?.y??1)-1));
+      set(stereo.pan,eye ? (deck ? .23:.84)*(dx*eye.rightX+dz*eye.rightZ)/distance:0);
+      set(bus.gain,deck ? .45+9/(distance+9):Math.min(1.26,27/(distance+8)));
+      strut(65+29*energy,energy*(deck ? 2.05:2.83));
+      rattle(214+73*energy,energy*energy*(deck ? .34:.51));
+    }};
+  }
+  const mains=contactSound(bodyGear,.16),nose=contactSound(noseGear,2.32);
+  const roll=wash(mains.bus,.84,.8),scrub=wash(mains.bus,3.38,2.9);
+  const forward=wash(nose.bus,4.9,1.75);
   const actuator=wash(compress,1.42,2.2),pump=whine(compress);
   let lastGear=-1,lastFlap=-1,wasMoving=false;
   const impact=ctx.createGain();
   impact.gain.value=0;impact.connect(compress);
   const lock=wash(impact,4.18,.76);
   lock(111,1);
-  function mechanisms(s:Circuit,deck:boolean,wet:number){
+  function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
     const gear=s.gear>0 && s.gear<1;
     const moving=lastGear>=0 && gear && s.gear!==lastGear;
     const flaps=lastFlap>=0 && Math.abs(s.flaps-lastFlap)>.00001;
@@ -116,11 +131,16 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     }
     wasMoving=moving;lastGear=s.gear;lastFlap=s.flaps;
     const speed=Math.min(1.35,s.airspeed/88);
-    const runway=!s.height ? Math.min(1,s.speed/74):0;
-    // At touchdown the wheels start below runway speed. The short
-    // contact sound fades as the tire surfaces match the pavement.
-    const slip=Math.min(1,Math.max(0,(s.tireSlip-2)/65));
-    scrub(530+610*slip,slip*(deck ? .065:.23)*(1-.47*wet));
+    const g=s.gearState,front=g.legs[0].axles[0];
+    mains.update(g.mains,deck,eye);
+    nose.update(g.nose,deck,eye);
+    // Rubber scrub follows slip at the ten main axles. The nose pair
+    // spins up separately under the flight deck as the pilot lowers it.
+    const runway=Math.min(1,s.speed/74)*g.rolling;
+    const slip=Math.min(1,g.mainScrub/55);
+    const noseSlip=Math.min(1,front.slip/62);
+    scrub(570+810*slip,slip*(deck ? .063:.29)*(1-.47*wet));
+    forward(157+910*noseSlip,((front.contact ? runway*.13:0)+noseSlip*.207*(1-.47*wet))*(deck ? .54:1));
     const texture=.86+.14*Math.sin(s.wheelDistance*.416);
     roll(64+68*runway-43*slip,runway*texture*(deck ? .58:.94)*(1+1.3*slip));
     const {door,wingDoor}=gearMotion(s.gear);
@@ -144,7 +164,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     if(mute){wasMoving=false;lastGear=lastFlap=-1;return;}
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);
-    mechanisms(s,deck,wet);
+    mechanisms(s,deck,wet,eye);
     layers.forEach(layer=>layer(s,pan,seat,listener,eye));
   };
 }

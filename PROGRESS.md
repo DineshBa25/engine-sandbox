@@ -2778,3 +2778,9 @@ Select **Final 27R** and open **Controls**. Compare [full flaps](docs/380-flap-t
 Orbit below the wing to inspect the [five split fairings](docs/380-track-covers.jpg). The forward sections stay in place and the aft sections pivot under the three sliding flaps. Full-extension flap edges sit about 1.54, 3.39, 4.55 and 5.10 m above a level ramp. The lowest track points sit at 2.19, 2.87, 3.09, 3.49 and 3.87 m.
 
 A manual go-around reached 2,007 ft with the flaps retracted. Touch holds and releases were exercised at 320 × 480, 568 × 320, 768 × 1024 and 1366 × 768 in Chromium. The rainy night circuit returned to B3, shut down and reopened upper-deck boarding. These checks used emulated input and software WebGL.
+
+### A380 touchdown in stages
+
+From **Final 27R**, select **Gear** to see the [hanging trucks](docs/380-approach-gear.jpg). At touchdown the leading wheels of each truck spin up first, the struts compress and the [beams settle onto the runway](docs/380-loaded-gear.jpg). Switch to **Nose gear** to see the later nose contact. Each truck carries moving torque links. During a turn the outer wheels cover more ground and the aft body axles steer opposite the nose.
+
+On a manual 383 ft/min landing, the contact on the body gear preceded the wing gear. The nose pair stayed still through the initial impact. In a repeat with 20 ms steps the first contacts were about 1.7 seconds apart between body and nose. The two impacts have separate positions in the stereo mix.

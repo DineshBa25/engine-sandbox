@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {axis,finish,place,shadow,silver,steel,tire} from "../jet/shape";
 import {bodyGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
+import type {Leg,Undercarriage} from "./undercarriage";
 
 const smooth=(v:number)=>{
   const u=Math.min(1,Math.max(0,v));
@@ -39,6 +40,44 @@ function pair(radius:number){
 }
 
 type Doors=ReturnType<ReturnType<typeof wheelWells>["fit"]>;
+// Keep the moving slider, both scissor arms and pin in the same draw as
+// the fixed barrel. Solve the two equal-length links about the moving knee.
+function shock(oleo:ReturnType<typeof model>,r:number,reach:number){
+  const first=oleo.vertices,upper=-reach+.78,lower=-reach+.09,length=.65;
+  oleo.addOwned(new T.CylinderGeometry(.209*r,.209*r,reach-.13,16),"#c7d2d9",[0,-(reach+.13)*.5,0]);
+  const arms=oleo.vertices;
+  for(const y of [upper,lower]){
+    for(const side of [-1,1])oleo.box(steel,[length*.5,y,side*r*.193],length,.072,y===upper ? .064:.049);
+  }
+  const pin=oleo.vertices;
+  oleo.addOwned(new T.CylinderGeometry(.07,.07,.612*r,12).rotateX(Math.PI/2),shadow,[0,0,0]);
+  const geometry=oleo.finish(),{position,normal}=geometry.attributes;
+  const points=position.array.slice(),normals=normal.array.slice();
+  let last=Infinity;
+  function slide(stroke:number){
+    if(last===stroke)return;
+    last=stroke;
+    const half=(upper-lower+stroke)*.5,sine=half/length,cos=Math.sqrt(1-sine*sine);
+    for(let i=first;i<arms;i++){
+      if(points[3*i+1]<-reach+.01)position.setY(i,-reach-stroke);
+    }
+    for(let i=arms;i<pin;i++){
+      const top=i<(arms+pin)/2,sin=top ? -sine:sine;
+      const x=points[3*i],y=points[3*i+1]-(top ? upper:lower);
+      position.setXY(i,.1+x*cos-y*sin,(top ? upper:lower-stroke)+x*sin+y*cos);
+      const nx=normals[3*i],ny=normals[3*i+1];
+      normal.setXY(i,nx*cos-ny*sin,nx*sin+ny*cos);
+    }
+    for(let i=pin;i<position.count;i++)
+      position.setXY(i,points[3*i]+.1+length*cos,points[3*i+1]+upper-half);
+    position.needsUpdate=normal.needsUpdate=true;
+  }
+  slide(0);
+  geometry.computeBoundingSphere();
+  geometry.boundingSphere!.radius+=.5;
+  return {geometry,slide};
+}
+
 // AC A380 §2-3. Nose leg folds forward, wings fold inboard, body
 // trucks fold aft. The axle beams counter-rotate beneath the oleos.
 export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
@@ -60,7 +99,6 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
     const tube=(color:string,radius:number,top:number,bottom:number)=>{
       oleo.addOwned(new T.CylinderGeometry(radius,radius,top-bottom,16),color,[0,(top+bottom)*.5,0]);
     };
-    tube("#c7d2d9",.209*r,-.13,-reach);
     tube(silver,.306*r,0,.71*r-reach);
     tube(steel,.339*r,.83*r-reach,.69*r-reach);
     const offset=nose ? .51:wing ? -.87:-.96;
@@ -69,12 +107,8 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
     for(const y of [.37,.49,.67]){
       oleo.addOwned(new T.CylinderGeometry(.36*r,.36*r,.081,12),shadow,[0,-reach*y,0]);
     }
-    oleo.addOwned(new T.CylinderGeometry(.07,.07,.612*r,12).rotateX(Math.PI/2),shadow,[.397,-reach*.72,0]);
     if(nose)oleo.box(steel,[-.084,-reach*.55,0],.132,.121,.53);
     for(const sign of [-1,1]){
-      const side=r*.194*sign;
-      oleo.span(steel,[0,-reach*.84,side],[.397,-reach*.72,side],.06);
-      oleo.span(steel,[.397,-reach*.72,side],[0,-reach*.60,side],.075);
       oleo.span("#996d39",[0,-reach*.12,sign*r*.317],[0,-reach*.71,sign*r*.317],.032);
       oleo.span(shadow,[-.088,-reach*.17,sign*r*.28],[-.088,-reach*.77,sign*r*.28],.024);
       oleo.span(shadow,[-.088,-reach*.77,sign*r*.28],[0,-reach*.95,sign*r*.297],.024);
@@ -84,7 +118,8 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
         oleo.addOwned(axis([[.011,.09],[-.006,.06],[-.01,0]],16),"#fff5d4",lamp);
       }
     }
-    const leg=finish(pivot,oleo.finish(),metal,"Oleo, torque links and drag brace");
+    const damper=shock(oleo,r,reach);
+    const leg=finish(pivot,damper.geometry,metal,"Oleo, torque links and drag brace");
     const carrier=place(root,[x,r,z],axles.length*2+" wheel bogie");
     const beam=model();
     beam.box(steel,[0,0,0],.44+axles[axles.length-1]*2,.31,.32);
@@ -93,7 +128,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
     const noseWheels=nose ? finish(carrier,pair(r),metal,"Twin tires and hubs"):undefined;
     const first=next;
     if(!nose)next+=axles.length;
-    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number)=>{
+    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,state?:Leg)=>{
       pivot.visible=carrier.visible=motion.travel<1;
       const fold=wing ? motion.wingFold:motion.fold;
       const angle=fold*Math.PI/2;
@@ -101,30 +136,35 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
       else pivot.rotation.z=nose ? -angle:angle;
       const length=reach-(nose ? .86:0)*fold;
       leg.scale.y=length/reach;
-      // The bogie follows the moving end of the strut but stays level.
-      carrier.position.set(0,-length,0).applyQuaternion(pivot.quaternion).add(pivot.position);
+      const stroke=state?.extension??0;
+      damper.slide(stroke);
+      carrier.position.set(0,-length-stroke,0).applyQuaternion(pivot.quaternion).add(pivot.position);
+      carrier.rotation.set(-(state?.roll??0),0,state?.tilt??0,"XZY");
       if(noseWheels){
-        noseWheels.rotation.set(0,steer*(1-fold),distance/r,"YXZ");
+        const nose=state?.axles[0];
+        noseWheels.rotation.set(0,nose?.yaw??steer*(1-fold),(nose?.distance??distance)/r,"YXZ");
         return;
       }
       for(let i=0;i<axles.length;i++){
         // Only the aft body axle steers, opposite the nose in tight turns.
-        const yaw=!wing && i===2 ? -.25*steer:0;
-        pose.position.copy(carrier.position);
-        pose.position.x+=axles[i];
-        pose.rotation.set(0,yaw*(1-fold),distance/r,"YXZ");
+        const axle=state?.axles[i],yaw=axle?.yaw??(!wing && i===2 ? -.25*steer*(1-fold):0);
+        pose.position.set(axles[i],0,0).applyQuaternion(carrier.quaternion).add(carrier.position);
+        pose.rotation.set(0,yaw,(axle?.distance??distance)/r,"YXZ");
+        pose.quaternion.premultiply(carrier.quaternion);
         pose.updateMatrix();
         main.setMatrixAt(first+i,pose.matrix);
       }
     };
   });
-  let lastDown=-1,lastSteer=0,lastDistance=0;
-  function update(down:number,steer:number,distance=0){
-    if(down===lastDown && (!down || (steer===lastSteer && distance===lastDistance)))return;
+  let lastDown=-1,lastSteer=0,lastDistance=0,lastState:Undercarriage|undefined,lastRevision=-1;
+  function update(down:number,steer:number,distance=0,state?:Undercarriage){
+    if(down===lastDown && (!down || (steer===lastSteer && distance===lastDistance &&
+      lastState===state && lastRevision===(state?.revision??-1))))return;
+    lastState=state;lastRevision=state?.revision??-1;
     lastDown=down;lastSteer=steer;lastDistance=distance;
     const motion=gearMotion(down);
     doors(motion);
-    for(const leg of legs)leg(motion,steer,distance);
+    for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.legs[i]);
     main.visible=down>0;
     main.instanceMatrix.needsUpdate=true;
   }

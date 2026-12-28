@@ -50,6 +50,10 @@ test("380 door interlocks hold through a gear reversal while the body trucks cle
       f.step(.05);
       const p=gearMotion(f.gear);
       if(p.fold>0 && p.fold<1)assert.equal(p.door,1);
+      if(p.fold>0)for(const leg of f.gearState.legs){
+        assert.ok(!leg.tilt && !leg.extension && !leg.roll);
+        assert.ok(leg.axles.every(a=>!a.contact && !a.yaw));
+      }
       if(p.wingFold>0 && p.wingFold<1)assert.equal(p.wingDoor,1);
       if(p.fold<1)assert.equal(p.strut,1);
       if(p.wingDoor>0)assert.ok(p.fold>.14);
@@ -127,6 +131,48 @@ test("380 full flaps and the five track fairings clear the runway through rotati
     }
     assert.ok(Math.abs(bottom-height)<.1,`at z=${z*side}, got ${bottom} m`);
   }
+});
+
+test("380 trucks rock onto the runway and spin up before the nose lowers",()=>{
+  const f=new Circuit();
+  f.practice(true);
+  const g=f.gearState,[nose,wing,body]=g.legs;
+  assert.ok(wing.tilt>body.tilt && body.tilt>0 && !g.rolling);
+  f.step(67);
+  f.manual!.throttle=0;f.manual!.inputs.pitch=.34;
+  f.step(1.2);f.manual!.inputs.pitch=0;
+  let rocking=false,mainOnly=false,noseImpact=false;
+  for(let i=0;i<360;i++){
+    f.step(.02);
+    if(body.axles[0].contact && !body.axles[2].contact){
+      assert.ok(body.axles[0].speed>0 && !body.axles[2].speed);
+      rocking=true;
+    }
+    if(wing.axles[1].contact && !nose.axles[0].contact){
+      assert.equal(nose.axles[0].distance,0);
+      assert.ok(Math.abs(body.tilt-g.pitch)<1e-6 && body.extension<body.stroke);
+      mainOnly=true;
+    }
+    if(g.nose>.1 && nose.axles[0].slip>0)noseImpact=true;
+    for(const leg of g.legs)for(const a of leg.axles){
+      const bottom=f.height+g.lift+(pivot-leg.x)*Math.sin(g.pitch)+
+        (leg.radius-leg.extension)*Math.cos(g.pitch)+a.offset*Math.sin(leg.tilt-g.pitch)-leg.radius;
+      assert.ok(a.contact ? Math.abs(bottom)<.0001:bottom>0);
+    }
+  }
+  assert.ok(rocking && mainOnly && noseImpact && g.rolling===1 && !f.tireSlip);
+});
+
+test("380 inside wheels travel less in a turn and only the rear body axle countersteers",()=>{
+  const f=new Circuit();
+  f.practice();
+  f.speed=6;f.manual!.inputs.yaw=-1;
+  f.step(1);
+  const [nose,outer,body,inner]=f.gearState.legs;
+  assert.ok(nose.axles[0].yaw>0 && body.axles[2].yaw<0);
+  assert.equal(body.axles[0].yaw,0);
+  assert.equal(inner.axles[1].yaw,0);
+  assert.ok(outer.axles[0].distance>inner.axles[0].distance);
 });
 
 test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rolling contact",()=>{

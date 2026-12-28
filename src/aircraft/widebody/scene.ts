@@ -18,7 +18,7 @@ import {rainfall} from "../../city/weather/rain";
 import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
-import {b3,bodyGear,noseGear} from "./dimensions";
+import {b3,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
 import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
 import {cabin,cabinViews,type CabinView} from "./cabin";
@@ -199,9 +199,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   canvas.addEventListener("webglcontextrestored",invalidate);
   function position(){
     yaw.setFromAxisAngle(up,s.yaw);
-    aircraft.rotation.set(s.bank,s.yaw,-s.pitch,"YZX");
-    // Rotate and flare about the aft body axle while the gear is down.
-    aircraft.position.y=(bodyGear+1.7-pivot)*Math.sin(s.pitch)*s.gear;
+    aircraft.rotation.set(s.bank,s.yaw,-s.gearState.pitch,"YZX");
+    aircraft.position.y=s.gearState.lift;
     if(section)interiorPose(camera,section.eye,aircraft,section.offset);
     else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
     else if(view==="Wing" || view==="Nose"){
@@ -231,7 +230,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     sky.position.copy(camera.position);
     if(jet.root.visible){
       jet.fans(s.rotation,s.n1,paused || !!s.manual?.failed);
-      jet.wheels(s.gear,s.steering,s.wheelDistance);
+      jet.wheels(s.gear,s.steering,s.wheelDistance,s.gearState);
       jet.flaps(s.flaps,s.controls);
     }
     tug.root.visible=s.tow<1;

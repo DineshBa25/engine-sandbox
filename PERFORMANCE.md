@@ -3532,3 +3532,11 @@ The 900 × 460 underside view on Final 27R retained 72 draws level and 77 in a r
 Using Node on the cloud CPU, four alternating runs of 1,400 timed updates after 200 warm-up calls measured the cost of updating both wing meshes. The median of the four run medians was 0.375 ms with general hinge math for every vertex and 0.211 ms with a separate fixed-skin update. Across 121 poses, all 8,033,190 position and normal components compared equal. Timings exclude GPU submission and rendering.
 
 In a full extension sweep at 201 flap settings the minimum sampled trailing assembly height was 1.544 m level, 0.835 m at 0.10 rad pitch and 0.413 m at the maximum 0.159 rad ground pitch. Before the change the lowest fairing extended 0.551 m below the level runway. This uses the model's wing at rest and a rotation about the aft body axle with zero bank.
+
+### A380 strut and axle motion
+
+In Chromium with SwiftShader at 900 × 460, **Gear** on Final 27R at 855 ft still submitted 70 draws and 165,034 triangles, matching 0888b48. The 129 kt rollout used 129 draws and 250,314 triangles in both builds. The moving links and strut remain in one mesh per leg. Seven sampled flap and gear positions returned zero partial overlaps in the coplanar triangle scan.
+
+On the cloud CPU, the median of twelve Node run means was 0.033 ms per gear update while rocking on and off the runway and 0.014 ms during a turn. Each run used 200 warm-up and 2,000 timed updates of the five legs, their geometry and all eleven axle transforms. This excludes rendering and audio.
+
+At 44.1 kHz, the seven-second stereo Web Audio render peaked at 0.238 full scale beside the gear and 0.075 at the captain's seat. The last 50 ms were silent after mute. With the same seed, gear camera and 50 Hz inputs, RMS on approach stayed at −31.69 dBFS. The main contact interval went from −26.63 to −26.16 dBFS. These are digital sample levels, with no calibration to real cabin sound pressure.

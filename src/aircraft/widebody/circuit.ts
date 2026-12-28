@@ -1,6 +1,7 @@
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle} from "./core";
 import {Actuators} from "./actuators";
+import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {ManualFlight} from "./manual";
@@ -85,12 +86,9 @@ export class Circuit{
   bank=0;
   gear=1;
   readonly controls=new Actuators();
-  wheelDistance=0;
-  private wheelSpeed=0;
-  get tireSlip(){
-    if(this.height || this.gear<1)return 0;
-    return Math.max(0,this.speed-Math.abs(this.wheelSpeed));
-  }
+  readonly gearState=new Undercarriage();
+  get wheelDistance(){return this.gearState.legs[2].axles[1].distance;}
+  get tireSlip(){return this.gearState.slip;}
   flaps=0;
   steering=0;
   speed=0;
@@ -145,6 +143,7 @@ export class Circuit{
     for(const core of this.cores)core.steady(this.n1[0]);
     this.change(approach ? "final":"ready");
     this.takeControls();
+    this.gearState.advance(this,0,0,this.speed,this.climbRate);
   }
   private change(next:Phase){
     this.phase=next;
@@ -184,21 +183,15 @@ export class Circuit{
     // Include intermediate stations at every playback rate.
     while(seconds>0){
       const dt=Math.min(.05,seconds);
-      const pitch=this.pitch,bank=this.bank,climb=this.climbRate;
+      const pitch=this.pitch,bank=this.bank,climb=this.climbRate,speed=this.speed;
       seconds-=dt;this.advance(dt,wet);
+      if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb);
     }
   }
   private advance(dt:number,wet:number){
     if(this.manual?.failed)return;
     this.elapsed+=dt;
-    const before=this.wheelSpeed;
-    if(!this.height && this.gear===1){
-      // Allow a fraction of a second of tire slip at first contact.
-      const target=this.phase==="push" ? -this.speed:this.speed;
-      this.wheelSpeed=approach(before,target,dt*(248-66*wet));
-    }else this.wheelSpeed=approach(before,0,dt*(this.gear<1 ? 28:1.7));
-    this.wheelDistance+=(before+this.wheelSpeed)*.5*dt;
     this.timer+=dt;
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.
