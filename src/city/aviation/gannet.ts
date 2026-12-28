@@ -1,4 +1,5 @@
 import {lanternPoint} from "./lanternPoint";
+import {outerBay} from "./outerBay";
 import {widebodyStand} from "./widebodyStand";
 import {b3,parkingNose} from "../../aircraft/widebody/dimensions";
 import {airportCab} from "../taxi/dashboard";
@@ -44,6 +45,8 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   yield;
   const east=lanternPoint(root,lamp,solids);
   yield;
+  const offshore=outerBay(root,lamp,solids);
+  yield;
   const city=model(),skyline=bayBuildings(solids);
   const blocks=bayBlocks(root,city,skyline,lamp);
   skyline.finish(root,light);
@@ -58,7 +61,8 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   yield;
   quay(transport);
   finish();
-  return {detail,blocks,elevation:(x:number,z:number)=>Math.max(ridge.elevation(x,z),east(x,z))};
+  return {detail,blocks,offshore,elevation:(x:number,z:number)=>
+    Math.max(ridge.elevation(x,z),east(x,z),offshore.elevation(x,z))};
 }
 
 export function coast(parent:T.Group,light:Lighting,solids:Solids){
@@ -72,13 +76,14 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
   let ready:{
     detail:ReturnType<typeof buildCauseway>;
     blocks:ReturnType<typeof bayBlocks>;
+    offshore:ReturnType<typeof outerBay>;
     elevation:ReturnType<typeof bayRidge>["elevation"];
   }|undefined;
   let consoleView:ReturnType<typeof airportCab>|undefined;
   let shoreline:ReturnType<typeof wharf>|undefined;
   let hall:ReturnType<typeof terminalHall>|undefined;
   let stand:ReturnType<typeof widebodyStand>|undefined;
-  function update(x:number,z:number,passenger?:Passenger,elapsed=0,bridge?:number){
+  function update(x:number,z:number,passenger?:Passenger,elapsed=light.front.clock.value,bridge?:number){
     passage(x,z);
     // No extra construction for a local departure or road traffic.
     const south=Math.hypot(x-5200,z+900);
@@ -99,6 +104,7 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
     }
     hub.visible=distance<19000;
     if(ready){
+      ready.offshore.update(x,z,elapsed);
       const near=Math.hypot(x-bay.x-parkingNose,z-bay.z+b3.u)<3250;
       if(near){
         stand??=widebodyStand(hub,bridge===undefined);

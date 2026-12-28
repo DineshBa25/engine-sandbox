@@ -2677,9 +2677,17 @@ A Chromium flight used the 320 × 568 pedestal to start 2, 3, 1 and 4. The engin
 
 [Previous runway view](docs/380-before-deck.jpg) · [Pilot](docs/380-pilot.jpg) · [Engine switches](docs/380-masters.jpg) · [Engine start](docs/380-n1.jpg) · [Bank over the ridge](docs/380-nd.jpg) · [Night rain](docs/380-wet-pilot.jpg)
 
+### Tern Strait and stand B3
+
+Take the 380 from Gannet Bay on **Tour**. After Gannet Ridge, the camera follows the aircraft over two rows of turning wind turbines. The channel between the new islands also appears through the cockpit windows and in the shared bay scenery. After landing and clearing E2, choose **Taxi to B3**. Tour switches to the cockpit for the turn onto the stand. Watch the alignment cue, closing distance, red STOP and green OK. The terminal now has passengers behind the upper windows, bollards, cones and a train of four baggage carts.
+
+On a rainy night, the original landing light washed out the gallery at 5.7 m. Repeating the approach with the forward light off at the stand kept the display legible. Chromium also followed the 738 from B2 into the galley, through pushback and engine start, past the E4 hold and up to 1,232 ft over the city. The 380 runs used touch emulation, including four separate starts and cutoffs in 568 × 320 landscape. No physical phone was used.
+
+[Eastbound before](docs/380-east-before.jpg) · [New coastline](docs/380-east.jpg) · [Tern Strait](docs/380-strait.jpg) · [B3 before](docs/380-dock-before.jpg) · [Closing distance](docs/380-guide.jpg) · [Stop](docs/380-red.jpg) · [Night glare](docs/380-glare.jpg) · [Night arrival](docs/380-night-guide.jpg)
+
 ## Next
 
-Expand the airport apron and the 380 passenger decks. Check the tug approach and equipment clearance on the turnaround.
+Build the 380 passenger decks. Check the tug approach and equipment clearance on the turnaround.
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 

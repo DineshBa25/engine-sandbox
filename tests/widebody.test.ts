@@ -4,6 +4,7 @@ import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
+import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
 
 test("B3 fits the double decker and interlocks bridge travel, push and start",()=>{
@@ -28,7 +29,7 @@ test("B3 fits the double decker and interlocks bridge travel, push and start",()
 
 function circuit(wet:number){
   const f=new Circuit(),stops:string[]=[];
-  let climb=false,approach=false,slowed=0;
+  let climb=false,approach=false,slowed=0,distance=Infinity;
   for(let tick=0;tick<24000;tick++){
     if(f.prompt){
       stops.push(f.phase);
@@ -39,6 +40,8 @@ function circuit(wet:number){
         assert.equal(f.speed,0);
       }
       if(f.phase==="parked"){
+        assert.equal(guidance(f),"STOP");
+        assert.ok(distance<=.2);
         assert.equal(f.u,b3.u);
         assert.ok(Math.abs(f.v+pivot-noseGear-b3.stop)<.001);
         assert.equal(f.bridge,0);assert.equal(f.speed,0);
@@ -49,6 +52,15 @@ function circuit(wet:number){
       f.command();
     }
     f.step(.05,wet);
+    if(f.phase==="parking"){
+      const sign=guidance(f);
+      if(sign.endsWith(" M")){
+        const shown=parseFloat(sign);
+        assert.ok(shown<=distance);
+        assert.ok(Math.abs(shown-f.toStop)<(shown>15 ? 1:.051));
+        distance=shown;
+      }
+    }
     if(f.height>950){
       climb=true;
       assert.equal(f.gear,0);

@@ -105,6 +105,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Open the Alder Air 380 at Gannet Bay B3. Retract two boarding bridges, push back, start four engines, taxi via E4, fly a guided circuit past Lantern Point and land on 27R.
 - [x] Turn off 27R at E2, taxi to the B3 stop, shut down all engines and reconnect the two decks without resetting the flight.
 - [x] Add a dedicated 380 pilot and observer position, eight live displays, tappable engine masters, moving levers and a quieter cockpit mix. Preserve automatic start and shutdown.
+- [x] Guide the nose gear to B3 with a live stand display, add an arrivals gallery and baggage train, and open the view across six islands and an offshore wind farm on the eastbound leg.
 - [ ] Add 380 passenger decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.
 

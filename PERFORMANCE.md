@@ -3390,3 +3390,20 @@ A stepped day flight in Chromium with SwiftShader at 900 × 416 used the followi
 The initial exterior at B3 stayed at 83 calls and 183,502 triangles. The interior is created on first use. A stationary panel skips unchanged page uploads. The production 380 entry was 16.89 kB gzipped before shared dependencies. The higher Chase readback time despite identical submission counts warrants a hardware check. These samples cannot establish mobile frame rates.
 
 Browser stereo capture at takeoff power measured −18.85/−18.91 dBFS RMS from Engines and −32.52/−32.43 from Cockpit, with peak sample magnitudes of 0.469 and 0.096. Muting produced zero samples. These levels characterize the procedural mix only.
+
+#### Tern Strait and the B3 arrivals gallery
+
+Daytime Chromium software WebGL, 900 × 460 viewport. Submitted work includes instances. The 380 uses a 900 × 416 canvas, the 738 uses 900 × 460. The first column of measurements uses the flight deck checkpoint bdefd57.
+
+| Station | Previous draws | Current draws | Previous triangles | Current triangles |
+|---|---:|---:|---:|---:|
+| 380 at B3, opening exterior | 83 | 87 | 183,502 | 192,698 |
+| 380 at B3, pilot | 58 | 61 | 107,514 | 115,058 |
+| 380 at 27R, pilot | 122 | 124 | 184,206 | 191,876 |
+| 738 at B2, opening exterior | 265 | 269 | 437,190 | 446,448 |
+
+The new Tour view over the offshore turbines at 3,349 ft submitted 26 calls and 82,212 triangles. The six islands total 9,956 triangles after clipping. At above-zero grid vertices the terrain query agreed with the mesh to within 2.5 mm. The production 380 entry grew from 16.89 to 17.63 kB gzipped, excluding shared chunks.
+
+Three synchronous readbacks per station on SwiftShader gave medians of 1,009.3 ms on the B3 opening exterior and 912.5 ms on the runway in the cockpit. The earlier medians were 987.8 and 1,124.7 ms. Host load varies and neither the size nor the direction of these differences predicts hardware frame rates.
+
+A dry circuit sampled every 20 ms placed discs along the fuselage and at the engine, gear and wingtip stations. The smallest horizontal gap to the cart and cone rectangle was 5.89 m. The minimum horizontal gap to turbine centres after subtracting 82 m and sample radii exceeded 913 m. These are sampled checks of the guided path. The tug and full airframe surfaces still need individual clearance checks.

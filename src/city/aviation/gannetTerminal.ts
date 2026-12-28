@@ -63,6 +63,72 @@ function carts(b:Batch,u:number){
   }
 }
 
+function serviceBay(b:Batch,u:number,lamp:Lamp){
+  // B3 has two galleries to port. Keep the container train on the other
+  // side, beyond the parked nose and the tug's turn.
+  const amber="#ffb936",z=-u;
+  for(const s of [-1,1]){
+    b.box(steel,[325.91,4.27,z+s*2.66],.47,7.37,.22);
+    b.box(navy,[325.37,8.02,z+s*2.74],1.24,.14,.61);
+    b.box(edge,[325.31,7.91,z+s*2.74],.39,.044,.3);
+    lamp(u-s*2.74,325.05,7.89,"#ffebbc",1.07);
+    for(let i=0;i<3;i++){
+      const shift=4.98+1.61*i;
+      b.addOwned(new T.CylinderGeometry(.123,.154,1.16,8),amber,[326,.58,z+s*shift]);
+      b.addOwned(new T.CylinderGeometry(.145,.146,.22,8),rubber,[326,.906,z+s*shift]);
+    }
+  }
+  // Recessed arrivals gallery. The existing vertical mullions separate
+  // the lit bays. Small groups of passengers wait by the handrail.
+  for(let j=-2;j<2;j++){
+    const a=z+4*j+2;
+    b.box("#506773",[329.38,10.21,a],.09,3.64,3.79);
+    b.box("#fde5be",[329.29,11.64,a],.067,.119,3.28);
+    b.box("#81a6b4",[329.17,9.53,a],.067,.077,3.93);
+    b.box(steel,[329.06,8.42,a],.46,.14,3.88);
+    for(let k=0;k<[2,0,1,3][j+2];k++){
+      const p=a-.82+.91*k+.32*Math.cos(j*3.4+k),h=9.94+.078*Math.sin(p);
+      const coat=[navy,"#754944",teal,"#2f3b53"][(j+k+4)%4],x=329.238;
+      for(const side of [-1,1]){
+        const hand=h-(k===1 && side===1 ? .09:.713);
+        b.span(rubber,[x,9.26,p+side*.087],[x,8.49,p+side*.114],.118);
+        b.span(coat,[x,h-.224,p+side*.166],[x,h-.465,p+side*.238],.106);
+        b.span(coat,[x,h-.465,p+side*.238],[x,hand,p+side*.266],.089);
+        b.addOwned(new T.SphereGeometry(.056,6,4),"#875f46",[x,hand,p+side*.266]);
+      }
+      b.addOwned(new T.CylinderGeometry(.205,.165,h-9.31,8).scale(.55,1,1),coat,[x,(h+9.01)*.5,p]);
+      b.addOwned(new T.SphereGeometry(.122,8,6).scale(.78,1.32,1),"#845f4b",[x,h,p]);
+      b.addOwned(new T.SphereGeometry(.132,8,5).scale(.84,.83,1),rubber,[x+.013,h+.078,p]);
+      if(k===0){
+        b.box(navy,[x,8.746,p-.419],.152,.485,.337);
+        b.box(rubber,[x,9.053,p-.384],.038,.148,.079);
+      }
+    }
+  }
+  for(let i=0;i<4;i++){
+    const p=z+12+i*3.42;
+    b.box(navy,[320.66,.403,p],1.91,.18,2.96);
+    b.box(amber,[320.66,.31,p+1.69],.116,.081,.48);
+    for(const a of [-1,1])for(const d of [-1,1])
+      b.addOwned(new T.CylinderGeometry(.196,.196,.19,10).rotateZ(Math.PI/2),rubber,
+        [320.66+.82*a,.196,p+1.02*d]);
+    for(const sign of [-1,1]){
+      b.box(edge,[320.66,1.39,p+1.19*sign],1.75,1.58,.065);
+      b.box(steel,[319.796,1.38,p+1.09*sign],.066,1.6,.1);
+    }
+    b.box(i===1 ? teal:"#aab8bf",[320.66,1.378,p],1.7,1.61,2.311);
+    b.box(navy,[319.792,1.74,p-.617],.04,.34,.634);
+    b.box(amber,[319.76,1.74,p-.617],.036,.059,.54);
+    b.box(edge,[320.66,2.22,p],1.84,.079,2.46);
+  }
+  for(let k=0;k<6;k++){
+    const a=9.7+k*2.87;
+    b.box(rubber,[318.61,.041,z+a],.52,.075,.52);
+    b.addOwned(new T.CylinderGeometry(.046,.18,.66,8),"#eb5e29",[318.61,.403,z+a]);
+    b.addOwned(new T.CylinderGeometry(.082,.115,.148,8),edge,[318.61,.49,z+a]);
+  }
+}
+
 export function terminal(root:T.Group,lamp:Lamp){
   const b=model();
   // Low pier faces 09L. Sawtooth canopy bays and the elevated arrivals hall
@@ -101,6 +167,7 @@ export function terminal(root:T.Group,lamp:Lamp){
       if(i)bridge(b,u,lamp);
       carts(b,u);
     }else{
+      serviceBay(b,u,lamp);
       for(const v of [311,306,301])lamp(u+17,v,10.4,"#ffe3ad",1.22);
       lettering(root,u,326,18,"B3   /   GANNET BAY",33,3.4);
       b.box(teal,[327,18,-u],1.6,4.1,34);

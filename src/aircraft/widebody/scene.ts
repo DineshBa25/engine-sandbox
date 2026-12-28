@@ -17,6 +17,7 @@ import {widebody} from "./airframe";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
 import {deckViews,flightDeck,pilotPose,type DeckView} from "./deck";
+import {dockingBoard} from "./docking";
 import {pivot} from "./taxiPath";
 
 const views={
@@ -27,12 +28,15 @@ const views={
   Chase:[102,26,-16,0,6.5,0,32],
   Wing:[-14,9.3,-4.18,3,4.6,-28,51],
   Bay:[6,55,146,0,6,0,33],
+  Strait:[94,72,-133,-48,-67,104,43],
   Harbour:[-12,25,136,-2,4,0,32],
 };
 type Preset=keyof typeof views|DeckView;
 function interior(target:Preset):target is DeckView{return !(target in views);}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
+  if(s.phase==="parking" || s.phase==="parked")return "Cockpit";
+  if(s.phase==="coast" && s.u>4800 && s.u<10400)return "Strait";
   if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
   if(s.phase==="ready" || s.phase==="roll" || (s.phase==="final" && s.u<=6040) || s.phase==="flare")return "Cockpit";
   switch(s.phase){
@@ -89,6 +93,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   apron.target.position.set(mast-34,3,stand-25);
   world.add(apron,apron.target);
   const harbor=coast(world,light,obstacles());
+  const standGuide=dockingBoard(world);
   const {tide}=soundWater(world);
   const rain=rainfall(world,light.front);
 
@@ -222,12 +227,18 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     key.position.multiplyScalar(4.5);
     if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
     harbor.update(x,z,undefined,s.elapsed,s.bridge);
+    standGuide(s);
     apron.intensity=light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
     jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14));
     const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
     nav.setDrawRange(0,flash ? 5:3);
-    landing.intensity=light.lamps.value*s.gear*(s.tow===1 && enginesOn && s.phase!=="shutdown" ? 8500:0);
+    // Use taxi power off the runway. Switch off at the turn onto B3
+    // to avoid dazzling the stand crew and washing out the gallery.
+    const taxi=s.phase==="taxi" || s.phase==="exit" || s.phase==="inbound";
+    const dark=s.parkBrake || s.tow!==1 || !enginesOn || s.phase==="parking" ||
+      s.phase==="hold" || s.phase==="clearRunway";
+    landing.intensity=dark ? 0:light.lamps.value*s.gear*(taxi ? 2450:8500);
     tide.value=s.elapsed;
     rain(x+camera.position.x,z+camera.position.z,s.elapsed,s.height+camera.position.y);
     resolution.frame(now);
