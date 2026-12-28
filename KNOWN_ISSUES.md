@@ -408,3 +408,9 @@ A passenger may collect one nearby case per visit. The case leaves the carousel 
 The promenade and timber deck are walkable. The shops and ferry are exterior models. Boarding the ferry, entering the market buildings and walking into other districts remain open. Light pools on the road approximate beam spread and wet reflections. The hybrid sound is synthesized from speed, acceleration and slope without a battery charge or power split simulation.
 
 The distant B2 shadow assumes the aircraft and service equipment stay parked during a passenger visit. If new ground operations move equipment through the aircraft's shadow area while the player is away, refresh the depth map for that motion. Pixel comparisons cover the two existing ride directions and return to the aircraft. Device-specific context recovery remains unverified.
+
+## 738 landing indications
+
+The simulated receiver automatically selects 36 or 09L and uses height above the runway. Real frequencies, surveyed obstacles, antenna interference, published decision heights, coupled autoland and a second independent receiver are outside this implementation. Use the runway visually for the flare. A hollow diamond is off scale and LOC alone gives no vertical guidance. The 137 kt manual reference uses the existing fixed approach speed.
+
+Manual capture requires a descent within four nautical miles, above 100 ft, near centerline and within the glide scale at 120–165 kt. The initial tests used Chromium with emulated touch. Check physical phones, irregular frame pacing, wet crosswinds and full hand-flown departures separately.

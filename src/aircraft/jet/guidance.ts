@@ -1,3 +1,4 @@
+import {distanceToThreshold,pathHeight,slope} from "./ils";
 import {turn,coastTurn} from "./homeCourse";
 import {bay,atBay} from "../gannet";
 import {crossing} from "./crossing";
@@ -63,7 +64,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   const west=s.returning && atBay(s),east=!s.returning && atBay(s);
   const x=east ? 60+s.z-bay.z:s.x,z=west ? s.x-bay.x:east ? bay.x-s.x:s.z;
   const axis=west ? -Math.PI/2:east ? Math.PI/2:0,heading=s.heading-axis;
-  const desired=(east ? s.z-bay.z+275:x+233)*Math.tan(3*rad);
+  const desired=pathHeight(distanceToThreshold(s),east);
   let bank=0,speed=circuitSpeed,path=0,brakes=0;
   if(s.leg==="Departure" && s.height>.05)s.leg="Climb";
   // Rejoin the outbound leg after the gear is in and the aircraft has
@@ -133,7 +134,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
     case "Flare":
       speed=vRef/knots;
       s.gearDown=true;s.flaps=30;
-      path=s.leg==="Flare" ? flarePath:-3*rad+clamp((desired-s.height)*.0027,-.056,.042);
+      path=s.leg==="Flare" ? flarePath:-slope+clamp((desired-s.height)*.0027,-.056,.042);
       bank=track(0,Math.round(heading/(2*Math.PI))*2*Math.PI,1);
       break;
     case "Rollout":

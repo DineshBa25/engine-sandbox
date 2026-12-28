@@ -45,6 +45,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       </>,
       Landing:<ol>
         <li><strong>Approach.</strong> Final starts a guided approach at 137 kt with flaps 30 and gear down. Tap Take controls to continue from your current position. The amber line on the gear button disappears when travel ends.</li>
+        <li><strong>Line up.</strong> In Cockpit, choose PFD to look closely at the captain’s display. Fly toward the pink diamonds. The lower one guides you left or right, the one on the right guides you up or down. A hollow diamond means you’re beyond two dots. LOC gives lateral guidance only.</li>
+        <li><strong>Short final.</strong> When hand flying toward 36 or 09L the same needles appear between trim and flaps. Aim for 137 kt on the three-degree slope. At the threshold look down the runway for the flare.</li>
         <li><strong>Go around.</strong> On a steady final to runway 36 or 09L, open Flight menu and tap Go around or press O. In Full panel use Flight control settings. The guide adds power, climbs and flies another circuit. Use Take controls to return to manual flight.</li>
         <li><strong>Availability.</strong> Use it up to 600 ft with at least 75 ft on a guided final or 200 ft when flying manually. The guide checks alignment, descent, fuel and both engines. Keep 128–155 kt, flaps 25 or more and spoilers stowed.</li>
         <li><strong>Slow down.</strong> In manual flight, tap Spoilers beside Gear to deploy them. Tap again to stow them before the flare. Reverse becomes available on the runway.</li>

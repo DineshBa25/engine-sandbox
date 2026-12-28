@@ -1,8 +1,8 @@
 import { lookGestures } from "../controls/lookGestures";
 import * as T from "three";
 
-export type Glance = "forward" | "left" | "right" | "panel" | "rear";
-const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, rear: Math.PI};
+export type Glance = "forward" | "left" | "right" | "panel" | "pfd" | "rear";
+const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, pfd: -0.27, rear: Math.PI};
 
 type EyePoint={
   position: [number,number,number];
@@ -18,9 +18,9 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
   let nose: EyePoint["position"] | undefined;
   let preset: Glance | undefined;
 
-  function zoom(fov: number) {
+  function zoom(fov: number, minimum = flightDeck ? 16 : 28) {
     preset = undefined;
-    camera.fov = T.MathUtils.clamp(fov, 28, 103);
+    camera.fov = T.MathUtils.clamp(fov, minimum, 103);
     camera.updateProjectionMatrix();
     invalidate();
   }
@@ -40,7 +40,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
         pitch = Math.atan(Math.tan(elevation) * scale);
       }
     }
-    zoom(fov);
+    zoom(fov, next==="pfd" ? 16:28);
     preset = next;
   }
 
@@ -48,7 +48,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
     if (!enabled) return;
     if (nose) return aim(next, bearings[next], -0.10, camera.aspect < 1 ? 76 : 66);
     if (eye) return aim(next, ...eye.angles(next));
-    const pitches = { panel: -0.66, forward: camera.aspect < 1 ? -0.31 : -0.225, rear: -0.38, left: -0.09, right: -0.09 };
+    const pitches = { panel: -0.66, pfd: -0.66, forward: camera.aspect < 1 ? -0.31 : -0.225, rear: -0.38, left: -0.09, right: -0.09 };
     // Keep the full panel in the horizontal field of view in portrait.
     const panelFov = T.MathUtils.radToDeg(2 * Math.atan(0.765 / camera.aspect));
     aim(next, bearings[next], pitches[next], next === "panel" ? Math.max(61, panelFov) : 72);
@@ -75,6 +75,8 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
 
   return {
     glance,
+    // Remains accurate after dragging, using Home or zooming a preset.
+    forwardView:()=>Math.abs(yaw)<.8 && pitch>-.43,
     resize() { if (preset) glance(preset); },
     enable(active: boolean, noseMount?: EyePoint["position"], inFlightCockpit=false) {
       enabled = active;

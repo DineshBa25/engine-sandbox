@@ -1,0 +1,70 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {feet,strip} from "../src/aircraft/flight";
+import {bay} from "../src/aircraft/gannet";
+import {rad} from "../src/aircraft/jet/engines";
+import {advanceJet,beginGoAround,jetAlert,jetFlight,jetLandingCue,sticks} from "../src/aircraft/jet/flight";
+import {aimPoint,establishedManually,pathHeight,receiveApproach} from "../src/aircraft/jet/ils";
+
+function inbound(east:boolean,d=2500,offset=0){
+  return {...jetFlight("final"),auto:false,leg:"Descent" as const,
+    x:east ? bay.x-offset:strip.start+d,z:east ? bay.z+d:offset,
+    heading:east ? Math.PI/2:0,height:pathHeight(d,east),gannet:east};
+}
+
+for(const east of [false,true]){
+  const name=east ? "09L":"36";
+  test(name+" fly-to needles use the right runway axis, threshold width and three-degree path",()=>{
+    for(const d of [0,400,6000,15000]){
+      const s=inbound(east,d),a=receiveApproach(s);
+      assert.equal(a?.runway,name);
+      assert.ok(a && Math.abs(a.loc)<1e-9 && Math.abs(a.glide!)<1e-9);
+      for(const side of [-1,1]){
+        const abeam=receiveApproach(inbound(east,0,side*350/feet))!;
+        assert.ok(Math.abs(abeam.loc-side)<1e-8);
+        const height=(d+aimPoint(east))*Math.tan((3-side*.7)*rad);
+        assert.ok(Math.abs(receiveApproach({...s,height})!.glide!-side)<1e-9);
+      }
+    }
+    assert.ok(receiveApproach(inbound(east,1500,50))!.loc>receiveApproach(inbound(east,4000,50))!.loc);
+  });
+
+  test(name+" suppresses back courses, false slopes, far signals, rollout and go-around",()=>{
+    const s=inbound(east);
+    for(const state of [inbound(east,-1),inbound(east,33000),inbound(east,20000,7000),
+      {...s,heading:s.heading+Math.PI},{...s,height:0},{...s,failed:"Out of fuel"}]){
+      assert.equal(receiveApproach(state),undefined);
+    }
+    for(const state of [inbound(east,20000),inbound(east,3000,1000),{...s,height:320}]){
+      const a=receiveApproach(state);
+      assert.ok(a && a.glide===undefined);
+    }
+    assert.ok(beginGoAround(s));
+    assert.equal(receiveApproach(s),undefined);
+  });
+
+  test(name+" established manual track arms the flare without changing power or steering",()=>{
+    const s=inbound(east);
+    assert.ok(establishedManually(s));
+    for(const state of [{...s,gearDown:false},{...s,flapAngle:15},{...s,climb:1},
+      {...s,heading:s.heading+.14},{...s,ias:190},inbound(east,2500,220)]){
+      assert.ok(!establishedManually(state));
+    }
+    const c=sticks();
+    advanceJet(s,c,.1);
+    assert.equal(s.leg,"Final");
+    assert.ok(!s.auto && !s.aileron && !s.elevator && s.throttle===.337);
+    const late={...s,x:east ? bay.x:0,z:east ? bay.z-50:0,height:10};
+    assert.equal(jetLandingCue(late),"Idle · Flare");
+    const miss=east ? {...late,x:bay.x+32}:{...late,z:20};
+    assert.equal(jetLandingCue(miss),undefined);
+    assert.equal(jetAlert(miss),"Go around");
+  });
+}
+
+test("a crab into wind keeps a centered ground track eligible",()=>{
+  const s={...inbound(false),heading:8*rad};
+  assert.ok(!establishedManually(s));
+  s.windZ=Math.sqrt(s.speed**2-s.climb**2)*Math.sin(s.heading);
+  assert.ok(establishedManually(s));
+});

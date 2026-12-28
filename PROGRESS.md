@@ -2332,6 +2332,14 @@ The public build at `8cf5a42` completed a guided 320 × 480 night round trip fro
 
 Profiling the drive found that the parked 738 still rendered its shadow from over 2 km away. The passenger can now use the existing shadow map while away from B2. At the same daylight Quay Street camera, refreshing it took 311 calls and 402,480 triangles. Reusing it took 226 calls and 313,156 triangles with identical pixels. Live updates resumed on the walk back to the aircraft. The build and 833 tests passed.
 
+## 738 pilot instruments and manual final
+
+A cockpit scan on [the old panel](docs/738-approach-panel-320.jpg) left the primary display about 95 pixels wide. The [PFD glance](docs/738-approach-pfd-320.jpg) looks directly at the same gauge. The captain and first officer have a moving sky pointer, slip bar, pitch ladder, tape markings, speed reference and approach scales. In [the forward view](docs/738-approach-runway.jpg), the needles sit above the windscreen sight line. Check the Landing guide for how to read them.
+
+A guided departure from Port Alder reached the descent to Gannet Bay in night rain. The pilot took over at 4.1 NM, set 33% thrust and monitored the [09L approach](docs/738-approach-09L.jpg). With the optional flare aid enabled, idle thrust at the cue led to a [202 ft/min touchdown](docs/738-approach-09L-landing.jpg). Manual spoilers, reverse, braking, stow and Park let the guide take E2 to B2. The engines shut down and the bridge started connecting. The recording stopped before the Walk to exit action became available.
+
+The build and 840 tests passed. Chromium checked the instrument and forward views at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. These were browser viewports on a software renderer.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

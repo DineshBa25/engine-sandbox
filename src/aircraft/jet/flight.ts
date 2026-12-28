@@ -1,3 +1,4 @@
+import {distanceToThreshold,establishedManually} from "./ils";
 import {atBay,bay} from "../gannet";
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
@@ -101,9 +102,6 @@ export function jetAlert(s:Jet) {
 
 // Guard both the visible control and the actual command. A touch may
 // finish after the aircraft has descended through the acceptance height.
-function distanceToThreshold(s:Jet){
-  return atBay(s) ? s.z-bay.z:s.x-strip.start;
-}
 export function canGoAround(s:Jet) {
   // A hand-flown final can have idle engines, a nose-down trim setting
   // and residual elevator deflection. Reserve more height for recovery.
@@ -158,8 +156,8 @@ function canAssist(s:Jet,c:Controls) {
     !s.stalled && !s.warning && !s.overspeed && Math.abs(s.bank)<5*rad && inFlare(s);
 }
 
-/** The handoff keeps the director's last leg. Offer the same flare point
- * on short final, then show the measured sink rate for six simulator seconds. */
+/** Offer the same flare point on an established manual or guided approach
+ * then show the measured sink rate for six simulator seconds. */
 export function jetLandingCue(s:Jet) {
   if (s.auto || s.failed || s.throttle>=.75) return;
   if (!s.height) {
@@ -240,6 +238,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.rudder=follow(s.rudder,rudderCommand(c.yaw,c.rudderHeld,c.roll,ground),.21,dt);
   s.aileron=follow(s.aileron,guidance?.stick??c.roll,.158,dt);
   s.windZ=windEastKt && !s.auto ? windVelocityZ(windEastKt,s.height):0;
+  if(establishedManually(s))s.leg="Final";
   s.flareActive=canAssist(s,c);
   const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch;
   s.elevator=follow(s.elevator,pull,.209,dt);

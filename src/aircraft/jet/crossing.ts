@@ -1,23 +1,23 @@
+import {pathHeight,slope as glideAngle} from "./ils";
 import {homeLeg} from "./homeCourse";
 import {bay} from "../gannet";
 import {knots} from "../flight";
-import {clamp,rad} from "./engines";
+import {clamp} from "./engines";
 import type {Jet} from "./flight";
 
 export const cruiseHeight=6000*.3048;
 export const topOfDescent=46500,intercept=12000;
 export const crossFuel=1800;
-const glide=Math.tan(3*rad);
 
 // Follow the coast out of Port Alder. The leg length comes from position,
 // so a change of replay speed never advances the approach by itself.
 export function crossing(s:Jet,sigma:number,steer:(heading:number)=>number){
   const home=s.returning ? homeLeg(s.x,s.z):undefined;
   const d=home ? home.d:s.z-bay.z;
-  const aim=s.returning ? 293:275;
-  const slope=(cruiseHeight-(intercept+aim)*glide)/(topOfDescent-intercept);
-  const target=d<intercept ? (d+aim)*glide:Math.min(cruiseHeight,cruiseHeight-(topOfDescent-d)*slope);
-  const descent=d<intercept ? 3*rad:d<topOfDescent ? Math.atan(slope):0;
+  const interceptHeight=pathHeight(intercept,!s.returning);
+  const slope=(cruiseHeight-interceptHeight)/(topOfDescent-intercept);
+  const target=d<intercept ? pathHeight(d,!s.returning):Math.min(cruiseHeight,cruiseHeight-(topOfDescent-d)*slope);
+  const descent=d<intercept ? glideAngle:d<topOfDescent ? Math.atan(slope):0;
   const path=clamp(-descent+(target-s.height)*.0019,-.07,.115);
   const interceptAngle=clamp(Math.atan((bay.x-s.x)/1200),-.45,.14);
   const lead=home ? Math.atan(s.speed*s.speed*home.curvature/9.80665):0;

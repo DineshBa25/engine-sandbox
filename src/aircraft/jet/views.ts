@@ -23,6 +23,13 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,angles:(g:Glance):V=>{
     if(view==="Pilot"){
+      if(g==="pfd"){
+        // Sight the captain's outboard glass from the actual eye point.
+        // Keep it above the thrust lever even at 320px landscape height.
+        const h=Math.max(canvas.clientHeight,300);
+        const half=Math.max(.154,.14/camera.aspect,.108/(1-196/h));
+        return [.113,-.65-Math.atan(half*55/h),2*Math.atan(half)*180/Math.PI];
+      }
       if(g==="panel"){
         if(camera.aspect>=1)return [-.236,-.671,55];
         // Keep both captain's displays inside the portrait frame.
@@ -164,6 +171,6 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     eye.height=s.height+camera.position.y;
     eye.heading=Math.atan2(-direction.z,-direction.x);
   }
-  return {set,update,fit,eye,glance:look.glance,get sound(){return sound;},
+  return {set,update,fit,eye,glance:look.glance,forwardView:look.forwardView,get sound(){return sound;},
     dispose(){orbit.removeEventListener("change",invalidate);orbit.dispose();look.dispose();}};
 }

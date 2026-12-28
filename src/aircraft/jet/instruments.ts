@@ -4,62 +4,11 @@ import {feet,degrees} from "../flight";
 import {finish,type V} from "./shape";
 import {detents,leadingTarget,type Jet} from "./flight";
 import {navigation} from "./navigation";
-import {modeState} from "./modePanel";
+import {attitude} from "./primary";
+import {ink,white,amber,green,dial,line,label,type Brush} from "./glass";
 import {hangarReadout} from "./hangarReadout";
 
-const ink="#080e18",white="#e3f6fd",green="#63f7b1",amber="#ffbc5a",rose="#ea7bec";
-type Brush=CanvasRenderingContext2D;
-function label(c:Brush,s:string,x:number,y:number,size=14,colour=white){
-  c.fillStyle=colour;c.font="bold "+size+"px monospace";c.textAlign="center";c.fillText(s,x,y);
-}
-function line(c:Brush,x:number,y:number,u:number,v:number,colour=white,w=2){
-  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=colour;c.lineWidth=w;c.stroke();
-}
-function dial(c:Brush,x:number,y:number,r:number,start:number,end:number,color:string,w:number){
-  c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,r,start,end);c.stroke();
-}
 const heading=(s:Jet)=>(Math.round(s.heading*degrees)%360+360)%360;
-function attitude(c:Brush,s:Jet){
-  c.save();
-  c.translate(128,118);
-  c.beginPath();c.rect(-71,-83,142,169);c.clip();
-  c.save();c.rotate(-s.bank);c.translate(0,s.pitch*degrees*3.2);
-  c.fillStyle="#3787d1";c.fillRect(-400,-550,800,550);
-  c.fillStyle="#91543b";c.fillRect(-400,0,800,550);
-  for(let i=-40;i<=40;i+=5){
-    const w=i===0 ? 235:i%10===0 ? 24:11;
-    const y=-3.2*i;
-    line(c,-w,y,w,y,white,1.3);
-    if(i && i%10===0)label(c,String(Math.abs(i)),36,y+4,11);
-  }
-  c.restore();
-  for(const d of [-1,1]){
-    line(c,22*d,0,53*d,0,ink,7);
-    line(c,22*d,0,53*d,0,white,3);
-    line(c,22*d,1,22*d,9,white,3);
-  }
-  line(c,-4,0,4,0,"#effe57",6);
-  dial(c,0,0,73,3.98,5.43,white,2);
-  line(c,0,-73,0,-63,white,6);c.restore();
-  const ft=s.height*feet;
-  for(const [x,v,d] of [[28,s.ias,10],[226,ft,100]]){
-    c.fillStyle="#344856";c.fillRect(x-23,34,46,174);
-    for(let j=Math.floor(v/d)-3;j<Math.floor(v/d)+5;j++){
-      const u=118+26*(v/d-j);
-      if(u>42 && u<205 && j>=0)label(c,String(j*d),x,u+4,12);
-    }
-    c.fillStyle=ink;c.fillRect(x-25,104,51,27);
-    label(c,String(Math.round(v)),x,124,v<1000 ? 19:15,white);
-  }
-  const modes=modeState(s);
-  const mode=modes.toga ? "TO/GA":modes.approach ? "APP":modes.vnav ? "LNAV  VNAV":"";
-  label(c,modes.active ? mode+"  CMD":"MANUAL",128,18,14,green);
-  if(modes.active)label(c,String(Math.round(s.referenceKnots)),28,19,15,rose);
-  label(c,s.stalled ? "STALL":s.overspeed ? "OVERSPEED":String(heading(s)).padStart(3,"0")+" MAG",128,229,17,s.warning || s.overspeed ? amber:white);
-  label(c,"KT",28,229,14,green);label(c,"FT",226,229,14,green);
-  label(c,"V/S  "+Math.round(s.climb*feet*6)*10,128,249,13);
-}
-
 function instruments(c:Brush,s:Jet){
   for(const [j,e] of s.engines.entries()){
     for(const [i,value,max] of [[0,e.n1,104],[1,e.egt,950]]){

@@ -2871,3 +2871,7 @@ In the daylight route a separate pass still drew both turbofans, the landing gea
 The saved pass removed 85 calls and 89,324 submitted triangles per sampled ride frame. That reduced submissions by 22.2% on Quay Street and 44.8% on Sound Bridge. The jet module grew from 41.10 to 41.16 kB gzip. A reduction in submitted geometry alone does not establish a frame rate.
 
 Daylight at 900 × 460 and wet night at 320 × 480 each covered 15 pairs, from the attached tug to the returning passenger's view after boarding. All 30 comparisons returned zero changed RGB pixels. The ten distant views per run reused the map. The other five updated it at the aircraft. On the wet Quay Street frame, reuse reduced calls from 181 to 96 and triangles from 316,588 to 227,264. Browser emulation used SwiftShader with a controlled clock.
+
+## 738 approach display and instrument sight line
+
+Chromium with SwiftShader at DPR 1, runway 36 manual takeover at 136 kt. The 900 × 460 forward view submitted 584 draws and 1,308,407 triangles at 452 ft both at `7a4184e` and with the approach display. The new PFD glance at 446 ft submitted 128 draws and 274,902 triangles. At 320 × 480 the same glance submitted 120 draws and 266,060 triangles. Both pilots share the original texture and geometry. The small forward repeater is SVG. These counts describe sampled WebGL work and exclude browser compositing.
