@@ -28,7 +28,7 @@ import {detents,leadingTarget,showRolloutControls,jetAlert,jetLandingCue,engineP
 type Props={sim:Session};
 export function Glances({sim}:Props){
   if(sim.view==="Pilot")return <div className="glances strip pilot-look" role="group" aria-label="Cockpit look direction">
-    {(["left","forward","panel","pfd","levers","right"] as const).map(g=>
+    {(["left","forward","panel","pfd","standby","levers","right"] as const).map(g=>
       <TouchButton key={g} onClick={()=>sim.glance(g)}>{g==="pfd" ? "PFD":g}</TouchButton>)}
   </div>;
   if(sim.view==="Cabin")return <div className="glances strip cabin-look" role="group" aria-label="Cabin seats and view">
@@ -46,6 +46,19 @@ function Power({sim,fine}:Props & {fine?:boolean}){
 }
 
 type PowerProps=Props & {fineLevers:boolean};
+
+export function StandbyBench({sim}:Props){
+  const a=sim.state.standby;
+  return <div className="standby-bench" role="group" aria-label="Standby instruments">
+    <TouchButton aria-label="Approach mode" aria-pressed={!!a.mode}
+      onClick={()=>sim.operateStandby("approach")}>{a.mode || "APP"}</TouchButton>
+    <TouchButton aria-label="Pressure units" onClick={()=>sim.operateStandby("units")}>{a.inches ? "IN":"HPA"}</TouchButton>
+    <TouchButton aria-label="Decrease pressure" onClick={()=>sim.operateStandby("decrease")}>−</TouchButton>
+    <TouchButton aria-pressed={a.std} aria-label="Standard pressure" onClick={()=>sim.operateStandby("standard")}>STD</TouchButton>
+    <TouchButton aria-label="Increase pressure" onClick={()=>sim.operateStandby("increase")}>+</TouchButton>
+    <TouchButton className="primary" onClick={()=>sim.glance("panel")}>Panel</TouchButton>
+  </div>;
+}
 
 export function FlapBench({sim}:Props){
   const s=sim.state;

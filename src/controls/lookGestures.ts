@@ -3,6 +3,8 @@ type Tap = Point & { time:number };
 type Look = {
   active:()=>boolean;
   select?:(x:number,y:number)=>boolean;
+  hold?:(x:number,y:number)=>boolean;
+  steadyTap?:()=>boolean;
   pan:(dx:number,dy:number)=>void;
   field:()=>number; // vertical field of view in degrees
   zoom:(field:number)=>void;
@@ -51,6 +53,9 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
   function move(e:PointerEvent) {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    // A small tremor during a long press must not pan the instrument
+    // out of focus. Preserve the full delta when a real drag starts.
+    if(tap && look.steadyTap?.() && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5)return;
     const dx = e.clientX-p.x, dy = e.clientY-p.y;
     p.x = e.clientX;
     p.y = e.clientY;
@@ -75,7 +80,11 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
         look.reset();
         previous = undefined;
       } else previous = tap;
-    } else previous = undefined;
+    } else {
+      if(e.type==="pointerup" && tap && look.hold && e.timeStamp-tap.time>=2000 &&
+        Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5)pickedControl=look.hold(tap.x,tap.y);
+      previous = undefined;
+    }
     tap = undefined;
   }
   function wheel(e:WheelEvent) {

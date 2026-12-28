@@ -1,3 +1,4 @@
+import {changeStandby,type StandbyControl} from "./standby";
 import type {Track} from "./flapStations";
 import type {Overhead} from "./lightBoard";
 import {canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
@@ -128,7 +129,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     // Keep the selected instrument and pilot's eye through the handoff.
     // Cabin, exterior and other inspection views still return to the runway.
     const focus=sim.view==="Pilot" && display?.lens.preset();
-    if(sim.view==="Nose" || focus==="pfd" || focus==="pfdRight" || focus==="nd" || focus==="ndRight")redraw();
+    if(sim.view==="Nose" || focus==="standby" || focus==="pfd" || focus==="pfdRight" || focus==="nd" || focus==="ndRight")redraw();
     else view("Pilot");
   }
   function power(lever:number){
@@ -149,12 +150,20 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     stepRange(sim.state,seat,delta);
     redraw();
   }
+  const standbyFocused=()=>sim.view==="Pilot" && display?.lens.preset()==="standby";
+  function operateStandby(key:StandbyControl){
+    if(sim.paused || sim.editing || sim.passenger || sim.state.failed)return;
+    changeStandby(sim.state,key);
+    redraw();
+  }
   function readComputer(seat:Pilot=0){
     if(!sim.passenger && !sim.state.failed)showComputer(openComputer(sim.state,seat));
   }
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed || (sim.passenger && code!=="Space"))return;
+    if((code==="Comma" || code==="Period") && standbyFocused())
+      return operateStandby(code==="Comma" ? "decrease":"increase");
     if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
     if(code==="KeyU")return readComputer(back ? 1:0);
     if(code==="KeyJ"){
@@ -164,10 +173,10 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       redraw();
       return;
     }
-    if(code==="KeyN" || code==="KeyI"){
+    if(code==="KeyN" || code==="KeyI" || code==="KeyK"){
       if(sim.paused || sim.editing)return;
       if(sim.view!=="Pilot")view("Pilot");
-      const focus=code==="KeyI" ? back ? "pfdRight":"pfd":back ? "ndRight":"nd";
+      const focus=code==="KeyK" ? "standby":code==="KeyI" ? back ? "pfdRight":"pfd":back ? "ndRight":"nd";
       display?.lens.glance(display.lens.preset()===focus ? "panel":focus);
       return;
     }
@@ -195,7 +204,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer);
+    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -206,7 +215,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","Comma","Period","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","KeyK","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
@@ -227,7 +236,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       active=false;
     };
     document.addEventListener("webglcontextlost",interrupt,{...options,capture:true});
-    let hud=0,raf=0,focused:Pilot|undefined;
+    let hud=0,raf=0,focused:Pilot|"standby"|undefined;
     const clock=flightClock(.125,interrupt);
     function step(now:number){
       raf=requestAnimationFrame(step);
@@ -280,7 +289,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       else if(active)output.current?.quiet();
       active=play;
       if(running && now-hud>86){
-        const next=mapSeat();
+        const next=standbyFocused() ? "standby":mapSeat();
         if(sim.passenger || panel.changed(s) || focused!==next)refresh();
         focused=next;
         hud=now;
@@ -295,7 +304,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   }
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
-  return Object.assign(sim,{mount,command,mapSeat,stepMap,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
+  return Object.assign(sim,{mount,command,mapSeat,stepMap,standbyFocused,operateStandby,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
     overhead:(next?:Overhead)=>display?.overhead(next),rain:()=>display?.rainAtJet(sim.state)??0,
     assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
     forwardView:()=>sim.view==="Chase" || ((sim.view==="Pilot" || sim.view==="Nose") && display?.lens.forwardView()),

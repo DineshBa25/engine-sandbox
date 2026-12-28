@@ -3260,3 +3260,9 @@ Chromium with SwiftShader, 900 × 460 emulated touch viewport, L3 at 40°. The c
 | Drive | 104 → 19 | 187,910 → 51,701 | 725.0 → 552.7 |
 
 The aircraft writes depth before the hangar. In the flap inspection cameras the light can reuse the shadow texture after the controls and gear stop. Track submitted 162 draws and 271,324 triangles on entry, again at 39.8° and on return to 40°. It dropped to 76 draws on the next stationary frame. Changes of inspection camera, a view near the intakes or a restored WebGL context also refresh the shadow. The flight renderer retains its existing shadow policy. A software readback cannot predict hardware FPS.
+
+## 738 standby instruments
+
+Compared with `e972a10`, the hangar panel at 900 × 460 went from 129 draws and 200,506 triangles to 131 draws and 201,588 triangles. The screen and legends share one draw. The moving pressure knob adds the other. The remaining hardware joins the main panel batch. The additional 320 × 320 RGBA canvas contains 409,600 bytes before mipmaps or driver copies. In flight it refreshes at intervals of at least 68 ms unless the pilot changes a setting. In the hangar it rests after alignment. The compressed jet script increased from 67.21 to 69.93 kB.
+
+Over three synchronized Chromium SwiftShader readbacks, the median for the full panel was 910.1 ms before and 869.5 ms after. The close view used 108 draws, 190,417 triangles and a median of 754.0 ms. These small software samples establish rendering cost in this environment. The difference falls within the spread of the samples. Hardware pacing and memory remain unmeasured.

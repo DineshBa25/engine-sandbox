@@ -2590,6 +2590,12 @@ The hollow housing and its short pins leave room for the screw. At Flaps 40 the 
 
 Chromium exercised all six covers and drives, both root sections, gear travel and flap reversals. The controls fit [a 320-pixel screen](docs/738-ball-phone.jpg) and six larger emulated layouts up to 1366 × 768. Physical devices remain untested.
 
+## 738 integrated standby flight display · 2026-12-28
+
+Compare [the original instrument gap](docs/738-standby-before.jpg) with [the new centre panel](docs/738-standby-panel.jpg). Choose **Cockpit → Standby** or press **K**. The instrument follows pitch, bank, slip, indicated airspeed, heading and altitude. It has separate pressure, brightness and approach controls. At rest, [1020 hPa indicated 180 ft](docs/738-standby-pressure.jpg). STD returned the reading to zero and pressing again restored the preset.
+
+In Chromium with emulated touch, the [320-pixel approach](docs/738-standby-phone.jpg) showed both pointers. [Back course](docs/738-standby-back.jpg) removed the glide scale. The [wet night go-around](docs/738-standby-missed.jpg) cleared the pointers as the aircraft began climbing. Taking control at 697 ft retained the instrument view. A separate daylight arrival [stopped on runway 36](docs/738-standby-stopped.jpg) after a reported 174 ft/min touchdown. The bench now leaves room for the whole instrument on a [568 × 320 display](docs/738-standby-short.jpg). No physical device was used.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

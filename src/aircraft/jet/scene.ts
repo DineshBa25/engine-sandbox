@@ -1,3 +1,5 @@
+import {pickStandby} from "./standbyDisplay";
+import type {StandbyControl} from "./standby";
 import {nutSection} from "./nutSection";
 import {trackBay,wingSide,type Track} from "./flapStations";
 import type {Passenger} from "./arrivals";
@@ -32,7 +34,7 @@ import {fanX,fanY,fanZ} from "./shape";
 import {views,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void){
+export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -52,11 +54,20 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   let station=-1,width=0,height=0;
   let bearing:ReturnType<typeof nutSection>|undefined,selectedScrew:T.Mesh|undefined;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
-  const lens=views(camera,renderer.domElement,invalidate,(x,y):boolean=>{
+  const lens=views(camera,renderer.domElement,invalidate,(x,y,held):boolean=>{
     if(view!=="Pilot" || overheadView || computer || !deck)return false;
     const rect=renderer.domElement.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
+    const action=pickStandby(deck.board,ray.ray);
+    if(held && action!=="reset")return false;
+    if(action){
+      if(lens.preset()!=="standby"){
+        if(!held)lens.glance("standby");
+      }else if(action==="glass")lens.glance("panel");
+      else if(action!=="reset" || held)operateStandby(action);
+      return true;
+    }
     const key=efisControl(craft.plane,ray.ray);
     if(key==="leftFD" || key==="rightFD"){
       toggle("KeyJ",key==="rightFD");

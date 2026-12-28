@@ -118,3 +118,33 @@ test("two quick picks on an instrument leave the map enlarged, a background doub
   twice(20);
   assert.ok(view.resets>0);
 });
+
+test("a steady press can realign the standby instrument, a drag or interrupted press cannot",()=>{
+  const surface=Object.assign(new EventTarget(),{setPointerCapture(){}});
+  const target=new EventTarget();
+  Object.assign(globalThis,{window:target,document:new EventTarget()});
+  let pans=0,holds=0;
+  const gestures=lookGestures(surface as HTMLCanvasElement,{
+    active:()=>true,steadyTap:()=>true,select:()=>false,hold:()=>{holds++;return true;},
+    pan:x=>{pans+=x;},field:()=>5,zoom:()=>{},reset:()=>{},
+  });
+  const pointer=(kind:string,time:number,x=200)=>{
+    const e=Object.assign(new Event(kind),{pointerId:1,button:0,pointerType:"touch",clientX:x,clientY:180});
+    surface.dispatchEvent(Object.defineProperty(e,"timeStamp",{value:time}));
+  };
+  pointer("pointerdown",10);
+  pointer("pointermove",600,202);
+  pointer("pointerup",2010,203);
+  assert.deepEqual([holds,pans],[1,0]);
+  pointer("pointerdown",3000);
+  pointer("pointerup",4999);
+  pointer("pointerdown",5000);
+  pointer("pointermove",6200,218);
+  pointer("pointerup",7300);
+  assert.deepEqual([holds,pans],[1,18]);
+  pointer("pointerdown",8000);
+  target.dispatchEvent(new Event("blur"));
+  pointer("pointerup",11000);
+  assert.equal(holds,1);
+  gestures.dispose();
+});

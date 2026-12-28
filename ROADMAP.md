@@ -35,6 +35,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Wire the FPV keys to both primary displays. Follow wind drift, localizer and rising runway through the flare.
 - [x] Connect the South Inlet farmland to the fishing village road in the approach scenery. Check the canal, farmyards and runway from both sides of the 738.
 - [ ] Extend the farm road into the driving network with physically modelled crossings, traffic and a destination.
+- [x] Fit a working integrated standby display to the centre of the 738 panel. Check pressure, attitude reset, both approach modes, a wet go-around, manual handoff and small-screen visibility.
+- [ ] Model the standby power supply and failure states. Compare standby indications with the two primary displays during a simulated air data fault.
 - [ ] Check instrument selection on hardware, especially on the smallest screens. Compare the view at normal and magnified zoom.
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Walk off the 738 at J1 after shutdown. Deploy stairs at the actual parked door, collect a case, walk to Airport Road and board the same aircraft again.

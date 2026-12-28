@@ -1,3 +1,4 @@
+import {standbySettings} from "./standby";
 import type {WiperSelection} from "./windshield";
 import {flightDirectors,sampleCommands} from "./commandBars";
 import type {RangeNM} from "./ranges";
@@ -48,7 +49,7 @@ function respond(wing:ReturnType<typeof wingState>,load:number,dt:number){
   if(Math.abs(wing.rate)+Math.abs(wing.bend)<1e-6)wing.rate=wing.bend=0;
 }
 
-export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[];fd?:ReturnType<typeof flightDirectors>}){
+export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[];fd?:ReturnType<typeof flightDirectors>;standby?:ReturnType<typeof standbySettings>}){
   const b2=start==="b2",stand=b2 || start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
@@ -62,6 +63,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
+    standby:{...(preflight?.standby??standbySettings()),until:0},
     lights:{} as Selection,wipers:{} as WiperSelection,flightPathVector:false,fd:flightDirectors(preflight?.fd?.on),mapRanges:[] as [RangeNM?,RangeNM?],
     leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,

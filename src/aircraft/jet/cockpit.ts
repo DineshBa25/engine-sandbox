@@ -1,3 +1,4 @@
+import {standbyDisplay} from "./standbyDisplay";
 import {wiperBoard} from "./wiperBoard";
 import {lightBoard} from "./lightBoard";
 import {deckFaces} from "./avionics";
@@ -178,6 +179,7 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   // selector and the three position lights reflect different states.
   const zGear=gearColumn;
   const indicator=flapIndicator(board,b);
+  const standby=standbyDisplay(board,b,mat);
   soft(b,rim,[.01,.021,zGear],.03,.218,.086,.004);
   b.box(charcoal,[.009,-.201,zGear],.018,.225,.083);
   b.box(rim,[.02,-.18,zGear],.009,.159,.019);
@@ -194,6 +196,7 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   const screens=panelScreens(board);
   return {board,dial:indicator.face,update(s:Jet){
     indicator.update(s);
+    standby(s);
     screens(s);
     faces(s);
     selector.rotation.z=s.gearDown ? -.72:.72;

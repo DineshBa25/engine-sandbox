@@ -462,3 +462,9 @@ The lanes, ditches, pond and canal use a flat aerial map. The bridges, tide gate
 The six carriages and two root drives use estimated dimensions and a fixed 24 mm lead. **Nut** illustrates a single circuit and uses one orange ball to make the direction visible. Counts, groove shape, running clearance and speed are estimates. The model omits contact forces, preload, slip, hydraulic pressure, drive loads and jams. The root drives use a separate shoe and link. The lighter aircraft used as scenery retain closed covers.
 
 All six detailed covers share a hardware layout scaled to each bay. The lower inspection catches are fixed. The roller checks cover travel at 0.1° intervals. The other surveys sample the cover against the skins and the bearing path against the section at its reference angle. These checks cannot establish clearance between every part under load or tolerances on a real aircraft. Manual orbit can put parts behind buttons. Physical phone performance and visibility still need verification.
+
+### 738 standby instruments
+
+The standby display reads the same aircraft state, heading and approach receiver as the main instruments. There are no independent pitot, static or inertial faults, battery depletion, startup alignment or magnetic variation. RST blanks the attitude for ten simulated seconds and then reacquires it. Pressure uses standard atmosphere and both airports use zero field elevation. BCRS demonstrates reverse sensing on the available front course. Neither airport broadcasts a separate back course. After a go-around, localizer indications can return during the climb while the transmitter is still ahead.
+
+Use **Cockpit → Standby** or **K** for the close view. In flight the small BARO targets require precision on short landscape screens. Comma and period turn the selector when focused. Hardware touch and legibility checks are still open.

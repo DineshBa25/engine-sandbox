@@ -555,6 +555,9 @@ dialog.jet-light-controls {
 .jet-light-controls :is(.light-title,.light-status) button { min-height:40px; min-width:74px; }
 .jet-light-controls .light-title button { background:#34465e; border:1px solid #60718a; }
 
+.standby-bench { display:flex;align-items:center;justify-content:center;gap:clamp(3px,1.2vw,10px);padding:5px 0; }
+.standby-bench button { min-width:44px;min-height:44px;padding:0 clamp(3px,1.1vw,12px);font-size:clamp(12px,1.6vw,14px); }
+
 .flap-bench,.flap-angles { display:flex;align-items:center;justify-content:center;gap:6px; }
 .flap-bench { padding:9px 8px;gap:12px; }
 .flap-bench button,.flap-bench select { min-width:44px;min-height:44px; }

@@ -8,6 +8,7 @@ const keys=[
   ["Shift Z","Arm or disarm speed brake for landing"],
   ["U / Shift U","Open the captain’s or first officer’s flight computer"],
   ["I / Shift I","Focus the left or right primary display, or return to the panel"],
+  ["K","Focus the standby display or return to the panel"],
   ["J / Shift J","Switch the left or right flight director on or off"],
   ["P","Show or hide the flight path vector"],
   ["N","Focus map or return to panel"],[", / .","Shorter or longer map range. Hold Shift with N, comma or period for the first officer."],
@@ -27,6 +28,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
     close={close} keys={keys} pages={{
       Controls:<>
         <p><strong>Look around.</strong> Drag to look and pinch or scroll to zoom. Tap the camera to change views. Choose Nose for a clear view ahead.</p>
+        <p><strong>Standby instruments.</strong> In Cockpit, choose Standby or tap the small screen to the left of the engine display. APP cycles through approach, back course and off. HP/IN changes pressure units. Tap either side of BARO or use comma and period to turn it. Press its centre for standard pressure. Use + and − on the left for brightness. Hold RST for two seconds and release to realign the attitude display. Tap the glass to return to Panel.</p>
         <p><strong>Inspect the flaps.</strong> In the hangar, open Flaps. Track follows a cover and Drive exposes its carriage. Choose L1–L3 on the left or R6–R8 on the right. Nut follows the same screw in section. The orange ball shows circulation. Try reversing before the flap reaches 40°. Root opens the drive next to either wheel well.</p>
         <p><strong>Fly by hand.</strong> Tap Take controls or change flaps or trim to leave guided flight. In the passenger cabin this brings you to the cockpit. Drag the yoke to steer or bank. Use − and + beside Flaps to select one notch at a time. The bar tracks flap travel. Opening Trim alone keeps guidance active.</p>
         <p><strong>Flight directors.</strong> Tap either primary display to look closer. Tap it again to return. Use the F/D switches above the screens or select Left F/D or Right F/D in Flight control settings. Each switch controls the bars on its own side.</p>

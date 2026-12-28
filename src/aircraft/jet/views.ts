@@ -19,7 +19,7 @@ export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
 
 export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invalidate:()=>void,
-  select:(x:number,y:number)=>boolean){
+  select:(x:number,y:number,held?:boolean)=>boolean){
   const orbit=new OrbitControls(camera,canvas);
   orbit.addEventListener("change",invalidate);
   orbit.zoomToCursor=true;
@@ -32,11 +32,19 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const drop=(s:Jet)=>(track ? .585:.053)*Math.sin(s.flapAngle*Math.PI/98);
   const shift=(s:Jet)=>drive ? .36*fowlerTravel(s.flapAngle):0;
   const position:V=[0,0,0];
-  const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
+  const look=pilotLook(camera,canvas,invalidate,{position,select,hold:(x,y)=>select(x,y,true),angles:(g:Glance):V=>{
     if(view==="Pilot"){
       // Read each screen from its own seat. Stay in that seat
       // while panning until the pilot requests another preset.
       position[2]=g==="ndRight" || g==="pfdRight" ? -pilotEye[2]:pilotEye[2];
+      if(g==="standby"){
+        // Centre the installed 83 mm instrument from the captain's eye.
+        const h=Math.max(160,canvas.clientHeight);
+        const top=hangar ? 0:canvas.clientWidth<460 ? 90:52;
+        const bottom=hangar ? 0:108;
+        const half=Math.max(.047/camera.aspect,.043*h/Math.max(90,h-top-bottom));
+        return [-.417,-.56-Math.atan(half*(bottom-top)/h),2*Math.atan(half)*180/Math.PI];
+      }
       if(g==="dial"){
         // The dial and the three gear lights subtend 0.145 radians at
         // the pilot's eye. Fit them between the speed tape and thrust.
