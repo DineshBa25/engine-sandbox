@@ -10,7 +10,7 @@ type Pen=CanvasRenderingContext2D;
 
 export function readings(s:Circuit){
   return {
-    knots:Math.round(s.speed*1.94384),feet:Math.round(s.height*3.28084),
+    knots:Math.round(s.airspeed*1.94384),feet:Math.round(s.height*3.28084),
     fpm:Math.round(s.climbRate*196.85/10)*10,
     heading:((Math.round(-s.yaw*deg)%360+360)%360).toString().padStart(3,"0"),
     gear:s.gear===0 ? "UP":s.gear===1 ? "DOWN":"TRANSIT",
@@ -38,7 +38,7 @@ function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
 
 function primary(c:Pen,s:Circuit){
   const {knots,feet,fpm,heading,gear,flap}=readings(s);
-  text(c,s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
+  text(c,s.manual ? "MANUAL   |   A380":s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
   c.save();c.translate(139,142);
   c.beginPath();c.arc(0,0,93,0,2*Math.PI);c.clip();
@@ -164,7 +164,7 @@ function flightPlan(c:Pen,s:Circuit){
   const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP","27R       LAND","E2     B3 IN"];
   const names=["taxi","roll","climb","ridge","coast","turn","flare","exit"];
   const phase=Object.keys(captions).indexOf(s.phase);
-  const current=Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
+  const current=s.manual ? -1:Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
   legs.forEach((leg,i)=>{
     if(i===current)fill(c,"#163d44",0,87+i*30,288,30);
     text(c,leg,144,103+i*30,18,i===current ? green:white);
@@ -188,7 +188,7 @@ export function instruments(){
     for(const {material} of screens)material.color.setScalar(1-.27*night);
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
-    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.steering,s.speed,s.climbRate,s.lever,...s.started,...s.n1].join("/");
+    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.steering,s.airspeed,s.climbRate,s.lever,...s.started,...s.n1].join("/");
     if(next===key)return;
     key=next;
     for(const page of screens)page.paint(s);

@@ -39,3 +39,15 @@
   .widebody .flight-hud .hud-auto { padding-left:7px; gap:4px; font-size:11px }
   .widebody .flight-hud .hud-auto button { padding-inline:6px }
 }
+.widebody .sim-console .step { gap:6px; white-space:nowrap }
+.widebody .sim-console .step button { width:36px; padding:0 }
+.widebody:has(.hud-inputs) .sim-stage>.sim-camera-row { bottom:clamp(112px,28vmin,196px) }
+.widebody .engine-park button[aria-pressed=true] { background:#532618ec; color:#ffd1b9; border-color:#ff9a6a99 }
+@media(max-width:450px) {
+  .widebody .hud-auto:has(button:nth-of-type(3)) { display:grid; grid-template-columns:auto auto auto; padding:4px }
+  .widebody .hud-auto:has(button:nth-of-type(3))>span { grid-column:1/-1; text-align:center }
+  .widebody .hud-auto:has(button:nth-of-type(3)) small { display:inline; margin-left:6px }
+}
+@media(max-height:580px) {
+  .widebody:has(.hud-inputs) .sim-stage>.sim-camera-row { bottom:auto }
+}

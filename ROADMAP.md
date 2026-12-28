@@ -111,7 +111,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Replace the 380 visor with six fitted panes and check the profile, frontal view and pushback. Keep exterior zoom clear of the fuselage.
 - [x] Correct conflicting depth calculations in all five WebGL renderers, remove redundant faces from all three airframes and separate Gannet runway pavement from its shoulders.
 - [ ] Continue the moving-camera checks in Port Alder, at ground stops, in cabin seats and around the drive assemblies. Check actual mobile GPU cost.
-- [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
+- [x] Fly the 380 manually from the runway, from short final or by taking control during the guided circuit. Share the flight stick, pedals, flaps and trim on phones. Check wet braking, reverse, roll, gear travel and camera continuity.
+- [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [x] Replace the spare berth facing the airport with Sound Landing. Check the moving observation wheel on a 380 departure in daylight and rain.
 - [ ] Sail from Ferry Pier to Sound Landing, explore the promenade, ride a cabin and return to the airport.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.

@@ -87,7 +87,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
           {runwayCameras.map(view=><TouchButton key={view} aria-pressed={options.runwayCamera===view}
             onClick={()=>change({...options,runwayCamera:view})}>{view}</TouchButton>)}
         </div>
-        <small>For manual starts in both aircraft. Nose gives a clear view ahead.</small>
+        <small>For manual starts across all aircraft. Nose gives a clear view ahead.</small>
       </section>
       <section className="flight-choice manual-wind" data-setting="Practice wind">
         Practice wind
@@ -95,7 +95,7 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
           {manualWinds.map(windEastKt=><TouchButton key={windEastKt} aria-pressed={options.windEastKt===windEastKt}
             onClick={()=>change({...options,windEastKt})}>{windLabel(windEastKt)}</TouchButton>)}
         </div>
-        <small>Wind from the west or east during manual flight in both aircraft. On runway 36, steer slightly left for W or right for E to hold the centerline.</small>
+        <small>Wind from the west or east during manual flight. On runway 36, steer slightly left for W or right for E to hold the centerline.</small>
       </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>

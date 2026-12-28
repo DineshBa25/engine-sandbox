@@ -3438,3 +3438,9 @@ A geometry scan used transformed mesh vertices rounded to 0.01 mm and compared u
 For a 24-bit buffer with the 380's 0.28 m and 17,500 m clipping planes, the theoretical depth interval at 1 km changes from about 213 mm to 0.58 mm. Real precision depends on the implementation. In nine 900 × 460 cockpit frames while panning one pointer pixel per frame on 27R, a distant centreline region (x 430–509, y 173–179) contained 9–14 bright pixels before the depth and pavement changes and 69–74 afterwards. The threshold required all three 8-bit channels above 162. This measures how well the lights and paint remain visible in this view.
 
 Chromium used SwiftShader in the cloud. Browser sizes included 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768, with rain at night and separate daylight and sunset flights. Concurrent test jobs distort readback times. These figures do not measure hardware FPS.
+
+## 380 manual flight
+
+In Chromium with SwiftShader, the 320 × 480 practice cockpit at 27R issued 131 calls for 201,726 triangles, the same counts as the guided cockpit on the runway. The manual controls are DOM elements. In a 568 × 320 departure, the frame at 89 ft used 88 calls and 184,712 triangles. In an 844 × 390 night approach in rain, touchdown used 131 calls and 238,468 triangles. These are individual frame counts using a controlled clock.
+
+At the paused guided handoff the 320 px tape held 173 kt, 270°, 429 ft and 2,293 fpm. The first 100 ms of manual flight reached 432 ft. A separate night approach touched down at 129 kt and 384 fpm and stopped under braking with reverse. The takeoff, turn, pause, restart and controls checks used browser input with emulated touch, including 390 × 844, 768 × 1024 and 1366 × 768 layouts. Hardware tilt, physical controllers and sustained mobile frame times remain unverified.

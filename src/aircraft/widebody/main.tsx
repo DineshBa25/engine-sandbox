@@ -6,12 +6,15 @@ import {CameraBar,SoundTool,Tool} from "../../components/SimulatorUI";
 import {FlightSetup,useFlightControls} from "../../controls/FlightPad";
 import {TouchButton} from "../../controls/TouchButton";
 import {FlightWeather} from "../FlightWeather";
-import {FlightHud} from "../FlightHud";
+import {FlightAdjustments,FlightHud} from "../FlightHud";
+import {flightShortcut} from "../flightKeys";
+import {widebodyPilot} from "./pilot";
+import {adjustments,ManualControls} from "./ManualControls";
 import {flightScene,cameras,type Camera} from "./scene";
 import {Circuit,captions} from "./circuit";
 import "./widebody.css";
 
-const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose"];
+const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Front"];
 const views=[...primary,...cameras.filter(key=>!primary.includes(key))];
 
 function Flight(){
@@ -24,23 +27,36 @@ function Flight(){
   const [paused,pause]=useState(false);
   const [speed,rate]=useState(1),[view,select]=useState<Camera>("Tour");
   const controls=useFlightControls();
-  const {hud,editing}=controls;
+  const {hud,editing,controller,options}=controls;
+  const [pilot]=useState(()=>widebodyPilot(s,controller));
+  const flight=s.manual;
+  const manual=!!flight && !flight.failed;
   useEffect(()=>{
-    const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);});
+    const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);},pilot.sample);
     return ()=>sim.dispose();
-  },[s]);
+  },[s,pilot]);
   useEffect(()=>scene.current?.play(paused||editing,speed),[paused,editing,speed]);
+  useEffect(()=>{if(flight)flight.wind=options.windEastKt;},[flight,options.windEastKt]);
+  useEffect(()=>{if(editing || paused || !manual)pilot.release();},[editing,paused,manual,pilot]);
   useEffect(()=>{
     function key(e:KeyboardEvent){
-      if(editing || e.repeat || e.altKey || e.metaKey || e.ctrlKey)return;
+      if(editing || e.repeat || !flightShortcut(e))return;
       if(e.code==="Space"){
         e.preventDefault();
         pause(p=>!p);
-      }
+      }else if(!paused)pilot.down(e);
     }
     window.addEventListener("keydown",key);
-    return ()=>window.removeEventListener("keydown",key);
-  },[editing]);
+    window.addEventListener("keyup",pilot.up);
+    window.addEventListener("blur",pilot.release);
+    document.addEventListener("visibilitychange",pilot.release);
+    return ()=>{
+      window.removeEventListener("keydown",key);
+      window.removeEventListener("keyup",pilot.up);
+      window.removeEventListener("blur",pilot.release);
+      document.removeEventListener("visibilitychange",pilot.release);
+    };
+  },[editing,paused,pilot]);
   function look(v:Camera){
     select(v);
     scene.current?.look(v);
@@ -49,11 +65,26 @@ function Flight(){
     if(s.phase==="complete"){look("Tour");rate(1);}
     s.command();refresh();
   }
+  function startAt(target:"stand"|"runway"|"final"|"here"){
+    pilot.release();rate(1);pause(false);
+    if(target==="here"){
+      s.takeControls();
+      // Keep the exact camera pose, including any orbit, seat or head movement.
+      select(scene.current?.holdView()??view);
+    }else if(target==="stand"){
+      Object.assign(s,new Circuit());
+      look("Tour");
+    }else{
+      s.practice(target==="final");
+      look(options.runwayCamera==="Auto" ? "Cockpit":options.runwayCamera);
+    }
+    refresh();
+  }
   function audio(on:boolean){
     failed(false);mute(!on);scene.current?.sound(on);
   }
   const start=s.phase==="start",shutdown=s.phase==="shutdown";
-  const nav=<SimulatorNav active="a380" city {...controls.navigation(false)}
+  const nav=<SimulatorNav active="a380" city {...controls.navigation(manual)}
     returnToView={controls.expanded ? ()=>controls.expand(false):undefined}>
     <input className="jet-volume" type="range" aria-label="Volume" value={volume}
       style={{backgroundSize:volume+"% 100%"}} onPointerUp={e=>e.currentTarget.blur()}
@@ -71,15 +102,20 @@ function Flight(){
   const cameraBar=<CameraBar items={views} view={view} select={look}
     symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin",Tour:"fly"}}/>;
-  const setup=<FlightSetup controls={controls} manual={false} jet/>;
-  const data={ias:s.speed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:0};
+  const setup=<FlightSetup controls={controls} jet/>;
+  const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
   const label=captions[s.phase];
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
     view==="Main deck" || view==="Upper deck" ? "Tap for aisle or window":
     view==="Panel" ? "Tap a display":view==="Pedestal" ? "Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
-  const playback=<TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
+  const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
+  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart 27R":"Fly manually"}</TouchButton>;
+  const stand=<TouchButton onClick={()=>startAt("stand")}>Restart at B3</TouchButton>;
+  const transfer=s.canTakeControls && <TouchButton onClick={()=>startAt("here")}>Take controls</TouchButton>;
+  const pads=manual && !paused && !editing && <ManualControls s={s} pilot={pilot} controls={controls} refresh={refresh}/>;
+  const adjust=manual && adjustments(s,refresh);
   const masters=(start || shutdown) && view!=="Pedestal" && view!=="Panel" && <div className="engine-masters" aria-label="Engine masters">
     {s.n1.map((n,i)=><TouchButton key={i} aria-label={shutdown ? "Engine "+(i+1)+" fan "+Math.ceil(n)+"%":"Start engine "+(i+1)}
       disabled={paused || shutdown || s.started[i]} onClick={()=>{s.start(i);refresh();}}>
@@ -89,30 +125,45 @@ function Flight(){
     {!hud && nav}
     <div className="viewport sim-stage">
       <div ref={host} className="canvas"/>
-      {hud ? <FlightHud controls={controls} data={data} guided paused={paused} pause={()=>pause(!paused)}
+      {hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
+        adjustments={adjust} warning={flight?.warning(s)} advisory={flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {setup}
           <FlightWeather/>
+          {startManual}
+          <TouchButton onClick={()=>startAt("final")}>Final 27R</TouchButton>
           <TouchButton onClick={()=>look("Pedestal")}>Engine masters</TouchButton>
           <TouchButton onClick={()=>look("Panel")}>Instruments</TouchButton>
-          <TouchButton onClick={()=>{Object.assign(s,new Circuit());rate(1);pause(false);look("Tour");refresh();}}>Restart at B3</TouchButton>
-          <TouchButton onClick={()=>look("Tour")}>Guided view</TouchButton>
+          {stand}
+          {flight ? <TouchButton onClick={()=>look("Front")}>Front view</TouchButton>:
+            <TouchButton onClick={()=>look("Tour")}>Guided view</TouchButton>}
         </>}>
         {!editing && <>
           {masters}
-          <div className="hud-auto"><span>{label}{status && <small>{status}</small>}</span>{playback}{action}</div>
+          {pads}
+          {!flight && <div className="hud-auto">
+            <span>{label}{status && <small>{status}</small>}</span>
+            {playback}
+            {s.phase==="docked" && <TouchButton onClick={()=>startAt("runway")}>Fly 27R</TouchButton>}
+            {transfer}{action}
+          </div>}
+          {flight?.failed && <div className="hud-auto">{stand}{startManual}</div>}
         </>}
       </FlightHud> : <>
         <div className="routes">{setup}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
         {cameraBar}
         {masters}
+        {pads && <div className="flight-hud">{pads}</div>}
       </>}
     </div>
     {!hud && <section className="sim-console" aria-label="Flight instruments">
-      <span>{label}<small>{status}</small></span>
+      <span>{label}<small>{flight?.warning(s) || flight?.cue(s) || status}</small></span>
       <span>{Math.round(data.ias)} kt<small>{Math.round(s.height*3.281)} ft</small></span>
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
-      {playback}{action}
+      {playback}{transfer}{action}
+      {adjust && !paused && <FlightAdjustments {...adjust}/>}
+      {flight && stand}
+      {(!flight && s.phase==="docked" || flight?.failed) && startManual}
     </section>}
   </main>;
 }

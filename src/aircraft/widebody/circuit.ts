@@ -1,8 +1,9 @@
 import {bay,departurePath,e4,lineupStation} from "../gannet";
+import {ManualFlight} from "./manual";
 import {b3,noseGear,parkingNose} from "./dimensions";
 import {clearAt,exitStart,gateStop,gateTurn,inbound,pivot,pushEnd,pushPose} from "./taxiPath";
 
-// Guided demonstration, not a flight dynamics model. Both horizontal paths
+// The guided demonstration and the manual handoff share one airframe. Both horizontal paths
 // follow the bogie centre; the nose gear tracks outside a turn.
 const pi=Math.PI,quarter=pi/2;
 const tangent=e4.u-bay.radius;
@@ -38,6 +39,7 @@ export function routePose(d:number){
 }
 
 export const captions={
+  manual:"Manual flight",
   docked:"B3 · Both decks connected",bridges:"Retracting both bridges",clear:"B3 · Bridges clear",
   push:"Pushback",release:"Tug disconnecting",start:"Engine start",idle:"All four at idle",
   taxi:"Taxi · E4",hold:"Holding short · 27R",lineup:"Line up · 27R",ready:"Runway 27R",
@@ -54,6 +56,7 @@ const actions:Partial<Record<Phase,string>>={
 const idle=21;
 export class Circuit{
   phase:Phase="docked";
+  manual:ManualFlight|undefined=undefined;
   elapsed=0;
   timer=0;
   bridge=1;
@@ -76,7 +79,12 @@ export class Circuit{
   thrust=0;
   lever=0;
   tow=0;
+  get airspeed(){
+    if(!this.manual || this.height>0)return this.speed;
+    return Math.max(0,this.speed+this.manual.wind*1852/3600*Math.sin(this.yaw));
+  }
   get parkBrake(){
+    if(this.manual)return this.manual.park;
     return this.phase==="docked" || this.phase==="bridges" || this.phase==="clear" ||
       this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
       this.phase==="parked" || this.phase==="shutdown" || this.phase==="off" ||
@@ -84,6 +92,32 @@ export class Circuit{
   }
   get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
   get toStop(){return gateStop-this.distance;}
+  get canTakeControls(){
+    return ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land","exit","clearRunway"].includes(this.phase);
+  }
+  takeControls(){
+    if(!this.canTakeControls)return;
+    this.manual=new ManualFlight(this);
+    this.change("manual");
+  }
+  practice(approach=false){
+    Object.assign(this,new Circuit());
+    this.bridge=0;this.tow=1;
+    this.started.fill(true);
+    this.gear=1;this.flaps=approach ? 1:.41;
+    this.u=approach ? touchdown+5000:rollAt;
+    this.v=0;this.yaw=quarter;
+    if(approach){
+      this.speed=138*1852/3600;
+      this.pitch=.041;this.lever=.424;
+      this.height=5000*Math.tan(pi/60);
+      this.climbRate=-this.speed*Math.sin(pi/60);
+    }
+    this.thrust=this.lever*72;
+    this.n1.fill(idle+this.thrust);
+    this.change(approach ? "final":"ready");
+    this.takeControls();
+  }
   private change(next:Phase){
     this.phase=next;
     this.timer=0;
@@ -125,6 +159,7 @@ export class Circuit{
     }
   }
   private advance(dt:number,wet:number){
+    if(this.manual?.failed)return;
     this.elapsed+=dt;
     this.timer+=dt;
     if(this.phase==="start" && this.sequence){
@@ -135,6 +170,10 @@ export class Circuit{
       const target=this.started[i] ? idle+this.thrust*(1-.006*i):0;
       const rpm=this.n1[i]=approach(this.n1[i],target,dt*(!this.started[i] ? .79:this.n1[i]<idle ? 1.04:12.7));
       this.rotation[i]=(this.rotation[i]+rpm*2.81*dt)%(2*pi);
+    }
+    if(this.manual){
+      this.manual.advance(this,dt,wet);
+      return;
     }
     if(this.phase==="taxi")this.flaps=Math.min(.41,this.flaps+dt/38);
     if(this.phase==="climb" && this.height>255)this.flaps=Math.max(0,this.flaps-dt/38);

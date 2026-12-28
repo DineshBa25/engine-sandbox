@@ -2699,11 +2699,19 @@ Replaced a spare pier opposite the airport with a pile-supported pier, canopy, p
 
 ## Shared flight controls, 380 nose and depth stability
 
-The [380 at B3](./a380.html) now uses the common flight menu, telemetry, camera picker and pause button. Choose **Nose** in the camera menu for a close look during pushback. Use **Tour** for the automatic camera sequence. The four independent engine starters, both passenger decks, touch displays and gate operations remain available. **Restart at B3** returns the aircraft and tug to the stand.
+The [380 at B3](./a380.html) now uses the common flight menu, telemetry, camera picker and pause button. Choose **Front** in the camera menu for a close look during pushback. Use **Tour** for the automatic camera sequence. The four independent engine starters, both passenger decks, touch displays and gate operations remain available. **Restart at B3** returns the aircraft and tug to the stand.
 
 The new radome has a closed tip, one joint below the windows and six individually framed cockpit panes. The same model appears beside the 738 at B2. The wing sections no longer double up end plates or seals at shared edges. Changes also cover 738 fixed coves and elevator strips, Skyhawk wing and tail caps, Gannet runway shoulders, the depth buffer and shaders across all five views.
 
 [Before pushback redesign](docs/380-front-before.jpg) · [Nose during pushback](docs/380-front.jpg) · [320 px phone](docs/380-phone.jpg) · [27R in rain](docs/380-rain.jpg)
+
+## Manual 380 flight at Gannet Bay
+
+Choose **Fly 27R** at B3 for a runway start, or **Final 27R** in the flight menu for a 5 km approach in landing configuration. **Retract bridges** still begins the guided circuit. **Take controls** hands the existing aircraft over to you at normal speed from engine idle through runway exit. Keep your view, even at a cabin window. **Nose** now looks ahead over the runway.
+
+Use the shared thrust slider, stick and pedals. Pull back at the 145 kt cue and retract the gear once airborne. On a narrow phone tap the airspeed strip for flaps and trim. Keyboard controls include W/S for thrust, arrows for pitch and roll, Q/E for rudder, G for gear, F and Shift+F for flaps, brackets for trim, B for parking brake, X for brakes and V for reverse at idle. **Restart at B3** restores the tug and both bridges.
+
+[320 px departure](docs/380-manual.jpg) · [Right turn](docs/380-turn-manual.jpg) · [Rainy night touchdown](docs/380-landing-manual.jpg)
 
 ## Next
 

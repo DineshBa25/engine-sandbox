@@ -10,7 +10,7 @@ import "./flightHud.css";
 
 type Controls = ReturnType<typeof useFlightControls>;
 export type FlightAdjustmentProps = {
-  flaps:number; flapAngle:number; trim:number; flapLimit:number; trimLimits:[number,number];
+  flaps:number; flapLabel?:string; flapAngle:number; trim:number; flapLimit:number; trimLimits:[number,number];
   moveFlaps:(direction:-1|1)=>void; moveTrim:(direction:-1|1)=>void;
 };
 type HudProps = {
@@ -123,13 +123,13 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
   </div>;
 }
 
-export function FlightAdjustments({flaps,flapAngle,trim,flapLimit,trimLimits,moveFlaps,moveTrim,openTrim,approach}:
+export function FlightAdjustments({flaps,flapLabel=String(flaps),flapAngle,trim,flapLimit,trimLimits,moveFlaps,moveTrim,openTrim,approach}:
   FlightAdjustmentProps & {openTrim?:()=>void;approach?:ReactNode}) {
   const trimLabel = "Trim "+Number(trim.toFixed(2));
   return <>
-    <div className="step flap-step" role="group" aria-label={"Flaps "+flaps}>
+    <div className="step flap-step" role="group" aria-label={"Flaps "+flapLabel}>
       <TouchButton aria-label="Retract flaps" disabled={flaps<=0} onClick={()=>moveFlaps(-1)}>−</TouchButton>
-      <span>Flaps {flaps}
+      <span>Flaps {flapLabel}
         <i role="meter" aria-label="Flap position" aria-valuemin={0} aria-valuemax={flapLimit}
           aria-valuenow={Number(flapAngle.toFixed(1))} data-moving={flapAngle!==flaps}>
           <i style={{transform:`scaleX(${flapAngle/flapLimit})`}}/>

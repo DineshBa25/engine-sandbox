@@ -23,7 +23,8 @@ import {pivot} from "./taxiPath";
 import {exteriorEye} from "./clearance";
 
 const views={
-  Nose:[-56,9.4,-5.4,-32,5.96,0,34],
+  Front:[-56,9.4,-5.4,-32,5.96,0,34],
+  Nose:[-36,6.6,0,-117,2,0,56],
   Orbit:[-23,17,-95,-3,6,0,32],
   Bridges:[-10,22,40,-22,5,9,34],
   Engines:[-32,5,-26,-8,3.5,-17,39],
@@ -39,6 +40,7 @@ function interior(target:Preset):target is DeckView|CabinView{return !(target in
 function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck";}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
+  if(s.manual)return "Cockpit";
   if(s.phase==="parking" || s.phase==="parked")return "Cockpit";
   if(s.phase==="coast" && s.u>4800 && s.u<10400)return "Strait";
   if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
@@ -55,7 +57,7 @@ function guided(s:Circuit):Preset{
 }
 export const cameras=["Tour",...deckViews,...cabinViews,...Object.keys(views)] as Camera[];
 
-export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void){
+export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void,sample:()=>void){
   const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
   let muted=true;
   const scene=new T.Scene(),world=new T.Group(),aircraft=new T.Group();
@@ -96,7 +98,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   apron.position.set(mast,17.4,stand);
   apron.target.position.set(mast-34,3,stand-25);
   world.add(apron,apron.target);
-  const harbor=coast(world,light,obstacles());
+  const solids=obstacles();
+  const harbor=coast(world,light,solids);
   const standGuide=dockingBoard(world);
   const {tide}=soundWater(world);
   const rain=rainfall(world,light.front);
@@ -159,7 +162,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     pointer=undefined;
     section=undefined;
     jet.root.visible=!interior(view) || passenger(view);
-    orbit.enabled=!interior(view) && view!=="Wing";
+    orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose";
     canvas.style.cursor=view==="Panel" || view==="Pedestal" ? "pointer":"";
     if(interior(view)){
       if(passenger(view)){
@@ -190,8 +193,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     aircraft.position.y=(bodyGear+1.7-pivot)*Math.sin(s.pitch)*s.gear;
     if(section)interiorPose(camera,section.eye,aircraft,section.offset);
     else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
-    else if(view==="Wing"){
-      camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion);
+    else if(view==="Wing" || view==="Nose"){
+      camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
     }else{
       // Track the selected part through pitch and roll. The orbit offset
@@ -201,7 +204,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       clear(camera.position,orbit.target).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       // Keep a free camera out of the pier and above the ramp.
       camera.position.y=Math.max(camera.position.y,.57-s.height);
-      if(s.v>242 && s.v<325 && camera.position.y<45){
+      if(s.v>242 && s.v<325 && Math.abs(s.u-b3.u)<145 && s.height+camera.position.y<45){
         // The boarding pier is immediately ahead when parked. Slide
         // along it to preserve a useful view instead of zooming into
         // the skin as the eye approaches the terminal wall.
@@ -237,18 +240,24 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const dt=last ? Math.max(0,Math.min(.12,(now-last)*.001)):0;
     last=now;
     if(graphicsPaused() || document.hidden){quiet();return;}
-    if(paused && !dirty && !light.transitioning())return;
+    if((paused || s.manual?.failed) && !dirty && !light.transitioning())return;
     dirty=false;
     const prior=s.phase;
-    if(!paused)s.step(dt*rate,light.front.wet.value);
-    if(prior!==s.phase || now-refresh>=110){
+    if(!paused){
+      sample();
+      s.step(dt*(s.manual ? 1:rate),light.front.wet.value);
+    }
+    const [x,z]=bayPoint(s.u,s.v);
+    if(s.manual && !s.manual.failed && (harbor.elevation(x,z)>s.height+1 || solids.blocked(x,z,s.height+2,3.5))){
+      s.manual.failed="Terrain or obstacle";
+    }
+    if(prior!==s.phase || s.manual?.failed || now-refresh>=110){
       notify();refresh=now;
     }
     if(tour && view!==guided(s))look("Tour");
-    const [x,z]=bayPoint(s.u,s.v);
     position();
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    audio.current?.(s,pan,view==="Wing",muted||paused,interior(view),section?.listener,gain);
+    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain);
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);
@@ -264,7 +273,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     nav.setDrawRange(0,flash ? 5:3);
     // Use taxi power off the runway. Switch off at the turn onto B3
     // to avoid dazzling the stand crew and washing out the gallery.
-    const taxi=s.phase==="taxi" || s.phase==="exit" || s.phase==="inbound";
+    const taxi=s.phase==="taxi" || s.phase==="exit" || s.phase==="inbound" ||
+      (s.manual && s.height===0 && s.speed<13 && s.manual.throttle<.5);
     const dark=s.parkBrake || s.tow!==1 || !enginesOn || s.phase==="parking" ||
       s.phase==="hold" || s.phase==="clearRunway";
     landing.intensity=dark ? 0:light.lamps.value*s.gear*(taxi ? 2450:8500);
@@ -276,7 +286,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
   }
   frame=requestAnimationFrame(draw);
-  return {look,volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
+  return {look,holdView:()=>{tour=false;return view;},volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
       muted=!on;
       if(on)audio.start();else quiet();
       invalidate();

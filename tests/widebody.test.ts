@@ -11,6 +11,98 @@ import {Group,Mesh,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 
+test("380 handoff preserves the aircraft, moving gear, flap position and engine speeds",()=>{
+  const f=new Circuit();
+  f.takeControls();
+  assert.equal(f.phase,"docked");
+  for(let i=0;i<4500 && f.height<55;i++){
+    if(f.prompt)f.command();
+    f.step(.1);
+  }
+  const pose=()=>[f.u,f.v,f.yaw,f.pitch,f.bank,f.speed,f.climbRate,f.height,f.gear,f.flaps,f.lever,...f.n1];
+  const before=pose();
+  assert.ok(f.height>=55 && f.gear>0 && f.gear<1);
+  f.takeControls();
+  assert.deepEqual(pose(),before);
+  const m=f.manual!;
+  assert.equal(m.gearDown,false);
+  assert.equal(m.flap,2);
+  assert.equal(m.throttle,f.lever);
+  f.step(.1);
+  assert.ok(f.gear<before[8] && f.height>before[7] && f.height<before[7]+2);
+  assert.equal(m.failed,"");
+});
+
+test("27R manual departure needs rotation, unlocks gear after liftoff and banks into the turn",()=>{
+  const f=new Circuit();
+  f.practice();
+  const m=f.manual!;
+  m.select(f,"KeyG");
+  assert.equal(m.gearDown,true);
+  m.select(f,"KeyB");
+  m.throttle=1;
+  f.step(6);
+  assert.equal(f.speed,0);
+  m.select(f,"KeyB");
+  for(let i=0;i<450 && f.airspeed<75;i++)f.step(.1);
+  assert.equal(f.height,0);
+  assert.equal(m.cue(f),"Rotate");
+  m.inputs.pitch=1;
+  f.step(5);
+  m.inputs.pitch=0;
+  assert.ok(f.height>5 && f.climbRate>5);
+  m.select(f,"KeyG");
+  m.select(f,"KeyF",true);
+  m.select(f,"KeyF",true);
+  f.step(13.2);
+  const yaw=f.yaw;
+  m.inputs.roll=.6;
+  f.step(2);
+  assert.ok(f.yaw<yaw && f.bank<-.2);
+  assert.ok(f.gear===0 && f.flaps>0);
+  f.step(1);
+  assert.equal(f.flaps,0);
+  assert.equal(m.failed,"");
+});
+
+test("manual final supports a flare and rollout, a gear warning, or a go-around",()=>{
+  function final(){
+    const f=new Circuit();
+    f.practice(true);
+    f.step(67);
+    assert.ok(f.height>11 && f.height<16 && f.climbRate<0);
+    return f;
+  }
+  const stop=(wet:number)=>{
+    const f=final(),m=f.manual!;
+    m.throttle=0;
+    m.inputs.pitch=.34;
+    f.step(1.2,wet);
+    m.inputs.pitch=0;
+    f.step(5.2,wet);
+    assert.ok(m.touchdown!>0 && m.touchdown!<550 && !f.height);
+    assert.ok(f.u>3000 && f.u<3500);
+    m.select(f,"KeyV");
+    assert.ok(m.reverse);
+    m.inputs.brakes=1;
+    f.step(26,wet);
+    assert.equal(m.failed,"");
+    assert.equal(f.speed,0);
+    return f.u;
+  };
+  assert.ok(stop(1)<stop(0)-50);
+  const missed=final(),m=missed.manual!;
+  m.select(missed,"KeyG");
+  missed.step(.3);
+  assert.equal(m.warning(missed),"Gear not down");
+  m.throttle=1;
+  m.inputs.pitch=.7;
+  missed.step(5);
+  assert.ok(missed.height>8 && missed.climbRate>0);
+  assert.equal(m.touchdown,undefined);
+  assert.equal(m.failed,"");
+});
+
 test("B3 fits the double decker and interlocks bridge travel, push and start",()=>{
   const f=new Circuit();
   assert.equal(trucks.reduce((n,t)=>n+t.axles.length*2,0),22);
