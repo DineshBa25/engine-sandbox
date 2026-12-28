@@ -1,3 +1,4 @@
+import {stationFor,type Dimmer} from "./dimmers";
 import {hitLamp} from "./readingLights";
 import {hitReadingKey} from "./seatback";
 import {pickStandby} from "./standbyDisplay";
@@ -23,7 +24,7 @@ import {tugBay} from "../taxiways";
 import {tractor} from "./tractor";
 import {doorway} from "./doorway";
 import {cabin} from "./cabin";
-import {boardCamera,type Overhead} from "./lightBoard";
+import {boardCamera,type DeckPanel} from "./lightBoard";
 import {flightDeck} from "./cockpit";
 import {efisControl} from "./avionics";
 import {hitComputer,computerCamera} from "./computerLens";
@@ -36,7 +37,7 @@ import {fanX,fanY,fanZ} from "./shape";
 import {views,atWindow,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void,lamp:(column?:number)=>void){
+export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void,lamp:(column?:number)=>void,openDimmer:(key:Dimmer)=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -57,7 +58,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   let bearing:ReturnType<typeof nutSection>|undefined,selectedScrew:T.Mesh|undefined;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement,invalidate,(x,y,held):boolean=>{
-    if((view!=="Pilot" && view!=="Cabin") || overheadView || computer)return false;
+    if((view!=="Pilot" && view!=="Cabin") || detailPanel || computer)return false;
     const rect=renderer.domElement.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
@@ -116,6 +117,11 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       if(lens.preset()!==focus)lens.glance(focus);
       else if(Math.abs(screen.across)<1/6)lens.glance("panel");
       else stepMap(screen.seat,screen.across<0 ? -1:1);
+      return true;
+    }
+    const dimmer=deck.dimmers.pick(ray.ray);
+    if(dimmer){
+      openDimmer(dimmer);
       return true;
     }
     const seat=hitComputer(craft.plane,ray.ray);
@@ -182,7 +188,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     scene.add(field.world);
   });
   let flying=false,view:View="Exterior",chair:Seat="10F";
-  let overheadView:Overhead|undefined;
+  let detailPanel:DeckPanel|undefined;
   let motors:ReturnType<typeof craft.update>;
   let computer:Computer|undefined;
   const cduLens=new T.OrthographicCamera(-1,1,1,-1,.02,1.5);
@@ -193,8 +199,8 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     invalidate();
   }
   const overheadLens=new T.PerspectiveCamera(55,1,.02,1.5);
-  function overhead(next?:Overhead){
-    overheadView=next;
+  function inspectPanel(next?:DeckPanel){
+    detailPanel=next;
     if(next)deck??=flightDeck(craft.plane);
     if(deck)deck.root.visible=view==="Pilot";
     invalidate();
@@ -273,7 +279,8 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     return flying && field ? field.light.front.rain.value*(1-T.MathUtils.smoothstep(s.height,640,980)):0;
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
-    // Render just the installed CDU or overhead on input and resize.
+    const night=flying ? field?.light.lamps.value??0:0;
+    // Render just the installed CDU or switch panel on input and resize.
     // The aircraft is paused. Neither view needs city or shadow passes.
     if(computer && deck){
       if(!dirty)return;
@@ -284,10 +291,16 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       renderer.render(deck.computers.root,cduLens);
       return;
     }
-    if(overheadView && deck){
+    if(detailPanel && deck){
       if(!dirty)return;
       dirty=false;
-      const board=overheadView==="Lights" ? deck.lights:deck.wipers;
+      if(detailPanel!=="Lights" && detailPanel!=="Wipers"){
+        deck.lighting.update(s.dimmers,night);
+        const face=deck.dimmers.frame(stationFor(detailPanel),cduLens,width,height,s.dimmers);
+        renderer.render(face,cduLens);
+        return;
+      }
+      const board=detailPanel==="Lights" ? deck.lights:deck.wipers;
       board.update(s,rainAtJet(s));
       board.panel.updateWorldMatrix(true,false);
       boardCamera(overheadLens,craft.plane,width,height,board.panel.position);
@@ -310,13 +323,13 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       flying ? field?.light.lamps.value:0,rainAtJet(s),view==="Pilot" && flying);
     if(selectedScrew)bearing?.update(selectedScrew);
     lens.update(s,craft.plane,passenger);
-    seats?.update(s,view==="Cabin" ? chair:undefined,open,camera,flying ? field?.light.lamps.value??0:0);
+    seats?.update(s,view==="Cabin" ? chair:undefined,open,camera,night);
     const park=atBay(s) ? serviceBay:tugBay;
     if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
       tug??=tractor(scene);
     tug?.(s);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
-    if(view==="Pilot")deck?.update(s,rainAtJet(s));
+    if(view==="Pilot")deck?.update(s,rainAtJet(s),night);
     if(field && flying){
       field.world.position.set(-s.x,-s.height,-s.z);
       field.update(s,camera,{jet:s,passenger});
@@ -370,6 +383,6 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     textures.forEach(t=>t.dispose());
     key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
   }
-  return {prepare:entry.prepare,set,draw,dispose,lens,seatback,overhead,inspectComputer,get grip(){return tireGrip(field?.light.front.wet.value??0);},
+  return {prepare:entry.prepare,set,draw,dispose,lens,seatback,inspectPanel,inspectComputer,get grip(){return tireGrip(field?.light.front.wet.value??0);},
     rainAtJet,get motors(){return motors;}};
 }

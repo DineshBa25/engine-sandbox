@@ -1,8 +1,9 @@
+import type {Dimmer} from "./dimmers";
 import {changeLamp} from "./readingLights";
 import {toggleCart} from "./galleyCart";
 import {changeStandby,type StandbyControl} from "./standby";
 import type {Track} from "./flapStations";
-import type {Overhead} from "./lightBoard";
+import type {DeckPanel} from "./lightBoard";
 import {canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
@@ -24,7 +25,7 @@ import {jetSound} from "./sound";
 import {atWindow,gearCamera,type Seat,type View,type FlapView} from "./views";
 import type {Glance} from "../pilotLook";
 
-export function session(refresh:()=>void,controller:PilotController,showComputer:(c:Computer)=>void){
+export function session(refresh:()=>void,controller:PilotController,showComputer:(c:Computer)=>void,showPanel:(key:DeckPanel)=>void){
   const panel=hangarReadout();
   function redraw(){
     // A direct action can show a new value between scheduled samples.
@@ -162,6 +163,9 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   function readComputer(seat:Pilot=0){
     if(!sim.passenger && !sim.state.failed)showComputer(openComputer(sim.state,seat));
   }
+  function openDimmer(key:Dimmer){
+    if(sim.view==="Pilot" && !sim.editing && !sim.passenger && !sim.state.failed)showPanel(key);
+  }
   function lamp(column?:number){
     if(sim.view!=="Cabin" || sim.paused || sim.editing || sim.passenger)return;
     if(changeLamp(sim.state,sim.seat,column))redraw();
@@ -173,6 +177,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       return operateStandby(code==="Comma" ? "decrease":"increase");
     if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
     if(code==="KeyL"){
+      if(sim.view==="Pilot")return openDimmer(back ? "rightMain":"main");
       if(!back)return lamp();
       if(!sim.paused && !sim.editing && sim.view==="Cabin" && atWindow(sim.seat)){
         display?.lens.glance(cabinFocus()==="reading" ? "rear":"reading");
@@ -227,7 +232,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby,lamp);
+    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby,lamp,openDimmer);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -329,7 +334,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   const cabinFocus=()=>sim.view==="Cabin" && sim.seat!=="Aisle" ? display?.lens.cabinFocus():undefined;
   return Object.assign(sim,{mount,cabinFocus,lamp,command,mapSeat,stepMap,standbyFocused,operateStandby,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
-    overhead:(next?:Overhead)=>display?.overhead(next),rain:()=>display?.rainAtJet(sim.state)??0,
+    inspectPanel:(next?:DeckPanel)=>display?.inspectPanel(next),rain:()=>display?.rainAtJet(sim.state)??0,
     assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance(g:Glance){
       display?.lens.glance(g);
       if(sim.view==="Cabin")redraw();

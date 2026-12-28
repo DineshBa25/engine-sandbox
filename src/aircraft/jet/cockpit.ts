@@ -1,3 +1,5 @@
+import {dimmerPanels} from "./dimmerPanel";
+import {deckLighting,type DeckPrinting} from "./deckLighting";
 import {standbyDisplay} from "./standbyDisplay";
 import {wiperBoard} from "./wiperBoard";
 import {lightBoard} from "./lightBoard";
@@ -134,10 +136,10 @@ function glareshield(b:Builder){
   }
 }
 
-function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
+function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder,printed:DeckPrinting){
   const board=place(root,[-15.874,3.686,0],"Main instrument panel");
   board.rotation.z=.19;
-  const faces=deckFaces(root,board,controls);
+  const faces=deckFaces(root,board,controls,printed);
   const b=model();
   const clocks:T.Mesh[]=[];
   const sweep=new T.BoxGeometry(.004,.054,.003).translate(0,.023,0);
@@ -168,12 +170,10 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
     clocks.push(pointer);
     b.box(steel,[.038,.035,z],.004,.009,.009);
     for(let i=0;i<5;i++)b.box(rim,[.012,-.078-.014*i,z],.031,.009,.146);
-    for(let j=0;j<4;j++){
-      const u=(.377+j*.089)*side;
-      b.add(new T.CylinderGeometry(.018,.02,.03,14).rotateZ(Math.PI/2),charcoal,[.014,-.179,u]);
-      b.box(steel,[.03,-.17,u],.004,.012,.004);
-    }
-    b.box(charcoal,[.004,-.359,.662*side],.02,.251,.506);
+    // Back the installed lighting panels with recessed steel trays.
+    const zPlate=side>0 ? .573:-.683;
+    b.box(rim,[.003,-.234,zPlate],.011,.19,side>0 ? .454:.23);
+    b.box(charcoal,[.004,-.406,.662*side],.02,.153,.506);
   }
   // Wheel-shaped handle beside the upper engine display. The pilot's
   // selector and the three position lights reflect different states.
@@ -194,10 +194,10 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   finish(selector,wheel.finish(),mat);
   finish(board,b.finish(),mat,"Instrument bezels");
   const screens=panelScreens(board);
-  return {board,dial:indicator.face,update(s:Jet){
+  return {board,dial:indicator.face,update(s:Jet,night:number){
     indicator.update(s);
     standby(s);
-    screens(s);
+    screens(s,night);
     faces(s);
     selector.rotation.z=s.gearDown ? -.72:.72;
     for(const needle of clocks)needle.rotation.x=s.start==="hangar" ? 0:-s.elapsed*Math.PI/30;
@@ -216,7 +216,8 @@ export function flightDeck(parent:T.Group){
   windscreen(b);
   glareshield(b);
   soft(b,shadow,[-15.148,4.788,0],1.347,.103,1.072,.021);
-  const modes=modePanel(root,b,mat);
+  const lighting=deckLighting(root,mat);
+  const modes=modePanel(root,b,mat,lighting.printed);
   const banks=[
     ["L PACK","L BLEED","ISOL","R BLEED","R PACK"],
     ["L PUMP","X FEED","CTR L","CTR R","R PUMP"],
@@ -232,7 +233,7 @@ export function flightDeck(parent:T.Group){
     if(i%3===1)b.add(new T.CylinderGeometry(.018,.024,.032,10),silver,[x,4.707,z]);
     if(i%3===2)lit.box(j%4 ? "#7de8b2":"#faa657",[x,4.721,z],.01,.014,.024);
   }
-  const handles=controlStand(root,b,mat);
+  const handles=controlStand(root,b,mat,lighting.printed);
   const pedals=rudderPedals(root,b,mat);
   const steering=sidewalls(root,b,mat);
   const yokes:T.Group[]=[],columns:T.Group[]=[];
@@ -266,12 +267,15 @@ export function flightDeck(parent:T.Group){
     }
     finish(g,handle.finish(),mat);
   }
-  const screens=instrumentPanel(root,mat,b);
+  const screens=instrumentPanel(root,mat,b,lighting.printed);
+  const dimmers=dimmerPanels(root,screens.board,lighting.printed);
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return {root,lights,wipers,computers:handles.pages,board:screens.board,dial:screens.dial,update:(s:Jet,rain=0)=>{
-    screens.update(s);
+  return {root,lights,wipers,dimmers,lighting,computers:handles.pages,board:screens.board,dial:screens.dial,update:(s:Jet,rain=0,night=0)=>{
+    lighting.update(s.dimmers,night);
+    dimmers.update(s.dimmers,night);
+    screens.update(s,night);
     lights.update(s);
     wipers.update(s,rain);
     modes(s);

@@ -28,12 +28,12 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
   const pointers = new Map<number,Point>();
   let spread = 0, field = 0;
   let tap:Tap | undefined, previous:Tap | undefined;
-  let pickedControl=false;
+  let pickedControl=false,consumeTouch=false;
 
   function clear() {
     pointers.clear();
     tap = previous = undefined;
-    pickedControl=false;
+    pickedControl=consumeTouch=false;
   }
   function down(e:PointerEvent) {
     if (!look.active() || e.button !== 0 || pointers.size >= 2) return;
@@ -85,6 +85,7 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
         Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5)pickedControl=look.hold(tap.x,tap.y);
       previous = undefined;
     }
+    consumeTouch=pickedControl && e.pointerType==="touch" && e.type==="pointerup";
     tap = undefined;
   }
   function wheel(e:WheelEvent) {
@@ -101,6 +102,12 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
   canvas.addEventListener("pointerup",end,options);
   canvas.addEventListener("pointercancel",end,options);
   canvas.addEventListener("lostpointercapture",end,options);
+  // A picked control can open a dialog at pointerup. Suppress the
+  // compatibility click on whatever button is now under that finger.
+  if(look.select || look.hold)canvas.addEventListener("touchend",e=>{
+    if(consumeTouch && e.cancelable)e.preventDefault();
+    consumeTouch=false;
+  },{...options,passive:false});
   canvas.addEventListener("wheel",wheel,{...options,passive:false});
   canvas.addEventListener("dblclick",()=>{ if (look.active() && !pickedControl) look.reset(); },options);
   canvas.addEventListener("webglcontextlost",clear,options);

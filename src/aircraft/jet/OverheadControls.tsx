@@ -18,14 +18,14 @@ export function OverheadControls({sim,panel,close}:PanelProps){
     const observer=new ResizeObserver(fit);
     fit();
     observer.observe(node);
-    sim.overhead(panel);
+    sim.inspectPanel(panel);
     return ()=>{
       observer.disconnect();
-      sim.overhead();
+      sim.inspectPanel();
       node.close();
     };
   },[sim,panel]);
-  const change=()=>{sim.overhead(panel);sim.redraw();};
+  const change=()=>{sim.inspectPanel(panel);sim.redraw();};
   return <dialog className="jet-light-controls" ref={dialog} onCancel={close} aria-label={title}>
     <div className="light-title">
       <div><strong>{title}</strong><small>Forward overhead · Paused</small></div>

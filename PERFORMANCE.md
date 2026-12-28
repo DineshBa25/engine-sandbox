@@ -3319,3 +3319,17 @@ Comparing the released `af55ac8` with the refit in a 900 × 460 Chromium window.
 The overhead view in the hangar drew 103 calls and 198,172 triangles with one lamp on. All active lenses share one draw, with 204 triangles per lit lamp. The near hardware appears within 1.6 m. The plate retains its printed labels and controls beyond that distance. Three visible-cabin textures cover both letter groups and the row placards, plus a 64 × 64 key icon. Together they use 4,354,048 RGBA bytes before mipmaps and driver copies. The 22 JavaScript outputs totalled 1,344,634 bytes at gzip level 6, up by 4,220 bytes.
 
 The repeats along the straight fuselage now share a single window moulding. Local frustum checks remove hidden instances. Each tapered aft frame still follows the body loft. The close galley view went from 235,086 to 202,110 triangles with 121 calls in both builds.
+
+### 738 cockpit lighting · 2026-12-28
+
+Comparison with `70b9eb2` in the 900 × 460 hangar. The same cameras were tested in sequence, first on the earlier release and then on the candidate. Each timing is the median of three synchronized WebGL frame readbacks with SwiftShader. The first run shared the host with a flight. The figures below are from the repeat with no competing simulator or test run.
+
+| View | Calls | Triangles | Median ms |
+| --- | --- | --- | --- |
+| Captain forward | 116 → 119 | 192,392 → 194,958 | 613 → 740 |
+| Instrument panel | 131 → 137 | 201,588 → 205,712 | 895 → 859 |
+| Levers | 130 → 135 | 202,459 → 205,835 | 961 → 1,028 |
+
+Readback times rose in the forward and lever views. This small CPU sample cannot establish sustained hardware frame rates. In the paused close-up the captain's lighting panel takes 3 calls and 3,518 triangles, the first officer's 3 and 1,558, and the pedestal 2 and 810. The three face textures total 3,039,232 RGBA bytes before mipmaps. The 22 JavaScript outputs total 1,349,148 bytes at gzip level 6, up 4,514 bytes across the build. The jet stylesheet grew by 206 compressed bytes.
+
+In the guided wet-night departure at 156 ft, the throttle grip patch from (399, 140) to (420, 169) changed from 64.6 to 182.3 mean grayscale on a 0–255 scale. At 33 ft the windshield patch from (110, 90) to (740, 229) measured 41.01 and 41.01. These samples are from 900 × 460 JPEGs with the same flight path. The hangar check dimmed only the captain’s primary flight display from 84% to 5%. The left sample fell from 110.82 to 31.22 and the opposite sample stayed at 101.65. These measurements describe the captures, not physical luminance.

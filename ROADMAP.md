@@ -51,7 +51,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a working 738 passenger map. Follow the aircraft and time remaining from both sides of the cabin, including a change to the local route on a go-around.
 - [x] Give the 738 a 180-seat interior, a clear aft cross passage and a working service cart with a pushback interlock. Keep both stabilizer skins out of the galley.
 - [x] Check the overhead passenger controls and fit working individual reading lights. Keep night window and seatback views usable in both rows.
-- [ ] Check the 738 main panel and control stand in night rain. Light the instruments and moving controls independently of exterior visibility.
+- [x] Check the 738 main panel and control stand in night rain. Light the instruments and moving controls independently of exterior visibility.
+- [ ] Check the 738 control column and yoke against the real trim switches, checklist clip and grip details. Confirm the hands-on approach sight line across phone sizes.
 - [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
 - [x] Improve wet night approach lighting on 18 and 36. Check the threshold identifiers, touchdown bars, glide indications and reflections from the cockpit in Chromium.
 - [ ] Compare the same 450 ft approach on a physical phone. Check glare, flash visibility and legibility of the flight displays.

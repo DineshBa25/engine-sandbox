@@ -1,3 +1,4 @@
+import type {DeckPrinting} from "./deckLighting";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {canvasMap} from "../geometry";
@@ -160,7 +161,7 @@ function warnings(c:Brush,f:ReturnType<typeof deckCautions>){
 }
 
 // Both sides share one backlit face atlas.
-export function deckFaces(root:T.Group,board:T.Group,b:Builder){
+export function deckFaces(root:T.Group,board:T.Group,b:Builder,printed:DeckPrinting){
   let ctx!:Brush;
   const texture=canvasMap(width,height,c=>{ctx=c;selectors(c);});
   const collars=rangeCollars(root);
@@ -227,7 +228,7 @@ export function deckFaces(root:T.Group,board:T.Group,b:Builder){
   const g=new T.BufferGeometry();
   g.setAttribute("position",new T.Float32BufferAttribute(xyz,3));
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(index);
-  finish(root,g,new T.MeshBasicMaterial({map:texture,toneMapped:false}),"EFIS, timers and caution lamps");
+  finish(root,g,printed(new T.MeshBasicMaterial({map:texture,toneMapped:false}),"efis"),"EFIS, timers and caution lamps");
   let last=-1,flight=-1,alerts=-1,fpv=false;
   return (s:Jet)=>{
     collars(s);

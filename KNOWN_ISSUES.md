@@ -486,3 +486,7 @@ Cart dimensions use an ATLAS half cart as a reference. The brake linkage, travel
 All 30 rows have overhead fittings. The four available window positions can operate the twelve lamps in rows 10 and 24. Other rows, air outlets, the blue crew-call switch and the volume keys are visual details. A new aircraft starts with the reading lights off. Light settings persist while changing cameras on the same flight.
 
 Panel dimensions, colour, brightness and beam spread are estimates. The cabin calculation lights the seat materials and nearby trim. It has no electrical load model, moving shadow map or certification photometry. Very short displays can show some perspective distortion at the edge of Look in. Use Screen to read the passenger display straight on.
+
+### 738 cockpit dimmers
+
+The P1 and P3 controls use one brightness shaft per display. The simulator does not model the separate inner weather radar and terrain contrast knobs or electrical bus faults. Minimum brightness keeps the flight data readable. City lighting provides one ambient input in place of individual light sensors. The floodlights approximate local falloff and surface direction without casting new shadows. The colour and intensity are artistic estimates. Physical phone brightness, glare and sustained rendering speed remain unmeasured.

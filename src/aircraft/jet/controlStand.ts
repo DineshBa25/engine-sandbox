@@ -1,3 +1,4 @@
+import type {DeckPrinting} from "./deckLighting";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
@@ -28,7 +29,7 @@ export function reverseHandle(open:number){
 
 // Slots in the curved stand are cut around the pivots. The metal sides,
 // black recessed floor and printed scales all use the same circular arcs.
-function tracks(root:T.Group,b:Builder){
+function tracks(root:T.Group,b:Builder,printed:DeckPrinting){
   const point=(a:number,z:number,radius=r):V=>[x-radius*Math.sin(a),y+radius*Math.cos(a),z];
   const arc=(z:number,radius=r)=>Array.from({length:29},(_,i)=>point(.96-i*1.92/28,z,radius));
   b.addOwned(loft([arc(-.18,r-.009),arc(.18,r-.009)]),rubber,[0,0,0]);
@@ -90,7 +91,7 @@ function tracks(root:T.Group,b:Builder){
       }
     }
   });
-  finish(root,face,new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false}),"Control stand scales");
+  finish(root,face,printed(new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false}),"pedestal"),"Control stand scales");
   // The two go-around gates straddle the lever slot.
   for(const i of [1,5])for(const z of [-.151,-.119]){
     b.addOwned(new T.BoxGeometry(.008,.009,.013).rotateZ(gate[i]),steel,point(gate[i],z,r+.003));
@@ -237,7 +238,7 @@ function pinBrake(b:Builder,aft:number){
   }
 }
 
-export function controlStand(root:T.Group,b:Builder,mat:T.Material){
+export function controlStand(root:T.Group,b:Builder,mat:T.Material,printed:DeckPrinting){
   // Narrow the plinth here to leave both wheels free at their low point.
   soft(b,panel,[x,3.124,0],.556,.355,.36,.018);
   soft(b,panel,[-15.606,3.101,0],.387,.288,.295,.013);
@@ -249,7 +250,7 @@ export function controlStand(root:T.Group,b:Builder,mat:T.Material){
     b.addOwned(new T.CylinderGeometry(.016,.016,.066,14).rotateX(Math.PI/2),steel,[x,y,side*.184]);
     b.box(trim,[x-.187,3.32,.16*side],.143,.061,.041);
   }
-  const panelScales=tracks(root,b);
+  const panelScales=tracks(root,b,printed);
   const trimWheels=trimSystem(root,mat),power=thrust(root,mat),handles=secondary(root,b,mat);
   return {pages,update(s:Jet){
     pages.update(s);

@@ -1,3 +1,4 @@
+import {displayKeys,displayGain} from "./dimmers";
 import {spoilerMix,speedBrakeCaution} from "./spoilerMix";
 import * as T from "three";
 import {canvasMap} from "../geometry";
@@ -87,7 +88,7 @@ export function panelScreens(root:T.Group){
   const draws=[attitude,navigation,instruments,systems];
   const size=4*256;
   const texture=canvasMap(size,256,c=>ctx=c);
-  const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
+  const material=new T.MeshBasicMaterial({map:texture,toneMapped:false,vertexColors:true});
   // Reuse the captain's instrument textures until the two pilots
   // select different ranges or flight directors. Omit a shared face
   // whenever the right seat has its own texture.
@@ -100,7 +101,8 @@ export function panelScreens(root:T.Group){
     }
     indices.push(k,k+2,k+1,k+2,k+3,k+1);
   }
-  for(const i of [0,1,2,5,4,3]){
+  const order=[0,1,2,5,4,3];
+  for(const i of order){
     const [y,z]=screenLocations[i];
     face(y,z,glassWidth,glassHeight,[0,1,2,1,0,3][i]);
   }
@@ -108,6 +110,10 @@ export function panelScreens(root:T.Group){
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);
+  // Apply gain to the installed glass independently of its atlas tile.
+  // The two sides can share pixels and still have different brightness.
+  const colors=new T.Float32BufferAttribute(new Float32Array(positions.length),3);
+  geometry.setAttribute("color",colors);
   finish(root,geometry,material,"Flight display");
   function separate(primary:boolean){
     let pen!:Brush;
@@ -120,14 +126,16 @@ export function panelScreens(root:T.Group){
   }
   let other:ReturnType<typeof separate>|undefined,right:ReturnType<typeof separate>|undefined;
   let previous=0,opposite=0,switches=-1;
-  return (s:Jet)=>{
+  return (s:Jet,night:number)=>{
+    for(let i=0;i<order.length;i++){
+      const value=displayGain(s.dimmers[displayKeys[order[i]]],night);
+      if(Math.abs(colors.getX(i*4)-value)<.0001)continue;
+      for(let j=0;j<4;j++)colors.setXYZ(i*4+j,value,value,value);
+      colors.needsUpdate=true;
+    }
     const captain=mapRange(s,0),officer=mapRange(s,1);
     const selection=Number(s.fd.on[0])+2*Number(s.fd.on[1]);
     const moved=previous!==captain || opposite!==officer || switches!==selection;
-    if(!moved && Math.abs(s.elapsed-last)<.068)return;
-    last=s.elapsed;
-    if(!display.changed(s) && !moved && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
-      lastSpoilers===s.spoilers && lastMode===s.speedBrakeMode)return;
     if(moved){
       previous=captain;opposite=officer;
       switches=selection;
@@ -143,6 +151,14 @@ export function panelScreens(root:T.Group){
       if(other)other.mesh.visible=split;
       if(right)right.mesh.visible=dual;
     }
+    // Both extra quads are last in draw order. Update their brightness
+    // even if the clock stopped or only a dimmer changed.
+    if(right)right.mesh.material.color.setScalar(colors.getX(16));
+    if(other)other.mesh.material.color.setScalar(colors.getX(20));
+    if(!moved && Math.abs(s.elapsed-last)<.068)return;
+    last=s.elapsed;
+    if(!display.changed(s) && !moved && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
+      lastSpoilers===s.spoilers && lastMode===s.speedBrakeMode)return;
     if(right?.mesh.visible){
       right.pen.fillStyle=ink;right.pen.fillRect(0,0,256,256);
       attitude(right.pen,s,1);

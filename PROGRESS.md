@@ -2628,6 +2628,17 @@ At the same patch on each of the three row 10 trays, the [initial image](docs/73
 
 Chromium touch emulation covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. All 918 automated tests and the production build passed. Testing on physical phones is still open.
 
+## 738 flight deck dimmers · 2026-12-28
+
+In **Cockpit → Panel**, tap below either pair of displays. **L** opens the captain's controls and **Shift+L** opens the first officer's. In flight, open **Dimmers** from the menu. Choose a knob, adjust the slider and select **Done**. Choose **Pedestal** for the levers and radio panels. Flight pauses during adjustment. Reset all restores the initial positions on all three panels.
+
+- Replaced the fixed controls with twelve adjustable rotaries. The display units keep their separate brightness settings even with independent map ranges and flight directors. Background and autopilot lighting follow the instrument panel. Separate pedestal controls light the handles and lettering.
+- A touch trace caught an extra browser click on the map knob after a pilot tapped the installed panel control. A successful pick now consumes that touch. Repeated the tap at 320 and 900 px, checked the touch targets, changed the six display levels and compared the captain and first officer displays.
+- Completed the guided wet-night Port Alder circuit in Chromium. At 611 ft the installed panel opened in the climb, held the aircraft state during adjustment and returned to the same view. The jet landed with Flaps 30, stopped on the runway and retained the selected 87% panel setting. The run used stepped time and accelerated guidance. A separate normal-clock Chromium run checked station changes on the phone layouts.
+- Checked 320 × 480, 568 × 320, 390 × 844, 768 × 1,024 and 1,366 × 768 with touch emulation. Physical devices remain unverified. The production build and 922 tests passed.
+
+[Before](docs/738-dimmers-before.jpg) · [After](docs/738-dimmers-panel.jpg) · [Previous levers](docs/738-dimmers-old-levers.jpg) · [New levers](docs/738-dimmers-levers.jpg) · [320 px](docs/738-dimmers-phone.jpg) · [Short landscape](docs/738-dimmers-short.jpg) · [Different brightness](docs/738-dimmers-split.jpg) · [Captain](docs/738-dimmers-captain.jpg) · [First officer](docs/738-dimmers-right.jpg) · [Pedestal](docs/738-dimmers-pedestal.jpg) · [Low light](docs/738-dimmers-low.jpg) · [Final](docs/738-dimmers-final.jpg) · [Stopped](docs/738-dimmers-stop.jpg)
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

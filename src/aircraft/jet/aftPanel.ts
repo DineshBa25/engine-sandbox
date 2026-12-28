@@ -8,6 +8,8 @@ const ink="#121923",text="#ffefd2",cap="#c1bba7",slate="#515e6b";
 const mm=.001125,top=3.265;
 const point=(u:number,v:number,h=0):V=>[-14.81+mm*v,top+h,(256-u)*mm];
 
+export const lightPosition=point(86,524,.004);
+
 // Three radio racks aft of the start levers. Face printing uses the
 // lower 640 rows of the control stand map. Coordinates run aft and
 // starboard in the same units for the printed plates and raised parts.
@@ -75,8 +77,7 @@ export function aftPanel(b:ReturnType<typeof model>,c:Brush){
     }
     label("AUDIO SELECT",u,467);
     plate(u,524,170,92);
-    label(i ? "PANEL LIGHTS":"FLOOD LIGHTS",u,498);
-    knob(u-34,534,14);knob(u+34,534,14);
+    // The installed pedestal dimmers cover the left plate. The right is a blank.
     plate(u,605,170,70);label(i ? "FLT DECK DOOR":"CALL",u,585);
     for(const j of [-1,0,1])key(u+36*j,610);
   }

@@ -1,3 +1,4 @@
+import type {Dimmer} from "./dimmers";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {canvasMap} from "../geometry";
@@ -8,6 +9,7 @@ import type {Jet} from "./flight";
 // The close inspection view uses the same face, switches and illumination
 // as the normal pilot camera. Keep five finger-sized targets across at 320px.
 export type Overhead="Lights"|"Wipers";
+export type DeckPanel=Overhead|Dimmer;
 export const width=.642,height=width/3;
 export function boardPixels(w:number,h:number){
   return Math.min(w-24,Math.max(222,(h-130)*3),900);

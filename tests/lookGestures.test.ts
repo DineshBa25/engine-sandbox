@@ -148,3 +148,19 @@ test("a steady press can realign the standby instrument, a drag or interrupted p
   assert.equal(holds,1);
   gestures.dispose();
 });
+
+test("one touch on the installed knob cannot also operate the new dialog under the finger",()=>{
+  const {point,surface,dispose}=seat(16,80,x=>x>50);
+  const finish=()=>surface.dispatchEvent(new Event("touchend",{cancelable:true}));
+  point("pointerdown",1,140);
+  point("pointerup",1,140);
+  assert.equal(finish(),false);
+  assert.equal(finish(),true);
+  point("pointerdown",2,25);
+  point("pointerup",2,25);
+  assert.equal(finish(),true);
+  point("pointerdown",3,155);
+  point("pointercancel",3,155);
+  assert.equal(finish(),true);
+  dispose();
+});

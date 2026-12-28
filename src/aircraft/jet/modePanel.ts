@@ -1,3 +1,4 @@
+import type {DeckPrinting} from "./deckLighting";
 import {turn,westbound} from "./homeCourse";
 import {atBay} from "../gannet";
 import {taxiLeg} from "./taxiGuide";
@@ -140,7 +141,7 @@ export function drawModes(c:Brush,v:ReturnType<typeof modeState>){
   }
 }
 
-export function modePanel(parent:T.Group,b:Builder,mat:T.Material){
+export function modePanel(parent:T.Group,b:Builder,mat:T.Material,printed:DeckPrinting){
   hardware(b);
   // One map supplies the recessed face and all raised key caps.
   let ctx!:Brush;
@@ -159,7 +160,7 @@ export function modePanel(parent:T.Group,b:Builder,mat:T.Material){
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);
-  finish(parent,geometry,new T.MeshBasicMaterial({map,toneMapped:false}),"Mode control panel");
+  finish(parent,geometry,printed(new T.MeshBasicMaterial({map,toneMapped:false}),"mcp"),"Mode control panel");
 
   const lever=model();
   lever.box(steel,[.013,0,0],.027,.006,.009);

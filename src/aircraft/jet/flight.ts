@@ -1,3 +1,4 @@
+import {dimmerDefaults,type Levels} from "./dimmers";
 import {advanceCart} from "./galleyCart";
 import {standbySettings} from "./standby";
 import type {WiperSelection} from "./windshield";
@@ -50,7 +51,7 @@ function respond(wing:ReturnType<typeof wingState>,load:number,dt:number){
   if(Math.abs(wing.rate)+Math.abs(wing.bend)<1e-6)wing.rate=wing.bend=0;
 }
 
-export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[];fd?:ReturnType<typeof flightDirectors>;standby?:ReturnType<typeof standbySettings>}){
+export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[];fd?:ReturnType<typeof flightDirectors>;standby?:ReturnType<typeof standbySettings>;dimmers?:Levels}){
   const b2=start==="b2",stand=b2 || start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
@@ -65,6 +66,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
     standby:{...(preflight?.standby??standbySettings()),until:0},
+    dimmers:{...(previous?.start==="hangar" ? previous.dimmers??dimmerDefaults:dimmerDefaults)},
     lights:{} as Selection,wipers:{} as WiperSelection,flightPathVector:false,fd:flightDirectors(preflight?.fd?.on),mapRanges:[] as [RangeNM?,RangeNM?],
     leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,
