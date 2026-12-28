@@ -506,3 +506,7 @@ Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with
 
 - The 380 panel shows simulated groundspeed, height above field and guided flight information. It does not compute air data or barometric altitude. The screen layout and pilot eye height use Airbus references. The remaining station measurements, simplified page artwork and audio filters are estimates. The autopilot knobs, sidesticks and most switches are visual only. The wipers follow precipitation without clearing a simulated water film. Pilot views hide the exterior shell, including its shadow.
 - B3 uses the guided aircraft position for closing distance and stop cues. There is no independent sensor or manual docking mode. The arrivals gallery passengers, baggage carts and cones are static. The islands have flight terrain but no settlements or ground routes yet. Turbine speeds vary by shaft and ignore local wind. The obstacle boxes approximate the swept volume.
+
+## Sound Landing
+
+The 380 window shows the wheel only briefly during the climb. Individual struts are thinner than one pixel from the far side of the airport. The wheel uses a solid collision envelope for flight, including the openings between cables. Check those clearances and the change in detail on a physical phone.

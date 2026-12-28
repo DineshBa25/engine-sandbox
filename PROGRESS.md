@@ -2693,6 +2693,10 @@ The window view exposed a logo intersecting the engine cowling. Three curved str
 
 [Earlier Wing view](docs/380-cabin-before.jpg) · [Climbing over the city](docs/380-upper-climb.jpg) · [Main aisle](docs/380-main-deck.jpg) · [Upper aisle](docs/380-upper-deck.jpg) · [Seatback display](docs/380-map.jpg) · [320 px window](docs/380-main-window.jpg) · [Rainy night](docs/380-wet-window.jpg)
 
+## Sound Landing on the Gannet Bay waterfront
+
+Replaced a spare pier opposite the airport with a pile-supported pier, canopy, planted promenade and an illuminated observation wheel. The 380 upper window now looks past it on departure from 27R. Compare the [previous shore](docs/sound-wheel-before.jpg), [daytime climb](docs/sound-wheel-climb.jpg) and [rainy night](docs/sound-wheel-night.jpg). The tests use Chromium emulation and accelerated playback.
+
 ## Next
 
 Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.

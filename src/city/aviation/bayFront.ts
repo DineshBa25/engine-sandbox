@@ -1,3 +1,4 @@
+import {soundZ} from "../../aircraft/jet/landing";
 import * as T from "three";
 import {island} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
@@ -27,6 +28,7 @@ export function bayFront(b:Batch,lamp:Lamp,solids:Solids){
   b.box("#797a73",[-881.69,-1.855,(west+east)*.5],1.2,5.19,east-west);
   const crown=new T.IcosahedronGeometry(5.4).scale(1,1.31,1);
   for(let u=770;u<4210;u+=22){
+    if(Math.abs(island-u-soundZ)<72)continue;
     b.add(crown,rand()>.5 ? "#3b6640":"#628244",[-902,7,-u]);
     lamp(u,-914,7,"#ffd482",1.05);
     lamp(u,-883,3.4,"#ffd89c",.8);
@@ -58,7 +60,7 @@ export function bayFront(b:Batch,lamp:Lamp,solids:Solids){
     }
     for(const side of [-1,1])lamp(u,-831+side*47,13,"#ffe3b5",1.25);
   }
-  for(const u of [1050,1830,2140,2610]){
+  for(const u of [1050,2140,2610]){
     b.box("#877b67",[-826,-1,-u],128,5.4,32);
     for(let i=0;i<4;i++)lamp(u,-870+32*i,4,"#ffd28e",.86);
     for(const side of [-1,1])b.box(steel,[-825,1.86,side*15-u],122,.38,1.25);

@@ -108,6 +108,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Guide the nose gear to B3 with a live stand display, add an arrivals gallery and baggage train, and open the view across six islands and an offshore wind farm on the eastbound leg.
 - [x] Travel in two 380 cabin sections with live seatback maps, separate seating layouts, port and starboard windows, dimmed night lighting and sound from the passenger position.
 - [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
+- [x] Replace the spare berth facing the airport with Sound Landing. Check the moving observation wheel on a 380 departure in daylight and rain.
+- [ ] Sail from Ferry Pier to Sound Landing, explore the promenade, ride a cabin and return to the airport.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.
 
 ## Port Alder reference drive

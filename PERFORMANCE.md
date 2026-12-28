@@ -3424,3 +3424,7 @@ The first main window version submitted 269,482 triangles. The final camera and 
 A stereo Web Audio capture at takeoff power measured left and right levels of −18.4 and −18.8 dBFS RMS outside, −33.1 and −33.0 in the cockpit, −28.7 and −28.0 at the main deck window and −28.9 and −29.6 at the upper window. The peak magnitude was 0.565 and the muted block contained only zeros. These short samples establish differences in the procedural mix. They do not calibrate real cabin levels.
 
 A short three-sample runway comparison varied from 891.1 to 1,371.3 ms. Repeating with seven readbacks each against the public build 9623e8a and then the local candidate gave 804.9 and 813.9 ms respectively. The two cockpit screenshots were byte-identical. Both submitted 124 calls and 191,876 triangles. These are software readbacks. Physical device timings and sustained frame rates are unverified.
+
+## Sound Landing from the 380
+
+At 900 × 460 in Chromium with a 900 × 416 drawing buffer, the upper window at 166 kt and 165 ft submitted 54 calls and 180,520 triangles at e0c0071. The full wheel brought the same view to 59 calls and 198,084 triangles. A faceted rim, two-sided cables and instanced cabins across the channel brought this to 59 calls and 185,092 triangles. The detailed lattice and close cabin frames load inside 420 m. This removes 74% of the added triangles from the climb frame. The software renderer shared CPU time with tests, so the draw counts are more comparable than readback times. No physical phone frame rate is inferred.

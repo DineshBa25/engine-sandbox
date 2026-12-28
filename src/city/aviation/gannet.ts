@@ -1,3 +1,4 @@
+import {soundLanding} from "./soundLanding";
 import {lanternPoint} from "./lanternPoint";
 import {outerBay} from "./outerBay";
 import {widebodyStand} from "./widebodyStand";
@@ -60,8 +61,9 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   const detail=buildCauseway(transport,light,beams);
   yield;
   quay(transport);
+  const landing=soundLanding(transport,light,solids);
   finish();
-  return {detail,blocks,offshore,elevation:(x:number,z:number)=>
+  return {detail,blocks,offshore,landing,elevation:(x:number,z:number)=>
     Math.max(ridge.elevation(x,z),east(x,z),offshore.elevation(x,z))};
 }
 
@@ -74,6 +76,7 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
   const beams=roadLighting(light);
   const build=international(hub,light,beams,solids);
   let ready:{
+    landing:ReturnType<typeof soundLanding>;
     detail:ReturnType<typeof buildCauseway>;
     blocks:ReturnType<typeof bayBlocks>;
     offshore:ReturnType<typeof outerBay>;
@@ -113,6 +116,7 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
       if(stand)stand.root.visible=near;
       beams.update(passenger?.ride);
       ready.detail(x-bay.x,z-bay.z+island);
+      ready.landing(x-bay.x,z-bay.z+island,elapsed);
       ready.blocks(x-bay.x,z-bay.z);
     }
     if(passenger?.ride?.inside)consoleView??=airportCab(hub,island);
