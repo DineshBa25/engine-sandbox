@@ -499,7 +499,8 @@ Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with
 
 ### A380-class guided circuit
 
-- The 380 supports a guided B3 to B3 circuit. **New flight** resets the session after docking. The tug appears on reset. Manual flight, walkable decks, moving doors and a point-to-point service are future work. The passenger windows on both decks are lit surface detail.
+- The 380 supports a guided B3 to B3 circuit. **New flight** resets the session after docking. The tug appears on reset. Manual flight, walkable decks, moving doors and a point-to-point service are future work.
+- Each cabin represents a 12.15 m section with one aisle and one window viewpoint. The cabin geometry is visible from passenger views. Exterior windows still use a lit surface. There is no path through the bulkhead curtains yet. Bins, trays and reading lights are fixed. The passenger map is schematic and the audio filtering is an estimate.
 - Engine starts, sounds, aircraft contours, tug movement, gear folding, flap travel and airspeeds are estimates. The simplified approach does not respond to wind. Surface moisture increases the distance to slow to taxi speed. Because the aircraft then spends less time at low speed before the same exit, the wet demonstration can finish sooner. Checking wheel paths does not establish clearance against every obstruction or certify the fictional airfield.
 - Free orbit can pass through nearby equipment. The parked aircraft at B3 uses a fixed ground shadow in the other flights. The views do not exchange live traffic between tabs. Lantern Point is currently flight scenery.
 

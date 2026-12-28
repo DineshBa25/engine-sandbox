@@ -1,7 +1,7 @@
 import * as T from "three";
 import {canvasMap,loft} from "../geometry";
 import {finish,mint,navy,signal,teal,type V} from "../jet/shape";
-import {length,mainDoor,upperDoor} from "./dimensions";
+import {floorLevel,length,mainDoor,upperDoor,windowStation} from "./dimensions";
 
 // Station, waterline, vertical radius, half-beam. The radome and the crown
 // above the flight deck break at different stations on the double-decker.
@@ -18,12 +18,11 @@ const doors=[[mainDoor.x,19.8,33.7,46.8,58.3],[upperDoor.x,36,54.5]];
 const ink="#0b263c";
 
 const windows=doors.map((row,deck)=>{
-  const sill=deck ? upperDoor.y:mainDoor.y;
   const points:[number,number][]=[];
   for(let i=0;i<66;i++){
-    const x=7.83+i*.81;
+    const x=windowStation(i);
     if(x>(deck ? 59.2:57.8) || row.some(a=>Math.abs(a-x)<.91))continue;
-    points.push([x,sill+1.08+.002*(x-7)]);
+    points.push([x,floorLevel(!!deck,x)+1.08]);
   }
   return points;
 });
@@ -52,7 +51,6 @@ function markings(side:number){
     for(let i=9;i<58;i+=3.28)rect(i,6.55,.014,8.9,0,"#48566726");
     for(const x of [2.1,3.8,5,60.9,64.5,70,72.54])rect(x,6.5,.031,10,0,"#0c1d3960");
     for(let deck=0;deck<2;deck++){
-      const sill=deck ? upperDoor.y:mainDoor.y;
       const row=doors[deck];
       for(const [i,[x,y]] of windows[deck].entries()){
         rect(x,y,.40,.53,.18,"#9caeb9","#fff",.043);
@@ -60,7 +58,7 @@ function markings(side:number){
         rect(x,y+.105,.263,.17,.08,"#466078");
       }
       for(const x of row){
-        const y=sill+.002*(x-7);
+        const y=floorLevel(!!deck,x);
         rect(x,y+1.02,1.24,2.07,.19,"#ffffff2b","#667782",.036);
         rect(x,y+1.02,1.14,1.97,.16,"#fafbfa","#becdd5");
         rect(x,y+1.28,.232,.286,.097,ink,"#bfc9d2",.06);

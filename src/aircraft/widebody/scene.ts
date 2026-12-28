@@ -16,7 +16,8 @@ import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
-import {deckViews,flightDeck,pilotPose,type DeckView} from "./deck";
+import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
+import {cabin,cabinViews,type CabinView} from "./cabin";
 import {dockingBoard} from "./docking";
 import {pivot} from "./taxiPath";
 
@@ -31,8 +32,9 @@ const views={
   Strait:[94,72,-133,-48,-67,104,43],
   Harbour:[-12,25,136,-2,4,0,32],
 };
-type Preset=keyof typeof views|DeckView;
-function interior(target:Preset):target is DeckView{return !(target in views);}
+type Preset=keyof typeof views|DeckView|CabinView;
+function interior(target:Preset):target is DeckView|CabinView{return !(target in views);}
+function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck";}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
   if(s.phase==="parking" || s.phase==="parked")return "Cockpit";
@@ -49,7 +51,7 @@ function guided(s:Circuit):Preset{
     default:return "Orbit";
   }
 }
-export const cameras=["Tour",...deckViews,...Object.keys(views)] as Camera[];
+export const cameras=["Tour",...deckViews,...cabinViews,...Object.keys(views)] as Camera[];
 
 export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void){
   const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
@@ -108,6 +110,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const yaw=new T.Quaternion(),up=new T.Vector3(0,1,0);
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
   let deck:ReturnType<typeof flightDeck>|undefined;
+  const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
+  let section:ReturnType<typeof cabin>|undefined;
   let pointer:{id:number;x:number;y:number;drag:boolean}|undefined;
   function down(e:PointerEvent){
     if(!interior(view) || !e.isPrimary || e.button!==0)return;
@@ -119,13 +123,14 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const x=e.clientX-pointer.x,y=e.clientY-pointer.y;
     if(!pointer.drag && Math.hypot(x,y)<5)return;
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:true};
-    deck?.drag(x/host.clientHeight,y/host.clientHeight);invalidate();
+    (section??deck)?.drag(x/host.clientHeight,y/host.clientHeight);invalidate();
   }
   function upPointer(e:PointerEvent){
     if(pointer?.id!==e.pointerId)return;
     if(!pointer.drag && e.type==="pointerup"){
       const r=canvas.getBoundingClientRect();
-      deck?.tap(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height,s,paused);
+      if(section)section.tap();
+      else deck?.tap(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height,s,paused);
       notify();invalidate();
     }
     pointer=undefined;
@@ -139,7 +144,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     resolution.resize(w,h,devicePixelRatio,true);
     camera.aspect=w/h;
-    if(interior(view))deck!.resize(camera.aspect,h);
+    if(interior(view))(section??deck)!.resize(camera.aspect,h);
     else camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(views[view][6]*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
     camera.updateProjectionMatrix();
     invalidate();
@@ -148,12 +153,18 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     tour=target==="Tour";
     view=tour ? guided(s):target as Preset;
     pointer=undefined;
-    jet.root.visible=!interior(view);
+    section=undefined;
+    jet.root.visible=!interior(view) || passenger(view);
     orbit.enabled=!interior(view) && view!=="Wing";
     canvas.style.cursor=view==="Panel" || view==="Pedestal" ? "pointer":"";
     if(interior(view)){
-      deck??=flightDeck();
-      deck.look(view);
+      if(passenger(view)){
+        section=cabins[view]??=cabin(view==="Upper deck");
+        section.look();
+      }else{
+        deck??=flightDeck();
+        deck.look(view);
+      }
       resize();
       return;
     }
@@ -173,7 +184,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     aircraft.rotation.set(s.bank,s.yaw,-s.pitch,"YZX");
     // Rotate and flare about the aft body axle while the gear is down.
     aircraft.position.y=(bodyGear+1.7-pivot)*Math.sin(s.pitch)*s.gear;
-    if(interior(view))pilotPose(camera,deck!.eye,aircraft);
+    if(section)interiorPose(camera,section.eye,aircraft,section.offset);
+    else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
     else if(view==="Wing"){
       camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
@@ -219,7 +231,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const [x,z]=bayPoint(s.u,s.v);
     position();
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    audio.current?.(s,pan,view==="Wing",muted||paused,interior(view));
+    audio.current?.(s,pan,view==="Wing",muted||paused,interior(view),section?.listener);
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);
@@ -243,7 +255,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     rain(x+camera.position.x,z+camera.position.z,s.elapsed,s.height+camera.position.y);
     resolution.frame(now);
     renderer.render(scene,camera);
-    if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
+    if(section)section.update(renderer,s,light.lamps.value);
+    else if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
   }
   frame=requestAnimationFrame(draw);
   return {look,sound:(on:boolean)=>{
@@ -263,8 +276,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       canvas.removeEventListener("pointerup",upPointer);
       canvas.removeEventListener("pointercancel",upPointer);
       canvas.removeEventListener("webglcontextrestored",invalidate);
-      for(const root of [scene,deck?.scene])root?.traverse(o=>{
+      for(const root of [scene,deck?.scene,...Object.values(cabins).map(c=>c.scene)])root?.traverse(o=>{
         if(o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line){
+          if(o instanceof T.InstancedMesh)o.dispose();
           o.geometry.dispose();
           for(const m of Array.isArray(o.material) ? o.material:[o.material]){
             for(const item of Object.values(m))if(item instanceof T.Texture)item.dispose();

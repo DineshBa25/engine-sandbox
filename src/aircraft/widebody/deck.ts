@@ -12,8 +12,8 @@ const origin=new T.Vector3(4.01-pivot,7.13,0);
 
 // Interior metres are relative to the midpoint between the pilots. Looking
 // down -Z here corresponds to looking down -X in the airframe.
-export function pilotPose(out:T.PerspectiveCamera,eye:T.PerspectiveCamera,body:T.Group){
-  out.position.copy(eye.position).applyQuaternion(forward).add(origin)
+export function interiorPose(out:T.PerspectiveCamera,eye:T.PerspectiveCamera,body:T.Group,offset=origin){
+  out.position.copy(eye.position).applyQuaternion(forward).add(offset)
     .applyQuaternion(body.quaternion).add(body.position);
   out.quaternion.copy(body.quaternion).multiply(forward).multiply(eye.quaternion);
   out.fov=eye.fov;

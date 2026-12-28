@@ -1,6 +1,8 @@
 import {engines} from "./dimensions";
 import type {Circuit} from "./circuit";
 
+type Listener={x:number;y:number;z:number;yaw:number};
+
 // Four separate fan orders and broadly filtered fan and jet noise. Frequencies
 // and balance are estimates. No recorded engine or ambient samples are used.
 export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
@@ -43,17 +45,25 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
   direct.connect(compress);wall.connect(cabin).connect(compress);
   cabin.gain.value=0;
-  const layers=engines.map(({z},i)=>{
+  const layers=engines.map(({x,y,z},i)=>{
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
     const fan=whine(pan),shaft=whine(pan,buzz),compressor=whine(pan);
     const intake=wash(pan,.62*i,1.3),core=wash(pan,2.89+.73*i,1.21);
-    return (n:number,view:number,seat:boolean)=>{
+    return (n:number,view:number,seat:boolean,listener?:Listener)=>{
       const power=n/100;
       const rpm=(2680+i*5)*power;
       const run=Math.min(1,power*5);
-      const distance=seat && z>0 ? .38:1;
-      set(pan.pan,Math.max(-.89,Math.min(.89,view*z/29)));
+      let distance=seat && z>0 ? .38:1,azimuth=view*z/29;
+      if(listener){
+        // Into passenger coordinates, then project onto the listener's
+        // right ear axis. Forward is decreasing station in both cabins.
+        const lateral=-z-listener.x,aft=x-listener.z;
+        const range=Math.hypot(lateral,aft,y-listener.y);
+        distance=Math.min(1.42,18/range);
+        azimuth=.85*(lateral*Math.cos(listener.yaw)-aft*Math.sin(listener.yaw))/range;
+      }
+      set(pan.pan,Math.max(-.89,Math.min(.89,azimuth)));
       fan(24*rpm/60,run*distance*(.011+.013*power));
       compressor(407+911*power+i*1.6,run*distance*(.006+.011*power));
       shaft(rpm/60,distance*.139*Math.max(0,(power-.43)/.57));
@@ -62,11 +72,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   });
   const wind=wash(compress,3.8,.55);
-  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false)=>{
+  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener)=>{
     set(volume.gain,mute ? 0:seat ? .43:deck ? .56:.74);
     if(mute)return;
-    set(direct.gain,deck ? 0:1);set(cabin.gain,deck ? .29:0);
+    set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
+    set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);
     wind(178+s.speed*2,deck ? .009+.00125*s.speed:.003+.00081*s.speed);
-    layers.forEach((layer,i)=>layer(s.n1[i],pan,seat));
+    layers.forEach((layer,i)=>layer(s.n1[i],pan,seat,listener));
   };
 }

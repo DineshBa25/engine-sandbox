@@ -3407,3 +3407,20 @@ The new Tour view over the offshore turbines at 3,349 ft submitted 26 calls and 
 Three synchronous readbacks per station on SwiftShader gave medians of 1,009.3 ms on the B3 opening exterior and 912.5 ms on the runway in the cockpit. The earlier medians were 987.8 and 1,124.7 ms. Host load varies and neither the size nor the direction of these differences predicts hardware frame rates.
 
 A dry circuit sampled every 20 ms placed discs along the fuselage and at the engine, gear and wingtip stations. The smallest horizontal gap to the cart and cone rectangle was 5.89 m. The minimum horizontal gap to turbine centres after subtracting 82 m and sample radii exceeded 913 m. These are sampled checks of the guided path. The tug and full airframe surfaces still need individual clearance checks.
+
+#### 380 passenger sections
+
+A daytime Chromium run at 900 × 416 on SwiftShader recorded submissions and three synchronous pixel readbacks per stationary view. Each seating plan is instanced. The cockpit and exterior use neither cabin pass.
+
+| Station at B3 | Draw calls | Triangles | Median readback ms |
+|---|---:|---:|---:|
+| Main aisle | 92 | 266,850 | 1,652.4 |
+| Port main deck window | 68 | 190,496 | 999.2 |
+| Upper aisle | 92 | 240,118 | 1,371.2 |
+| Starboard upper deck window | 131 | 261,528 | 1,283.0 |
+
+The first main window version submitted 269,482 triangles. The final camera and seat layout, including view-dependent instance selection, reduced this to 190,496. The opening exterior held at 87 calls with 193,594 triangles, up 896 for the curved nacelle markings and their shadow pass. The 380 entry grew from 17.63 to 21.63 kB gzipped, excluding shared dependencies.
+
+A stereo Web Audio capture at takeoff power measured left and right levels of −18.4 and −18.8 dBFS RMS outside, −33.1 and −33.0 in the cockpit, −28.7 and −28.0 at the main deck window and −28.9 and −29.6 at the upper window. The peak magnitude was 0.565 and the muted block contained only zeros. These short samples establish differences in the procedural mix. They do not calibrate real cabin levels.
+
+A short three-sample runway comparison varied from 891.1 to 1,371.3 ms. Repeating with seven readbacks each against the public build 9623e8a and then the local candidate gave 804.9 and 813.9 ms respectively. The two cockpit screenshots were byte-identical. Both submitted 124 calls and 191,876 triangles. These are software readbacks. Physical device timings and sustained frame rates are unverified.

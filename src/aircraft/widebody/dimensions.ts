@@ -4,6 +4,9 @@ import {bay} from "../gannet";
 // §2.2–2.3, nominal loaded attitude. Door stations and contours are estimates.
 export const length=72.73,span=79.75,noseGear=4.97,wingGear=33.58,bodyGear=36.85;
 export const mainDoor={x:6.7,y:5.1,z:3.27},upperDoor={x:17.1,y:7.87,z:3.12};
+export const windowPitch=.81;
+export const windowStation=(index:number)=>7.83+index*windowPitch;
+export const floorLevel=(upper:boolean,x:number)=>(upper ? upperDoor:mainDoor).y+.002*(x-7);
 export const b3={u:bay.gate+96,stop:315,halfWidth:46};
 export const parkingNose=b3.stop+noseGear;
 export const engines=[

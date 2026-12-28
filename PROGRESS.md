@@ -2685,9 +2685,17 @@ On a rainy night, the original landing light washed out the gallery at 5.7 m. Re
 
 [Eastbound before](docs/380-east-before.jpg) · [New coastline](docs/380-east.jpg) · [Tern Strait](docs/380-strait.jpg) · [B3 before](docs/380-dock-before.jpg) · [Closing distance](docs/380-guide.jpg) · [Stop](docs/380-red.jpg) · [Night glare](docs/380-glare.jpg) · [Night arrival](docs/380-night-guide.jpg)
 
+### Travel on either deck
+
+Choose **Main deck** or **Upper deck** in the 380 camera menu. Tap the scene to switch between the aisle and a window seat. Drag to look around. The main deck has 13 rows of ten seats and looks out to port. The upper deck has ten rows of eight seats and looks across the starboard engines toward the city on departure. Both sections have overhead bins, service panels, recessed windows, tray tables, exit lights, curtains and live route displays. The separate exterior **Wing** camera remains available.
+
+The window view exposed a logo intersecting the engine cowling. Three curved stripes now follow the outer radius. A daytime circuit showed 163 kt and 75 ft on the upper seatbacks and the flight readout at the same time. Chromium touch emulation checked aisle and window selection, dragging and returning to the cockpit, plus controls across 320 × 480, 320 × 568, 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768 viewports. The cabin audio uses each engine's distance and direction relative to the listener.
+
+[Earlier Wing view](docs/380-cabin-before.jpg) · [Climbing over the city](docs/380-upper-climb.jpg) · [Main aisle](docs/380-main-deck.jpg) · [Upper aisle](docs/380-upper-deck.jpg) · [Seatback display](docs/380-map.jpg) · [320 px window](docs/380-main-window.jpg) · [Rainy night](docs/380-wet-window.jpg)
+
 ## Next
 
-Build the 380 passenger decks. Check the tug approach and equipment clearance on the turnaround.
+Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 

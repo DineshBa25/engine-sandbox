@@ -134,9 +134,27 @@ function nacelle(b:Batch,x:number,y:number,z:number){
   b.addOwned(loft([[1.1,y+1.69,y+2.04,.17],[2.9,y+1.54,y+2.39,.47],
     [6.18,y+.69,roof+1.13,.52],[9.63,roof-.886,roof+.44,.25],[11.16,roof-.31,roof,.036]]
     .map(([a,low,high,r])=>[[a,high,0],[a,high-.26,r],[a,low,r*.6],[a,low,-r*.6],[a,high-.26,-r],[a,high,0]])),silver,[x,0,z]);
+  // Follow the six circumferential facets across the crest. A single
+  // flat decal disappears into the fan case at the middle of its span.
   for(const s of [-1,1]){
-    const zz=z+s*1.98;
-    b.faces(teal,[[1.4,.53,0],[2.81,-.34,0],[2.04,-.08,.01]].map(([a,h,d]):V=>[x+a,y+h,zz-s*(d+.036)]));
+    const point=(a:number,h:number):V=>{
+      const r=1.97+(a-2.45)*(a<2.45 ? .011/1.25:-.158/1.87);
+      const step=Math.PI/20,t=Math.asin(h/r);
+      const normal=(Math.floor(t/step)+.5)*step;
+      const dz=(r*Math.cos(step/2)-h*Math.sin(normal))/Math.cos(normal);
+      return [x+a,y+h,z+s*(dz+.009)];
+    };
+    // Three slivers of the Alder Air tail motif between the latch rings.
+    for(const [color,left,right,top,bottom] of [[teal,1.98,3.22,.73,-.45],
+      [mint,1.98,2.89,.22,-.55],[paint,1.98,2.65,-.15,-.62]] as const){
+      const edge=(t:number)=>point(left+(right-left)*t,top+(bottom-top)*t);
+      const inner=(t:number)=>point(left+(right-left)*t,top+(bottom-top)*t-.165*(1-t));
+      for(let i=0;i<10;i++){
+        const a=i/10,d=(i+1)/10;
+        b.faces(color,[edge(a),inner(a),edge(d)]);
+        if(i<9)b.faces(color,[inner(a),inner(d),edge(d)]);
+      }
+    }
   }
 }
 

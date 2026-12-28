@@ -106,7 +106,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Turn off 27R at E2, taxi to the B3 stop, shut down all engines and reconnect the two decks without resetting the flight.
 - [x] Add a dedicated 380 pilot and observer position, eight live displays, tappable engine masters, moving levers and a quieter cockpit mix. Preserve automatic start and shutdown.
 - [x] Guide the nose gear to B3 with a live stand display, add an arrivals gallery and baggage train, and open the view across six islands and an offshore wind farm on the eastbound leg.
-- [ ] Add 380 passenger decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
+- [x] Travel in two 380 cabin sections with live seatback maps, separate seating layouts, port and starboard windows, dimmed night lighting and sound from the passenger position.
+- [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.
 
 ## Port Alder reference drive

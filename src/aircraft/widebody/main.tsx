@@ -35,6 +35,7 @@ function Flight(){
   }
   const start=s.phase==="start",shutdown=s.phase==="shutdown";
   const consoleView=view==="Pedestal",panel=view==="Panel";
+  const cabin=view==="Main deck" || view==="Upper deck";
   return <main className={"sim-shell widebody"+(clean ? " clean":"")+(consoleView || panel ? " studying":"")}>
     <SimulatorNav active="a380" city clean={clean} onClean={hide} onPickerChange={menu} pickerStatus="Flight paused">
       <SoundTool unavailable={unavailable} muted={muted} action={()=>{
@@ -46,8 +47,8 @@ function Flight(){
       <div className="bay-heading">
         <div>
           <small>Gannet Bay International</small>
-          <strong>{panel ? "Tap a display":consoleView ? "Engine masters":"Alder Air 380"}</strong>
-          <span>{panel ? "Tap again to return":consoleView ? start ? "Tap to start":s.phase==="parked" ? "Tap to shut down":"1 · 2 · 3 · 4":view==="Cockpit" ? "Drag to look · Tap to center":"Guided circuit"}</span>
+          <strong>{cabin ? view:panel ? "Tap a display":consoleView ? "Engine masters":"Alder Air 380"}</strong>
+          <span>{cabin ? "Tap for aisle or window":panel ? "Tap again to return":consoleView ? start ? "Tap to start":s.phase==="parked" ? "Tap to shut down":"1 · 2 · 3 · 4":view==="Cockpit" ? "Drag to look · Tap to center":"Guided circuit"}</span>
         </div>
         <div className="bay-bar">
           <TouchButton onClick={()=>setTimeOfDay(times[(times.indexOf(time)+1)%times.length])}>{time}</TouchButton>
