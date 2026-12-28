@@ -14,7 +14,7 @@ export function readings(s:Circuit){
     fpm:Math.round(s.climbRate*196.85/10)*10,
     heading:((Math.round(-s.yaw*deg)%360+360)%360).toString().padStart(3,"0"),
     gear:s.gear===0 ? "UP":s.gear===1 ? "DOWN":"TRANSIT",
-    flap:Math.round(s.flaps*.541*deg),
+    flap:Math.round(s.highLift.flap),slat:Math.round(s.highLift.slat),
   };
 }
 
@@ -37,7 +37,7 @@ function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
 }
 
 function primary(c:Pen,s:Circuit){
-  const {knots,feet,fpm,heading,gear,flap}=readings(s);
+  const {knots,feet,fpm,heading,gear,flap,slat}=readings(s);
   text(c,s.manual ? "MANUAL   |   A380":s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
   c.save();c.translate(139,142);
@@ -78,7 +78,10 @@ function primary(c:Pen,s:Circuit){
   text(c,(fpm>0 ? "+":"")+fpm+" FPM",144,308,18,green);
   path(c,grey,2,0,327,288,327);
   text(c,"GEAR",64,342,14);text(c,gear,64,366,20,gear==="TRANSIT" ? orange:green);
-  text(c,"FLAPS",222,342,14);text(c,flap+"°",222,366,20,green);
+  const lift=s.highLift;
+  text(c,lift.locked ? "A. LOCK":lift.relief ? "F RELIEF":"CONF "+lift.label,204,342,15,
+    lift.locked || lift.relief ? orange:white);
+  text(c,"S "+slat+"°",164,366,18,green);text(c,"F "+flap+"°",244,366,18,green);
 }
 
 // Heading-up airport plan. u increases eastwards, v southwards. The
@@ -155,7 +158,7 @@ function engines(c:Pen,s:Circuit){
 }
 
 function systems(c:Pen,s:Circuit){
-  const {gear,flap}=readings(s);
+  const {gear,flap,slat}=readings(s);
   text(c,"WHEEL    /    F CTL",144,21,20);
   path(c,white,3,144,47,144,184,144,157,22,194,144,143,266,194,144,157);
   const col=gear==="DOWN" ? green:gear==="UP" ? grey:orange;
@@ -164,8 +167,14 @@ function systems(c:Pen,s:Circuit){
   }
   text(c,"GEAR "+gear,144,263,17,col===grey ? white:col);
   text(c,"N/W "+Math.round(-s.steering*deg)+"°",144,290,17,green);
-  text(c,"FLAPS "+flap+"°",144,332,18,white);
-  fill(c,grey,29,357,230,8);fill(c,green,29,357,230*s.flaps,8);
+  const h=s.highLift;
+  function travel(label:string,x:number,deg:number,amount:number,target:number){
+    text(c,label+" "+deg+"°",x+53,329,17,white);
+    fill(c,grey,x,352,106,8);fill(c,green,x,352,106*amount,8);
+    fill(c,blue,x+106*target-2,347,4,18);
+  }
+  travel("SLATS",21,slat,s.slats,h.slatTarget/23);
+  travel("FLAPS",161,flap,s.flaps,h.flapTarget/33);
 }
 function flightPlan(c:Pen,s:Circuit){
   text(c,"F-PLN   GANNET BAY",144,21,20);
@@ -197,7 +206,7 @@ export function instruments(){
     for(const {material} of screens)material.color.setScalar(1-.27*night);
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
-    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.steering,s.airspeed,s.climbRate,s.lever,
+    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       ...s.n1,...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;
     key=next;

@@ -6,10 +6,6 @@ import type {Circuit} from "./circuit";
 const g=9.80665,kt=1852/3600;
 const clip=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 const move=(from:number,to:number,max:number)=>from+clip(to-from,-max,max);
-// Normalized travel of the animated trailing edge. The flap selector
-// uses configuration numbers 0, 1, 2, 3, FULL rather than degrees.
-const detents=[0,.16,.41,.68,1];
-
 export function onPavement(s:Circuit){
   const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);
   for(const t of trucks){
@@ -27,7 +23,8 @@ export class ManualFlight{
   readonly inputs={pitch:0,roll:0,yaw:0,rudderHeld:false,brakes:0,throttle:0,flareAssist:false};
   throttle:number;
   gearDown:boolean;
-  flap:number;
+  private readonly lift:Circuit["highLift"];
+  get flap(){return this.lift.lever;}
   trim=0;
   park:boolean;
   reverse=false;
@@ -41,12 +38,7 @@ export class ManualFlight{
     this.gearDown=s.gear===1 || (s.phase==="final" && s.gear>0);
     this.park=s.parkBrake;
     this.path=Math.asin(clip(s.climbRate/Math.max(1,s.speed),-.4,.4));
-    this.flap=s.phase==="taxi" ? 2:s.phase==="final" || s.phase==="flare" ? 4:s.phase==="climb" && s.height>255 ? 0:
-      detents.reduce((near,v,i)=>Math.abs(v-s.flaps)<Math.abs(detents[near]-s.flaps) ? i:near,0);
-  }
-  flapPosition(s:Circuit){
-    const i=detents.findIndex(v=>v>=s.flaps);
-    return i<=0 ? 0:i-(detents[i]-s.flaps)/(detents[i]-detents[i-1]);
+    this.lift=s.highLift;
   }
   select(s:Circuit,code:string,shift=false){
     if(this.failed)return;
@@ -59,7 +51,7 @@ export class ManualFlight{
         }
         break;
       case "KeyG":if(s.height>0)this.gearDown=!this.gearDown;break;
-      case "KeyF":this.flap=clip(this.flap+(shift ? -1:1),0,4);break;
+      case "KeyF":this.lift.select(clip(this.flap+(shift ? -1:1),0,4),s.airspeed*1.94384);break;
       case "BracketLeft":case "BracketRight":
         this.trim=clip(this.trim+(code==="BracketLeft" ? -.25:.25),-6,8);
         break;
@@ -92,13 +84,15 @@ export class ManualFlight{
     s.thrust=this.reverse ? 34:this.throttle*72;
     s.lever=move(s.lever,this.reverse ? 0:this.throttle,dt*1.55);
     s.gear=move(s.gear,this.gearDown ? 1:0,dt/13);
-    s.flaps=move(s.flaps,detents[this.flap],dt/38);
+    this.lift.advance(dt,speed*1.94384,!ground,s.pitch-this.path);
     let power=0;
     for(const n of s.n1)power+=Math.pow(clip((n-21)/72,0,1),1.65)*.25;
     const density=Math.exp(-s.height/9700);
     const thrust=this.reverse ? -power*2.5*s.controls.reversers:.115+3*power*density*Math.max(.42,1-speed*.002);
     const q=.5*1.225*density*speed*speed*845/395000;
-    const base=.39+.65*s.flaps,maxLift=1.42+.82*s.flaps;
+    // Slats mainly raise the stall limit. The larger camber change
+    // and most of the drag come from the trailing-edge flaps.
+    const base=.39+.59*s.flaps+.06*s.slats,maxLift=1.42+.46*s.flaps+.36*s.slats;
     if(ground){
       const turn=c.rudderHeld || c.yaw ? c.yaw:c.roll;
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
@@ -122,7 +116,7 @@ export class ManualFlight{
     }
     const lift=clip(base+4.9*(s.pitch-this.path),-.6,maxLift);
     const load=q*lift*(1-.68*s.controls.spoilers-.12*s.controls.dump);
-    const drag=q*(.021+.036*lift*lift+.06*s.flaps+.027*s.gear+.103*s.controls.spoilers);
+    const drag=q*(.021+.036*lift*lift+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;
     const accel=thrust-drag-wheel-g*Math.sin(this.path);
     s.speed=this.park ? 0:Math.max(0,s.speed+accel*dt);

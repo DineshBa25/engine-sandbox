@@ -105,8 +105,8 @@ export function widebody(parked=false){
   finish(root,wells.cut(body.finish()),metal,"Belly fairing and tail cone");
   const controls=flightSurfaces(root,metal,wells.cut);
   const wheels=landingGear(root,metal,wells.fit(root,metal),parked);
-  function flaps(amount:number,input?:Actuators){
-    controls(amount,input);
+  function flaps(amount:number,input?:Actuators,slats=amount){
+    controls(amount,input,slats);
     for(const {mount,y,z,sleeve,rise,slope,arm} of mounts){
       const tip=input?.tip(z)??0;
       // Tilt about the wing attachment while keeping the fan, translating

@@ -37,6 +37,7 @@ const views={
   Gear:[12,-8,-14,1.5,1.84,-1,40],
   Bogie:[4.72,1.37,-10.2,1.87,.57,-2.63,36],
   "Nose gear":[-35.4,-2.45,-7.5,-30.7,.62,0,40],
+  Slats:[-6.54,10.62,-17.23,-1.32,6.1,-20.86,41],
   Controls:[28,23,-28,7.2,5.4,-22,49],
   Tail:[55,18,-18,30,15.3,0,55],
   Chase:[102,26,-16,0,6.5,0,32],
@@ -234,7 +235,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(jet.root.visible){
       jet.fans(s.rotation,s.n1,paused || !!s.manual?.failed);
       jet.wheels(s.gear,s.steering,s.wheelDistance,s.gearState);
-      jet.flaps(s.flaps,s.controls);
+      jet.flaps(s.flaps,s.controls,s.slats);
     }
     tug.root.visible=s.tow<1;
     if(tug.root.visible){

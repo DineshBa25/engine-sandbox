@@ -546,3 +546,7 @@ The footprint uses nominal tire size. The circular tread stays rigid under load 
 ### A380 lift dumping and air noise
 
 Lift dumping uses aircraft speed, power, reverse, braking and main truck contact. Timing and angles are estimates. Actual Airbus control computers also consider system availability, validated wheel speeds and other interlocks. The simulated airplane has no individual hydraulic faults. The flap and spoiler sound spectrum needs comparison with calibrated A380 recordings and physical headphone and phone output.
+
+### A380 high lift
+
+The angles use the Airbus briefing schedule. The flight model uses simulator airspeed for configuration changes. Transit time, rail shape, aerodynamic coefficients, slat lock and load relief margins are estimates. Cruise inhibition, drive failures, asymmetric extension and the hydraulic supply network remain open. The geometry sweep checks slat shells against the fixed wing at sampled loads. The rails intentionally enter the spar. Internal rack teeth and rollers are outside this clearance check. The new drive sounds use synthesis and need physical speaker testing.

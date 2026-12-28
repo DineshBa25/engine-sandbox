@@ -135,7 +135,7 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
       masters[i].rotation.x=s.started[i] ? -.63:.63;
       lights[i].color.setHex(!s.started[i] ? 0x1d2933:s.n1[i]<21 ? 0xffae32:0x6affe0);
     }
-    selector.rotation.x=(s.flaps-.5)*1.34;
+    selector.rotation.x=(s.highLift.lever/4-.5)*1.34;
     park.rotation.y=s.parkBrake ? Math.PI/2:0;
   }};
 }

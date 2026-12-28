@@ -7,6 +7,7 @@ import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
+import {HighLift,droop} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 
 import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
@@ -141,6 +142,61 @@ test("380 phases lift dumping with wing contact, then raises the ailerons and ca
   assert.ok(!c.dump && !c.spoilers && c.aileron(1,0,f.flaps)<0);
 });
 
+test("380 lever 1 keeps slats out while the flaps unload and re-extend independently",()=>{
+  const h=new HighLift();
+  h.select(1,210);
+  h.advance(16,210,true,.05);
+  assert.deepEqual([h.label,h.slat,h.flap,h.position],["1",20,0,1]);
+  h.advance(4,204,true,.05);
+  assert.ok(h.flap>0 && h.flap<8 && h.slat===20);
+  h.advance(5,208,true,.05);
+  assert.deepEqual([h.label,h.slat,h.flap],["1+F",20,8]);
+  h.advance(9,212,true,.05);
+  h.advance(10,206,true,.05);
+  assert.deepEqual([h.label,h.slat,h.flap],["1",20,0]);
+  for(const [lever,slat,flap,down] of [[2,20,17,5],[3,23,26,5],[4,23,33,10]]){
+    h.select(lever,155);
+    h.advance(16,155,true,.05);
+    assert.deepEqual([h.slat,h.flap,h.position],[slat,flap,lever]);
+    assert.ok(Math.abs(droop(flap/33)*180/Math.PI-down)<1e-6);
+  }
+  h.advance(10,187,true,.05);
+  h.advance(10,182,true,.05);
+  assert.deepEqual([h.lever,h.relief,h.slat,h.flap],[4,true,23,26]);
+  h.advance(10,179,true,.05);
+  assert.equal(h.flap,33);
+  h.select(0,142);
+  h.advance(33,142,true,.11);
+  assert.deepEqual([h.locked,h.slat,h.flap],[true,23,0]);
+  h.advance(1,167,true,.18);
+  assert.equal(h.slat,23);
+  h.advance(19,167,true,.11);
+  assert.deepEqual([h.locked,h.position,h.slat,h.flap],[false,0,0,0]);
+});
+
+test("380 slat-only travel moves the leading edges while both trailing edges stay put",()=>{
+  const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const p=mesh.geometry.attributes.position,rest=p.clone();
+  move(0,undefined,20/23);
+  for(const side of [-1,1]){
+    let slat=0,flap=0;
+    for(let i=0;i<p.count;i++){
+      const z=side*rest.getZ(i);
+      if(z<16 || z>24)continue;
+      if(rest.getX(i)<36 && rest.getX(i)-p.getX(i)>.52)slat++;
+      if(rest.getX(i)>42){
+        assert.equal(p.getX(i),rest.getX(i));
+        assert.equal(p.getY(i),rest.getY(i));
+        flap++;
+      }
+    }
+    assert.ok(slat>20 && flap>20);
+  }
+  move(0,undefined,0);
+  assert.deepEqual(p.array,rest.array);
+});
+
 test("380 full flaps and the five track fairings clear the runway through rotation",()=>{
   const root=new Group();
   const change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
@@ -272,7 +328,7 @@ test("380 handoff preserves the aircraft, moving gear, flap position and engine 
     if(f.prompt)f.command();
     f.step(.1);
   }
-  const pose=()=>[f.u,f.v,f.yaw,f.pitch,f.bank,f.speed,f.climbRate,f.height,f.gear,f.flaps,f.lever,...f.n1];
+  const pose=()=>[f.u,f.v,f.yaw,f.pitch,f.bank,f.speed,f.climbRate,f.height,f.gear,f.flaps,f.slats,f.lever,...f.n1];
   const before=pose();
   assert.ok(f.height>=55 && f.gear>0 && f.gear<1);
   f.takeControls();
@@ -455,7 +511,8 @@ test("the 380 pilot sees the centreline ahead and the apron on the left when fac
   const [x,y]=relative(f,bay.exit,0);
   assert.ok(Math.abs(x)<.001 && y<0 && relative(f,b3.u,b3.stop)[0]<0);
   f.command();f.step(59);
-  assert.equal(readings(f).flap,13);
+  assert.equal(readings(f).flap,17);
+  assert.equal(readings(f).slat,20);
   assert.ok(f.lever>.8 && readings(f).fpm>0 && readings(f).feet>0);
   f.step(600);
   assert.equal(readings(f).gear,"DOWN");

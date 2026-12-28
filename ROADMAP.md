@@ -523,3 +523,6 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 
 - [x] Limit spoiler roll assistance to panels 3 through 8. Model partial deployment at uneven wing contact and raise all six ailerons on landing. Check retraction with added thrust and at taxi speed.
 - [x] Place flap and spoiler sound on each wing. Check the stereo signal in opposite turns and protect the mix during a high-speed deployment.
+
+- [x] Separate the leading and trailing edges, support 1 and 1+F, align the curved tracks under flex and show both actual angles in the cockpit.
+- [x] Give the two drives distinct sounds, preserve the 738 settings and compare idle, motion and stop from the wing and flight deck.

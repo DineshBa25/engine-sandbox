@@ -3554,3 +3554,9 @@ The 900 × 460 Controls view at the start of reverse used 94 draws and 247,824 t
 Two seeded 44.1 kHz stereo renders used 50 Hz inputs, 42% thrust, full flaps and an observer above the wings looking forward. During right roll the right channel went from −24.3 to −22.1 dBFS RMS. During left roll the left channel went from −23.5 to −21.3 dBFS. Both reached −22.2 dBFS with symmetric speed brakes. The neutral interval remained at −24.3 and −24.0 dBFS. A separate 142 m/s full-power test near the starboard wing found 31 saturated samples before the high-speed gain adjustment. The repeat peaked at 0.713 full scale. The landing render peaked at 0.287 outside and 0.074 on the flight deck.
 
 Across 2,996 timed poses in Node, computing strut travel, wheel transforms and contact shadows took 0.017 ms median and 0.043 ms at the 95th percentile. Updating the wing mesh under varying load, roll and spoiler input took 0.257 ms median and 0.584 ms at the 95th percentile. This synthetic run excludes rendering and audio.
+
+### A380 slats and flaps
+
+In Wing on a 900 × 460 final approach at 857 ft, the previous build submitted 200,472 triangles and the updated one 214,872, including shadows. Both used 58 draws. Slats at 855 ft used 47 draws and 165,301 triangles. A synthetic Node run over 2,996 poses varied wing load, spoiler, roll and slat position. Wing mesh updates took 0.180 ms median and 0.401 ms at the 95th percentile, excluding rendering. Chromium used software WebGL.
+
+A 20-second stereo Web Audio replay at 44.1 kHz held the aircraft on 27R at idle and selected 1+F after one second. During the first part of extension, RMS near the wing rose from −31.4 to −29.1 dBFS. With the flaps stopped and the slats still running it rose from −31.5 to −30.0 dBFS. The final idle period was −31.7 dBFS in both recordings. The revised mix peaked at 0.189 full scale near the wing and 0.014 on the flight deck.

@@ -2401,3 +2401,22 @@ A procedural texture wraps the active tire tread and sidewall. Distant wheels dr
 [A380 flight controls training, ATA 27](https://studylib.net/doc/25657804/ata27-mc1) describes a partial lift dump after uneven wing contact and ailerons rising once the main gear takes the load. [Airbus systems overview](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=13) covers high lift. Number the eight panels from root to tip. Keep panels 1 and 2 out of the roll command. Air braking acts symmetrically. Wing and body contact counts come from the same axle integration that drives wheels and sound. On rollout the ailerons rise after the spoilers begin opening. Restoring power or decelerating to taxi speed brings the surfaces back. The manual lift estimate and the wing bending model use the changing deflections.
 
 [NASA airframe noise flight measurements](https://ntrs.nasa.gov/citations/20080018649) informed the distinction between flap noise and engine noise. Those measurements involved a different aircraft. Each wing has an independent broadband flap source and a lower band driven by that wing’s spoiler extension. Pan them from aircraft coordinates, apply the cabin filter and level off their gain at high airspeeds. After compression, a soft peak guard leaves the mix linear through ±0.64 of full scale.
+
+### A380 independent high lift
+
+`widebody/highLift.ts` owns the lever, selected configuration and two drives. Both manual and guided flight advance the same angles in degrees. `Circuit.slats` and `Circuit.flaps` expose normalized travel to the airframe, aerodynamic model and sound. The pedestal follows the lever. The flight controls display marks the targets in cyan and the current travel in green.
+
+The [Airbus A380 flight controls presentation, p. 13](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=13) describes the two inboard hinged noses and six slats per side. Each slat and its pair of curved rails share a virtual pivot. Matching span stations keep the spar and the slat aligned as the wing bends. The tip load still moves each engine and pylon together.
+
+The [Airbus flight deck briefing, issue 2, pp. 1.6 and 9.4](https://avia.mvsm.ru/wssdoc.aspx?ID=B64L0RvY0xpYjE0L0EzODBfQnJpZWZpbmdfRm9yX1BpbG90c19QYXJ0IDIucGRm&list=%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D0%B8+%D0%92%D0%90#page=12) gives the following angles and the 212/205 kt automatic flap schedule.
+
+| Configuration | Slats | Flaps | Aileron droop |
+| --- | ---: | ---: | ---: |
+| 0 | 0° | 0° | 0° |
+| 1 | 20° | 0° | 0° |
+| 1+F | 20° | 8° | 5° |
+| 2 | 20° | 17° | 5° |
+| 3 | 23° | 26° | 5° |
+| FULL | 23° | 33° | 10° |
+
+`aircraft/liftDrive.ts` contains the shared Web Audio motor and gearbox. The 738 keeps its original voice settings. The A380 has separate leading and trailing drive tones, motor acceleration, air noise and position relative to the observer. Pausing, muting and starting another flight release the drives without playing a false end stop.

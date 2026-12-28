@@ -7,8 +7,8 @@ import type {widebodyPilot} from "./pilot";
 
 export function adjustments(s:Circuit,refresh:()=>void):FlightAdjustmentProps{
   const flight=s.manual!;
-  return {flaps:flight.flap,flapLabel:flight.flap===4 ? "FULL":undefined,
-    flapAngle:flight.flapPosition(s),flapLimit:4,trim:flight.trim,trimLimits:[-6,8],
+  return {flaps:flight.flap,flapLabel:s.highLift.label,
+    flapAngle:s.highLift.position,flapLimit:4,trim:flight.trim,trimLimits:[-6,8],
     moveFlaps:d=>{flight.select(s,"KeyF",d<0);refresh();},
     moveTrim:d=>{flight.select(s,d<0 ? "BracketLeft":"BracketRight");refresh();}};
 }

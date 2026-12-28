@@ -2796,3 +2796,9 @@ A sweep against the airframe triangles found contact with a roof brace and open 
 Watch the right wing in **Controls**. In a [right turn](docs/380-outer-six.jpg), the two innermost spoiler panels stay down. In a [landing rollout](docs/380-lift-dump.jpg), all eight panels on each side rise and the six ailerons come up from their drooped positions. The wing sheds lift and the wheels can brake more effectively. On return to taxi speed the ailerons droop again with the flaps.
 
 Left and right flap and spoiler sounds now follow the camera and the surfaces on that wing. The flight deck and passenger windows use the existing cabin filter. The exterior sound comparison used 42% thrust with full flaps, first a right roll, then left, then both speed brakes.
+
+### A380 slats and flaps
+
+From **Final 27R** choose **Slats**. The [curved tracks](docs/380-slat-tracks.jpg) move with the leading edge beside engine 3. Switch to **Panel** and tap the wheel display to see the separate slat and flap positions. On a manual go-around, the lever stayed at 1. At 206 kt the configuration was 1+F. By 217 kt the flaps were retracted and [the slats held 20°](docs/380-conf-one.jpg).
+
+A geometry sweep caught the rounded fixed nose crossing the slat shell near the stowed position in four poses. Sharing the spanwise joints cleared the intersections at 41 positions and four wing loads. In a rainy night Chromium run, touch inputs changed 1+F to 2 and back at 320 × 480, 568 × 320, 768 × 1024 and 1366 × 768. These checks used emulation.

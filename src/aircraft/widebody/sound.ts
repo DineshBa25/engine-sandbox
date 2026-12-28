@@ -1,3 +1,5 @@
+import {liftDrive} from "../liftDrive";
+import {flapRate,slatRate} from "./highLift";
 import {gearMotion} from "./landingGear";
 import {bladesPerFan,fanHz,inboard} from "./fan";
 import {hpHz,ipHz} from "./core";
@@ -112,6 +114,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
     const edge=wash(pan,side<0 ? .32:3.9,.78);
+    const slot=wash(pan,side<0 ? 4.27:2.86,1.12);
     const separated=wash(pan,side<0 ? 1.97:5.52,1.16);
     return (s:Circuit,speed:number,eye?:Eye)=>{
       const dx=42-(eye?.x??35),dz=side*21.5-(eye?.z??0);
@@ -125,6 +128,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const extension=s.controls.spoiler(side);
       const gust=1+.16*Math.sin(s.elapsed*8.9+side)+.09*Math.sin(s.elapsed*14.3-side);
       edge(344+689*speed,dynamic*s.flaps*(.122+.021*gust));
+      slot(591+1168*speed,dynamic*s.slats**1.5*(.067+.018*gust));
       separated(65+89*speed+46*extension,dynamic*extension*gust*(3.31-1.68*s.controls.dump));
     };
   });
@@ -145,7 +149,30 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const roll=wash(mains.bus,.84,.8),scrub=wash(mains.bus,3.38,2.9);
   const forward=wash(nose.bus,4.9,1.75);
   const actuator=wash(compress,1.42,2.2),pump=whine(compress);
-  let lastGear=-1,lastFlap=-1,wasMoving=false;
+  // Independent drive trains at the front and rear spar. The two
+  // sources on either wing share a motor tone. Weight their directions
+  // by inverse square distance so a camera near one hears that side.
+  const transmission=ctx.createBiquadFilter();
+  transmission.type="lowpass";transmission.Q.value=-2;
+  transmission.connect(compress);
+  function drive(leading:boolean){
+    return liftDrive(ctx,transmission,noise,leading,(eye:Eye|undefined,deck:boolean)=>{
+      const dx=(leading ? 32:42)-(eye?.x??35),dy=5.7-(eye?.y??6),z=eye?.z??0;
+      const arm=leading ? 19:14;
+      const a=dx*dx+dy*dy+9,left=a+(z-arm)**2,right=a+(z+arm)**2;
+      const dz=arm*(right-left)/(left+right)-z;
+      const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.hypot(dx,dy,dz,1):0;
+      return {pan:pan*.84,level:(deck ? .46:1)*13/(7+Math.sqrt(Math.min(left,right)))};
+    },leading ? {pitch:.84,noiseLevel:.41,toneLevel:2.05,runup:.23}:
+      {pitch:.77,noiseLevel:.64,toneLevel:1.34,runup:.18});
+  }
+  const leading=drive(true),trailing=drive(false);
+  let lastGear=-1,lastFlap=0,lastSlat=0,lastTime=-1,wasMoving=false;
+  function release(){
+    if(lastTime<0)return;
+    wasMoving=false;lastGear=lastTime=-1;
+    leading.release();trailing.release();
+  }
   const impact=ctx.createGain();
   impact.gain.value=0;impact.connect(compress);
   const lock=wash(impact,4.18,.76);
@@ -153,7 +180,15 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
     const gear=s.gear>0 && s.gear<1;
     const moving=lastGear>=0 && gear && s.gear!==lastGear;
-    const flaps=lastFlap>=0 && Math.abs(s.flaps-lastFlap)>.00001;
+    const dt=s.elapsed-lastTime;
+    const {flap,slat}=s.highLift;
+    set(transmission.frequency,deck ? 760:1920);
+    if(lastTime>=0 && dt>0 && dt<=1.21){
+      const front=slat-lastSlat,rear=flap-lastFlap;
+      leading.move(Math.sign(front),Math.min(1,Math.abs(front)/(dt*slatRate)),eye,deck);
+      trailing.move(Math.sign(rear),Math.min(1,Math.abs(rear)/(dt*flapRate)),eye,deck);
+    }else if(dt!==0)release();
+    lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
     const at=ctx.currentTime;
     if(wasMoving && !gear){
       impact.gain.cancelScheduledValues(at);
@@ -161,7 +196,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       impact.gain.linearRampToValueAtTime(deck ? .88:1.48,at+.011);
       impact.gain.exponentialRampToValueAtTime(.0001,at+.42);
     }
-    wasMoving=moving;lastGear=s.gear;lastFlap=s.flaps;
+    wasMoving=moving;lastGear=s.gear;
     const speed=Math.min(1.35,s.airspeed/88);
     const g=s.gearState,front=g.legs[0].axles[0];
     mains.update(g.mains,deck,eye);
@@ -180,21 +215,21 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     for(const wing of wings)wing(s,speed,eye);
     buffet(98+63*speed,speed**2*drag*(deck ? .26:.52));
     wind(213+343*speed,(.004+speed**2*(deck ? .136:.08))*(1+.17*wet));
-    actuator(moving ? 478:782,moving ? .128:flaps ? .057:0);
-    pump(moving ? 179+17*door:314,moving ? .019:flaps ? .006:0);
+    actuator(478,moving ? .128:0);
+    pump(179+17*door,moving ? .019:0);
   }
   let trip:ReturnType<typeof groundSound>|undefined;
   let visiting=false;
   return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1,wet=0,eye?:Eye)=>{
     if(!mute && s.passenger){
-      if(!visiting){set(volume.gain,0);visiting=true;}
+      if(!visiting){release();set(volume.gain,0);visiting=true;}
       trip??=groundSound(ctx,out,noise);
       trip.update(s.passenger,s.elapsed,gain,wet);
       return;
     }
     if(visiting){trip?.quiet();visiting=false;}
     volume.gain.setTargetAtTime(mute ? 0:gain*(seat ? .52:deck ? .56:.79),ctx.currentTime,mute ? .019:.064);
-    if(mute){wasMoving=false;lastGear=lastFlap=-1;return;}
+    if(mute){release();return;}
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);
     mechanisms(s,deck,wet,eye);

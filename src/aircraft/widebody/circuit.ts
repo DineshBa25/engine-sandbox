@@ -1,3 +1,4 @@
+import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle} from "./core";
 import {Actuators} from "./actuators";
@@ -89,7 +90,9 @@ export class Circuit{
   readonly gearState=new Undercarriage();
   get wheelDistance(){return this.gearState.legs[2].axles[1].distance;}
   get tireSlip(){return this.gearState.slip;}
-  flaps=0;
+  readonly highLift=new HighLift();
+  get flaps(){return this.highLift.flap/fullFlap;}
+  get slats(){return this.highLift.slat/fullSlat;}
   steering=0;
   speed=0;
   height=0;
@@ -128,7 +131,7 @@ export class Circuit{
     Object.assign(this,new Circuit());
     this.bridge=0;this.tow=1;
     this.started.fill(true);
-    this.gear=1;this.flaps=approach ? 1:.41;
+    this.gear=1;this.highLift.preset(approach ? 4:2);
     this.u=approach ? touchdown+5000:rollAt;
     this.v=0;this.yaw=quarter;
     if(approach){
@@ -211,9 +214,11 @@ export class Circuit{
       this.manual.advance(this,dt,wet);
       return;
     }
-    if(this.phase==="taxi")this.flaps=Math.min(.41,this.flaps+dt/38);
-    if(this.phase==="climb" && this.height>255)this.flaps=Math.max(0,this.flaps-dt/38);
-    if(this.phase==="final")this.flaps=Math.min(1,this.flaps+dt/38);
+    const knots=this.airspeed*1.94384;
+    if(this.phase==="taxi")this.highLift.select(2,knots);
+    if((this.phase==="climb" && this.height>255) || this.phase==="exit")this.highLift.select(0,knots);
+    if(this.phase==="final")this.highLift.select(4,knots);
+    this.highLift.advance(dt,knots,this.height>0,this.pitch-Math.atan2(this.climbRate,this.airspeed));
     const oldYaw=this.yaw,oldHeight=this.height;
     switch(this.phase){
       case "bridges":
@@ -304,7 +309,6 @@ export class Circuit{
         const pose=inbound(this.distance);
         this.u=pose.u;this.v=pose.v;this.yaw=pose.yaw-2*pi;
         this.thrust=done ? 0:this.speed>5 ? 7:4;
-        this.flaps=Math.max(0,this.flaps-dt/38);
         if(done)this.change(leaving ? "clearRunway":"parked");
         else if(toBend<0 && this.phase==="inbound")this.change("parking");
         break;

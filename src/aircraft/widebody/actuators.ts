@@ -1,3 +1,4 @@
+import {droop} from "./highLift";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -25,7 +26,7 @@ export class Actuators{
     return Math.max(this.spoilers,Math.max(0,-Math.sign(z)*this.roll-.085)*.65);
   }
   aileron(side:number,index:number,flaps:number){
-    const normal=-this.roll*side*(.42-.028*index)-(.19-.06*index)*flaps;
+    const normal=-this.roll*side*(.42-.028*index)-droop(flaps);
     return normal+this.dump*(.43-normal);
   }
   tip(z:number){
