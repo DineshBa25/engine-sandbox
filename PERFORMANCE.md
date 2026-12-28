@@ -3641,3 +3641,9 @@ Chromium rendered four pairs of 13 s stereo approaches through the flight audio 
 | Main cabin | +1.07 | +2.38 | 0.140 |
 
 With the controls centered, the difference between the earlier and new recordings was at most one 16-bit sample increment in the 0.35–0.95 s and 10–12 s windows. Two extra stereo panners and two additional filtered noise bands share the existing mono buffer.
+
+### A380 moving surface uploads
+
+Recorded WebGL 2 `bufferSubData` requests during Final 27R from the Spoilers camera at 568 × 320 in Chromium with SwiftShader. Each changed pose previously uploaded the positions and normals for 17,466 vertices. With both spoiler banks closed, the two requests now cover 8,298 vertices. This reduces the combined transfer for this mesh from 419,184 to 199,152 bytes per update (52.5%). Opening either bank restores the full transfer on the first frame.
+
+The sampled frames used 59 draws each, with 224,604 triangles stowed and 237,532 deployed. These counts include shadows. The transfer measurement excludes initialization, unchanged poses and other meshes. Frame time on physical devices remains unmeasured.

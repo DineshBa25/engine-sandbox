@@ -56,10 +56,11 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry){
 
 // Animate several dozen independently hinged panels in one indexed batch.
 // Only recompute the vertices when the actuator state changes.
-function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],closed:{count:number;parts:number}){
+function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],closed:{count:number;parts:number;vertices:number}){
   const mesh=finish(root,g,metal,"High lift, spoilers, ailerons, elevators and rudders");
   mesh.frustumCulled=false;
   const p=g.attributes.position,n=g.attributes.normal,rest=p.clone(),norm=n.clone();
+  const animated=[p,n];
   const pivot=new Float32Array(p.count*2),bend=new Float32Array(p.count),slope=new Float32Array(p.count);
   for(const m of parts)for(let i=m.start;i<m.end;i++){
     const z=p.getZ(i);
@@ -112,7 +113,15 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
         }
       }
     }
-    p.needsUpdate=n.needsUpdate=true;
+    // The hidden drives follow the last visible vertex. Discard any pending
+    // partial upload when the panels open, even after skipped render frames.
+    for(const attribute of animated){
+      if(attribute instanceof T.BufferAttribute){
+        attribute.clearUpdateRanges();
+        if(hidden && closed.vertices<attribute.count)attribute.addUpdateRange(0,closed.vertices*attribute.itemSize);
+      }
+      attribute.needsUpdate=true;
+    }
   };
 }
 
@@ -498,7 +507,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   finish(root,tail.finish(),metal,"Stabilizers");
   const flex=wingBox(root,metal,cut(fixed.finish()));
   // Keep internal hardware last so the stowed wing can draw just the skin.
-  const closed={count:moving.drawCount,parts:parts.length};
+  const closed={count:moving.drawCount,parts:parts.length,vertices:moving.vertices};
   for(const fit of drives)fit();
   const animate=drive(root,metal,moving.finish(),parts,closed);
   const neutral=new Actuators();

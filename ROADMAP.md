@@ -560,3 +560,4 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 spoiler airflow
 
 - [x] Drive wake and edge sound from the panel dimensions and angles. Compare roll reversals and air braking over the wings, next to the right wing, from the cockpit and from the cabin.
+- [x] Skip transfers for hidden drives while the wings flex. Check the first deployment frame after roll or air brake input.

@@ -2465,7 +2465,7 @@ The hinge transform rotates the foot and pin. The barrel turns to follow the pin
 
 Each of the [eight panels per wing](https://ieeexplore.ieee.org/abstract/document/1515253) now has [one servocontrol](https://studylib.net/doc/25379621/a380-level-i-ata-27-flight-controls). Two hinge supports and a lower mount follow the wing box. The blade and its brackets rotate around the swept hinge line. The cylinder direction comes from the moving upper pin relative to the fixed lower pin. The exposed length changes while the barrel keeps its length. Both ends follow the local wing deflection.
 
-The pocket depth tapers with the outer wing thickness. The stowed wing draws only the visible portion of the indexed surface geometry. Hardware updates resume on the first movement of either bank of spoilers.
+The pocket depth tapers with the outer wing thickness. The spoiler drives sit at the end of the moving surface mesh. With both banks closed, the renderer limits the draw by index count and the position and normal uploads by vertex count. Each pose replaces any pending upload ranges. Opening either bank updates all vertices even if several poses passed between renders.
 
 ### A380 spoiler airflow
 

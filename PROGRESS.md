@@ -2850,3 +2850,9 @@ Chromium captured the right wing in daylight and rainy darkness, with the brakes
 The two wings now use separate spoiler sound positions. Above the aircraft, the louder side followed the roll command. During the same simulated approach the sound rose 2.01 dB above the wings when the air brakes deployed and 1.02 dB in the cockpit. See the four listening positions in PERFORMANCE.md.
 
 A guided rainy night circuit on the standalone build went from B3 to 27R and back via E2. The panels stayed shut at 34 ft, [lifted on rollout at 131 kt](docs/380-spoiler-rollout.jpg) and closed by 15 kt. After parking, shutdown and docking, a passenger entered the terminal from the upper deck and returned. In a separate Chromium touch run the brake reached 100% and released at 320 × 480. The yoke rolled right and recentered at 568 × 320. These checks use a software GPU and phone emulation.
+
+### A380 wing flex with stowed spoilers
+
+The renderer now skips transfers for the 9,168 vertices hidden under closed spoilers. Seven matching 568 × 320 screenshots from Final 27R were byte-identical before and after the change. They cover the closed wing, the first frame and sustained movement of a right roll, centering, the first frame and sustained movement of the air brakes, and release. The geometry test also covers several changes in pose between renders.
+
+The optimized build repeated the rainy night circuit at 568 × 320 in Chromium, including touchdown, rollout, parking at B3, shutdown, docking and boarding from the terminal. The right wing showed closed spoilers at 34 ft, exposed linkages at 131 kt on the runway and closed panels at 15 kt.

@@ -309,16 +309,26 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   const root=new Group(),s=new Circuit().controls;
   const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
-  const {drawRange,index,attributes:{position:p}}=mesh.geometry;
+  const {drawRange,index,attributes:{position:p,normal:n}}=mesh.geometry;
   const closed=drawRange.count,rest=p.clone();
   const links=[...new Set(index!.array.slice(closed))];
   assert.ok(links.length>0);
+  const firstLink=Math.min(...links);
+  assert.ok(index!.array.subarray(0,closed).every(i=>i<firstLink));
+  const checkUpload=(stowed:boolean)=>{
+    for(const attr of [p,n]){
+      assert.deepEqual(attr.updateRanges,stowed ? [{start:0,count:firstLink*attr.itemSize}]:[]);
+    }
+  };
+  // Keep updates pending through several poses, as when the wing is off camera.
+  checkUpload(true);
   // Sample each cylinder at the centre of its blade, clear of the ribs.
   const stations=[7.71,11.48,15.275,18.865,22.27,25.47,28.28,30.77];
   const raised=(sign:number)=>stations.filter(z=>links.some(i=>
     Math.abs(sign*p.getZ(i)-z)<.1 && p.getY(i)>rest.getY(i)+.12)).length;
   for(const sign of [-1,1]){
     s.roll=sign;move(0,s);
+    checkUpload(false);
     assert.ok(drawRange.count>closed);
     assert.equal(raised(sign),0);
     assert.equal(raised(-sign),6);
@@ -328,6 +338,11 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   s.spoilers=0;move(0,s);
   assert.equal(drawRange.count,closed);
   assert.deepEqual(p.array,rest.array);
+  checkUpload(true);
+  s.flex=1.8;move(0,s);
+  checkUpload(true);
+  s.spoilers=.5;move(0,s);
+  checkUpload(false);
 });
 
 test("380 full flaps and the five track fairings clear the runway through rotation",()=>{

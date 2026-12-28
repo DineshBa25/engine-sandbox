@@ -579,6 +579,8 @@ The mounting stations, cylinder dimensions and rib spacing are estimates. The mo
 
 The cylinders, attachment points and plumbing are visual estimates. Each panel has a modeled drive. The simulator does not model the separate backup electrical systems or hydraulic supply failures. The geometry sweep covers the cylinder assemblies and selected skins. It does not establish clearance between every bracket and fitting.
 
+The full mesh remains in memory when stowed. Opening even one bank updates the hardware on both wings. Check the first motion after a long cruise on physical mobile GPUs.
+
 ### A380 spoiler airflow
 
 The spectral balance, turbulence and directivity are listening estimates. The research describes generic spoiler geometries. The simulator recordings do not establish aircraft sound pressure levels. Eight projected panel sources on each side share a stereo position, so individual vortices cannot be isolated by moving the camera.
