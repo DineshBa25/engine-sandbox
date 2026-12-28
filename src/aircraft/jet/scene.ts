@@ -254,7 +254,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       rim.intensity=.38-.24*field.light.lamps.value;
       aimNoseLight(landing,s,field.light.lamps.value);
       pavement?.(s,field.light.lamps.value,camera.position);
-      if(!s.failed && s.height<500 && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
+      if(!s.failed && (s.height<500 || atBay(s)) && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
     }
     // The 52 m shadow volume stays at the shut-down 738 while the passenger
     // travels elsewhere. Keep its depth texture, including when looking back

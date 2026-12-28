@@ -2548,6 +2548,12 @@ On the night approach to 09L, pressing **O** at 365 ft previously left [an empty
 
 Chromium completed the guided circuit in rain and [stopped on 09L](docs/738-missed-stop.jpg) after a touchdown at 177 ft/min. Physics checks followed all five points to both 09L and 36. The production build and 893 tests passed. See [map checks and rendering counts](PERFORMANCE.md#738-go-around-displays).
 
+## Gannet Bay north shore · 2026-12-28
+
+Replaced the rows of striped boxes and conical peaks with stepped towers, lower neighborhoods, a vaulted waterfront hall, freight cranes, wooded approaches and a continuous ridge. Checked the same view over the right engine at 167 kt and 778 ft [before](docs/738-bay-before.jpg) and [after](docs/738-bay-after.jpg), the [shore from 24F](docs/738-bay-coast.jpg) and [rain at night on a 320 px viewport](docs/738-bay-rain.jpg).
+
+A guided trip from B2 used 27R, crossed the sound, landed on 36 at 177 ft/min and reached J1 and baggage claim. Another passenger took the taxi to Ferry Pier and returned to the same jet. Compare the bridge turn [before](docs/738-bay-bridge-before.jpg) and [after](docs/738-bay-bridge-after.jpg). The production build and 895 tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

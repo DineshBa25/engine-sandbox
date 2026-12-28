@@ -243,6 +243,60 @@ function street(hub:T.Group,light:Lighting,first:number){
   };
 }
 
+// The west ramp lands behind the waterfront promenade. Keep its trees
+// outside the swept bend and the near-only railings out of flight draws.
+function westRamp(hub:T.Group,light:Lighting){
+  const root=new T.Group();
+  root.position.set(0,1.8,-island);
+  hub.add(root);
+  const b=model(),glow=model();
+  const {lamp,finish}=lenses(root,light,.13);
+  const start=2489,end=3078,mid=(start+end)/2,len=end-start;
+  b.box("#aaa69a",[-904.5,-.58,mid],46.8,1.14,len);
+  b.box("#718453",[-903,.021,mid],24,.065,len);
+  b.box("#a48a6e",[-919,.02,mid],5,.048,len);
+  b.box(ivory,[-916.48,.052,mid],.2,.04,len);
+  b.box("#888577",[-883.1,.027,mid],4,.074,len);
+  for(const y of [.61,1.14])b.box(rail,[-881.4,y,mid],.094,.1,len);
+  for(let z=start;z<end;z+=4)b.box(rail,[-881.4,.58,z],.11,1.16,.11);
+  // Two beds on either side of the descending carriageway.
+  b.box("#84837a",[-953,-.62,mid],29,1.24,len);
+  b.box("#587942",[-953,.014,mid],23,.034,len);
+  for(let i=0;i<24;i++){
+    const z=start+10+i*24;
+    tree(b,-953,z,i);
+    if(z<2940){
+      tree(b,-905,z+4,i+1);
+      if(i%2===0)tree(b,-898,z-3,i);
+    }
+    const x=-887;
+    b.box(rail,[x,2.37,z],.17,4.74,.17);
+    glow.box("#ffe4ad",[x,4.82,z],.52,.63,.52);
+    b.box(teal,[x,5.2,z],.72,.17,.72);
+    lamp(-z,x,4.91,"#ffcd8d",1.22);
+    if(i%3===0){
+      for(let k=0;k<6;k++)b.box(k%2===0 ? timber:"#c68d59",[-889+k*.122,.49,z+4],.106,.083,3);
+      for(const s of [-1,1])b.box(rail,[-888.7,.23,z+4+s],.65,.46,.14);
+    }
+  }
+  for(let i=0;i<5;i++){
+    const z=2522+i*77;
+    b.box(ink,[-941,5.54,z],.18,11.08,.18);
+    b.box(rail,[-942,10.9,z],2.12,.11,.14);
+    b.box(i%2 ? teal:rust,[-942,8.24,z],1.9,5.14,.1);
+    for(const side of [-1,1]){
+      const face=z+side*.068;
+      b.span(ivory,[-942.74,7.54,face],[-942,8.05,face],.16);
+      b.span(ivory,[-942,8.05,face],[-941.26,7.54,face],.16);
+      b.box(ivory,[-942,6.84,face],1.5,.12,.052);
+    }
+  }
+  surface(root,b);luminous(root,glow);finish();
+  return (p?:Passenger)=>{
+    root.visible=!!p && p.phase==="walking" && Math.hypot(p.x+926,p.z-mid)<1110;
+  };
+}
+
 // Detail is local to the pedestrian/road session. A flyover never has to
 // allocate the shop signs, furniture, deck boards or street trees.
 export function wharf(hub:T.Group,light:Lighting){
@@ -252,6 +306,7 @@ export function wharf(hub:T.Group,light:Lighting){
   const b=model(),glow=model();
   const {lamp,finish}=lenses(root,light,.12);
   const blocks=[0,10,20,30].map(start=>street(hub,light,start));
+  blocks.push(westRamp(hub,light));
   walkDeck(b);
   shopfronts(b,glow,root);
   promenade(b,glow,root,lamp);

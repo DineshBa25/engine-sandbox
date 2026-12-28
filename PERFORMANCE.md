@@ -3187,3 +3187,16 @@ Chromium repeated a night approach in rain to 09L at 900 × 460. The earlier bui
 The map reuses the existing screen texture and shared panel when both ranges agree. The one-call variation includes moving scenery and changes in the shared display. These samples cannot measure sustained frame rate or hardware battery cost.
 
 A separate sweep used the actual director and a canvas call recorder to check 10,024 maps at Gannet Bay and 8,440 at Port Alder. It sampled all eight ranges every quarter second until touchdown. The active name remained present. The 4,005 in-map names sampled did not collide with each other using the display’s text bounds. The check excludes glyph rasterization, compass numerals and foreshortening at the pilot’s eye.
+
+## North shore from the 738 and taxi · 2026-12-28
+
+Compared f8fd91b and the north shore build in Chromium with software WebGL at 900 × 460. Draw calls and triangles refer to the sampled view.
+
+| View | Previous calls | New calls | Previous triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| B2 parked | 247 | 250 | 348,984 | 357,682 |
+| Cabin at 778 ft | 157 | 162 | 377,912 | 396,506 |
+| Cabin at 1,239 ft | 173 | 178 | 411,864 | 430,526 |
+| Bridge bend | 230 | 238 | 326,249 | 357,023 |
+
+Distance gating the trim cut the first draft at B2 from 382,586 triangles to 357,682. Three forced readbacks at 1,239 ft had medians of 2.65 s before and 3.78 s after with unequal concurrent browser and test loads. These are stalled software readbacks, unsuitable for estimating device frame rates. Rain checks covered widths 320, 390, 568, 768, 844 and 1366 in browser emulation. Hardware timings remain open.

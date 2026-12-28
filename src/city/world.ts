@@ -136,7 +136,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   let releaseHorn:(()=>void)|undefined;
   yield "Harbor";
   const harbor=waterfront(city);
-  const crossing=coast(outside,light);
+  const crossing=coast(outside,light,city.solids);
   const lowlands=yield* buildLowlands(outside,light,city.solids);
   yield;
   const scan=airport(city);
@@ -276,7 +276,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     rail=passage(seconds);
     shuttle.update(rail);
     lowlands(p.x,p.z);
-    crossing(p.x,p.z,person?.alder ? undefined:person,events.jet?.elapsed);
+    crossing.update(p.x,p.z,person?.alder ? undefined:person,events.jet?.elapsed);
     scan(seconds,events.jet,person?.alder ? person:undefined);
     flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);
     fly(flights.tracks,seconds);
@@ -337,7 +337,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   function blocked(x:number,z:number,height=0,radius=1.2) {
     const deck=garages.blocked(x,z,height,radius);
     if(deck!==undefined)return deck;
-    return height<groundAt(x,z)-.01 || house.gateBlocked(x,z,height,radius) || house.applianceBlocked(x,z,height,radius) ||
+    return height<groundAt(x,z)-.01 || height<crossing.elevation(x,z)-.01 || house.gateBlocked(x,z,height,radius) || house.applianceBlocked(x,z,height,radius) ||
       city.solids.blocked(x,z,height,radius) || touchesDisplay(x,z,height,radius) ||
       hitsTrain(x,z,height,radius,rail) || hitsFerry(x,z,height,radius,seconds) ||
       (height<busBody.height && (nearby.some(car=>touchesCar(car,x,z,radius,height)) ||
