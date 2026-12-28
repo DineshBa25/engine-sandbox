@@ -1,3 +1,4 @@
+import {lightReceiver} from "./exteriorLights";
 import {winglet} from "./winglet";
 import {wingSpar} from "./flex";
 import * as T from "three";
@@ -36,7 +37,8 @@ function vertical(parent:T.Group){
       return points;
     }),([x,y])=>[(x-12.719)/7.612,(y-5.06)/7.49]);
     if(movable)geometry.translate(-pivot.x,-pivot.y,0);
-    finish(movable ? rudder:parent,geometry,m,movable ? "Rudder skin":"Vertical stabilizer");
+    const face=finish(movable ? rudder:parent,geometry,m,movable ? "Rudder skin":"Vertical stabilizer");
+    lightReceiver(face,"fin",movable ? pivot.toArray():[0,0,0]);
   }
   const hinge=new T.Vector3(.102,1,0).normalize();
   return (angle:number)=>rudder.quaternion.setFromAxisAngle(hinge,angle);
@@ -58,7 +60,7 @@ function elevatorPanel(parent:T.Group,start:Station,end:Station,side:number,u:nu
 }
 
 export function surfaces(parent:T.Group,lite=false){
-  const b=model(),rudder=vertical(parent);
+  const b=model(),rudder=vertical(parent),tips:T.Group[]=[];
   const bulbs=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const controls:((s:Jet)=>void)[]=[];
   for(const side of [-1,1]){
@@ -67,6 +69,7 @@ export function surfaces(parent:T.Group,lite=false){
     b.add(skin(main.slice(0,3),side,.12,.513),wing,[0,0,0]);
     for(let k=2;k<5;k++)spar.at(k).fixed.addOwned(skin([main[k],main[k+1]],side,.12,.513),wing,[0,0,0]);
     if(!lite)for(let k=1;k<=4;k++)boxMarkings(spar.at(k).fixed,k,side);
+    tips.push(tip.parent);
     winglet(tip.parent,tip.fixed,side,bulbs,lite);
     b.add(skin(tail,side,0,.724),wing,[0,0,0]);
     trailingEdge(parent,b,side,lite,controls,spar.at);
@@ -79,9 +82,9 @@ export function surfaces(parent:T.Group,lite=false){
     // Set the supports before the actuators sample their mounting matrices.
     controls.unshift(spar.assemble());
   }
-  finish(parent,b.finish(),alloy(.354,.29),"Wings / pylons");
-  return (s:Jet)=>{
+  lightReceiver(finish(parent,b.finish(),alloy(.354,.29),"Wings / pylons"),"wing");
+  return {tips,move(s:Jet){
     rudder(s.rudder*.32);
     for(const update of controls)update(s);
-  };
+  }};
 }

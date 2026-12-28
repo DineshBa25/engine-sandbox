@@ -207,7 +207,7 @@ export function session(refresh:()=>void,controller:PilotController){
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         const guided=s.auto;
         const elapsed=dt*(person?.ride?.fast && person.ride.auto ? 4:sim.rate);
-        advanceJet(s,c,elapsed,scene.grip,animation,sim.windEastKt);
+        advanceJet(s,c,elapsed,scene.grip,animation,sim.windEastKt,dt);
         if(person){
           walkTerminal(person,s,elapsed,controller.poll(),scene.grip);
           if(person.phase==="boarding" && !person.extension){

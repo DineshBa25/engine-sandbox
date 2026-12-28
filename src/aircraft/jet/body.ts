@@ -1,7 +1,7 @@
 import * as T from "three";
 import {loft} from "../geometry";
 import {model} from "../../city/harbor/model";
-import {alloy,arcs,coat,ellipse,finish,navy,nose,paint,steel,tail,type V} from "./shape";
+import {alloy,arcs,coat,ellipse,finish,navy,nose,paint,silver,steel,tail,type V} from "./shape";
 import {noseWell,wellFront,wellAft,wellWidth,wellSill} from "./noseWell";
 import {mainOpenings,mainWells} from "./mainWell";
 import {entryCut} from "./doorway";
@@ -132,6 +132,8 @@ export function body(parent:T.Group,lite=false,entry={value:0}){
     [.325,1.9,.659,2.201],[3.401,1.934,.629,2.16],[5.385,1.937,.451,1.831],[6.658,1.861,.115,1.203]]);
   b.addOwned(mainOpenings(mainOpenings(belly,1),-1),navy,[0,0,0]);
   b.add(new T.CylinderGeometry(.136,.129,.082,16).rotateZ(Math.PI/2),"#252931",[tail,4.793,0]);
+  b.addOwned(new T.SphereGeometry(.056,12,8),silver,[tail-.17,4.625,0]);
+  for(const y of [5.505,1.259])b.addOwned(new T.SphereGeometry(.098,12,8),"#b72520",[-.571,y,0]);
   b.add(new T.SphereGeometry(.046,12,7),paint,[nose+.022,3.059,0]);
   for(const s of [-1,1]){
     // Vortex vanes and pitot probes below the cockpit side glazing.

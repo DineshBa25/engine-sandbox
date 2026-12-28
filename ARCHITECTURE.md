@@ -2027,3 +2027,11 @@ The flight integrator drives a damped bending response on each side at the physi
 The [Boeing 737NG winglet description, section 5](https://mentourpilot.com/wp-content/uploads/2020/10/Wingtip_Devices-Doug-McLean-Boeing-flight-safety-conference-2005.pdf#page=18) gives about 15° of outward cant on the ground and 6° in one-g flight. Three spanwise sections outside each pylon share their end profiles. Each assembly moves with its spar, including slat guides, flap tracks, aileron, spoiler mounts and moving rods. The tip rotates with the navigation lens and the coloured airfoil strips. Only the 45 points at its inner ring need a vertex update. The road and aircraft views share the bending model.
 
 [FAA correspondence on 737 overwing exits](https://downloads.regulations.gov/FAA-2016-5447-0004/attachment_1.pdf) describes the slip-resistant route. The painted arrows here follow the individual leaves inboard. The stencil, seams and static discharge wick positions are illustrative.
+
+### Exterior lights on the 738
+
+The [737NG Operations Manual, Aircraft General 1.40.2](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=460) describes the lamp layout. The port wing shows red forward and starboard green. Both show white aft. Two white wing strobes and one tail strobe flash together. The fuselage carries two red beacons. Wingtip sources use their own spar transforms after the wing bends.
+
+`jet/exteriorLights.ts` automates the crew actions. Pushback and running or spooling engines enable red flashes. Takeoff power with brakes released, rolling above 36 kt or being airborne enables white strobes when clear of the tug. Each group flashes every 1.2 seconds with a half-cycle offset. The pause-aware clock uses the frame interval before cruise acceleration. Reduced motion holds both groups at a dim steady level while enabled.
+
+One depth-tested instanced draw handles the nine glows. A packed vertex attribute weights the wing and logo lights, white flashes and red reflections on the aircraft. The skin shader follows the moving surfaces without adding a light or a shadow pass to the city.

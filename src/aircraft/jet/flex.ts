@@ -1,3 +1,4 @@
+import {lightReceiver} from "./exteriorLights";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {alloy,finish,place} from "./shape";
@@ -24,10 +25,10 @@ export function wingSpar(parent:T.Group,fixed:Mount["fixed"],side:number){
   const slope=[.12,.48,.87];
   const mat=alloy(.354,.29);
   function assemble(){
-    for(const bay of bays.slice(0,3))finish(bay.parent,bay.fixed.finish(),mat,"Wing box");
+    for(const bay of bays.slice(0,3))lightReceiver(finish(bay.parent,bay.fixed.finish(),mat,"Wing box"),"wing");
     const tip=at(5).parent;
     const geometry=at(5).fixed.finish();
-    finish(tip,geometry,mat,"Blended winglet");
+    lightReceiver(finish(tip,geometry,mat,"Blended winglet"),"wing");
     // The winglet rotates as a rigid part. Its first ring shares the
     // outer bay's upright face. Only this short transition needs to move
     // in the mesh, keeping the upper and lower skins closed at the bend.

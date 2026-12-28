@@ -1,3 +1,4 @@
+import {exteriorLights} from "./exteriorLights";
 import * as T from "three";
 import {wipers} from "./wipers";
 import {body} from "./body";
@@ -16,11 +17,7 @@ export function airliner(lite=false){
   const wings=surfaces(plane,lite);
   const gear=landingGear(plane,lite);
   const engines=[nacelle(plane,1,lite),nacelle(plane,-1,lite)];
-  const flash=new T.MeshBasicMaterial({color:"#ff2812",toneMapped:false});
-  for(const y of [5.505,1.259]){
-    const beacon=new T.Mesh(new T.SphereGeometry(.098,12,8),flash);
-    beacon.position.set(-.571,y,0);plane.add(beacon);
-  }
+  const lamps=exteriorLights(plane,wings.tips);
   function pose(s:Jet){
     const droop=Math.max(0,1.67*Math.sin(s.pitch),-13.93*Math.sin(s.pitch))+
       Math.abs(Math.sin(s.bank))*2.855;
@@ -31,10 +28,10 @@ export function airliner(lite=false){
   function update(s:Jet,inside=false,cut=false,night=0,rain=0){
     pose(s);
     wipe?.(s.elapsed,rain);
-    skin(inside,night);wings(s);gear(s,night);
+    skin(inside,night);wings.move(s);gear(s,night);
     engines[0].root.visible=!cut;
     engines.forEach((e,i)=>e.update(s.engines[i]));
-    flash.visible=s.elapsed%1.28<.124;
+    lamps(s,night);
   }
   return {plane,update,entry};
 }

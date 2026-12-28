@@ -2889,3 +2889,17 @@ In Chromium with SwiftShader at 900 × 460, seat 24F at the runway start with fl
 At 900 × 460 on final the forward cockpit view went from 589 calls and 1,314,939 submitted triangles to 597 and 1,317,075. The 24A window went from 207 and 934,770 to 217 and 931,250, including the effect of the changed sight line. Orbit went from 192 calls to 210, including shadow draws. Both wings reuse their fixed geometry and the moving cylinders remain instanced. At each moving winglet joint 45 positions need updating, 540 bytes per side.
 
 Three forced WebGL readbacks per view in a single Chromium SwiftShader session had medians of 2,638 ms forward, 1,113 ms on the panel and 1,597 ms from 24A. The preceding build measured 3,112, 1,383 and 2,038 ms respectively. A simultaneous browser run produced a forward median of 5,722 ms. The variation makes these software measurements unsuitable for inferring a hardware speedup or phone frame rate.
+
+### 738 exterior lighting
+
+Chromium with SwiftShader, DPR 1, 900 × 460 on the rainy night approach to runway 36. Both runs used identical frame steps after taking control.
+
+| View | Calls on `74eeac0` | Calls with lights | Triangles before | Triangles with lights |
+| --- | ---: | ---: | ---: | ---: |
+| Cockpit at 452 ft | 551 | 552 | 709,929 | 711,627 |
+| 10F at 449 ft | 163 | 164 | 387,870 | 390,072 |
+| 24A at 446 ft | 192 | 194 | 668,720 | 670,986 |
+| Orbit at 441 ft | 212 | 211 | 306,256 | 308,626 |
+| Chase at 436 ft | 633 | 633 | 784,606 | 787,248 |
+
+The old beacons had separate geometry draws during their flash. Their housings now share the body batch. The new glow pass uses 18 triangles. Each receiving vertex adds three unsigned bytes. Counts include other activity in the view. They measure submitted scene work and do not predict phone frame rates.

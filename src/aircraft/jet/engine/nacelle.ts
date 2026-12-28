@@ -1,3 +1,4 @@
+import {lightReceiver} from "../exteriorLights";
 import * as T from "three";
 import {model} from "../../../city/harbor/model";
 import {alloy,axis,fanX,fanY,fanZ,finish,navy,paint,place,ringX,silver,steel,shadow,teal} from "../shape";
@@ -68,7 +69,7 @@ export function housing(cut=false,lite=false){
 
 export function nacelle(parent:T.Group,side:number,lite=false){
   const root=place(parent,[fanX,fanY,fanZ*side],side===1 ? "Port turbofan":"Starboard turbofan");
-  finish(root,housing(false,lite),alloy(.32,.55));
+  lightReceiver(finish(root,housing(false,lite),alloy(.32,.55)),"cowl",[fanX,fanY,fanZ*side]);
   const blades=finish(root,fan(lite),alloy(.343,.559),"Fan");
   const reverser=model();
   reverser.add(axis([[1.436,1.018],[1.447,1.026],[1.733,.995],[1.773,.976]]),shadow,[0,0,0]);

@@ -2362,6 +2362,14 @@ In a 120 Hz physics replay the right tip rose from 6.401 m in airframe coordinat
 
 Chromium followed the guided local circuit from both sides in rows 10 and 24 through the landing at 176 ft/min. The night-rain pass checked cockpit, cabin and exterior views on final. A 568 × 320 check caught the flap buttons over the raised tip. [The corrected view](docs/738-bend-short.jpg) and the extension from 30 to 40 and back passed. The browser also checked 320 × 480, 390 × 844, 400 × 320, 812 × 375, 768 × 1024 and 1366 × 768. The build and 847 tests passed. These are emulated viewports.
 
+## 738 exterior lighting in rain
+
+Compare [the left side before](docs/738-lights-before.jpg) and [after](docs/738-lights-after.jpg) at 441 ft on final. The steady position lights stay with the bending wingtips. The leading edges, engine cowls and tail emblem are visible between pulses. The [white flash](docs/738-lights-strobe.jpg) reaches the outermost panels. The [red beacon](docs/738-lights-beacon.jpg) lights the inboard wing and engine.
+
+A 48-frame Chromium recording sampled the actual WebGL output at 100 ms intervals in Orbit, 24A and Chase. Each colour pulsed four times with a 0.6 second offset. The two wing strobes and tail strobe lit together. With reduced motion active, five samples 300 ms apart had the same shader levels. The build and all 850 tests passed.
+
+At 320 × 480 the guided local circuit ran from a cold J1 through pushback, start, Taxi A and departure on 36. After a night go-around in rain the jet landed at 176 ft/min, exited at C, parked at J1 and shut down. The 568 × 320 manual check extended flaps from 30 to 40 and back. The 10A and 24F window checks also covered 390 × 844, 400 × 320, 812 × 375, 768 × 1024 and 1366 × 768. These were emulated touch viewports.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

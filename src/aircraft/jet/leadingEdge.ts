@@ -1,3 +1,4 @@
+import {lightReceiver} from "./exteriorLights";
 import type {Spar} from "./flex";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -94,8 +95,8 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
       leaf.span(recess,pin(row(r[0]-.046)),pin(row(r[0]+.046)),.009);
     }
   }
-  finish(g,leaf.finish(),mat,"Inboard flap skins");
-  finish(tip,nose.finish(),mat,"Krueger bullnoses");
+  lightReceiver(finish(g,leaf.finish(),mat,"Inboard flap skins"),"wing");
+  lightReceiver(finish(tip,nose.finish(),mat,"Krueger bullnoses"),"wing");
   controls.push(s=>{
     const t=clamp(s.leading);
     swing(-136*rad*t);
@@ -200,7 +201,7 @@ function slats(spar:Spar,side:number,lite:boolean,controls:Control[],mat:T.Mater
       }
       cove(fixed,row(a),row(b),side,slots);
     }
-    finish(group,panels.finish(),mat,"Slat skins and tracks");
+    lightReceiver(finish(group,panels.finish(),mat,"Slat skins and tracks"),"wing");
     controls.push(s=>move((8*clamp(s.leading)+14*clamp(s.leading-1))*rad));
   }
   spar(4).fixed.addOwned(skin([at(main[4],main[5],16.49),main[5]],side,0,join),silver,[0,0,0]);

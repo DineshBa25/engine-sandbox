@@ -22,7 +22,7 @@ export function overflight(s:Jet,t:number){
   s.height=102+192*(1-Math.cos(phase));
   s.climb=192*Math.sin(phase)*2*Math.PI/lap;
   s.pitch=.064+s.climb/v;
-  s.speed=Math.hypot(v,s.climb);s.elapsed=t;
+  s.speed=Math.hypot(v,s.climb);s.elapsed=t;s.lampTime=t;
   s.flaps=s.flapAngle=10;
   s.leading=leadingTarget(s.flapAngle);
   for(const e of s.engines){

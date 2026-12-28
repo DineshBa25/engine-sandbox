@@ -38,6 +38,9 @@ export function winglet(parent:T.Group,b:Builder,side:number,bulbs:T.Material,li
   const bezel:V=[3.669,4.041,side*17.012];
   b.addOwned(lens(.198,.089,.132),steel,bezel);
   lit.addOwned(lens(.139,.071,.106),side===1 ? "#ff2216":"#40ff93",[3.568,4.049,side*17.035]);
+  b.addOwned(lens(.068,.049,.074),silver,[3.648,4.117,side*17.052]);
+  b.addOwned(lens(.138,.065,.086),steel,[5.241,4.092,side*17.044]);
+  lit.addOwned(lens(.058,.049,.055),"#fcf5ea",[5.352,4.089,side*17.058]);
   if(!lite){
     for(const t of [.34,.81]){
       const [x,y,z]=section(between(main[8],main[9],t),1,0,false,side);
