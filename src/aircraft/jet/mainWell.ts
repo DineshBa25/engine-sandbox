@@ -8,7 +8,7 @@ type Builder=ReturnType<typeof model>;
 // The two outboard wheel faces form part of the lower fairing in cruise.
 // Work in plan coordinates with +z outboard on both sides.
 const axleX=1.67,wellZ=1.35,opening=.66,segments=28;
-const front=.706,back=1.856,inner=1.668,outer=3.06,roof=2.361;
+const front=.706,back=1.856,inner=1.668,outer=3.06,roof=2.402;
 export const stowedAngle=1.39;
 type Plane=[number,number,number,number];
 const ceiling:Plane=[0,1,0,roof];

@@ -8,6 +8,7 @@ import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
 import {mainStation,noseStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
 import {advanceTug,standZ,towing,tugAtStand} from "./pushback";
 import {jetStand} from "../taxiways";
+import {spinWheels,wheelSpin} from "./wheelSpin";
 import {leadingRate} from "./highLift";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
@@ -70,7 +71,8 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     heading:b2 ? Math.PI:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     recoveryWind:false,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
-    groundRoll:0,groundYaw:0,noseRoll:0,elapsed:0,lampTime:0,airborneTime:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
+    groundRoll:0,groundYaw:0,noseRoll:0,mainSpin:wheelSpin(),noseSpin:wheelSpin(),
+    elapsed:0,lampTime:0,airborneTime:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || start==="gannet" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
     failed:"",turnBias:0,phase:0,overspeed:false,
   };
@@ -380,9 +382,11 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     const roll=(old+s.speed)*.5*dt,yaw=s.yawRate*dt;
     s.groundRoll+=roll;
     s.groundYaw+=yaw;
-    s.noseRoll+=Math.hypot(roll,wheelbase*yaw);
+    const nose=Math.hypot(roll,wheelbase*yaw);
+    s.noseRoll+=nose;
+    spinWheels(s,dt,true,grip,roll,nose);
     if(!s.speed)s.yawRate=0;
-  }
+  }else spinWheels(s,dt,false,grip,0,0);
   // Resolve lift perpendicular to the velocity, not the nose. This lets a
   // pull-up trade speed for height, and a bank cost altitude without back pressure.
   const angle=gamma+dt*(normal/mass-gravity*Math.cos(gamma))/Math.max(16,s.speed);

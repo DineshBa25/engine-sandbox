@@ -8,29 +8,57 @@ import {noseGear} from "./noseGear";
 import type {Jet} from "./flight";
 import {mainOffset,mainStation} from "./taxi";
 
+// Nominal 27 × 7.75 nose and 44.5 × 16.5 main sections. Keep the
+// tread radii used by the axle and doors. Work in units of that radius.
 function wheel(nose:boolean,lite:boolean){
-  const b=model();
-  b.add(new T.LatheGeometry([[.481,-.291],[.641,-.326],[.878,-.315],[.983,-.22],
-    [1,-.141],[1,.141],[.983,.22],[.878,.315],[.641,.326],[.481,.291]]
-    .map(([r,y])=>new T.Vector2(r,y)),lite ? 16:34).rotateX(Math.PI/2),tire,[0,0,0]);
-  b.add(new T.CylinderGeometry(.485,.485,.599,22).rotateX(Math.PI/2),shadow,[0,0,0]);
-  for(const d of [-1,1]){
-    b.add(new T.TorusGeometry(.454,.042,5,26),steel,[0,0,.304*d]);
-    b.add(new T.CylinderGeometry(.346,.371,.057,22).rotateX(Math.PI/2),silver,[0,0,.309*d]);
-    b.add(new T.CylinderGeometry(.139,.149,.088,20).rotateX(Math.PI/2),steel,[0,0,.335*d]);
-    if(lite)continue;
-    for(const r of [.532,.764,.852])b.add(new T.TorusGeometry(r,.014,4,28),"#262e39",[0,0,.318*d]);
-    for(let j=0;j<10;j++){
-      const a=j*Math.PI*.2;
-      b.add(new T.CylinderGeometry(.064,.064,.033,8).rotateX(Math.PI/2),shadow,[.252*Math.cos(a),.252*Math.sin(a),.343*d]);
+  const b=model(),r=nose ? .343:mainRadius;
+  const half=(nose ? 7.75:16.5)*.0254/(2*r);
+  const rim=(nose ? 15:21)*.0254/(2*r);
+  const seat=half*.878;
+  const section=(rows:number[][],colour:string,n=lite ? 16:34)=>{
+    b.addOwned(new T.LatheGeometry(rows.map(([x,z])=>new T.Vector2(x,z)),n)
+      .rotateX(Math.PI/2),colour,[0,0,0]);
+  };
+  const wall=[[rim,seat],[rim+.06,half*.945],[.658,half],[.819,half],[.931,.853*half],
+    [.986,.68*half],[1,.596*half]];
+  const grooves:number[][]=[];
+  if(!lite){
+    // Four recessed circumferential grooves. Use the same section on
+    // both halves so the centre rib has no seam.
+    for(const z of [.453,.151]){
+      grooves.push([1,(z+.041)*half],[.978,(z+.026)*half],
+        [.978,(z-.026)*half],[1,(z-.041)*half]);
     }
-    b.box(paint,[.583,.147,.331*d],.138,.057,.013);
   }
-  const r=nose ? .343:mainRadius;
+  const profile=wall.concat(grooves);
+  section([...profile.map(([x,z])=>[x,-z]),...profile.reverse()],tire);
+  section([[rim,-seat],[rim,seat]],shadow,22);
+  for(const d of [-1,1]){
+    const face=seat*d;
+    section([[rim+.016,face-.009*d],[rim+.023,face+.021*d],[rim-.008,face+.032*d],
+      [rim-.053,face+.032*d],[rim-.07,face+.008*d],[.17,face+.006*d],
+      [.148,face+.039*d],[0,face+.039*d]],steel,26);
+    if(lite)continue;
+    const hardware=(rad:number,len:number,x:number,y:number,z:number,colour:string)=>{
+      b.addOwned(new T.CylinderGeometry(rad,rad,len,8).rotateX(Math.PI/2),colour,[x,y,z*d]);
+    };
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI*.2,c=Math.cos(a),s=Math.sin(a);
+      const circle=rim*.586;
+      hardware(.056,.013,circle*c,circle*s,seat+.013,shadow);
+      hardware(.023,.022,circle*c,circle*s,seat+.022,silver);
+    }
+    hardware(.097,.017,0,0,seat+.047,shadow);
+    hardware(.058,.023,0,0,seat+.059,silver);
+    for(const x of [.664,.808])section([[x-.006,half*d],[x,(half+.005)*d],[x+.006,half*d]],"#31363d",28);
+    // A flush witness mark gives a visual reference for wheel rotation.
+    const z=(half+.0014)*d;
+    b.faces(paint,[[.671,-.019,z],[.793,-.023,z],[.793,.023,z],
+      [.671,-.019,z],[.793,.023,z],[.671,.019,z]]);
+    hardware(.019,.002,.729,.086,half+.001,"#c68b42");
+  }
   return b.finish().scale(r,r,r);
 }
-
-
 
 // Order the shared wheel indices once. At full stow the outboard caps
 // and tire carcasses occlude the interior hub hardware. Keep the complete
@@ -201,14 +229,14 @@ export function landingGear(parent:T.Group,lite=false){
     const strut=place(pivot,[0,0,0]),r=mainRadius;
     const tires=[-1,1].map(d=>{
       const obj=finish(strut,main,material,"Tire");
-      obj.position.z=d*r*.43;
+      obj.position.z=d*.251;
       if(d===side)finish(obj,cap,material,"Outboard hubcap").scale.z=d;
       return obj;
     });
     return (s:Jet)=>{
       strut.position.copy(leg.strut.position);
       pivot.rotation.x=leg.pivot.rotation.x*side;
-      for(const t of tires)t.rotation.z=(s.groundRoll+(side*mainOffset+t.position.z)*s.groundYaw)/r;
+      for(const t of tires)t.rotation.z=(s.groundRoll+s.mainSpin.offset+(side*mainOffset+t.position.z)*s.groundYaw)/r;
     };
   });
   return (s:Jet,night=0)=>{

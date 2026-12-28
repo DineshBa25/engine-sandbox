@@ -78,7 +78,7 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     };
   });
   const wind=layer(colour,"noise",.51),air=layer(colour,"noise",.77),rain=layer(colour,"noise",.51);
-  const tire=layer(colour,"noise",.64),hit=layer(colour,"noise",.88),chirp=layer(colour,"noise",2.1);
+  const tire=layer(colour,"noise",.64),hit=layer(colour,"noise",.88),chirp=layer(colour,"noise",6.8);
   const pump=layer(colour,"triangle"),gear=layer(colour,"noise",.88),alarm=layer(colour,"square");
   const lift=liftSound(ctx,colour,samples);
   function bell(f:number,delay:number){
@@ -114,7 +114,7 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     const pilot=mode==="pilot",inside=pilot || mode==="aft" || mode==="front";
     const cabin=mode==="aft" || mode==="front";
     const remote=mode==="ground";
-    const roll=s.height>0 ? 0:clamp(s.speed/74);
+    const roll=s.height>0 ? 0:clamp(s.mainSpin.speed/74);
     const speed=clamp(s.ias/225);
     const touch=clamp(s.touchdown/345)*Math.exp(-Math.max(0,s.elapsed-s.landingTime)*6);
     const moving=s.gear>0 && s.gear<1;
@@ -141,8 +141,15 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     wind(320+790*speed,(remote ? 0:.134*speed**2)*(pilot ? 2.5:1)+.33*flow);
     air((1330-470*exposed*clamp(2*speed))*p.doppler,(cabin ? .102:pilot ? .048:0)+.64*flow);
     rain(3200,remote ? 0:.069*wet);
-    tire(74+40*roll,.83*roll*(.79+.21*Math.sin(s.groundRoll*.449)));
-    hit(64,touch*2.8,.021);chirp(1570,.37*touch*touch,.023);
+    tire(74+40*roll,.83*roll*(.79+.21*Math.sin((s.groundRoll+s.mainSpin.offset)*.449)));
+    // Separate vertical impact from longitudinal scrub. The nose touches
+    // later and sounds closer to the pilots. Wet rubber takes longer to
+    // spin up, with less of the high, dry squeal.
+    const main=clamp(s.mainSpin.slip/65),nose=clamp(s.noseSpin.slip/65);
+    const scrub=main*(pilot ? .58:1)+nose*(pilot ? .83:aft ? .23:.46);
+    hit(64,touch*2.8+nose*(pilot ? 1.84:.64),.021);
+    chirp((main>=nose ? 1580:1850)-704*Math.max(main,nose)-182*wet,
+      .86*scrub*(1-.72*wet),.012);
     pump(173,inside && moving ? .029:0);
     gear(130,(moving ? .308:0)+.265*speed*s.gear);
     alarm(s.warning ? 133:843,pilot && (s.warning || s.overspeed) && s.elapsed%.38<.21 ? .038:0);

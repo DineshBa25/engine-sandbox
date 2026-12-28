@@ -173,6 +173,8 @@ export function advanceTug(s:Jet,t:Tug,dt:number,hold:boolean){
   t.heading=angle+s.steer;
   if(d===remaining){t.phase="set";t.speed=0;}
   s.speed=t.speed;
+  s.mainSpin.speed=s.speed;
+  s.noseSpin.speed=s.speed ? noseDistance/dt:0;
   s.ias=s.speed*knots;
   if(!onJetPavement(s,true))s.failed="Taxiway excursion";
 }

@@ -245,3 +245,53 @@ test("a returning 738 can connect a tractor and fly again on its remaining fuel"
   assert.equal(taxiCue(s),"J1 · Parked");
   assert.ok(s.fuel<fuel-200 && s.landingTime>clock);
 });
+
+test("738 tires coast after liftoff, then the mains brake before the nose snubbers engage",()=>{
+  const s=jetFlight("departure"),c=sticks();
+  while(!s.height && !s.failed && s.elapsed<45)advanceJet(s,c,1/60);
+  assert.ok(s.height>0 && s.gearDown);
+  const ground=s.groundRoll,nose=s.noseRoll;
+  const offset=s.mainSpin.offset;
+  assert.ok(s.noseSpin.speed>50 && s.noseSpin.speed<s.mainSpin.speed);
+  advanceJet(s,c,1);
+  assert.ok(s.mainSpin.offset-offset>70 && s.gear===1);
+  assert.equal(s.noseRoll,nose);
+  assert.equal(s.groundRoll,ground);
+  advanceJet(s,c,4);
+  assert.equal(s.mainSpin.speed,0);
+  assert.ok(s.gear>0 && s.gear<.8 && s.noseSpin.speed>50);
+  const stopped=s.mainSpin.offset;
+  while(s.gear>0 && !s.failed && s.elapsed<45)advanceJet(s,c,1/60);
+  assert.equal(s.gear,0);
+  assert.ok(s.noseSpin.speed>40);
+  advanceJet(s,c,.75);
+  assert.equal(s.noseSpin.speed,0);
+  assert.equal(s.mainSpin.offset,stopped);
+  assert.equal(s.failed,"");
+});
+
+test("738 tread speeds catch up separately on landing and take longer in rain",()=>{
+  function approach(grip:number){
+    const s=jetFlight("final"),c=sticks();
+    const tick=()=>advanceJet(s,c,1/120,grip);
+    while(s.height>0 && s.elapsed<65 && !s.failed)tick();
+    assert.ok(s.touchdown>0 && s.speed>60);
+    tick();
+    assert.ok(s.mainSpin.slip>50 && s.mainSpin.speed<s.speed);
+    assert.equal(s.noseSpin.speed,0);
+    while(s.mainSpin.speed<s.speed && s.elapsed<s.landingTime+1 && !s.failed)tick();
+    assert.equal(s.mainSpin.speed,s.speed);
+    const duration=s.elapsed-s.landingTime;
+    assert.ok(s.mainSpin.offset<0);
+    assert.equal(s.noseSpin.slip,0);
+    while(!s.noseSpin.speed && s.elapsed<s.landingTime+3 && !s.failed)tick();
+    assert.ok(s.pitch<.003 && s.noseSpin.slip>50);
+    advanceJet(s,c,2,grip);
+    assert.equal(s.failed,"");
+    assert.equal(s.noseSpin.slip,0);
+    assert.ok(Math.abs(s.noseSpin.speed-s.speed)<.01);
+    return duration;
+  }
+  const dry=approach(1),wet=approach(.74);
+  assert.ok(dry>.1 && dry<.3 && wet>dry && wet<1);
+});

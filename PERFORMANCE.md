@@ -3048,3 +3048,21 @@ Both legs use the same posed geometry. The complete landing gear on the aircraft
 A Node benchmark of gear updates including world matrices took the median of nine batches of 500 steps. With the gear down and wheels turning, full detail measured 4.62 → 3.26 µs per step. In transit it measured 3.28 → 202.53 µs. Reduced detail measured 3.15 → 4.18 µs rolling and 2.70 → 147.15 µs in transit. These figures exclude GPU uploads and drawing.
 
 SwiftShader medians over three synchronous frame readbacks measured 800 → 1,359 ms opening, 1,160 → 1,525 ms at Wing, 1,168 → 1,461 ms at Track, 821 → 754 ms at Drive and 1,999 → 2,916 ms climbing through 709 ft. The second flight shared the host with the gear video capture. These timings include readback stalls and host contention. Measure on a physical phone before drawing conclusions about frame pacing.
+
+### 738 wheel rotation and tire profiles
+
+Compared with `e6fa372`, the new wheel sections increased the unique attached full landing gear buffers from 571,260 to 644,268 bytes. Full triangles with gear down went from 30,128 to 36,752 at the same 17 meshes. The lower detail version went from 251,148 to 233,916 bytes and from 11,904 to 11,640 triangles. The dynamic buffer size stayed fixed. Tire rotation uses object transforms. No new textures or audio nodes were needed.
+
+| Chromium touch view | Draws before and after | Triangles |
+| --- | ---: | ---: |
+| Opening, 900 × 460 | 191 | 264,748 → 277,918 |
+| Gear down, flaps up | 141 | 208,354 → 217,108 |
+| Gear moving, flaps at 6.8° | 143 | 219,026 → 227,780 |
+| Gear up, flaps at 40° | 139 | 205,222 → 209,208 |
+| Gear down, flaps at 30°, 320 × 480 | 123 | 194,572 → 203,326 |
+
+A Node replay sampled the original and new aircraft every 1/60 s over 38 seconds of departure and 50 seconds of final at grip 1 and 0.74. Position, heading, speed, altitude, fuel, gear, touchdown and ground distances matched at every sample. In 17 alternating timed runs after four warmups, the median cost per 1/60 s update was 3.28 → 3.57 µs departing and 2.36 → 2.30 µs on final. These figures exclude rendering and sound.
+
+A 900 × 460 exterior takeoff used 508 draws and 1,142,206 triangles during rotation at 140 kt, 489 and 1,068,586 at liftoff and 322 and 887,566 climbing out at 457 ft. Three synchronous frame readbacks on SwiftShader gave medians of 4,171, 4,089 and 3,321 ms respectively while the other browser flew the route to Gannet Bay. These measurements include the cost of the software renderer, readbacks and simultaneous loads. They cannot predict mobile FPS.
+
+The first inspection release also had a second timing run with the recording stopped. On SwiftShader the three-frame readback medians at `e6fa372` were 1,003 ms in the hangar, 1,312 ms at Wing, 1,326 ms at Track, 828 ms at Drive and 1,344 ms climbing through 709 ft. Host variation exceeds the small differences between many views.

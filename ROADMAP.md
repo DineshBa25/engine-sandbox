@@ -41,6 +41,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 - [x] Fit exposed outboard main wheels, seals and leg channels to the 738. Test both detail levels through retraction, extension and suspension compression.
 - [x] Inspect the stowed 738 wheels and wing seams in Chromium. Fit three linked doors on each side, a sliding shock strut and folding torque links. Check retraction with the flaps moving and the city visible.
+- [x] Fit different main and nose tire profiles. Carry rotation through liftoff, apply retraction braking to the mains, stop the nose wheels on the snubbers and separate the two tire contacts on dry and wet arrivals.
+- [ ] Compare individual wheel slip under braking, tire distortion and brake cooling with measured references. Check the timing on mobile speakers.
 - [ ] Refine the spar fittings and folding side braces. Compare the wing-body joint with underside photographs and measure gear travel with the city visible on desktop and phone hardware.
 - [x] Fit a recessed nose wheel well with hinged doors, an independent steering fork, moving axle and lamps. Check both detail levels through retraction and suspension travel.
 - [ ] Verify the nose gear in a live night taxi, takeoff and landing. Confirm the beam follows steering and switches off during retraction.

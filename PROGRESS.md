@@ -2476,6 +2476,16 @@ During the daylight go-around the wheels folded as the flaps retracted through 1
 
 The production build and 872 tests passed. Chromium touch emulation covered 12 layouts from 320 × 480 through 1366 × 768. Physical devices remain untested.
 
+## 738 takeoff and touchdown
+
+In the jet hangar choose **Flaps → Gear** and orbit around the [new tread profiles](docs/738-treads.jpg). For a takeoff, choose **Board flight → Camera views → Orbit**. The [same wheels at liftoff](docs/738-wheels.jpg) used to stop at the instant the aircraft left the runway. On a guided departure they now coast until the main brakes engage during retraction. At 120 physics steps per second the mains stopped 4.34 seconds after liftoff. The nose wheels stopped on their pads at 10.42 seconds. The first test with wider tires caught contact with the ceiling and piston. Raising the bay by 41 mm and moving each wheel out 5.9 mm cleared both at 161 leg angles and 40 additional compression settings on each side at both levels of detail.
+
+Choose **Flight menu → Final** with sound on. In a guided dry arrival the main tires reached ground speed in 0.20 seconds. At grip 0.74 they took 0.48 seconds. In the recorded approach the nose tires touched about 1.18 seconds after the mains. The dry and rainy conditions now produce different scrubbing sounds. Stereo recordings from the exterior, cockpit and rear cabin used Chromium Web Audio at 48 kHz. Peaks stayed below full scale in every sample.
+
+The 320 × 480 touch run started cold at J1. It included pushback, taxi, departure on 36, a crossing at 6,000 ft, a go-around on 09L, a second approach in rain and a landing at 177 ft/min. From B2 the passenger walked through the terminal, collected a bag and made a return taxi trip to Ferry Pier before reboarding. In a separate daylight departure, taking control and reversing the gear in transit returned it to full stow at 772 ft.
+
+The production build and 874 tests passed. The hangar gear and flap tests covered 12 emulated layouts, including both sides of the 860 px camera selector breakpoint. The previous public build at `e6fa372` passed a guided go-around and second approach in night rain, landing at 176 ft/min and taxiing to J1.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
