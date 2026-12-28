@@ -87,6 +87,10 @@ export class Circuit{
   readonly controls=new Actuators();
   wheelDistance=0;
   private wheelSpeed=0;
+  get tireSlip(){
+    if(this.height || this.gear<1)return 0;
+    return Math.max(0,this.speed-Math.abs(this.wheelSpeed));
+  }
   flaps=0;
   steering=0;
   speed=0;
@@ -186,9 +190,13 @@ export class Circuit{
   private advance(dt:number,wet:number){
     if(this.manual?.failed)return;
     this.elapsed+=dt;
-    if(this.height===0)this.wheelSpeed=this.speed*(this.phase==="push" ? -1:1);
-    else this.wheelSpeed=approach(this.wheelSpeed,0,dt*(this.gear<1 ? 28:1.7));
-    this.wheelDistance+=this.wheelSpeed*dt;
+    const before=this.wheelSpeed;
+    if(!this.height && this.gear===1){
+      // Allow a fraction of a second of tire slip at first contact.
+      const target=this.phase==="push" ? -this.speed:this.speed;
+      this.wheelSpeed=approach(before,target,dt*(248-66*wet));
+    }else this.wheelSpeed=approach(before,0,dt*(this.gear<1 ? 28:1.7));
+    this.wheelDistance+=(before+this.wheelSpeed)*.5*dt;
     this.timer+=dt;
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.

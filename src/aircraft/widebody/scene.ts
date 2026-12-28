@@ -228,9 +228,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       camera.lookAt(focus.copy(orbit.target).applyQuaternion(aircraft.quaternion).add(aircraft.position));
     }
     sky.position.copy(camera.position);
-    jet.fans.forEach((fan,i)=>fan.rotation.x=s.rotation[i]);
-    jet.wheels(s.gear,s.steering,s.wheelDistance);
-    jet.flaps(s.flaps,s.controls);
+    if(jet.root.visible){
+      jet.fans.forEach((fan,i)=>fan.rotation.x=s.rotation[i]);
+      jet.wheels(s.gear,s.steering,s.wheelDistance);
+      jet.flaps(s.flaps,s.controls);
+    }
     tug.root.visible=s.tow<1;
     if(tug.root.visible){
       const turn=T.MathUtils.smoothstep(s.tow,.06,.61)*Math.PI/2;

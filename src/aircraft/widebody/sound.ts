@@ -92,6 +92,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   });
   const wind=wash(compress,3.8,.55);
   const roll=wash(compress,.84,.8),buffet=wash(compress,5.21,1.2);
+  const scrub=wash(compress,3.38,2.9);
   const actuator=wash(compress,1.42,2.2),pump=whine(compress);
   let lastGear=-1,lastFlap=-1,wasMoving=false;
   const impact=ctx.createGain();
@@ -112,8 +113,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     wasMoving=moving;lastGear=s.gear;lastFlap=s.flaps;
     const speed=Math.min(1.35,s.airspeed/88);
     const runway=!s.height ? Math.min(1,s.speed/74):0;
+    // At touchdown the wheels start below runway speed. The short
+    // contact sound fades as the tire surfaces match the pavement.
+    const slip=Math.min(1,Math.max(0,(s.tireSlip-2)/65));
+    scrub(530+610*slip,slip*(deck ? .065:.23)*(1-.47*wet));
     const texture=.86+.14*Math.sin(s.wheelDistance*.416);
-    roll(64+68*runway,runway*texture*(deck ? .58:.94));
+    roll(64+68*runway-43*slip,runway*texture*(deck ? .58:.94)*(1+1.3*slip));
     const {door,wingDoor}=gearMotion(s.gear);
     const drag=s.gear*.61+.27*s.flaps+Math.max(door,wingDoor)*.56+s.controls.spoilers*.64;
     buffet(98+63*speed,speed**2*drag*(deck ? .26:.52));

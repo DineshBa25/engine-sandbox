@@ -116,6 +116,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fly the 380 manually from the runway, from short final or by taking control during the guided circuit. Share the flight stick, pedals, flaps and trim on phones. Check wet braking, reverse, roll, gear travel and camera continuity.
 - [x] Drive the 380 wing bend, slats, droop noses, flaps, ailerons, spoilers, elevators and split rudder from flight state. Check motion in the wing and tail views.
 - [x] Open five wheel wells, sequence the doors around the folding trucks, spin all 22 wheels and check a reversal in transit. Couple the inboard reverser sleeves to fan power and the exterior sound field.
+- [x] Group the ten main wheel pairs, check their transforms against the articulated model and retain all tires on the parked visitor. Drive touchdown sound from wheel slip on dry and wet runways.
 - [ ] Check aircraft motion and four-engine sound on physical phones. Compare close fan views through startup and spool-down at different display refresh rates.
 - [x] Leave the A380 via either B3 bridge, reach the same baggage hall and taxi as B2, and board the parked aircraft again.
 - [x] Tie passenger sounds to the walk, baggage belt, road and crossing. Check pause, the cab view and the sun deck from both airliner audio graphs.

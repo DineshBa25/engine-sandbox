@@ -3512,3 +3512,9 @@ Chromium with software WebGL, 900 × 460 canvas, manual 27R approach at 142 kt w
 A clearance sweep sampled 121 gear positions against door, well, fairing, wing and fuselage triangles. No intersections were detected with the sampled tire profiles after revising the pivots and well depth. A separate scan of seven exterior configurations found no overlapping coplanar patches above 20 mm² in the tested meshes. The browser checks covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 viewports.
 
 At 44.1 kHz stereo, the same scripted wing-side excerpts measured −38.4 dBFS RMS at idle and −22.3 dBFS at high power, previously −36.7 and −25.8. Peak amplitude across the revised 20-second wing comparison was 0.479 of full scale. The recordings join selected stages of startup, takeoff, gear travel and power reduction. Levels describe the digital output before playback hardware.
+
+#### Main wheel batching
+
+Compared with 0776488 at the same camera, viewport and flight state, Gear dropped from 88 to 70 calls down and from 91 to 73 in transit. Chase dropped from 202 to 184. Triangle counts were unchanged in these views. Stowed Gear stayed at 50 calls. Wing dropped from 67 to 57 calls but rose from 139,140 to 150,308 triangles because the main wheels share one visibility test.
+
+Across 121 poses with steering and wheel rotation, 2,541 transforms for wheels, struts and axle beams agreed within 0.000002 per matrix entry. The stowed and Chase screenshots were byte-identical. The rendered gear-down and mid-cycle JPEG pairs measured 71.1 and 74.5 dB PSNR respectively.

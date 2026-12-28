@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {axis,finish,place,shadow,silver,steel,tire} from "../jet/shape";
-import {trucks} from "./dimensions";
+import {bodyGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
 
 const smooth=(v:number)=>{
@@ -42,7 +42,17 @@ type Doors=ReturnType<ReturnType<typeof wheelWells>["fit"]>;
 // AC A380 §2-3. Nose leg folds forward, wings fold inboard, body
 // trucks fold aft. The axle beams counter-rotate beneath the oleos.
 export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
-  const nosePair=pair(trucks[0].radius),mainPair=pair(trucks[1].radius);
+  const count=trucks.reduce((n,t)=>n+(t.z ? t.axles.length:0),0);
+  const main=new T.InstancedMesh(pair(trucks[1].radius),metal,count);
+  main.name="Twin tires and hubs";
+  main.castShadow=main.receiveShadow=true;
+  main.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  // This sphere contains the four trucks at both limits and all the
+  // intermediate positions. Culling must not depend on the first pose.
+  main.boundingSphere=new T.Sphere(new T.Vector3(bodyGear,2,0),9.5);
+  root.add(main);
+  const pose=new T.Object3D();
+  let next=0;
   const legs=trucks.map(({x,z,radius:r,axles})=>{
     const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:3.77,reach=height-r;
     const pivot=place(root,[x,height,z],"Gear trunnion");
@@ -75,37 +85,49 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
       }
     }
     const leg=finish(pivot,oleo.finish(),metal,"Oleo, torque links and drag brace");
-    const carrier=place(pivot,[0,-reach,0],axles.length*2+" wheel bogie");
+    const carrier=place(root,[x,r,z],axles.length*2+" wheel bogie");
     const beam=model();
     beam.box(steel,[0,0,0],.44+axles[axles.length-1]*2,.31,.32);
     for(const x of axles)beam.box("#617182",[x,.13,0],.34,.15,.37);
     finish(carrier,beam.finish(),metal,"Axle beam");
-    const wheels=axles.map(a=>{
-      const axle=place(carrier,[a,0,0],"Axle");
-      const tires=finish(axle,nose ? nosePair:mainPair,metal,"Twin tires and hubs");
-      return {axle,tires};
-    });
+    const noseWheels=nose ? finish(carrier,pair(r),metal,"Twin tires and hubs"):undefined;
+    const first=next;
+    if(!nose)next+=axles.length;
     return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number)=>{
-      pivot.visible=motion.travel<1;
+      pivot.visible=carrier.visible=motion.travel<1;
       const fold=wing ? motion.wingFold:motion.fold;
       const angle=fold*Math.PI/2;
       if(wing)pivot.rotation.x=Math.sign(z)*angle;
       else pivot.rotation.z=nose ? -angle:angle;
       const length=reach-(nose ? .86:0)*fold;
       leg.scale.y=length/reach;
-      carrier.position.y=-length;
-      carrier.quaternion.copy(pivot.quaternion).invert();
-      for(const [i,{tires,axle}] of wheels.entries()){
+      // The bogie follows the moving end of the strut but stays level.
+      carrier.position.set(0,-length,0).applyQuaternion(pivot.quaternion).add(pivot.position);
+      if(noseWheels){
+        noseWheels.rotation.set(0,steer*(1-fold),distance/r,"YXZ");
+        return;
+      }
+      for(let i=0;i<axles.length;i++){
         // Only the aft body axle steers, opposite the nose in tight turns.
-        const yaw=nose ? steer:!wing && i===2 ? -.25*steer:0;
-        axle.rotation.y=yaw*(1-fold);
-        tires.rotation.z=distance/r;
+        const yaw=!wing && i===2 ? -.25*steer:0;
+        pose.position.copy(carrier.position);
+        pose.position.x+=axles[i];
+        pose.rotation.set(0,yaw*(1-fold),distance/r,"YXZ");
+        pose.updateMatrix();
+        main.setMatrixAt(first+i,pose.matrix);
       }
     };
   });
-  return (down:number,steer:number,distance=0)=>{
+  let lastDown=-1,lastSteer=0,lastDistance=0;
+  function update(down:number,steer:number,distance=0){
+    if(down===lastDown && (!down || (steer===lastSteer && distance===lastDistance)))return;
+    lastDown=down;lastSteer=steer;lastDistance=distance;
     const motion=gearMotion(down);
     doors(motion);
     for(const leg of legs)leg(motion,steer,distance);
-  };
+    main.visible=down>0;
+    main.instanceMatrix.needsUpdate=true;
+  }
+  update(1,0);
+  return update;
 }

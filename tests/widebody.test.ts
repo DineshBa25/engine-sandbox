@@ -56,6 +56,21 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   assert.equal(f.controls.flex,0);
 });
 
+test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rolling contact",()=>{
+  function contact(wet:number){
+    const f=new Circuit();
+    f.practice();
+    f.speed=68;
+    f.step(.15,wet);
+    const slip=f.tireSlip;
+    assert.ok(slip>0 && f.wheelDistance<5);
+    f.step(.32,wet);
+    assert.equal(f.tireSlip,0);
+    return slip;
+  }
+  assert.ok(contact(1)>contact(0));
+});
+
 test("380 reverse spools up only engines two and three once the sleeves open",()=>{
   const f=new Circuit();
   f.practice();

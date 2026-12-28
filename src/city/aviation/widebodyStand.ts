@@ -71,7 +71,13 @@ function visitorPlane(root:T.Group){
   const frozen:T.Mesh[]=[];
   craft.root.traverse(node=>{
     if(node instanceof T.Mesh && node.material.vertexColors){
-      pieces.push(node.geometry.clone().applyMatrix4(node.matrixWorld));
+      if(node instanceof T.InstancedMesh){
+        const pose=new T.Matrix4();
+        for(let i=0;i<node.count;i++){
+          node.getMatrixAt(i,pose);
+          pieces.push(node.geometry.clone().applyMatrix4(pose.premultiply(node.matrixWorld)));
+        }
+      }else pieces.push(node.geometry.clone().applyMatrix4(node.matrixWorld));
       frozen.push(node);
     }
   });

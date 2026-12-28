@@ -2760,3 +2760,7 @@ Choose **Final 27R** from the flight menu and **Controls** from the camera picke
 Use **Gear** or **Nose gear** in flight and toggle the gear handle. The [nose gear](docs/380-nose-retract.jpg) folds forward while the [body trucks and wing trucks](docs/380-main-bays.jpg) move aft and inboard in sequence. **Wing** shows the [inner reverser opening](docs/380-inboard-reverse.jpg) after touchdown. Unmute to hear the engine starts, fan spool, rolling wheels, gear motor, locks, air noise and reverse. Try the cockpit and an exterior orbit at the same power setting.
 
 The day flight landed on 27R at 129 kt and 383 fpm, then stopped under brakes and reverse. The rainy night manual departure reached 785 ft with the gear and flaps retracted. A separate wet guided circuit returned to B3, docked at both decks and allowed upper-deck boarding at 320 px.
+
+#### A380 touchdown and wheel rendering
+
+Listen during the first fraction of a second after landing. The wheels spin up as they meet the runway. The brief tire sound fades as the tread reaches the speed of the pavement. The ten pairs of main wheels now draw together. The parked A380 remains visible from stand B2 with its individual wheels in place.
