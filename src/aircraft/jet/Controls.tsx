@@ -177,7 +177,7 @@ function GuidedActions({sim}:Props) {
   return <>
     {s.leg==="Hold short" ?
       <TouchButton key="depart" disabled={!canLineup(s)} onClick={sim.lineUp}
-        title={atBay(s) ? "Line up on 27R for Port Alder":"Line up and fly the guided circuit"}>{atBay(s) ? "Depart 27R":"Depart 36"}</TouchButton> :
+        title={atBay(s) ? "Line up on 27R for Port Alder":s.gannet ? "Line up on 36 for Gannet Bay":"Line up and fly the guided circuit"}>{atBay(s) ? "Depart 27R":"Depart 36"}</TouchButton> :
       canTaxiIn(s) ?
       <TouchButton key="taxi" onClick={sim.taxiIn}>{atBay(s) ? "Taxi to B2":"Taxi to J1"}</TouchButton> :
       <TouchButton key="speed" onClick={()=>{
@@ -346,7 +346,7 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
   const s=sim.state, axes=sim.input;
   if(s.failed || s.auto) return <div className="hud-auto">
     {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}
-      <small>{s.leg==="Hold short" ? atBay(s) ? "Port Alder":"Routes in menu":s.returning && s.height>0 ?
+      <small>{s.leg==="Hold short" ? atBay(s) ? "Port Alder":s.gannet ? "Gannet 09L":"Routes in menu":s.returning && s.height>0 ?
         "36 · "+(Math.hypot(s.x-strip.start,s.z)/1852).toFixed(1)+" NM":s.gannet && s.height>0 ?
         "09L · "+bayRange(s).toFixed(1)+" NM":"± ends auto flight"}</small>
     </span>}

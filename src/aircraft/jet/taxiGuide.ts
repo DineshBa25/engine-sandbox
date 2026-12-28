@@ -91,6 +91,7 @@ function lineupAim(d:number){
 export function canTaxiOut(s:Jet){
   if(s.auto || s.tug?.phase!=="clear" || s.landingTime>=0 || s.spoiler || !ready(s))return false;
   if(atBay(s))return onDepartureLane(s) && s.fuel>=crossFuel;
+  if(s.gannet && s.fuel<crossFuel)return false;
   return s.fuel>600 && s.x<cx-10 && Math.abs(s.z-taxi.parallel)<1 && Math.cos(s.heading)<-.998;
 }
 export function beginTaxiOut(s:Jet){
@@ -99,9 +100,9 @@ export function beginTaxiOut(s:Jet){
   return true;
 }
 export function canLineup(s:Jet){
-  return s.auto && s.leg==="Hold short" && ready(s) && s.flapAngle===5 && (atBay(s) ? s.fuel>=crossFuel:s.fuel>600);
+  return s.auto && s.leg==="Hold short" && ready(s) && s.flapAngle===5 && (atBay(s) || s.gannet ? s.fuel>=crossFuel:s.fuel>600);
 }
-export function beginLineup(s:Jet,gannet=false){
+export function beginLineup(s:Jet,gannet=s.gannet){
   if(!canLineup(s) || (gannet && (atBay(s) || s.fuel<crossFuel)))return false;
   s.gannet=gannet;s.returning=atBay(s);
   s.leg="Line up";s.brake=false;

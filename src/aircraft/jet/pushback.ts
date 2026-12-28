@@ -82,7 +82,9 @@ export function commandTug(s:Jet){
       // and faces south, with the parallel taxiway 103 m behind the bar.
       t.initial=localHeading(s.heading,t.b2);
       t.straight=((t.b2 ? s.x-bay.x-bay.parallel:taxi.parallel-s.z)-projection(t.initial))/Math.sin(t.initial)-mainStation;
-      s.returning=t.b2;s.gannet=false;
+      // A route loaded on the J1 apron survives tug release.
+      s.returning=t.b2;
+      if(t.b2)s.gannet=false;
       s.landingTime=-20;s.touchdown=0;s.leg="Departure";
       s.brake=false;t.phase="push";
       break;

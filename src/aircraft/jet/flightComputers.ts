@@ -1,18 +1,20 @@
 import * as T from "three";
-import type {model} from "../../city/harbor/model";
+import {model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
 import {canvasMap,loft} from "../geometry";
 import {feet} from "../flight";
 import {direction,navigationData} from "./navigation";
 import {dispatchFuel,type Jet} from "./flight";
-import {finish,steel,type V} from "./shape";
+import {angle,computerPoint,seatZ} from "./computerLens";
+import type {Computer} from "./dispatch";
+import {drawRoute} from "./routePage";
+import {finish,place,steel,type V} from "./shape";
 
-type Builder=ReturnType<typeof model>;
 type Brush=CanvasRenderingContext2D;
 const black="#101821",panel="#404d5a",ink="#f7e7bc";
 
-// The local circuit has no FMC flight plan. Give the captain a live
-// runway reference and the first officer a performance summary.
+// When the keyboard is stowed, keep the captain on live navigation
+// and the first officer on performance for a quick check in the cockpit.
 export function flightPages(s:Jet){
   const {range,bearing,gannet,gs}=navigationData(s);
   const [a,b]=s.engines;
@@ -30,8 +32,8 @@ const fields=[
   ["FUEL","FUEL USED","FUEL FLOW","ABOVE FIELD","IAS","N1 L / R"]
 ];
 
-function page(c:Brush,side:number,lines:string[]){
-  const x=side*256;
+function page(c:Brush,side:number,lines:string[],screen:number){
+  const x=screen*256;
   c.textAlign="center";
   c.fillStyle="#080f17";c.fillRect(x,0,256,224);
   c.fillStyle="#f1f8ff";c.font="bold 16px monospace";c.fillText(lines[0],x+128,20);
@@ -46,16 +48,17 @@ function page(c:Brush,side:number,lines:string[]){
 
 // Local u runs from the instrument panel towards the pilots. Both
 // keyboards share one set of legends. The LCD regions update separately.
-export function flightComputers(root:T.Group,b:Builder){
-  const angle=.407,cos=Math.cos(angle),sin=Math.sin(angle);
+export function flightComputers(parent:T.Group){
+  const root=place(parent,[0,0,0],"Flight computers");
+  const b=model();
   const vertices:number[]=[],uv:number[]=[],indices:number[]=[];
   let ctx!:Brush;
   const map=canvasMap(512,448,c=>{
     ctx=c;c.fillStyle=black;c.fillRect(0,224,512,224);
   });
   for(const side of [1,-1]){
-    const z=.262*side;
-    const at=(u:number,h:number,v:number):V=>[-15.759+u*cos+h*sin,3.407-u*sin+h*cos,z+v];
+    const z=seatZ*side;
+    const at=(u:number,h:number,v:number):V=>computerPoint(u,h,z+v);
     const box=(colour:string,u:number,h:number,v:number,l:number,t:number,w:number)=>{
       b.addOwned(new T.BoxGeometry(l,t,w).rotateZ(-angle),colour,at(u,h,v));
     };
@@ -76,7 +79,8 @@ export function flightComputers(root:T.Group,b:Builder){
     });
     b.addOwned(loft(supports),panel,[0,0,0]);
     soft(b,panel,at(end/2,-.006,0),end,.016,.214,.006,0,0,-angle);
-    box(black,.078,.005,0,.144,.01,.163);
+    box("#1a242f",.078,.004,0,.146,.009,.163);
+    box(black,.078,.005,0,.138,.01,.156);
     tile(.078,0,.0107,.15,.131,side>0 ? 0:256,0,256,224);
     for(const d of [-1,1]){
       for(const u of [.011,.333]){
@@ -84,15 +88,22 @@ export function flightComputers(root:T.Group,b:Builder){
       }
       for(let j=0;j<6;j++){
         const u=.042+j*.018;
+        box("#263442",u,.003,d*.093,.014,.003,.024);
         box(black,u,.005,d*.093,.011,.007,.022);
         box(steel,u,.0088,d*.093,.0015,.001,.01);
       }
     }
-    // Physical key bodies are in the fixed cockpit batch. Only the
-    // faces need UVs, so both sets of keys share the LCD draw call.
+    // Both keyboards share the legends in the lower half of the LCD
+    // atlas. Shade the recessed function keys independently of the labels.
     const legend=(name:string,u:number,v:number,x:number,y:number,size:number,w:number,l:number)=>{
       const width=y>=320 ? 32:80;
       if(side>0){
+        if(width===80){
+          const shade=ctx.createLinearGradient(x,y,x,y+32);
+          shade.addColorStop(0,"#37434f");shade.addColorStop(.13,"#1e2935");
+          shade.addColorStop(1,"#0c131c");
+          ctx.fillStyle=shade;ctx.fillRect(x,y,width,32);
+        }
         ctx.fillStyle=ink;ctx.textAlign="center";ctx.font="bold "+size+"px sans-serif";
         ctx.fillText(name,x+width/2,y+16+size*.34);
       }
@@ -104,10 +115,12 @@ export function flightComputers(root:T.Group,b:Builder){
       const j=i<10 ? i%5:i===14 ? 5:i%2;
       const k=i<10 ? Math.floor(i/5):i===14 ? 1:2+Math.floor((i-10)/2);
       const u=.163+.021*k,v=.08-.032*j;
+      box("#28323d",u+.001,.003,v,.019,.004,.031);
       box(black,u,.006,v,.017,.008,.029);
       legend(name,u,v,i%6*80,224+32*Math.floor(i/6),name.length>5 ? 13:16,.028,.015);
     });
-    box(black,.163,.004,-.08,.009,.004,.023);
+    box(black,.163,.004,-.08,.010,.005,.025);
+    tile(.163,-.08,.007,.021,.006,side>0 ? 330:413,298,44,10);
     const chars=[..."123456789.0-ABCDEFGHIJKLMNOPQRSTUVWXYZ","SP","DEL","/","CLR"];
     chars.forEach((name,i)=>{
       const num=i<12;
@@ -122,21 +135,39 @@ export function flightComputers(root:T.Group,b:Builder){
   g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   g.setIndex(indices);
+  // Bake relief into this batch so the isolated key panel does not
+  // need city lights or a second shadow pass when the dialog is open.
+  const hardware=b.finish(),color=hardware.attributes.color,normal=hardware.attributes.normal;
+  for(let i=0;i<normal.count;i++){
+    const shade=.36+.73*Math.max(0,normal.getY(i))+.47*Math.max(0,normal.getZ(i));
+    color.setXYZ(i,color.getX(i)*shade,color.getY(i)*shade,color.getZ(i)*shade);
+  }
+  finish(root,hardware,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),"CDU keys and surrounds");
   finish(root,g,new T.MeshBasicMaterial({map,toneMapped:false,side:T.DoubleSide}),"Flight management displays");
   let last=-1,flight:Jet|undefined;
   const previous=["",""];
-  return (s:Jet)=>{
-    if(s===flight && s.elapsed>=last && s.elapsed-last<.5)return;
+  let inspecting=false;
+  function update(s:Jet,computer?:Computer){
+    if(!computer && !inspecting && s===flight && s.elapsed>=last && s.elapsed-last<.5)return;
     last=s.elapsed;
     flight=s;
+    inspecting=!!computer;
     let dirty=false;
-    for(const [i,lines] of flightPages(s).entries()){
+    const normal=flightPages(s);
+    for(const i of [0,1]){
+      const focus=computer?.seat===i ? computer:undefined;
+      const side=focus ? focus.page==="NAV" ? 0:1:i;
+      const lines=normal[side],route=focus?.page==="RTE" || focus?.page==="LEGS";
       const key=lines.join("|");
-      if(key===previous[i])continue;
-      previous[i]=key;
-      page(ctx,i,lines);
+      if(!focus && key===previous[i])continue;
+      previous[i]=focus ? "":key;
+      ctx.fillStyle=focus?.armed ? "#fffde3":"#33404b";
+      ctx.fillRect(i ? 410:327,296,49,14);
+      if(route)drawRoute(ctx,s,focus);
+      else page(ctx,side,lines,i);
       dirty=true;
     }
     if(dirty)map.needsUpdate=true;
-  };
+  }
+  return {root,update};
 }

@@ -3096,3 +3096,19 @@ The 900 × 460 Chromium run used the same Gannet Bay departure, seats, simulatio
 The rotating collars share one draw. In the hangar, setting only the captain to 10 NM took the panel from 127 to 128 calls. Moving the other selector to match brought it back to 127. The second image adds a 256 × 256 canvas and texture on first use, about 256 KiB each at four bytes per pixel before mipmaps. Matching the ranges stops the second paint and draw. The allocation remains available until the cockpit is disposed.
 
 The timing samples are three synchronized WebGL readbacks per view on shared SwiftShader. Their spread and variation in visible scenery preclude a frame rate or speedup claim. Physical device rendering and thermal behavior remain unmeasured.
+
+## 738 flight computer review
+
+WebGL submissions from the same Chromium touch sequence before and after the route update. Counts include all rendered passes. The 900 × 460 hangar page uses a 900 × 331 canvas.
+
+| View | Draws before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Hangar, instrument panel | 127 → 128 | 193,466 → 194,142 |
+| Hangar, control stand | 126 → 127 | 194,265 → 194,941 |
+| Cold J1, looking at levers | 188 → 190 | 669,043 → 669,783 |
+| Taxi A, both engines at idle | 179 → 179 | 675,949 → 676,561 |
+| Computer during a change, either seat | 2 | 4,068 |
+
+The new key surrounds cost one hardware batch and 676 triangles in the hangar. The city samples varied by an additional small batch between runs. Both keyboards and lights use the existing 512 × 448 canvas. The close-up renders only on input or resize and skips the city and shadow passes. Changing from 320 × 480 to 1366 × 768 kept the same submission counts in the close-up.
+
+Three synchronized software WebGL samples per hangar view gave median panel times of 915 and 1,051 ms and lever times of 1,029 and 1,072 ms on either side of the change. The second run shared the host with another browser and preceded the last key shading and hint edits. The final build repeated the counts above. These samples measure shared SwiftShader readbacks. They do not establish mobile frame rates or a hardware regression.

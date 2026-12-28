@@ -2216,7 +2216,7 @@ The isolated runner passed 50 jet checks. A separate sweep found no unintended c
 
 ## 738 control stand
 
-[Compare the cockpit, power settings and displays](docs/738-control-stand.svg). The stand now has curved tracks, moving trim wheels, separate reverse handles and start levers, a parking brake light and two live flight computer pages. The keycaps are modeled and the pages are read-only.
+[Compare the cockpit, power settings and displays](docs/738-control-stand.svg). The stand now has curved tracks, moving trim wheels, separate reverse handles and start levers, a parking brake light and two live flight computer pages. The first version displayed navigation and progress. The later route update connects both sets of keys.
 
 All 53 isolated jet checks passed. A 101-position sweep found no unintended crossings between the tested stand components after moving the two reverse pivots. The neutral yoke left all 1,458 sampled sightlines clear across nine displays with the gear handle up and down. A manual switch sequence checked the full flap selector range, trim travel, spoilers, individual engine cutoff, brake light, reverse idle and stow.
 
@@ -2292,7 +2292,7 @@ Daylight and rainy night Chromium runs each flew two guided circuits on one airc
 
 ## Port Alder to Gannet Bay · 2026-12-28
 
-Choose **Gannet Bay** in the Jet hangar to depart from runway 36. For a cold start choose **Stand J1**, push back, set Park when prompted, start the engines and taxi on A. At the hold choose **Flight menu → Depart for Gannet Bay**. **Depart 36** still flies the local circuit.
+Choose **Gannet Bay** in the Jet hangar to depart from runway 36. For a cold start choose **Stand J1**, push back, set Park when prompted, start the engines and taxi on A. At the hold choose **Flight menu → Depart for Gannet Bay**. **Depart 36** follows the harbor circuit unless the crew has loaded the crossing in the flight computer.
 
 The 738 climbs to 6,000 ft on the 41 NM route. Compare [the old ocean at the planned cruise position](docs/738-sound-before.jpg) with [the view from 10F during the flight](docs/738-sound-wing.jpg). Open **Map** in the flight menu to see range and bearing, or switch to the [airport diagram](docs/738-gannet-chart.jpg). Follow the illuminated approach to 09L in [daylight](docs/738-gannet-09L.jpg) or [night rain](docs/738-gannet-night.jpg). Once stopped, choose **Taxi to B2** and let the jet take E2 to the [stand](docs/738-gannet-B2.jpg). Use **Flight menu → Stop engines**.
 
@@ -2501,6 +2501,16 @@ On the crossing at 31.1 NM compare the [old 5 NM panel](docs/738-map-before.jpg)
 In the hangar, taps on the two knobs set 10 and 20 NM, then 5 and 10 NM. Two quick mouse clicks advanced the captain’s display from 5 to 20 NM without resetting the view. In [night rain](docs/738-map-night.jpg) the 320 × 480 flight stayed in guided cruise at 4× while the captain switched from 40 to 20 NM and back. In [manual flight](docs/738-map-manual.jpg) the pilot changed range, extended Flaps 1 and retracted them with the screen still in focus.
 
 The production build and 877 tests passed. Touch Chromium covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768. No physical phone was tested.
+
+## 738 route selection before pushback
+
+Start at **Stand J1** or **Fly manually**. With Park set, open **Flight menu → Flight computer** or tap a keyboard in **Cockpit → Levers**. On **RTE** choose **GANNET** on the fourth line, then **ACTIVATE → EXEC**. **Done** returns to the aircraft. **U** opens the captain’s unit and **Shift U** the first officer’s. Review bearing and distance on **LEGS**, fuel and engine readings on **PROG** and the current navigation data on **MENU**. Closing before EXEC or using ERASE cancels a pending change.
+
+Previously, tapping Gannet Bay from Taxi A [started another flight on 36](docs/738-dispatch-before.jpg). That shortcut now says **New Gannet flight**. With the [new route page](docs/738-dispatch-route.jpg) the engines keep running and the jet [stays at the same spot](docs/738-dispatch-after.jpg). Pushback from J1 retains a route loaded before engine start. **Depart 36** follows the active route. Pilots can still choose the crossing at the hold.
+
+In a [manual departure](docs/738-dispatch-flight.jpg) the pilot applied full thrust, released Park, rotated at 131 kt and raised the gear on positive climb. The map showed 09L during the climb and route changes were locked in flight. The manual check ended at 170 ft. In a separate night test with rain, the 738 flew the programmed crossing from cold J1, went around on 09L, landed at 177 ft/min and parked at B2. After a trip to the waterfront and back the pilot [loaded Port Alder 36](docs/738-dispatch-return.jpg) with 5,760 kg of the original 6,450 kg remaining.
+
+The production build and 880 tests passed. Chromium touch emulation covered 320 × 480, 390 × 844, 480 × 320, 568 × 320, 768 × 1024, 844 × 390, 900 × 460 and 1366 × 768. No physical phone was tested. To repeat the guided trip run `python3 scripts/check-jet-circuit.py --preflight --round-trip --go-around --rain --waterfront` against the built simulator on port 4173.
 
 ## Next
 

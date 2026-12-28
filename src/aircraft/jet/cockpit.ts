@@ -264,11 +264,11 @@ export function flightDeck(parent:T.Group){
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return {root,lights,board:screens.board,dial:screens.dial,update:(s:Jet)=>{
+  return {root,lights,computers:handles.pages,board:screens.board,dial:screens.dial,update:(s:Jet)=>{
     screens.update(s);
     lights.update(s);
     modes(s);
-    handles(s);
+    handles.update(s);
     pedals(s);
     steering(s);
     for(const column of columns)column.rotation.z=-s.elevator*.113;

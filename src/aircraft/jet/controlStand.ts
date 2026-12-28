@@ -242,7 +242,7 @@ export function controlStand(root:T.Group,b:Builder,mat:T.Material){
   soft(b,panel,[x,3.124,0],.556,.355,.36,.018);
   soft(b,panel,[-15.606,3.101,0],.387,.288,.295,.013);
   b.box(panel,[-15.593,3.069,0],.357,.212,.709);
-  const pages=flightComputers(root,b);
+  const pages=flightComputers(root);
   soft(b,panel,[-14.446,3.11,0],.872,.289,.616,.022);
   b.box(panel,[x,y+.039,0],.229,.086,.358);
   for(const side of [-1,1]){
@@ -251,11 +251,11 @@ export function controlStand(root:T.Group,b:Builder,mat:T.Material){
   }
   const panelScales=tracks(root,b);
   const trimWheels=trimSystem(root,mat),power=thrust(root,mat),handles=secondary(root,b,mat);
-  return (s:Jet)=>{
-    pages(s);
+  return {pages,update(s:Jet){
+    pages.update(s);
     panelScales(s);
     trimWheels(s);
     power(s);
     handles(s);
-  };
+  }};
 }

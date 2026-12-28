@@ -29,11 +29,11 @@ window.advanceGraphics=async ([n,ms,render])=>{
   // A staged city visit can advance native frames between simulated ones.
   // Never replay older timestamps and leave the instruments stuck in the past.
   clock=Math.max(clock??performance.now()+1500,window.lastRenderTime??0);
-  // A stopped car may only redraw on the first callback after an input.
+  // A stopped car or paused cockpit control may only redraw on the first callback after an input.
   // Keep that real frame for screenshots even when the final callback is idle.
-  const parked=render && !!document.querySelector('.explore-mode .ignition[aria-pressed=false]');
+  const onDemand=render && !!document.querySelector('.explore-mode .ignition[aria-pressed=false],.jet-computer[open],.jet-light-controls[open]');
   for(let i=0;i<n;i++) {
-    present=render && (parked || i===n-1);
+    present=render && (onDemand || i===n-1);
     clock+=ms;
     const batch=frames;
     frames=new Map();

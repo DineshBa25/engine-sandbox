@@ -12,13 +12,14 @@ import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type S
 import {clamp} from "./engines";
 import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
+import {openComputer,type Computer} from "./dispatch";
 import {stepRange,type Pilot} from "./ranges";
 import {jetScene} from "./scene";
 import {jetSound} from "./sound";
 import {gearCamera,type Seat,type View,type FlapView} from "./views";
 import type {Glance} from "../pilotLook";
 
-export function session(refresh:()=>void,controller:PilotController){
+export function session(refresh:()=>void,controller:PilotController,showComputer:(c:Computer)=>void){
   const panel=hangarReadout();
   function redraw(){
     // A direct action can show a new value between scheduled samples.
@@ -143,10 +144,14 @@ export function session(refresh:()=>void,controller:PilotController){
     stepRange(sim.state,seat,delta);
     redraw();
   }
+  function readComputer(seat:Pilot=0){
+    if(!sim.passenger && !sim.state.failed)showComputer(openComputer(sim.state,seat));
+  }
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed || (sim.passenger && code!=="Space"))return;
     if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
+    if(code==="KeyU")return readComputer(back ? 1:0);
     if(code==="KeyN"){
       if(sim.paused || sim.editing)return;
       if(sim.view!=="Pilot")view("Pilot");
@@ -178,7 +183,7 @@ export function session(refresh:()=>void,controller:PilotController){
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,()=>{if(!sim.editing)toggle("KeyP");},stepMap);
+    const scene=jetScene(host,()=>{if(!sim.editing)toggle("KeyP");},stepMap,readComputer);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -189,7 +194,7 @@ export function session(refresh:()=>void,controller:PilotController){
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","Comma","Period","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
@@ -278,7 +283,7 @@ export function session(refresh:()=>void,controller:PilotController){
   }
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
-  return Object.assign(sim,{mount,command,mapSeat,stepMap,overhead:(open:boolean)=>display?.overhead(open),assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
+  return Object.assign(sim,{mount,command,mapSeat,stepMap,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),overhead:(open:boolean)=>display?.overhead(open),assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
     forwardView:()=>sim.view==="Chase" || ((sim.view==="Pilot" || sim.view==="Nose") && display?.lens.forwardView()),
     disembark,board,start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
 }

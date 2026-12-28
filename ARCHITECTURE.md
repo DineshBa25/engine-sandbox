@@ -1906,7 +1906,15 @@ The flight deck builds the control stand on the first pilot view. The lever slot
 
 The [reverse idle stop](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=718) holds the two lift handles until their respective cowls pass 60% deployment. Both thrust grips stay at idle through the engine model’s stow interlock. This is a visual linkage. The existing spool logic still governs engine thrust.
 
-The [CDU layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1091) informs the two sloping keyboards, six line keys per side and the function rows. The captain sees runway 36 threshold bearing, range and ground speed from horizontal airspeed, slip and crosswind. The right display uses fuel, flow, height above the field, indicated speed and independent N1 readings. Both pages are original to this simulator.
+The [CDU layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1091) informs the two sloping keyboards, six line keys per side and the function rows. The captain sees the destination threshold bearing, range and ground speed from horizontal airspeed, slip and crosswind. The right display uses fuel, flow, height above the field, indicated speed and independent N1 readings. Both pages are original to this simulator.
+
+### Route selection on the installed computers
+
+Open **Flight menu → Flight computer**, press **U** or tap a unit in **Cockpit → Levers**. Shift with U selects the first officer. The [737NG operations manual, Flight Management 11.10 and 11.40](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=1194) informs the route fields, ACTIVATE prompt and white EXEC light. The simulator has three preset routes and a shorter key sequence. MENU shows the flight’s current navigation data. PROG shows the two engine readings and fuel. LEGS measures direct bearing and distance from the current position to each fix, including the planned descent and approach intercept. The flight director still flies its existing curves.
+
+The scene intersects the pilot’s pointer with the inclined keyboard surface in aircraft coordinates. The same surface defines both the close-up camera and touch targets. During review, pause the aircraft and draw only the installed computer group on input or resize. Both screens, key markings and independent EXEC lamps share a 512 × 448 texture. Returning to the normal view restores navigation on the left and progress on the right.
+
+Each open unit holds a temporary route. ACTIVATE arms EXEC. ERASE and closing the unit discard the edit. EXEC rechecks the field, ground speed, parking brake, phase and fuel before changing the two route flags on the existing jet. Crossings require at least 1,800 kg. The captain’s default map range follows the new route unless the pilot already set it. The J1 tug keeps the selected eastbound departure. At the hold on A, **Depart 36** follows the active route. B2 still defaults to the return from 27R and accepts an explicit return after landing on 09L.
 
 ## 738 navigation display and rudder pedals
 

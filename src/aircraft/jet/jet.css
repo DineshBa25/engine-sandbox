@@ -573,3 +573,43 @@ dialog.jet-light-controls {
   .flap-bench :is(button.primary,.jet-gear) { min-width:69px; }
   .flap-reading { width:clamp(42px,17vw,94px);font-size:12px; }
 }
+
+dialog.jet-computer {
+  position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+  margin:0; padding:0; border:0; overflow:hidden; color:#f1f4f9;
+  background:transparent; touch-action:manipulation;
+}
+.jet-computer::backdrop { background:transparent; }
+.cdu-keys {
+  position:absolute; top:var(--top); left:50%; transform:translateX(-50%);
+  width:var(--plate); aspect-ratio:1;
+}
+/* Frame the raised unit and mask the stand below its bottom edge. */
+.cdu-keys::before {
+  content:""; position:absolute; inset:0 0 auto; height:161.2%; border-radius:calc(var(--plate)*.032);
+  box-shadow:0 0 0 1px #455365,0 8px 26px #020407c9,0 0 0 100vmax #0a1019;
+  pointer-events:none;
+}
+.cdu-keys button {
+  position:absolute; background:transparent; padding:0; margin:0; border:0;
+  min-height:0; min-width:0; border-radius:2px; box-shadow:none; transform:none;
+}
+.cdu-keys button:focus-visible { outline:3px solid #81eafa; outline-offset:-3px; }
+.cdu-keys button:active { background:#c8efff45; }
+.cdu-heading,.cdu-status {
+  position:absolute; z-index:1; left:50%; transform:translateX(-50%);
+  width:var(--plate); min-height:50px; padding:5px 10px; border-radius:8px;
+  background:#131f2e; font-size:14px;
+}
+.cdu-heading { top:4px; display:flex; align-items:center; justify-content:space-between; }
+.cdu-status { bottom:4px; }
+.jet-computer small { font-size:12px; display:block; color:#b8cadf; }
+.cdu-heading button { background:#34465e; color:white; min-height:40px; padding:0 16px; border-radius:6px; }
+.jet-computer[data-side=true] :is(.cdu-heading,.cdu-status) {
+  top:50%; transform:translateY(-50%); bottom:auto; width:min(206px,calc((100% - var(--plate))/2 - 12px));
+}
+.jet-computer[data-side=true] .cdu-heading {
+  left:auto; right:calc(50% + var(--plate)/2 + 8px); display:grid; gap:14px;
+}
+.jet-computer[data-side=true] .cdu-status { left:calc(50% + var(--plate)/2 + 8px); }
+.jet-computer[data-side=true] small { margin-top:6px; }

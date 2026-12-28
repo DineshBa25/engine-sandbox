@@ -6,6 +6,7 @@ const keys=[
   ["Q / E","Left or right rudder"],["Shift","Gentle inputs"],["B / X","Park below 3 kt or hold wheel brakes"],
   ["F / Shift F","Extend or retract flaps"],["G / Z / V","Gear, spoilers and reverse"],
   ["Shift Z","Arm or disarm speed brake for landing"],
+  ["U / Shift U","Open the captain’s or first officer’s flight computer"],
   ["P","Show or hide the flight path vector"],
   ["N","Focus map or return to panel"],[", / .","Shorter or longer map range. Hold Shift with N, comma or period for the first officer."],
   ["[ / ]","Trim nose down or up"],["1 / 2","Left or right engine switch"],["O","Guided go-around"],["Space","Pause or resume"]
@@ -28,13 +29,15 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <p><strong>Explore.</strong> Open the flight menu for the map or Full panel. The map pauses the flight while you choose a flyover or approach. Tap the plane icon to return to Flight view.</p>
         <p><strong>Lights.</strong> Choose Lights in the flight menu or Full panel settings. Flight pauses while you use the overhead switches. Amber marks your overrides. Auto all restores crew control. The tug locks the forward lights and strobes. The taxi light needs the nose gear down.</p>
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
-        <p><strong>Gannet Bay.</strong> Start in the hangar for a guided 41 NM crossing to 09L, or start cold at J1. At the hold on A, open the flight menu and choose Depart for Gannet Bay. In Full panel use Flight control settings. Depart 36 keeps the local circuit.</p>
+        <p><strong>Gannet Bay.</strong> Start in the hangar for a guided 41 NM crossing to 09L, or start cold at J1. At the hold on A, open the flight menu and choose Depart for Gannet Bay. In Full panel use Flight control settings. Depart 36 follows the active route, initially the harbor circuit.</p>
         <p>Follow the turn east to 090° and the climb to 6,000 ft. After landing on 09L choose Taxi to B2. At B2 use the menu to stop the engines.</p>
         <p><strong>Gannet arrivals.</strong> At B2, set Park and stop both engines. Choose Enter terminal. The bridge moves after the fans slow. Drag to look, walk with the pad or WASD, or choose Walk to exit. Walk to bags leads to the carousel. Use Collect bag beside a suitcase. At the curb, use Taxi to pier. Take wheel switches to assisted driving with WASD, arrow keys or the pad. Auto drive resumes the trip. Walk to the end of the pier, return to the taxi and ride back. Use Walk to B2 and Board 738 to return to the same aircraft.</p>
         <p><strong>Port Alder return.</strong> Choose Call tug at B2 to continue on your remaining fuel. Stand B2 in the hangar starts a fresh return with the tractor attached.</p>
         <p>The Alder Air 738 is a simplified simulation for play only.</p>
       </>,
       Takeoff:<>
+        <p><strong>Load a route.</strong> Start at J1 or choose Fly manually. With Park set, open Flight computer from the menu or tap a computer in Cockpit → Levers. Choose RTE, GANNET on the fourth line, ACTIVATE and the illuminated EXEC key. Choose Done to return to your jet. ERASE or closing before EXEC discards a change. The computer pauses flight.</p>
+        <p><strong>Check the flight.</strong> LEGS lists bearings and direct distances to the route points. PROG shows fuel and engine performance. MENU returns to navigation status. For manual flight, follow the map toward 09L. With guided taxi, choose Depart 36 at the hold line. New Gannet flight starts over on the runway.</p>
         <ol>
           <li><strong>Start the engines.</strong> Fly manually uses your hangar switch settings. For a cold start, stop both engines there. Tap Start engines on the runway and wait for idle. You can also use the separate engine switches in Flight control settings.</li>
           <li><strong>Roll.</strong> Begin with Park on, both engines running and flaps 5. Set full thrust and release Park. Use the rudder to stay on the centerline.</li>

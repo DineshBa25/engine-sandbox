@@ -56,9 +56,25 @@ def check(browser, args):
             page.evaluate("settle()")
             advance(4, leg + name, "4x speed")
 
+    def dispatch(destination, leg):
+        tap("Flight menu")
+        tap("Flight computer")
+        tap(destination)
+        tap("LEGS")
+        advance(3, leg + "-legs", "Pending · " + destination)
+        tap("RTE")
+        tap("Activate route")
+        advance(3, leg + "-armed", "Press EXEC")
+        tap("EXEC")
+        advance(3, leg + "-active", "Active · " + destination)
+        tap("Done")
+
     tap("Stand J1")
     page.evaluate("stepFrame()")
     advance(5, "stand", "Push back")
+    if args.preflight:
+        dispatch("Gannet Bay 09L", "j1")
+        advance(3, "ready", "Push back")
     tap("Push back")
     advance(580, "tow", "Set park")
     tap("Set park")
@@ -71,8 +87,12 @@ def check(browser, args):
     advance(96, "hold", "Depart 36")
     advance(30, "wait", "0 KT")
     if args.gannet or args.round_trip:
-        tap("Flight menu")
-        tap("Depart for Gannet Bay")
+        if args.preflight:
+            assert "Gannet 09L" in page.locator("body").inner_text()
+            tap("Depart 36")
+        else:
+            tap("Flight menu")
+            tap("Depart for Gannet Bay")
         fast()
         tap("Camera views")
         tap("Cockpit")
@@ -198,6 +218,8 @@ def check(browser, args):
     if args.round_trip:
         # No stand shortcuts or resets between legs. The second dispatch
         # uses the same two engines and the remaining fuel from Port Alder.
+        if args.preflight:
+            dispatch("Port Alder 36", "b2")
         tap("Call tug")
         advance(90, "tractor", "Tug inbound")
         advance(274, "connected", "Push back")
@@ -306,6 +328,7 @@ if __name__ == "__main__":
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--rain", action="store_true")
     cli.add_argument("--go-around", action="store_true")
+    cli.add_argument("--preflight", action="store_true", help="Load and execute each crossing at the stand using the installed flight computer")
     cli.add_argument("--terminal", action="store_true", help="Walk through B2 arrivals, collect a bag and reboard")
     cli.add_argument("--waterfront", action="store_true", help="Include the return taxi ride and walk to the ferry pier at B2")
     route = cli.add_mutually_exclusive_group()
@@ -314,6 +337,8 @@ if __name__ == "__main__":
     route.add_argument("--turnaround", action="store_true", help="Dispatch the tractor and fly a second circuit")
     options = cli.parse_args()
     options.terminal |= options.waterfront
+    if options.preflight and not (options.gannet or options.round_trip):
+        cli.error("--preflight needs --gannet or --round-trip")
     if options.terminal and not (options.gannet or options.round_trip):
         cli.error("--terminal needs --gannet or --round-trip")
     if options.capture:
