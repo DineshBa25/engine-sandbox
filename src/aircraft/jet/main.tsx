@@ -1,3 +1,4 @@
+import {LightControls} from "./LightControls";
 import {TerminalWalk} from "./TerminalWalk";
 import {canVisit} from "./arrivals";
 import { TouchButton, TouchCheckboxLabel } from "../../controls/TouchButton";
@@ -41,6 +42,7 @@ function App(){
   const controls=useFlightControls();
   const {tilt,controller,clean}=controls;
   const [sim]=useState(()=>session(redraw,controller));
+  const [lights,showLights]=useState(false);
   const [guide,showGuide]=useState(false);
   const [chart,showChart]=useState(false);
   const [gauges,showGauges]=useState(false);
@@ -56,14 +58,14 @@ function App(){
     if(roll || pitch || yaw || brakes || rudderHeld)sim.redraw();
   },[sim,controller,controls.expanded]);
   useLayoutEffect(()=>{
-    sim.editing=controls.editing || guide || chart;
+    sim.editing=controls.editing || guide || chart || lights;
     if(sim.editing || clean) sim.release();
-  },[sim,controls.editing,guide,chart,clean]);
+  },[sim,controls.editing,guide,chart,clean,lights]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;
-  const suspended=sim.paused || guide || chart;
+  const suspended=sim.paused || guide || chart || lights;
   const manual=piloting && !passenger && !suspended;
   useEffect(()=>{
     if(passenger)tilt.stop();
@@ -89,7 +91,7 @@ function App(){
   const stand=<TouchButton title="Cold start with tug attached" onClick={()=>sim.start("stand","Exterior")}>Stand J1</TouchButton>;
   const b2=<TouchButton title="Cold start at Gannet Bay with tug attached" onClick={()=>sim.start("b2","Exterior")}>Stand B2</TouchButton>;
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
-  const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
+  const fineLevers=controls.options.fineLevers && !suspended && !controls.editing && !clean;
   const bayFlight=s.leg==="Hold short" && s.auto ? atBay(s) ? null :
     <TouchButton disabled={sim.paused || !canLineup(s) || s.fuel<crossFuel}
       onClick={e=>{if(sim.lineUpEast())e.currentTarget.closest("dialog")?.close();}}>
@@ -114,8 +116,13 @@ function App(){
       sim.redraw();
       e.currentTarget.closest("dialog")?.close();
     }}>Stop engines</TouchButton>);
+  const lightPanel=!hangar && !s.failed && <TouchButton aria-haspopup="dialog" onClick={e=>{
+    e.currentTarget.closest("dialog")?.close();
+    showLights(true);
+  }}>Lights</TouchButton>;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
+            {!hud && lightPanel}
             {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
             {!hud && visit && <div className="engine-toggles">{visit}</div>}
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
@@ -144,7 +151,7 @@ function App(){
       <SoundTool unavailable={sim.audioUnavailable} muted={sim.muted} action={()=>sim.audio(sim.muted)}/>
       <Tool label="Reset view" icon="reset" action={sim.resetView}/>
     </SimulatorNav>;
-  return <main className={controls.shell+(hud || passenger ? " flying-hud":"")} data-large={controls.options.large}>
+  return <main className={controls.shell+(hud || passenger ? " flying-hud":"")} data-large={controls.options.large} data-overhead={lights}>
     {!hud && !passenger && nav}
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
@@ -158,6 +165,7 @@ function App(){
         menu={<>
           {setup}
           {map}
+          {lightPanel}
           {groundAction}
           {visit}
           {bayFlight}
@@ -173,7 +181,7 @@ function App(){
           {manual && s.height>0 && !s.spoiler &&
             <TouchButton onClick={()=>sim.toggle("KeyZ")}>Deploy spoilers</TouchButton>}
         </>}>
-        {!controls.editing && !guide && !chart && !sim.paused && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
+        {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
       <SceneHeading context={cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
         title={hangar && !inside && (cut ? "CFM56-7B" : "Alder Air 738")}
@@ -217,6 +225,7 @@ function App(){
         : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}
+    {lights && <LightControls sim={sim} close={()=>showLights(false)}/>}
     {chart && <JetMap sim={sim} pause={showChart} runway={fly}/>}
     {guide && <JetGuide sim={sim} fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;

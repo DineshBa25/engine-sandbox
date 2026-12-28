@@ -1,5 +1,5 @@
 import * as T from "three";
-import { buildCanvasMap, canvasMap, mesh, paint, sharedShapes } from "./geometry";
+import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { strip } from "./flight";
 import { arrivalExit,exits,taxi } from "./taxiways";
 import { returnTaxiway } from "./returnTaxiway";
@@ -88,21 +88,8 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   runway.receiveShadow = true;
   approachLights(world,lamps,front);
   returnTaxiway(world,front);
-  const black = paint("#22262d");
   const amber = paint("#ffba27");
-  for (const {name,x} of exits) {
-    const sign = paint("#ffffff");
-    sign.map = canvasMap(512, 128, c => {
-      c.fillStyle = "#fcb02b";
-      c.fillRect(0, 0, 512, 128);
-      c.fillStyle = "#11151f";
-      c.font = "bold 90px sans-serif";
-      c.fillText(name, 47, 94);
-      c.fillRect(160, 57, 278, 18);
-      c.fill(new Path2D("M390 20L477 66L390 112Z"));
-    });
-    box(world, black, [x + 16, 0.36, -21], [0.22, 0.96, 3.7]);
-    mesh(world, new T.PlaneGeometry(3.62, 0.89), sign, [x + 16.12, 0.36, -21]).rotation.y = Math.PI / 2;
+  for (const {x} of exits) {
     if(x!==arrivalExit.x)box(world,amber,[x,0,(taxi.apron-strip.halfWidth)/2],[.25,.009,-taxi.apron-strip.halfWidth]);
   }
   const white = paint("#f5f6fc");

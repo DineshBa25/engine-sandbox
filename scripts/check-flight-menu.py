@@ -105,6 +105,19 @@ def check(browser, port, capture):
             sheet("Camera views",f"{mode}-look-{w}x{h}")
             tap("Forward" if not jet else "forward")
             sheet("Flight menu",f"{mode}-menu-{w}x{h}")
+            if jet:
+                tap("Lights")
+                switches=page.get_by_role("dialog",name="Exterior lights")
+                assert switches.is_visible() and not page.locator(".flight-stick").count()
+                assert switches.locator("button[aria-pressed]").count()==10
+                tap("Left landing light")
+                assert button("Left landing light").get_attribute("aria-pressed")=="true"
+                assert button("Right landing light").get_attribute("aria-pressed")=="false"
+                tap("Auto all")
+                assert button("Left landing light").get_attribute("aria-pressed")=="false"
+                tap("Done")
+                assert page.locator(".flight-stick").is_visible()
+                tap("Flight menu")
             tap("Flight control settings")
             tap("Done")
             print(mode,w,h,"menus passed",flush=True)

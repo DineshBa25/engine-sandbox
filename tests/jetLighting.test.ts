@@ -101,3 +101,33 @@ test("fixed beam housings stay inboard of both folding Krueger assemblies",()=>{
     }
   }
 });
+
+test("crew changes preserve individual overrides until automatic lighting is restored",()=>{
+  const s=jetFlight("final");
+  s.lights={landL:false,turnR:false,strobe:false,beacon:false,position:false};
+  const selected=lightSwitches(s);
+  assert.ok(!selected.landL && selected.landR && selected.turnL && !selected.turnR && !selected.position);
+  assert.deepEqual(lightCycle(s,true),{white:0,red:0});
+  s.height=3200;
+  assert.ok(!lightSwitches(s).landR);
+  s.height=140;
+  assert.ok(!lightSwitches(s).landL && lightSwitches(s).landR);
+  s.lights={};
+  assert.deepEqual(lightSwitches(s),lightSwitches(jetFlight("final")));
+});
+
+test("a tug and the folding nose leg interlock manual switches without losing the selection",()=>{
+  const s=jetFlight("stand");
+  s.lights={taxi:true,turnL:true,turnR:true,landL:true,landR:true,strobe:true,beacon:true};
+  s.tug!.phase="push";
+  const locked=lightSwitches(s);
+  assert.ok(locked.beacon && !locked.taxi && !locked.turnL && !locked.turnR && !locked.landL && !locked.landR && !locked.strobe);
+  s.tug!.phase="clear";
+  assert.ok(lightSwitches(s).taxi && lightSwitches(s).strobe);
+  s.gearDown=false;
+  assert.ok(!lightSwitches(s).taxi);
+  s.gear=.84;s.gearDown=true;
+  assert.ok(!lightSwitches(s).taxi && lightSwitches(s).turnR);
+  s.gear=1;
+  assert.ok(lightSwitches(s).taxi);
+});

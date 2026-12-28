@@ -15,6 +15,7 @@ import {tugBay} from "../taxiways";
 import {tractor} from "./tractor";
 import {doorway} from "./doorway";
 import {cabin} from "./cabin";
+import {boardCamera} from "./lightBoard";
 import {flightDeck} from "./cockpit";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
@@ -74,7 +75,14 @@ export function jetScene(host:HTMLElement){
     pavement=groundLights(field.light.front,craft.plane);
     scene.add(field.world);
   });
-  let flying=false,view:View="Exterior";
+  let flying=false,view:View="Exterior",showLights=false;
+  const overheadLens=new T.PerspectiveCamera(55,1,.02,1.5);
+  function overhead(open:boolean){
+    showLights=open;
+    if(open)deck??=flightDeck(craft.plane);
+    if(deck)deck.root.visible=view==="Pilot";
+    invalidate();
+  }
   function resize(){
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     width=w;height=h;
@@ -125,6 +133,17 @@ export function jetScene(host:HTMLElement){
     lens.set(s,next,seat,opts.mounted);
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
+    // The pilot has paused to operate the overhead. Render the installed
+    // switch assembly alone on demand, without city or shadow passes.
+    if(showLights && deck){
+      if(!dirty)return;
+      dirty=false;
+      deck.lights.update(s);
+      deck.lights.panel.updateWorldMatrix(true,false);
+      boardCamera(overheadLens,craft.plane,width,height);
+      renderer.render(deck.lights.panel,overheadLens);
+      return;
+    }
     if(!resolution.frame(now,covered))return;
     if((still || covered) && !dirty && !(flying && field?.light.transitioning()))return;
     dirty=false;
@@ -193,6 +212,6 @@ export function jetScene(host:HTMLElement){
     textures.forEach(t=>t.dispose());
     key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
   }
-  return {prepare:entry.prepare,set,draw,dispose,lens,get grip(){return tireGrip(field?.light.front.wet.value??0);},
+  return {prepare:entry.prepare,set,draw,dispose,lens,overhead,get grip(){return tireGrip(field?.light.front.wet.value??0);},
     get rain(){return flying ? field?.light.front.rain.value??0:0;}};
 }

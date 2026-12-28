@@ -18,8 +18,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Bend both 738 wings with aerodynamic lift, keep the winglet seams closed and carry all moving hardware with its own spar. Inspect rotation, turns and rollout from both sides.
 - [x] Improve recognition of the 738 wing and tail lights in night rain. Check outboard flashes, steady navigation colours, the cockpit sight line and the cold stand at J1.
 - [x] Fit landing and turnoff lamps to the fixed leading edge. Check the wet pavement on 36, C, J1, 09L and E2 and improve ground visibility at taxi speed.
-- [ ] Give the pilot independent exterior light switches in the overhead panel. Verify the steering beam and wet apron reflections with the other lamps off.
-- [ ] Mark the direction of the apron on C where the next bend passes below the captain’s view.
+- [x] Give the pilot independent exterior light switches in the overhead panel. Verify the steering beam and wet apron reflections with the other lamps off.
+- [x] Mark the direction of the apron on C where the next bend passes below the captain’s view.
 - [x] Rebuild the divide and coastal slopes seen from the port windows. Protect the return turn and the Lake Alder skyline and check the approach from the cockpit and cabin.
 - [ ] Carry ground detail beyond the runway shoulders. Break up the repeating fields with drainage, farm access roads, hedges and outbuildings while keeping the runway approaches clear.
 - [ ] Check spoiler roll authority with partial speed brake at approach speed and during a crosswind go-around.

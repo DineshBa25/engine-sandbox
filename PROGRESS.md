@@ -2390,6 +2390,16 @@ The wet night check showed [the landing roll on 36](docs/738-pavement-36.jpg) at
 
 At 101 positions per side the narrowest lateral separation between the new housings and moving Krueger assemblies was 55.4 mm using axis-aligned bounds. Neither beam centre struck a flap. This is a sampled geometry check. The production build and 852 tests passed. Browser checks used Chromium and SwiftShader.
 
+## 738 forward overhead and the turn off C
+
+Open **Flight menu → Lights** or **Flight control settings → Lights** in Full panel. The [ten physical switches](docs/738-overhead.jpg) now let the pilot take over individual circuits. On runway 36, compare the [left beam on the 3](docs/738-left-landing.jpg) with the [right beam on the 6](docs/738-right-landing.jpg). After pushback the taxi light alone followed the [left input](docs/738-taxi-left.jpg) and [right input](docs/738-taxi-right.jpg) across the wet apron.
+
+At 4 kt the [previous view from C](docs/738-apron-before.jpg) showed grass above the nose as the centreline dropped out of sight. The new APRON sign points right in [rain after dark](docs/738-apron-sign.jpg) and [daylight](docs/738-apron-day.jpg). All three runway exit boards now have backlit faces and raised housings. Exit A was outside the nose view in the first pass. Moving the signs to offsets of 20 m along and 21 m across the strip brought it back into view.
+
+Two 60 Hz replays from J1 through runway 36 and back at grip 1.0 and 0.74 compared the horizontal wing envelope and the four sign housings. The sampled separating gaps were at least 1.66 m at A, 1.05 m at B and C and 6.30 m at the APRON board. The estimate pads a flat rectangle around the main wing stations by 20 cm on each edge and follows heading on the guided track. It excludes pitch, bank and off-centre manual taxiing.
+
+Chromium checks covered the tug and gear locks, automatic reset and the [small phone panel](docs/738-overhead-phone.jpg). The same guided approach on 36 paused at 450 ft and resumed at 449 ft after switching off the left lamp. Touch controls were checked at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 812 × 375, 768 × 1024 and 1366 × 768. All sizes used browser emulation. The production build, 854 tests and the two-aircraft menu check passed, including changing flaps and setting the parking brake while steering.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

@@ -1,3 +1,4 @@
+import {lightBoard} from "./lightBoard";
 import {deckFaces} from "./avionics";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -169,14 +170,14 @@ export function flightDeck(parent:T.Group){
   soft(b,shadow,[-15.148,4.788,0],1.347,.103,1.072,.021);
   const modes=modePanel(root,b,mat);
   const banks=[
-    ["LANDING","TAXI","BEACON","LOGO","WING"],
     ["L PACK","L BLEED","ISOL","R BLEED","R PACK"],
     ["L PUMP","X FEED","CTR L","CTR R","R PUMP"],
     ["GEN 1","BUS","BAT","STBY","GEN 2"],
     ["L WIPER","PROBE","WINDOW","PITOT","R WIPER"]
   ];
-  banks.forEach((labels,i)=>overheadPanel(root,[-15.582+i*.225,4.73,0],1.029,.217,labels));
-  for(let i=0;i<14;i++)for(let j=0;j<10;j++){
+  const lights=lightBoard(root);
+  banks.forEach((labels,i)=>overheadPanel(root,[-15.357+i*.225,4.73,0],1.029,.217,labels));
+  for(let i=3;i<14;i++)for(let j=0;j<10;j++){
     const x=-15.688+i*.081,z=(j-4.5)*.095;
     if(i%3===1)b.add(new T.CylinderGeometry(.018,.024,.032,10),silver,[x,4.707,z]);
     if(i%3===2)lit.box(j%4 ? "#7de8b2":"#faa657",[x,4.721,z],.01,.014,.024);
@@ -219,8 +220,9 @@ export function flightDeck(parent:T.Group){
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return {root,update:(s:Jet)=>{
+  return {root,lights,update:(s:Jet)=>{
     screens(s);
+    lights.update(s);
     modes(s);
     handles(s);
     pedals(s);

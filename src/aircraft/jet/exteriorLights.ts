@@ -11,8 +11,7 @@ const pulse=(t:number)=>{
 
 // Automatic switches for the simulated crew. The lamp clock runs in
 // real seconds even during 4x cruise. Keep the white flash off at gates.
-export function lightCycle(s:Jet,reduce:boolean){
-  const switches=lightSwitches(s);
+export function lightCycle(s:Jet,reduce:boolean,switches=lightSwitches(s)){
   return {
     white:switches.strobe ? reduce ? .18:pulse(s.lampTime-.6):0,
     red:switches.beacon ? reduce ? .54:pulse(s.lampTime):0
@@ -68,9 +67,14 @@ function lightShader(material:T.MeshStandardMaterial,power:T.Uniform<T.Vector3>)
 // tail strobes, and red fuselage beacons. Do not draw through the wing.
 export function exteriorLights(parent:T.Group,tips:T.Group[]){
   const spill=new T.Uniform(new T.Vector3());
+  const logo=new T.Uniform(new T.Vector3());
   const power=new T.Uniform(new T.Vector3());
+  const glass=new Set<T.MeshBasicMaterial>();
   parent.traverse(o=>{
-    if(o instanceof T.Mesh && o.geometry.getAttribute("lampGain"))lightShader(o.material,spill);
+    if(!(o instanceof T.Mesh))return;
+    if(o.name==="Position lights")glass.add(o.material);
+    if(o.geometry.getAttribute("lampGain"))lightShader(o.material,
+      o.name==="Vertical stabilizer" || o.name==="Rudder skin" ? logo:spill);
   });
   const reduced=typeof matchMedia==="function" ? matchMedia("(prefers-reduced-motion: reduce)"):undefined;
   const shapes=new T.PlaneGeometry(2,2);
@@ -106,13 +110,13 @@ export function exteriorLights(parent:T.Group,tips:T.Group[]){
         float aft=dot(ray,modelMatrix[0].xyz);
         float outboard=sign(center.z)*dot(ray,modelMatrix[2].xyz);
         vec3 color=vec3(.9,.96,1.);
-        float strength=1.;
+        float strength=power.x;
         float radius=.56;
         if(lamp<.5){
           color=center.z>0. ? vec3(1.,.045,.02):vec3(.01,1.,.42);
-          strength=(1.-smoothstep(.24,.47,aft))*(.44+.56*smoothstep(-.69,-.05,outboard));
+          strength*=(1.-smoothstep(.24,.47,aft))*(.44+.56*smoothstep(-.69,-.05,outboard));
         }else if(lamp<1.5){
-          strength=smoothstep(.17,.4,aft);
+          strength*=smoothstep(.17,.4,aft);
         }else if(lamp<2.5){
           strength=power.y;
           radius=1.16;
@@ -147,10 +151,13 @@ export function exteriorLights(parent:T.Group,tips:T.Group[]){
   const loc=new T.Vector3(),matrix=new T.Matrix4();
   return (s:Jet,night:number)=>{
     lamps.visible=s.start!=="hangar";
-    const {red,white}=lightCycle(s,!!reduced?.matches);
+    const switches=lightSwitches(s);
+    const {red,white}=lightCycle(s,!!reduced?.matches,switches);
     const dusk=lamps.visible ? night:0;
-    spill.value.set(.64*dusk,.88*dusk*white,.5*dusk*red);
-    power.value.set(0,white,red);
+    for(const m of glass)m.color.setScalar(switches.position ? 1:.11);
+    spill.value.set(switches.wing ? .64*dusk:0,.88*dusk*white,.5*dusk*red);
+    logo.value.set(switches.logo ? .64*dusk:0,0,0);
+    power.value.set(+switches.position,white,red);
     material.uniforms.night.value=dusk;
     sources.forEach(({anchor,tip},i)=>{
       loc.copy(anchor);

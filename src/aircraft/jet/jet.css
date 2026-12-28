@@ -504,3 +504,41 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
 @media(min-width:510px) {
   .flight-hud .hud-surfaces .jet-ils { position:absolute; left:50%; transform:translateX(-50%); }
 }
+
+/* Keep the operating surface in the 3D cockpit. Only the title, reset
+   and return controls sit over the surrounding overhead hardware. */
+.sim-shell[data-overhead=true] .sim-stage { position:fixed; inset:0; z-index:20; }
+.sim-shell[data-overhead=true] .sim-stage > :not(.canvas),
+.sim-shell[data-overhead=true] .sim-stage::before { visibility:hidden; }
+dialog.jet-light-controls {
+  position:fixed; inset:0; margin:0; padding:0; width:100%; height:100%;
+  max-width:none; max-height:none; border:none; background:transparent;
+  color:#f1f4f9; overflow:hidden; touch-action:manipulation;
+}
+.jet-light-controls::backdrop {
+  background:linear-gradient(180deg,#050d19b8,transparent 32% 68%,#050d19d9);
+}
+.jet-light-controls .light-switches {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:var(--plate); aspect-ratio:3; display:grid;
+  grid-template-columns:repeat(5,1fr); grid-template-rows:1fr 1fr;
+}
+.jet-light-controls .light-switches button {
+  background:transparent; border:0; margin:0; padding:0; min-height:0; opacity:1;
+  box-shadow:none; transform:none; border-radius:0;
+}
+.jet-light-controls .light-switches button:focus-visible {
+  outline:3px solid #8ddafa; outline-offset:-4px;
+}
+.jet-light-controls .light-switches button:active {background:#f6e6ae25;}
+.jet-light-controls :is(.light-title,.light-status) {
+  position:absolute; left:50%; transform:translateX(-50%); width:var(--plate);
+  min-height:50px; display:flex; align-items:center; justify-content:space-between;
+  padding:4px 8px 4px 12px; background:#080f1af2; border-radius:8px;
+}
+.jet-light-controls .light-title { bottom:calc(50% + var(--plate) / 6 + 9px); }
+.jet-light-controls .light-status { top:calc(50% + var(--plate) / 6 + 9px); }
+.jet-light-controls strong { font-size:clamp(13px,2.2vw,17px); }
+.jet-light-controls small { font-size:clamp(10px,1.6vw,13px); display:block; color:#c2ccdb; }
+.jet-light-controls :is(.light-title,.light-status) button { min-height:40px; min-width:74px; }
+.jet-light-controls .light-title button { background:#34465e; border:1px solid #60718a; }

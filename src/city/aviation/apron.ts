@@ -3,7 +3,7 @@ import {airfieldSurface} from "../../aircraft/airfieldSurface";
 import { canvasMap } from "../../aircraft/geometry";
 import type {Jet} from "../../aircraft/jet/flight";
 import {standDisplay} from "./docking";
-import {exits,jetStand,taxi,tugBay} from "../../aircraft/taxiways";
+import {arrivalExit,exits,jetStand,taxi,tugBay} from "../../aircraft/taxiways";
 import type { City } from "../scenery";
 import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
@@ -27,6 +27,41 @@ function sign(city:City,x:number,y:number,z:number,text:string,w:number,h:number
   plate.position.set(x,y,z);
   if(reverse) plate.rotation.y=Math.PI;
   city.world.add(plate);
+}
+
+// Backlit faces need to stay readable at night even with the taxi lamp
+// off. The runway exit boards face traffic landing on 36. The longer
+// destination board faces pilots looking down C, over the nose of a jet.
+function directions(city:City){
+  function board(text:string,x:number,z:number,across:boolean){
+    const w=across ? 5.6:3.7,h=across ? 1.18:.91,y=h/2+.36;
+    const map=canvasMap(512,128,c=>{
+      c.fillStyle="#ffca32";c.fillRect(0,0,512,128);
+      c.fillStyle="#101717";c.font="bold 92px sans-serif";
+      c.textAlign="center";
+      c.fillText(text,across ? 169:83,97,302);
+      const start=across ? 344:159;
+      c.fillRect(start,54,456-start,20);
+      c.beginPath();
+      for(const [a,b] of [[433,14],[488,64],[433,114],[418,98],[455,64],[418,30]])c.lineTo(a,b);
+      c.fill();
+    });
+    const plate=new T.Mesh(new T.PlaneGeometry(w-.08,h-.08),new T.MeshBasicMaterial({map,toneMapped:false}));
+    plate.position.set(x+(across ? 0:.12),y,z+(across ? .12:0));
+    if(!across)plate.rotation.y=Math.PI/2;
+    city.world.add(plate);
+    const dx=across ? w:.22,dz=across ? .22:w;
+    city.box("#202834",x,y,z,dx,h,dz);
+    city.solids.add(x,z,dx,dz,y+h/2);
+    for(const side of [-.36,.36]){
+      const px=x+side*(across ? w:0),pz=z+side*(across ? 0:w);
+      city.box(steel,px,.19,pz,.12,.38,.12,true);
+      city.box("#879297",px,.045,pz,.45,.09,.45,true);
+    }
+  }
+  // Keep the housing beyond the 19 m clearance on both centrelines.
+  for(const {name,x} of exits)board(name,x+20,-21,false);
+  board("APRON",arrivalExit.x+2,taxi.parallel-24,true);
 }
 
 function ramp(city:City) {
@@ -268,6 +303,7 @@ function groundCrew(city:City) {
 export function airport(city:City) {
   fieldEdges(city);
   ramp(city);
+  directions(city);
   for(let i=0;i<7;i++) {
     if(i===3) terminal(city);
     else hangar(city,-60-i*72,i);
