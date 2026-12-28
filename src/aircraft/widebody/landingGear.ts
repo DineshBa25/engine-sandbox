@@ -1,0 +1,111 @@
+import * as T from "three";
+import {model} from "../../city/harbor/model";
+import {axis,finish,place,shadow,silver,steel,tire} from "../jet/shape";
+import {trucks} from "./dimensions";
+import type {wheelWells} from "./bays";
+
+const smooth=(v:number)=>{
+  const u=Math.min(1,Math.max(0,v));
+  return u*u*(3-2*u);
+};
+// Parameterise both directions by one reversible actuator. Reversing the
+// handle mid-cycle cannot close a powered door on a passing truck.
+export function gearMotion(down:number){
+  const travel=1-down,open=smooth(travel/.138),close=smooth((1-travel)/.138);
+  // The forward body axle is under the inboard wing door when down.
+  // Move it aft before swinging that door. Reverse on extension.
+  return {travel,door:open*close,wingDoor:smooth((travel-.318)/.129)*close,strut:close,
+    fold:smooth((travel-.145)/.71),wingFold:smooth((travel-.452)/.403)};
+}
+
+function pair(radius:number){
+  const b=model();
+  b.box(shadow,[0,0,0],.29,.28,1.22*radius);
+  for(const s of [-1,1]){
+    const wheel=(col:string,profile:[number,number][])=>{
+      const g=axis(profile,20).rotateY(-Math.PI/2*s).scale(radius,radius,radius);
+      b.addOwned(g,col,[0,0,radius*.672*s]);
+    };
+    wheel(tire,[[-.31,.406],[-.352,.807],[-.247,.97],[-.186,1],[.186,1],[.247,.97],[.352,.807],[.31,.406]]);
+    wheel(silver,[[-.32,.01],[-.32,.431],[.323,.445],[.323,.34],[.268,.318],[.266,0]]);
+    wheel(steel,[[.28,.18],[.388,.14],[.39,.002]]);
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5;
+      b.box(shadow,[Math.cos(a)*radius*.252,Math.sin(a)*radius*.252,s*.946*radius],.057,.06,.024);
+    }
+    b.box("#d99a58",[0,.534*radius,s*.998*radius],.037,.11,.036);
+  }
+  return b.finish();
+}
+
+type Doors=ReturnType<ReturnType<typeof wheelWells>["fit"]>;
+// AC A380 §2-3. Nose leg folds forward, wings fold inboard, body
+// trucks fold aft. The axle beams counter-rotate beneath the oleos.
+export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
+  const nosePair=pair(trucks[0].radius),mainPair=pair(trucks[1].radius);
+  const legs=trucks.map(({x,z,radius:r,axles})=>{
+    const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:3.77,reach=height-r;
+    const pivot=place(root,[x,height,z],"Gear trunnion");
+    const oleo=model();
+    const tube=(color:string,radius:number,top:number,bottom:number)=>{
+      oleo.addOwned(new T.CylinderGeometry(radius,radius,top-bottom,16),color,[0,(top+bottom)*.5,0]);
+    };
+    tube("#c7d2d9",.209*r,-.13,-reach);
+    tube(silver,.306*r,0,.71*r-reach);
+    tube(steel,.339*r,.83*r-reach,.69*r-reach);
+    const offset=nose ? .51:wing ? -.87:-.96;
+    oleo.span(shadow,[offset,-.1,0],[0,-reach*.64,0],r*.193);
+    oleo.span(steel,[offset,-.1,0],[offset*.62,-reach*.27,0],r*.267);
+    for(const y of [.37,.49,.67]){
+      oleo.addOwned(new T.CylinderGeometry(.36*r,.36*r,.081,12),shadow,[0,-reach*y,0]);
+    }
+    oleo.addOwned(new T.CylinderGeometry(.07,.07,.612*r,12).rotateX(Math.PI/2),shadow,[.397,-reach*.72,0]);
+    if(nose)oleo.box(steel,[-.084,-reach*.55,0],.132,.121,.53);
+    for(const sign of [-1,1]){
+      const side=r*.194*sign;
+      oleo.span(steel,[0,-reach*.84,side],[.397,-reach*.72,side],.06);
+      oleo.span(steel,[.397,-reach*.72,side],[0,-reach*.60,side],.075);
+      oleo.span("#996d39",[0,-reach*.12,sign*r*.317],[0,-reach*.71,sign*r*.317],.032);
+      oleo.span(shadow,[-.088,-reach*.17,sign*r*.28],[-.088,-reach*.77,sign*r*.28],.024);
+      oleo.span(shadow,[-.088,-reach*.77,sign*r*.28],[0,-reach*.95,sign*r*.297],.024);
+      if(nose){
+        const lamp:[number,number,number]=[-.247,-reach*.55,sign*.184];
+        oleo.addOwned(axis([[.135,.068],[.07,.104],[0,.104],[0,.088],[.026,.081]],16),steel,lamp);
+        oleo.addOwned(axis([[.011,.09],[-.006,.06],[-.01,0]],16),"#fff5d4",lamp);
+      }
+    }
+    const leg=finish(pivot,oleo.finish(),metal,"Oleo, torque links and drag brace");
+    const carrier=place(pivot,[0,-reach,0],axles.length*2+" wheel bogie");
+    const beam=model();
+    beam.box(steel,[0,0,0],.44+axles[axles.length-1]*2,.31,.32);
+    for(const x of axles)beam.box("#617182",[x,.13,0],.34,.15,.37);
+    finish(carrier,beam.finish(),metal,"Axle beam");
+    const wheels=axles.map(a=>{
+      const axle=place(carrier,[a,0,0],"Axle");
+      const tires=finish(axle,nose ? nosePair:mainPair,metal,"Twin tires and hubs");
+      return {axle,tires};
+    });
+    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number)=>{
+      pivot.visible=motion.travel<1;
+      const fold=wing ? motion.wingFold:motion.fold;
+      const angle=fold*Math.PI/2;
+      if(wing)pivot.rotation.x=Math.sign(z)*angle;
+      else pivot.rotation.z=nose ? -angle:angle;
+      const length=reach-(nose ? .86:0)*fold;
+      leg.scale.y=length/reach;
+      carrier.position.y=-length;
+      carrier.quaternion.copy(pivot.quaternion).invert();
+      for(const [i,{tires,axle}] of wheels.entries()){
+        // Only the aft body axle steers, opposite the nose in tight turns.
+        const yaw=nose ? steer:!wing && i===2 ? -.25*steer:0;
+        axle.rotation.y=yaw*(1-fold);
+        tires.rotation.z=distance/r;
+      }
+    };
+  });
+  return (down:number,steer:number,distance=0)=>{
+    const motion=gearMotion(down);
+    doors(motion);
+    for(const leg of legs)leg(motion,steer,distance);
+  };
+}

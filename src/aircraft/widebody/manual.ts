@@ -96,7 +96,7 @@ export class ManualFlight{
     let power=0;
     for(const n of s.n1)power+=Math.pow(clip((n-21)/72,0,1),1.65)*.25;
     const density=Math.exp(-s.height/9700);
-    const thrust=this.reverse ? -power*2.5:.115+3*power*density*Math.max(.42,1-speed*.002);
+    const thrust=this.reverse ? -power*2.5*s.controls.reversers:.115+3*power*density*Math.max(.42,1-speed*.002);
     const q=.5*1.225*density*speed*speed*845/395000;
     const base=.39+.65*s.flaps,maxLift=1.42+.82*s.flaps;
     if(ground){
@@ -121,8 +121,8 @@ export class ManualFlight{
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
     const lift=clip(base+4.9*(s.pitch-this.path),-.6,maxLift);
-    const load=q*lift;
-    const drag=q*(.021+.036*lift*lift+.06*s.flaps+.027*s.gear);
+    const load=q*lift*(1-.68*s.controls.spoilers);
+    const drag=q*(.021+.036*lift*lift+.06*s.flaps+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;
     const accel=thrust-drag-wheel-g*Math.sin(this.path);
     s.speed=this.park ? 0:Math.max(0,s.speed+accel*dt);

@@ -1,7 +1,10 @@
+import {gearMotion} from "./landingGear";
+import {bladesPerFan,fanHz,inboard} from "./fan";
 import {groundSound} from "../jet/groundSound";
 import {engines} from "./dimensions";
 import type {Circuit} from "./circuit";
 
+type Eye={x:number;y:number;z:number;rightX:number;rightZ:number};
 type Listener={x:number;y:number;z:number;yaw:number};
 
 // Four separate fan orders and broadly filtered fan and jet noise. Frequencies
@@ -36,12 +39,14 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       set(rotor.frequency,Math.max(12,hz));set(tone.gain,gain);
     };
   }
-  // The low fan buzz develops only at high power. Multiple shaft orders
-  // drift apart as the four fans accelerate through their individual starts.
-  const partials=Float32Array.from({length:20},(_,j)=>j ? .71/Math.sqrt(j):0);
-  const buzz=ctx.createPeriodicWave(new Float32Array(partials.length),partials);
-  // The flight deck sits well ahead of the inlets. Attenuate high shaft
-  // orders through the shell while keeping the airflow at the windshield.
+  // A fan's blade-passing tone is distinct from the shaft orders that
+  // become audible as the tips go transonic. Spread the energy across
+  // several orders to avoid a pure sine sweep under power.
+  function harmonics(orders:number[]){
+    return ctx.createPeriodicWave(new Float32Array(orders.length),Float32Array.from(orders));
+  }
+  const buzz=harmonics([0,.11,.28,.47,.83,.67,.39,.54,.62,.32,.16,.36,.29,.18,.14,.05,.11,.08,.047]);
+  const blades=harmonics([0,1,.31,.097,.056]);
   const direct=ctx.createGain(),cabin=ctx.createGain(),wall=ctx.createBiquadFilter();
   wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
   direct.connect(compress);wall.connect(cabin).connect(compress);
@@ -49,33 +54,76 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const layers=engines.map(({x,y,z},i)=>{
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
-    const fan=whine(pan),shaft=whine(pan,buzz),compressor=whine(pan);
-    const intake=wash(pan,.62*i,1.3),core=wash(pan,2.89+.73*i,1.21);
-    return (n:number,view:number,seat:boolean,listener?:Listener)=>{
-      const power=n/100;
-      const rpm=(2680+i*5)*power;
-      const run=Math.min(1,power*5);
-      let distance=seat && z>0 ? .38:1,azimuth=view*z/29;
+    const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan);
+    const intake=wash(pan,.57*i,.87),core=wash(pan,2.89+.73*i,.9);
+    const exhaust=wash(pan,.43+.88*i,.63),start=wash(pan,2.16+.51*i,2.36);
+    return (s:Circuit,view:number,seat:boolean,listener?:Listener,eye?:Eye)=>{
+      const power=s.n1[i]/100,spin=fanHz(s.n1[i]),run=Math.min(1,power*7);
+      const idle=Math.min(1,power/.21),working=Math.max(0,(power-.2)/.74);
+      const starter=s.started[i] ? Math.min(1,power*57)*Math.max(0,1-idle**3):0;
+      const reverse=inboard(i) ? s.controls.reversers:0;
+      let distance=seat && z>0 ? .38:1,azimuth=view*z/29,front=0;
       if(listener){
-        // Into passenger coordinates, then project onto the listener's
-        // right ear axis. Forward is decreasing station in both cabins.
         const lateral=-z-listener.x,aft=x-listener.z;
         const range=Math.hypot(lateral,aft,y-listener.y);
-        distance=Math.min(1.42,18/range);
+        distance=Math.min(1.38,18/range);
+        front=aft/range;
         azimuth=.85*(lateral*Math.cos(listener.yaw)-aft*Math.sin(listener.yaw))/range;
+      }else if(eye){
+        const dx=x+2-eye.x,dz=z-eye.z;
+        const range=Math.max(2,Math.hypot(dx,dz,y-eye.y));
+        distance=Math.min(1.52,38/(range+12));
+        front=dx/range;
+        azimuth=(dx*eye.rightX+dz*eye.rightZ)/range;
       }
-      set(pan.pan,Math.max(-.89,Math.min(.89,azimuth)));
-      fan(24*rpm/60,run*distance*(.011+.013*power));
-      compressor(407+911*power+i*1.6,run*distance*(.006+.011*power));
-      shaft(rpm/60,distance*.139*Math.max(0,(power-.43)/.57));
-      core(63+71*power,run*distance*(.365+power*1.72));
-      intake(350+power*815,run*distance*(.038+.123*power)*(seat ? .42:1));
+      const inlet=distance*(1+.48*front),rear=distance*(1-.61*front);
+      const surge=.95+.029*Math.sin(s.elapsed*(2.47+i*.076))+.021*Math.sin(s.elapsed*4.1+i*.7);
+      set(pan.pan,Math.max(-.9,Math.min(.9,azimuth)));
+      // The starter drives the core before the fan reaches idle. The
+      // compressor tone and combustion rise on different time scales.
+      start(545+idle*1250,distance*starter*.174);
+      coreTone(259+399*Math.sqrt(power)+553*power+1.87*i,distance*(starter*.0098+run*.0039));
+      fan(bladesPerFan*spin,inlet*run*(.0051+.0072*working)*surge);
+      shaft(spin,inlet*.145*Math.min(1,Math.max(0,(power-.56)/.3))**1.44);
+      core(65+41*power,rear*run*surge*(.264+working*1.41));
+      intake(341+657*power,inlet*run*(.026+.084*working));
+      exhaust(204+127*power+317*reverse,rear*run*(.056+.166*working+.25*reverse));
     };
   });
   const wind=wash(compress,3.8,.55);
+  const roll=wash(compress,.84,.8),buffet=wash(compress,5.21,1.2);
+  const actuator=wash(compress,1.42,2.2),pump=whine(compress);
+  let lastGear=-1,lastFlap=-1,wasMoving=false;
+  const impact=ctx.createGain();
+  impact.gain.value=0;impact.connect(compress);
+  const lock=wash(impact,4.18,.76);
+  lock(111,1);
+  function mechanisms(s:Circuit,deck:boolean,wet:number){
+    const gear=s.gear>0 && s.gear<1;
+    const moving=lastGear>=0 && gear && s.gear!==lastGear;
+    const flaps=lastFlap>=0 && Math.abs(s.flaps-lastFlap)>.00001;
+    const at=ctx.currentTime;
+    if(wasMoving && !gear){
+      impact.gain.cancelScheduledValues(at);
+      impact.gain.setValueAtTime(.001,at);
+      impact.gain.linearRampToValueAtTime(deck ? .88:1.48,at+.011);
+      impact.gain.exponentialRampToValueAtTime(.0001,at+.42);
+    }
+    wasMoving=moving;lastGear=s.gear;lastFlap=s.flaps;
+    const speed=Math.min(1.35,s.airspeed/88);
+    const runway=!s.height ? Math.min(1,s.speed/74):0;
+    const texture=.86+.14*Math.sin(s.wheelDistance*.416);
+    roll(64+68*runway,runway*texture*(deck ? .58:.94));
+    const {door,wingDoor}=gearMotion(s.gear);
+    const drag=s.gear*.61+.27*s.flaps+Math.max(door,wingDoor)*.56+s.controls.spoilers*.64;
+    buffet(98+63*speed,speed**2*drag*(deck ? .26:.52));
+    wind(213+343*speed,(.004+speed**2*(deck ? .136:.08))*(1+.17*wet));
+    actuator(moving ? 478:782,moving ? .128:flaps ? .057:0);
+    pump(moving ? 179+17*door:314,moving ? .019:flaps ? .006:0);
+  }
   let trip:ReturnType<typeof groundSound>|undefined;
   let visiting=false;
-  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1,wet=0)=>{
+  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1,wet=0,eye?:Eye)=>{
     if(!mute && s.passenger){
       if(!visiting){set(volume.gain,0);visiting=true;}
       trip??=groundSound(ctx,out,noise);
@@ -83,11 +131,11 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       return;
     }
     if(visiting){trip?.quiet();visiting=false;}
-    set(volume.gain,mute ? 0:gain*(seat ? .43:deck ? .56:.74));
-    if(mute)return;
+    volume.gain.setTargetAtTime(mute ? 0:gain*(seat ? .52:deck ? .56:.79),ctx.currentTime,mute ? .019:.064);
+    if(mute){wasMoving=false;lastGear=lastFlap=-1;return;}
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);
-    wind(178+s.speed*2,deck ? .009+.00125*s.speed:.003+.00081*s.speed);
-    layers.forEach((layer,i)=>layer(s.n1[i],pan,seat,listener));
+    mechanisms(s,deck,wet);
+    layers.forEach(layer=>layer(s,pan,seat,listener,eye));
   };
 }

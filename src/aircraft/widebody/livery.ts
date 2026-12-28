@@ -75,7 +75,7 @@ function markings(side:number){
   });
 }
 
-export function fuselage(parent:T.Group){
+export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeometry){
   const emissiveMap=canvasMap(2048,256,c=>{
     c.fillStyle="#000";c.fillRect(0,0,2048,256);
     c.scale(2048/length,25.6);
@@ -89,7 +89,7 @@ export function fuselage(parent:T.Group){
   const boarding={value:false};
   forebody(parent);
   for(const side of [-1,1]){
-    const g=skin(side);
+    const g=cut(skin(side));
     const m=new T.MeshStandardMaterial({map:markings(side),emissiveMap,emissive:0xfff4e5,emissiveIntensity:0,roughness:.35,metalness:.08});
     if(side>0){
       // Skin UVs carry station and height, including on the curved nose.

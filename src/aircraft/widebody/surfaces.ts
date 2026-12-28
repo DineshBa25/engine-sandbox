@@ -1,0 +1,300 @@
+import * as T from "three";
+import {model} from "../../city/harbor/model";
+import {loft} from "../geometry";
+import {ellipse,finish,mint,navy,paint,shadow,signal,silver,steel,teal,wing,type V} from "../jet/shape";
+import {span} from "./dimensions";
+import {Actuators} from "./actuators";
+
+type Batch=ReturnType<typeof model>;
+type Section=[number,number,number,number,number];
+// Span station, leading and trailing edge, chord datum and half-thickness.
+const sections:Section[]=[
+  [2.3,21.2,46.6,4.15,1.58],[5.8,23.1,45,4.02,1.29],[11.4,26.2,43.74,4.06,1.06],
+  [15,28.4,43.61,4.18,.93],[21.5,32.52,44.56,4.57,.66],
+  [26,35.72,45.71,4.95,.52],[32,40.19,46.85,5.51,.36],
+  [37.3,44.64,48.31,6.05,.203],[span/2,47.03,49.2,6.37,.118]
+];
+const tailplane:Section[]=[[0,57.2,69.6,8.3,.87],[6,61,70.16,9.17,.6],[15.185,68.2,71.44,10.74,.19]];
+const stations=[0,.017,.065,.14,.31,.54,.68,.72,.8,.91,.997,1];
+function skin(s:Section,u:number,side:number,face=1):V{
+  const [z,x,end,y,t]=s;
+  const thickness=t*(.026+2.56*Math.sqrt(u)*(1-u));
+  return [x+u*(end-x),y+(.5-u)*t*.48+face*thickness,z*side];
+}
+
+function section(z:number,table=sections):Section{
+  const i=table.findIndex(s=>s[0]>=z);
+  if(i===0)return table[0];
+  if(i<0)return table[table.length-1];
+  const a=table[i-1],b=table[i],t=(z-a[0])/(b[0]-a[0]);
+  return a.map((v,j)=>v+t*(b[j]-v)) as Section;
+}
+function rows(a:number,b:number,table=sections){
+  return [section(a,table),...table.filter(s=>s[0]>a && s[0]<b),section(b,table)];
+}
+
+// Leave a fixed carry-through section at the wing gear. The quadratic
+// bend carries the leading edge, flaps, fences, pylons and engines together.
+const rootSpan=7.7,beam=span/2-rootSpan;
+export const deflection=(z:number)=>(Math.max(0,Math.abs(z)-rootSpan)/beam)**2;
+
+type Pose=(f:number,s:Actuators)=>number;
+type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;slide?:number;vertical?:boolean;tail?:boolean};
+const still=()=>0;
+const origin=():V=>[0,0,0];
+
+// Animate several dozen independently hinged panels in two indexed
+// batches. Only recompute the vertices when the actuator state changes.
+function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],name:string){
+  const mesh=finish(root,g,metal,name);
+  mesh.frustumCulled=false;
+  const p=g.attributes.position,n=g.attributes.normal,rest=p.clone(),norm=n.clone();
+  const pivot=new Float32Array(p.count*2),bend=new Float32Array(p.count),slope=new Float32Array(p.count);
+  for(const m of parts)for(let i=m.start;i<m.end;i++){
+    const z=p.getZ(i);
+    const [x,y]=m.axis(m.vertical ? p.getY(i):Math.abs(z));
+    pivot[2*i]=x;pivot[2*i+1]=y;
+    if(!m.tail){
+      bend[i]=deflection(z);
+      slope[i]=Math.sign(z)*2*Math.sqrt(bend[i])/beam;
+    }
+  }
+  let lastFlex=0,lastFlap=0,lastRoll=0,lastPitch=0,lastYaw=0,lastBrake=0;
+  return (f:number,s:Actuators)=>{
+    if(lastFlex===s.flex && lastFlap===f && lastRoll===s.roll && lastPitch===s.pitch &&
+       lastYaw===s.yaw && lastBrake===s.spoilers)return;
+    lastFlex=s.flex;lastFlap=f;lastRoll=s.roll;lastPitch=s.pitch;lastYaw=s.yaw;lastBrake=s.spoilers;
+    for(const m of parts){
+      const a=m.angle(f,s),c=Math.cos(a),h=Math.sin(a);
+      for(let i=m.start;i<m.end;i++){
+        const x=pivot[2*i],dx=rest.getX(i)-x,nx=norm.getX(i);
+        if(m.vertical){
+          const z=rest.getZ(i),nz=norm.getZ(i);
+          p.setXYZ(i,x+dx*c-z*h,rest.getY(i),dx*h+z*c);
+          n.setXYZ(i,nx*c-nz*h,norm.getY(i),nx*h+nz*c);
+        }else{
+          const y=pivot[2*i+1],dy=rest.getY(i)-y,z=rest.getZ(i);
+          const travel=m.slide ? m.slide*f*travelScale(z):0;
+          p.setXYZ(i,x+dx*c-dy*h+travel,y+dx*h+dy*c-.23*Math.abs(travel)+bend[i]*s.flex,z);
+          const ny=norm.getY(i),v=nx*h+ny*c;
+          n.setXYZ(i,nx*c-ny*h,v,norm.getZ(i)-v*slope[i]*s.flex);
+        }
+      }
+    }
+    p.needsUpdate=n.needsUpdate=true;
+  };
+}
+
+function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:string,recess=false){
+  const chord=[from,...stations.filter(u=>u>from && u<to),to];
+  const point=(s:Section,u:number,face:number)=>{
+    const p=skin(s,u,side,face);
+    if(recess && face>0)p[1]-=.115;
+    // A chamfered nose clears the fixed spar through full travel.
+    if(from>=.727 && u===from)p[0]+=.265*s[4];
+    return p;
+  };
+  for(const face of [-1,1]){
+    b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),
+      recess && face===1 ? "#425468":color,[0,0,0]);
+  }
+  for(const s of [span[0],span[span.length-1]]){
+    if(!s[0])continue;
+    b.addOwned(loft(chord.map(u=>[point(s,u,1),point(s,u,-1)])),steel,[0,0,0]);
+  }
+  for(const u of [from,to]){
+    b.addOwned(loft(span.map(s=>[point(s,u,1),point(s,u,-1)])),steel,[0,0,0]);
+  }
+}
+
+function spoiler(b:Batch,span:Section[],side:number){
+  const point=(s:Section,u:number,h:number):V=>{
+    const p=skin(s,u,side);
+    p[1]+=h;
+    return p;
+  };
+  const chord=[.542,.68,.714];
+  for(const h of [0,-.064])b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,h))),undefined,(h===0)===(side>0)),
+    h===0 ? "#a4b5c2":"#596774",[0,0,0]);
+  const end=(s:Section,u:number)=>[point(s,u,0),point(s,u,-.064)];
+  for(const s of [span[0],span[span.length-1]])b.addOwned(loft(chord.map(u=>end(s,u))),steel,[0,0,0]);
+  for(const u of [.542,.714])b.addOwned(loft(span.map(s=>end(s,u))),steel,[0,0,0]);
+}
+
+// The inboard nose turns on a lower hinge. A rounded spar closes the
+// gap across the upper surface. Farther out, two rails per slat slide
+// through the front spar with the slat and keep the air slot open.
+function droopSpar(b:Batch,span:Section[],side:number){
+  b.addOwned(loft(span.map(s=>{
+    const [x,y,z]=skin(s,.14,side,-1),radius=skin(s,.14,side)[1]-y-.074*s[4];
+    return [0,.09,.18,.27,.36,.45].map((a):V=>[x-radius*Math.sin(a),y+radius*Math.cos(a),z]);
+  })),silver,[0,0,0]);
+}
+
+const travelScale=(z:number)=>1.31-.022*Math.abs(z);
+function slatTracks(b:Batch,a:number,end:number,side:number,slide:number){
+  for(const u of [.19,.81]){
+    const s=section(a+(end-a)*u),t=s[4],travel=slide*travelScale(s[0]);
+    const [x,y,z]=skin(s,.14,side,0);
+    const root:V=[x+travel+.138*t,y+.23*travel-.04*t,z];
+    const lip:V=[x-.154*t,y-.04*t,z];
+    b.span(steel,root,lip,.132*t);
+    b.span(shadow,[root[0],root[1]-.084*t,z],[lip[0],lip[1]-.084*t,z],.072*t);
+  }
+}
+
+// Split the fin and the paint at both rudder hinges. No rigid badge
+// floats across the moving trailing edge.
+function fin(base:Batch,b:Batch,parts:Motion[]){
+  const row=(v:number)=>{
+    const x=56.7+v*8.66,y=11.4+11.55*v,chord=14.42-v*7.36,w=.03+.83*chord/14.42;
+    const at=(u:number,side:number):V=>[x+chord*u,y,side*(.03+(w-.03)*(1-u)/.68)];
+    return {x,y,w,at};
+  };
+  const lead=(v:number):V[]=>{
+    const {x,y,w,at}=row(v);
+    return [[x,y,0],[x+.6,y,w*.6],at(.32,1),at(.747,1),at(.747,-1),at(.32,-1),[x+.6,y,-w*.6],[x,y,0]];
+  };
+  const first:V[]=[[51.5,9,0],[52.1,9,.62],[57.67,9,1.04],[67.11,9,.37],[67.11,9,-.37],[57.67,9,-1.04],[52.1,9,-.62],[51.5,9,0]];
+  const cap=lead(1.105);
+  base.addOwned(loft([first,lead(0),lead(.5),lead(1),cap]),navy,[0,0,0]);
+  for(let i=1;i<cap.length-2;i++)base.faces(navy,[cap[0],cap[i],cap[i+1]]);
+  // The rudder ends above the APU. Close the fixed fillet under its
+  // lower edge without doubling the faces along the fin's aft spar.
+  const fillet:V[]=[[67.11,9,.37],[70.85,9,.056],[70.85,9,-.056],[67.11,9,-.37]];
+  const end:V[]=[];
+  for(const [u,side] of [[.747,1],[1,1],[1,-1],[.747,-1]]){
+    const point=row(0).at(u,side);
+    point[1]-=.044;
+    end.push(point);
+  }
+  base.addOwned(loft([fillet,end]),navy,[0,0,0]);
+  base.faces(navy,[end[0],end[1],end[3],end[1],end[2],end[3]]);
+  type UV=[number,number];
+  function stripes(batch:Batch,u0:number,u1:number,v0:number,v1:number){
+    function patch(color:string,...path:UV[]){
+      for(const [axis,cut,dir] of [[0,u0,1],[0,u1,-1],[1,v0,1],[1,v1,-1]]){
+        const next:UV[]=[];
+        for(let i=0;i<path.length;i++){
+          const a=path[i],d=path[(i+1)%path.length],l=dir*(a[axis]-cut),r=dir*(d[axis]-cut);
+          if(l>=0)next.push(a);
+          if(l*r<0)next.push([a[0]+(d[0]-a[0])*l/(l-r),a[1]+(d[1]-a[1])*l/(l-r)]);
+        }
+        path=next;
+      }
+      for(const side of [-1,1]){
+        const pts=path.map(([u,v])=>{
+          const p=row(v).at(u,side);p[2]+=side*(color===teal ? .009:color===mint ? .015:color===paint ? .021:.027);return p;
+        });
+        for(let j=2;j<pts.length;j++)batch.faces(color,[pts[0],pts[j-1],pts[j]]);
+      }
+    }
+    patch(teal,[.34,.15],[.946,.02],[.37,.85]);
+    patch(mint,[.377,.408],[.894,.118],[.55,.46]);
+    patch(paint,[.332,.66],[.973,.23],[.59,.32]);
+    patch(signal,[.336,.35],[.69,.234],[.477,.344]);
+  }
+  stripes(base,0,.747,0,1);
+  for(const [low,high] of [[0,.498],[.502,1.102]]){
+    const start=b.vertices;
+    const cross=(v:number)=>{
+      const {at}=row(v);
+      return [at(.756,1),at(1,1),at(1,-1),at(.756,-1),at(.756,1)];
+    };
+    b.addOwned(loft([cross(low),cross(high)]),navy,[0,0,0]);
+    for(const v of [low,high]){
+      const [a,c,d,e]=cross(v);b.faces(navy,[a,c,e,e,c,d]);
+    }
+    stripes(b,.756,1,low,high);
+    parts.push({start,end:b.vertices,vertical:true,tail:true,
+      angle:(_,c)=>-c.yaw*(low ? .43:.51),axis:y=>row((y-11.4)/11.55).at(.752,1)});
+  }
+}
+
+export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry){
+  const fixed=model(),moving=model(),tail=model(),parts:Motion[]=[];
+  fin(tail,moving,parts);
+  for(const side of [-1,1]){
+    const joint=(start:number,hinge:number,angle:Pose,slide=0,face=0,stabilizer=false)=>{
+      parts.push({start,end:moving.vertices,angle,slide,tail:stabilizer,
+        axis:z=>skin(section(z,stabilizer ? tailplane:sections),hinge,1,face)});
+    };
+    panel(fixed,sections,side,.14,.54,wing);
+    // Recess only the strip below the eight spoiler blades.
+    panel(fixed,rows(2.3,5.86),side,.541,.72,wing);
+    panel(fixed,rows(5.87,31.96),side,.541,.72,wing,true);
+    panel(fixed,rows(31.97,span/2),side,.541,.72,wing);
+    // Two hinged inboard noses and six translating slats. The fixed
+    // islands leave room for the two pylons on each leading edge.
+    for(const [a,b] of [[2.3,4.95],[14.23,15.41],[25.12,26.27],[38.83,span/2]])
+      panel(fixed,rows(a,b),side,0,.139,silver);
+    for(const [i,[a,b]] of [[4.98,9.4],[9.45,14.2],[15.44,18.54],[18.59,21.48],[21.53,25.08],
+      [26.31,30.54],[30.59,34.87],[34.92,38.79]].entries()){
+      const start=moving.vertices,spanRows=rows(a,b);
+      panel(moving,spanRows,side,0,.137,silver);
+      if(i<2){
+        droopSpar(fixed,spanRows,side);
+        joint(start,.14,f=>Math.min(1,f*2.25)*.356,0,-1);
+      }else{
+        const slide=.93;
+        joint(start,.14,f=>Math.min(1,f*2.25)*.395,-slide);
+        const rails=moving.vertices;
+        slatTracks(moving,a,b,side,slide);
+        joint(rails,.14,still,-slide);
+      }
+    }
+    for(const [a,b] of [[5.9,9.52],[9.58,13.38],[13.44,17.11],[17.17,20.56],
+      [20.62,23.92],[23.98,26.96],[27.02,29.54],[29.60,31.94]]){
+      // Two ribs in each spoiler pocket. Follow the section breaks to
+      // stay between the recessed wing skin and the stowed blade.
+      for(const t of [.19,.81]){
+        const s=section(a+(b-a)*t);
+        const rib=(u:number)=>{
+          const p=skin(s,u,side);p[1]-=.105;return p;
+        };
+        fixed.span(silver,rib(.549),rib(.68),.036);
+        fixed.span(steel,rib(.68),rib(.707),.031);
+      }
+      const start=moving.vertices;
+      spoiler(moving,rows(a,b),side);
+      joint(start,.542,(_,s)=>.91*Math.max(s.spoilers,Math.max(0,-side*s.roll-.085)*.65),0,1);
+    }
+    for(const [a,b] of [[2.3,5.81],[38.83,span/2]])panel(fixed,rows(a,b),side,.722,1,silver);
+    for(const [a,b] of [[5.86,14],[14.06,21.5],[21.56,26]]){
+      const start=moving.vertices;
+      panel(moving,rows(a,b),side,.723,1,"#b4c1cd");
+      for(const z of [8.8,14.79,19.25,25.46]){
+        if(z<a || z>b)continue;
+        const s=section(z),t=s[4];
+        const [x,y]=skin(s,.72,side,0),travel=travelScale(z);
+        fixed.span(steel,[x-.24*t,y,z*side],[x+travel+.21*t,y-.23*travel-.11*t,z*side],.164*t);
+        fixed.span(silver,[x-.18*t,y+.108*t,z*side],[x+travel+.17*t,y-.23*travel,z*side],.093*t);
+        moving.addOwned(ellipse([[-4*t,0,.07,.083],[-3.2*t,0,.46*t,.42*t],
+          [-1.2*t,-.02,.38*t,.36*t],[1.19*t,-.18,.044,.042]],16),silver,[s[2],s[3]-.59*t,z*side]);
+      }
+      joint(start,.72,f=>-f*.541,1);
+    }
+    for(const [i,[a,b]] of [[26.07,30.39],[30.46,34.66],[34.73,38.78]].entries()){
+      const start=moving.vertices;
+      panel(moving,rows(a,b),side,.727,1,"#aebfce");
+      joint(start,.72,(f,s)=>-s.roll*side*(.42-.028*i)-(.19-.06*i)*f,.14);
+    }
+    panel(tail,tailplane,side,0,.72,wing);
+    panel(tail,rows(0,2.32,tailplane),side,.722,1,silver);
+    for(const [a,b] of [[2.37,8.52],[8.58,15.185]]){
+      const start=moving.vertices;
+      panel(moving,rows(a,b,tailplane),side,.73,1,"#aebfcc");
+      joint(start,.72,(_,s)=>s.pitch*.455,0,0,true);
+    }
+    const tip=side*(span/2-.044);
+    fixed.addOwned(loft([[5.27,48.95,49.65],[6.37,46.83,49.23],[7.55,48.29,49.27]]
+      .map(([y,x,last])=>[[x,y,0],[x+.51,y,.044],[last,y,0],[x+.51,y,-.044],[x,y,0]])),teal,[0,0,tip]);
+    fixed.box(side>0 ? signal:mint,[47.12,6.404,tip],.46,.12,.117);
+  }
+  finish(root,tail.finish(),metal,"Stabilizers");
+  const wingSkin=cut(fixed.finish());
+  const flex=drive(root,metal,wingSkin,[{start:0,end:wingSkin.attributes.position.count,angle:still,axis:origin}],"Flexible wing boxes");
+  const animate=drive(root,metal,moving.finish(),parts,"High lift, spoilers, ailerons, elevators and rudders");
+  const neutral=new Actuators();
+  return (f:number,s=neutral)=>{flex(f,s);animate(f,s);};
+}

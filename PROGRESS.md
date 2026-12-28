@@ -2752,3 +2752,11 @@ Choose **Collect bag**, **Walk to exit** and **Taxi to pier**. Return using **Ta
 ## Listen from the gate to Sound Landing
 
 In the 380 flight menu, select **Unmute** before leaving the aircraft. Choosing Stand B2 on the 738 starts sound on that gesture. Walk on the carpet, turn near baggage claim, take the taxi and switch to **Cab view**. At the pier, board the ferry and switch to **Sun deck** to hear the change in wind and water. Both B2 and B3 now follow the traveler. Port Alder also has footsteps and a carousel positioned for its own hall. The B3 cabin camera now follows the door used to reboard when walking back by the other bridge.
+
+### A380 wing, tail, undercarriage and four-engine sound
+
+Choose **Final 27R** from the flight menu and **Controls** from the camera picker. Move the stick right to raise the [starboard spoilers](docs/380-roll-spoilers.jpg) and ailerons. Use **Tail** to follow [rudder and elevator travel](docs/380-rudder.jpg). The wing bends during rotation, banks and lift dump. Flaps extend on tracks and each leading edge has two hinged noses and six sliding slats.
+
+Use **Gear** or **Nose gear** in flight and toggle the gear handle. The [nose gear](docs/380-nose-retract.jpg) folds forward while the [body trucks and wing trucks](docs/380-main-bays.jpg) move aft and inboard in sequence. **Wing** shows the [inner reverser opening](docs/380-inboard-reverse.jpg) after touchdown. Unmute to hear the engine starts, fan spool, rolling wheels, gear motor, locks, air noise and reverse. Try the cockpit and an exterior orbit at the same power setting.
+
+The day flight landed on 27R at 129 kt and 383 fpm, then stopped under brakes and reverse. The rainy night manual departure reached 785 ft with the gear and flaps retracted. A separate wet guided circuit returned to B3, docked at both decks and allowed upper-deck boarding at 320 px.

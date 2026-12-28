@@ -3504,3 +3504,11 @@ A controlled 18-second stereo render in Chromium used the real audio graphs, 24 
 | Sun deck | −71.3 | −34.0 | −33.9 |
 
 Both renders reached digital silence during the last 300 ms of pause. Peak sample magnitude was below 0.109 full scale. The graph reuses the aircraft noise buffer, adds no network requests and starts on the first walk. These readings describe the specific comparison, without measuring speaker loudness or hardware audio latency.
+
+### A380 control surfaces, gear and audio
+
+Chromium with software WebGL, 900 × 460 canvas, manual 27R approach at 142 kt with full flaps and gear down. Chase went from 150 draw calls and 268,952 triangles to 202 and 305,866. The new Gear view used 88 calls and 145,394 triangles down, 91 and 163,410 in transit, then 50 and 126,498 stowed. The open gear adds work. The wing and moving panels update in two batches and fully retracted trucks skip drawing. These counts include shadow passes. Software rendering and scripted frame steps do not establish device frame rates.
+
+A clearance sweep sampled 121 gear positions against door, well, fairing, wing and fuselage triangles. No intersections were detected with the sampled tire profiles after revising the pivots and well depth. A separate scan of seven exterior configurations found no overlapping coplanar patches above 20 mm² in the tested meshes. The browser checks covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 viewports.
+
+At 44.1 kHz stereo, the same scripted wing-side excerpts measured −38.4 dBFS RMS at idle and −22.3 dBFS at high power, previously −36.7 and −25.8. Peak amplitude across the revised 20-second wing comparison was 0.479 of full scale. The recordings join selected stages of startup, takeoff, gear travel and power reduction. Levels describe the digital output before playback hardware.

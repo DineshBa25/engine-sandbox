@@ -1,0 +1,184 @@
+import type {gearMotion} from "./landingGear";
+import * as T from "three";
+import {model} from "../../city/harbor/model";
+import {loft} from "../geometry";
+import {finish,navy,shadow,silver,steel,type V} from "../jet/shape";
+
+// Aircraft axes are station aft, height above the ramp, distance to port.
+// Compartments leave a continuous web between the wing and body trucks.
+export const bays=[
+  {fore:1.79,aft:5.64,inner:-.79,outer:.79,kind:"nose"},
+  ...[-1,1].flatMap(s=>[
+    {fore:31.76,aft:35.37,inner:s*1.28,outer:s*7.37,kind:"wing"},
+    {fore:35.48,aft:42.57,inner:s*1.41,outer:s*3.58,kind:"body"}
+  ])
+];
+type Sample=(x:number,z:number)=>number;
+// Clear the tires and the crossmembers below the main deck. Stay within
+// the rounded shoulder of the fairing at the two outboard aft corners.
+const ceiling=4.64;
+
+// Cut the actual textured skins and wing roots. Keep the original vertices
+// outside each opening and interpolate normals, UVs and paint on cut edges.
+// Collect the lower envelope so the doors match the assembled aircraft.
+export function wheelWells(){
+  const floor:Sample[]=[];
+  function cut(g:T.BufferGeometry){
+    const attrs=Object.entries(g.attributes) as [string,T.BufferAttribute][];
+    const data=attrs.map(([,a])=>Array.from(a.array));
+    const p=data[attrs.findIndex(([k])=>k==="position")];
+    const ids=g.index?.array;
+    const indices:number[]=[];
+    const edge=(a:number,b:number,t:number)=>{
+      if(t<1e-8)return a;
+      if(t>1-1e-8)return b;
+      const id=p.length/3;
+      for(let i=0;i<attrs.length;i++){
+        const size=attrs[i][1].itemSize,values=data[i];
+        for(let j=0;j<size;j++){
+          const v=values[a*size+j];
+          values.push(v+t*(values[b*size+j]-v));
+        }
+      }
+      return id;
+    };
+    function emit(poly:number[]){
+      for(let j=1;j+1<poly.length;j++){
+        const a=poly[0],b=poly[j],c=poly[j+1];
+        if(a!==b && a!==c && b!==c)indices.push(a,b,c);
+      }
+    }
+    function subtract(poly:number[],first:number){
+      for(let k=first;k<bays.length;k++){
+        const {fore,aft,inner,outer}=bays[k],left=Math.min(inner,outer),right=Math.max(inner,outer);
+        if(poly.every(i=>p[i*3]<=fore) || poly.every(i=>p[i*3]>=aft) ||
+           poly.every(i=>p[i*3+2]<=left) || poly.every(i=>p[i*3+2]>=right))continue;
+        for(const [axis,at,sign] of [[0,fore,1],[0,aft,-1],[2,left,1],[2,right,-1],[1,ceiling,-1]]){
+          const inside:number[]=[],outside:number[]=[];
+          for(let j=0;j<poly.length;j++){
+            const a=poly[j],b=poly[(j+1)%poly.length];
+            const d=(p[a*3+axis]-at)*sign,e=(p[b*3+axis]-at)*sign;
+            if(d>=0)inside.push(a);
+            if(d<=0)outside.push(a);
+            if(d*e<0){
+              const mid=edge(a,b,d/(d-e));
+              outside.push(mid);inside.push(mid);
+            }
+          }
+          if(outside.length>=3)subtract(outside,k+1);
+          if(inside.length<3)break;
+          poly=inside;
+        }
+        return;
+      }
+      emit(poly);
+    }
+    const size=ids?.length??g.attributes.position.count;
+    for(let i=0;i<size;i+=3){
+      const a=ids?.[i]??i,b=ids?.[i+1]??i+1,c=ids?.[i+2]??i+2;
+      const j=a*3,k=b*3,l=c*3;
+      const x=p[j],y=p[j+1],z=p[j+2];
+      if(Math.min(y,p[k+1],p[l+1])>ceiling || Math.min(x,p[k],p[l])>43 ||
+          Math.max(z,p[k+2],p[l+2])< -7.4 || Math.min(z,p[k+2],p[l+2])>7.4){
+        indices.push(a,b,c);continue;
+      }
+      const dx=p[k]-x,dz=p[k+2]-z,ex=p[l]-x,ez=p[l+2]-z,det=dx*ez-ex*dz;
+      if(Math.abs(det)>1e-8){
+        const dy=p[k+1]-y,ey=p[l+1]-y;
+        floor.push((u,v)=>{
+          const h=((u-x)*ez-(v-z)*ex)/det,r=((v-z)*dx-(u-x)*dz)/det;
+          return h>=-1e-6 && r>=-1e-6 && h+r<=1.000001 ? y+dy*h+ey*r:Infinity;
+        });
+      }
+      subtract([a,b,c],0);
+    }
+    for(let i=0;i<attrs.length;i++)g.setAttribute(attrs[i][0],new T.Float32BufferAttribute(data[i],attrs[i][1].itemSize));
+    g.setIndex(indices);
+    return g;
+  }
+  function height(x:number,z:number){
+    let y=ceiling;
+    for(const f of floor)y=Math.min(y,f(x,z));
+    return y;
+  }
+  function fit(root:T.Group,metal:T.Material){
+    const lining=model(),leaves=model();
+    const pivots:{start:number;end:number;hinge:number;axis:(x:number)=>number;sign:number;strut:boolean;wing:boolean}[]=[];
+    const line=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+    for(const bay of bays){
+      const {fore,aft,inner,outer,kind}=bay;
+      const nose=kind==="nose",wing=kind==="wing",span=Math.abs(outer-inner);
+      const shade=nose ? navy:silver;
+      const mid=(inner+outer)/2;
+      const xs=line(fore,aft,12),zs=line(inner,outer,16);
+      function wall(x:number,z:number):[V,V]{
+        return [[x,height(x,z)-.006,z],[x,ceiling,z]];
+      }
+      for(const x of [fore,aft])lining.addOwned(loft(zs.map(z=>wall(x,z))),shadow,[0,0,0]);
+      for(const z of [inner,outer])lining.addOwned(loft(xs.map(x=>wall(x,z))),shadow,[0,0,0]);
+      lining.box("#142133",[(fore+aft)/2,ceiling+.034,mid],aft-fore,.068,span);
+      for(let x=fore+.28;x<aft;x+=.72){
+        lining.box(steel,[x,ceiling-.055,mid],.073,.103,span-.064);
+        for(const z of [inner,outer]){
+          const h=height(x,z);
+          lining.box("#596e7d",[x,(h+ceiling)/2,z+Math.sign(mid-z)*.025],.085,ceiling-h-.15,.052);
+        }
+      }
+      for(const side of [-1,1])lining.box("#c7964a",[(fore+aft)/2,ceiling-.121,mid+side*span*.32],aft-fore-.1,.037,.054);
+      function leaf(a:number,b:number,hinge:number,seam:number,strut:boolean){
+        const dir=Math.sign(seam-hinge),start=leaves.vertices;
+        const stations=line(a+.014,b-.014,8);
+        const radii=line(hinge+.012*dir,seam-.014*dir,wing ? 12:5);
+        const surface=(x:number,z:number,offset:number):V=>[x,height(x,z)+offset,z];
+        const skin=(x:number,z:number)=>[surface(x,z,-.006),surface(x,z,.063)];
+        for(const offset of [-.006,.063]){
+          leaves.addOwned(loft(stations.map(x=>radii.map(z=>surface(x,z,offset))),undefined,
+            (dir<0)!==(offset<0)),offset<0 ? shade:"#8898a4",[0,0,0]);
+        }
+        for(const x of [stations[0],stations[stations.length-1]])leaves.addOwned(loft(radii.map(z=>skin(x,z))),steel,[0,0,0]);
+        for(const z of [radii[0],radii[radii.length-1]])leaves.addOwned(loft(stations.map(x=>skin(x,z))),steel,[0,0,0]);
+        for(let i=1;i<8;i+=2){
+          const x=stations[i];
+          for(let j=1;j<radii.length-2;j++)
+            leaves.span("#d3d9d4",surface(x,radii[j],.086),surface(x,radii[j+1],.086),.056);
+        }
+        // Interpolate a hinge line through the sampled skin at either end.
+        const from=height(a,hinge),to=height(b,hinge);
+        pivots.push({start,end:leaves.vertices,hinge,axis:x=>from+(to-from)*(x-a)/(b-a),sign:dir,strut,wing});
+      }
+      if(wing){
+        const split=5.38*Math.sign(outer);
+        leaf(fore,aft,inner,split,false);
+        leaf(fore,aft,outer,split,true);
+      }else{
+        const split=nose ? 4.4:39.44;
+        for(const z of [inner,outer]){
+          leaf(fore,split,z,mid,!nose);
+          leaf(split,aft,z,mid,nose);
+        }
+      }
+    }
+    finish(root,lining.finish(),metal,"Five wheel wells · liners, ribs and pipe runs");
+    const doors=leaves.finish();
+    finish(root,doors,metal,"Gear doors · powered and strut leaves").frustumCulled=false;
+    const p=doors.attributes.position,n=doors.attributes.normal,rest=p.clone(),norm=n.clone();
+    let last=-1;
+    function move({travel,door,strut,wingDoor}:ReturnType<typeof gearMotion>){
+      if(last===travel)return;
+      last=travel;
+      for(const leaf of pivots){
+        const angle=(leaf.strut ? strut:leaf.wing ? wingDoor:door)*leaf.sign*1.51,c=Math.cos(angle),s=Math.sin(angle);
+        for(let i=leaf.start;i<leaf.end;i++){
+          const y=leaf.axis(rest.getX(i)),dy=rest.getY(i)-y,dz=rest.getZ(i)-leaf.hinge;
+          p.setXYZ(i,rest.getX(i),y+dy*c-dz*s,leaf.hinge+dy*s+dz*c);
+          n.setXYZ(i,norm.getX(i),norm.getY(i)*c-norm.getZ(i)*s,norm.getY(i)*s+norm.getZ(i)*c);
+        }
+      }
+      p.needsUpdate=n.needsUpdate=true;
+    }
+    floor.length=0;
+    move({travel:0,door:0,wingDoor:0,strut:1,fold:0,wingFold:0});
+    return move;
+  }
+  return {cut,fit};
+}

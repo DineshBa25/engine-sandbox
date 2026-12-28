@@ -32,9 +32,12 @@ const views={
   Orbit:[-23,17,-95,-3,6,0,32],
   Bridges:[-10,22,40,-22,5,9,34],
   Engines:[-32,5,-26,-8,3.5,-17,39],
-  Gear:[16,2.8,-16,0,1.84,-2,40],
+  Gear:[12,-8,-14,1.5,1.84,-1,40],
+  "Nose gear":[-35.4,-2.9,-7.5,-30.7,1.45,0,40],
+  Controls:[28,23,-28,7.2,5.4,-22,49],
+  Tail:[55,18,-18,30,15.3,0,55],
   Chase:[102,26,-16,0,6.5,0,32],
-  Wing:[-14,9.3,-4.18,3,4.6,-28,51],
+  Wing:[-17.35,8.45,-4.18,1.7,3.15,-24,52],
   Bay:[6,55,146,0,6,0,33],
   Strait:[94,72,-133,-48,-67,104,43],
   Harbour:[-12,25,136,-2,4,0,32],
@@ -118,6 +121,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   orbit.zoomSpeed=1.12;
   const yaw=new T.Quaternion(),unbank=new T.Quaternion(),up=new T.Vector3(0,1,0);
   const clear=exteriorEye();
+  const ear=new T.Vector3(),right=new T.Vector3(),local=new T.Quaternion();
+  const observerEar={x:0,y:0,z:0,rightX:0,rightZ:0};
   let gain=1;
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
   let deck:ReturnType<typeof flightDeck>|undefined;
@@ -224,8 +229,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     }
     sky.position.copy(camera.position);
     jet.fans.forEach((fan,i)=>fan.rotation.x=s.rotation[i]);
-    jet.wheels(s.gear,s.steering);
-    jet.flaps(s.flaps);
+    jet.wheels(s.gear,s.steering,s.wheelDistance);
+    jet.flaps(s.flaps,s.controls);
     tug.root.visible=s.tow<1;
     if(tug.root.visible){
       const turn=T.MathUtils.smoothstep(s.tow,.06,.61)*Math.PI/2;
@@ -273,7 +278,14 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       sky.position.copy(camera.position);
     }else position();
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value);
+    if(audio.current && !person && !muted){
+      local.copy(aircraft.quaternion).invert();
+      ear.copy(camera.position).sub(aircraft.position).applyQuaternion(local);
+      right.set(1,0,0).applyQuaternion(camera.quaternion).applyQuaternion(local);
+      observerEar.x=ear.x+pivot;observerEar.y=ear.y;observerEar.z=ear.z;
+      observerEar.rightX=right.x;observerEar.rightZ=right.z;
+    }
+    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value,observerEar);
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);
@@ -287,6 +299,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const enginesOn=s.n1.some(n=>n>0);
     jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14),!!person);
     const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
+    const lights=nav.attributes.position;
+    const tip=Math.fround(6.51+s.controls.flex);
+    if(lights.getY(0)!==tip){
+      lights.setY(0,tip);lights.setY(1,tip);lights.needsUpdate=true;
+    }
     nav.setDrawRange(0,flash ? 5:3);
     // Use taxi power off the runway. Switch off at the turn onto B3
     // to avoid dazzling the stand crew and washing out the gallery.

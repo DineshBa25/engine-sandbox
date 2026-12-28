@@ -2282,6 +2282,14 @@ The guided circuit follows an analytic ground track, levels above the ridge, the
 
 The east approach adds Lantern Point. The coast road follows the same shore stations as the terrain. Flight height queries interpolate the two rendered triangles of each terrain cell. The airport and the island load together at Gannet Bay.
 
+#### 380 moving surfaces, gear and engines
+
+The [Airbus flight control overview, page 3](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=3) informs the panel layout. Each half wing carries two droop noses, six slats, three flaps, three ailerons and eight spoilers. Two elevator panels per side and upper and lower rudders move independently of the fixed tail. Split the fin paint at the hinges. The wing skin and movable panels use two indexed meshes. Rebuild vertex positions and normals from their neutral pose when a demand changes. Apply the same spanwise bend to the engines and navigation lights. A damped estimate of lift drives tip displacement. Manual inputs and guided changes in attitude drive the same actuators.
+
+The [Airbus gear diagrams](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-12/ac_a380_1223.pdf#page=71) inform the fold directions. Cut the five wells out of the textured skin, fairing and wing roots. Sample the lower envelope before clipping to fit the door leaves. A single reversible travel coordinate drives the doors, nose leg, wing trucks and body trucks. The body axles move aft before the wing doors open inboard. Keep the shorter strut leaves open when down. Drive wheel rotation from accumulated travel.
+
+The [Trent 900](https://www.rolls-royce.com/products-and-services/civil-aerospace/widebody/trent-900.aspx) fan and the sound graph use 24 blades and the [EASA E.012 reference LP speed](https://www.easa.europa.eu/en/downloads/7779/en#page=15) of 2,900 rpm at 100% N1. Each engine has separate fan orders, core, inlet, starter and exhaust sources. Use the camera's position and right vector in aircraft coordinates for exterior stereo. Cabin and cockpit views attenuate high frequencies. Only the [inboard engines](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2022-04/Airbus-FAST_Special_A380-Nov16.pdf#page=22) move their sleeves and develop reverse power.
+
 #### 380 return to B3
 
 The E2 centreline and the returning bogies share the inbound path in `widebody/taxiPath.ts`. A mirrored first turn from 27R joins the southbound part of the 738 route. The aircraft stops after the holding position, continues on the parallel and runs the B3 push curve in reverse to reach the original nose gear mark. The yaw stays on the same revolution so a turn through north does not command a steering reversal. The body rotates about the aft axle during takeoff and flare.

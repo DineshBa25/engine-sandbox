@@ -1,3 +1,5 @@
+import {fanHz,inboard} from "./fan";
+import {Actuators} from "./actuators";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {ManualFlight} from "./manual";
@@ -82,6 +84,9 @@ export class Circuit{
   pitch=0;
   bank=0;
   gear=1;
+  readonly controls=new Actuators();
+  wheelDistance=0;
+  private wheelSpeed=0;
   flaps=0;
   steering=0;
   speed=0;
@@ -124,6 +129,7 @@ export class Circuit{
     this.u=approach ? touchdown+5000:rollAt;
     this.v=0;this.yaw=quarter;
     if(approach){
+      this.controls.flex=1.85;
       this.speed=138*1852/3600;
       this.pitch=.041;this.lever=.424;
       this.height=5000*Math.tan(pi/60);
@@ -172,21 +178,30 @@ export class Circuit{
     // Include intermediate stations at every playback rate.
     while(seconds>0){
       const dt=Math.min(.05,seconds);
+      const pitch=this.pitch,bank=this.bank,climb=this.climbRate;
       seconds-=dt;this.advance(dt,wet);
+      if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb);
     }
   }
   private advance(dt:number,wet:number){
     if(this.manual?.failed)return;
     this.elapsed+=dt;
+    if(this.height===0)this.wheelSpeed=this.speed*(this.phase==="push" ? -1:1);
+    else this.wheelSpeed=approach(this.wheelSpeed,0,dt*(this.gear<1 ? 28:1.7));
+    this.wheelDistance+=this.wheelSpeed*dt;
     this.timer+=dt;
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.
       for(const [order,i] of [1,2,0,3].entries())if(this.timer>=order*5)this.start(i);
     }
     for(let i=0;i<4;i++){
-      const target=this.started[i] ? idle+this.thrust*(1-.006*i):0;
-      const rpm=this.n1[i]=approach(this.n1[i],target,dt*(!this.started[i] ? .79:this.n1[i]<idle ? 1.04:12.7));
-      this.rotation[i]=(this.rotation[i]+rpm*2.81*dt)%(2*pi);
+      // Only engines 2 and 3 reverse. Do not add reverse power until
+      // the translating sleeves have exposed the cascade vanes.
+      const reverse=this.manual?.reverse || this.phase==="land";
+      const demand=reverse ? inboard(i) && this.controls.reversers>.92 ? 34:0:this.thrust;
+      const target=this.started[i] ? idle+demand*(1-.006*i):0;
+      const n1=this.n1[i]=approach(this.n1[i],target,dt*(!this.started[i] ? .79:this.n1[i]<idle ? 1.04:12.7));
+      this.rotation[i]=(this.rotation[i]+fanHz(n1)*2*pi*dt)%(2*pi);
     }
     if(this.manual){
       this.manual.advance(this,dt,wet);

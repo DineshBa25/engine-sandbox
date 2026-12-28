@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
+import {gearMotion} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
@@ -10,6 +11,66 @@ import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraf
 import {Group,Mesh,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
+
+test("380 door interlocks hold through a gear reversal while the body trucks clear the wing doors",()=>{
+  const f=new Circuit();
+  f.practice(true);
+  const m=f.manual!;
+  const cycle=(ticks:number)=>{
+    m.select(f,"KeyG");
+    for(let i=0;i<ticks;i++){
+      f.step(.05);
+      const p=gearMotion(f.gear);
+      if(p.fold>0 && p.fold<1)assert.equal(p.door,1);
+      if(p.wingFold>0 && p.wingFold<1)assert.equal(p.wingDoor,1);
+      if(p.fold<1)assert.equal(p.strut,1);
+      if(p.wingDoor>0)assert.ok(p.fold>.14);
+    }
+  };
+  cycle(133);
+  assert.ok(gearMotion(f.gear).wingFold>0);
+  cycle(90);
+  cycle(264);
+  assert.equal(f.gear,0);
+  assert.equal(gearMotion(f.gear).strut,0);
+  cycle(264);
+  assert.equal(f.gear,1);
+  const {door,wingDoor,strut}=gearMotion(f.gear);
+  assert.deepEqual([door,wingDoor,strut],[0,0,1]);
+});
+
+test("380 controls slew with the stick, unload the wing under speed brakes and reset on the runway",()=>{
+  const f=new Circuit();
+  f.practice(true);
+  const c=f.controls,inputs=f.manual!.inputs;
+  Object.assign(inputs,{roll:1,pitch:-1,yaw:.7,brakes:1});
+  f.step(.1);
+  assert.ok(c.roll>0 && c.roll<1 && c.pitch<0 && c.yaw>0);
+  f.step(.48);
+  assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[1,-1,.7,.51]);
+  assert.ok(c.flex>0 && c.flex<1.85);
+  Object.assign(inputs,{roll:0,pitch:0,yaw:0,brakes:0});
+  f.step(.6);
+  assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[0,0,0,0]);
+  f.practice();
+  assert.equal(f.controls.flex,0);
+});
+
+test("380 reverse spools up only engines two and three once the sleeves open",()=>{
+  const f=new Circuit();
+  f.practice();
+  f.manual!.select(f,"KeyV");
+  f.step(1);
+  assert.ok(f.controls.reversers>0 && f.controls.reversers<1);
+  assert.deepEqual(f.n1,[21,21,21,21]);
+  f.step(4);
+  assert.equal(f.controls.reversers,1);
+  assert.ok(f.n1[1]>50 && f.n1[2]>50 && f.n1[0]===21 && f.n1[3]===21);
+  f.manual!.select(f,"KeyV");
+  f.step(4);
+  assert.equal(f.controls.reversers,0);
+  assert.deepEqual(f.n1,[21,21,21,21]);
+});
 
 test("380 handoff preserves the aircraft, moving gear, flap position and engine speeds",()=>{
   const f=new Circuit();
