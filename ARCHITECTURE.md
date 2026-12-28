@@ -2225,3 +2225,13 @@ The instrument sits in the 91 mm gap between the captain’s map and the upper e
 `standby.ts` keeps one pressure value in hPa. The selector moves in 1 hPa or 0.01 inch increments. STD substitutes standard pressure and leaves the saved value alone. The altitude calculation uses a standard troposphere and rounds to ten feet. Speed blanks below 30 kt. Both displays use the same approach receiver. APP draws the two scales and any received pointers. BCRS reverses the lateral cue and removes the vertical scale. These selections have no effect on guidance.
 
 `standbyDisplay.ts` paints the display and the legends on one atlas. Rays hit the installed instrument in the tilted panel’s coordinate system. The close lens uses the captain’s eye. The hangar moves its controls below this lens and restores the previous layout on exit. In flight, changing to manual keeps the close view. Hold RST for two seconds and release to start ten seconds of simulated attitude realignment. A drag or pinch cancels the press.
+
+## 738 seatback displays
+
+Each window seat now has two eye positions. The original lean towards the glass keeps the engine and flap sight lines. Look in moves the eye back over the cushion and turns towards the aisle. Screen frames the preceding row's physical display. A ray hit on that glass focuses it, then changes pages. Home restores the original window eye. The captain's avionics and the passenger screens share flight data and have separate controls.
+
+The 222 × 125 mm panel takes its size from [a 737-800 retrofit](https://news.delta.com/media/image/55766). The choice of route and flight data follows [Panasonic Avionics' passenger map description](https://www.panasonic.aero/blog/blog-post/how-we-make-moving-maps-bringing-3d-interactivity-to-the-cabin). The carrier art, hardware layout, graphics and mounting details are original to Alder Air.
+
+`passengerMap.ts` projects world metres north up. The map shares the island centres and runway locations with the scenery, the turns with the approach director and the outbound and home paths with the navigation displays. Ground speed includes slip and wind. The arrival estimate comes from PROG and ends at the runway threshold. A go-around shows the local circuit at the appropriate airport. Manual flight can leave the route and force the view to zoom out.
+
+`cabin.ts` projects each seat's bounding box against the camera frustum in aircraft coordinates. It rejects a distant seat when its entire projected box lies within a solid rectangle in the shell of the preceding seat. The compacted instance buffer renders the existing full seat geometry. The occupied passenger's screen is separate so a change of page updates just that texture.

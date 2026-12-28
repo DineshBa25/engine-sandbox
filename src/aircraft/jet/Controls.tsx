@@ -34,7 +34,9 @@ export function Glances({sim}:Props){
   if(sim.view==="Cabin")return <div className="glances strip cabin-look" role="group" aria-label="Cabin seats and view">
     {seats.map(seat=><TouchButton key={seat} aria-pressed={seat===sim.seat}
       onClick={()=>sim.viewAs("Cabin",seat)}>{seat}</TouchButton>)}
-    <TouchButton onClick={()=>sim.glance("rear")}>{sim.seat==="Aisle" ? "Forward":"Look in"}</TouchButton>
+    <TouchButton onClick={()=>sim.glance(sim.cabinFocus()==="rear" ? "seatback":"rear")}>
+      {sim.seat==="Aisle" ? "Forward":sim.cabinFocus()==="rear" ? "Screen":"Look in"}
+    </TouchButton>
   </div>;
   return null;
 }

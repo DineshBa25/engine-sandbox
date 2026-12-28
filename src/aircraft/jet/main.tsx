@@ -88,6 +88,7 @@ function App(){
   },[sim,controls.editing,guide,chart,clean,overhead,computer]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const inspectMap=hangar ? sim.mapSeat():undefined;
+  const seated=hangar && !!sim.cabinFocus();
   const inspectStandby=hangar && sim.standbyFocused();
   const flaps=sim.view==="Flaps";
   const [flapLocation,flapTitle,flapSpec]=flaps ? flapCaption(sim.flapView,s.leading,sim.flapStation):[];
@@ -206,7 +207,7 @@ function App(){
     </SimulatorNav>;
   return <main className={controls.shell+(hud || passenger ? " flying-hud":"")} data-large={controls.options.large} data-overhead={!!overhead || !!computer}>
     {!hud && !passenger && nav}
-    <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
+    <div data-seated={seated} className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
       {passenger ? <TerminalWalk sim={sim} p={passenger}/> : hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
@@ -240,7 +241,7 @@ function App(){
         </>}>
         {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
-      {!inspectStandby && inspectMap===undefined && <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+      {!seated && !inspectStandby && inspectMap===undefined && <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
         title={hangar && !inside && (flaps ? flapTitle:cut ? "CFM56-7B" : "Alder Air 738")}
         spec={flaps ? flapSpec:
           cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
@@ -284,7 +285,7 @@ function App(){
       </>}
     </div>
     {/* Remove a hidden range so an old finger cannot resume thrust on return. */}
-    {!hud && !passenger && !clean && <footer className="sim-console">
+    {!hud && !passenger && !seated && !clean && <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted} fineLevers={fineLevers}/>
         : inspectStandby ? <StandbyBench sim={sim}/>
         : flaps ? <FlapBench sim={sim}/>

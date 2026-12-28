@@ -2596,6 +2596,16 @@ Compare [the original instrument gap](docs/738-standby-before.jpg) with [the new
 
 In Chromium with emulated touch, the [320-pixel approach](docs/738-standby-phone.jpg) showed both pointers. [Back course](docs/738-standby-back.jpg) removed the glide scale. The [wet night go-around](docs/738-standby-missed.jpg) cleared the pointers as the aircraft began climbing. Taking control at 697 ft retained the instrument view. A separate daylight arrival [stopped on runway 36](docs/738-standby-stopped.jpg) after a reported 174 ft/min touchdown. The bench now leaves room for the whole instrument on a [568 × 320 display](docs/738-standby-short.jpg). No physical device was used.
 
+## 738 passenger maps · 2026-12-28
+
+In Cabin, select 10A, 10F, 24A or 24F and Look in. Tap the mounted display or choose Screen. The moving map and details page follow the aircraft and use the cockpit's arrival prediction. M opens the display or changes pages. The seat number or Home returns to the wing.
+
+[Before](docs/738-seat-before.jpg) · [Fitted screen](docs/738-seat-installed.jpg) · [568 × 320](docs/738-seat-landscape.jpg) · [320 × 480 over the sound](docs/738-seat-phone.jpg) · [Westbound](docs/738-seat-return.jpg) · [Go-around](docs/738-seat-missed.jpg)
+
+In daytime Chromium touch emulation the 738 reached 6,001 ft and 475 km/h over the sound. The seatback showed 9 min 26 s to 09L. It landed at 176 fpm, stopped, taxied to B2 and shut down. Enter terminal connected the bridge. That recording preceded a one km/h true airspeed rounding correction. In the release build the westbound flight left B2 at night in rain, flew 27R to Port Alder, disconnected guidance at 457 ft, then flew a guided go-around. The map switched to the local circuit and cleared the crossing estimate. The second approach ended at 177 fpm and the 738 stopped on runway 36.
+
+The production build and 910 tests passed. Chromium checked taps, camera changes and keyboard controls in a 900 × 460 window and captured 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Physical devices remain untested.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

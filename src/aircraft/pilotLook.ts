@@ -1,8 +1,8 @@
 import { lookGestures } from "../controls/lookGestures";
 import * as T from "three";
 
-export type Glance = "forward" | "left" | "right" | "panel" | "pfd" | "pfdRight" | "nd" | "ndRight" | "dial" | "standby" | "levers" | "rear";
-const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, pfd: -0.27, pfdRight: .27, nd: -.225, ndRight: -.831, dial: -.72, standby: -.417, levers: -1.24, rear: Math.PI};
+export type Glance = "forward" | "left" | "right" | "panel" | "pfd" | "pfdRight" | "nd" | "ndRight" | "dial" | "standby" | "levers" | "rear" | "seatback";
+const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, pfd: -0.27, pfdRight: .27, nd: -.225, ndRight: -.831, dial: -.72, standby: -.417, levers: -1.24, rear: Math.PI, seatback: 0};
 
 type EyePoint={
   position: [number,number,number];
@@ -53,7 +53,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
     if (!enabled) return;
     if (nose) return aim(next, bearings[next], -0.10, camera.aspect < 1 ? 76 : 66);
     if (eye) return aim(next, ...eye.angles(next));
-    const pitches = { panel: -0.66, pfd: -0.66, pfdRight: -.66, nd: -.64, ndRight: -.476, dial: -.5, standby: -.56, levers: -1.12, forward: camera.aspect < 1 ? -0.31 : -0.225, rear: -0.38, left: -0.09, right: -0.09 };
+    const pitches = { panel: -0.66, pfd: -0.66, pfdRight: -.66, nd: -.64, ndRight: -.476, dial: -.5, standby: -.56, levers: -1.12, forward: camera.aspect < 1 ? -0.31 : -0.225, seatback: 0, rear: -0.38, left: -0.09, right: -0.09 };
     // Keep the full panel in the horizontal field of view in portrait.
     const panelFov = T.MathUtils.radToDeg(2 * Math.atan(0.765 / camera.aspect));
     aim(next, bearings[next], pitches[next], next === "panel" ? Math.max(61, panelFov) : 72);
@@ -61,7 +61,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
 
   function reset() { glance("forward"); }
   const gestures = lookGestures(canvas,{
-    select:eye?.select,hold:eye?.hold,steadyTap:()=>preset==="standby",
+    select:eye?.select,hold:eye?.hold,steadyTap:()=>preset==="standby" || preset==="seatback",
     active:()=>enabled, field:()=>camera.fov, zoom, reset,
     pan(dx,dy) {
       const scale = camera.fov / 72 * Math.PI / Math.max(1,Math.min(canvas.clientWidth, canvas.clientHeight * 1.45));

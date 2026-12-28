@@ -1,3 +1,4 @@
+import {passengerEye,screenAngles} from "./seatback";
 import {trackBay,wingSide,type Track} from "./flapStations";
 import {fowlerTravel} from "./highLift";
 import {hall,visitFloor,type Passenger} from "./arrivals";
@@ -26,6 +27,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const up=new T.Vector3(0,1,0),direction=new T.Vector3();
   const low=new T.Vector3(),high=new T.Vector3();
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
+  let cabinFocus:"rear"|"seatback"|undefined;
   let range=1,gear=false,track=false,drive=false,nut=false,trackDrop=0,driveOffset=0;
   // Keep the tail cap clear of the camera bar as the flap drops. Shift
   // the eye and pivot together to preserve any manual orbit and zoom.
@@ -82,9 +84,18 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       if(g==="left" || g==="right")return [g==="left" ? 1.37:-1.37,-.104,82];
       return [0,-.108,camera.aspect<1 ? 69:64];
     }
+    cabinFocus=g==="rear" || g==="seatback" ? g:undefined;
     if(seat==="Aisle")return [g==="rear" ? 0:Math.PI,-.12,84];
     const side=seat.endsWith("A") ? 1:-1;
-    if(g==="rear")return [-1.32*side,-.103,82];
+    if(g==="rear" || g==="seatback"){
+      position.splice(0,3,...passengerEye(seat));
+      if(g==="seatback")return screenAngles(camera.aspect,Math.max(160,canvas.clientHeight),hangar,canvas.clientWidth<460);
+      const half=Math.atan(camera.aspect*Math.tan(.66));
+      return [-Math.min(.69,Math.max(.015,half-.347))*side,-.144,76];
+    }
+    // Re-centering from the screen restores the original window eye.
+    const x=windowX(parseInt(seat)-1)+(seat.startsWith("24") ? .104:-.045);
+    position.splice(0,3,x,4.122,side*1.675);
     // Aim along the flap span from row 24 and over the engine from 10.
     // Keep the winglet inside the frame when rotating a narrow display.
     const aft=seat.startsWith("24");
@@ -144,14 +155,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
     if(pilot)position.splice(0,3,...pilotEye);
-    if(passenger){
-      if(chair==="Aisle")position.splice(0,3,-8,4.247,0);
-      else{
-        // Lean toward the glass and look across the centre of the reveal.
-        const x=windowX(parseInt(chair)-1)+(chair.startsWith("24") ? .104:-.045);
-        position.splice(0,3,x,4.122,chair.endsWith("A") ? 1.675:-1.675);
-      }
-    }
+    if(passenger && chair==="Aisle")position.splice(0,3,-8,4.247,0);
     look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined,pilot && !hangar);
     if(orbit.enabled){
       orbit.minDistance=nut ? .068:v==="Flaps" ? .21:cut ? .315:1;
@@ -290,6 +294,6 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     eye.height=s.height+camera.position.y;
     eye.heading=Math.atan2(-direction.z,-direction.x);
   }
-  return {set,update,fit,eye,glance:look.glance,preset:look.preset,toggleDial:look.toggleDial,forwardView:look.forwardView,get sound(){return sound;},
+  return {set,update,fit,eye,cabinFocus:()=>cabinFocus,glance:look.glance,preset:look.preset,toggleDial:look.toggleDial,forwardView:look.forwardView,get sound(){return sound;},
     dispose(){orbit.removeEventListener("change",invalidate);orbit.dispose();look.dispose();}};
 }

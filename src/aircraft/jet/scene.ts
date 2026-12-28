@@ -55,10 +55,16 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   let bearing:ReturnType<typeof nutSection>|undefined,selectedScrew:T.Mesh|undefined;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement,invalidate,(x,y,held):boolean=>{
-    if(view!=="Pilot" || overheadView || computer || !deck)return false;
+    if((view!=="Pilot" && view!=="Cabin") || overheadView || computer)return false;
     const rect=renderer.domElement.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
+    if(view==="Cabin"){
+      if(held || !seats?.screen.visible || !ray.intersectObject(seats.screen,false).length)return false;
+      seatback();
+      return true;
+    }
+    if(!deck)return false;
     const action=pickStandby(deck.board,ray.ray);
     if(held && action!=="reset")return false;
     if(action){
@@ -103,6 +109,12 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     lens.toggleDial();
     return true;
   });
+  function seatback(){
+    if(view!=="Cabin" || chair==="Aisle")return;
+    if(lens.preset()==="seatback")seats?.flip();
+    else lens.glance("seatback");
+    invalidate();
+  }
   const framing=aircraftFraming(camera,host,invalidate);
   const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight(),lastSun=new T.Vector3();
@@ -151,7 +163,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     pavement=groundLights(field.light.front,craft.plane);
     scene.add(field.world);
   });
-  let flying=false,view:View="Exterior";
+  let flying=false,view:View="Exterior",chair:Seat="10F";
   let overheadView:Overhead|undefined;
   let motors:ReturnType<typeof craft.update>;
   let computer:Computer|undefined;
@@ -187,7 +199,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     framing.reset();
     key.shadow.needsUpdate=true;
     const dial=next==="Flaps" && detail==="Dial";
-    view=dial ? "Pilot":next;
+    view=dial ? "Pilot":next;chair=seat;
     flying=s.start!=="hangar";
     if(field){
       if(!flying && field.world.visible)field.pause();
@@ -276,11 +288,11 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     if(open)entryway??=doorway(craft.plane);
     entryway?.(swing);
     if(open || view==="Cabin")seats??=cabin(craft.plane,craft.entry);
-    seats?.(view==="Cabin",open);
     motors=craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,rainAtJet(s),view==="Pilot" && flying);
     if(selectedScrew)bearing?.update(selectedScrew);
     lens.update(s,craft.plane,passenger);
+    seats?.update(s,view==="Cabin" ? chair:undefined,open,camera,flying ? field?.light.lamps.value??0:0);
     const park=atBay(s) ? serviceBay:tugBay;
     if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
       tug??=tractor(scene);
@@ -340,6 +352,6 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     textures.forEach(t=>t.dispose());
     key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
   }
-  return {prepare:entry.prepare,set,draw,dispose,lens,overhead,inspectComputer,get grip(){return tireGrip(field?.light.front.wet.value??0);},
+  return {prepare:entry.prepare,set,draw,dispose,lens,seatback,overhead,inspectComputer,get grip(){return tireGrip(field?.light.front.wet.value??0);},
     rainAtJet,get motors(){return motors;}};
 }

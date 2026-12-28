@@ -2,13 +2,16 @@ import * as T from "three";
 import {canvasMap,loft} from "../geometry";
 import {model,instances} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
+import {chairs,displays,seatHardware} from "./seatback";
+import type {Seat} from "./views";
+import type {Jet} from "./flight";
 import {fitLiner,shell} from "./body";
 import {entryCut} from "./doorway";
 import {skinMap} from "./livery";
 import {alloy,cabinRows,coat,finish,navy,paint,place,silver,steel,teal,windowY,type V} from "./shape";
 
 const liner="#e1dfd5",cloth="#162844",piping="#6884a5",tray="#778595";
-const chairs=[.524,1.005,1.486];
+
 
 function passengerSeat(){
   const b=model();
@@ -37,7 +40,7 @@ function passengerSeat(){
   b.box(paint,[.374,3.487,.081],.014,.106,.119);
   soft(b,"#29364c",[.366,3.45,0],.053,.157,.383,.019,0,0,-.122);
   b.box(piping,[.401,3.512,0],.011,.011,.369);
-  for(let i=0;i<3;i++)b.box(paint,[.424,3.983,(i-1)*.036],.013,.013,.02);
+  seatHardware(b);
   return b.finish();
 }
 const shadow="#303949";
@@ -93,6 +96,18 @@ function bulkhead(parent:T.Group,x:number,s:number){
   const face=new T.PlaneGeometry(3.58,2.011,1,32).rotateY(s*Math.PI/2).translate(x,4.063,0);
   finish(parent,fitLiner(face),new T.MeshBasicMaterial({map}));
 }
+// The solid seat shell centred at (.337, 3.834) contains this smaller
+// rectangle even after recline and corner rounding. Project a whole box
+// onto it. The nearest face gives the largest projection provided the
+// eye itself is within the rectangle in Y and Z.
+export function behindSeat(eye:T.Vector3,x:number,z:number,box:T.Box3){
+  const depth=x+.35,low=3.68,high=4.176,half=.18;
+  if(eye.x<=depth || box.max.x>=depth || eye.y<low || eye.y>high || Math.abs(eye.z-z)>half)return false;
+  const t=(eye.x-depth)/(eye.x-box.max.x);
+  return eye.y+(box.min.y-eye.y)*t>low && eye.y+(box.max.y-eye.y)*t<high &&
+    eye.z+(box.min.z-eye.z)*t>z-half && eye.z+(box.max.z-eye.z)*t<z+half;
+}
+
 export function cabin(parent:T.Group,entry={value:0}){
   const root=place(parent,[0,0,0],"Cabin / 3 + 3");
   const b=model(),lit=model();
@@ -123,23 +138,48 @@ export function cabin(parent:T.Group,entry={value:0}){
   }
   const fabric=alloy(.847,.062);
   fabric.emissive.set("#141315");
-  const upholstery=passengerSeat(),aftRows=new T.Group();
-  root.add(aftRows);
-  for(let block=0;block<8;block++){
-    const seat=instances(block ? aftRows:root,upholstery,24,fabric);
-    for(let row=0;row<4;row++)for(const [i,z] of chairs.entries()){
-      const x=cabinRows[block*4+row];
-      seat.setMatrixAt(row*6+i,new T.Matrix4().makeTranslation(x,0,z));
-      seat.setMatrixAt(row*6+3+i,new T.Matrix4().makeTranslation(x,0,-z));
-    }
-    seat.name="Economy seats";
-  }
+  const upholstery=passengerSeat();
+  upholstery.computeBoundingBox();
+  const placements=cabinRows.flatMap((x,row)=>chairs.flatMap(z=>[z,-z].map(across=>{
+    const coord=new T.Vector3(x,0,across);
+    return {row,across,matrix:new T.Matrix4().makeTranslation(x,0,across),
+      box:upholstery.boundingBox!.clone().translate(coord)};
+  })));
+  const seats=instances(root,upholstery,placements.length,fabric);
+  seats.name="Economy seats";
+  seats.frustumCulled=false;
+  const screens=displays(root,placements.length);
+  const frustum=new T.Frustum(),matrix=new T.Matrix4(),eye=new T.Vector3();
   finish(root,fitLiner(b.finish()),fabric);
   finish(root,fitLiner(lit.finish()),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return (onBoard:boolean,atEntry:boolean)=>{
-    root.visible=onBoard || atEntry;
-    // From the bridge only the first block is visible through L1.
-    aftRows.visible=onBoard;
-  };
+  function update(s:Jet,seat:Seat|undefined,atEntry:boolean,camera:T.Camera,night:number){
+    root.visible=!!seat || atEntry;
+    if(!root.visible)return;
+    // One local frustum for the whole aircraft. Compact the existing full
+    // seats instead of drawing four complete rows for each overlapping box.
+    camera.updateMatrixWorld();
+    root.updateWorldMatrix(true,false);
+    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(root.matrixWorld);
+    frustum.setFromProjectionMatrix(matrix);
+    const target=seat && seat!=="Aisle" ? parseInt(seat)-2:-1;
+    const windowSeat=seat?.endsWith("A") ? chairs[2]:-chairs[2];
+    eye.copy(camera.position).applyMatrix4(matrix.copy(root.matrixWorld).invert());
+    let count=0,idle=0,show=false;
+    for(const p of placements){
+      if((!seat && p.row>=4) || !frustum.intersectsBox(p.box))continue;
+      if(p.row<target && behindSeat(eye,cabinRows[target],windowSeat,p.box))continue;
+      seats.setMatrixAt(count++,p.matrix);
+      if(p.row===target && p.across===windowSeat)show=true;
+      else screens.inactive.setMatrixAt(idle++,p.matrix);
+    }
+    seats.count=count;
+    seats.visible=count>0;
+    seats.instanceMatrix.needsUpdate=count>0;
+    screens.inactive.count=idle;
+    screens.inactive.visible=idle>0;
+    screens.inactive.instanceMatrix.needsUpdate=idle>0;
+    screens.update(s,seat??"Aisle",show,night);
+  }
+  return {update,screen:screens.active,flip:screens.flip};
 }

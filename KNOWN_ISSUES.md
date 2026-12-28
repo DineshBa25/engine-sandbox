@@ -468,3 +468,9 @@ All six detailed covers share a hardware layout scaled to each bay. The lower in
 The standby display reads the same aircraft state, heading and approach receiver as the main instruments. There are no independent pitot, static or inertial faults, battery depletion, startup alignment or magnetic variation. RST blanks the attitude for ten simulated seconds and then reacquires it. Pressure uses standard atmosphere and both airports use zero field elevation. BCRS demonstrates reverse sensing on the available front course. Neither airport broadcasts a separate back course. After a go-around, localizer indications can return during the climb while the transmitter is still ahead.
 
 Use **Cockpit → Standby** or **K** for the close view. In flight the small BARO targets require precision on short landscape screens. Comma and period turn the selector when focused. Hardware touch and legibility checks are still open.
+
+### 738 passenger map
+
+The map redraws at most twice per simulated second during uninterrupted flight. It uses simplified shorelines and relief. The flight information page reads the aircraft's atmospheric model and the speed of the reference point. The estimated time is available on valid regional approaches and crossings. It excludes taxi time. A local circuit, go-around or off-route flight can have no estimate.
+
+Only the window seats in rows 10 and 24 have an interactive display. Other displays show a common welcome image. The port, socket and button shapes below the screen are fixed. The recording uses Chromium touch emulation and software WebGL. Screen readability and sustained frame rate on actual phones need checking.

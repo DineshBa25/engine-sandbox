@@ -624,3 +624,15 @@ dialog.jet-computer {
 }
 .jet-computer[data-side=true] .cdu-status { left:calc(50% + var(--plate)/2 + 8px); }
 .jet-computer[data-side=true] small { margin-top:6px; }
+
+/* In the hangar, return to any window or exterior camera to restore
+   launch and engine controls. Keep the only two rows below the screen. */
+.viewport[data-seated=true]::before { display:none; }
+.viewport[data-seated=true] > .cabin-look {
+  left:50%; transform:translateX(-50%); bottom:calc(60px + clamp(16px,3.1vh,38px));
+  display:flex; width:min(96%,480px);
+  & button { flex:1; min-height:44px; min-width:0; padding-inline:2px; font-size:clamp(10px,3vw,13px); }
+}
+@media (max-height:580px) {
+  .viewport[data-seated=true] > .cabin-look { bottom:48px; }
+}

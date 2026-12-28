@@ -3266,3 +3266,20 @@ The aircraft writes depth before the hangar. In the flap inspection cameras the 
 Compared with `e972a10`, the hangar panel at 900 × 460 went from 129 draws and 200,506 triangles to 131 draws and 201,588 triangles. The screen and legends share one draw. The moving pressure knob adds the other. The remaining hardware joins the main panel batch. The additional 320 × 320 RGBA canvas contains 409,600 bytes before mipmaps or driver copies. In flight it refreshes at intervals of at least 68 ms unless the pilot changes a setting. In the hangar it rests after alignment. The compressed jet script increased from 67.21 to 69.93 kB.
 
 Over three synchronized Chromium SwiftShader readbacks, the median for the full panel was 910.1 ms before and 869.5 ms after. The close view used 108 draws, 190,417 triangles and a median of 754.0 ms. These small software samples establish rendering cost in this environment. The difference falls within the spread of the samples. Hardware pacing and memory remain unmeasured.
+
+### 738 passenger views · 2026-12-28
+
+WebGL submissions in a 900 × 460 Chromium window, against `96f4950`. The 10F, 24A and aisle canvases are 900 × 331. Look in gains 85 pixels of height when the hangar console hides.
+
+| Hangar | Calls before → after | Triangles before → after |
+| --- | --- | --- |
+| 10F window | 139 → 138 | 369,636 → 272,416 |
+| 24A window | 141 → 136 | 499,590 → 310,132 |
+| Aisle looking aft | 194 → 189 | 566,544 → 640,112 |
+| Aisle looking forward | 111 → 110 | 321,933 → 290,469 |
+| 10F facing into the cabin | 149 → 117 | 448,754 → 329,748 |
+| 10F reading the screen | 110 | 267,518 |
+
+The long aisle sees the new hardware on every visible chair. This increases triangles by 13%. The two window views submit 26% and 38% fewer triangles. A single 768 × 432 canvas is shared by the four selected seats and the other displays share a static 256 × 144 texture. Window views avoid live map painting. A full screen view in flight still renders the surrounding world, including 839,474 triangles over the runway after a missed approach.
+
+Three synchronized readbacks per pose with SwiftShader during the return flight varied with CPU contention. At 10F the prior median was 1,232 ms and the new one was 2,293 ms. A repeat in isolation is needed to attribute a timing difference. The drawing counts are reproducible. This software renderer cannot establish phone frame rates.
