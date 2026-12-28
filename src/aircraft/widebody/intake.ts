@@ -2,11 +2,10 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {alloy,axis,finish,paint,shadow,steel,type V} from "../jet/shape";
-import {bladesPerFan,fanHz} from "./fan";
+import {bladesPerFan,fanHz,fanRadius as radius} from "./fan";
 
 // The Trent 900 has a 116-inch swept fan. The twist, bow, spinner
 // profile and liner stations are visual estimates in metres.
-const radius=116*.0254/2;
 const point=(x:number,r:number,a:number):V=>[x,r*Math.sin(a),r*Math.cos(a)];
 const centre:V=[0,0,0];
 

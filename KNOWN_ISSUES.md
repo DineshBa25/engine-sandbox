@@ -554,3 +554,7 @@ The angles use the Airbus briefing schedule. The flight model uses simulator air
 ### A380 reverse thrust
 
 The two sleeves move together. The simulator estimates the travel, number of vanes and doors, fan rundown threshold, power curve, acoustic levels and braking force. It omits asymmetric failures, electrical control logic, oil and temperature limits, gas recirculation and crosswind effects on the reverse jets. The guided ground path still controls its own deceleration. Manual braking integrates the reverse force. The mesh checks sample travel at fixed intervals and exclude deliberate fixed attachments.
+
+### A380 takeoff sound
+
+Fan-face velocity, pulse variation, directionality and the transition into supersonic flow are estimates. The calculation uses standard temperature with height above the simulator runway and ignores pressure recovery and actual weather temperature. The recordings compare simulator revisions. There is no calibration to measured Trent 900 sound pressure or physical phone speakers.

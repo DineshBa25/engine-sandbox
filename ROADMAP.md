@@ -531,3 +531,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 
 - [x] Fit the cowls around the pylon, hollow out the bypass duct and keep the hot exhaust fixed. Check the translating sleeves and blocker doors from the side and rear.
 - [x] Provide idle through maximum reverse. Show engines 2 and 3 on the pedestal and engine display, guard forward power during stow and follow fan speed in the audio.
+
+### A380 fan sound
+
+- [x] Couple the intake tone to blade speed, model four individual fan signatures and compare a takeoff power sweep from four listening positions.

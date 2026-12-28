@@ -1,7 +1,7 @@
 import {liftDrive} from "../liftDrive";
 import {flapRate,slatRate} from "./highLift";
 import {gearMotion} from "./landingGear";
-import {bladesPerFan,fanHz,inboard} from "./fan";
+import {bladesPerFan,combinationTones,fanHz,inboard,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
 import {groundSound} from "../jet/groundSound";
 import {bodyGear,engines,noseGear} from "./dimensions";
@@ -54,11 +54,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   // A fan's blade-passing tone is distinct from the shaft orders that
   // become audible as the tips go transonic. Spread the energy across
   // several orders to avoid a pure sine sweep under power.
-  function harmonics(orders:number[]){
-    return ctx.createPeriodicWave(new Float32Array(orders.length),Float32Array.from(orders));
-  }
-  const buzz=harmonics([0,.11,.28,.47,.83,.67,.39,.54,.62,.32,.16,.36,.29,.18,.14,.05,.11,.08,.047]);
-  const blades=harmonics([0,1,.31,.097,.056]);
+  const blades=ctx.createPeriodicWave(new Float32Array(5),Float32Array.of(0,1,.31,.097,.056));
   const direct=ctx.createGain(),cabin=ctx.createGain(),wall=ctx.createBiquadFilter();
   wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
   direct.connect(compress);wall.connect(cabin).connect(compress);
@@ -83,9 +79,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const layers=engines.map(({x,y,z},i)=>{
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
+    const {real,imag}=combinationTones(i);
+    const buzz=ctx.createPeriodicWave(real,imag);
     const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
     const intake=wash(pan,.57*i,.87),core=wash(pan,2.89+.73*i,.9);
     const exhaust=wash(pan,.43+.88*i,.63),start=wash(pan,2.16+.51*i,2.36);
+    const bladeWash=wash(pan,1.24+i*1.33,5.5);
     const cascade=inboard(i) ? reverser(pan,i):undefined;
     return (s:Circuit,view:number,seat:boolean,listener?:Listener,eye?:Eye)=>{
       const power=s.n1[i]/100,spin=fanHz(s.n1[i]),run=Math.min(1,power*7);
@@ -115,11 +114,18 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       start(492+hp*2820*(state.starter ? 1:.57+.43*state.air),distance*starter*.116);
       coreTone(hpHz(state.n3)*6,distance*(starter*.0052+hp*.0047));
       ipTone(ipHz(state.n2)*7,inlet*ip*.0063);
-      fan(bladesPerFan*spin,inlet*run*(.0051+.0072*working)*surge);
-      shaft(spin,inlet*.145*Math.min(1,Math.max(0,(power-.56)/.3))**1.44);
+      const passage=bladesPerFan*spin;
+      fan(passage,inlet*run*(.0051+.0064*working)*surge);
+      // Broad skirts around the blade tone follow changing fan speed.
+      bladeWash(1.013*passage,inlet*run*working*.173);
+      const mach=tipMach(s.n1[i],s.airspeed,s.height);
+      const shock=Math.min(1,Math.max(0,(mach-.985)/.275));
+      const projected=Math.max(0,front);
+      const face=.087+projected*(2.37-1.05*projected);
+      shaft(spin,run*distance*face*.147*shock*shock*(3-2*shock)*surge);
       const flame=state.lit ? .264+working*1.41+state.fire*1.37:.03;
       core(65+41*power,rear*Math.max(run,state.fire)*surge*flame);
-      intake(341+657*power,inlet*Math.max(run,ip)*(.026+.084*working));
+      intake(341+657*power,inlet*Math.max(run,ip)*(.026+.066*working));
       exhaust(204+127*power,rear*(run*(.056+.166*working)*(1-.72*reverse)+.176*state.fire));
       cascade?.(s,reverse,spin,distance,front);
     };

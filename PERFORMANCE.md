@@ -3566,3 +3566,16 @@ A 20-second stereo Web Audio replay at 44.1 kHz held the aircraft on 27R at idle
 In Chromium at 900 × 460 the same panned Intake view during braking went from 87 draws and 282,311 triangles at 88 kt to 95 draws and 304,973 triangles at 86 kt. The extra eight draws include the two cascades and the two blocker rings with shadows. They disappear at stow. The new Reverse view at 109 kt used 96 draws and 306,063 triangles. The two sleeves share a single deforming door mesh. A Node run of 4,000 updates measured 0.113 ms median and 0.691 ms p95 in motion. Repeating an unchanged input cost under 0.001 ms median. These are CPU measurements during concurrent browser tests.
 
 In 15-second, 44.1 kHz stereo Web Audio replays, the pilot selected reverse at 0.9 s and released it at 8.06 s. Between 5.8 and 7.9 s at the right inboard engine, 70–180 Hz RMS rose from −27.9 to −23.5 dBFS and 1.5–5 kHz dropped from −28.1 to −31.0 dBFS. Flight deck broadband RMS in that interval rose from −43.7 to −33.9 dBFS. The two revised recordings peaked at 0.461 and 0.081 full scale. These levels describe the digital mix.
+
+### A380 fan audio
+
+Four stereo Chromium Web Audio runs per revision used the same noise seed and 50 Hz simulation updates. On 27R the pilot selected 37% thrust at 1 s, full power at 3.64 s and idle at 12.8 s. The table uses 40 consecutive 100 ms windows from 8 to 12 s at full power. Variation is the 95th percentile minus the 5th percentile of the window RMS levels. Peak is the highest absolute sample in either channel over the entire 20 seconds.
+
+| Observer | RMS before → after (dBFS) | Variation before → after (dB) | New peak |
+| --- | --- | --- | --- |
+| Ahead of engine 3 | −20.22 → −19.33 | 2.87 → 1.54 | 0.467 |
+| Wing | −22.66 → −22.74 | 2.82 → 1.38 | 0.316 |
+| Flight deck | −36.87 → −36.43 | 4.22 → 1.77 | 0.060 |
+| Aft of engine 3 | −16.33 → −16.49 | 2.00 → 1.93 | 0.609 |
+
+The new mix adds one filtered noise source per engine and shares the existing noise buffer. The four sets of harmonic coefficients are computed once. The standalone A380 build grew from 1,431,603 to 1,432,128 bytes.

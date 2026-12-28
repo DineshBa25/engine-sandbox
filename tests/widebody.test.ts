@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
+import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
@@ -15,6 +16,19 @@ import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
+  assert.equal(fanHz(100)*bladesPerFan,1160);
+  assert.ok(tipMach(55,63,0)<.9 && tipMach(93,63,0)>1.25);
+  assert.ok(tipMach(69,115,9000)>1 && tipMach(69,115,0)<1);
+  const spectra=engines.map((_,i)=>combinationTones(i));
+  for(const [i,spectrum] of spectra.entries()){
+    assert.deepEqual(spectrum,combinationTones(i));
+    assert.equal(spectrum.real[0],0);
+    assert.equal(spectrum.imag.length,bladesPerFan);
+    for(const other of spectra.slice(0,i))assert.notDeepEqual(spectrum,other);
+  }
+});
 
 test("380 motoring, light-off, air cutout and idle follow the selected engine",()=>{
   const f=new Circuit();

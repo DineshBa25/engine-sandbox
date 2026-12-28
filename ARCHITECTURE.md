@@ -2430,3 +2430,9 @@ In `widebody/reverser.ts` the forward and aft lips of the bypass duct separate a
 The lever requests power. The sleeves must open fully before engines 2 and 3 can accelerate in reverse. The fans unload before stow, then the forward controls unlock. The guided rollout follows the 80 to 60 kt reduction in the [A380 Flight Crew Training Manual, NO-220](https://studylib.net/doc/28002580/fctm-20110826). A manual handoff preserves the selected power. The engine display and pedestal distinguish the middle pair from engines 1 and 4.
 
 The sleeve motor follows travel. The side and forward rumble follows actual N1 and opening, while the aft bypass noise falls. The direct and cabin paths share the engine position and use the existing insulation and peak guard.
+
+### A380 fan acoustics at takeoff
+
+[Rolls-Royce's Trent 900 cutaway](https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/civil-aerospace-downloads/High-Res-posters/High-Res-poster_Trent-900.pdf) specifies 24 blades and a 116-inch diameter. The intake geometry and the sound calculation share that radius. At 100% N1 the model produces a blade passage frequency of 1,160 Hz. The broad noise around it follows fan speed and load.
+
+[NASA CR-2014-218421](https://ntrs.nasa.gov/citations/20150000884) describes combination tones at multiples of shaft frequency radiating from the inlet. Each simulated engine has a repeatable train of 24 pressure pulses with small arrival and amplitude differences. At audio setup, the first 23 shaft harmonics become a Web Audio periodic wave. The separate blade passage tone carries the 24th order. The combination tones grow smoothly as blade-relative flow becomes supersonic and project primarily forward. The cabin filter stays downstream of all four engines.
