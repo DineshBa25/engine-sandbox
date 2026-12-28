@@ -103,7 +103,7 @@ export function widebody(parked=false){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
   }
   finish(root,wells.cut(body.finish()),metal,"Belly fairing and tail cone");
-  const controls=flightSurfaces(root,metal,wells.cut);
+  const controls=flightSurfaces(root,metal,wells.cut,parked);
   const wheels=landingGear(root,metal,wells.fit(root,metal,parked),parked);
   function flaps(amount:number,input?:Actuators,slats=amount){
     controls(amount,input,slats);

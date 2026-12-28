@@ -552,3 +552,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 powered gear doors
 
 - [x] Fit drives to the two nose, two wing and four aft body doors. Check the rods against the panels, bay liners and tires. Expose the motion in the shared camera selector.
+
+### A380 spoiler drives
+
+- [x] Connect all sixteen spoiler panels to moving cylinders, hinge supports and underside stiffeners. Check the six roll panels on each wing and the combined air brake response from a close camera.

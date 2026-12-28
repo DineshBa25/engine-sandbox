@@ -3624,3 +3624,7 @@ Chromium with software WebGL, same Final 27R inputs, 900 × 460 Gear view, inclu
 | Stowed | 50 | 50 | 173,698 | 173,698 |
 
 All eight actuators share one 3,296-triangle mesh. The renderer skips it with the powered doors shut. The stationary aircraft in the shared world skips construction as well. The Gear bay camera uses the existing aircraft material for a soft inspection spot. These counts do not measure mobile GPU time.
+
+### A380 spoiler drives
+
+At 900 × 460 on Final 27R, the new Spoilers camera and a matching camera on the previous geometry both recorded 60 draws in Chromium. With the panels stowed, submitted triangles went from 227,700 to 227,772. With air brakes deployed the count rose to 240,700. Releasing the brakes returned it to 227,772. The counts include shadows. The maximum added cost here is about 5.7% more triangles with the panels open. Parked scenery aircraft skip the linkage geometry.

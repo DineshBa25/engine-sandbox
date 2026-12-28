@@ -2838,3 +2838,9 @@ The standalone build ran this cycle offline in Chromium. It paused at partial re
 Select **Final 27R**, **Camera views**, then **Gear bay**. Tap **Gear DN** to retract. Watch the [two body door cylinders](docs/380-gear-hydraulics.jpg) extend, the six wheels fold in and the rods slide back into the barrels. Tap **Gear UP** to lower the gear. At B3 the view lowers toward the tires.
 
 Chromium exercised the view at 900 × 460, 320 × 480, 568 × 320, 1366 × 768 and 768 × 1024 in daylight and rainy darkness. The standalone run included a pause and a reversal. Geometry checks found and corrected interference at the rear wheels and several bay ribs. The final sweeps found no actuator intersection with the 22 tire envelopes at 521 airborne positions or the cylinders with the door skins and bay lining at 121 positions. These are sampled checks in simulation.
+
+### A380 spoiler drives
+
+Choose **Final 27R** and **Camera views → Spoilers**. Roll right to see [the exposed actuators and the raised outer panels](docs/380-spoiler-drives.jpg). Roll left to bring them down and move the opposite side. The **Brake** control or X extends the inboard pair as well.
+
+Chromium captured the right wing in daylight and rainy darkness, with the brakes applied, released and during opposing rolls. The daylight run included 320 × 480, 568 × 320, 768 × 1024 and 1366 × 768. A geometry test checks which of the sixteen linkages move and verifies the return to the original pose. A separate 101-position sweep found no actuator tube crossing the sampled upper and lower spoiler faces or wing skins.

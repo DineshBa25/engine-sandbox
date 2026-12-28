@@ -2460,3 +2460,9 @@ The model approximates [sixth-power aerodynamic sound energy scaling](https://nt
 The [A380 airport planning manual, §2-3-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=75) shows the swept doors for the nose, wing and body gear. The simulator models eight drives across those five bays. Each cylinder runs between a fixed wall pin and a moving pin on the door. The bracket feet sample the same curved surface as the door. The pin offset allows the inner body leaves to swing through vertical without drawing the rods through the wall.
 
 The hinge transform rotates the foot and pin. The barrel turns to follow the pin and the exposed rod length changes with the distance between the two pins. The reversible gear sequence controls both the geometry and the sound. The shared camera picker includes **Gear bay**. This view has a local inspection light and lowers its aim toward the axles near the ramp.
+
+### A380 spoiler linkages
+
+Each of the [eight panels per wing](https://ieeexplore.ieee.org/abstract/document/1515253) now has [one servocontrol](https://studylib.net/doc/25379621/a380-level-i-ata-27-flight-controls). Two hinge supports and a lower mount follow the wing box. The blade and its brackets rotate around the swept hinge line. The cylinder direction comes from the moving upper pin relative to the fixed lower pin. The exposed length changes while the barrel keeps its length. Both ends follow the local wing deflection.
+
+The pocket depth tapers with the outer wing thickness. The stowed wing draws only the visible portion of the indexed surface geometry. Hardware updates resume on the first movement of either bank of spoilers.

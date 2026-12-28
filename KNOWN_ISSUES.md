@@ -574,3 +574,7 @@ The left and right mechanisms of each main gear group share one sound source. Th
 ### A380 powered gear doors
 
 The mounting stations, cylinder dimensions and rib spacing are estimates. The model follows gear travel without simulating hydraulic pressure or leaks. The work light is a visual aid in the Gear bay camera. It does not represent an aircraft lamp switched on in flight. Clearance checks use discrete poses and stepped tire profiles. They cannot rule out every intersection under load.
+
+### A380 spoiler drives
+
+The cylinders, attachment points and plumbing are visual estimates. Each panel has a modeled drive. The simulator does not model the separate backup electrical systems or hydraulic supply failures. The geometry sweep covers the cylinder assemblies and selected skins. It does not establish clearance between every bracket and fitting.

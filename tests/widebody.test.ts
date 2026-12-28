@@ -287,6 +287,31 @@ test("380 slat-only travel moves the leading edges while both trailing edges sta
   assert.deepEqual(p.array,rest.array);
 });
 
+test("380 spoiler linkages follow six roll panels or all sixteen brakes and disappear at rest",()=>{
+  const root=new Group(),s=new Circuit().controls;
+  const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const {drawRange,index,attributes:{position:p}}=mesh.geometry;
+  const closed=drawRange.count,rest=p.clone();
+  const links=[...new Set(index!.array.slice(closed))];
+  assert.ok(links.length>0);
+  // Sample each cylinder at the centre of its blade, clear of the ribs.
+  const stations=[7.71,11.48,15.275,18.865,22.27,25.47,28.28,30.77];
+  const raised=(sign:number)=>stations.filter(z=>links.some(i=>
+    Math.abs(sign*p.getZ(i)-z)<.1 && p.getY(i)>rest.getY(i)+.12)).length;
+  for(const sign of [-1,1]){
+    s.roll=sign;move(0,s);
+    assert.ok(drawRange.count>closed);
+    assert.equal(raised(sign),0);
+    assert.equal(raised(-sign),6);
+  }
+  s.roll=0;s.spoilers=1;move(0,s);
+  assert.deepEqual([raised(-1),raised(1)],[8,8]);
+  s.spoilers=0;move(0,s);
+  assert.equal(drawRange.count,closed);
+  assert.deepEqual(p.array,rest.array);
+});
+
 test("380 full flaps and the five track fairings clear the runway through rotation",()=>{
   const root=new Group();
   const change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
