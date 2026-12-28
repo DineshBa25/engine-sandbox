@@ -15,7 +15,7 @@ import {feet,degrees,strip} from "../flight";
 import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
-import {seats,flapViews,type FlapView} from "./views";
+import {seats,flapViews,gearCamera,type FlapView} from "./views";
 import {kruegerAngle,slatAngle} from "./highLift";
 import {canCallTug,towAction,towCue,towing,tugBusy} from "./pushback";
 import {canTaxiIn,canTaxiOut,canLineup} from "./taxiGuide";
@@ -76,7 +76,7 @@ export function FlapBench({sim}:Props){
       {angle.toFixed(1)}°
       <i><i style={{transform:`scaleX(${angle/limit})`}}/></i>
     </span>
-    {sim.flapView==="Root" ? <GearButton sim={sim}/> :
+    {gearCamera(sim.flapView) ? <GearButton sim={sim}/> :
     <TouchButton className="primary" onClick={()=>command(s.flaps===40 ? 0:40)}>
       {s.flaps===40 ? "Retract":"Full flaps"}
     </TouchButton>}

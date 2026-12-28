@@ -40,7 +40,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Compare the same 450 ft approach on a physical phone. Check glare, flash visibility and legibility of the flight displays.
 
 - [x] Fit exposed outboard main wheels, seals and leg channels to the 738. Test both detail levels through retraction, extension and suspension compression.
-- [ ] Inspect fully stowed wheels, the mounting points of the braces and the wing-root seams in a browser. Measure desktop and mobile cost with the city visible.
+- [x] Inspect the stowed 738 wheels and wing seams in Chromium. Fit three linked doors on each side, a sliding shock strut and folding torque links. Check retraction with the flaps moving and the city visible.
+- [ ] Refine the spar fittings and folding side braces. Compare the wing-body joint with underside photographs and measure gear travel with the city visible on desktop and phone hardware.
 - [x] Fit a recessed nose wheel well with hinged doors, an independent steering fork, moving axle and lamps. Check both detail levels through retraction and suspension travel.
 - [ ] Verify the nose gear in a live night taxi, takeoff and landing. Confirm the beam follows steering and switches off during retraction.
 - [x] Align the 738 navigation map with the runway, ground track and circuit geometry. Model linked rudder pedals and toe braking at both seats.

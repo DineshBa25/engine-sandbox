@@ -96,6 +96,14 @@ function belly(x:number,z:number){
   return 1.9+.034*t-(.659-.03*t)*Math.sqrt(Math.max(0,1-(z/w)**2));
 }
 
+// Share the same plan and contour with the three moving doors.
+export const mainChannel={front,back,inner,outer,wellZ,opening};
+export const doorHinges=[.912,1.652],wingPin={height:2.031,span:3.04};
+function channelLip(x:number,z:number){
+  const t=Math.max(0,(z-1.986)/(outer-1.986));
+  return belly(x,Math.min(z,1.986))*(1-t)+2.06*t;
+}
+
 // The circular tyre seal meets the narrower leg channel under the wing.
 // Cut each lining back to the other opening so there is no internal wall
 // between the wheel and its supporting leg.
@@ -116,10 +124,19 @@ export function mainWells(b:Builder,lite:boolean){
     if(!lite)ring(steel,[[opening+.029,-.025],[opening+.041,-.021]]);
     b.addOwned(new T.CylinderGeometry(opening+.006,opening+.006,.012,segments),liner,[axleX,roof,side*wellZ]);
     b.box(liner,[(front+back)/2,roof+.002,side*(inner+outer)/2],back-front,.013,outer-inner);
-    const lip=(x:number,z:number)=>{
-      const t=Math.max(0,(z-1.986)/(outer-1.986));
-      return belly(x,Math.min(z,1.986))*(1-t)+2.06*t;
-    };
+    for(const x of doorHinges){
+      for(const d of [-1,1]){
+        const at=x+.067*d;
+        b.span(steel,[at,wingPin.height,side*wingPin.span],[at,2.096,side*3.046],.019);
+      }
+      b.box(liner,[x,2.112,side*3.043],.189,.05,.04);
+    }
+    // Seal the perimeter without bridging the gap to the moving leg.
+    b.box(rubber,[(front+back)/2,2.073,side*3.041],back-front,.011,.039);
+    if(!lite)for(const x of [.791,1.775]){
+      b.box("#546474",[x,roof-.021,side*2.433],.053,.04,1.152);
+      for(const z of [2.043,2.796])b.box(steel,[x,roof-.048,side*z],.061,.024,.036);
+    }
     const ends=[[front,inner],[front,outer],[back,outer],[back,inner],[front,inner]];
     const path:V[][]=[];
     for(let i=0;i<4;i++){
@@ -127,7 +144,7 @@ export function mainWells(b:Builder,lite:boolean){
       const n=z===v ? 4:12;
       for(let j=0;j<n;j++){
         const a=x+(u-x)*j/n,d=z+(v-z)*j/n;
-        path.push([[a,lip(a,d)-.013,side*d],[a,roof,side*d]]);
+        path.push([[a,channelLip(a,d)-.013,side*d],[a,roof,side*d]]);
       }
     }
     path.push(path[0]);

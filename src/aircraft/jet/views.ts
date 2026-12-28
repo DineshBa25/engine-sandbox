@@ -10,8 +10,9 @@ import {tugInbound} from "./pushback";
 import {supportCentre} from "./wing";
 
 export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Flaps"|"Chase"|"Flyby"|"Nose";
-export const flapViews=["Wing","Track","Drive","Root","Slats","Krueger","Dial"] as const;
+export const flapViews=["Wing","Track","Drive","Root","Gear","Slats","Krueger","Dial"] as const;
 export type FlapView=typeof flapViews[number];
+export const gearCamera=(view:FlapView)=>view==="Root" || view==="Gear";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
 
@@ -23,7 +24,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const up=new T.Vector3(0,1,0),direction=new T.Vector3();
   const low=new T.Vector3(),high=new T.Vector3();
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
-  let range=1;
+  let range=1,gear=false;
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
     if(view==="Pilot"){
@@ -84,11 +85,15 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     if(!orbit.enabled){look.resize();return;}
     const cut=view==="Engine" || view==="Flaps";
     const narrow=Math.min(1,aspect/1.59);
-    const zoom=hangar && !cut ? Math.max(.64,narrow):narrow;
+    // Keep the tires and wing hinge between the action buttons and the
+    // camera bar. A portrait screen can use more of its vertical room.
+    const height=Math.max(180,canvas.clientHeight);
+    const zoom=gear ? Math.min(aspect/1.19,1,(height-96)/(.82*height)):
+      hangar && !cut ? Math.max(.64,narrow):narrow;
     const fov=cut ? 37:view==="Chase" ? 46:40;
     camera.fov=2*Math.atan(Math.tan(fov*Math.PI/360)/zoom)*180/Math.PI;
     // Scale the orbit in portrait rather than taking a fish-eye view.
-    const next=Math.max(1,zoom/narrow);
+    const next=gear ? 1:Math.max(1,zoom/narrow);
     if(hangar && !cut)orbit.maxDistance=42*next;
     const scale=Math.max(1.12,1.2/aspect);
     low.set(-36*scale,0,-36*scale);
@@ -100,6 +105,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const eye:Listener={x:0,height:0,z:0,heading:0};
   let sound:Perspective="outside";
   function set(s:Jet,v:View,chair:Seat,attach:boolean,detail:FlapView="Wing"){
+    gear=v==="Flaps" && detail==="Gear";
     view=v;seat=chair;mounted=attach;
     hangar=s.start==="hangar";last=s.heading;range=1;
     const pilot=v==="Pilot",passenger=v==="Cabin",cut=v==="Engine";
@@ -129,6 +135,10 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         if(detail==="Wing"){
           orbit.target.set(x+.55,y+.23,z+1.33);
           camera.position.set(5.2,3.67,1.8);
+        }else if(detail==="Gear"){
+          // Sight between the tire and the aft cutout, below the flap.
+          orbit.target.set(1.458,1.105,2.334);
+          camera.position.set(-3.78,-.91,-2.039);
         }else if(detail==="Root"){
           orbit.target.set(2.312,1.817,2.25);
           camera.position.set(.078,-.48,1.61);

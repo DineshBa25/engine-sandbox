@@ -347,7 +347,9 @@ The sound uses fitted frequencies, two source positions per system and an estima
 
 The inboard flap's 136° swing, 29° nose fold, hinge count and sliding tie rod mounts are visual approximations. The actuators follow the shared leading edge state. The two pointers share one trailing edge angle. Independent hydraulic pressure, asymmetry, jams and load relief remain open. The 121-position check sampled separate assemblies and excluded intentional pin contacts. It cannot rule out intersections between samples or within a single batch.
 
-The full 738 has four trailing edge drives per wing. The inboard case, screw length, link geometry, bearings and rib layout are fitted to the simulator. The root drive follows flap movement without separate torque, wear or backlash. The gear check in **Flaps → Root** assumes the aircraft is supported. The hangar has no physical jacks. Check for contact between sampled positions and compare the wing-body fairing with closer underside photographs. The cabin and flight views keep the cladding fitted.
+The full 738 has four trailing edge drives per wing. The inboard case, screw length, link geometry, bearings and rib layout are fitted to the simulator. The root drive follows flap movement without separate torque, wear or backlash. The cabin and flight views keep the cladding fitted.
+
+The jacks in **Flaps → Root** and **Gear** are visual supports. The hangar switches directly to the raised position. The door linkage and tire seal are fitted estimates. The seal is rigid, the diagonal braces telescope and both legs use one gear command and one compression value. Independent hydraulics and downlocks remain open. The lighter aircraft omits the visible pushrods and bellcrank but uses the same door angles. The sweep checks discrete poses and allows contact at fittings. In the stowed view 2.24% of the sampled leg channel still shows the well ceiling through seams. Compare the wing-body joint with close underside photos.
 
 ## 738 windshield
 

@@ -2464,6 +2464,18 @@ An early fairing touched the underside of the aft flap from 32.5°. Lowering the
 
 The production build and 870 tests passed. Chromium exercised both controls at ten emulated sizes from 320 × 480 to 1366 × 768. From final at 454 ft, a guided go-around reached clean flight at 1,174 ft. Taking control and extending one notch by touch gave 1° at 194 kt. Physical phone checks remain open.
 
+## 738 main gear inspection
+
+In the jet hangar open **Flaps → Gear**. Use **Gear DN** or **G** to retract. Tap again to reverse. Change the flap setting while the wheels are moving. Switch to **Root** for a cutaway without interrupting travel. Both cameras show the aircraft on jacks. Compare the [moving gear](docs/738-gear-cycle.jpg) with the [320 px view](docs/738-gear-phone.jpg).
+
+The [old panel](docs/738-gear-before.jpg) left the upper cylinder exposed. The [three new doors](docs/738-gear-after.jpg) close around the circular wheel opening. A 60 × 55 grid of upward rays across each stowed leg channel hit a door or its fittings at 94.91% of the samples, up from 45.58%. The fraction reaching the bare well ceiling dropped from 50.15% to 2.24%. The round wheel opening is outside the grid.
+
+The first swing test caught the inner door on the tripod. Moving the jack forward and rotating its feet cleared the door. A repeat sampled 161 gear positions with the flaps moving from 40° to 0° and 40 additional shock positions up to 157 mm compression. On both sides at both detail levels the doors cleared the jacks, tires, piston, wing and flap hardware apart from the intended hinge attachments.
+
+During the daylight go-around the wheels folded as the flaps retracted through 19.6°. Both cabin views showed the flaps up at 1,174 ft. After taking manual control, a tap extended them to 1° at 194 kt.
+
+The production build and 872 tests passed. Chromium touch emulation covered 12 layouts from 320 × 480 through 1366 × 768. Physical devices remain untested.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

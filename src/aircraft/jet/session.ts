@@ -14,7 +14,7 @@ import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
 import {jetScene} from "./scene";
 import {jetSound} from "./sound";
-import type {Seat,View,FlapView} from "./views";
+import {gearCamera,type Seat,type View,type FlapView} from "./views";
 import type {Glance} from "../pilotLook";
 
 export function session(refresh:()=>void,controller:PilotController){
@@ -36,7 +36,7 @@ export function session(refresh:()=>void,controller:PilotController){
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,windEastKt:0,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };
-  const gearInspection=()=>sim.state.start==="hangar" && sim.view==="Flaps" && sim.flapView==="Root";
+  const gearInspection=()=>sim.state.start==="hangar" && sim.view==="Flaps" && gearCamera(sim.flapView);
   const resetView=()=>{
     if(sim.state.start==="hangar" && !gearInspection())sim.state.gearDown=true;
     display?.set(sim.state,sim.view,sim.seat,sim.opts,sim.flapView);

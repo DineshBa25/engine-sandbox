@@ -39,6 +39,7 @@ function Weather(){
 
 function flapCaption(view:FlapView,leading:number){
   switch(view){
+    case "Gear":return ["Left wing  /  Main gear","Main gear doors","Strut, side brace and door linkages"];
     case "Root":return ["Left wing  /  Wheel well","Inboard drive","Flap transmission 4  ·  Cutaway"];
     case "Dial":return ["Cockpit  /  Centre panel","Flap indicator","Trailing edge gauge and leading edge lights"];
     case "Slats":return ["Left wing  /  Outboard","Leading edge",

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {landingGear} from "../src/aircraft/jet/gear";
+import {landingGear,mainLeg} from "../src/aircraft/jet/gear";
 import {shell} from "../src/aircraft/jet/body";
 import {mainWells} from "../src/aircraft/jet/mainWell";
 import {model} from "../src/city/harbor/model";
@@ -393,6 +393,74 @@ test("both retracted main wheels seal the belly and restore full rim detail on e
       const tire=wheel.getObjectByName("Tire") as T.Mesh;
       assert.equal(tire.geometry.drawRange.count,tire.geometry.getIndex()!.count);
     }
+  }
+});
+
+test("main gear doors stay on their links and the axle scissors fold under load",()=>{
+  const leg=mainLeg(new T.MeshBasicMaterial(),false),s=jetFlight("city");
+  const part=(name:string)=>leg.parent.getObjectByName(name) as T.Mesh;
+  leg.update(s);
+  const rods=[
+    ["Inner pushrod","Door bellcrank","Inner main door"],
+    ["Outer pushrod","Centre main door","Outer main door"]
+  ].map(([name,drive,door])=>{
+    const rod=part(name),first=part(drive),last=part(door);
+    // The symmetric end eyes have equal radii. Their centres are one
+    // rod length apart, independent of the folding angle.
+    rod.geometry.computeBoundingBox();
+    const length=rod.geometry.boundingBox!.getCenter(new T.Vector3()).y*2;
+    const local=[new T.Vector3(),new T.Vector3(0,length,0)];
+    const start=first.worldToLocal(rod.localToWorld(local[0].clone()));
+    const end=last.worldToLocal(rod.localToWorld(local[1].clone()));
+    return ()=>{
+      assert.ok(rod.localToWorld(local[0].clone()).distanceTo(first.localToWorld(start.clone()))<1e-6);
+      assert.ok(rod.localToWorld(local[1].clone()).distanceTo(last.localToWorld(end.clone()))<1e-6);
+    };
+  });
+  const top=part("Upper torsion link"),bottom=part("Lower torsion link");
+  const knee=(link:T.Mesh)=>link.localToWorld(new T.Vector3(0,.394,0));
+  for(const gear of [0,.18,.47,.74,.31,0,.85,1]){
+    s.gear=gear;
+    leg.update(s);
+    for(const check of rods)check();
+    assert.ok(knee(top).distanceTo(knee(bottom))<1e-6);
+  }
+  const center=part("Centre main door").matrixWorld.clone(),unloaded=knee(top);
+  s.compression=.157;
+  leg.update(s);
+  assert.ok(part("Centre main door").matrixWorld.equals(center));
+  assert.ok(knee(top).distanceTo(unloaded)>.05);
+  assert.ok(knee(top).distanceTo(knee(bottom))<1e-6);
+  for(const check of rods)check();
+});
+
+test("the stowed gear closes both leg channels and wheel rotation reuses the posed buffer",()=>{
+  for(const lite of [true,false]){
+    const plane=new T.Group(),pose=landingGear(plane,lite),s=jetFlight("city");
+    pose(s);
+    plane.updateMatrixWorld();
+    const legs=plane.children.filter(p=>p.name==="Main leg and doors") as T.Mesh[];
+    assert.equal(legs.length,2);
+    assert.equal(legs[0].geometry,legs[1].geometry);
+    const p=legs[0].geometry.getAttribute("position") as T.BufferAttribute;
+    const revision=p.version;
+    const ray=new T.Raycaster();
+    ray.ray.direction.set(0,1,0);
+    for(const side of [-1,1]){
+      for(const z of [2.125,2.49,2.81]){
+        for(const x of [.756,1.265,1.798]){
+          ray.ray.origin.set(x,.5,z*side);
+          const hit=ray.intersectObjects(legs,false)[0];
+          assert.ok(hit && hit.point.y<2.04);
+        }
+      }
+    }
+    s.groundRoll=10;
+    pose(s);
+    assert.equal(p.version,revision);
+    s.gear=.68;
+    pose(s);
+    assert.ok(p.version>revision);
   }
 });
 

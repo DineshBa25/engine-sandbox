@@ -10,6 +10,7 @@ import {tireGrip} from "../../city/weather/conditions";
 import {groundLights} from "./groundLights";
 import {aimNoseLight} from "./noseGear";
 import {airliner} from "./airframe";
+import {gearStands,standLift} from "./gearStands";
 import {hangar} from "./hangar";
 import {tugBay} from "../taxiways";
 import {tractor} from "./tractor";
@@ -21,7 +22,7 @@ import {hitsFpv} from "./avionics";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
-import {views,type View,type Seat,type FlapView} from "./views";
+import {views,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement,selectFpv:()=>void){
@@ -71,7 +72,7 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
   const rim=new T.DirectionalLight(0xc2daff,1.21);
   rim.position.set(1,3,-4);
   const sky=new T.HemisphereLight(0xf1f9ff,0x9c9ba7,1.42);
-  let entryway:T.Group|undefined;
+  let entryway:T.Group|undefined,jacks:T.Mesh|undefined;
   const bay=hangar(),craft=airliner(),stand=new T.Group();
   const fog=new T.FogExp2("#c1d9ed",.00034);
   scene.background=new T.Color("#121c28");
@@ -120,7 +121,16 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
       field.world.visible=flying;
     }
     const inspect=view==="Engine";
-    const underside=view==="Flaps" && (detail==="Drive" || detail==="Track" || detail==="Root" || detail==="Krueger");
+    const underside=view==="Flaps" && (detail==="Drive" || detail==="Track" || gearCamera(detail) || detail==="Krueger");
+    // Enter the raised configuration on the maintenance cameras. If a
+    // camera changes mid-stroke, retain support through the return stroke.
+    const raised=!flying && ((view==="Flaps" && gearCamera(detail)) || s.gear<1);
+    if(raised && !jacks){
+      jacks=gearStands();
+      scene.add(jacks);
+    }
+    if(jacks)jacks.visible=raised && (!inspect || opts.mounted);
+    bay.position.y=raised ? -standLift:0;
     craft.exposeDrive(view==="Flaps" ? detail:undefined);
     // Swing the existing rim light under the wing like a work lamp.
     if(underside)rim.position.set(-1.2,-3,1.8);

@@ -3022,3 +3022,29 @@ Matched Chromium touch runs at 900 × 460, comparing `d43aa43` with the eight-dr
 The first pass cost 209 draws and 261,828 triangles in the opening frame. The shaft inside each housing and the two root nuts now skip the shadow pass. The links and housings still cast shadows. The cutaway adds no textures. The same screws and wing structures remain in the aircraft while changing views.
 
 Three-frame medians with synchronous pixel readback on SwiftShader measured 797 → 921 ms opening, 1,201 → 1,151 ms over the deployed wing, 1,239 → 1,248 ms at Track and 656 → 711 ms at Drive. The go-around at 709 ft measured 1,390 → 1,941 ms with other tests running during the second pass. These samples include readback and host contention. Check frame pacing on actual mobile GPUs.
+
+### 738 main gear doors
+
+On the same 900 × 460 touch layout in Chromium, compare the production build at `2d383ba` to the three-door model. Counts include shadow passes. The hangar canvas measured 900 × 331 on entry and 900 × 353 in the wing views. In flight it filled the viewport.
+
+| Camera | Draws | Triangles |
+| --- | ---: | ---: |
+| Opening | 199 → 191 | 255,316 → 264,748 |
+| Wing at 40° | 155 → 147 | 240,934 → 250,366 |
+| Track | 136 → 131 | 199,430 → 209,418 |
+| Drive | 107 → 104 | 167,376 → 175,162 |
+| Pilot, 454 ft | 601 → 597 | 1,380,552 → 1,385,580 |
+| 24F, 450 ft | 412 → 406 | 1,233,158 → 1,240,388 |
+| 24A, 445 ft | 223 → 217 | 1,020,588 → 1,027,818 |
+| Below the wing, 419 ft | 233 → 225 | 549,274 → 561,442 |
+| Gear retracting, 434 ft | 234 → 226 | 549,518 → 561,686 |
+| Gear up, 709 ft | 220 → 212 | 520,150 → 529,582 |
+| 24A, 1,174 ft, flaps up | 165 → 158 | 530,660 → 537,826 |
+
+The new Gear camera used 141 draws and 208,354 triangles with the gear down, 143 and 219,026 in transit and 139 and 205,222 at full stow with Flaps 40. At 320 × 480 the same inspection with gear down and Flaps 30 used 123 draws and 194,572 triangles. All three hangar jacks share one mesh. Neither the jacks nor the doors add textures.
+
+Both legs use the same posed geometry. The complete landing gear on the aircraft went from 21 meshes to 17. The unique attached vertex and index buffers grew from 457,200 to 571,260 bytes at full detail and from 208,800 to 251,148 bytes at reduced detail. This excludes the CPU source meshes. When the gear or shock moves, 102,096 bytes of positions and normals change at full detail and 59,616 at reduced detail. Wheel rotation alone generates no updates to those buffers.
+
+A Node benchmark of gear updates including world matrices took the median of nine batches of 500 steps. With the gear down and wheels turning, full detail measured 4.62 → 3.26 µs per step. In transit it measured 3.28 → 202.53 µs. Reduced detail measured 3.15 → 4.18 µs rolling and 2.70 → 147.15 µs in transit. These figures exclude GPU uploads and drawing.
+
+SwiftShader medians over three synchronous frame readbacks measured 800 → 1,359 ms opening, 1,160 → 1,525 ms at Wing, 1,168 → 1,461 ms at Track, 821 → 754 ms at Drive and 1,999 → 2,916 ms climbing through 709 ft. The second flight shared the host with the gear video capture. These timings include readback stalls and host contention. Measure on a physical phone before drawing conclusions about frame pacing.
