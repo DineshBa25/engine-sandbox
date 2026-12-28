@@ -32,8 +32,12 @@ export function exteriorEye(){
   }
   const wings=[-1,1].map(side=>{
     const parts=engines.filter(e=>e.z*side>0).map(({x,y,z})=>
-      flexible(bounds(x,y-1.98,z-1.98,x+7.1,y+1.98,z+1.98),z));
-    for(const [x,end,z,far,y,top] of [[21,47,3,12,2.4,6],[26,47,12,22,3,6.75],
+      flexible(bounds(x,y-1.98,z-1.98,x+7.44,y+1.98,z+1.98),z));
+    // The underside at the forward spar sits well above the engine
+    // axis. Keep the path behind the exhaust clear of the lower box
+    // that protects the extended flaps and their track fairings.
+    for(const [x,end,z,far,y,top] of [[21,47,3,11.4,2.4,6],
+      [26,36,11.4,22,3.82,6.75],[36,47,11.4,22,3,6.75],
       [32,48,22,32,3.8,7],[40,49.6,32,40,5,7.55]]){
       parts.push(flexible(bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z),z,far));
     }

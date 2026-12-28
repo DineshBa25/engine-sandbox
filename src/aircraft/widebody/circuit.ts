@@ -110,6 +110,16 @@ export class Circuit{
     if(!this.manual || this.height>0)return this.speed;
     return Math.max(0,this.speed+this.manual.wind*1852/3600*Math.sin(this.yaw));
   }
+  get reverseSelected(){
+    return !this.height && this.gear===1 &&
+      (this.manual ? this.manual.reverse:this.phase==="land" && this.speed>13);
+  }
+  get reversePower(){
+    if(!this.reverseSelected)return 0;
+    // Guided rollout reduces reverse between 80 and 60 knots, then
+    // leaves the reversers open at idle down to taxi speed.
+    return this.manual ? this.manual.reversePower:clamp((this.speed*1.94384-60)/20);
+  }
   get parkBrake(){
     if(this.manual)return this.manual.park;
     return this.phase==="docked" || this.phase==="bridges" || this.phase==="clear" ||
@@ -200,11 +210,13 @@ export class Circuit{
       // Stagger the inboard pair and then the outboards.
       for(const [order,i] of [1,2,0,3].entries())if(this.timer>=order*5)this.start(i);
     }
+    // Keep the fans at idle while the translating sleeves move. On
+    // deselection, wait for stow before accepting forward thrust.
+    const open=this.controls.reversers;
+    const forward=open || this.reverseSelected ? 0:this.thrust;
+    const reverse=open===1 ? 34*this.reversePower:0;
     for(let i=0;i<4;i++){
-      // Only engines 2 and 3 reverse. Do not add reverse power until
-      // the translating sleeves have exposed the cascade vanes.
-      const reverse=this.manual?.reverse || this.phase==="land";
-      const demand=reverse ? inboard(i) && this.controls.reversers>.92 ? 34:0:this.thrust;
+      const demand=forward+(inboard(i) ? reverse:0);
       const target=this.started[i] ? idle+demand*(1-.006*i):0;
       const before=this.n1[i];
       const n1=this.n1[i]=this.cores[i].step(dt,before,target);

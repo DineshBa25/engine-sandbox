@@ -13,6 +13,8 @@ import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
+import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
+import {model} from "../src/city/harbor/model";
 
 test("380 motoring, light-off, air cutout and idle follow the selected engine",()=>{
   const f=new Circuit();
@@ -304,6 +306,38 @@ test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rol
   assert.ok(contact(1)>contact(0));
 });
 
+test("380 blocker doors pivot inside the translating bypass duct and clear the core",()=>{
+  const cowl=model();
+  exhaust(model(),[0,0,0],cowl);
+  const root=new Group(),sleeve=new Mesh(cowl.finish());
+  root.add(sleeve);
+  // The pylon runs through the crown of the moving cowl.
+  const skin=sleeve.geometry.attributes.position;
+  for(let j=0;j<skin.count;j++)assert.ok(Math.abs(skin.getZ(j))>skin.getY(j)*.13);
+  const move=reverseAssembly(new MeshBasicMaterial())(root,sleeve);
+  const blocker=sleeve.getObjectByName("Bypass blocker doors") as Mesh;
+  const vanes=root.getObjectByName("Fixed cascade vanes")!;
+  const p=blocker.geometry.attributes.position;
+  for(let step=0;step<=40;step++){
+    const t=step/40;
+    move(t);
+    assert.equal(sleeve.position.x,.73*t);
+    assert.equal(vanes.visible,t>0);
+    assert.equal(blocker.visible,t>0);
+    let min=Infinity;
+    for(let i=0;i<p.count;i++){
+      const r=Math.hypot(p.getY(i),p.getZ(i));
+      // Allow for the chord between adjacent vertices on the duct wall.
+      const limit=1.571-(p.getX(i)-3.037)*.079/1.713;
+      assert.ok(r<limit-.004 && r>1.08);
+      min=Math.min(min,r);
+    }
+    if(step===40)assert.ok(min<1.11);
+  }
+  move(0);
+  assert.ok(!blocker.visible && !vanes.visible);
+});
+
 test("380 reverse spools up only engines two and three once the sleeves open",()=>{
   const f=new Circuit();
   f.practice();
@@ -315,9 +349,41 @@ test("380 reverse spools up only engines two and three once the sleeves open",()
   assert.equal(f.controls.reversers,1);
   assert.ok(f.n1[1]>50 && f.n1[2]>50 && f.n1[0]===21 && f.n1[3]===21);
   f.manual!.select(f,"KeyV");
-  f.step(4);
+  f.manual!.inputs.throttle=1;
+  f.step(.8);
+  assert.equal(f.controls.reversers,1);
+  assert.ok(f.n1[1]<50 && f.n1[1]>36);
+  f.step(1.6);
+  assert.ok(f.controls.reversers>0 && f.controls.reversers<1);
+  assert.equal(f.manual!.throttle,0);
+  f.manual!.inputs.throttle=0;
+  f.step(1.6);
   assert.equal(f.controls.reversers,0);
   assert.deepEqual(f.n1,[21,21,21,21]);
+});
+
+test("380 hands partial reverse to the pilot and holds at idle reverse until stow",()=>{
+  const f=new Circuit();
+  for(let i=0;i<1500 && f.phase!=="land";i++){
+    if(f.prompt)f.command();
+    f.step(1);
+  }
+  assert.equal(f.reversePower,1);
+  for(let i=0;i<300 && f.speed>36;i++)f.step(.1);
+  assert.ok(f.reversePower>.45 && f.reversePower<.55);
+  const power=f.reversePower;
+  f.takeControls();
+  const m=f.manual!;
+  assert.equal(m.reversePower,power);
+  assert.equal(m.throttle,0);
+  m.inputs.throttle=-1;
+  f.step(5);
+  assert.equal(f.reversePower,0);
+  assert.equal(f.controls.reversers,1);
+  assert.deepEqual(f.n1,[21,21,21,21]);
+  m.inputs.throttle=1;
+  f.step(1.6);
+  assert.ok(f.n1[1]>36 && f.n1[2]>36 && f.n1[0]===21 && f.n1[3]===21);
 });
 
 test("380 handoff preserves the aircraft, moving gear, flap position and engine speeds",()=>{
@@ -565,6 +631,10 @@ test("external zoom clears nose, engines and belly while leaving the low gear vi
     const t=new Vector3(engine.x+4-pivot,engine.y,engine.z);
     const camera=clear(t.clone().add(new Vector3(-4,0,0)),t);
     assert.ok(camera.x<engine.x-pivot-.28);
+    if(Math.abs(engine.z)<20){
+      const behind=new Vector3(engine.x+10-pivot,engine.y,engine.z);
+      assert.ok(clear(behind.clone(),t).equals(behind));
+    }
   }
   const below=new Vector3(0,1,0);
   assert.ok(clear(below.clone(),target).equals(below));

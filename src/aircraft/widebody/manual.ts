@@ -1,3 +1,4 @@
+import {inboard} from "./fan";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
@@ -27,14 +28,17 @@ export class ManualFlight{
   get flap(){return this.lift.lever;}
   trim=0;
   park:boolean;
-  reverse=false;
+  reverse:boolean;
+  reversePower:number;
   wind=0;
   private path:number;
   private stall=false;
   touchdown?:number;
   failed="";
   constructor(s:Circuit){
-    this.throttle=s.lever;
+    this.reverse=s.reverseSelected;
+    this.reversePower=s.reversePower;
+    this.throttle=this.reverse ? 0:s.lever;
     this.gearDown=s.gear===1 || (s.phase==="final" && s.gear>0);
     this.park=s.parkBrake;
     this.path=Math.asin(clip(s.climbRate/Math.max(1,s.speed),-.4,.4));
@@ -47,6 +51,7 @@ export class ManualFlight{
       case "KeyV":
         if(!s.height && (this.throttle<=.04 || this.reverse)){
           this.reverse=!this.reverse;
+          this.reversePower=this.reverse ? 1:0;
           this.throttle=0;
         }
         break;
@@ -68,7 +73,9 @@ export class ManualFlight{
   cue(s:Circuit){
     if(s.height)return;
     if(this.park)return "Release park";
-    if(this.reverse)return "Reverse";
+    if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
+    if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
+    if(s.controls.reversers)return "REV · Stowing";
     if(this.touchdown!==undefined)return "Landing · "+this.touchdown+" fpm";
     if(s.speed>25 && this.throttle>.55)return s.airspeed>145*kt ? "Rotate":"Rotate at 145 kt";
   }
@@ -80,15 +87,22 @@ export class ManualFlight{
     const c=this.inputs,ground=s.height===0;
     const wind=this.wind*kt,headwind=wind*Math.sin(s.yaw);
     const speed=s.airspeed;
-    this.throttle=this.reverse ? 0:clip(this.throttle+c.throttle*.312*dt,0,1);
-    s.thrust=this.reverse ? 34:this.throttle*72;
+    if(this.reverse)this.reversePower=clip(this.reversePower+c.throttle*.312*dt,0,1);
+    else if(!s.controls.reversers)this.throttle=clip(this.throttle+c.throttle*.312*dt,0,1);
+    s.thrust=this.throttle*72;
     s.lever=move(s.lever,this.reverse ? 0:this.throttle,dt*1.55);
     s.gear=move(s.gear,this.gearDown ? 1:0,dt/13);
     this.lift.advance(dt,speed*1.94384,!ground,s.pitch-this.path);
-    let power=0;
-    for(const n of s.n1)power+=Math.pow(clip((n-21)/72,0,1),1.65)*.25;
-    const density=Math.exp(-s.height/9700);
-    const thrust=this.reverse ? -power*2.5*s.controls.reversers:.115+3*power*density*Math.max(.42,1-speed*.002);
+    const density=Math.exp(-s.height/9700),forward=3*density*Math.max(.42,1-speed*.002);
+    // Redirect only the inboard bypass streams. Residual N1 on an
+    // outboard engine continues to produce positive thrust.
+    const cascade=s.controls.reversers;
+    const reverse=2.5*clip((s.speed/48)**2,.12,1);
+    let thrust=.115*(1-cascade);
+    for(let i=0;i<4;i++){
+      const power=Math.pow(clip((s.n1[i]-21)/72,0,1),1.65)*.25;
+      thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
+    }
     const q=.5*1.225*density*speed*speed*845/395000;
     // Slats mainly raise the stall limit. The larger camber change
     // and most of the drag come from the trailing-edge flaps.

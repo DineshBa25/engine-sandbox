@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {canvasMap,mesh} from "../geometry";
 import {flush,place} from "../jet/shape";
 import type {Circuit} from "./circuit";
+import {inboard} from "./fan";
 import {edge,fascia,ivory,round,rubber,trim} from "./panel";
 
 export function pedestal(parent:T.Object3D,paint:T.Material){
@@ -53,7 +54,7 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
   const legends=new T.MeshBasicMaterial({map,toneMapped:false});
   const plate=mesh(root,new T.PlaneGeometry(.555,1.08),legends,[0,.001,-.11]);
   plate.rotation.x=-Math.PI/2;
-  const masters:T.Mesh[]=[],levers:T.Mesh[]=[];
+  const masters:T.Mesh[]=[],levers:T.Mesh[]=[],catches:T.Mesh[]=[];
   for(let i=0;i<4;i++){
     const x=(i-1.5)*.066;
     b.box(rubber,[x,.003,-.217],.02,.005,.177);
@@ -67,12 +68,18 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
     round(handle,rubber,[0,.173,0],[.064,.045,.072],.014);
     round(handle,trim,[0,.196,0],[.061,.011,.059]);
     handle.box(ivory,[0,.202,0],.009,.002,.043);
-    handle.box(rubber,[0,.154,-.039],.031,.024,.024);
-    handle.box(edge,[0,.147,-.053],.055,.019,.008);
     if(i===0 || i===3)handle.addOwned(new T.CylinderGeometry(.009,.009,.008,12).rotateZ(Math.PI/2),
       "#cb4730",[i ? .034:-.034,.173,0]);
     const lever=mesh(root,handle.finish(),paint,[x,-.045,-.22]);
     levers.push(lever);
+    if(inboard(i)){
+      handle.box(rubber,[0,0,-.017],.027,.015,.041);
+      round(handle,edge,[0,0,-.038],[.056,.019,.013],.004);
+      handle.box(ivory,[0,.0096,-.038],.038,.001,.004);
+      const trigger=mesh(lever,handle.finish(),paint,[0,.149,-.029]);
+      trigger.name="Engine "+(i+1)+" reverse catch";
+      catches.push(trigger);
+    }
     handle.box(edge,[0,.02,0],.012,.043,.014);
     round(handle,rubber,[0,.041,0],[.046,.027,.027]);
     handle.box(ivory,[0,.055,0],.029,.002,.006);
@@ -130,8 +137,9 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
   return {masters,update(s:Circuit,night:number){
     legends.color.setScalar(1-.28*night);
     // Guided power demand moves the levers first, then the fans catch up.
+    for(const trigger of catches)trigger.rotation.x=s.reverseSelected ? 1.09:0;
     for(let i=0;i<4;i++){
-      levers[i].rotation.x=.41-.83*s.lever;
+      levers[i].rotation.x=s.reverseSelected && inboard(i) ? .445+.17*s.reversePower:.41-.83*s.lever;
       masters[i].rotation.x=s.started[i] ? -.63:.63;
       lights[i].color.setHex(!s.started[i] ? 0x1d2933:s.n1[i]<21 ? 0xffae32:0x6affe0);
     }

@@ -45,8 +45,10 @@ export class Actuators{
     this.roll=slew(this.roll,clamp(roll),dt*2.87);
     this.pitch=slew(this.pitch,clamp(pitch),dt*2.3);
     this.yaw=slew(this.yaw,clamp(yaw),dt*2.4);
-    const reverse=f ? f.reverse:s.phase==="land" && s.speed>32;
-    this.reversers=slew(this.reversers,!flying && reverse ? 1:0,dt*.58);
+    // On release, keep the cascade exposed during fan rundown.
+    // A new deployment while cancelling a stow continues from that pose.
+    const unloading=this.reversers===1 && !flying && Math.max(s.n1[1],s.n1[2])>36;
+    this.reversers=slew(this.reversers,s.reverseSelected || unloading ? 1:0,dt*.58);
     // A380 phased lift dumping. On an uneven arrival one wing truck can
     // touch well before the other. Wait for load on both sides before
     // commanding all six ailerons up. Releasing reverse alone keeps the

@@ -526,3 +526,8 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 
 - [x] Separate the leading and trailing edges, support 1 and 1+F, align the curved tracks under flex and show both actual angles in the cockpit.
 - [x] Give the two drives distinct sounds, preserve the 738 settings and compare idle, motion and stop from the wing and flight deck.
+
+### A380 nacelles and reverse thrust
+
+- [x] Fit the cowls around the pylon, hollow out the bypass duct and keep the hot exhaust fixed. Check the translating sleeves and blocker doors from the side and rear.
+- [x] Provide idle through maximum reverse. Show engines 2 and 3 on the pedestal and engine display, guard forward power during stow and follow fan speed in the audio.

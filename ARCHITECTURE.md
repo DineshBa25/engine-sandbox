@@ -2420,3 +2420,13 @@ The [Airbus flight deck briefing, issue 2, pp. 1.6 and 9.4](https://avia.mvsm.ru
 | FULL | 23° | 33° | 10° |
 
 `aircraft/liftDrive.ts` contains the shared Web Audio motor and gearbox. The 738 keeps its original voice settings. The A380 has separate leading and trailing drive tones, motor acceleration, air noise and position relative to the observer. Pausing, muting and starting another flight release the drives without playing a false end stop.
+
+### A380 engine cowls and reverse thrust
+
+[Airbus AC A380 §2-12-0, Trent 900 drawing](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=112) gives a 2.35 m aft cowl. [Safran](https://www.safran-group.com/products-services/airbus-a380-nacelle-systems) describes the electrical reversers on the two inboards. A [rear photograph](https://commons.wikimedia.org/wiki/File:Back_Side_of_an_Airbus_A380_Engine.jpg) informed the stepped metal lips and exposed plug. All geometry is original.
+
+In `widebody/reverser.ts` the forward and aft lips of the bypass duct separate as the sleeve slides aft. Curved vanes remain fixed inside the sleeve cavity. The blocker doors pivot toward the stationary engine core. A slot at the crown lets the sleeve travel past the pylon. Both inboards share vane and blocker geometry and a single actuator position. The parked model omits the hidden vanes and doors.
+
+The lever requests power. The sleeves must open fully before engines 2 and 3 can accelerate in reverse. The fans unload before stow, then the forward controls unlock. The guided rollout follows the 80 to 60 kt reduction in the [A380 Flight Crew Training Manual, NO-220](https://studylib.net/doc/28002580/fctm-20110826). A manual handoff preserves the selected power. The engine display and pedestal distinguish the middle pair from engines 1 and 4.
+
+The sleeve motor follows travel. The side and forward rumble follows actual N1 and opening, while the aft bypass noise falls. The direct and cabin paths share the engine position and use the existing insulation and peak guard.

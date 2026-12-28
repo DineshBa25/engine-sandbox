@@ -63,18 +63,36 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
   direct.connect(compress);wall.connect(cabin).connect(compress);
   cabin.gain.value=0;
+  // The sleeve motor runs during travel. Flow through the cascade
+  // depends on actual fan speed and stays audible during spool-down.
+  function reverser(pan:AudioNode,i:number){
+    const drive=whine(pan,blades),rumble=wash(pan,.67+1.46*i,.84),rush=wash(pan,1.94+1.71*i,.56);
+    return (s:Circuit,open:number,spin:number,distance:number,front:number)=>{
+      const load=Math.min(1,Math.max(0,(s.n1[i]-21)/34));
+      const moving=open>0 && open<1;
+      drive(334+75*Math.sin(open*Math.PI)+i*3,moving ? distance*.015:0);
+      // The bypass stream now projects forward and out to the sides.
+      // Let the two jets buffet independently as the fans accelerate.
+      const flow=open*distance*(1+.32*front-.29*front*front)*Math.min(1,spin/10);
+      const t=s.elapsed;
+      const pulse=1+.102*Math.sin(19.6*t+1.2*i)+.087*Math.sin(t*(31.5-i)+Math.sin(t*4.2));
+      rumble(71+2.25*spin,flow*(.089+1.86*load**1.54)*pulse);
+      rush(281+11.6*spin,flow*(.027+.241*load**1.27)*(.6+.4*pulse));
+    };
+  }
   const layers=engines.map(({x,y,z},i)=>{
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
     const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
     const intake=wash(pan,.57*i,.87),core=wash(pan,2.89+.73*i,.9);
     const exhaust=wash(pan,.43+.88*i,.63),start=wash(pan,2.16+.51*i,2.36);
+    const cascade=inboard(i) ? reverser(pan,i):undefined;
     return (s:Circuit,view:number,seat:boolean,listener?:Listener,eye?:Eye)=>{
       const power=s.n1[i]/100,spin=fanHz(s.n1[i]),run=Math.min(1,power*7);
       const state=s.cores[i],working=Math.max(0,(power-.2)/.74);
       const hp=state.n3/100,ip=state.n2/100;
       const starter=state.air*(1-.72*hp);
-      const reverse=inboard(i) ? s.controls.reversers:0;
+      const reverse=cascade ? s.controls.reversers:0;
       let distance=seat && z>0 ? .38:1,azimuth=view*z/29,front=0;
       if(listener){
         const lateral=-z-listener.x,aft=x-listener.z;
@@ -102,7 +120,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const flame=state.lit ? .264+working*1.41+state.fire*1.37:.03;
       core(65+41*power,rear*Math.max(run,state.fire)*surge*flame);
       intake(341+657*power,inlet*Math.max(run,ip)*(.026+.084*working));
-      exhaust(204+127*power+317*reverse,rear*(run*(.056+.166*working+.25*reverse)+.176*state.fire));
+      exhaust(204+127*power,rear*(run*(.056+.166*working)*(1-.72*reverse)+.176*state.fire));
+      cascade?.(s,reverse,spin,distance,front);
     };
   });
   const wind=wash(compress,3.8,.55);

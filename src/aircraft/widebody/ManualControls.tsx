@@ -34,7 +34,12 @@ export function ManualControls({s,controls,pilot,refresh}:{
         <TouchButton aria-label="Reverse thrust" aria-pressed={f.reverse} disabled={f.throttle>.04}
           onClick={()=>select("KeyV")}>Rev</TouchButton>
       </div>}
-    <PowerSlider name="Thrust" value={f.throttle*100} fine={options.fineLevers} disabled={f.reverse}
-      change={n=>{controller.takePower();f.throttle=n/100;refresh();}}/>
+    <PowerSlider name={f.reverse ? "REV":"Thrust"} value={(f.reverse ? f.reversePower:f.throttle)*100}
+      fine={options.fineLevers} disabled={!f.reverse && s.controls.reversers>0}
+      change={n=>{
+        controller.takePower();
+        if(f.reverse)f.reversePower=n/100;else f.throttle=n/100;
+        refresh();
+      }}/>
   </HudInputs>;
 }

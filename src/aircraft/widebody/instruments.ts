@@ -2,6 +2,7 @@ import * as T from "three";
 import {canvasMap} from "../geometry";
 import {bay,e4} from "../gannet";
 import {b3} from "./dimensions";
+import {inboard} from "./fan";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
@@ -131,6 +132,8 @@ function navigation(c:Pen,s:Circuit){
 }
 
 function engines(c:Pen,s:Circuit){
+  const reversing=s.reverseSelected || s.controls.reversers>0;
+  const deployed=s.reverseSelected && s.controls.reversers===1;
   text(c,"ENGINES    N1 %",144,15,19);
   path(c,grey,1,144,30,144,298);
   path(c,grey,1,4,163,284,163);
@@ -139,7 +142,8 @@ function engines(c:Pen,s:Circuit){
     const core=s.cores[i],mode=core.mode(rpm);
     const col=mode==="RUN" ? green:mode==="OFF" ? white:orange;
     text(c,"ENG "+(i+1),x-31,y-45,16,blue);
-    text(c,mode,x+27,y-45,16,col);
+    if(reversing && inboard(i))text(c,"REV",x+27,y-45,16,deployed ? green:orange);
+    else text(c,mode,x+27,y-45,16,col);
     arc(c,x,y,32,white,175,362,3);
     arc(c,x,y,32,"#fd5c36",354,365,4);
     const angle=(180+rpm*1.78)*rad;
@@ -153,7 +157,10 @@ function engines(c:Pen,s:Circuit){
     text(c,Math.round(core.egt)+"°C",x+17,y+58,18,core.lit ? green:white);
   });
   path(c,grey,2,0,300,288,300);
-  text(c,s.parkBrake ? "PARK BRK":s.tow<1 ? "TOW CONNECTED":s.lever ? "THR "+Math.round(s.lever*100)+"%":"THR IDLE",144,320,19,green);
+  const forward=s.parkBrake ? "PARK BRK":s.tow<1 ? "TOW CONNECTED":s.lever ? "THR "+Math.round(s.lever*100)+"%":"THR IDLE";
+  const reverse=!s.reverseSelected ? "REV STOW":!deployed ? "REV DEPLOY":
+    s.reversePower ? "REV "+Math.round(s.reversePower*100)+"%":"REV IDLE";
+  text(c,reversing ? reverse:forward,144,320,19,reversing && !deployed ? orange:green);
   text(c,captions[s.phase].toUpperCase(),144,357,15,blue);
 }
 
@@ -207,6 +214,7 @@ export function instruments(){
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
+      s.controls.reversers,s.reverseSelected,s.reversePower,
       ...s.n1,...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;
     key=next;

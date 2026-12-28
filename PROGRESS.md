@@ -2802,3 +2802,9 @@ Left and right flap and spoiler sounds now follow the camera and the surfaces on
 From **Final 27R** choose **Slats**. The [curved tracks](docs/380-slat-tracks.jpg) move with the leading edge beside engine 3. Switch to **Panel** and tap the wheel display to see the separate slat and flap positions. On a manual go-around, the lever stayed at 1. At 206 kt the configuration was 1+F. By 217 kt the flaps were retracted and [the slats held 20°](docs/380-conf-one.jpg).
 
 A geometry sweep caught the rounded fixed nose crossing the slat shell near the stowed position in four poses. Sharing the spanwise joints cleared the intersections at 41 positions and four wing loads. In a rainy night Chromium run, touch inputs changed 1+F to 2 and back at 320 × 480, 568 × 320, 768 × 1024 and 1366 × 768. These checks used emulation.
+
+### A380 landing and thrust reversal
+
+On **Final 27R**, select the **Reverse** camera. After touchdown at idle choose **Rev** or press **V**. Watch the [turning vanes](docs/380-reverser.jpg) appear, then use the same power slider or W and S to vary reverse. At idle reverse the doors stay open. Press **Rev** again to stow. The middle two engine levers and the engine display follow the selection. From [behind engine 3](docs/380-nozzle.jpg), the bypass doors move around the fixed core.
+
+In a rainy night manual landing at 320 × 480, touch input changed reverse from 100% to idle to 50%. Forward power stayed locked during stow. The dry run also covered 568 × 320, 768 × 1024 and 1366 × 768. The guided wet circuit returned to B3 and reconnected both bridges. These runs used Chromium emulation. A subsequent camera pass exposed the top of the nozzle through the pylon. A new saddle and slot cleared that overlap. A 41-position triangle sweep checked the sleeve against the pylon, vanes and blockers, and the blockers against the pylon. A second manual rollout checked the corrected rear views.

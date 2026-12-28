@@ -550,3 +550,7 @@ Lift dumping uses aircraft speed, power, reverse, braking and main truck contact
 ### A380 high lift
 
 The angles use the Airbus briefing schedule. The flight model uses simulator airspeed for configuration changes. Transit time, rail shape, aerodynamic coefficients, slat lock and load relief margins are estimates. Cruise inhibition, drive failures, asymmetric extension and the hydraulic supply network remain open. The geometry sweep checks slat shells against the fixed wing at sampled loads. The rails intentionally enter the spar. Internal rack teeth and rollers are outside this clearance check. The new drive sounds use synthesis and need physical speaker testing.
+
+### A380 reverse thrust
+
+The two sleeves move together. The simulator estimates the travel, number of vanes and doors, fan rundown threshold, power curve, acoustic levels and braking force. It omits asymmetric failures, electrical control logic, oil and temperature limits, gas recirculation and crosswind effects on the reverse jets. The guided ground path still controls its own deceleration. Manual braking integrates the reverse force. The mesh checks sample travel at fixed intervals and exclude deliberate fixed attachments.
