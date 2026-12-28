@@ -26,7 +26,7 @@ export function jetScene(host:HTMLElement){
   let dirty=true;
   const invalidate=()=>{dirty=true;};
   const resolution=sceneResolution(renderer,invalidate);
-  const restore=()=>{invalidate();resolution.invalidate();};
+  const restore=()=>{key.shadow.needsUpdate=true;invalidate();resolution.invalidate();};
   renderer.domElement.addEventListener("webglcontextrestored",restore);
   renderer.toneMapping=T.NeutralToneMapping;
   renderer.toneMappingExposure=1.1;
@@ -43,7 +43,7 @@ export function jetScene(host:HTMLElement){
   const lens=views(camera,renderer.domElement,invalidate);
   const framing=aircraftFraming(camera,host,invalidate);
   const env=studioEnvironment(scene,renderer);
-  const key=new T.DirectionalLight();
+  const key=new T.DirectionalLight(),lastSun=new T.Vector3();
   key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);
   // Offset the receiver by one shadow texel. A small depth allowance
@@ -150,6 +150,12 @@ export function jetScene(host:HTMLElement){
       aimNoseLight(landing,s,field.light.lamps.value);
       if(!s.failed && s.height<500 && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
     }
+    // The 52 m shadow volume stays at the shut-down 738 while the passenger
+    // travels elsewhere. Keep its depth texture, including when looking back
+    // across the bay. Refresh immediately on approach or a change of sun.
+    key.shadow.autoUpdate=passenger?.phase!=="walking" || camera.position.lengthSq()<80**2 ||
+      !key.shadow.map || !lastSun.equals(key.position);
+    lastSun.copy(key.position);
     entry.render(renderer,scene,camera);
     if(view==="Engine" && cutaway){
       if(station!==opts.selected){

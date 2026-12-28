@@ -2853,3 +2853,21 @@ A 60 Hz simulation following the two carriageways covered 5,830.57 m outbound an
 Chromium OfflineAudioContext rendered twelve seconds of acceleration, coasting and braking at 22,050 Hz per take. The dry exterior peaked at 0.078, the dry cab at 0.058 and rain outside at 0.097 on a scale of 0 to 1. Reducing the filtered rain layer brought the final stopped second from −32.6 to −40.0 dBFS RMS. These are synthesized comparisons. No microphone or physical speaker test was performed.
 
 Vite reported a 41.10 kB gzip jet entry and a 524.20 kB gzip shared world module, up from 40.36 and 516.34 kB respectively. The cold hangar still submitted 170 draws and 188,860 triangles.
+
+### Reusing the shadow of the parked 738
+
+In the daylight route a separate pass still drew both turbofans, the landing gear, the wings and other parts into the directional shadow map throughout the waterfront trip. For each comparison, Chromium rendered the current view with its saved map, read back the pixels, requested a new shadow and rendered again with the same camera and simulation state. Counts include all passes at each checkpoint. The aircraft retains its original geometry.
+
+| View at 900 × 460 | Calls, fresh → saved | Triangles, fresh → saved |
+| --- | ---: | ---: |
+| Viaduct approach | 142 → 57 | 182,586 → 93,262 |
+| Sound Bridge | 143 → 58 | 199,240 → 109,916 |
+| Quay Street | 311 → 226 | 402,480 → 313,156 |
+| Taxi stop | 279 → 194 | 373,280 → 283,956 |
+| Covered walk | 173 → 88 | 269,210 → 179,886 |
+| Pier rail | 152 → 67 | 249,200 → 159,876 |
+| Return bridge | 150 → 65 | 218,562 → 129,238 |
+
+The saved pass removed 85 calls and 89,324 submitted triangles per sampled ride frame. That reduced submissions by 22.2% on Quay Street and 44.8% on Sound Bridge. The jet module grew from 41.10 to 41.16 kB gzip. A reduction in submitted geometry alone does not establish a frame rate.
+
+Daylight at 900 × 460 and wet night at 320 × 480 each covered 15 pairs, from the attached tug to the returning passenger's view after boarding. All 30 comparisons returned zero changed RGB pixels. The ten distant views per run reused the map. The other five updated it at the aircraft. On the wet Quay Street frame, reuse reduced calls from 181 to 96 and triangles from 316,588 to 227,264. Browser emulation used SwiftShader with a controlled clock.

@@ -2326,8 +2326,14 @@ The 320 × 480 guided night run went around on 09L, landed at 177 ft/min, parked
 
 A separate Chromium run checked touch targets across eight sizes from 320 × 480 to 1366 × 768. [Simultaneous acceleration and steering](docs/738-quay-touch.jpg) reached 19 mph, braking reached 0 mph and keyboard input resumed motion. These are browser results. Physical phones and gamepads remain unverified.
 
+## Gannet Bay shadow reuse
+
+The public build at `8cf5a42` completed a guided 320 × 480 night round trip from J1. The test went around at each airport, landed at 177 and 179 ft/min, visited Ferry Pier with a suitcase between flights and shut down at J1. All four published HTML pages and 35 linked assets matched the local build.
+
+Profiling the drive found that the parked 738 still rendered its shadow from over 2 km away. The passenger can now use the existing shadow map while away from B2. At the same daylight Quay Street camera, refreshing it took 311 calls and 402,480 triangles. Reusing it took 226 calls and 313,156 triangles with identical pixels. Live updates resumed on the walk back to the aircraft. The build and 833 tests passed.
+
 ## Next
 
-Measure and reduce the cost of the busiest Quay Street view. Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
+Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.
