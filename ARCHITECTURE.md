@@ -2281,3 +2281,9 @@ The [Airbus A380 airport planning manual, sections 2.2 and 2.3](https://www.airc
 The guided circuit follows an analytic ground track, levels above the ridge, then turns back towards 27R. It integrates speed, fan spool, steering, gear and flaps in steps of at most 50 ms. The scripted speeds and descent are independent of the 738 flight model. Each engine drives its own fan and Web Audio synthesis. Select **Tour** for automatic camera changes, or choose a fixed preset to stay with one view.
 
 The east approach adds Lantern Point. The coast road follows the same shore stations as the terrain. Flight height queries interpolate the two rendered triangles of each terrain cell. The airport and the island load together at Gannet Bay.
+
+#### 380 return to B3
+
+The E2 centreline and the returning bogies share the inbound path in `widebody/taxiPath.ts`. A mirrored first turn from 27R joins the southbound part of the 738 route. The aircraft stops after the holding position, continues on the parallel and runs the B3 push curve in reverse to reach the original nose gear mark. The yaw stays on the same revolution so a turn through north does not command a steering reversal. The body rotates about the aft axle during takeoff and flare.
+
+The return keeps the original circuit object and clock. The park stop enables fuel cutoff. Each fan decelerates to rest before the bridge command is available. Both galleries must dock before a new flight resets the scene.

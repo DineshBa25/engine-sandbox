@@ -14,8 +14,9 @@ import {rainfall} from "../../city/weather/rain";
 import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
-import {b3,noseGear} from "./dimensions";
-import {Circuit,pivot} from "./circuit";
+import {b3,bodyGear,noseGear} from "./dimensions";
+import {Circuit} from "./circuit";
+import {pivot} from "./taxiPath";
 
 const views={
   Orbit:[-23,17,-95,-3,6,0,32],
@@ -32,8 +33,9 @@ export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
   if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
   switch(s.phase){
-    case "bridges":case "clear":return "Bridges";
-    case "start":return "Engines";
+    case "bridges":case "clear":case "off":case "boarding":case "complete":return "Bridges";
+    case "start":case "shutdown":return "Engines";
+    case "exit":case "inbound":return "Chase";
     case "taxi":case "lineup":case "hold":case "ready":case "roll":case "final":case "flare":case "land":return "Chase";
     case "ridge":return "Wing";
     case "coast":return "Bay";
@@ -124,6 +126,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   function position(){
     yaw.setFromAxisAngle(up,s.yaw);
     aircraft.rotation.set(s.bank,s.yaw,-s.pitch,"YZX");
+    // Rotate and flare about the aft body axle while the gear is down.
+    aircraft.position.y=(bodyGear+1.7-pivot)*Math.sin(s.pitch)*s.gear;
     const angle=view==="Wing" ? aircraft.quaternion:yaw;
     camera.position.copy(rig.position).applyQuaternion(angle);
     camera.quaternion.copy(angle).multiply(rig.quaternion);
@@ -177,10 +181,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
     harbor.update(x,z,undefined,s.elapsed,s.bridge);
     apron.intensity=light.lamps.value*1860;
-    jet.windows(light.lamps.value*(s.tow===1 && s.height<250 ? .17:1.14));
-    const flash=s.phase!=="docked" && s.elapsed%1.19<.147 ? 1:0;
+    const enginesOn=s.n1.some(n=>n>0);
+    jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14));
+    const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
     nav.setDrawRange(0,flash ? 5:3);
-    landing.intensity=light.lamps.value*s.gear*(s.tow===1 ? 8500:0);
+    landing.intensity=light.lamps.value*s.gear*(s.tow===1 && enginesOn && s.phase!=="shutdown" ? 8500:0);
     tide.value=s.elapsed;
     rain(x+camera.position.x,z+camera.position.z,s.elapsed,s.height+camera.position.y);
     resolution.frame(now);

@@ -102,8 +102,9 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Connect Port Alder to a distinct second city in the shared world. Extend the route to long-haul distances with continuous navigation, fuel, time, weather, coastlines, mountains, settlements and city lighting. Measure streaming cost and stability on approach.
 - [ ] Build a much larger international hub with multiple long runways, working approaches, taxiways, gates, ground services and widebody clearances. Connect the terminal to walkable streets, transit and driving destinations.
 - [ ] Verify both directions gate to gate, with manual and guided flight, a go-around, a wet or night arrival and a trip into the new city. Preserve local flying, driving and walking.
-- [x] Open the Alder Air 380 at Gannet Bay B3. Retract two boarding bridges, push back, start four engines, taxi via E4, fly a guided circuit past Lantern Point and stop on 27R.
-- [ ] Extend the 380 to taxi back and dock at B3. Check swept wing, tug, pylon and tail clearances, then model the independent flight deck, upper and main deck interiors and manual aircraft dynamics.
+- [x] Open the Alder Air 380 at Gannet Bay B3. Retract two boarding bridges, push back, start four engines, taxi via E4, fly a guided circuit past Lantern Point and land on 27R.
+- [x] Turn off 27R at E2, taxi to the B3 stop, shut down all engines and reconnect the two decks without resetting the flight.
+- [ ] Add a working 380 flight deck, cabins and manual handling. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.
 
 ## Port Alder reference drive

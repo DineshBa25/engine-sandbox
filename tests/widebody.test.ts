@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
-import {Circuit,pivot} from "../src/aircraft/widebody/circuit";
+import {pivot} from "../src/aircraft/widebody/taxiPath";
+import {Circuit} from "../src/aircraft/widebody/circuit";
 import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
 
 test("B3 fits the double decker and interlocks bridge travel, push and start",()=>{
@@ -26,11 +27,22 @@ test("B3 fits the double decker and interlocks bridge travel, push and start",()
 
 function circuit(wet:number){
   const f=new Circuit(),stops:string[]=[];
-  let climb=false,approach=false;
-  for(let tick=0;tick<19000;tick++){
+  let climb=false,approach=false,slowed=0;
+  for(let tick=0;tick<24000;tick++){
     if(f.prompt){
       stops.push(f.phase);
-      if(f.phase==="end")break;
+      if(f.phase==="complete")break;
+      if(f.phase==="clearRunway"){
+        assert.equal(f.u,bay.exit);
+        assert.ok(f.v+pivot-length>e4.hold+6);
+        assert.equal(f.speed,0);
+      }
+      if(f.phase==="parked"){
+        assert.equal(f.u,b3.u);
+        assert.ok(Math.abs(f.v+pivot-noseGear-b3.stop)<.001);
+        assert.equal(f.bridge,0);assert.equal(f.speed,0);
+        assert.ok(f.n1.every(n=>n>0));
+      }
       if(f.phase==="hold")assert.ok(f.v-pivot>=e4.hold+1.99);
       if(f.phase==="ready")assert.ok(f.v===0 && Math.abs(Math.sin(f.yaw)-1)<1e-6);
       f.command();
@@ -46,6 +58,10 @@ function circuit(wet:number){
       assert.equal(f.gear,1);
       assert.equal(f.flaps,1);
     }
+    if(f.phase==="land" && f.speed<=13 && !slowed)slowed=f.u;
+    if(f.phase==="exit")assert.ok(f.speed<4.7);
+    if(f.phase==="shutdown")assert.equal(f.bridge,0);
+    if(f.phase==="boarding")assert.ok(f.n1.every(n=>n===0));
     if(f.height>0)continue;
     for(const t of trucks)for(const axle of t.axles)for(const side of [-1,1]){
       const dx=t.x+axle-pivot,z=t.z+side*t.radius*.672;
@@ -55,13 +71,14 @@ function circuit(wet:number){
     }
   }
   assert.ok(climb && approach);
-  assert.deepEqual(stops,["docked","clear","start","idle","hold","ready","end"]);
-  assert.ok(f.u>pivot && f.u<bay.length/2 && f.v===0);
-  return f;
+  assert.deepEqual(stops,["docked","clear","start","idle","hold","ready","clearRunway","parked","off","complete"]);
+  assert.equal(f.bridge,1);
+  assert.ok(f.elapsed>1100 && f.u===b3.u && f.toStop===0);
+  f.command();
+  assert.deepEqual(f,new Circuit());
+  return slowed;
 }
-test("the guided 380 tracks all 22 wheels through E4 and lands on 27R in the dry and wet",()=>{
+test("the guided 380 tracks all 22 wheels from B3 through E4, 27R and E2 back to B3 in the dry and wet",()=>{
   const dry=circuit(0),wet=circuit(1);
-  assert.ok(dry.u>wet.u+300);
-  wet.command();
-  assert.deepEqual(wet,new Circuit());
+  assert.ok(dry>wet+300 && wet>bay.exit+100);
 });

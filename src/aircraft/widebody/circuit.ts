@@ -1,12 +1,10 @@
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {b3,noseGear,parkingNose} from "./dimensions";
+import {clearAt,exitStart,gateStop,gateTurn,inbound,pivot,pushEnd,pushPose} from "./taxiPath";
 
 // Guided demonstration, not a flight dynamics model. Both horizontal paths
 // follow the bogie centre; the nose gear tracks outside a turn.
-export const pivot=35;
 const pi=Math.PI,quarter=pi/2;
-const radius=48,straight=parkingNose-pivot-bay.parallel-radius;
-const pushEnd=straight+quarter*radius;
 const tangent=e4.u-bay.radius;
 const stopAt=quarter*bay.radius+bay.parallel-bay.radius-e4.hold-pivot-2;
 const rollAt=tangent-35,touchdown=bay.length-390;
@@ -21,14 +19,6 @@ function smooth(a:number){
 function approach(a:number,b:number,step:number){
   return a+Math.max(-step,Math.min(step,b-a));
 }
-export function pushPose(d:number){
-  const a=Math.max(0,Math.min(quarter,(d-straight)/radius));
-  return {
-    v:parkingNose-pivot-Math.min(d,straight)-radius*Math.sin(a),
-    u:b3.u-radius*(1-Math.cos(a)),yaw:pi+a
-  };
-}
-
 export function routePose(d:number){
   // Two level-radius right turns. Both tangents and headings match where
   // the ridge, extended centreline and final approach meet.
@@ -51,12 +41,14 @@ export const captions={
   push:"Pushback",release:"Tug disconnecting",start:"Engine start",idle:"All four at idle",
   taxi:"Taxi · E4",hold:"Holding short · 27R",lineup:"Line up · 27R",ready:"Runway 27R",
   roll:"Takeoff · 27R",climb:"Climb · Alder Sound",ridge:"Gannet Ridge",coast:"Bay waterfront",
-  turn:"Right base",final:"Approach · 27R",flare:"Flare",land:"Rollout",end:"Stopped · 27R"
+  turn:"Right base",final:"Approach · 27R",flare:"Flare",land:"Rollout",exit:"Vacating · E2",
+  clearRunway:"E2 · Runway clear",inbound:"Taxi · B3",parking:"B3 · Parking",parked:"B3 · Park brake set",
+  shutdown:"Fans winding down",off:"B3 · Engines off",boarding:"Connecting both decks",complete:"B3 · Flight complete"
 };
 type Phase=keyof typeof captions;
 const actions:Partial<Record<Phase,string>>={
   docked:"Retract bridges",clear:"Push back",start:"Start engines",idle:"Taxi to 27R",
-  hold:"Line up",ready:"Fly circuit",end:"Return to B3"
+  hold:"Line up",ready:"Fly circuit",clearRunway:"Taxi to B3",parked:"Shut down",off:"Dock bridges",complete:"New flight"
 };
 const idle=21;
 export class Circuit{
@@ -82,6 +74,7 @@ export class Circuit{
   thrust=0;
   tow=0;
   get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
+  get toStop(){return gateStop-this.distance;}
   private change(next:Phase){
     this.phase=next;
     this.timer=0;
@@ -97,7 +90,13 @@ export class Circuit{
       case "idle":this.distance=this.u-tangent;this.change("taxi");break;
       case "hold":this.change("lineup");break;
       case "ready":this.change("roll");break;
-      case "end":Object.assign(this,new Circuit());break;
+      case "clearRunway":this.change("inbound");break;
+      case "parked":
+        this.started.fill(false);
+        this.change("shutdown");
+        break;
+      case "off":this.change("boarding");break;
+      case "complete":Object.assign(this,new Circuit());break;
     }
   }
   private ground(limit:number,target:number,acc:number,dt:number){
@@ -123,7 +122,7 @@ export class Circuit{
     }
     for(let i=0;i<4;i++){
       const target=this.started[i] ? idle+this.thrust*(1-.006*i):0;
-      const rpm=this.n1[i]=approach(this.n1[i],target,dt*(this.n1[i]<idle ? 1.04:12.7));
+      const rpm=this.n1[i]=approach(this.n1[i],target,dt*(!this.started[i] ? .79:this.n1[i]<idle ? 1.04:12.7));
       this.rotation[i]=(this.rotation[i]+rpm*2.81*dt)%(2*pi);
     }
     if(this.phase==="taxi")this.flaps=Math.min(.41,this.flaps+dt/38);
@@ -197,11 +196,40 @@ export class Circuit{
         if(left<=0)this.change("land");
         break;
       }
-      case "land":
+      case "land":{
         this.pitch=Math.max(0,this.pitch-dt*.024);
-        this.speed=Math.max(0,this.speed-dt*1.71*(1-.21*wet));
+        // Brake to taxi speed, then slow for the 32 m bend. Even on
+        // wet pavement the bogies arrive at the tangent at 4.6 m/s.
+        const limit=Math.min(13,Math.sqrt(4.6**2+1.2*Math.max(0,this.u-exitStart)));
+        this.speed=approach(this.speed,limit,dt*1.95*(1-.21*wet));
         this.u-=this.speed*dt;
-        if(!this.speed)this.change("end");
+        if(this.u<=exitStart){
+          this.distance=exitStart-this.u;
+          this.change("exit");
+        }
+        break;
+      }
+      case "exit":case "inbound":case "parking":{
+        const leaving=this.phase==="exit";
+        const toBend=gateTurn-this.distance;
+        const limit=leaving ? 4.6:this.v<bay.parallel && toBend>0 ? 4.5:
+          toBend>0 ? Math.min(10,Math.sqrt(3.6**2+.81*toBend)):this.toStop<28 ? 1.65:3.6;
+        const done=this.ground(leaving ? clearAt:gateStop,limit,.48,dt);
+        const pose=inbound(this.distance);
+        this.u=pose.u;this.v=pose.v;this.yaw=pose.yaw-2*pi;
+        this.thrust=done ? 0:this.speed>5 ? 7:4;
+        this.flaps=Math.max(0,this.flaps-dt/38);
+        if(done)this.change(leaving ? "clearRunway":"parked");
+        else if(toBend<0 && this.phase==="inbound")this.change("parking");
+        break;
+      }
+      case "shutdown":
+        if(this.n1.every(n=>n===0))this.change("off");
+        break;
+      case "boarding":
+        this.bridge=smooth(this.timer/8);
+        if(this.bridge===1)this.change("complete");
+        break;
     }
     const steering=this.speed>0 && this.height===0 ?
       Math.atan((this.yaw-oldYaw)*(pivot-noseGear)/(dt*this.speed)*(this.phase==="push" ? -1:1)):0;

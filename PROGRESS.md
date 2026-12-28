@@ -2652,18 +2652,26 @@ Choose **Cockpit → Yoke** and choose **Yoke** again to swap seats. **Y** selec
 
 ## Alder Air 380 and Gannet Bay · 2026-12-28
 
-Open **Aircraft → Alder Air 380** or [start at B3](./a380.html). Use **Tour** for the guided camera sequence. Retract both passenger bridges, push back, then start each engine or run the staggered sequence. Taxi to E4, line up and select **Fly circuit**. Tap **1×** twice for 10× playback. At 1× the scripted route takes about 15 minutes plus time waiting for your commands.
+Open **Aircraft → Alder Air 380** or [start at B3](./a380.html). Use **Tour** for the guided camera sequence. Retract both passenger bridges, push back, then start each engine or run the staggered sequence. Taxi to E4, line up and select **Fly circuit**. Tap **1×** twice for 10× playback. At 1× the scripted route takes about 19 minutes including the taxi back, plus time waiting for your commands.
 
 - The new exterior has two window decks, four rotating fans, moving flaps, illuminated windows and five gear assemblies. The 92 m stand has separate galleries aligned with the main and upper decks. The parked aircraft appears beside the 738 when starting at B2.
-- The right-hand circuit passes over the ridge at up to 3,740 ft and returns past the village, sailboats, breakwater and lighthouse at Lantern Point. After stopping on the runway, **Return to B3** starts a new flight. The 380 is currently a guided exterior experience.
+- The right-hand circuit passes over the ridge at up to 3,740 ft and returns past the village, sailboats, breakwater and lighthouse at Lantern Point. The aircraft now vacates 27R via E2. The 380 is currently a guided exterior experience.
 - Chromium completed the day and wet-night circuits with a stepped clock and returned to the stand. Browser checks covered 320 × 320 through 1,320 × 760, including engine start at 320 × 568 and 568 × 320. Checked the selector in 45 layouts across the car, 738 and Skyhawk pages. A separate 738 departure followed B2 to E4 and climbed over the coast. That departure preceded the parked aircraft batching. The final B2 check used the same start camera.
 - All 928 tests passed, including sampling wheel paths through the turns and comparing wet and dry stops. The production build passed. These are browser and numerical checks, with no physical phone test.
 
 [Before](docs/380-before.jpg) · [After](docs/380-b3.jpg) · [Boarding bridges](docs/380-boarding.jpg) · [Phone](docs/380-start.jpg) · [City](docs/380-bay.jpg) · [Harbour](docs/380-harbour.jpg) · [Night](docs/380-night.jpg) · [Approach](docs/380-final.jpg)
 
+## From runway 27R back to B3 · 2026-12-28
+
+On touchdown the guided 380 slows for exit E2. Select **Taxi to B3** after the tail clears the holding position. Watch the distance count down on the stand approach. Select **Shut down** after the parking brake sets, wait for all four fans to stop and select **Dock bridges**. Both decks reconnect before **New flight** appears.
+
+The day and rainy night runs returned to the original nose gear mark in Chromium. Both reached the docked state and the next flight opened with the tug attached. Tests tracked all 22 wheels every 50 ms, checked the shutdown interlock and verified the wet braking distance. All 928 tests passed. These return captures preceded the final clearance adjustment to the direction signs. A subsequent browser flight used 568 × 320 for the approach, 320 × 480 at E2, 320 × 568 during shutdown and 1,024 × 768 for docking.
+
+[Exit](docs/380-exit.jpg) · [Stand guidance](docs/380-stop.jpg) · [Shutdown](docs/380-shutdown.jpg) · [Docked](docs/380-docked.jpg)
+
 ## Next
 
-Continue the 380 ground sequence after rollout and expand the airport apron and Gannet Bay scenery.
+Expand the airport apron and the 380 flight deck. Check the tug approach and equipment clearance on the turnaround.
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 

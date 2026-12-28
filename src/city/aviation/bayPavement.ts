@@ -1,3 +1,4 @@
+import {exitArc,gateStop,gateTurn,inbound} from "../../aircraft/widebody/taxiPath";
 import {b3} from "../../aircraft/widebody/dimensions";
 import * as T from "three";
 import {bay,departurePath,e4,gatePath,gateStation,lineupStation,serviceBay} from "../../aircraft/gannet";
@@ -85,7 +86,7 @@ function line(b:Batch,color:string,width:number,u:number,v:number,a:number,d:num
 }
 // The taxiway location sits on black. The runway entry has a red
 // mandatory sign, facing the pilot approaching each holding position.
-function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean){
+function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean,destination="← E4"){
   const width=entry ? 5.1:4.2,h=1.03;
   const map=canvasMap(512,112,c=>{
     c.fillStyle=entry ? "#b91420":"#ffd54b";c.fillRect(0,0,512,112);
@@ -95,7 +96,7 @@ function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean){
     c.textAlign="center";c.textBaseline="middle";
     c.fillText(entry ? "E4":"E",94,61);
     c.fillStyle=entry ? "#ffffff":"#181a20";
-    c.fillText(entry ? "27R":"← E4",350,61);
+    c.fillText(entry ? "27R":destination,350,61,305);
   });
   const sign=new T.Mesh(new T.PlaneGeometry(width,h),new T.MeshBasicMaterial({map,toneMapped:false}));
   if(entry)sign.rotation.y=Math.PI/2;
@@ -120,7 +121,7 @@ function e4Turn(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp)
   // Enhanced centreline flanking the last stretch before the solid bars.
   for(let v=e4.hold+2;v<parallel-bay.radius-1;v+=3)
     for(const side of [-1,1])line(paint,"#ffd54d",.18,e4.u+side*.56,v,e4.u+side*.56,v+1.5);
-  taxiSign(root,fixtures,e4.u-75,parallel-19,false);
+  taxiSign(root,fixtures,e4.u-75,parallel-35,false);
   for(const side of [-1,1]){
     taxiSign(root,fixtures,e4.u+side*20,e4.hold-2,true);
     lamp(e4.u+side*16,e4.hold,.68,"#ffae16",1.75);
@@ -132,6 +133,33 @@ function e4Turn(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp)
     line(paint,"#edead6",.14,x+2*s,z+3,x+2*s,z+11);
     line(paint,"#edead6",.14,x-2,z+7+4*s,x+2,z+7+4*s);
   }
+}
+
+// The westbound arrival turns off 27R in the opposite direction to a
+// landing from Port Alder. The two paths share the straight on E2.
+function taxiBack(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp){
+  for(const [first,last] of [[0,exitArc],[gateTurn,gateStop]]){
+    let p=inbound(first);
+    for(let i=1;i<=96;i++){
+      const q=inbound(first+(last-first)*i/96);
+      if(first===0)line(asphalt,"#494e53",30,p.u,p.v,q.u,q.v);
+      line(paint,"#ffd54d",.45,p.u,p.v,q.u,q.v);
+      if(i%12===0 && q.v>2)lamp(q.u,q.v,.055,q.v<100 && i%24 ? "#ffca45":"#41eca1",.95);
+      p=q;
+    }
+  }
+  taxiSign(root,fixtures,b3.u-182,parallel-35,false,"B3 →");
+  // The exit sign faces the westbound crew and stands beyond the runway shoulder.
+  const map=canvasMap(384,128,c=>{
+    c.fillStyle="#ffda4f";c.fillRect(0,0,384,128);
+    c.fillStyle="#171f27";c.font="bold 101px sans-serif";c.textAlign="center";c.fillText("← E2",192,99);
+  });
+  const sign=new T.Mesh(new T.PlaneGeometry(4.5,1.45),new T.MeshBasicMaterial({map,toneMapped:false}));
+  sign.rotation.y=Math.PI;
+  sign.position.set(53,1.12,-exit-92);
+  root.add(sign);
+  fixtures.box("#24333e",[53,1.12,-exit-91.85],4.65,1.6,.25);
+  for(const side of [-1,1])fixtures.box("#83847b",[53+side*1.32,.27,-exit-91.85],.15,.54,.15);
 }
 
 export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
@@ -172,6 +200,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   }
   if(!axis){
     e4Turn(root,asphalt,paint,fixtures,lamp);
+    taxiBack(root,asphalt,paint,fixtures,lamp);
     line(asphalt,"#888b8c",120,1690,267,2530,267);
     let [u,v]=gatePath(exit-95);
     for(let d=exit-94;d<=gateStation;d++){
@@ -184,7 +213,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     for(let i=-3;i<=3;i++){
       const center=gate+i*96;
       const wide=center===b3.u,bar=wide ? b3.stop:stop,half=wide ? b3.halfWidth:36;
-      if(i)line(paint,yellow,.35,center,wide ? parallel:236,center,bar);
+      if(i)line(paint,yellow,.35,center,wide ? inbound(gateStop).v:236,center,bar);
       line(paint,yellow,.55,center-4,bar,center+4,bar);
       for(const edge of [-1,1]){
         line(paint,"#c85046",.39,center+half*edge,wide ? 244:253,center+half*edge,324);

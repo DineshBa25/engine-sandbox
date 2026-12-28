@@ -30,10 +30,10 @@ function Flight(){
     scene.current?.look(v);
   }
   function command(){
-    if(s.phase==="end"){look("Tour");rate(1);}
+    if(s.phase==="complete"){look("Tour");rate(1);}
     s.command();refresh();
   }
-  const start=s.phase==="start";
+  const start=s.phase==="start",shutdown=s.phase==="shutdown";
   return <main className={"sim-shell widebody"+(clean ? " clean":"")}>
     <SimulatorNav active="a380" city clean={clean} onClean={hide} onPickerChange={menu} pickerStatus="Flight paused">
       <SoundTool unavailable={unavailable} muted={muted} action={()=>{
@@ -58,12 +58,12 @@ function Flight(){
       <div className="bay-controls">
         <div className="bay-strip">
           <span>{paused ? "Paused":captions[s.phase]}</span>
-          {s.speed>0 && <output>{Math.round(s.speed*1.94384)} kt · {Math.round(s.height*3.281)} ft</output>}
+          {s.phase==="parking" ? <output>{s.toStop.toFixed(1)} m to stop</output>:s.speed>0 && <output>{Math.round(s.speed*1.94384)} kt · {Math.round(s.height*3.281)} ft</output>}
         </div>
-        {start && <div className="bay-start">
-          {s.n1.map((n,i)=><TouchButton key={i} aria-label={"Start engine "+(i+1)}
-            disabled={paused || s.started[i]} onClick={()=>{s.start(i);refresh();}}>
-            <small>ENG {i+1}</small>{s.started[i] ? Math.floor(n)+"%":"Start"}</TouchButton>)}
+        {(start || shutdown) && <div className="bay-start">
+          {s.n1.map((n,i)=><TouchButton key={i} aria-label={shutdown ? "Engine "+(i+1)+" fan "+Math.ceil(n)+"%":"Start engine "+(i+1)}
+            disabled={paused || shutdown || s.started[i]} onClick={()=>{s.start(i);refresh();}}>
+            <small>ENG {i+1}</small>{shutdown ? Math.ceil(n)+"%":s.started[i] ? Math.floor(n)+"%":"Start"}</TouchButton>)}
         </div>}
         <div className="bay-bar">
           <label><Icon name="camera"/>{view}

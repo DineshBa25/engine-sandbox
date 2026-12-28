@@ -3365,3 +3365,11 @@ Chromium with SwiftShader, touch emulation and a stepped clock. Counts include t
 The first populated B2 view used 275 calls. Combining the stationary metal parts and adding the plan shadow brought this to 266. The B3 model is built within 3.25 km of the stand. The first frame at B3 transferred to the test browser in 5.6 s including setup and screenshot. Isolated medians of five full renders with a one-pixel readback after warm-up were 1,064.4 ms by day and 1,107.7 ms in rain at night. These include CPU rasterization. Physical device frame rates and memory remain unmeasured.
 
 Stereo browser output at the engine camera measured −40.2/−33.0 dBFS RMS with number 2 alone, −29.5/−28.9 at four-engine idle and −18.4/−18.4 at takeoff power. The highest sample in the takeoff excerpt was 0.446 full scale. These short captures measure signal levels only.
+
+### 380 taxi back to B3
+
+With the same touchdown and no wind, 20 ms steps gave 1,285 m to decelerate to 13 m/s in the dry and 1,627 m on a fully wet surface. In both runs the bogie centre entered E2 at 4.6 m/s. The tail stopped 7.27 m past the holding bars. The dry run took 1,131 s and the wet one 1,113 s when each command was accepted at the first opportunity. The dry run covered more runway at taxi speed.
+
+Moving the two direction signs 35 m off the parallel centreline increased the minimum horizontal gap at the B3 sign from 0.13 to 5.23 m. The check sampled stations along the fan cases using a conservative 1.97 m radius. It does not cover the entire airframe or ground equipment.
+
+At 900 × 416 the daytime E2 turn used 76 draw calls and 198,292 triangles, the last 10.7 m to B3 used 68 and 175,540, and the engine shutdown view used 53 and 164,496. These stepped Chromium captures preceded relocating the direction signs.
