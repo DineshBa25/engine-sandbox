@@ -21,7 +21,7 @@ import {flightDeck} from "./cockpit";
 import {efisControl} from "./avionics";
 import {hitComputer,computerCamera} from "./computerLens";
 import type {Computer} from "./dispatch";
-import {hitNavigation} from "./instruments";
+import {hitGlass} from "./instruments";
 import type {Pilot} from "./ranges";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
@@ -29,7 +29,7 @@ import {fanX,fanY,fanZ} from "./shape";
 import {views,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement,selectFpv:()=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void){
+export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -54,15 +54,24 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void,stepMap:(seat:Pilot
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
     const key=efisControl(craft.plane,ray.ray);
+    if(key==="leftFD" || key==="rightFD"){
+      toggle("KeyJ",key==="rightFD");
+      return true;
+    }
     if(key==="fpv" && flying){
-      selectFpv();
+      toggle("KeyP");
       return true;
     }
     if(key && key!=="fpv"){
       stepMap(key.seat,key.delta);
       return true;
     }
-    const screen=hitNavigation(deck.board,ray.ray);
+    const screen=hitGlass(deck.board,ray.ray);
+    if(screen?.primary){
+      const focus=screen.seat ? "pfdRight":"pfd";
+      lens.glance(lens.preset()===focus ? "panel":focus);
+      return true;
+    }
     if(screen){
       const focus=screen.seat ? "ndRight":"nd";
       if(lens.preset()!==focus)lens.glance(focus);

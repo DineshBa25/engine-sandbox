@@ -14,29 +14,30 @@ type Brush=CanvasRenderingContext2D;
 const metal="#7c8794",dark="#1d242e",lamp="#96ff93";
 const altitude=String(Math.round(circuitHeight*feet/100)*100).padStart(5,"0");
 
-// The circuit uses RW36 for both departure and arrival. The selected
-// altitude remains available for a missed approach. The director supplies
-// the speed reference. Neither window repeats the live air data.
+// The mode windows show the course, altitude and speed selected for
+// the current leg. CMD and thrust mode lights require actual automatic
+// control. The F/D switches can show route guidance without it.
 export function modeState(s:Jet){
   const active=s.auto && !s.failed && !taxiLeg(s) && s.leg!=="Rollout" && s.leg!=="Arrived";
-  const approach=active && (s.leg==="Final" || s.leg==="Flare");
-  const toga=active && (s.leg==="Departure" || s.leg==="Go-around");
-  const vnav=active && !approach && !toga;
-  const downwind=s.leg==="City" || s.leg==="Harbor turn";
-  const east=atBay(s),enroute=s.leg==="Crossing" || s.leg==="Cruise" || s.leg==="Descent";
+  const directed=!s.failed && s.fd.leg!==undefined && s.fd.on.some(Boolean) && s.landingTime<0;
+  const leg=directed && !active ? s.fd.leg:s.leg;
+  const armed=active || directed;
+  const approach=armed && (leg==="Final" || leg==="Flare");
+  const toga=armed && (leg==="Departure" || leg==="Go-around");
+  const vnav=armed && !approach && !toga;
+  const downwind=leg==="City" || leg==="Harbor turn";
+  const east=atBay(s),enroute=leg==="Crossing" || leg==="Cruise" || leg==="Descent";
   const home=s.returning && (east || enroute);
   let heading="360",course="360";
   if(home){
-    // Arm the reciprocal runway on rollout, then show the varying
-    // westbound course and the inbound runway selection as we approach.
     if(east && !enroute)course="270";
     if(s.z< -turn)heading=String(Math.round(360+westbound(s.z).course*180/Math.PI));
   }else if(east || enroute){
     heading=downwind ? "270":"090";course="090";
   }else if(downwind)heading="180";
-  const speed=vnav ? "":String(Math.round(s.referenceKnots));
+  const speed=vnav ? "":String(Math.round(directed && !active ? s.fd.knots:s.referenceKnots));
   return {active,approach,toga,vnav,speed,heading,course,
-    altitude:((s.gannet && !east) || home) && s.leg!=="Descent" ? "06000":altitude};
+    altitude:((s.gannet && !east) || home) && leg!=="Descent" ? "06000":altitude};
 }
 
 // The board coordinates are millimetres from its upper left corner.
@@ -132,7 +133,7 @@ export function drawModes(c:Brush,v:ReturnType<typeof modeState>){
   for(const [x,y,name] of keys){
     const lit=name==="CMD A" && v.active || name==="APP" && v.approach ||
       (name==="LNAV" || name==="VNAV") && v.vnav ||
-      name==="SPEED" && v.approach || name==="N1" && v.toga;
+      v.active && (name==="SPEED" && v.approach || name==="N1" && v.toga);
     c.fillStyle="#303944";c.fillRect(x-21,y-10,42,20);
     c.fillStyle=lit ? lamp:"#141b20";c.fillRect(x-13,y-8,26,4);
     label(x,y+7,name,9);
@@ -160,20 +161,28 @@ export function modePanel(parent:T.Group,b:Builder,mat:T.Material){
   geometry.setIndex(indices);
   finish(parent,geometry,new T.MeshBasicMaterial({map,toneMapped:false}),"Mode control panel");
 
-  const levers=model();
-  for(const x of [107,151,993]){
-    levers.box(steel,[.013,0,-x*.001],.027,.006,.009);
-    levers.box("#ecdfba",[.029,0,-x*.001],.009,.009,.012);
-  }
-  const switches=finish(parent,levers.finish(),mat,"Flight director and autothrottle");
-  switches.position.set(...point(0,51,10));
-  let previous="";
+  const lever=model();
+  lever.box(steel,[.013,0,0],.027,.006,.009);
+  lever.box("#ecdfba",[.029,0,0],.009,.009,.012);
+  const switches=new T.InstancedMesh(lever.finish(),mat,3);
+  switches.name="Flight directors and autothrottle";
+  parent.add(switches);
+  const matrix=new T.Matrix4();
+  let previous="",last=-1;
   return (s:Jet)=>{
     const v=modeState(s);
+    const bits=Number(s.fd.on[0])+2*Number(v.active)+4*Number(s.fd.on[1]);
+    if(last!==bits){
+      last=bits;
+      for(const [index,x] of [107,151,993].entries()){
+        matrix.makeRotationZ(bits & (1<<index) ? .68:-.68).setPosition(...point(x,51,10));
+        switches.setMatrixAt(index,matrix);
+      }
+      switches.instanceMatrix.needsUpdate=true;
+    }
     const key=[v.active,v.approach,v.toga,v.vnav,v.heading,v.speed,v.course,v.altitude].join("/");
     if(key===previous)return;
     previous=key;
-    switches.rotation.z=v.active ? .68:-.68;
     drawModes(ctx,v);
     map.needsUpdate=true;
   };

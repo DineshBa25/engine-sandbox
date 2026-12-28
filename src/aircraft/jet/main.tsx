@@ -163,6 +163,12 @@ function App(){
                 {engine.enabled ? "Stop" : "Start"} {i ? "right" : "left"} engine
               </TouchButton>)}
             </div>}
+            <div className="engine-toggles">
+              {s.fd.on.map((on,i)=><TouchButton key={i} aria-pressed={on} disabled={sim.paused || !!s.failed}
+                aria-keyshortcuts={i ? "Shift+J":"J"} onClick={()=>sim.toggle("KeyJ",!!i)}>
+                {i ? "Right F/D":"Left F/D"}
+              </TouchButton>)}
+            </div>
             {!hangar && <TouchCheckboxLabel className="touch-center" data-setting="Flight path vector">
               <span>Flight path vector
                 <small>Show the actual flight path on both primary displays. In a crosswind, the white circle moves to the side of the nose.</small>

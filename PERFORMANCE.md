@@ -3112,3 +3112,20 @@ WebGL submissions from the same Chromium touch sequence before and after the rou
 The new key surrounds cost one hardware batch and 676 triangles in the hangar. The city samples varied by an additional small batch between runs. Both keyboards and lights use the existing 512 × 448 canvas. The close-up renders only on input or resize and skips the city and shadow passes. Changing from 320 × 480 to 1366 × 768 kept the same submission counts in the close-up.
 
 Three synchronized software WebGL samples per hangar view gave median panel times of 915 and 1,051 ms and lever times of 1,029 and 1,072 ms on either side of the change. The second run shared the host with another browser and preceded the last key shading and hint edits. The final build repeated the counts above. These samples measure shared SwiftShader readbacks. They do not establish mobile frame rates or a hardware regression.
+
+## 738 flight directors
+
+The comparison used Chromium with SwiftShader, a controlled animation clock and selected WebGL frames on the same Gannet departure from runway 36. The baseline was `0e6f791`. The day captures used the first working command bars. The night pass included separate index ranges for the two displays. Later edits corrected the manual final and go-around speeds without changing the meshes.
+
+| View | Draw calls before → after | Triangles before → after |
+| --- | --- | --- |
+| Hangar panel, 900 × 460 | 128 → 128 | 194,142 → 194,142 |
+| Seat 24A in the climb, 900 × 460 | 145 → 145 | 416,630 → 416,630 |
+| Cruise panel, 900 × 460 | 145 → 144 | 218,514 → 218,450 |
+| Hand-flown descent, 320 × 480 | 108 → 108 | 193,351 → 193,351 |
+
+During the rainy night climb, turning the first officer’s director on with the captain’s off raised the panel from 142 to 143 calls and held 271,400 triangles. The extra RGBA image is 256 KiB at its base level. Switching a director on changes the texture content of the existing instrument, with no added HUD.
+
+Three synchronous software readbacks per view gave panel medians of 1,439 ms before and 1,477 ms after, and wing medians of 1,180 ms before and 1,328 ms after. The day wing view submitted the same geometry and draw calls in both runs. These small, variable samples include GPU synchronization on a shared CPU. Hardware timing and sustained phone frame rates remain unmeasured.
+
+In a separate physics run a scripted pilot sampled the split-axis guidance, speed request and aircraft response at 10 Hz while the flight model integrated at 120 Hz. The script operated the yoke, throttle, brakes and switches. It rotated at 131 kt and landed on 09L at 785.8 simulated seconds with 152 ft/min of sink. It stopped 1,100.3 m past the threshold with 6,011 kg of fuel. Replaying the same inputs after 0 to 1.15 seconds at idle kept the stop within 0.1 m along the runway and 0.23 m across. These are results for a scripted pilot in calm air.

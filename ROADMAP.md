@@ -16,6 +16,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Model paired EFIS controls, clocks and caution panels. Check airborne time against elapsed time, remove engine power on approach and restore it.
 - [x] Give each 738 pilot a working navigation range collar and a close-up of the installed screen. Place the planned descent and glide path intercept on both crossings.
 - [x] Load a preset on either flight computer before pushback, review the legs and execute the change on the same aircraft. Fly the selected route from the hold on A.
+- [x] Separate the 738 flight directors, let each pilot focus their primary display and keep pitch, roll and speed guidance through a manual handoff. Check the bars on the Gannet descent.
 - [ ] Add in-flight progress against the next fix, estimated arrival and fuel at destination. Compare estimates with actual arrivals in both directions.
 - [x] Correct the roll direction of the 738 ailerons. Separate the four flight spoilers from each ground pair, add visible actuator travel and inspect both wings from the cabin.
 - [x] Bend both 738 wings with aerodynamic lift, keep the winglet seams closed and carry all moving hardware with its own spar. Inspect rotation, turns and rollout from both sides.

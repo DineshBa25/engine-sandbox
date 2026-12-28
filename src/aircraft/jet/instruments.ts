@@ -68,14 +68,16 @@ function systems(c:Brush,s:Jet){
 }
 
 const glassX=.028,glassWidth=.244,glassHeight=.239;
-export function hitNavigation(board:T.Group,ray:T.Ray){
+export function hitGlass(board:T.Group,ray:T.Ray){
   const local=ray.clone().applyMatrix4(board.matrixWorld.clone().invert());
   if(local.direction.x>=0 || local.origin.x<=glassX)return;
   const {y,z}=local.at((glassX-local.origin.x)/local.direction.x,new T.Vector3());
   const seat=z>0 ? 0:1;
-  const [cy,cz]=screenLocations[seat ? 3:1];
-  const across=(cz-z)/glassWidth;
-  if(Math.abs(y-cy)<glassHeight/2 && Math.abs(across)<.5)return {seat,across} as const;
+  for(const primary of [false,true]){
+    const [cy,cz]=screenLocations[primary ? seat ? 4:0:seat ? 3:1];
+    const across=(cz-z)/glassWidth;
+    if(Math.abs(y-cy)<glassHeight/2 && Math.abs(across)<.5)return {seat,across,primary} as const;
+  }
 }
 
 export function panelScreens(root:T.Group){
@@ -86,8 +88,9 @@ export function panelScreens(root:T.Group){
   const size=4*256;
   const texture=canvasMap(size,256,c=>ctx=c);
   const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
-  // The last face reuses the captain's map until the two ranges differ.
-  // Only then allocate a second map, with no overdraw under it.
+  // Reuse the captain's instrument textures until the two pilots
+  // select different ranges or flight directors. Omit a shared face
+  // whenever the right seat has its own texture.
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
   function face(y:number,z:number,w:number,h:number,tile:number){
     const k=positions.length/3;
@@ -97,7 +100,7 @@ export function panelScreens(root:T.Group){
     }
     indices.push(k,k+2,k+1,k+2,k+3,k+1);
   }
-  for(const i of [0,1,2,4,5,3]){
+  for(const i of [0,1,2,5,4,3]){
     const [y,z]=screenLocations[i];
     face(y,z,glassWidth,glassHeight,[0,1,2,1,0,3][i]);
   }
@@ -106,29 +109,44 @@ export function panelScreens(root:T.Group){
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);
   finish(root,geometry,material,"Flight display");
-  function separateMap(){
+  function separate(primary:boolean){
     let pen!:Brush;
     const map=canvasMap(256,256,c=>pen=c);
-    const [y,z]=screenLocations[3];
+    const [y,z]=screenLocations[primary ? 4:3];
     const face=new T.PlaneGeometry(glassWidth,glassHeight).rotateY(Math.PI/2).translate(glassX,y,z);
-    const mesh=finish(root,face,new T.MeshBasicMaterial({map,toneMapped:false}),"First officer navigation display");
+    const mesh=finish(root,face,new T.MeshBasicMaterial({map,toneMapped:false}),primary ? "First officer primary display":"First officer navigation display");
     mesh.castShadow=mesh.receiveShadow=false;
     return {mesh,pen,map};
   }
-  let other:ReturnType<typeof separateMap>|undefined,previous=0,opposite=0;
+  let other:ReturnType<typeof separate>|undefined,right:ReturnType<typeof separate>|undefined;
+  let previous=0,opposite=0,switches=-1;
   return (s:Jet)=>{
     const captain=mapRange(s,0),officer=mapRange(s,1);
-    const moved=previous!==captain || opposite!==officer;
+    const selection=Number(s.fd.on[0])+2*Number(s.fd.on[1]);
+    const moved=previous!==captain || opposite!==officer || switches!==selection;
     if(!moved && Math.abs(s.elapsed-last)<.068)return;
     last=s.elapsed;
     if(!display.changed(s) && !moved && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
       lastSpoilers===s.spoilers && lastMode===s.speedBrakeMode)return;
     if(moved){
       previous=captain;opposite=officer;
-      const split=captain!==officer;
-      geometry.setDrawRange(0,indices.length-(split ? 6:0));
-      if(split)other??=separateMap();
+      switches=selection;
+      const split=captain!==officer,dual=s.fd.on[0]!==s.fd.on[1];
+      // The right PFD and map occupy the last two quads. If only the map
+      // stays shared, draw its six indices in place of the right PFD.
+      const index=geometry.getIndex()!,end=indices.length;
+      for(let i=end-12;i<end-6;i++)index.setX(i,indices[dual ? i+6:i]);
+      index.needsUpdate=true;
+      geometry.setDrawRange(0,end-6*(Number(split)+Number(dual)));
+      if(split)other??=separate(false);
+      if(dual)right??=separate(true);
       if(other)other.mesh.visible=split;
+      if(right)right.mesh.visible=dual;
+    }
+    if(right?.mesh.visible){
+      right.pen.fillStyle=ink;right.pen.fillRect(0,0,256,256);
+      attitude(right.pen,s,1);
+      right.map.needsUpdate=true;
     }
     if(other?.mesh.visible){
       other.pen.fillStyle=ink;other.pen.fillRect(0,0,256,256);

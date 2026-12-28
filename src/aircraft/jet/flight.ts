@@ -1,3 +1,4 @@
+import {flightDirectors,sampleCommands} from "./commandBars";
 import type {RangeNM} from "./ranges";
 import {flightStop,spoilerForces,speedBrakeCaution,landingSpeedBrake,type SpeedBrakeMode} from "./spoilerMix";
 import type {Selection} from "./lightSwitches";
@@ -46,7 +47,7 @@ function respond(wing:ReturnType<typeof wingState>,load:number,dt:number){
   if(Math.abs(wing.rate)+Math.abs(wing.bend)<1e-6)wing.rate=wing.bend=0;
 }
 
-export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
+export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[];fd?:ReturnType<typeof flightDirectors>}){
   const b2=start==="b2",stand=b2 || start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
@@ -55,11 +56,12 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const throttle=stand ? 0:final ? .337:air ? .3:start==="runway" ? 0:start==="hangar" ? .31:1;
   // A manual departure keeps the hangar switches. Leave the inspection
   // power setting behind so the jet always arrives on the runway at idle.
-  const switches=start==="runway" && previous?.start==="hangar" ? previous.engines:undefined;
+  const preflight=start==="runway" && previous?.start==="hangar" ? previous:undefined;
+  const switches=preflight?.engines;
   const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
-    lights:{} as Selection,flightPathVector:false,mapRanges:[] as [RangeNM?,RangeNM?],
+    lights:{} as Selection,flightPathVector:false,fd:flightDirectors(preflight?.fd?.on),mapRanges:[] as [RangeNM?,RangeNM?],
     leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,
     start,gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
@@ -86,6 +88,7 @@ export type Flyover = {x:number; z:number; heading:number};
  * The ridge route needs additional clearance above runway elevation. */
 export function jetFlyover(target:Flyover) {
   const s=jetFlight("city");
+  s.fd.flyover=true;
   s.heading=target.heading;
   s.x=target.x+595*Math.cos(s.heading);
   s.z=target.z+595*Math.sin(s.heading);
@@ -151,6 +154,11 @@ export function beginGoAround(s:Jet) {
   s.auto=true;
   s.gannet=atBay(s);s.returning=false;
   s.leg="Go-around";
+  // A manual input can disconnect guidance before its first physics step.
+  // Discard the inbound commands even if that happens in the same frame.
+  s.fd.leg=undefined;
+  s.fd.next=0;
+  s.fd.flyover=false;
   s.speedBrakeMode="manual";
   s.referenceKnots=circuitSpeed*knots;
   s.flareActive=false;
@@ -278,6 +286,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.ias=airspeed*knots*Math.sqrt(atm.sigma);
   s.mach=airspeed/atm.sound;
   const guidance=s.auto ? director(s,q,mass,dt):undefined;
+  sampleCommands(s,guidance,q,mass);
   const tow=towing(s);
   const reverse=!tow && s.reverse && ground && s.gear>.96 && s.start!=="hangar";
   if(reverse || tow)s.throttle=0;

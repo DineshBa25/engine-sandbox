@@ -2038,7 +2038,7 @@ The 3.66 m travel lanes follow the 12 ft example in the [FHWA design guidance](h
 
 The 738 key light covers a 52 m square at the aircraft. The camera moves with the passenger while that square stays at B2. When a walking or riding passenger is at least 80 m away and the sun has stayed in place, `scene.ts` reuses the existing 2,048 × 2,048 depth map via [Three.js LightShadow](https://threejs.org/docs/#LightShadow.autoUpdate). The parked model, visible materials and world keep rendering. Returning within 80 m, boarding, changing the sun position or losing the map resumes updates. WebGL restoration requests a fresh map explicitly.
 
-## 738 final approach and captain's instruments
+## 738 final approach and pilot instruments
 
 `aircraft/jet/ils.ts` projects aircraft position and wind-corrected track onto the destination runway. A positive localizer deviation points right, a positive glide deviation points up, and one full unit is two dots. Both navigation and pitch guidance use the same estimated three-degree wheel path ending 293 m into runway 36 or 275 m into 09L. The model puts a virtual localizer 305 m beyond the far threshold. Its sector extends to 18 NM within 10° and 10 NM within 35°. The glide pointer requires the inner 8° sector within 10 NM and an angle below 5.25°. The compact needles and glide pointer end at the threshold. The primary display keeps the localizer through the flare. On a valid approach inside the lateral scale, the green runway appears below 2,500 ft and rises over the last 200 ft using simulated wheel height. See the [737 display description](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=882).
 
@@ -2046,7 +2046,17 @@ Flight path vector selection is shared by both pilots for one flight. The [white
 
 The [FAA AIM, section 1-1-9](https://www.faa.gov/air_traffic/publications/media/AIM%20Basic%20w%20Chg%201%20and%202%20dtd%201-22-26.pdf#page=68) informed the course width of 700 ft at threshold, glide beam width of 1.4° and nominal service ranges. The [737 flight instrument diagrams](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=880) informed the two axes on the PFD. Source selection, front-course gates, transmitter locations and flare eligibility are simulator assumptions.
 
-`primary.ts` paints both pilots' glass in the existing atlas. The PFD glance sights the captain’s physical display from the normal eye point. In manual forward views `ApproachScale.tsx` puts the same fly-to needles in the gap between trim and flaps. Camera pitch and yaw suppress the duplicate during instrument scans. Once a hand-flown aircraft establishes on the approach with gear down and at least 25° of flap, the physics step records Final. That enables the existing safety checks even after an early handoff. The check never commands a flight control.
+`primary.ts` draws the attitude display. A tap on either primary display sights that screen from its own pilot’s eye point. Tap again for the panel. In manual forward views `ApproachScale.tsx` puts the same fly-to needles in the gap between trim and flaps. Camera pitch and yaw suppress the duplicate during instrument scans. Once a hand-flown aircraft establishes on the approach with gear down and at least 25° of flap, the physics step records Final. That enables the existing safety checks even after an early handoff. The check never commands a flight control.
+
+## 738 flight directors
+
+The [737NG operations manual](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf) describes the two F/D switches and takeoff cues in sections 4.10 and 4.20 and split-axis bars in Flight Instruments. Each F/D switch controls one pilot’s bars. The middle lever still follows automatic thrust. All three levers use one instanced mesh. Turn either director off in Flight control settings, with J or Shift J, or by tapping its switch. The two settings follow a manual departure from the hangar. I and Shift I focus the primary displays.
+
+`guidance.ts` exposes target bank and pitch alongside its actuator demands. The pitch target combines current flight path angle and the incidence needed for the requested lift. During takeoff the director commands wings level, 10° down below 60 kt and 15° up afterwards. The game still cues rotation at 131 kt. The bars saturate at errors of 25° in bank and 12° in pitch. The angular scaling, transition to climb guidance, warning limits and removal below 50 ft on final are simulator choices.
+
+`commandBars.ts` uses the current guidance result in CMD. After a disconnect it tracks the route leg and turn radius separately, sampling the same law at 20 Hz on a temporary copy of the jet. The airborne laws write scalar selections only. Taxi and tug commands never run on the copy. The simulated pilot retains thrust, yoke, pedals, flaps, gear and trim. Wind and sideslip change the requested bank. A localizer signal alone no longer selects the final speed on a manual descent. A missed approach clears the previous cues before the next physics step.
+
+Both pilots share the primary texture until their switches differ. Only then does `instruments.ts` allocate a 256 × 256 texture for the first officer and omit that quad from the shared atlas draw. The independent map range uses the same strategy. Selecting the same settings again hides the extra mesh and stops its updates.
 
 ## Clock and warning instruments
 

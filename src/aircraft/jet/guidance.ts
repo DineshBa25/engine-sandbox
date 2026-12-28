@@ -47,7 +47,7 @@ function pathPitch(s:Jet,q:number,mass:number,path:number,gamma:number) {
   const flap=s.leg==="City" || s.leg==="Descent" || s.leg==="Crossing" ? flapAfter(s,1):s.flapAngle;
   const incidence=clamp((targetCl-camber(flap))/5.08,-.04,.239);
   const pull=clamp((incidence-.082-s.trim*rad+.61*(incidence-s.alpha)-.34*s.pitchRate)/.219,-1,1);
-  return {pull,targetCl};
+  return {pull,targetCl,incidence};
 }
 
 export function flarePull(s:Jet,q:number,mass:number,gamma:number) {
@@ -56,7 +56,11 @@ export function flarePull(s:Jet,q:number,mass:number,gamma:number) {
 
 // A right-hand circuit crosses the harbor, then lines up on 36. The
 // director drives the same throttle, yoke, gear and flaps as a human.
-export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pull:number;brakes:number;steering?:number;rudder?:number}{
+export type ControlDemand={
+  stick:number;pull:number;brakes:number;steering?:number;rudder?:number;
+  pitchTarget?:number;bankTarget?:number;
+};
+export function director(s:Jet,q:number,mass:number,dt:number):ControlDemand{
   if(taxiLeg(s))return taxiDirector(s,dt);
   const atm=atmosphere(s.height);
   const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.95,.95));
@@ -105,7 +109,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
     case "Departure":
       s.referenceKnots=circuitSpeed*knots;
       s.throttle=1;
-      return {stick:0,pull:clamp((s.ias-vRotate+3)/7)*.896,brakes:0};
+      return {stick:0,pull:clamp((s.ias-vRotate+3)/7)*.896,brakes:0,bankTarget:0,pitchTarget:(s.ias<60 ? -10:15)*rad};
     case "Go-around":
       // Unwind pilot trim progressively to restore elevator authority.
       s.trim+=clamp(-s.trim,-dt,dt);
@@ -170,7 +174,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   }
   // Read-only cockpit reference. Convert the speed request to indicated knots.
   s.referenceKnots=speed*knots*Math.sqrt(atm.sigma);
-  const {pull,targetCl}=pathPitch(s,q,mass,path,gamma);
+  const {pull,targetCl,incidence}=pathPitch(s,q,mass,path,gamma);
   const stick=clamp((bank-s.bank)*2.18-s.rollRate*.65,-1,1);
   // Drag feed-forward plus a speed servo accounts for spool lag and avoids
   // waiting for a large speed loss when adding flaps or climbing away.
@@ -179,5 +183,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   const thrust=mass*(gravity*Math.sin(path)+acceleration)+q*cd;
   const needed=(Math.sqrt(Math.max(.047,thrust/(2*netThrust(98,atm.sigma,s.mach))))*98-21)/77;
   s.throttle=s.leg==="Flare" ? 0:follow(s.throttle,clamp(needed),.366,dt);
-  return {pull,stick,brakes,rudder};
+  // The commanded attitude is the flight path plus the incidence
+  // needed to correct lift. Yoke deflection also depends on trim and rates.
+  return {pull,stick,brakes,rudder,bankTarget:bank,pitchTarget:gamma+incidence};
 }

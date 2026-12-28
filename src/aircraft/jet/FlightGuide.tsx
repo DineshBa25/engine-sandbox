@@ -7,6 +7,8 @@ const keys=[
   ["F / Shift F","Extend or retract flaps"],["G / Z / V","Gear, spoilers and reverse"],
   ["Shift Z","Arm or disarm speed brake for landing"],
   ["U / Shift U","Open the captain’s or first officer’s flight computer"],
+  ["I / Shift I","Focus the left or right primary display, or return to the panel"],
+  ["J / Shift J","Switch the left or right flight director on or off"],
   ["P","Show or hide the flight path vector"],
   ["N","Focus map or return to panel"],[", / .","Shorter or longer map range. Hold Shift with N, comma or period for the first officer."],
   ["[ / ]","Trim nose down or up"],["1 / 2","Left or right engine switch"],["O","Guided go-around"],["Space","Pause or resume"]
@@ -26,6 +28,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       Controls:<>
         <p><strong>Look around.</strong> Drag to look and pinch or scroll to zoom. Tap the camera to change views. Choose Nose for a clear view ahead.</p>
         <p><strong>Fly by hand.</strong> Tap Take controls or change flaps or trim to leave guided flight. In the passenger cabin this brings you to the cockpit. Drag the yoke to steer or bank. Use − and + beside Flaps to select one notch at a time. The bar tracks flap travel. Opening Trim alone keeps guidance active.</p>
+        <p><strong>Flight directors.</strong> Tap either primary display to look closer. Tap it again to return. Use the F/D switches above the screens or select Left F/D or Right F/D in Flight control settings. Each switch controls the bars on its own side.</p>
+        <p><strong>Follow the bars.</strong> CMD means the guide is flying. With FD you fly. Bank toward the vertical magenta bar and pitch toward the horizontal bar to center both on the small square. Follow the magenta speed with thrust. You still control gear, flaps and trim. On final the bars disappear below 50 ft.</p>
         <p><strong>Explore.</strong> Open the flight menu for the map or Full panel. The map pauses the flight while you choose a flyover or approach. Tap the plane icon to return to Flight view.</p>
         <p><strong>Lights.</strong> Choose Lights in the flight menu or Full panel settings. Flight pauses while you use the overhead switches. Amber marks your overrides. Auto all restores crew control. The tug locks the forward lights and strobes. The taxi light needs the nose gear down.</p>
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
@@ -42,7 +46,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
           <li><strong>Start the engines.</strong> Fly manually uses your hangar switch settings. For a cold start, stop both engines there. Tap Start engines on the runway and wait for idle. You can also use the separate engine switches in Flight control settings.</li>
           <li><strong>Roll.</strong> Begin with Park on, both engines running and flaps 5. Set full thrust and release Park. Use the rudder to stay on the centerline.</li>
           <li><strong>Engine off.</strong> Uneven thrust pulls the jet toward the stopped engine. If you see an engine warning during the takeoff roll, idle thrust and brake. Set Park before restarting.</li>
-          <li><strong>Lift off.</strong> At 131 kt {inverted ? "push the yoke up":"pull the yoke down"} for a few seconds. Relax the controls as you climb and raise the gear.</li>
+          <li><strong>Lift off.</strong> The pitch bar rises at 60 kt. Wait until 131 kt, then {inverted ? "push the yoke up":"pull the yoke down"} for a few seconds. Relax the controls as you climb and raise the gear.</li>
         </ol>
         <p><strong>To stop on the runway,</strong> set thrust to idle and hold the wheel brake. Above 20 kt you can use Spoilers and Rev. Below 3 kt, tap Park and Stow.</p>
         <p><strong>Cold start at J1.</strong> Choose Stand J1. Tap Push back to release the brake. Use Hold push or the brake pedal to stop the tractor, then Resume push. At the end choose Set park. B operates the same sequence. Once the tug is clear, start the engines. For manual taxi, select Flaps 5 and release the parking brake. Follow the line to A, turn right and stop before the hold line.</p>

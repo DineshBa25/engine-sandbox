@@ -24,6 +24,13 @@ export function efisControl(plane:T.Group,ray:T.Ray){
   function face(x:number){
     return local.at((x-local.origin.x)/local.direction.x,hit);
   }
+  // The director lever tips sit 18 mm above or below the pivot.
+  // Stay inside the 44 mm gap to the adjacent A/T switch.
+  face(-15.791);
+  if(Math.abs(hit.y-3.915)<.033){
+    if(Math.abs(hit.z-.445)<.021)return "leftFD";
+    if(Math.abs(hit.z+.441)<.021)return "rightFD";
+  }
   face(keyX);
   if(Math.abs(hit.y-keyY)<.012 && Math.abs(Math.abs(hit.z-keyOffset)-efisCenter)<.017)return "fpv";
   face(-15.782);

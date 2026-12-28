@@ -28,9 +28,9 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
     if(view==="Pilot"){
-      // Read each inboard screen from its own seat. Stay in that seat
+      // Read each screen from its own seat. Stay in that seat
       // while panning until the pilot requests another preset.
-      position[2]=g==="ndRight" ? -pilotEye[2]:pilotEye[2];
+      position[2]=g==="ndRight" || g==="pfdRight" ? -pilotEye[2]:pilotEye[2];
       if(g==="dial"){
         // The dial and the three gear lights subtend 0.145 radians at
         // the pilot's eye. Fit them between the speed tape and thrust.
@@ -54,12 +54,12 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         const pitch=-.64-Math.atan(half*(bottom-top)/h);
         return [g==="ndRight" ? .225:-.225,pitch,2*Math.atan(half)*180/Math.PI];
       }
-      if(g==="pfd"){
-        // Sight the captain's outboard glass from the actual eye point.
+      if(g==="pfd" || g==="pfdRight"){
+        // Sight each pilot's outboard glass from the actual eye point.
         // Keep it above the thrust lever even at 320px landscape height.
         const h=Math.max(canvas.clientHeight,300);
         const half=Math.max(.154,.14/camera.aspect,.108/(1-196/h));
-        return [.113,-.65-Math.atan(half*55/h),2*Math.atan(half)*180/Math.PI];
+        return [g==="pfd" ? .113:-.113,-.65-Math.atan(half*55/h),2*Math.atan(half)*180/Math.PI];
       }
       if(g==="panel"){
         if(camera.aspect>=1)return [-.236,-.671,55];

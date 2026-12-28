@@ -31,10 +31,14 @@ test("moving air changes ground track independently of heading, slip, speed and 
     }
     advanceJet(jet,c,4,1,1,east);
     advanceJet(stillJet,c,4);
+    if(heading===0)assert.ok((jet.fd.bank-stillJet.fd.bank)*east<0);
     for(const [s,still] of [[sky,stillSky],[jet,stillJet]] as const){
       assert.ok(Math.abs(s.z-still.z+4*east/knots)<1e-8);
       assert.equal(s.windZ,-east/knots);
-      assert.deepEqual({...s,z:still.z,windZ:still.windZ},still);
+      // The flight director asks for a bank into the wind. All actual
+      // control positions and flight dynamics must still be identical.
+      const cues="fd" in s && "fd" in still ? {fd:{...s.fd,bank:still.fd.bank}}:{};
+      assert.deepEqual({...s,...cues,z:still.z,windZ:still.windZ},still);
     }
   }
 });

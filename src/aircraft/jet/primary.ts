@@ -2,6 +2,8 @@ import {degrees,feet} from "../flight";
 import {vRef,type Jet} from "./flight";
 import {clamp,rad} from "./engines";
 import {ink,white,amber,green,rose,label,line,type Brush} from "./glass";
+import {commands} from "./commandBars";
+import type {Pilot} from "./ranges";
 import {modeState} from "./modePanel";
 import {direction,navigationData} from "./navigation";
 import {landingSignal} from "./ils";
@@ -37,7 +39,15 @@ function risingRunway(c:Brush,loc:number,heightFt:number){
   line(c,x,y+1,x,y+16,rose,2.5);
 }
 
-function horizon(c:Brush,s:Jet,loc?:number){
+function bars(c:Brush,target:NonNullable<ReturnType<typeof commands>>){
+  const x=target.roll*1.65,y=-target.pitch*3.4;
+  for(const [colour,width] of [[ink,5],[rose,3]] as const){
+    line(c,x,-42,x,42,colour,width);
+    line(c,-45,y,45,y,colour,width);
+  }
+}
+
+function horizon(c:Brush,s:Jet,target:ReturnType<typeof commands>,loc?:number){
   c.save();
   c.translate(122,115);
   c.beginPath();c.rect(-71,-86,142,154);c.clip();
@@ -70,6 +80,7 @@ function horizon(c:Brush,s:Jet,loc?:number){
   const slip=clamp(s.slip*degrees*2,-24,24);
   line(c,slip-6,-53,slip+6,-53,white,4);
   c.restore();
+  if(target)bars(c,target);
   for(const side of [-1,1]){
     c.beginPath();c.moveTo(56*side,0);c.lineTo(21*side,0);c.lineTo(21*side,8);
     c.strokeStyle=white;c.lineWidth=7;c.stroke();
@@ -124,23 +135,25 @@ function deviation(c:Brush,value:number,vertical=false){
   c.restore();
 }
 
-export function attitude(c:Brush,s:Jet){
-  const modes=modeState(s),signal=landingSignal(s);
-  const mode=modes.toga ? "TO/GA":modes.approach ? "APP":modes.vnav ? "LNAV VNAV":"";
-  const reference=modes.active ? Math.round(s.referenceKnots):signal ? vRef:undefined;
-  horizon(c,s,signal?.loc);
+export function attitude(c:Brush,s:Jet,seat:Pilot=0){
+  const modes=modeState(s),signal=landingSignal(s),target=commands(s,seat);
+  const mode=modes.toga ? "TO/GA":modes.approach ? "APP":"LNAV VNAV";
+  // The localizer can be received well before the aircraft slows for final.
+  const landing=signal && (s.leg==="Final" || s.leg==="Flare" || s.fd.leg==="Final");
+  const reference=modes.active ? Math.round(s.referenceKnots):target?.speed??(landing ? vRef:undefined);
+  horizon(c,s,target,signal?.loc);
   tape(c,s.ias,true,reference);
   tape(c,s.height*feet,false);
   if(signal){
     deviation(c,signal.loc);
     if(signal.glide!==undefined)deviation(c,signal.glide,true);
   }
-  if(reference!==undefined)label(c,String(reference),24,19,17,modes.active ? rose:green);
+  if(reference!==undefined)label(c,String(reference),24,19,17,modes.active || target ? rose:green);
   // The flight modes disengage on touchdown. Automatic rollout and
   // taxi can still be steering and braking until the pilot takes over.
-  const status=modes.active ? mode+" CMD":s.auto && !s.failed ? "AUTO "+s.leg.toUpperCase():"MANUAL";
+  const status=modes.active ? mode+" CMD":target ? mode+" FD":s.auto && !s.failed ? "AUTO "+s.leg.toUpperCase():"MANUAL";
   label(c,status,128,19,15,green);
-  if(modes.active)label(c,modes.altitude,230,19,13,rose);
+  if(modes.active || target)label(c,modes.altitude,230,19,13,rose);
   label(c,"KT",25,221,13,green);label(c,"FT",230,221,13,green);
   const warning=s.stalled ? "STALL":s.overspeed ? "OVERSPEED":s.warning ? "HIGH AOA":"";
   const source=signal ? (signal.glide===undefined ? "LOC ":"ILS ")+signal.runway:"";

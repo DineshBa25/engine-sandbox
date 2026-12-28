@@ -2512,6 +2512,16 @@ In a [manual departure](docs/738-dispatch-flight.jpg) the pilot applied full thr
 
 The production build and 880 tests passed. Chromium touch emulation covered 320 × 480, 390 × 844, 480 × 320, 568 × 320, 768 × 1024, 844 × 390, 900 × 460 and 1366 × 768. No physical phone was tested. To repeat the guided trip run `python3 scripts/check-jet-circuit.py --preflight --round-trip --go-around --rain --waterfront` against the built simulator on port 4173.
 
+## Flying the 738 by hand
+
+The [captain](docs/738-director-night-captain.jpg) and [first officer](docs/738-director-night-officer.jpg) can now select their own flight directors. Tap the two F/D levers above the instruments or open **Flight menu → Flight control settings**. Tap either primary display to focus it from that seat and tap again for the full panel. **I** and **J** focus the captain’s instrument and switch its director. Hold Shift for the other seat.
+
+In a [320 px descent before the change](docs/738-director-before-phone.jpg), taking over at 198 kt brought up the final speed of 137 kt as soon as the localizer appeared. The [same handoff](docs/738-director-after-phone.jpg) now retains the 178 kt descent target. The [left correction](docs/738-director-after-banking.jpg) follows a deliberate right roll. With FD indicated the pilot still flies. CMD indicates automatic control.
+
+An initial Chromium replay programmed Gannet Bay on runway 36 and [landed on 09L](docs/738-director-touchdown.jpg) with the autopilot off. The synthetic gamepad and keyboard trace rotated at 131 kt, climbed to 6,000 ft, retracted and extended the flaps and gear, flared, touched down at 152 ft/min and stopped with Park set. This was a scripted manual-input flight starting on the runway. A subsequent correction kept 137 kt throughout hand-flown final and preserved the active speed on a go-around disconnect. The updated physics replay stopped 1,100 m from the threshold.
+
+Daylight and rainy night browser checks included 320 × 480, 568 × 320, 390 × 844, 768 × 1024, 900 × 460 and 1366 × 768. The night check toggled both physical switches and the touch settings without disconnecting guidance. See [timings and draw counts](PERFORMANCE.md#738-flight-directors). No physical phone or controller was tested.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

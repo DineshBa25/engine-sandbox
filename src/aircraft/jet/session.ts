@@ -152,10 +152,17 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     if(s.failed || (sim.passenger && code!=="Space"))return;
     if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
     if(code==="KeyU")return readComputer(back ? 1:0);
-    if(code==="KeyN"){
+    if(code==="KeyJ"){
+      if(sim.paused)return;
+      const seat=back ? 1:0;
+      s.fd.on[seat]=!s.fd.on[seat];
+      redraw();
+      return;
+    }
+    if(code==="KeyN" || code==="KeyI"){
       if(sim.paused || sim.editing)return;
       if(sim.view!=="Pilot")view("Pilot");
-      const focus=back ? "ndRight":"nd";
+      const focus=code==="KeyI" ? back ? "pfdRight":"pfd":back ? "ndRight":"nd";
       display?.lens.glance(display.lens.preset()===focus ? "panel":focus);
       return;
     }
@@ -183,7 +190,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,()=>{if(!sim.editing)toggle("KeyP");},stepMap,readComputer);
+    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -194,7 +201,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","Comma","Period","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;

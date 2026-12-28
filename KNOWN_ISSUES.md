@@ -361,7 +361,9 @@ The outline, arm linkage and blade clearance are approximations of the curved fu
 
 ## 738 guidance panel
 
-The switches, key lights and windows present the existing simulated director. Individual knobs and buttons do not accept clicks or select independent autopilot modes. Course and heading refer to the Port Alder circuit. The model has no separate pilot-selected V/S mode. The physical switch positions change together when guidance engages or disengages. Confirm the small markings, night contrast and switch animation in the browser. The close-up software projections do not verify display readability through mobile overlays.
+The two F/D switches and the primary displays respond to cockpit taps. The speed, course, heading and altitude windows follow preset routes. The knobs and mode buttons still lack independent selection, including vertical speed. Automatic thrust follows guided flight. The F/D bars use the simulator’s route and lift controller, with no real flight computer certification or pilot-selected interception modes. Sightseeing flyovers have no programmed flight director path.
+
+At small sizes use Flight control settings for the switches or tap the display to read it closely. Browser tests use emulated touch and a simulated gamepad. Physical control travel, switch reach and screen legibility in sunlight need device testing.
 
 ## 738 passenger sight lines
 
