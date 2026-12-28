@@ -1,3 +1,5 @@
+import {nutSection} from "./nutSection";
+import {trackBay,wingSide,type Track} from "./flapStations";
 import type {Passenger} from "./arrivals";
 import {stairMotion} from "./alderArrival";
 import {atBay,serviceBay} from "../gannet";
@@ -48,6 +50,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   callout.setAttribute("aria-hidden","true");
   host.append(callout);
   let station=-1,width=0,height=0;
+  let bearing:ReturnType<typeof nutSection>|undefined,selectedScrew:T.Mesh|undefined;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement,invalidate,(x,y):boolean=>{
     if(view!=="Pilot" || overheadView || computer || !deck)return false;
@@ -106,6 +109,21 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   const sky=new T.HemisphereLight(0xf1f9ff,0x9c9ba7,1.42);
   let entryway:ReturnType<typeof doorway>|undefined,jacks:T.Mesh|undefined;
   const bay=hangar(),craft=airliner(),stand=new T.Group();
+  // Let the aircraft write depth before the walls and concrete.
+  bay.renderOrder=1;
+  const surfaces=["flapAngle","leading","gear","spoilers","aileron","elevator","rudder","trim"] as const;
+  const previous=new Float64Array(surfaces.length).fill(NaN);
+  function refreshWingShadow(s:Jet){
+    // On the jacks only the controls and landing gear can move. The fan
+    // is enclosed by its cowl. Refresh it when orbiting past the inlets.
+    let changed=camera.position.x<fanX+1;
+    for(let i=0;i<surfaces.length;i++){
+      const value=s[surfaces[i]];
+      if(value!==previous[i])changed=true;
+      previous[i]=value;
+    }
+    return changed;
+  }
   const fog=new T.FogExp2("#c1d9ed",.00034);
   scene.background=new T.Color("#121c28");
   scene.add(craft.plane,bay,key,rim,sky,stand);
@@ -154,8 +172,9 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   const observer=new ResizeObserver(resize);
   observer.observe(host);
   resize();
-  function set(s:Jet,next:View,seat:Seat,opts:Inspection,detail:FlapView){
+  function set(s:Jet,next:View,seat:Seat,opts:Inspection,detail:FlapView,track:Track=3){
     framing.reset();
+    key.shadow.needsUpdate=true;
     const dial=next==="Flaps" && detail==="Dial";
     view=dial ? "Pilot":next;
     flying=s.start!=="hangar";
@@ -172,14 +191,17 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       jacks=gearStands();
       scene.add(jacks);
     }
-    if(jacks)jacks.visible=raised && (!inspect || opts.mounted);
     bay.position.y=raised ? -standLift:0;
-    craft.exposeDrive(view==="Flaps" ? detail:undefined);
+    const side=view==="Flaps" ? wingSide(track):1;
+    selectedScrew=craft.exposeDrive(view==="Flaps" ? detail:undefined,side,trackBay(track));
+    if(selectedScrew)bearing??=nutSection(scene);
+    if(bearing)bearing.root.visible=!!selectedScrew;
     // Swing the existing rim light under the wing like a work lamp.
-    if(underside)rim.position.set(-1.2,-3,1.8);
+    if(underside)rim.position.set(-1.2,-3,1.8*side);
     else rim.position.set(1,3,-4);
     if(!inspect)callout.hidden=true;
-    craft.plane.visible=!inspect || opts.mounted;
+    craft.plane.visible=!selectedScrew && (!inspect || opts.mounted);
+    if(jacks)jacks.visible=raised && craft.plane.visible;
     bay.visible=!flying && craft.plane.visible;
     scene.fog=flying ? fog:null;
     if(!flying){
@@ -203,7 +225,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     }
     if(cutaway)cutaway.root.visible=inspect;
     resize();
-    lens.set(s,view,seat,opts.mounted,detail);
+    lens.set(s,view,seat,opts.mounted,detail,track);
     if(dial)lens.glance("dial");
   }
   function rainAtJet(s:Jet){
@@ -246,6 +268,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     seats?.(view==="Cabin",open);
     motors=craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,rainAtJet(s),view==="Pilot" && flying);
+    if(selectedScrew)bearing?.update(selectedScrew);
     lens.update(s,craft.plane,passenger);
     const park=atBay(s) ? serviceBay:tugBay;
     if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
@@ -268,7 +291,8 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     // At J1 neither the aircraft nor the stair chassis moves once the
     // feet are down. Include L1 on the first frame after the door opens.
     const parked=!!passenger?.alder && passenger.phase==="walking";
-    key.shadow.autoUpdate=passenger?.phase!=="walking" || (!stairsDeployed && camera.position.lengthSq()<80**2) ||
+    key.shadow.autoUpdate=!flying && view==="Flaps" ? !selectedScrew && refreshWingShadow(s) :
+      passenger?.phase!=="walking" || (!stairsDeployed && camera.position.lengthSq()<80**2) ||
       parked!==stairsDeployed || !key.shadow.map || !lastSun.equals(key.position);
     stairsDeployed=parked;
     lastSun.copy(key.position);

@@ -1,3 +1,4 @@
+import {trackBay,wingSide,type Track} from "./flapStations";
 import {FlightComputer} from "./FlightComputer";
 import type {Computer} from "./dispatch";
 import {OverheadControls} from "./OverheadControls";
@@ -41,16 +42,21 @@ function Weather(){
   </div>;
 }
 
-function flapCaption(view:FlapView,leading:number){
+function flapCaption(view:FlapView,leading:number,station:Track){
+  const left=wingSide(station)>0,wing=left ? "Left wing":"Right wing";
   switch(view){
-    case "Gear":return ["Left wing  /  Main gear","Main gear doors","Strut, side brace and door linkages"];
-    case "Root":return ["Left wing  /  Wheel well","Inboard drive","Flap transmission 4  ·  Cutaway"];
+    case "Gear":return [wing+"  /  Main gear","Main gear doors","Strut, side brace and door linkages"];
+    case "Root":return [wing+"  /  Wheel well","Inboard drive","Flap transmission "+(left ? 4:5)+"  ·  Cutaway"];
     case "Dial":return ["Cockpit  /  Centre panel","Flap indicator","Trailing edge gauge and leading edge lights"];
-    case "Slats":return ["Left wing  /  Outboard","Leading edge",
+    case "Slats":return [wing+"  /  Outboard","Leading edge",
       leading===2 ? "Slats  ·  Slot open":leading>1 ? "Slats  ·  In transit":"Slats  ·  Select Flaps 10 to open the slot"];
-    case "Krueger":return ["Left wing  /  Inboard","Krueger flap",
+    case "Krueger":return [wing+"  /  Inboard","Krueger flap",
       leading>=1 ? "Folding nose  ·  Extended":leading>0 ? "Folding nose  ·  In transit":"Folding nose  ·  Select Flaps 1 to extend"];
-    default:return ["Left wing  /  Inboard","Fowler flap",view==="Drive" ? "Ball screw  ·  Fairing off":"Double-slotted trailing edge"];
+    case "Nut":return [wing+"  /  Transmission "+station,"Ball nut","Section  ·  Orange ball shows circulation"];
+    case "Track":
+    case "Drive":return [wing+"  /  Transmission "+station,view==="Drive" ? "Ball screw":"Fowler flap",
+      (trackBay(station) ? "Outboard":"Inboard")+" flap  ·  "+(view==="Drive" ? "Fairing off":"Track and fairing")];
+    default:return [wing+"  /  Inboard","Fowler flap","Double-slotted trailing edge"];
   }
 }
 
@@ -83,7 +89,7 @@ function App(){
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const inspectMap=hangar ? sim.mapSeat():undefined;
   const flaps=sim.view==="Flaps";
-  const [flapLocation,flapTitle,flapSpec]=flaps ? flapCaption(sim.flapView,s.leading):[];
+  const [flapLocation,flapTitle,flapSpec]=flaps ? flapCaption(sim.flapView,s.leading,sim.flapStation):[];
   const items:View[]=hangar ? ["Exterior","Engine","Flaps","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;

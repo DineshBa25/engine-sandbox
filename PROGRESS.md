@@ -2582,6 +2582,14 @@ The clearance survey projected rear cover vertices onto the two skin meshes at a
 
 Chromium exercised the cameras at 5°, 30° and 40°, retracted and lowered the gear, then returned the flaps to zero. Six emulated screens from 320 × 480 to 1366 × 768 covered full extension and the open carriage. Physical phone checks remain open.
 
+## 738 flap drives on both wings · 2026-12-28
+
+In the 738 hangar choose **Flaps → Drive**. Compare [the old crop at 40°](docs/738-ball-before.jpg) with [the full L3 linkage](docs/738-ball-drive.jpg). Select **Nut** during travel to [follow the orange ball](docs/738-ball-section.jpg) through the return tube, then reverse the flaps. All six stations share this inspection. **Root → Right** exposes [the other inboard drive](docs/738-ball-root.jpg) beside the wheel well.
+
+The hollow housing and its short pins leave room for the screw. At Flaps 40 the outer scraper has 7.5 mm of shaft left. At the reference angle a survey of 4,096 positions along the section found minimum sampled gaps of 0.19 mm to the shaft and 0.28 mm to the split housing. Neighbouring balls stayed at least 0.52 mm apart in that sample. These numbers describe the game geometry.
+
+Chromium exercised all six covers and drives, both root sections, gear travel and flap reversals. The controls fit [a 320-pixel screen](docs/738-ball-phone.jpg) and six larger emulated layouts up to 1366 × 768. Physical devices remain untested.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

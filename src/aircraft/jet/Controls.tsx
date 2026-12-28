@@ -1,3 +1,4 @@
+import {tracks,trackLabel,wingSide,type Track} from "./flapStations";
 import {spoilerMix,speedBrakeCaution} from "./spoilerMix";
 import { TouchButton } from "../../controls/TouchButton";
 import { useLayoutEffect, useRef } from "react";
@@ -48,6 +49,8 @@ type PowerProps=Props & {fineLevers:boolean};
 
 export function FlapBench({sim}:Props){
   const s=sim.state;
+  const byTrack=sim.flapView==="Nut" || sim.flapView==="Drive" || sim.flapView==="Track";
+  const left=wingSide(sim.flapStation)>0;
   const slats=sim.flapView==="Slats",inboard=sim.flapView==="Krueger";
   const position=slats ? slatAngle:inboard ? kruegerAngle:undefined;
   const angle=position ? position(s.leading):s.flapAngle,limit=position ? position(2):40;
@@ -69,6 +72,15 @@ export function FlapBench({sim}:Props){
       onChange={e=>aim(e.target.value as FlapView)}>
       {flapViews.map(v=><option key={v}>{v}</option>)}
     </select>
+    {sim.flapView!=="Dial" && (byTrack ?
+      <select aria-label="Flap station" value={sim.flapStation}
+        onChange={e=>{sim.flapStation=Number(e.target.value) as Track;sim.resetView();}}>
+        {tracks.map(t=><option key={t} value={t}>{trackLabel(t)}</option>)}
+      </select> :
+      <select aria-label="Wing side" value={left ? "Left":"Right"}
+        onChange={()=>{sim.flapStation=(9-sim.flapStation) as Track;sim.resetView();}}>
+        <option>Left</option><option>Right</option>
+      </select>)}
     <select aria-label="Flap setting" value={s.flaps} onChange={e=>command(Number(e.target.value))}>
       {detents.map(v=><option key={v} value={v}>Flaps {v}</option>)}
     </select>

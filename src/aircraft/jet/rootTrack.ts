@@ -149,14 +149,14 @@ function cutaway(parent:T.Group,profile:Profile,material:T.Material,aft:boolean)
     }
     rib.closePath();
     for(const u of (aft ? [.938,.962]:[.877])){
-      const [x,y]=profile(z,u,0),r=(y-profile(z,u,-1)[1])*.57;
+      const [x,y,span]=profile(z,u,0),r=(y-profile(z,u,-1)[1])*.57;
       const path=new T.Path();
       path.absarc(x,y,r,0,Math.PI*2,true);
       rib.holes.push(path);
-      b.addOwned(new T.TorusGeometry(r+.004,.003,4,16),flange,[x,y,z+.005]);
+      b.addOwned(new T.TorusGeometry(r+.004,.003,4,16),flange,[x,y,span+Math.sign(span)*.005]);
     }
     b.addOwned(new T.ExtrudeGeometry(rib,{depth:.009,bevelEnabled:false,curveSegments:8}),
-      primer,[0,0,z-.0045]);
+      primer,[0,0,profile(z,front,0)[2]-.0045]);
   }
   for(const u of [front,back]){
     const spar=[2.31,2.82].map(z=>[profile(z,u,-1),profile(z,u,1)]);
@@ -175,9 +175,9 @@ export function rootTrack(parent:T.Group,fixed:Builder,leaf:Builder,flap:T.Group
   drive:Drive,material:T.Material,profile:Profile,aft:T.Group){
   rootCase(fixed,side);
   rootLug(leaf,side,(z,u)=>profile(z,u,-1));
-  const panel=side>0 ? model():fixed;
+  const panel=model();
   accessPanel(panel,side);
-  const lid=side>0 ? finish(parent,panel.finish(),material,"Root access panel"):undefined;
+  const lid=finish(parent,panel.finish(),material,"Root access panel");
   const screw=finish(parent,drive.geometry,drive.material,"Root screw");
   screw.position.set(start,railY,side*railZ);
   const shoe=model();
@@ -196,7 +196,6 @@ export function rootTrack(parent:T.Group,fixed:Builder,leaf:Builder,flap:T.Group
   let ribs:T.Mesh[]|undefined;
   return {
     expose(open:boolean){
-      if(!lid)return;
       lid.visible=!open;
       if(open)ribs??=[cutaway(flap,profile,material,false),cutaway(aft,profile,material,true)];
       if(ribs)for(const rib of ribs)rib.visible=open;

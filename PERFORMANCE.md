@@ -3246,3 +3246,17 @@ Chromium at 900 × 460 with Flaps 40 submitted the following work across the Web
 The covers share the original paint batches. The wider Track view includes the full unit and brings the nearby wing, wheel well and fuselage into view. At the unchanged Wing angle, triangulating the fasteners from the rim saved 2,340 submitted triangles compared with the first pass. Measure this framing on a mobile GPU before drawing conclusions about frame pacing.
 
 In a separate comparison with public build `3c19600`, three synchronized SwiftShader readbacks per view gave medians of 1,320 → 1,189 ms for Wing, 1,448 → 1,793 ms for Track and 713 → 729 ms for Drive. The wider Track inspection was 24% slower in this software run. The comparison includes the changes to the windshield and overhead. Recheck occluded geometry in this close inspection camera and measure hardware frame times. These samples cannot establish gameplay FPS.
+
+## 738 carriage inspection and hangar shadows
+
+Compared with `6b99202`, the two detailed trailing edges rose from 1,889,362 to 2,003,986 bytes of geometry and from 38,823 to 41,463 unique triangles. The new total excludes 2,688 bytes of instance matrices. Repeated instances add 4,272 triangles. The scenery version remains at 5,135 triangles. The isolated **Nut** section takes three draws and 24,864 triangles including all 28 balls. It is built on demand.
+
+Chromium with SwiftShader, 900 × 460 emulated touch viewport, L3 at 40°. The canvas grew from 900 × 353 to 900 × 361. Times are medians of three synchronized readbacks in milliseconds.
+
+| Resting view | Draws before → after | Triangles before → after | Readback before → after |
+| --- | ---: | ---: | ---: |
+| Wing | 147 → 62 | 272,742 → 138,625 | 1,212.9 → 1,018.8 |
+| Track | 163 → 76 | 273,012 → 133,647 | 1,796.3 → 1,533.2 |
+| Drive | 104 → 19 | 187,910 → 51,701 | 725.0 → 552.7 |
+
+The aircraft writes depth before the hangar. In the flap inspection cameras the light can reuse the shadow texture after the controls and gear stop. Track submitted 162 draws and 271,324 triangles on entry, again at 39.8° and on return to 40°. It dropped to 76 draws on the next stationary frame. Changes of inspection camera, a view near the intakes or a restored WebGL context also refresh the shadow. The flight renderer retains its existing shadow policy. A software readback cannot predict hardware FPS.

@@ -10,6 +10,8 @@ import {wingSpar} from "../src/aircraft/jet/flex";
 import {wingSource} from "../src/aircraft/jet/liftSound";
 import {flapNeedle,leadingLight} from "../src/aircraft/jet/flapIndicator";
 import {aftTrack} from "../src/aircraft/jet/flapTracks";
+import {nutSection,raceway} from "../src/aircraft/jet/nutSection";
+import {tracks,trackBay,wingSide} from "../src/aircraft/jet/flapStations";
 import {rootFairing} from "../src/aircraft/jet/rootTrack";
 import {screwLead} from "../src/aircraft/jet/highLift";
 import {between,hinge,main,section,skin,supportCentre,trailingEdge} from "../src/aircraft/jet/wing";
@@ -160,13 +162,18 @@ test("the root drives follow their trunnions and clear the descending aft flap",
       assert.ok(samples>=30);
     }
     assert.ok(shoe.position.x-home>.35);
-    if(side>0){
-      const lid=root.getObjectByName("Root access panel")!;
-      inspect("Root");
-      assert.ok(!lid.visible && aft.geometry.drawRange.start>0);
-      inspect();
-      assert.ok(lid.visible && !aft.geometry.drawRange.start);
+    const lid=root.getObjectByName("Root access panel")!;
+    inspect("Root",2);
+    assert.ok(!lid.visible && aft.geometry.drawRange.start>0);
+    const ribs:T.Mesh[]=[];
+    root.traverse(o=>{if(o instanceof T.Mesh && o.name==="Flap root structure")ribs.push(o);});
+    assert.equal(ribs.length,2);
+    for(const rib of ribs){
+      const v=rib.geometry.attributes.position;
+      for(let j=0;j<v.count;j++)assert.ok(v.getZ(j)*side>2.2);
     }
+    inspect();
+    assert.ok(lid.visible && !aft.geometry.drawRange.start && ribs.every(rib=>!rib.visible));
   }
 });
 
@@ -229,6 +236,61 @@ test("both main flap carriages ride inside fixed guides on constant-length screw
       }
     }
   }
+});
+
+test("all six wing stations uncover just their own carriage and keep the nut aligned with the shaft",()=>{
+  const jet=jetFlight("hangar"),stand=new T.Group(),section=nutSection(stand);
+  const thread=stand.getObjectByName("Sectioned drive")!;
+  const pose=new T.Matrix4(),p=new T.Vector3(),axis=p.clone(),normal=p.clone();
+  for(const side of [-1,1]){
+    const root=new T.Group(),controls:((s:Jet)=>void)[]=[];
+    const inspect=trailingEdge(root,model(),side,false,controls);
+    const nuts=root.getObjectByName("Flap ball nuts") as T.InstancedMesh;
+    const covers=root.children.filter(o=>o.name==="Fowler flap").map(o=>o.getObjectByName("Track fairing") as T.Mesh);
+    for(const station of tracks.filter(t=>wingSide(t)===side)){
+      const i=trackBay(station);
+      inspect("Drive",i);
+      assert.deepEqual(covers.map(o=>o.geometry.drawRange.start>0),[0,1,2].map(k=>k===i));
+      const shaft=inspect("Nut",i)!;
+      assert.ok(covers.every(o=>!o.geometry.drawRange.start));
+      assert.ok(Math.abs(shaft.position.z-supportCentre(i,side).z)<1e-6);
+      for(const a of [0,5,17,40,30,11,0]){
+        jet.flapAngle=a;
+        for(const update of controls)update(jet);
+        section.update(shaft);
+        nuts.getMatrixAt(i,pose);
+        p.setFromMatrixPosition(pose).sub(shaft.position);
+        const distance=p.length();
+        assert.ok(distance+.019<.536 && distance>.044);
+        assert.ok(Math.abs(distance+thread.position.x)<1e-6);
+        assert.equal(thread.rotation.x,shaft.rotation.x);
+        axis.set(1,0,0).transformDirection(pose);
+        normal.set(0,0,1).transformDirection(pose);
+        assert.ok(axis.distanceTo(p.normalize())<1e-5);
+        assert.equal(normal.z,1);
+      }
+    }
+  }
+});
+
+test("balls stay in the groove, circulate through the return and retrace the path",()=>{
+  const path=raceway(),p=new T.Vector3(),q=new T.Vector3();
+  for(let i=0;i<512;i++){
+    path(0,i,512,p);
+    path(0,i+512/28,512,q);
+    assert.ok(p.distanceTo(q)>.00472);
+    assert.ok(Math.hypot(p.y,p.z)>.014+.00236);
+  }
+  const root=new T.Group(),section=nutSection(root),shaft=new T.Mesh();
+  const balls=root.getObjectByName("Recirculating balls") as T.InstancedMesh;
+  section.update(shaft);
+  const initial=balls.instanceMatrix.array.slice();
+  shaft.rotation.x=-Math.PI;
+  section.update(shaft);
+  assert.notDeepEqual(balls.instanceMatrix.array,initial);
+  shaft.rotation.x=0;
+  section.update(shaft);
+  assert.deepEqual(balls.instanceMatrix.array,initial);
 });
 
 test("leading edge holds its first stop, opens beyond five and reverses in transit",()=>{

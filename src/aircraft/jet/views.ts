@@ -1,3 +1,5 @@
+import {trackBay,wingSide,type Track} from "./flapStations";
+import {fowlerTravel} from "./highLift";
 import {hall,visitFloor,type Passenger} from "./arrivals";
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
@@ -10,7 +12,7 @@ import {tugInbound} from "./pushback";
 import {supportCentre} from "./wing";
 
 export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Flaps"|"Chase"|"Flyby"|"Nose";
-export const flapViews=["Wing","Track","Drive","Root","Gear","Slats","Krueger","Dial"] as const;
+export const flapViews=["Wing","Track","Drive","Nut","Root","Gear","Slats","Krueger","Dial"] as const;
 export type FlapView=typeof flapViews[number];
 export const gearCamera=(view:FlapView)=>view==="Root" || view==="Gear";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
@@ -24,10 +26,11 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const up=new T.Vector3(0,1,0),direction=new T.Vector3();
   const low=new T.Vector3(),high=new T.Vector3();
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
-  let range=1,gear=false,track=false,trackDrop=0;
+  let range=1,gear=false,track=false,drive=false,nut=false,trackDrop=0,driveOffset=0;
   // Keep the tail cap clear of the camera bar as the flap drops. Shift
   // the eye and pivot together to preserve any manual orbit and zoom.
-  const drop=(s:Jet)=>.585*Math.sin(s.flapAngle*Math.PI/98);
+  const drop=(s:Jet)=>(track ? .585:.053)*Math.sin(s.flapAngle*Math.PI/98);
+  const shift=(s:Jet)=>drive ? .36*fowlerTravel(s.flapAngle):0;
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
     if(view==="Pilot"){
@@ -100,7 +103,9 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     // camera bar. A portrait screen can use more of its vertical room.
     const height=Math.max(180,canvas.clientHeight);
     const trackAspect=canvas.clientWidth>=1024 ? 2.46:2.15;
-    const zoom=track ? Math.min(1,aspect/trackAspect,(height-102)/(.73*height)):
+    const zoom=nut ? Math.min(1,aspect/1.22,(height-104)/(.72*height)):
+      track ? Math.min(1,aspect/trackAspect,(height-102)/(.73*height)):
+      drive ? Math.min(1,aspect/2.06,(height-99)/(.66*height)):
       gear ? Math.min(aspect/1.19,1,(height-96)/(.82*height)):
       hangar && !cut ? Math.max(.64,narrow):narrow;
     const fov=cut ? 37:view==="Chase" ? 46:40;
@@ -117,15 +122,17 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   }
   const eye:Listener={x:0,height:0,z:0,heading:0};
   let sound:Perspective="outside";
-  function set(s:Jet,v:View,chair:Seat,attach:boolean,detail:FlapView="Wing"){
+  function set(s:Jet,v:View,chair:Seat,attach:boolean,detail:FlapView="Wing",station:Track=3){
     track=v==="Flaps" && detail==="Track";
+    nut=v==="Flaps" && detail==="Nut";
+    drive=v==="Flaps" && detail==="Drive";
     gear=v==="Flaps" && detail==="Gear";
     view=v;seat=chair;mounted=attach;
     hangar=s.start==="hangar";last=s.heading;range=1;
     const pilot=v==="Pilot",passenger=v==="Cabin",cut=v==="Engine";
     const front=v==="Nose";
     orbit.enabled=!pilot && !passenger && !front && v!=="Flyby";
-    camera.near=pilot || passenger || cut || v==="Flaps" ? .018:hangar ? .057:.21;
+    camera.near=nut ? .002:pilot || passenger || cut || v==="Flaps" ? .018:hangar ? .057:.21;
     sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
     if(pilot)position.splice(0,3,...pilotEye);
@@ -139,16 +146,20 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     }
     look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined,pilot && !hangar);
     if(orbit.enabled){
-      orbit.minDistance=v==="Flaps" ? .21:cut ? .315:1;
-      orbit.maxDistance=cut || v==="Flaps" ? 14:hangar ? 42:350;
+      orbit.minDistance=nut ? .068:v==="Flaps" ? .21:cut ? .315:1;
+      orbit.maxDistance=nut ? .76:cut || v==="Flaps" ? 14:hangar ? 42:350;
       orbit.maxPolarAngle=Math.PI;
       orbit.target.set(cut ? 1.7:0,cut ? 0:4.26,0);
       if(cut && mounted)orbit.target.add(new T.Vector3(fanX,fanY,fanZ));
       if(v==="Flaps"){
-        const {x,y,z}=supportCentre(0,1);
+        const side=wingSide(station);
+        const {x,y,z}=supportCentre(track || drive ? trackBay(station):0,1);
         if(detail==="Wing"){
           orbit.target.set(x+.55,y+.23,z+1.33);
           camera.position.set(5.2,3.67,1.8);
+        }else if(detail==="Nut"){
+          orbit.target.set(-.014,3.995,0);
+          camera.position.set(.014,-.043,.165);
         }else if(detail==="Gear"){
           // Sight between the tire and the aft cutout, below the flap.
           orbit.target.set(1.458,1.105,2.334);
@@ -164,10 +175,16 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
           orbit.target.set(-1.25,2.77,7.8);
           camera.position.set(-.41,1.82,1.61);
         }else{
-          trackDrop=track ? drop(s):0;
-          orbit.target.set(x+(track ? .347:.224),y-.012-trackDrop,z);
+          trackDrop=drop(s);
+          driveOffset=shift(s);
+          orbit.target.set(x+(track ? .347:.157)+driveOffset,y-.012-trackDrop,z);
           if(track)camera.position.set(-.4,-.952,2.782);
-          else camera.position.set(.081,-.684,.438);
+          else camera.position.set(.089,-.874,.346);
+        }
+        // The isolated section is cut on the same face on either bench.
+        if(!nut){
+          orbit.target.z*=side;
+          camera.position.z*=side;
         }
       }else if(cut)camera.position.set(-.13,.15,4.61);
       else if(v==="Chase")camera.position.set(43,9,-3);
@@ -220,8 +237,11 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         camera.lookAt(14.8,3.75,-6.2);
       }
     }else if(orbit.enabled){
-      if(track){
-        const next=drop(s);
+      if(track || drive){
+        const next=drop(s),offset=shift(s);
+        camera.position.x+=offset-driveOffset;
+        orbit.target.x+=offset-driveOffset;
+        driveOffset=offset;
         camera.position.y+=trackDrop-next;
         orbit.target.y+=trackDrop-next;
         trackDrop=next;

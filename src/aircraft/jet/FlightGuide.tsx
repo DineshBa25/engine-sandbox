@@ -27,6 +27,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
     close={close} keys={keys} pages={{
       Controls:<>
         <p><strong>Look around.</strong> Drag to look and pinch or scroll to zoom. Tap the camera to change views. Choose Nose for a clear view ahead.</p>
+        <p><strong>Inspect the flaps.</strong> In the hangar, open Flaps. Track follows a cover and Drive exposes its carriage. Choose L1–L3 on the left or R6–R8 on the right. Nut follows the same screw in section. The orange ball shows circulation. Try reversing before the flap reaches 40°. Root opens the drive next to either wheel well.</p>
         <p><strong>Fly by hand.</strong> Tap Take controls or change flaps or trim to leave guided flight. In the passenger cabin this brings you to the cockpit. Drag the yoke to steer or bank. Use − and + beside Flaps to select one notch at a time. The bar tracks flap travel. Opening Trim alone keeps guidance active.</p>
         <p><strong>Flight directors.</strong> Tap either primary display to look closer. Tap it again to return. Use the F/D switches above the screens or select Left F/D or Right F/D in Flight control settings. Each switch controls the bars on its own side.</p>
         <p><strong>Follow the bars.</strong> CMD means the guide is flying. With FD you fly. Bank toward the vertical magenta bar and pitch toward the horizontal bar to center both on the small square. Follow the magenta speed with thrust. You still control gear, flaps and trim. On final the bars disappear below 50 ft.</p>

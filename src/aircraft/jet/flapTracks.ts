@@ -1,26 +1,33 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {silver,steel,type V} from "./shape";
+import {axis,silver,steel,type V} from "./shape";
 import {screwLead as lead} from "./highLift";
 
 type Builder=ReturnType<typeof model>;
 const rail="#697c8a",cheek="#8194a1",pin="#384553";
 
 const shaftLength=.536;
+export const threadStart=.018,nutDatum=.14;
 
 // One rigid screw per support, shared geometry for all three bays.
 // The carriage travels along its thread as the front bearing swivels.
-export function screwDrive(){
-  const b=model(),turns=21,n=turns*8;
-  b.addOwned(new T.CylinderGeometry(.014,.014,shaftLength,10).rotateZ(-Math.PI/2),
+export function screwDrive(segments=8){
+  const b=model(),turns=21,n=turns*segments;
+  b.addOwned(new T.CylinderGeometry(.014,.014,shaftLength,Math.max(10,segments)).rotateZ(-Math.PI/2),
     pin,[shaftLength/2,0,0]);
   const helix=Array.from({length:n+1},(_,i)=>{
-    const angle=i*Math.PI/4,x=.018+i*lead/8;
+    const angle=i*2*Math.PI/segments,x=threadStart+i*lead/segments;
     const at=(dx:number,r:number):V=>[x+dx,Math.cos(angle)*r,Math.sin(angle)*r];
+    if(segments>8)return [at(-.006,.0125),at(-.002,.0159),at(-.0007,.0169),
+      at(0,.017),at(.0007,.0169),at(.002,.0159),at(.006,.0125)];
     return [at(-.006,.0125),at(0,.017),at(.006,.0125)];
   });
   b.addOwned(loft(helix),silver,[0,0,0]);
+  // The outermost nut reaches 528.5 mm with its aft scraper installed.
+  // Keep the circlip behind it, within the root support's 18 mm bore.
+  b.addOwned(axis([[.530,.0139],[.530,.016],[.531,.017],[.534,.017],[.535,.014]],segments),
+    steel,[0,0,0]);
   return {geometry:b.finish(),material:new T.MeshStandardMaterial({
     vertexColors:true,roughness:.36,metalness:.53,side:T.DoubleSide
   })};
@@ -30,7 +37,7 @@ export function screwDrive(){
 // in spar coordinates, including the change in flap rate at ten degrees.
 export function carriage(fixed:Builder,moving:Builder,origin:V,bracket:V[][],pose:(angle:number)=>T.Matrix4){
   const [x,y,z]=origin,axle=new T.Vector3(x-.034,y,z);
-  const start=new T.Vector3(x-.174,y,z);
+  const start=new T.Vector3(axle.x-nutDatum,y,z);
   fixed.addOwned(new T.CylinderGeometry(.032,.032,.047,12).rotateZ(-Math.PI/2),
     steel,[x-.188,y,z]);
   for(const side of [-1,1]){
@@ -68,8 +75,10 @@ export function carriage(fixed:Builder,moving:Builder,origin:V,bracket:V[][],pos
     }
     moving.addOwned(new T.CylinderGeometry(.016,.016,.017,12).rotateX(Math.PI/2),
       silver,[axle.x,y,centre]);
-    moving.addOwned(new T.CylinderGeometry(.008,.008,.033,8).rotateX(Math.PI/2),
-      pin,[axle.x,y,z+side*.036]);
+    // The roller pin ends at the shoulder of the trunnion. Both
+    // cheeks clear the nut as it swivels relative to the carriage.
+    moving.addOwned(new T.CylinderGeometry(.008,.008,.016,8).rotateX(Math.PI/2),
+      pin,[axle.x,y,z+side*.043]);
     // Wrap the two arms around the outside of the fixed channels.
     // They stay on the carriage when the maintenance cover comes off.
     const edge=bracket.find(row=>(row[3][2]-z)*side>0)!;
@@ -78,7 +87,7 @@ export function carriage(fixed:Builder,moving:Builder,origin:V,bracket:V[][],pos
       const at=(h:number,d:number):V=>[u,y+v+h,z+side*(w+d)];
       return [at(-a,-b),at(-a,b),at(a,b),at(a,-b),at(-a,-b)];
     };
-    moving.box(cheek,[axle.x,y-.032,z+side*.025],.036,.078,.011);
+    moving.box(cheek,[axle.x,y-.032,z+side*.0285],.036,.078,.006);
     moving.addOwned(loft([
       arm(axle.x-.017,-.059,.025,.011,.006),
       arm(axle.x+.012,-.059,.025,.011,.006),
@@ -87,22 +96,31 @@ export function carriage(fixed:Builder,moving:Builder,origin:V,bracket:V[][],pos
       arm(base,.057,.068,.023,.008),
       arm(tail,.074,.068,.018,.008)
     ]),rail,[0,0,0]);
+    // Witness marks on the outer arm face.
+    for(const u of [base+.023,tail-.023]){
+      const t=(u-base)/(tail-base);
+      const height=y+.057+.017*t;
+      const mark=new T.BoxGeometry(.008,.030,.0015).rotateZ(Math.atan2(.017,tail-base));
+      moving.addOwned(mark,"#eab755",[u,height,z+side*.0765]);
+    }
     for(const u of [base,tail]){
       moving.addOwned(new T.CylinderGeometry(.018,.018,.043,12).rotateX(Math.PI/2),
         cheek,[u,y+.081,z+side*.057]);
+      moving.addOwned(new T.CylinderGeometry(.014,.014,.003,12).rotateX(Math.PI/2),
+        pin,[u,y+.081,z+side*.08]);
       moving.addOwned(new T.CylinderGeometry(.011,.011,.007,6).rotateX(Math.PI/2),
-        silver,[u,y+.081,z+side*.081]);
+        silver,[u,y+.081,z+side*.085]);
     }
   }
   moving.addOwned(new T.CylinderGeometry(.013,.013,.068,10).rotateX(Math.PI/2),
     silver,[axle.x,y-.058,z]);
-  moving.addOwned(new T.CylinderGeometry(.03,.03,.043,16).rotateX(Math.PI/2),
-    "#ac8557",[axle.x,y,z]);
-  const delta=new T.Vector3();
+  const delta=new T.Vector3(),centre=new T.Vector3();
   return {axle,start,update(link:T.Mesh,matrix:T.Matrix4){
-    delta.copy(axle).applyMatrix4(matrix).sub(start);
+    centre.copy(axle).applyMatrix4(matrix);
+    delta.copy(centre).sub(start);
     const turns=(delta.length()-(axle.x-start.x))/lead;
     link.rotation.set(-turns*Math.PI*2,0,Math.atan2(delta.y,delta.x),"ZXY");
+    return centre;
   }};
 }
 

@@ -1,3 +1,4 @@
+import type {Track} from "./flapStations";
 import type {Overhead} from "./lightBoard";
 import {canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
 import { cityEntry } from "../../city/traffic";
@@ -35,14 +36,14 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   const sim={
     state:jetFlight(cityEntry ? "city":"hangar"),view:(cityEntry ? "Chase":"Exterior") as View,
     passenger:undefined as Passenger|undefined,
-    seat:"10F" as Seat,opts:inspection(),flapView:"Wing" as FlapView,
+    seat:"10F" as Seat,opts:inspection(),flapView:"Wing" as FlapView,flapStation:3 as Track,
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,windEastKt:0,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };
   const gearInspection=()=>sim.state.start==="hangar" && sim.view==="Flaps" && gearCamera(sim.flapView);
   const resetView=()=>{
     if(sim.state.start==="hangar" && !gearInspection())sim.state.gearDown=true;
-    display?.set(sim.state,sim.view,sim.seat,sim.opts,sim.flapView);
+    display?.set(sim.state,sim.view,sim.seat,sim.opts,sim.flapView,sim.flapStation);
     redraw();
   };
   const output=audioOutput(ctx=>jetSound(ctx,ctx.destination),()=>{
