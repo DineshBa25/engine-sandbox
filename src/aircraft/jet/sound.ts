@@ -1,5 +1,6 @@
 import type {Cab} from "./causeway";
 import {clamp,fanBlades,rpm} from "./engines";
+import {liftSound} from "./liftSound";
 import type {Jet} from "./flight";
 import type {Pose} from "../../city/plan";
 
@@ -79,6 +80,7 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
   const wind=layer(colour,"noise",.51),air=layer(colour,"noise",.77),rain=layer(colour,"noise",.51);
   const tire=layer(colour,"noise",.64),hit=layer(colour,"noise",.88),chirp=layer(colour,"noise",2.1);
   const pump=layer(colour,"triangle"),gear=layer(colour,"noise",.88),alarm=layer(colour,"square");
+  const lift=liftSound(ctx,colour,samples);
   function bell(f:number,delay:number){
     const env=ctx.createGain(),o=ctx.createOscillator(),at=ctx.currentTime+delay;
     o.frequency.value=f;env.gain.setValueAtTime(0,at);
@@ -117,6 +119,8 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     const touch=clamp(s.touchdown/345)*Math.exp(-Math.max(0,s.elapsed-s.landingTime)*6);
     const moving=s.gear>0 && s.gear<1;
     const aft=mode==="aft";
+    if(ride || remote || mode==="workshop")lift.reset();
+    else lift.update(s,eye,mode);
     if(ride){
       const v=clamp(ride.speed/23);
       set(master.gain,volume*(ride.inside ? .72:.94),.039);
@@ -130,16 +134,20 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     set(master.gain,volume*p.level*(pilot ? .56:inside ? .8:remote ? 1.48:.96),.039);
     set(colour.frequency,inside ? pilot ? 1480:aft ? 710:960:remote ? 12500/(1+p.range*.006):15000);
     for(const engine of engines)engine(s,p,inside,eye.heading-s.heading,mode==="workshop");
-    wind(320+790*speed,(remote ? 0:.134*speed**2)*(pilot ? 2.5:1));
-    air(1330,cabin ? .102:pilot ? .048:0);
+    // Slot and side-edge noise persists when the drive stops. The
+    // contribution builds with airspeed, including for a flyby observer.
+    const exposed=.55*s.flapAngle/40+.45*s.leading/2;
+    const flow=exposed*speed**2*(pilot ? .28:aft ? .84:cabin ? .53:1);
+    wind(320+790*speed,(remote ? 0:.134*speed**2)*(pilot ? 2.5:1)+.33*flow);
+    air((1330-470*exposed*clamp(2*speed))*p.doppler,(cabin ? .102:pilot ? .048:0)+.64*flow);
     rain(3200,remote ? 0:.069*wet);
     tire(74+40*roll,.83*roll*(.79+.21*Math.sin(s.groundRoll*.449)));
     hit(64,touch*2.8,.021);chirp(1570,.37*touch*touch,.023);
-    pump(moving ? 173:349,inside && (moving || s.flaps!==s.flapAngle) ? .029:0);
+    pump(173,inside && moving ? .029:0);
     gear(130,(moving ? .308:0)+.265*speed*s.gear);
     alarm(s.warning ? 133:843,pilot && (s.warning || s.overspeed) && s.elapsed%.38<.21 ? .038:0);
     if(previous!==s && cabin && s.start!=="hangar"){bell(659,0);bell(494,.32);}
     previous=s;
   }
-  return {update,quiet:()=>set(master.gain,0,.026)};
+  return {update,quiet:()=>{lift.reset();set(master.gain,0,.026);}};
 }

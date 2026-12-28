@@ -2,11 +2,12 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {silver,steel,type V} from "./shape";
+import {screwLead as lead} from "./highLift";
 
 type Builder=ReturnType<typeof model>;
 const rail="#697c8a",cheek="#8194a1",pin="#384553";
 
-const lead=.024,shaftLength=.536;
+const shaftLength=.536;
 
 // One rigid screw per support, shared geometry for all three bays.
 // The carriage travels along its thread as the front bearing swivels.

@@ -2969,3 +2969,18 @@ With both complete trailing edges in a test scene, the geometry and index buffer
 | Positive climb, 711 ft | 213 → 212 | 456,950 → 482,758 |
 
 The comparison used the same controls and flight timings against `5f33e9a`. Moving city traffic affects the complete frame. In the hangar at Flaps 40 the Wing, Track and Drive views recorded 150, 134 and 109 draws. Three-frame median times including pixel readback were 1,053, 1,217 and 733 ms respectively with SwiftShader and a 900 × 353 drawing buffer. These software-rendering measurements cannot predict phone frame rates.
+
+### 738 slat hardware and wing sound
+
+| Chromium view | Draws before → after | Triangles before → after |
+| --- | --- | --- |
+| Hangar Drive, flaps up | 109 → 109 | 146,532 → 150,156 |
+| Hangar Drive, Flaps 40 | 109 → 110 | 146,532 → 150,956 |
+| Cockpit panel, 5° | 210 → 210 | 964,607 → 968,223 |
+| Chase on final, 443 ft | 684 → 686 | 1,479,988 → 1,488,784 |
+| 24F on final, 435 ft | 456 → 459 | 1,219,484 → 1,228,536 |
+| Cockpit in the climb, 576 ft | 654 → 654 | 1,608,525 → 1,612,939 |
+
+Replayed the same controls from `9027cc2` and the release build at 900 × 460. The hangar drawing buffer was 900 × 353. Each visible bank of four actuators submits one instanced draw, 20 parts and 800 triangles. Both banks disappear at flaps up. The city rows count the entire scene including changing traffic. The slat sheet adds 640 KiB of RGBA before mipmaps across the whole aircraft. The new Slats view recorded 125 draws and 178,670 triangles at 22°. The initial three-frame median with pixel readback was 643 ms under SwiftShader. Hardware frame time remains unmeasured.
+
+For sound, Chromium rendered stereo at 48 kHz with 50 simulation updates per second and identical initial noise. The isolated aft cabin with ventilation had a 349 Hz peak of −37.6 dBFS before and −73.3 dBFS after, using a Hann window from 1 to 3 seconds during extension. A separate Flaps 1 command at 0.5 s left the slats moving after the flap stopped. With engines off, the exterior mix measured −33.3 dBFS RMS from 1.4 to 2.6 s and digital silence from 3.5 to 4.5 s. The highest sample across 18 new renders was −12.8 dBFS. These are digital levels before the listening copy's gain. All playback, touch and graphics checks used browser emulation.

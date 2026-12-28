@@ -98,3 +98,67 @@ export function printedLeaves(side:number){
   }
   return {mark,finish};
 }
+
+// One continuous sheet per slat. The first crosses the change in sweep
+// at 7.5 m, so the texture coordinates follow physical span on both bays.
+const sheetWidth=1024,sheetHeight=160;
+export function slatPaint(){
+  return canvasMap(sheetWidth,sheetHeight,c=>{
+    c.fillStyle="#fff";c.fillRect(0,0,sheetWidth,sheetHeight);
+    const gradient=c.createLinearGradient(0,4,0,156);
+    for(const [at,colour] of [[0,"#e4e5df"],[.27,"#fafafa"],[.72,"#eaeeef"],[1,"#cdd4da"]] as const)
+      gradient.addColorStop(at,colour);
+    c.fillStyle=gradient;c.fillRect(10,4,1004,152);
+    function line(x:number,y:number,w:number,h:number,paint:string){
+      c.fillStyle=paint;c.fillRect(x,y,w,h);
+    }
+    function fastener(x:number,y:number){
+      line(x-1.6,y-1.6,3.2,3.2,"#606d76");
+      line(x-.9,y-.9,1.8,2.2,"#e3e9ed");
+    }
+    // Wear along the polished nose and the two edges of the aft seal.
+    for(let i=0;i<1024;i++){
+      line(12+(i*181)%945,5+(i*73)%126,59,.55,i%3 ? "#62685311":"#ffffff79");
+    }
+    for(const y of [89,140,151]){
+      line(12,y,1000,1.3,"#959faa");
+      line(12,y+1.4,1000,1.2,"#fff");
+    }
+    for(let i=0;i<52;i++){
+      const x=28+19*i;
+      fastener(x,94);fastener(x,136);
+    }
+    for(const dir of [-1,1]){
+      const edge=512+dir*491;
+      line(edge,4,1.6,147,"#7c8b98");
+      for(let y=14;y<150;y+=16)fastener(edge-6*dir,y);
+      for(const u of [.092,.226]){
+        const x=512+dir*(.5-u)*1000;
+        line(x-12,95,24,40,"#939ea9");
+        line(x-11,96,22,38,"#dfe5e9");
+        for(const sign of [-1,1]){
+          fastener(x-6*sign,101);fastener(x-6*sign,129);
+        }
+      }
+    }
+  });
+}
+
+export function slatSheet(){
+  const strips:{start:number;stride:number;from:number;to:number}[]=[];
+  function mark(b:Builder,start:number,from:number,to:number){
+    strips.push({start,stride:(b.vertices-start)/2,from,to});
+  }
+  function finish(b:Builder,samples:number[]){
+    const g=b.finish();
+    const uv=new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
+    for(const {start,stride,from,to} of strips){
+      for(const [i,t] of [from,to].entries()){
+        samples.forEach((u,j)=>uv.setXY(start+i*stride+j,(12+1000*t)/sheetWidth,
+          1-(4+152*u/samples[samples.length-1])/sheetHeight));
+      }
+    }
+    return g.setAttribute("uv",uv);
+  }
+  return {mark,finish};
+}

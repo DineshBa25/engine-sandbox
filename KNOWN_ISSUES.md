@@ -341,9 +341,9 @@ The runway at 450 ft on final spans only a few pixels on a small screen. Lamp si
 
 ## 738 leading edge
 
-The slat profiles, hinge angles, track paths and actuator timing are estimates. The model uses a common actuator and a common gear position. Asymmetric faults and individual downlocks are outside this simulation. The lightweight aircraft omits the guide tracks. The geometry sweep checked separate meshes at sampled positions with simplified nacelles. It cannot exclude intersections within one mesh, between samples or in the detailed engine.
+The slat profiles, hinge angles, track paths, cylinder dimensions and timing are estimates. All eight cylinders share one travel state. The gear also uses a common position. Asymmetric faults and individual downlocks are outside this simulation. The lightweight aircraft omits the tracks and cylinders. The sampled cylinder clearance check excludes the pin joints and cannot rule out contact between samples or elsewhere in the wing.
 
-Inspect the inboard hinges from underneath and the slat gaps from the forward cabin during a rendered flight. Verify gauge contrast, indication changes and the handle in both positions on a small phone. The software projections do not exercise WebGL materials, glass or touch controls.
+The sound uses fitted frequencies, two source positions per system and an estimate of motion from the hinge. It has no measured cabin transfer function or recorded 737 reference levels. Check the balance on phone speakers and headphones. Inspect the inboard hinges from underneath and the slat gaps from the forward cabin during a rendered flight.
 
 ## 738 windshield
 

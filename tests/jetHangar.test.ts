@@ -54,6 +54,19 @@ test("the flap meter settles even when the last fraction rounds to the target",(
   }
 });
 
+test("the leading-edge meter keeps moving after the trailing edge reaches Flaps 1",()=>{
+  const jet=jetFlight(),controls=sticks(),display=hangarReadout();
+  jet.flaps=1;
+  advanceJet(jet,controls,1);
+  assert.equal(jet.flapAngle,1);
+  assert.ok(jet.leading>0 && jet.leading<1);
+  assert.ok(display.changed(jet));
+  advanceJet(jet,controls,2);
+  assert.equal(jet.leading,1);
+  assert.ok(display.changed(jet));
+  assert.equal(display.changed(jet),false);
+});
+
 test("only true idle reads zero and permits a parked 738 start",()=>{
   const jet=jetFlight("runway");
   for(const engine of jet.engines)engine.enabled=false;

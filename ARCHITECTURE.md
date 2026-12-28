@@ -1858,6 +1858,14 @@ The actual trailing flap angle sets the target for `Jet.leading`. The three stop
 
 References include the [FAA description of 737 slat tracks](https://www.faa.gov/lessons_learned/transport_airplane/accidents/B18616), [737NG operations manual, Flight Controls](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=797) and [Boeing’s inboard flap bullnose assembly](https://shop.boeing.com/cpd/bpp_114a1110-14).
 
+### 738 slat hardware and wing sound
+
+Each of the four slats on a wing has two main rails, two auxiliary rails and one telescoping cylinder. The [JTSB 737-800 investigation, p. 54 of the PDF](https://www.faa.gov/sites/faa.gov/files/2023-06/AA2009-7_1.pdf#page=54) describes the arrangement. The main rails have an I section and the cylinder moves through its own lined opening. In `slatRams.ts`, the moving slat transforms the clevis pin first. The barrel points from the spar to the pin. The wing bay then transforms the barrel, both sleeves and their seals as one assembly. The flex callback must run before the cylinder update.
+
+`highLift.ts` shares the estimated screw lead, hinge travel, leading edge travel rate and angles. In **Flaps → Slats** the selector still commands the trailing edge. The meter measures the slat itself at 0°, 8°, 22° and intermediate positions. It can keep moving after the flap reaches its target.
+
+`liftSound.ts` samples changes in actual extension per simulation second. The change in hinge travel divided by the lead estimates screw speed. The two moving systems have independent starts, reversals, stops and stereo balance. A flight change or a pause discards the old measurement. The engine noise buffer supplies both gear and fluid noise. Once the devices stop, airflow still varies with airspeed and exposed flap and slat area, including in a flyby. See the [FAA discussion of airframe noise](https://www.faa.gov/sites/faa.gov/files/2021-11/Airport_Noise_Mitigation_Safety_Study_report_PL115-254_Sec179.pdf#page=43). The synthesis and frequency balance are estimates.
+
 ## 738 windshield and rain response
 
 The front glass mask and cabin trim share the same corner stations. The intermediate points in the upper edge compensate for curvature across the fuselage. Each side post follows the middle of the gap between panes. The body holds the two fixed spindles. The full airframe adds a single dynamic mesh for both wipers. It interpolates 25 poses fitted over the outer surface of the nose. Both interior and exterior views use those vertices.

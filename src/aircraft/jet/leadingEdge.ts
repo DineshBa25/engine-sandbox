@@ -6,6 +6,9 @@ import {loft} from "../geometry";
 import {alloy,finish,place,silver,steel,type V} from "./shape";
 import {between,hinge,main,section,skin,type Station} from "./wing";
 import {clamp,rad} from "./engines";
+import {slatAngle} from "./highLift";
+import {slatRams} from "./slatRams";
+import {slatSheet} from "./wingPaint";
 import type {Jet} from "./flight";
 
 type Builder=ReturnType<typeof model>;
@@ -26,7 +29,9 @@ function strip(b:Builder,A:Station,B:Station,outward:number,points:number[],oute
     if(r[0]!==openAt)b.faces(rib,cap);
     return [...a,...c.reverse(),a[0]];
   });
+  const start=b.vertices;
   b.addOwned(loft(rings,undefined,outward>0),colour,[0,0,0]);
+  return start;
 }
 
 function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],mat:T.Material,spar:Spar){
@@ -119,6 +124,7 @@ function arc(r:Station,u:number,side:number):V{
 
 function rail(b:Builder,A:Station,B:Station,side:number,wide:boolean){
   // Each side follows its own station, including the sweep of the wing.
+  const inner=between(A,B,.36),outer=between(A,B,.64);
   const rings=Array.from({length:10},(_,i):V[]=>{
     const a=-.691+i*.055,dx=Math.sin(a),dy=Math.cos(a);
     const corner=(r:Station,t:number):V=>{
@@ -126,14 +132,18 @@ function rail(b:Builder,A:Station,B:Station,side:number,wide:boolean){
       const R=chord(r)*(.238+t*(wide ? .0045:.003));
       return [x+dx*R,y+dy*R,z];
     };
-    return [corner(B,1),corner(A,1),corner(A,-1),corner(B,-1),corner(B,1)];
+    if(!wide)return [corner(B,1),corner(A,1),corner(A,-1),corner(B,-1),corner(B,1)];
+    return [corner(B,1),corner(A,1),corner(A,.55),corner(inner,.55),
+      corner(inner,-.55),corner(A,-.55),corner(A,-1),corner(B,-1),
+      corner(B,-.55),corner(outer,-.55),corner(outer,.55),corner(B,.55),corner(B,1)];
   });
-  b.addOwned(loft(rings),wide ? steel:recess,[0,0,0]);
+  b.addOwned(loft(rings),wide ? silver:recess,[0,0,0]);
 }
 
 // The cove is open at the spar and the tracks pass through individual
 // slots in its forward wall. Keep the rest of the lip continuous.
-function cove(fixed:Builder,A:Station,B:Station,side:number,slots:[number,number][]){
+type Slot=[number,number,"track"|"actuator"];
+function cove(fixed:Builder,A:Station,B:Station,side:number,slots:Slot[]){
   const front=.058;
   const lip:Profile=(r,u)=>{
     if(u===join)return section(r,u,1,false,side);
@@ -156,16 +166,49 @@ function cove(fixed:Builder,A:Station,B:Station,side:number,slots:[number,number
     return [r[2]+u*chord(r),y+chord(r)*Math.sqrt(R*R-(u-centre)**2),z];
   };
   let start=A[0];
-  for(const [a,b] of slots){
+  for(const [a,b,kind] of slots){
     wall(start,a,lip,low);
-    wall(a,b,lip,edge(.244));
-    wall(a,b,edge(.232),low);
+    if(kind==="track"){
+      wall(a,b,lip,edge(.244));
+      wall(a,b,edge(.232),low);
+    }else{
+      // The cylinder swings down through a taller opening than the rails.
+      // Line the well behind the seal, open only towards the slat.
+      const lining=(r:Station,u:number):V[]=>[low(r,u),lip(r,u)];
+      const aft=.149;
+      const rear=(r:Station):V[]=>[low(r,aft),section(r,aft,1,false,side)];
+      const left=at(A,B,a),right=at(A,B,b);
+      for(const r of [left,right]){
+        fixed.addOwned(loft([lining(r,front),lining(r,.093),rear(r)]),"#29323b",[0,0,0]);
+      }
+      fixed.addOwned(loft([rear(left),rear(right)]),"#18222d",[0,0,0]);
+      for(const [face,sign] of [[low,1],[lip,-1]] as const){
+        wall(a,b,face,(r,u)=>{
+          const p=face(r,u);
+          p[1]+=sign*.0018*chord(r);
+          return p;
+        });
+      }
+    }
+    // Thin flanges around the four track apertures and the actuator well.
+    for(const sign of [-1,1]){
+      const z=sign<0 ? a:b;
+      const flange=[z,z+.009*sign].map(t=>{
+        const r=at(A,B,t),p=lip(r,front),q=low(r,front);
+        p[0]-=.0014;q[0]-=.0014;
+        return [p,q];
+      });
+      fixed.addOwned(loft(flange),"#344654",[0,0,0]);
+    }
     start=b;
   }
   wall(start,B[0],lip,low);
 }
 
-function slats(spar:Spar,side:number,lite:boolean,controls:Control[],mat:T.Material){
+function slats(wing:T.Group,spar:Spar,side:number,lite:boolean,controls:Control[],map?:T.Texture){
+  const rams=lite ? undefined:slatRams(wing,side);
+  const mat=alloy(.312,.375);
+  if(map)mat.map=map;
   const top:Profile=(r,u)=>section(r,u,1,false,side);
   const low:Profile=(r,u)=>section(r,u,-1,false,side);
   const back:Profile=(r,u)=>{
@@ -184,31 +227,43 @@ function slats(spar:Spar,side:number,lite:boolean,controls:Control[],mat:T.Mater
     const row=(z:number)=>at(A,B,z);
     const group=place(parent,[0,0,0],"Leading edge slats");
     const move=hinge(group,axis(A,side),axis(B,side));
-    const panels=model();
+    const panels=model(),sheet=map ? slatSheet():undefined;
     for(let i=0;i<breaks.length-1;i++){
       const start=breaks[i],end=breaks[i+1];
       const a=Math.max(start,A[0]),b=Math.min(end,B[0]);
       if(a>=b)continue;
-      const slots:[number,number][]=[];
+      const slots:Slot[]=[];
       const r0=row(a===start ? a+.009:a),r1=row(b===end ? b-.009:b);
-      strip(panels,r0,r1,side,nose,top,back,silver,main[3][0]);
-      if(!lite)for(const t of [.092,.226,.774,.908]){
+      const base=strip(panels,r0,r1,side,nose,top,back,silver,main[3][0]);
+      sheet?.mark(panels,base,(a-start)/(end-start),(b-start)/(end-start));
+      if(rams)for(const t of [.092,.226,.44,.774,.908]){
         const z=start+t*(end-start);
         if(z<a || z>=b)continue;
+        if(t===.44){
+          const r=row(z),c=chord(r),half=.012*c;
+          const base=top(r,join),pin=back(r,.052);
+          base[1]-=.013*c;
+          pin[0]+=.0015*c;
+          rams.mount(fixed,panels,group,base,pin,c);
+          slots.push([z-half,z+half,"actuator"]);
+          continue;
+        }
         const wide=t>.1 && t<.9,w=wide ? .024:.013;
         rail(panels,row(z-w),row(z+w),side,wide);
-        slots.push([z-w-.005,z+w+.005]);
+        slots.push([z-w-.005,z+w+.005,"track"]);
       }
       cove(fixed,row(a),row(b),side,slots);
     }
-    lightReceiver(finish(group,panels.finish(),mat,"Slat skins and tracks"),"wing");
-    controls.push(s=>move((8*clamp(s.leading)+14*clamp(s.leading-1))*rad));
+    const skin=sheet ? sheet.finish(panels,nose):panels.finish();
+    lightReceiver(finish(group,skin,mat,"Slat skins and tracks"),"wing");
+    controls.push(s=>move(slatAngle(s.leading)*rad));
   }
+  if(rams)controls.push(rams.update);
   spar(4).fixed.addOwned(skin([at(main[4],main[5],16.49),main[5]],side,0,join),silver,[0,0,0]);
 }
 
-export function leadingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed})){
+export function leadingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed}),map?:T.Texture){
   const mat=alloy(.312,.375);
   kruegers(parent,fixed,side,controls,mat,spar);
-  slats(spar,side,lite,controls,mat);
+  slats(parent,spar,side,lite,controls,map);
 }

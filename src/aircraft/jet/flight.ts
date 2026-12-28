@@ -8,6 +8,7 @@ import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
 import {mainStation,noseStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
 import {advanceTug,standZ,towing,tugAtStand} from "./pushback";
 import {jetStand} from "../taxiways";
+import {leadingRate} from "./highLift";
 
 export const area=124.6,emptyLoaded=51500,gravity=9.80665;
 export const dispatchFuel=6450; // kg
@@ -290,7 +291,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   // Use simulated seconds, including accelerated flights and reversals.
   // This is visual actuator timing. The polar already includes slat lift.
   const leading=leadingTarget(s.flapAngle);
-  s.leading+=clamp(leading-s.leading,-dt*.42,dt*.42);
+  s.leading+=clamp(leading-s.leading,-dt*leadingRate,dt*leadingRate);
   s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:flightStop:0,.374,dt);
   let thrust=0;
   for(const e of s.engines){

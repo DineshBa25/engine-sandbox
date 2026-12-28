@@ -64,6 +64,7 @@ function App(){
   },[sim,controls.editing,guide,chart,clean,lights]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const flaps=sim.view==="Flaps";
+  const slats=flaps && sim.flapView==="Slats";
   const items:View[]=hangar ? ["Exterior","Engine","Flaps","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;
@@ -198,9 +199,10 @@ function App(){
         </>}>
         {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
-      <SceneHeading context={flaps ? "Left wing  /  Inboard":cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
-        title={hangar && !inside && (flaps ? "Fowler flap":cut ? "CFM56-7B" : "Alder Air 738")}
-        spec={flaps ? sim.flapView==="Drive" ? "Ball screw  ·  Fairing off":"Double-slotted trailing edge":
+      <SceneHeading context={slats ? "Left wing  /  Outboard":flaps ? "Left wing  /  Inboard":cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+        title={hangar && !inside && (slats ? "Leading edge":flaps ? "Fowler flap":cut ? "CFM56-7B" : "Alder Air 738")}
+        spec={slats ? (s.leading===2 ? "Slats  ·  Slot open":s.leading>1 ? "Slats  ·  In transit":"Slats  ·  Select Flaps 10 to open the slot"):
+          flaps ? sim.flapView==="Drive" ? "Ball screw  ·  Fairing off":"Double-slotted trailing edge":
           cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
         {hangar ? <>
           {!cut && !flaps && setup}

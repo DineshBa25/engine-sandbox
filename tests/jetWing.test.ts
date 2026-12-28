@@ -6,6 +6,8 @@ import {shell} from "../src/aircraft/jet/body";
 import {mainWells} from "../src/aircraft/jet/mainWell";
 import {model} from "../src/city/harbor/model";
 import {leadingEdge} from "../src/aircraft/jet/leadingEdge";
+import {wingSpar} from "../src/aircraft/jet/flex";
+import {wingSource} from "../src/aircraft/jet/liftSound";
 import {flapNeedle,leadingLight} from "../src/aircraft/jet/instruments";
 import {aftTrack} from "../src/aircraft/jet/flapTracks";
 import {between,hinge,main,section,skin,trailingEdge} from "../src/aircraft/jet/wing";
@@ -203,6 +205,62 @@ test("the slats cover the cove at takeoff and open a slot for landing",()=>{
         }
       }
     }
+  }
+});
+
+test("both ends of every slat cylinder stay on their clevis pins as the wing bends",()=>{
+  const s=jetFlight("runway"),m=new T.Matrix4();
+  for(const side of [-1,1]){
+    const root=new T.Group(),fixed=model(),controls:((s:Jet)=>void)[]=[];
+    const spar=wingSpar(root,fixed,side);
+    leadingEdge(root,fixed,side,false,controls,spar.at,new T.Texture());
+    controls.unshift(spar.assemble());
+    const rams=root.getObjectByName("Slat actuators") as T.InstancedMesh;
+    assert.equal(rams.count,20);
+    // Locate the two cap centres of the actual steel pin in the batch.
+    function pinned(name:string,point:T.Vector3){
+      return root.getObjectsByProperty("name",name).some(o=>{
+        const p=o.worldToLocal(point.clone());
+        const a=(o as T.Mesh).geometry.getAttribute("position");
+        let low=Infinity,high=-Infinity;
+        for(let i=0;i<a.count;i++){
+          if(Math.abs(a.getX(i)-p.x)>1e-5 || Math.abs(a.getY(i)-p.y)>1e-5)continue;
+          low=Math.min(low,a.getZ(i));
+          high=Math.max(high,a.getZ(i));
+        }
+        return low<p.z && high>p.z && Math.abs((low+high)/2-p.z)<1e-5;
+      });
+    }
+    for(const leading of [.01,.54,1,1.65,2,1.52,1.83,.04,0]){
+      s.leading=leading;
+      for(const bend of [-.35,1.2]){
+        s.leftWing.bend=bend;
+        s.rightWing.bend=.85-bend;
+        controls.forEach(pose=>pose(s));
+        root.updateMatrixWorld(true);
+        assert.equal(rams.visible,leading>0);
+        if(!leading)continue;
+        for(let i=0;i<4;i++){
+          rams.getMatrixAt(i*5,m);
+          assert.ok(pinned("Wing box",new T.Vector3().setFromMatrixPosition(m)));
+          rams.getMatrixAt(i*5+4,m);
+          assert.ok(pinned("Slat skins and tracks",new T.Vector3(1,0,0).applyMatrix4(m)));
+        }
+      }
+    }
+  }
+});
+
+test("turning away from the wing reverses the drive pan and the cockpit attenuates it",()=>{
+  const s=jetFlight("runway");
+  s.heading=0;
+  const eye={x:s.x+5,z:s.z+1.6,height:s.height+4,heading:1.1};
+  for(const slat of [true,false]){
+    const seat=wingSource(s,eye,"aft",slat);
+    const away=wingSource(s,{...eye,heading:eye.heading+Math.PI},"aft",slat);
+    assert.ok(Math.abs(seat.pan)>.1 && Math.abs(away.pan+seat.pan)<1e-6);
+    assert.equal(away.level,seat.level);
+    assert.ok(wingSource(s,{...eye,x:s.x-15},"pilot",slat).level<seat.level/2);
   }
 });
 

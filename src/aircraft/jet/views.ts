@@ -10,7 +10,7 @@ import {tugInbound} from "./pushback";
 import {supportCentre} from "./wing";
 
 export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Flaps"|"Chase"|"Flyby"|"Nose";
-export const flapViews=["Wing","Track","Drive"] as const;
+export const flapViews=["Wing","Track","Drive","Slats"] as const;
 export type FlapView=typeof flapViews[number];
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
@@ -120,6 +120,10 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         if(detail==="Wing"){
           orbit.target.set(x+.55,y+.23,z+1.33);
           camera.position.set(5.2,3.67,1.8);
+        }else if(detail==="Slats"){
+          // Look along the first slat outboard of the port engine.
+          orbit.target.set(-1.25,2.77,7.8);
+          camera.position.set(-.41,1.82,1.61);
         }else{
           orbit.target.set(x+(detail==="Track" ? .12:.224),y-.012,z);
           if(detail==="Track")camera.position.set(.15,-.77,1.44);

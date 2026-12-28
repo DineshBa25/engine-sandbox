@@ -16,10 +16,11 @@ import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats,flapViews,type FlapView} from "./views";
+import {slatAngle} from "./highLift";
 import {canCallTug,towAction,towCue,towing,tugBusy} from "./pushback";
 import {canTaxiIn,canTaxiOut,canLineup} from "./taxiGuide";
 import {taxiCue} from "./taxi";
-import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
+import {detents,leadingTarget,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startParkedEngines,vRotate} from "./flight";
 
 type Props={sim:Session};
 export function Glances({sim}:Props){
@@ -45,6 +46,9 @@ type PowerProps=Props & {fineLevers:boolean};
 
 export function FlapBench({sim}:Props){
   const s=sim.state;
+  const slats=sim.flapView==="Slats";
+  const angle=slats ? slatAngle(s.leading):s.flapAngle,limit=slats ? slatAngle(2):40;
+  const moving=slats ? s.leading!==leadingTarget(s.flapAngle):s.flapAngle!==s.flaps;
   function aim(view:FlapView){
     sim.flapView=view;
     sim.resetView();
@@ -65,11 +69,11 @@ export function FlapBench({sim}:Props){
     <select aria-label="Flap setting" value={s.flaps} onChange={e=>command(Number(e.target.value))}>
       {detents.map(v=><option key={v} value={v}>Flaps {v}</option>)}
     </select>
-    <span className="flap-reading" role="meter" aria-label="Flap position"
-      aria-valuemin={0} aria-valuemax={40} aria-valuenow={+s.flapAngle.toFixed(1)}
-      data-moving={s.flapAngle!==s.flaps}>
-      {s.flapAngle.toFixed(1)}°
-      <i><i style={{transform:`scaleX(${s.flapAngle/40})`}}/></i>
+    <span className="flap-reading" role="meter" aria-label={slats ? "Slat angle":"Flap position"}
+      aria-valuemin={0} aria-valuemax={limit} aria-valuenow={+angle.toFixed(1)}
+      data-moving={moving}>
+      {angle.toFixed(1)}°
+      <i><i style={{transform:`scaleX(${angle/limit})`}}/></i>
     </span>
     <TouchButton className="primary" onClick={()=>command(s.flaps===40 ? 0:40)}>
       {s.flaps===40 ? "Retract":"Full flaps"}

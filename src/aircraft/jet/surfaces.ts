@@ -1,7 +1,7 @@
 import {lightReceiver} from "./exteriorLights";
 import {lightHousings} from "./wingLights";
 import {winglet} from "./winglet";
-import {wingPaint} from "./wingPaint";
+import {slatPaint,wingPaint} from "./wingPaint";
 import {wingSpar} from "./flex";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -63,6 +63,7 @@ function elevatorPanel(parent:T.Group,start:Station,end:Station,side:number,u:nu
 
 export function surfaces(parent:T.Group,lite=false){
   const markings=lite ? undefined:wingPaint();
+  const leading=lite ? undefined:slatPaint();
   const b=model(),rudder=vertical(parent),tips:T.Group[]=[];
   const bulbs=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const controls:((s:Jet)=>void)[]=[];
@@ -70,7 +71,7 @@ export function surfaces(parent:T.Group,lite=false){
   for(const side of [-1,1]){
     const spar=wingSpar(parent,b,side),tip=spar.at(5);
     lightHousings(b,side);
-    leadingEdge(parent,b,side,lite,controls,spar.at);
+    leadingEdge(parent,b,side,lite,controls,spar.at,leading);
     b.add(skin(main.slice(0,3),side,.12,.513),wing,[0,0,0]);
     for(let k=2;k<5;k++)spar.at(k).fixed.addOwned(skin([main[k],main[k+1]],side,.12,.513),wing,[0,0,0]);
     if(!lite)for(let k=1;k<=4;k++)boxMarkings(spar.at(k).fixed,k,side);

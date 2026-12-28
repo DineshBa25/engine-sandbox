@@ -17,7 +17,7 @@ function sameGauges(a:Turbofan,b:Turbofan) {
 export function hangarReadout() {
   let last:Jet | undefined;
   let lever=leverPercent(0);
-  let flap=0,moving=false;
+  let flap=0,leading=0,moving=false;
   const left=turbofan(), right=turbofan();
   function invalidate() { last=undefined; }
   function changed(s:Jet) {
@@ -26,12 +26,14 @@ export function hangarReadout() {
       return true;
     }
     const power=leverPercent(s.throttle*100);
-    if (s===last && power===lever && sameTenth(s.flapAngle,flap) && moving===(s.flapAngle!==s.flaps) &&
+    if (s===last && power===lever && leading===s.leading &&
+      sameTenth(s.flapAngle,flap) && moving===(s.flapAngle!==s.flaps) &&
       sameGauges(s.engines[0],left) && sameGauges(s.engines[1],right))
       return false;
     last=s;
     lever=power;
     flap=s.flapAngle;
+    leading=s.leading;
     moving=s.flapAngle!==s.flaps;
     Object.assign(left,s.engines[0]);
     Object.assign(right,s.engines[1]);

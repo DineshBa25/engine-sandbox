@@ -3,6 +3,7 @@ import {spoilerRams,spoilerTravel,wellDepth} from "./spoilers";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {aftTrack,carriage,screwDrive} from "./flapTracks";
+import {fowlerTravel} from "./highLift";
 import {mainOpenings} from "./mainWell";
 import {printedLeaves} from "./wingPaint";
 import {loft} from "../geometry";
@@ -314,9 +315,9 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     finish(aft,leafSkin(edge),skinMaterial,"Aft flap skin");
     const housing=model();
     const position=(angle:number)=>{
-      const t=angle/40,extension=t*(1.7-.7*t);
+      const t=angle/40;
       const extra=Math.max(0,(angle-10)/30);
-      travel(-(angle-10*extra)*rad,.5*extension,.112*t);
+      travel(-(angle-10*extra)*rad,fowlerTravel(angle),.112*t);
       return flap.matrix;
     };
     const rail=track(parent,fixed,housing,flap,i,side,position,drive);

@@ -2438,6 +2438,14 @@ Compare the [old support](docs/738-track-before.jpg) with the [new rails and scr
 
 On a guided go-around over South Inlet, the touch meter passed through 27.1°, 19.6°, 15° and 9.5° during the climb. At 192 kt and 1,174 ft both [24A](docs/738-flap-clean-left.jpg) and [24F](docs/738-flap-clean-right.jpg) showed the flaps up. Selecting **Take controls** returned the pilot to the cockpit, where **Extend flaps** moved the gauge to 1°. The production build and 864 tests passed. Touch and resize checks used Chromium emulation from 320 × 480 to 1366 × 768.
 
+## 738 slats and wing sound
+
+In the 738 hangar, turn on sound and choose **Flaps → Slats**. Select Flaps 1 to see the slats reach 8° after the trailing flap has stopped. Flaps 5 holds this seal. Flaps 10 [opens the slot to 22°](docs/738-slat-open.jpg). Compare the [previous leading edge](docs/738-slat-before.jpg) and the [new rails, cylinder well and fasteners](docs/738-slat-after.jpg) from the same isolated camera. The [320 px view](docs/738-slat-phone.jpg) keeps both selectors below the model.
+
+In Chromium the touch meter and flight deck followed a command from 5 to 10, [reversing through 6°](docs/738-slat-reversal.jpg) after reaching 7.3°. During the [go-around seen from 24F](docs/738-slat-climb.jpg) the same flap passed through 21.2° on its way to 15°. The flap drive and slats now sound separately in the hangar, cockpit and cabin. Matched recordings show a 35 dB reduction of the old continuous 349 Hz component in the aft seat at idle.
+
+Both cylinder ends followed the pin centres through flex and reversals. A separate sweep checked 160 positions on both wings at three bends. Outside the joints, sampling 21 points along each part and subtracting its radius gave minimum clearances of 3.4 mm to the moving slat and 6.9 mm to the fixed wing. The browser checks covered eight emulated layouts from 320 × 480 to 1366 × 768. The production build and 867 tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
