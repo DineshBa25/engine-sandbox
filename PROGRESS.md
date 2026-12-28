@@ -2346,6 +2346,14 @@ A second instrument pass added ribbed selectors, key legends, clock bezels, live
 
 The next 09L test waited for the bridge to finish moving. After taking over in descent, using flare assist and stopping on the wet runway, the pilot taxied under guidance, shut down at B2, left through the bridge and [reached the pickup curb](docs/738-approach-curb.jpg). The production build and 842 tests passed. Chromium exercised larger touch targets at 320 × 480, 400 × 320, 568 × 320 and 812 × 375.
 
+## 738 wing controls and wet return trip
+
+[Seat 24F before](docs/738-spoilers-before.jpg) showed empty shelves under the raised panels. [The same window after](docs/738-spoilers-after.jpg) shows fixed and moving brackets, ribs, cylinders and extending rods with the flaps at 40. A [right wheel input at 442 ft](docs/738-spoilers-roll.jpg) lifts the right aileron and four flight spoilers and leaves the ground pair down. Chromium also exercised left roll, release, airborne speed brakes and stow on final. A subsequent bracket adjustment leaves a 53 mm gap around a 46 mm barrel.
+
+The build and 844 tests passed. At 40 spoiler positions, 31,680 samples of the twelve actuators had at least 40.9 mm to the upper faces and 25.0 mm to the fixed bay floors. The 900 × 460 browser check used the mobile buttons for all nine flap positions from 0 to 40 and back, with views from 24A and 24F.
+
+The preceding clock build completed a guided night round trip in rain at 320 × 480, including a go-around in each direction. The recorded landings were 177 ft/min on 09L and 179 ft/min on 36. At B2 the passenger crossed the bridge, collected luggage, reached Ferry Pier and returned to the same aircraft for the flight to J1. Both tests used browser emulation. Fully hand-flown gate-to-gate verification is still open.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

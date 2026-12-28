@@ -416,3 +416,5 @@ The simulated receiver automatically selects 36 or 09L and uses height above the
 Manual capture requires a descent within four nautical miles, above 100 ft, near centerline and within the glide scale at 120–165 kt. The initial tests used Chromium with emulated touch. Check physical phones, irregular frame pacing, wet crosswinds and full hand-flown departures separately.
 
 The 738 clock counters use flight and elapsed time in the simulator. The two EFIS panels are modeled in the current map configuration. Their knobs, the clock buttons and the fire warning switch are visual details. The master caution follows four simulated groups and clears as the fault resolves. Fire detection, acknowledgement and recall logic remain open.
+
+The 738 roll mixer models panel motion. Wheel travel, deflection limits, actuator dimensions and rigging are estimates. The flight model still uses aggregate spoiler travel and roll input. It does not calculate loads or hydraulic failures for individual panels. Sampled piston clearance does not cover every possible intersection between wing parts.

@@ -179,3 +179,68 @@ test("both retracted main wheels seal the belly and restore full rim detail on e
     }
   }
 });
+
+test("the right wing drops with up right aileron and right flight spoilers, and vice versa",()=>{
+  const s=jetFlight("city");
+  for(const side of [-1,1]){
+    const root=new T.Group(),controls:((s:Jet)=>void)[]=[];
+    trailingEdge(root,model(),side,false,controls);
+    const aileron=root.getObjectByName("Aileron")!;
+    const flight=root.children.filter(o=>o.name==="Flight spoiler");
+    const ground=root.children.filter(o=>o.name==="Ground spoiler");
+    assert.equal(ground.length,2);
+    assert.equal(flight.length,3); // Two adjoining panels share the outer hinge.
+    const tip=new T.Vector3(...section(main[4],.98,0,false,side));
+    for(const roll of [1,-1,.1,0]){
+      s.aileron=roll;
+      controls.forEach(pose=>pose(s));
+      const delta=tip.clone().applyMatrix4(aileron.matrix).y-tip.y;
+      if(roll)assert.ok(delta*roll*side<0);
+      else assert.ok(Math.abs(delta)<1e-9);
+      for(const panel of flight)assert.equal(panel.matrix.elements[1]>0,-side*roll>.16);
+      for(const panel of ground)assert.ok(!panel.matrix.elements[1]);
+    }
+    s.spoilers=.48;
+    controls.forEach(pose=>pose(s));
+    assert.ok(flight.every(panel=>panel.matrix.elements[1]>0));
+    assert.ok(ground.every(panel=>!panel.matrix.elements[1]));
+    s.spoilers=0;
+  }
+});
+
+test("all twelve 738 spoiler rods follow their pins and stay below the actual moving upper skins",()=>{
+  const s=jetFlight("runway"),matrix=new T.Matrix4(),ray=new T.Raycaster();
+  ray.ray.direction.set(0,-1,0);
+  for(const side of [-1,1]){
+    const root=new T.Group(),controls:((s:Jet)=>void)[]=[];
+    trailingEdge(root,model(),side,false,controls);
+    const rams=root.getObjectByName("Spoiler actuators") as T.InstancedMesh;
+    const panels=root.children.filter(o=>o.name.endsWith("spoiler"));
+    assert.equal(rams.count,18);
+    const pins:T.Vector3[]=[];
+    for(const amount of [.01,.24,.48,.67,.83,1,.6,.05,0]){
+      s.spoilers=amount;
+      controls.forEach(pose=>pose(s));
+      root.updateMatrixWorld(true);
+      assert.equal(rams.visible,amount>0);
+      if(!amount)continue;
+      for(let i=0;i<6;i++){
+        const panel=panels[[0,1,2,3,3,4][i]];
+        const local=panel.matrix.clone().invert();
+        rams.getMatrixAt(i*3+2,matrix);
+        const pin=new T.Vector3(1,0,0).applyMatrix4(matrix).applyMatrix4(local);
+        if(!pins[i])pins.push(pin);
+        assert.ok(pin.distanceTo(pins[i])<1e-5);
+        // From the top of the panel look through its skin down to the pin.
+        const top=new T.Vector3(pin.x,6,pin.z).applyMatrix4(panel.matrix);
+        ray.ray.origin.copy(top);
+        ray.ray.direction.set(0,-1,0).transformDirection(panel.matrix);
+        const hit=ray.intersectObject(panel,true)[0];
+        assert.ok(hit && hit.point.applyMatrix4(local).y-pin.y>.045);
+        const joint=new T.Vector3(0,0,0).applyMatrix4(matrix);
+        rams.getMatrixAt(i*3,matrix);
+        assert.ok(joint.distanceTo(new T.Vector3(1,0,0).applyMatrix4(matrix))<1e-5);
+      }
+    }
+  }
+});

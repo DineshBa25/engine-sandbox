@@ -1,3 +1,4 @@
+import {spoilerRams,spoilerTravel,wellDepth} from "./spoilers";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {aftTrack} from "./flapTracks";
@@ -73,7 +74,7 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
     if(cove || spoiler){
       const p=section(r,u,spoiler ? 1:upper,false,side);
       if(spoiler && upper<0)p[1]-=.024;
-      if(cove && upper>0)p[1]-=.038;
+      if(cove && upper>0)p[1]-=wellDepth;
       return p;
     }
     // Round the exposed nose of each leaf, retaining the wing profile aft.
@@ -175,6 +176,7 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
   fixed.addOwned(mainOpenings(skin([main[0],main[1],root],side,.513,1),side),wing,[0,0,0]);
   fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
   const rows=[root,main[2],main[3],main[4]];
+  const rams=lite ? undefined:spoilerRams(parent,side);
   for(let i=0;i<3;i++){
     const A=rows[i],B=rows[i+1];
     const gap=.014/(B[0]-A[0]);
@@ -185,17 +187,23 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     }
     else{
       panel(fixed,A,B,side,.513,hingeU,"cove",false);
-      // A bay has one straight hinge. Keep the panel gaps but draw its blades together.
+      // Keep panels with a common hinge and drive in one moving mesh.
       const count=[2,1,3][i];
-      const blade=place(parent,[0,0,0],"Spoiler");
-      const lift=hinge(blade,section(A,.517,1,false,side),section(B,.517,1,false,side));
-      const tray=model();
-      for(let j=0;j<count;j++){
-        const a=between(A,B,j/count+gap),b=between(A,B,(j+1)/count-gap);
-        panel(tray,a,b,side,.517,.721,"spoiler",false);
+      const pin=(r:Station)=>section(r,.517,1,false,side);
+      for(const ground of [false,true]){
+        if(ground && i===1)continue;
+        const blade=place(parent,[0,0,0],ground ? "Ground spoiler":"Flight spoiler");
+        const lift=hinge(blade,pin(A),pin(B));
+        const tray=model();
+        for(let j=0;j<count;j++){
+          if(ground!==((i===0 && j===0) || (i===2 && j===count-1)))continue;
+          const a=between(A,B,j/count+gap),b=between(A,B,(j+1)/count-gap);
+          panel(tray,a,b,side,.517,.721,"spoiler",false);
+          rams!.mount(fixed,tray,blade,(t,u)=>section(between(a,b,t),u,1,false,side));
+        }
+        finish(blade,tray.finish(),mat,"Spoiler skin");
+        controls.push(s=>lift(spoilerTravel(s,side,ground)));
       }
-      finish(blade,tray.finish(),mat,"Spoiler skin");
-      controls.push(s=>lift(.986*s.spoilers));
     }
 
     const flap=place(parent,[0,0,0],"Fowler flap");
@@ -231,10 +239,11 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
       rail?.();
     });
   }
+  if(rams)controls.push(rams.update);
   const outer=place(parent,[0,0,0],"Aileron");
   const edge=model();
   panel(edge,between(main[4],main[5],.003),between(main[4],main[5],.997),side,.729,1,"aileron",lite);
   finish(outer,edge.finish(),mat,"Aileron skin");
   const roll=hinge(outer,section(main[4],.729,0,false,side),section(main[5],.729,0,false,side));
-  controls.push(s=>roll(side*s.aileron*.358));
+  controls.push(s=>roll(-side*s.aileron*.358));
 }

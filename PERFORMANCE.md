@@ -2879,3 +2879,7 @@ Chromium with SwiftShader at DPR 1, runway 36 manual takeover at 136 kt. The 900
 ## Clock faces, cautions and EFIS hardware
 
 In the same Chromium run style, the new 900 × 460 forward frame at 452 ft submitted 585 draws and 1,311,383 triangles. Against the approach-only build that adds one draw and 2,976 triangles. The 446 ft PFD close-up submitted 128 draws and 277,398 triangles. The new RGBA atlas occupies 1,024,000 bytes before mipmaps. Its upload is gated by counter and lamp changes. Software readbacks were sensitive to concurrent browser tests, so no physical frame-rate estimate follows from these captures.
+
+### 738 spoiler travel
+
+In Chromium with SwiftShader at 900 × 460, seat 24F at the runway start with flaps 40 and spoilers raised went from 752 draws and 1,819,292 triangles to 758 draws and 1,827,070 triangles. That is about 0.8% more draws and 0.43% more triangles in the complete scene, including moving airport activity. Each detailed wing uses one instanced draw for the moving cylinders only while open. The 24A view with flaps and spoilers retracted went from 279 draws and 1,506,734 triangles to 286 and 1,514,388. These counts measure scene cost. Device frame rates remain unverified.
