@@ -121,7 +121,7 @@ export class ManualFlight{
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
     const lift=clip(base+4.9*(s.pitch-this.path),-.6,maxLift);
-    const load=q*lift*(1-.68*s.controls.spoilers);
+    const load=q*lift*(1-.68*s.controls.spoilers-.12*s.controls.dump);
     const drag=q*(.021+.036*lift*lift+.06*s.flaps+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;
     const accel=thrust-drag-wheel-g*Math.sin(this.path);

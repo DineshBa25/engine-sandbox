@@ -87,11 +87,12 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],n
       slope[i]=gradient(z);
     }
   }
-  let lastPort=0,lastStarboard=0,lastFlap=0,lastRoll=0,lastPitch=0,lastYaw=0,lastBrake=0;
+  let lastPort=0,lastStarboard=0,lastFlap=0,lastRoll=0,lastPitch=0,lastYaw=0,lastBrake=0,lastDump=0;
   return (f:number,s:Actuators)=>{
     const port=s.tip(1),starboard=s.tip(-1);
     if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastRoll===s.roll && lastPitch===s.pitch &&
-       lastYaw===s.yaw && lastBrake===s.spoilers)return;
+       lastYaw===s.yaw && lastBrake===s.spoilers && lastDump===s.dump)return;
+    lastDump=s.dump;
     lastPort=port;lastStarboard=starboard;
     lastFlap=f;lastRoll=s.roll;lastPitch=s.pitch;lastYaw=s.yaw;lastBrake=s.spoilers;
     for(const m of parts){
@@ -330,8 +331,8 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
         joint(rails,.14,still,-slide);
       }
     }
-    for(const [a,b] of [[5.9,9.52],[9.58,13.38],[13.44,17.11],[17.17,20.56],
-      [20.62,23.92],[23.98,26.96],[27.02,29.54],[29.60,31.94]]){
+    for(const [i,[a,b]] of [[5.9,9.52],[9.58,13.38],[13.44,17.11],[17.17,20.56],
+      [20.62,23.92],[23.98,26.96],[27.02,29.54],[29.60,31.94]].entries()){
       // Two ribs in each spoiler pocket. Follow the section breaks to
       // stay between the recessed wing skin and the stowed blade.
       for(const t of [.19,.81]){
@@ -344,7 +345,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       }
       const start=moving.vertices;
       spoiler(moving,rows(a,b),side);
-      joint(start,.542,(_,s)=>.91*s.spoiler(side),0,1);
+      joint(start,.542,(_,s)=>(i<2 ? .76:.91)*s.spoiler(side,i+1),0,1);
     }
     for(const [a,b] of [[2.3,5.81],[38.83,span/2]])panel(fixed,rows(a,b),side,.722,1,silver);
     panel(fixed,rows(5.86,26),side,.721,flapHinge-.001,wing);
@@ -361,7 +362,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     for(const [i,[a,b]] of [[26.07,30.39],[30.46,34.66],[34.73,38.78]].entries()){
       const start=moving.vertices;
       panel(moving,rows(a,b),side,.727,1,"#aebfce");
-      joint(start,.72,(f,s)=>-s.roll*side*(.42-.028*i)-(.19-.06*i)*f,.14);
+      joint(start,.72,(f,s)=>s.aileron(side,i,f),.14);
     }
     panel(tail,tailplane,side,0,.72,wing);
     panel(tail,rows(0,2.32,tailplane),side,.722,1,silver);

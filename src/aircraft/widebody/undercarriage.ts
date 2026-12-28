@@ -8,7 +8,7 @@ function newLeg({x,z,radius,axles}:typeof trucks[number]){
   const wing=Math.abs(z)>4;
   // Estimated hanging angles and free stroke relative to the loaded ramp
   // stance. Both main bogies hang front axle low on the A380.
-  return {x,z,radius,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
+  return {x,z,radius,wing,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,extension:0,tilt:0,roll:0,
     axles:axles.map(offset=>({offset,contact:true,speed:0,distance:0,yaw:0,slip:0}))};
 }
@@ -22,6 +22,8 @@ export class Undercarriage{
   slip=0;
   mainScrub=0;
   rolling=1;
+  wingContacts=2;
+  bodyContacts=2;
   mains=0;
   nose=0;
   private heave=0;
@@ -54,7 +56,7 @@ export class Undercarriage{
     const free=unit((s.gear-.87)/.13);
     const roll=s.bank*unit((2.6-s.height)/1.4)*free;
     let changed=false,sliding=0,loaded=0;
-    this.slip=0;
+    this.slip=this.bodyContacts=this.wingContacts=0;
     this.mains*=Math.exp(-10*dt);this.nose*=Math.exp(-12*dt);
     for(const leg of this.legs){
       const {x,z,radius,half}=leg;
@@ -76,6 +78,7 @@ export class Undercarriage{
       if(leg.extension!==extension || leg.tilt!==tilt || leg.roll!==roll)changed=true;
       leg.extension=extension;leg.tilt=tilt;leg.roll=roll;
       const slope=Math.sin(tilt-this.pitch),along=1-z*curve;
+      let supported=false;
       for(const axle of leg.axles){
         const across=(pivot-x-axle.offset)*curve;
         const yaw=free*(!z ? s.steering:x===bodyGear && axle.offset>0 ? Math.atan(across/along):0);
@@ -95,8 +98,10 @@ export class Undercarriage{
         axle.slip=contact ? Math.abs(target-axle.speed):0;
         this.slip=Math.max(this.slip,axle.slip);
         if(z)sliding+=axle.slip*axle.slip;
-        if(contact)loaded++;
+        if(contact){loaded++;supported=true;}
       }
+      if(supported && leg.wing)this.wingContacts++;
+      if(supported && x===bodyGear)this.bodyContacts++;
     }
     this.mainScrub=Math.sqrt(sliding/10);
     this.rolling=loaded/11;

@@ -542,3 +542,7 @@ Footsteps and environmental sound are synthesized from the simulation. The airpo
 ### A380 wheel detail
 
 The footprint uses nominal tire size. The circular tread stays rigid under load and the pavement contact shadow is an approximation. The B3 visitor retains the rim and hub geometry with simpler sidewall paint. The A380 clearance sweep samples a conservative tire envelope against the bay, doors and airframe. Hydraulic hoses, steering linkages and the tow fitting still need a separate clearance check.
+
+### A380 lift dumping and air noise
+
+Lift dumping uses aircraft speed, power, reverse, braking and main truck contact. Timing and angles are estimates. Actual Airbus control computers also consider system availability, validated wheel speeds and other interlocks. The simulated airplane has no individual hydraulic faults. The flap and spoiler sound spectrum needs comparison with calibrated A380 recordings and physical headphone and phone output.

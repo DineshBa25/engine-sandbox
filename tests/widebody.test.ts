@@ -96,6 +96,10 @@ test("380 roll transfers lift to the opposite wing and the two tips settle on re
     f.manual!.inputs.roll=side;
     f.step(.8);
     assert.ok(c.spoiler(-side)>c.spoiler(side));
+    for(let i=1;i<=8;i++){
+      assert.equal(c.spoiler(side,i),0);
+      assert.equal(c.spoiler(-side,i)>0,i>2);
+    }
     assert.ok(c.tip(side)-c.tip(-side)>.35);
     f.manual!.inputs.roll=0;
     f.step(3);
@@ -105,6 +109,36 @@ test("380 roll transfers lift to the opposite wing and the two tips settle on re
     f.step(.8);
     assert.equal(f.controls.tip(1),f.controls.tip(-1));
   }
+});
+
+test("380 phases lift dumping with wing contact, then raises the ailerons and cancels at power",()=>{
+  const f=new Circuit();
+  f.practice(true);
+  const gear=f.gearState,c=f.controls,m=f.manual!;
+  m.throttle=0;
+  f.height=.4;f.pitch=.06;f.bank=.045;f.climbRate=-1;
+  const hold=()=>{
+    for(let i=0;i<50;i++){
+      gear.advance(f,.02,0,f.speed,f.climbRate);
+      c.advance(f,.02,f.pitch,f.bank,f.climbRate);
+    }
+  };
+  hold();
+  assert.equal(gear.wingContacts,1);
+  assert.ok(c.spoilers>0 && c.spoilers<.5 && !c.dump);
+  assert.ok(c.aileron(1,0,f.flaps)<0);
+  f.height=f.bank=f.climbRate=0;
+  m.touchdown=260;
+  hold();
+  assert.equal(gear.wingContacts,2);
+  assert.equal(gear.bodyContacts,2);
+  for(const side of [-1,1]){
+    for(let i=1;i<=8;i++)assert.equal(c.spoiler(side,i),1);
+    for(let i=0;i<3;i++)assert.ok(c.aileron(side,i,f.flaps)>.4);
+  }
+  m.throttle=1;
+  hold();
+  assert.ok(!c.dump && !c.spoilers && c.aileron(1,0,f.flaps)<0);
 });
 
 test("380 full flaps and the five track fairings clear the runway through rotation",()=>{

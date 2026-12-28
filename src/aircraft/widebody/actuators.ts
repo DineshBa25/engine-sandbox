@@ -10,6 +10,7 @@ export class Actuators{
   pitch=0;
   yaw=0;
   spoilers=0;
+  dump=0;
   reversers=0;
   flex=0;
   private velocity=0;
@@ -18,8 +19,14 @@ export class Actuators{
 
   // Positive Z is port. A right roll raises the starboard spoilers and
   // ailerons, unloading that wing while the port ailerons add lift.
-  spoiler(z:number){
+  spoiler(z:number,index=8){
+    // Panels 1 and 2 are speed brakes and ground spoilers only.
+    if(index<=2)return this.spoilers;
     return Math.max(this.spoilers,Math.max(0,-Math.sign(z)*this.roll-.085)*.65);
+  }
+  aileron(side:number,index:number,flaps:number){
+    const normal=-this.roll*side*(.42-.028*index)-(.19-.06*index)*flaps;
+    return normal+this.dump*(.43-normal);
   }
   tip(z:number){
     return this.flex+(z<0 ? -this.differential:this.differential);
@@ -39,10 +46,19 @@ export class Actuators{
     this.yaw=slew(this.yaw,clamp(yaw),dt*2.4);
     const reverse=f ? f.reverse:s.phase==="land" && s.speed>32;
     this.reversers=slew(this.reversers,!flying && reverse ? 1:0,dt*.58);
-    const liftDump=f ? (f.touchdown!==undefined && f.throttle<.13) || f.reverse ||
-      (f.throttle<.07 && c!.brakes>.5):s.phase==="land";
-    const brakes=flying ? (c?.brakes??0)*.51:liftDump && s.speed>12 ? 1:0;
-    this.spoilers=slew(this.spoilers,brakes,dt*(brakes ? 1.7:1.24));
+    // A380 phased lift dumping. On an uneven arrival one wing truck can
+    // touch well before the other. Wait for load on both sides before
+    // commanding all six ailerons up. Releasing reverse alone keeps the
+    // surfaces up until taxi speed. Advancing power cancels the command.
+    const selected=f ? f.reverse || (f.throttle<.13 && (f.touchdown!==undefined ||
+      s.climbRate<0 || (f.throttle<.07 && f.inputs.brakes>.5))) : s.phase==="land" || s.phase==="flare";
+    const {wingContacts,bodyContacts}=s.gearState;
+    const armed=selected && s.gear===1 && s.speed>12;
+    const full=armed && wingContacts===2 && bodyContacts===2;
+    const partial=armed && !full && wingContacts>0;
+    const brakes=Math.max(flying ? (c?.brakes??0)*.51:0,full ? 1:partial ? .28:0);
+    this.spoilers=slew(this.spoilers,brakes,dt*(partial ? .64:brakes ? 1.7:1.24));
+    this.dump=slew(this.dump,full && this.spoilers>.16 ? 1:0,dt*1.47);
 
     const load=flying ? (1+clamp((s.climbRate-oldClimb)/(dt*9.81),-.65,.8))/Math.cos(s.bank):
       clamp((s.airspeed/88)**2,0,1)*(.51+s.pitch*3.38);
@@ -50,7 +66,7 @@ export class Actuators{
     // Scale lateral loads with dynamic pressure, fading out at taxi speed.
     const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
     const port=this.spoiler(1)-this.spoilers,starboard=this.spoiler(-1)-this.spoilers;
-    const tip=1.85*load*(1-.86*this.spoilers)-pressure*.22*(port+starboard);
+    const tip=1.85*load*(1-.86*this.spoilers-.12*this.dump)-pressure*.22*(port+starboard);
     this.velocity+=dt*((tip-this.flex)*30-6.5*this.velocity);
     this.flex+=dt*this.velocity;
     if(Math.abs(this.velocity)+Math.abs(tip-this.flex)<.0001){this.flex=tip;this.velocity=0;}

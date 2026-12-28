@@ -3546,3 +3546,11 @@ At 44.1 kHz, the seven-second stereo Web Audio render peaked at 0.238 full scale
 On Final 27R in Gear at 855 ft, the 900 × 460 browser replay measured 70 draws and 194,098 triangles, up from 70 and 165,034 in 7bcf09e. This view shows the added wheel detail close up, including its shadow pass. The twenty main tires and two nose tires require two draws per pass. Across all 22 tires the full geometry has 31,136 triangles. At long range this falls to 16,360. Alternating the index ranges near, far and near again preserved valid vertex references. Two 1,024 × 256 RGBA maps take about 2.67 MiB with mipmaps. Near the ground all 22 contact shadows use one additional draw and at most 44 triangles.
 
 Bogie on final used 57 draws and 180,263 triangles at both 320 × 480 and 568 × 320. At 1366 × 768, the nose tires also used their detailed range and the count reached 181,519. Chromium with SwiftShader and controlled frame steps verified the transitions. Physical mobile frame time remains unmeasured.
+
+### A380 lift dumping and stereo air noise
+
+The 900 × 460 Controls view at the start of reverse used 94 draws and 247,824 triangles in both 2e05bc4 and the revised build. At rest the two runs each used 103 draws and 266,616 triangles. The same control-surface mesh handles roll, air braking and lift dumping.
+
+Two seeded 44.1 kHz stereo renders used 50 Hz inputs, 42% thrust, full flaps and an observer above the wings looking forward. During right roll the right channel went from −24.3 to −22.1 dBFS RMS. During left roll the left channel went from −23.5 to −21.3 dBFS. Both reached −22.2 dBFS with symmetric speed brakes. The neutral interval remained at −24.3 and −24.0 dBFS. A separate 142 m/s full-power test near the starboard wing found 31 saturated samples before the high-speed gain adjustment. The repeat peaked at 0.713 full scale. The landing render peaked at 0.287 outside and 0.074 on the flight deck.
+
+Across 2,996 timed poses in Node, computing strut travel, wheel transforms and contact shadows took 0.017 ms median and 0.043 ms at the 95th percentile. Updating the wing mesh under varying load, roll and spoiler input took 0.257 ms median and 0.584 ms at the 95th percentile. This synthetic run excludes rendering and audio.

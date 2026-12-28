@@ -2790,3 +2790,9 @@ On a manual 383 ft/min landing, the contact on the body gear preceded the wing g
 Choose **Bogie** to compare the [six-wheel truck at B3](docs/380-bogie-ramp.jpg) with the [unloaded assembly on final at 320 px](docs/380-bogie-phone.jpg). The two nose tires are 1.27 m in diameter and the twenty mains are 1.40 m. The three body axles have tracks of 1.53, 1.55 and 1.53 m. Each wing axle uses 1.35 m. The nose pair spans 1.05 m between centres.
 
 A sweep against the airframe triangles found contact with a roof brace and open doors. Raising the nose well roof, changing the nose stowage angle, shifting the wing door split and widening the inner body door swing cleared the tires at all 121 sampled gear positions and 80 steering positions.
+
+### A380 roll and landing surfaces
+
+Watch the right wing in **Controls**. In a [right turn](docs/380-outer-six.jpg), the two innermost spoiler panels stay down. In a [landing rollout](docs/380-lift-dump.jpg), all eight panels on each side rise and the six ailerons come up from their drooped positions. The wing sheds lift and the wheels can brake more effectively. On return to taxi speed the ailerons droop again with the flaps.
+
+Left and right flap and spoiler sounds now follow the camera and the surfaces on that wing. The flight deck and passenger windows use the existing cabin filter. The exterior sound comparison used 42% thrust with full flaps, first a right roll, then left, then both speed brakes.

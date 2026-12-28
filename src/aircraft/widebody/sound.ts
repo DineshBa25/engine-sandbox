@@ -16,7 +16,16 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   compress.threshold.value=-12;
   compress.attack.value=.006;
   compress.ratio.value=4;
-  compress.connect(volume).connect(out);
+  // Leave the normal mix linear. A very close exterior camera can sum a
+  // fan transient and a spoiler pulse before the compressor has reacted.
+  const guard=ctx.createWaveShaper();
+  const curve=new Float32Array(2049);
+  for(let i=0;i<curve.length;i++){
+    const x=i/1024-1;
+    curve[i]=Math.abs(x)<=.64 ? x:Math.sign(x)*(.64+.31*Math.tanh((Math.abs(x)-.64)/.31));
+  }
+  guard.curve=curve;
+  compress.connect(volume).connect(guard).connect(out);
   const set=(a:AudioParam,value:number)=>a.setTargetAtTime(value,ctx.currentTime,.064);
   const noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
   const samples=noise.getChannelData(0);
@@ -96,6 +105,29 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   });
   const wind=wash(compress,3.8,.55);
   const buffet=wash(compress,5.21,1.2);
+  // Flap edge noise is broad and changes with airspeed. The lower,
+  // unsteady pressure fluctuations follow the spoilers on that wing.
+  // Route each side through the same cabin insulation as the engines.
+  const wings=[-1,1].map(side=>{
+    const pan=ctx.createStereoPanner();
+    pan.connect(direct);pan.connect(wall);
+    const edge=wash(pan,side<0 ? .32:3.9,.78);
+    const separated=wash(pan,side<0 ? 1.97:5.52,1.16);
+    return (s:Circuit,speed:number,eye?:Eye)=>{
+      const dx=42-(eye?.x??35),dz=side*21.5-(eye?.z??0);
+      const distance=Math.hypot(dx,dz,6+.18*s.controls.tip(side)-(eye?.y??6));
+      const azimuth=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.max(1,distance):side*.56;
+      set(pan.pan,.88*azimuth);
+      // Roll off the gain above approach speed. Frequency still follows
+      // the airspeed through a high-speed deployment.
+      const flow=speed<.84 ? speed:.84+.14*(1-Math.exp(-7.14*(speed-.84)));
+      const dynamic=flow**2.5*Math.min(1.27,32/(distance+11));
+      const extension=s.controls.spoiler(side);
+      const gust=1+.16*Math.sin(s.elapsed*8.9+side)+.09*Math.sin(s.elapsed*14.3-side);
+      edge(344+689*speed,dynamic*s.flaps*(.122+.021*gust));
+      separated(65+89*speed+46*extension,dynamic*extension*gust*(3.31-1.68*s.controls.dump));
+    };
+  });
   function contactSound(x:number,offset:number){
     const stereo=ctx.createStereoPanner(),bus=ctx.createGain();
     bus.connect(stereo).connect(compress);
@@ -144,7 +176,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const texture=.86+.14*Math.sin(s.wheelDistance*.416);
     roll(64+68*runway-43*slip,runway*texture*(deck ? .58:.94)*(1+1.3*slip));
     const {door,wingDoor}=gearMotion(s.gear);
-    const drag=s.gear*.61+.27*s.flaps+Math.max(door,wingDoor)*.56+s.controls.spoilers*.64;
+    const drag=s.gear*.61+.11*s.flaps+Math.max(door,wingDoor)*.56+s.controls.spoilers*.24;
+    for(const wing of wings)wing(s,speed,eye);
     buffet(98+63*speed,speed**2*drag*(deck ? .26:.52));
     wind(213+343*speed,(.004+speed**2*(deck ? .136:.08))*(1+.17*wet));
     actuator(moving ? 478:782,moving ? .128:flaps ? .057:0);

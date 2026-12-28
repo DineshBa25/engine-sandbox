@@ -518,3 +518,8 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 gear detail
 
 - [x] Match all eleven axle tracks, rim sizes and tire diameters to the A380 footprint. Fit the larger nose tires inside the retraction path. Verify wheel contact in the Bogie and Nose gear cameras.
+
+### A380 wing behavior
+
+- [x] Limit spoiler roll assistance to panels 3 through 8. Model partial deployment at uneven wing contact and raise all six ailerons on landing. Check retraction with added thrust and at taxi speed.
+- [x] Place flap and spoiler sound on each wing. Check the stereo signal in opposite turns and protect the mix during a high-speed deployment.
