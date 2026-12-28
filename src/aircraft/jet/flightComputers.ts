@@ -14,11 +14,11 @@ const black="#101821",panel="#404d5a",ink="#f7e7bc";
 // The local circuit has no FMC flight plan. Give the captain a live
 // runway reference and the first officer a performance summary.
 export function flightPages(s:Jet){
-  const {range,bearing,gs}=navigationData(s);
+  const {range,bearing,gannet,gs}=navigationData(s);
   const [a,b]=s.engines;
   const mode=s.failed ? "STOPPED":s.start==="hangar" ? "HANGAR":s.auto ? s.leg.toUpperCase():"MANUAL";
   return [
-    ["NAV STATUS",mode,"PORT ALDER 36",direction(s.heading),
+    ["NAV STATUS",mode,gannet ? "GANNET 09L":"PORT ALDER 36",direction(s.heading),
       bearing,range.toFixed(2)+" NM",gs+" KT"],
     ["PROGRESS",Math.round(s.fuel)+" KG",Math.max(0,Math.round(dispatchFuel-s.fuel))+" KG",
       Math.round(a.flow+b.flow)+" KG/H",Math.round(s.height*feet)+" FT",

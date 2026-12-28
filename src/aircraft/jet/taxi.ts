@@ -1,3 +1,4 @@
+import {atBay,bay,bayPaved} from "../gannet";
 import {knots,strip} from "../flight";
 import {arrivalExit,exits,jetStand,paved,taxi} from "../taxiways";
 import {clamp,rad} from "./engines";
@@ -22,11 +23,25 @@ export function taxiSteering(command:number,speed:number){
   return pedal+Math.sign(command)*authority*hand*hand;
 }
 
+export function atGate(s:Jet){
+  if(s.height || s.speed>.1 || !s.brake || Math.cos(s.heading)>-.995)return false;
+  return Math.abs(s.x+noseStation*Math.cos(s.heading)-bay.x-bay.stop)<1.5 &&
+    Math.abs(bay.z-s.z-noseStation*Math.sin(s.heading)-bay.gate)<2;
+}
+
 function clearOfStands(x:number,z:number){
   return z>=-92 || (Math.abs(x-jetStand.x)<=jetStand.halfWidth && z>=-115);
 }
 
 export function onJetPavement(s:Jet,taxiing:boolean){
+  if(atBay(s)){
+    if(!taxiing || s.speed*knots>25)return bayPaved(s.x,s.z,3.6,false);
+    const cos=Math.cos(s.heading),sin=Math.sin(s.heading);
+    const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
+    return bayPaved(x-mainOffset*sin,z+mainOffset*cos,.44,true)
+      && bayPaved(x+mainOffset*sin,z-mainOffset*cos,.44,true)
+      && bayPaved(s.x+noseStation*cos,s.z+noseStation*sin,.31,true);
+  }
   // Keep high speed and touchdown checks on the runway. A paved exit
   // cannot rescue an off-strip landing or a high-speed excursion.
   if(!taxiing || s.speed*knots>25)
@@ -62,6 +77,12 @@ export function standPosition(s:Jet){
 
 export function taxiCue(s:Jet){
   if(s.height>0 || s.auto || s.failed || s.speed*knots>25)return;
+  if(atBay(s)){
+    if(atGate(s))return "B2 · Parked";
+    if(Math.abs(s.x-bay.x)<bay.width/2)return "Gannet · 09L";
+    if(Math.abs(s.x-bay.x-bay.separation)<bay.width/2)return "Gannet · 09R";
+    return "Gannet Bay";
+  }
   if(s.z>-4){
     if(s.landingTime>=0 && s.x<exits[1].x && s.x>arrivalExit.x-10 && Math.cos(s.heading)>.8){
       const distance=s.x-arrivalExit.x-taxi.radius;

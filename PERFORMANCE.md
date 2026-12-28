@@ -2772,3 +2772,19 @@ The 738 builds the tractor on its first approach within 175 m of the service bay
 | Return to J1, chase view | 592 → 594 | 1,445,950 → 1,447,318 |
 
 The comparison uses stepped software WebGL against 6154093. Physical phone frame rates remain unmeasured. A dry simulation started with 6,450 kg and finished its two circuits with 6,169.8 kg and 5,890.3 kg respectively, including the scripted waits. After the first shutdown the tug left its bay at 18.6 s, stopped at 33.4 s, began reversing at 35.0 s and was ready at 47.9 s. Across 45 combinations of parking offset and heading, every repeat push reached the parallel taxiway and the following guided taxi reached the hold on A. Peak inbound tractor speed was 1.551 m/s.
+
+## Alder Sound and Gannet Bay · 2026-12-28
+
+Stepped 900 × 460 Chromium, software WebGL. The old build had no intercity flight. The reference samples place its camera and aircraft over empty water at representative positions on the proposed route. The new samples come from a continuous guided flight. Positions and attitude vary slightly. Counts include the aircraft and shadows.
+
+| View | Draw calls | Submitted triangles |
+| --- | ---: | ---: |
+| 10F over the sound, 6,000 ft | 118 → 123 | 271,546 → 295,230 |
+| Chase, 09L final at about 450 ft | 175 → 194 | 192,694 → 234,356 |
+| Pilot at 138 ft | 126 | 174,843 |
+| Parked at B2, pilot | 122 | 176,545 |
+| Parked at B2, chase | 191 | 236,060 |
+
+The hangar stayed at 170 calls and 188,860 triangles. The jet entry grew from 35.86 to 37.85 kB gzip. Offshore terrain and the hub build by distance. Hidden sectors remain resident for re-entry. Counts alone do not establish phone frame rates.
+
+In a separate physics run starting on 36 with 6,450 kg, the 738 reached 235.6 kt IAS, spent 106 s level near 6,000 ft, crossed 09L at 49 ft, touched down at 176 ft/min and stopped 1,054 m from the threshold. It used 505 kg through parking. With grip 0.74 and a go-around from about 267 ft, the second approach crossed at 48 ft, touched down at 177 ft/min and stopped 1,189 m from the threshold. Both nose wheel stops were within 0.25 m of the B2 bar in those runs.

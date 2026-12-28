@@ -2290,8 +2290,16 @@ After returning, open **Flight menu → Stop engines**. Choose **Call tug** to w
 
 Daylight and rainy night Chromium runs each flew two guided circuits on one aircraft. The 320 × 480 wet run landed at 175 and 177 feet per minute and shut down twice at J1. Touch checks at eight emulated sizes from 320 × 480 through 1366 × 768 covered dispatch, the alternate engine restart, coupling and departure controls. The production build and 821 tests passed. Run `python scripts/check-jet-circuit.py --port 4173 --rain --turnaround` against the preview to exercise a second flight in rain.
 
+## Port Alder to Gannet Bay · 2026-12-28
+
+Choose **Gannet Bay** in the Jet hangar to depart from runway 36. For a cold start choose **Stand J1**, push back, set Park when prompted, start the engines and taxi on A. At the hold choose **Flight menu → Depart for Gannet Bay**. **Depart 36** still flies the local circuit.
+
+The 738 climbs to 6,000 ft on the 41 NM route. Compare [the old ocean at the planned cruise position](docs/738-sound-before.jpg) with [the view from 10F during the flight](docs/738-sound-wing.jpg). Open **Map** in the flight menu to see range and bearing, or switch to the [airport diagram](docs/738-gannet-chart.jpg). Follow the illuminated approach to 09L in [daylight](docs/738-gannet-09L.jpg) or [night rain](docs/738-gannet-night.jpg). Once stopped, choose **Taxi to B2** and let the jet take E2 to the [stand](docs/738-gannet-B2.jpg). Use **Flight menu → Stop engines**.
+
+Chromium flew the daylight route from 36 and a rainy night run from J1, including a go-around from 270 ft on the latter. The landings registered 176 and 177 ft/min. Touch checks covered departure, both charts, flaps and manual handoff at eight emulated sizes from 320 × 480 to 1366 × 768. The production build and 824 tests passed. Reproduce the wet run with `python scripts/check-jet-circuit.py --port 4173 --gannet --go-around --rain --capture /tmp/gannet` against a preview.
+
 ## Next
 
-Build the first continuous outbound leg from Port Alder toward a second airport.
+Dispatch the return flight from B2 and connect Gannet Bay arrivals to the waterfront. The skyline is currently scenery. The return route and ground exploration remain open.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

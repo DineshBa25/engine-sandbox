@@ -1,3 +1,4 @@
+import {atBay} from "../gannet";
 import {taxiLeg} from "./taxiGuide";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -20,9 +21,12 @@ export function modeState(s:Jet){
   const approach=active && (s.leg==="Final" || s.leg==="Flare");
   const toga=active && (s.leg==="Departure" || s.leg==="Go-around");
   const vnav=active && !approach && !toga;
-  const heading=s.leg==="City" || s.leg==="Harbor turn" ? "180":"360";
+  const downwind=s.leg==="City" || s.leg==="Harbor turn";
+  const east=atBay(s),enroute=s.leg==="Crossing" || s.leg==="Cruise" || s.leg==="Descent";
+  const heading=east ? downwind ? "270":"090":enroute ? "090":downwind ? "180":"360";
   const speed=vnav ? "":String(Math.round(s.referenceKnots));
-  return {active,approach,toga,vnav,speed,heading,altitude};
+  return {active,approach,toga,vnav,speed,heading,course:east || enroute ? "090":"360",
+    altitude:s.gannet && !east && s.leg!=="Descent" ? "06000":altitude};
 }
 
 // The board coordinates are millimetres from its upper left corner.
@@ -104,7 +108,7 @@ export function drawModes(c:Brush,v:ReturnType<typeof modeState>){
     c.fillStyle="#090d10";c.fillRect(x-w/2,14,w,26);
     digits(c,x,27,value);
   };
-  for(const x of [53,1052])screen(x,"COURSE",61,"360");
+  for(const x of [53,1052])screen(x,"COURSE",61,v.course);
   screen(242,"IAS/MACH",86,v.speed);
   screen(445,"HEADING",70,v.heading);
   screen(622,"ALTITUDE",96,v.altitude);
@@ -156,7 +160,7 @@ export function modePanel(parent:T.Group,b:Builder,mat:T.Material){
   let previous="";
   return (s:Jet)=>{
     const v=modeState(s);
-    const key=[v.active,v.approach,v.toga,v.vnav,v.heading,v.speed].join("/");
+    const key=[v.active,v.approach,v.toga,v.vnav,v.heading,v.speed,v.course,v.altitude].join("/");
     if(key===previous)return;
     previous=key;
     switches.rotation.z=v.active ? .68:-.68;

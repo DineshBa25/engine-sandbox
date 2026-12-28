@@ -24,6 +24,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <p><strong>Fly by hand.</strong> Tap Take controls or change flaps or trim to leave guided flight. In the passenger cabin this brings you to the cockpit. Drag the yoke to steer or bank. Use − and + beside Flaps to select one notch at a time. The bar tracks flap travel. Opening Trim alone keeps guidance active.</p>
         <p><strong>Explore.</strong> Open the flight menu for the map or Full panel. The map pauses the flight while you choose a flyover or approach. Tap the plane icon to return to Flight view.</p>
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
+        <p><strong>Gannet Bay.</strong> Start in the hangar for a guided 41 NM crossing to 09L, or start cold at J1. At the hold on A, open the flight menu and choose Depart for Gannet Bay. In Full panel use Flight control settings. Depart 36 keeps the local circuit.</p>
+        <p>Follow the turn east to 090° and the climb to 6,000 ft. After landing on 09L choose Taxi to B2. At B2 use the menu to stop the engines.</p>
         <p>The Alder Air 738 is a simplified simulation for play only.</p>
       </>,
       Takeoff:<>
@@ -40,7 +42,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       </>,
       Landing:<ol>
         <li><strong>Approach.</strong> Final starts a guided approach at 137 kt with flaps 30 and gear down. Tap Take controls to continue from your current position. The amber line on the gear button disappears when travel ends.</li>
-        <li><strong>Go around.</strong> On a steady final to runway 36, open Flight menu and tap Go around or press O. In Full panel use Flight control settings. The guide adds power, climbs and flies another circuit. Use Take controls to return to manual flight.</li>
+        <li><strong>Go around.</strong> On a steady final to runway 36 or 09L, open Flight menu and tap Go around or press O. In Full panel use Flight control settings. The guide adds power, climbs and flies another circuit. Use Take controls to return to manual flight.</li>
         <li><strong>Availability.</strong> Use it up to 600 ft with at least 75 ft on a guided final or 200 ft when flying manually. The guide checks alignment, descent, fuel and both engines. Keep 128–155 kt, flaps 25 or more and spoilers stowed.</li>
         <li><strong>Slow down.</strong> In manual flight, tap Spoilers beside Gear to deploy them. Tap again to stow them before the flare. Reverse becomes available on the runway.</li>
         <li><strong>Practice wind.</strong> Choose W 6 kt or E 6 kt in Flight control settings. Wind starts at handoff. Turn about 2–3° into it at 137 kt and straighten the nose for touchdown.</li>

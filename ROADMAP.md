@@ -10,7 +10,9 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fly from J1 through the hold on A to runway 36. Return by C after a wet go-around, park at J1 and shut down.
 - [x] Show steering and stop distance at J1, call the tug from the service bay and fly a second circuit on the remaining fuel.
 - [ ] Check an independent steering axis for hardware users.
-- [ ] Extend the local flight beyond the harbor turn to a second airport. Check fuel reserve, descent planning, return guidance and a continuous handoff to the streets.
+- [x] Fly from Port Alder over Alder Sound to 09L at Gannet Bay. Follow the descent to a landing, take E2 and park at B2.
+- [ ] Add B2 ground service, a return taxi route, a guided departure and a flight back to Port Alder on the same fuel load. Verify reserve planning and hand-flown legs.
+- [ ] Connect the airport to an explorable Gannet Bay. Walk out of the terminal and drive from arrivals to the waterfront. Extend the route with changing weather and longer cruising segments.
 - [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
 - [x] Improve wet night approach lighting on 18 and 36. Check the threshold identifiers, touchdown bars, glide indications and reflections from the cockpit in Chromium.
 - [ ] Compare the same 450 ft approach on a physical phone. Check glare, flash visibility and legibility of the flight displays.

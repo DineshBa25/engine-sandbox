@@ -9,6 +9,7 @@ import { FlightAdjustments, HudInputs, type FlightAdjustmentProps } from "../Fli
 import { FlightStick, FlightPedals, type useFlightControls } from "../../controls/FlightPad";
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
+import {atBay,bayRange} from "../gannet";
 import {feet,degrees} from "../flight";
 import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
@@ -137,7 +138,7 @@ function GuidedActions({sim}:Props) {
       <TouchButton key="depart" disabled={!canLineup(s)} onClick={sim.lineUp}
         title="Line up and fly the guided circuit">Depart 36</TouchButton> :
       canTaxiIn(s) ?
-      <TouchButton key="taxi" onClick={sim.taxiIn}>Taxi to J1</TouchButton> :
+      <TouchButton key="taxi" onClick={sim.taxiIn}>{atBay(s) ? "Taxi to B2":"Taxi to J1"}</TouchButton> :
       <TouchButton key="speed" onClick={()=>{
         sim.rate=sim.rate===1 ? 2:sim.rate===2 ? 4:1;
         sim.redraw();
@@ -292,7 +293,8 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
   const s=sim.state, axes=sim.input;
   if(s.failed || s.auto) return <div className="hud-auto">
     {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}
-      <small>± ends auto flight</small>
+      <small>{s.leg==="Hold short" ? "Routes in menu":s.gannet && s.height>0 ?
+        "09L · "+bayRange(s).toFixed(1)+" NM":"± ends auto flight"}</small>
     </span>}
     <GuidedActions sim={sim}/>
   </div>;

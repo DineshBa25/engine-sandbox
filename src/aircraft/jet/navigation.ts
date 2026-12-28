@@ -1,3 +1,4 @@
+import {atBay,bay} from "../gannet";
 import {degrees,knots,runwayTrack,strip} from "../flight";
 import {gravity,type Jet} from "./flight";
 import {baseTurn,harborTurn,turnRadius} from "./guidance";
@@ -8,14 +9,15 @@ export const direction=(a:number)=>String((Math.round(a*degrees)%360+360)%360).p
 // Use the same horizontal travel and crosswind as the flight step.
 // Track is undefined at rest. Keep the compass on heading until rolling.
 export function navigationData(s:Jet){
-  const north=s.x-strip.start,east=s.z;
+  const gannet=s.gannet || atBay(s);
+  const north=s.x-(gannet ? bay.x:strip.start),east=s.z-(gannet ? bay.z:0);
   const range=Math.hypot(north,east)/mile;
   const horizontal=Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
   const path=s.heading-s.slip;
   const ground=Math.hypot(horizontal*Math.cos(path),horizontal*Math.sin(path)-s.windZ);
   const track=ground*knots<1 ? s.heading:runwayTrack(s,horizontal);
   return {
-    range,bearing:range<.001 ? "---":direction(Math.atan2(east,north)),
+    range,gannet,bearing:range<.001 ? "---":direction(Math.atan2(east,north)),
     track,ground,gs:Math.round(ground*knots),tas:Math.round(s.speed*knots)
   };
 }
@@ -103,7 +105,7 @@ function compass(c:Brush,track:number){
 }
 
 export function navigation(c:Brush,s:Jet){
-  const {track,range,ground,gs,tas}=navigationData(s);
+  const {track,range,gannet,ground,gs,tas}=navigationData(s);
   const active=s.auto && !s.failed;
   c.save();
   c.translate(128,183);
@@ -118,7 +120,19 @@ export function navigation(c:Brush,s:Jet){
   c.save();
   c.rotate(-track);
   c.translate(s.z*mapScale,-s.x*mapScale);
-  circuit(c,active);
+  if(gannet){
+    c.strokeStyle=active ? magenta:"#648a9f";c.lineWidth=2.5;
+    c.beginPath();c.moveTo(0,0);c.lineTo(0,harborTurn*mapScale);
+    c.quadraticCurveTo(0,bay.x*mapScale,2100*mapScale,bay.x*mapScale);
+    c.lineTo(-bay.z*mapScale,bay.x*mapScale);
+    c.stroke();
+    for(const offset of [0,bay.separation]){
+      c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
+      const x=-bay.z*mapScale,y=(bay.x+offset)*mapScale-2.5;
+      c.fillRect(x,y,bay.length*mapScale,5);
+      c.strokeRect(x,y,bay.length*mapScale,5);
+    }
+  }else circuit(c,active);
   c.restore();
   trend(c,s,ground);
   c.restore();
@@ -156,7 +170,7 @@ export function navigation(c:Brush,s:Jet){
   mark(c,direction(track),128,25,18);
   mark(c,"MAG",172,24,12,green);
   c.strokeStyle=white;c.lineWidth=1.3;c.strokeRect(104,6,48,26);
-  mark(c,"RW36",222,15,13,active ? magenta:white);
+  mark(c,gannet ? "RW09L":"RW36",222,15,13,active ? magenta:white);
   mark(c,range.toFixed(range<10 ? 2:1)+" NM",222,30,12);
   mark(c,"HDG "+direction(s.heading),39,240,13);
   mark(c,active ? s.leg.toUpperCase():s.failed ? "STOPPED":"MANUAL",137,240,13,active ? magenta:white);

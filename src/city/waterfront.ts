@@ -26,16 +26,30 @@ export function waterfront(city: City) {
       float ripple=sin(p.x*.7+sin(p.y*.93-tide))*.47+cos(p.x*.21+p.y*2.13)*.32+sin(p.y*3.5+tide)*.21;
       float shimmer=1.-smoothstep(.35,1.6,length(fwidth(p)));
       diffuseColor.rgb += shimmer*smoothstep(.65,1.,ripple)*vec3(.16,.28,.31);
-      diffuseColor.rgb *= .93 + sin(p.y*.09+sin(p.x*.17))*.13;
+      float offshore=smoothstep(3200.,7800.,waterCoord.y);
+      float swell=sin(p.y*.002+sin(p.x*.004)+tide*.033)+.62*cos(p.x*.006+p.y*.003);
+      diffuseColor.rgb *= mix(vec3(.93+sin(p.y*.09+sin(p.x*.17))*.13),
+        vec3(.48,.62,.75)*(.9+.072*swell),offshore);
       diffuseColor.rgb += .12*pow(1.-abs(normalize(vViewPosition).y),4.);`);
   };
   // Long triangles spanning the entire ocean lose depth precision when
   // clipped near the camera. Keep a fine grid through the boating lanes.
   const x=[-100000,-16000,-8192,...Array.from({length:129},(_,i)=>-5120+i*64),6144,16000,100000];
-  const y=[...Array.from({length:33},(_,i)=>-harbor+i*64),5000,8192,16000,110000-harbor];
+  const y=[...Array.from({length:33},(_,i)=>-harbor+i*64),5000,8192];
   const water=new T.PlaneGeometry(1,1,x.length-1,y.length-1);
   const p=water.attributes.position;
   for(let i=0;i<p.count;i++) p.setXY(i,x[i%x.length],y[y.length-1-Math.floor(i/x.length)]);
+  // Bound the offshore triangles as well. Very long clipped triangles can
+  // cut through the runway and shoreline from the pilot's near plane.
+  const end=110000-harbor;
+  const lanes=[-100000,-24000,...Array.from({length:26},(_,i)=>-16000+i*1024),24000,100000];
+  const ocean=new T.PlaneGeometry(1,end-8192,lanes.length-1,128).translate(0,(end+8192)/2,0);
+  for(let i=0;i<ocean.attributes.position.count;i++)ocean.attributes.position.setX(i,lanes[i%lanes.length]);
+  const offshore=new T.Mesh(ocean,sea);
+  offshore.name="Alder Sound";
+  offshore.rotation.x=-Math.PI/2;
+  offshore.position.y=-2;
+  world.add(offshore);
   for(const geometry of [water,new T.PlaneGeometry(river.south-river.north,river.end-harbor,2,20)
     .translate((river.south+river.north)/2,-(river.end+harbor)/2,0)]) {
     const mesh=new T.Mesh(geometry,sea);

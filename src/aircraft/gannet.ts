@@ -1,0 +1,77 @@
+// East along 09L is positive u, south towards the terminal is positive v.
+// Use the same surveyed dimensions for the paint, wheel support and guidance.
+export const bay={x:-3900,z:-76000,length:3800,width:60,separation:1600,
+  parallel:207,exit:1560,gate:2070,stop:310,radius:32};
+export const bayPoint=(u:number,v:number)=>[bay.x+v,bay.z-u] as const;
+export const atBay=(s:{z:number})=>s.z<bay.z/2;
+export const bayRange=(s:{x:number;z:number})=>Math.hypot(s.x-bay.x,s.z-bay.z)/1852;
+
+const {radius:r,exit,gate,parallel,stop}=bay;
+const arc=r*Math.PI/2,turn=exit-r,join=turn+arc+parallel-2*r;
+const east=join+arc,stand=east+gate-exit-2*r,south=stand+arc;
+export const gateStation=south+stop-parallel-r;
+
+// Continuous main gear path, starting on 09L and ending at the B2 bar.
+export function gatePath(d:number){
+  if(d<turn)return [d,0];
+  if(d<turn+arc){
+    const a=(d-turn)/r;
+    return [turn+r*Math.sin(a),r*(1-Math.cos(a))];
+  }
+  if(d<join)return [exit,r+d-turn-arc];
+  if(d<east){
+    const a=(d-join)/r;
+    return [exit+r*(1-Math.cos(a)),parallel-r+r*Math.sin(a)];
+  }
+  if(d<stand)return [exit+r+d-east,parallel];
+  if(d<south){
+    const a=(d-stand)/r;
+    return [gate-r+r*Math.sin(a),parallel+r*(1-Math.cos(a))];
+  }
+  return [gate,parallel+r+d-south];
+}
+
+export function gateProgress(u:number,v:number){
+  if(v<parallel/2){
+    if(u<turn)return u;
+    if(v<r)return turn+r*Math.atan2(u-turn,r-v);
+    return turn+arc+v-r;
+  }
+  if(u<exit+r){
+    if(v<parallel-r)return join+v-parallel+r;
+    return join+r*Math.atan2(v-parallel+r,exit+r-u);
+  }
+  if(u<gate-r)return east+u-exit-r;
+  if(v<parallel+r)return stand+r*Math.atan2(u-gate+r,parallel+r-v);
+  return south+v-parallel-r;
+}
+export function nextBend(d:number){
+  return d<turn ? turn-d:d>=east && d<stand ? stand-d:0;
+}
+
+export function bayPaved(x:number,z:number,margin:number,taxi:boolean){
+  const u=bay.z-z,v=x-bay.x;
+  if(u<margin || u>bay.length-margin)return false;
+  const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
+  if(inset<=bay.width/2-margin)return true;
+  if(!taxi)return false;
+  if(u>45+margin && u<bay.length-45-margin && Math.abs(inset-parallel)<=15-margin)return true;
+  if(u>1690+margin && u<2530-margin && v>=parallel && v<=327-margin)return true;
+  if(inset>parallel || v<0 || v>bay.separation)return false;
+  // Apron fillets inside the two 32 m radius bends at E2.
+  if(v<=parallel && Math.abs(exit-u)<r+15){
+    const [a,b]=gatePath(gateProgress(u,v));
+    if(Math.hypot(a-u,b-v)<=15-margin)return true;
+  }
+  return [60,exit,2900,bay.length-60].some(d=>Math.abs(u-d)<=15-margin);
+}
+
+// Flight corridor centred on the 09L extended centreline. Stations are
+// kilometres east of the Port Alder origin, lateral offsets in metres.
+export const islands=[
+  [11,-2500,2150,1360,410],[15,2000,2950,1240,180],[20,-1750,1920,1020,270],
+  [24,2750,3540,1860,550],[28,-3160,3930,2180,820],[32,1100,1350,780,95],
+  [37,-1840,3000,1200,315],[41,3500,4040,2100,495],[46,-2650,4000,2140,690],
+  [50,1650,2250,960,180],[54,-2740,2510,1470,462],[59,2900,3800,1930,490],
+  [63,-2620,2800,1490,285],[68,2070,2300,970,142],[72,-3200,1700,1020,304]
+];

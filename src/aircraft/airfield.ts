@@ -46,7 +46,12 @@ export function* buildAirfield(light=lighting()) {
     const corridor=T.MathUtils.smoothstep(x,680,1570)*
       (1-T.MathUtils.smoothstep(x,5160,6350))*
       (1-T.MathUtils.smoothstep(Math.abs(z+838),1700,2440));
-    const peak=h-(h+10)*corridor;
+    // A coastal pass clears the eastbound departure and lets the last
+    // ridges taper into the sound instead of ending at a vertical seam.
+    const pass=(1-T.MathUtils.smoothstep(Math.abs(x+3960),800,2300))*
+      (1-T.MathUtils.smoothstep(z,0,900));
+    const shore=1-T.MathUtils.smoothstep(z,-8240,-6380);
+    const peak=h-(h+10)*Math.max(corridor,pass,shore);
     pos.setY(i,downtown ? -65:z>1190 && z<7100 && Math.abs(x+1000)<1750 ? -10:peak);
     (h > 620 ? snow : h > 380 ? rock : trees).toArray(colors,i*3);
   }

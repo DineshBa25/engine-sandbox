@@ -319,7 +319,7 @@ The reflection correction covers the first ramp of the ten public underground ga
 
 ## 738 guided circuit
 
-The short clean segment is still a local flight at about 1,165 ft above runway level. The city leg uses estimated speeds for the simulated weight and a fixed distance to slow before base. Long-range navigation, stand-to-stand operations and a second destination are still open.
+The short clean segment is still a local flight at about 1,165 ft above runway level. The city leg uses estimated speeds for the simulated weight and a fixed distance to slow before base. The separate Gannet Bay flight adds a short regional cruise and a second destination.
 
 The flight equations, cockpit strings and actuator motion have been checked in isolation. The first guidance checkpoint passed its Vercel check. A full browser flight pass remains open. Check the cabin wings, cockpit, mobile travel meter and manual takeover during retraction before production.
 
@@ -385,4 +385,10 @@ The tiller follows the existing blended ground steering input. It has no separat
 
 J1 offers a cold engine start and a scripted pushback. A fresh Stand J1 start has the tug attached. The crew, bypass pin and radio exchanges are implicit. The wheels and towbar follow the nose gear with simplified steering. Both engines must wait for the tug to clear in this version. Aircraft electrical power is available at spawn. For a repeat tow, park within 2 m laterally and 1.5 m longitudinally of the nose wheel mark, within about 7.5° of the stand heading. Stow reverse and spoilers, close thrust and shut down both engines. The tractor carries a rigid towbar and follows a prescribed path. Crew signals, chocks, the actual pin and obstacle detection during dispatch remain unmodeled. Taxi below 25 kt and slow to walking pace for the corners. Ground clearance uses wheel footprints and selected wingtip, nose and tail points near the occupied row. It does not track collisions with individual vehicles or people. There is no ground controller or automatic taxi clearance.
 
-Taxi A, Depart 36 and Taxi to J1 are optional gameplay assists for the local circuit. The steering preview, taxi speeds, hold margin and 600 kg departure fuel threshold are estimates. A manual arrival must stop aligned within 3 m of the runway centerline before the lead-off at C, with Park set, reverse off and both engines at idle. If the jet passes the turn, the pilot must taxi manually. The guided circuit uses calm air. Only manual flying applies the crosswind setting. A second airport and intercity flights are still in development.
+Taxi A, Depart 36 and Taxi to J1 are optional gameplay assists for the local circuit. The steering preview, taxi speeds, hold margin and 600 kg departure fuel threshold are estimates. A manual arrival must stop aligned within 3 m of the runway centerline before the lead-off at C, with Park set, reverse off and both engines at idle. If the jet passes the turn, the pilot must taxi manually. The guided circuit uses calm air. Only manual flying applies the crosswind setting.
+
+## Gannet Bay
+
+The 41 NM outbound crossing is the first regional flight. Guided arrivals use 09L. The other strip supports wheels, with no guided arrival or taxi service. Taxi to B2 needs a stop before the E2 turn on 09L, aligned and within 3 m of the centerline, with Park set, reverse off and engines idling. Passing the exit leaves manual control available. B2 has no tug or guided departure yet. Selecting Gannet Bay in the hangar or away from the hold starts a new flight from Port Alder.
+
+The skyline, harbor and ridges currently provide arrival scenery. Island terrain, buildings and ground equipment lack individual collision checks. Ground crew, moving bridges, the city street network, onward travel and return service still need work. Guided flight uses calm air even in the rain preset. The chart shows a schematic route and the airport, without a missed approach overlay. The 1,800 kg minimum at the hold is a game safeguard. There is no dispatch calculation for alternates, winds or required reserves.

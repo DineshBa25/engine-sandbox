@@ -16,6 +16,7 @@ import { buildGlasshouse } from "./highlands/glasshouse";
 import { buildDistricts } from "./districts";
 import { streetNetwork } from "./streets";
 import { driverBody } from "./fleet/footprint";
+import {coast} from "./aviation/gannet";
 import { waterfront } from "./waterfront";
 import { connect, positions, lastSeen, type Vehicle } from "./traffic";
 import { airport } from "./aviation/apron";
@@ -130,6 +131,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   let releaseHorn:(()=>void)|undefined;
   yield "Harbor";
   const harbor=waterfront(city);
+  const crossing=coast(outside,light);
   yield;
   const scan=airport(city);
   const flights=circuit();
@@ -262,6 +264,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
+    crossing(p.x,p.z);
     scan(seconds,events.jet);
     flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);
     fly(flights.tracks,seconds);

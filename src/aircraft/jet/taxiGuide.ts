@@ -1,12 +1,15 @@
+import {crossFuel} from "./crossing";
+import {atBay} from "../gannet";
+import {bayTaxi,canReachGate} from "./bayTaxi";
 import {arrivalExit,exits,jetStand,taxi} from "../taxiways";
 import {clamp,follow} from "./engines";
 import type {Jet} from "./flight";
 import {mainStation,taxiSteering,wheelbase} from "./taxi";
 
-export type TaxiLeg="Taxi A"|"Hold short"|"Line up"|"Taxi C"|"Taxi J1"|"Stand J1";
+export type TaxiLeg="Taxi A"|"Hold short"|"Line up"|"Taxi C"|"Taxi J1"|"Stand J1"|"Taxi E2"|"Taxi B2"|"Stand B2";
 export function taxiLeg(s:Jet){
   return s.leg==="Taxi A" || s.leg==="Hold short" || s.leg==="Line up" ||
-    s.leg==="Taxi C" || s.leg==="Taxi J1" || s.leg==="Stand J1";
+    s.leg==="Taxi C" || s.leg==="Taxi J1" || s.leg==="Stand J1" || s.leg==="Taxi E2" || s.leg==="Taxi B2" || s.leg==="Stand B2";
 }
 
 // Chainage measured at the main axle, zero at the start of the first
@@ -56,12 +59,13 @@ function ready(s:Jet){
 }
 
 export function canTaxiIn(s:Jet){
+  if(atBay(s))return s.landingTime>=0 && canReachGate(s) && ready(s);
   // Only offer a fresh route from a stopped, aligned runway 36 arrival.
   return s.landingTime>=0 && s.x>start+5 && Math.abs(s.z)<3 && Math.cos(s.heading)>.998 && ready(s);
 }
 export function beginTaxiIn(s:Jet){
   if(!canTaxiIn(s))return false;
-  s.auto=true;s.leg="Taxi C";s.spoiler=false;s.brake=false;
+  s.auto=true;s.leg=atBay(s) ? "Taxi E2":"Taxi C";s.spoiler=false;s.brake=false;
   return true;
 }
 
@@ -95,8 +99,9 @@ export function beginTaxiOut(s:Jet){
 export function canLineup(s:Jet){
   return s.auto && s.leg==="Hold short" && ready(s) && s.flapAngle===5 && s.fuel>600;
 }
-export function beginLineup(s:Jet){
-  if(!canLineup(s))return false;
+export function beginLineup(s:Jet,gannet=false){
+  if(!canLineup(s) || (gannet && s.fuel<crossFuel))return false;
+  s.gannet=gannet;
   s.leg="Line up";s.brake=false;
   return true;
 }
@@ -117,6 +122,8 @@ export function taxiDirector(s:Jet,dt:number){
       s.heading=Math.atan2(sin,cos);
       s.leg="Departure";
     }
+  }else if(atBay(s)){
+    ({d,aim,toTurn,remaining}=bayTaxi(s));
   }else{
     d=inboundStation(x,z);
     aim=inboundAim;

@@ -1,3 +1,4 @@
+import {atBay,bay} from "../gannet";
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
 import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
@@ -16,7 +17,7 @@ const gearLimit=270;
 const tireFriction=.45, brakeFriction=.423;
 // Estimated yaw radius of gyration (metres) and response time on the gear (seconds).
 const yawRadius=10.6, groundYawTime=.105;
-export type Start="hangar"|"stand"|"runway"|"departure"|"city"|"final";
+export type Start="hangar"|"stand"|"runway"|"departure"|"city"|"final"|"gannet";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
 
@@ -40,7 +41,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
     referenceKnots:final ? vRef:circuitSpeed*knots,
-    start,tug:stand ? tugAtStand():undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
+    start,gannet:start==="gannet",tug:stand ? tugAtStand():undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
     spoiler:false,spoilers:0,reverse:false,brake:stand || start==="hangar" || start==="runway",
     pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
@@ -49,7 +50,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     heading:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
     groundRoll:0,groundYaw:0,noseRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
-    auto:start==="departure" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
+    auto:start==="departure" || start==="gannet" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
     failed:"",turnBias:0,phase:0,overspeed:false,
   };
 }
@@ -85,7 +86,7 @@ export function jetAlert(s:Jet) {
   // recover from a missed centerline. A normal approach can still be short
   // of the threshold at 100 ft, so only check that end nearer the flare.
   if (!s.auto && s.throttle<.75 && s.height*feet<=100 && descendingFinal(s) &&
-      (!aligned(s) || (s.height*feet<=50 && s.x>strip.start+100)) &&
+      (!aligned(s) || (s.height*feet<=50 && distanceToThreshold(s)>100)) &&
       s.fuel>0 && s.engines.some(e=>e.enabled && e.lit)) return "Go around";
   // Parked pilots already have the start prompt and live spool readings.
   // Once rolling, report lost power before offering a rotation target.
@@ -100,15 +101,18 @@ export function jetAlert(s:Jet) {
 
 // Guard both the visible control and the actual command. A touch may
 // finish after the aircraft has descended through the acceptance height.
-// These limits describe the simulator's runway 36 circuit only.
+function distanceToThreshold(s:Jet){
+  return atBay(s) ? s.z-bay.z:s.x-strip.start;
+}
 export function canGoAround(s:Jet) {
   // A hand-flown final can have idle engines, a nose-down trim setting
   // and residual elevator deflection. Reserve more height for recovery.
   const minimum=s.auto ? 75:200;
   return !s.failed && s.start!=="hangar" && s.leg!=="Go-around" && s.landingTime<0 &&
     s.height*feet>=minimum && s.height*feet<=600 && s.climb<=0 && s.climb>=-5.5 &&
-    s.x>=strip.start-120 && s.x<=strip.start+4000 && Math.abs(s.z)<=40 &&
-    Math.cos(s.heading)>=Math.cos(6*rad) && Math.abs(s.bank)<=15*rad && Math.abs(s.pitchRate)<.08 &&
+    distanceToThreshold(s)>=-120 && distanceToThreshold(s)<=4000 &&
+    Math.abs(atBay(s) ? s.x-bay.x:s.z)<=40 &&
+    (atBay(s) ? Math.sin(s.heading):Math.cos(s.heading))>=Math.cos(6*rad) && Math.abs(s.bank)<=15*rad && Math.abs(s.pitchRate)<.08 &&
     s.pitch>=-2*rad && s.pitch<=10*rad && s.ias>=128 && s.ias<=155 &&
     s.flapAngle>=25 && !s.warning && !s.stalled &&
     !s.spoiler && s.spoilers<.02 && s.fuel>300 && s.engines.every(e=>e.lit && e.enabled && e.n1>=20);
@@ -120,6 +124,7 @@ export function beginGoAround(s:Jet) {
   // bearing, but let the outbound tracking loop steer toward zero.
   s.heading=Math.atan2(Math.sin(s.heading),Math.cos(s.heading));
   s.auto=true;
+  s.gannet=atBay(s);
   s.leg="Go-around";
   s.referenceKnots=circuitSpeed*knots;
   s.flareActive=false;
@@ -137,12 +142,14 @@ function descendingFinal(s:Jet) {
 // pitch assist. Keep both main wheels on the strip and 800 m for rollout.
 function aligned(s:Jet) {
   const horizontal=Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
+  if(atBay(s))return Math.abs(s.x-bay.x)<bay.width/2-3.6 && s.z>bay.z-bay.length+800 &&
+    Math.abs(runwayTrack(s,horizontal)-Math.PI/2)<5*rad;
   return Math.abs(s.z)<strip.halfWidth-3.6 && s.x>strip.end+800 &&
     Math.abs(runwayTrack(s,horizontal))<5*rad;
 }
 
 function inFlare(s:Jet) {
-  return descendingFinal(s) && s.height<flareHeight && s.gearDown && s.gear===1 && aligned(s) && s.x<=strip.start+100;
+  return descendingFinal(s) && s.height<flareHeight && s.gearDown && s.gear===1 && aligned(s) && distanceToThreshold(s)<=100;
 }
 
 function canAssist(s:Jet,c:Controls) {

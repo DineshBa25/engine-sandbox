@@ -13,8 +13,10 @@ import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {canGoAround,jetAlert,jetLandingCue} from "./flight";
 import {canCallTug,towCue,towing} from "./pushback";
-import {canTaxiIn,canTaxiOut} from "./taxiGuide";
-import {standPosition,taxiCue} from "./taxi";
+import {atBay} from "../gannet";
+import {crossFuel} from "./crossing";
+import {canLineup,canTaxiIn,canTaxiOut} from "./taxiGuide";
+import {atGate,standPosition,taxiCue} from "./taxi";
 import type {View} from "./views";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
 import "./jet.css";
@@ -80,25 +82,32 @@ function App(){
   const stand=<TouchButton title="Cold start with tug attached" onClick={()=>sim.start("stand","Exterior")}>Stand J1</TouchButton>;
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
+  const bayFlight=s.leg==="Hold short" && s.auto ?
+    <TouchButton disabled={sim.paused || !canLineup(s) || s.fuel<crossFuel}
+      onClick={e=>{if(sim.lineUpEast())e.currentTarget.closest("dialog")?.close();}}>
+      {s.fuel<crossFuel ? "Need 1800 kg":"Depart for Gannet Bay"}
+    </TouchButton> :
+    <TouchButton title="New flight from runway 36 to Gannet Bay 09L" onClick={()=>sim.start("gannet","Chase")}>Gannet Bay</TouchButton>;
   const available=canGoAround(s);
   const goAround=(available || (s.leg==="Final" && s.height>0 && !s.failed)) &&
     <TouchButton aria-keyshortcuts="O" disabled={!available || sim.paused}
-      title="Runway 36 up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."
+      title="Runway 36 or 09L up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."
       onClick={e=>{if(sim.goAround())e.currentTarget.closest("dialog")?.close();}}>Go around</TouchButton>;
   const groundAction=!s.auto && !s.failed && (canTaxiOut(s) ?
     <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiOut())e.currentTarget.closest("dialog")?.close();}}>Taxi A</TouchButton>
     : canTaxiIn(s) ?
-    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiIn())e.currentTarget.closest("dialog")?.close();}}>Taxi to J1</TouchButton>
+    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiIn())e.currentTarget.closest("dialog")?.close();}}>{atBay(s) ? "Taxi to B2":"Taxi to J1"}</TouchButton>
     : canCallTug(s) ?
     <TouchButton disabled={sim.paused} onClick={e=>{if(sim.requestTug())e.currentTarget.closest("dialog")?.close();}}>Call tug</TouchButton>
-    : standPosition(s)?.parked && s.engines.some(e=>e.enabled) &&
+    : (standPosition(s)?.parked || atGate(s)) && s.engines.some(e=>e.enabled) &&
     <TouchButton disabled={sim.paused} onClick={e=>{
-      if(sim.paused || !standPosition(s)?.parked || s.auto || s.failed)return;
+      if(sim.paused || (!standPosition(s)?.parked && !atGate(s)) || s.auto || s.failed)return;
       for(const engine of s.engines)engine.enabled=false;
       sim.redraw();
       e.currentTarget.closest("dialog")?.close();
     }}>Stop engines</TouchButton>);
   const setup=<FlightSetup controls={controls} manual={manual} jet>
+            {!hud && !hangar && <div className="engine-toggles">{bayFlight}</div>}
             {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
             {!s.auto && <div className="engine-toggles">
@@ -139,6 +148,7 @@ function App(){
           {setup}
           {map}
           {groundAction}
+          {bayFlight}
           <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
           <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
           <TouchButton onClick={fly}>Runway</TouchButton>
@@ -163,6 +173,7 @@ function App(){
               onClick={()=>showGauges(open=>!open)}>Gauges</TouchButton>
           </>}
           {!cut && stand}
+          {!cut && bayFlight}
           <TouchButton onClick={fly}>Fly manually</TouchButton>
           <TouchButton className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</TouchButton>
         </>:<>

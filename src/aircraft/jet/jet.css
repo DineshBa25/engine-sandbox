@@ -481,3 +481,15 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
     .stage-picker select,.stage-picker button,.workshop .tools button { font-size:10px; }
   }
 }
+
+.bay-chart {
+  position:relative; top:50%; transform:translateY(-50%); max-height:100%; overflow:auto;
+  color:#eef6fc; border:1px solid #435769; border-radius:14px; padding:10px; background:#0f1b2a;
+}
+.bay-chart div,.bay-chart p { display:flex; align-items:center; gap:6px; }
+.bay-chart button { background:#213146; border-radius:8px; min-height:42px; padding:0 12px; }
+.bay-chart button[aria-pressed=true] { background:#345676; }
+.bay-chart button:last-child { margin-left:auto; }
+.bay-chart svg { display:block; width:100%; max-height:max(130px,100dvh - 165px); background:#12354b; border-radius:8px; margin:10px 0; }
+.bay-chart p { margin:5px 0 0; font:500 clamp(11px,3.15vw,15px) var(--mono); justify-content:space-between; }
+.bay-chart p:last-child { color:#abc6db; }
