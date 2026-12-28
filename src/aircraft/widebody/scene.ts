@@ -273,7 +273,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       sky.position.copy(camera.position);
     }else position();
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain);
+    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value);
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);

@@ -331,7 +331,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
         hud=now;
       }
       const play=!sim.muted && running && !s.failed;
-      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rainAtJet(s),sim.passenger?.ride,scene.motors);
+      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rainAtJet(s),sim.passenger,scene.motors);
       else if(active)output.current?.quiet();
       active=play;
       if(running && now-hud>86){

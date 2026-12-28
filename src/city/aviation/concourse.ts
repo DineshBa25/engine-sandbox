@@ -28,7 +28,7 @@ export function sign(root:T.Group,pos:[number,number,number],w:number,h:number,
 function wayfinding(root:T.Group,b:Batch){
   for(const [x,label,sub] of [
     [333,"↑   Arrivals","Baggage claim    /    Exit"],
-    [354,"↑   Baggage claim","1   ·   Port Alder"],
+    [354,"↑   Baggage claim","1   ·   Terminal B"],
     [375,"↑   Exit","Taxis    /    Pick-up"]
   ] as const){
     b.box(navy,[x,3.87,0],.21,1.13,5.54);

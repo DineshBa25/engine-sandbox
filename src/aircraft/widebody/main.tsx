@@ -10,6 +10,7 @@ import {FlightAdjustments,FlightHud} from "../FlightHud";
 import {flightShortcut} from "../flightKeys";
 import {TerminalWalk} from "../jet/TerminalWalk";
 import {walkCodes} from "../jet/arrivals";
+import {onGallery} from "./galleries";
 import {widebodyPilot} from "./pilot";
 import {adjustments,ManualControls} from "./ManualControls";
 import {flightScene,cameras,type Camera} from "./scene";
@@ -100,8 +101,12 @@ function Flight(){
     refresh();
   }
   function board(){
-    if(paused || !s.board())return;
-    pilot.release();look(view);refresh();
+    if(paused || !person || !s.board())return;
+    const entrance=onGallery(person.x,person.z);
+    const deck=view==="Main deck" || view==="Upper deck";
+    pilot.release();
+    look(deck && entrance ? entrance.upper ? "Upper deck":"Main deck":view);
+    refresh();
   }
   const visit=s.canVisit && !paused && <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={exit}>
     {view==="Upper deck" ? "Upper deck":"Main deck"}<span>Enter terminal ›</span>

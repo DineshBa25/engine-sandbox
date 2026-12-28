@@ -529,3 +529,7 @@ A scan of an unplaced scene can report buses, lifts and balloons stacked at thei
 ### Gannet Bay ground surfaces
 
 The overlap check still finds adjoining objects with facing end plates and matching paint at intersections. Examples include the roofs on shore, the B2 gallery and crossing yellow stripes. These results include internal interfaces. Movement near thin railings, lighting, shadows, transparent glass and the limits of streamed detail still needs checks on mobile GPUs.
+
+### Passenger sound
+
+Footsteps and environmental sound are synthesized from the simulation. The airport hall has no measured reverberation. Motor and water sounds are estimates for fictional vehicles. Sound changes at the transition into walking mode. A full mix of passing aircraft, crowds and other moving traffic remains open. Headphones, speakers and mobile audio focus need physical testing.

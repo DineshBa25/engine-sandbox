@@ -1,3 +1,4 @@
+import {groundSound} from "../jet/groundSound";
 import {engines} from "./dimensions";
 import type {Circuit} from "./circuit";
 
@@ -72,7 +73,16 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   });
   const wind=wash(compress,3.8,.55);
-  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1)=>{
+  let trip:ReturnType<typeof groundSound>|undefined;
+  let visiting=false;
+  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1,wet=0)=>{
+    if(!mute && s.passenger){
+      if(!visiting){set(volume.gain,0);visiting=true;}
+      trip??=groundSound(ctx,out,noise);
+      trip.update(s.passenger,s.elapsed,gain,wet);
+      return;
+    }
+    if(visiting){trip?.quiet();visiting=false;}
     set(volume.gain,mute ? 0:gain*(seat ? .43:deck ? .56:.74));
     if(mute)return;
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);

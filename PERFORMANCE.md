@@ -3489,3 +3489,18 @@ Chromium software WebGL at 900 × 460, same stand, camera and weather. The outsi
 An offline triangle check found 1,956 coplanar overlaps in the initial gallery prototype, including 409 between different finishes. After joining panels and trimming ends it found zero across the 29,454 gallery triangles. A separate pass included the adjoining hall and stand (84,372 triangles total), checking the new pieces against their neighbours. No remaining pairs over 20 mm² within 10 µm of the same plane in that sample. This check excludes shader movement and pairs entirely within the old geometry.
 
 The day trip covered the upper door, bags, curb, taxi to the quay and return to the original flight. A rainy night circuit finished at B3 with a walk and reboarding. Checked both decks, the separate B2 arrival and emulated viewports from 320 × 480 through 1366 × 768, including 568 × 320 and 768 × 1024. Physical mobile performance remains unmeasured.
+
+### Passenger sound on the two airliners
+
+A controlled 18-second stereo render in Chromium used the real audio graphs, 24 kHz samples, a repeatable noise seed and 25 updates per second. The physics advanced between excerpts. Readings are RMS dBFS at the graph output. The original 380 played nearly constant parked noise. The original 738 rendered silence on the walk and ferry.
+
+| Excerpt | 380 before | 380 now | 738 now |
+| --- | ---: | ---: | ---: |
+| Bridge | −71.3 | −41.2 | −39.0 |
+| Carousel | −71.4 | −36.0 | −36.1 |
+| Taxi exterior | −71.3 | −36.5 | −36.4 |
+| Taxi interior | −71.2 | −39.5 | −39.5 |
+| Ferry exterior | −71.3 | −35.2 | −34.7 |
+| Sun deck | −71.3 | −34.0 | −33.9 |
+
+Both renders reached digital silence during the last 300 ms of pause. Peak sample magnitude was below 0.109 full scale. The graph reuses the aircraft noise buffer, adds no network requests and starts on the first walk. These readings describe the specific comparison, without measuring speaker loudness or hardware audio latency.
