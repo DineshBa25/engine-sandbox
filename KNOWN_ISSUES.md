@@ -592,3 +592,7 @@ Track stations, clearances, lever lengths and fairing travel are estimates. The 
 ### A380 drive sound
 
 The shaft pitch, roller resonance and propagation through the cabin are synthesized estimates. All six supports on a wing contribute to a single stereo position. The model does not simulate individual hydraulic motor failures or trace reflections through the structure. The level readings are digital signal levels, with no physical sound pressure calibration.
+
+### A380 buffer layout
+
+The wing deformation loop expects packed floating point XYZ positions and normals. If the wing builder or wheel-well cutter changes to interleaved or compressed attributes, update the loop and rerun the parked and active pose comparisons.

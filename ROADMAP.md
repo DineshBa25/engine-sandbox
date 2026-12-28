@@ -569,3 +569,7 @@ Six contoured panels, twelve moving supports and the Flap tracks view are in pla
 ### A380 drive sound and follow-up
 
 The shared shaft and local track audio now respond to the wing pose, travel speed and listener. A CPU comparison against d04cd47 also showed increased vertex update time in full-flap flight. Reduce the cost of bending the denser wing while preserving the contour, linkages and close views.
+
+### A380 optimized wing
+
+The wing update now preserves the dense Fowler mechanism at lower CPU cost. The next visual inspection should cover the three outboard ailerons per wing, particularly the hinge line during a reversal with full flap and the transition to lift dumping on touchdown. Keep separate evidence for flex, roll and flap motion.

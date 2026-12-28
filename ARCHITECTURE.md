@@ -2484,3 +2484,7 @@ The shared view selector includes Flap tracks. Only the active aircraft builds a
 The [Airbus high-lift system account](https://www.aviationtoday.com/2001/10/01/a380-more-electric-aircraft/) describes the central power control unit and the transmission to the actuators. The sound model combines a shared drive at the centre wing box with two sets of local gear and roller sounds. It uses measured change in flap angle and the same nonlinear travel function as the meshes. A change of lever alone cannot trigger the tracks. The slats retain their own motor.
 
 Each side combines the six contact positions using distance and the current wing bend, then pans the result relative to the listener. Two moving sources per side use the shared engine noise buffer and an oscillator. Reversal retunes them in place. A stop releases them, with a short fade to avoid discontinuities. The central motor handles drive engagement and seating.
+
+### A380 wing vertex updates
+
+The fixed and moving batches use the packed three-component floating point attributes produced by the harbor model builder and wheel-well cutter. The flight update reads the original positions and normals and writes just the coordinates that can change. The wing box changes Y and the normal's Z. The rudders rotate in XZ, and the other hinged surfaces retain their original span station. All three cases retain the same buffer objects, draw ranges and upload rules.

@@ -27,6 +27,8 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry){
   const mesh=finish(root,g,metal,"Flexible wing boxes");
   mesh.frustumCulled=false;
   const p=g.attributes.position,n=g.attributes.normal;
+  // model() and the wheel-well cutter both produce packed XYZ triples.
+  const xyz=p.array,normal=n.array;
   const data=new Float32Array(p.count*4);
   for(let i=0,j=0;i<p.count;i++,j+=4){
     const z=p.getZ(i);
@@ -40,10 +42,10 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry){
     const port=s.tip(1),starboard=s.tip(-1);
     if(port===lastPort && starboard===lastStarboard)return;
     lastPort=port;lastStarboard=starboard;
-    for(let i=0,j=0;i<p.count;i++,j+=4){
-      const tip=p.getZ(i)<0 ? starboard:port;
-      p.setY(i,data[j]+data[j+2]*tip);
-      n.setZ(i,data[j+1]-n.getY(i)*data[j+3]*tip);
+    for(let k=0,j=0;k<xyz.length;k+=3,j+=4){
+      const tip=xyz[k+2]<0 ? starboard:port;
+      xyz[k+1]=data[j]+data[j+2]*tip;
+      normal[k+2]=data[j+1]-normal[k+1]*data[j+3]*tip;
     }
     p.needsUpdate=n.needsUpdate=true;
   };
@@ -55,7 +57,8 @@ type Limit={count:number;parts:number;vertices:number};
 function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],clean:Limit,extended:Limit){
   const mesh=finish(root,g,metal,"High lift, spoilers, ailerons, elevators and rudders");
   mesh.frustumCulled=false;
-  const p=g.attributes.position,n=g.attributes.normal,rest=p.clone(),norm=n.clone();
+  const p=g.attributes.position,n=g.attributes.normal;
+  const xyz=p.array,normal=n.array,rest=xyz.slice(),norm=normal.slice();
   const animated=[p,n];
   const pivot=new Float32Array(p.count*2),bend=new Float32Array(p.count),slope=new Float32Array(p.count);
   for(const m of parts)for(let i=m.start;i<m.end;i++){
@@ -97,22 +100,25 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
         const length=Math.hypot(dx,dy);
         c=dx/length;h=dy/length;extension=length-closed;
       }
-      for(let i=m.start;i<m.end;i++){
-        const x=pivot[2*i],nx=norm.getX(i);
-        let dx=rest.getX(i)-x;
-        if(m.servo && i>=m.servo.rod && dx>m.servo.closed-.1)dx+=extension;
-        if(m.vertical){
-          const z=rest.getZ(i),nz=norm.getZ(i);
-          p.setXYZ(i,x+dx*c-z*h,rest.getY(i),dx*h+z*c);
-          n.setXYZ(i,nx*c-nz*h,norm.getY(i),nx*h+nz*c);
-        }else{
-          const y=pivot[2*i+1],dy=rest.getY(i)-y,z=rest.getZ(i);
-          const travel=slide ? slide*travelScale(z):0;
-          const tip=z<0 ? starboard:port;
-          p.setXYZ(i,x+dx*c-dy*h+travel+offsetX,y+dx*h+dy*c-trackDrop*travel+bend[i]*tip+offsetY,z);
-          const ny=norm.getY(i),v=nx*h+ny*c;
-          n.setXYZ(i,nx*c-ny*h,v,norm.getZ(i)-v*slope[i]*tip);
+      // A rudder rotates in XZ. Every other surface keeps its original Z.
+      if(m.vertical){
+        for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
+          const x=pivot[2*i],dx=rest[j]-x,z=rest[j+2],nx=norm[j],nz=norm[j+2];
+          xyz[j]=x+dx*c-z*h;xyz[j+2]=dx*h+z*c;
+          normal[j]=nx*c-nz*h;normal[j+2]=nx*h+nz*c;
         }
+        continue;
+      }
+      for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
+        const x=pivot[2*i],y=pivot[2*i+1],dy=rest[j+1]-y,z=rest[j+2];
+        let dx=rest[j]-x;
+        if(m.servo && i>=m.servo.rod && dx>m.servo.closed-.1)dx+=extension;
+        const travel=slide ? slide*travelScale(z):0;
+        const tip=z<0 ? starboard:port;
+        xyz[j]=x+dx*c-dy*h+travel+offsetX;
+        xyz[j+1]=y+dx*h+dy*c-trackDrop*travel+bend[i]*tip+offsetY;
+        const nx=norm[j],ny=norm[j+1],v=nx*h+ny*c;
+        normal[j]=nx*c-ny*h;normal[j+1]=v;normal[j+2]=norm[j+2]-v*slope[i]*tip;
       }
     }
     // The hidden drives follow the last visible vertex. Discard any pending

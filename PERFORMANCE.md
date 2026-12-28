@@ -3657,3 +3657,15 @@ In Chromium with software WebGL at 900 × 460, manual Final 27R at 138 kt and fu
 Only moving carriages and their 240 ms release tails use the additional four scheduled audio sources. Both wings reuse the engine noise buffer. In six 20-second Chromium renders at 44.1 kHz with stereo output, the largest absolute sample was 0.212 or less. The rendered cases covered the track view, the main and upper window seats, the pilot, an observer above the centreline and a camera change during travel. They exclude playback gain added for the comparison clips.
 
 A dry-run subtraction using the identical idle engines isolated the high-lift sound. From 4.1 to 5.1 seconds, after the slats settled, main deck RMS changed from −49.5 to −47.3 dBFS, upper from −49.7 to −47.4 and pilot from −53.6 to −52.0. In the 10.1–10.6 and 18.6–19.5 second holds, residual RMS was below −125 dBFS at all three seats and at the tracks. The comparison uses identical engine settings and seeded noise.
+
+### A380 wing update cost
+
+Node 24.22.3, one thread in the cloud runner. The comparison rotated the order of the three builds and used 23 batches of 96 updates per case after six warmup batches. The table gives median thread CPU time per update in milliseconds. Wings were built once, without the wheel-well cut. Frame rendering and audio were excluded.
+
+| Input while both wings bend | Before rebuild d04cd47 | Detailed tracks 76714fa | Packed attribute updates |
+| --- | ---: | ---: | ---: |
+| Retracted | 0.375 | 0.541 | 0.333 |
+| Full extension | 0.569 | 1.061 | 0.626 |
+| Flaps and roll moving together | 1.019 | 1.536 | 0.880 |
+
+Full extension took 41% less time than the initial detailed implementation. It remains about 0.06 ms above the former simpler wing at this setting. The denser wing still submits additional triangles. These measurements cannot predict overall device frame rates.

@@ -2868,3 +2868,7 @@ The production build and all 964 tests passed. Chromium exercised Flap tracks at
 At idle on 27R, select **Flap tracks**, turn on the sound and extend from 2 to FULL. The rollers ease off as the panel pitches down. The shared drive remains audible until the surfaces stop. Try reversing the movement, then listen from the window seats and the cockpit. The new mix was compared against the previous drive with the same extension, retraction and reversal inputs.
 
 The production build and all 965 tests passed. Touch emulation at 320 × 480 covered extension, pause, resume, reversal and settling at 2. Pausing silenced the output and preserved the position. The same session extended to FULL at 568 × 320 and changed cameras during retraction. A separate rainy night run checked the new view from 320 through 1366 pixels. The guided circuit ran from B3 through takeoff and touchdown, returned via E2 to B3, shut down, docked, entered the terminal from the upper deck and reboarded.
+
+### A380 wing CPU pass
+
+The production build and 965 tests passed after switching the wing deformation loops to packed attribute access. The comparison against 76714fa produced identical vertex positions, normals and update ranges over 1,058 active and parked poses. All 44 corresponding screenshots were byte identical across the daytime wing checks, touch sequence with pause and reversal, and rainy night guided flight through stand return and reboarding.
