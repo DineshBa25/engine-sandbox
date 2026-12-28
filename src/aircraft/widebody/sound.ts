@@ -1,5 +1,6 @@
 import {gearMotion} from "./landingGear";
 import {bladesPerFan,fanHz,inboard} from "./fan";
+import {hpHz,ipHz} from "./core";
 import {groundSound} from "../jet/groundSound";
 import {engines} from "./dimensions";
 import type {Circuit} from "./circuit";
@@ -54,13 +55,14 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const layers=engines.map(({x,y,z},i)=>{
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
-    const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan);
+    const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
     const intake=wash(pan,.57*i,.87),core=wash(pan,2.89+.73*i,.9);
     const exhaust=wash(pan,.43+.88*i,.63),start=wash(pan,2.16+.51*i,2.36);
     return (s:Circuit,view:number,seat:boolean,listener?:Listener,eye?:Eye)=>{
       const power=s.n1[i]/100,spin=fanHz(s.n1[i]),run=Math.min(1,power*7);
-      const idle=Math.min(1,power/.21),working=Math.max(0,(power-.2)/.74);
-      const starter=s.started[i] ? Math.min(1,power*57)*Math.max(0,1-idle**3):0;
+      const state=s.cores[i],working=Math.max(0,(power-.2)/.74);
+      const hp=state.n3/100,ip=state.n2/100;
+      const starter=state.air*(1-.72*hp);
       const reverse=inboard(i) ? s.controls.reversers:0;
       let distance=seat && z>0 ? .38:1,azimuth=view*z/29,front=0;
       if(listener){
@@ -81,13 +83,15 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       set(pan.pan,Math.max(-.9,Math.min(.9,azimuth)));
       // The starter drives the core before the fan reaches idle. The
       // compressor tone and combustion rise on different time scales.
-      start(545+idle*1250,distance*starter*.174);
-      coreTone(259+399*Math.sqrt(power)+553*power+1.87*i,distance*(starter*.0098+run*.0039));
+      start(492+hp*2820*(state.starter ? 1:.57+.43*state.air),distance*starter*.116);
+      coreTone(hpHz(state.n3)*6,distance*(starter*.0052+hp*.0047));
+      ipTone(ipHz(state.n2)*7,inlet*ip*.0063);
       fan(bladesPerFan*spin,inlet*run*(.0051+.0072*working)*surge);
       shaft(spin,inlet*.145*Math.min(1,Math.max(0,(power-.56)/.3))**1.44);
-      core(65+41*power,rear*run*surge*(.264+working*1.41));
-      intake(341+657*power,inlet*run*(.026+.084*working));
-      exhaust(204+127*power+317*reverse,rear*run*(.056+.166*working+.25*reverse));
+      const flame=state.lit ? .264+working*1.41+state.fire*1.37:.03;
+      core(65+41*power,rear*Math.max(run,state.fire)*surge*flame);
+      intake(341+657*power,inlet*Math.max(run,ip)*(.026+.084*working));
+      exhaust(204+127*power+317*reverse,rear*(run*(.056+.166*working+.25*reverse)+.176*state.fire));
     };
   });
   const wind=wash(compress,3.8,.55);

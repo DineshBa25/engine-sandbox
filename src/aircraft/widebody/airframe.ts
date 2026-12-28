@@ -1,9 +1,10 @@
-import {bladesPerFan,inboard} from "./fan";
+import {fanDrive,intake,rotor} from "./intake";
+import {inboard} from "./fan";
 import type {Actuators} from "./actuators";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {alloy,axis,ellipse,finish,mint,navy,paint,place,ringX,shadow,silver,steel,teal,tire,type V} from "../jet/shape";
+import {alloy,axis,ellipse,finish,mint,navy,paint,place,shadow,silver,steel,teal,tire,type V} from "../jet/shape";
 import {flightSurfaces,deflection} from "./surfaces";
 import {engines,length} from "./dimensions";
 import {wheelWells} from "./bays";
@@ -21,10 +22,18 @@ function belly(b:Batch){
 }
 
 function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
-  const add=(col:string,profile:[number,number][])=>b.addOwned(axis(profile,40),col,[x,y,z]);
+  const add=(col:string,profile:[number,number][])=>b.addOwned(axis(profile,48),col,[x,y,z]);
   const aft=sleeve??b;
-  add(navy,[[.34,1.86],[1.2,1.959],[2.45,1.97],[3.443,1.886]]);
-  aft.addOwned(axis([[3.443,1.886],[4.32,1.812],[5.36,1.55],[5.36,1.48]],40),navy,[x,y,z]);
+  // Integrate the joint bands into the skin. The sleeve owns the aft
+  // trim so that no separate rings float above the translating cowl.
+  add(navy,[[.34,1.86],[.47,1.875]]);
+  add(teal,[[.47,1.875],[.545,1.884]]);
+  add(navy,[[.545,1.884],[1.2,1.959],[1.805,1.9643]]);
+  add(shadow,[[1.805,1.9643],[1.85,1.9647]]);
+  add(navy,[[1.85,1.9647],[2.45,1.97],[3.403,1.8894]]);
+  add(steel,[[3.403,1.8894],[3.443,1.886]]);
+  aft.addOwned(axis([[3.443,1.886],[4.32,1.812],[5.302,1.565]],48),navy,[x,y,z]);
+  aft.addOwned(axis([[5.302,1.565],[5.36,1.55],[5.36,1.48]],48),silver,[x,y,z]);
   if(sleeve){
     add(shadow,[[3.4,1.768],[4.25,1.672]]);
     for(let j=0;j<6;j++){
@@ -36,13 +45,10 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
       b.span(steel,[x+3.43,y+1.818*c,z+1.818*s],[x+4.17,y+1.75*c,z+1.75*s],.05);
     }
   }
-  add(silver,[[.36,1.867],[.01,1.773],[0,1.665],[.308,1.545]]);
-  add("#495765",[[.31,1.55],[1.27,1.48],[1.32,0]]);
-  aft.addOwned(axis([[5.32,1.505],[4.58,1.33],[4.56,.94]],40),shadow,[x,y,z]);
+  intake(b,[x,y,z]);
+  aft.addOwned(axis([[5.36,1.48],[4.58,1.33],[4.56,.94]],48),shadow,[x,y,z]);
   add(steel,[[4.51,1.073],[6.65,.89],[6.97,.74],[6.97,.61]]);
   add("#403e3b",[[6.8,.65],[7.26,.6],[8.23,.035]]);
-  for(const [at,r,c] of [[.52,1.892,teal],[1.825,1.974,shadow],[3.43,1.902,steel],[5.293,1.57,silver]] as const)
-    (at>5 ? aft:b).addOwned(ringX(r,.029,40),c,[x+at,y,z]);
   const roof=Math.abs(z)>20 ? 5.24:4.5;
   b.addOwned(loft([[1.1,y+1.69,y+2.04,.17],[2.9,y+1.54,y+2.39,.47],
     [6.18,y+.69,roof+1.13,.52],[9.63,roof-.886,roof+.44,.25],[11.16,roof-.31,roof,.036]]
@@ -52,7 +58,7 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   for(const s of [-1,1]){
     const point=(a:number,h:number):V=>{
       const r=1.97+(a-2.45)*(a<2.45 ? .011/1.25:-.158/1.87);
-      const step=Math.PI/20,t=Math.asin(h/r);
+      const step=Math.PI/24,t=Math.asin(h/r);
       const normal=(Math.floor(t/step)+.5)*step;
       const dz=(r*Math.cos(step/2)-h*Math.sin(normal))/Math.cos(normal);
       return [x+a,y+h,z+s*(dz+.009)];
@@ -71,23 +77,6 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   }
 }
 
-function rotor(){
-  const b=model();
-  b.addOwned(axis([[-.72,.02],[-.62,.24],[-.38,.37],[.02,.415],[.13,.4],[.13,.01]],28),shadow,[0,0,0]);
-  for(let i=0;i<bladesPerFan;i++){
-    const a=i*2*Math.PI/bladesPerFan;
-    function vane(r:number,h:number,d:number):V{return [d,r*Math.sin(a+h),r*Math.cos(a+h)];}
-    const hub=vane(.391,0,-.082),mid=vane(.98,.12,-.092),end=vane(1.483,.37,-.166);
-    const back=vane(.4,.22,.15),wide=vane(.966,.344,.154),tip=vane(1.473,.614,.162);
-    b.faces(i%2 ? "#707c89":"#586679",[hub,mid,back,mid,wide,back,mid,end,wide,end,tip,wide]);
-    b.span(silver,mid,end,.023);
-    b.span(steel,hub,mid,.026);
-    function spiral(j:number):V{return [-.73+j*.0056,(j*.0097+.019)*Math.sin(j*.32),(j*.0097+.019)*Math.cos(j*.32)];}
-    b.span(paint,spiral(i),spiral(i+1),.043);
-  }
-  return b.finish();
-}
-
 export function widebody(){
   const root=new T.Group();
   root.name="Alder Air 380 · N380PA";
@@ -102,11 +91,13 @@ export function widebody(){
     const mount=place(root,[x,y,z],"Pylon "+(i+1));
     finish(mount,shell.finish().translate(-x,-y,-z),metal,"Nacelle");
     const pivot=place(mount,[1.08,0,0],"Engine "+(i+1));
-    finish(pivot,blades,metal,"Fan");
+    const drive=fanDrive(pivot,blades);
     const sleeve=cowl && finish(mount,cowl.finish().translate(-x,-y,-z),metal,"Translating reverser cowl");
-    return {mount,pivot,y,z,sleeve};
+    return {mount,drive,y,z,sleeve};
   });
-  const fans=mounts.map(m=>m.pivot);
+  function fans(rotation:number[],n1:number[],paused:boolean){
+    for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
+  }
   finish(root,wells.cut(body.finish()),metal,"Belly fairing and tail cone");
   const controls=flightSurfaces(root,metal,wells.cut);
   const wheels=landingGear(root,metal,wells.fit(root,metal));

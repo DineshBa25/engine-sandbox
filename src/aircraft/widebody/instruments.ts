@@ -128,19 +128,28 @@ function navigation(c:Pen,s:Circuit){
 }
 
 function engines(c:Pen,s:Circuit){
-  text(c,"ENGINES    N1 %",144,19,19);
+  text(c,"ENGINES    N1 %",144,15,19);
+  path(c,grey,1,144,30,144,298);
+  path(c,grey,1,4,163,284,163);
   s.n1.forEach((rpm,i)=>{
-    const x=i%2 ? 211:77,y=i>1 ? 222:93;
-    const col=rpm>=21 ? green:rpm ? orange:white;
-    text(c,"ENG "+(i+1),x,y-45,14,blue);
-    arc(c,x,y,44,white,175,362,3);
-    arc(c,x,y,44,"#fd5c36",354,365,4);
+    const x=i%2 ? 216:72,y=i>1 ? 222:85;
+    const core=s.cores[i],mode=core.mode(rpm);
+    const col=mode==="RUN" ? green:mode==="OFF" ? white:orange;
+    text(c,"ENG "+(i+1),x-31,y-45,16,blue);
+    text(c,mode,x+27,y-45,16,col);
+    arc(c,x,y,32,white,175,362,3);
+    arc(c,x,y,32,"#fd5c36",354,365,4);
     const angle=(180+rpm*1.78)*rad;
-    path(c,col,4,x,y,x+42*Math.cos(angle),y+42*Math.sin(angle));
-    text(c,rpm.toFixed(1),x,y+18,24,col);
-    text(c,s.started[i] ? rpm>=21 ? "RUN":"START":"OFF",x,y+42,15,col);
+    path(c,col,4,x,y,x+31*Math.cos(angle),y+31*Math.sin(angle));
+    text(c,rpm.toFixed(1),x,y+13,22,col);
+    text(c,"N2",x-60,y+36,16,blue,"left");
+    text(c,Math.round(core.n2)+"%",x-5,y+36,16,white,"right");
+    text(c,"N3",x+5,y+36,16,blue,"left");
+    text(c,Math.round(core.n3)+"%",x+60,y+36,16,white,"right");
+    text(c,"EGT",x-34,y+58,17,blue);
+    text(c,Math.round(core.egt)+"°C",x+17,y+58,18,core.lit ? green:white);
   });
-  path(c,grey,2,0,294,288,294);
+  path(c,grey,2,0,300,288,300);
   text(c,s.parkBrake ? "PARK BRK":s.tow<1 ? "TOW CONNECTED":s.lever ? "THR "+Math.round(s.lever*100)+"%":"THR IDLE",144,320,19,green);
   text(c,captions[s.phase].toUpperCase(),144,357,15,blue);
 }
@@ -188,7 +197,8 @@ export function instruments(){
     for(const {material} of screens)material.color.setScalar(1-.27*night);
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
-    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.steering,s.airspeed,s.climbRate,s.lever,...s.started,...s.n1].join("/");
+    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.steering,s.airspeed,s.climbRate,s.lever,
+      ...s.n1,...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;
     key=next;
     for(const page of screens)page.paint(s);

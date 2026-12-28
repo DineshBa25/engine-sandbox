@@ -12,6 +12,33 @@ import {Group,Mesh,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 
+test("380 motoring, light-off, air cutout and idle follow the selected engine",()=>{
+  const f=new Circuit();
+  f.command();f.step(9);f.command();f.step(82);
+  f.start(2);
+  const c=f.cores[2],cold=c.egt;
+  f.step(2.9);
+  assert.equal(c.mode(f.n1[2]),"MOTOR");
+  assert.ok(c.n3>c.n2 && c.n2>f.n1[2] && f.n1[2]>0);
+  assert.equal(c.egt,cold);
+  f.step(2);
+  assert.equal(c.mode(f.n1[2]),"IGN");
+  assert.ok(c.egt>cold && c.fire>0);
+  f.step(6.2);
+  assert.equal(c.mode(f.n1[2]),"ACCEL");
+  assert.ok(!c.starter && c.air>0 && c.air<1 && c.lit);
+  f.step(12);
+  assert.deepEqual(f.n1,[0,0,21,0]);
+  assert.deepEqual(f.cores.map(c=>c.n3),[0,0,59,0]);
+  f.command();f.step(42);
+  assert.equal(f.phase,"idle");
+  f.cores.forEach((c,i)=>{
+    assert.equal(c.mode(f.n1[i]),"RUN");
+    assert.equal(c.air,0);
+    assert.equal(c.n2,43);
+  });
+});
+
 test("380 door interlocks hold through a gear reversal while the body trucks clear the wing doors",()=>{
   const f=new Circuit();
   f.practice(true);

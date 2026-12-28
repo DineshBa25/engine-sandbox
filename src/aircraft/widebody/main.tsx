@@ -147,7 +147,7 @@ function Flight(){
   const masters=(start || shutdown) && view!=="Pedestal" && view!=="Panel" && <div className="engine-masters" aria-label="Engine masters">
     {s.n1.map((n,i)=><TouchButton key={i} aria-label={shutdown ? "Engine "+(i+1)+" fan "+Math.ceil(n)+"%":"Start engine "+(i+1)}
       disabled={paused || shutdown || s.started[i]} onClick={()=>{s.start(i);refresh();}}>
-      <small>ENG {i+1}</small>{shutdown ? Math.ceil(n)+"%":s.started[i] ? Math.floor(n)+"%":"Start"}</TouchButton>)}
+      <small>ENG {i+1}</small>{shutdown ? Math.ceil(n)+"%":!s.started[i] ? "Start":!s.cores[i].lit ? "Air":Math.floor(n)+"%"}</TouchButton>)}
   </div>;
   return <main className={controls.shell+" widebody"+(hud || person ? " flying-hud":"")} data-large={controls.options.large}>
     {!hud && !person && nav}

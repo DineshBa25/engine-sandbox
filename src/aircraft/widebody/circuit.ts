@@ -1,4 +1,5 @@
 import {fanHz,inboard} from "./fan";
+import {Core,fanIdle as idle} from "./core";
 import {Actuators} from "./actuators";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
@@ -56,7 +57,6 @@ const actions:Partial<Record<Phase,string>>={
   docked:"Retract bridges",clear:"Push back",start:"Start engines",idle:"Taxi to 27R",
   hold:"Line up",ready:"Fly circuit",clearRunway:"Taxi to B3",parked:"Shut down",off:"Dock bridges",complete:"New flight"
 };
-const idle=21;
 export class Circuit{
   phase:Phase="docked";
   manual:ManualFlight|undefined=undefined;
@@ -98,6 +98,7 @@ export class Circuit{
   climbRate=0;
   distance=0;
   n1=[0,0,0,0];
+  readonly cores=Array.from({length:4},()=>new Core());
   rotation=[0,0,0,0];
   started=[false,false,false,false];
   sequence=false;
@@ -141,6 +142,7 @@ export class Circuit{
     }
     this.thrust=this.lever*72;
     this.n1.fill(idle+this.thrust);
+    for(const core of this.cores)core.steady(this.n1[0]);
     this.change(approach ? "final":"ready");
     this.takeControls();
   }
@@ -208,8 +210,9 @@ export class Circuit{
       const reverse=this.manual?.reverse || this.phase==="land";
       const demand=reverse ? inboard(i) && this.controls.reversers>.92 ? 34:0:this.thrust;
       const target=this.started[i] ? idle+demand*(1-.006*i):0;
-      const n1=this.n1[i]=approach(this.n1[i],target,dt*(!this.started[i] ? .79:this.n1[i]<idle ? 1.04:12.7));
-      this.rotation[i]=(this.rotation[i]+fanHz(n1)*2*pi*dt)%(2*pi);
+      const before=this.n1[i];
+      const n1=this.n1[i]=this.cores[i].step(dt,before,target);
+      this.rotation[i]=(this.rotation[i]+fanHz((before+n1)/2)*2*pi*dt)%(2*pi);
     }
     if(this.manual){
       this.manual.advance(this,dt,wet);

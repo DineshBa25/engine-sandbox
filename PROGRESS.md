@@ -2764,3 +2764,9 @@ The day flight landed on 27R at 129 kt and 383 fpm, then stopped under brakes an
 #### A380 touchdown and wheel rendering
 
 Listen during the first fraction of a second after landing. The wheels spin up as they meet the runway. The brief tire sound fades as the tread reaches the speed of the pavement. The ten pairs of main wheels now draw together. The parked A380 remains visible from stand B2 with its individual wheels in place.
+
+#### A380 fan, starter and engine instruments
+
+In **Camera views**, select **Intake** to inspect the [swept blades and spinner](docs/380-cold-intake.jpg) on the right inboard engine. Unmute, retract the bridges and push back. Keep playback at 1× and tap **ENG 3**. Listen for air, the rising compressor, a brief low sound as fuel ignites and the starter cutting out. In **Panel**, tap the upper centre display to see [engine 3 during ignition](docs/380-engine-three.jpg) alongside three cold engines.
+
+**Start engines** brings the other three to idle. **Engines** shows both fans on the right wing [at takeoff power](docs/380-fan-power.jpg). The fast blades lose their individual highlights. The spiral remains visible longer because it passes once per revolution.

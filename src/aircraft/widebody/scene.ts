@@ -32,6 +32,7 @@ const views={
   Orbit:[-23,17,-95,-3,6,0,32],
   Bridges:[-10,22,40,-22,5,9,34],
   Engines:[-32,5,-26,-8,3.5,-17,39],
+  Intake:[-22.55,3.61,-16.52,-12.58,2.66,-14.8,37],
   Gear:[12,-8,-14,1.5,1.84,-1,40],
   "Nose gear":[-35.4,-2.9,-7.5,-30.7,1.45,0,40],
   Controls:[28,23,-28,7.2,5.4,-22,49],
@@ -229,7 +230,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     }
     sky.position.copy(camera.position);
     if(jet.root.visible){
-      jet.fans.forEach((fan,i)=>fan.rotation.x=s.rotation[i]);
+      jet.fans(s.rotation,s.n1,paused || !!s.manual?.failed);
       jet.wheels(s.gear,s.steering,s.wheelDistance);
       jet.flaps(s.flaps,s.controls);
     }

@@ -3518,3 +3518,9 @@ At 44.1 kHz stereo, the same scripted wing-side excerpts measured −38.4 dBFS R
 Compared with 0776488 at the same camera, viewport and flight state, Gear dropped from 88 to 70 calls down and from 91 to 73 in transit. Chase dropped from 202 to 184. Triangle counts were unchanged in these views. Stowed Gear stayed at 50 calls. Wing dropped from 67 to 57 calls but rose from 139,140 to 150,308 triangles because the main wheels share one visibility test.
 
 Across 121 poses with steering and wheel rotation, 2,541 transforms for wheels, struts and axle beams agreed within 0.000002 per matrix entry. The stowed and Chase screenshots were byte-identical. The rendered gear-down and mid-cycle JPEG pairs measured 71.1 and 74.5 dB PSNR respectively.
+
+#### A380 intake detail and audio
+
+In Chromium at 900 × 460, the close Engines view at B3 went from 222,584 to 233,480 triangles at 96 draws. After pushback, Engines went from 292,520 to 303,496 triangles at 135 draws. At 8 kt on runway 27R the view went from 192,844 to 203,820 triangles at 76 draws. Baseline 72323e4. The Intake preset used 132 draws and 292,788 triangles both cold and at idle. These counts include the scene. Software WebGL readbacks are unsuitable for inferring handset frame rates.
+
+A 25-second, 44.1 kHz stereo Web Audio render of engine 3 alone measured −41.1 dBFS RMS during motoring, −37.0 during ignition and −41.9 at idle, with peak amplitude 0.075 of full scale. The separate four-engine wing-side excerpts peaked at 0.482, with −37.7 at idle and −22.3 dBFS RMS at high power. Figures precede any adjustment for listening. Browser pause measured below the −180 dBFS measurement floor.
