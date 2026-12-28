@@ -38,14 +38,24 @@ for(const [i,row] of stations.entries()){
 const sections=52,lip=sections-4;
 const wellFrames=frames.filter(([x])=>x>=wellFront && x<=wellAft);
 
-// Sample the same loft as the pressure vessel for the inside windshield
-// trim. Arc is measured down from the crown, as in the glazing mask.
-export function deckPoint(x:number,arc:number,side:number,inset:number):V{
+function fuselageSection(x:number){
   const i=frames.findIndex(row=>row[0]>=x);
   const a=frames[i-1],b=frames[i];
   const t=(x-a[0])/(b[0]-a[0]);
   const top=a[1]+t*(b[1]-a[1]),low=a[2]+t*(b[2]-a[2]);
   const beam=a[3]+t*(b[3]-a[3]);
+  return {top,low,beam};
+}
+
+export function fuselageWidth(x:number,y:number){
+  const {top,low,beam}=fuselageSection(x);
+  const h=(2*y-top-low)/(top-low);
+  return beam*Math.sqrt(Math.max(0,1-h*h));
+}
+
+// Arc is measured down from the crown, as in the glazing mask.
+export function deckPoint(x:number,arc:number,side:number,inset:number):V{
+  const {top,low,beam}=fuselageSection(x);
   const angle=arc*Math.PI/arcs;
   return [x,(top+low)/2+((top-low)/2-inset)*Math.cos(angle),side*(beam-inset)*Math.sin(angle)];
 }

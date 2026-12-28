@@ -1,3 +1,4 @@
+import {toggleCart} from "./galleyCart";
 import {changeStandby,type StandbyControl} from "./standby";
 import type {Track} from "./flapStations";
 import type {Overhead} from "./lightBoard";
@@ -83,6 +84,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     if(sim.paused || sim.passenger || !canVisit(sim.state))return;
     release();
     sim.generation++;
+    sim.state.cart.out=false;
     sim.passenger=passenger(sim.state);
     sim.rate=1;
     view("Exterior");
@@ -166,7 +168,11 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       return operateStandby(code==="Comma" ? "decrease":"increase");
     if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
     if(code==="KeyM"){
-      if(!sim.paused && !sim.editing && sim.view==="Cabin")display?.seatback();
+      if(!sim.paused && !sim.editing && sim.view==="Cabin"){
+        if(sim.seat==="Galley"){
+          if(toggleCart(s))redraw();
+        }else display?.seatback();
+      }
       return;
     }
     if(code==="KeyU")return readComputer(back ? 1:0);

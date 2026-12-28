@@ -1,5 +1,5 @@
 import {canvasMap} from "../geometry";
-import {arcs,cabinRows,forwardDoor,mint,navy,nose,paint,tail,teal,windowArc} from "./shape";
+import {aftDoor,arcs,cabinRows,forwardDoor,mint,navy,nose,paint,tail,teal,windowArc} from "./shape";
 import {cutWindow} from "../glazing";
 
 function badge(c:CanvasRenderingContext2D,x:number,y:number,size:number){
@@ -85,7 +85,7 @@ export function skinMap(side:number,inside=false,lite=false){
       label("PORT ALDER",8.686,2.989,.156,teal,2.146);
       badge(c,-11.972,1.516,.937);
     }
-    for(const x of [forwardDoor,-.085,.724,13.952]){
+    for(const x of [forwardDoor,-.085,.724,aftDoor]){
       const exit=Math.abs(x)<1;
       const a=exit ? .657:.875,h=exit ? 1.282:2.065;
       const p=new Path2D();

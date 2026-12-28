@@ -1,3 +1,4 @@
+import {canServe} from "./galleyCart";
 import {tracks,trackLabel,wingSide,type Track} from "./flapStations";
 import {spoilerMix,speedBrakeCaution} from "./spoilerMix";
 import { TouchButton } from "../../controls/TouchButton";
@@ -32,11 +33,17 @@ export function Glances({sim}:Props){
       <TouchButton key={g} onClick={()=>sim.glance(g)}>{g==="pfd" ? "PFD":g}</TouchButton>)}
   </div>;
   if(sim.view==="Cabin")return <div className="glances strip cabin-look" role="group" aria-label="Cabin seats and view">
-    {seats.map(seat=><TouchButton key={seat} aria-pressed={seat===sim.seat}
-      onClick={()=>sim.viewAs("Cabin",seat)}>{seat}</TouchButton>)}
-    <TouchButton onClick={()=>sim.glance(sim.cabinFocus()==="rear" ? "seatback":"rear")}>
-      {sim.seat==="Aisle" ? "Forward":sim.cabinFocus()==="rear" ? "Screen":"Look in"}
-    </TouchButton>
+    {seats.map(seat=>seat==="Aisle" && sim.seat==="Aisle" ?
+      <TouchButton key={seat} onClick={()=>sim.viewAs("Cabin","Galley")}>Galley</TouchButton>:
+      <TouchButton key={seat} aria-pressed={seat===sim.seat}
+        onClick={()=>sim.viewAs("Cabin",seat)}>{seat}</TouchButton>)}
+    {sim.seat==="Galley" ?
+      <TouchButton disabled={!canServe(sim.state)} onClick={()=>sim.toggle("KeyM")}>
+        {!canServe(sim.state) ? "Secured":sim.state.cart.out ? "Stow":"Roll out"}
+      </TouchButton>:
+      <TouchButton onClick={()=>sim.glance(sim.cabinFocus()==="rear" ? "seatback":"rear")}>
+        {sim.seat==="Aisle" ? "Forward":sim.cabinFocus()==="rear" ? "Screen":"Look in"}
+      </TouchButton>}
   </div>;
   return null;
 }
@@ -371,8 +378,14 @@ function GroundControls({sim}:Props) {
   return <span>{groundCue(s,s.throttle,vRotate)}</span>;
 }
 
-export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeof useFlightControls>}) {
+export function JetHudControls({sim,controls,service}:Props & {service:boolean;controls:ReturnType<typeof useFlightControls>}) {
   const s=sim.state, axes=sim.input;
+  // The parked service view needs the terminal and ground actions.
+  // Restore the flight pads immediately on a tug or starter command.
+  if(service)return <div className="hud-auto galley-actions">
+    <TouchButton onClick={sim.disembark}>Enter terminal</TouchButton>
+    <GroundControls sim={sim}/>
+  </div>;
   const missed=s.auto && missedLeg(s);
   const route=s.auto && routePosition(s);
   if(s.failed || s.auto) return <div className="hud-auto">

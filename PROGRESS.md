@@ -2606,6 +2606,16 @@ In daytime Chromium touch emulation the 738 reached 6,001 ft and 475 km/h over t
 
 The production build and 910 tests passed. Chromium checked taps, camera changes and keyboard controls in a 900 × 460 window and captured 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Physical devices remain untested.
 
+## Aft service and tail clearance · 2026-12-28
+
+The 738 now has 180 seats, down from 192. In Cabin, choose Aisle and Galley. Roll out, M or a tap on the centre cart releases the latch, rolls the cart out and sets the wheel brake. Stow reverses the operation. Try it in the hangar or with the jet parked and shut down at J1 or B2.
+
+[Old aisle](docs/738-galley-before.jpg) · [New aisle](docs/738-galley-aisle.jpg) · [First fit with tail intrusion](docs/738-galley-clipping.jpg) · [Corrected fit](docs/738-galley-locked.jpg) · [Cart extended](docs/738-galley-out.jpg) · [External tail](docs/738-galley-tail.jpg) · [320 px](docs/738-galley-phone.jpg) · [Short landscape](docs/738-galley-short.jpg)
+
+In a guided, rainy night flight from B2, a pushback request stowed the extended cart. The aircraft started both engines after tug release, flew from 27R to Port Alder, disconnected guidance briefly on final and flew a guided go-around. The cart was [locked at cruise](docs/738-galley-cruise.jpg). The second approach ended at 177 fpm and the aircraft stopped on runway 36. The jet taxied to J1, shut down and opened L1 for the walk to [baggage claim](docs/738-galley-claim.jpg).
+
+That flight revealed that the manual controls [obscured the lower trolley at B2](docs/738-galley-dark.jpg). A repeat on the [revised build](docs/738-galley-night.jpg) checked the new work lights, terminal access and pushback row in the stationary galley. Manual controls returned on pushback. The last adjustment reversed the rocker so the red pedal goes down when the brake is set. The check covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The production build and 915 tests passed. All captures use Chromium emulation, with physical-device verification still open.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

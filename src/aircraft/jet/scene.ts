@@ -31,7 +31,7 @@ import type {Pilot} from "./ranges";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
-import {views,gearCamera,type View,type Seat,type FlapView} from "./views";
+import {views,atWindow,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void){
@@ -60,6 +60,10 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
     if(view==="Cabin"){
+      if(!held && chair==="Galley" && seats?.cartHit(ray)){
+        toggle("KeyM");
+        return true;
+      }
       if(held || !seats?.screen.visible || !ray.intersectObject(seats.screen,false).length)return false;
       seatback();
       return true;
@@ -110,7 +114,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     return true;
   });
   function seatback(){
-    if(view!=="Cabin" || chair==="Aisle")return;
+    if(view!=="Cabin" || !atWindow(chair))return;
     if(lens.preset()==="seatback")seats?.flip();
     else lens.glance("seatback");
     invalidate();

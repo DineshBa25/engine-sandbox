@@ -27,8 +27,8 @@ export function screenAngles(aspect:number,h:number,hangar:boolean,narrow:boolea
   return [0,tilt-Math.atan(half*(bottom-top)/h),2*Math.atan(half)*180/Math.PI];
 }
 
-// Ten-inch panel. The fascia and port surrounds are part of the same
-// instanced seat as the tray and latch. The front is 1 mm behind the LCD.
+// The ten-inch panel and its ports share a single instanced housing.
+// The front is 1 mm behind the LCD.
 export function seatHardware(b:ReturnType<typeof model>){
   const rim="#435268",black="#090f18";
   soft(b,rim,point(-.025,-.005,0),.043,.213,.293,.018,0,0,incline);

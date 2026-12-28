@@ -117,6 +117,7 @@ function App(){
   const landing=jetLandingCue(s);
   const ground=s.tug && towCue(s.tug) || taxiCue(s);
   const terminal=!hangar && canVisit(s) && !sim.paused;
+  const service=terminal && sim.view==="Cabin" && sim.seat==="Galley";
   const visit=terminal && <TouchButton onClick={e=>{sim.disembark();e.currentTarget.closest("dialog")?.close();}}>Enter terminal</TouchButton>;
   const stand=<TouchButton title="Cold start with tug attached" onClick={()=>sim.start("stand","Exterior")}>Stand J1</TouchButton>;
   const b2=<TouchButton title="Cold start at Gannet Bay with tug attached" onClick={()=>sim.start("b2","Exterior")}>Stand B2</TouchButton>;
@@ -213,7 +214,7 @@ function App(){
       {passenger ? <TerminalWalk sim={sim} p={passenger}/> : hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         approach={manual && sim.forwardView() && <ApproachScale s={s}/>}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
-        warning={jetAlert(s)} advisory={terminal ? <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={sim.disembark}>
+        warning={jetAlert(s)} advisory={service ? null:terminal ? <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={sim.disembark}>
           {ground}<span>Enter terminal ›</span></TouchButton> : landing && !s.height ? "Touchdown · "+landing : landing ?? ground}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
@@ -239,7 +240,7 @@ function App(){
           {manual && s.height>0 && !s.spoiler &&
             <TouchButton onClick={()=>sim.toggle("KeyZ")}>Deploy spoilers</TouchButton>}
         </>}>
-        {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
+        {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls} service={service}/>}
       </FlightHud> : <>
       {!seated && !inspectStandby && inspectMap===undefined && <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
         title={hangar && !inside && (flaps ? flapTitle:cut ? "CFM56-7B" : "Alder Air 738")}

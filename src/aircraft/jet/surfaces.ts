@@ -1,4 +1,5 @@
 import type {FlapView} from "./views";
+import {fuselageWidth} from "./body";
 import {lightReceiver} from "./exteriorLights";
 import {lightHousings} from "./wingLights";
 import {winglet} from "./winglet";
@@ -12,12 +13,36 @@ import {alloy,coat,ellipse,finish,paint,place,steel,wing} from "./shape";
 import {rad as radians} from "./engines";
 import type {Jet} from "./flight";
 import {leadingEdge} from "./leadingEdge";
-import {boxMarkings,main,section,skin,trailingEdge,type Station} from "./wing";
+import {between,boxMarkings,main,section,skin,trailingEdge,type Station} from "./wing";
 
 const fin:Station[]=[[0,5.072,8.982,19.974,.591],[0,5.674,11.995,19.981,.55],
   [0,6.021,12.755,19.984,.521],[0,12.437,17.513,20.296,.23],[0,12.546,17.727,20.29,.165]];
 const tail:Station[]=[[.51,4.391,13.836,18.462,.566],[1.41,4.485,14.521,18.741,.478],
   [6.811,5.263,17.927,19.822,.168],[7.16,5.336,18.304,19.784,.107],[7.174,5.353,18.43,19.66,.053]];
+
+// Terminate the fixed tail skin in the gap between the liner and the
+// pressure vessel. Each chord sample intersects the loft at its own
+// span. The upper and lower surfaces meet the same original outer foil.
+export function stabilizerSkin(side:number){
+  const rows=tail.map(()=>[] as ReturnType<typeof section>[]);
+  for(let i=0;i<=44;i++){
+    const u=.724*(.5-.5*Math.cos(i*Math.PI/22)),upper=i<22 ? 1:-1;
+    const at=(station:number)=>{
+      const k=Math.min(1,Math.floor(station));
+      return section(between(tail[k],tail[k+1],station-k),u,upper,false,side);
+    };
+    let low=0,high=2;
+    for(let n=0;n<17;n++){
+      const t=(low+high)/2,[x,y,z]=at(t);
+      if(Math.abs(z)<fuselageWidth(x,y)-.03)low=t;
+      else high=t;
+    }
+    rows[0].push(at(high));
+    rows[1].push(at(Math.max(1,high+.003)));
+    for(let k=2;k<tail.length;k++)rows[k].push(section(tail[k],u,upper,false,side));
+  }
+  return loft(rows,undefined,side>0);
+}
 
 function vertical(parent:T.Group){
   const map=tailArt();
@@ -79,7 +104,7 @@ export function surfaces(parent:T.Group,lite=false){
     if(!lite)for(let k=1;k<=4;k++)boxMarkings(spar.at(k).fixed,k,side);
     tips.push(tip.parent);
     winglet(tip.parent,tip.fixed,side,bulbs,lite);
-    b.add(skin(tail,side,0,.724),wing,[0,0,0]);
+    b.addOwned(stabilizerSkin(side),wing,[0,0,0]);
     const inboard=trailingEdge(parent,b,side,lite,controls,spar.at,markings);
     wings.set(side,inboard);
     for(let i=0;i<4;i++){

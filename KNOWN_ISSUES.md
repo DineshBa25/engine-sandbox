@@ -474,3 +474,9 @@ Use **Cockpit → Standby** or **K** for the close view. In flight the small BAR
 The map redraws at most twice per simulated second during uninterrupted flight. It uses simplified shorelines and relief. The flight information page reads the aircraft's atmospheric model and the speed of the reference point. The estimated time is available on valid regional approaches and crossings. It excludes taxi time. A local circuit, go-around or off-route flight can have no estimate.
 
 Only the window seats in rows 10 and 24 have an interactive display. Other displays show a common welcome image. The port, socket and button shapes below the screen are fixed. The recording uses Chromium touch emulation and software WebGL. Screen readability and sustained frame rate on actual phones need checking.
+
+### 738 rear service area
+
+The centre trolley responds to taps, M and the cabin control. The other four trolleys, appliances, rear doors, lockers and lavatory fronts are fixed details. Use L1 for boarding and leaving the aircraft. In flight the camera can inspect the galley and the cart remains secured.
+
+Cart dimensions use an ATLAS half cart as a reference. The brake linkage, travel, operating times and cabinet design are estimates. The cabin layout does not change passenger payload or centre of gravity. The two rear pairs of windows remain in the skin behind partitions. No evacuation, loading or certification claims follow from these dimensions.

@@ -3,12 +3,13 @@ import {canvasMap,loft} from "../geometry";
 import {model,instances} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
 import {chairs,displays,seatHardware} from "./seatback";
-import type {Seat} from "./views";
+import {atWindow,type Seat} from "./views";
+import {aftGalley} from "./galley";
 import type {Jet} from "./flight";
 import {fitLiner,shell} from "./body";
 import {entryCut} from "./doorway";
 import {skinMap} from "./livery";
-import {alloy,cabinRows,coat,finish,navy,paint,place,silver,steel,teal,windowY,type V} from "./shape";
+import {alloy,cabinRows,seatRows,coat,finish,navy,paint,place,silver,steel,teal,windowY,type V} from "./shape";
 
 const liner="#e1dfd5",cloth="#162844",piping="#6884a5",tray="#778595";
 
@@ -40,7 +41,6 @@ function passengerSeat(){
   b.box(paint,[.374,3.487,.081],.014,.106,.119);
   soft(b,"#29364c",[.366,3.45,0],.053,.157,.383,.019,0,0,-.122);
   b.box(piping,[.401,3.512,0],.011,.011,.369);
-  seatHardware(b);
   return b.finish();
 }
 const shadow="#303949";
@@ -64,8 +64,8 @@ function wall(b:ReturnType<typeof model>,s:number){
     }))),shadow,[0,0,0]);
     b.box("#b4af9e",[x,4.336,s*1.584],.201,.043,.041);
   }
-  for(let j=0;j<16;j++){
-    const x=cabinRows[2*j]+.4;
+  for(let j=0;2*j<seatRows.length;j++){
+    const x=seatRows[2*j]+.4;
     soft(b,liner,[x,4.844,s*1.016],1.604,.439,.742,.102,s*.168);
     soft(b,"#adafa9",[x,4.769,s*.659],1.581,.052,.082,.019);
     b.box(shadow,[x,4.747,s*.617],.247,.046,.043);
@@ -108,6 +108,19 @@ export function behindSeat(eye:T.Vector3,x:number,z:number,box:T.Box3){
     eye.z+(box.min.z-eye.z)*t>z-half && eye.z+(box.max.z-eye.z)*t<z+half;
 }
 
+// The rounded headrest still contains this flat rectangle at x=.288.
+// From the front of the seat, test both depth extremes of the entire
+// display housing. A grazing view keeps the full hardware, even at range.
+export function behindHeadrest(eye:T.Vector3,x:number,z:number,box:T.Box3){
+  const depth=x+.288-eye.x;
+  if(depth<=0 || box.min.x<=x+.288)return false;
+  const across=eye.z-z;
+  const a=depth/(box.min.x-eye.x),b=depth/(box.max.x-eye.x);
+  const inside=(t:number)=>eye.y+(box.min.y-eye.y)*t>3.987 && eye.y+(box.max.y-eye.y)*t<4.259 &&
+    across+(box.min.z-eye.z)*t>-.174 && across+(box.max.z-eye.z)*t<.174;
+  return inside(a) && inside(b);
+}
+
 export function cabin(parent:T.Group,entry={value:0}){
   const root=place(parent,[0,0,0],"Cabin / 3 + 3");
   const b=model(),lit=model();
@@ -129,25 +142,31 @@ export function cabin(parent:T.Group,entry={value:0}){
     }
   }
   b.box("#24324a",[.281,2.994,0],27.419,.106,3.59);
-  b.box("#394557",[.281,3.045,0],27.423,.014,.587);
+  b.box("#394557",[-.751,3.045,0],25.359,.014,.587);
   b.box(liner,[.281,5.129,0],27.93,.109,1.38);
-  for(const s of [-1,1]){
-    const x=s<0 ? -13.566:14.119;
-    b.addOwned(new T.BoxGeometry(.102,2.23,3.59,1,32,1),navy,[x,4.062,0]);
-    bulkhead(root,x-.059*s,-s);
-  }
+  b.addOwned(new T.BoxGeometry(.102,2.23,3.59,1,32,1),navy,[-13.566,4.062,0]);
+  bulkhead(root,-13.507,1);
+  const galley=aftGalley(root);
   const fabric=alloy(.847,.062);
   fabric.emissive.set("#141315");
   const upholstery=passengerSeat();
   upholstery.computeBoundingBox();
-  const placements=cabinRows.flatMap((x,row)=>chairs.flatMap(z=>[z,-z].map(across=>{
+  const parts=model();
+  seatHardware(parts);
+  const fascia=parts.finish();
+  fascia.computeBoundingBox();
+  const whole=upholstery.boundingBox!.clone().union(fascia.boundingBox!);
+  const placements=seatRows.flatMap((x,row)=>chairs.flatMap(z=>[z,-z].map(across=>{
     const coord=new T.Vector3(x,0,across);
     return {row,across,matrix:new T.Matrix4().makeTranslation(x,0,across),
-      box:upholstery.boundingBox!.clone().translate(coord)};
+      box:whole.clone().translate(coord),display:fascia.boundingBox!.clone().translate(coord)};
   })));
   const seats=instances(root,upholstery,placements.length,fabric);
   seats.name="Economy seats";
   seats.frustumCulled=false;
+  const panels=instances(root,fascia,placements.length,fabric);
+  panels.name="Seatback hardware";
+  panels.frustumCulled=false;
   const screens=displays(root,placements.length);
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),eye=new T.Vector3();
   finish(root,fitLiner(b.finish()),fabric);
@@ -162,24 +181,30 @@ export function cabin(parent:T.Group,entry={value:0}){
     root.updateWorldMatrix(true,false);
     matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(root.matrixWorld);
     frustum.setFromProjectionMatrix(matrix);
-    const target=seat && seat!=="Aisle" ? parseInt(seat)-2:-1;
+    galley.update(frustum,s.cart.progress,night);
+    const target=seat && atWindow(seat) ? parseInt(seat)-2:-1;
     const windowSeat=seat?.endsWith("A") ? chairs[2]:-chairs[2];
     eye.copy(camera.position).applyMatrix4(matrix.copy(root.matrixWorld).invert());
-    let count=0,idle=0,show=false;
+    let count=0,visible=0,idle=0,show=false;
     for(const p of placements){
       if((!seat && p.row>=4) || !frustum.intersectsBox(p.box))continue;
       if(p.row<target && behindSeat(eye,cabinRows[target],windowSeat,p.box))continue;
       seats.setMatrixAt(count++,p.matrix);
+      if(!frustum.intersectsBox(p.display) || behindHeadrest(eye,seatRows[p.row],p.across,p.display))continue;
+      panels.setMatrixAt(visible++,p.matrix);
       if(p.row===target && p.across===windowSeat)show=true;
       else screens.inactive.setMatrixAt(idle++,p.matrix);
     }
     seats.count=count;
     seats.visible=count>0;
     seats.instanceMatrix.needsUpdate=count>0;
+    panels.count=visible;
+    panels.visible=visible>0;
+    panels.instanceMatrix.needsUpdate=visible>0;
     screens.inactive.count=idle;
     screens.inactive.visible=idle>0;
     screens.inactive.instanceMatrix.needsUpdate=idle>0;
     screens.update(s,seat??"Aisle",show,night);
   }
-  return {update,screen:screens.active,flip:screens.flip};
+  return {update,cartHit:galley.hit,screen:screens.active,flip:screens.flip};
 }

@@ -3283,3 +3283,22 @@ WebGL submissions in a 900 × 460 Chromium window, against `96f4950`. The 10F, 2
 The long aisle sees the new hardware on every visible chair. This increases triangles by 13%. The two window views submit 26% and 38% fewer triangles. A single 768 × 432 canvas is shared by the four selected seats and the other displays share a static 256 × 144 texture. Window views avoid live map painting. A full screen view in flight still renders the surrounding world, including 839,474 triangles over the runway after a missed approach.
 
 Three synchronized readbacks per pose with SwiftShader during the return flight varied with CPU contention. At 10F the prior median was 1,232 ms and the new one was 2,293 ms. A repeat in isolation is needed to attribute a timing difference. The drawing counts are reproducible. This software renderer cannot establish phone frame rates.
+
+### 738 galley and aft-facing view · 2026-12-28
+
+Chromium with SwiftShader, at 900 × 460 against `97c55b8`. The last column is the median of three frames synchronized by a one-pixel WebGL 2 readback. Each hangar run used the same sequence of views. These software timings include readback and host scheduling. They do not measure sustained mobile performance.
+
+| Cabin view | Calls | Triangles | Median ms |
+| --- | --- | --- | --- |
+| 10F window | 138 → 137 | 272,416 → 269,992 | 1,115 → 1,350 |
+| 24A window | 136 → 137 | 310,132 → 302,050 | 1,629 → 1,248 |
+| Aisle towards tail | 189 → 202 | 640,112 → 566,966 | 3,404 → 2,808 |
+| Aisle towards nose | 110 → 111 | 290,469 → 285,781 | 1,742 → 2,221 |
+| 10F Look in | 117 → 118 | 329,748 → 325,060 | 2,752 → 3,375 |
+| 10F Screen | 110 → 111 | 267,518 → 262,830 | 4,240 → 3,168 |
+
+An earlier measurement overlapped the end of the automated test suite. That run took 4,997 ms looking down the aisle. The table uses a repeat after the suite finished.
+
+The 30-row layout and conservative occlusion test eliminated 73,146 submitted triangles down the aisle. Each monitor, bezel and port assembly remains complete wherever the headrest fails to cover its projected bounds. Aft views include the custom cabin fittings, four rotating axles, pedal, catch, placards and soft ground shadows. This costs 13 more calls in the full aisle. The 900 × 416 hangar galley submitted 121 calls and 235,086 triangles and the 320 × 436 canvas submitted 117 calls and 234,638 triangles. The work lights share the metal material and require no extra shadow pass.
+
+The 22 emitted JavaScript files grew by 12,414 bytes before compression. At gzip level 6 their combined size changed from 1,334,914 to 1,340,414 bytes. The jet entry accounted for 4,670 of those 5,500 extra bytes. This is a comparison of the complete build output. A visit loads a subset of those files.

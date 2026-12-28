@@ -636,3 +636,8 @@ dialog.jet-computer {
 @media (max-height:580px) {
   .viewport[data-seated=true] > .cabin-look { bottom:48px; }
 }
+.flight-hud .galley-actions {
+  padding:4px;
+  & button { min-width:0; min-height:44px; padding-inline:8px; white-space:normal; }
+  & .jet-rollout { min-width:0; grid-template-columns:1fr 1.3fr; }
+}

@@ -86,6 +86,7 @@ export function commandTug(s:Jet){
       s.returning=t.b2;
       if(t.b2)s.gannet=false;
       s.missed=false;s.landingTime=-20;s.touchdown=0;s.leg="Departure";
+      s.cart.out=false;
       s.brake=false;t.phase="push";
       break;
     case "push":t.phase="hold";break;
@@ -151,6 +152,8 @@ export function advanceTug(s:Jet,t:Tug,dt:number,hold:boolean){
   }
   if(hold && t.phase==="push")t.phase="hold";
   if(t.phase!=="push" && t.phase!=="hold")return;
+  // A push request stows the galley cart before the tug starts moving.
+  if(s.cart.progress>0)return;
   // Limit speed at the nose axle to walking pace even on the tightest
   // part of the bend. The ramp also brings the tow to a gentle halt.
   const remaining=t.straight+arc+6-t.distance;

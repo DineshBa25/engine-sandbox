@@ -7,7 +7,7 @@ export const steel="#96a4b4",shadow="#233544",tire="#181e26";
 export const silver="#c8d3db",wing="#c2cdd3";
 export const fanX=-4.47,fanY=1.50;
 export {engineOffset as fanZ} from "./engines";
-export const forwardDoor=-13.128;
+export const forwardDoor=-13.128,aftDoor=13.952;
 export const pivot=3.46;
 export const pilotEye:V=[-14.986,4.349,.57];
 
@@ -43,6 +43,8 @@ export function ringX(radius:number,width:number,n=44){
   return new T.TorusGeometry(radius,width,6,n).rotateY(Math.PI/2);
 }
 export const cabinRows=Array.from({length:32},(_,i)=>-12.22+i*.809);
+// Keep the two aft pairs of apertures behind the service partitions.
+export const seatRows=cabinRows.slice(0,30);
 export const windowX=(row:number)=>cabinRows[row];
 export const windowArc=2.43;
 export const windowY=pivot+2.03*Math.cos(windowArc/1.94);

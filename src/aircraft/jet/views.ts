@@ -17,7 +17,8 @@ export const flapViews=["Wing","Track","Drive","Nut","Root","Gear","Slats","Krue
 export type FlapView=typeof flapViews[number];
 export const gearCamera=(view:FlapView)=>view==="Root" || view==="Gear";
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
-export type Seat=typeof seats[number];
+export type Seat=typeof seats[number]|"Galley";
+export const atWindow=(seat:Seat)=>seat!=="Aisle" && seat!=="Galley";
 
 export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invalidate:()=>void,
   select:(x:number,y:number,held?:boolean)=>boolean){
@@ -85,6 +86,25 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       return [0,-.108,camera.aspect<1 ? 69:64];
     }
     cabinFocus=g==="rear" || g==="seatback" ? g:undefined;
+    if(seat==="Galley"){
+      // Stand between the washrooms and look aft. Allow space for the
+      // two rows of view buttons below the galley on a short display.
+      cabinFocus="rear";
+      const h=Math.max(180,canvas.clientHeight),margin=hangar ? (h<540 ? 103:147):65;
+      const x=12.67-.185*clamp((413-h)/134);
+      position.splice(0,3,x,4.46,0);
+      const top=Math.atan(.647/(14.466-x)),bottom=-Math.atan(1.446/(13.79-x));
+      const a=1-(hangar ? 10:101)/h,b=1-2*margin/h;
+      let lo=.54,hi=1.25;
+      for(let i=0;i<10;i++){
+        const t=(lo+hi)/2;
+        if(Math.atan(a*t)+Math.atan(b*t)<top-bottom)lo=t;
+        else hi=t;
+      }
+      const half=Math.min(1.25,Math.max(hi,.546/camera.aspect));
+      const pitch=(top-Math.atan(a*half)+bottom+Math.atan(b*half))/2;
+      return [Math.PI,pitch,2*Math.atan(half)*180/Math.PI];
+    }
     if(seat==="Aisle")return [g==="rear" ? 0:Math.PI,-.12,84];
     const side=seat.endsWith("A") ? 1:-1;
     if(g==="rear" || g==="seatback"){
@@ -152,7 +172,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     const front=v==="Nose";
     orbit.enabled=!pilot && !passenger && !front && v!=="Flyby";
     camera.near=nut ? .002:pilot || passenger || cut || v==="Flaps" ? .018:hangar ? .057:.21;
-    sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
+    sound=pilot ? "pilot":passenger ? chair==="Galley" || chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
     if(pilot)position.splice(0,3,...pilotEye);
     if(passenger && chair==="Aisle")position.splice(0,3,-8,4.247,0);
