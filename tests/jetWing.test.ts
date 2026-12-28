@@ -12,7 +12,7 @@ import {flapNeedle,leadingLight} from "../src/aircraft/jet/flapIndicator";
 import {aftTrack} from "../src/aircraft/jet/flapTracks";
 import {rootFairing} from "../src/aircraft/jet/rootTrack";
 import {screwLead} from "../src/aircraft/jet/highLift";
-import {between,hinge,main,section,skin,trailingEdge} from "../src/aircraft/jet/wing";
+import {between,hinge,main,section,skin,supportCentre,trailingEdge} from "../src/aircraft/jet/wing";
 import {advanceJet,jetFlight,sticks,detents,type Jet} from "../src/aircraft/jet/flight";
 
 test("the two wing boxes face outward for directional shadow sampling",()=>{
@@ -90,6 +90,28 @@ test("738 track housings stay below the flaps through deployment",()=>{
       }
     }
   }
+});
+
+test("Drive removes the moving access panel with its cover and Track restores it",()=>{
+  const root=new T.Group();
+  const inspect=trailingEdge(root,model(),-1,false,[]);
+  const housing=root.getObjectByName("Track fairing") as T.Mesh;
+  const {x,y,z,radius,length}=supportCentre(0,-1);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,1,0));
+  // Aim just below the belly. Stop before the mechanism inside the shell.
+  ray.far=radius*.58;
+  function hits(){
+    return [.023,.218,length+.17].map(dx=>{
+      ray.ray.origin.set(x+dx,y-radius*1.3,z);
+      return ray.intersectObject(housing,false).length>0;
+    });
+  }
+  assert.deepEqual(hits(),[true,true,true]);
+  inspect("Drive");
+  assert.deepEqual(hits(),[false,false,false]);
+  assert.ok(housing.geometry.drawRange.start<housing.geometry.getIndex()!.count);
+  inspect("Track");
+  assert.deepEqual(hits(),[true,true,true]);
 });
 
 test("the root drives follow their trunnions and clear the descending aft flap",()=>{

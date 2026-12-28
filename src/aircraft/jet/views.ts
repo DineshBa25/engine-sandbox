@@ -24,7 +24,10 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const up=new T.Vector3(0,1,0),direction=new T.Vector3();
   const low=new T.Vector3(),high=new T.Vector3();
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
-  let range=1,gear=false;
+  let range=1,gear=false,track=false,trackDrop=0;
+  // Keep the tail cap clear of the camera bar as the flap drops. Shift
+  // the eye and pivot together to preserve any manual orbit and zoom.
+  const drop=(s:Jet)=>.585*Math.sin(s.flapAngle*Math.PI/98);
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
     if(view==="Pilot"){
@@ -96,7 +99,9 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     // Keep the tires and wing hinge between the action buttons and the
     // camera bar. A portrait screen can use more of its vertical room.
     const height=Math.max(180,canvas.clientHeight);
-    const zoom=gear ? Math.min(aspect/1.19,1,(height-96)/(.82*height)):
+    const trackAspect=canvas.clientWidth>=1024 ? 2.46:2.15;
+    const zoom=track ? Math.min(1,aspect/trackAspect,(height-102)/(.73*height)):
+      gear ? Math.min(aspect/1.19,1,(height-96)/(.82*height)):
       hangar && !cut ? Math.max(.64,narrow):narrow;
     const fov=cut ? 37:view==="Chase" ? 46:40;
     camera.fov=2*Math.atan(Math.tan(fov*Math.PI/360)/zoom)*180/Math.PI;
@@ -113,6 +118,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const eye:Listener={x:0,height:0,z:0,heading:0};
   let sound:Perspective="outside";
   function set(s:Jet,v:View,chair:Seat,attach:boolean,detail:FlapView="Wing"){
+    track=v==="Flaps" && detail==="Track";
     gear=v==="Flaps" && detail==="Gear";
     view=v;seat=chair;mounted=attach;
     hangar=s.start==="hangar";last=s.heading;range=1;
@@ -158,8 +164,9 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
           orbit.target.set(-1.25,2.77,7.8);
           camera.position.set(-.41,1.82,1.61);
         }else{
-          orbit.target.set(x+(detail==="Track" ? .12:.224),y-.012,z);
-          if(detail==="Track")camera.position.set(.15,-.77,1.44);
+          trackDrop=track ? drop(s):0;
+          orbit.target.set(x+(track ? .347:.224),y-.012-trackDrop,z);
+          if(track)camera.position.set(-.4,-.952,2.782);
           else camera.position.set(.081,-.684,.438);
         }
       }else if(cut)camera.position.set(-.13,.15,4.61);
@@ -213,6 +220,12 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         camera.lookAt(14.8,3.75,-6.2);
       }
     }else if(orbit.enabled){
+      if(track){
+        const next=drop(s);
+        camera.position.y+=trackDrop-next;
+        orbit.target.y+=trackDrop-next;
+        trackDrop=next;
+      }
       if(!hangar){
         camera.position.applyAxisAngle(up,last-s.heading);
         orbit.target.applyAxisAngle(up,last-s.heading);

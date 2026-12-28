@@ -460,3 +460,5 @@ The lanes, ditches, pond and canal use a flat aerial map. The bridges, tide gate
 ### 738 flap inspection
 
 **Flaps → Drive** opens the left inboard moving cover only. The linkage uses estimated dimensions, a fixed lead and a simplified nut with no internal threads or recirculating balls. The model sets the travel of the actuator. There is no independent hydraulic pressure, drive load or jam simulation. The roller checks cover the modelled travel at 0.1° intervals. They cannot establish tolerances for an actual aircraft. The lighter aircraft used as scenery retain closed covers and omit the detailed mechanisms.
+
+All six detailed covers share one estimated hardware layout scaled to each bay. The lower inspection catches are fixed. The clearance survey samples the moving cover against the main and aft flap skins. It does not establish clearance between every pair of parts under load. Inspect the opposite wing and the spoiler transition on rollout separately. The automatic framing applies to the default **Track** view. Manual orbit can still put an object behind a button.

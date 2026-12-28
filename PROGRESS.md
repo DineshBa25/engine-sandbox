@@ -2574,6 +2574,14 @@ Listen to the same cold stand [before](docs/738-wipers-before.mp3) and [after](d
 
 The final build and all 898 tests passed. At 320 × 480 Chromium exercised both dials, returned them to automatic, toggled the left landing light, confirmed actual Flaps 10 and 5, then landed on 36 in daylight rain.
 
+## 738 flap track inspection · 2026-12-28
+
+In the hangar, select **Flaps → Track → Full flaps**. Compare [the previous crop](docs/738-cover-before.jpg) with [the moving cover at 40°](docs/738-cover-extended.jpg). Each fixed and moving section carries its own seal, retainers and lower access plate. Select [Drive](docs/738-cover-open.jpg) to expose the mechanism. The camera leaves room for the [controls on a short phone](docs/738-cover-phone.jpg).
+
+The clearance survey projected rear cover vertices onto the two skin meshes at all six supports. The main skin shares its transform with the cover. The aft skin moved through 161 positions from 0° to 40°. The smallest sampled gap was 73 mm. None of the 166,016 vertex and surface comparisons showed a penetration. A separate regression check follows the cutaway through Drive and back to Track.
+
+Chromium exercised the cameras at 5°, 30° and 40°, retracted and lowered the gear, then returned the flaps to zero. Six emulated screens from 320 × 480 to 1366 × 768 covered full extension and the open carriage. Physical phone checks remain open.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

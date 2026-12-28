@@ -1,3 +1,4 @@
+import {fairing} from "./fairing";
 import type {Spar} from "./flex";
 import {spoilerRams,spoilerTravel,wellDepth} from "./spoilers";
 import * as T from "three";
@@ -8,7 +9,7 @@ import {fowlerTravel} from "./highLift";
 import {mainOpenings} from "./mainWell";
 import {printedLeaves} from "./wingPaint";
 import {loft} from "../geometry";
-import {alloy,ellipse,finish,paint,place,steel,wing,type V} from "./shape";
+import {alloy,finish,place,steel,wing,type V} from "./shape";
 import {rad} from "./engines";
 import type {Jet} from "./flight";
 import type {FlapView} from "./views";
@@ -192,43 +193,7 @@ function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,i:numbe
   side:number,pose:(angle:number)=>T.Matrix4,drive?:ReturnType<typeof screwDrive>){
   const A=rows[i],B=rows[i+1],t=stations[i];
   const {x,y,z,radius,length}=supportCentre(i,side);
-  const n=drive ? 16:12;
-  type Ring=[number,number,number,number];
-  const front:Ring[]=drive ? [[-.094,0,radius*.85,radius*.85]]:[[-.094,0,0,0]];
-  const rear:Ring[]=drive ? [[-.065,0,radius*.91,radius*.91]]:[[-.065,0,0,0]];
-  fixed.add(ellipse([
-    [-1.39,.036,0,0],[-1.34,.036,radius*.31,radius*.325],
-    [-1.17,.048,radius*.63,radius*.68],[-.57,.024,radius*1.1,radius*1.03],
-    [-.095,0,radius,radius*1.01],...front
-  ],n),paint,[x,y,z]);
-  // Maintain the upper clearance under the aft leaf. Broaden the sides
-  // of the canoe and round the removable tail cap below that envelope.
-  const shoulder:Ring=[length*.9,-.012,radius*.81,radius*.935];
-  const waist:Ring=[length+.105,-.026,radius*.713,radius*.828];
-  const joint:Ring=[length+.26,-.035,radius*.64,radius*.711];
-  const cap:Ring=[length+.272,-.035,radius*.64,radius*.711];
-  moving.add(ellipse([
-    ...rear,[-.064,0,radius,radius*1.01],
-    [length*.46,.005,radius*.98,radius*1.038],shoulder,waist,joint
-  ],n),paint,[x,y,z]);
-  moving.add(ellipse([joint,cap],n),"#65727d",[x,y,z]);
-  moving.add(ellipse([cap,[length+.404,-.042,radius*.523,radius*.583],
-    [length+.481,-.044,radius*.363,radius*.406],
-    [length+.524,-.045,radius*.188,radius*.212],
-    [length+.539,-.045,0,0]
-  ],n),"#d5dfe5",[x,y,z]);
-  if(drive){
-    fixed.addOwned(ellipse([...front,[-.21,0,radius*.85,radius*.85],[-.21,0,0,0]],n),"#475868",[x,y,z]);
-    moving.addOwned(ellipse([[.44,0,0,0],[.44,0,radius*.91,radius*.91],...rear],n),"#475868",[x,y,z]);
-    // The two cover seams run down the curved shoulders to the joint.
-    for(const d of [-1,1]){
-      const seam=[shoulder,waist,joint].map(([u,v,h,w]):V[]=>{
-        const a=Math.SQRT1_2;
-        return [[u,v+h*a+.004,d*w*a],[u,v+h*a,d*(w*a+.005)]];
-      });
-      moving.add(loft(seam),"#788592",[x,y,z]);
-    }
-  }
+  fairing(fixed,moving,[x,y,z],radius,length,!!drive);
   // Match both sides of the bracket to the lower skin in this bay.
   const shell=moving.drawCount;
   const rise=drive ? .067:0;

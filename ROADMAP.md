@@ -62,6 +62,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fit the 738 pedestal, trim wheels, flap gates, thrust and start levers. Link both display units to live flight data and compare takeoff, go-around and rollout.
 - [ ] Check the pedestal in the browser on narrow phones and desktop. Verify trim and reverse linkage with the yoke turned, night contrast and key legibility under touch zoom.
 - [x] Round the 738 track housings, model cap joints and seams and reframe seats 10A, 10F, 24A and 24F around the moving wing. Check all nine detents and intermediate clearances.
+- [x] Add the seals, retainers, access covers and fasteners to all six track housings. Follow the moving cover in **Track** and expose the carriage in **Drive**. Check short landscape and portrait screens at Flaps 40.
 - [ ] Inspect the full extension and retraction cycle from both sides in a browser. Watch the cap, carriage and aft flap from below and during spoiler deployment on rollout.
 - [x] Fit a modeled mode control panel above the 738 displays. Check the selected speed, window blanking, heading changes, go-around and manual handoff.
 - [ ] Verify the six windows, key lights and toggle movement from the pilot presets and with touch zoom. Confirm active mode changes in a rendered circuit and wet landing.

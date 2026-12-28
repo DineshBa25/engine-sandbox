@@ -2201,3 +2201,11 @@ The fourth market stall supplies the 10.8 × 16 m footprint in `jet/pier.ts`. `c
 The 2.6 m doorway and fittings share their dimensions with pedestrian collision. A six-metre grid limits clearance queries to nearby obstacles. The guide searches inside the room, then uses the promenade on the street side of the shops. A manual step interrupts the guide. The visitor carries a bag and coffee independently. At the bar or the window, `useCoffee` verifies reach before advancing to the next stage. The machine fills one cup from the left group over six seconds of simulation time.
 
 Reference dimensions come from the [Linea Classic S two-group installation guide](https://au.lamarzocco.com/wp-content/uploads/2023/09/instguide-lineaclassics-may23a.pdf#page=1). The [US Access Board route guide](https://www.access-board.gov/files/ada/guides/accessible-routes.pdf#page=12) and [2010 standards](https://www.access-board.gov/guidelines-and-standards/buildings-and-sites/about-the-ada-standards/ada-standards/) informed the opening and low service counter. The game has no accessibility certification.
+
+## 738 flap track covers
+
+`jet/fairing.ts` builds the fixed nose into its spar and the removable rear cover into its Fowler flap. Seal retainers and access panels follow the same longitudinal stations and elliptical facets as the cover. A local tangent fixes each fastener to a sloped face. The builder reuses two flat polygon templates per screw size and merges the parts into the existing geometry before adding brackets. In **Drive**, the index range skips the rear cover and all its fasteners together.
+
+The [737NG ATA 57 seal overview](https://737playbook.cn/wp-content/uploads/2020/11/seal_replacement_overview08232019112159.pdf#page=1) shows the relationship between seals, retainers and the fairing. The [ATS flap support catalog](https://www.atsmro.com/wp-content/uploads/2026/03/ATS_PMA_STC_WINTER26.pdf#page=100) provides context for the end bulkhead. Individual fastener positions, catches and panel outlines are estimates.
+
+The **Track** camera moves its eye and orbit target together with the actual flap angle. A separate framing limit reserves space for the flight buttons and camera bar on short displays. Moving the flap leaves player zoom and orbit adjustments intact.

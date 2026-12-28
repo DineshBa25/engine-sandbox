@@ -3230,3 +3230,19 @@ Repeated the 900 × 460 crossing with the new glass and overhead, without a seco
 The figures are three synchronized readbacks per stop on SwiftShader, measured before adding cockpit sound. The largest median difference was 5.8% at 631 ft. These are small samples of complete scene renders with variable traffic. They cannot establish device FPS.
 
 Offline Chromium rendered the final procedural mix in stereo at 48 kHz. The peak was −32.1 dBFS during a nine-second cold-stand sequence and −28.2 dBFS with both engines idling on the runway. In the 0.8 s sample beginning at 1.15 s, the left channel was 1.49 dB louder with Low selected on the left. At 3.15 s the right channel was 1.47 dB louder with High selected on the right. Listening copies use the same +22 dB gain. The game volume did not change.
+
+## 738 flap seals and access hardware
+
+Both trailing edges together use 40 distinct geometries in the isolated construction check. Against `f27180c`, the detailed version went from 33,203 to 38,823 triangles and 1,590,106 to 1,889,362 bytes of position, normal, paint and index arrays. The lighter scenery version remained at 5,135 triangles and 249,258 bytes. Counting the CPU arrays excludes driver storage, temporary construction memory, textures and the rest of the aircraft.
+
+Chromium at 900 × 460 with Flaps 40 submitted the following work across the WebGL draws in one frame of each view.
+
+| Camera | Earlier draws | Current draws | Earlier triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Wing | 147 | 147 | 263,536 | 272,742 |
+| Track | 131 | 163 | 215,964 | 273,012 |
+| Drive | 104 | 104 | 181,708 | 187,910 |
+
+The covers share the original paint batches. The wider Track view includes the full unit and brings the nearby wing, wheel well and fuselage into view. At the unchanged Wing angle, triangulating the fasteners from the rim saved 2,340 submitted triangles compared with the first pass. Measure this framing on a mobile GPU before drawing conclusions about frame pacing.
+
+In a separate comparison with public build `3c19600`, three synchronized SwiftShader readbacks per view gave medians of 1,320 → 1,189 ms for Wing, 1,448 → 1,793 ms for Track and 713 → 729 ms for Drive. The wider Track inspection was 24% slower in this software run. The comparison includes the changes to the windshield and overhead. Recheck occluded geometry in this close inspection camera and measure hardware frame times. These samples cannot establish gameplay FPS.
