@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {advanceJet,jetFlight,sticks} from "../src/aircraft/jet/flight";
 import {lightCycle,exteriorLights} from "../src/aircraft/jet/exteriorLights";
+import {lightSwitches} from "../src/aircraft/jet/lightSwitches";
+import {lightHousings} from "../src/aircraft/jet/wingLights";
+import {leadingEdge} from "../src/aircraft/jet/leadingEdge";
+import {model} from "../src/city/harbor/model";
 
 test("738 red beacons cover pushback and engine operation, white strobes stay off at the stand",()=>{
   const s=jetFlight("stand");
@@ -54,5 +58,46 @@ test("the position lights and white strobes follow only their own winglet",()=>{
   for(const [i,p] of before.entries()){
     if(p.z<0)p.applyMatrix4(tips[0].matrix);
     assert.ok(p.distanceTo(after[i])<.00001);
+  }
+});
+
+test("the 738 changes beams for the tow, runway, climb, rollout and stand",()=>{
+  const stand=jetFlight("b2");
+  stand.tug!.phase="push";
+  assert.ok(lightSwitches(stand).beacon);
+  assert.ok(!lightSwitches(stand).taxi && !lightSwitches(stand).turnL);
+  const s=jetFlight("runway");
+  assert.ok(lightSwitches(s).taxi && lightSwitches(s).turnR && !lightSwitches(s).landL);
+  s.brake=false;s.throttle=1;
+  assert.ok(lightSwitches(s).landL && lightSwitches(s).landR);
+  s.height=470;s.gearDown=false;
+  assert.ok(lightSwitches(s).landR && !lightSwitches(s).turnR && !lightSwitches(s).taxi);
+  const j=jetFlight("final");
+  assert.ok(lightSwitches(j).turnL && lightSwitches(j).landL && !lightSwitches(j).taxi);
+  j.leg="Rollout";j.ias=20;j.speed=10;j.height=0;
+  assert.ok(lightSwitches(j).landL && lightSwitches(j).taxi);
+  j.leg="Taxi C";j.speed=3;
+  assert.ok(!lightSwitches(j).landR && lightSwitches(j).turnL && lightSwitches(j).taxi);
+  j.brake=true;j.speed=0;
+  assert.ok(!lightSwitches(j).taxi && !lightSwitches(j).turnL);
+});
+
+test("fixed beam housings stay inboard of both folding Krueger assemblies",()=>{
+  const s=jetFlight("runway");
+  for(const side of [-1,1]){
+    const b=model(),root=new T.Group(),actions:((state:typeof s)=>void)[]=[];
+    lightHousings(b,side);
+    const housing=b.finish();
+    housing.computeBoundingBox();
+    leadingEdge(root,model(),side,false,actions);
+    const leaf=root.getObjectByName("Krueger flaps")!;
+    for(let i=0;i<=40;i++){
+      s.leading=i/40;
+      actions.forEach(move=>move(s));
+      root.updateMatrixWorld(true);
+      const bounds=new T.Box3().setFromObject(leaf,true);
+      const gap=side>0 ? bounds.min.z-housing.boundingBox!.max.z:housing.boundingBox!.min.z-bounds.max.z;
+      assert.ok(gap>.05);
+    }
   }
 });

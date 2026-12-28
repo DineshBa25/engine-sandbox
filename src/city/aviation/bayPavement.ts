@@ -4,7 +4,7 @@ import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
 import type {Lighting} from "../lighting";
-import {wetPavement} from "../weather/pavement";
+import {airfieldSurface} from "../../aircraft/airfieldSurface";
 import {runwayLights,type Lamp} from "./bayLights";
 
 const {length,width,parallel,exit,gate,stop}=bay;
@@ -66,7 +66,7 @@ function strip(root:T.Group,axis:number,light:Lighting){
   });
   map.anisotropy=4;
   const mat=new T.MeshStandardMaterial({map,roughness:.89,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-  wetPavement(mat,light.front,"runway");
+  airfieldSurface(mat,light.front,"runway");
   const mesh=new T.Mesh(new T.PlaneGeometry(width,length,2,64),mat);
   mesh.name=axis ? "09R / 27L":"09L / 27R";
   mesh.rotation.x=-Math.PI/2;
@@ -191,7 +191,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     }
   }
   const apron=surface(root,asphalt);
-  wetPavement(apron.material,light.front);
-  surface(root,paint,2);
+  airfieldSurface(apron.material,light.front);
+  airfieldSurface(surface(root,paint,2).material,light.front);
   surface(root,fixtures);
 }

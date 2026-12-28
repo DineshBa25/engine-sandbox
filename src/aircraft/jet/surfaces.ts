@@ -1,4 +1,5 @@
 import {lightReceiver} from "./exteriorLights";
+import {lightHousings} from "./wingLights";
 import {winglet} from "./winglet";
 import {wingSpar} from "./flex";
 import * as T from "three";
@@ -65,6 +66,7 @@ export function surfaces(parent:T.Group,lite=false){
   const controls:((s:Jet)=>void)[]=[];
   for(const side of [-1,1]){
     const spar=wingSpar(parent,b,side),tip=spar.at(5);
+    lightHousings(b,side);
     leadingEdge(parent,b,side,lite,controls,spar.at);
     b.add(skin(main.slice(0,3),side,.12,.513),wing,[0,0,0]);
     for(let k=2;k<5;k++)spar.at(k).fixed.addOwned(skin([main[k],main[k+1]],side,.12,.513),wing,[0,0,0]);

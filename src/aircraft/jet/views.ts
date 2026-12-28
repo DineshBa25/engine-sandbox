@@ -169,6 +169,14 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       camera.updateProjectionMatrix();
     }else{
       plane.updateWorldMatrix(true,false);
+      if(view==="Pilot"){
+        // Lean towards the windscreen to see the edge of a tight taxi
+        // turn. Settle back into the flying position by 40 kt. Preserve
+        // the PFD, panel and side-window sight lines throughout.
+        const lean=hangar || s.height>0 ? 0:look.forwardWeight()*(1-T.MathUtils.smoothstep(s.speed,7,20));
+        position[0]=pilotEye[0]-.16*lean;
+        position[1]=pilotEye[1]+.092*lean;
+      }
       look.update(plane.matrixWorld);
       if(view==="Nose")camera.position.y=Math.max(camera.position.y,.3-s.height);
     }

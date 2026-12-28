@@ -1,3 +1,5 @@
+import {lightSwitches} from "./lightSwitches";
+import {wingLights} from "./wingLights";
 import {exteriorLights} from "./exteriorLights";
 import * as T from "three";
 import {wipers} from "./wipers";
@@ -17,6 +19,7 @@ export function airliner(lite=false){
   const wings=surfaces(plane,lite);
   const gear=landingGear(plane,lite);
   const engines=[nacelle(plane,1,lite),nacelle(plane,-1,lite)];
+  const beams=wingLights(plane);
   const lamps=exteriorLights(plane,wings.tips);
   function pose(s:Jet){
     const droop=Math.max(0,1.67*Math.sin(s.pitch),-13.93*Math.sin(s.pitch))+
@@ -32,6 +35,7 @@ export function airliner(lite=false){
     engines[0].root.visible=!cut;
     engines.forEach((e,i)=>e.update(s.engines[i]));
     lamps(s,night);
+    beams(lightSwitches(s),night);
   }
   return {plane,update,entry};
 }

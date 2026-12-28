@@ -3,7 +3,7 @@ import {model} from "../../city/harbor/model";
 import {finish,place,shadow,silver,steel} from "./shape";
 import {noseDoors,noseHeight,noseTrunnion} from "./noseWell";
 import type {Jet} from "./flight";
-import {towing} from "./pushback";
+import {lightSwitches} from "./lightSwitches";
 
 const radius=.343;
 const travel=noseHeight-radius;
@@ -15,13 +15,16 @@ export function steeringAngle(s:Pick<Jet,"steer"|"gear">){
 // One mobile-budget beam centered between the two fork lamps. Keep
 // the light attached to the plane so stowing the gear does not change
 // the renderer’s light count. Both mounts face along local negative X.
-const lampHeight=.616,lampOffset=.184;
-const lightPower=(s:Jet,night:number)=>s.gearDown && s.gear===1 && !towing(s) ? night:0;
+const lampHeight=.616;
+export const lampY=radius+lampHeight,lampOffset=.184;
+const lightPower=(s:Jet,night:number)=>s.gearDown && s.gear===1 && lightSwitches(s).taxi ? night:0;
 export function aimNoseLight(light:T.SpotLight,s:Jet,night:number){
   const c=Math.cos(s.steer),d=Math.sin(s.steer);
-  light.position.set(noseTrunnion-lampOffset*c,radius+s.compression+lampHeight,-lampOffset*d);
+  light.position.set(noseTrunnion-lampOffset*c,lampY+s.compression,-lampOffset*d);
   light.target.position.set(noseTrunnion-68*c,0,-68*d);
-  light.intensity=15000*lightPower(s,night);
+  // The ground shader supplies the long throw. Retain one short lamp
+  // for nearby equipment and signs without bleaching the foreground.
+  light.intensity=1900*lightPower(s,night);
 }
 
 // The upper cylinder folds forward around a fixed trunnion. Only the

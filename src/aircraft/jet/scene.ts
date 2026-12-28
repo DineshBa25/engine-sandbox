@@ -7,6 +7,7 @@ import {createCityEntry,waitForCityFiles} from "../../city/entry";
 import {sceneResolution} from "../../city/resolution";
 import {type roadCompanion} from "../../city/companions";
 import {tireGrip} from "../../city/weather/conditions";
+import {groundLights} from "./groundLights";
 import {aimNoseLight} from "./noseGear";
 import {airliner} from "./airframe";
 import {hangar} from "./hangar";
@@ -65,10 +66,12 @@ export function jetScene(host:HTMLElement){
   let tug:ReturnType<typeof tractor>|undefined;
   let cutaway:ReturnType<typeof section>|undefined;
   let seats:ReturnType<typeof cabin>|undefined,deck:ReturnType<typeof flightDeck>|undefined;
+  let pavement:ReturnType<typeof groundLights>|undefined;
   let field:ReturnType<typeof createCity>|undefined,car:ReturnType<typeof roadCompanion>|undefined;
   const entry=createCityEntry(renderer.domElement,function*(){
     const {buildFlightCity}=yield* waitForCityFiles(import("../flightCity"));
     ({field,car}=yield* buildFlightCity());
+    pavement=groundLights(field.light.front,craft.plane);
     scene.add(field.world);
   });
   let flying=false,view:View="Exterior";
@@ -148,6 +151,7 @@ export function jetScene(host:HTMLElement){
       field.light.illuminate(scene,sky,key,2);
       rim.intensity=.38-.24*field.light.lamps.value;
       aimNoseLight(landing,s,field.light.lamps.value);
+      pavement?.(s,field.light.lamps.value,camera.position);
       if(!s.failed && s.height<500 && field.blocked(s.x,s.z,s.height,2))s.failed="Terrain or obstacle";
     }
     // The 52 m shadow volume stays at the shut-down 738 while the passenger

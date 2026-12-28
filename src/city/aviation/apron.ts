@@ -1,4 +1,5 @@
 import * as T from "three";
+import {airfieldSurface} from "../../aircraft/airfieldSurface";
 import { canvasMap } from "../../aircraft/geometry";
 import type {Jet} from "../../aircraft/jet/flight";
 import {standDisplay} from "./docking";
@@ -109,6 +110,7 @@ function ramp(city:City) {
   });
   const material=new T.MeshStandardMaterial({map,roughness:.92,side:T.DoubleSide});
   city.shade.receive(material,1,true);
+  airfieldSurface(material,city.front,"apron");
   const ground=new T.PlaneGeometry(580,132).rotateX(-Math.PI/2).translate(-298,-.003,-112);
   const tarmac=new T.Mesh(ground,material);
   tarmac.receiveShadow=true;

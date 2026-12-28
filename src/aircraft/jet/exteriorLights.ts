@@ -1,7 +1,7 @@
 import * as T from "three";
 import {clamp} from "./engines";
 import type {Jet} from "./flight";
-import {towing} from "./pushback";
+import {lightSwitches} from "./lightSwitches";
 import {fanX,fanY,fanZ,tail,type V} from "./shape";
 
 const pulse=(t:number)=>{
@@ -12,12 +12,10 @@ const pulse=(t:number)=>{
 // Automatic switches for the simulated crew. The lamp clock runs in
 // real seconds even during 4x cruise. Keep the white flash off at gates.
 export function lightCycle(s:Jet,reduce:boolean){
-  const moving=s.height>0 || s.ias>36 || (!s.brake && s.throttle>.8);
-  const push=s.tug?.phase==="push" || s.tug?.phase==="hold" || s.tug?.phase==="set";
-  const running=s.engines.some(e=>e.enabled || e.n2>12);
+  const switches=lightSwitches(s);
   return {
-    white:moving && !towing(s) ? reduce ? .18:pulse(s.lampTime-.6):0,
-    red:running || push ? reduce ? .54:pulse(s.lampTime):0
+    white:switches.strobe ? reduce ? .18:pulse(s.lampTime-.6):0,
+    red:switches.beacon ? reduce ? .54:pulse(s.lampTime):0
   };
 }
 

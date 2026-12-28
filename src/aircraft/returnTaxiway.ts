@@ -3,7 +3,7 @@ import {canvasMap,mesh,paint} from "./geometry";
 import {strip} from "./flight";
 import {arrivalExit,elbow,returnLane,taxi} from "./taxiways";
 import type {WeatherFront} from "../city/weather/conditions";
-import {wetPavement} from "../city/weather/pavement";
+import {airfieldSurface} from "./airfieldSurface";
 
 // One strip from the edge of runway 36 through the bend to the apron.
 // UVs follow distance along the line, so the paint never cuts the corner.
@@ -55,7 +55,7 @@ export function returnTaxiway(world:T.Group,front:WeatherFront){
     c.fillStyle="#ffbf33";c.fillRect(0,-.14,24,.28);
   });
   material.map.wrapS=T.RepeatWrapping;
-  wetPavement(material,front,"runway");
+  airfieldSurface(material,front,"runway");
   const road=mesh(world,returnSurface(),material,[0,-.003,0]);
   road.rotation.x=-Math.PI/2;
   road.name="C to Port Alder apron";

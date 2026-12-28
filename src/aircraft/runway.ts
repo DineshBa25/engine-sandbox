@@ -5,7 +5,7 @@ import { arrivalExit,exits,taxi } from "./taxiways";
 import { returnTaxiway } from "./returnTaxiway";
 import { approachLights } from "./approach";
 import type { WeatherFront } from "../city/weather/conditions";
-import { wetPavement } from "../city/weather/pavement";
+import { airfieldSurface } from "./airfieldSurface";
 
 function* pavement(random: () => number) {
   const asphalt = paint("#ffffff", 0, 0.97);
@@ -81,7 +81,7 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   const { box, rod } = sharedShapes();
   const surface=yield* pavement(random);
   yield;
-  wetPavement(surface,front,"runway");
+  airfieldSurface(surface,front,"runway");
   const runway = mesh(world, new T.PlaneGeometry(strip.start - strip.end, 2 * strip.halfWidth),
     surface, [(strip.end + strip.start) / 2, 0, 0]);
   runway.rotation.x = -Math.PI / 2;

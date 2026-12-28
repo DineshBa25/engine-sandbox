@@ -76,6 +76,8 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
   return {
     glance,
     // Remains accurate after dragging, using Home or zooming a preset.
+    // Blend rather than jump when the pilot pans away from the windscreen.
+    forwardWeight:()=>1-T.MathUtils.smoothstep(Math.max(Math.abs(pitch),Math.abs(yaw)*.55),.22,.46),
     forwardView:()=>Math.abs(yaw)<.8 && pitch>-.43,
     resize() { if (preset) glance(preset); },
     enable(active: boolean, noseMount?: EyePoint["position"], inFlightCockpit=false) {

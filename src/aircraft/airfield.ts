@@ -4,6 +4,7 @@ import * as T from "three";
 import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { buildNow } from "../city/entry";
 import { paintFields } from "./fields";
+import {airfieldSurface} from "./airfieldSurface";
 import { buildRunway } from "./runway";
 import { harbor, river, seeded } from "../city/plan";
 import { lighting, skyDome } from "../city/lighting";
@@ -77,6 +78,7 @@ export function* buildAirfield(light=lighting()) {
   yield;
   yield* buildRunway(world, random, light.lamps,light.front);
   const asphalt = paint("#4c515a", 0, 0.96);
+  airfieldSurface(asphalt,light.front);
   for (const {x} of exits) {
     if(x===arrivalExit.x)continue; // C has a continuous curved surface.
     box(world, asphalt, [x,-.025,(taxi.apron-strip.halfWidth)/2],

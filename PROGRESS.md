@@ -2382,6 +2382,14 @@ The [first high flyover of Eagle Lookout](docs/738-ridge-eagle-before.jpg) expos
 
 The 738 window and cockpit checks covered 320 × 480, 390 × 844, 400 × 320, 568 × 320, 812 × 375, 768 × 1024 and 1366 × 768. Touch controls moved Flaps 30 to 40 and back in landscape. The closing flyover checked Lake Alder, Eagle Lookout and Cedar Pass. Ground checks covered the parked Integra at the lake and the 4Runner coasting, turning and braking on wet gravel. The build and all 850 tests passed. These are simulated flights and browser-emulated viewports. Hand-flown gate-to-gate and physical phone checks remain open.
 
+## 738 night taxi and landing
+
+Compare [the previous runway view](docs/738-pavement-before.jpg) with [the new view at rest](docs/738-pavement-after.jpg). The two wing roots now carry separate landing and outward turnoff lights. The nose beam steers and wet pavement responds to the lamps at both airports. The captain leans toward the glass at taxi speed.
+
+The wet night check showed [the landing roll on 36](docs/738-pavement-36.jpg) at 105 kt and [the line to J1](docs/738-pavement-J1.jpg). The aircraft landed at 175 ft/min, turned off at C, parked and shut down. A separate guided cold start at J1, pushback, startup, departure, crossing and go-around at Gannet ended with a 177 ft/min landing, [exit E2](docs/738-pavement-E2.jpg), B2 parking and shutdown. This used a 320 × 480 emulated touch viewport. Six additional screens covered 390 × 844, 400 × 320, 568 × 320, 812 × 375, 768 × 1024 and 1366 × 768.
+
+At 101 positions per side the narrowest lateral separation between the new housings and moving Krueger assemblies was 55.4 mm using axis-aligned bounds. Neither beam centre struck a flap. This is a sampled geometry check. The production build and 852 tests passed. Browser checks used Chromium and SwiftShader.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
