@@ -85,7 +85,7 @@ export function commandTug(s:Jet){
       // A route loaded on the J1 apron survives tug release.
       s.returning=t.b2;
       if(t.b2)s.gannet=false;
-      s.landingTime=-20;s.touchdown=0;s.leg="Departure";
+      s.missed=false;s.landingTime=-20;s.touchdown=0;s.leg="Departure";
       s.brake=false;t.phase="push";
       break;
     case "push":t.phase="hold";break;

@@ -58,6 +58,7 @@ export function computerKey(s:Jet,c:Computer,key:ComputerKey){
       break;
     case "EXEC":
       if(!c.armed || !c.draft || !canSelect(s,c.draft))return;
+      s.missed=false;
       s.gannet=c.draft==="outbound";
       s.returning=c.draft==="home";
       c.page="RTE";

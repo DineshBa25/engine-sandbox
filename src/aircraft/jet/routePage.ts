@@ -5,6 +5,7 @@ import {activeRoute,routeLock,routeOptions,type Computer,type Route} from "./dis
 import type {Jet} from "./flight";
 import {baseTurn,circuitHeight,harborTurn,turnRadius} from "./guidance";
 import {crossings,routePosition} from "./progress";
+import {missedLeg} from "./missed";
 import {direction} from "./navigation";
 
 const labels={circuit:"CIRCUIT",outbound:"GANNET",home:"ALDER"};
@@ -22,7 +23,8 @@ function legs(route:Route){
 // 150 mm the first line falls 50 px below the upper edge of the screen.
 export function drawRoute(c:CanvasRenderingContext2D,s:Jet,computer:Computer){
   const route=computer.draft??activeRoute(s);
-  const home=route==="home",local=route==="circuit";
+  const missed=computer.draft ? undefined:missedLeg(s);
+  const home=route==="home",local=route==="circuit" || !!missed;
   const phase=computer.armed ? "MOD":computer.draft ? "SEL":"ACT";
   function text(label:string,x:number,y:number,color=white,size=17){
     c.fillStyle=color;c.textAlign=x===128 ? "center":x>128 ? "right":"left";
@@ -39,8 +41,9 @@ export function drawRoute(c:CanvasRenderingContext2D,s:Jet,computer:Computer){
   text(phase+" "+computer.page,128,19,white,18);
   if(computer.page==="LEGS"){
     field(0,"FIX","BRG / DIRECT NM");
-    const position=!computer.draft ? routePosition(s):undefined;
-    legs(route).forEach(({name,x,z},i)=>{
+    const position=missed??(!computer.draft ? routePosition(s):undefined);
+    const points=missed?.fixes??legs(route);
+    points.forEach(({name,x,z},i)=>{
       const dx=s.x-x,dz=s.z-z,nm=Math.hypot(dx,dz)/1852;
       const bearing=nm<.001 ? "---":direction(Math.atan2(dz,dx));
       const color=i===(position?.index??4) ? magenta:position && i<position.index ? "#899baa":name==="T/D" ? green:white;
@@ -49,11 +52,11 @@ export function drawRoute(c:CanvasRenderingContext2D,s:Jet,computer:Computer){
     row(5,"<RTE","PROG>",cyan);
   }else{
     field(0,"ORIGIN","DEST");
-    row(0,home ? "GANNET BAY":"PORT ALDER",route==="outbound" ? "GANNET BAY":"PORT ALDER");
+    row(0,home || (missed && s.gannet) ? "GANNET BAY":"PORT ALDER",route==="outbound" ? "GANNET BAY":"PORT ALDER");
     field(1,"RUNWAY","ARRIVAL");
-    row(1,home ? "27R":"36",route==="outbound" ? "09L":"36");
+    row(1,missed && s.gannet ? "09L":home ? "27R":"36",route==="outbound" ? "09L":"36");
     field(2,"CO ROUTE","CRZ ALT");
-    row(2,labels[route],Math.round((local ? circuitHeight:cruiseHeight)*feet/100)*100+" FT",magenta);
+    row(2,missed ? "GO-AROUND":labels[route],Math.round((local ? circuitHeight:cruiseHeight)*feet/100)*100+" FT",magenta);
     const lock=routeLock(s),options=routeOptions(s);
     if(!lock){
       row(3,options.local ? "<CIRCUIT":"",options.crossing ? (atBay(s) ? "ALDER>":"GANNET>"):"",cyan);

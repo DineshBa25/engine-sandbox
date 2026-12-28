@@ -2542,6 +2542,12 @@ The guided 738 from Gannet Bay landed on 36 at 177 ft/min, took exit C and parke
 
 Chromium completed the day trip from B2 through bag collection and back aboard. A separate cold start at J1 repeated the walk in [night rain](docs/738-j1-night-approach.jpg) and preserved the attached tug. Checked six emulated sizes from [320 × 480](docs/738-j1-night-stairs320.jpg) through 1366 × 768, including 568 × 320. The production build and 890 tests passed. See [measurements and limits](PERFORMANCE.md#port-alder-passenger-stairs-and-arrivals).
 
+## Following a go-around at both airports
+
+On the night approach to 09L, pressing **O** at 365 ft previously left [an empty map at 40 NM](docs/738-missed-before-go.jpg) and [the original crossing on LEGS](docs/738-missed-before-legs.jpg). The [same maneuver](docs/738-missed-go.jpg) now shows both runways, the right-hand circuit and the current climb point. [LEGS](docs/738-missed-legs.jpg) sequences the new route. The [downwind view](docs/738-missed-base.jpg) separates the closely spaced BASE and FINAL labels. Turning either pilot’s range knob keeps that pilot’s setting through descent and a missed approach.
+
+Chromium completed the guided circuit in rain and [stopped on 09L](docs/738-missed-stop.jpg) after a touchdown at 177 ft/min. Physics checks followed all five points to both 09L and 36. The production build and 893 tests passed. See [map checks and rendering counts](PERFORMANCE.md#738-go-around-displays).
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

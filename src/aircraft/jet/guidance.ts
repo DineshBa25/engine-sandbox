@@ -6,14 +6,14 @@ import {taxiDirector,taxiLeg,type TaxiLeg} from "./taxiGuide";
 import {taxiSteering,wheelbase} from "./taxi";
 import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,rudderSlip,vRef,vRotate,type Jet} from "./flight";
 import {clamp,rad,follow,netThrust,atmosphere} from "./engines";
-import {feet,knots} from "../flight";
+import {feet,knots,strip} from "../flight";
 
 export const flareHeight=12; // metres above the runway
 
 export type Leg="Departure"|"Climb"|"Harbor turn"|"City"|"Base turn"|"Final"|"Flare"|"Rollout"|"Arrived"|"Go-around"|"Crossing"|"Cruise"|"Descent"|TaxiLeg;
 
 const flarePath=-.002;
-export const harborTurn=-2180,baseTurn=3390,turnRadius=1140; // local circuit in metres
+export const harborTurn=-2180,hubTurn=-4650,baseTurn=3390,turnRadius=1140; // local circuit in metres
 export const circuitHeight=355; // metres above field elevation
 export const circuitSpeed=84; // true m/s through the two turns
 
@@ -67,7 +67,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):ControlDemand{
   // Rotate the missed approach into a runway-relative frame. Both
   // circuits turn right, with extra clearance beyond the longer 09L.
   const west=s.returning && atBay(s),east=!s.returning && atBay(s);
-  const x=east ? 60+s.z-bay.z:s.x,z=west ? s.x-bay.x:east ? bay.x-s.x:s.z;
+  const x=east ? strip.start+s.z-bay.z:s.x,z=west ? s.x-bay.x:east ? bay.x-s.x:s.z;
   const axis=west ? -Math.PI/2:east ? Math.PI/2:0,heading=s.heading-axis;
   const desired=pathHeight(distanceToThreshold(s),east);
   let bank=0,speed=circuitSpeed,path=0,brakes=0,rudder=0;
@@ -81,7 +81,7 @@ export function director(s:Jet,q:number,mass:number,dt:number):ControlDemand{
   if(s.leg==="Climb"){
     if(west){
       if(s.z>bay.z-bay.length+2100)s.leg="Crossing";
-    }else if(x<(east ? -4650:harborTurn))s.leg=s.gannet && !east ? "Crossing":"Harbor turn";
+    }else if(x<(east ? hubTurn:harborTurn))s.leg=s.gannet && !east ? "Crossing":"Harbor turn";
   }
   if(s.leg==="Descent" && (s.returning ?
     s.z> -turn && coastTurn(s.x,s.z).angle>Math.PI/2-.078:s.z-bay.z<=7000))s.leg="Final";

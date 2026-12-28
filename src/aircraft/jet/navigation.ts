@@ -4,7 +4,8 @@ import {mapRange,type RangeNM} from "./ranges";
 import {atBay,bay} from "../gannet";
 import {degrees,knots,runwayTrack,strip} from "../flight";
 import {gravity,type Jet} from "./flight";
-import {baseTurn,harborTurn,turnRadius} from "./guidance";
+import {missedLeg} from "./missed";
+import {baseTurn,harborTurn,hubTurn,turnRadius} from "./guidance";
 
 const mile=1852;
 export const direction=(a:number)=>String((Math.round(a*degrees)%360+360)%360).padStart(3,"0");
@@ -42,8 +43,13 @@ function mark(c:Brush,text:string,x:number,y:number,size=12,color=white){
   c.fillText(text,x,y);
 }
 
-function circuit(c:Brush,active:boolean,mapScale:number){
-  const r=turnRadius*mapScale,top=harborTurn*mapScale,bottom=baseTurn*mapScale;
+function circuit(c:Brush,active:boolean,mapScale:number,east=false){
+  if(east){
+    // Rotation maps the Port Alder runway axis to east along 09L.
+    c.translate((strip.start-bay.z)*mapScale,bay.x*mapScale);
+    c.rotate(Math.PI/2);
+  }
+  const r=turnRadius*mapScale,top=(east ? hubTurn:harborTurn)*mapScale,bottom=baseTurn*mapScale;
   c.strokeStyle=active ? magenta:"#648a9f";
   c.lineWidth=active ? 2.5:1.3;
   if(!active)c.setLineDash([4,4]);
@@ -55,6 +61,7 @@ function circuit(c:Brush,active:boolean,mapScale:number){
   c.closePath();
   c.stroke();
   c.setLineDash([]);
+  if(east)return;
   // Give the runway a minimum width of five pixels at this range.
   const w=Math.max(2.5,strip.halfWidth*mapScale);
   const y=strip.end*mapScale,h=(strip.start-strip.end)*mapScale;
@@ -94,19 +101,24 @@ function trend(c:Brush,s:Jet,speed:number,nm:RangeNM,mapScale:number){
 // Station the two vertical-profile changes on the same legs as guidance.
 // Keep text upright in track-up mode and give the airport priority when
 // compressed. At close range its actual runway outlines replace the ring.
-function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,position?:Position){
+function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,position?:Position|ReturnType<typeof missedLeg>){
   const home=s.returning;
-  const airport=home ? {x:strip.start,z:0}:bay;
+  const airport=home || !s.gannet ? {x:strip.start,z:0}:bay;
   const ink="#68defc";
   const cos=Math.cos(track),sin=Math.sin(track);
-  const used:number[][]=[];
+  // Reserve the aircraft symbol and range text. Draw the active fix first
+  // so the next turn cannot cover its diamond or the end of its name.
+  const used=[[0,0,12,11],[-61,-39,13,7]];
+  function overlaps(x:number,y:number,w:number,h:number){
+    return used.some(([u,v,a,b])=>Math.abs(u-x)<w+a+2 && Math.abs(v-y)<h+b+2);
+  }
   function fix(point:{x:number;z:number},name:string,color:string,approach=false){
     const east=(s.z-point.z)*scale,north=(s.x-point.x)*scale;
     const x=cos*east-sin*north,y=-sin*east-cos*north;
     const d=Math.hypot(x,y);
     if(y>18 || Math.abs(x)>120 || d>radius-5 || d<8 || (y> -7 && Math.abs(x)<15))return;
-    if(used.some(([u,v])=>Math.hypot(u-x,v-y)<14))return;
-    used.push([x,y]);
+    if(overlaps(x,y,6,6))return;
+    used.push([x,y,6,6]);
     c.beginPath();
     if(approach){
       c.moveTo(x,y-5);c.lineTo(x+4,y);c.lineTo(x,y+5);c.lineTo(x-4,y);c.closePath();
@@ -115,21 +127,25 @@ function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,position?
     const w=name.length*8+4;
     // The compass numbers sit 117 pixels from the tip of the triangle.
     // Keep long names inside that band, on opposite sides of the route.
-    const side=(Math.abs(x)<16 ? approach:x>0) ? -1:1;
-    const tx=x+side*(9+w/2);
-    const edge=Math.abs(tx)+w/2;
-    const ty=Math.max(8-Math.sqrt(Math.max(0,109**2-edge**2)),y);
-    // Leave the nose and both corners of the aircraft symbol clear.
-    if(ty> -10 && Math.abs(tx)<w/2+12)return;
-    if(ty-y>6){
-      c.beginPath();c.moveTo(x+side*4,y+3);c.lineTo(x+side*11,ty);
-      c.lineWidth=1;c.stroke();
+    const first=(Math.abs(x)<16 ? approach:x>0) ? -1:1;
+    for(const side of [first,-first]){
+      const tx=x+side*(9+w/2);
+      const edge=Math.abs(tx)+w/2;
+      if(edge>108)continue;
+      const ty=Math.max(8-Math.sqrt(109**2-edge**2),y);
+      if(ty-y>34 || overlaps(tx,ty,w/2,8))continue;
+      used.push([tx,ty,w/2,8]);
+      if(ty-y>6){
+        c.beginPath();c.moveTo(x+side*4,y+3);c.lineTo(x+side*11,ty);
+        c.lineWidth=1;c.stroke();
+      }
+      c.fillRect(tx-w/2,ty-8,w,15);
+      mark(c,name,tx,ty+4,13,color);
+      return;
     }
-    c.fillRect(tx-w/2,ty-8,w,15);
-    mark(c,name,tx,ty+4,13,color);
   }
-  if(nm>10)fix(airport,home ? "ALDER":"GANNET",ink);
-  const route=home ? crossings.home:crossings.outbound;
+  if(nm>10)fix(airport,home || !s.gannet ? "ALDER":"GANNET",ink);
+  const route=position??(home ? crossings.home:crossings.outbound);
   // The active leg is already sequenced by the flight computer. Don't
   // redraw the passed intercept behind the aircraft on the turn to 36.
   for(let i=position?.index??0;i<route.fixes.length;i++){
@@ -169,7 +185,7 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   const mapScale=radius/(nm*mile);
   const {track,range,gannet,ground,gs,tas}=navigationData(s);
   const active=s.auto && !s.failed;
-  const position=routePosition(s);
+  const missed=missedLeg(s),position=missed??routePosition(s);
   c.save();
   c.translate(128,183);
   c.save();
@@ -183,26 +199,32 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   c.save();
   c.rotate(-track);
   c.translate(s.z*mapScale,-s.x*mapScale);
-  if(gannet || s.returning){
-    c.strokeStyle=position ? magenta:"#648a9f";c.lineWidth=2.5;
-    c.beginPath();
-    for(const [x,z] of s.returning ? homeRoute:outboundRoute)c.lineTo(-z*mapScale,x*mapScale);
-    c.stroke();
-    if(nm<=10 && s.returning){
+  if(missed){
+    c.save();circuit(c,true,mapScale,gannet);c.restore();
+  }else if(gannet || s.returning){
+    if(!s.missed){
+      c.strokeStyle=position ? magenta:"#648a9f";c.lineWidth=2.5;
+      c.beginPath();
+      for(const [x,z] of s.returning ? homeRoute:outboundRoute)c.lineTo(-z*mapScale,x*mapScale);
+      c.stroke();
+    }
+  }else circuit(c,active && !s.missed,mapScale);
+  if(nm<=10 && (gannet || s.returning)){
+    if(s.returning){
       c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
       c.fillRect(-2.5,strip.end*mapScale,5,(strip.start-strip.end)*mapScale);
       c.strokeRect(-2.5,strip.end*mapScale,5,(strip.start-strip.end)*mapScale);
     }
-    if(nm<=10)for(const offset of [0,bay.separation]){
+    if(gannet)for(const offset of [0,bay.separation]){
       c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
       const x=-bay.z*mapScale,y=(bay.x+offset)*mapScale-2.5;
       c.fillRect(x,y,bay.length*mapScale,5);
       c.strokeRect(x,y,bay.length*mapScale,5);
     }
-  }else circuit(c,active,mapScale);
+  }
   c.restore();
   trend(c,s,ground,nm,mapScale);
-  if(gannet || s.returning)routeMarks(c,s,track,nm,mapScale,position);
+  if(missed || (!s.missed && (gannet || s.returning)))routeMarks(c,s,track,nm,mapScale,position);
   c.restore();
   compass(c,track);
   c.fillStyle=paper;c.fillRect(-72,-45,22,12);

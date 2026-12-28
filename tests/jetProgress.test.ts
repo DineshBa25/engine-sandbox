@@ -1,3 +1,6 @@
+import {missedLeg} from "../src/aircraft/jet/missed";
+import {harborTurn,hubTurn,turnRadius} from "../src/aircraft/jet/guidance";
+import {mapRange,stepRange} from "../src/aircraft/jet/ranges";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {bay} from "../src/aircraft/gannet";
@@ -81,4 +84,44 @@ test("A missed 09L approach clears the previous estimate",()=>{
   assert.equal(routePosition(s),undefined);
   advanceJet(s,sticks(),68);
   assert.equal(routePosition(s),undefined);
+});
+
+for(const east of [false,true])test("The missed approach sequences a local circuit for "+(east ? "09L":"36"),()=>{
+  const s=jetFlight(east ? "gannet":"final"),c=sticks();
+  if(east)advanceJet(s,c,748);
+  assert.equal(mapRange(s,0),5);
+  assert.ok(beginGoAround(s));
+  const first=missedLeg(s)!;
+  assert.equal(first.to.name,"CLIMB");
+  assert.equal(first.to.x,east ? bay.x:harborTurn);
+  assert.equal(first.to.z,east ? bay.z+hubTurn-strip.start:0);
+  assert.equal(first.fixes[1].x,east ? bay.x+2*turnRadius:harborTurn);
+  const sequence=new Set<string>();
+  for(let i=0;i<2000 && s.landingTime<0;i++){
+    const p=missedLeg(s)!;
+    assert.equal(routePosition(s),undefined);
+    assert.ok(p.distance<=8750 && Number.isFinite(p.distance));
+    sequence.add(p.to.name);
+    assert.equal(missedLeg({...s,auto:false})?.index,p.index);
+    advanceJet(s,c,.25);
+  }
+  assert.deepEqual([...sequence],["CLIMB","DWIND","BASE","FINAL",east ? "RW09L":"RW36"]);
+  assert.ok(!s.failed && s.landingTime>=0);
+  assert.equal(missedLeg(s),undefined);
+});
+
+test("A 738 crew range selection survives descent and a missed approach",()=>{
+  const s=jetFlight("gannet"),c=sticks();
+  const unselected=new Set<number>();
+  stepRange(s,0,1);stepRange(s,1,1);
+  for(let i=0;i<748;i++){
+    advanceJet(s,c,1);
+    unselected.add(mapRange({...s,mapRanges:[]},0));
+    assert.equal(mapRange(s,0),80);
+    assert.equal(mapRange(s,1),10);
+  }
+  assert.deepEqual([...unselected],[40,20,10,5]);
+  assert.ok(beginGoAround(s));
+  assert.equal(mapRange(s,0),80);
+  assert.equal(mapRange(s,1),10);
 });

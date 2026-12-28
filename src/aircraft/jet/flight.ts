@@ -72,7 +72,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
     x:b2 ? bay.x+bay.stop+noseStation:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:b2 ? bay.z-bay.gate:stand ? standZ:start==="city" ? -895:0,
     heading:b2 ? Math.PI:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
-    recoveryWind:false,
+    recoveryWind:false,missed:false,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
     groundRoll:0,groundYaw:0,noseRoll:0,mainSpin:wheelSpin(),noseSpin:wheelSpin(),
     elapsed:0,lampTime:0,airborneTime:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
@@ -153,7 +153,7 @@ export function beginGoAround(s:Jet) {
   s.recoveryWind=s.windZ!==0;
   s.auto=true;
   s.gannet=atBay(s);s.returning=false;
-  s.leg="Go-around";
+  s.leg="Go-around";s.missed=true;
   // A manual input can disconnect guidance before its first physics step.
   // Discard the inbound commands even if that happens in the same frame.
   s.fd.leg=undefined;

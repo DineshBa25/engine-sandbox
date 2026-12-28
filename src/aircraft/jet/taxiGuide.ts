@@ -105,7 +105,7 @@ export function canLineup(s:Jet){
 export function beginLineup(s:Jet,gannet=s.gannet){
   if(!canLineup(s) || (gannet && (atBay(s) || s.fuel<crossFuel)))return false;
   s.gannet=gannet;s.returning=atBay(s);
-  s.leg="Line up";s.brake=false;
+  s.leg="Line up";s.brake=false;s.missed=false;
   return true;
 }
 

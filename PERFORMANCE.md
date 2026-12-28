@@ -3171,3 +3171,19 @@ The following WebGL counts include instanced draws and shadow passes on selected
 | Taxi C | 430 → 430 | 1,187,866 → 1,186,506 |
 
 The dedicated hall and stair equipment are created on the first J1 visit. Once the door has opened and the stairs have stopped, the 738 retains its shadow map until boarding, a lighting change or a graphics reset. During the separate rainy night walk the view down the stairs used 368 calls and 1,161,246 triangles. The aisle view used 474 calls and 1,394,300 triangles. These are Chromium software renders. The automation advanced the simulation between captures and cannot establish sustained frame rates on phones.
+
+## 738 go-around displays
+
+Chromium repeated a night approach in rain to 09L at 900 × 460. The earlier build was `0d2cc56`. Pressing O at 365 ft selected a go-around. The following counts are WebGL frames from the captain’s navigation display and computer, including the rest of the visible scene.
+
+| View | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Final at 365 ft | 140 → 139 | 293,185 → 293,123 |
+| Go-around at 350 ft | 141 → 142 | 315,241 → 315,307 |
+| Climb at 1,167 ft, 0.88 NM before turn | 124 → 123 | 253,073 → 253,011 |
+| Computer on LEGS | 2 → 2 | 4,068 → 4,068 |
+| Downwind at 270° | 117 → 118 | 226,665 → 226,731 |
+
+The map reuses the existing screen texture and shared panel when both ranges agree. The one-call variation includes moving scenery and changes in the shared display. These samples cannot measure sustained frame rate or hardware battery cost.
+
+A separate sweep used the actual director and a canvas call recorder to check 10,024 maps at Gannet Bay and 8,440 at Port Alder. It sampled all eight ranges every quarter second until touchdown. The active name remained present. The 4,005 in-map names sampled did not collide with each other using the display’s text bounds. The check excludes glyph rasterization, compass numerals and foreshortening at the pilot’s eye.

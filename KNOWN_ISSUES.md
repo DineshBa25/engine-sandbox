@@ -383,6 +383,8 @@ The clearance sweep excludes intentional mount contacts and does not cover arbit
 
 The 738 map is a track-up display of the active preset route. The two range selectors work independently. At large ranges the simulated crossing occupies very little of the display and nearby symbols are suppressed as they converge. The airport names refer to the fictional world. The top of descent follows the planned profile even after an early manual descent. The circuit is a reference for the local director. Roll-in, energy and final corrections can carry the actual path away from the drawn arcs. The trend assumes coordinated flight at constant bank and ground speed. Wind is the simulator’s lateral component. The map retains the simulator’s zero magnetic variation. The runway has a minimum display width of five pixels.
 
+The two go-around routes are fictional right-hand circuits. Distances measure straight lines to the next turn or runway. The displayed arcs do not predict wind drift, obstacle clearance or the exact flight path through each turn. The crossing estimate ends when a go-around starts. The captain’s automatic zoom is a simulator aid. Turning the range selector overrides it for that flight. The other pilot’s selection is independent.
+
 The two sets of pedals share rudder and both toe brakes respond to one command. Independent left and right wheel braking and rudder adjustment are outside the current model. Check pedal visibility behind the column, map readability and wind indications during live flight. A view of the isolated footwell omits the pressure vessel.
 
 ## 738 nose gear

@@ -60,7 +60,7 @@ export const crossings={
 // Independent of the CMD switches and simulation rate. Don't sequence a
 // crossing solely because a missed approach happens to pass a waypoint.
 export function routePosition(s:Jet){
-  if(!(s.gannet || s.returning) || !s.height || s.landingTime>=0 || s.failed || s.fd.flyover)return;
+  if(s.missed || !(s.gannet || s.returning) || !s.height || s.landingTime>=0 || s.failed || s.fd.flyover)return;
   const leg=s.fd.leg??s.leg;
   if(leg==="Go-around" || leg==="Harbor turn" || leg==="City" || leg==="Base turn" ||
     (s.gannet && leg==="Climb" && atBay(s)))return;
