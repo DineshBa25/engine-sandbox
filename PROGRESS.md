@@ -2832,3 +2832,9 @@ A 900 × 460 offline Chromium run started at B3, flew the guided rainy night cir
 Choose **Final 27R**, unmute and select **Gear**. Tap **Gear DN** to retract. The first doors open while the wing doors wait for clearance. The rush subsides as the wheels fold. Tap **Gear UP** to extend again. Listen for the wing locks before the body and nose locks, followed by the doors.
 
 The standalone build ran this cycle offline in Chromium. It paused at partial retraction, resumed to the uplocks, extended through a 320 × 480 bogie view and a 568 × 320 nose view and reversed a partial retraction. The output analyser measured silence on pause and mute and active sound on resume. The 960 tests include a reversal guard for the gear sounds.
+
+### A380 gear door mechanisms
+
+Select **Final 27R**, **Camera views**, then **Gear bay**. Tap **Gear DN** to retract. Watch the [two body door cylinders](docs/380-gear-hydraulics.jpg) extend, the six wheels fold in and the rods slide back into the barrels. Tap **Gear UP** to lower the gear. At B3 the view lowers toward the tires.
+
+Chromium exercised the view at 900 × 460, 320 × 480, 568 × 320, 1366 × 768 and 768 × 1024 in daylight and rainy darkness. The standalone run included a pause and a reversal. Geometry checks found and corrected interference at the rear wheels and several bay ribs. The final sweeps found no actuator intersection with the 22 tire envelopes at 521 airborne positions or the cylinders with the door skins and bay lining at 121 positions. These are sampled checks in simulation.

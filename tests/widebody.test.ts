@@ -9,6 +9,7 @@ import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
+import {wheelWells} from "../src/aircraft/widebody/bays";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
@@ -310,6 +311,33 @@ test("380 full flaps and the five track fairings clear the runway through rotati
     }
     assert.ok(Math.abs(bottom-height)<.1,`at z=${z*side}, got ${bottom} m`);
   }
+});
+
+test("380 door cylinders stay pinned, sequence the wing pair later and retrace on reversal",()=>{
+  const wells=wheelWells(),root=new Group(),metal=new MeshBasicMaterial();
+  wells.cut(skin(1));wells.cut(skin(-1));
+  flightSurfaces(root,metal,wells.cut);
+  const move=wells.fit(root,metal);
+  const drives=root.getObjectByName("Powered gear door actuators") as Mesh;
+  const p=drives.geometry.attributes.position;
+  function travel(down:number){
+    move(gearMotion(down));
+    assert.equal(drives.visible,down!==0 && down!==1);
+    return p.array.slice();
+  }
+  const closed=travel(1),first=travel(.73),middle=travel(.62),open=travel(.45);
+  const moved=new Set<number>();
+  for(let j=0;j<closed.length;j+=3){
+    const x=closed[j],wing=x>31 && x<35;
+    const side=Math.sign(closed[j+2]),key=side*(wing ? 1:x<10 ? 2:Math.abs(closed[j+2])<2.6 ? 3:4);
+    assert.equal(open[j],x);
+    if(wing)assert.equal(first[j+1],closed[j+1]);
+    else assert.equal(first[j+1],open[j+1]);
+    if(open[j+1]<closed[j+1]-.2)moved.add(key);
+  }
+  assert.equal(moved.size,8);
+  assert.deepEqual(travel(.62),middle);
+  assert.deepEqual(travel(0),closed);
 });
 
 test("380 wheel instances match the published tire tracks and move with the inclined beams",()=>{

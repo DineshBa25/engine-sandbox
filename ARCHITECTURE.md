@@ -2454,3 +2454,9 @@ The tip lenses are vertices of the bending wing. A single depth-tested point bat
 The [Airbus landing gear overview](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2008_06_05_LandingGear.pdf#page=32) distinguishes nose, wing and body mechanisms. Each of those three locations now contributes airflow around the exposed wheels and struts, buffet at open doors and a valve sound driven by actuator speed. The audiovisual sequence uses the same reversible `gearMotion` positions. The wing bay can stay quiet while the forward body axle clears it.
 
 The model approximates [sixth-power aerodynamic sound energy scaling](https://ntrs.nasa.gov/citations/19740051582) with cubic pressure and limits growth above approach speed. Each door release, gear lock or door closure starts a short procedural impact. Propagation delay and stereo balance follow listener position. Both decks and the flight deck use the existing cabin filter. Pause and mute clear the pending impacts and previous pose.
+
+### A380 powered gear doors
+
+The [A380 airport planning manual, §2-3-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=75) shows the swept doors for the nose, wing and body gear. The simulator models eight drives across those five bays. Each cylinder runs between a fixed wall pin and a moving pin on the door. The bracket feet sample the same curved surface as the door. The pin offset allows the inner body leaves to swing through vertical without drawing the rods through the wall.
+
+The hinge transform rotates the foot and pin. The barrel turns to follow the pin and the exposed rod length changes with the distance between the two pins. The reversible gear sequence controls both the geometry and the sound. The shared camera picker includes **Gear bay**. This view has a local inspection light and lowers its aim toward the axles near the ramp.

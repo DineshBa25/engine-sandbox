@@ -38,10 +38,12 @@ export function scanLamps(b:ReturnType<typeof model>){
 export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector4());
   const scan=new T.Uniform(0),signals=new T.Uniform(new T.Vector3());
+  const inspectionEye=new T.Uniform(false);
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fromView=fromView;
     shader.uniforms.wash=power;
     shader.uniforms.signals=signals;
+    shader.uniforms.inspectionEye=inspectionEye;
     shader.vertexShader="uniform mat4 fromView; varying vec3 station;\n"+shader.vertexShader.replace("#include <project_vertex>",`
       #include <project_vertex>
       station=(fromView*mvPosition).xyz;`);
@@ -49,10 +51,19 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       uniform mat4 fromView;
       uniform vec4 wash;
       uniform vec3 signals;
+      uniform bool inspectionEye;
       varying vec3 station;
       float pool(vec2 uv){return 1.-smoothstep(.015,1.,dot(uv,uv));}
     `+shader.fragmentShader.replace("#include <opaque_fragment>",`
       vec3 p=vec3(station.xy,abs(station.z));
+      // A virtual work light on the gear inspection camera. Only the
+      // metal close to the centre of its view receives the soft spot.
+      if(inspectionEye && p.y<4.7){
+        vec3 eye=normalize(vViewPosition);
+        float amount=smoothstep(.82,1.,eye.z)/(1.+.034*dot(vViewPosition,vViewPosition));
+        float incidence=max(0.,dot(normal,eye));
+        outgoingLight+=amount*(diffuseColor.rgb*(.13+.77*incidence)+.076*pow(incidence,16.));
+      }
       if(wash.z>0. && p.z>35.){
         // Colour stays on the fence even when viewed outside the direct
         // navigation sector. The strobe briefly catches the outer slat.
@@ -100,11 +111,12 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       #include <opaque_fragment>`);
   };
-  return {scan,update(camera:T.Camera,light:ExteriorLights){
+  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean){
+    inspectionEye.value=bay;
     power.value.set(light.scan,light.logo,light.night,light.wing);
     signals.value.set(light.tips.x,light.tips.y,light.beacon*light.night);
     scan.value=light.scan;
-    if((!light.scan && !light.night) || !root.visible)return;
+    if((!light.scan && !light.night && !bay) || !root.visible)return;
     root.updateWorldMatrix(true,false);
     camera.updateWorldMatrix(true,false);
     fromView.value.copy(root.matrixWorld).invert().multiply(camera.matrixWorld);

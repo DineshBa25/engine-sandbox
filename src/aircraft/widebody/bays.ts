@@ -1,4 +1,5 @@
 import type {gearMotion} from "./landingGear";
+import {doorActuators,type DoorMount} from "./doorActuator";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
@@ -101,13 +102,16 @@ export function wheelWells(){
     for(const f of floor)y=Math.min(y,f(x,z));
     return y;
   }
-  function fit(root:T.Group,metal:T.Material){
+  function fit(root:T.Group,metal:T.Material,parked=false){
     const lining=model(),leaves=model();
+    const mounts:DoorMount[]=[];
     const pivots:{start:number;end:number;hinge:number;axis:(x:number)=>number;angle:number;strut:boolean;wing:boolean}[]=[];
     const line=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
     for(const bay of bays){
       const {fore,aft,inner,outer,kind}=bay;
       const nose=kind==="nose",wing=kind==="wing",span=Math.abs(outer-inner);
+      // Ahead of the wing truck, between the aft body axles when stowed.
+      const mountX=wing ? fore+.14:nose ? 3.54:40.77;
       const shade=nose ? navy:silver;
       const roof=ceiling+(nose ? .08:0);
       const mid=(inner+outer)/2;
@@ -118,7 +122,9 @@ export function wheelWells(){
       for(const x of [fore,aft])lining.addOwned(loft(zs.map(z=>wall(x,z))),shadow,[0,0,0]);
       for(const z of [inner,outer])lining.addOwned(loft(xs.map(x=>wall(x,z))),shadow,[0,0,0]);
       lining.box("#142133",[(fore+aft)/2,roof+.034,mid],aft-fore,.068,span);
-      for(let x=fore+.28;x<aft;x+=.72){
+      for(let frame=fore+.28;frame<aft;frame+=.72){
+        // Leave room between frames for the swinging cylinder and clevis.
+        const x=Math.abs(frame-mountX)<.14 ? frame+.21:frame;
         lining.box(steel,[x,roof-.055,mid],.073,.103,span-.064);
         for(const z of [inner,outer]){
           const h=height(x,z);
@@ -148,7 +154,19 @@ export function wheelWells(){
         const from=height(a,hinge),to=height(b,hinge);
         // The inner body doors swing past vertical to clear the wider centre pair.
         const angle=dir*(kind==="body" && hinge===inner ? 1.94:1.51);
-        pivots.push({start,end:leaves.vertices,hinge,axis:x=>from+(to-from)*(x-a)/(b-a),angle,strut,wing});
+        const axis=(x:number)=>from+(to-from)*(x-a)/(b-a);
+        pivots.push({start,end:leaves.vertices,hinge,axis,angle,strut,wing});
+        if(!parked && !strut){
+          const x=mountX;
+          const arm=dir*(wing ? .736:nose ? .347:.392);
+          const axisY=axis(x),headY=Math.min(roof-.17,axisY+(wing ? 1.43:1.14));
+          // Keep the pin inside the bay even when the curved door turns
+          // past vertical. An anchor a fixed distance off the outer skin
+          // would draw its cylinder through the outboard wall.
+          const clearance=(.052-Math.abs(arm)*Math.cos(angle))/Math.abs(Math.sin(angle));
+          const pinY=Math.max(height(x,hinge+arm)+.19,axisY+clearance);
+          mounts.push({x,hinge,axisY,angle,wing,arm,pinY,headY});
+        }
       }
       if(wing){
         const split=5.04*Math.sign(outer);
@@ -166,10 +184,12 @@ export function wheelWells(){
     const doors=leaves.finish();
     finish(root,doors,metal,"Gear doors · powered and strut leaves").frustumCulled=false;
     const p=doors.attributes.position,n=doors.attributes.normal,rest=p.clone(),norm=n.clone();
+    const actuate=parked ? undefined:doorActuators(root,metal,mounts,height);
     let last=-1;
     function move({travel,door,strut,wingDoor}:ReturnType<typeof gearMotion>){
       if(last===travel)return;
       last=travel;
+      actuate?.(door,wingDoor);
       for(const leaf of pivots){
         const angle=(leaf.strut ? strut:leaf.wing ? wingDoor:door)*leaf.angle,c=Math.cos(angle),s=Math.sin(angle);
         for(let i=leaf.start;i<leaf.end;i++){

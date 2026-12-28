@@ -3611,3 +3611,16 @@ Chromium OfflineAudioContext, 44.1 kHz stereo, 31 seconds, identical noise seed,
 | Main cabin over the body gear | 0.06 | 2.60 | 0.352 |
 
 Three panners feed nine filtered noise bands in place of the single gear actuator, pump and lock loops. Short impacts reuse one 0.38 s mono buffer, about 65 KiB at 44.1 kHz. No external recordings are loaded.
+
+### A380 hydraulic cylinders
+
+Chromium with software WebGL, same Final 27R inputs, 900 × 460 Gear view, including shadow passes. Counts describe individual frames.
+
+| Gear position | Earlier draws | New draws | Earlier triangles | New triangles |
+|---|---:|---:|---:|---:|
+| Down and locked | 70 | 70 | 221,642 | 221,642 |
+| Opening | 70 | 72 | 221,642 | 228,234 |
+| Retracting | 73 | 75 | 239,658 | 246,250 |
+| Stowed | 50 | 50 | 173,698 | 173,698 |
+
+All eight actuators share one 3,296-triangle mesh. The renderer skips it with the powered doors shut. The stationary aircraft in the shared world skips construction as well. The Gear bay camera uses the existing aircraft material for a soft inspection spot. These counts do not measure mobile GPU time.

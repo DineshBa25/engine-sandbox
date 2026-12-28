@@ -570,3 +570,7 @@ Flash widths, beam angles, reflections and intensities are estimates for the fli
 ### A380 gear acoustics
 
 The left and right mechanisms of each main gear group share one sound source. The spectra, impact response, transmission through the cabin and hydraulic hiss are approximations. The comparisons use simulated approaches and software audio rendering. No A380 sound-pressure measurements or phone speaker tests have been made.
+
+### A380 powered gear doors
+
+The mounting stations, cylinder dimensions and rib spacing are estimates. The model follows gear travel without simulating hydraulic pressure or leaks. The work light is a visual aid in the Gear bay camera. It does not represent an aircraft lamp switched on in flight. Clearance checks use discrete poses and stepped tire profiles. They cannot rule out every intersection under load.

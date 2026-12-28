@@ -548,3 +548,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 gear acoustics
 
 - [x] Synchronize bay airflow, hydraulic travel and latch sounds with the nose, body and wing gear. Check retraction, extension, mid-cycle reversal and pause.
+
+### A380 powered gear doors
+
+- [x] Fit drives to the two nose, two wing and four aft body doors. Check the rods against the panels, bay liners and tires. Expose the motion in the shared camera selector.
