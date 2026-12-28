@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
+import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
 
 test("B3 fits the double decker and interlocks bridge travel, push and start",()=>{
@@ -81,4 +82,35 @@ function circuit(wet:number){
 test("the guided 380 tracks all 22 wheels from B3 through E4, 27R and E2 back to B3 in the dry and wet",()=>{
   const dry=circuit(0),wet=circuit(1);
   assert.ok(dry>wet+300 && wet>bay.exit+100);
+});
+
+test("the 380 pilot sees the centreline ahead and the apron on the left when facing west",()=>{
+  const f=new Circuit();
+  f.command();f.step(9);f.command();f.step(82);
+  assert.equal(readings(f).heading,"090");
+  f.command();f.step(42);f.command();f.step(180);f.command();f.step(55);
+  assert.equal(f.phase,"ready");
+  assert.equal(readings(f).heading,"270");
+  const [x,y]=relative(f,bay.exit,0);
+  assert.ok(Math.abs(x)<.001 && y<0 && relative(f,b3.u,b3.stop)[0]<0);
+  f.command();f.step(59);
+  assert.equal(readings(f).flap,13);
+  assert.ok(f.lever>.8 && readings(f).fpm>0 && readings(f).feet>0);
+  f.step(600);
+  assert.equal(readings(f).gear,"DOWN");
+  assert.equal(f.phase,"clearRunway");
+  f.cut(3);
+  assert.ok(f.started.every(Boolean) && !f.parkBrake);
+  f.command();f.step(140);
+  assert.ok(f.parkBrake);
+  f.cut(1);f.step(12);
+  assert.ok(f.n1[1]<12 && f.n1[0]===21 && f.n1[2]===21 && f.n1[3]===21);
+  assert.equal(String(f.phase),"parked");
+  f.cut(2);f.cut(3);f.cut(0);
+  f.command();f.step(15);
+  assert.equal(f.bridge,0);
+  assert.equal(String(f.phase),"shutdown");
+  f.step(14);
+  assert.equal(String(f.phase),"off");
+  assert.ok(f.n1.every(n=>n===0));
 });

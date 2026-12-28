@@ -1,0 +1,196 @@
+import * as T from "three";
+import {canvasMap} from "../geometry";
+import {bay,e4} from "../gannet";
+import {b3} from "./dimensions";
+import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
+
+const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
+const rad=Math.PI/180,deg=1/rad;
+type Pen=CanvasRenderingContext2D;
+
+export function readings(s:Circuit){
+  return {
+    knots:Math.round(s.speed*1.94384),feet:Math.round(s.height*3.28084),
+    fpm:Math.round(s.climbRate*196.85/10)*10,
+    heading:((Math.round(-s.yaw*deg)%360+360)%360).toString().padStart(3,"0"),
+    gear:s.gear===0 ? "UP":s.gear===1 ? "DOWN":"TRANSIT",
+    flap:Math.round(s.flaps*.541*deg),
+  };
+}
+
+function text(c:Pen,label:string,x:number,y:number,size=17,color=white,align:CanvasTextAlign="center"){
+  c.textAlign=align;c.textBaseline="middle";
+  c.fillStyle=color;c.font="bold "+size+"px monospace";
+  c.fillText(label,x,y);
+}
+function path(c:Pen,color:string,width:number,...p:number[]){
+  c.beginPath();c.moveTo(p[0],p[1]);
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);
+  c.strokeStyle=color;c.lineWidth=width;c.stroke();
+}
+function arc(c:Pen,x:number,y:number,r:number,color:string,a=0,b=360,w=2){
+  c.beginPath();c.arc(x,y,r,a*rad,b*rad);
+  c.lineWidth=w;c.strokeStyle=color;c.stroke();
+}
+function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
+  c.fillStyle=col;c.fillRect(x,y,w,h);
+}
+
+function primary(c:Pen,s:Circuit){
+  const {knots,feet,fpm,heading,gear,flap}=readings(s);
+  text(c,s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
+  path(c,white,1,0,34,288,34);
+  c.save();c.translate(139,142);
+  c.beginPath();c.arc(0,0,93,0,2*Math.PI);c.clip();
+  c.rotate(s.bank);c.translate(0,4.6*s.pitch*deg);
+  fill(c,"#2476c4",-152,-168,304,168);fill(c,"#926032",-152,0,304,168);
+  for(let a=-20;a<=20;a+=5){
+    const w=!a ? 132:a%10 ? 15:29;
+    path(c,white,2,-w,-4.6*a,w,-4.6*a);
+    if(a && !(a%10))text(c,String(Math.abs(a)),42,-4.6*a,13);
+  }
+  c.restore();
+  for(let k=-3;k<=3;k++){
+    const a=k*10*rad;
+    path(c,white,2,139+94*Math.sin(a),142-94*Math.cos(a),139+101*Math.sin(a),142-101*Math.cos(a));
+  }
+  for(const side of [-1,1]){
+    for(const [col,w] of [[yellow,7],["#101417",3]] as const)
+      path(c,col,w,139+side*66,142,139+side*30,142,139+side*30,151);
+  }
+  fill(c,yellow,135,138,8,8);
+  for(const speed of [true,false]){
+    const x=speed ? 2:218,value=speed ? knots:feet,unit=speed ? 10:100;
+    const w=speed ? 53:68;
+    fill(c,grey,x,57,w,170);
+    for(let i=Math.floor(value/unit)-3;i<=Math.ceil(value/unit)+3;i++){
+      const y=142+(value/unit-i)*26;
+      if(y<63 || y>222 || i<0)continue;
+      text(c,String(i*unit),x+w/2,y,15);
+      fill(c,white,speed ? x+w-6:x,y,6,1.5);
+    }
+    fill(c,yellow,x,125,w,34);fill(c,"#00080b",x+2,127,w-4,30);
+    text(c,String(value),x+w/2,143,22,green);
+    text(c,speed ? "KT":"FT AAL",x+w/2,242,14,blue);
+  }
+  fill(c,grey,53,258,182,28);
+  text(c,"HDG "+heading+"°",144,273,21,green);
+  text(c,(fpm>0 ? "+":"")+fpm+" FPM",144,308,18,green);
+  path(c,grey,2,0,327,288,327);
+  text(c,"GEAR",64,342,14);text(c,gear,64,366,20,gear==="TRANSIT" ? orange:green);
+  text(c,"FLAPS",222,342,14);text(c,flap+"°",222,366,20,green);
+}
+
+// Heading-up airport plan. u increases eastwards, v southwards. The
+// map and the guided aircraft use the same runway and turn coordinates.
+export function relative(s:Circuit,u:number,v:number){
+  const a=Math.cos(s.yaw),b=Math.sin(s.yaw);
+  return [(u-s.u)*a-(v-s.v)*b,(u-s.u)*b+(v-s.v)*a];
+}
+function navigation(c:Pen,s:Circuit){
+  const {knots,heading}=readings(s);
+  text(c,"GS "+knots,8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
+  text(c,"27R",274,17,18,blue,"right");
+  const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
+  const scale=123/(1852*nm);
+  c.save();c.translate(144,174);c.beginPath();c.arc(0,0,123,0,2*Math.PI);c.clip();
+  arc(c,0,0,61,"#4b6a86");
+  const p=(u:number,v:number)=>relative(s,u,v).map(n=>n*scale);
+  for(const v of [0,bay.separation]){
+    const a=p(0,v),b=p(bay.length,v);
+    path(c,"#e3e2de",Math.max(3,bay.width*scale),...a,...b);
+    if(nm<=2){
+      const taxi=v ? v-bay.parallel:bay.parallel;
+      path(c,"#899ab2",3,...p(60,taxi),...p(e4.u,taxi));
+      for(const u of [60,bay.exit,2900,e4.u])path(c,"#899ab2",3,...p(u,v),...p(u,taxi));
+    }
+  }
+  path(c,yellow,2,...p(b3.u,bay.parallel),...p(b3.u,b3.stop));
+  const [x,y]=p(b3.u,b3.stop);
+  text(c,"B3",x,y+10,14,yellow);
+  c.strokeStyle=green;c.lineWidth=2;c.beginPath();
+  for(let d=circuitExtent[0];d<=circuitExtent[1];d+=160){
+    const {u,v}=routePose(d),[x,y]=p(u,v);
+    c.lineTo(x,y);
+  }
+  c.stroke();c.restore();
+  arc(c,144,174,124,white);
+  for(let i=0;i<36;i++){
+    const a=i*10*rad+s.yaw;
+    path(c,white,2,144+124*Math.sin(a),174-124*Math.cos(a),144+118*Math.sin(a),174-118*Math.cos(a));
+    if(i%3===0)text(c,i ? String(i):"N",144+105*Math.sin(a),174-105*Math.cos(a),14);
+  }
+  path(c,yellow,4,144,158,144,190,144,184,137,186,151,186);
+  path(c,yellow,4,128,176,144,170,160,176);
+  text(c,"RANGE "+nm+" NM",144,322,17,blue);
+  path(c,grey,2,0,342,288,342);
+  text(c,"GANNET BAY  /  27R",144,363,18,green);
+}
+
+function engines(c:Pen,s:Circuit){
+  text(c,"ENGINES    N1 %",144,19,19);
+  s.n1.forEach((rpm,i)=>{
+    const x=i%2 ? 211:77,y=i>1 ? 222:93;
+    const col=rpm>=21 ? green:rpm ? orange:white;
+    text(c,"ENG "+(i+1),x,y-45,14,blue);
+    arc(c,x,y,44,white,175,362,3);
+    arc(c,x,y,44,"#fd5c36",354,365,4);
+    const angle=(180+rpm*1.78)*rad;
+    path(c,col,4,x,y,x+42*Math.cos(angle),y+42*Math.sin(angle));
+    text(c,rpm.toFixed(1),x,y+18,24,col);
+    text(c,s.started[i] ? rpm>=21 ? "RUN":"START":"OFF",x,y+42,15,col);
+  });
+  path(c,grey,2,0,294,288,294);
+  text(c,s.parkBrake ? "PARK BRK":s.tow<1 ? "TOW CONNECTED":s.lever ? "THR "+Math.round(s.lever*100)+"%":"THR IDLE",144,320,19,green);
+  text(c,captions[s.phase].toUpperCase(),144,357,15,blue);
+}
+
+function systems(c:Pen,s:Circuit){
+  const {gear,flap}=readings(s);
+  text(c,"WHEEL    /    F CTL",144,21,20);
+  path(c,white,3,144,47,144,184,144,157,22,194,144,143,266,194,144,157);
+  const col=gear==="DOWN" ? green:gear==="UP" ? grey:orange;
+  for(const [x,y,n] of [[144,86,1],[62,177,2],[226,177,2],[109,200,3],[179,200,3]]){
+    for(let j=0;j<n;j++)for(const a of [-11,3])fill(c,col,x+a,y+j*12,8,10);
+  }
+  text(c,"GEAR "+gear,144,263,17,col===grey ? white:col);
+  text(c,"N/W "+Math.round(-s.steering*deg)+"°",144,290,17,green);
+  text(c,"FLAPS "+flap+"°",144,332,18,white);
+  fill(c,grey,29,357,230,8);fill(c,green,29,357,230*s.flaps,8);
+}
+function flightPlan(c:Pen,s:Circuit){
+  text(c,"F-PLN   GANNET BAY",144,21,20);
+  fill(c,grey,0,45,288,30);text(c,"FROM B3    RWY 27R",144,61,18,green);
+  const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP","27R       LAND","E2     B3 IN"];
+  const names=["taxi","roll","climb","ridge","coast","turn","flare","exit"];
+  const phase=Object.keys(captions).indexOf(s.phase);
+  const current=Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
+  legs.forEach((leg,i)=>{
+    if(i===current)fill(c,"#163d44",0,87+i*30,288,30);
+    text(c,leg,144,103+i*30,18,i===current ? green:white);
+  });
+  text(c,s.phase==="parking" ? s.toStop.toFixed(1)+" M TO B3":captions[s.phase].toUpperCase(),144,356,15,blue);
+}
+
+// Eight physical displays share five canvases. Changing a camera never
+// creates another texture. Stop rewriting pages when the aircraft is idle.
+export function instruments(){
+  const screens=[primary,navigation,engines,flightPlan,systems].map(draw=>{
+    const map=canvasMap(288,384,()=>{});
+    const pen=map.image.getContext("2d")!;
+    const material=new T.MeshBasicMaterial({map,toneMapped:false});
+    return {material,paint(s:Circuit){
+      fill(pen,"#03090f",0,0,288,384);draw(pen,s);map.needsUpdate=true;
+    }};
+  });
+  let last=-Infinity,key="";
+  return {screens,update(s:Circuit,night:number){
+    for(const {material} of screens)material.color.setScalar(1-.27*night);
+    if(s.elapsed-last<.085 && s.elapsed>=last)return;
+    last=s.elapsed;
+    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.steering,s.speed,s.climbRate,s.lever,...s.started,...s.n1].join("/");
+    if(next===key)return;
+    key=next;
+    for(const page of screens)page.paint(s);
+  }};
+}

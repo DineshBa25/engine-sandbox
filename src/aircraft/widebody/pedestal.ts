@@ -1,0 +1,139 @@
+import * as T from "three";
+import {model} from "../../city/harbor/model";
+import {canvasMap,mesh} from "../geometry";
+import {place} from "../jet/shape";
+import type {Circuit} from "./circuit";
+import {edge,fascia,ivory,round,rubber,trim} from "./panel";
+
+export function pedestal(parent:T.Object3D,paint:T.Material){
+  const root=place(parent,[0,-.834,0],"Centre pedestal");
+  const b=model();
+  round(b,trim,[0,-.253,-.107],[.597,.49,1.146],.027);
+  round(b,fascia,[0,-.016,-.112],[.576,.031,1.113],.009);
+  const map=canvasMap(888,1728,c=>{
+    c.scale(1600,1600);c.translate(.2775,.65);
+    c.fillStyle="#333f51";c.fillRect(-.2775,-.65,.555,1.08);
+    c.lineWidth=.0014;c.strokeStyle="#9faeb8";
+    c.textBaseline="middle";c.textAlign="center";
+    function label(name:string,x:number,z:number,size=.011){
+      c.font="bold 18px sans-serif";c.fillStyle="#e9e1ca";
+      c.save();c.translate(x,z);c.scale(size/18,size/18);c.fillText(name,0,0);c.restore();
+    }
+    c.strokeRect(-.197,-.347,.394,.253);
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.066;
+      label("ENG "+(i+1),x,-.061,.014);
+      label("ON",x,-.04);label("OFF",x,.066);
+      c.strokeRect(x-.031,-.075,.062,.155);
+    }
+    for(const side of [-1,1]){
+      const x=side*.155;
+      label(side<0 ? "SPEED BRK":"FLAPS",x,-.325);
+      for(let i=0;i<5;i++){
+        const z=-.295+i*.041;
+        label(side<0 ? ["RET","","½","","FULL"][i]:["0","1","2","3","FULL"][i],x+.028*side,z,.009);
+        c.fillRect(x-.012,z,.024,.0015);
+      }
+      c.strokeRect(side*.22-.044,-.078,.088,.194);
+      label(side<0 ? "RMP 1":"RMP 2",side*.22,-.063);
+      label(side<0 ? "CAPT":"F/O",side*.18,.153);
+      label(side<0 ? "KCCU 1":"KCCU 2",side*.18,.332);
+    }
+    label("ENGINE MASTER",0,.1,.014);
+    label("PARK BRK",0,.162);
+    label("OFF      ON",0,.188,.009);
+    label("T.O    /    GA",0,-.328,.009);
+    label("IDLE",0,-.117);
+    label("SYSTEM DISPLAY",0,-.586,.014);
+    label("ALL     CLR     STS     RCL",0,-.392);
+    for(let i=0;i<4;i++)label(["ENG","BLEED","ELEC","FUEL"][i],(i-1.5)*.053,-.546,.01);
+  });
+  const legends=new T.MeshBasicMaterial({map,toneMapped:false});
+  const plate=mesh(root,new T.PlaneGeometry(.555,1.08),legends,[0,.001,-.11]);
+  plate.rotation.x=-Math.PI/2;
+  const masters:T.Mesh[]=[],levers:T.Mesh[]=[];
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*.066;
+    b.box(rubber,[x,.003,-.217],.02,.005,.177);
+    for(const sign of [-1,1]){
+      b.box(edge,[x+.013*sign,.004,-.217],.003,.003,.18);
+      b.box(rubber,[x+.019*sign,.006,.009],.008,.011,.076);
+    }
+    b.box(rubber,[x,.004,.009],.018,.006,.072);
+    const handle=model();
+    handle.box(edge,[0,.096,0],.019,.148,.034);
+    round(handle,rubber,[0,.173,0],[.064,.045,.072],.014);
+    round(handle,trim,[0,.196,0],[.061,.011,.059]);
+    handle.box(ivory,[0,.202,0],.009,.002,.043);
+    handle.box(rubber,[0,.154,-.039],.031,.024,.024);
+    handle.box(edge,[0,.147,-.053],.055,.019,.008);
+    if(i===0 || i===3)handle.addOwned(new T.CylinderGeometry(.009,.009,.008,12).rotateZ(Math.PI/2),
+      "#cb4730",[i ? .034:-.034,.173,0]);
+    const lever=mesh(root,handle.finish(),paint,[x,-.045,-.22]);
+    levers.push(lever);
+    handle.box(edge,[0,.02,0],.012,.043,.014);
+    round(handle,rubber,[0,.041,0],[.046,.027,.027]);
+    handle.box(ivory,[0,.055,0],.029,.002,.006);
+    const master=mesh(root,handle.finish(),paint,[x,.007,.01]);
+    master.name="Engine "+(i+1)+" master";
+    masters.push(master);
+  }
+  const lights=masters.map((m)=>{
+    const color=new T.MeshBasicMaterial({toneMapped:false});
+    const lamp=mesh(root,new T.PlaneGeometry(.036,.005),color,[m.position.x,.002,-.051]);
+    lamp.rotation.x=-Math.PI/2;
+    return color;
+  });
+  const flap=model();
+  flap.box(edge,[0,.057,0],.013,.113,.018);
+  round(flap,ivory,[0,.118,0],[.055,.033,.042],.008);
+  flap.box(trim,[0,.135,0],.031,.003,.005);
+  const selector=mesh(root,flap.finish(),paint,[.155,-.019,-.215]);
+  for(let side=-1;side<=1;side+=2){
+    b.box(rubber,[side*.155,.003,-.214],.015,.003,.177);
+    b.box(edge,[side*.283,.003,-.11],.005,.005,1.09);
+    b.box(rubber,[side*.222,.008,-.017],.074,.012,.045);
+    for(let i=0;i<3;i++)b.box("#e9ab5c",[side*.222,.015,-.031+i*.012],.052,.002,.003);
+    for(let i=0;i<9;i++){
+      b.addOwned(new T.CylinderGeometry(.003,.003,.003,6),edge,[side*.269,.002,-.626+i*.121]);
+      b.box(trim,[side*.235,.004,-.301+i*.023],.046,.01,.017);
+      b.box(edge,[side*.235,.011,-.301+i*.023],.016,.004,.004);
+      b.box(trim,[side*.22+(i%3-1)*.021,.011,.032+Math.floor(i/3)*.022],.018,.02,.019);
+    }
+    for(let row=0;row<5;row++)for(let k=0;k<8;k++){
+      const x=side*.174+(k-3.5)*.022,z=.183+row*.024;
+      b.box(rubber,[x,.006,z],.019,.015,.022);
+      b.box(edge,[x,.014,z],.006,.002,.005);
+    }
+    round(b,rubber,[side*.175,.021,.389],[.118,.035,.061],.014);
+    for(let i=0;i<3;i++){
+      const z=-.553+i*.074;
+      b.addOwned(new T.CylinderGeometry(.021,.024,.023,16),rubber,[side*.202,.011,z]);
+      b.addOwned(new T.CylinderGeometry(.016,.016,.016,16),edge,[side*.202,.026,z]);
+      b.box(ivory,[side*.202,.035,z],.004,.002,.021);
+    }
+  }
+  for(let row=0;row<4;row++)for(let i=0;i<4;i++){
+    const x=(i-1.5)*.053,z=-.52+row*.034;
+    b.box(trim,[x,.009,z],.043,.016,.028);
+    b.box(row===0 && i===0 ? "#67cfbc":edge,[x,.018,z],.023,.002,.004);
+  }
+  b.box(edge,[-.155,.046,-.295],.013,.091,.014);
+  round(b,rubber,[-.155,.095,-.295],[.048,.024,.036]);
+  b.addOwned(new T.CylinderGeometry(.042,.049,.021,16),rubber,[0,.01,.237]);
+  mesh(root,b.finish(),paint);
+  round(b,trim,[0,0,0],[.076,.041,.031]);
+  for(let i=0;i<5;i++)b.box("#eda443",[(i-2)*.014,.021,0],.007,.001,.026);
+  const park=mesh(root,b.finish(),paint,[0,.036,.237]);
+  return {masters,update(s:Circuit,night:number){
+    legends.color.setScalar(1-.28*night);
+    // Guided power demand moves the levers first, then the fans catch up.
+    for(let i=0;i<4;i++){
+      levers[i].rotation.x=.41-.83*s.lever;
+      masters[i].rotation.x=s.started[i] ? -.63:.63;
+      lights[i].color.setHex(!s.started[i] ? 0x1d2933:s.n1[i]<21 ? 0xffae32:0x6affe0);
+    }
+    selector.rotation.x=(s.flaps-.5)*1.34;
+    park.rotation.y=s.parkBrake ? Math.PI/2:0;
+  }};
+}

@@ -37,9 +37,15 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   // drift apart as the four fans accelerate through their individual starts.
   const partials=Float32Array.from({length:20},(_,j)=>j ? .71/Math.sqrt(j):0);
   const buzz=ctx.createPeriodicWave(new Float32Array(partials.length),partials);
+  // The flight deck sits well ahead of the inlets. Attenuate high shaft
+  // orders through the shell while keeping the airflow at the windshield.
+  const direct=ctx.createGain(),cabin=ctx.createGain(),wall=ctx.createBiquadFilter();
+  wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
+  direct.connect(compress);wall.connect(cabin).connect(compress);
+  cabin.gain.value=0;
   const layers=engines.map(({z},i)=>{
     const pan=ctx.createStereoPanner();
-    pan.connect(compress);
+    pan.connect(direct);pan.connect(wall);
     const fan=whine(pan),shaft=whine(pan,buzz),compressor=whine(pan);
     const intake=wash(pan,.62*i,1.3),core=wash(pan,2.89+.73*i,1.21);
     return (n:number,view:number,seat:boolean)=>{
@@ -56,10 +62,11 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   });
   const wind=wash(compress,3.8,.55);
-  return (s:Circuit,pan:number,seat:boolean,mute:boolean)=>{
-    set(volume.gain,mute ? 0:seat ? .43:.74);
+  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false)=>{
+    set(volume.gain,mute ? 0:seat ? .43:deck ? .56:.74);
     if(mute)return;
-    wind(178+s.speed*2,.003+.00081*s.speed);
+    set(direct.gain,deck ? 0:1);set(cabin.gain,deck ? .29:0);
+    wind(178+s.speed*2,deck ? .009+.00125*s.speed:.003+.00081*s.speed);
     layers.forEach((layer,i)=>layer(s.n1[i],pan,seat));
   };
 }

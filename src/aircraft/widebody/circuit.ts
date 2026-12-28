@@ -11,6 +11,7 @@ const rollAt=tangent-35,touchdown=bay.length-390;
 const turnRadius=2450,arc=pi*turnRadius;
 const west=-3650,east=11400,final=east-touchdown;
 const downwind=arc+east-west,base=downwind+arc;
+export const circuitExtent=[west-rollAt,base+final] as const;
 const clamp=(a:number)=>Math.max(0,Math.min(a,1));
 function smooth(a:number){
   const t=clamp(a);
@@ -66,13 +67,21 @@ export class Circuit{
   steering=0;
   speed=0;
   height=0;
+  climbRate=0;
   distance=0;
   n1=[0,0,0,0];
   rotation=[0,0,0,0];
   started=[false,false,false,false];
   sequence=false;
   thrust=0;
+  lever=0;
   tow=0;
+  get parkBrake(){
+    return this.phase==="docked" || this.phase==="bridges" || this.phase==="clear" ||
+      this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
+      this.phase==="parked" || this.phase==="shutdown" || this.phase==="off" ||
+      this.phase==="boarding" || this.phase==="complete";
+  }
   get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
   get toStop(){return gateStop-this.distance;}
   private change(next:Phase){
@@ -81,6 +90,11 @@ export class Circuit{
   }
   start(i:number){
     if(this.phase==="start" && Number.isInteger(i) && i>=0 && i<4)this.started[i]=true;
+  }
+  cut(i:number){
+    if(this.phase!=="parked" || !Number.isInteger(i) || i<0 || i>=4)return;
+    this.started[i]=false;
+    if(!this.started.some(Boolean))this.change("shutdown");
   }
   command(){
     switch(this.phase){
@@ -91,10 +105,7 @@ export class Circuit{
       case "hold":this.change("lineup");break;
       case "ready":this.change("roll");break;
       case "clearRunway":this.change("inbound");break;
-      case "parked":
-        this.started.fill(false);
-        this.change("shutdown");
-        break;
+      case "parked":for(let i=0;i<4;i++)this.cut(i);break;
       case "off":this.change("boarding");break;
       case "complete":Object.assign(this,new Circuit());break;
     }
@@ -128,7 +139,7 @@ export class Circuit{
     if(this.phase==="taxi")this.flaps=Math.min(.41,this.flaps+dt/38);
     if(this.phase==="climb" && this.height>255)this.flaps=Math.max(0,this.flaps-dt/38);
     if(this.phase==="final")this.flaps=Math.min(1,this.flaps+dt/38);
-    const oldYaw=this.yaw;
+    const oldYaw=this.yaw,oldHeight=this.height;
     switch(this.phase){
       case "bridges":
         this.bridge=1-smooth(this.timer/8);
@@ -231,6 +242,8 @@ export class Circuit{
         if(this.bridge===1)this.change("complete");
         break;
     }
+    if(dt>1e-7)this.climbRate=(this.height-oldHeight)/dt;
+    this.lever=approach(this.lever,this.thrust/72,dt*1.55);
     const steering=this.speed>0 && this.height===0 ?
       Math.atan((this.yaw-oldYaw)*(pivot-noseGear)/(dt*this.speed)*(this.phase==="push" ? -1:1)):0;
     this.steering=approach(this.steering,steering,dt*.59);

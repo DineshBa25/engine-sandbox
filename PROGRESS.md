@@ -2655,7 +2655,7 @@ Choose **Cockpit → Yoke** and choose **Yoke** again to swap seats. **Y** selec
 Open **Aircraft → Alder Air 380** or [start at B3](./a380.html). Use **Tour** for the guided camera sequence. Retract both passenger bridges, push back, then start each engine or run the staggered sequence. Taxi to E4, line up and select **Fly circuit**. Tap **1×** twice for 10× playback. At 1× the scripted route takes about 19 minutes including the taxi back, plus time waiting for your commands.
 
 - The new exterior has two window decks, four rotating fans, moving flaps, illuminated windows and five gear assemblies. The 92 m stand has separate galleries aligned with the main and upper decks. The parked aircraft appears beside the 738 when starting at B2.
-- The right-hand circuit passes over the ridge at up to 3,740 ft and returns past the village, sailboats, breakwater and lighthouse at Lantern Point. The aircraft now vacates 27R via E2. The 380 is currently a guided exterior experience.
+- The right-hand circuit passes over the ridge at up to 3,740 ft and returns past the village, sailboats, breakwater and lighthouse at Lantern Point. The aircraft now vacates 27R via E2. The initial 380 release used guided exterior views.
 - Chromium completed the day and wet-night circuits with a stepped clock and returned to the stand. Browser checks covered 320 × 320 through 1,320 × 760, including engine start at 320 × 568 and 568 × 320. Checked the selector in 45 layouts across the car, 738 and Skyhawk pages. A separate 738 departure followed B2 to E4 and climbed over the coast. That departure preceded the parked aircraft batching. The final B2 check used the same start camera.
 - All 928 tests passed, including sampling wheel paths through the turns and comparing wet and dry stops. The production build passed. These are browser and numerical checks, with no physical phone test.
 
@@ -2669,9 +2669,17 @@ The day and rainy night runs returned to the original nose gear mark in Chromium
 
 [Exit](docs/380-exit.jpg) · [Stand guidance](docs/380-stop.jpg) · [Shutdown](docs/380-shutdown.jpg) · [Docked](docs/380-docked.jpg)
 
+## Inside the Alder Air 380 · 2026-12-28
+
+Use **Cockpit** to look out over 27R. Drag to look around and tap to centre. **Flight deck** looks forward between the seats. In **Panel**, tap a display to inspect it and tap again to return. **Pedestal** allows separate engine starts after tug release and cutoffs after parking. The guided flight also offers the existing one-touch sequence.
+
+A Chromium flight used the 320 × 568 pedestal to start 2, 3, 1 and 4. The engine display showed different speeds during spool-up. The flight returned to B3 and waited for all four fans to stop after four individual cutoffs. Both bridges connected and the next circuit opened. A rainy night flight repeated the four starts and cutoffs on the closer 568 × 320 pedestal and completed the circuit. Checked runway visibility and controls at 320 × 480, 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. Browser emulation only. The build and 929 tests passed.
+
+[Previous runway view](docs/380-before-deck.jpg) · [Pilot](docs/380-pilot.jpg) · [Engine switches](docs/380-masters.jpg) · [Engine start](docs/380-n1.jpg) · [Bank over the ridge](docs/380-nd.jpg) · [Night rain](docs/380-wet-pilot.jpg)
+
 ## Next
 
-Expand the airport apron and the 380 flight deck. Check the tug approach and equipment clearance on the turnaround.
+Expand the airport apron and the 380 passenger decks. Check the tug approach and equipment clearance on the turnaround.
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 

@@ -3373,3 +3373,20 @@ With the same touchdown and no wind, 20 ms steps gave 1,285 m to decelerate to 1
 Moving the two direction signs 35 m off the parallel centreline increased the minimum horizontal gap at the B3 sign from 0.13 to 5.23 m. The check sampled stations along the fan cases using a conservative 1.97 m radius. It does not cover the entire airframe or ground equipment.
 
 At 900 × 416 the daytime E2 turn used 76 draw calls and 198,292 triangles, the last 10.7 m to B3 used 68 and 175,540, and the engine shutdown view used 53 and 164,496. These stepped Chromium captures preceded relocating the direction signs.
+
+#### 380 pilot views at runway 27R
+
+A stepped day flight in Chromium with SwiftShader at 900 × 416 used the following draw calls and triangles including both scenes. Each timing is the median of three renders with synchronous pixel readback. Software rendering times vary with host load.
+
+| View | Calls | Triangles | Median ms |
+| --- | ---: | ---: | ---: |
+| Chase before the cockpit | 138 | 245,238 | 908.1 |
+| Chase with the cockpit available | 138 | 245,238 | 1,262.6 |
+| Cockpit | 122 | 184,206 | 1,124.7 |
+| Observer | 141 | 191,382 | 1,039.8 |
+| Panel | 128 | 189,562 | 1,243.8 |
+| Pedestal | 37 | 73,342 | 714.4 |
+
+The initial exterior at B3 stayed at 83 calls and 183,502 triangles. The interior is created on first use. A stationary panel skips unchanged page uploads. The production 380 entry was 16.89 kB gzipped before shared dependencies. The higher Chase readback time despite identical submission counts warrants a hardware check. These samples cannot establish mobile frame rates.
+
+Browser stereo capture at takeoff power measured −18.85/−18.91 dBFS RMS from Engines and −32.52/−32.43 from Cockpit, with peak sample magnitudes of 0.469 and 0.096. Muting produced zero samples. These levels characterize the procedural mix only.

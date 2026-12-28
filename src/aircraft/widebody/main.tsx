@@ -34,7 +34,8 @@ function Flight(){
     s.command();refresh();
   }
   const start=s.phase==="start",shutdown=s.phase==="shutdown";
-  return <main className={"sim-shell widebody"+(clean ? " clean":"")}>
+  const consoleView=view==="Pedestal",panel=view==="Panel";
+  return <main className={"sim-shell widebody"+(clean ? " clean":"")+(consoleView || panel ? " studying":"")}>
     <SimulatorNav active="a380" city clean={clean} onClean={hide} onPickerChange={menu} pickerStatus="Flight paused">
       <SoundTool unavailable={unavailable} muted={muted} action={()=>{
         failed(false);mute(!muted);scene.current?.sound(muted);
@@ -45,8 +46,8 @@ function Flight(){
       <div className="bay-heading">
         <div>
           <small>Gannet Bay International</small>
-          <strong>Alder Air 380</strong>
-          <span>Guided circuit</span>
+          <strong>{panel ? "Tap a display":consoleView ? "Engine masters":"Alder Air 380"}</strong>
+          <span>{panel ? "Tap again to return":consoleView ? start ? "Tap to start":s.phase==="parked" ? "Tap to shut down":"1 · 2 · 3 · 4":view==="Cockpit" ? "Drag to look · Tap to center":"Guided circuit"}</span>
         </div>
         <div className="bay-bar">
           <TouchButton onClick={()=>setTimeOfDay(times[(times.indexOf(time)+1)%times.length])}>{time}</TouchButton>
@@ -60,7 +61,7 @@ function Flight(){
           <span>{paused ? "Paused":captions[s.phase]}</span>
           {s.phase==="parking" ? <output>{s.toStop.toFixed(1)} m to stop</output>:s.speed>0 && <output>{Math.round(s.speed*1.94384)} kt · {Math.round(s.height*3.281)} ft</output>}
         </div>
-        {(start || shutdown) && <div className="bay-start">
+        {(start || shutdown) && !consoleView && !panel && <div className="bay-start">
           {s.n1.map((n,i)=><TouchButton key={i} aria-label={shutdown ? "Engine "+(i+1)+" fan "+Math.ceil(n)+"%":"Start engine "+(i+1)}
             disabled={paused || shutdown || s.started[i]} onClick={()=>{s.start(i);refresh();}}>
             <small>ENG {i+1}</small>{shutdown ? Math.ceil(n)+"%":s.started[i] ? Math.floor(n)+"%":"Start"}</TouchButton>)}

@@ -104,7 +104,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Verify both directions gate to gate, with manual and guided flight, a go-around, a wet or night arrival and a trip into the new city. Preserve local flying, driving and walking.
 - [x] Open the Alder Air 380 at Gannet Bay B3. Retract two boarding bridges, push back, start four engines, taxi via E4, fly a guided circuit past Lantern Point and land on 27R.
 - [x] Turn off 27R at E2, taxi to the B3 stop, shut down all engines and reconnect the two decks without resetting the flight.
-- [ ] Add a working 380 flight deck, cabins and manual handling. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
+- [x] Add a dedicated 380 pilot and observer position, eight live displays, tappable engine masters, moving levers and a quieter cockpit mix. Preserve automatic start and shutdown.
+- [ ] Add 380 passenger decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.
 
 ## Port Alder reference drive

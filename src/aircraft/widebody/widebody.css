@@ -61,3 +61,7 @@ button,select { color:inherit; font:inherit; background:none; cursor:pointer; bo
   .bay-strip { padding:3px 10px }
   .bay-controls:has(.bay-start) .bay-strip { display:none }
 }
+@media(max-height:520px) {
+  .widebody.studying .bay-strip { display:none }
+  .widebody.studying .bay-heading small { display:none }
+}

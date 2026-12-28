@@ -16,6 +16,7 @@ import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
+import {deckViews,flightDeck,pilotPose,type DeckView} from "./deck";
 import {pivot} from "./taxiPath";
 
 const views={
@@ -28,21 +29,23 @@ const views={
   Bay:[6,55,146,0,6,0,33],
   Harbour:[-12,25,136,-2,4,0,32],
 };
-type Preset=keyof typeof views;
+type Preset=keyof typeof views|DeckView;
+function interior(target:Preset):target is DeckView{return !(target in views);}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
   if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
+  if(s.phase==="ready" || s.phase==="roll" || (s.phase==="final" && s.u<=6040) || s.phase==="flare")return "Cockpit";
   switch(s.phase){
     case "bridges":case "clear":case "off":case "boarding":case "complete":return "Bridges";
     case "start":case "shutdown":return "Engines";
     case "exit":case "inbound":return "Chase";
-    case "taxi":case "lineup":case "hold":case "ready":case "roll":case "final":case "flare":case "land":return "Chase";
+    case "taxi":case "lineup":case "hold":case "final":case "land":return "Chase";
     case "ridge":return "Wing";
     case "coast":return "Bay";
     default:return "Orbit";
   }
 }
-export const cameras=["Tour",...Object.keys(views)] as Camera[];
+export const cameras=["Tour",...deckViews,...Object.keys(views)] as Camera[];
 
 export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void){
   const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
@@ -77,9 +80,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const lamps=new T.Points(nav,new T.PointsMaterial({size:4,vertexColors:true,sizeAttenuation:false,toneMapped:false}));
   jet.root.add(lamps);
   const landing=new T.SpotLight(0xfff3df,0,157,.47,.64,1.58);
-  landing.position.set(7,2.4,0);
-  landing.target.position.set(-31,0,0);
-  jet.root.add(landing,landing.target);
+  landing.position.set(7-pivot,2.4,0);
+  landing.target.position.set(-31-pivot,0,0);
+  aircraft.add(landing,landing.target);
   const apron=new T.SpotLight(0xffdba0,0,108,1.04,.76,1.68);
   const [mast,stand]=bayPoint(b3.u-29,318);
   apron.position.set(mast,17.4,stand);
@@ -99,20 +102,57 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   orbit.zoomSpeed=1.12;
   const yaw=new T.Quaternion(),up=new T.Vector3(0,1,0);
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
+  let deck:ReturnType<typeof flightDeck>|undefined;
+  let pointer:{id:number;x:number;y:number;drag:boolean}|undefined;
+  function down(e:PointerEvent){
+    if(!interior(view) || !e.isPrimary || e.button!==0)return;
+    canvas.setPointerCapture(e.pointerId);
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  }
+  function move(e:PointerEvent){
+    if(pointer?.id!==e.pointerId)return;
+    const x=e.clientX-pointer.x,y=e.clientY-pointer.y;
+    if(!pointer.drag && Math.hypot(x,y)<5)return;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:true};
+    deck?.drag(x/host.clientHeight,y/host.clientHeight);invalidate();
+  }
+  function upPointer(e:PointerEvent){
+    if(pointer?.id!==e.pointerId)return;
+    if(!pointer.drag && e.type==="pointerup"){
+      const r=canvas.getBoundingClientRect();
+      deck?.tap(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height,s,paused);
+      notify();invalidate();
+    }
+    pointer=undefined;
+  }
+  canvas.addEventListener("pointerdown",down);
+  canvas.addEventListener("pointermove",move);
+  canvas.addEventListener("pointerup",upPointer);
+  canvas.addEventListener("pointercancel",upPointer);
   function invalidate(){dirty=true;}
   function resize(){
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     resolution.resize(w,h,devicePixelRatio,true);
     camera.aspect=w/h;
-    camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(views[view][6]*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+    if(interior(view))deck!.resize(camera.aspect,h);
+    else camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(views[view][6]*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
     camera.updateProjectionMatrix();
     invalidate();
   }
   function look(target:Camera){
     tour=target==="Tour";
     view=tour ? guided(s):target as Preset;
+    pointer=undefined;
+    jet.root.visible=!interior(view);
+    orbit.enabled=!interior(view) && view!=="Wing";
+    canvas.style.cursor=view==="Panel" || view==="Pedestal" ? "pointer":"";
+    if(interior(view)){
+      deck??=flightDeck();
+      deck.look(view);
+      resize();
+      return;
+    }
     const [x,y,z,a,b,c]=views[view];
-    orbit.enabled=view!=="Wing";
     rig.position.set(x,y,z);
     orbit.target.set(a,b,c);
     orbit.update();
@@ -128,10 +168,12 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     aircraft.rotation.set(s.bank,s.yaw,-s.pitch,"YZX");
     // Rotate and flare about the aft body axle while the gear is down.
     aircraft.position.y=(bodyGear+1.7-pivot)*Math.sin(s.pitch)*s.gear;
-    const angle=view==="Wing" ? aircraft.quaternion:yaw;
-    camera.position.copy(rig.position).applyQuaternion(angle);
-    camera.quaternion.copy(angle).multiply(rig.quaternion);
-    if(view!=="Wing"){
+    if(interior(view))pilotPose(camera,deck!.eye,aircraft);
+    else if(view==="Wing"){
+      camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion);
+      camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
+    }else{
+      camera.position.copy(rig.position).applyQuaternion(yaw);
       // Keep a free camera out of the pier and above the ramp.
       camera.position.y=Math.max(camera.position.y,.57-s.height);
       if(s.v>242 && s.v<325 && camera.position.y<45)
@@ -171,8 +213,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(tour && view!==guided(s))look("Tour");
     const [x,z]=bayPoint(s.u,s.v);
     position();
-    const pan=upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    audio.current?.(s,pan,view==="Wing",muted||paused);
+    const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
+    audio.current?.(s,pan,view==="Wing",muted||paused,interior(view));
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);
@@ -190,6 +232,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     rain(x+camera.position.x,z+camera.position.z,s.elapsed,s.height+camera.position.y);
     resolution.frame(now);
     renderer.render(scene,camera);
+    if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
   }
   frame=requestAnimationFrame(draw);
   return {look,sound:(on:boolean)=>{
@@ -204,8 +247,12 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       document.removeEventListener("visibilitychange",visibility);
       orbit.removeEventListener("change",invalidate);
       orbit.dispose();
+      canvas.removeEventListener("pointerdown",down);
+      canvas.removeEventListener("pointermove",move);
+      canvas.removeEventListener("pointerup",upPointer);
+      canvas.removeEventListener("pointercancel",upPointer);
       canvas.removeEventListener("webglcontextrestored",invalidate);
-      scene.traverse(o=>{
+      for(const root of [scene,deck?.scene])root?.traverse(o=>{
         if(o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line){
           o.geometry.dispose();
           for(const m of Array.isArray(o.material) ? o.material:[o.material]){
