@@ -114,6 +114,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Check partially overlapping triangles on both airliners through flap and gear travel. Recess the actuator ends, join the 738 hinge straps and remove hidden faces in the 380 cabin and pedestal.
 - [ ] Continue the moving-camera checks in Port Alder, at ground stops, in cabin seats and around the drive assemblies. Check actual mobile GPU cost.
 - [x] Fly the 380 manually from the runway, from short final or by taking control during the guided circuit. Share the flight stick, pedals, flaps and trim on phones. Check wet braking, reverse, roll, gear travel and camera continuity.
+- [x] Leave the A380 via either B3 bridge, reach the same baggage hall and taxi as B2, and board the parked aircraft again.
 - [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [x] Replace the spare berth facing the airport with Sound Landing. Check the moving observation wheel on a 380 departure in daylight and rain.
 - [x] Sail from Ferry Pier to Sound Landing, explore the promenade, ride a cabin and return to the airport.

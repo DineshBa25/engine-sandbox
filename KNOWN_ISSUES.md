@@ -499,7 +499,7 @@ Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with
 
 ### A380-class circuit and manual flight
 
-- The 380 supports a guided B3 to B3 circuit. **New flight** resets the session after docking. The tug appears on reset. Manual control is one-way until you restart. After takeover there is no automatic return to the guided route, stand docking or onward service. Walkable decks and moving doors are future work.
+- The 380 supports a guided B3 to B3 circuit. **New flight** resets the session after docking. The tug appears on reset. Manual control is one-way until you restart. After takeover there is no automatic return to the guided route, stand docking or onward service. At B3, **Enter terminal** moves the player from the selected view to the bridge threshold. You can walk back inside either vestibule. The jumpseat bulkhead ends that walk. **Board A380** restores the flight view. A continuous walk through the seat rows, moving door leaves and stairs between decks remain open.
 - Manual handling uses a single mass, simplified lift and drag, assisted pitch and bank, and an east-west wind. It does not simulate the manufacturer's control laws, engine failures, full ground effect or certified limits. Terrain and structure checks near the centre do not cover every wingtip or nacelle. Ground handling is limited to Gannet Bay pavement.
 - Each cabin represents a 12.15 m section with one aisle and one window viewpoint. The cabin geometry is visible from passenger views. Exterior windows still use a lit surface. There is no path through the bulkhead curtains yet. Bins, trays and reading lights are fixed. The passenger map is schematic and the audio filtering is an estimate.
 - Engine starts, sounds, aircraft contours, tug movement, gear folding, flap travel and airspeeds are estimates. The guided approach does not respond to wind. Surface moisture increases the distance to slow to taxi speed. Because the aircraft then spends less time at low speed before the same exit, the wet demonstration can finish sooner. Checking wheel paths does not establish clearance against every obstruction or certify the fictional airfield.
@@ -512,7 +512,7 @@ Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with
 
 The 380 window shows the wheel only briefly during the climb. Individual struts are thinner than one pixel from the far side of the airport. The wheel uses a solid collision envelope for flight, including the openings between cables. Check those clearances and the change in detail on a physical phone.
 
-The ride starts from the 738 terminal walk at Gannet Bay. Passengers transfer directly between the marked boarding points and the ferry or cabin. The ferry follows a scheduled path with simplified water motion. Its position belongs to the current session. Starting a separate 380 flight does not carry a passenger or a sailing in progress across tabs.
+The ride starts from the 738 at B2 or the 380 at B3 in Gannet Bay. Passengers transfer directly between the marked boarding points and the ferry or cabin. The ferry follows a scheduled path with simplified water motion. Its position belongs to the current session. Starting a separate 380 flight does not carry a passenger or a sailing in progress across tabs.
 
 ## Camera clearance and surface stability
 

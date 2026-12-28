@@ -34,13 +34,13 @@ function wayfinding(root:T.Group,b:Batch){
     b.box(navy,[x,3.87,0],.21,1.13,5.54);
     for(const s of [-1,1])b.box(dark,[x,7.39,s*2.13],.06,6.09,.06);
     sign(root,[x-.108,3.87,0],5.48,1.07,label,sub);
-    sign(root,[x+.108,3.87,0],5.48,1.07,"↑   Gate B2","Alder Air    /    Port Alder",Math.PI/2);
+    sign(root,[x+.108,3.87,0],5.48,1.07,"↑   Gates B2 · B3","Alder Air",Math.PI/2);
   }
   sign(root,[397.759,3.31,0],4.23,.62,"↑   Ground transport");
   sign(root,[398.23,3.31,0],4.23,.62,"↑   Terminal B", "",Math.PI/2);
   sign(root,[330.24,3.31,0],4.23,.62,"B2   /   Alder Air","",Math.PI/2);
   sign(root,[356.18,2.6,6.35],4.5,1.63,"GANNET BAY","INTERNATIONAL",Math.PI/2,"#077080");
-  sign(root,[373,2.92,-6.5],5.3,1.38,"01    Port Alder","ALDER AIR    •    B2",0);
+
   for(const z of [-6,6]){
     b.box(navy,[403.7,2.96,z],1.22,.94,1.22);
     sign(root,[403.084,2.96,z],1.21,.93,"B   /   Taxi","PICK-UP");
@@ -168,6 +168,10 @@ export function concourse(parent:T.Group){
   parent.add(root);
   const b=model(),light=model();
   wayfinding(root,b);
+  const claim=new T.Group(),circuit=new T.Group();
+  root.add(claim,circuit);
+  sign(claim,[373,2.92,-6.5],5.3,1.38,"01    Port Alder","ALDER AIR    •    B2",0);
+  sign(circuit,[373,2.92,-6.5],5.3,1.38,"01    Gannet Bay","ALDER AIR    •    B3",0);
   const corner=new T.Group();
   root.add(corner);
   sign(corner,[0,2.406,-1.33],2.27,.51,"Arrivals   →","",0);
@@ -184,6 +188,8 @@ export function concourse(parent:T.Group){
   return (p:Passenger|undefined,time:number)=>{
     root.visible=!!p;
     if(p){
+      claim.visible=!p.gallery;
+      circuit.visible=!!p.gallery;
       corner.position.x=bridgePosition(p).x;
       bags(p,time);
     }

@@ -86,12 +86,33 @@ export function fuselage(parent:T.Group){
     }
   });
   const skins:T.MeshStandardMaterial[]=[];
+  const boarding={value:false};
   forebody(parent);
   for(const side of [-1,1]){
     const g=skin(side);
     const m=new T.MeshStandardMaterial({map:markings(side),emissiveMap,emissive:0xfff4e5,emissiveIntensity:0,roughness:.35,metalness:.08});
+    if(side>0){
+      // Skin UVs carry station and height, including on the curved nose.
+      // Reveal the two vestibules only while both bridges are connected
+      // and a passenger is outside. Leave the roof, keel and far skin intact.
+      m.onBeforeCompile=shader=>{
+        shader.uniforms.boarding=boarding;
+        shader.fragmentShader="uniform bool boarding;\n"+shader.fragmentShader.replace("#include <map_fragment>",`
+          #include <map_fragment>
+          if(boarding){
+            vec2 xy=vMapUv*vec2(${length},10.0)+vec2(0.,1.);
+            vec2 md=abs(xy-vec2(${mainDoor.x},${mainDoor.y+1.02}));
+            vec2 ud=abs(xy-vec2(${upperDoor.x},${upperDoor.y+1.02}));
+            vec2 radius=vec2(.49,.94);
+            if(min(length(max(md-radius,vec2(0.))),length(max(ud-radius,vec2(0.))))<.15) discard;
+          }`);
+      };
+    }
     skins.push(m);
     finish(parent,g,m,"Double deck · "+(side>0 ? "Port":"Starboard"));
   }
-  return (intensity:number)=>{for(const m of skins)m.emissiveIntensity=intensity;};
+  return (intensity:number,open=false)=>{
+    boarding.value=open;
+    for(const m of skins)m.emissiveIntensity=intensity;
+  };
 }

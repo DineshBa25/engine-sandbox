@@ -6,10 +6,11 @@ import {atWheel,boardWheel,atTaxi,hail,nearestBag,atDoor,atExit,followSigns,type
 import {apronZ,streetZ,atSteps} from "./alderArrival";
 import {atCoffee,indoors,serving,useCoffee,waterView} from "./pier";
 import {clamp} from "./engines";
-import type {Session} from "./session";
+import {onGallery} from "../widebody/galleries";
 import "./terminal.css";
 
-export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
+type Visit={state:{elapsed:number};paused:boolean;toggle:(key:"Space")=>void;redraw:()=>void;board:()=>void};
+export function TerminalWalk({sim,p}:{sim:Visit;p:Passenger}){
   const drag=useRef<{id:number;x:number;y:number}|null>(null);
   const walking=p.phase==="walking" && !sim.paused;
   const ready=nearestBag(p,sim.state.elapsed)!==undefined;
@@ -18,12 +19,14 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
   const action={empty:"Brew espresso",brewing:"Brewing…",ready:"Take espresso",carrying:"Set cup down",served:"Drink espresso"};
   const left=car ? car.end-car.d:vessel?.remaining??0;
   const destination=vessel ? vessel.home ? "Ferry Pier":"Sound Landing":car?.home ? "Terminal B":"Ferry Pier";
+  const gate=p.alder ? "J1":p.gallery ? "B3":"B2";
+  const bridge=p.gallery && !p.shore && onGallery(p.x,p.z);
   const place=p.alder ? atSteps(p.alder,p.x,p.z) ? "J1 · Stairs":p.z>apronZ ? "J1 · Apron":
     p.z>streetZ ? ready ? "Baggage claim":"Port Alder · Arrivals":atExit(p) ? "Airport Road":"Terminal walk":
     car ? car.pose.section+" · "+Math.round(car.speed*2.237)+" mph":
     pod ? pod.elapsed<0 ? "Boarding in "+Math.ceil(-pod.elapsed)+" s":"Cabin "+(pod.slot+1)+" · "+Math.round(pod.floor-1.8)+" m":
     vessel ? "Sea Lark · "+(vessel.speed*3600/1852).toFixed(1)+" kt":p.landing ? "Sound Landing":
-    p.shore ? indoors(p) ? "Bay Roasters":p.x> -882 ? "Ferry Pier":"Quay St":p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
+    p.shore ? indoors(p) ? "Bay Roasters":p.x> -882 ? "Ferry Pier":"Quay St":bridge ? bridge.upper ? "B3 · Upper deck":"B3 · Main deck":p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
   const stage=p.alder && p.extension>.73 ? p.phase==="boarding" ? "Closing L1":"Opening L1":
     p.phase==="boarding" ? p.alder ? "Stairs leaving":"Bridge retracting":
     !p.extension ? "Waiting for engines":p.alder ? "Stairs approaching":"Bridge connecting";
@@ -92,15 +95,15 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
           {p.shore && (atCoffee(p) ?
             <TouchButton disabled={p.coffee==="brewing"} onClick={()=>{useCoffee(p);sim.redraw();}}>{action[p.coffee]}</TouchButton>:
             <TouchButton onClick={()=>guide("coffee")}>{serving(p)===waterView ? "Window bar":"Walk to café"}</TouchButton>)}
-          {atTaxi(p) ? <TouchButton onClick={()=>{hail(p);sim.redraw();}}>{p.shore ? "Taxi to B2":"Taxi to pier"}</TouchButton>:
+          {atTaxi(p) ? <TouchButton onClick={()=>{hail(p);sim.redraw();}}>{p.shore ? "Taxi to "+gate:"Taxi to pier"}</TouchButton>:
             !p.alder && (p.shore || atExit(p)) && <TouchButton onClick={()=>guide("taxi")}>Walk to taxi</TouchButton>}
           {p.shore ? p.x<= -819 && <TouchButton onClick={()=>guide("pier")}>Walk to pier</TouchButton>:<>
           {p.bag===undefined && !atExit(p) && (ready ?
             <TouchButton onClick={()=>{p.bag=nearestBag(p,sim.state.elapsed);sim.redraw();}}>Collect bag</TouchButton> :
             <TouchButton onClick={()=>guide("bags")}>Walk to bags</TouchButton>)}
           {!atExit(p) && <TouchButton onClick={()=>guide("exit")}>Walk to exit</TouchButton>}
-          {atDoor(p) ? <TouchButton onClick={sim.board}>Board 738</TouchButton> :
-            <TouchButton onClick={()=>guide("gate")}>Walk to {p.alder ? "J1":"B2"}</TouchButton>}
+          {atDoor(p) ? <TouchButton onClick={sim.board}>Board {p.gallery ? "A380":"738"}</TouchButton> :
+            <TouchButton onClick={()=>guide("gate")}>Walk to {gate}</TouchButton>}
           </>}
         </>}
       </div>

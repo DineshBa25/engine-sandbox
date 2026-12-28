@@ -5,6 +5,7 @@ import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {surface,type Batch} from "./bayPavement";
 import {boardingBridge,luminous,windows} from "./boardingBridge";
+import {b3Arrivals} from "./b3Arrivals";
 import {concourse} from "./concourse";
 
 const steel="#9caeb3",white="#e2e5df",navy="#223747",teal="#087c80",brass="#e8ae44";
@@ -87,8 +88,11 @@ export function terminalHall(parent:T.Group){
   // Clad both ends of the opening. The original 738 gate board remains
   // outside the glass, with a clear doorway on the left for the gallery.
   b.box(navy,[364,-1.55,0],68,3.09,32);
+  const partition=model();
+  partition.box("#adbdbf",[364,6.4,-16],68,12.9,.1);
+  const wall=surface(root,partition);
+  b.box("#adbdbf",[364,6.4,16],68,12.9,.1);
   for(const s of [-1,1]){
-    b.box("#adbdbf",[364,6.4,s*16],68,12.9,.1);
     for(const x of [330.12,397.99]){
       glass.box("#93cbdd",[x,5.49,s*9],.036,11,13.94);
       b.box(steel,[x,.39,s*9],.14,.78,14);
@@ -123,6 +127,7 @@ export function terminalHall(parent:T.Group){
   const detail=new T.Group();
   root.add(detail);
   let inside:ReturnType<typeof concourse>|undefined;
+  let galleries:T.Group|undefined;
   return (p:Passenger|undefined,time:number)=>{
     bridge(p);
     for(const move of doors)move(p?.panels??0);
@@ -132,5 +137,9 @@ export function terminalHall(parent:T.Group){
       inside=concourse(detail);
     }
     if(detail.visible)inside?.(p,time);
+    const open=detail.visible && !!p?.gallery;
+    wall.visible=!open;
+    if(open)galleries??=b3Arrivals(root);
+    if(galleries)galleries.visible=open;
   };
 }

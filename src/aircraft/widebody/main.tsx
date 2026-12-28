@@ -8,6 +8,8 @@ import {TouchButton} from "../../controls/TouchButton";
 import {FlightWeather} from "../FlightWeather";
 import {FlightAdjustments,FlightHud} from "../FlightHud";
 import {flightShortcut} from "../flightKeys";
+import {TerminalWalk} from "../jet/TerminalWalk";
+import {walkCodes} from "../jet/arrivals";
 import {widebodyPilot} from "./pilot";
 import {adjustments,ManualControls} from "./ManualControls";
 import {flightScene,cameras,type Camera} from "./scene";
@@ -29,34 +31,42 @@ function Flight(){
   const controls=useFlightControls();
   const {hud,editing,controller,options}=controls;
   const [pilot]=useState(()=>widebodyPilot(s,controller));
-  const flight=s.manual;
+  const flight=s.manual,person=s.passenger;
   const manual=!!flight && !flight.failed;
   useEffect(()=>{
-    const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);},pilot.sample);
+    const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);},pilot.sample,controller.poll);
     return ()=>sim.dispose();
-  },[s,pilot]);
+  },[s,pilot,controller]);
   useEffect(()=>scene.current?.play(paused||editing,speed),[paused,editing,speed]);
   useEffect(()=>{if(flight)flight.wind=options.windEastKt;},[flight,options.windEastKt]);
   useEffect(()=>{if(editing || paused || !manual)pilot.release();},[editing,paused,manual,pilot]);
   useEffect(()=>{
+    function release(){pilot.release();person?.keys.clear();}
+    function up(e:KeyboardEvent){pilot.up(e);person?.keys.release(e.code);}
+    if(paused)release();
     function key(e:KeyboardEvent){
       if(editing || e.repeat || !flightShortcut(e))return;
       if(e.code==="Space"){
         e.preventDefault();
         pause(p=>!p);
+      }else if(person){
+        if(!paused && walkCodes[e.code]){
+          e.preventDefault();
+          person.keys.press(e.code,walkCodes[e.code]);
+        }
       }else if(!paused)pilot.down(e);
     }
     window.addEventListener("keydown",key);
-    window.addEventListener("keyup",pilot.up);
-    window.addEventListener("blur",pilot.release);
-    document.addEventListener("visibilitychange",pilot.release);
+    window.addEventListener("keyup",up);
+    window.addEventListener("blur",release);
+    document.addEventListener("visibilitychange",release);
     return ()=>{
       window.removeEventListener("keydown",key);
-      window.removeEventListener("keyup",pilot.up);
-      window.removeEventListener("blur",pilot.release);
-      document.removeEventListener("visibilitychange",pilot.release);
+      window.removeEventListener("keyup",up);
+      window.removeEventListener("blur",release);
+      document.removeEventListener("visibilitychange",release);
     };
-  },[editing,paused,pilot]);
+  },[editing,paused,pilot,person]);
   function look(v:Camera){
     select(v);
     scene.current?.look(v);
@@ -83,6 +93,19 @@ function Flight(){
   function audio(on:boolean){
     failed(false);mute(!on);scene.current?.sound(on);
   }
+  function exit(){
+    if(paused || !s.canVisit)return;
+    pilot.release();controls.tilt.stop();rate(1);
+    s.disembark(view==="Upper deck");
+    refresh();
+  }
+  function board(){
+    if(paused || !s.board())return;
+    pilot.release();look(view);refresh();
+  }
+  const visit=s.canVisit && !paused && <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={exit}>
+    {view==="Upper deck" ? "Upper deck":"Main deck"}<span>Enter terminal ›</span>
+  </TouchButton>;
   const start=s.phase==="start",shutdown=s.phase==="shutdown";
   const nav=<SimulatorNav active="a380" city {...controls.navigation(manual)}
     returnToView={controls.expanded ? ()=>controls.expand(false):undefined}>
@@ -121,12 +144,12 @@ function Flight(){
       disabled={paused || shutdown || s.started[i]} onClick={()=>{s.start(i);refresh();}}>
       <small>ENG {i+1}</small>{shutdown ? Math.ceil(n)+"%":s.started[i] ? Math.floor(n)+"%":"Start"}</TouchButton>)}
   </div>;
-  return <main className={controls.shell+" widebody"+(hud ? " flying-hud":"")} data-large={controls.options.large}>
-    {!hud && nav}
+  return <main className={controls.shell+" widebody"+(hud || person ? " flying-hud":"")} data-large={controls.options.large}>
+    {!hud && !person && nav}
     <div className="viewport sim-stage">
       <div ref={host} className="canvas"/>
-      {hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
-        adjustments={adjust} warning={flight?.warning(s)} advisory={flight?.cue(s)}
+      {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
+        adjustments={adjust} warning={flight?.warning(s)} advisory={visit || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {setup}
           <FlightWeather/>
@@ -156,11 +179,11 @@ function Flight(){
         {pads && <div className="flight-hud">{pads}</div>}
       </>}
     </div>
-    {!hud && <section className="sim-console" aria-label="Flight instruments">
+    {!hud && !person && <section className="sim-console" aria-label="Flight instruments">
       <span>{label}<small>{flight?.warning(s) || flight?.cue(s) || status}</small></span>
       <span>{Math.round(data.ias)} kt<small>{Math.round(s.height*3.281)} ft</small></span>
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
-      {playback}{transfer}{action}
+      {visit}{playback}{transfer}{action}
       {adjust && !paused && <FlightAdjustments {...adjust}/>}
       {flight && stand}
       {(!flight && s.phase==="docked" || flight?.failed) && startManual}

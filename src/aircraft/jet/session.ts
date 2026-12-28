@@ -5,7 +5,7 @@ import {toggleCart} from "./galleyCart";
 import {changeStandby,type StandbyControl} from "./standby";
 import type {Track} from "./flapStations";
 import type {DeckPanel} from "./lightBoard";
-import {canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
+import {walkCodes,visitRate,canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
@@ -258,8 +258,6 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     const events=new AbortController(),options={signal:events.signal};
     const keys=["KeyA","KeyD","KeyQ","KeyE","KeyW","KeyS","KeyX","ShiftLeft","ShiftRight",
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
-    const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
-      ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
     const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","KeyK","KeyY","KeyM","KeyL","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
@@ -312,7 +310,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         const guided=s.auto;
-        const elapsed=dt*(person?.pod?.fast ? 32:person?.sailing?.fast ? 10:person?.ride?.fast && person.ride.auto ? 4:sim.rate);
+        const elapsed=dt*(person ? visitRate(person):sim.rate);
         advanceJet(s,c,elapsed,scene.grip,animation,sim.windEastKt,dt);
         if(person){
           walkTerminal(person,s,elapsed,controller.poll(),scene.grip);

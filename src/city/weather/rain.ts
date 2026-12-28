@@ -1,4 +1,5 @@
 import {SceneShader} from "../../SceneShader";
+import {galleries} from "../../aircraft/widebody/galleries";
 import {pierZ} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
 import * as T from "three";
@@ -53,6 +54,13 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   const ferry={value:new T.Vector3()};
   const coach={value:new T.Vector4(1e5,1e5,1,0)};
   const shelter=(r:typeof marketRoof)=>({value:new T.Vector4(r.x,r.z,r.length/2,r.width/2)});
+  // Project the connected bridge roofs into the same terminal coordinates
+  // as the B2 canopy. Keep precipitation visible outside the glass.
+  const covers=galleries.map(({floor,corner,door})=>`
+    if(p.y<${(floor(corner.z)+2.71).toFixed(2)} && b2.x<330. && (
+      (abs(b2.y-(${corner.z.toFixed(2)}))<1.54 && b2.x>${(door.x-1.54).toFixed(2)}) ||
+      (abs(b2.x-${door.x.toFixed(2)})<1.54 && b2.y>${corner.z.toFixed(2)} && b2.y<${(door.z+2.9).toFixed(2)})
+    ))exposure=0.;`).join("");
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
@@ -88,7 +96,8 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         if(p.y<5. && all(lessThan(abs(p.xz-showroom.xy),showroom.zw))) exposure=0.;
         vec2 b2=p.xz-vec2(${bay.x}.0,${bay.z-bay.gate-15}.0);
         if(p.y<7. && b2.x> -878. && b2.x< -820. && abs(b2.y-${pierZ}.0)<6.7)exposure=0.;
-        if(p.y<16. && b2.x>329. && b2.x<398. && abs(b2.y)<16.)exposure=0.;
+        if(p.y<16. && b2.x>329. && b2.x<398. && b2.y> -105. && b2.y<16.)exposure=0.;
+        ${covers}
         if(p.y<10. && b2.x>=398. && b2.x<405. && abs(b2.y)<187.)exposure=0.;
         if(p.y<6.1 && b2.x>305. && b2.x<330. && b2.y> -1.6 && b2.y<15.)exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;

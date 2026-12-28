@@ -2,6 +2,7 @@ import {castOff,onLanding,sail,type Sailing} from "./ferry";
 import {marketGate,soundGate,soundZ,wheelGate,wheel,nextPod,podPosition,type WheelRide} from "./landing";
 import {cab,driveCab,island,pierZ,type Cab} from "./causeway";
 import {cafeDoor,dock,doorstep,indoors,onPier,overlook,serving} from "./pier";
+import {arrivalsLevel,galleries,hallEdge,onGallery,type Gallery} from "../widebody/galleries";
 import {bay} from "../gannet";
 import {forwardDoor} from "./shape";
 import {WalkKeys} from "../../city/walkKeys";
@@ -13,7 +14,7 @@ import {towing} from "./pushback";
 
 // Local axes at the B2 terminal portal. X heads landside, +Z west.
 // Distances are in metres, including the floor above the apron.
-export const hall={x:bay.x,z:bay.z-island,floor:3.04,front:330,exit:398,curb:405};
+export const hall={x:bay.x,z:bay.z-island,floor:arrivalsLevel,front:330,exit:398,curb:405};
 export type Point={x:number;z:number};
 export type Block=[number,number,number,number]; // centre, length and width
 export const benches:Block[]=[];
@@ -50,19 +51,41 @@ export function doorPosition(s:Jet):Point{
 export function passenger(s:Jet){
   const door=doorPosition(s);
   const alder=standPosition(s)?.parked ? alderAccess(door,s.heading):undefined;
+  return traveller(door,alder,s.heading);
+}
+
+export function b3Passenger(upper:boolean){
+  const g=galleries[Number(upper)],p=traveller(g.door);
+  p.gallery=g;
+  p.phase="walking";
+  p.extension=1;
+  p.z=g.threshold.z;
+  return p;
+}
+
+function traveller(door:Point,alder?:ReturnType<typeof alderAccess>,heading=0){
   const spawn=alder ? alder.path[0]:{x:door.x,z:door.z-1.35};
-  return {door,alder,origin:alder ? origin:hall,...spawn,
-    yaw:alder ? Math.PI*1.5-s.heading:-Math.PI/2,pitch:alder ? -.46:-.074,pace:0,steps:0,
+  return {door,alder,gallery:undefined as Gallery|undefined,origin:alder ? origin:hall,...spawn,
+    yaw:alder ? Math.PI*1.5-heading:-Math.PI/2,pitch:alder ? -.46:-.074,pace:0,steps:0,
     phase:"connecting" as "connecting"|"walking"|"boarding",extension:0,panels:0,
     coffee:"empty" as "empty"|"brewing"|"ready"|"carrying"|"served",brew:0,
     shore:false,landing:false,pod:undefined as WheelRide|undefined,sailing:undefined as Sailing|undefined,ride:undefined as Cab|undefined,
     keys:new WalkKeys(),route:[] as Point[],target:"" as ""|"gate"|"exit"|"bags"|"taxi"|"pier"|"coffee"|"ferry"|"wheel",bag:undefined as number|undefined};
 }
 export type Passenger=ReturnType<typeof passenger>;
-export const visitFloor=(p:Passenger)=>p.alder ? p.alder.floor(p.x,p.z):p.pod ? p.pod.floor:p.sailing ? 8.55:p.ride?.pose.y??(p.shore ? 1.8:hall.floor);
+export function visitFloor(p:Passenger){
+  if(p.alder)return p.alder.floor(p.x,p.z);
+  if(p.pod)return p.pod.floor;
+  if(p.sailing)return 8.55;
+  if(p.ride)return p.ride.pose.y;
+  if(p.shore)return 1.8;
+  const g=p.gallery && onGallery(p.x,p.z);
+  return g ? g.floor(p.z,p.x):hall.floor;
+}
 export const atTaxi=(p:Passenger)=>p.shore ? Math.hypot(p.x-dock.x,p.z-pierZ)<5:
   p.x>399.1 && Math.abs(p.z-1)<5;
-export const atDoor=(p:Passenger)=>p.alder ? Math.hypot(p.x-p.door.x,p.z-p.door.z)<stair.platform-.13:!p.ride && !p.shore && Math.hypot(p.x-p.door.x,p.z-p.door.z)<2.35;
+export const atDoor=(p:Passenger)=>p.alder ? Math.hypot(p.x-p.door.x,p.z-p.door.z)<stair.platform-.13:!p.ride && !p.shore &&
+  (p.gallery ? galleries.some(g=>Math.hypot(p.x-g.door.x,p.z-g.door.z)<2.35):Math.hypot(p.x-p.door.x,p.z-p.door.z)<2.35);
 export const atExit=(p:Passenger)=>p.alder ? p.z<rank.z+1.3:p.x>399.1;
 export const circuit=4*belt.half+2*Math.PI*belt.r;
 export function bagPose(d:number){
@@ -96,7 +119,7 @@ export function nearestBag(p:Passenger,time:number){
 }
 
 export function bridgePosition(p?:Passenger){
-  if(!p)return parkedBridge;
+  if(!p || p.gallery)return parkedBridge;
   // Swing clear of the aircraft before covering the last few metres.
   const ease=(n:number)=>clamp(n)**2*(3-2*clamp(n));
   return {x:parkedBridge.x+(p.door.x-parkedBridge.x)*ease(p.extension/.68),
@@ -119,7 +142,13 @@ export function walkable(door:Point,x:number,z:number){
 // Walkers may be behind a seat bank, counter or the baggage carousel.
 // Compute only on a route request. Shortcuts never cut a corner through glass.
 function free(p:Passenger,x:number,z:number){
-  return p.alder ? p.alder.allows(x,z):p.landing ? onLanding(x,z):p.shore ? onPier(x,z):walkable(p.door,x,z);
+  if(p.alder)return p.alder.allows(x,z);
+  if(p.shore)return p.landing ? onLanding(x,z):onPier(x,z);
+  if(p.gallery){
+    if(z<hallEdge+.4)return !!onGallery(x,z);
+    if(x<330.32)return false;
+  }
+  return walkable(p.door,x,z);
 }
 function clear(p:Passenger,a:Point,b:Point){
   const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)*12);
@@ -127,6 +156,10 @@ function clear(p:Passenger,a:Point,b:Point){
   return true;
 }
 function toAisle(p:Passenger,goal?:Point,origin:Point={x:p.x,z:p.z}){
+  if(!p.shore && p.gallery){
+    const g=onGallery(p.x,p.z);
+    if(g)return [g.corner,g.turn,g.aisle];
+  }
   if(!p.shore && p.x<=330.32)return [];
   const aisle=p.landing ? soundZ:p.shore ? pierZ:0;
   const line=goal??{x:p.x,z:aisle};
@@ -193,7 +226,11 @@ export function followSigns(p:Passenger,target:Passenger["target"]){
   // Route back through the shop opening before following the promenade.
   // Avoid flooding the entire waterfront to find the centre of the pier.
   const path=p.shore && indoors(p) ? [...toAisle(p,doorstep),turn,corner]:toAisle(p);
-  if(!p.shore && (target==="gate" || p.x<p.door.x+1.15))path.push({x:p.door.x,z:0});
+  if(!p.shore && p.gallery && target==="gate"){
+    const g=onGallery(p.x,p.z)??p.gallery;
+    path.push(g.aisle,g.turn,g.corner);
+    end.x=g.threshold.x;end.z=g.threshold.z;
+  }else if(!p.shore && !p.gallery && (target==="gate" || p.x<p.door.x+1.15))path.push({x:p.door.x,z:0});
   if(target==="bags")path.push({x:belt.x,z:0});
   if(target==="ferry")path.push({x:end.x,z:pierZ});
   path.push(end);
@@ -249,7 +286,12 @@ function wheelTrip(p:Passenger,ride:WheelRide,time:number){
   ride.elapsed=t;
 }
 
-export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:{x:number;y:number;left:number;right:number},grip=1){
+export type WalkAxes={x:number;y:number;left:number;right:number};
+export const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
+  ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
+export const visitRate=(p:Passenger)=>p.pod?.fast ? 32:p.sailing?.fast ? 10:p.ride?.fast && p.ride.auto ? 4:1;
+
+export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:WalkAxes,grip=1){
   if(p.phase!=="walking"){
     if(p.phase==="boarding"){
       p.extension=Math.max(0,p.extension-dt/8);
@@ -260,12 +302,16 @@ export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:{x:number;y:number
     if(p.extension===1)p.phase="walking";
     return;
   }
+  explore(p,s.elapsed,dt,pad,grip);
+}
+
+export function explore(p:Passenger,elapsed:number,dt:number,pad?:WalkAxes,grip=1){
   if(p.coffee==="brewing"){
     p.brew=Math.min(1,p.brew+dt/6);
     if(p.brew===1)p.coffee="ready";
   }
   if(p.pod){
-    wheelTrip(p,p.pod,s.elapsed);
+    wheelTrip(p,p.pod,elapsed);
     return;
   }
   const down=(key:string)=>Number(p.keys.has(key));

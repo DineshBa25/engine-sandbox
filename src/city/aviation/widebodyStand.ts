@@ -3,6 +3,7 @@ import {canvasMap} from "../../aircraft/geometry";
 import * as T from "three";
 import {model} from "../harbor/model";
 import {alloy,finish,paint,place,shadow,silver,steel,teal,tire} from "../../aircraft/jet/shape";
+import {galleries} from "../../aircraft/widebody/galleries";
 import {b3,mainDoor,upperDoor,parkingNose} from "../../aircraft/widebody/dimensions";
 import {widebody} from "../../aircraft/widebody/airframe";
 
@@ -14,7 +15,7 @@ export function widebodyStand(parent:T.Group,visitor:boolean){
   root.rotation.y=Math.PI;
   const fixed=model(),metal=alloy(.55,.17);
   const bridges=[mainDoor,upperDoor].map(({x,y,z},deck)=>{
-    const reach=deck ? 17.4:10.7;
+    const {reach}=galleries[deck];
     const travel=(reach-z)*.48;
     const wall=parkingNose-330;
     const len=x-wall,mid=(wall+x)*.5;

@@ -1,3 +1,4 @@
+import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {ManualFlight} from "./manual";
 import {b3,noseGear,parkingNose} from "./dimensions";
@@ -57,6 +58,21 @@ const idle=21;
 export class Circuit{
   phase:Phase="docked";
   manual:ManualFlight|undefined=undefined;
+  passenger:Passenger|undefined=undefined;
+  get canVisit(){
+    return !this.passenger && (this.phase==="docked" || this.phase==="complete") &&
+      this.parkBrake && this.bridge===1 && !this.speed && this.n1.every(n=>n===0);
+  }
+  disembark(upper:boolean){
+    if(this.canVisit)this.passenger=b3Passenger(upper);
+  }
+  board(){
+    const p=this.passenger;
+    if(!p || !atDoor(p))return false;
+    p.keys.clear();
+    this.passenger=undefined;
+    return true;
+  }
   elapsed=0;
   timer=0;
   bridge=1;
@@ -131,6 +147,7 @@ export class Circuit{
     if(!this.started.some(Boolean))this.change("shutdown");
   }
   command(){
+    if(this.passenger)return;
     switch(this.phase){
       case "docked":this.change("bridges");break;
       case "clear":this.change("push");break;

@@ -40,7 +40,7 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   yield;
   bayPavement(root,light,bay.separation,lamp);
   yield;
-  terminal(root,lamp);
+  const shell=terminal(root,lamp);
   yield;
   const ridge=bayRidge();
   root.add(ridge.mesh);
@@ -65,7 +65,7 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   const ferry=seaLark(transport,light);
   const landing=soundLanding(transport,light,solids);
   finish();
-  return {detail,blocks,offshore,landing,ferry,elevation:(x:number,z:number)=>
+  return {shell,detail,blocks,offshore,landing,ferry,elevation:(x:number,z:number)=>
     Math.max(ridge.elevation(x,z),east(x,z),offshore.elevation(x,z))};
 }
 
@@ -78,6 +78,7 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
   const beams=roadLighting(light);
   const build=international(hub,light,beams,solids);
   let ready:{
+    shell:T.Mesh;
     ferry:ReturnType<typeof seaLark>;
     landing:ReturnType<typeof soundLanding>;
     detail:ReturnType<typeof buildCauseway>;
@@ -116,7 +117,9 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
         stand??=widebodyStand(hub,bridge===undefined);
         stand.move(bridge??1,light.lamps.value);
       }
-      if(stand)stand.root.visible=near;
+      const visiting=!!passenger?.gallery && Math.hypot(passenger.x-364,passenger.z)<365;
+      ready.shell.visible=!visiting;
+      if(stand)stand.root.visible=near && !visiting;
       beams.update(passenger?.ride);
       ready.detail(x-bay.x,z-bay.z+island);
       ready.ferry(passenger,elapsed);

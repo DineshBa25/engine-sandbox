@@ -3476,3 +3476,16 @@ Chromium with software WebGL exercised extension, reversal and stowage in the 73
 At the same B3 sample, the CPU geometry check found 18,905 partially overlapping triangle pairs before the ground changes and 5,253 afterward. Of these, 5,736 were between taxiway, shoulder or apron surfaces and none remained between those materials. There were 395 remaining pairs with the same orientation, all sharing the same vertex colour. The other pairs face opposite directions. Colour comparison does not account for textures, lighting, surface normals in the shader or visibility. The separate B3 bridge assembly (3,144 triangles) showed zero matching areas at extensions of 0, 0.125, 0.35, 0.5, 0.65, 0.875 and 1.
 
 A guided 27R flight from B3 returned to the stand in daylight and another completed the circuit at night in rain. Chromium used software WebGL, a controlled clock, 10× playback and a 900 × 460 viewport. At 11 kt looking forward, the daytime frame before the pavement changes used 47 calls and 146,930 triangles. The revised frame used 47 and 146,348. Rain at night used 49 and 185,316. These comparisons preceded the final taxi road tangent adjustment at the B2 kerb. The flight starts and finishes at B3.
+
+### B3 double-deck arrivals
+
+Chromium software WebGL at 900 × 460, same stand, camera and weather. The outside view changed from 89 calls and 206,232 triangles to 90 and 206,292. Three draw-and-readback samples had medians of 1.39 s before and 1.05 s after. These short software samples include synchronization overhead and cannot establish hardware frame rate or a speedup. The new interiors load on entry.
+
+| On foot | Draw calls | Triangles |
+| --- | ---: | ---: |
+| Upper bridge | 71 | 211,278 |
+| Upper ramp | 175 | 308,786 |
+
+An offline triangle check found 1,956 coplanar overlaps in the initial gallery prototype, including 409 between different finishes. After joining panels and trimming ends it found zero across the 29,454 gallery triangles. A separate pass included the adjoining hall and stand (84,372 triangles total), checking the new pieces against their neighbours. No remaining pairs over 20 mm² within 10 µm of the same plane in that sample. This check excludes shader movement and pairs entirely within the old geometry.
+
+The day trip covered the upper door, bags, curb, taxi to the quay and return to the original flight. A rainy night circuit finished at B3 with a walk and reboarding. Checked both decks, the separate B2 arrival and emulated viewports from 320 × 480 through 1366 × 768, including 568 × 320 and 768 × 1024. Physical mobile performance remains unmeasured.

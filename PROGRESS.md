@@ -2742,3 +2742,9 @@ Extend the two cabin sections to the doors and stairs. Check the tug approach an
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.
+
+## Arriving at B3 on either deck
+
+Open [the 380](./a380.html) on stand, or complete the circuit, shut down and dock both bridges. **Enter terminal** uses the main bridge by default. For the [higher bridge](docs/b3-gallery.jpg), select **Upper deck** in Camera views first. Turn around to see the [door and galley](docs/b3-portal.jpg). Walk with the pad or WASD, drag to look, or follow **Walk to bags**. The [two paths](docs/b3-ramp.jpg) lead through the glass atrium into Terminal B.
+
+Choose **Collect bag**, **Walk to exit** and **Taxi to pier**. Return using **Taxi to B3**, **Walk to B3** and **Board A380**. Reboarding preserves the aircraft and the flight clock. **New flight** resets them after a completed circuit.

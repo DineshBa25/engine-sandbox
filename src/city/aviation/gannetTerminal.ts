@@ -140,14 +140,21 @@ function serviceBay(b:Batch,u:number,lamp:Lamp){
 }
 
 export function terminal(root:T.Group,lamp:Lamp){
-  const b=model();
+  const b=model(),shell=model();
   // Low pier faces 09L. Sawtooth canopy bays and the elevated arrivals hall
   // frame the lead-ins while leaving the apron clear for the wingtips.
   // Reserve a full-height 32 m bay around the B2 gallery.
-  for(const [a,c] of [[-396,-31],[1,396]]){
+  // Only replace the B3 frontage with its walkable interior on foot.
+  for(const [a,c] of [[-396,-120],[-120,-31],[1,396]]){
     const z=-bay.gate+(a+c)/2;
-    b.box(navy,[364,8,z],68,16,c-a);
-    b.box(glass,[329.8,9.6,z],.64,10,c-a-.42);
+    if(a===-120){
+      b.box(navy,[375.5,8,z],45,16,c-a);
+      shell.box(navy,[341.5,8,z],23,16,c-a);
+      shell.box(glass,[329.8,9.6,z+.105],.64,10,c-a-.21);
+    }else{
+      b.box(navy,[364,8,z],68,16,c-a);
+      b.box(glass,[329.8,9.6,z-(c===-120 ? .105:0)],.64,10,c-a-(c===-120 ? .21:.42));
+    }
   }
   b.box(teal,[329.45,15,-bay.gate],.8,1.9,7*96-.42);
   for(let i=-3;i<=3;i++){
@@ -156,14 +163,21 @@ export function terminal(root:T.Group,lamp:Lamp){
       if(!i && h===4.5){
         b.box(edge,[329.2,h,-u-32.5],.55,.21,31);
         b.box(edge,[329.2,h,-u+17.5],.55,.21,61);
+      }else if(i===1 && h===8.3){
+        b.box(edge,[329.2,h,-u+16.25],.55,.21,63.5);
+        b.box(edge,[329.2,h,-u-33.75],.55,.21,28.5);
+        shell.box(edge,[329.2,h,-u-17.5],.55,.21,4);
       }else b.box(edge,[329.2,h,-u],.55,.21,96);
     }
     for(let j=-12;j<12;j++){
       if(!i && j===-4)continue;
-      b.box("#a1b6bc",[329.12,9.8,-u+j*4],.36,10.7,.21);
+      (i===1 && (j===-3 || j===-4) ? shell:b).box("#a1b6bc",[329.12,9.8,-u+j*4],.36,10.7,.21);
       if(j%3===0)lamp(u-j*4-1,329,10.8,"#ffdf9e",1.9);
     }
-    b.box(edge,[329,3,-u+(i ? 0:1.25)],2,5.7,i ? 31:28.5);
+    if(i===1){
+      b.box(edge,[329,3,-u+3.25],2,5.7,24.5);
+      b.box(edge,[329,2.4,-u-12.25],2,4.5,6.5);
+    }else b.box(edge,[329,3,-u+(i ? 0:1.25)],2,5.7,i ? 31:28.5);
     for(const s of [-1,1]){
       b.box(glass,[327.91,2.08,-u+s*2.2],.19,4.1,4.1);
       b.span(edge,[324,0,-u+s*22],[322,16,-u+s*27],.81);
@@ -223,5 +237,6 @@ export function terminal(root:T.Group,lamp:Lamp){
     b.box(edge,[1210,26,-u],121,1,122);
     lamp(u,1270,21,"#ffe6a4",1.9);
   }
-  return surface(root,b);
+  surface(root,b);
+  return surface(root,shell);
 }

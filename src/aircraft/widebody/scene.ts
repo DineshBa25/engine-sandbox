@@ -1,4 +1,8 @@
 import {audioOutput} from "../../audioOutput";
+import {explore,visitRate,type WalkAxes} from "../jet/arrivals";
+import {indoors} from "../jet/pier";
+import {passengerView} from "../jet/passengerView";
+import {tireGrip} from "../../city/weather/conditions";
 import {widebodySound} from "./sound";
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
@@ -57,7 +61,7 @@ function guided(s:Circuit):Preset{
 }
 export const cameras=["Tour",...deckViews,...cabinViews,...Object.keys(views)] as Camera[];
 
-export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void,sample:()=>void){
+export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void,sample:()=>void,pad:()=>WalkAxes|undefined){
   const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
   let muted=true;
   const scene=new T.Scene(),world=new T.Group(),aircraft=new T.Group();
@@ -157,6 +161,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     invalidate();
   }
   function look(target:Camera){
+    camera.near=.28;
     tour=target==="Tour";
     view=tour ? guided(s):target as Preset;
     pointer=undefined;
@@ -243,9 +248,16 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if((paused || s.manual?.failed) && !dirty && !light.transitioning())return;
     dirty=false;
     const prior=s.phase;
+    const person=s.passenger,wet=light.front.wet.value;
     if(!paused){
-      sample();
-      s.step(dt*(s.manual ? 1:rate),light.front.wet.value);
+      if(person){
+        const elapsed=dt*visitRate(person);
+        s.step(elapsed,wet);
+        explore(person,s.elapsed,elapsed,pad(),tireGrip(wet));
+      }else{
+        sample();
+        s.step(dt*(s.manual ? 1:rate),wet);
+      }
     }
     const [x,z]=bayPoint(s.u,s.v);
     if(s.manual && !s.manual.failed && (harbor.elevation(x,z)>s.height+1 || solids.blocked(x,z,s.height+2,3.5))){
@@ -255,7 +267,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       notify();refresh=now;
     }
     if(tour && view!==guided(s))look("Tour");
-    position();
+    if(person){
+      passengerView(camera,{x,z},person);
+      jet.root.visible=true;
+      sky.position.copy(camera.position);
+    }else position();
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
     audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain);
     world.position.set(-x,-s.height,-z);
@@ -264,11 +280,12 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     // Extend the shadow volume to the tips without changing sun direction.
     key.position.multiplyScalar(4.5);
     if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
-    harbor.update(x,z,undefined,s.elapsed,s.bridge);
+    const eyeX=x+camera.position.x,eyeZ=z+camera.position.z;
+    harbor.update(person ? eyeX:x,person ? eyeZ:z,person,s.elapsed,s.bridge);
     standGuide(s);
     apron.intensity=light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
-    jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14));
+    jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14),!!person);
     const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
     nav.setDrawRange(0,flash ? 5:3);
     // Use taxi power off the runway. Switch off at the turn onto B3
@@ -279,9 +296,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       s.phase==="hold" || s.phase==="clearRunway";
     landing.intensity=dark ? 0:light.lamps.value*s.gear*(taxi ? 2450:8500);
     tide.value=s.elapsed;
-    rain(x+camera.position.x,z+camera.position.z,s.elapsed,s.height+camera.position.y);
+    const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));
+    rain(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter);
     resolution.frame(now);
     renderer.render(scene,camera);
+    if(person)return;
     if(section)section.update(renderer,s,light.lamps.value);
     else if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
   }
