@@ -538,3 +538,7 @@ The overlap check still finds adjoining objects with facing end plates and match
 ### Passenger sound
 
 Footsteps and environmental sound are synthesized from the simulation. The airport hall has no measured reverberation. Motor and water sounds are estimates for fictional vehicles. Sound changes at the transition into walking mode. A full mix of passing aircraft, crowds and other moving traffic remains open. Headphones, speakers and mobile audio focus need physical testing.
+
+### A380 wheel detail
+
+The footprint uses nominal tire size. The circular tread stays rigid under load and the pavement contact shadow is an approximation. The B3 visitor retains the rim and hub geometry with simpler sidewall paint. The A380 clearance sweep samples a conservative tire envelope against the bay, doors and airframe. Hydraulic hoses, steering linkages and the tow fitting still need a separate clearance check.

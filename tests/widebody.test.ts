@@ -3,13 +3,13 @@ import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
-import {gearMotion} from "../src/aircraft/widebody/landingGear";
+import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 
-import {Group,Mesh,MeshBasicMaterial,Vector3} from "three";
+import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 
@@ -130,6 +130,30 @@ test("380 full flaps and the five track fairings clear the runway through rotati
       if(p.getX(i)<52 && Math.abs(p.getZ(i)-side*z)<.05)bottom=Math.min(bottom,p.getY(i));
     }
     assert.ok(Math.abs(bottom-height)<.1,`at z=${z*side}, got ${bottom} m`);
+  }
+});
+
+test("380 wheel instances match the published tire tracks and move with the inclined beams",()=>{
+  const f=new Circuit();
+  const gear=landingGear(new Group(),new MeshBasicMaterial(),()=>{},true);
+  assert.equal(gear.main.count,20);
+  assert.equal(gear.front.count,2);
+  const m=new Matrix4(),left=new Vector3(),right=new Vector3();
+  for(const approach of [false,true]){
+    f.practice(approach);
+    gear(1,0,0,f.gearState);
+    let i=0;
+    for(const [k,leg] of f.gearState.legs.entries()){
+      const wheels=k ? gear.main:gear.front;
+      for(const [j,axle] of leg.axles.entries()){
+        wheels.getMatrixAt(k ? i++:0,m);left.setFromMatrixPosition(m);
+        wheels.getMatrixAt(k ? i++:1,m);right.setFromMatrixPosition(m);
+        const spacing=!k ? 1.05:leg.axles.length===2 ? 1.35:j===1 ? 1.55:1.53;
+        assert.ok(Math.abs(left.distanceTo(right)-spacing)<1e-5);
+        assert.ok(Math.abs(left.x-leg.x-axle.offset*Math.cos(leg.tilt))<1e-5);
+        assert.ok(Math.abs(left.y-leg.radius+leg.extension-axle.offset*Math.sin(leg.tilt))<1e-5);
+      }
+    }
   }
 });
 
@@ -367,11 +391,11 @@ function circuit(wet:number){
     if(f.phase==="shutdown")assert.equal(f.bridge,0);
     if(f.phase==="boarding")assert.ok(f.n1.every(n=>n===0));
     if(f.height>0)continue;
-    for(const t of trucks)for(const axle of t.axles)for(const side of [-1,1]){
-      const dx=t.x+axle-pivot,z=t.z+side*t.radius*.672;
+    for(const t of trucks)for(const [index,axle] of t.axles.entries())for(const side of [-1,1]){
+      const dx=t.x+axle-pivot,z=t.z+side*t.track[index]/2;
       const u=f.u+dx*Math.sin(f.yaw)-z*Math.cos(f.yaw);
       const v=f.v+dx*Math.cos(f.yaw)+z*Math.sin(f.yaw);
-      if(!bayPaved(...bayPoint(u,v),.26,true))assert.fail("Wheel left the pavement during "+f.phase+" at "+u+", "+v);
+      if(!bayPaved(...bayPoint(u,v),t.width/2,true))assert.fail("Wheel left the pavement during "+f.phase+" at "+u+", "+v);
     }
   }
   assert.ok(climb && approach);

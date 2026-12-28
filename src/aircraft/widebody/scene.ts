@@ -18,7 +18,8 @@ import {rainfall} from "../../city/weather/rain";
 import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
-import {b3,noseGear} from "./dimensions";
+import {tireShadows} from "./contact";
+import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
 import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
 import {cabin,cabinViews,type CabinView} from "./cabin";
@@ -34,7 +35,8 @@ const views={
   Engines:[-32,5,-26,-8,3.5,-17,39],
   Intake:[-22.55,3.61,-16.52,-12.58,2.66,-14.8,37],
   Gear:[12,-8,-14,1.5,1.84,-1,40],
-  "Nose gear":[-35.4,-2.9,-7.5,-30.7,1.45,0,40],
+  Bogie:[4.72,1.37,-10.2,1.87,.57,-2.63,36],
+  "Nose gear":[-35.4,-2.45,-7.5,-30.7,.62,0,40],
   Controls:[28,23,-28,7.2,5.4,-22,49],
   Tail:[55,18,-18,30,15.3,0,55],
   Chase:[102,26,-16,0,6.5,0,32],
@@ -89,6 +91,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   scene.fog=new T.FogExp2(0xc9d4dd,.0002);
   scene.add(aircraft,world,sky,fill,key);
   const jet=widebody(),tug=towModel(scene);
+  const contact=tireShadows(scene,jet.wheels);
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
   const nav=new T.BufferGeometry();
@@ -279,13 +282,17 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       jet.root.visible=true;
       sky.position.copy(camera.position);
     }else position();
+    contact(aircraft,s.height,jet.root.visible && s.gear===1);
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    if(audio.current && !person && !muted){
+    if((jet.root.visible && s.gear>0) || (audio.current && !person && !muted)){
       local.copy(aircraft.quaternion).invert();
       ear.copy(camera.position).sub(aircraft.position).applyQuaternion(local);
       right.set(1,0,0).applyQuaternion(camera.quaternion).applyQuaternion(local);
       observerEar.x=ear.x+pivot;observerEar.y=ear.y;observerEar.z=ear.z;
       observerEar.rightX=right.x;observerEar.rightZ=right.z;
+      const scale=canvas.height*camera.projectionMatrix.elements[5];
+      jet.wheels.main.detail(scale,Math.hypot(observerEar.x-bodyGear,ear.y-1,ear.z)-8);
+      jet.wheels.front.detail(scale,Math.hypot(observerEar.x-noseGear,ear.y-1,ear.z)-1);
     }
     audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value,observerEar);
     world.position.set(-x,-s.height,-z);

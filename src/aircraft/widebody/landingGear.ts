@@ -1,7 +1,8 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
-import {axis,finish,place,shadow,silver,steel,tire} from "../jet/shape";
-import {bodyGear,trucks} from "./dimensions";
+import {axis,finish,place,shadow,silver,steel} from "../jet/shape";
+import {wheelSet} from "./wheel";
+import {bodyGear,noseGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
 import type {Leg,Undercarriage} from "./undercarriage";
 
@@ -17,26 +18,6 @@ export function gearMotion(down:number){
   // Move it aft before swinging that door. Reverse on extension.
   return {travel,door:open*close,wingDoor:smooth((travel-.318)/.129)*close,strut:close,
     fold:smooth((travel-.145)/.71),wingFold:smooth((travel-.452)/.403)};
-}
-
-function pair(radius:number){
-  const b=model();
-  b.box(shadow,[0,0,0],.29,.28,1.22*radius);
-  for(const s of [-1,1]){
-    const wheel=(col:string,profile:[number,number][])=>{
-      const g=axis(profile,20).rotateY(-Math.PI/2*s).scale(radius,radius,radius);
-      b.addOwned(g,col,[0,0,radius*.672*s]);
-    };
-    wheel(tire,[[-.31,.406],[-.352,.807],[-.247,.97],[-.186,1],[.186,1],[.247,.97],[.352,.807],[.31,.406]]);
-    wheel(silver,[[-.32,.01],[-.32,.431],[.323,.445],[.323,.34],[.268,.318],[.266,0]]);
-    wheel(steel,[[.28,.18],[.388,.14],[.39,.002]]);
-    for(let i=0;i<10;i++){
-      const a=i*Math.PI/5;
-      b.box(shadow,[Math.cos(a)*radius*.252,Math.sin(a)*radius*.252,s*.946*radius],.057,.06,.024);
-    }
-    b.box("#d99a58",[0,.534*radius,s*.998*radius],.037,.11,.036);
-  }
-  return b.finish();
 }
 
 type Doors=ReturnType<ReturnType<typeof wheelWells>["fit"]>;
@@ -80,19 +61,19 @@ function shock(oleo:ReturnType<typeof model>,r:number,reach:number){
 
 // AC A380 §2-3. Nose leg folds forward, wings fold inboard, body
 // trucks fold aft. The axle beams counter-rotate beneath the oleos.
-export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
+export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=false){
   const count=trucks.reduce((n,t)=>n+(t.z ? t.axles.length:0),0);
-  const main=new T.InstancedMesh(pair(trucks[1].radius),metal,count);
-  main.name="Twin tires and hubs";
-  main.castShadow=main.receiveShadow=true;
-  main.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const main=wheelSet(trucks[1],metal,count*2,parked);
+  const front=wheelSet(trucks[0],metal,2,parked);
   // This sphere contains the four trucks at both limits and all the
   // intermediate positions. Culling must not depend on the first pose.
   main.boundingSphere=new T.Sphere(new T.Vector3(bodyGear,2,0),9.5);
-  root.add(main);
+  front.boundingSphere=new T.Sphere(new T.Vector3(noseGear-1,2,0),4);
+  root.add(main,front);
   const pose=new T.Object3D();
+  const halfTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
   let next=0;
-  const legs=trucks.map(({x,z,radius:r,axles})=>{
+  const legs=trucks.map(({x,z,radius:r,axles,track})=>{
     const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:3.77,reach=height-r;
     const pivot=place(root,[x,height,z],"Gear trunnion");
     const oleo=model();
@@ -125,34 +106,35 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
     beam.box(steel,[0,0,0],.44+axles[axles.length-1]*2,.31,.32);
     for(const x of axles)beam.box("#617182",[x,.13,0],.34,.15,.37);
     finish(carrier,beam.finish(),metal,"Axle beam");
-    const noseWheels=nose ? finish(carrier,pair(r),metal,"Twin tires and hubs"):undefined;
-    const first=next;
+    const wheels=nose ? front:main;
+    const first=nose ? 0:next;
     if(!nose)next+=axles.length;
     return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,state?:Leg)=>{
       pivot.visible=carrier.visible=motion.travel<1;
       const fold=wing ? motion.wingFold:motion.fold;
       const angle=fold*Math.PI/2;
+      // The nose trunnion travels just past horizontal to tuck the tire above the forward doors.
       if(wing)pivot.rotation.x=Math.sign(z)*angle;
-      else pivot.rotation.z=nose ? -angle:angle;
+      else pivot.rotation.z=nose ? -angle-.012*fold:angle;
       const length=reach-(nose ? .86:0)*fold;
       leg.scale.y=length/reach;
       const stroke=state?.extension??0;
       damper.slide(stroke);
       carrier.position.set(0,-length-stroke,0).applyQuaternion(pivot.quaternion).add(pivot.position);
       carrier.rotation.set(-(state?.roll??0),0,state?.tilt??0,"XZY");
-      if(noseWheels){
-        const nose=state?.axles[0];
-        noseWheels.rotation.set(0,nose?.yaw??steer*(1-fold),(nose?.distance??distance)/r,"YXZ");
-        return;
-      }
       for(let i=0;i<axles.length;i++){
         // Only the aft body axle steers, opposite the nose in tight turns.
-        const axle=state?.axles[i],yaw=axle?.yaw??(!wing && i===2 ? -.25*steer*(1-fold):0);
-        pose.position.set(axles[i],0,0).applyQuaternion(carrier.quaternion).add(carrier.position);
+        const axle=state?.axles[i],yaw=axle?.yaw??(nose ? steer*(1-fold):!wing && i===2 ? -.25*steer*(1-fold):0);
         pose.rotation.set(0,yaw,(axle?.distance??distance)/r,"YXZ");
         pose.quaternion.premultiply(carrier.quaternion);
+        pose.position.set(axles[i],0,0).applyQuaternion(carrier.quaternion).add(carrier.position);
+        pose.translateZ(track[i]/2);
         pose.updateMatrix();
-        main.setMatrixAt(first+i,pose.matrix);
+        wheels.setMatrixAt(2*(first+i),pose.matrix);
+        pose.translateZ(-track[i]);
+        pose.quaternion.multiply(halfTurn);
+        pose.updateMatrix();
+        wheels.setMatrixAt(2*(first+i)+1,pose.matrix);
       }
     };
   });
@@ -165,9 +147,9 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors){
     const motion=gearMotion(down);
     doors(motion);
     for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.legs[i]);
-    main.visible=down>0;
-    main.instanceMatrix.needsUpdate=true;
+    main.visible=front.visible=down>0;
+    main.instanceMatrix.needsUpdate=front.instanceMatrix.needsUpdate=true;
   }
   update(1,0);
-  return update;
+  return Object.assign(update,{front,main});
 }

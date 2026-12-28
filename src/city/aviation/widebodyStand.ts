@@ -66,7 +66,7 @@ export function widebodyStand(parent:T.Group,visitor:boolean){
 // The neighbouring plane never animates. Bake the gear, blades, wings and
 // fairings together, retaining every vertex and both textured skin halves.
 function visitorPlane(root:T.Group){
-  const craft=widebody(),pieces:T.BufferGeometry[]=[];
+  const craft=widebody(true),pieces:T.BufferGeometry[]=[];
   craft.root.updateMatrixWorld(true);
   const frozen:T.Mesh[]=[];
   craft.root.traverse(node=>{

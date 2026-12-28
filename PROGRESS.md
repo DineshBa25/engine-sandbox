@@ -2784,3 +2784,9 @@ A manual go-around reached 2,007 ft with the flaps retracted. Touch holds and re
 From **Final 27R**, select **Gear** to see the [hanging trucks](docs/380-approach-gear.jpg). At touchdown the leading wheels of each truck spin up first, the struts compress and the [beams settle onto the runway](docs/380-loaded-gear.jpg). Switch to **Nose gear** to see the later nose contact. Each truck carries moving torque links. During a turn the outer wheels cover more ground and the aft body axles steer opposite the nose.
 
 On a manual 383 ft/min landing, the contact on the body gear preceded the wing gear. The nose pair stayed still through the initial impact. In a repeat with 20 ms steps the first contacts were about 1.7 seconds apart between body and nose. The two impacts have separate positions in the stereo mix.
+
+### A380 tire and rim geometry
+
+Choose **Bogie** to compare the [six-wheel truck at B3](docs/380-bogie-ramp.jpg) with the [unloaded assembly on final at 320 px](docs/380-bogie-phone.jpg). The two nose tires are 1.27 m in diameter and the twenty mains are 1.40 m. The three body axles have tracks of 1.53, 1.55 and 1.53 m. Each wing axle uses 1.35 m. The nose pair spans 1.05 m between centres.
+
+A sweep against the airframe triangles found contact with a roof brace and open doors. Raising the nose well roof, changing the nose stowage angle, shifting the wing door split and widening the inner body door swing cleared the tires at all 121 sampled gear positions and 80 steering positions.

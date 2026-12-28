@@ -81,7 +81,7 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   }
 }
 
-export function widebody(){
+export function widebody(parked=false){
   const root=new T.Group();
   root.name="Alder Air 380 · N380PA";
   const wells=wheelWells();
@@ -104,7 +104,7 @@ export function widebody(){
   }
   finish(root,wells.cut(body.finish()),metal,"Belly fairing and tail cone");
   const controls=flightSurfaces(root,metal,wells.cut);
-  const wheels=landingGear(root,metal,wells.fit(root,metal));
+  const wheels=landingGear(root,metal,wells.fit(root,metal),parked);
   function flaps(amount:number,input?:Actuators){
     controls(amount,input);
     for(const {mount,y,z,sleeve,rise,slope,arm} of mounts){

@@ -514,3 +514,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 ## Checkpoint verification
 
 Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the generated multi-page site, test relevant gameplay and transitions, and inspect screenshots on narrow and standard portrait, landscape, tablet and desktop. Log browser errors, hardware limitations and measurements in the project records. Revisit earlier priorities when a regression appears.
+
+### A380 gear detail
+
+- [x] Match all eleven axle tracks, rim sizes and tire diameters to the A380 footprint. Fit the larger nose tires inside the retraction path. Verify wheel contact in the Bogie and Nose gear cameras.
