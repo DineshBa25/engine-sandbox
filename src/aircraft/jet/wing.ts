@@ -1,3 +1,4 @@
+import type {Spar} from "./flex";
 import {spoilerRams,spoilerTravel,wellDepth} from "./spoilers";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -12,12 +13,15 @@ type Builder=ReturnType<typeof model>;
 type Control=(s:Jet)=>void;
 // Each station carries span, height, leading and trailing edges, thickness.
 export type Station=[number,number,number,number,number];
+// Preserve the overall span while setting the straight part of the
+// blended winglet to the parked 15-degree outward cant.
+const tipSpan=(y:number)=>17.895-(6.401-y)*Math.tan(15*rad);
 export const main:Station[]=[
   [1.31,2.197,-4.68,3.843,.881],[2,2.233,-4.235,3.511,.85],
   [5.72,2.62,-2.289,2.85,.509],[7.5,2.816,-1.415,2.953,.467],
   [12.09,3.348,.923,4.059,.323],[16.68,3.918,3.247,5.263,.183],
   [16.984,4.012,3.468,5.324,.153],[17.198,4.233,3.7,5.339,.116],
-  [17.386,4.63,3.939,5.36,.101],[17.886,6.336,5.028,5.523,.065],
+  [tipSpan(4.63),4.63,3.939,5.36,.101],[tipSpan(6.336),6.336,5.028,5.523,.065],
   [17.895,6.401,5.114,5.478,.021],
 ];
 
@@ -40,6 +44,67 @@ export function skin(stations:Station[],side:number,from:number,to:number,vertic
 
 export function between(a:Station,b:Station,t:number):Station{
   return a.map((v,i)=>v+(b[i]-v)*t) as Station;
+}
+
+// The limits of the walkable skin run along the front and rear spars.
+// Bake seams and paint with the fixed skin of each bay. Split the
+// transverse lines over the crown so they follow the airfoil.
+export function boxMarkings(b:Builder,k:number,side:number){
+  const A=main[k],B=main[k+1];
+  const station=(t:number)=>between(A,B,t);
+  const line=(t:number,u:number,dy=.003)=>{
+    const p=section(station(t),u,1,false,side);
+    p[1]+=dy;
+    return p;
+  };
+  const edge=(u:number,w:number,paint:string,start=0,end=1)=>{
+    const stripe=[start,end].map(t=>{
+      const r=station(t),du=w/(r[3]-r[2]);
+      return [line(t,u),line(t,u+du)];
+    });
+    b.addOwned(loft(stripe,undefined,side>0),paint,[0,0,0]);
+  };
+  const ink="#485865",joint="#81929f";
+  edge(.123,.014,ink);
+  edge(.504,.012,ink);
+  edge(.308,.009,joint);
+  if(k<4){
+    edge(.164,.022,ink);
+    edge(.478,.022,ink);
+  }
+  const count=Math.round((B[0]-A[0])/1.57);
+  for(let i=0;i<count;i++){
+    const t=i/count;
+    const strip=[t,t+.01/(B[0]-A[0])].map(v=>
+      Array.from({length:13},(_,j)=>line(v,.129+j*.031,.002)));
+    b.addOwned(loft(strip,undefined,side>0),joint,[0,0,0]);
+  }
+}
+
+// Each part of the overwing exit path belongs to its own moving leaf.
+// The arrow points aft on both wings, even when a spoiler rises.
+function escapeMark(b:Builder,A:Station,B:Station,u0:number,u1:number,side:number){
+  const paint="#273139";
+  const at=(t:number,d:number)=>{
+    const r=between(A,B,(3.04+d-A[0])/(B[0]-A[0]));
+    const p=section(r,u0+(u1-u0)*t,1,false,side);
+    p[1]+=.005;
+    return p;
+  };
+  const band=(a:number,h:number,w:number,v:number)=>{
+    const stripe=[-1,1].map(d=>Array.from({length:9},(_,i)=>{
+      const f=i/8;
+      return at(a+(h-a)*f,d*(w+(v-w)*f));
+    }));
+    b.addOwned(loft(stripe,undefined,side>0),paint,[0,0,0]);
+  };
+  band(.05,.57,.062,.062);
+  band(.57,.97,.222,.001);
+  for(const offset of [-.34,.34]){
+    const stripe=[offset-.018,offset+.018].map(d=>
+      Array.from({length:13},(_,i)=>at(i/12,d)));
+    b.addOwned(loft(stripe,undefined,side>0),paint,[0,0,0]);
+  }
 }
 
 // Work in the chord plane of each section. Rotating about an oblique 3D
@@ -92,6 +157,8 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
   const shape=loft(rows,undefined,side>0);
   b.addOwned(cove && A[0]<3.1 ? mainOpenings(shape,side):shape,cove ? "#7c8f9e":spoiler ? "#b1c0c9":wing,[0,0,0]);
   if(cove || lite)return;
+  if(A[0]<2.5 && B[0]>3.45 && kind!=="aileron")
+    escapeMark(b,A,B,spoiler ? u0+.002:u0+.026,u1-.002,side);
   const seams=spoiler ? [0]:[0,.5];
   for(const t of seams){
     const left=between(A,B,t),right=between(A,B,t+.014/(B[0]-A[0]));
@@ -168,16 +235,17 @@ function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,A:Stati
 
 const hingeU=.724;
 
-export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[]){
+export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed})){
   const mat=alloy(.35,.26);
   const alloyRail=lite ? undefined:new T.MeshStandardMaterial({color:steel,roughness:.3,metalness:.54});
   const root=between(main[1],main[2],.075);
   // The wing-body blend is fixed, including the inner edge of the cove.
   fixed.addOwned(mainOpenings(skin([main[0],main[1],root],side,.513,1),side),wing,[0,0,0]);
-  fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
+  spar(4).fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
   const rows=[root,main[2],main[3],main[4]];
   const rams=lite ? undefined:spoilerRams(parent,side);
   for(let i=0;i<3;i++){
+    const {parent,fixed}=spar(i+1);
     const A=rows[i],B=rows[i+1];
     const gap=.014/(B[0]-A[0]);
     const first=between(A,B,gap),last=between(A,B,1-gap);
@@ -199,7 +267,7 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
           if(ground!==((i===0 && j===0) || (i===2 && j===count-1)))continue;
           const a=between(A,B,j/count+gap),b=between(A,B,(j+1)/count-gap);
           panel(tray,a,b,side,.517,.721,"spoiler",false);
-          rams!.mount(fixed,tray,blade,(t,u)=>section(between(a,b,t),u,1,false,side));
+          rams!.mount(fixed,tray,blade,i ? parent.matrix:undefined,(t,u)=>section(between(a,b,t),u,1,false,side));
         }
         finish(blade,tray.finish(),mat,"Spoiler skin");
         controls.push(s=>lift(spoilerTravel(s,side,ground)));
@@ -240,7 +308,7 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     });
   }
   if(rams)controls.push(rams.update);
-  const outer=place(parent,[0,0,0],"Aileron");
+  const outer=place(spar(4).parent,[0,0,0],"Aileron");
   const edge=model();
   panel(edge,between(main[4],main[5],.003),between(main[4],main[5],.997),side,.729,1,"aileron",lite);
   finish(outer,edge.finish(),mat,"Aileron skin");

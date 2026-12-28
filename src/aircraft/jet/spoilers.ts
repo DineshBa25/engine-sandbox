@@ -30,8 +30,8 @@ export function spoilerRams(parent:T.Group,side:number){
   mesh.visible=false;
   parent.add(mesh);
   const matrix=new T.Matrix4(),end=new T.Vector3();
-  const rams:{base:V;lug:V;panel:T.Group;barrel:number}[]=[];
-  function mount(fixed:Builder,blade:Builder,panel:T.Group,skin:Surface){
+  const rams:{base:V;lug:V;panel:T.Group;support?:T.Matrix4;barrel:number}[]=[];
+  function mount(fixed:Builder,blade:Builder,panel:T.Group,support:T.Matrix4|undefined,skin:Surface){
     function under(t:number,u:number,drop:number):V{
       const p=skin(t,u);
       p[1]-=drop;
@@ -54,17 +54,19 @@ export function spoilerRams(parent:T.Group,side:number){
     }
     const i=rams.length*3;
     for(const [j,color] of [housing,seal,chrome].entries())mesh.setColorAt(i+j,new T.Color(color));
-    rams.push({base,lug,panel,barrel:Math.hypot(lug[0]-base[0],lug[1]-base[1])*.69});
+    rams.push({base,lug,panel,support,barrel:Math.hypot(lug[0]-base[0],lug[1]-base[1])*.69});
   }
-  let previousFlight=-1,previousGround=-1;
+  let previousFlight=-1,previousGround=-1,previousBend=NaN;
   function update(s:Jet){
     const flight=spoilerTravel(s,side,false),ground=spoilerTravel(s,side,true);
-    if(flight===previousFlight && ground===previousGround)return;
+    const bend=side>0 ? s.leftWing.bend:s.rightWing.bend;
+    if(flight===previousFlight && ground===previousGround && previousBend===bend)return;
+    previousBend=bend;
     previousFlight=flight;previousGround=ground;
     mesh.visible=flight>.001 || ground>.001;
     if(!mesh.visible)return;
     for(let i=0;i<rams.length;i++){
-      const {base,lug,panel,barrel}=rams[i];
+      const {base,lug,panel,support,barrel}=rams[i];
       end.fromArray(lug).applyMatrix4(panel.matrix);
       const dx=end.x-base[0],dy=end.y-base[1],length=Math.hypot(dx,dy);
       const x=dx/length,y=dy/length;
@@ -74,6 +76,7 @@ export function spoilerRams(parent:T.Group,side:number){
         matrix.set(x*size,-y*r,0,base[0]+x*start,
           y*size,x*r,0,base[1]+y*start,
           0,0,r,base[2],0,0,0,1);
+        if(support)matrix.premultiply(support);
         mesh.setMatrixAt(3*i+j,matrix);
       };
       piece(0,0,barrel,.023);

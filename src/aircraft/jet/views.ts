@@ -49,7 +49,14 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     const fov=aft ? 58+12*portrait:62+11*portrait;
     const half=Math.atan(camera.aspect*Math.tan(fov*Math.PI/360));
     const yaw=aft ? Math.max(.98,1.495-.764*half):Math.max(1.915,2.14-.752*half);
-    return [yaw*side,aft ? -.207+.036*portrait:-.286+.028*portrait,fov];
+    // Keep the lifted tip below the tape in level flight. The eye stays
+    // fixed in the seat as the wing loads and unloads.
+    const short=clamp((490-canvas.clientHeight)/170);
+    // On short landscape displays keep the winglet between the
+    // central tape and the outer flap buttons.
+    const inward=short*clamp((785-canvas.clientWidth)/395);
+    const bearing=aft ? yaw+.395*inward:yaw;
+    return [bearing*side,aft ? -.157+.036*portrait+.09*short:-.197+.04*short+.022*portrait,fov];
   }});
   function fit(){
     const aspect=camera.aspect;

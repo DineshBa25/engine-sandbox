@@ -1,3 +1,4 @@
+import type {Spar} from "./flex";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
@@ -27,7 +28,7 @@ function strip(b:Builder,A:Station,B:Station,outward:number,points:number[],oute
   b.addOwned(loft(rings,undefined,outward>0),colour,[0,0,0]);
 }
 
-function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],mat:T.Material){
+function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],mat:T.Material,spar:Spar){
   const row=(z:number)=>at(main[1],main[2],z);
   const left=2.26,right=4.59,split=3.437;
   const A=row(left),B=row(right);
@@ -38,7 +39,8 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
     return pin;
   };
   fixed.addOwned(skin([main[0],main[1],A],side,0,join),silver,[0,0,0]);
-  fixed.addOwned(skin([B,main[2],at(main[2],main[3],6.46)],side,0,join),silver,[0,0,0]);
+  fixed.addOwned(skin([B,main[2]],side,0,join),silver,[0,0,0]);
+  spar(2).fixed.addOwned(skin([main[2],at(main[2],main[3],6.46)],side,0,join),silver,[0,0,0]);
   const points=[0,.0005,.002,.005,.009,.013,.018,.023,.029,.04,.06,.078,.096,.115,join];
   // Recess only the underside. The upper skin wraps over the fixed nose.
   strip(fixed,A,B,side,points,(r,u)=>section(r,u,1,false,side),(r,u)=>{
@@ -162,7 +164,7 @@ function cove(fixed:Builder,A:Station,B:Station,side:number,slots:[number,number
   wall(start,B[0],lip,low);
 }
 
-function slats(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],mat:T.Material){
+function slats(spar:Spar,side:number,lite:boolean,controls:Control[],mat:T.Material){
   const top:Profile=(r,u)=>section(r,u,1,false,side);
   const low:Profile=(r,u)=>section(r,u,-1,false,side);
   const back:Profile=(r,u)=>{
@@ -176,6 +178,7 @@ function slats(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Co
   // The first slat straddles a change in wing sweep. Split only the
   // geometry at that station, keeping the skin and angular travel continuous.
   for(let k=2;k<5;k++){
+    const {parent,fixed}=spar(k);
     const A=main[k],B=main[k+1];
     const row=(z:number)=>at(A,B,z);
     const group=place(parent,[0,0,0],"Leading edge slats");
@@ -200,11 +203,11 @@ function slats(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Co
     finish(group,panels.finish(),mat,"Slat skins and tracks");
     controls.push(s=>move((8*clamp(s.leading)+14*clamp(s.leading-1))*rad));
   }
-  fixed.addOwned(skin([at(main[4],main[5],16.49),main[5]],side,0,join),silver,[0,0,0]);
+  spar(4).fixed.addOwned(skin([at(main[4],main[5],16.49),main[5]],side,0,join),silver,[0,0,0]);
 }
 
-export function leadingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[]){
+export function leadingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed})){
   const mat=alloy(.312,.375);
-  kruegers(parent,fixed,side,controls,mat);
-  slats(parent,fixed,side,lite,controls,mat);
+  kruegers(parent,fixed,side,controls,mat,spar);
+  slats(spar,side,lite,controls,mat);
 }

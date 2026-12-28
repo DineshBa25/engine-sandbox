@@ -2883,3 +2883,9 @@ In the same Chromium run style, the new 900 × 460 forward frame at 452 ft submi
 ### 738 spoiler travel
 
 In Chromium with SwiftShader at 900 × 460, seat 24F at the runway start with flaps 40 and spoilers raised went from 752 draws and 1,819,292 triangles to 758 draws and 1,827,070 triangles. That is about 0.8% more draws and 0.43% more triangles in the complete scene, including moving airport activity. Each detailed wing uses one instanced draw for the moving cylinders only while open. The 24A view with flaps and spoilers retracted went from 279 draws and 1,506,734 triangles to 286 and 1,514,388. These counts measure scene cost. Device frame rates remain unverified.
+
+### 738 wing flex
+
+At 900 × 460 on final the forward cockpit view went from 589 calls and 1,314,939 submitted triangles to 597 and 1,317,075. The 24A window went from 207 and 934,770 to 217 and 931,250, including the effect of the changed sight line. Orbit went from 192 calls to 210, including shadow draws. Both wings reuse their fixed geometry and the moving cylinders remain instanced. At each moving winglet joint 45 positions need updating, 540 bytes per side.
+
+Three forced WebGL readbacks per view in a single Chromium SwiftShader session had medians of 2,638 ms forward, 1,113 ms on the panel and 1,597 ms from 24A. The preceding build measured 3,112, 1,383 and 2,038 ms respectively. A simultaneous browser run produced a forward median of 5,722 ms. The variation makes these software measurements unsuitable for inferring a hardware speedup or phone frame rate.

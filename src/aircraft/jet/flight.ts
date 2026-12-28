@@ -28,6 +28,18 @@ export function leadingTarget(trailing:number):number{
   return trailing>5 ? 2:trailing>0 ? 1:0;
 }
 
+// First bending mode in simulation time. Natural frequency, damping
+// and the redistribution of lift during roll are simulator estimates.
+// Tick at the flight integrator cadence so camera changes and 4x cruise
+// cannot introduce extra oscillations.
+function wingState(flying:boolean){return {bend:flying ? 1:0,rate:0};}
+function respond(wing:ReturnType<typeof wingState>,load:number,dt:number){
+  const omega=2*Math.PI*1.65;
+  wing.rate+=(omega*omega*(clamp(load,-.36,1.65)-wing.bend)-2*.53*omega*wing.rate)*dt;
+  wing.bend+=wing.rate*dt;
+  if(Math.abs(wing.rate)+Math.abs(wing.bend)<1e-6)wing.rate=wing.bend=0;
+}
+
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
   const b2=start==="b2",stand=b2 || start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
@@ -41,6 +53,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
+    leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,
     start,gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
@@ -272,6 +285,12 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const normal=lift*Math.cos(s.bank);
   const supported=ground ? clamp(1-normal/(mass*gravity)):0;
   s.load=lift/(mass*gravity)+supported;
+  // The struts support the airframe on the ground. Only the aerodynamic
+  // part of the load bends the wings, including during the takeoff roll.
+  const bending=q*cl/((emptyLoaded+dispatchFuel)*gravity);
+  const split=.15*s.aileron*clamp((s.ias/vRef)**2);
+  respond(s.leftWing,bending+split,dt);
+  respond(s.rightWing,bending-split,dt);
   s.stalled=!ground && s.alpha>critical;
   s.warning=!ground && s.alpha>critical-.051;
   const notch=detents.findIndex(a=>a>=s.flapAngle-.01);

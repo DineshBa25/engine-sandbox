@@ -2354,6 +2354,14 @@ The build and 844 tests passed. At 40 spoiler positions, 31,680 samples of the t
 
 The preceding clock build completed a guided night round trip in rain at 320 × 480, including a go-around in each direction. The recorded landings were 177 ft/min on 09L and 179 ft/min on 36. At B2 the passenger crossed the bridge, collected luggage, reached Ferry Pier and returned to the same aircraft for the flight to J1. Both tests used browser emulation. Fully hand-flown gate-to-gate verification is still open.
 
+## 738 wing loading and cabin views
+
+Compare [24A at 411 ft before](docs/738-bend-before.jpg) and [the same approach after](docs/738-bend-after.jpg). The wing now takes load progressively. The [10F view in the climb](docs/738-bend-climb.jpg) shows the straight part of the winglet moving toward vertical. The coloured bands follow both faces of the airfoil. The top skin has individual spar and panel markings. Exit arrows move with their panels.
+
+In a 120 Hz physics replay the right tip rose from 6.401 m in airframe coordinates to 7.565 m at 27 seconds. At 100 seconds the flaps were up and the winglet measured 6.19° from vertical. The 45-point transition ring stayed within 0.001 mm of its mating surface across that replay. In a separate sweep varying bend and spoiler deflection together, 31,680 actuator samples retained at least 40.9 mm to the upper faces and 25.0 mm to the bay floors.
+
+Chromium followed the guided local circuit from both sides in rows 10 and 24 through the landing at 176 ft/min. The night-rain pass checked cockpit, cabin and exterior views on final. A 568 × 320 check caught the flap buttons over the raised tip. [The corrected view](docs/738-bend-short.jpg) and the extension from 30 to 40 and back passed. The browser also checked 320 × 480, 390 × 844, 400 × 320, 812 × 375, 768 × 1024 and 1366 × 768. The build and 847 tests passed. These are emulated viewports.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

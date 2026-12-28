@@ -1,12 +1,14 @@
+import {winglet} from "./winglet";
+import {wingSpar} from "./flex";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {tailArt} from "./livery";
-import {alloy,coat,ellipse,finish,mint,navy,paint,place,steel,teal,wing} from "./shape";
+import {alloy,coat,ellipse,finish,paint,place,steel,wing} from "./shape";
 import {rad as radians} from "./engines";
 import type {Jet} from "./flight";
 import {leadingEdge} from "./leadingEdge";
-import {main,section,skin,trailingEdge,type Station} from "./wing";
+import {boxMarkings,main,section,skin,trailingEdge,type Station} from "./wing";
 
 const fin:Station[]=[[0,5.072,8.982,19.974,.591],[0,5.674,11.995,19.981,.55],
   [0,6.021,12.755,19.984,.521],[0,12.437,17.513,20.296,.23],[0,12.546,17.727,20.29,.165]];
@@ -56,31 +58,28 @@ function elevatorPanel(parent:T.Group,start:Station,end:Station,side:number,u:nu
 }
 
 export function surfaces(parent:T.Group,lite=false){
-  const b=model(),lit=model(),rudder=vertical(parent);
+  const b=model(),rudder=vertical(parent);
+  const bulbs=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const controls:((s:Jet)=>void)[]=[];
   for(const side of [-1,1]){
-    leadingEdge(parent,b,side,lite,controls);
-    b.add(skin(main.slice(0,6),side,.12,.513),wing,[0,0,0]);
-    b.add(skin(main.slice(5,8),side,0,1),paint,[0,0,0]);
-    b.add(skin(main.slice(7),side,0,1),navy,[0,0,0]);
+    const spar=wingSpar(parent,b,side),tip=spar.at(5);
+    leadingEdge(parent,b,side,lite,controls,spar.at);
+    b.add(skin(main.slice(0,3),side,.12,.513),wing,[0,0,0]);
+    for(let k=2;k<5;k++)spar.at(k).fixed.addOwned(skin([main[k],main[k+1]],side,.12,.513),wing,[0,0,0]);
+    if(!lite)for(let k=1;k<=4;k++)boxMarkings(spar.at(k).fixed,k,side);
+    winglet(tip.parent,tip.fixed,side,bulbs,lite);
     b.add(skin(tail,side,0,.724),wing,[0,0,0]);
-    trailingEdge(parent,b,side,lite,controls);
+    trailingEdge(parent,b,side,lite,controls,spar.at);
     for(let i=0;i<4;i++){
       const elevator=elevatorPanel(parent,tail[i],tail[i+1],side,.724,"Elevator");
       controls.push(s=>elevator(s.elevator*.386+s.trim*radians));
     }
-    if(!lite){
-      for(const [j,y] of [[.07,.089],[.14,.052],[.235,.035]])b.span(j===.07 ? mint:teal,
-        [4.153+j,4.524,side*17.425],[5.149+j,6.248-y,side*17.942],.054);
-    }
-
     b.add(ellipse([[-4.27,2.41,.054,.016],[-3.815,2.445,.205,.17],[-3.025,2.354,.448,.232],
       [-2.21,2.309,.431,.262],[-.465,2.075,.292,.279],[.919,2.247,.025,.111]],24),steel,[0,0,side*5.72]);
-    lit.add(new T.SphereGeometry(.102,12,8),side===1 ? "#ff2216":"#40ff93",[3.538,4.069,side*17.062]);
+    // Set the supports before the actuators sample their mounting matrices.
+    controls.unshift(spar.assemble());
   }
   finish(parent,b.finish(),alloy(.354,.29),"Wings / pylons");
-  const lamps=finish(parent,lit.finish(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),"Position lights");
-  lamps.castShadow=false;
   return (s:Jet)=>{
     rudder(s.rudder*.32);
     for(const update of controls)update(s);
