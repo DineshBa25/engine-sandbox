@@ -3592,3 +3592,9 @@ Chromium with SwiftShader, 900 × 460, **Final 27R**, rain at night, 138 kt, FUL
 | Tail | 181 | 387,512 | 387,992 |
 
 Four fittings add 240 triangles to the existing fairing. The shader adds per-pixel work on illuminated metal. No new shadow map or scene light. Counts do not measure physical device frame times.
+
+### A380 exterior signal lights and daylight shadow check
+
+Against `b7916ca`, the signal housings brought the 900 × 460 rainy Wing frame from 261,064 to 264,216 submitted triangles with the same 59 draws. Main deck went from 228,961 to 232,113 at 54 draws. Both include shadows. The signal batch grew from five to thirteen points. The simulator still uses a single 1536 × 1536 sun shadow map.
+
+In matching daylight Intake captures at 855 ft, the rim had visible fine stripes. For each of 5,251 samples in an elliptical ring centred at (449, 197), compare brightness (R + 2G + B) / 4 to the mean of the four neighbours two pixels away. The mean absolute difference fell from 4.33 to 2.62 on an 8-bit scale. Disabling shadows temporarily for diagnosis measured 2.64. The released version retains shadows. This measures local contrast in a JPEG frame, not a temporal flicker rate.

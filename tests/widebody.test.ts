@@ -4,6 +4,8 @@ import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
+import {intake} from "../src/aircraft/widebody/intake";
+import {flashState} from "../src/aircraft/widebody/signals";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
@@ -17,6 +19,40 @@ import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("380 pushback uses red beacons and only the airborne wingtips give a second flash",()=>{
+  const s=new Circuit();
+  const dark={beacon:0,wing:0,tail:0},red={...dark,beacon:1};
+  assert.deepEqual(flashState(s,0),dark);
+  s.phase="push";
+  assert.deepEqual(flashState(s,.03),red);
+  s.practice(true);
+  assert.deepEqual(flashState(s,.03),{beacon:1,wing:1,tail:1});
+  assert.deepEqual(flashState(s,.21),dark);
+  assert.deepEqual(flashState(s,.25),{...dark,wing:1});
+  assert.deepEqual(flashState(s,.5),dark);
+  s.height=0;
+  assert.deepEqual(flashState(s,1.15),red);
+  assert.deepEqual(flashState(s,1.37),dark);
+});
+
+test("380 intake shadow normals face forward at the lip and inward in the barrel",()=>{
+  const b=model();
+  intake(b,[0,0,0]);
+  const {position:p,normal:n}=b.finish().attributes;
+  let lip=0,duct=0;
+  for(let i=0;i<p.count;i++){
+    if(Math.abs(p.getX(i))<1e-5){
+      lip++;
+      assert.ok(n.getX(i)<-.9);
+    }
+    if(Math.abs(p.getX(i)-.305)<1e-5){
+      duct++;
+      assert.ok(p.getY(i)*n.getY(i)+p.getZ(i)*n.getZ(i)<0);
+    }
+  }
+  assert.ok(lip>=48 && duct>=48);
+});
 
 test("380 inspection switch is independent of automatic fin lighting and gear position",()=>{
   const s=new Circuit();

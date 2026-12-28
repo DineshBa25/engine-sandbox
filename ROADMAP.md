@@ -539,3 +539,8 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 night inspection
 
 - [x] Illuminate moving slats, nacelles, fan faces and the tail marking. Keep the inspection switch in the shared flight controls and check the view from both decks.
+
+### A380 exterior signal lights
+
+- [x] Fit the navigation lenses to the flexing wing and separate both wing flashes from the tail pulse. Synchronize the red beacons through pushback and engine operation.
+- [x] Correct self-shadowing on the four intake lips and the starboard droop spar while retaining the aircraft shadow map.

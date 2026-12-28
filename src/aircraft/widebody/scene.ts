@@ -18,6 +18,8 @@ import {rainfall} from "../../city/weather/rain";
 import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
+import {signalLights} from "./signals";
+import {deflection} from "./surfaces";
 import {tireShadows} from "./contact";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
@@ -96,12 +98,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const contact=tireShadows(scene,jet.wheels);
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
-  const nav=new T.BufferGeometry();
-  nav.setAttribute("position",new T.Float32BufferAttribute([47.2,6.51,39.88,47.2,6.51,-39.88,72.74,8.96,0,31,10.91,0,28,1.62,0],3));
-  const tint=new T.Float32BufferAttribute([1,.02,.01,.02,1,.38,1,1,1,1,.01,0,1,.01,0],3);
-  nav.setAttribute("color",tint);
-  const lamps=new T.Points(nav,new T.PointsMaterial({size:4,vertexColors:true,sizeAttenuation:false,toneMapped:false}));
-  jet.root.add(lamps);
+  const signals=signalLights(jet.root,deflection);
   const landing=new T.SpotLight(0xfff3df,0,157,.47,.64,1.58);
   landing.position.set(7-pivot,2.4,0);
   landing.target.position.set(-31-pivot,0,0);
@@ -308,15 +305,10 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     standGuide(s);
     apron.intensity=light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
-    jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14),!!person);
-    jet.lamps?.update(camera,s,light.lamps.value);
-    const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
-    const lights=nav.attributes.position;
-    const port=Math.fround(6.51+s.controls.tip(1)),starboard=Math.fround(6.51+s.controls.tip(-1));
-    if(lights.getY(0)!==port || lights.getY(1)!==starboard){
-      lights.setY(0,port);lights.setY(1,starboard);lights.needsUpdate=true;
-    }
-    nav.setDrawRange(0,flash ? 5:3);
+    const night=light.lamps.value;
+    const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
+    jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
+    jet.lamps?.update(camera,lamps);
     // Use taxi power off the runway. Switch off at the turn onto B3
     // to avoid dazzling the stand crew and washing out the gallery.
     const taxi=s.phase==="taxi" || s.phase==="exit" || s.phase==="inbound" ||

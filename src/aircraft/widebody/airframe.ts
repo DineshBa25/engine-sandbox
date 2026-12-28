@@ -12,6 +12,7 @@ import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
 import {fuselage} from "./livery";
 import {inspection,scanLamps} from "./inspection";
+import {bodySignals} from "./signals";
 
 type Batch=ReturnType<typeof model>;
 function belly(b:Batch){
@@ -84,6 +85,7 @@ export function widebody(parked=false){
   const body=model(),metal=alloy(.48,.156);
   belly(body);
   scanLamps(body);
+  bodySignals(body);
   const lamps=parked ? undefined:inspection(root,metal);
   const blades=rotor(),reverser=parked ? undefined:reverseAssembly(metal);
   const mounts=engines.map(({x,y,z},i)=>{

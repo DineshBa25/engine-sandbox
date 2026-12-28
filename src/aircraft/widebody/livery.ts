@@ -2,7 +2,7 @@ import * as T from "three";
 import {forebody,skin} from "./nose";
 import {canvasMap} from "../geometry";
 import {finish,mint,navy,signal,teal} from "../jet/shape";
-import {floorLevel,length,mainDoor,upperDoor,windowStation} from "./dimensions";
+import {beaconX,floorLevel,length,mainDoor,upperDoor,windowStation} from "./dimensions";
 
 const doors=[[mainDoor.x,19.8,33.7,46.8,58.3],[upperDoor.x,36,54.5]];
 const ink="#0b263c";
@@ -86,18 +86,19 @@ export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeo
     }
   });
   const skins:T.MeshStandardMaterial[]=[];
-  const boarding={value:false};
+  const boarding={value:false},beacon={value:0};
   forebody(parent);
   for(const side of [-1,1]){
     const g=cut(skin(side));
     const m=new T.MeshStandardMaterial({map:markings(side),emissiveMap,emissive:0xfff4e5,emissiveIntensity:0,roughness:.35,metalness:.08});
-    if(side>0){
+    m.onBeforeCompile=shader=>{
       // Skin UVs carry station and height, including on the curved nose.
       // Reveal the two vestibules only while both bridges are connected
       // and a passenger is outside. Leave the roof, keel and far skin intact.
-      m.onBeforeCompile=shader=>{
-        shader.uniforms.boarding=boarding;
-        shader.fragmentShader="uniform bool boarding;\n"+shader.fragmentShader.replace("#include <map_fragment>",`
+      shader.uniforms.boarding=side>0 ? boarding:{value:false};
+      shader.uniforms.roofBeacon=beacon;
+      shader.fragmentShader="uniform bool boarding; uniform float roofBeacon;\n"+
+        shader.fragmentShader.replace("#include <map_fragment>",`
           #include <map_fragment>
           if(boarding){
             vec2 xy=vMapUv*vec2(${length},10.0)+vec2(0.,1.);
@@ -105,14 +106,20 @@ export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeo
             vec2 ud=abs(xy-vec2(${upperDoor.x},${upperDoor.y+1.02}));
             vec2 radius=vec2(.49,.94);
             if(min(length(max(md-radius,vec2(0.))),length(max(ud-radius,vec2(0.))))<.15) discard;
-          }`);
-      };
-    }
+          }`).replace("#include <opaque_fragment>",`
+          if(roofBeacon>0.){
+            vec2 d=vMapUv*vec2(${length},10.)-vec2(${beaconX},9.64);
+            float wash=exp(-.35*d.x*d.x-3.2*abs(d.y));
+            outgoingLight+=roofBeacon*wash*vec3(.57,.008,.002);
+          }
+          #include <opaque_fragment>`);
+    };
     skins.push(m);
     finish(parent,g,m,"Double deck · "+(side>0 ? "Port":"Starboard"));
   }
-  return (intensity:number,open=false)=>{
+  return (intensity:number,open=false,flash=0)=>{
     boarding.value=open;
+    beacon.value=flash;
     for(const m of skins)m.emissiveIntensity=intensity;
   };
 }

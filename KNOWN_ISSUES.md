@@ -562,3 +562,7 @@ Fan-face velocity, pulse variation, directionality and the transition into super
 ### A380 inspection lights
 
 Beam spread, fixture stations and brightness are visual estimates. The lights affect the aircraft locally. They do not calculate ice accumulation, self-shadowing from each pylon or light scattering by individual drops. A pilot can force the lights on at the stand. Auxiliary electrical buses are not simulated.
+
+### A380 signal lights
+
+Flash widths, beam angles, reflections and intensities are estimates for the flight cameras. The beacon and strobe logic is automatic. There is no electrical fault or lamp failure simulation. The static city aircraft carries unlit lenses. The daylight comparison covers the inlet and the inboard spar, leaving other possible shadow artifacts outside that comparison.

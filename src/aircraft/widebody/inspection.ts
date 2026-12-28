@@ -2,6 +2,8 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {shadow,silver,type V} from "../jet/shape";
 import type {Circuit} from "./circuit";
+import {beaconX,scanStations} from "./dimensions";
+import type {ExteriorLights} from "./signals";
 
 // A380 ATA 33. WING is a crew switch. Auto is a simulator convenience
 // for the guided circuit and cold starts in poor light. LOGO follows
@@ -14,7 +16,6 @@ export function inspectionPower(s:Circuit,night:number){
 
 // Two flush lamps per side just under the main deck window line. Share
 // the fairing batch, including the unpowered lenses at a parked stand.
-const scanStations=[16.54,16.98];
 export function scanLamps(b:ReturnType<typeof model>){
   for(const side of [-1,1])for(const x of scanStations){
     const rim=(i:number,r:number,d:number):V=>{
@@ -35,21 +36,40 @@ export function scanLamps(b:ReturnType<typeof model>){
 // the *deformed* vertex, so the slats, translating cowls and flexing
 // pylons pass through fixed pools of light as the aircraft moves.
 export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
-  const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector2());
-  const scan=new T.Uniform(0);
+  const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector4());
+  const scan=new T.Uniform(0),signals=new T.Uniform(new T.Vector3());
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fromView=fromView;
     shader.uniforms.wash=power;
+    shader.uniforms.signals=signals;
     shader.vertexShader="uniform mat4 fromView; varying vec3 station;\n"+shader.vertexShader.replace("#include <project_vertex>",`
       #include <project_vertex>
       station=(fromView*mvPosition).xyz;`);
     shader.fragmentShader=`
       uniform mat4 fromView;
-      uniform vec2 wash;
+      uniform vec4 wash;
+      uniform vec3 signals;
       varying vec3 station;
       float pool(vec2 uv){return 1.-smoothstep(.015,1.,dot(uv,uv));}
     `+shader.fragmentShader.replace("#include <opaque_fragment>",`
       vec3 p=vec3(station.xy,abs(station.z));
+      if(wash.z>0. && p.z>35.){
+        // Colour stays on the fence even when viewed outside the direct
+        // navigation sector. The strobe briefly catches the outer slat.
+        vec3 lens=station.z>0.?vec3(1.,.012,.004):vec3(.009,1.,.25);
+        vec2 offset=p.xz-vec2(46.88,39.86);
+        float h=p.y-6.41-(station.z>0.?signals.x:signals.y);
+        outgoingLight+=wash.z*(lens*pool(offset*1.24)*.23*exp(-6.*h*h)+
+          wash.w*pool(offset*.206)*(diffuseColor.rgb+.085)*.46);
+      }
+      if(signals.z>0. && p.x<39. && p.x>20.){
+        // Only the underside of the fairing and inboard gear see the
+        // lower beacon. Catch the upper flash along the wing root.
+        float x=p.x-${beaconX};
+        float belly=pool(vec2(x*.24,p.z*.27))*(1.-smoothstep(1.84,2.55,p.y));
+        float wing=pool(vec2((x-2.)*.14,(p.z-4.)*.115))*smoothstep(4.8,5.8,p.y);
+        outgoingLight+=signals.z*vec3(1.,.014,.004)*(belly*.34+wing*.092)*(diffuseColor.rgb+.067);
+      }
       if(wash.x>0. && p.x<51. && p.z>3.4){
         vec3 n=mat3(fromView)*normal;
         n.z*=sign(station.z);
@@ -58,7 +78,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
         if(d>1.){
           // A shallow fan along the leading edge and a second, lower
           // beam across the intake lips. Feather the spill on the cowls.
-          float wing=pool((ray.xy-vec2(${scanStations[1]}-${scanStations[0]}+.865*d,.055*d))/vec2(4.6+.15*d,1.47+.085*d));
+          float wing=pool((ray.xy-vec2(${scanStations[1]}-${scanStations[0]}+.774*d,.055*d))/vec2(4.6+.15*d,1.47+.085*d));
           float inlet=pool((ray.xy-vec2(.55*d,-.13*d))/vec2(2.56+.112*d,1.42+.108*d));
           vec3 l=-normalize(ray);
           float incidence=max(0.,dot(n,l));
@@ -69,7 +89,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
           float glint=pow(max(0.,dot(reflect(-l,n),eye)),21.);
           outgoingLight+=vec3(1.,.906,.764)*beam*(
             diffuseColor.rgb*(.135+1.05*incidence)+.057*incidence+.42*glint*incidence);
-        }else if(abs(ray.y)<.145 && abs(ray.x-.22)<.38 && dot(ray.yz,vec2(-.217,.976))>.049){
+        }else if(abs(ray.y)<.145 && p.x>16.39 && p.x<18.7 && dot(ray.yz,vec2(-.217,.976))>.049){
           outgoingLight+=vec3(3.1,2.86,2.46)*wash.x;
         }
       }
@@ -80,11 +100,11 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       #include <opaque_fragment>`);
   };
-  return {scan,update(camera:T.Camera,s:Circuit,night:number){
-    const light=inspectionPower(s,night);
-    power.value.set(light.scan,light.logo);
+  return {scan,update(camera:T.Camera,light:ExteriorLights){
+    power.value.set(light.scan,light.logo,light.night,light.wing);
+    signals.value.set(light.tips.x,light.tips.y,light.beacon*light.night);
     scan.value=light.scan;
-    if((!light.scan && !light.logo) || !root.visible)return;
+    if((!light.scan && !light.night) || !root.visible)return;
     root.updateWorldMatrix(true,false);
     camera.updateWorldMatrix(true,false);
     fromView.value.copy(root.matrixWorld).invert().multiply(camera.matrixWorld);

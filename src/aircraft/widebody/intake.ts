@@ -11,7 +11,10 @@ const centre:V=[0,0,0];
 
 export function intake(b:ReturnType<typeof model>,at:V){
   // The lip shares its last two rings with the cowl and acoustic barrel.
-  const band=(color:string,section:[number,number][])=>b.addOwned(axis(section,48),color,at);
+  // Profiles below run from the case to the inner barrel. The lathe
+  // needs the opposite winding so shadow bias points out of the skin
+  // on the lip, and into the open duct past its leading edge.
+  const band=(color:string,section:[number,number][])=>b.addOwned(axis(section.reverse(),48),color,at);
   band("#e0e6ea",[[.34,1.86],[.206,1.845],[.104,1.816],[.04,1.775],[0,1.702],
     [.009,1.648],[.06,1.606],[.157,1.572],[.261,1.555]]);
   band("#56626b",[[.261,1.555],[.305,1.548]]);

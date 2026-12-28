@@ -2820,3 +2820,9 @@ In the first recording all four engines shared one pattern. The cockpit level pu
 Select **Night** and **Rain**, start **Final 27R** and open **Wing**, **Slats** or a window on either deck. The [leading edges and intake rims](docs/380-scan.jpg) and [upper deck view](docs/380-scan-window.jpg) now pick up the inspection lights. Cycle **Wing lights** in the flight menu to compare Auto, On and Off, even with the flight paused. In Full panel mode use **Flight control settings**. The fin remains lit on approach with the wing lights off.
 
 Chromium touch emulation exercised the switch at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The first Full panel layout crowded the settings icon offscreen. After moving the switch into settings, the 320 px and landscape checks reached both controls. A right bank raised the starboard spoilers in Wing view.
+
+### A380 exterior signals and intake shadows
+
+The [first pulse on final](docs/380-wing-pulse.jpg) includes the beacons and white strobes. Chromium captured a second pulse with only the white wingtip strobes firing, then steady position lights. During pushback the roof beacons flashed with the white strobes off. The [daylight intake](docs/380-intake-day.jpg) retains the strut and wheel shadows without the band of fine stripes across the rim.
+
+A 900 × 460 offline Chromium run started at B3, flew the guided rainy night circuit, cleared at E2, parked, shut down and redocked. The passenger left the upper deck, collected a bag at the terminal, reached the curb and reboarded. Both daylight and rainy approaches also ran in the built web app. The complete suite passed 959 tests. All browser checks used software rendering.

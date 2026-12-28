@@ -5,6 +5,7 @@ import {ellipse,finish,mint,navy,paint,shadow,signal,silver,steel,teal,wing,type
 import {span} from "./dimensions";
 import {fullFlap,fullSlat} from "./highLift";
 import {Actuators} from "./actuators";
+import {wingSignals} from "./signals";
 
 type Batch=ReturnType<typeof model>;
 type Section=[number,number,number,number,number];
@@ -212,7 +213,7 @@ function droopSpar(b:Batch,span:Section[],side:number){
   b.addOwned(loft(span.map(s=>{
     const [x,y,z]=skin(s,.14,side,-1),radius=skin(s,.14,side)[1]-y-.074*s[4];
     return [0,.09,.18,.27,.36,.45].map((a):V=>[x-radius*Math.sin(a),y+radius*Math.cos(a),z]);
-  })),silver,[0,0,0]);
+  }),undefined,side<0),silver,[0,0,0]);
 }
 
 const travelScale=(z:number)=>1.31-.022*Math.abs(z);
@@ -424,7 +425,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     const tip=side*(span/2-.044);
     fixed.addOwned(loft([[5.27,48.95,49.65],[6.37,46.83,49.23],[7.55,48.29,49.27]]
       .map(([y,x,last])=>[[x,y,0],[x+.51,y,.044],[last,y,0],[x+.51,y,-.044],[x,y,0]])),teal,[0,0,tip]);
-    fixed.box(side>0 ? signal:mint,[47.12,6.404,tip],.46,.12,.117);
+    wingSignals(fixed,side);
   }
   finish(root,tail.finish(),metal,"Stabilizers");
   const flex=wingBox(root,metal,cut(fixed.finish()));
