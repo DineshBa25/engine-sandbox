@@ -355,6 +355,8 @@ The 738 estimates wheel spin by axle group. The four main tires share a tread sp
 
 ## 738 windshield
 
+The windshield air grilles are fixed. The simulator does not yet model defogging, condensation or the two air valves. Check the lower corners on a real phone during a turn and at night. The pilot view still shows the nose beyond the lower frame with the wipers parked.
+
 The outline, arm linkage and blade clearance are approximations of the curved fuselage. The two blades run together. Rain intensity selects the speed automatically. The wiper selectors are decorative and the blade geometry does not erase any rain texture. The first officer’s seat still obstructs part of a far rearward glance to the right. Review the glass edges, night reflections, apparent blade contact and rain in WebGL. The software projections use the window masks and substitute a flat sky and ground.
 
 ## 738 guidance panel
@@ -379,7 +381,7 @@ The two sets of pedals share rudder and both toe brakes respond to one command. 
 
 ## 738 nose gear
 
-The nose bay uses a simplified door linkage, telescoping supports and visual snubbers. The wheel animation still follows recorded ground travel. Tire spin-down and independent hydraulic lock failures are unmodeled. The collision sweep excludes intentional hinge, axle, piston and bracket contacts. It checks sampled positions of separate meshes. Check hinge seams and light aim under night taxi and landing conditions in a browser.
+The nose bay uses a simplified door linkage, telescoping supports and visual snubbers. The two nose tires coast until the gear reaches the snubbers. They share one wheel speed. Independent hydraulic lock failures are unmodeled. The collision sweep excludes intentional hinge, axle, piston and bracket contacts. It checks sampled positions of separate meshes. Check hinge seams and light aim under night taxi and landing conditions in a browser.
 
 ## 738 main wheels
 

@@ -2482,9 +2482,17 @@ In the jet hangar choose **Flaps → Gear** and orbit around the [new tread prof
 
 Choose **Flight menu → Final** with sound on. In a guided dry arrival the main tires reached ground speed in 0.20 seconds. At grip 0.74 they took 0.48 seconds. In the recorded approach the nose tires touched about 1.18 seconds after the mains. The dry and rainy conditions now produce different scrubbing sounds. Stereo recordings from the exterior, cockpit and rear cabin used Chromium Web Audio at 48 kHz. Peaks stayed below full scale in every sample.
 
-The 320 × 480 touch run started cold at J1. It included pushback, taxi, departure on 36, a crossing at 6,000 ft, a go-around on 09L, a second approach in rain and a landing at 177 ft/min. From B2 the passenger walked through the terminal, collected a bag and made a return taxi trip to Ferry Pier before reboarding. In a separate daylight departure, taking control and reversing the gear in transit returned it to full stow at 772 ft.
+The 320 × 480 touch run started cold at J1. It included pushback, taxi, departure on 36, a crossing at 6,000 ft, a go-around on 09L, a second approach in rain and a landing at 177 ft/min. From B2 the passenger walked through the terminal, collected a bag and made a return taxi trip to Ferry Pier before reboarding. The return flight left B2 via E4 and 27R. After a second crossing and a go-around on 36, the jet [landed at 179 ft/min](docs/738-wet-return.jpg) and taxied via C to J1 for shutdown. Both flights used guidance and time acceleration. In a separate daylight departure, taking control and reversing the gear in transit returned it to full stow at 772 ft.
 
 The production build and 874 tests passed. The hangar gear and flap tests covered 12 emulated layouts, including both sides of the 860 px camera selector breakpoint. The previous public build at `e6fa372` passed a guided go-around and second approach in night rain, landing at 176 ft/min and taxiing to J1.
+
+## 738 captain’s windshield
+
+Select **Cockpit → Forward** and look below the wipers. At 438 ft on the same approach the [old liner](docs/738-sill-before.jpg) intersected the vents and left a light triangle under the sliding window. The [new trim](docs/738-sill-after.jpg) follows the pane down to the track. Each grille has five blades, a dark recess, two supports and four fasteners.
+
+From both pilot positions, rays to 51 points along each blade reached 189 of 255 samples before the change and 255 afterward. The counts matched with the eye leaning forward for taxi. The comparison checks the blade tops against the surrounding liner and frame. The vents do not yet simulate airflow.
+
+The build and 874 tests passed. Chromium touch emulation covered the forward view on runway 36 at 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768. On final the pilot looked forward, left and down at the instruments.
 
 ## Next
 

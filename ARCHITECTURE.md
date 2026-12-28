@@ -1878,6 +1878,8 @@ Each of the four slats on a wing has two main rails, two auxiliary rails and one
 
 ## 738 windshield and rain response
 
+The [737NG operations manual, section 3.10.3](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=551) describes windshield air at the two No. 1 panes. In `cockpit.ts`, each grille sits on the horizontal part of the glare shield. The shield and the sloping liner share an edge. The liner follows the glazing mask around to the sliding window track. Split the geometry at the creases to preserve a sharp corner while smoothing each curve. These parts share the existing cockpit mesh. The grille profile and dimensions are estimates.
+
 The front glass mask and cabin trim share the same corner stations. The intermediate points in the upper edge compensate for curvature across the fuselage. Each side post follows the middle of the gap between panes. The body holds the two fixed spindles. The full airframe adds a single dynamic mesh for both wipers. It interpolates 25 poses fitted over the outer surface of the nose. Both interior and exterior views use those vertices.
 
 The scene passes the current rain intensity and flight clock through the airframe. The simulator automatically selects park, intermittent, low or high. Each stroke finishes before parking. The seven-second intermittent cycle follows the [737NG wiper selector description](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=551). Automatic selection and continuous sweep rates are simulation choices.

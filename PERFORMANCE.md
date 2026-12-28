@@ -3066,3 +3066,18 @@ A Node replay sampled the original and new aircraft every 1/60 s over 38 seconds
 A 900 × 460 exterior takeoff used 508 draws and 1,142,206 triangles during rotation at 140 kt, 489 and 1,068,586 at liftoff and 322 and 887,566 climbing out at 457 ft. Three synchronous frame readbacks on SwiftShader gave medians of 4,171, 4,089 and 3,321 ms respectively while the other browser flew the route to Gannet Bay. These measurements include the cost of the software renderer, readbacks and simultaneous loads. They cannot predict mobile FPS.
 
 The first inspection release also had a second timing run with the recording stopped. On SwiftShader the three-frame readback medians at `e6fa372` were 1,003 ms in the hangar, 1,312 ms at Wing, 1,326 ms at Track, 828 ms at Drive and 1,344 ms climbing through 709 ft. Host variation exceeds the small differences between many views.
+
+## 738 glare shield
+
+The windshield and glare shield assemblies together rose from 2,572 to 3,074 triangles and from 205,980 to 233,652 bytes in the geometry builder. The same static cockpit mesh draws both grilles. There are no additional textures or per-frame updates.
+
+| Touch Chromium, 900 × 460 unless indicated | Draws | Triangles |
+| --- | ---: | ---: |
+| Hangar | 112 → 112 | 187,396 → 187,898 |
+| Runway at 320 × 480 | 363 → 363 | 1,451,741 → 1,452,243 |
+| Runway at 1366 × 768 | 689 → 688 | 1,850,359 → 1,850,797 |
+| Approach at 438 ft | 599 → 599 | 1,441,314 → 1,441,816 |
+| Side window | 162 → 161 | 630,547 → 630,985 |
+| Panel | 176 → 177 | 478,852 → 479,418 |
+
+The runway readback median was 3,667 → 5,330 ms. The panel median was 1,411 → 1,371 ms. These are three-frame samples on shared SwiftShader with changing host load. The baseline ran separately. The second browser started while other checks were still running. These readings include synchronization with the renderer. Use isolated geometry counts to evaluate the mesh cost, since city visibility also varies between loads. Mobile frame times remain unmeasured.

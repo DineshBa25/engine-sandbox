@@ -39,18 +39,6 @@ function windscreen(b:Builder){
       return deckPoint(mid(0),mid(1),side,.019);
     };
     for(let i=0;i<4;i++)b.span(panel,post(i/4),post((i+1)/4),.042);
-    // Make the lining meet the sill instead of leaving the exterior paint
-    // visible through the ends of the glare shield.
-    const lining:V[][]=[];
-    for(let j=0;j<=8;j++){
-      const t=j/8;
-      const x=-16.649+t*.739;
-      const arc=t<.33 ? .784*t/.33:.784+(1.38-.784)*(t-.33)/.67;
-      const lip=deckPoint(x,arc,side,.027);
-      const back:V=[-15.872,3.968,lip[2]];
-      lining.push([lip,back]);
-    }
-    b.add(loft(lining),"#303a45",[0,0,0]);
     const divider=(sidePane[2][0]+aft[0][0])/2;
     const upright=(arc:number)=>deckPoint(divider,arc,side,.032);
     for(let i=0;i<6;i++)b.span(panel,upright(1.69+i*.163),upright(1.69+(i+1)*.163),.074);
@@ -63,16 +51,69 @@ function windscreen(b:Builder){
   }
 }
 
-function glareshield(b:Builder){
-  // The brow narrows toward the radome and meets the raked side sills.
+// Continue the lower edges of the No. 1 panes right down to the padded
+// brow. One shared edge between the sloping liner and the horizontal deck
+// keeps the moving eye from seeing the two surfaces cut across one another.
+function windshieldSill(b:Builder,side:number){
+  const [front,sliding]=flightDeckWindows;
+  const contour=[[front[0][0],0],front[7],front[6],sliding[0]];
+  const height=4.004;
+  const face=(shade:string,p:V,q:V,r:V,s:V)=>b.faces(shade,[p,q,r,r,s,p]);
   const rows:V[][]=[];
-  for(const i of [-2,-1,0,1,2]){
-    const z=[0,.619,1.083][Math.abs(i)]*Math.sign(i);
-    const x=[-16.505,-16.31,-15.995][Math.abs(i)];
-    const a:V=[x,3.991,z];
-    rows.push([a,[-15.845,4.004,z],[-15.844,3.981,z],[-15.959,3.97,z],a]);
+  for(let i=1;i<contour.length;i++){
+    const [x,u]=contour[i-1],[end,v]=contour[i];
+    const steps=Math.ceil(Math.hypot(end-x,v-u)/.115);
+    for(let j=i===1 ? 0:1;j<=steps;j++){
+      const lip=deckPoint(x+(end-x)*j/steps,u+(v-u)*j/steps,side,.014);
+      const seal:V=[lip[0]+.014,lip[1]-.018,lip[2]];
+      const foot:V=[lip[0]+.048,height,lip[2]];
+      const edge:V=[-15.845,height,lip[2]];
+      rows.push([lip,seal,foot,edge]);
+    }
   }
-  b.add(loft(rows),"#25303b",[0,0,0]);
+  const strip=(shade:string,k:number)=>{
+    const surface=loft(rows.map(row=>[row[k],row[k+1]]));
+    b.addOwned(surface,shade,[0,0,0]);
+  };
+  strip(rim,0);
+  strip("#303c49",1);
+  strip("#222b35",2);
+
+  // Follow the curved forward edge of the sliding pane all the way
+  // down to the track. A straight chord leaves a gap at the middle.
+  const [lip,seal,foot,edge]=rows[rows.length-1];
+  const [x,u]=sliding[6];
+  const [x0,u0]=sliding[0];
+  const sill=deckPoint(x,u,side,.035);
+  const corner:V=[-15.845,3.84,1.082*side];
+  const knee:V=[sill[0]+.019,sill[1]-.025,sill[2]-.06*side];
+  const trim:V[][]=[];
+  for(let j=0;j<=6;j++){
+    const t=j/6;
+    const outer=deckPoint(x0+(x-x0)*t,u0+(u-u0)*t,side,.014+.021*t);
+    const inner:V=[seal[0]+(knee[0]-seal[0])*t,seal[1]+(knee[1]-seal[1])*t,seal[2]+(knee[2]-seal[2])*t];
+    trim.push([j===0 ? lip:outer,inner]);
+  }
+  b.addOwned(loft(trim),rim,[0,0,0]);
+  b.faces("#49596a",[seal,knee,foot]);
+  face("#303c49",foot,knee,corner,edge);
+  face(charcoal,knee,[-15.86,3.69,knee[2]],[-15.84,3.69,corner[2]],corner);
+
+  // Two inset windshield air outlets, one ahead of each pilot. Keep all
+  // the blades above the same flat mounting surface across the full slot.
+  const z=.523*side;
+  b.box("#3c4651",[-16.085,height+.002,z],.126,.004,.436);
+  b.box("#090e15",[-16.085,height+.005,z],.108,.003,.403);
+  for(let i=-2;i<=2;i++)b.box("#34404b",[-16.085+i*.021,height+.009,z],.007,.006,.403);
+  for(const end of [-1,1]){
+    b.box(rim,[-16.085,height+.009,z+.066*end],.108,.006,.006);
+    for(const dx of [-.045,.045]){
+      b.addOwned(new T.CylinderGeometry(.004,.004,.002,8),"#626975",[-16.085+dx,height+.005,z+.21*end]);
+    }
+  }
+}
+
+function glareshield(b:Builder){
   soft(b,rim,[-15.837,3.996,0],.046,.033,2.182,.012);
   soft(b,panel,[-15.89,3.918,0],.117,.108,2.138,.014);
   b.box(charcoal,[-15.894,3.855,0],.133,.022,2.134);
@@ -87,7 +128,7 @@ function glareshield(b:Builder){
       b.box(j ? "#b27532":"#962f2e",[-15.775,3.927,z],.014,.043,.044);
     }
     for(let i=0;i<4;i++)b.box("#171d25",[-15.79,3.945-i*.017,1.005*side],.026,.011,.049);
-    for(let i=0;i<5;i++)b.box(rim,[-16.106+i*.023,3.999,.53*side],.009,.006,.339);
+    windshieldSill(b,side);
   }
 }
 
