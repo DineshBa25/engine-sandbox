@@ -7,14 +7,19 @@ import type {Jet} from "./flight";
 
 // The close inspection view uses the same face, switches and illumination
 // as the normal pilot camera. Keep five finger-sized targets across at 320px.
-const width=.642,height=width/3;
+export type Overhead="Lights"|"Wipers";
+export const width=.642,height=width/3;
 export function boardPixels(w:number,h:number){
   return Math.min(w-24,Math.max(222,(h-130)*3),900);
 }
-const position=new T.Vector3(-15.582,4.73,0);
 const rotation=new T.Euler(Math.PI/2,Math.PI/2,0,"YXZ");
 const normal=new T.Quaternion().setFromEuler(rotation);
-export function boardCamera(cam:T.PerspectiveCamera,plane:T.Group,w:number,h:number){
+export function overheadPlate(root:T.Group,x:number,name:string){
+  const panel=place(root,[x,4.73,0],"Forward overhead / "+name);
+  panel.quaternion.copy(normal);
+  return panel;
+}
+export function boardCamera(cam:T.PerspectiveCamera,plane:T.Group,w:number,h:number,position:T.Vector3){
   const distance=.84;
   plane.updateMatrix();
   cam.position.copy(position);
@@ -57,7 +62,7 @@ function face(c:CanvasRenderingContext2D,lit:number,held:number,locked:number){
 
 // Bake a soft overhead reflection into the hardware, so the chrome is
 // readable in the dark without adding a light to the entire city.
-function hardware(b:ReturnType<typeof model>){
+export function hardware(b:ReturnType<typeof model>){
   const g=b.finish(),color=g.getAttribute("color"),n=g.getAttribute("normal");
   for(let i=0;i<n.count;i++){
     const gain=.23+.5*Math.max(0,n.getZ(i))+.8*Math.max(0,n.getY(i)-n.getX(i)*.33);
@@ -67,8 +72,7 @@ function hardware(b:ReturnType<typeof model>){
 }
 
 export function lightBoard(root:T.Group){
-  const panel=place(root,position.toArray(),"Forward overhead / exterior lights");
-  panel.quaternion.copy(normal);
+  const panel=overheadPlate(root,-15.582,"exterior lights");
   const map=canvasMap(1440,480,()=>{});
   const ctx=map.image.getContext("2d")!;
   const plate=new T.MeshBasicMaterial({map,toneMapped:false});

@@ -12,14 +12,20 @@ const outward=Float64Array.from({length:bins},(_,i)=>Math.acos(1-2*(i+.5)/bins)/
 export const span=1.465,heel=.221,tip=.945;
 const saturate=(n:number)=>Math.max(0,Math.min(1,n));
 
+// Number of half strokes through a point on the running or intermittent
+// clock. The six-second dwell contributes no reversals.
+function reversals(t:number,period:number){
+  return 2*Math.floor(t/period)+Math.min(2,Math.floor(2*(t%period)));
+}
 function motor(){
   let phase=0;
+  const motion={phase:0,cpm:0,turns:0,water:0};
   const film=new Float32Array(bins);
   function reset(rain:number){
-    phase=0;
+    phase=motion.turns=0;
     film.fill(rain);
   }
-  function advance(stop:WiperStop,dt:number,gain:number,wet:boolean){
+  function advance(stop:WiperStop,dt:number,gain:number,wet:boolean,water:number){
     const period=stop==="Int" ? 7:1,rate=stop==="High" ? 1.54:1;
     // A selection change during the intermittent dwell starts at rest.
     // Park finishes the moving stroke once, even across a long frame.
@@ -38,15 +44,20 @@ function motor(){
       }
     }
     phase=park ? (limit===1 ? 0:limit):end%period;
-    return phase>=1 ? 0:.5-.5*Math.cos(2*Math.PI*phase);
+    motion.turns+=reversals(limit,period)-reversals(start,period);
+    motion.phase=phase>=1 ? 0:phase;
+    motion.cpm=phase>=1 || (park && !phase) ? 0:rate*60;
+    motion.water=water;
+    return .5-.5*Math.cos(2*Math.PI*motion.phase);
   }
-  return {advance,reset,film};
+  return {advance,reset,film,motion};
 }
 
 export function windshield(){
   const left=motor(),right=motor();
   let last=-1;
-  const state={left:0,right:0,water:0,flow:0,leftFilm:left.film,rightFilm:right.film};
+  const state={left:0,right:0,water:0,flow:0,leftFilm:left.film,rightFilm:right.film,
+    motors:[left.motion,right.motion] as const};
   function advance(elapsed:number,rain:number,ias:number,selection:WiperSelection){
     if(elapsed===0 || last<0 || elapsed<last){
       left.reset(rain);right.reset(rain);
@@ -62,8 +73,8 @@ export function windshield(){
     state.water=saturate(state.water+dt*gain);
     state.flow+=dt*speed;
     const auto=automaticWiper(rain);
-    state.left=left.advance(selection.left??auto,dt,gain,wet);
-    state.right=right.advance(selection.right??auto,dt,gain,wet);
+    state.left=left.advance(selection.left??auto,dt,gain,wet,state.water);
+    state.right=right.advance(selection.right??auto,dt,gain,wet,state.water);
     return state;
   }
   return advance;

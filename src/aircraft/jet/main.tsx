@@ -1,6 +1,7 @@
 import {FlightComputer} from "./FlightComputer";
 import type {Computer} from "./dispatch";
-import {LightControls} from "./LightControls";
+import {OverheadControls} from "./OverheadControls";
+import type {Overhead} from "./lightBoard";
 import {canArmSpeedBrake} from "./spoilerMix";
 import {TerminalWalk} from "./TerminalWalk";
 import {canVisit} from "./arrivals";
@@ -60,7 +61,7 @@ function App(){
   const {tilt,controller,clean}=controls;
   const [computer,showComputer]=useState<Computer>();
   const [sim]=useState(()=>session(redraw,controller,showComputer));
-  const [lights,showLights]=useState(false);
+  const [overhead,showOverhead]=useState<Overhead>();
   const [guide,showGuide]=useState(false);
   const [chart,showChart]=useState(false);
   const [gauges,showGauges]=useState(false);
@@ -76,9 +77,9 @@ function App(){
     if(roll || pitch || yaw || brakes || rudderHeld)sim.redraw();
   },[sim,controller,controls.expanded]);
   useLayoutEffect(()=>{
-    sim.editing=controls.editing || guide || chart || lights || !!computer;
+    sim.editing=controls.editing || guide || chart || !!overhead || !!computer;
     if(sim.editing || clean) sim.release();
-  },[sim,controls.editing,guide,chart,clean,lights,computer]);
+  },[sim,controls.editing,guide,chart,clean,overhead,computer]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const inspectMap=hangar ? sim.mapSeat():undefined;
   const flaps=sim.view==="Flaps";
@@ -86,7 +87,7 @@ function App(){
   const items:View[]=hangar ? ["Exterior","Engine","Flaps","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;
-  const suspended=sim.paused || guide || chart || lights || !!computer;
+  const suspended=sim.paused || guide || chart || !!overhead || !!computer;
   const manual=piloting && !passenger && !suspended;
   useEffect(()=>{
     if(passenger)tilt.stop();
@@ -137,10 +138,11 @@ function App(){
       sim.redraw();
       e.currentTarget.closest("dialog")?.close();
     }}>Stop engines</TouchButton>);
-  const lightPanel=!hangar && !s.failed && <TouchButton aria-haspopup="dialog" onClick={e=>{
-    e.currentTarget.closest("dialog")?.close();
-    showLights(true);
-  }}>Lights</TouchButton>;
+  const overheadPanels=!hangar && !s.failed && (["Lights","Wipers"] as const).map(name=>
+    <TouchButton key={name} aria-haspopup="dialog" onClick={e=>{
+      e.currentTarget.closest("dialog")?.close();
+      showOverhead(name);
+    }}>{name}</TouchButton>);
   const cdu=!hangar && !s.failed && <TouchButton aria-haspopup="dialog" aria-keyshortcuts="U" onClick={e=>{
     e.currentTarget.closest("dialog")?.close();
     sim.readComputer();
@@ -151,7 +153,7 @@ function App(){
     </TouchButton>;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
-            {!hud && lightPanel}
+            {!hud && overheadPanels}
             {!hud && cdu}
             {!hud && arm}
             {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
@@ -195,7 +197,7 @@ function App(){
       <SoundTool unavailable={sim.audioUnavailable} muted={sim.muted} action={()=>sim.audio(sim.muted)}/>
       <Tool label="Reset view" icon="reset" action={sim.resetView}/>
     </SimulatorNav>;
-  return <main className={controls.shell+(hud || passenger ? " flying-hud":"")} data-large={controls.options.large} data-overhead={lights || !!computer}>
+  return <main className={controls.shell+(hud || passenger ? " flying-hud":"")} data-large={controls.options.large} data-overhead={!!overhead || !!computer}>
     {!hud && !passenger && nav}
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
@@ -209,7 +211,7 @@ function App(){
         menu={<>
           {setup}
           {map}
-          {lightPanel}
+          {overheadPanels}
           {cdu}
           <TouchButton onClick={()=>{sim.viewAs("Pilot");sim.glance("nd");}}>Navigation display</TouchButton>
           <TouchButton onClick={()=>{sim.viewAs("Pilot");sim.glance("dial");}}>Flap indicator</TouchButton>
@@ -282,7 +284,7 @@ function App(){
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}
     {computer && <FlightComputer sim={sim} computer={computer} close={()=>showComputer(undefined)}/>}
-    {lights && <LightControls sim={sim} close={()=>showLights(false)}/>}
+    {overhead && <OverheadControls sim={sim} panel={overhead} close={()=>showOverhead(undefined)}/>}
     {chart && <JetMap sim={sim} pause={showChart} runway={fly}/>}
     {guide && <JetGuide sim={sim} fly={fly} inverted={controls.options.inverted} close={()=>showGuide(false)}/>}
   </main>;

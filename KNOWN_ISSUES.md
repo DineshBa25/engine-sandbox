@@ -357,7 +357,7 @@ The 738 estimates wheel spin by axle group. The four main tires share a tread sp
 
 The windshield air grilles are fixed. The simulator does not yet model defogging, condensation or the two air valves. Check the lower corners on a real phone during a turn and at night. The pilot view still shows the nose beyond the lower frame with the wipers parked.
 
-The outline, arm linkage, blade clearance and water rates are estimates. Rain on the modeled glass appears in the pilot view. Droplets shade the surface without refracting the scene. Adjacent beads do not merge or pool along the rubber. Automatic operation still moves both blades together. The first officer’s seat still obstructs part of a far rearward glance to the right.
+The outline, arm linkage, blade clearance and water rates are estimates. Rain on the modeled glass appears in the pilot view. Droplets shade the surface without refracting the scene. Adjacent beads do not merge or pool along the rubber. Automatic mode is a crew aid. Manual changes, including wiping dry glass, take effect on leaving the selector view. The probe heat switches between the dials are fixed. The continuous speeds, rain impacts and motor sounds are estimates. Very long frames can combine multiple changes of direction into one audible knock. The first officer’s seat still obstructs part of a far rearward glance to the right.
 
 ## 738 guidance panel
 

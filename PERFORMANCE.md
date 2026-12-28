@@ -3216,3 +3216,17 @@ The final departure used a separate depth offset for the outer beaches, with nor
 The glass adds one single-pass draw of 1,664 triangles when wet and visible to the pilot. The two rows of sweep data take 256 bytes per upload. The geometry and texture are created on first use. In a guided climb above 3,740 ft the baseline and revision both submitted 129 draws and 232,822 triangles. The side and cabin cameras use the same aircraft and weather. The cabin omits the glass pass.
 
 On final to 09L at 631 ft the 900 × 460 Chromium view went from 221 draws and 376,978 triangles at `3c19600` to 221 and 378,614. The scene also varies by a few road and traffic objects. The median of three synchronous SwiftShader readbacks rose from 1,029 ms to 2,052 ms with the full suite and a second browser sharing the CPU on the latter run. This comparison cannot isolate the cost of the glass. Physical GPU measurements remain open.
+
+## Wiper selectors and cockpit mix · 2026-12-28
+
+Repeated the 900 × 460 crossing with the new glass and overhead, without a second flight or the full test suite. Chromium used 4 draws and 1,978 triangles for the overhead wipers, independent of the city. At 320 × 480 each dial presents a 118 × 99 CSS pixel target. The first wet pilot view creates the glass, and the switches share one 1,440 × 480 face texture. The two motor voices allocate on first use. Once active, rain impacts need at most four stereo buffers per second at 16 kHz, about 150 kB/s of temporary PCM data.
+
+| Guided approach | Baseline median | Repeat median | Repeat draws | Repeat triangles |
+| --- | ---: | ---: | ---: | ---: |
+| 631 ft | 1,029.4 ms | 1,089.0 ms | 221 | 378,266 |
+| 440 ft | 1,082.4 ms | 1,090.8 ms | 222 | 378,330 |
+| About 240 ft | 1,097.7 ms | 1,115.6 ms | 220 | 381,418 |
+
+The figures are three synchronized readbacks per stop on SwiftShader, measured before adding cockpit sound. The largest median difference was 5.8% at 631 ft. These are small samples of complete scene renders with variable traffic. They cannot establish device FPS.
+
+Offline Chromium rendered the final procedural mix in stereo at 48 kHz. The peak was −32.1 dBFS during a nine-second cold-stand sequence and −28.2 dBFS with both engines idling on the runway. In the 0.8 s sample beginning at 1.15 s, the left channel was 1.49 dB louder with Low selected on the left. At 3.15 s the right channel was 1.47 dB louder with High selected on the right. Listening copies use the same +22 dB gain. The game volume did not change.

@@ -1,10 +1,21 @@
 import type {WiperMotion} from "./wiperMotor";
 
+type Drive=Pick<WiperMotion,"phase"|"cpm"|"turns"|"water">;
+// Independent seeds avoid two correlated tracks in the flight deck.
+const drives={
+  car:{seed:9173,hz:83,link:119,level:1},
+  truck:{seed:9173,hz:68,link:93,level:1},
+  captain:{seed:2639,hz:54,link:84,level:.52},
+  firstOfficer:{seed:7937,hz:55,link:84,level:.34}
+};
+
 // The moving rubber excites a broad, damped band. Only the two ends
 // of actual sweeps excite the short blade flip and linkage knocks.
-export function wiperSound(ctx:BaseAudioContext,output:AudioNode,truck:boolean) {
+export function wiperSound(ctx:BaseAudioContext,output:AudioNode,source:keyof typeof drives) {
+  const truck=source==="truck",left=source==="captain",jet=left || source==="firstOfficer";
   const rate=Math.min(24000,ctx.sampleRate);
-  let seed=9173;
+  const drive=drives[source];
+  let seed=drive.seed;
   function sample(){
     seed=(Math.imul(1664525,seed)+1013904223)>>>0;
     return seed/2147483648-1;
@@ -28,7 +39,7 @@ export function wiperSound(ctx:BaseAudioContext,output:AudioNode,truck:boolean) 
   const tone=motor.buffer.getChannelData(0);
   for(let i=0;i<tone.length;i++){
     const a=2*Math.PI*i/rate;
-    const phase=a*(truck ? 68:83)+.12*Math.sin(a*7);
+    const phase=a*drive.hz+.12*Math.sin(a*7);
     tone[i]=.42*Math.sin(phase)+.23*Math.sin(2*phase)+.09*Math.sin(5*phase);
   }
   motor.loop=true;
@@ -40,12 +51,12 @@ export function wiperSound(ctx:BaseAudioContext,output:AudioNode,truck:boolean) 
   for(let i=0;i<hit.length;i++){
     const t=i/rate,w=2*Math.PI*t;
     q=.77*q+.23*sample();
-    const link=Math.sin(w*(truck ? 93:119))*.48+Math.sin(w*247)*.19;
+    const link=Math.sin(w*drive.link)*.48+Math.sin(w*247)*.19;
     const rubber=Math.sin(w*(505-1650*t))*Math.exp(-104*t);
     hit[i]=Math.min(1,t*760)*((link+.4*q)*Math.exp(-61*t)+.27*rubber+q*Math.exp(-155*t));
   }
   let last=-1,idle=true;
-  return (motion:WiperMotion|undefined,cabin:boolean)=>{
+  return (motion:Drive|undefined,cabin:boolean)=>{
     const now=ctx.currentTime;
     if(!motion){
       last=-1;
@@ -57,7 +68,9 @@ export function wiperSound(ctx:BaseAudioContext,output:AudioNode,truck:boolean) 
       return;
     }
     const {phase,turns,cpm,water}=motion;
-    const level=cabin ? 1:.36;
+    // The captain sits nearer the left drive. Keep its sweep to the
+    // left of the centre post and the more distant motor on the right.
+    const level=drive.level*(cabin ? 1:.36);
     if(last>=0 && turns!==last) {
       const flip=ctx.createBufferSource(),gain=ctx.createGain();
       flip.buffer=knock;
@@ -70,10 +83,12 @@ export function wiperSound(ctx:BaseAudioContext,output:AudioNode,truck:boolean) 
     if(!cpm && idle)return;
     idle=!cpm;
     const angle=phase*Math.PI*2,velocity=Math.abs(Math.sin(angle))*cpm/45;
-    pan.pan.setTargetAtTime(.23*Math.cos(angle)-.04,now,.043);
+    const x=Math.cos(angle);
+    const offset=left ? .19*x-.28:jet ? .54-.13*x:.23*x-.04;
+    pan.pan.setTargetAtTime(offset,now,.043);
     // The laminated screen attenuates the hiss more than vibrations
     // carried into the cabin through the cowl and the motor bracket.
-    const glass=(truck ? 352:445)+800*velocity+182*water;
+    const glass=jet ? 272+635*velocity+188*water:(truck ? 352:445)+800*velocity+182*water;
     band.frequency.setTargetAtTime(glass*(cabin ? .66:1),now,.031);
     brush.playbackRate.setTargetAtTime(.77+.34*velocity,now,.039);
     motor.playbackRate.setTargetAtTime(.39+cpm/65-.06*velocity,now,.047);

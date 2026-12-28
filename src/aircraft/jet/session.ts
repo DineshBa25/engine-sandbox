@@ -1,3 +1,4 @@
+import type {Overhead} from "./lightBoard";
 import {canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
@@ -274,7 +275,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
         hud=now;
       }
       const play=!sim.muted && running && !s.failed;
-      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rainAtJet(s),sim.passenger?.ride);
+      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rainAtJet(s),sim.passenger?.ride,scene.motors);
       else if(active)output.current?.quiet();
       active=play;
       if(running && now-hud>86){
@@ -293,7 +294,9 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   }
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
-  return Object.assign(sim,{mount,command,mapSeat,stepMap,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),overhead:(open:boolean)=>display?.overhead(open),assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
+  return Object.assign(sim,{mount,command,mapSeat,stepMap,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
+    overhead:(next?:Overhead)=>display?.overhead(next),rain:()=>display?.rainAtJet(sim.state)??0,
+    assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
     forwardView:()=>sim.view==="Chase" || ((sim.view==="Pilot" || sim.view==="Nose") && display?.lens.forwardView()),
     disembark,board,start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
 }

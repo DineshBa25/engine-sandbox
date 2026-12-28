@@ -314,7 +314,7 @@ function soundscape(context:AudioContext) {
     if(gain>0 && sounds.tires && sounds.tires.speed>.15)rolling??=tireSound(context,output);
     rolling?.(gain && !walking ? sounds.tires:undefined,sounds.wet);
     const motion=gain && !walking ? sounds.wipers:undefined;
-    if(motion?.cpm)sweep??=wiperSound(context,output,motion.truck);
+    if(motion?.cpm)sweep??=wiperSound(context,output,motion.truck ? "truck":"car");
     sweep?.(motion,!!sounds.tires?.cabin);
     if(sounds.jet && gain>0 && propagation(sounds.jet,eye,true).level>.01){
       liner??=jetSound(context,output);

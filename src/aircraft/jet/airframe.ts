@@ -35,12 +35,13 @@ export function airliner(lite=false){
       wipe(0,rain,s.wipers);
       flight=s;
     }
-    wipe?.(s.elapsed,rain,s.wipers,pilot,s.ias,night);
+    const motors=wipe?.(s.elapsed,rain,s.wipers,pilot,s.ias,night);
     skin(inside,night);wings.move(s);gear(s,night);
     engines[0].root.visible=!cut;
     engines.forEach((e,i)=>e.update(s.engines[i]));
     lamps(s,night);
     beams(lightSwitches(s),night);
+    return motors;
   }
   return {plane,update,entry,exposeDrive:wings.exposeDrive};
 }

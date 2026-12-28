@@ -91,5 +91,6 @@ export function wipers(plane:T.Group){
     const show=pilot && state.water>0;
     if(show)pane??=wetGlass(plane,pair.axis);
     if(pane)pane(show,state,elapsed,night);
+    return state.motors;
   };
 }

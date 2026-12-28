@@ -1888,6 +1888,10 @@ The scene passes the current rain intensity and flight clock through the airfram
 
 `wetGlass.ts` fits a transparent mesh to the six window outlines only when the pilot first encounters wet glass. On each front pane the shader reverses the blade mapping and checks distance from its spindle on the nose. It reads one row of a 128 × 2 single-channel texture. Outside that sector, including both side windows, droplets and moving streams use the undisturbed water level. The shader estimates the reflection of sky light on each bead. No extra scene camera is involved.
 
+The installed exterior light and wiper panels share a close-up camera. `OverheadControls.tsx` pauses the flight and puts native buttons over their hardware. `wiperBoard.ts` reads the current left and right positions, updates the painted plate only on change and turns the knobs independently. `Jet.wipers` holds manual settings for the current flight. An unset side follows local rain. The seven-second Int interval includes the sweep.
+
+Each motor also supplies its own crank phase, rate, turn count and water level to the cockpit sound. `wiperSound.ts` shares the rubber, gear and end-stop synthesis with the cars. Separate seeds, positions and gear notes distinguish the two sides. `rainSound.ts` schedules local impacts on the two panes in quarter-second groups with brief overlapping tails. It feeds the existing cockpit filter. The passenger cabin and outside cameras retain the previous rain bed.
+
 ## 738 mode control panel
 
 The cockpit maps the circuit to the [737NG mode control panel layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=567). A single texture covers the board and the faces of its raised keys. The switches share a pivot axis and follow guidance engagement. The primary flight display shows the active guidance mode and speed reference above the airspeed tape.

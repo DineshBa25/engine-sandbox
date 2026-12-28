@@ -113,7 +113,9 @@ test("water tracks the last pass on each pane even through missed frames and int
   for(let t=1;t<=45;t++)motion(t/60,1,0,pick);
   assert.ok(Math.abs(s.left-.5)<1e-6 && s.right===0);
   assert.ok(s.leftFilm[64]<.002 && s.leftFilm[0]>.35 && s.rightFilm.every(d=>d===1));
+  assert.deepEqual(s.motors.map(m=>[m.cpm,m.turns]),[[60,1],[0,0]]);
   const jump=fast(.75,1,0,pick);
+  assert.equal(jump.motors[0].turns,s.motors[0].turns);
   for(const [i,x] of jump.leftFilm.entries())assert.ok(Math.abs(x-s.leftFilm[i])<1e-6);
   const park={left:"Park",right:"Int"} as const;
   const before=s.leftFilm.slice();
@@ -122,13 +124,21 @@ test("water tracks the last pass on each pane even through missed frames and int
   motion(1.25,1,0,park);
   assert.equal(s.left,0);
   assert.equal(s.right,1);
+  assert.deepEqual(s.motors.map(m=>[m.cpm,m.turns]),[[0,2],[60,1]]);
   motion(7.5,1,0,park);
+  assert.deepEqual(s.motors.map(m=>[m.cpm,m.turns]),[[0,2],[0,2]]);
   assert.equal(s.right,0);
   assert.ok(s.leftFilm.every(v=>v===1) && s.rightFilm.every(v=>v===1));
   motion(8,1,0,park);
   assert.ok(Math.abs(s.right-.5)<1e-6);
   motion(10,0,140,{});
   assert.equal(s.water,0);
+  assert.deepEqual(s.motors.map(m=>[m.cpm,m.turns]),[[0,2],[0,4]]);
+  const fastStroke=motion(0,1,0,{});
+  assert.deepEqual(fastStroke.motors.map(m=>[m.cpm,m.turns]),[[92.4,0],[92.4,0]]);
+  motion(1.5,1,0,{});
+  assert.deepEqual(fastStroke.motors.map(m=>m.turns),[4,4]);
+  motion(5,0,140,{});
   assert.ok(s.leftFilm.every(v=>!v) && s.rightFilm.every(v=>!v));
 });
 

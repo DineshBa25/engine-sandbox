@@ -1,3 +1,6 @@
+import {rainSound} from "./rainSound";
+import {wiperSound} from "../../city/weather/wiperSound";
+import type {Windshield} from "./windshield";
 import type {Cab} from "./causeway";
 import {clamp,fanBlades,rpm} from "./engines";
 import {liftSound} from "./liftSound";
@@ -107,7 +110,16 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
   }
   let traction:ReturnType<typeof hybrid>|undefined;
   let previous:Jet|undefined;
-  function update(s:Jet,eye:Listener,mode:Perspective,volume=1,wet=0,ride?:Cab){
+  let impacts:ReturnType<typeof rainSound>|undefined;
+  const sweeps:Array<ReturnType<typeof wiperSound>|undefined>=[];
+  function blades(motors?:Windshield["motors"]){
+    for(let i=0;i<2;i++){
+      const drive=motors?.[i];
+      if(drive?.cpm)sweeps[i]??=wiperSound(ctx,colour,i ? "firstOfficer":"captain");
+      sweeps[i]?.(drive,true);
+    }
+  }
+  function update(s:Jet,eye:Listener,mode:Perspective,volume=1,wet=0,ride?:Cab,motors?:Windshield["motors"]){
     if(ride)traction??=hybrid();
     traction?.(ride);
     const p=propagation(s,eye,mode==="ground");
@@ -119,6 +131,10 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     const touch=clamp(s.touchdown/345)*Math.exp(-Math.max(0,s.elapsed-s.landingTime)*6);
     const moving=s.gear>0 && s.gear<1;
     const aft=mode==="aft";
+    if(pilot && !ride && wet>0)impacts??=rainSound(ctx,colour);
+    impacts?.(pilot && !ride ? wet:0,speed);
+    if(previous!==s)blades();
+    blades(pilot && !ride ? motors:undefined);
     if(ride || remote || mode==="workshop")lift.reset();
     else lift.update(s,eye,mode);
     if(ride){
@@ -140,7 +156,7 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     const flow=exposed*speed**2*(pilot ? .28:aft ? .84:cabin ? .53:1);
     wind(320+790*speed,(remote ? 0:.134*speed**2)*(pilot ? 2.5:1)+.33*flow);
     air((1330-470*exposed*clamp(2*speed))*p.doppler,(cabin ? .102:pilot ? .048:0)+.64*flow);
-    rain(3200,remote ? 0:.069*wet);
+    rain(3200,remote ? 0:(pilot ? .045:.069)*wet);
     tire(74+40*roll,.83*roll*(.79+.21*Math.sin((s.groundRoll+s.mainSpin.offset)*.449)));
     // Separate vertical impact from longitudinal scrub. The nose touches
     // later and sounds closer to the pilots. Wet rubber takes longer to
@@ -156,5 +172,5 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     if(previous!==s && cabin && s.start!=="hangar"){bell(659,0);bell(494,.32);}
     previous=s;
   }
-  return {update,quiet:()=>{lift.reset();set(master.gain,0,.026);}};
+  return {update,quiet:()=>{blades();impacts?.(0,0);lift.reset();set(master.gain,0,.026);}};
 }

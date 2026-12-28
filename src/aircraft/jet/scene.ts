@@ -17,7 +17,7 @@ import {tugBay} from "../taxiways";
 import {tractor} from "./tractor";
 import {doorway} from "./doorway";
 import {cabin} from "./cabin";
-import {boardCamera} from "./lightBoard";
+import {boardCamera,type Overhead} from "./lightBoard";
 import {flightDeck} from "./cockpit";
 import {efisControl} from "./avionics";
 import {hitComputer,computerCamera} from "./computerLens";
@@ -50,7 +50,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement,invalidate,(x,y):boolean=>{
-    if(view!=="Pilot" || showLights || computer || !deck)return false;
+    if(view!=="Pilot" || overheadView || computer || !deck)return false;
     const rect=renderer.domElement.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
@@ -122,7 +122,9 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     pavement=groundLights(field.light.front,craft.plane);
     scene.add(field.world);
   });
-  let flying=false,view:View="Exterior",showLights=false;
+  let flying=false,view:View="Exterior";
+  let overheadView:Overhead|undefined;
+  let motors:ReturnType<typeof craft.update>;
   let computer:Computer|undefined;
   const cduLens=new T.OrthographicCamera(-1,1,1,-1,.02,1.5);
   function inspectComputer(next?:Computer){
@@ -132,9 +134,9 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     invalidate();
   }
   const overheadLens=new T.PerspectiveCamera(55,1,.02,1.5);
-  function overhead(open:boolean){
-    showLights=open;
-    if(open)deck??=flightDeck(craft.plane);
+  function overhead(next?:Overhead){
+    overheadView=next;
+    if(next)deck??=flightDeck(craft.plane);
     if(deck)deck.root.visible=view==="Pilot";
     invalidate();
   }
@@ -219,13 +221,14 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       renderer.render(deck.computers.root,cduLens);
       return;
     }
-    if(showLights && deck){
+    if(overheadView && deck){
       if(!dirty)return;
       dirty=false;
-      deck.lights.update(s);
-      deck.lights.panel.updateWorldMatrix(true,false);
-      boardCamera(overheadLens,craft.plane,width,height);
-      renderer.render(deck.lights.panel,overheadLens);
+      const board=overheadView==="Lights" ? deck.lights:deck.wipers;
+      board.update(s,rainAtJet(s));
+      board.panel.updateWorldMatrix(true,false);
+      boardCamera(overheadLens,craft.plane,width,height,board.panel.position);
+      renderer.render(board.panel,overheadLens);
       return;
     }
     if(!resolution.frame(now,covered))return;
@@ -241,7 +244,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     entryway?.(swing);
     if(open || view==="Cabin")seats??=cabin(craft.plane,craft.entry);
     seats?.(view==="Cabin",open);
-    craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
+    motors=craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,rainAtJet(s),view==="Pilot" && flying);
     lens.update(s,craft.plane,passenger);
     const park=atBay(s) ? serviceBay:tugBay;
@@ -249,7 +252,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       tug??=tractor(scene);
     tug?.(s);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
-    if(view==="Pilot")deck?.update(s);
+    if(view==="Pilot")deck?.update(s,rainAtJet(s));
     if(field && flying){
       field.world.position.set(-s.x,-s.height,-s.z);
       field.update(s,camera,{jet:s,passenger});
@@ -303,5 +306,5 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
   }
   return {prepare:entry.prepare,set,draw,dispose,lens,overhead,inspectComputer,get grip(){return tireGrip(field?.light.front.wet.value??0);},
-    rainAtJet};
+    rainAtJet,get motors(){return motors;}};
 }

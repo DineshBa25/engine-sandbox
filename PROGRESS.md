@@ -2566,6 +2566,14 @@ Compare [the original departure](docs/738-wet-before.jpg) with [the captain’s 
 
 Both guided flights stopped at Gannet Bay after a 176 ft/min touchdown. Chromium exercised the cabin, panel and forward views, including six sizes from 320 × 480 to 1366 × 768 on approach. The production build and all 898 tests passed.
 
+## 738 overhead wiper controls and sound · 2026-12-28
+
+Select **Fly manually → Flight menu → Wipers**. Tap either [selector](docs/738-wipers-auto.jpg) to step through Park, Int, Low and High. **Auto both** restores weather control. Check the [left override at 320 px](docs/738-wipers-320.jpg) and [the next intermittent pass](docs/738-wipers-return.jpg) with the other side parked. The night run returned to Lights, moved the flap lever from 5 to 10 and back, then flew the [wet approach to 36](docs/738-wipers-night.jpg) through rollout.
+
+Listen to the same cold stand [before](docs/738-wipers-before.mp3) and [after](docs/738-wipers-after.mp3). The captain selects Low at 1 s, the first officer selects High at 3 s as the left parks, then the left side makes one intermittent sweep from 5.4 s. The sounds come from the game’s Web Audio graph in an offline Chromium recording.
+
+The final build and all 898 tests passed. At 320 × 480 Chromium exercised both dials, returned them to automatic, toggled the left landing light, confirmed actual Flaps 10 and 5, then landed on 36 in daylight rain.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
