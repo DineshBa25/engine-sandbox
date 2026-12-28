@@ -26,6 +26,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Arm the 738 speed brake from the flight deck. Follow the lever through touchdown, reverse and automatic retraction on the ground. Check both sets of radio displays and the captain’s view.
 - [x] Retain practice wind through a 738 go-around. Check spoiler response, heading and rollout on both approaches after manual flight.
 - [x] Wire the FPV keys to both primary displays. Follow wind drift, localizer and rising runway through the flare.
+- [x] Connect the South Inlet farmland to the fishing village road in the approach scenery. Check the canal, farmyards and runway from both sides of the 738.
+- [ ] Extend the farm road into the driving network with physically modelled crossings, traffic and a destination.
 - [ ] Check instrument selection on hardware, especially on the smallest screens. Compare the view at normal and magnified zoom.
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Dock a working bridge at B2 after engine shutdown. Walk through baggage claim to the taxi lane, collect luggage and return to the same 738.

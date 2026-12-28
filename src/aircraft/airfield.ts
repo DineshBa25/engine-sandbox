@@ -14,7 +14,7 @@ import { garages, lane, run } from "../city/parking/sites";
 
 export const createAirfield=buildNow(buildAirfield);
 
-export function* buildAirfield(light=lighting()) {
+export function* buildAirfield(light=lighting(),district?:[number,number,number,number]) {
   const { box } = sharedShapes();
   const world = new CityLayer();
   // Keep the existing mountains and runway independent of field painting.
@@ -25,7 +25,7 @@ export function* buildAirfield(light=lighting()) {
   grass.map = yield* buildCanvasMap(1024, 1024, paintFields);
   grass.map.wrapS = grass.map.wrapT = T.RepeatWrapping;
   grass.map.repeat.set(1 / 1350, 1 / 1350);
-  const ground = mesh(world, fieldSurface(), grass, [0, -0.09, 0]);
+  const ground = mesh(world, fieldSurface(district), grass, [0, -0.09, 0]);
   ground.receiveShadow = true;
 
   yield;
@@ -91,12 +91,13 @@ export function* buildAirfield(light=lighting()) {
 // A single 200 km polygon can clip across the road at grazing camera angles.
 // Keep the broad flight horizon, but bound triangle spans around the city and
 // use the exact edges of each opening so no field covers a ramp or the strip.
-export function fieldSurface() {
+export function fieldSurface(district?:[number,number,number,number]) {
   const openings = [
     [river.north, river.south, harbor, river.end],
     [strip.end, strip.start, -strip.halfWidth, strip.halfWidth],
     ...garages.filter(g => !g.private).map(g => [g.x - lane, g.x + lane, g.z, g.z + run]),
   ];
+  if(district)openings.push(district);
   const xs = new Set([-100000, -10000, 10000, 100000]);
   const zs = new Set([harbor, 10000, 100000]);
   for (let x = -3584; x <= 2048; x += 512) xs.add(x);

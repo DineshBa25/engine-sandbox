@@ -2948,3 +2948,11 @@ At 60 Hz with runway grip 0.74, each of six 738 go-arounds began after 0.4 s of 
 The east and west winds are across 36 and along 09L. Separate regression runs check one contact, less than 1 m lateral offset on contact and less than 0.2 m offset at rest. On 09L the difference between ground speed and airspeed at contact is within 1 kt of the selected wind component.
 
 On an emulated 400 × 320 screen with large controls and wind, the same-frame comparison with the short-screen styles disabled and enabled left 58.2% then 62.6% clear in the Skyhawk and 57.9% then 60.1% in the 738. The 4 CSS px sampling grid excludes control bounds and now includes the ILS indicator, previously missed. The jet figure excluding that indicator had been 59.7%. The sampled central horizon stayed clear. The throttle or thrust input remained 98 × 44 px, the yoke 100 × 100 px and each pedal 100 × 44 px. At 320 × 480 the revised figures were 67.3% for the Skyhawk and 66.9% for the jet. Physical-device legibility requires separate testing.
+
+### 738 over South Inlet
+
+On the 900 × 460 Chromium run, the view from 24A at 448 ft went from 216 draws and 932,750 triangles to 220 and 972,316. The 437 ft view towards runway 36 went from 582 draws and 1,313,140 triangles to 585 and 1,352,642. The 549 ft climb facing away from the district used 423 draws in both versions. Small differences in moving traffic affect whole-frame counts.
+
+The four local batches are a 1536 × 1152 terrain map on 864 triangles, a mesh of 10,968 triangles, 1,848 instances of a 15-triangle crown, and 43 points. Before city attribute packing, their combined geometry, transform and instance colour buffers measured 948,692 bytes. The first prototype used 4,147,172 bytes. The map costs 6.75 MiB at RGBA8 before mipmaps. The district uses no additional file requests.
+
+Median times for three SwiftShader frames including pixel readback were 2,502.1 → 2,574.6 ms at 437 ft, 3,719.8 → 3,776.1 ms at 209 ft and 2,206.3 → 2,254.2 ms in the climb. The after measurements came from an isolated replay after the test suite finished. During concurrent tests the 437 ft median had been 5,193.5 ms. These results describe a software renderer on a shared host. Mobile GPU performance remains unmeasured.

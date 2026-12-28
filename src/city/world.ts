@@ -6,6 +6,7 @@ import { buildPackCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
+import {bottomland,buildLowlands} from "./aviation/lowlands";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
 import { groundAt } from "./highlands/route";
@@ -98,7 +99,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const resume=vehicle==="truck" ? handoff:undefined;
   const light=lighting();
   yield "Airfield";
-  const { world:outside, sky } = yield* buildAirfield(light);
+  const { world:outside, sky } = yield* buildAirfield(light,bottomland);
   const world=new CityLayer();
   world.add(outside);
   yield "Streets";
@@ -135,6 +136,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   yield "Harbor";
   const harbor=waterfront(city);
   const crossing=coast(outside,light);
+  const lowlands=yield* buildLowlands(outside,light,city.solids);
   yield;
   const scan=airport(city);
   const flights=circuit();
@@ -270,6 +272,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
+    lowlands(p.x,p.z);
     crossing(p.x,p.z,events.passenger,events.jet?.elapsed);
     scan(seconds,events.jet);
     flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);

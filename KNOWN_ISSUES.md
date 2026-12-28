@@ -426,3 +426,7 @@ The 738 lamp positions follow the NG layout. The flash shape, intensity, viewing
 The divide and surrounding coastal hills are visual scenery. Only the existing drivable valley has a matching physical height surface. The corridor checks sample the guided routes in still air. They do not guarantee terrain clearance for a hand-flown turn or a different wind. The distant outline still has angular peaks and the forest colours represent canopy cover. Individual trees are limited to the more detailed areas.
 
 The 738 forward lamps use fitted cones on airport pavement. Wet glints are local estimates. Only the short-range nose spotlight also illuminates ordinary city geometry. There is no separate occlusion map for the wing lamps, no retractable landing light pair and no scattering through rain or fog. The captain can see closer pavement while taxiing, but on the two tightest turns on C the paint still passes under the nose. The APRON board gives the next turn direction. Use Nose or Orbit to inspect the ground in these turns.
+
+### South Inlet farms
+
+The lanes, ditches, pond and canal use a flat aerial map. The bridges, tide gate and farm buildings are 3D. Fields remain outside the supported driving area. Traffic, water flow and bridge crossings have no local simulation. The obstacle grid represents buildings and windbreaks but omits small field equipment, parapets and the pump gates. A separate pass should blend the boundary toward the foothills and add moving traffic on the village road.

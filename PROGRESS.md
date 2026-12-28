@@ -2424,6 +2424,12 @@ On the preceding speed brake build a guided round trip in rain included a missed
 
 With larger controls on the 400 × 320 phone, compare the [Skyhawk before](docs/skyhawk-landing-before.jpg) and [after](docs/skyhawk-landing-compact.jpg), and the [jet before](docs/738-landing-before.jpg) and [after](docs/738-landing-compact.jpg). The indicator above the Skyhawk throttle now fits its text. Both aircraft keep the same yoke, pedal and lever input sizes. The jet’s [automatic rollout](docs/738-auto-rollout.jpg) and [taxi selection](docs/738-auto-taxi.jpg) no longer report manual control. Both aircraft passed the eight-size crosswind check. A separate 738 touch takeover at 4 ft recorded 191 ft/min before reverse, braking and parking. The build and 861 tests passed.
 
+## South Inlet from runway 36
+
+In the 738 choose **Flight menu → Final**, then **Camera views → Cabin → 24F**. Compare the [old shoreline at 452 ft](docs/738-inlet-before.jpg) with the [same approach over the new canal](docs/738-inlet-shore.jpg) and [the bridge in rain at night](docs/738-inlet-rain.jpg). From [24A](docs/738-inlet-farms.jpg) look for silos, farm tracks and greenhouses towards the hills. The [forward view](docs/738-inlet-36.jpg) shows the approach across the 6.63 km² district into the city.
+
+During a guided daylight flight in Chromium, selecting Go around at 209 ft led back to a 176 ft/min landing and the Taxi to J1 option. With rain at night, the cockpit and 24F were reachable at 320 × 480, 400 × 320, 568 × 320, 390 × 844, 844 × 390, 768 × 1024 and 1366 × 768. Both flap controls stayed in bounds. A separate parked run used the two touch buttons through every detent, recording extension on the left and retraction on the right. These were emulated viewports. The production build and 862 tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
