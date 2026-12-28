@@ -2466,3 +2466,9 @@ The hinge transform rotates the foot and pin. The barrel turns to follow the pin
 Each of the [eight panels per wing](https://ieeexplore.ieee.org/abstract/document/1515253) now has [one servocontrol](https://studylib.net/doc/25379621/a380-level-i-ata-27-flight-controls). Two hinge supports and a lower mount follow the wing box. The blade and its brackets rotate around the swept hinge line. The cylinder direction comes from the moving upper pin relative to the fixed lower pin. The exposed length changes while the barrel keeps its length. Both ends follow the local wing deflection.
 
 The pocket depth tapers with the outer wing thickness. The stowed wing draws only the visible portion of the indexed surface geometry. Hardware updates resume on the first movement of either bank of spoilers.
+
+### A380 spoiler airflow
+
+The [Southampton and Airbus Noise Technology Centre study](https://eprints.soton.ac.uk/502673/1/AIAA_Clean_OP_DA_Preprint.pdf) describes a broadband wake and higher-frequency noise near a deployed spoiler’s edges. The simulation uses two filtered noise bands per wing. The pressure envelope varies independently on each side using the existing noise buffer. Its cubic speed term approximates a sixth-power relation for acoustic energy, with a soft limit above approach speed.
+
+The mesh and the sound read the same panel stations, chord and angular limits from `wingPlan`. Each panel contributes in proportion to projected area. Distance and direction modify the contribution at the listener. The weighted pan moves with the camera, the active panels and wing flex. The [projected height](https://elib.dlr.de/112800/1/Aviation_2017_final.pdf#page=15) influences the wake band. Both bands pass through the existing cabin filter for interior views.

@@ -2844,3 +2844,9 @@ Chromium exercised the view at 900 × 460, 320 × 480, 568 × 320, 1366 × 768 a
 Choose **Final 27R** and **Camera views → Spoilers**. Roll right to see [the exposed actuators and the raised outer panels](docs/380-spoiler-drives.jpg). Roll left to bring them down and move the opposite side. The **Brake** control or X extends the inboard pair as well.
 
 Chromium captured the right wing in daylight and rainy darkness, with the brakes applied, released and during opposing rolls. The daylight run included 320 × 480, 568 × 320, 768 × 1024 and 1366 × 768. A geometry test checks which of the sixteen linkages move and verifies the return to the original pose. A separate 101-position sweep found no actuator tube crossing the sampled upper and lower spoiler faces or wing skins.
+
+### A380 wing sound on approach and landing
+
+The two wings now use separate spoiler sound positions. Above the aircraft, the louder side followed the roll command. During the same simulated approach the sound rose 2.01 dB above the wings when the air brakes deployed and 1.02 dB in the cockpit. See the four listening positions in PERFORMANCE.md.
+
+A guided rainy night circuit on the standalone build went from B3 to 27R and back via E2. The panels stayed shut at 34 ft, [lifted on rollout at 131 kt](docs/380-spoiler-rollout.jpg) and closed by 15 kt. After parking, shutdown and docking, a passenger entered the terminal from the upper deck and returned. In a separate Chromium touch run the brake reached 100% and released at 320 × 480. The yoke rolled right and recentered at 568 × 320. These checks use a software GPU and phone emulation.

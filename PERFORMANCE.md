@@ -3628,3 +3628,16 @@ All eight actuators share one 3,296-triangle mesh. The renderer skips it with th
 ### A380 spoiler drives
 
 At 900 × 460 on Final 27R, the new Spoilers camera and a matching camera on the previous geometry both recorded 60 draws in Chromium. With the panels stowed, submitted triangles went from 227,700 to 227,772. With air brakes deployed the count rose to 240,700. Releasing the brakes returned it to 227,772. The counts include shadows. The maximum added cost here is about 5.7% more triangles with the panels open. Parked scenery aircraft skip the linkage geometry.
+
+### A380 air brake sound
+
+Chromium rendered four pairs of 13 s stereo approaches through the flight audio graph at 44.1 kHz. Each pair used the same noise seed, roll reversals and brake command. The table compares the overall RMS level during air braking (5.50–7.75 s) with the preceding level segment (4.55–4.90 s), before any listening gain or encoding.
+
+| Listener | Earlier change, dB | New change, dB | New absolute sample peak |
+|---|---:|---:|---:|
+| Above the wings | +0.78 | +2.01 | 0.458 |
+| Starboard spoiler camera | +1.09 | +2.52 | 0.569 |
+| Flight deck | +0.71 | +1.02 | 0.055 |
+| Main cabin | +1.07 | +2.38 | 0.140 |
+
+With the controls centered, the difference between the earlier and new recordings was at most one 16-bit sample increment in the 0.35–0.95 s and 10–12 s windows. Two extra stereo panners and two additional filtered noise bands share the existing mono buffer.

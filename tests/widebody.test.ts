@@ -7,6 +7,7 @@ import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {intake} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
+import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {wheelWells} from "../src/aircraft/widebody/bays";
@@ -285,6 +286,23 @@ test("380 slat-only travel moves the leading edges while both trailing edges sta
   }
   move(0,undefined,0);
   assert.deepEqual(p.array,rest.array);
+});
+
+test("380 spoiler noise follows the projected panels and the camera's right vector",()=>{
+  const s=new Circuit().controls,ear={x:35,y:13,z:0,rightX:0,rightZ:-1};
+  assert.equal(spoilerWake(s,-1,ear),undefined);
+  s.roll=1;
+  const right=spoilerWake(s,-1,ear)!;
+  assert.ok(right.pan>0 && right.gain>0);
+  assert.equal(spoilerWake(s,1,ear),undefined);
+  assert.equal(spoilerWake(s,-1,{...ear,rightZ:1})!.pan,-right.pan);
+  s.spoilers=s.spoiler(-1);
+  const both=spoilerWake(s,-1,ear)!;
+  assert.ok(both.gain>right.gain && both.pan<right.pan);
+  assert.equal(spoilerWake(s,1,ear)!.pan,-both.pan);
+  s.spoilers=1;
+  assert.ok(spoilerWake(s,-1,ear)!.height>both.height);
+  assert.ok(spoilerWake(s,-1,{...ear,y:150})!.gain<both.gain*.25);
 });
 
 test("380 spoiler linkages follow six roll panels or all sixteen brakes and disappear at rest",()=>{

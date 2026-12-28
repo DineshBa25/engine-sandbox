@@ -1,6 +1,7 @@
 import {liftDrive} from "../liftDrive";
 import {flapRate,slatRate} from "./highLift";
 import {gearSound} from "./gearSound";
+import {spoilerWake} from "./spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,inboard,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
 import {groundSound} from "../jet/groundSound";
@@ -140,7 +141,18 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     pan.connect(direct);pan.connect(wall);
     const edge=wash(pan,side<0 ? .32:3.9,.78);
     const slot=wash(pan,side<0 ? 4.27:2.86,1.12);
-    const separated=wash(pan,side<0 ? 1.97:5.52,1.16);
+    const brakes=ctx.createStereoPanner();
+    brakes.connect(direct);brakes.connect(wall);
+    const wake=wash(brakes,side<0 ? 1.97:5.52,1.07);
+    const vortex=wash(brakes,side<0 ? 4.12:1.78,.74);
+    // Read at a few samples per second. The two wings encounter
+    // different packets of turbulence without a regular pulse.
+    const turbulence=(t:number)=>{
+      const i=Math.floor(t),u=t-i;
+      const k=(i+(side<0 ? 7109:19713))%samples.length;
+      return samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
+    };
+    let open=false;
     return (s:Circuit,speed:number,eye?:Eye)=>{
       const dx=42-(eye?.x??35),dz=side*21.5-(eye?.z??0);
       const distance=Math.hypot(dx,dz,6+.18*s.controls.tip(side)-(eye?.y??6));
@@ -150,11 +162,23 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // the airspeed through a high-speed deployment.
       const flow=speed<.84 ? speed:.84+.14*(1-Math.exp(-7.14*(speed-.84)));
       const dynamic=flow**2.5*Math.min(1.27,32/(distance+11));
-      const extension=s.controls.spoiler(side);
       const gust=1+.16*Math.sin(s.elapsed*8.9+side)+.09*Math.sin(s.elapsed*14.3-side);
       edge(344+689*speed,dynamic*s.flaps*(.122+.021*gust));
       slot(591+1168*speed,dynamic*s.slats**1.5*(.067+.018*gust));
-      separated(65+89*speed+46*extension,dynamic*extension*gust*(3.31-1.68*s.controls.dump));
+      const source=spoilerWake(s.controls,side,eye);
+      if(source){
+        set(brakes.pan,.91*source.pan);
+        // Approximate sixth-power energy scaling with cubic pressure.
+        // A low wake and brighter side edges replace a single centre
+        // frequency. Both stay broadband throughout deployment.
+        const t=s.elapsed,eddies=1+.24*turbulence(4.75*t)+.15*turbulence(12.3*t+3579);
+        const level=flow**3*source.gain*(1-.29*s.controls.dump);
+        wake(65+101*speed/(.46+.55*source.height),level*eddies*3.04);
+        vortex(494+792*speed,level*(.23+.1*s.flaps)*(.6+.4*eddies));
+      }else if(open){
+        wake(130,0);vortex(900,0);
+      }
+      open=!!source;
     };
   });
   function contactSound(x:number,offset:number){
