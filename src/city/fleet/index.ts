@@ -44,9 +44,9 @@ function lightMaterial(lamps:{value:number}) {
   return m;
 }
 
-type Parked = ParkingSpace & {kind:RoadModel; id:number; braking:false; odometer:0; responder?:false};
+type Parked = ParkingSpace & {kind:RoadModel; id:number; braking:false; odometer:number; responder?:false};
 type Body = Motorist | Parked;
-export type ParkingSpace = Point & { heading:number; cab?:boolean; display?:RoadModel; floor?:number;paint?:string;outdoorDeck?:{visible:boolean};lift?:number };
+export type ParkingSpace = Point & { heading:number; travel?:number; cab?:boolean; display?:RoadModel; floor?:number;paint?:string;outdoorDeck?:{visible:boolean};lift?:number };
 
 function batch(world:T.Group, geometry:T.BufferGeometry, material:T.Material, count:number) {
   const mesh = new T.InstancedMesh(geometry,material,count);
@@ -152,7 +152,7 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     shell.setColorAt(i,color);
     const phase="lane" in car ? turnSignal(car,time):0;
     const flash=hazards && hazardsLit(time) ? 1:0;
-    tail.setColorAt(i,lampState.setRGB("lane" in car ? Number(car.braking):-1,Math.max(flash,-phase),Math.max(flash,phase)));
+    tail.setColorAt(i,lampState.setRGB("lane" in car ? Number(car.braking):car.travel===undefined ? -1:0,Math.max(flash,-phase),Math.max(flash,phase)));
     shell.setMatrixAt(i,matrix);
     cabin.setMatrixAt(i,matrix);
     tail.setMatrixAt(i,matrix);
@@ -212,8 +212,8 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     yield;
   }
   // A taxi rank also has a lane. Only moving cars may carry that discriminator.
-  const space=({x,z,heading,cab,floor,display,paint,outdoorDeck,lift}:ParkingSpace,i:number):Parked=>({
-    x,z,heading,cab,floor,display,paint,outdoorDeck,lift,id:parkedId(i),braking:false,odometer:0,
+  const space=({x,z,heading,travel,cab,floor,display,paint,outdoorDeck,lift}:ParkingSpace,i:number):Parked=>({
+    x,z,heading,travel,cab,floor,display,paint,outdoorDeck,lift,id:parkedId(i),braking:false,odometer:travel??0,
     kind:display??modelFor(parkedId(i),false,!!cab),
   });
   const parked=parking.map(space);
@@ -277,7 +277,7 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
         }
       }
       if(cab && beacons.count<128) beacons.setMatrixAt(beacons.count++,matrix);
-      if((("lane" in car && car.duty!=="service") || cab || seated?.has(car.id)) && drivers.count<256) {
+      if((("lane" in car && car.duty!=="service") || cab || ("travel" in car && car.travel!==undefined) || seated?.has(car.id)) && drivers.count<256) {
         seat.multiplyMatrices(matrix,anchor.get(kind)!);
         drivers.setMatrixAt(drivers.count,seat);
         drivers.setColorAt(drivers.count++,cab ? palette[0] : palette[(car.id%3)*4]);
@@ -287,7 +287,7 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
       matrix.scale(footprint.set(length*1.16,1,width*1.33));
       matrix.elements[13]=floor+.026;
       if (shadow.count<384) shadow.setMatrixAt(shadow.count++,matrix);
-    } else vehicle.far(matrix,paint,"lane" in car);
+    } else vehicle.far(matrix,paint,"lane" in car || car.travel!==undefined);
   }
   function draw(cars:Motorist[],eye:Pose,time:number,trip?:Trip,disabled?:number,seated?:ReadonlySet<number>,garage?:ParkingSpace[],outside=true) {
     parkedNear.length=0;

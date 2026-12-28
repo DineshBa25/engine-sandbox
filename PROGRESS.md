@@ -2308,8 +2308,16 @@ Two guided Chromium round trips from J1 parked and shut down at both stands on t
 
 A separate daylight run from B2 parked at J1 after a 177 ft/min landing. A separate touch run took control at 460 ft, idled the engines, used flare assist, [touched down at 201 ft/min](docs/738-return-landing.jpg) and deployed spoilers, reverse and wheel brakes. Eight emulated layouts from 320 × 480 to 1366 × 768 covered stand selection, departure, route and airport charts, and handoff to manual controls. The production build and 827 tests passed. Run `python scripts/check-jet-circuit.py --port 4173 --rain --round-trip --go-around --capture /tmp/alder` against a preview for both legs with a missed approach at each destination.
 
+## Gannet Bay arrivals on foot
+
+The [previous B2 stand](docs/738-arrivals-before.jpg) ended the journey at the parked aircraft. Now stop both engines at B2 and choose **Enter terminal**. For a short visit start with **Stand B2** in the hangar. The [bridge moves into position](docs/738-arrivals-seal.jpg) as soon as both engines have spun down. The [glass corridor](docs/738-arrivals-head.jpg) leads into Terminal B.
+
+Use the walking pad or WASD and drag to look. Left and right arrows turn. Choose **Walk to bags** to follow signs past the lounge to [reclaim](docs/738-arrivals-belt.jpg). Use **Collect bag** to remove the nearest suitcase from the belt. Compare [before](docs/738-arrivals-case.jpg) and [after pickup](docs/738-arrivals-pickup.jpg). **Walk to exit** goes through the automatic doors to the [taxi rank](docs/738-arrivals-threshold.jpg). **Walk to B2** leads back to the [open forward door](docs/738-arrivals-forward.jpg). Choose **Board 738** and wait for the bridge to retract before departure. The parked jet keeps the remaining fuel and tug state.
+
+The production build and 830 tests passed. A route sweep returned to B2 or reached the curb in 1,534 of 1,534 trials. Chromium touch emulation checked eight sizes from 320 × 480 to 1366 × 768. The 900 × 460 daytime run collected a suitcase, walked to the curb, returned and began pushback. A separate test used two simultaneous touch contacts to walk and turn, took manual control with W, then checked the cabin, wing and cockpit after boarding. A 320 × 480 [night arrival](docs/738-arrivals-night.jpg) in rain included a go-around on 09L and a 177 ft/min touchdown. Run `python scripts/check-jet-circuit.py --port 4173 --rain --round-trip --go-around --terminal --capture /tmp/b2-arrivals` against a preview to exercise both flights and the visit.
+
 ## Next
 
-Connect Gannet Bay arrivals to the waterfront. The skyline is currently scenery. Build a walkable terminal exit and a drivable route into town.
+Connect the elevated pickup road to a drivable route into Gannet Bay. The skyline is currently scenery. Build the first waterfront destination and a way to return to the same aircraft.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

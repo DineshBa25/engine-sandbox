@@ -1,3 +1,5 @@
+import {terminalHall} from "./terminalHall";
+import type {Passenger} from "../../aircraft/jet/arrivals";
 import {fishingHarbor} from "./inlet";
 import * as T from "three";
 import {bay} from "../../aircraft/gannet";
@@ -87,7 +89,8 @@ export function coast(parent:T.Group,light:Lighting){
   hub.name="Gannet Bay International";
   const build=international(hub,light);
   let ready=false;
-  return (x:number,z:number)=>{
+  let hall:ReturnType<typeof terminalHall>|undefined;
+  return (x:number,z:number,passenger?:Passenger,elapsed=0)=>{
     passage(x,z);
     // No extra construction for a local departure or road traffic.
     const south=Math.hypot(x-5200,z+900);
@@ -104,5 +107,9 @@ export function coast(parent:T.Group,light:Lighting){
       if(ready)parent.add(hub);
     }
     hub.visible=distance<19000;
+    if(ready && distance<12000){
+      hall??=terminalHall(hub);
+      hall(passenger,elapsed);
+    }
   };
 }

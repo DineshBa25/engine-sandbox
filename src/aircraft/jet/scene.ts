@@ -1,3 +1,4 @@
+import type {Passenger} from "./arrivals";
 import {atBay,serviceBay} from "../gannet";
 import * as T from "three";
 import { studioEnvironment } from "../../components/studioEnvironment";
@@ -11,6 +12,7 @@ import {airliner} from "./airframe";
 import {hangar} from "./hangar";
 import {tugBay} from "../taxiways";
 import {tractor} from "./tractor";
+import {doorway} from "./doorway";
 import {cabin} from "./cabin";
 import {flightDeck} from "./cockpit";
 import {section,stations,type Inspection} from "./engine/section";
@@ -53,6 +55,7 @@ export function jetScene(host:HTMLElement){
   const rim=new T.DirectionalLight(0xc2daff,1.21);
   rim.position.set(1,3,-4);
   const sky=new T.HemisphereLight(0xf1f9ff,0x9c9ba7,1.42);
+  let entryway:T.Group|undefined;
   const bay=hangar(),craft=airliner(),stand=new T.Group();
   const fog=new T.FogExp2("#c1d9ed",.00034);
   scene.background=new T.Color("#121c28");
@@ -61,7 +64,7 @@ export function jetScene(host:HTMLElement){
   craft.plane.add(landing,landing.target);
   let tug:ReturnType<typeof tractor>|undefined;
   let cutaway:ReturnType<typeof section>|undefined;
-  let seats:T.Group|undefined,deck:ReturnType<typeof flightDeck>|undefined;
+  let seats:ReturnType<typeof cabin>|undefined,deck:ReturnType<typeof flightDeck>|undefined;
   let field:ReturnType<typeof createCity>|undefined,car:ReturnType<typeof roadCompanion>|undefined;
   const entry=createCityEntry(renderer.domElement,function*(){
     const {buildFlightCity}=yield* waitForCityFiles(import("../flightCity"));
@@ -102,9 +105,7 @@ export function jetScene(host:HTMLElement){
       scene.environmentIntensity=.61;
       landing.intensity=0;
     }
-    if(view==="Cabin")seats??=cabin(craft.plane);
     if(view==="Pilot")deck??=flightDeck(craft.plane);
-    if(seats)seats.visible=view==="Cabin";
     if(deck)deck.root.visible=view==="Pilot";
     if(inspect){
       cutaway??=section(stand);
@@ -120,15 +121,21 @@ export function jetScene(host:HTMLElement){
     resize();
     lens.set(s,next,seat,opts.mounted);
   }
-  function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean){
+  function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
     if(!resolution.frame(now,covered))return;
     if((still || covered) && !dirty && !(flying && field?.light.transitioning()))return;
     dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
     if(flying && view==="Chase")framing.chase("jet");
+    const open=passenger?.phase==="walking" && passenger.x<330;
+    craft.entry.value=Number(open);
+    if(open)entryway??=doorway(craft.plane);
+    if(entryway)entryway.visible=open;
+    if(open || view==="Cabin")seats??=cabin(craft.plane,craft.entry);
+    seats?.(view==="Cabin",open);
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,flying ? field?.light.front.rain.value:0);
-    lens.update(s,craft.plane);
+    lens.update(s,craft.plane,passenger);
     const park=atBay(s) ? serviceBay:tugBay;
     if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
       tug??=tractor(scene);
@@ -137,7 +144,7 @@ export function jetScene(host:HTMLElement){
     if(view==="Pilot")deck?.update(s);
     if(field && flying){
       field.world.position.set(-s.x,-s.height,-s.z);
-      field.update(s,camera,{jet:s});
+      field.update(s,camera,{jet:s,passenger});
       field.light.illuminate(scene,sky,key,2);
       rim.intensity=.38-.24*field.light.lamps.value;
       aimNoseLight(landing,s,field.light.lamps.value);

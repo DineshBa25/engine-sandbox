@@ -2,7 +2,8 @@ import * as T from "three";
 import {canvasMap,loft} from "../geometry";
 import {model,instances} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
-import {shell} from "./body";
+import {fitLiner,shell} from "./body";
+import {entryCut} from "./doorway";
 import {skinMap} from "./livery";
 import {alloy,cabinRows,coat,finish,navy,paint,place,silver,steel,teal,windowY,type V} from "./shape";
 
@@ -89,24 +90,25 @@ function bulkhead(parent:T.Group,x:number,s:number){
     c.fillStyle="#e5eee8";c.fillRect(323,24,122,41);
     c.fillStyle="#d5321d";c.font="bold 34px sans-serif";c.fillText("EXIT",384,57);
   });
-  const wall=finish(parent,new T.PlaneGeometry(3.58,2.011),new T.MeshBasicMaterial({map}));
-  wall.position.set(x,4.063,0);
-  wall.rotation.y=s*Math.PI/2;
+  const face=new T.PlaneGeometry(3.58,2.011,1,32).rotateY(s*Math.PI/2).translate(x,4.063,0);
+  finish(parent,fitLiner(face),new T.MeshBasicMaterial({map}));
 }
-export function cabin(parent:T.Group){
+export function cabin(parent:T.Group,entry={value:0}){
   const root=place(parent,[0,0,0],"Cabin / 3 + 3");
   const b=model(),lit=model();
   for(const side of [-1,1]){
     const linerMaterial=coat("#fffaf0",.735,.046);
     linerMaterial.map=skinMap(side,true);
     linerMaterial.alphaTest=.47;
+    if(side===1)entryCut(linerMaterial,entry);
     linerMaterial.emissive.set("#352f2b");
     finish(root,shell(side,.067),linerMaterial);
     wall(b,side);
     lit.box("#ffedc6",[.366,5.02,side*.591],27.385,.043,.098);
     lit.box("#fff1da",[.366,4.541,side*1.366],26.546,.037,.044);
     b.box("#566277",[.366,3.041,side*.31],26.69,.02,.02);
-    b.box("#acb8c2",[.366,3.574,side*1.786],26.97,.06,.059);
+    const inset=side===1 ? .52:0;
+    b.box("#acb8c2",[.366+inset/2,3.574,side*1.786],26.97-inset,.06,.059);
     for(let i=0;i<30;i++){
       lit.box("#ffc55d",[i*.81-11.84,3.053,side*.311],.053,.018,.021);
     }
@@ -116,14 +118,15 @@ export function cabin(parent:T.Group){
   b.box(liner,[.281,5.129,0],27.93,.109,1.38);
   for(const s of [-1,1]){
     const x=s<0 ? -13.566:14.119;
-    b.box(navy,[x,4.062,0],.102,2.352,3.188);
+    b.addOwned(new T.BoxGeometry(.102,2.23,3.59,1,32,1),navy,[x,4.062,0]);
     bulkhead(root,x-.059*s,-s);
   }
   const fabric=alloy(.847,.062);
   fabric.emissive.set("#141315");
-  const upholstery=passengerSeat();
+  const upholstery=passengerSeat(),aftRows=new T.Group();
+  root.add(aftRows);
   for(let block=0;block<8;block++){
-    const seat=instances(root,upholstery,24,fabric);
+    const seat=instances(block ? aftRows:root,upholstery,24,fabric);
     for(let row=0;row<4;row++)for(const [i,z] of chairs.entries()){
       const x=cabinRows[block*4+row];
       seat.setMatrixAt(row*6+i,new T.Matrix4().makeTranslation(x,0,z));
@@ -131,8 +134,12 @@ export function cabin(parent:T.Group){
     }
     seat.name="Economy seats";
   }
-  finish(root,b.finish(),fabric);
-  finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
+  finish(root,fitLiner(b.finish()),fabric);
+  finish(root,fitLiner(lit.finish()),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return root;
+  return (onBoard:boolean,atEntry:boolean)=>{
+    root.visible=onBoard || atEntry;
+    // From the bridge only the first block is visible through L1.
+    aftRows.visible=onBoard;
+  };
 }

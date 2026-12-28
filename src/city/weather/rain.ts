@@ -1,3 +1,4 @@
+import {bay} from "../../aircraft/gannet";
 import * as T from "three";
 import { seeded } from "../plan";
 import { marketRoof, pumpRoof } from "../fuel";
@@ -83,6 +84,10 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         float exposure=smoothstep(1.9,3.7,dist)*(1.-smoothstep(13.,27.,dist));
         if(p.y<0. || (p.y<27. && abs(p.x+970.)<42. && abs(p.z-1680.)<50.)) exposure=0.;
         if(p.y<5. && all(lessThan(abs(p.xz-showroom.xy),showroom.zw))) exposure=0.;
+        vec2 b2=p.xz-vec2(${bay.x}.0,${bay.z-bay.gate-15}.0);
+        if(p.y<16. && b2.x>329. && b2.x<398. && abs(b2.y)<16.)exposure=0.;
+        if(p.y<10. && b2.x>=398. && b2.x<405. && abs(b2.y)<187.)exposure=0.;
+        if(p.y<6.1 && b2.x>305. && b2.x<330. && b2.y> -1.6 && b2.y<15.)exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
         if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
         if(p.y<5.45 && exposure>0.) {

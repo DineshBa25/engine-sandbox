@@ -1,0 +1,30 @@
+.flight-hud .hud-message:has(.enter-terminal){padding:0;}
+.flight-hud .hud-message .enter-terminal{background:#122532df;color:#f4fbff;pointer-events:auto;border:1px solid #7bbac4;border-radius:10px;}
+.enter-terminal span{margin-left:9px;color:#ffdb81}
+.terminal-walk{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  --edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --base:max(10px,env(safe-area-inset-bottom));
+}
+.terminal-walk .walk-look{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab;}
+.terminal-walk button, .terminal-walk strong{
+  display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;
+  font:650 13px var(--sim-font);padding:0 13px;background:#101f31de;color:white;
+  border:1px solid #bacbde6e;
+}
+.terminal-walk button{touch-action:none;pointer-events:auto;cursor:pointer}
+.terminal-walk button:active{background:#346b83}
+.terminal-walk .arrival-tools{
+  position:absolute;top:max(8px,env(safe-area-inset-top));left:var(--edge);right:var(--edge);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.terminal-walk strong{min-height:36px;font-size:12px;color:#fff0b9;}
+.terminal-walk .arrival-actions{position:absolute;bottom:var(--base);right:var(--edge);display:grid;gap:5px}
+.terminal-walk .arrival-actions button:first-child{background:#125866f0}
+.terminal-walk .walk-pad{display:grid;position:absolute;left:var(--edge);bottom:var(--base);grid-template-columns:repeat(3,44px);gap:4px}
+.terminal-walk .walk-pad button{padding:0}
+.terminal-walk .walk-pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.terminal-walk .walk-pad button:first-child{grid-column:2}
+.terminal-walk .walk-pad button:nth-child(2){grid-column:1;transform:rotate(-90deg)}
+.terminal-walk .walk-pad button:nth-child(3){transform:rotate(180deg)}
+.terminal-walk .walk-pad button:last-child{transform:rotate(90deg)}

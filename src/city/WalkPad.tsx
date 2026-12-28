@@ -1,7 +1,7 @@
 import { useLayoutEffect, type PointerEvent } from "react";
-import type { StreetSession } from "./walk";
+import type { WalkKeys } from "./walkKeys";
 
-export function WalkPad({street}:{street:StreetSession}) {
+export function WalkPad({street}:{street:{keys:WalkKeys;walkBlocked?:boolean}}) {
   // Removing a captured button can send lostpointercapture to the document.
   useLayoutEffect(()=>()=>street.keys.releasePad(),[street]);
   const release=(e:PointerEvent)=>street.keys.release(e.pointerId);

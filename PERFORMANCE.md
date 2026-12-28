@@ -2806,3 +2806,25 @@ The jet entry changed from 37.85 to 38.59 kB gzip. Timing a synchronous pixel re
 In a dry physics run from a cold B2 start, pushback took 126.5 simulated seconds. The tractor cleared at 174.7 s. After a 40 s engine start interval, taxi to the E4 hold took 287.7 s. The 738 crossed the runway 36 threshold at 51.5 ft, touched down at 177 ft/min and stopped 1,071 m from the threshold. It used 599 kg through parking at J1. A separate run at 0.74 grip started on runway 36, parked at B2, returned with a go-around at Port Alder, touched down at 178 ft/min and stopped 1,205 m from the threshold. That trip used 1,236 kg and finished 0.23 m from the J1 stop mark.
 
 A sweep of 45 wet B2 parking poses varied longitudinal error up to 1.45 m, lateral error up to 1.95 m and heading error up to 0.095 rad. All reached the E4 hold with at least 28.77 m of nose wheel clearance to the bars. At 0.1 s intervals the sampled tractor points stayed at least 4.68 m from the padded bridge posts, 1.88 m from the sign post and 2.21 m from the terminal face. These checks cover selected points and obstacles. A full swept-volume collision check remains open.
+
+## Walk from B2 through arrivals
+
+Chromium WebGL 2 with SwiftShader, 900 × 460, daylight. Figures count submitted triangles including instance counts, across the rendered frame. The cold stand comparison uses the B2 shortcut and the attached tug in both builds.
+
+| View | Draw calls | Triangles |
+| --- | ---: | ---: |
+| Hangar, 900 × 331, both versions | 170 | 188,860 |
+| Cold B2, 49b15f3 | 205 | 243,470 |
+| Cold B2, working bridge | 221 | 253,598 |
+| On foot at L1 looking toward the bridge corner | 158 | 269,610 |
+| Gate lounge | 166 | 298,228 |
+| Looking down the reclaim hall | 163 | 320,068 |
+| At the carousel before collection | 147 | 207,768 |
+| Curb facing the taxi rank | 139 | 260,136 |
+| Return corridor facing the apron | 223 | 347,732 |
+| Facing the open entry | 173 | 318,554 |
+| Back on board at B2 | 222 | 253,600 |
+
+The jet entry grew from 38.59 to 40.36 kB gzip. The hall builds within 12 km of the airport. Furniture and the floor map build on the first visit. Passenger models, 24 cases in two instanced draws and curb traffic use the walker's position. The normal cabin view still uses all 32 seat rows. Culling the seats behind the first block from the bridge and batching the bags reduced the return corridor trial from 575,270 to 347,732 triangles. The doorway trial fell from 455,302 to 318,554.
+
+Three blocking readbacks per view returned medians of 2,352 ms in the reclaim hall, 1,716 ms at the curb and 1,302 ms after reboarding. The software renderer shared the CPU with tests. These capture timings include readback stalls and cannot establish phone frame rates. Physical frame pacing and peak device memory remain unmeasured.

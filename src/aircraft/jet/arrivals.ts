@@ -1,0 +1,200 @@
+import {bay} from "../gannet";
+import {forwardDoor} from "./shape";
+import {WalkKeys} from "../../city/walkKeys";
+import {clamp} from "./engines";
+import type {Jet} from "./flight";
+import {atGate} from "./taxi";
+import {towing} from "./pushback";
+
+// Local axes at the B2 terminal portal. X heads landside, +Z west.
+// Distances are in metres, including the floor above the apron.
+export const hall={x:bay.x,z:bay.z-bay.gate-15,floor:3.04,front:330,exit:398,curb:405};
+export type Point={x:number;z:number};
+export type Block=[number,number,number,number]; // centre, length and width
+export const benches:Block[]=[];
+for(const x of [335,340,345,350,389]){
+  for(const side of [-1,1])benches.push([x,side*9,1.65,9.6]);
+}
+export const desks:Block[]=[[335,2.98,3.9,1.02],[379,6,9,1.65]];
+export const pots:Point[]=[];
+for(const x of [332.4,352.8,362,392])for(const side of [-1,1])pots.push({x,z:side*3.5});
+export const columns:Point[]=[];
+for(const x of [344,356,368,380,392])for(const side of [-1,1])columns.push({x,z:side*14.7});
+export const belt={x:373,z:-6.5,half:6,r:2.05};
+export const parkedBridge={x:317.6,z:8};
+const solids:Block[]=[...benches,...desks,[373,13.5,21,4],[373,-14,20,3]];
+for(const p of [...pots,...columns])solids.push([p.x,p.z,1.12,1.12]);
+for(const z of [-9.45,9.45])solids.push([356,z,.55,13.1]);
+for(const z of [-9,9])solids.push([398,z,.32,14]);
+for(const z of [-13,-6,6,13])solids.push([403.7,z,.7,.7]);
+
+export function canVisit(s:Jet){
+  return atGate(s) && !s.failed && !s.auto && s.speed===0 && !s.throttle && !s.reverse &&
+    (!towing(s) || s.tug?.phase==="ready") && s.engines.every(e=>!e.enabled);
+}
+
+export function doorPosition(s:Jet):Point{
+  // Station of the forward left door on this 738. Transform it with the
+  // parked heading, including the small yaw left over from a manual taxi.
+  const c=Math.cos(s.heading),a=Math.sin(s.heading);
+  return {x:s.x-hall.x+forwardDoor*c-1.9*a,z:s.z-hall.z+forwardDoor*a+1.9*c};
+}
+
+export function passenger(s:Jet){
+  const door=doorPosition(s);
+  return {door,x:door.x,z:door.z-1.35,yaw:-Math.PI/2,pitch:-.074,pace:0,steps:0,
+    phase:"connecting" as "connecting"|"walking"|"boarding",extension:0,panels:0,
+    keys:new WalkKeys(),route:[] as Point[],target:"" as ""|"gate"|"exit"|"bags",bag:undefined as number|undefined};
+}
+export type Passenger=ReturnType<typeof passenger>;
+export const atDoor=(p:Passenger)=>Math.hypot(p.x-p.door.x,p.z-p.door.z)<2.35;
+export const atExit=(p:Passenger)=>p.x>399.1;
+export const circuit=4*belt.half+2*Math.PI*belt.r;
+export function bagPose(d:number){
+  const a=2*belt.half,r=belt.r;
+  d=(d%circuit+circuit)%circuit;
+  if(d<a)return {x:d-belt.half,z:r,turn:0};
+  d-=a;
+  if(d<Math.PI*r)return {x:belt.half+r*Math.sin(d/r),z:r*Math.cos(d/r),turn:d/r};
+  d-=Math.PI*r;
+  if(d<a)return {x:belt.half-d,z:-r,turn:Math.PI};
+  d-=a;
+  return {x:-belt.half-r*Math.sin(d/r),z:-r*Math.cos(d/r),turn:Math.PI+d/r};
+}
+
+export const bagCount=24;
+export function luggage(index:number,time:number){
+  const t=bagPose(index*circuit/bagCount+time*.34);
+  return {x:belt.x+t.x-.38*Math.sin(t.turn),z:belt.z+t.z-.38*Math.cos(t.turn),turn:t.turn};
+}
+export function nearestBag(p:Passenger,time:number){
+  if(p.bag!==undefined || Math.abs(p.x-belt.x)>belt.half+belt.r+2.1)return;
+  let nearest:number|undefined,reach=2.1;
+  for(let i=0;i<bagCount;i++){
+    const bag=luggage(i,time),d=Math.hypot(bag.x-p.x,bag.z-p.z);
+    if(d<reach){reach=d;nearest=i;}
+  }
+  return nearest;
+}
+
+export function bridgePosition(p?:Passenger){
+  if(!p)return parkedBridge;
+  // Swing clear of the aircraft before covering the last few metres.
+  const ease=(n:number)=>clamp(n)**2*(3-2*clamp(n));
+  return {x:parkedBridge.x+(p.door.x-parkedBridge.x)*ease(p.extension/.68),
+    z:parkedBridge.z+(p.door.z-parkedBridge.z)*ease((p.extension-.52)/.48)};
+}
+
+export function walkable(door:Point,x:number,z:number){
+  if(x<330.32){
+    return (x>=door.x-1.04 && x<=door.x+1.04 && z>=-1.04 && z<=door.z-.64) ||
+      (x>=door.x-1.04 && Math.abs(z)<=1.04);
+  }
+  if(Math.abs(z)>15.6 || x>hall.curb-.38)return false;
+  if(Math.hypot(Math.max(0,Math.abs(x-belt.x)-belt.half),z-belt.z)<belt.r+.44)return false;
+  for(const [cx,cz,l,w] of solids)
+    if(Math.abs(x-cx)<l*.5+.32 && Math.abs(z-cz)<w*.5+.32)return false;
+  return true;
+}
+
+// Find a line from the current position back to the unobstructed spine.
+// Walkers may be behind a seat bank, counter or the baggage carousel.
+// Compute only on a route request. Shortcuts never cut a corner through glass.
+function clear(door:Point,a:Point,b:Point){
+  const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)*12);
+  for(let i=1;i<=n;i++)if(!walkable(door,a.x+dx*i/n,a.z+dz*i/n))return false;
+  return true;
+}
+function toAisle(p:Passenger){
+  if(p.x<=330.32)return [];
+  const origin={x:p.x,z:p.z},line={x:p.x,z:0};
+  if(clear(p.door,origin,line))return [line];
+  const queue=[origin],parent=[-1],seen=new Set<number>();
+  for(let i=0;i<queue.length;i++){
+    const a=queue[i];
+    if(Math.abs(a.z)<.28){
+      const path:Point[]=[{x:a.x,z:0}];
+      for(let j=i;j>0;j=parent[j]){
+        if(!clear(p.door,path[0],queue[parent[j]]))path.unshift(queue[j]);
+      }
+      return path;
+    }
+    for(const [dx,dz] of [[0,-.5],[0,.5],[.5,0],[-.5,0]]){
+      const b={x:a.x+dx,z:a.z+dz};
+      const id=Math.round(2*b.x)*128+Math.round(2*b.z);
+      if(b.x<330.32 || seen.has(id) || !walkable(p.door,b.x,b.z))continue;
+      seen.add(id);queue.push(b);parent.push(i);
+    }
+  }
+  return [];
+}
+
+export function followSigns(p:Passenger,target:Passenger["target"]){
+  p.route=[];p.target=target;
+  if(!target)return;
+  const end=target==="gate" ? {x:p.door.x,z:p.door.z-2.1}:
+    target==="bags" ? {x:belt.x,z:belt.z+belt.r+1.25}:{x:402,z:0};
+  const path=toAisle(p);
+  if(target==="gate" || p.x<p.door.x+1.15)path.push({x:p.door.x,z:0});
+  if(target==="bags")path.push({x:belt.x,z:0});
+  path.push(end);
+  let start:Point=p;
+  while(path.length){
+    // Approach the carousel head-on so the luggage stays in view.
+    let i=target==="bags" && path.length>1 ? path.length-2:path.length-1;
+    while(i>0 && !clear(p.door,start,path[i]))i--;
+    start=path[i];
+    p.route.push(start);
+    path.splice(0,i+1);
+  }
+}
+
+export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:{x:number;y:number;left:number;right:number}){
+  if(p.phase!=="walking"){
+    if(p.phase==="boarding"){
+      p.extension=Math.max(0,p.extension-dt/8);
+      return;
+    }
+    if(s.engines.some(e=>e.n1>1 || e.n2>5))return;
+    p.extension=Math.min(1,p.extension+dt/8);
+    if(p.extension===1)p.phase="walking";
+    return;
+  }
+  const down=(key:string)=>Number(p.keys.has(key));
+  const f=down("w")-down("s")-(pad?.y??0),r=down("d")-down("a")+(pad?.x??0);
+  const turn=down("right")-down("left")+(pad ? pad.right-pad.left:0);
+  if((f || r || turn) && p.target)followSigns(p,"");
+  p.yaw+=turn*dt*1.95;
+  let dx=f*Math.cos(p.yaw)-r*Math.sin(p.yaw),dz=f*Math.sin(p.yaw)+r*Math.cos(p.yaw);
+  let speed=(down("fast") ? 3.1:1.76)*Math.min(1,Math.hypot(f,r));
+  const next=p.route[0];
+  if(next){
+    dx=next.x-p.x;dz=next.z-p.z;
+    const angle=Math.hypot(dx,dz)<.095 ? 0:Math.atan2(dz,dx)-p.yaw;
+    const change=Math.atan2(Math.sin(angle),Math.cos(angle));
+    p.yaw+=clamp(change,-2.2*dt,2.2*dt);
+    const nearEnd=p.route.length===1 && Math.hypot(dx,dz)<2;
+    const pitch=nearEnd && p.target==="bags" ? -.43:nearEnd && p.target==="gate" ? -.256:-.064;
+    p.pitch+=(pitch-p.pitch)*Math.min(1,3*dt);
+    speed=2.15*clamp(1-Math.abs(change)/1.25);
+    if(Math.hypot(dx,dz)<.095){
+      p.route.shift();
+      if(!p.route.length)p.target="";
+      speed=0;
+    }
+  }
+  const distance=Math.hypot(dx,dz),travel=Math.min(speed*dt,next ? distance:1);
+  const near=Math.abs(p.x-hall.exit)<3.45 && Math.abs(p.z)<3.6;
+  p.panels=clamp(p.panels+dt*(near ? 1.45:-1.12));
+  const open=(x:number,z:number)=>walkable(p.door,x,z) &&
+    (Math.abs(x-hall.exit)>.42 || Math.abs(z)<p.panels*2-.33);
+  const count=Math.ceil(travel/.065),x0=p.x,z0=p.z;
+  for(let i=0;i<count;i++){
+    const x=p.x+dx*travel/(distance*count),z=p.z+dz*travel/(distance*count);
+    if(open(x,p.z))p.x=x;
+    if(open(p.x,z))p.z=z;
+  }
+  const actual=Math.hypot(p.x-x0,p.z-z0);
+  p.steps+=actual;
+  p.pace+=(Number(actual>.001)-p.pace)*Math.min(1,dt*11);
+}

@@ -134,6 +134,31 @@ def check(browser, args):
     tap("Flight menu")
     tap("Stop engines")
     advance(170, "shutdown", "Start engines")
+    if args.terminal:
+        tap("Enter terminal")
+        advance(75, "bridge", "Bridge connecting")
+        advance(65, "onfoot", "Walk to exit")
+        # The flight shortcuts must not start the parked engines or release
+        # the brakes while the traveller has the walking controls.
+        page.keyboard.press("1")
+        page.keyboard.press("b")
+        tap("Walk to exit")
+        advance(170, "lounge", "Terminal B")
+        advance(135, "claim", "Baggage claim")
+        tap("Stop walking")
+        tap("Walk to bags")
+        advance(110, "case", "Collect bag")
+        tap("Collect bag")
+        advance(3, "pickup", "Bag ✓")
+        tap("Walk to exit")
+        advance(210, "curb", "Pick-up")
+        tap("Walk to B2")
+        advance(210, "back", "Baggage claim")
+        advance(210, "elbow", "Jet bridge")
+        advance(120, "l1", "Board 738")
+        tap("Board 738")
+        advance(25, "part", "Bridge retracting")
+        advance(65, "returned", "Call tug")
     if args.round_trip:
         # No stand shortcuts or resets between legs. The second dispatch
         # uses the same two engines and the remaining fuel from Port Alder.
@@ -244,11 +269,14 @@ if __name__ == "__main__":
     cli.add_argument("--capture", type=Path)
     cli.add_argument("--rain", action="store_true")
     cli.add_argument("--go-around", action="store_true")
+    cli.add_argument("--terminal", action="store_true", help="Walk through B2 arrivals, collect a bag and reboard")
     route = cli.add_mutually_exclusive_group()
     route.add_argument("--round-trip", action="store_true", help="Fly J1 to B2, call the tug and return to J1")
     route.add_argument("--gannet", action="store_true", help="Cross Alder Sound to Gannet Bay 09L and park at B2")
     route.add_argument("--turnaround", action="store_true", help="Dispatch the tractor and fly a second circuit")
     options = cli.parse_args()
+    if options.terminal and not (options.gannet or options.round_trip):
+        cli.error("--terminal needs --gannet or --round-trip")
     if options.capture:
         options.capture.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:

@@ -5,7 +5,7 @@ import {model} from "../harbor/model";
 import type {Lamp} from "./bayLights";
 import {surface,type Batch} from "./bayPavement";
 
-const navy="#243849",glass="#346886",edge="#d1d9d9",teal="#087b80";
+const steel="#9baeb8",rubber="#202b32",navy="#243849",glass="#346886",edge="#d1d9d9",teal="#087b80";
 function lettering(root:T.Group,u:number,v:number,h:number,title:string,w:number,size:number){
   const map=canvasMap(512,128,c=>{
     c.fillStyle="#142938";c.fillRect(0,0,512,128);
@@ -37,7 +37,6 @@ function tower(b:Batch,u:number,v:number,lamp:Lamp){
 }
 
 function bridge(b:Batch,u:number,lamp:Lamp){
-  const steel="#9baeb8",rubber="#202b32";
   b.box(steel,[323.8,5,-u-15],13,3.3,3.4);
   b.box(glass,[323.8,5,-u-13.26],12.8,1.8,.1);
   b.box(glass,[323.8,5,-u-16.74],12.8,1.8,.1);
@@ -53,6 +52,9 @@ function bridge(b:Batch,u:number,lamp:Lamp){
       rubber,[317.6,.52,-u-z+.5*s]);
   }
   lamp(u+7,315.8,6.5,"#ffb034",1.1);
+}
+
+function carts(b:Batch,u:number){
   for(let i=0;i<3;i++){
     const z=-u+24+i*3.5;
     b.box(navy,[305,.47,z],1.7,.26,3.2);
@@ -65,17 +67,27 @@ export function terminal(root:T.Group,lamp:Lamp){
   const b=model();
   // Low pier faces 09L. Sawtooth canopy bays and the elevated arrivals hall
   // frame the lead-ins while leaving the apron clear for the wingtips.
-  b.box(navy,[364,8,-bay.gate],68,16,792);
-  b.box(glass,[329.8,9.6,-bay.gate],.64,10,791);
+  // Reserve a full-height 32 m bay around the B2 gallery.
+  for(const [a,c] of [[-396,-31],[1,396]]){
+    const z=-bay.gate+(a+c)/2;
+    b.box(navy,[364,8,z],68,16,c-a);
+    b.box(glass,[329.8,9.6,z],.64,10,c-a);
+  }
   for(let i=-3;i<=3;i++){
     const u=bay.gate+i*96;
-    for(const h of [4.5,8.3,12.2,14.7])b.box(edge,[329.2,h,-u],.55,.21,96);
+    for(const h of [4.5,8.3,12.2,14.7]){
+      if(!i && h===4.5){
+        b.box(edge,[329.2,h,-u-32.5],.55,.21,31);
+        b.box(edge,[329.2,h,-u+17.5],.55,.21,61);
+      }else b.box(edge,[329.2,h,-u],.55,.21,96);
+    }
     for(let j=-12;j<12;j++){
+      if(!i && j===-4)continue;
       b.box("#a1b6bc",[329.12,9.8,-u+j*4],.36,10.7,.21);
       if(j%3===0)lamp(u-j*4-1,329,10.8,"#ffdf9e",1.9);
     }
     b.box(teal,[329.45,15,-u],.8,1.9,96);
-    b.box(edge,[329,3,-u],2,5.7,31);
+    b.box(edge,[329,3,-u+(i ? 0:1.25)],2,5.7,i ? 31:28.5);
     for(const s of [-1,1]){
       b.box(glass,[327.91,2.08,-u+s*2.2],.19,4.1,4.1);
       b.span(edge,[324,0,-u+s*22],[322,16,-u+s*27],.81);
@@ -85,7 +97,8 @@ export function terminal(root:T.Group,lamp:Lamp){
     b.box("#132835",[326.4,6.6,-u],2.4,2.75,6.1);
     b.box(navy,[327,3,-u],.6,6,.46);
     lettering(root,u,325.16,6.6,["A2","A4","B1","B2","B3","C1","C2"][i+3],6,2.65);
-    bridge(b,u,lamp);
+    if(i)bridge(b,u,lamp);
+    carts(b,u);
     for(let j=0;j<7;j++){
       b.box(navy,[366+j*2,21,-u],1.3,1.7,16);
       lamp(u+j*12-36,321,15.8,"#ffffd8",2);

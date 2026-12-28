@@ -26,6 +26,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
         <p><strong>Gannet Bay.</strong> Start in the hangar for a guided 41 NM crossing to 09L, or start cold at J1. At the hold on A, open the flight menu and choose Depart for Gannet Bay. In Full panel use Flight control settings. Depart 36 keeps the local circuit.</p>
         <p>Follow the turn east to 090° and the climb to 6,000 ft. After landing on 09L choose Taxi to B2. At B2 use the menu to stop the engines.</p>
+        <p><strong>Gannet arrivals.</strong> At B2, set Park and stop both engines. Choose Enter terminal. The bridge moves after the fans slow. Drag to look, walk with the pad or WASD, or choose Walk to exit. Walk to bags leads to the carousel. Use Collect bag beside a suitcase. Use Walk to B2 and Board 738 to return to the same aircraft.</p>
         <p><strong>Port Alder return.</strong> Choose Call tug at B2 to continue on your remaining fuel. Stand B2 in the hangar starts a fresh return with the tractor attached.</p>
         <p>The Alder Air 738 is a simplified simulation for play only.</p>
       </>,

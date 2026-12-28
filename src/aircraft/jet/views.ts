@@ -1,3 +1,4 @@
+import {hall,type Passenger} from "./arrivals";
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {pilotLook,type Glance} from "../pilotLook";
@@ -105,9 +106,26 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     }
     fit();
   }
-  function update(s:Jet,plane:T.Group){
+  function update(s:Jet,plane:T.Group,p?:Passenger){
     const cut=view==="Engine";
-    if(orbit.enabled){
+    if(p){
+      const walking=p.phase==="walking";
+      const fov=walking ? (camera.aspect<1 ? 78:67):camera.aspect<1 ? 66:46;
+      if(camera.fov!==fov){
+        camera.fov=fov;
+        camera.near=.033;
+        camera.updateProjectionMatrix();
+      }
+      if(walking){
+        const bounce=p.pace*Math.sin(p.steps*8.53);
+        camera.position.set(hall.x+p.x-s.x,hall.floor+1.63+bounce*.023,hall.z+p.z-s.z);
+        camera.rotation.set(p.pitch,-Math.PI/2-p.yaw,0,"YXZ");
+      }else{
+        // Stand off the left wing with a view of the bridge coupling.
+        camera.position.set(-8,12,-29);
+        camera.lookAt(14.8,3.75,-6.2);
+      }
+    }else if(orbit.enabled){
       if(!hangar){
         camera.position.applyAxisAngle(up,last-s.heading);
         orbit.target.applyAxisAngle(up,last-s.heading);

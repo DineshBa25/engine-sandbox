@@ -1,3 +1,5 @@
+import {TerminalWalk} from "./TerminalWalk";
+import {canVisit} from "./arrivals";
 import { TouchButton, TouchCheckboxLabel } from "../../controls/TouchButton";
 import { jetRunwayView } from "../runwayView";
 import { CityOpening } from "../../components/CityOpening";
@@ -58,15 +60,17 @@ function App(){
   },[sim,controls.editing,guide,chart,clean]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
+  const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;
   const suspended=sim.paused || guide || chart;
-  const manual=piloting && !suspended;
+  const manual=piloting && !passenger && !suspended;
   useEffect(()=>{
+    if(passenger)tilt.stop();
     if(!piloting) {
       tilt.stop();
       controller.stop();
     }
-  },[tilt,piloting,controller]);
+  },[tilt,piloting,controller,passenger]);
   // Keep the pilot's device through a temporary pause. Reset it before the
   // yoke subscribes or the first resumed frame can sample held controls.
   useLayoutEffect(()=>{
@@ -79,6 +83,8 @@ function App(){
   const hud=!hangar && controls.hud;
   const landing=jetLandingCue(s);
   const ground=s.tug && towCue(s.tug) || taxiCue(s);
+  const terminal=!hangar && canVisit(s) && !sim.paused;
+  const visit=terminal && <TouchButton onClick={e=>{sim.disembark();e.currentTarget.closest("dialog")?.close();}}>Enter terminal</TouchButton>;
   const stand=<TouchButton title="Cold start with tug attached" onClick={()=>sim.start("stand","Exterior")}>Stand J1</TouchButton>;
   const b2=<TouchButton title="Cold start at Gannet Bay with tug attached" onClick={()=>sim.start("b2","Exterior")}>Stand B2</TouchButton>;
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
@@ -110,6 +116,7 @@ function App(){
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
             {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
+            {!hud && visit && <div className="engine-toggles">{visit}</div>}
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
             {!s.auto && <div className="engine-toggles">
               {s.engines.map((engine,i)=><TouchButton key={i} aria-pressed={engine.enabled} disabled={sim.paused || !!s.failed || towing(s)}
@@ -136,19 +143,21 @@ function App(){
       <SoundTool unavailable={sim.audioUnavailable} muted={sim.muted} action={()=>sim.audio(sim.muted)}/>
       <Tool label="Reset view" icon="reset" action={sim.resetView}/>
     </SimulatorNav>;
-  return <main className={controls.shell+(hud ? " flying-hud":"")} data-large={controls.options.large}>
-    {!hud && nav}
+  return <main className={controls.shell+(hud || passenger ? " flying-hud":"")} data-large={controls.options.large}>
+    {!hud && !passenger && nav}
     <div className={cut ? "viewport sim-stage cutaway" : "viewport sim-stage"}>
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
-      {hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
+      {passenger ? <TerminalWalk sim={sim} p={passenger}/> : hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
-        warning={jetAlert(s)} advisory={landing && !s.height ? "Touchdown · "+landing : landing ?? ground}
+        warning={jetAlert(s)} advisory={terminal ? <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={sim.disembark}>
+          {ground}<span>Enter terminal ›</span></TouchButton> : landing && !s.height ? "Touchdown · "+landing : landing ?? ground}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {setup}
           {map}
           {groundAction}
+          {visit}
           {bayFlight}
           <TouchButton onClick={()=>sim.start("city","Chase")}>City</TouchButton>
           <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
@@ -201,7 +210,7 @@ function App(){
       </>}
     </div>
     {/* Remove a hidden range so an old finger cannot resume thrust on return. */}
-    {!hud && !clean && <footer className="sim-console">
+    {!hud && !passenger && !clean && <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted} fineLevers={fineLevers}/>
         : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}

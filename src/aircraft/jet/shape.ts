@@ -7,6 +7,7 @@ export const steel="#96a4b4",shadow="#233544",tire="#181e26";
 export const silver="#c8d3db",wing="#c2cdd3";
 export const fanX=-4.47,fanY=1.50;
 export {engineOffset as fanZ} from "./engines";
+export const forwardDoor=-13.128;
 export const pivot=3.46;
 export const pilotEye:V=[-14.986,4.349,.57];
 

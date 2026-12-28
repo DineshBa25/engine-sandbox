@@ -4,6 +4,7 @@ import {model} from "../../city/harbor/model";
 import {alloy,arcs,coat,ellipse,finish,navy,nose,paint,steel,tail,type V} from "./shape";
 import {noseWell,wellFront,wellAft,wellWidth,wellSill} from "./noseWell";
 import {mainOpenings,mainWells} from "./mainWell";
+import {entryCut} from "./doorway";
 import {skinMap} from "./livery";
 
 // Station, crown, keel, half beam. Cabin walls and the opaque glass backing
@@ -49,6 +50,25 @@ export function deckPoint(x:number,arc:number,side:number,inset:number):V{
   return [x,(top+low)/2+((top-low)/2-inset)*Math.cos(angle),side*(beam-inset)*Math.sin(angle)];
 }
 
+// Shape fitted cabin parts against the actual loft. Interpolate between
+// stations, leaving room for polygon edges and the tapered ends.
+export function fitLiner(g:T.BufferGeometry){
+  const pos=g.getAttribute("position");
+  let k=1;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    if(Math.abs(z)<.45)continue;
+    while(frames[k][0]<x)k++;
+    while(frames[k-1][0]>x)k--;
+    const a=frames[k-1],b=frames[k],t=(x-a[0])/(b[0]-a[0]);
+    const top=a[1]+t*(b[1]-a[1]),low=a[2]+t*(b[2]-a[2]),radius=a[3]+t*(b[3]-a[3]);
+    const h=(2*y-top-low)/(top-low);
+    const width=radius*Math.sqrt(Math.max(0,1-h*h))-.021;
+    if(Math.abs(z)>width)pos.setZ(i,Math.sign(z)*Math.max(0,width));
+  }
+  return g;
+}
+
 export function shell(side:number,inset=0){
   const n=sections;
   const geo=loft(frames.map(([x,top,low,r])=>Array.from({length:n+1},(_,i):V=>{
@@ -88,16 +108,19 @@ function noseOpening(b:ReturnType<typeof model>){
   }
 }
 
-export function body(parent:T.Group,lite=false){
+export function body(parent:T.Group,lite=false,entry={value:0}){
   const glazing=coat("#172f47",.147,.531);
   glazing.emissive.set("#091626");
-  const windows:T.Mesh[]=[];
+  const windows:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]=[];
   for(const side of [-1,1]){
     const finishPaint=coat(paint,.337,.148);
     finishPaint.map=skinMap(side,false,lite);
     finishPaint.alphaTest=.39;
+    if(side===1 && !lite)entryCut(finishPaint,entry);
     finish(parent,shell(side),finishPaint,"Pressure vessel");
-    const glass=finish(parent,shell(side,.016),glazing,"Glazing");
+    const backing=side===1 && !lite ? glazing.clone():glazing;
+    if(backing!==glazing)entryCut(backing,entry);
+    const glass=finish(parent,shell(side,.016),backing,"Glazing");
     glass.castShadow=false;
     windows.push(glass);
   }
@@ -134,7 +157,9 @@ export function body(parent:T.Group,lite=false){
   b.add(new T.SphereGeometry(.318,20,8).scale(3.612,.899,1.638),paint,[6.818,5.436,0]);
   finish(parent,b.finish(),alloy(),"Belly fairing / probes");
   return (inside:boolean,night:number)=>{
-    windows.forEach(glass=>glass.visible=!inside);
-    glazing.emissive.setRGB(.007+night*.236,.02+night*.159,.044+night*.064);
+    windows.forEach(glass=>{
+      glass.visible=!inside;
+      glass.material.emissive.setRGB(.007+night*.236,.02+night*.159,.044+night*.064);
+    });
   };
 }

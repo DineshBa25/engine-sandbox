@@ -10,7 +10,8 @@ import type {Jet} from "./flight";
 export function airliner(lite=false){
   const plane=new T.Group();
   plane.name="Alder Air / N738PA";
-  const skin=body(plane,lite);
+  const entry={value:0};
+  const skin=body(plane,lite,entry);
   const wipe=lite ? undefined:wipers(plane);
   const wings=surfaces(plane,lite);
   const gear=landingGear(plane,lite);
@@ -35,5 +36,5 @@ export function airliner(lite=false){
     engines.forEach((e,i)=>e.update(s.engines[i]));
     flash.visible=s.elapsed%1.28<.124;
   }
-  return {plane,update};
+  return {plane,update,entry};
 }

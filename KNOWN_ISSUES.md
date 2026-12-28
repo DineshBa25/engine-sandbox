@@ -393,4 +393,10 @@ The 41 NM outbound crossing is the first regional flight. Guided arrivals use 09
 
 To keep the current aircraft at B2, shut both engines down and call the tug with Park set. **Stand B2** starts a fresh cold aircraft with 6,450 kg of fuel and a tug already attached. The guided departure follows E4 to 27R. A manual departure from elsewhere on the apron requires manual taxi. The return uses a fixed approach through South Inlet. Full gate-to-gate hand flying still needs verification.
 
-The skyline, harbor and ridges currently provide arrival scenery. Island terrain, buildings and ground equipment lack individual collision checks. Ground crew, moving bridges, the city street network and onward travel still need work. Guided flight uses calm air even in the rain preset. The chart shows a schematic route and the airport, without a missed approach overlay. The 1,800 kg minimum at the hold is a game safeguard. There is no dispatch calculation for alternates, winds or required reserves.
+The skyline, harbor and ridges currently provide arrival scenery. Island terrain, buildings and ground equipment lack individual collision checks. Only gate B2 has a moving bridge. Ground crews, the remaining gates and the city street network still need work. Guided flight uses calm air even in the rain preset. The chart shows a schematic route and the airport, without a missed approach overlay. The 1,800 kg minimum at the hold is a game safeguard. There is no dispatch calculation for alternates, winds or required reserves.
+
+### B2 terminal
+
+Choose **Enter terminal** after shutdown or at a cold B2 stand. A camera transition places the passenger just outside the forward door. Boarding returns control after the bridge retracts. Free walking inside the 738, a continuous door swing and an adjustable bridge slope remain open. The gate and pickup curb bound the walking area. Cars at the curb are scenery and cannot yet carry the player downtown.
+
+A passenger may collect one nearby case per visit. The case leaves the carousel and the walking display records the pickup. There is no checked baggage inventory across visits. Walkers collide with walls, doors and fixed furniture. Other travelers have no collision response. The rain mask approximates the bridge and canopy with rectangles. Physical phone and controller testing remains open.

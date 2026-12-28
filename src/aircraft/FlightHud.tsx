@@ -20,7 +20,7 @@ type HudProps = {
   paused: boolean;
   pause?: ()=>void;
   warning?: string;
-  advisory?: string;
+  advisory?: ReactNode;
   nav: ReactNode;
   menu: ReactNode;
   cameras: ReactNode;

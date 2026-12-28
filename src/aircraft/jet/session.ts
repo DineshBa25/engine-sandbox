@@ -1,3 +1,4 @@
+import {canVisit,passenger,walkTerminal,atDoor,type Passenger} from "./arrivals";
 import { cityEntry } from "../../city/traffic";
 import { audioOutput } from "../../audioOutput";
 import { flightClock } from "../flightClock";
@@ -30,6 +31,7 @@ export function session(refresh:()=>void,controller:PilotController){
   // the Skyhawk and reserve audio startup for a pilot action.
   const sim={
     state:jetFlight(cityEntry ? "city":"hangar"),view:(cityEntry ? "Chase":"Exterior") as View,
+    passenger:undefined as Passenger|undefined,
     seat:"10F" as Seat,opts:inspection(),
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,windEastKt:0,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
@@ -58,24 +60,39 @@ export function session(refresh:()=>void,controller:PilotController){
     sim.view=v;sim.seat=seat;resetView();
   }
   function release(){
-    held.clear();
+    held.clear();sim.passenger?.keys.clear();
     sim.input.rudderHeld=false;
     sim.input.roll=sim.input.pitch=sim.input.yaw=sim.input.brakes=0;
   }
   function start(at:Start | Flyover,v:View){
     release();
-    sim.generation++;
+    sim.generation++;sim.passenger=undefined;
     if(!output.current && !sim.audioUnavailable && at!=="hangar")audio(true);
     sim.state=typeof at==="string" ? jetFlight(at,sim.state) : jetFlyover(at);
     sim.paused=false;sim.rate=1;
     view(v);
+  }
+  function disembark(){
+    if(sim.paused || sim.passenger || !canVisit(sim.state))return;
+    release();
+    sim.generation++;
+    sim.passenger=passenger(sim.state);
+    sim.rate=1;
+    view("Exterior");
+  }
+  function board(){
+    const p=sim.passenger;
+    if(!p || sim.paused || p.phase!=="walking" || !atDoor(p))return;
+    release();
+    p.phase="boarding";
+    redraw();
   }
   function manual(){
     sim.rate=1;
     sim.state.auto=false;
   }
   function guide(begin:typeof beginGoAround){
-    if(sim.paused || !begin(sim.state))return false;
+    if(sim.passenger || sim.paused || !begin(sim.state))return false;
     // Keep the same aircraft, clock and camera. Retire any held lever
     // or yoke contacts before handing the controls back to guidance.
     release();
@@ -90,7 +107,7 @@ export function session(refresh:()=>void,controller:PilotController){
   const lineUp=()=>guide(beginLineup);
   const lineUpEast=()=>guide(s=>beginLineup(s,true));
   function requestTug(){
-    if(sim.paused || !callTug(sim.state))return false;
+    if(sim.passenger || sim.paused || !callTug(sim.state))return false;
     release();
     sim.generation++;
     sim.rate=1;
@@ -106,7 +123,7 @@ export function session(refresh:()=>void,controller:PilotController){
     else view("Pilot");
   }
   function power(lever:number){
-    if(sim.paused || sim.state.failed || towing(sim.state))return;
+    if(sim.passenger || sim.paused || sim.state.failed || towing(sim.state))return;
     manual();
     controller.takePower();
     sim.state.reverse=false;
@@ -115,7 +132,7 @@ export function session(refresh:()=>void,controller:PilotController){
   }
   function toggle(code:string,back=false){
     const s=sim.state;
-    if(s.failed)return;
+    if(s.failed || (sim.passenger && code!=="Space"))return;
     if(code==="KeyO"){goAround();return;}
     if(code==="Space"){
       sim.paused=!sim.paused;release();
@@ -138,6 +155,8 @@ export function session(refresh:()=>void,controller:PilotController){
     const events=new AbortController(),options={signal:events.signal};
     const keys=["KeyA","KeyD","KeyQ","KeyE","KeyW","KeyS","KeyX","ShiftLeft","ShiftRight",
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
+    const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
+      ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
     const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
@@ -145,10 +164,14 @@ export function session(refresh:()=>void,controller:PilotController){
       if(e.code==="Space" && sim.state.start==="hangar")return;
       e.preventDefault();
       if(e.repeat || sim.state.failed || (sim.paused && e.code!=="Space"))return;
+      if(sim.passenger && e.code!=="Space"){
+        if(walkCodes[e.code] && sim.passenger.phase==="walking")sim.passenger.keys.press(e.code,walkCodes[e.code]);
+        return;
+      }
       if(keys.includes(e.code))held.add(e.code);
       else toggle(e.code,e.shiftKey);
     },options);
-    window.addEventListener("keyup",e=>held.delete(e.code),options);
+    window.addEventListener("keyup",e=>{held.delete(e.code);sim.passenger?.keys.release(e.code);},options);
     const interrupt=()=>{
       release();
       output.current?.quiet();
@@ -168,7 +191,8 @@ export function session(refresh:()=>void,controller:PilotController){
       const finished=!!s.failed;
       const running=!sim.paused && !sim.editing && !finished;
       if(running){
-        const pad=s.auto || s.start==="hangar" ? undefined : controller.flight();
+        const person=sim.passenger;
+        const pad=person || s.auto || s.start==="hangar" ? undefined : controller.flight();
         if(pad) {
           sim.input.pitch=pad.pitch;
           sim.input.roll=pad.roll;
@@ -183,9 +207,18 @@ export function session(refresh:()=>void,controller:PilotController){
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         const guided=s.auto;
         advanceJet(s,c,dt*sim.rate,scene.grip,animation,sim.windEastKt);
+        if(person){
+          walkTerminal(person,s,dt,controller.poll());
+          if(person.phase==="boarding" && !person.extension){
+            sim.passenger=undefined;
+            sim.generation++;
+            release();
+            view("Exterior");
+          }
+        }
         if(guided && (!s.auto || s.leg==="Hold short" || s.leg==="Arrived"))sim.rate=1;
       }
-      scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused || finished);
+      scene.draw(s,sim.opts,running || sim.editing ? now : undefined,sim.editing,sim.paused || finished,sim.passenger);
       if(!finished && s.failed){
         release();
         sim.paused=false;
@@ -211,6 +244,6 @@ export function session(refresh:()=>void,controller:PilotController){
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   return Object.assign(sim,{mount,command,assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
-    start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
+    disembark,board,start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;
