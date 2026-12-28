@@ -2729,6 +2729,12 @@ To rejoin the aircraft, choose **Return ferry**, **Walk to taxi**, **Taxi to B2*
 
 The [380 engine masters](docs/380-centre-pedestal.jpg), pedestal switches and seat trays now have open mounting faces. On the 738, inspect [Krueger](docs/738-krueger-joints.jpg) under **Flaps** and watch the hydraulic rods slide through their seals. Switch to [Gear](docs/738-gear-clearance.jpg) for the door hinges during retraction. The Skyhawk now joins the wing root at one station and draws the blurred propeller disc and tip ring side by side.
 
+## Across the apron at Gannet Bay
+
+Follow the 380 pushback from B3, start the engines and select **Taxi to 27R**. In **Nose**, look along the right side of the taxiway. The asphalt now extends to the broken double yellow line, where the concrete slabs begin. All eight runway exits have flared mouths. Both B3 bridges carry the glass inside the end frames. Changes to the airport road, terminal fascia, seawall, ferry wheelhouses, café, canopy and hangars remove competing faces along the passenger route.
+
+[Previous taxi lane](docs/gannet-taxi-before.jpg) · [Same position at 11 kt](docs/gannet-taxi.jpg) · [Rain at night](docs/gannet-taxi-night.jpg)
+
 ## Next
 
 Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.

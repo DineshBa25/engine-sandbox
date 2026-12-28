@@ -17,11 +17,13 @@ export function bayFront(b:Batch,lamp:Lamp,solids:Solids){
   // through the shops when its near edge crosses the camera plane.
   const west=1471-island,east=2489-island;
   for(const [start,end] of [[-4220,west],[east,1020]]){
+    // The road and promenade rise from the seawall. Only their exposed
+    // sections need end faces where the shore meets the market.
     for(let z=start;z<end;z+=128){
       const span=Math.min(end-z,128),mid=z+span*.5;
       b.box("#797a73",[-902,-1.46,mid],42,6,span);
-      b.box("#858b83",[-913,.99,mid],14,1.37,span);
-      b.box("#a2a69c",[-890,1.56,mid],17,.11,span);
+      b.box("#858b83",[-913,1.6075,mid],14,.135,span);
+      b.box("#a2a69c",[-890,1.5775,mid],17,.075,span);
     }
   }
   // The vertical section continues below the promenade to the water.
@@ -71,11 +73,12 @@ export function bayFront(b:Batch,lamp:Lamp,solids:Solids){
     const u=3150+i*182;
     for(const s of [-1,1]){
       const z=-u+s*12;
-      for(const x of [-836,-801])b.span(gold,[x,1.8,z],[-812,34,z],3.4);
+      b.span(gold,[-836,1.8,z],[-812,34,z],3.2);
+      b.span(gold,[-801,1.8,z],[-812,34,z],3.1);
       b.span(gold,[-812,32,z],[-812,61,z],3.4);
       b.span(gold,[-859,33,z],[-743,33,z],3);
       b.span(steel,[-812,61,z],[-753,35,z],1.18);
-      b.span(steel,[-812,61,z],[-856,35,z],1.18);
+      b.span(steel,[-812,61,z],[-856,35,z],1.06);
     }
     b.box(gold,[-812,61,-u],4,4,28);
     b.box("#efe5cd",[-847,30,-u],14,8,23);

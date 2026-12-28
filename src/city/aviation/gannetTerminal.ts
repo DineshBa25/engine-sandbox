@@ -147,8 +147,9 @@ export function terminal(root:T.Group,lamp:Lamp){
   for(const [a,c] of [[-396,-31],[1,396]]){
     const z=-bay.gate+(a+c)/2;
     b.box(navy,[364,8,z],68,16,c-a);
-    b.box(glass,[329.8,9.6,z],.64,10,c-a);
+    b.box(glass,[329.8,9.6,z],.64,10,c-a-.42);
   }
+  b.box(teal,[329.45,15,-bay.gate],.8,1.9,7*96-.42);
   for(let i=-3;i<=3;i++){
     const u=bay.gate+i*96;
     for(const h of [4.5,8.3,12.2,14.7]){
@@ -162,7 +163,6 @@ export function terminal(root:T.Group,lamp:Lamp){
       b.box("#a1b6bc",[329.12,9.8,-u+j*4],.36,10.7,.21);
       if(j%3===0)lamp(u-j*4-1,329,10.8,"#ffdf9e",1.9);
     }
-    b.box(teal,[329.45,15,-u],.8,1.9,96);
     b.box(edge,[329,3,-u+(i ? 0:1.25)],2,5.7,i ? 31:28.5);
     for(const s of [-1,1]){
       b.box(glass,[327.91,2.08,-u+s*2.2],.19,4.1,4.1);

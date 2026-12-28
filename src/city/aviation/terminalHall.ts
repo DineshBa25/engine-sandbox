@@ -90,7 +90,7 @@ export function terminalHall(parent:T.Group){
   for(const s of [-1,1]){
     b.box("#adbdbf",[364,6.4,s*16],68,12.9,.1);
     for(const x of [330.12,397.99]){
-      glass.box("#93cbdd",[x,5.49,s*9],.036,11,14);
+      glass.box("#93cbdd",[x,5.49,s*9],.036,11,13.94);
       b.box(steel,[x,.39,s*9],.14,.78,14);
       for(let j=0;j<=7;j++)b.box(steel,[x,5.82,(2+j*2)*s],.16,11.64,.085);
       for(const h of [3.31,6.8,9.7])b.box(steel,[x,h,s*9],.15,.12,14);
@@ -100,7 +100,7 @@ export function terminalHall(parent:T.Group){
   for(const x of [330,398]){
     b.box(navy,[x,3.31,0],.43,.64,4.3);
     glass.box("#9edadf",[x,7.7,0],.04,8,4);
-    b.box(teal,[x,11.87,0],.31,1.83,32);
+    b.box(teal,[x,11.87,0],.31,1.83,31.9);
   }
   b.box(white,[364,12.6,0],68,.69,32);
   for(const col of columns){

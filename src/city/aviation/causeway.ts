@@ -126,7 +126,7 @@ function signs(root:T.Group,track:Track){
     const p=roadAt(d),x=p.x,z=p.z;
     const pole=d===155 ? 2.75:p.section==="Ferry Pier" || p.section==="Quay St" ? 3.85:2.65;
     b.span(steel,at(p,pole,0),at(p,pole,7.38),.22);
-    b.span(dark,at(p,-2.31,6.75),at(p,pole,6.75),.22);
+    b.span(dark,at(p,-2.31,6.75),at(p,pole,6.75),.19);
     const blank=new T.BoxGeometry(4.76,1.7,.142).rotateY(-p.heading-Math.PI/2);
     b.addOwned(blank,dark,at(p,0,6.72));
     lettering(root,[x-.078*Math.cos(p.heading),p.y+6.72,z-.078*Math.sin(p.heading)],p.heading,4.68,1.62,label,sub);
@@ -212,7 +212,9 @@ function airportRoad(root:T.Group){
     for(let z=675;z<2400;z+=12){
       if(Math.abs(z-965)<35)continue;
       b.box("#8b917a",[x,.003,z],12,.15,12);
-      b.box("#7a8785",[x,.395,z],.28,.86,12);
+      // Seat the parapet on top of the verge. The ends of the two
+      // precast pieces then share only their horizontal edge.
+      b.box("#7a8785",[x,.4515,z],.28,.747,12);
       for(const h of [1.12,1.67,2.18])fence.box(steel,[x,h,z],.047,.045,12);
       for(const k of [-4,0,4])fence.box(dark,[x,1.14,z+k],.088,2.32,.088);
       if(z>1050 && z<2120 && (z+side*12)%48===15){
@@ -227,7 +229,7 @@ function airportRoad(root:T.Group){
       const h=(j+side+2)%3===0 ? 17:11;
       b.box("#95a1a4",[x,h/2,z],88,h,124);
       b.box("#e6e2ce",[x,h,z],89,.78,126);
-      b.box("#27485c",[x-side*44,h-2.58,z],.33,3.27,124);
+      b.box("#27485c",[x-side*44,h-2.58,z],.33,3.27,123.34);
       for(let k=-48;k<=48;k+=16){
         b.box("#687983",[x-side*44,2.8,z+k],.34,5.6,11.84);
         b.box("#d19946",[x-side*44.9,5.86,z+k],2,.25,11.94);

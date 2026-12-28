@@ -34,11 +34,13 @@ export function widebodyStand(parent:T.Group,visitor:boolean){
     fixed.box(steel,[x,y+1.16,reach-travel*.5],3.13,2.96,travel);
     // A sleeve translates inside the fixed section, never scales its windows.
     const slider=model(),end=reach-z-travel+.57;
-    slider.box(glazing,[0,1.13,end*.5],2.79,2.63,end);
+    // The floor, roof and side rail terminate in the end frames. Recess
+    // the glazing between the frames in every extension position.
+    slider.box(glazing,[0,1.13,end*.5],2.79,2.51,end-.12);
     for(const h of [-.22,2.48])slider.box(paint,[0,h,end*.5],2.93,.19,end);
     for(const s of [-1,1]){
       for(let k=0;k<end;k+=1.06)slider.box(silver,[s*1.403,1.16,k],.12,2.61,.096);
-      slider.box(teal,[s*1.427,.24,end*.5],.11,.58,end);
+      slider.box(teal,[s*1.427,.24,end*.5],.11,.58,end-.06);
       slider.box(steel,[s*.79,-y*.52,1.69],.26,y-1.28,.47);
       slider.box(silver,[s*.79,-y*.28,1.69],.46,y*.47,.58);
       slider.box(stripe,[s*1.52,.4,.92],.06,.18,1.8);

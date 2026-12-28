@@ -117,6 +117,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [x] Replace the spare berth facing the airport with Sound Landing. Check the moving observation wheel on a 380 departure in daylight and rain.
 - [x] Sail from Ferry Pier to Sound Landing, explore the promenade, ride a cabin and return to the airport.
+- [x] Separate apron, taxiway and shoulder surfaces. Check the aligned deck joints, both B3 bridge sleeves and the 27R circuit in daylight and rainy darkness.
 - [ ] Detail the Gannet Bay cargo apron, maintenance hangars and ramp traffic. Give the east coast fishing port a connection to the mainland.
 
 ## Port Alder reference drive

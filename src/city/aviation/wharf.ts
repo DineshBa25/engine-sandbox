@@ -24,7 +24,7 @@ export function quay(parent:T.Group){
   b.addOwned(new T.CylinderGeometry(9.8,9.8,.22,40),"#bbb9ab",[-932,1.69,z0-152]);
   b.addOwned(new T.CylinderGeometry(9.4,9.4,.26,40),"#4d7c44",[-932,1.7,z0-152]);
   b.box("#a9aaa3",[-948,1.13,1980],23.94,1.34,1018);
-  b.box("#aba595",[-904.52,1.25,1980],46.9,1.1,1018);
+  b.box("#aba595",[-904.52,1.25,1980],46.9,1.1,1018.2);
   b.box("#685443",[-814.25,1.52,z0],133.5,.52,35);
   for(let i=0;i<12;i++){
     const x=-878+i*11.55;
@@ -41,7 +41,7 @@ export function quay(parent:T.Group){
     for(const s of [-1,1])
       b.addOwned(new T.BoxGeometry(6.37,.2,d+.96).rotateZ(-s*.35),ink,[x+s*2.96,6.94,z]);
     for(const s of [-1,1])
-      b.faces(ivory,[[x-5.4,5.92,z+s*8],[x,7.96,z+s*8],[x+5.4,5.92,z+s*8]]);
+      b.faces(ivory,[[x-5.4,5.97,z+s*8.03],[x,7.96,z+s*8.03],[x+5.4,5.97,z+s*8.03]]);
   }
   const random=seeded(8501);
   for(let i=0;i<41;i++){

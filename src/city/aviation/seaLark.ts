@@ -36,7 +36,7 @@ function vessel(b:Batch){
     // either end. The upper viewing rail is below a standing eye.
     b.box(orange,[0,10.15,side*3.61],4.56,3.5,2.38);
     b.box(ink,[0,12.03,side*3.61],4.62,.95,2.43);
-    b.box(ivory,[side*14,9.28,0],9,1.86,11);
+    b.box(ivory,[side*14,9.34,0],9,1.74,11);
     b.box("#254357",[side*14,10.72,0],9.8,1.3,11.8);
     b.box(ivory,[side*14,11.53,0],10.55,.35,12.52);
     b.box("#d7d9cf",[side*10,13,0],.32,8,.34);

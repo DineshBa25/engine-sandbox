@@ -25,6 +25,21 @@ test("Gannet Bay supports both strips, keeps landings off the parallel and follo
   }
 });
 
+test("taxi wheels can use each flared exit but cannot cut across the infield",()=>{
+  for(const axis of [0,bay.separation]){
+    const side=axis ? -1:1;
+    for(const [center,turn] of [[60,1],[bay.exit,1],[2900,-1],[e4.u,-1]]){
+      const paved=(du:number,v:number)=>bayPaved(...bayPoint(center+turn*du,axis+side*v),.25,true);
+      assert.ok(paved(20,31));
+      assert.ok(!paved(20,40));
+      assert.ok(!paved(20,177));
+      assert.ok(paved(20,191));
+      assert.ok(paved(14.7,105));
+      assert.ok(!paved(15,105));
+    }
+  }
+});
+
 for(const wet of [false,true]){
   test(wet ? "Cold J1 departure, 09L missed approach, wet rollout and B2 shutdown":
     "738 crosses the sound clean, captures the 09L glidepath and stops on the B2 nose mark",()=>{

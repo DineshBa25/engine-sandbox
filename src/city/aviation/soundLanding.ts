@@ -157,7 +157,7 @@ function pier(b:Batch,lamps:ReturnType<typeof lenses>){
       b.span(ivory,[u,3.1,7*s],[u,6.82,4.45*s],.21);
       b.span(ivory,[u,3.1,7*s],[u,6.82,9.55*s],.21);
       b.box(teal,[u,4.41,7*s],.51,5.22,.51);
-      b.box(copper,[u,6.8,4.3*s],18.98,.42,.25);
+      b.box(copper,[u,6.8,4.3*s],18.90,.42,.25);
     }
     for(const u of lanterns){
       b.box(steel,[u,4.11,14.4*s],.18,4.62,.18);

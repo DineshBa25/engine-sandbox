@@ -18,10 +18,10 @@ const [cx,cz,w,d]=roasters;
 export function cafeShell(b:Batch){
   b.box(pearl,[cx,5.884,cz],w,.18,d);
   for(const s of [-1,1]){
-    b.box("#c18b65",[cx,3.81,cz+s*7.9],w,4.02,.2);
-    b.box(ink,[cx+5.3*s,5.305,cz],.2,1.04,d);
+    b.box("#c18b65",[cx,3.797,cz+s*7.9],w,3.994,.2);
+    b.box(ink,[cx+5.3*s,5.2895,cz],.2,1.009,d-.4);
     for(const k of [-1,1]){
-      b.box(ink,[cx+5.3*s,2.02,cz+k*4.65],.2,.44,6.7);
+      b.box(ink,[cx+5.3*s,2.02,cz+k*4.55],.2,.44,6.5);
       b.box(oak,[cx+5.3*s,3.33,cz+k*7.71],.27,3.06,.36);
     }
   }

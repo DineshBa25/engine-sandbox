@@ -1,7 +1,7 @@
 import {exitArc,gateStop,gateTurn,inbound} from "../../aircraft/widebody/taxiPath";
 import {b3} from "../../aircraft/widebody/dimensions";
 import * as T from "three";
-import {bay,departurePath,e4,gatePath,gateStation,lineupStation,serviceBay} from "../../aircraft/gannet";
+import {bay,departurePath,e4,exitHalfWidth,gatePath,gateStation,lineupStation,serviceBay,taxiExits,taxiHalf} from "../../aircraft/gannet";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
@@ -84,6 +84,22 @@ function line(b:Batch,color:string,width:number,u:number,v:number,a:number,d:num
   const p:V=[v-dv,0,-u+du],q:V=[v+dv,0,-u-du],r:V=[d+dv,0,-a-du],s:V=[d-dv,0,-a+du];
   b.faces(color,[p,q,r,p,r,s]);
 }
+
+// Use a shared cross-section at each bend. Adjacent little rectangles
+// leave a sawtooth on the outside and overlap on the inside.
+function stripe(b:Batch,width:number,path:number[][]){
+  const edges=path.map(([u,v],i)=>{
+    const [a,c]=path[Math.max(0,i-1)],[d,e]=path[Math.min(i+1,path.length-1)];
+    const h=width*.5/Math.hypot(d-a,e-c);
+    const p:V=[v+(d-a)*h,0,-u+(e-c)*h],q:V=[v-(d-a)*h,0,-u-(e-c)*h];
+    return [p,q];
+  });
+  for(let i=1;i<edges.length;i++){
+    const [p,q]=edges[i-1],[s,r]=edges[i];
+    b.faces("#ffd54d",[p,q,r,p,r,s]);
+  }
+}
+
 // The taxiway location sits on black. The runway entry has a red
 // mandatory sign, facing the pilot approaching each holding position.
 function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean,destination="← E4"){
@@ -109,15 +125,79 @@ function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean,destinati
   }
 }
 
-function e4Turn(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp){
-  let [u,v]=departurePath(0);
+// Partition the ground into strips across the runway. Every asphalt edge
+// at a mouth is also an edge of the shoulder. Never lay another road on
+// top when the arrival and departure paths share a taxiway.
+function pavement(b:Batch,axis:number,side:number){
+  const coal="#494e53",stone="#686b69",edge=width/2,shoulder=(75-width)/2;
+  const lane=axis+side*parallel;
+  line(b,stone,shoulder,0,axis-side*(edge+shoulder/2),length,axis-side*(edge+shoulder/2));
+  line(b,coal,2*taxiHalf,45,lane,length-45,lane);
+  if(!axis){
+    const near=parallel+taxiHalf,far=327;
+    line(b,"#888b8c",far-near,1690,(near+far)/2,2530,(near+far)/2);
+  }
+  function row(v:number){
+    const w=exitHalfWidth(v);
+    const at=(u:number):V=>[axis+side*v,0,-u];
+    return [at(0),...taxiExits.flatMap(u=>[at(Math.max(45,u-w)),at(Math.min(length-45,u+w))]),at(length)];
+  }
+  let prev=row(edge);
+  function band(v:number){
+    const next=row(v);
+    for(let i=0;i<prev.length-1;i++){
+      const link=i%2===1;
+      if(!link && v>edge+shoulder)continue;
+      const a=prev[i],b1=next[i],c=next[i+1],d=prev[i+1];
+      b.faces(link ? coal:stone,side>0 ? [a,b1,c,a,c,d]:[a,c,b1,a,d,c]);
+    }
+    prev=next;
+  }
+  // Include an exact station at the 7.5 m shoulder boundary.
+  for(let i=1;i<=12;i++)band(i===8 ? edge+shoulder:edge+taxiHalf*(1-Math.cos(i*Math.PI/24)));
+  for(let i=0;i<=12;i++)band(parallel-bay.radius+(bay.radius-taxiHalf)*Math.sin(i*Math.PI/24));
+}
+
+// Keep slab joints in a mipmapped texture. No additional pavement or
+// hairline meshes compete with the markings in the distance.
+function apronJoints(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>){
+  const random=seeded(8476);
+  const map=canvasMap(512,512,c=>{
+    for(let x=0;x<512;x+=128)for(let y=0;y<512;y+=128){
+      const tone=241+Math.floor(random()*14);
+      c.fillStyle="rgb("+tone+","+tone+","+tone+")";
+      c.fillRect(x,y,128,128);
+      c.fillStyle="#666";
+      c.fillRect(x,y,128,1);c.fillRect(x,y,1,128);
+      c.fillStyle="#fff";
+      c.fillRect(x+1,y+1,126,1);c.fillRect(x+1,y+1,1,126);
+    }
+    for(let i=0;i<4500;i++){
+      c.fillStyle=i%2 ? "#383c4122":"#7069591f";
+      c.fillRect(random()*512,random()*512,1+random()*2,1);
+    }
+    c.fillStyle="#fff";c.fillRect(62,446,4,4);
+  });
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  const {position,color}=mesh.geometry.attributes;
+  const uv=new T.BufferAttribute(new Float32Array(position.count*2),2);
+  for(let i=0;i<position.count;i++){
+    // Concrete only. The asphalt and the shoulders sample a white swatch.
+    if(color.getX(i)>.2)uv.setXY(i,(position.getX(i)-222)/24,position.getZ(i)/24);
+    else uv.setXY(i,.125,.125);
+  }
+  mesh.geometry.setAttribute("uv",uv);
+  mesh.material.map=map;
+}
+
+function e4Turn(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
+  const path=[departurePath(0)];
   for(let i=1;i<=240;i++){
     const [a,b]=departurePath(lineupStation*i/240);
-    line(asphalt,"#494e53",30,u,v,a,b);
-    line(paint,"#ffd54d",.47,u,v,a,b);
+    path.push([a,b]);
     if(i%12===0 && b>1)lamp(a,b,.065,b<e4.hold && i%24 ? "#ffca45":"#41eca1",1);
-    u=a;v=b;
   }
+  stripe(paint,.47,path);
   // Enhanced centreline flanking the last stretch before the solid bars.
   for(let v=e4.hold+2;v<parallel-bay.radius-1;v+=3)
     for(const side of [-1,1])line(paint,"#ffd54d",.18,e4.u+side*.56,v,e4.u+side*.56,v+1.5);
@@ -137,16 +217,15 @@ function e4Turn(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp)
 
 // The westbound arrival turns off 27R in the opposite direction to a
 // landing from Port Alder. The two paths share the straight on E2.
-function taxiBack(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp){
+function taxiBack(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
   for(const [first,last] of [[0,exitArc],[gateTurn,gateStop]]){
-    let p=inbound(first);
-    for(let i=1;i<=96;i++){
+    const path=[];
+    for(let i=0;i<=96;i++){
       const q=inbound(first+(last-first)*i/96);
-      if(first===0)line(asphalt,"#494e53",30,p.u,p.v,q.u,q.v);
-      line(paint,"#ffd54d",.45,p.u,p.v,q.u,q.v);
-      if(i%12===0 && q.v>2)lamp(q.u,q.v,.055,q.v<100 && i%24 ? "#ffca45":"#41eca1",.95);
-      p=q;
+      path.push([q.u,q.v]);
+      if(i && i%12===0 && q.v>2)lamp(q.u,q.v,.055,q.v<100 && i%24 ? "#ffca45":"#41eca1",.95);
     }
+    stripe(paint,.45,path);
   }
   taxiSign(root,fixtures,b3.u-182,parallel-35,false,"B3 →");
   // The exit sign faces the westbound crew and stands beyond the runway shoulder.
@@ -165,26 +244,21 @@ function taxiBack(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lam
 export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   const asphalt=model(),paint=model(),fixtures=model();
   const side=axis ? -1:1;
-  const lane=axis+side*parallel,coal="#494e53",yellow="#ffd54d";
+  const lane=axis+side*parallel,yellow="#ffd54d";
   strip(root,axis,light);
   runwayLights(lamp,axis);
-  // Reserve the centre for the runway texture. A full-width shoulder
-  // underneath it fought the runway as the camera moved down the strip.
-  const shoulder=(75-width)/2;
-  for(const edge of [-1,1]){
-    const v=axis+edge*(width+shoulder)/2;
-    line(asphalt,"#686b69",shoulder,0,v,length,v);
-  }
-  line(asphalt,coal,30,45,lane,length-45,lane);
-  line(paint,yellow,.39,60,lane,axis ? e4.u:e4.u-bay.radius,lane);
-  const exits=[60,exit,2900,length-60];
+  pavement(asphalt,axis,side);
+  line(paint,yellow,.39,60,lane,axis ? e4.u:exit+bay.radius,lane);
+  if(!axis)line(paint,yellow,.39,gate-bay.radius,lane,e4.u-bay.radius,lane);
+  const exits=taxiExits;
   for(let u=60;u<=length-60;u+=20){
-    for(const edge of [-1,1])if(edge===side || exits.every(x=>Math.abs(x-u)>16))
-      lamp(u,lane+edge*15,.16,"#328aff",.99);
+    for(const edge of [-1,1]){
+      const opening=edge===side ? !axis && u>=1690 && u<=2530:exits.some(x=>Math.abs(x-u)<=16);
+      if(!opening)lamp(u,lane+edge*taxiHalf,.16,"#328aff",.99);
+    }
     if(axis || u<exit-35 || (u>gate+35 && u<e4.u-bay.radius))lamp(u,lane,.052,"#44eda7");
   }
   for(const u of exits){
-    line(asphalt,coal,30,u,axis,u,lane);
     if(axis || (u!==exit && u!==e4.u))line(paint,yellow,.38,u,axis,u,lane);
     // Two solid and two dashed bars on the taxiway side of the hold.
     for(let i=0;i<4;i++){
@@ -205,17 +279,21 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     }
   }
   if(!axis){
-    e4Turn(root,asphalt,paint,fixtures,lamp);
-    taxiBack(root,asphalt,paint,fixtures,lamp);
-    line(asphalt,"#888b8c",120,1690,267,2530,267);
-    let [u,v]=gatePath(exit-95);
-    for(let d=exit-94;d<=gateStation;d++){
-      const [a,b]=gatePath(d);
-      if(d<exit+parallel+30)line(asphalt,coal,30,u,v,a,b);
-      line(paint,yellow,.48,u,v,a,b);
-      if(!(d%12))lamp(u,v,.055,v<104 && d%24 ? "#ffca45":"#41eca1",1);
-      u=a;v=b;
+    e4Turn(root,paint,fixtures,lamp);
+    taxiBack(root,paint,fixtures,lamp);
+    // Broken double yellow at the usable apron edge. Keep the seven
+    // stand lead-ins clear where they cross the edge of the taxiway.
+    for(let u=1690;u<2526;u+=12){
+      for(const v of [parallel+14.55,parallel+14.85])line(paint,yellow,.15,u,v,u+4.5,v);
     }
+    const path=[gatePath(exit-95)];
+    for(let d=exit-94;d<gateStation;d++){
+      const [a,b]=gatePath(d);
+      path.push([a,b]);
+      if(!(d%12))lamp(a,b,.055,b<104 && d%24 ? "#ffca45":"#41eca1",1);
+    }
+    path.push(gatePath(gateStation));
+    stripe(paint,.48,path);
     for(let i=-3;i<=3;i++){
       const center=gate+i*96;
       const wide=center===b3.u,bar=wide ? b3.stop:stop,half=wide ? b3.halfWidth:36;
@@ -223,11 +301,11 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
       line(paint,yellow,.55,center-4,bar,center+4,bar);
       for(const edge of [-1,1]){
         line(paint,"#c85046",.39,center+half*edge,wide ? 244:253,center+half*edge,324);
-        line(paint,"#fff4df",.25,center+(half-.5)*edge,wide ? 244:253,center+(half-.5)*edge,324);
+        line(paint,"#fff4df",.25,center+(half-.5)*edge,wide ? 244.43:253,center+(half-.5)*edge,324);
         if(wide){
           for(let v=245;v<321;v+=3)line(paint,"#fff4df",.23,center+edge*46.3,v,center+edge*48,v+1.7);
           line(paint,"#c85046",.38,center+46*edge,244,center+9*edge,244);
-          line(paint,"#fff4df",.21,center+45*edge,244.43,center+9*edge,244.43);
+          line(paint,"#fff4df",.21,center+45.5*edge,244.43,center+9*edge,244.43);
         }
       }
     }
@@ -236,6 +314,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   // Crossing pavement, runway and paint have separate physical planes.
   // Polygon offset alone cannot order a fragment shader writing depth.
   apron.position.y=-.012;
+  if(!axis)apronJoints(apron);
   airfieldSurface(apron.material,light.front);
   const stripes=surface(root,paint);
   stripes.position.y=.009;

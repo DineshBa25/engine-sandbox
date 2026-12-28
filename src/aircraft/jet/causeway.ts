@@ -76,7 +76,11 @@ function build(){
     const a=loop[(i+loop.length-1)%loop.length],b=loop[i],c=loop[(i+1)%loop.length];
     if(i)length+=Math.hypot(b.x-a.x,b.z-a.z);
     if(!pier && b.x<0 && b.z===pierZ)pier=length;
-    const heading=Math.atan2(c.z-a.z,c.x-a.x);
+    // The straight and the end loop share a tangent. A centred difference
+    // across their unequal sample lengths skews the final cross-section
+    // over the flat pickup deck at one edge and leaves a crack at the other.
+    const tangent=b.section==="Terminal B" && b.z===loopZ || b.section==="Ferry Pier" && b.z===turnZ;
+    const heading=tangent ? Math.sign(c.z-a.z)*pi/2:Math.atan2(c.z-a.z,c.x-a.x);
     const pitch=Math.atan2(c.y-a.y,Math.hypot(c.z-a.z,c.x-a.x));
     points.push({...b,d:length,heading,pitch});
   }

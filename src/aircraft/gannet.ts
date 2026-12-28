@@ -49,21 +49,30 @@ export function nextBend(d:number){
   return d<turn ? turn-d:d>=east && d<stand ? stand-d:0;
 }
 
+export const taxiExits=[60,exit,2900,bay.length-60];
+export const taxiHalf=15;
+// A flared mouth at the runway and a 32 m centreline bend onto the
+// parallel. The mesh and wheel support use the same circular fillets.
+export function exitHalfWidth(v:number){
+  const extra=(radius:number,d:number)=>radius-Math.sqrt(Math.max(0,radius*radius-d*d));
+  const runway=bay.width/2+taxiHalf,turn=parallel-r;
+  if(v<runway)return taxiHalf+extra(taxiHalf,runway-Math.max(v,bay.width/2));
+  if(v>turn)return taxiHalf+extra(r-taxiHalf,Math.min(v,parallel-taxiHalf)-turn);
+  return taxiHalf;
+}
+
 export function bayPaved(x:number,z:number,margin:number,taxi:boolean){
   const u=bay.z-z,v=x-bay.x;
   if(u<margin || u>bay.length-margin)return false;
   const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
   if(inset<=bay.width/2-margin)return true;
   if(!taxi)return false;
-  if(u>45+margin && u<bay.length-45-margin && Math.abs(inset-parallel)<=15-margin)return true;
+  if(u<45+margin || u>bay.length-45-margin)return false;
+  if(Math.abs(inset-parallel)<=taxiHalf-margin)return true;
   if(u>1690+margin && u<2530-margin && v>=parallel && v<=327-margin)return true;
   if(inset>parallel || v<0 || v>bay.separation)return false;
-  // Apron fillets inside the two 32 m radius bends at E2.
-  if(v<=parallel && Math.abs(exit-u)<r+15){
-    const [a,b]=gatePath(gateProgress(u,v));
-    if(Math.hypot(a-u,b-v)<=15-margin)return true;
-  }
-  return [60,exit,2900,bay.length-60].some(d=>Math.abs(u-d)<=15-margin);
+  const extent=exitHalfWidth(inset)-margin;
+  return taxiExits.some(d=>Math.abs(u-d)<=extent);
 }
 
 // Flight corridor centred on the 09L extended centreline. Stations are

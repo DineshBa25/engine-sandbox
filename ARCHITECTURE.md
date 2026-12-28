@@ -2343,3 +2343,9 @@ The same ownership matters for long spans. Build a beam across a bridge or a pum
 #### Aircraft fittings
 
 The mounting face of a flush key, tray or bolt belongs to the supporting panel. `jet/shape.ts` removes that cap before rotating and batching the fitting. The 738 Krueger straps are extruded continuously through each bend. The hydraulic sleeve stops inside the collar and the narrow rod enters the seal by 2 mm. Slat actuators scale the insertion by chord. Both mechanisms still use instanced cylinders with their original pivot positions and extend through the wing flex transform.
+
+#### Gannet pavement and stand B3
+
+The taxiway, shoulders and apron in `bayPavement.ts` share edges. Bands across each runway sample the fillets from `exitHalfWidth` in `aircraft/gannet.ts`. The wheel test uses the analytical arc. Asphalt ends at the concrete apron, which gets its joints from a repeating 512 × 512 texture. Centreline ribbons use a common cross-section at each bend. At the usable apron edge the paired 15 cm yellow lines have 15 cm between them, with 4.5 m marks followed by 7.5 m gaps. The reference is the [FAA Aeronautical Information Manual, Airport Marking Aids and Signs](https://www.faa.gov/air_traffic/publications/media/AIM_Basic_w_Chg_1_dtd_8-7-25_FINAL.pdf#page=118).
+
+The B3 sleeve carries the glazing between the framed floor and roof as it slides through the fixed gallery. Ground transport uses the exact tangent at each end loop to meet the flat road at the terminal and the quay.

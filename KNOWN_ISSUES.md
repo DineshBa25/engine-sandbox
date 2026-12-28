@@ -525,3 +525,7 @@ The partial overlap check finds pairs of flat triangles with a common plane. It 
 ### Checking motion in the city
 
 A scan of an unplaced scene can report buses, lifts and balloons stacked at their local origins before the first update. It can also report distant lights whose vertices are positioned by shaders. Check an updated scene at the relevant position and review actual frames. Exact triangle matching cannot establish clearance between crossing panels, subpixel shimmer, transparency ordering or depth on another GPU. The latest street checks used Chromium with emulated touch.
+
+### Gannet Bay ground surfaces
+
+The overlap check still finds adjoining objects with facing end plates and matching paint at intersections. Examples include the roofs on shore, the B2 gallery and crossing yellow stripes. These results include internal interfaces. Movement near thin railings, lighting, shadows, transparent glass and the limits of streamed detail still needs checks on mobile GPUs.
