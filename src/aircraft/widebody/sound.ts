@@ -1,6 +1,6 @@
 import {liftDrive} from "../liftDrive";
 import {flapRate,slatRate} from "./highLift";
-import {gearMotion} from "./landingGear";
+import {gearSound} from "./gearSound";
 import {bladesPerFan,combinationTones,fanHz,inboard,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
 import {groundSound} from "../jet/groundSound";
@@ -173,7 +173,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const mains=contactSound(bodyGear,.16),nose=contactSound(noseGear,2.32);
   const roll=wash(mains.bus,.84,.8),scrub=wash(mains.bus,3.38,2.9);
   const forward=wash(nose.bus,4.9,1.75);
-  const actuator=wash(compress,1.42,2.2),pump=whine(compress);
+  const undercarriage=gearSound(ctx,direct,wall,samples,wash);
   // Independent drive trains at the front and rear spar. The two
   // sources on either wing share a motor tone. Weight their directions
   // by inverse square distance so a camera near one hears that side.
@@ -192,19 +192,14 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       {pitch:.77,noiseLevel:.64,toneLevel:1.34,runup:.18});
   }
   const leading=drive(true),trailing=drive(false);
-  let lastGear=-1,lastFlap=0,lastSlat=0,lastTime=-1,wasMoving=false;
+  let lastFlap=0,lastSlat=0,lastTime=-1;
   function release(){
     if(lastTime<0)return;
-    wasMoving=false;lastGear=lastTime=-1;
+    lastTime=-1;
+    undercarriage.release();
     leading.release();trailing.release();
   }
-  const impact=ctx.createGain();
-  impact.gain.value=0;impact.connect(compress);
-  const lock=wash(impact,4.18,.76);
-  lock(111,1);
   function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
-    const gear=s.gear>0 && s.gear<1;
-    const moving=lastGear>=0 && gear && s.gear!==lastGear;
     const dt=s.elapsed-lastTime;
     const {flap,slat}=s.highLift;
     set(transmission.frequency,deck ? 760:1920);
@@ -214,14 +209,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       trailing.move(Math.sign(rear),Math.min(1,Math.abs(rear)/(dt*flapRate)),eye,deck);
     }else if(dt!==0)release();
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
-    const at=ctx.currentTime;
-    if(wasMoving && !gear){
-      impact.gain.cancelScheduledValues(at);
-      impact.gain.setValueAtTime(.001,at);
-      impact.gain.linearRampToValueAtTime(deck ? .88:1.48,at+.011);
-      impact.gain.exponentialRampToValueAtTime(.0001,at+.42);
-    }
-    wasMoving=moving;lastGear=s.gear;
+    undercarriage.update(s.gear,dt,s.airspeed,eye);
     const speed=Math.min(1.35,s.airspeed/88);
     const g=s.gearState,front=g.legs[0].axles[0];
     mains.update(g.mains,deck,eye);
@@ -235,13 +223,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     forward(157+910*noseSlip,((front.contact ? runway*.13:0)+noseSlip*.207*(1-.47*wet))*(deck ? .54:1));
     const texture=.86+.14*Math.sin(s.wheelDistance*.416);
     roll(64+68*runway-43*slip,runway*texture*(deck ? .58:.94)*(1+1.3*slip));
-    const {door,wingDoor}=gearMotion(s.gear);
-    const drag=s.gear*.61+.11*s.flaps+Math.max(door,wingDoor)*.56+s.controls.spoilers*.24;
+    const drag=.11*s.flaps+s.controls.spoilers*.24;
     for(const wing of wings)wing(s,speed,eye);
     buffet(98+63*speed,speed**2*drag*(deck ? .26:.52));
     wind(213+343*speed,(.004+speed**2*(deck ? .136:.08))*(1+.17*wet));
-    actuator(478,moving ? .128:0);
-    pump(179+17*door,moving ? .019:0);
   }
   let trip:ReturnType<typeof groundSound>|undefined;
   let visiting=false;

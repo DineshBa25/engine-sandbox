@@ -2826,3 +2826,9 @@ Chromium touch emulation exercised the switch at 320 × 480, 390 × 844, 568 × 
 The [first pulse on final](docs/380-wing-pulse.jpg) includes the beacons and white strobes. Chromium captured a second pulse with only the white wingtip strobes firing, then steady position lights. During pushback the roof beacons flashed with the white strobes off. The [daylight intake](docs/380-intake-day.jpg) retains the strut and wheel shadows without the band of fine stripes across the rim.
 
 A 900 × 460 offline Chromium run started at B3, flew the guided rainy night circuit, cleared at E2, parked, shut down and redocked. The passenger left the upper deck, collected a bag at the terminal, reached the curb and reboarded. Both daylight and rainy approaches also ran in the built web app. The complete suite passed 959 tests. All browser checks used software rendering.
+
+### Hear the A380 landing gear
+
+Choose **Final 27R**, unmute and select **Gear**. Tap **Gear DN** to retract. The first doors open while the wing doors wait for clearance. The rush subsides as the wheels fold. Tap **Gear UP** to extend again. Listen for the wing locks before the body and nose locks, followed by the doors.
+
+The standalone build ran this cycle offline in Chromium. It paused at partial retraction, resumed to the uplocks, extended through a 320 × 480 bogie view and a 568 × 320 nose view and reversed a partial retraction. The output analyser measured silence on pause and mute and active sound on resume. The 960 tests include a reversal guard for the gear sounds.

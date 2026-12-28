@@ -566,3 +566,7 @@ Beam spread, fixture stations and brightness are visual estimates. The lights af
 ### A380 signal lights
 
 Flash widths, beam angles, reflections and intensities are estimates for the flight cameras. The beacon and strobe logic is automatic. There is no electrical fault or lamp failure simulation. The static city aircraft carries unlit lenses. The daylight comparison covers the inlet and the inboard spar, leaving other possible shadow artifacts outside that comparison.
+
+### A380 gear acoustics
+
+The left and right mechanisms of each main gear group share one sound source. The spectra, impact response, transmission through the cabin and hydraulic hiss are approximations. The comparisons use simulated approaches and software audio rendering. No A380 sound-pressure measurements or phone speaker tests have been made.

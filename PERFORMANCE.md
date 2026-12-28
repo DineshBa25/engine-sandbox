@@ -3598,3 +3598,16 @@ Four fittings add 240 triangles to the existing fairing. The shader adds per-pix
 Against `b7916ca`, the signal housings brought the 900 × 460 rainy Wing frame from 261,064 to 264,216 submitted triangles with the same 59 draws. Main deck went from 228,961 to 232,113 at 54 draws. Both include shadows. The signal batch grew from five to thirteen points. The simulator still uses a single 1536 × 1536 sun shadow map.
 
 In matching daylight Intake captures at 855 ft, the rim had visible fine stripes. For each of 5,251 samples in an elliptical ring centred at (449, 197), compare brightness (R + 2G + B) / 4 to the mean of the four neighbours two pixels away. The mean absolute difference fell from 4.33 to 2.62 on an 8-bit scale. Disabling shadows temporarily for diagnosis measured 2.64. The released version retains shadows. This measures local contrast in a JPEG frame, not a temporal flicker rate.
+
+### A380 gear sound comparison
+
+Chromium OfflineAudioContext, 44.1 kHz stereo, 31 seconds, identical noise seed, manual Final 27R at 138 kt, gear commands at 1 and 16 s. Each comparison uses both channels before playback gain or encoding. The difference compares RMS from 0.15–0.9 s with the gear down to 14.5–15.8 s with it up. Other flight sounds remain in the mix.
+
+| Listener | Down minus up before (dB) | Down minus up after (dB) | Peak sample after |
+| --- | ---: | ---: | ---: |
+| Gear | 0.18 | 1.21 | 0.638 |
+| Cockpit | 0.29 | 1.43 | 0.102 |
+| Nose gear | 0.52 | 4.31 | 0.539 |
+| Main cabin over the body gear | 0.06 | 2.60 | 0.352 |
+
+Three panners feed nine filtered noise bands in place of the single gear actuator, pump and lock loops. Short impacts reuse one 0.38 s mono buffer, about 65 KiB at 44.1 kHz. No external recordings are loaded.

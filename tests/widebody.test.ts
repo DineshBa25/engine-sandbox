@@ -6,6 +6,7 @@ import {Circuit} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {intake} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
+import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
@@ -19,6 +20,24 @@ import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("380 gear sound follows interlocked door and leg travel, including mid-stroke reversals",()=>{
+  const sample=(a:number,b:number,wing=false,dt=.1)=>gearCues(gearMotion(a),gearMotion(b),dt,wing);
+  assert.ok(sample(1,.993).strike>0);
+  assert.equal(sample(1,.993,true).strike,0);
+  assert.equal(sample(.81,.8,true).exposed,1);
+  assert.ok(sample(.81,.8).exposed<1);
+  assert.ok(sample(.678,.669,true).doorRate>0);
+  for(const wing of [false,true]){
+    assert.equal(sample(.5,.51,wing).strike,0);
+    assert.equal(sample(.51,.5,wing).strike,0);
+    assert.ok(sample(.15,.14,wing).strike>0);
+    assert.equal(sample(.14,.13,wing).strike,0);
+    assert.ok(sample(.007,0,wing).strike>0);
+    assert.equal(sample(0,0,wing).strike,0);
+    assert.equal(sample(0,1,wing,5).strike,0);
+  }
+});
 
 test("380 pushback uses red beacons and only the airborne wingtips give a second flash",()=>{
   const s=new Circuit();

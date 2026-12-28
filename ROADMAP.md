@@ -544,3 +544,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 
 - [x] Fit the navigation lenses to the flexing wing and separate both wing flashes from the tail pulse. Synchronize the red beacons through pushback and engine operation.
 - [x] Correct self-shadowing on the four intake lips and the starboard droop spar while retaining the aircraft shadow map.
+
+### A380 gear acoustics
+
+- [x] Synchronize bay airflow, hydraulic travel and latch sounds with the nose, body and wing gear. Check retraction, extension, mid-cycle reversal and pause.
