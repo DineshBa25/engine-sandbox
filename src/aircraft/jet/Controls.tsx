@@ -30,7 +30,7 @@ import {detents,leadingTarget,showRolloutControls,jetAlert,jetLandingCue,engineP
 type Props={sim:Session};
 export function Glances({sim}:Props){
   if(sim.view==="Pilot")return <div className="glances strip pilot-look" role="group" aria-label="Cockpit look direction">
-    {(["left","forward","panel","pfd","standby","levers","right"] as const).map(g=>
+    {(["left","forward","panel","pfd","standby","levers","yoke","right"] as const).map(g=>
       <TouchButton key={g} onClick={()=>sim.glance(g)}>{g==="pfd" ? "PFD":g}</TouchButton>)}
   </div>;
   const focus=sim.cabinFocus();
@@ -70,6 +70,27 @@ function Power({sim,fine}:Props & {fine?:boolean}){
 }
 
 type PowerProps=Props & {fineLevers:boolean};
+
+export function WheelBench({sim,controller,options}:Props & {controller:PilotController;options:FlightOptions}){
+  const {roll,pitch}=sim.command();
+  const right=sim.wheelSeat()===1;
+  const trim=sim.state.trim;
+  // Never carry a held inspection drag through a view change or launch.
+  useLayoutEffect(()=>()=>{sim.input.roll=sim.input.pitch=0;},[sim]);
+  return <div className="wheel-bench" role="group" aria-label="Control wheel">
+    <TouchButton className="primary" onClick={()=>sim.glance("panel")}>Panel</TouchButton>
+    <TouchButton aria-label="Yoke" title="Change seats" onClick={()=>sim.glance("yoke")}>
+      <span>Yoke<small>{right ? "F/O":"CPT"}</small></span>
+    </TouchButton>
+    <div className="wheel-trim">
+      <TouchButton aria-label="Trim nose down" disabled={trim<=-6} onClick={()=>sim.toggle("BracketLeft")}>−</TouchButton>
+      <span><small>Trim</small>{trim.toFixed(1)}°</span>
+      <TouchButton aria-label="Trim nose up" disabled={trim>=8} onClick={()=>sim.toggle("BracketRight")}>+</TouchButton>
+    </div>
+    <FlightStick controller={controller} pitch={pitch} roll={roll} options={options}
+      change={(roll,pitch)=>{sim.input.roll=roll;sim.input.pitch=pitch;sim.redraw();}}/>
+  </div>;
+}
 
 export function StandbyBench({sim}:Props){
   const a=sim.state.standby;

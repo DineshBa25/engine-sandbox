@@ -4,6 +4,7 @@ import {standbySettings} from "./standby";
 import type {WiperSelection} from "./windshield";
 import {flightDirectors,sampleCommands} from "./commandBars";
 import type {RangeNM} from "./ranges";
+import {wheelState} from "./controlWheel";
 import {flightStop,spoilerForces,speedBrakeCaution,landingSpeedBrake,type SpeedBrakeMode} from "./spoilerMix";
 import type {Selection} from "./lightSwitches";
 import {distanceToThreshold,establishedManually} from "./ils";
@@ -65,6 +66,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
+    wheels:[wheelState(),wheelState()],
     standby:{...(preflight?.standby??standbySettings()),until:0},
     dimmers:{...(previous?.start==="hangar" ? previous.dimmers??dimmerDefaults:dimmerDefaults)},
     lights:{} as Selection,wipers:{} as WiperSelection,flightPathVector:false,fd:flightDirectors(preflight?.fd?.on),mapRanges:[] as [RangeNM?,RangeNM?],

@@ -1,5 +1,5 @@
 import { TouchCheckboxLabel } from "./TouchButton";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { centeredAxis, maxControlInset, relativePressure, travel } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
 import { haptics } from "./haptics";
@@ -77,10 +77,23 @@ type Axis = ReturnType<typeof centeredAxis>;
 type Feedback = ReturnType<typeof haptics.start>;
 type Drag = { axes?:{x:Axis; y:Axis}; feedback?:Feedback };
 
+// The pads use pointer capture and have touch-action:none. Claim the
+// initial native touch too, before a long drag makes subsequent finger
+// taps non-cancelable and prevents TouchButton from handling them.
+function ownTouch(e:TouchEvent){
+  if(e.cancelable)e.preventDefault();
+}
+
 /** One owner per surface, allowing other fingers to operate other axes or the camera. */
 export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(cancelled:boolean)=>void,
   centerOnTouch=false, vibrate=false, verticalThrow?:number) {
-  return usePointerDrag<Drag>(e => {
+  const surface=useRef<HTMLElement|null>(null);
+  const ref=useCallback((next:HTMLElement|null)=>{
+    surface.current?.removeEventListener("touchstart",ownTouch);
+    next?.addEventListener("touchstart",ownTouch,{passive:false});
+    surface.current=next;
+  },[]);
+  const drag=usePointerDrag<Drag>(e => {
     const first:Drag = {};
     if (vibrate && e.pointerType==="touch" && haptics.available()) first.feedback=haptics.start();
     if (centerOnTouch) {
@@ -96,6 +109,7 @@ export function useDrag(move:(x:number,y:number,feedback?:Feedback)=>void, end:(
     const box = e.currentTarget.getBoundingClientRect();
     move(travel(e.clientX - box.left, box.width), travel(e.clientY - box.top, box.height), feedback);
   }, end, centerOnTouch);
+  return {ref,...drag};
 }
 
 type Props = {

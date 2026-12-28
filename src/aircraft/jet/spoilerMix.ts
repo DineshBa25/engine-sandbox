@@ -1,3 +1,4 @@
+import {wheelLimit} from "./controlWheel";
 import {clamp,rad} from "./engines";
 import type {Jet} from "./flight";
 import {knots} from "../flight";
@@ -40,7 +41,7 @@ export function landingSpeedBrake(s:Jet){
   }
 }
 export const flightArc=40*rad,groundArc=.986;
-const wheelLimit=1.05,rollStart=10*rad/wheelLimit;
+const rollStart=10*rad/wheelLimit;
 type Input=Pick<Jet,"spoilers"|"aileron">;
 export function spoilerMix({spoilers,aileron}:Input){
   const roll=Math.sign(aileron)*clamp((Math.abs(aileron)-rollStart)/(1-rollStart));

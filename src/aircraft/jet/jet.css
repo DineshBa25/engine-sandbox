@@ -663,3 +663,20 @@ dialog.jet-computer {
 .dimmer-controls strong { display:flex; justify-content:space-between; align-items:center; }
 .dimmer-controls output { color:#95e4ff; font-variant-numeric:tabular-nums; }
 .dimmer-controls input[type=range] { width:100%; height:40px; display:block; margin:0; accent-color:#95e4ff; }
+
+.wheel-bench, .wheel-trim {
+  display:flex; align-items:center; justify-content:center;
+  text-align:center; gap:clamp(3px,1vw,10px);
+}
+.wheel-bench { padding:5px 0; }
+.wheel-bench button { min-height:44px; min-width:44px; padding:0 clamp(2px,1vw,12px); }
+.wheel-trim { font:500 13px var(--mono); font-variant-numeric:tabular-nums; }
+.wheel-trim span { width:51px; }
+.wheel-trim button { font-size:19px; }
+.wheel-bench .flight-stick { width:clamp(74px,20vw,140px); height:clamp(54px,11vh,90px); }
+.wheel-bench .flight-stick i { width:25px; }
+@media(max-width:380px) {
+  .wheel-bench, .wheel-trim {gap:2px; font-size:11px;}
+  .wheel-bench button {font-size:11px;}
+  .wheel-trim span {width:40px;}
+}

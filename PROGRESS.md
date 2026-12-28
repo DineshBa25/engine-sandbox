@@ -2639,6 +2639,17 @@ In **Cockpit → Panel**, tap below either pair of displays. **L** opens the cap
 
 [Before](docs/738-dimmers-before.jpg) · [After](docs/738-dimmers-panel.jpg) · [Previous levers](docs/738-dimmers-old-levers.jpg) · [New levers](docs/738-dimmers-levers.jpg) · [320 px](docs/738-dimmers-phone.jpg) · [Short landscape](docs/738-dimmers-short.jpg) · [Different brightness](docs/738-dimmers-split.jpg) · [Captain](docs/738-dimmers-captain.jpg) · [First officer](docs/738-dimmers-right.jpg) · [Pedestal](docs/738-dimmers-pedestal.jpg) · [Low light](docs/738-dimmers-low.jpg) · [Final](docs/738-dimmers-final.jpg) · [Stopped](docs/738-dimmers-stop.jpg)
 
+## 738 control wheels and simultaneous touch inputs · 2026-12-28
+
+Choose **Cockpit → Yoke** and choose **Yoke** again to swap seats. **Y** selects the captain and **Shift+Y** the first officer. Tap the checklist or a grip for a closer view. Tap a drum to advance its digit. The outboard grip has the nose down and nose up switches and the red autopilot disconnect. Both trim and disconnect hand control to the pilot. Use **Forward** or **Home** to look out again.
+
+- Rebuilt the columns, bearings, grips and clipped card. Moved the pivot aft after the original position let the rim cross the line from the seated eye to the primary display. Both wheels now clear that line by at least 12 mm at 51 sampled combinations of column and wheel travel per seat.
+- Corrected a touch interaction that could swallow later button taps during a sustained drag. In the runway test, a third finger set Flaps 10 and trim +0.5° while the yoke and rudder were moving. On final, operating the thumb switches at 440 ft ended guidance. Checked the camera menu at 14 sizes with default and raised, enlarged controls. Checked the shared drag behavior on the manual car at eight sizes.
+- In a daytime approach, pressing the red button at 451 ft changed APP CMD to APP FD. Forward view kept the horizon clear in five layouts ranging from 320 × 480 to 1,366 × 768. With flare assist on, the aircraft touched down at 187 ft/min and stopped using spoilers, reverse and wheel braking. A separate guided circuit in rain at night ended at 175 ft/min and a full stop. The two flights used stepped time before the final menu spacing, drag fix and suppression of the approach cue in wheel inspection.
+- The suite passed 926 tests. The production build, touch checks and menu checks used the final layout. Browser checks used Chromium touch emulation and software rendering. No physical device was tested.
+
+[Before](docs/738-yoke-before.jpg) · [Same view after](docs/738-yoke-after.jpg) · [Captain](docs/738-yoke-captain.jpg) · [Switches at 320 px](docs/738-yoke-trim.jpg) · [Three fingers](docs/738-yoke-drag.jpg) · [Runway](docs/738-yoke-approach.jpg) · [Night landing](docs/738-yoke-landed.jpg)
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

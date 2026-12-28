@@ -309,7 +309,7 @@
   .flight-hud[data-large=true] .hud-views :is(.cabin-look,.look-tools) button {
     min-height:clamp(32px,calc((100dvh - var(--safe-top) - var(--safe-bottom) - var(--row) - 174px) / 3),44px);
   }
-  /* Keep all six cockpit targets 44 px high. The raised yoke starts at
+  /* Keep the cockpit targets 44 px high. The raised yoke starts at
      60% of the screen plus 18 px, so fit the camera row above them. */
   .flight-hud[data-large=true] .hud-views:has(.pilot-look) {
     --row:clamp(31px,60dvh - var(--safe-top) - 161px,44px);
@@ -319,7 +319,7 @@
 @media (min-width:375px) and (max-height:400px) {
   /* Pair the two window seats on each side. Leave the middle half free
      and use the second row for the two wider labels. */
-  .flight-hud[data-large=true] .hud-views :is(.pilot-look,.cabin-look,.look-tools>div) {
+  .flight-hud[data-large=true] .hud-views :is(.cabin-look,.look-tools>div) {
     --cutout:max(var(--safe-left),var(--safe-right));
     --seat:clamp(44px,calc((25vw - var(--cutout) - var(--edge) - 4px)/2),62px);
     width:auto;
@@ -327,18 +327,13 @@
     grid-template-columns:repeat(2,var(--seat)) 1fr repeat(2,var(--seat));
     gap:3px;
   }
-  /* Leave the centre free for the runway. The Skyhawk uses the full
-     second left slot for Forward. The jet pairs it with Levers. */
-  .flight-hud[data-large=true] .hud-views :is(.pilot-look,.look-tools>div) {
+  .flight-hud[data-large=true] .hud-views .look-tools>div {
     & button:first-child { grid-area:1 / 1 / 2 / 3; }
     & button:last-child { grid-area:1 / 4 / 2 / 6; }
-    & button:nth-child(2) { grid-area:2 / 1; }
-    &.pilot-look button:nth-child(5) { grid-area:2 / 2; }
-    &:not(.pilot-look) button:nth-child(2) { grid-column:1 / 3; }
+    & button:nth-child(2) { grid-area:2 / 1 / 3 / 3; }
     & button:nth-child(3) { grid-area:2 / 4; }
     & button:nth-child(4) { grid-area:2 / 5; }
   }
-  .flight-hud[data-large=true] .hud-views .pilot-look button { font-size:clamp(10px,2.4vw,12px); padding-inline:0; }
   .flight-hud[data-large=true] .hud-views .cabin-look {
     & button:nth-child(1) { grid-area:1 / 1; }
     & button:nth-child(2) { grid-area:1 / 4; }
@@ -346,6 +341,29 @@
     & button:nth-child(4) { grid-area:1 / 5; }
     & button:nth-child(5) { grid-area:2 / 1 / 3 / 3; }
     & button:last-child { grid-area:2 / 4 / 3 / 6; }
+  }
+}
+/* The 738 has eight directions. On portrait phones, give the two
+   longer names their own cells. On short displays keep the centre open
+   and stop above the stick and brake, even at the raised pad setting. */
+@media (max-width:459px) and (height>580px) {
+  .flight-hud .hud-views .glances.pilot-look { display:grid; grid-template-columns:repeat(4,1fr); }
+}
+@media (max-height:580px) {
+  .flight-hud .hud-views .glances.pilot-look {
+    --cutout:max(var(--safe-left),var(--safe-right));
+    --seat:clamp(44px,calc((25vw - var(--cutout) - var(--edge) - 3px)/2),70px);
+    grid-template-columns:repeat(2,var(--seat)) 1fr repeat(2,var(--seat));
+    gap:3px;
+    & button { font-size:clamp(10px,2.35vw,12px); padding-inline:0; }
+    & button:first-child { grid-area:1 / 1; }
+    & button:nth-child(2) { grid-area:1 / 2; }
+    & button:nth-child(3) { grid-area:2 / 1; }
+    & button:nth-child(4) { grid-area:2 / 2; }
+    & button:nth-child(5) { grid-area:2 / 4; }
+    & button:nth-child(6) { grid-area:2 / 5; }
+    & button:nth-child(7) { grid-area:1 / 4; }
+    & button:last-child { grid-area:1 / 5; }
   }
 }
 /* A warning below two tool rows can cover the sightline on a short

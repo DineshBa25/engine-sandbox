@@ -1,3 +1,4 @@
+import {controls} from "./yoke";
 import {dimmerPanels} from "./dimmerPanel";
 import {deckLighting,type DeckPrinting} from "./deckLighting";
 import {standbyDisplay} from "./standbyDisplay";
@@ -236,43 +237,20 @@ export function flightDeck(parent:T.Group){
   const handles=controlStand(root,b,mat,lighting.printed);
   const pedals=rudderPedals(root,b,mat);
   const steering=sidewalls(root,b,mat);
-  const yokes:T.Group[]=[],columns:T.Group[]=[];
+  const wheels=controls(root,b,mat);
   for(const side of [-1,1]){
     const z=side*.673;
     soft(b,navy,[-14.826,3.387,z],.56,.154,.538,.045);
     b.box(charcoal,[-14.826,3.143,z],.417,.347,.39);
     soft(b,shadow,[-14.529,3.778,z],.151,.995,.536,.059,0,0,-.152);
     soft(b,panel,[-14.439,4.247,z],.181,.282,.382,.046);
-    const column=place(root,[-15.503,2.967,z],"Control column");
-    const shaft=model();
-    shaft.span(charcoal,[0,0,0],[.019,.586,0],.077);
-    shaft.span(rim,[.019,.586,0],[.087,.586,0],.085);
-    for(let i=0;i<5;i++)shaft.box(rim,[0,.024+i*.021,0],.14-i*.011,.018,.14-i*.011);
-    finish(column,shaft.finish(),mat);
-    const g=place(column,[.087,.586,0],"Yoke");
-    columns.push(column);
-    yokes.push(g);
-    const handle=model();
-    soft(handle,rim,[0,0,0],.111,.114,.164,.037);
-    soft(handle,panel,[.057,.005,0],.017,.081,.124,.005);
-    handle.box("#ded7c6",[.067,.005,0],.004,.066,.106);
-    handle.box(steel,[.071,.039,0],.01,.009,.109);
-    for(let j=0;j<5;j++)handle.box(charcoal,[.069,.026-j*.011,-.007],.002,.003,.068-j*.005);
-    for(const d of [-1,1]){
-      handle.span(rim,[0,-.012,d*.044],[0,-.076,d*.138],.048);
-      handle.span(rim,[0,-.076,d*.138],[0,-.043,d*.176],.048);
-      soft(handle,rim,[0,.022,d*.178],.068,.163,.057,.018);
-      handle.box(steel,[.031,.062,d*.175],.026,.045,.027);
-      handle.box("#d72e20",[.02,.093,d*.159],.021,.015,.022);
-    }
-    finish(g,handle.finish(),mat);
   }
   const screens=instrumentPanel(root,mat,b,lighting.printed);
   const dimmers=dimmerPanels(root,screens.board,lighting.printed);
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return {root,lights,wipers,dimmers,lighting,computers:handles.pages,board:screens.board,dial:screens.dial,update:(s:Jet,rain=0,night=0)=>{
+  return {root,wheels:wheels.pair,lights,wipers,dimmers,lighting,computers:handles.pages,board:screens.board,dial:screens.dial,update:(s:Jet,rain=0,night=0)=>{
     lighting.update(s.dimmers,night);
     dimmers.update(s.dimmers,night);
     screens.update(s,night);
@@ -282,7 +260,6 @@ export function flightDeck(parent:T.Group){
     handles.update(s);
     pedals(s);
     steering(s);
-    for(const column of columns)column.rotation.z=-s.elevator*.113;
-    for(const g of yokes)g.rotation.x=-s.aileron*1.05;
+    wheels.update(s,night);
   }};
 }

@@ -1,3 +1,4 @@
+import type {WheelAction} from "./controlWheel";
 import {stationFor,type Dimmer} from "./dimmers";
 import {hitLamp} from "./readingLights";
 import {hitReadingKey} from "./seatback";
@@ -37,7 +38,7 @@ import {fanX,fanY,fanZ} from "./shape";
 import {views,atWindow,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void,lamp:(column?:number)=>void,openDimmer:(key:Dimmer)=>void){
+export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void,lamp:(column?:number)=>void,openDimmer:(key:Dimmer)=>void,press:(seat:Pilot,key:WheelAction)=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -84,6 +85,25 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
       return true;
     }
     if(!deck)return false;
+    const pilot=lens.wheelSeat();
+    if(pilot!==undefined){
+      if(held)return false;
+      const detail=lens.wheelDetail();
+      const picked=deck.wheels[pilot].pick(ray,detail);
+      if(picked==="switches" || picked==="checklist" || picked==="memory")lens.inspectWheel(pilot,picked);
+      else if(picked!==undefined)press(pilot,picked);
+      else if(detail)lens.inspectWheel(pilot);
+      else lens.glance("panel");
+      return true;
+    }
+    // A distant tap only changes the view. A switch needs a separate,
+    // deliberate press inside the magnified control wheel.
+    if(!held)for(const seat of [0,1] as const){
+      if(deck.wheels[seat].pick(ray)!==undefined){
+        lens.inspectWheel(seat);
+        return true;
+      }
+    }
     const action=pickStandby(deck.board,ray.ray);
     if(held && action!=="reset")return false;
     if(action){
@@ -205,7 +225,9 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     if(deck)deck.root.visible=view==="Pilot";
     invalidate();
   }
+  let resizePending=false;
   function resize(){
+    resizePending=false;
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     if(width!==w || height!==h)invalidate();
     width=w;height=h;
@@ -216,7 +238,9 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     lens.fit();
     framing.resize();
   }
-  const observer=new ResizeObserver(resize);
+  // Resizing the WebGL buffer erases it. Apply the new bounds on the
+  // next render, never between drawing a frame and presenting it.
+  const observer=new ResizeObserver(()=>{resizePending=true;});
   observer.observe(host);
   resize();
   function set(s:Jet,next:View,seat:Seat,opts:Inspection,detail:FlapView,track:Track=3){
@@ -279,6 +303,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     return flying && field ? field.light.front.rain.value*(1-T.MathUtils.smoothstep(s.height,640,980)):0;
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
+    if(resizePending)resize();
     const night=flying ? field?.light.lamps.value??0:0;
     // Render just the installed CDU or switch panel on input and resize.
     // The aircraft is paused. Neither view needs city or shadow passes.
@@ -322,14 +347,16 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     motors=craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,rainAtJet(s),view==="Pilot" && flying);
     if(selectedScrew)bearing?.update(selectedScrew);
-    lens.update(s,craft.plane,passenger);
+    if(view==="Pilot")deck?.update(s,rainAtJet(s),night);
+    const seat=lens.wheelSeat();
+    const inspection=seat!==undefined && lens.wheelDetail() ? deck?.wheels[seat].wheel:undefined;
+    lens.update(s,craft.plane,passenger,inspection);
     seats?.update(s,view==="Cabin" ? chair:undefined,open,camera,night);
     const park=atBay(s) ? serviceBay:tugBay;
     if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
       tug??=tractor(scene);
     tug?.(s);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);
-    if(view==="Pilot")deck?.update(s,rainAtJet(s),night);
     if(field && flying){
       field.world.position.set(-s.x,-s.height,-s.z);
       field.update(s,camera,{jet:s,passenger});

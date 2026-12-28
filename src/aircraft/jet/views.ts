@@ -1,3 +1,6 @@
+import {wheelView,wheelEyeX,wheelEyeY} from "./wheelView";
+import type {Pilot} from "./ranges";
+import type {WheelDetail} from "./controlWheel";
 import {cabinFrame} from "./cabinFrame";
 import {readingView} from "./readingLights";
 import {passengerEye,screenAngles} from "./seatback";
@@ -37,8 +40,16 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const drop=(s:Jet)=>(track ? .585:.053)*Math.sin(s.flapAngle*Math.PI/98);
   const shift=(s:Jet)=>drive ? .36*fowlerTravel(s.flapAngle):0;
   const position:V=[0,0,0];
+  let wheelSeat:Pilot|undefined,wheelDetail:WheelDetail|undefined;
   const look=pilotLook(camera,canvas,invalidate,{position,select,hold:(x,y)=>select(x,y,true),angles:(g:Glance):V=>{
+    wheelSeat=g==="yoke" ? 0:g==="yokeRight" ? 1:undefined;
+    if(wheelSeat===undefined)wheelDetail=undefined;
     if(view==="Pilot"){
+      if(wheelSeat!==undefined){
+        const {eye,angles}=wheelView(wheelSeat,wheelDetail,camera.aspect,Math.max(160,canvas.clientHeight),hangar,canvas.clientWidth<460);
+        position.splice(0,3,...eye);
+        return angles;
+      }
       // Read each screen from its own seat. Stay in that seat
       // while panning until the pilot requests another preset.
       position[2]=g==="ndRight" || g==="pfdRight" ? -pilotEye[2]:pilotEye[2];
@@ -139,6 +150,14 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     const bearing=aft ? yaw+.395*inward:yaw;
     return [bearing*side,aft ? -.157+.036*portrait+.09*short:-.197+.04*short+.022*portrait,fov];
   }});
+  function inspectWheel(seat:Pilot,detail?:WheelDetail){
+    wheelDetail=detail;
+    look.glance(seat ? "yokeRight":"yoke");
+  }
+  function glance(g:Glance){
+    if(g==="yoke" || g==="yokeRight")return inspectWheel(g==="yokeRight" ? 1:0);
+    look.glance(g);
+  }
   function fit(){
     const aspect=camera.aspect;
     if(view==="Flyby")return;
@@ -181,6 +200,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     camera.near=nut ? .002:pilot || passenger || cut || v==="Flaps" ? .018:hangar ? .057:.21;
     sound=pilot ? "pilot":passenger ? chair==="Galley" || chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
+    wheelSeat=wheelDetail=undefined;
     if(pilot)position.splice(0,3,...pilotEye);
     if(passenger && chair==="Aisle")position.splice(0,3,-8,4.247,0);
     look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined,pilot && !hangar);
@@ -241,7 +261,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     }
     fit();
   }
-  function update(s:Jet,plane:T.Group,p?:Passenger){
+  function update(s:Jet,plane:T.Group,p?:Passenger,inspection?:T.Group){
     const cut=view==="Engine";
     if(p){
       const walking=p.phase==="walking";
@@ -304,7 +324,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       camera.updateProjectionMatrix();
     }else{
       plane.updateWorldMatrix(true,false);
-      if(view==="Pilot"){
+      if(view==="Pilot" && wheelSeat===undefined){
         // Lean towards the windscreen to see the edge of a tight taxi
         // turn. Settle back into the flying position by 40 kt. Preserve
         // the PFD, panel and side-window sight lines throughout.
@@ -312,7 +332,15 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         position[0]=pilotEye[0]-.16*lean;
         position[1]=pilotEye[1]+.092*lean;
       }
-      look.update(plane.matrixWorld);
+      if(wheelSeat!==undefined && !inspection){
+        // Allow a little room as the column comes aft. Keep the wheel
+        // in view at full back pressure combined with full roll.
+        const pull=Math.max(0,s.elevator);
+        position[0]=wheelEyeX+.085*pull;
+        position[1]=wheelEyeY-.032*pull;
+      }
+      inspection?.updateWorldMatrix(true,false);
+      look.update(inspection?.matrixWorld??plane.matrixWorld);
       if(view==="Nose")camera.position.y=Math.max(camera.position.y,.3-s.height);
     }
     camera.getWorldDirection(direction);
@@ -321,6 +349,6 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     eye.height=s.height+camera.position.y;
     eye.heading=Math.atan2(-direction.z,-direction.x);
   }
-  return {set,update,fit,eye,cabinFocus:()=>cabinFocus,glance:look.glance,preset:look.preset,toggleDial:look.toggleDial,forwardView:look.forwardView,get sound(){return sound;},
+  return {set,update,fit,eye,cabinFocus:()=>cabinFocus,glance,inspectWheel,wheelSeat:()=>wheelSeat,wheelDetail:()=>wheelDetail,preset:look.preset,toggleDial:look.toggleDial,forwardView:()=>wheelSeat===undefined && look.forwardView(),get sound(){return sound;},
     dispose(){orbit.removeEventListener("change",invalidate);orbit.dispose();look.dispose();}};
 }

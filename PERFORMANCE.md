@@ -3333,3 +3333,16 @@ Comparison with `70b9eb2` in the 900 × 460 hangar. The same cameras were tested
 Readback times rose in the forward and lever views. This small CPU sample cannot establish sustained hardware frame rates. In the paused close-up the captain's lighting panel takes 3 calls and 3,518 triangles, the first officer's 3 and 1,558, and the pedestal 2 and 810. The three face textures total 3,039,232 RGBA bytes before mipmaps. The 22 JavaScript outputs total 1,349,148 bytes at gzip level 6, up 4,514 bytes across the build. The jet stylesheet grew by 206 compressed bytes.
 
 In the guided wet-night departure at 156 ft, the throttle grip patch from (399, 140) to (420, 169) changed from 64.6 to 182.3 mean grayscale on a 0–255 scale. At 33 ft the windshield patch from (110, 90) to (740, 229) measured 41.01 and 41.01. These samples are from 900 × 460 JPEGs with the same flight path. The hangar check dimmed only the captain’s primary flight display from 84% to 5%. The left sample fell from 110.82 to 31.22 and the opposite sample stayed at 101.65. These measurements describe the captures, not physical luminance.
+
+### 738 control wheels · 2026-12-28
+
+Compared with `0543a4c` on the same 900 × 460 hangar page in Chromium with SwiftShader. The original and rebuilt wheels use the same pan gestures. The table shows draw calls, submitted triangles and median time for three synchronous WebGL frame readbacks on the 900 × 331 canvas.
+
+| View | Calls | Triangles | Median ms |
+| --- | --- | --- | --- |
+| Forward | 119 → 119 | 194,958 → 196,238 | 1,012 → 1,348 |
+| Panel | 137 → 143 | 205,712 → 222,736 | 1,470 → 1,288 |
+| Look down | 131 → 133 | 201,342 → 212,134 | 999 → 1,027 |
+| Levers | 135 → 135 | 205,835 → 215,651 | 1,120 → 1,128 |
+
+The first forward result prompted a second, isolated comparison in reverse order. After a warm-up frame, seven readbacks per build gave 684.4 ms on the earlier release and 678.5 ms with the new wheels. Timing was variable. Neither run establishes sustained frame rates on a phone. The new Yoke preset uses 123 calls and 206,288 triangles at 900 × 351. Both wheels share a 1,572,864 byte RGBA texture before mipmaps. At gzip level 6 the jet entry grew by 4,245 bytes, all JavaScript by 4,612 bytes and all CSS by 191 bytes.

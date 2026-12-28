@@ -1,3 +1,4 @@
+import {pressWheel,type WheelAction} from "./controlWheel";
 import type {Dimmer} from "./dimmers";
 import {changeLamp} from "./readingLights";
 import {toggleCart} from "./galleyCart";
@@ -133,7 +134,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     // Keep the selected instrument and pilot's eye through the handoff.
     // Cabin, exterior and other inspection views still return to the runway.
     const focus=sim.view==="Pilot" && display?.lens.preset();
-    if(sim.view==="Nose" || focus==="standby" || focus==="pfd" || focus==="pfdRight" || focus==="nd" || focus==="ndRight")redraw();
+    if(sim.view==="Nose" || focus==="yoke" || focus==="yokeRight" || focus==="standby" || focus==="pfd" || focus==="pfdRight" || focus==="nd" || focus==="ndRight")redraw();
     else view("Pilot");
   }
   function power(lever:number){
@@ -170,6 +171,14 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     if(sim.view!=="Cabin" || sim.paused || sim.editing || sim.passenger)return;
     if(changeLamp(sim.state,sim.seat,column))redraw();
   }
+  function press(seat:Pilot,key:WheelAction){
+    const s=sim.state;
+    if(sim.paused || sim.editing || s.failed || sim.passenger)return;
+    if(key==="down" || key==="up")return toggle(key==="down" ? "BracketLeft":"BracketRight",seat===1);
+    pressWheel(s,seat,key);
+    if(key==="disconnect")manual();
+    redraw();
+  }
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed || (sim.passenger && code!=="Space"))return;
@@ -201,6 +210,13 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       redraw();
       return;
     }
+    if(code==="KeyY"){
+      if(sim.paused || sim.editing)return;
+      if(sim.view!=="Pilot")view("Pilot");
+      display?.lens.inspectWheel(back ? 1:0);
+      redraw();
+      return;
+    }
     if(code==="KeyN" || code==="KeyI" || code==="KeyK"){
       if(sim.paused || sim.editing)return;
       if(sim.view!=="Pilot")view("Pilot");
@@ -223,6 +239,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{
+      if((code==="BracketLeft" || code==="BracketRight") && display?.lens.wheelSeat()===1)back=true;
       if(sim.paused || !applyJetSwitch(s,code,back))return;
       // A passenger who takes over needs the runway in view. Leave
       // exterior and pilot camera choices alone. Validate the switch first.
@@ -232,7 +249,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby,lamp,openDimmer);
+    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby,lamp,openDimmer,press);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -243,7 +260,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","KeyK","KeyM","KeyL","Comma","Period","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","KeyK","KeyY","KeyM","KeyL","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
@@ -257,14 +274,17 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       if(keys.includes(e.code))held.add(e.code);
       else toggle(e.code,e.shiftKey);
     },options);
-    window.addEventListener("keyup",e=>{held.delete(e.code);sim.passenger?.keys.release(e.code);},options);
+    window.addEventListener("keyup",e=>{
+      if(held.delete(e.code) && sim.state.start==="hangar" && wheelSeat()!==undefined)redraw();
+      sim.passenger?.keys.release(e.code);
+    },options);
     const interrupt=()=>{
       release();
       output.current?.quiet();
       active=false;
     };
     document.addEventListener("webglcontextlost",interrupt,{...options,capture:true});
-    let hud=0,raf=0,focused:Pilot|"standby"|"rear"|"seatback"|"reading"|undefined;
+    let hud=0,raf=0,focused:Pilot|"yoke"|"yokeRight"|"standby"|"rear"|"seatback"|"reading"|undefined;
     const clock=flightClock(.125,interrupt);
     function step(now:number){
       raf=requestAnimationFrame(step);
@@ -317,8 +337,9 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       else if(active)output.current?.quiet();
       active=play;
       if(running && now-hud>86){
-        const next=cabinFocus()??(standbyFocused() ? "standby":mapSeat());
-        if(sim.passenger || panel.changed(s) || focused!==next)refresh();
+        const seat=wheelSeat();
+        const next=seat!==undefined ? seat ? "yokeRight":"yoke":cabinFocus()??(standbyFocused() ? "standby":mapSeat());
+        if(sim.passenger || panel.changed(s) || focused!==next || (seat!==undefined && held.size))refresh();
         focused=next;
         hud=now;
       }
@@ -333,11 +354,13 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   const cabinFocus=()=>sim.view==="Cabin" && sim.seat!=="Aisle" ? display?.lens.cabinFocus():undefined;
-  return Object.assign(sim,{mount,cabinFocus,lamp,command,mapSeat,stepMap,standbyFocused,operateStandby,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
+  const wheelSeat=()=>sim.view==="Pilot" ? display?.lens.wheelSeat():undefined;
+  return Object.assign(sim,{mount,wheelSeat,cabinFocus,lamp,command,mapSeat,stepMap,standbyFocused,operateStandby,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
     inspectPanel:(next?:DeckPanel)=>display?.inspectPanel(next),rain:()=>display?.rainAtJet(sim.state)??0,
     assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance(g:Glance){
+      if(g==="yoke" && display?.lens.wheelSeat()===0)g="yokeRight";
       display?.lens.glance(g);
-      if(sim.view==="Cabin")redraw();
+      if(sim.view==="Cabin" || sim.view==="Pilot")redraw();
     },
     forwardView:()=>sim.view==="Chase" || ((sim.view==="Pilot" || sim.view==="Nose") && display?.lens.forwardView()),
     disembark,board,start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});

@@ -29,7 +29,7 @@ import {canLineup,canTaxiIn,canTaxiOut} from "./taxiGuide";
 import {atGate,standPosition,taxiCue} from "./taxi";
 import type {FlapView,View} from "./views";
 import {ApproachScale} from "./ApproachScale";
-import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,StandbyBench,FlapBench,Hands,Workshop} from "./Controls";
+import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,WheelBench,StandbyBench,FlapBench,Hands,Workshop} from "./Controls";
 import "./jet.css";
 import {JetGuide} from "./FlightGuide";
 import {FlightHud} from "../FlightHud";
@@ -90,6 +90,7 @@ function App(){
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const inspectMap=hangar ? sim.mapSeat():undefined;
   const seated=hangar && !!sim.cabinFocus();
+  const inspectWheel=hangar && sim.wheelSeat()!==undefined;
   const inspectStandby=hangar && sim.standbyFocused();
   const flaps=sim.view==="Flaps";
   const [flapLocation,flapTitle,flapSpec]=flaps ? flapCaption(sim.flapView,s.leading,sim.flapStation):[];
@@ -249,7 +250,7 @@ function App(){
         </>}>
         {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls} service={service}/>}
       </FlightHud> : <>
-      {!seated && !inspectStandby && inspectMap===undefined && <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+      {!seated && !inspectWheel && !inspectStandby && inspectMap===undefined && <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
         title={hangar && !inside && (flaps ? flapTitle:cut ? "CFM56-7B" : "Alder Air 738")}
         spec={flaps ? flapSpec:
           cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
@@ -280,7 +281,7 @@ function App(){
         <TouchButton onClick={fly}>Runway</TouchButton>
         <Weather/>
       </div>}
-      {inspectStandby ? null:inspectMap===undefined ? <><Glances sim={sim}/>{cameras}</> :
+      {inspectWheel || inspectStandby ? null:inspectMap===undefined ? <><Glances sim={sim}/>{cameras}</> :
         <div className="sim-camera-row">
           <div className="sim-cameras" role="group" aria-label="Navigation display">
             <TouchButton disabled={mapRange(s,inspectMap)===ranges[0]} onClick={()=>sim.stepMap(inspectMap,-1)}>− Nearer</TouchButton>
@@ -295,6 +296,7 @@ function App(){
     {/* Remove a hidden range so an old finger cannot resume thrust on return. */}
     {!hud && !passenger && !seated && !clean && <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted} fineLevers={fineLevers}/>
+        : inspectWheel ? <WheelBench sim={sim} controller={controller} options={controls.options}/>
         : inspectStandby ? <StandbyBench sim={sim}/>
         : flaps ? <FlapBench sim={sim}/>
         : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>

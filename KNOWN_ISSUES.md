@@ -490,3 +490,9 @@ Panel dimensions, colour, brightness and beam spread are estimates. The cabin ca
 ### 738 cockpit dimmers
 
 The P1 and P3 controls use one brightness shaft per display. The simulator does not model the separate inner weather radar and terrain contrast knobs or electrical bus faults. Minimum brightness keeps the flight data readable. City lighting provides one ambient input in place of individual light sensors. The floodlights approximate local falloff and surface direction without casting new shadows. The colour and intensity are artistic estimates. Physical phone brightness, glare and sustained rendering speed remain unmeasured.
+
+### 738 control wheels
+
+The 87.5° roll, 8° forward and 11° aft travel are estimates. Both trim switches move together on each command. Split switch failures, trim motor timing, force feedback, microphone controls and the autopilot disconnect horn remain unmodeled. The reminder drums are local to the current aircraft session. The printed checklist uses the simulator’s fixed speeds. It is for gameplay only.
+
+Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with the runway and approach cues in view. The drag and simultaneous tap checks used emulated Chromium touch input. Real phones and mobile Safari still need testing.

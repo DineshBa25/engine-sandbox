@@ -179,6 +179,12 @@ def check(browser, args, jet):
                     "y": box["y"] + box["height"]*(.8 if index == 1 else .5)}
         points = [point(".flight-stick", 1), point(".rudder-pedal", 2)]
         cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": points})
+        if args.adjust:
+            # Exercise a moving yoke. A stationary hold misses browsers
+            # suppressing other fingers' button taps after repeated moves.
+            for dx in (-14, -28, -42, -20, 0):
+                contact = {**points[0], "x": points[0]["x"] + dx}
+                cdp.send("Input.dispatchTouchEvent", {"type":"touchMove", "touchPoints":[contact,points[1]]})
         advance(True, 5)
         x, y = page.locator(".flight-stick i").evaluate("e=>[parseFloat(e.style.left),parseFloat(e.style.top)]")
         yaw = page.locator(".rudder-pedal").get_attribute("aria-valuenow")

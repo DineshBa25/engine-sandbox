@@ -1,7 +1,7 @@
+import {pressWheel} from "./controlWheel";
 import {commandTug,towing} from "./pushback";
 import {canArmSpeedBrake} from "./spoilerMix";
 import { canTogglePark } from "../groundCue";
-import { clamp } from "./engines";
 import { detents, type Controls, type Jet } from "./flight";
 
 type Axes=Pick<Controls,"roll"|"pitch"|"yaw"|"rudderHeld"|"brakes">;
@@ -57,12 +57,8 @@ export function applyJetSwitch(s:Jet, code:string, back=false) {
       s.flaps=next;
       break;
     }
-    case "BracketLeft":case "BracketRight":{
-      const trim=clamp(s.trim+(code==="BracketLeft" ? -.5:.5),-6,8);
-      if(trim===s.trim)return false;
-      s.trim=trim;
-      break;
-    }
+    case "BracketLeft":case "BracketRight":
+      return pressWheel(s,back ? 1:0,code==="BracketLeft" ? "down":"up");
     case "Digit1":case "Digit2":{
       const engine=s.engines[code==="Digit1" ? 0:1];
       engine.enabled=!engine.enabled;

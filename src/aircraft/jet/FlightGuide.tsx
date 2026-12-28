@@ -10,6 +10,7 @@ const keys=[
   ["I / Shift I","Focus the left or right primary display, or return to the panel"],
   ["L / Shift L","Toggle the window reading light or look up at the switches"],
   ["M","Use the seatback screen or move the galley cart"],
+  ["Y / Shift Y","Inspect the captain’s or first officer’s control wheel"],
   ["K","Focus the standby display or return to the panel"],
   ["J / Shift J","Switch the left or right flight director on or off"],
   ["P","Show or hide the flight path vector"],
@@ -30,6 +31,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
     close={close} keys={keys} pages={{
       Controls:<>
         <p><strong>Look around.</strong> Drag to look and pinch or scroll to zoom. Tap the camera to change views. Choose Nose for a clear view ahead.</p>
+        <p><strong>Control wheel.</strong> Choose Cockpit and Yoke. Choose Yoke again to change seats. Tap the checklist to read it or a grip to look closer. Tap a number to advance it. On the other grip, press the top of the silver switches to trim down or the bottom to trim up. Trimming or pressing the red button ends guided flight. Tap away from a switch to pull back. Choose Forward or press Home to see the runway.</p>
         <p><strong>Standby instruments.</strong> In Cockpit, choose Standby or tap the small screen to the left of the engine display. APP cycles through approach, back course and off. HP/IN changes pressure units. Tap either side of BARO or use comma and period to turn it. Press its centre for standard pressure. Use + and − on the left for brightness. Hold RST for two seconds and release to realign the attitude display. Tap the glass to return to Panel.</p>
         <p><strong>Inspect the flaps.</strong> In the hangar, open Flaps. Track follows a cover and Drive exposes its carriage. Choose L1–L3 on the left or R6–R8 on the right. Nut follows the same screw in section. The orange ball shows circulation. Try reversing before the flap reaches 40°. Root opens the drive next to either wheel well.</p>
         <p><strong>Fly by hand.</strong> Tap Take controls or change flaps or trim to leave guided flight. In the passenger cabin this brings you to the cockpit. Drag the yoke to steer or bank. Use − and + beside Flaps to select one notch at a time. The bar tracks flap travel. Opening Trim alone keeps guidance active.</p>
