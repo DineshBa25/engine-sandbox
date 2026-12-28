@@ -2522,6 +2522,12 @@ An initial Chromium replay programmed Gannet Bay on runway 36 and [landed on 09L
 
 Daylight and rainy night browser checks included 320 × 480, 568 × 320, 390 × 844, 768 × 1024, 900 × 460 and 1366 × 768. The night check toggled both physical switches and the touch settings without disconnecting guidance. See [timings and draw counts](PERFORMANCE.md#738-flight-directors). No physical phone or controller was tested.
 
+## Keeping the selected 738 instrument during a handoff
+
+Taking the controls from the first officer’s display used to [jump to the captain’s windshield](docs/738-handoff-before.jpg). In the [same rainy climb](docs/738-handoff-after.jpg) the instrument stays in view and the annunciation changes from CMD to FD. Both primary displays and both navigation displays keep their selected seat. [Short landscape view](docs/738-handoff-landscape.jpg) shows the additional space available for the speed and altitude tapes.
+
+The follow-up flight with the speed changes in `186d863` ran from runway 36 to 09L on emulated gamepad and keyboard input. The crossing stayed in manual control through a [153 ft/min touchdown](docs/738-handoff-landing.jpg), reverse, braking and a full stop. The flight menu started guided taxi via E2 to [stand B2](docs/738-handoff-b2.jpg). After engine shutdown, the player entered the [jet bridge on foot](docs/738-handoff-bridge.jpg). Changing the lens in the subsequent camera pass did not change flight dynamics. The new lens was exercised separately in a rainy night handoff.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

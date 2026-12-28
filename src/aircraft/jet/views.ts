@@ -47,19 +47,17 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         const short=clamp((520-canvas.clientHeight)/200);
         return [-1.24,-1.061,clamp(fov,38+6*short,76)];
       }
-      if(g==="nd" || g==="ndRight"){
+      if(g==="nd" || g==="ndRight" || g==="pfd" || g==="pfdRight"){
+        // Frame the installed glass between the upper tape and yoke, even
+        // before manual controls appear. Narrow phones wrap flaps to row two.
+        const primary=g==="pfd" || g==="pfdRight";
         const h=Math.max(170,canvas.clientHeight);
         const top=hangar ? 4:canvas.clientWidth<460 ? 90:52,bottom=hangar ? 56:108;
-        const half=Math.max(.141,.133/camera.aspect,.126*h/Math.max(72,h-top-bottom));
-        const pitch=-.64-Math.atan(half*(bottom-top)/h);
-        return [g==="ndRight" ? .225:-.225,pitch,2*Math.atan(half)*180/Math.PI];
-      }
-      if(g==="pfd" || g==="pfdRight"){
-        // Sight each pilot's outboard glass from the actual eye point.
-        // Keep it above the thrust lever even at 320px landscape height.
-        const h=Math.max(canvas.clientHeight,300);
-        const half=Math.max(.154,.14/camera.aspect,.108/(1-196/h));
-        return [g==="pfd" ? .113:-.113,-.65-Math.atan(half*55/h),2*Math.atan(half)*180/Math.PI];
+        const fit=h/Math.max(72,h-top-bottom);
+        const half=primary ? Math.max(.154,.14/camera.aspect,.118*fit):Math.max(.141,.133/camera.aspect,.126*fit);
+        const pitch=(primary ? -.65:-.64)-Math.atan(half*(bottom-top)/h);
+        const yaw=primary ? .113:-.225;
+        return [g==="ndRight" || g==="pfdRight" ? -yaw:yaw,pitch,2*Math.atan(half)*180/Math.PI];
       }
       if(g==="panel"){
         if(camera.aspect>=1)return [-.236,-.671,55];

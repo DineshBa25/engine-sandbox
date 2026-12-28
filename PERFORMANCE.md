@@ -3129,3 +3129,16 @@ During the rainy night climb, turning the first officer’s director on with the
 Three synchronous software readbacks per view gave panel medians of 1,439 ms before and 1,477 ms after, and wing medians of 1,180 ms before and 1,328 ms after. The day wing view submitted the same geometry and draw calls in both runs. These small, variable samples include GPU synchronization on a shared CPU. Hardware timing and sustained phone frame rates remain unmeasured.
 
 In a separate physics run a scripted pilot sampled the split-axis guidance, speed request and aircraft response at 10 Hz while the flight model integrated at 120 Hz. The script operated the yoke, throttle, brakes and switches. It rotated at 131 kt and landed on 09L at 785.8 simulated seconds with 152 ft/min of sink. It stopped 1,100.3 m past the threshold with 6,011 kg of fuel. Replaying the same inputs after 0 to 1.15 seconds at idle kept the stop within 0.1 m along the runway and 0.23 m across. These are results for a scripted pilot in calm air.
+
+## Instrument framing at handoff
+
+Projection of the installed 244 × 239 mm primary display through the pilot camera gives the following bounding rectangles in CSS pixels. At 568 × 320 the display gains about 18% in height. At 400 × 320 the new height leaves space for the second row of controls. In portrait the display moves down below that row.
+
+| Browser viewport | Previous bounds | New bounds | New vertical extent |
+| --- | --- | --- | --- |
+| 568 × 320 | 135 × 122 | 160 × 144 | 56–201 |
+| 400 × 320 | 135 × 122 | 121 × 110 | 94–203 |
+| 320 × 480 | 269 × 243 | 268 × 243 | 104–347 |
+| 900 × 460 | 287 × 260 | 299 × 270 | 61–331 |
+
+These are projections of all four display corners from the pilot eye. Both pilots use the same angles mirrored across the centerline. The change reuses the current camera, mesh and instrument textures. On a rainy 900 × 460 departure, the first officer’s display held its framing from CMD at 1,354 ft to FD at 1,365 ft. The two Chromium frames submitted 114 and 113 draws respectively, with 244,213 and 244,149 triangles. The build and all 883 tests passed.

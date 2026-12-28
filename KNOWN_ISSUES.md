@@ -363,6 +363,8 @@ The outline, arm linkage and blade clearance are approximations of the curved fu
 
 The two F/D switches and the primary displays respond to cockpit taps. The speed, course, heading and altitude windows follow preset routes. The knobs and mode buttons still lack independent selection, including vertical speed. Automatic thrust follows guided flight. The F/D bars use the simulator’s route and lift controller, with no real flight computer certification or pilot-selected interception modes. Sightseeing flyovers have no programmed flight director path.
 
+Taking control preserves the primary and map presets from either seat. Free-look panning can clear a preset. The handoff then uses the forward cockpit. Choose Forward before the flare if you are still looking down at an instrument.
+
 At small sizes use Flight control settings for the switches or tap the display to read it closely. Browser tests use emulated touch and a simulated gamepad. Physical control travel, switch reach and screen legibility in sunlight need device testing.
 
 ## 738 passenger sight lines

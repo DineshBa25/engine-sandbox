@@ -2058,6 +2058,8 @@ The [737NG operations manual](https://toulouse747.com/wp-content/uploads/2018/12
 
 Both pilots share the primary texture until their switches differ. Only then does `instruments.ts` allocate a 256 × 256 texture for the first officer and omit that quad from the shared atlas draw. The independent map range uses the same strategy. Selecting the same settings again hides the extra mesh and stops its updates.
 
+When the player takes control while studying either primary or navigation screen, `session.ts` keeps the current lens and its pilot eye. Cabin and exterior handoffs still select the forward cockpit. `views.ts` reserves the same space for the thrust and yoke controls on both sides of that transition. The available height depends on whether the flap controls wrap below the top row. The two displays share this calculation with different lens angles for the physical location of their glass.
+
 ## Clock and warning instruments
 
 `jet/avionics.ts` shares the backlit parts of both clocks, warning panels and EFIS selectors on a single 800 × 320 atlas. The two tilted clock faces use the actual main panel transform. The rest of the artwork lies on the switch caps and front surfaces of the fixed glare shield. The [737NG EFIS layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=929) and [clock diagrams](https://aerocadet.com/cbts/pdf/b737ng-flight-instruments.pdf#page=169) informed the arrangement.

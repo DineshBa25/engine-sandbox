@@ -123,7 +123,10 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   function takeControls(){
     if(sim.paused || sim.state.failed || !sim.state.auto)return;
     manual();
-    if(sim.view==="Nose")redraw();
+    // Keep the selected instrument and pilot's eye through the handoff.
+    // Cabin, exterior and other inspection views still return to the runway.
+    const focus=sim.view==="Pilot" && display?.lens.preset();
+    if(sim.view==="Nose" || focus==="pfd" || focus==="pfdRight" || focus==="nd" || focus==="ndRight")redraw();
     else view("Pilot");
   }
   function power(lever:number){
