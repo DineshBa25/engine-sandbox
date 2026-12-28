@@ -2875,3 +2875,7 @@ Daylight at 900 × 460 and wet night at 320 × 480 each covered 15 pairs, from t
 ## 738 approach display and instrument sight line
 
 Chromium with SwiftShader at DPR 1, runway 36 manual takeover at 136 kt. The 900 × 460 forward view submitted 584 draws and 1,308,407 triangles at 452 ft both at `7a4184e` and with the approach display. The new PFD glance at 446 ft submitted 128 draws and 274,902 triangles. At 320 × 480 the same glance submitted 120 draws and 266,060 triangles. Both pilots share the original texture and geometry. The small forward repeater is SVG. These counts describe sampled WebGL work and exclude browser compositing.
+
+## Clock faces, cautions and EFIS hardware
+
+In the same Chromium run style, the new 900 × 460 forward frame at 452 ft submitted 585 draws and 1,311,383 triangles. Against the approach-only build that adds one draw and 2,976 triangles. The 446 ft PFD close-up submitted 128 draws and 277,398 triangles. The new RGBA atlas occupies 1,024,000 bytes before mipmaps. Its upload is gated by counter and lamp changes. Software readbacks were sensitive to concurrent browser tests, so no physical frame-rate estimate follows from these captures.

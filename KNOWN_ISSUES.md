@@ -414,3 +414,5 @@ The distant B2 shadow assumes the aircraft and service equipment stay parked dur
 The simulated receiver automatically selects 36 or 09L and uses height above the runway. Real frequencies, surveyed obstacles, antenna interference, published decision heights, coupled autoland and a second independent receiver are outside this implementation. Use the runway visually for the flare. A hollow diamond is off scale and LOC alone gives no vertical guidance. The 137 kt manual reference uses the existing fixed approach speed.
 
 Manual capture requires a descent within four nautical miles, above 100 ft, near centerline and within the glide scale at 120–165 kt. The initial tests used Chromium with emulated touch. Check physical phones, irregular frame pacing, wet crosswinds and full hand-flown departures separately.
+
+The 738 clock counters use flight and elapsed time in the simulator. The two EFIS panels are modeled in the current map configuration. Their knobs, the clock buttons and the fire warning switch are visual details. The master caution follows four simulated groups and clears as the fault resolves. Fire detection, acknowledgement and recall logic remain open.

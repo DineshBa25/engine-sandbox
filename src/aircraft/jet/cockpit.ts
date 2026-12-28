@@ -1,7 +1,8 @@
+import {deckFaces} from "./avionics";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
-import {alloy,finish,navy,paint,place,silver,steel,shadow,type V} from "./shape";
+import {alloy,finish,navy,place,silver,steel,shadow,type V} from "./shape";
 import {loft} from "../geometry";
 import {deckPoint} from "./body";
 import {flightDeckWindows} from "./livery";
@@ -60,7 +61,7 @@ function windscreen(b:Builder){
   }
 }
 
-function glareshield(b:Builder,lit:Builder){
+function glareshield(b:Builder){
   // The brow narrows toward the radome and meets the raked side sills.
   const rows:V[][]=[];
   for(const i of [-2,-1,0,1,2]){
@@ -77,17 +78,6 @@ function glareshield(b:Builder,lit:Builder){
     const s=side*.696;
     // EFIS selectors, map range knobs and outboard warning annunciators.
     b.box("#596370",[-15.82,3.919,s],.015,.095,.263);
-    for(const d of [-1,1]){
-      const z=s+d*.075;
-      b.add(new T.CylinderGeometry(.023,.026,.026,12).rotateZ(-Math.PI/2),rim,[-15.796,3.933,z]);
-      b.add(new T.CylinderGeometry(.015,.018,.021,12).rotateZ(-Math.PI/2),steel,[-15.776,3.933,z]);
-      b.box(paint,[-15.763,3.94,z],.004,.013,.003);
-    }
-    for(let j=-3;j<=3;j++){
-      const z=s+j*.034;
-      b.box(rim,[-15.807,3.888,z],.016,.018,.027);
-      if(j===1 || j===-2)lit.box("#a8dfb8",[-15.798,3.891,z],.003,.004,.012);
-    }
     b.box(charcoal,[-15.815,3.919,.945*side],.037,.092,.206);
     for(const j of [0,1]){
       const z=side*(.882+j*.057);
@@ -99,9 +89,10 @@ function glareshield(b:Builder,lit:Builder){
   }
 }
 
-function instrumentPanel(root:T.Group,mat:T.Material){
+function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   const board=place(root,[-15.874,3.686,0],"Main instrument panel");
   board.rotation.z=.19;
+  const faces=deckFaces(root,board,controls);
   const b=model();
   const clocks:T.Mesh[]=[];
   const sweep=new T.BoxGeometry(.004,.054,.003).translate(0,.023,0);
@@ -122,9 +113,10 @@ function instrumentPanel(root:T.Group,mat:T.Material){
     for(const [r,x,colour] of [[.071,.024,steel],[.066,.031,rim]] as const){
       b.add(new T.CylinderGeometry(r,r,.009,24).rotateZ(Math.PI/2),colour,[x,.034,z]);
     }
-    for(let i=0;i<12;i++){
-      const a=i*Math.PI/6;
-      b.box(paint,[.037,.034+.055*Math.cos(a),z+.055*Math.sin(a)],.003,.005,.005);
+    for(const dy of [-1,1])for(const dz of [-1,1]){
+      const position:V=[.027,.034+.065*dy,z+.063*dz];
+      b.addOwned(new T.CylinderGeometry(.009,.011,.014,12).rotateZ(-Math.PI/2),steel,position);
+      b.addOwned(new T.CylinderGeometry(.006,.007,.009,12).rotateZ(-Math.PI/2),rim,[.037,position[1],position[2]]);
     }
     const pointer=finish(board,sweep,hand,"Elapsed seconds");
     pointer.position.set(.042,.034,z);
@@ -157,8 +149,9 @@ function instrumentPanel(root:T.Group,mat:T.Material){
   const screens=panelScreens(board);
   return (s:Jet)=>{
     screens(s);
+    faces(s);
     selector.rotation.z=s.gearDown ? -.72:.72;
-    for(const needle of clocks)needle.rotation.x=-s.elapsed*Math.PI/30;
+    for(const needle of clocks)needle.rotation.x=s.start==="hangar" ? 0:-s.elapsed*Math.PI/30;
   };
 }
 
@@ -172,7 +165,7 @@ export function flightDeck(parent:T.Group){
   b.box(panel,[-13.708,3.931,0],.029,1.945,.685);
   b.box(steel,[-13.748,3.735,.211],.058,.051,.136);
   windscreen(b);
-  glareshield(b,lit);
+  glareshield(b);
   soft(b,shadow,[-15.148,4.788,0],1.347,.103,1.072,.021);
   const modes=modePanel(root,b,mat);
   const banks=[
@@ -222,9 +215,9 @@ export function flightDeck(parent:T.Group){
     }
     finish(g,handle.finish(),mat);
   }
+  const screens=instrumentPanel(root,mat,b);
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
-  const screens=instrumentPanel(root,mat);
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
   return {root,update:(s:Jet)=>{
     screens(s);

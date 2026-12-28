@@ -13,6 +13,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fly from Port Alder over Alder Sound to 09L at Gannet Bay. Follow the descent to a landing, take E2 and park at B2.
 - [x] Call the tractor at B2, push back, taxi on E4 and return from 27R to Port Alder 36 on the same fuel load. Park and shut down at J1.
 - [x] Share the three-degree descent path with fly-to needles for 36 and 09L. Arm the flare after an early manual takeover and check the PFD from the captain's seat.
+- [x] Model paired EFIS controls, clocks and caution panels. Check airborne time against elapsed time, remove engine power on approach and restore it.
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Dock a working bridge at B2 after engine shutdown. Walk through baggage claim to the taxi lane, collect luggage and return to the same 738.
 - [x] Connect Terminal B to Quay Street. Take a taxi from baggage reclaim, drive along the waterfront, explore Ferry Pier on foot and reboard the same 738.

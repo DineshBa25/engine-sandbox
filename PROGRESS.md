@@ -2340,6 +2340,12 @@ A guided departure from Port Alder reached the descent to Gannet Bay in night ra
 
 The build and 840 tests passed. Chromium checked the instrument and forward views at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. These were browser viewports on a software renderer.
 
+## 738 clocks and cautions
+
+A second instrument pass added ribbed selectors, key legends, clock bezels, live elapsed and airborne counters and illuminated caution indications. Compare the [powered panel](docs/738-panel-normal.jpg) with [the left engine off](docs/738-panel-caution.jpg). The caution cleared after re-enabling that engine. On the [night approach](docs/738-panel-clock.jpg), the airborne timer showed 12 minutes 11 seconds against 12 minutes 32 seconds elapsed.
+
+The next 09L test waited for the bridge to finish moving. After taking over in descent, using flare assist and stopping on the wet runway, the pilot taxied under guidance, shut down at B2, left through the bridge and [reached the pickup curb](docs/738-approach-curb.jpg). The production build and 842 tests passed. Chromium exercised larger touch targets at 320 × 480, 400 × 320, 568 × 320 and 812 × 375.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
