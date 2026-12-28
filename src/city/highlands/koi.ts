@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import {instances,model} from "../harbor/model";
 import {seeded} from "../plan";
@@ -41,7 +42,7 @@ function carp() {
 }
 
 function water(h:House,clock:{value:number},feeding:{value:number}) {
-  const plane=new T.Mesh(new T.PlaneGeometry(length,width).rotateX(-Math.PI/2),new T.ShaderMaterial({
+  const plane=new T.Mesh(new T.PlaneGeometry(length,width).rotateX(-Math.PI/2),new SceneShader({
     uniforms:{clock,feeding,night:h.lamps},transparent:true,depthWrite:false,
     vertexShader:`varying vec2 p;
       void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

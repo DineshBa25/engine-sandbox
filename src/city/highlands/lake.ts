@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
@@ -14,7 +15,7 @@ import {express} from "./tram";
 import {bankShader,shoreline,woodland} from "./shoreline";
 
 export function waterMaterial(h:House,lake=false) {
-  return new T.ShaderMaterial({
+  return new SceneShader({
     uniforms:{time:{value:0},night:h.lamps,lit:{value:0},swimmer:{value:new T.Vector4(100,0,0,0)},shore:{value:null},
       boat:{value:new T.Vector4()}},
     defines:lake ? {LAKE:1}:{},

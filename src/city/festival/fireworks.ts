@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import { harbor, seeded, soundPier } from "../plan";
 import { bursts, type SetTime } from "./show";
@@ -27,7 +28,7 @@ export function fireworks(world:T.Group) {
   for(const [name,a,size] of [["launch",origin,4],["scatter",scatter,4],["tint",tint,3]] as const)
     geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(a),size));
   const clock={value:0};
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     transparent:true,depthWrite:false,toneMapped:false,
     uniforms:{clock},
     vertexShader:`

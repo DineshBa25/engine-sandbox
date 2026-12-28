@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {instances,model} from "../../harbor/model";
 import {seeded,type Point} from "../../plan";
@@ -64,7 +65,7 @@ function fireflies(h:House,clock:T.IUniform<number>,festival:T.IUniform<number>)
   for(let i=0;i<158;i++)positions.push(arch.x+(rand()-.5)*10.886,.49+rand()*2.68,
     arch.z+(i%2 ? 1:-1)*(1.13+rand()*1.51));
   seeds.setAttribute("position",new T.Float32BufferAttribute(positions,3));
-  const particles=new T.Points(seeds,new T.ShaderMaterial({
+  const particles=new T.Points(seeds,new SceneShader({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     uniforms:{clock,night:h.lamps,festival},
     vertexShader:`

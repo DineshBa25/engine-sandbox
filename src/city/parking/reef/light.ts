@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 
 export type Sea={clock:{value:number};dusk:{value:number}};
@@ -5,7 +6,7 @@ export type Sea={clock:{value:number};dusk:{value:number}};
 // Tank coordinates remain local to the annex. Both the static reef and
 // moving schools pass through the same shafts and refracted surface light.
 export function underwater(uniforms:Sea,kind:"water"|"reef"|"fish"|"ray"|"shark") {
-  return new T.ShaderMaterial({
+  return new SceneShader({
     uniforms:{...uniforms},
     vertexColors:kind!=="water",side:T.DoubleSide,
     vertexShader:`

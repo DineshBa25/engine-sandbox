@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Pose } from "../plan";
@@ -76,7 +77,7 @@ function sceneKit() {
 export function equipment(world:T.Group) {
   const group=new T.Group();
   const {cones,warning,kit,pack,display}=sceneKit();
-  const steam=new T.InstancedMesh(new T.PlaneGeometry(),new T.ShaderMaterial({
+  const steam=new T.InstancedMesh(new T.PlaneGeometry(),new SceneShader({
     transparent:true,depthWrite:false,
     vertexShader:`
       varying vec2 tex;

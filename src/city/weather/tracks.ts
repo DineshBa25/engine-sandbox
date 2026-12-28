@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import { fuelPad, station } from "../fuel";
 import type { TireContact } from "../tireSound";
@@ -19,7 +20,7 @@ function ribbons(world:T.Group,front:WeatherFront) {
     return data;
   }
   const start=attribute("startEdge"),end=attribute("endEdge"),ink=attribute("transfer");
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
     uniforms:{seconds:front.clock},
     vertexShader:`

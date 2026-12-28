@@ -1,19 +1,9 @@
 import * as T from "three";
-import {canvasMap,loft} from "../geometry";
-import {finish,mint,navy,signal,teal,type V} from "../jet/shape";
+import {forebody,skin} from "./nose";
+import {canvasMap} from "../geometry";
+import {finish,mint,navy,signal,teal} from "../jet/shape";
 import {floorLevel,length,mainDoor,upperDoor,windowStation} from "./dimensions";
 
-// Station, waterline, vertical radius, half-beam. The radome and the crown
-// above the flight deck break at different stations on the double-decker.
-const frames=[
-  [0,4.74,.02,.02],[.14,4.77,.53,.62],[.48,4.81,.98,1.19],[1.15,4.89,1.39,1.83],
-  [1.94,5.07,1.77,2.28],[2.6,5.24,2.05,2.53],[3.48,5.68,2.62,2.78],
-  [4.6,6.02,3.16,3.02],[6.1,6.29,3.65,3.26],[7.9,6.46,3.96,3.45],
-  [10.2,6.54,4.17,3.56],[12,6.545,4.205,3.57],[54,6.545,4.205,3.57],
-  [57,6.65,4.07,3.53],[60,6.94,3.68,3.33],[62,7.27,3.16,3.02],
-  [64,7.64,2.61,2.56],[66,8,2.1,2.08],[69,8.28,1.38,1.38],
-  [71.6,8.47,.68,.71],[length,8.54,.37,.39]
-];
 const doors=[[mainDoor.x,19.8,33.7,46.8,58.3],[upperDoor.x,36,54.5]];
 const ink="#0b263c";
 
@@ -49,7 +39,7 @@ function markings(side:number){
       c.lineTo(75,14);c.lineTo(75,0);c.lineTo(0,0);c.fill();
     }
     for(let i=9;i<58;i+=3.28)rect(i,6.55,.014,8.9,0,"#48566726");
-    for(const x of [2.1,3.8,5,60.9,64.5,70,72.54])rect(x,6.5,.031,10,0,"#0c1d3960");
+    for(const x of [60.9,64.5,70,72.54])rect(x,6.5,.031,10,0,"#0c1d3960");
     for(let deck=0;deck<2;deck++){
       const row=doors[deck];
       for(const [i,[x,y]] of windows[deck].entries()){
@@ -73,14 +63,9 @@ function markings(side:number){
       rect(x,3.83,3.5,1.94,.18,"#ffffff09","#768695",.04);
       rect(x+1.04,3.5,.52,.25,.04,"#96a6aa");
     }
-    const pane=(points:number[][])=>{
-      c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
-      c.closePath();c.lineJoin="round";c.strokeStyle="#536679";c.lineWidth=.085;c.stroke();
-      c.fillStyle=ink;c.fill();
-    };
-    pane([[2.32,6.73],[2.95,7.71],[3.73,7.61],[3.43,6.69]]);
-    pane([[3.54,6.69],[3.85,7.61],[4.67,7.56],[4.68,6.74]]);
-    pane([[4.81,6.76],[4.79,7.54],[5.29,7.42],[5.44,7.06]]);
+    // One sloping radome joint below the sill, clear of all six panes.
+    c.beginPath();c.moveTo(2.82,2.7);c.quadraticCurveTo(1.57,4.87,2.05,6.76);
+    c.strokeStyle="#4d647681";c.lineWidth=.026;c.stroke();
     for(const x of [3.58,3.81,4.16])rect(x,5.45,.14,.09,.01,"#3d5766");
     text("A L D E R   A I R",12.32,7.095,1.00,navy);
     text("A380",5.02,6.01,.281,ink);
@@ -101,12 +86,9 @@ export function fuselage(parent:T.Group){
     }
   });
   const skins:T.MeshStandardMaterial[]=[];
+  forebody(parent);
   for(const side of [-1,1]){
-    const rows=frames.map(([x,y,h,r])=>Array.from({length:39},(_,j):V=>{
-      const a=j*Math.PI/38;
-      return [x,y+h*Math.cos(a),side*r*Math.sin(a)];
-    }));
-    const g=loft(rows,([x,y])=>[x/length,(y-1)/10],side<0);
+    const g=skin(side);
     const m=new T.MeshStandardMaterial({map:markings(side),emissiveMap,emissive:0xfff4e5,emissiveIntensity:0,roughness:.35,metalness:.08});
     skins.push(m);
     finish(parent,g,m,"Double deck · "+(side>0 ? "Port":"Starboard"));

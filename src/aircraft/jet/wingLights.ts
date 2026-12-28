@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {silver,shadow,type V} from "./shape";
@@ -35,7 +36,7 @@ export function lightHousings(b:ReturnType<typeof model>,side:number){
 export function wingLights(plane:T.Group){
   const geo=new T.PlaneGeometry(2,2);
   const power=new T.Uniform(new T.Vector4());
-  const mat=new T.ShaderMaterial({
+  const mat=new SceneShader({
     uniforms:{power},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
     vertexShader:`
       varying vec2 point;

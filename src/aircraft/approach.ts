@@ -1,3 +1,4 @@
+import {SceneShader} from "../SceneShader";
 import * as T from "three";
 import { strip } from "./flight";
 import { arrivalExit,elbow,exits,jetStand,returnLane,taxi } from "./taxiways";
@@ -113,7 +114,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
   geometry.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);
   geometry.setAttribute("optic",new T.InstancedBufferAttribute(new Float32Array(params),4));
   const viewport=new T.Vector4(), screenHeight={value:1};
-  const sources=new T.InstancedMesh(geometry,new T.ShaderMaterial({
+  const sources=new T.InstancedMesh(geometry,new SceneShader({
     uniforms:{lamps,screenHeight,clock:front?.clock??{value:.25},
       rain:front?.rain??{value:0},fog:front?.fog??{value:0},wet:front?.wet??{value:0}},
     // Premultiplied light. Only PAPI cores attenuate the background.

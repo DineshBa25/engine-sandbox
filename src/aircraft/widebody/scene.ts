@@ -20,8 +20,10 @@ import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
 import {cabin,cabinViews,type CabinView} from "./cabin";
 import {dockingBoard} from "./docking";
 import {pivot} from "./taxiPath";
+import {exteriorEye} from "./clearance";
 
 const views={
+  Nose:[-56,9.4,-5.4,-32,5.96,0,34],
   Orbit:[-23,17,-95,-3,6,0,32],
   Bridges:[-10,22,40,-22,5,9,34],
   Engines:[-32,5,-26,-8,3.5,-17,39],
@@ -58,7 +60,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   let muted=true;
   const scene=new T.Scene(),world=new T.Group(),aircraft=new T.Group();
   const camera=new T.PerspectiveCamera(36,1,.28,17500);
-  const renderer=new T.WebGLRenderer({antialias:true});
+  const renderer=new T.WebGLRenderer({logarithmicDepthBuffer:true,antialias:true});
   renderer.toneMapping=T.NeutralToneMapping;
   renderer.toneMappingExposure=1.1;
   renderer.shadowMap.enabled=true;
@@ -107,7 +109,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   orbit.minDistance=4;
   orbit.maxDistance=525;
   orbit.zoomSpeed=1.12;
-  const yaw=new T.Quaternion(),up=new T.Vector3(0,1,0);
+  const yaw=new T.Quaternion(),unbank=new T.Quaternion(),up=new T.Vector3(0,1,0);
+  const clear=exteriorEye();
+  let gain=1;
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
@@ -190,12 +194,25 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
     }else{
-      camera.position.copy(rig.position).applyQuaternion(yaw);
+      // Track the selected part through pitch and roll. The orbit offset
+      // remains level with the horizon. Test clearance in aircraft axes.
+      unbank.copy(aircraft.quaternion).invert().multiply(yaw);
+      camera.position.subVectors(rig.position,orbit.target).applyQuaternion(unbank).add(orbit.target);
+      clear(camera.position,orbit.target).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       // Keep a free camera out of the pier and above the ramp.
       camera.position.y=Math.max(camera.position.y,.57-s.height);
-      if(s.v>242 && s.v<325 && camera.position.y<45)
-        camera.position.x=Math.min(camera.position.x,317-s.v);
-      camera.lookAt(focus.copy(orbit.target).applyQuaternion(yaw));
+      if(s.v>242 && s.v<325 && camera.position.y<45){
+        // The boarding pier is immediately ahead when parked. Slide
+        // along it to preserve a useful view instead of zooming into
+        // the skin as the eye approaches the terminal wall.
+        const limit=317-s.v;
+        if(camera.position.x>limit){
+          const dx=camera.position.x-limit;
+          camera.position.x=limit;
+          camera.position.z=Math.sign(camera.position.z || 1)*Math.hypot(camera.position.z,dx*.82);
+        }
+      }
+      camera.lookAt(focus.copy(orbit.target).applyQuaternion(aircraft.quaternion).add(aircraft.position));
     }
     sky.position.copy(camera.position);
     jet.fans.forEach((fan,i)=>fan.rotation.x=s.rotation[i]);
@@ -231,7 +248,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const [x,z]=bayPoint(s.u,s.v);
     position();
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
-    audio.current?.(s,pan,view==="Wing",muted||paused,interior(view),section?.listener);
+    audio.current?.(s,pan,view==="Wing",muted||paused,interior(view),section?.listener,gain);
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);
@@ -259,7 +276,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
   }
   frame=requestAnimationFrame(draw);
-  return {look,sound:(on:boolean)=>{
+  return {look,volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
       muted=!on;
       if(on)audio.start();else quiet();
       invalidate();

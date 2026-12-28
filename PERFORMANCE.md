@@ -3428,3 +3428,13 @@ A short three-sample runway comparison varied from 891.1 to 1,371.3 ms. Repeatin
 ## Sound Landing from the 380
 
 At 900 × 460 in Chromium with a 900 × 416 drawing buffer, the upper window at 166 kt and 165 ft submitted 54 calls and 180,520 triangles at e0c0071. The full wheel brought the same view to 59 calls and 198,084 triangles. A faceted rim, two-sided cables and instanced cabins across the channel brought this to 59 calls and 185,092 triangles. The detailed lattice and close cabin frames load inside 420 m. This removes 74% of the added triangles from the climb frame. The software renderer shared CPU time with tests, so the draw counts are more comparable than readback times. No physical phone frame rate is inferred.
+
+## Aircraft surfaces and depth
+
+At a 900 × 460 emulated viewport, the old 380 used a 900 × 416 canvas. The shared flight interface now leaves all 460 pixels of height for the world. Chromium WebGL counts at 4 kt in the sunset pushback view changed from 81 calls and 192,696 triangles to 81 calls and 206,112 triangles. The new Nose preset submitted 71 calls and 200,728 triangles. The new wing construction removes 480 triangles from the aircraft itself. A stationary roll check and a static shape count measure different things because the shadow pass and visible scenery also submit geometry.
+
+A geometry scan used transformed mesh vertices rounded to 0.01 mm and compared unordered corners above 20 mm², including instance transforms. It ignored the intentional strict-depth Skyhawk glazing pass. Matching triangles fell from 730 to zero on the retracted 380, 294 to zero at full flap, 136 to zero on the 738 and 322 to zero on the Skyhawk. The two 380 aisle views and the flight deck also returned zero. The regression test checks the welded 380 shell, frames and glazing for open edges ahead of the tail.
+
+For a 24-bit buffer with the 380's 0.28 m and 17,500 m clipping planes, the theoretical depth interval at 1 km changes from about 213 mm to 0.58 mm. Real precision depends on the implementation. In nine 900 × 460 cockpit frames while panning one pointer pixel per frame on 27R, a distant centreline region (x 430–509, y 173–179) contained 9–14 bright pixels before the depth and pavement changes and 69–74 afterwards. The threshold required all three 8-bit channels above 162. This measures how well the lights and paint remain visible in this view.
+
+Chromium used SwiftShader in the cloud. Browser sizes included 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768, with rain at night and separate daylight and sunset flights. Concurrent test jobs distort readback times. These figures do not measure hardware FPS.

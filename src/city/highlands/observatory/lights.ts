@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {fleet,acts,formation,interval,length} from "./formations";
 import type {House} from "../houseKit";
@@ -26,7 +27,7 @@ function frames(){
 
 export function lights(h:House){
   const clock={value:0},act={value:0},phase={value:0};
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     transparent:true,depthWrite:false,uniforms:{clock,act,phase,lamps:h.lamps},
     vertexShader:`
       uniform float clock,act,phase,lamps;

@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
@@ -62,7 +63,7 @@ function cascades(h:House,b:Builder) {
     h.glow.box("#ffdb89",[-22.319,.423,z],.029,.032,7.268);
     h.solid(-21.151,z,2.385,7.423,2.91);
   }
-  h.movable(h.room,water,"Alder Heights / water curtains",new T.ShaderMaterial({
+  h.movable(h.room,water,"Alder Heights / water curtains",new SceneShader({
     uniforms:{time,night:h.lamps},
     vertexShader:`varying vec3 p;
       void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

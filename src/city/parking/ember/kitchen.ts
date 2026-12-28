@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {model} from "../../harbor/model";
 import {steamPlume} from "../../steam";
@@ -44,7 +45,7 @@ function fire(root:T.Group,z:number){
   const mist=steamPlume(.74);
   mist.position.set(grill,1,z);
   const clock={value:0};
-  const flame=new T.Mesh(new T.PlaneGeometry(.642,.792),new T.ShaderMaterial({
+  const flame=new T.Mesh(new T.PlaneGeometry(.642,.792),new SceneShader({
     uniforms:{clock},transparent:true,side:T.DoubleSide,depthWrite:false,
     vertexShader:`
       varying vec2 v;

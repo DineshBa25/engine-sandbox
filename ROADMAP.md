@@ -107,6 +107,10 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Add a dedicated 380 pilot and observer position, eight live displays, tappable engine masters, moving levers and a quieter cockpit mix. Preserve automatic start and shutdown.
 - [x] Guide the nose gear to B3 with a live stand display, add an arrivals gallery and baggage train, and open the view across six islands and an offshore wind farm on the eastbound leg.
 - [x] Travel in two 380 cabin sections with live seatback maps, separate seating layouts, port and starboard windows, dimmed night lighting and sound from the passenger position.
+- [x] Bring the 380 onto the shared compact flight controls, aircraft menu, settings, pause, camera picker and instrument strip. Test the full panel at 320 px.
+- [x] Replace the 380 visor with six fitted panes and check the profile, frontal view and pushback. Keep exterior zoom clear of the fuselage.
+- [x] Correct conflicting depth calculations in all five WebGL renderers, remove redundant faces from all three airframes and separate Gannet runway pavement from its shoulders.
+- [ ] Continue the moving-camera checks in Port Alder, at ground stops, in cabin seats and around the drive assemblies. Check actual mobile GPU cost.
 - [ ] Extend the 380 cabins to the doors and stairs. Add walking between decks, manual handling and pilot-selectable guidance. Model the tug approach on turnaround and check clearances around the wingtip, tail, towbar and service vehicles.
 - [x] Replace the spare berth facing the airport with Sound Landing. Check the moving observation wheel on a 380 departure in daylight and rain.
 - [ ] Sail from Ferry Pier to Sound Landing, explore the promenade, ride a cabin and return to the airport.

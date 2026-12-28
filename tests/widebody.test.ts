@@ -7,6 +7,10 @@ import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
 
+import {Group,Mesh,Vector3} from "three";
+import {forebody,skin} from "../src/aircraft/widebody/nose";
+import {exteriorEye} from "../src/aircraft/widebody/clearance";
+
 test("B3 fits the double decker and interlocks bridge travel, push and start",()=>{
   const f=new Circuit();
   assert.equal(trucks.reduce((n,t)=>n+t.axles.length*2,0),22);
@@ -125,4 +129,41 @@ test("the 380 pilot sees the centreline ahead and the apron on the left when fac
   f.step(14);
   assert.equal(String(f.phase),"off");
   assert.ok(f.n1.every(n=>n===0));
+});
+
+test("380 skin, cockpit frames and glazing have no open edges forward of the tail",()=>{
+  const assembly=new Group();
+  forebody(assembly);
+  const edges=new Map<string,number>();
+  const fuselage=[skin(1),skin(-1)];
+  for(const g of [...fuselage,...assembly.children.map(child=>(child as Mesh).geometry)]){
+    const p=g.attributes.position,idx=g.index;
+    const vertices=Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e5)).join(","));
+    for(let i=0;i<(idx?.count??p.count);i+=3){
+      const ids=[0,1,2].map(j=>idx ? idx.getX(i+j):i+j);
+      if(fuselage.includes(g))assert.equal(new Set(ids.map(id=>vertices[id])).size,3);
+      for(let j=0;j<3;j++){
+        const a=ids[j],b=ids[(j+1)%3];
+        if(p.getX(a)>72 && p.getX(b)>72)continue;
+        const key=[vertices[a],vertices[b]].sort().join("/");
+        edges.set(key,1+(edges.get(key)??0));
+      }
+    }
+  }
+  const gaps=[...edges].filter(([,n])=>n===1);
+  assert.deepEqual(gaps.slice(0,3),[]);
+});
+
+test("external zoom clears nose, engines and belly while leaving the low gear view available",()=>{
+  const clear=exteriorEye();
+  const target=new Vector3(0,6,0);
+  const front=clear(new Vector3(-4,6,0),target);
+  assert.ok(front.x < -pivot-.28);
+  for(const engine of engines){
+    const t=new Vector3(engine.x+4-pivot,engine.y,engine.z);
+    const camera=clear(t.clone().add(new Vector3(-4,0,0)),t);
+    assert.ok(camera.x<engine.x-pivot-.28);
+  }
+  const below=new Vector3(0,1,0);
+  assert.ok(clear(below.clone(),target).equals(below));
 });

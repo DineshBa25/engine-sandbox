@@ -510,3 +510,9 @@ Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with
 ## Sound Landing
 
 The 380 window shows the wheel only briefly during the climb. Individual struts are thinner than one pixel from the far side of the airport. The wheel uses a solid collision envelope for flight, including the openings between cables. Check those clearances and the change in detail on a physical phone.
+
+## Camera clearance and surface stability
+
+The 380 exterior guard approximates the fuselage, tail, wings and nacelles. Very close views can still intersect ground equipment, landing gear or structures elsewhere. The triangle scan catches matching corners, including mirrored panels. It cannot identify every crossing triangle, moving joint, shadow artifact or thin detail that shimmers below one pixel. The Skyhawk glass deliberately shares the frame shape and passes a strict depth comparison only at the cutouts.
+
+Logarithmic depth can increase fragment processing cost. Check sustained frame rate and temperature on phones. Browser emulation has not established either.

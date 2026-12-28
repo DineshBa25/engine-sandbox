@@ -12,12 +12,11 @@ import { jetRunwayView } from "../runwayView";
 import { CityOpening } from "../../components/CityOpening";
 import { GraphicsGuard } from "../../components/GraphicsGuard";
 import { FlightSetup, useFlightControls } from "../../controls/FlightPad";
-import {useEffect,useLayoutEffect,useReducer,useRef,useState,useSyncExternalStore} from "react";
+import {useEffect,useLayoutEffect,useReducer,useRef,useState} from "react";
 import {createRoot} from "react-dom/client";
 import {CameraBar,Icon,SceneHeading,SoundTool,Tool} from "../../components/SimulatorUI";
 import SimulatorNav from "../../components/SimulatorNav";
-import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
-import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
+import {FlightWeather as Weather} from "../FlightWeather";
 import {mapRange,ranges} from "./ranges";
 import {session} from "./session";
 import {JetMap} from "./JetMap";
@@ -33,15 +32,6 @@ import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,WheelBen
 import "./jet.css";
 import {JetGuide} from "./FlightGuide";
 import {FlightHud} from "../FlightHud";
-
-function Weather(){
-  const time=useSyncExternalStore(watchTime,timeOfDay);
-  const sky=useSyncExternalStore(watchWeather,weather);
-  return <div className="weather">
-    <TouchButton onClick={()=>setTimeOfDay(times[(times.indexOf(time)+1)%times.length])}>{time}</TouchButton>
-    <TouchButton onClick={()=>setWeather(conditions[(conditions.indexOf(sky)+1)%conditions.length])}>{sky}</TouchButton>
-  </div>;
-}
 
 function flapCaption(view:FlapView,leading:number,station:Track){
   const left=wingSide(station)>0,wing=left ? "Left wing":"Right wing";

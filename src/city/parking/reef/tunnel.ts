@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {reef} from "../sites";
@@ -14,7 +15,7 @@ export function acrylic(root:T.Group) {
     new T.CircleGeometry(r,48,0,Math.PI).rotateY(Math.PI/2).translate(length,h,0),
     new T.PlaneGeometry(r*2,h).rotateY(Math.PI/2).translate(length,h/2,0),
   ]);
-  const coat=new T.ShaderMaterial({
+  const coat=new SceneShader({
     side:T.DoubleSide,transparent:true,depthWrite:false,
     vertexShader:`
       varying vec3 view,n,local;

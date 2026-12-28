@@ -26,7 +26,7 @@ function release(model:T.Object3D) {
 export function display(node:HTMLElement) {
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(29,1,.01,80);
-  const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
+  const renderer=new T.WebGLRenderer({logarithmicDepthBuffer:true,alpha:true,antialias:true});
   renderer.toneMapping=T.NeutralToneMapping;
   renderer.toneMappingExposure=.92;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));

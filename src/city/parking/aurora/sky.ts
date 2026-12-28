@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {canvasMap} from "../../../aircraft/geometry";
 import {centre,radius} from "./plan";
@@ -121,7 +122,7 @@ const fragment=`
 
 export function projection(root:T.Group,clock:T.IUniform<number>,mode:T.IUniform<number>){
   const atlas=starfield();
-  const paint=new T.ShaderMaterial({
+  const paint=new SceneShader({
     side:T.BackSide,uniforms:{atlas:{value:atlas},clock,mode},
     vertexShader:`varying vec3 sky;
       void main(){

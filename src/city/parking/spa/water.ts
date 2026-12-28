@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {bath} from "./plan";
 import {gold,ivory,type Kit} from "../kit";
@@ -67,7 +68,7 @@ export function plunge({root,b,lit}:Kit,mural:T.Texture){
     b.add(new T.CylinderGeometry(.093,.128,.066,16),gold,[x,.033,6.66]);
     b.add(new T.CylinderGeometry(.123,.123,.036,16),ivory,[x,.075,6.66]);
   }
-  const water=new T.Mesh(new T.PlaneGeometry(l+.018,w+.014).rotateX(-Math.PI/2),new T.ShaderMaterial({
+  const water=new T.Mesh(new T.PlaneGeometry(l+.018,w+.014).rotateX(-Math.PI/2),new SceneShader({
     uniforms:{clock:{value:0},lamps:{value:1},mural:{value:mural}},
     vertexShader:`varying vec2 uvPool;
     varying vec3 viewRay;

@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {model,instances} from "../../harbor/model";
 import {seeded} from "../../plan";
@@ -72,7 +73,7 @@ function school(){
 }
 
 export function pod(root:T.Group,time:T.IUniform<number>){
-  const light=new T.ShaderMaterial({
+  const light=new SceneShader({
     uniforms:{clock:time},vertexColors:true,side:T.DoubleSide,
     vertexShader:`
       varying vec3 tone;

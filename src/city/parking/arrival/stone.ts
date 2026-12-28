@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {display} from "./collection";
 
@@ -85,7 +86,7 @@ export function stoneFloors(){
   return (span:number,depth:number,color:string,dark:string,hasLift:boolean)=>{
     const key=[span,depth,color,hasLift].join("/");
     if(!samples.has(key)){
-      const material=new T.ShaderMaterial({
+      const material=new SceneShader({
         uniforms:{span:{value:span},depth:{value:depth},lift:{value:Number(hasLift)},
           stone:{value:new T.Color(color)},jet:{value:new T.Color(dark)},metal:{value:new T.Color("#d7a554")}},
         vertexShader:`

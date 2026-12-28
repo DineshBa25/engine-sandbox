@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import type {House} from "../houseKit";
 import {jets,tub,court} from "./plan";
@@ -5,7 +6,7 @@ import {jets,tub,court} from "./plan";
 export function basin(h:House,site:typeof tub) {
   const warm=site===tub;
   const clock={value:0},flow={value:0};
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     uniforms:{clock,flow,night:h.lamps,radius:{value:site.radius},target:{value:site.jet}},
     defines:{HOT: warm ? 1:0,SECTOR:(Math.PI*2/jets).toFixed(8)},
     vertexShader:`

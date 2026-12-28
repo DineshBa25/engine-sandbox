@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import type { City } from "../scenery";
 import type { Pose } from "../plan";
@@ -36,7 +37,7 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
   const elevations=new Float32Array(2*radius+1);
   let lastRow=-1;
   const body=new T.Vector4(),bounds=new T.Vector3();
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     uniforms:{wet:front.wet,seconds:front.clock,grade:{value:grade},elevations:{value:elevations},
       portal:{value:portal},descent:{value:descent},body:{value:body},bounds:{value:bounds}},

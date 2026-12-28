@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+  --ink: var(--sim-ink);
+  --low: var(--sim-dim);
+  --line: #303a48;
+  --dark: #0e141d;
+  --mono: var(--sim-mono);
+  font: 500 14px var(--sim-font);
+  color: var(--ink);
+  background: #090c12;
+}
+*{box-sizing:border-box}
+body,h1,h2,p,dl,dd{margin:0}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.line,.strip,.weather,.routes,.tools,.stages,.instruments,.step,.lesson {
+  display:flex;align-items:center;gap:7px;
+}
+.line,.lesson {justify-content:space-between}
+button{
+  background:#1c2531;border:1px solid #354051;color:#e7edf3;
+  font:600 12px var(--sim-font);letter-spacing:.005em;white-space:nowrap;
+  cursor:pointer;min-height:36px;border-radius:7px;padding:0 13px;
+  touch-action:manipulation;
+}
+button:where(:hover:not(:disabled)){background:#344559;border-color:#668395}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{color:#fff;background:#313c4c;border-color:#526177}
+button.primary{color:white;background:#e7462d;border-color:transparent}
+button.primary:hover:not(:disabled){background:var(--sim-accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--sim-hot);outline-offset:2px}
+input{accent-color:var(--sim-hot);width:85px;margin:0;cursor:pointer}
+.sim-console small,.status,.step{font:500 11px var(--mono)}
+.sim-console small{display:block;text-transform:uppercase;letter-spacing:.09em;color:var(--low)}
+.viewport{flex:1;position:relative;min-height:0;isolation:isolate}
+.canvas,.canvas canvas,.viewport::before{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.canvas canvas{display:block}

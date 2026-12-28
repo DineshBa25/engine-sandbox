@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import type {Suite} from "./kit";
 import {gold,charcoal,ivory} from "../parking/kit";
@@ -32,7 +33,7 @@ function hearth(k:Suite,x:number){
   const flames=new T.Group();
   room.add(flames);
   for(let i=0;i<3;i++) {
-    const f=new T.Mesh(new T.PlaneGeometry(3.706,.819),new T.ShaderMaterial({
+    const f=new T.Mesh(new T.PlaneGeometry(3.706,.819),new SceneShader({
       transparent:true,depthWrite:false,blending:T.AdditiveBlending,
       uniforms:{time:{value:0}},
       vertexShader:"varying vec2 p;void main(){ p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",

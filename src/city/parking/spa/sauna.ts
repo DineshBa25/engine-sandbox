@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {flowers,soft,turn} from "../../highlands/interiors/decor";
 import {cedar,gold,ivory,type Kit} from "../kit";
@@ -35,7 +36,7 @@ function stove({root,b,lit,sign}:Kit){
   b.span(cedar,[-8.942,.309,-4.16],[-9.149,.821,-4.309],.042);
   turn(b,pine,[-9.128,.765,-4.291],[[.061,0],[.103,.099],[.079,.089],[.032,.04]]);
   const count=22;
-  const haze=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({
+  const haze=new T.InstancedMesh(new T.PlaneGeometry(1,1),new SceneShader({
     transparent:true,depthWrite:false,
     vertexShader:`varying vec2 point;
       varying float fade;

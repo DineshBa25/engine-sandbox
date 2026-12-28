@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import { roadBodies, type RoadModel } from "../../city/fleet/specs";
 import { handles } from "./integra/latches";
@@ -49,7 +50,7 @@ export function vehicleContact(rig:T.Group,body:T.Group,model:RoadModel,layout:R
   const {length,width}=roadBodies[model];
   const grade=new T.Vector2(),door=new T.Vector4(0,0,0,0);
   const amount={value:0};
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     vertexShader,fragmentShader,transparent:true,depthWrite:false,toneMapped:false,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
     uniforms:{

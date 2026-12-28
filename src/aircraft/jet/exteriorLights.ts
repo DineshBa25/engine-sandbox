@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import {clamp} from "./engines";
 import type {Jet} from "./flight";
@@ -93,7 +94,7 @@ export function exteriorLights(parent:T.Group,tips:T.Group[]){
   lamp([-.571,5.601,0],3);
   lamp([-.571,1.174,0],3);
   shapes.setAttribute("lamp",new T.InstancedBufferAttribute(new Float32Array(types),1));
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     uniforms:{power,night:{value:0}},transparent:true,blending:T.AdditiveBlending,
     depthWrite:false,toneMapped:false,
     vertexShader:`

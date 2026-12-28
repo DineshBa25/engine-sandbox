@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import {pierZ} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
 import * as T from "three";
@@ -52,7 +53,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   const ferry={value:new T.Vector3()};
   const coach={value:new T.Vector4(1e5,1e5,1,0)};
   const shelter=(r:typeof marketRoof)=>({value:new T.Vector4(r.x,r.z,r.length/2,r.width/2)});
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
       market:shelter(marketRoof),pumps:shelter(pumpRoof),

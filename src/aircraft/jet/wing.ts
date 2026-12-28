@@ -157,7 +157,9 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
     const rib:V[]=[];
     for(let i=0;i<n;i++)rib.push(top[i],bottom[i],top[i+1],top[i+1],bottom[i],bottom[i+1]);
     if(cove && r[0]<3.1)b.addOwned(mainOpenings(loft([top,bottom]),side),"#71828f",[0,0,0]);
-    else b.faces("#71828f",rib);
+    // Consecutive fixed coves meet at the same spar even as the wing
+    // flexes. Keep the end rib of the preceding bay at each shared joint.
+    else if(!cove || r===B || r===root)b.faces("#71828f",rib);
     return [...top,...bottom.reverse(),top[0]];
   });
   const shape=loft(rows,undefined,side>0),start=b.vertices;

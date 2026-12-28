@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {model} from "../../harbor/model";
 import {soft,type Builder} from "../interiors/decor";
@@ -71,7 +72,7 @@ function counters(watch:T.Group,material:T.Material){
 
 export function movements(parent:T.Group,timer:ReturnType<typeof chronograph>) {
   const polished=new T.MeshStandardMaterial({vertexColors:true,roughness:.23,metalness:.29,emissive:"#201916"});
-  const crystal=new T.ShaderMaterial({
+  const crystal=new SceneShader({
     transparent:true,depthWrite:false,
     vertexShader:`
       varying vec2 point;

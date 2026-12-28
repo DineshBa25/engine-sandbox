@@ -21,8 +21,11 @@ function skin(s:Section,u:number,side:number,face=1):V{
   const thickness=t*(.026+2.56*Math.sqrt(u)*(1-u));
   return [x+u*(end-x),y+(.5-u)*t*.48+face*thickness,z*side];
 }
-function panel(b:Batch,rows:Section[],side:number,from:number,to:number){
+function panel(b:Batch,rows:Section[],side:number,from:number,to:number,moving=false){
   const chord=stations.filter(u=>u>=from && u<=to);
+  // Stop the flap just aft of the rear spar, leaving the seal visible
+  // in the retracted position. Adjacent fixed panels share one wall.
+  if(moving)chord[0]+=.002;
   for(const face of [-1,1]){
     for(const [first,last,col] of [[0,.065,silver],[.065,.68,wing],[.68,.72,"#98aab9"],
       [.72,.91,"#b4c1cd"],[.91,1,silver]] as const){
@@ -32,15 +35,18 @@ function panel(b:Batch,rows:Section[],side:number,from:number,to:number){
       b.addOwned(g,col,[0,0,0]);
     }
     for(const s of rows){
+      if(s[0]===0)continue;
       for(let j=1;j<chord.length;j++){
         if(chord[j]<=.68)continue;
         b.span(steel,skin(s,chord[j-1],side,face),skin(s,chord[j],side,face),.043);
       }
     }
   }
-  for(const s of [rows[0],rows[rows.length-1]])
+  for(const s of [rows[0],rows[rows.length-1]]){
+    if(s[0]===0)continue;
     b.addOwned(loft(chord.map(u=>[skin(s,u,side),skin(s,u,side,-1)])),steel,[0,0,0]);
-  for(const u of [from,to])
+  }
+  for(const u of from && !moving ? [to]:[chord[0],to])
     b.addOwned(loft(rows.map(s=>[skin(s,u,side),skin(s,u,side,-1)])),steel,[0,0,0]);
 }
 
@@ -54,8 +60,11 @@ function section(z:number):Section{
 // The hinge follows the changing sweep and dihedral at each span station.
 function highLift(root:T.Group,metal:T.Material){
   const b=model();
+  // 6 cm spanwise joints let both flap ends and their edge strips
+  // clear the fixed inboard fillet and outboard panel through travel.
+  const flap=[section(5.86),...sections.slice(2,6),section(31.94)];
   for(const side of [-1,1]){
-    panel(b,sections.slice(1,7),side,.72,1);
+    panel(b,flap,side,.72,1,true);
     for(const z of [8.8,14.79,19.25,25.7,30.6]){
       const s=section(z),t=s[4],x=s[2],y=s[3];
       b.addOwned(ellipse([[-4*t,0,.07,.083],[-3.2*t,0,.46*t,.42*t],
@@ -88,9 +97,9 @@ function surfaces(b:Batch){
   b.addOwned(axis([[-.45,.48],[0,.39],[0,.255],[-.45,.27]],24),steel,[length,8.54,0]);
   b.addOwned(axis([[-.2,.26],[-.21,.01]],24),tire,[length,8.54,0]);
   for(const side of [-1,1]){
-    panel(b,sections.slice(0,2),side,0,1);
-    panel(b,sections.slice(1,7),side,0,.72);
-    panel(b,sections.slice(6),side,0,1);
+    panel(b,sections,side,0,.72);
+    panel(b,sections.slice(0,2),side,.72,1);
+    panel(b,sections.slice(6),side,.72,1);
     panel(b,tailplane,side,0,1);
     // The fence extends both above and below the wing, with raked tips.
     const tip=side*(span/2-.044);

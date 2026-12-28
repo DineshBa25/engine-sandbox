@@ -1,8 +1,9 @@
+import {SceneShader} from "../SceneShader";
 import * as T from "three";
 
 export function steamPlume(size=1){
   // Instanced camera-facing vapour, fading at both ends of each plume.
-  const mat=new T.ShaderMaterial({
+  const mat=new SceneShader({
     uniforms:{seconds:{value:0},heat:{value:0},size:{value:size}},
     vertexShader:`
       uniform float seconds;

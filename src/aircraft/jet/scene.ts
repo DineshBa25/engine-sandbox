@@ -39,7 +39,7 @@ import {views,atWindow,gearCamera,type View,type Seat,type FlapView} from "./vie
 import {aircraftFraming} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void,lamp:(column?:number)=>void,openDimmer:(key:Dimmer)=>void,press:(seat:Pilot,key:WheelAction)=>void){
-  const renderer=new T.WebGLRenderer({antialias:true});
+  const renderer=new T.WebGLRenderer({logarithmicDepthBuffer:true,antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
   const resolution=sceneResolution(renderer,invalidate);

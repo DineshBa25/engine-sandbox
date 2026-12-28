@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import type { DrivetrainTelemetry } from "../../engine";
 import type { VehicleModel } from "./vehicles";
@@ -36,7 +37,7 @@ export function tailVapor(scene:T.Scene,assembly:T.Group,model:VehicleModel) {
   const geometry=new T.PlaneGeometry(1,1);
   const alpha=new T.InstancedBufferAttribute(new Float32Array(pool.length),1);
   geometry.setAttribute("opacity",alpha);
-  const shader=new T.ShaderMaterial({
+  const shader=new SceneShader({
     transparent:true,depthWrite:false,
     vertexShader:`
       attribute float opacity;

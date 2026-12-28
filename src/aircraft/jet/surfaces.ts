@@ -79,7 +79,9 @@ function elevatorPanel(parent:T.Group,start:Station,end:Station,side:number,u:nu
   const shape=skin([start,end],side,u,1).translate(-a.x,-a.y,-a.z);
   const b=model();
   b.addOwned(shape,wing,[0,0,0]);
-  for(const row of [start,end]){
+  // Each hinge break takes one metal edge strip. Drawing it on both
+  // elevators doubles the same cylinder whenever the controls centre.
+  for(const row of start===tail[0] ? [start,end]:[end]){
     const at=(v:number)=>new T.Vector3(...section(row,v,1,false,side)).sub(a).toArray();
     b.span("#637989",at(u),at(1),.023);
   }

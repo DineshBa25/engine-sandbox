@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import type {House} from "../houseKit";
 
@@ -117,7 +118,7 @@ vec3 orbit(vec2 p){
 `;
 
 export function projection(h:House) {
-  const screen=new T.Mesh(new T.PlaneGeometry(6.68,2.84),new T.ShaderMaterial({
+  const screen=new T.Mesh(new T.PlaneGeometry(6.68,2.84),new SceneShader({
     uniforms:{time:{value:0},reel:{value:0}},
     vertexShader:`varying vec2 p;
       void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

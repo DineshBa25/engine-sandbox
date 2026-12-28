@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {instances,model} from "../../harbor/model";
 import {seeded} from "../../plan";
@@ -9,7 +10,7 @@ type Point=[number,number,number];
 // Open-front diorama: from any viewing angle a ray through the glass hits
 // deep water rather than the next deck. All fauna share its moving sunlight.
 function water(root:T.Group,clock:T.IUniform<number>){
-  const mat=new T.ShaderMaterial({
+  const mat=new SceneShader({
     uniforms:{clock},side:T.BackSide,
     vertexShader:`
       varying vec3 p;
@@ -57,7 +58,7 @@ function forest(root:T.Group,clock:T.IUniform<number>){
       leaf(b,stem(j),i+j*2.48,.218+rand()*.35,.526+rand()*.6,.097+rand()*.075,kelp);
     }
   }
-  const mat=new T.ShaderMaterial({uniforms:{clock},vertexColors:true,side:T.DoubleSide,
+  const mat=new SceneShader({uniforms:{clock},vertexColors:true,side:T.DoubleSide,
     vertexShader:`
       uniform float clock;
       varying vec3 tint;

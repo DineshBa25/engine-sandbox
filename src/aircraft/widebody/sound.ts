@@ -72,8 +72,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   });
   const wind=wash(compress,3.8,.55);
-  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener)=>{
-    set(volume.gain,mute ? 0:seat ? .43:deck ? .56:.74);
+  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1)=>{
+    set(volume.gain,mute ? 0:gain*(seat ? .43:deck ? .56:.74));
     if(mute)return;
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);

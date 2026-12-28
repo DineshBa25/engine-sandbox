@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import type { Motorist } from "../mobility";
 import type { Pose } from "../plan";
@@ -26,7 +27,7 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   geometry.setAttribute("origin",origin);
   geometry.setAttribute("travel",travel);
   geometry.setAttribute("roadSlope",slope);
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     uniforms:{wet:front.wet,seconds:front.clock},
     transparent:true,depthWrite:false,
     vertexShader:`

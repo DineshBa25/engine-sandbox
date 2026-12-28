@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {model} from "../../harbor/model";
 import {seeded} from "../../plan";
@@ -91,7 +92,7 @@ function mantel(h:House,b:Builder) {
 }
 
 function fire(h:House) {
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     uniforms:{time:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`varying vec2 p;
       void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

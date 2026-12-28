@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import {flightDeckWindows} from "./livery";
 import {deckPoint} from "./body";
@@ -104,7 +105,7 @@ export function wetGlass(plane:T.Group,axis:V){
   sweep.minFilter=sweep.magFilter=T.LinearFilter;
   const uniforms={spindle:{value:new T.Vector3(...axis)},sweep:{value:sweep},
     time:{value:0},wet:{value:0},flow:{value:0},dark:{value:0}};
-  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms,side:T.DoubleSide,
+  const mat=new SceneShader({vertexShader,fragmentShader,uniforms,side:T.DoubleSide,
     transparent:true,depthWrite:false,toneMapped:false});
   mat.forceSinglePass=true;
   mat.addEventListener("dispose",()=>sweep.dispose());

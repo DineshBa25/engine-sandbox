@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import type {House} from "../houseKit";
 import {pond,spill} from "./plan";
@@ -6,7 +7,7 @@ export function cascade(h:House,clock:T.IUniform<number>,festival:T.IUniform<num
   const {surface,left,right,near,far}=pond;
   const {x,z,y,width,end}=spill;
   const uniforms={clock,festival,night:h.lamps};
-  const water=new T.Mesh(new T.PlaneGeometry(right-left,far-near).rotateX(-Math.PI/2),new T.ShaderMaterial({
+  const water=new T.Mesh(new T.PlaneGeometry(right-left,far-near).rotateX(-Math.PI/2),new SceneShader({
     uniforms,
     vertexShader:`
       varying vec2 p;
@@ -49,7 +50,7 @@ export function cascade(h:House,clock:T.IUniform<number>,festival:T.IUniform<num
     const s=.5-pos.getY(i);
     pos.setXYZ(i,pos.getX(i)*(1+.052*s),y-s*s*(y-surface+.043),z-.381+(end-z+.381)*s);
   }
-  const falls=new T.Mesh(sheet,new T.ShaderMaterial({
+  const falls=new T.Mesh(sheet,new SceneShader({
     uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,
     vertexShader:`
       varying vec2 v;

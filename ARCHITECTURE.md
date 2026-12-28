@@ -2313,3 +2313,13 @@ The listener moves with the passenger camera. The audio graph projects each inle
 #### Sound Landing
 
 The new waterfront occupies the 1,830 m station on the north shore. Both jets build it through the same coast layer. The wheel has a horizontal axle and 32 cabins on a 55.5 m radius. A 1,344 s rotation gives a tangential speed of 0.259 m/s, close to the [London Eye operator's published 26 cm/s](https://www.londoneye.com/media/q2nlmboz/le_presspack_aw_03.pdf#page=7). The radius, bearings, passenger deck and position are original to Gannet Bay. The truss rotates as one batch. The cabin instance matrices translate without rolling. Separate bands of collision volumes follow the disc above the quay.
+
+#### Shared flight interface and exterior geometry
+
+The 380 uses FlightHud, useFlightControls, CameraBar, SimulatorNav and FlightSetup. Both airliners also use FlightWeather and the same base styles. The guided commands and four-engine start sequence come from Circuit. Each view uses the shared renderer and a separate pose. The free camera computes its offset relative to the selected part in aircraft coordinates, pushes the lens out of conservative airframe volumes and slides it along the boarding pier. The pilot and cabin views keep their own eye positions.
+
+The [Airbus airport planning drawings](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-12/ac_a380_1223.pdf#page=34) anchor the dimensions and pilot eye. The contour stations, windshield angles and frame thickness are visual estimates. In widebody/nose.ts, both UV charts close on the same centreline. The shell leaves out triangles at each window. Its edge vertices also form the outer frame rings. Each pane has a single averaged reflection normal. Ground visitors use the same geometry. One continuous fixed leading section and separate moving flaps share a rear spar. The flaps have clearance along the spar and at both ends.
+
+#### Depth across cameras
+
+Enable Three's logarithmic depth buffer on the car and engineering scene, fleet display and all three aircraft. Use SceneShader for custom materials. It runs the depth calculation after each vertex transformation, then writes the matching depth for fragments. This matters for transparent objects that only test depth as well as those writing it. Ordinary materials use Three's own shader chunks. A depth buffer cannot resolve two surfaces in exactly the same place. Separate real layers or share the surface. The Gannet runway top is at field height, crossing pavement 12 mm lower and markings 9 mm higher. The shoulders stop at the runway edge.

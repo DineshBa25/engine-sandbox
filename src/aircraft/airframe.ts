@@ -13,7 +13,8 @@ type Rib = [span: number, leading: number, chord: number, height: number];
 
 // A cambered section sliced at the hinge, so the moving surfaces actually
 // share the wing's contour rather than sitting on top of a second wing.
-function foil(parent: T.Group, material: T.Material, ribs: Rib[], side: number, start = 0, end = 1) {
+function foil(parent: T.Group, material: T.Material, ribs: Rib[], side: number, start = 0, end = 1,
+  caps: "both" | "root" | "tip" | "none" = "both") {
   const rows = ribs.map(([span, leading, chord, height]) =>
     Array.from({ length: 50 }, (_, i): Point => {
       const t = start + (end - start) * (1 - Math.cos(Math.min(i, 49 - i) * Math.PI / 24)) / 2;
@@ -23,7 +24,11 @@ function foil(parent: T.Group, material: T.Material, ribs: Rib[], side: number, 
     })
   );
   mesh(parent, loft(rows), material);
-  for (const row of [rows[0], rows[rows.length - 1]]) {
+  // Mirrored halves meet on the centreline. A colour change on a continuous
+  // surface needs no internal ribs. Only one cap belongs at a fixed tip.
+  for (const i of [0,rows.length-1]) {
+    if (!ribs[i][0] || caps==="none" || caps===(i===0 ? "tip" : "root")) continue;
+    const row=rows[i];
     mesh(parent, loft([row.slice(0, 25), row.slice(25).reverse()]), material);
   }
   if (start > 0) mesh(parent, loft(rows.map((row) => [row[0], row[49]])), material);
@@ -42,6 +47,12 @@ function hinged(parent: T.Group, material: T.Material, ribs: Rib[], side: number
   const axis = new T.Vector3(tipX + fraction * tipChord, tipY, side * tipSpan)
     .sub(pivot.position).normalize().multiplyScalar(side);
   return (angle: number) => pivot.setRotationFromAxisAngle(axis, angle);
+}
+
+// Keep 10 mm between the movable outboard edge and the fixed tip cap.
+function tipClearance(a: Rib, b: Rib): Rib {
+  const t = 0.01 / (b[0] - a[0]);
+  return b.map((v,i) => v + (a[i] - v) * t) as Rib;
 }
 
 // The hangar needs its model now. City entry also builds a Skyhawk
@@ -106,10 +117,10 @@ export function* buildAirframe(mode:"interactive"|"parked"="interactive") {
     const root: Rib = [0, -0.58, 1.64, 2.03];
     const mid: Rib = [2.92, -0.58, 1.64, 2.08];
     const tip: Rib = [5.32, -0.19, 1.22, 2.13];
-    foil(plane, white, [root, mid, tip], side, 0, 0.74);
+    foil(plane, white, [root, mid, tip], side, 0, 0.74, "root");
     foil(plane, white, [root, [0.57, -0.58, 1.64, 2.04]], side, 0.74);
     const flap = hinged(plane, white, [[0.58, -0.58, 1.64, 2.04], mid], side, 0.74);
-    const aileron = hinged(plane, white, [[2.935, -0.58, 1.64, 2.08], tip], side, 0.74);
+    const aileron = hinged(plane, white, [[2.935, -0.58, 1.64, 2.08], tipClearance(mid, tip)], side, 0.74);
     foil(plane, red, [tip, [5.46, -0.13, 1.14, 2.12], [5.5, -0.05, 1, 2.105]], side);
     rod(plane, alloy, [-0.087, 2.17, side * 1.49], [-0.087, 2.187, side * 1.49], 0.064);
     box(plane, red, [-0.087, 2.19, side * 1.49], [0.024, 0.009, 0.084], 0.004);
@@ -135,9 +146,9 @@ export function* buildAirframe(mode:"interactive"|"parked"="interactive") {
     }
 
     const tail: Rib[] = [[0, 4.59, 1.22, 1.26], [1.64, 5.04, 0.76, 1.26]];
-    foil(plane, white, tail, side, 0, 0.66);
+    foil(plane, white, tail, side, 0, 0.66, "root");
     foil(plane, red, [tail[1], [1.71, 5.09, 0.66, 1.26]], side);
-    const elevator = hinged(plane, white, tail, side, 0.66);
+    const elevator = hinged(plane, white, [tail[0], tipClearance(tail[0], tail[1])], side, 0.66);
     return { side, flap, aileron, elevator, strobe };
   }
   const surfaces = [wing(-1)];
@@ -153,7 +164,7 @@ export function* buildAirframe(mode:"interactive"|"parked"="interactive") {
     [2.06, 4.99, 0.96, 0], [2.48, 5.28, 0.77, 0], [2.64, 5.39, 0.69, 0],
   ];
   for (const [i, color] of [white, white, red, navy].entries()) {
-    foil(fin, color, finRibs.slice(i, i + 2), 1, 0, 0.7);
+    foil(fin, color, finRibs.slice(i, i + 2), 1, 0, 0.7, i===0 ? "root" : i===finRibs.length-2 ? "tip" : "none");
   }
   const rudder = hinged(fin, white, finRibs, 1, 0.7);
   box(plane, navy, [5.73, 2.645, 0], [0.69, 0.035, 0.07], 0.015);

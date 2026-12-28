@@ -67,7 +67,7 @@ function strip(root:T.Group,axis:number,light:Lighting){
     }
   });
   map.anisotropy=4;
-  const mat=new T.MeshStandardMaterial({map,roughness:.89,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const mat=new T.MeshStandardMaterial({map,roughness:.89});
   airfieldSurface(mat,light.front,"runway");
   const mesh=new T.Mesh(new T.PlaneGeometry(width,length,2,64),mat);
   mesh.name=axis ? "09R / 27L":"09L / 27R";
@@ -168,7 +168,13 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   const lane=axis+side*parallel,coal="#494e53",yellow="#ffd54d";
   strip(root,axis,light);
   runwayLights(lamp,axis);
-  line(asphalt,"#686b69",75,0,axis,length,axis);
+  // Reserve the centre for the runway texture. A full-width shoulder
+  // underneath it fought the runway as the camera moved down the strip.
+  const shoulder=(75-width)/2;
+  for(const edge of [-1,1]){
+    const v=axis+edge*(width+shoulder)/2;
+    line(asphalt,"#686b69",shoulder,0,v,length,v);
+  }
   line(asphalt,coal,30,45,lane,length-45,lane);
   line(paint,yellow,.39,60,lane,axis ? e4.u:e4.u-bay.radius,lane);
   const exits=[60,exit,2900,length-60];
@@ -227,7 +233,12 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     }
   }
   const apron=surface(root,asphalt);
+  // Crossing pavement, runway and paint have separate physical planes.
+  // Polygon offset alone cannot order a fragment shader writing depth.
+  apron.position.y=-.012;
   airfieldSurface(apron.material,light.front);
-  airfieldSurface(surface(root,paint,2).material,light.front);
+  const stripes=surface(root,paint);
+  stripes.position.y=.009;
+  airfieldSurface(stripes.material,light.front);
   surface(root,fixtures);
 }

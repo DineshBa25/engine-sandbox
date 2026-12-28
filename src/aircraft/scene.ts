@@ -25,7 +25,7 @@ function studioFloor() {
 }
 
 export function createScene(mount: HTMLDivElement) {
-  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
+  const renderer = new T.WebGLRenderer({logarithmicDepthBuffer:true, alpha: true, antialias: true });
   let dirty = true;
   const invalidate = () => { dirty = true; };
   const resolution = sceneResolution(renderer, invalidate);

@@ -101,7 +101,7 @@ export function usePowertrainScene({
     const v8=sierraV8(model);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({logarithmicDepthBuffer:true, antialias: true, alpha: true });
     const parkedImage = studioRedraw(camera);
     const resolution = sceneResolution(renderer,parkedImage.invalidate);
     const restored = () => {

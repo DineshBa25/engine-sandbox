@@ -1,3 +1,4 @@
+import {SceneShader} from "../../SceneShader";
 import * as T from "three";
 import {glideAngles} from "../../aircraft/approach";
 import {bay} from "../../aircraft/gannet";
@@ -17,7 +18,7 @@ export function lenses(root:T.Group,light:Lighting,daylight=.22){
     g.setAttribute("position",new T.Float32BufferAttribute(points,3));
     g.setAttribute("tint",new T.Float32BufferAttribute(rgb,3));
     g.setAttribute("lens",new T.Float32BufferAttribute(optics,3));
-    const m=new T.ShaderMaterial({
+    const m=new SceneShader({
       transparent:true,depthWrite:false,blending:T.AdditiveBlending,
       uniforms:{night:light.lamps,wet:light.front.wet,daylight:{value:daylight}},
       vertexShader:`

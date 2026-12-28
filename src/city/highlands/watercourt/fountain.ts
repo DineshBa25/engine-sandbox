@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {model} from "../../harbor/model";
@@ -83,7 +84,7 @@ function arcs(h:House,clock:T.IUniform<number>){
     }
     tubes.push(new T.TubeGeometry(new T.CatmullRomCurve3(points),32,.027,6));
   }
-  const mesh=new T.Mesh(mergeGeometries(tubes),new T.ShaderMaterial({
+  const mesh=new T.Mesh(mergeGeometries(tubes),new SceneShader({
     uniforms:{clock,night:h.lamps},transparent:true,depthWrite:false,
     vertexShader:`
       varying vec2 v;

@@ -1,3 +1,4 @@
+import {SceneShader} from "../SceneShader";
 import * as T from "three";
 import { timeOfDay, times, type TimeOfDay } from "./timeOfDay";
 import { weather, weatherFront } from "./weather/conditions";
@@ -101,7 +102,7 @@ export function lighting() {
 export type Lighting=ReturnType<typeof lighting>;
 
 export function skyDome({sky}:Lighting) {
-  const material=new T.ShaderMaterial({
+  const material=new SceneShader({
     side:T.BackSide,depthWrite:false,
     uniforms:sky,
     vertexShader:`

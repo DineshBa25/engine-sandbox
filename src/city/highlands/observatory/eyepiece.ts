@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {observatory,targets} from "./plan";
 import {optics} from "./optics";
@@ -8,7 +9,7 @@ export function eyepiece(camera:T.PerspectiveCamera,aim:Aim){
     drift:{value:new T.Vector2()},seconds:{value:0}};
   // Build only during a visit. The lens fills clip space, so a resize or
   // a switch to portrait doesn't distort the disc of the planet.
-  const pane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  const pane=new T.Mesh(new T.PlaneGeometry(2,2),new SceneShader({
     uniforms,vertexShader:`varying vec2 point;
       void main(){point=position.xy;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:optics,depthTest:false,depthWrite:false,transparent:true,

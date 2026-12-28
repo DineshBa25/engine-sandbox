@@ -2697,6 +2697,14 @@ The window view exposed a logo intersecting the engine cowling. Three curved str
 
 Replaced a spare pier opposite the airport with a pile-supported pier, canopy, planted promenade and an illuminated observation wheel. The 380 upper window now looks past it on departure from 27R. Compare the [previous shore](docs/sound-wheel-before.jpg), [daytime climb](docs/sound-wheel-climb.jpg) and [rainy night](docs/sound-wheel-night.jpg). The tests use Chromium emulation and accelerated playback.
 
+## Shared flight controls, 380 nose and depth stability
+
+The [380 at B3](./a380.html) now uses the common flight menu, telemetry, camera picker and pause button. Choose **Nose** in the camera menu for a close look during pushback. Use **Tour** for the automatic camera sequence. The four independent engine starters, both passenger decks, touch displays and gate operations remain available. **Restart at B3** returns the aircraft and tug to the stand.
+
+The new radome has a closed tip, one joint below the windows and six individually framed cockpit panes. The same model appears beside the 738 at B2. The wing sections no longer double up end plates or seals at shared edges. Changes also cover 738 fixed coves and elevator strips, Skyhawk wing and tail caps, Gannet runway shoulders, the depth buffer and shaders across all five views.
+
+[Before pushback redesign](docs/380-front-before.jpg) · [Nose during pushback](docs/380-front.jpg) · [320 px phone](docs/380-phone.jpg) · [27R in rain](docs/380-rain.jpg)
+
 ## Next
 
 Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.

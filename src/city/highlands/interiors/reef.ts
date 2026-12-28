@@ -1,3 +1,4 @@
+import {SceneShader} from "../../../SceneShader";
 import * as T from "three";
 import {model} from "../../harbor/model";
 import {seeded} from "../../plan";
@@ -20,7 +21,7 @@ export function reef(h:House,b:Builder) {
   }
   h.glow.box("#8ef3ee",[x,y+1.714,z+.073],5.368,.042,.22);
   h.glass.box("#3dc8dc",[x,y+.885,z+.215],5.452,1.785,.021);
-  const water=new T.Mesh(new T.PlaneGeometry(5.553,1.86),new T.ShaderMaterial({
+  const water=new T.Mesh(new T.PlaneGeometry(5.553,1.86),new SceneShader({
     uniforms:{time:{value:0}},
     vertexShader:`varying vec2 p;
       void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
