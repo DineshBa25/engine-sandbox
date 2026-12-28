@@ -13,6 +13,17 @@ export class Actuators{
   reversers=0;
   flex=0;
   private velocity=0;
+  private differential=0;
+  private differentialRate=0;
+
+  // Positive Z is port. A right roll raises the starboard spoilers and
+  // ailerons, unloading that wing while the port ailerons add lift.
+  spoiler(z:number){
+    return Math.max(this.spoilers,Math.max(0,-Math.sign(z)*this.roll-.085)*.65);
+  }
+  tip(z:number){
+    return this.flex+(z<0 ? -this.differential:this.differential);
+  }
 
   advance(s:Circuit,dt:number,oldPitch:number,oldBank:number,oldClimb:number){
     if(dt<1e-7)return;
@@ -35,9 +46,23 @@ export class Actuators{
 
     const load=flying ? (1+clamp((s.climbRate-oldClimb)/(dt*9.81),-.65,.8))/Math.cos(s.bank):
       clamp((s.airspeed/88)**2,0,1)*(.51+s.pitch*3.38);
-    const tip=1.85*load*(1-.86*this.spoilers);
+    // Use the actual actuator positions, including the spoiler dead band.
+    // Scale lateral loads with dynamic pressure, fading out at taxi speed.
+    const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
+    const port=this.spoiler(1)-this.spoilers,starboard=this.spoiler(-1)-this.spoilers;
+    const tip=1.85*load*(1-.86*this.spoilers)-pressure*.22*(port+starboard);
     this.velocity+=dt*((tip-this.flex)*30-6.5*this.velocity);
     this.flex+=dt*this.velocity;
     if(Math.abs(this.velocity)+Math.abs(tip-this.flex)<.0001){this.flex=tip;this.velocity=0;}
+
+    // A separate damped response allows the two sides to rebound through
+    // neutral on release. A bank held without roll input stays symmetric.
+    const split=pressure*(.29*this.roll+.22*(starboard-port));
+    this.differentialRate+=dt*((split-this.differential)*44-7.1*this.differentialRate);
+    this.differential+=dt*this.differentialRate;
+    if(Math.abs(this.differentialRate)+Math.abs(split-this.differential)<.0001){
+      this.differential=split;
+      this.differentialRate=0;
+    }
   }
 }

@@ -1,6 +1,8 @@
 import {Box3,Ray,Vector3} from "three";
 import {engines,length} from "./dimensions";
 import {pivot} from "./taxiPath";
+import type {Actuators} from "./actuators";
+import {deflection} from "./surfaces";
 
 // Conservative bounds in airframe coordinates. Leave room for the near
 // plane on a portrait phone and space below the belly for the gear view.
@@ -12,23 +14,42 @@ const shell=[
   bounds(57,4.1,-3.52,64,10.75,3.52),
   bounds(64,5.02,-2.55,length,10.25,2.55),
   bounds(55,9,-.86,length,24.17,.86),
-  ...engines.map(({x,y,z})=>bounds(x,y-1.98,z-1.98,x+7.1,y+1.98,z+1.98)),
+  ...[-1,1].map(side=>bounds(57,7.4,side>0 ? 0:-15.2,71.5,11,side>0 ? 15.2:0)),
 ];
-for(const side of [-1,1]){
-  for(const [x,end,z,far,y,top] of [[21,47,3,12,2.4,5.9],[26,46,12,22,2.9,5.4],
-    [32,48,22,32,3.8,6],[40,49.6,32,40,5,6.7],[57,71.5,0,15.2,7.4,11]]){
-    shell.push(bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z));
-  }
-}
 
 // Only push the eye out if it actually enters a volume. A raycast
 // against the full model would visit the fan blades every frame.
 export function exteriorEye(){
   const ray=new Ray();
-  return (eye:Vector3,target:Vector3)=>{
+  const volumes=shell.slice();
+  function flexible(box:Box3,z:number,far=z){
+    volumes.push(box);
+    const low=box.min.y,high=box.max.y,a=deflection(z),b=deflection(far);
+    return (tip:number)=>{
+      box.min.y=low+Math.min(a*tip,b*tip);
+      box.max.y=high+Math.max(a*tip,b*tip);
+    };
+  }
+  const wings=[-1,1].map(side=>{
+    const parts=engines.filter(e=>e.z*side>0).map(({x,y,z})=>
+      flexible(bounds(x,y-1.98,z-1.98,x+7.1,y+1.98,z+1.98),z));
+    for(const [x,end,z,far,y,top] of [[21,47,3,12,2.4,6],[26,47,12,22,3,6.75],
+      [32,48,22,32,3.8,7],[40,49.6,32,40,5,7.55]]){
+      parts.push(flexible(bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z),z,far));
+    }
+    let previous=0;
+    return (controls?:Actuators)=>{
+      const tip=controls?.tip(side)??0;
+      if(tip===previous)return;
+      previous=tip;
+      for(const move of parts)move(tip);
+    };
+  });
+  return (eye:Vector3,target:Vector3,controls?:Actuators)=>{
+    for(const adjust of wings)adjust(controls);
     ray.direction.subVectors(eye,target).normalize();
-    for(let i=0;i<shell.length;i++){
-      const hit=shell.find(box=>box.containsPoint(eye));
+    for(let i=0;i<volumes.length;i++){
+      const hit=volumes.find(box=>box.containsPoint(eye));
       if(!hit)break;
       ray.origin.copy(eye);
       if(!ray.intersectBox(hit,eye))break;

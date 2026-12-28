@@ -5,7 +5,7 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {alloy,axis,ellipse,finish,mint,navy,paint,place,shadow,silver,steel,teal,tire,type V} from "../jet/shape";
-import {flightSurfaces,deflection} from "./surfaces";
+import {flightSurfaces,deflection,gradient} from "./surfaces";
 import {engines,length} from "./dimensions";
 import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
@@ -21,6 +21,7 @@ function belly(b:Batch){
   b.addOwned(new T.SphereGeometry(1,16,10).scale(1.55,.34,.62),paint,[41,10.64,0]);
 }
 
+const pylonHeight=(z:number)=>Math.abs(z)>20 ? 6.25:5.34;
 function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   const add=(col:string,profile:[number,number][])=>b.addOwned(axis(profile,48),col,[x,y,z]);
   const aft=sleeve??b;
@@ -49,10 +50,13 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   aft.addOwned(axis([[5.36,1.48],[4.58,1.33],[4.56,.94]],48),shadow,[x,y,z]);
   add(steel,[[4.51,1.073],[6.65,.89],[6.97,.74],[6.97,.61]]);
   add("#403e3b",[[6.8,.65],[7.26,.6],[8.23,.035]]);
-  const roof=Math.abs(z)>20 ? 5.24:4.5;
-  b.addOwned(loft([[1.1,y+1.69,y+2.04,.17],[2.9,y+1.54,y+2.39,.47],
-    [6.18,y+.69,roof+1.13,.52],[9.63,roof-.886,roof+.44,.25],[11.16,roof-.31,roof,.036]]
-    .map(([a,low,high,r])=>[[a,high,0],[a,high-.26,r],[a,low,r*.6],[a,low,-r*.6],[a,high-.26,-r],[a,high,0]])),silver,[x,0,z]);
+  const roof=pylonHeight(z);
+  b.addOwned(loft([[.87,y+1.74,y+1.91,.07],[1.52,y+1.71,y+2.01,.2],
+    [2.93,y+1.54,y+2.23,.35],[4.62,y+1.13,roof+.17,.454],[6.18,y+.69,roof+.34,.51],
+    [7.61,y+.83,roof+.36,.49],[9.63,roof-.886,roof+.32,.25],[11.16,roof-.31,roof,.036]]
+    .map(([a,low,high,r])=>[[a,high,0],[a,high-r*.17,r*.66],[a,high-r*.55,r],
+      [a,low+r*.33,r*.78],[a,low,0],[a,low+r*.33,-r*.78],[a,high-r*.55,-r],
+      [a,high-r*.17,-r*.66],[a,high,0]])),silver,[x,0,z]);
   // Follow the six circumferential facets across the crest. A single
   // flat decal disappears into the fan case at the middle of its span.
   for(const s of [-1,1]){
@@ -93,7 +97,7 @@ export function widebody(){
     const pivot=place(mount,[1.08,0,0],"Engine "+(i+1));
     const drive=fanDrive(pivot,blades);
     const sleeve=cowl && finish(mount,cowl.finish().translate(-x,-y,-z),metal,"Translating reverser cowl");
-    return {mount,drive,y,z,sleeve};
+    return {mount,drive,y,z,sleeve,rise:deflection(z),slope:gradient(z),arm:pylonHeight(z)-y};
   });
   function fans(rotation:number[],n1:number[],paused:boolean){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
@@ -103,8 +107,14 @@ export function widebody(){
   const wheels=landingGear(root,metal,wells.fit(root,metal));
   function flaps(amount:number,input?:Actuators){
     controls(amount,input);
-    for(const {mount,y,z,sleeve} of mounts){
-      mount.position.y=y+deflection(z)*(input?.flex??0);
+    for(const {mount,y,z,sleeve,rise,slope,arm} of mounts){
+      const tip=input?.tip(z)??0;
+      // Tilt about the wing attachment while keeping the fan, translating
+      // sleeve and pylon in the same rigid frame.
+      const angle=-Math.atan(slope*tip);
+      mount.rotation.x=angle;
+      mount.position.y=y+rise*tip+arm*(1-Math.cos(angle));
+      mount.position.z=z-arm*Math.sin(angle);
       if(sleeve)sleeve.position.x=.73*(input?.reversers??0);
     }
   }

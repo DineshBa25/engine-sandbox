@@ -118,6 +118,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Open five wheel wells, sequence the doors around the folding trucks, spin all 22 wheels and check a reversal in transit. Couple the inboard reverser sleeves to fan power and the exterior sound field.
 - [x] Group the ten main wheel pairs, check their transforms against the articulated model and retain all tires on the parked visitor. Drive touchdown sound from wheel slip on dry and wet runways.
 - [x] Fit four swept fans and rounded intakes. Couple pneumatic start, light-off, idle and cooling to three shaft speeds, cockpit indications and the sounds of each engine. Compare an isolated start with a four-engine sequence at B3.
+- [x] Correct full-flap runway penetration, set up five articulated track fairings on each wing and compare the deployed geometry with the Airbus ground-clearance tables. Bend the two wings separately in roll and carry the pylons, lights and camera bounds with them.
 - [ ] Check aircraft motion and four-engine sound on physical phones. Compare close fan views through startup and spool-down at different display refresh rates.
 - [x] Leave the A380 via either B3 bridge, reach the same baggage hall and taxi as B2, and board the parked aircraft again.
 - [x] Tie passenger sounds to the walk, baggage belt, road and crossing. Check pause, the cab view and the sun deck from both airliner audio graphs.

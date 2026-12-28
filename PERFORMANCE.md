@@ -3524,3 +3524,11 @@ Across 121 poses with steering and wheel rotation, 2,541 transforms for wheels, 
 In Chromium at 900 × 460, the close Engines view at B3 went from 222,584 to 233,480 triangles at 96 draws. After pushback, Engines went from 292,520 to 303,496 triangles at 135 draws. At 8 kt on runway 27R the view went from 192,844 to 203,820 triangles at 76 draws. Baseline 72323e4. The Intake preset used 132 draws and 292,788 triangles both cold and at idle. These counts include the scene. Software WebGL readbacks are unsuitable for inferring handset frame rates.
 
 A 25-second, 44.1 kHz stereo Web Audio render of engine 3 alone measured −41.1 dBFS RMS during motoring, −37.0 during ignition and −41.9 at idle, with peak amplitude 0.075 of full scale. The separate four-engine wing-side excerpts peaked at 0.482, with −37.7 at idle and −22.3 dBFS RMS at high power. Figures precede any adjustment for listening. Browser pause measured below the −180 dBFS measurement floor.
+
+#### A380 wing surface update
+
+The 900 × 460 underside view on Final 27R retained 72 draws level and 77 in a right roll. Triangle counts went from 189,480 to 197,976 and from 198,338 to 206,906 respectively, compared with 1ba45f9. A close look at the engines at B3 kept 96 draws and went from 233,480 to 241,904 triangles. The seven gear, flap and reverser samples had no detected coplanar overlaps above 20 mm² in the scanned meshes. The scan excludes strict depth materials.
+
+Using Node on the cloud CPU, four alternating runs of 1,400 timed updates after 200 warm-up calls measured the cost of updating both wing meshes. The median of the four run medians was 0.375 ms with general hinge math for every vertex and 0.211 ms with a separate fixed-skin update. Across 121 poses, all 8,033,190 position and normal components compared equal. Timings exclude GPU submission and rendering.
+
+In a full extension sweep at 201 flap settings the minimum sampled trailing assembly height was 1.544 m level, 0.835 m at 0.10 rad pitch and 0.413 m at the maximum 0.159 rad ground pitch. Before the change the lowest fairing extended 0.551 m below the level runway. This uses the model's wing at rest and a rotation about the aft body axle with zero bank.

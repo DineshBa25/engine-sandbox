@@ -6,9 +6,10 @@ import {Circuit} from "../src/aircraft/widebody/circuit";
 import {gearMotion} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
-import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
+import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
+import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 
-import {Group,Mesh,Vector3} from "three";
+import {Group,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 
@@ -81,6 +82,51 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[0,0,0,0]);
   f.practice();
   assert.equal(f.controls.flex,0);
+});
+
+test("380 roll transfers lift to the opposite wing and the two tips settle on release",()=>{
+  for(const side of [-1,1]){
+    const f=new Circuit();
+    f.practice(true);
+    const c=f.controls;
+    f.manual!.inputs.roll=side;
+    f.step(.8);
+    assert.ok(c.spoiler(-side)>c.spoiler(side));
+    assert.ok(c.tip(side)-c.tip(-side)>.35);
+    f.manual!.inputs.roll=0;
+    f.step(3);
+    assert.ok(Math.abs(c.tip(side)-c.tip(-side))<.002);
+    f.practice();
+    f.manual!.inputs.roll=side;
+    f.step(.8);
+    assert.equal(f.controls.tip(1),f.controls.tip(-1));
+  }
+});
+
+test("380 full flaps and the five track fairings clear the runway through rotation",()=>{
+  const root=new Group();
+  const change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const moving=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const p=moving.geometry.attributes.position;
+  // AC A380 §2-3-0, approximate extended edge and track heights in metres.
+  const stations=[[5.86,1.54],[14,3.43],[21.5,4.56],[26,5.11],
+    [9.9,2.17],[13.35,2.87],[16.2,3.08],[20.75,3.48],[24.72,3.86]];
+  const angle=.159;
+  for(let j=0;j<=20;j++){
+    change(j/20);
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=Math.abs(p.getZ(i));
+      if(x>52 || z<5.7 || z>26.01)continue;
+      assert.ok(y*Math.cos(angle)-(x-bodyGear-1.7)*Math.sin(angle)>.25);
+    }
+  }
+  for(const side of [-1,1])for(const [z,height] of stations){
+    let bottom=Infinity;
+    for(let i=0;i<p.count;i++){
+      if(p.getX(i)<52 && Math.abs(p.getZ(i)-side*z)<.05)bottom=Math.min(bottom,p.getY(i));
+    }
+    assert.ok(Math.abs(bottom-height)<.1,`at z=${z*side}, got ${bottom} m`);
+  }
 });
 
 test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rolling contact",()=>{

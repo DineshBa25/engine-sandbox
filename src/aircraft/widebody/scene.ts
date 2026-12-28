@@ -212,7 +212,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // remains level with the horizon. Test clearance in aircraft axes.
       unbank.copy(aircraft.quaternion).invert().multiply(yaw);
       camera.position.subVectors(rig.position,orbit.target).applyQuaternion(unbank).add(orbit.target);
-      clear(camera.position,orbit.target).applyQuaternion(aircraft.quaternion).add(aircraft.position);
+      clear(camera.position,orbit.target,s.controls).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       // Keep a free camera out of the pier and above the ramp.
       camera.position.y=Math.max(camera.position.y,.57-s.height);
       if(s.v>242 && s.v<325 && Math.abs(s.u-b3.u)<145 && s.height+camera.position.y<45){
@@ -303,9 +303,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14),!!person);
     const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
     const lights=nav.attributes.position;
-    const tip=Math.fround(6.51+s.controls.flex);
-    if(lights.getY(0)!==tip){
-      lights.setY(0,tip);lights.setY(1,tip);lights.needsUpdate=true;
+    const port=Math.fround(6.51+s.controls.tip(1)),starboard=Math.fround(6.51+s.controls.tip(-1));
+    if(lights.getY(0)!==port || lights.getY(1)!==starboard){
+      lights.setY(0,port);lights.setY(1,starboard);lights.needsUpdate=true;
     }
     nav.setDrawRange(0,flash ? 5:3);
     // Use taxi power off the runway. Switch off at the turn onto B3
