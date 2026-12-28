@@ -429,7 +429,9 @@ A passenger may collect one nearby case per visit. The case leaves the carousel 
 
 **Take wheel** allows accelerating, braking and steering within the taxi lane. The car follows the road curvature and assists with speed limits, lane edges and the final 9 m at each stop. Free driving, reversing into parking spaces and using a personal car in Gannet Bay are future work. The return route includes both turning loops, making it longer than the outward ride. Oncoming vehicles follow predetermined routes. There is no passing or crash response.
 
-The promenade and timber deck are walkable. The shops and ferry are exterior models. Boarding the ferry, entering the market buildings and walking into other districts remain open. Light pools on the road approximate beam spread and wet reflections. The hybrid sound is synthesized from speed, acceleration and slope without a battery charge or power split simulation.
+Bay Roasters is open on the promenade. The other market buildings and the ferry are exterior models. The café uses an accelerated six-second brew. The cup appears on the drip tray and at the window. Carrying and drinking use passenger state without hand animation. The drink lasts for one terminal visit. There is no payment or simulated café staff.
+
+Boarding the ferry and walking into other districts remain open. Light pools on the road approximate beam spread and wet reflections. The hybrid sound is synthesized from speed, acceleration and slope without a battery charge or power split simulation.
 
 The distant B2 shadow assumes the aircraft and service equipment stay parked during a passenger visit. If new ground operations move equipment through the aircraft's shadow area while the player is away, refresh the depth map for that motion. Pixel comparisons cover the two existing ride directions and return to the aircraft. Device-specific context recovery remains unverified.
 

@@ -3200,3 +3200,13 @@ Compared f8fd91b and the north shore build in Chromium with software WebGL at 90
 | Bridge bend | 230 | 238 | 326,249 | 357,023 |
 
 Distance gating the trim cut the first draft at B2 from 382,586 triangles to 357,682. Three forced readbacks at 1,239 ft had medians of 2.65 s before and 3.78 s after with unequal concurrent browser and test loads. These are stalled software readbacks, unsuitable for estimating device frame rates. Rain checks covered widths 320, 390, 568, 768, 844 and 1366 in browser emulation. Hardware timings remain open.
+
+## Bay Roasters and Quay Street walking · 2026-12-28
+
+The café shell replaces a solid stall. The near furnishings and moving parts are created only on the ground trip within 152 m. In the 900 × 460 daylight walkthrough the counter submitted 86 draws and 198,564 triangles. During extraction the stream and crema brought that to 89 and 198,756. A rainy 320 × 480 counter visit with a bag used 68 draws and 165,564 triangles. These captures preceded the separate material adjustment at the outer beaches.
+
+A search all the way to the pier spine took 90–220 ms over six Node samples from the window bar. Indexing nearby obstacles and limiting indoor routing to the street door reduced that to 0.36–0.65 ms on a repeat. Both ran alongside other work on the cloud CPU. A sweep from 146 walkable positions to three destinations finished all 438 walks after widening the path around the stools. This measures path selection separately from rendering. The small screen and landscape checks used emulated touch.
+
+A WebGL readback after each draw at the booth identified a streak from the shoreline batch. Breaking long slabs at the market deck cleared it in the same view. At B2 the pavement and shell added 1,200 triangles over the first skyline checkpoint. Close furnishing geometry stayed out of that view.
+
+The final departure used a separate depth offset for the outer beaches, with normal depth under the roads. The [24F view at 1,678 ft](docs/738-roasters-shore.jpg) cleared the large striped area on the west beach. B2 registered 251 calls and 358,882 triangles, four more calls and 2.84% more triangles than f8fd91b. The 10F view at 771 ft registered 163 calls and 397,826 triangles.

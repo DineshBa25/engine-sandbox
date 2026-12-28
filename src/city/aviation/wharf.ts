@@ -1,7 +1,8 @@
 import * as T from "three";
 import type {Passenger} from "../../aircraft/jet/arrivals";
 import {island,pierZ as z0} from "../../aircraft/jet/causeway";
-import {canopyFeet,wharfLights,wharfSeats,wharfStalls,wharfTrees} from "../../aircraft/jet/pier";
+import {cafeShell,coffeeShop} from "./roasters";
+import {canopyFeet,roasters,wharfLights,wharfSeats,wharfStalls,wharfTrees} from "../../aircraft/jet/pier";
 import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
 import {seeded} from "../plan";
@@ -34,7 +35,8 @@ export function quay(parent:T.Group){
     b.box("#e0e2d2",[-849,7.01,z0+s*6.76],58,.23,.28);
   }
   for(const [i,[x,z,w,d]] of wharfStalls.entries()){
-    b.box(paint[i],[x,3.88,z],w,4.18,d);
+    if(wharfStalls[i]===roasters)cafeShell(b);
+    else b.box(paint[i],[x,3.88,z],w,4.18,d);
     for(const s of [-1,1])
       b.addOwned(new T.BoxGeometry(6.37,.2,d+.96).rotateZ(-s*.35),ink,[x+s*2.96,6.94,z]);
     for(const s of [-1,1])
@@ -98,6 +100,7 @@ function tree(b:Batch,x:number,z:number,i:number){
 function shopfronts(b:Batch,glow:Batch,root:T.Group){
   const labels=["Oyster Bar","Ferry Tickets","Market Hall","Bay Roasters","Chandlery","Tide Books","Quay Kitchen","Bayside"];
   for(const [i,[x,z]] of wharfStalls.entries()){
+    if(wharfStalls[i]===roasters)continue;
     for(const side of [-1,1]){
       const a=x+side*5.42;
       b.box(glass,[a,1.62,z],.09,2.31,14.8);
@@ -307,6 +310,7 @@ export function wharf(hub:T.Group,light:Lighting){
   const {lamp,finish}=lenses(root,light,.12);
   const blocks=[0,10,20,30].map(start=>street(hub,light,start));
   blocks.push(westRamp(hub,light));
+  let shop:ReturnType<typeof coffeeShop>|undefined;
   walkDeck(b);
   shopfronts(b,glow,root);
   promenade(b,glow,root,lamp);
@@ -330,6 +334,9 @@ export function wharf(hub:T.Group,light:Lighting){
       `);
   };
   return (p?:Passenger)=>{
+    if(p?.phase==="walking" && Math.hypot(p.x-roasters[0],p.z-roasters[1])<152)
+      shop??=coffeeShop(root,light);
+    shop?.(p);
     for(const block of blocks)block(p);
     root.visible=!!p && p.phase==="walking" && Math.hypot(p.x+855,p.z-z0)<1040;
   };

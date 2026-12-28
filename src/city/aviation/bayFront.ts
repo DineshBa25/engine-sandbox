@@ -1,4 +1,5 @@
 import * as T from "three";
+import {island} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
 import {seeded} from "../plan";
 import type {Batch} from "./bayPavement";
@@ -10,9 +11,20 @@ import type {Solids} from "./bayBuildings";
 export function bayFront(b:Batch,lamp:Lamp,solids:Solids){
   const rand=seeded(1594);
   const slab="#898d84",asphalt="#414c54",gold="#d59233",steel="#47606a";
-  b.box("#797a73",[-902,-1.46,-1600],42,6,5240);
-  b.box("#858b83",[-913,.99,-1600],14,1.37,5240);
-  b.box("#a2a69c",[-890,1.56,-1600],17,.11,5240);
+  // The market and pier have their own deck. End the shore slabs at
+  // its edges. A single 5 km triangle under the walk creates streaks
+  // through the shops when its near edge crosses the camera plane.
+  const west=1471-island,east=2489-island;
+  for(const [start,end] of [[-4220,west],[east,1020]]){
+    for(let z=start;z<end;z+=128){
+      const span=Math.min(end-z,128),mid=z+span*.5;
+      b.box("#797a73",[-902,-1.46,mid],42,6,span);
+      b.box("#858b83",[-913,.99,mid],14,1.37,span);
+      b.box("#a2a69c",[-890,1.56,mid],17,.11,span);
+    }
+  }
+  // The vertical section continues below the promenade to the water.
+  b.box("#797a73",[-881.69,-1.855,(west+east)*.5],1.2,5.19,east-west);
   const crown=new T.IcosahedronGeometry(5.4).scale(1,1.31,1);
   for(let u=770;u<4210;u+=22){
     b.add(crown,rand()>.5 ? "#3b6640":"#628244",[-902,7,-u]);

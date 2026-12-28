@@ -1,5 +1,6 @@
 import {transfers} from "./aviation/groundTransport";
 import {apronZ,streetZ} from "../aircraft/jet/alderArrival";
+import {indoors as inRoasters} from "../aircraft/jet/pier";
 import {visitFloor} from "../aircraft/jet/arrivals";
 import { buildNow } from "./entry";
 import { CityLayer, companionLayer } from "./cityLayer";
@@ -284,7 +285,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     radar.tracks=tracks;
     liveLoop.buses=flow.buses;
     buses(p,seconds);
-    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || (alder && p.z<apronZ+6 && p.z>streetZ-6));
+    const cafe=!!person?.shore && !person.ride && inRoasters(person);
+    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || (alder && p.z<apronZ+6 && p.z>streetZ-6));
     const call=flow.service.call;
     glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);
@@ -327,7 +329,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
       market:city.shopDoor,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*
         (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles,driver.height,driver.pitch):1-covered),
-      rain:light.front.rain.value*(rooms.indoor ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
+      rain:light.front.rain.value*(rooms.indoor || cafe ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,
       sizzle:garages.sizzle,hydrophone:garages.hydrophone,meridian:house.meridian,putting:events.putting});

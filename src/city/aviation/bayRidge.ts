@@ -60,7 +60,8 @@ export function bayRidge(){
     links.set(key,index);
     return index;
   }
-  function triangle(a:number,b:number,c:number){
+  const beaches:number[]=[];
+  function triangle(faces:number[],a:number,b:number,c:number){
     if(level(a)>=tide && level(b)>=tide && level(c)>=tide){faces.push(a,b,c);return;}
     if(level(a)<tide && level(b)<tide && level(c)<tide)return;
     const polygon:number[]=[];
@@ -77,16 +78,21 @@ export function bayRidge(){
     // Avoid coplanar turf under the road grid.
     if(d>=1040 && d<2160 && u>=-960 && u<4160)continue;
     const a=i*(cols+1)+j,b=a+cols+1;
-    triangle(a,a+1,b);
-    triangle(b,a+1,b+1);
+    // Use the island material's small depth offset at the outer beaches.
+    // Keep the streets, pier and building pads on the normal depth plane.
+    const batch=u< -1040 || u>=4240 || d>=2240 ? beaches:faces;
+    triangle(batch,a,a+1,b);
+    triangle(batch,b,a+1,b+1);
   }
   const geometry=new T.BufferGeometry();
   const points=new T.Float32BufferAttribute(positions,3);
   geometry.setAttribute("position",points);
   geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-  geometry.setIndex(faces);
+  geometry.setIndex(faces.concat(beaches));
+  geometry.addGroup(0,faces.length,0);
+  geometry.addGroup(faces.length,beaches.length,1);
   geometry.computeVertexNormals();
-  const mesh=new T.Mesh(geometry,coastalTerrain());
+  const mesh=new T.Mesh(geometry,[coastalTerrain(),coastalTerrain(true)]);
   mesh.name="Gannet Bay • north ridge";
   // Use the same diagonal as the index buffer even on steep slopes.
   function elevation(x:number,z:number){

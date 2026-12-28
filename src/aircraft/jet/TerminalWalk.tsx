@@ -3,6 +3,7 @@ import {WalkPad} from "../../city/WalkPad";
 import {TouchButton} from "../../controls/TouchButton";
 import {atTaxi,hail,nearestBag,atDoor,atExit,followSigns,type Passenger} from "./arrivals";
 import {apronZ,streetZ,atSteps} from "./alderArrival";
+import {atCoffee,indoors,serving,useCoffee,waterView} from "./pier";
 import {clamp} from "./engines";
 import type {Session} from "./session";
 import "./terminal.css";
@@ -12,11 +13,12 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
   const walking=p.phase==="walking" && !sim.paused;
   const ready=nearestBag(p,sim.state.elapsed)!==undefined;
   const car=p.ride;
+  const action={empty:"Brew espresso",brewing:"Brewing…",ready:"Take espresso",carrying:"Set cup down",served:"Drink espresso"};
   const left=car ? car.end-car.d:0;
   const place=p.alder ? atSteps(p.alder,p.x,p.z) ? "J1 · Stairs":p.z>apronZ ? "J1 · Apron":
     p.z>streetZ ? ready ? "Baggage claim":"Port Alder · Arrivals":atExit(p) ? "Airport Road":"Terminal walk":
     car ? car.pose.section+" · "+Math.round(car.speed*2.237)+" mph":
-    p.shore ? p.x> -882 ? "Ferry Pier":"Quay St":p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
+    p.shore ? indoors(p) ? "Bay Roasters":p.x> -882 ? "Ferry Pier":"Quay St":p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
   const stage=p.alder && p.extension>.73 ? p.phase==="boarding" ? "Closing L1":"Opening L1":
     p.phase==="boarding" ? p.alder ? "Stairs leaving":"Bridge retracting":
     !p.extension ? "Waiting for engines":p.alder ? "Stairs approaching":"Bridge connecting";
@@ -69,6 +71,9 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
           <TouchButton onClick={mode}>{car.auto ? "Take wheel":"Auto drive"}</TouchButton>
           <TouchButton onClick={()=>{car.inside=!car.inside;car.look=car.tilt=0;sim.redraw();}}>{car.inside ? "Chase":"Cab view"}</TouchButton>
         </> : p.target ? <TouchButton onClick={()=>guide("")}>Stop walking</TouchButton> : <>
+          {p.shore && (atCoffee(p) ?
+            <TouchButton disabled={p.coffee==="brewing"} onClick={()=>{useCoffee(p);sim.redraw();}}>{action[p.coffee]}</TouchButton>:
+            <TouchButton onClick={()=>guide("coffee")}>{serving(p)===waterView ? "Window bar":"Walk to café"}</TouchButton>)}
           {atTaxi(p) ? <TouchButton onClick={()=>{hail(p);sim.redraw();}}>{p.shore ? "Taxi to B2":"Taxi to pier"}</TouchButton>:
             !p.alder && (p.shore || atExit(p)) && <TouchButton onClick={()=>guide("taxi")}>Walk to taxi</TouchButton>}
           {p.shore ? p.x< -754 && <TouchButton onClick={()=>guide("pier")}>Walk to pier</TouchButton>:<>

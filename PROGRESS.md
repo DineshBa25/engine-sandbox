@@ -2554,6 +2554,12 @@ Replaced the rows of striped boxes and conical peaks with stepped towers, lower 
 
 A guided trip from B2 used 27R, crossed the sound, landed on 36 at 177 ft/min and reached J1 and baggage claim. Another passenger took the taxi to Ferry Pier and returned to the same jet. Compare the bridge turn [before](docs/738-bay-bridge-before.jpg) and [after](docs/738-bay-bridge-after.jpg). The production build and 895 tests passed.
 
+## Espresso at Ferry Pier · 2026-12-28
+
+From **Stand B2**, choose **Enter terminal → Walk to exit → Taxi to pier → Walk to café**. Bay Roasters was [a solid wall](docs/738-roasters-before.jpg). Now the [sliding entrance](docs/738-roasters-night.jpg) opens to a [furnished room](docs/738-roasters-counter.jpg). **Brew espresso** runs [the left group](docs/738-roasters-brew.jpg). Take the cup, follow **Window bar**, set it down and [look out over the sound](docs/738-roasters-window.jpg).
+
+The day trip returned to Terminal B and [reboarded the same aircraft](docs/738-roasters-board.jpg). The night run collected luggage, walked through the doors manually in rain and kept the bag on the return to the taxi. Checked six screen sizes including [320 × 480](docs/738-roasters-phone.jpg). The production build and 896 automated tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

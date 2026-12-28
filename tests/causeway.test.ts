@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {jetFlight} from "../src/aircraft/jet/flight";
 import {atDoor,atTaxi,followSigns,hail,passenger,walkTerminal,type Passenger} from "../src/aircraft/jet/arrivals";
 import {cab,causeway,crossingZ,driveCab,island,laneWidth,pierZ,roadAt} from "../src/aircraft/jet/causeway";
-import {onPier,overlook,wharfStalls,wharfLights,wharfTrees,canopyFeet,wharfSeats} from "../src/aircraft/jet/pier";
+import {atCoffee,cafeDoor,dock,indoors,useCoffee,waterView,onPier,overlook,wharfStalls,wharfLights,wharfTrees,canopyFeet,wharfSeats} from "../src/aircraft/jet/pier";
 
 test("The paired lanes close on the same kerb, outside the 09L lighting and below a 4% grade",()=>{
   const {points,pier,length}=causeway();
@@ -78,4 +78,45 @@ test("Hand driving can stop in the lane, steer, then return to automatic driving
   assert.ok(c.d>stop+72 && Math.abs(c.offset)<.07);
   driveCab(c,390,idle);
   assert.ok(c.end-c.d<=.05);
+});
+
+test("Bay Roasters opens onto the quay and serves a cup at the window without losing luggage",()=>{
+  const s=jetFlight("b2"),p=passenger(s);
+  Object.assign(p,dock,{phase:"walking",shore:true,bag:8});
+  useCoffee(p);
+  assert.equal(p.coffee,"empty");
+  const walk=(target:Passenger["target"])=>{
+    followSigns(p,target);
+    for(let i=0;i<1360 && p.target;i++){
+      walkTerminal(p,s,.1);
+      assert.ok(onPier(p.x,p.z));
+      if(Math.abs(p.x-cafeDoor.x)<.4 && Math.abs(p.z-cafeDoor.z)<1.3)
+        assert.ok(p.panels>.96);
+    }
+    assert.equal(p.target,"");
+  };
+  walk("coffee");
+  assert.ok(indoors(p) && atCoffee(p));
+  useCoffee(p);
+  walkTerminal(p,s,3);
+  useCoffee(p);
+  assert.equal(p.coffee,"brewing");
+  walkTerminal(p,s,3);
+  assert.equal(p.coffee,"ready");
+  useCoffee(p);
+  assert.ok(!atCoffee(p));
+  walk("coffee");
+  assert.ok(Math.abs(p.x-waterView.x)<.1 && Math.cos(p.yaw)>.99);
+  useCoffee(p);
+  assert.equal(p.coffee,"served");
+  useCoffee(p);
+  assert.equal(p.coffee,"empty");
+  assert.equal(p.brew,0);
+  walk("pier");
+  assert.ok(!indoors(p));
+  walk("coffee");
+  assert.ok(atCoffee(p));
+  walk("taxi");
+  assert.ok(atTaxi(p) && !p.panels);
+  assert.equal(p.bag,8);
 });

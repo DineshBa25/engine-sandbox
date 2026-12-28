@@ -39,6 +39,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Walk off the 738 at J1 after shutdown. Deploy stairs at the actual parked door, collect a case, walk to Airport Road and board the same aircraft again.
 - [x] Shape the Gannet skyline, shore and mountain backdrop from 27R and the west bridge. Give the ridge and major buildings collision geometry.
+- [x] Open Bay Roasters from the market promenade. Support walking in manually, using the espresso machine, taking a cup to the window and returning to B2.
 - [ ] Connect the J1 pickup curb to onward travel in Port Alder. Keep the parked aircraft, remaining fuel and weather available for the return.
 - [x] Dock a working bridge at B2 after engine shutdown. Walk through baggage claim to the taxi lane, collect luggage and return to the same 738.
 - [x] Connect Terminal B to Quay Street. Take a taxi from baggage reclaim, drive along the waterfront, explore Ferry Pier on foot and reboard the same 738.
