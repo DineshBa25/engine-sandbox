@@ -8,6 +8,7 @@ const keys=[
   ["Shift Z","Arm or disarm speed brake for landing"],
   ["U / Shift U","Open the captain’s or first officer’s flight computer"],
   ["I / Shift I","Focus the left or right primary display, or return to the panel"],
+  ["L / Shift L","Toggle the window reading light or look up at the switches"],
   ["M","Use the seatback screen or move the galley cart"],
   ["K","Focus the standby display or return to the panel"],
   ["J / Shift J","Switch the left or right flight director on or off"],
@@ -38,6 +39,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <p><strong>Wipers.</strong> In the flight menu or Full panel settings, choose Wipers. Tap either dial to cycle through Park, Int, Low and High. Int makes one sweep every seven seconds. Amber shows your selections. Auto both lets the crew follow local rain again.</p>
         <p><strong>Lights.</strong> Choose Lights in the flight menu or Full panel settings. Flight pauses while you use the overhead switches. Amber marks your overrides. Auto all restores crew control. The tug locks the forward lights and strobes. The taxi light needs the nose gear down.</p>
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
+        <p><strong>Reading lights.</strong> Choose Look in, Screen, then Lights at any window seat. Tap a lamp or its seat letter to switch it on. Look in shows the beam on the seat in front. The centre button below the map operates your own light.</p>
         <p><strong>Aft galley.</strong> In Cabin choose Aisle, then Galley. Tap the centre cart or choose Roll out in the hangar or at J1 or B2 with the engines off and parking brake set. Tap again to stow. Pushback waits for the restraint to lock.</p>
         <p><strong>Seatback map.</strong> In Cabin, choose a window seat, then Look in. Tap the map or choose Screen to bring it closer. Tap the display again to switch between the map and flight details. The estimated time ends at the runway on a tracked crossing. Choose the seat again or press Home for the window.</p>
         <p><strong>Gannet Bay.</strong> Start in the hangar for a guided 41 NM crossing to 09L, or start cold at J1. At the hold on A, open the flight menu and choose Depart for Gannet Bay. In Full panel use Flight control settings. Depart 36 follows the active route, initially the harbor circuit.</p>

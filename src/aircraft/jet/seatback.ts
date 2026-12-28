@@ -1,3 +1,5 @@
+import {cabinFrame} from "./cabinFrame";
+import {lampBit,seatBank,windowColumn} from "./readingLights";
 import * as T from "three";
 import {instances,model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
@@ -20,11 +22,14 @@ export function passengerEye(seat:Seat):V{
 }
 
 export function screenAngles(aspect:number,h:number,hangar:boolean,narrow:boolean):V{
-  const distance=cabinRows[1]-cabinRows[0]+.026-face;
-  const tilt=Math.atan((centre-4.126)/distance);
+  const distance=cabinRows[1]-cabinRows[0]+.026;
+  const edge=(y:number)=>{
+    const p=point(.004,y,0);
+    return Math.atan2(p[1]-4.126,distance-p[0]);
+  };
   const top=hangar ? 8:narrow ? 90:52,bottom=hangar ? (h<540 ? 108:152):108;
-  const half=Math.max(.123/aspect,.073*h/Math.max(90,h-top-bottom))/distance;
-  return [0,tilt-Math.atan(half*(bottom-top)/h),2*Math.atan(half)*180/Math.PI];
+  const {pitch,fov}=cabinFrame(h,top,bottom,edge(.069),edge(-.105),.128/aspect/(distance-face));
+  return [0,pitch,fov];
 }
 
 // The ten-inch panel and its ports share a single instanced housing.
@@ -72,18 +77,30 @@ export function displays(root:T.Group,total:number){
   const inactive=instances(root,glass,total,new T.MeshBasicMaterial({map:canvasMap(256,144,welcome)}));
   inactive.frustumCulled=false;
   inactive.name="Cabin welcome screens";
+  const keyFace=new T.PlaneGeometry(.028,.026).rotateY(Math.PI/2).rotateZ(incline).translate(...point(.003,-.086,0));
+  const icon=canvasMap(64,64,c=>{
+    c.fillStyle="#101c2a";c.fillRect(0,0,64,64);c.strokeStyle="#fff";c.lineWidth=4;
+    c.beginPath();c.arc(32,27,12,0,2*Math.PI);c.stroke();
+    c.fillStyle="#fff";c.fillRect(25,42,14,4);c.fillRect(27,50,10,4);
+    for(let i=-2;i<=2;i++){
+      c.save();c.translate(32,27);c.rotate(i*.79);c.fillRect(-2,-24,4,6);c.restore();
+    }
+  });
+  const key=finish(root,keyFace,new T.MeshBasicMaterial({map:icon}),"Reading key");
   const map=canvasMap(768,432,()=>{});
   const c=map.image.getContext("2d")!;
   const active=finish(root,glass,new T.MeshBasicMaterial({map}),"Passenger map");
   let last:Jet|undefined,chair:Seat|undefined,updated=-1,details=false;
   function update(s:Jet,seat:Seat,visible:boolean,night:number){
-    active.visible=visible;
+    key.visible=active.visible=visible;
     if(!visible)return;
     const chairChanged=chair!==seat || last!==s;
     if(chairChanged){
       chair=seat;last=s;details=false;
       active.position.set(cabinRows[parseInt(seat)-2],0,seat.endsWith("A") ? chairs[2]:-chairs[2]);
     }
+    key.position.copy(active.position);
+    key.material.color.set(s.reading&lampBit(seatBank(seat),windowColumn(seat)) ? "#ffbd4c":"#c0e5ea");
     active.material.color.setScalar(1-.27*night);
     // Never upload a moving texture in a window-only or exterior view.
     if(!chairChanged && updated>=0 && (s.start==="hangar" || s.elapsed-updated<.5))return;
@@ -92,4 +109,15 @@ export function displays(root:T.Group,total:number){
     updated=s.elapsed;
   }
   return {inactive,active,update,flip(){details=!details;updated=-1;}};
+}
+
+// Reading key just below the LCD. Keep a touch margin within the bezel
+// and away from the map and the tray latch.
+export function hitReadingKey(ray:T.Ray,seat:Seat){
+  const key=new T.Vector3(...point(.002,-.086,seat.endsWith("A") ? chairs[2]:-chairs[2]));
+  key.x+=cabinRows[parseInt(seat)-2];
+  const normal=new T.Vector3(Math.cos(incline),Math.sin(incline),0);
+  if(normal.dot(ray.direction)>=0)return false;
+  const hit=ray.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(normal,key),new T.Vector3());
+  return !!hit && Math.abs(hit.z-key.z)<.021 && Math.abs(hit.y-key.y)<.019;
 }

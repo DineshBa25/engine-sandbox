@@ -1,3 +1,5 @@
+import {hitLamp} from "./readingLights";
+import {hitReadingKey} from "./seatback";
 import {pickStandby} from "./standbyDisplay";
 import type {StandbyControl} from "./standby";
 import {nutSection} from "./nutSection";
@@ -34,7 +36,7 @@ import {fanX,fanY,fanZ} from "./shape";
 import {views,atWindow,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void){
+export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>void,stepMap:(seat:Pilot,delta:-1|1)=>void,openComputer:(seat:Pilot)=>void,operateStandby:(key:StandbyControl)=>void,lamp:(column?:number)=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -64,7 +66,19 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
         toggle("KeyM");
         return true;
       }
-      if(held || !seats?.screen.visible || !ray.intersectObject(seats.screen,false).length)return false;
+      if(held || !atWindow(chair))return false;
+      const local=ray.ray.clone().applyMatrix4(craft.plane.matrixWorld.clone().invert());
+      const button=hitLamp(local,chair);
+      if(button!==undefined){
+        lamp(button);
+        return true;
+      }
+      if(!seats?.screen.visible)return false;
+      if(hitReadingKey(local,chair)){
+        lamp();
+        return true;
+      }
+      if(!ray.intersectObject(seats.screen,false).length)return false;
       seatback();
       return true;
     }

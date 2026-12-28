@@ -68,7 +68,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     lights:{} as Selection,wipers:{} as WiperSelection,flightPathVector:false,fd:flightDirectors(preflight?.fd?.on),mapRanges:[] as [RangeNM?,RangeNM?],
     leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,
-    start,cart:{out:false,progress:0},gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
+    start,reading:0,cart:{out:false,progress:0},gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
     spoiler:false,spoilers:0,speedBrakeMode:"manual" as SpeedBrakeMode,
     reverse:false,brake:stand || start==="hangar" || start==="runway",

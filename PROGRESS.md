@@ -2616,6 +2616,18 @@ In a guided, rainy night flight from B2, a pushback request stowed the extended 
 
 That flight revealed that the manual controls [obscured the lower trolley at B2](docs/738-galley-dark.jpg). A repeat on the [revised build](docs/738-galley-night.jpg) checked the new work lights, terminal access and pushback row in the stationary galley. Manual controls returned on pushback. The last adjustment reversed the rocker so the red pedal goes down when the brake is set. The check covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The production build and 915 tests passed. All captures use Chromium emulation, with physical-device verification still open.
 
+## 738 reading lights · 2026-12-28
+
+Choose **Cabin → Look in → Screen → Lights** at any window seat. Tap a seat letter, lens or the corresponding button beneath the camera menu. Use **Look in** to see the trays. The key beneath the map and **L** both switch your own reading light. **Shift L** looks up or back into the row.
+
+[Old aisle](docs/738-reading-before.jpg) · [New channel](docs/738-reading-channel.jpg) · [Lamps](docs/738-reading-panel.jpg) · [Phone switches](docs/738-reading-panel-phone.jpg) · [320 px](docs/738-reading-touch.jpg) · [Short landscape](docs/738-reading-short.jpg) · [Landscape map](docs/738-reading-map.jpg)
+
+In a guided night flight in rain, the 738 departed Port Alder, climbed to 6,001 ft and landed on 09L at 176 fpm. Both selected lights remained on through a seat change, a visit to the flight deck and [taxi to B2](docs/738-reading-taxi.jpg). The engines shut down and the [jet bridge opened for walking](docs/738-reading-bridge.jpg). That crossing preceded the final channel, window optimisation and short-display camera adjustment. Another departure checked those changes.
+
+At the same patch on each of the three row 10 trays, the [initial image](docs/738-reading-off.jpg) averaged RGB 42, 61, 94. With [only 10F lit](docs/738-reading-window.jpg) its patch reached 237, 219, 188. [Switching on 10E](docs/738-reading-pair.jpg) took that patch to 232, 215, 186. The 10D sample held its original value throughout. These measurements describe captured image colour.
+
+Chromium touch emulation covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. All 918 automated tests and the production build passed. Testing on physical phones is still open.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

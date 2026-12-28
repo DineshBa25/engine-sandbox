@@ -4,6 +4,8 @@ import {model,instances} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
 import {chairs,displays,seatHardware} from "./seatback";
 import {atWindow,type Seat} from "./views";
+import {passengerUnits} from "./passengerUnit";
+import {cabinLighting} from "./cabinLighting";
 import {aftGalley} from "./galley";
 import type {Jet} from "./flight";
 import {fitLiner,shell} from "./body";
@@ -44,38 +46,61 @@ function passengerSeat(){
   return b.finish();
 }
 const shadow="#303949";
-function wall(b:ReturnType<typeof model>,s:number){
-  for(const x of cabinRows){
-    // Moulded reveal, tapering back to the exterior aperture.
-    const sections=[[.225,.316,.069],[.215,.304,.109],[.194,.286,.117],[.155,.227,.062],[.139,.208,.029]];
-    const g=loft(sections.map(([rx,ry,inset])=>Array.from({length:41},(_,j):V=>{
-      const angle=2*Math.PI*j/40;
-      const round=(a:number)=>Math.sign(a)*Math.abs(a)**.745;
-      const y=windowY+ry*round(Math.cos(angle));
-      const z=1.88*Math.sqrt(1-((y-3.46)/2.03)**2)-inset;
-      return [x+rx*round(Math.sin(angle)),y,s*z];
-    })));
-    b.add(g,liner,[0,0,0]);
-    b.add(loft([[.04,.142,.211],[-.001,.135,.208]].map(([d,rx,ry])=>Array.from({length:61},(_,j):V=>{
-      const angle=2*Math.PI*j/60;
-      const smooth=(a:number)=>Math.sign(a)*Math.abs(a)**.745;
-      const y=windowY+ry*smooth(Math.cos(angle));
-      return [x+rx*smooth(Math.sin(angle)),y,s*(1.88*Math.sqrt(1-((y-3.46)/2.03)**2)-d)];
-    }))),shadow,[0,0,0]);
-    b.box("#b4af9e",[x,4.336,s*1.584],.201,.043,.041);
+function reveal(b:ReturnType<typeof model>,x:number,s:number){
+  // Moulded reveal, tapering back to the exterior aperture.
+  const sections=[[.225,.316,.069],[.215,.304,.109],[.194,.286,.117],[.155,.227,.062],[.139,.208,.029]];
+  const g=loft(sections.map(([rx,ry,inset])=>Array.from({length:41},(_,j):V=>{
+    const angle=2*Math.PI*j/40;
+    const round=(a:number)=>Math.sign(a)*Math.abs(a)**.745;
+    const y=windowY+ry*round(Math.cos(angle));
+    const z=1.88*Math.sqrt(1-((y-3.46)/2.03)**2)-inset;
+    return [x+rx*round(Math.sin(angle)),y,s*z];
+  })));
+  b.add(g,liner,[0,0,0]);
+  b.add(loft([[.04,.142,.211],[-.001,.135,.208]].map(([d,rx,ry])=>Array.from({length:61},(_,j):V=>{
+    const angle=2*Math.PI*j/60;
+    const smooth=(a:number)=>Math.sign(a)*Math.abs(a)**.745;
+    const y=windowY+ry*smooth(Math.cos(angle));
+    return [x+rx*smooth(Math.sin(angle)),y,s*(1.88*Math.sqrt(1-((y-3.46)/2.03)**2)-d)];
+  }))),shadow,[0,0,0]);
+  b.box("#b4af9e",[x,4.336,s*1.584],.201,.043,.041);
+}
+
+// Share one moulding until the fuselage begins to taper. Only the last
+// windows need the varying loft, which is applied to the fixed cabin batch.
+function windowFrames(root:T.Group,b:ReturnType<typeof model>,fabric:T.Material){
+  const part=model();
+  reveal(part,0,1);
+  const frame=fitLiner(part.finish());
+  frame.computeBoundingBox();
+  const list:{matrix:T.Matrix4;box:T.Box3}[]=[];
+  for(const x of cabinRows)for(const s of [1,-1]){
+    if(x+frame.boundingBox!.max.x>10.7){
+      reveal(b,x,s);
+      continue;
+    }
+    const matrix=new T.Matrix4().makeRotationY(s===1 ? 0:Math.PI).setPosition(x,0,0);
+    list.push({matrix,box:frame.boundingBox!.clone().applyMatrix4(matrix)});
   }
+  const frames=instances(root,frame,list.length,fabric);
+  frames.name="Window trim";
+  frames.frustumCulled=false;
+  return (frustum:T.Frustum)=>{
+    let count=0;
+    for(const p of list)if(frustum.intersectsBox(p.box))frames.setMatrixAt(count++,p.matrix);
+    frames.count=count;
+    frames.visible=count>0;
+    frames.instanceMatrix.needsUpdate=count>0;
+  };
+}
+
+function bins(b:ReturnType<typeof model>,s:number){
   for(let j=0;2*j<seatRows.length;j++){
     const x=seatRows[2*j]+.4;
     soft(b,liner,[x,4.844,s*1.016],1.604,.439,.742,.102,s*.168);
     soft(b,"#adafa9",[x,4.769,s*.659],1.581,.052,.082,.019);
     b.box(shadow,[x,4.747,s*.617],.247,.046,.043);
     b.box(silver,[x,4.769,s*.598],.185,.031,.019);
-    b.box("#818788",[x,4.591,s*1.111],.532,.039,.263);
-    for(let i=0;i<3;i++) {
-      const x1=x+(i-1)*.141;
-      b.add(new T.CylinderGeometry(.044,.043,.029,12),steel,[x1,4.564,s*1.102]);
-      b.add(new T.CylinderGeometry(.023,.026,.019,10),shadow,[x1,4.547,s*1.102]);
-    }
   }
 }
 function bulkhead(parent:T.Group,x:number,s:number){
@@ -131,7 +156,7 @@ export function cabin(parent:T.Group,entry={value:0}){
     if(side===1)entryCut(linerMaterial,entry);
     linerMaterial.emissive.set("#352f2b");
     finish(root,shell(side,.067),linerMaterial);
-    wall(b,side);
+    bins(b,side);
     lit.box("#ffedc6",[.366,5.02,side*.591],27.385,.043,.098);
     lit.box("#fff1da",[.366,4.541,side*1.366],26.546,.037,.044);
     b.box("#566277",[.366,3.041,side*.31],26.69,.02,.02);
@@ -149,6 +174,9 @@ export function cabin(parent:T.Group,entry={value:0}){
   const galley=aftGalley(root);
   const fabric=alloy(.847,.062);
   fabric.emissive.set("#141315");
+  const illuminate=cabinLighting(fabric);
+  const windows=windowFrames(root,b,fabric);
+  const overhead=passengerUnits(root,b);
   const upholstery=passengerSeat();
   upholstery.computeBoundingBox();
   const parts=model();
@@ -170,7 +198,8 @@ export function cabin(parent:T.Group,entry={value:0}){
   const screens=displays(root,placements.length);
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),eye=new T.Vector3();
   finish(root,fitLiner(b.finish()),fabric);
-  finish(root,fitLiner(lit.finish()),new T.MeshBasicMaterial({vertexColors:true}));
+  const strips=new T.MeshBasicMaterial({vertexColors:true});
+  finish(root,fitLiner(lit.finish()),strips);
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
   function update(s:Jet,seat:Seat|undefined,atEntry:boolean,camera:T.Camera,night:number){
     root.visible=!!seat || atEntry;
@@ -185,6 +214,10 @@ export function cabin(parent:T.Group,entry={value:0}){
     const target=seat && atWindow(seat) ? parseInt(seat)-2:-1;
     const windowSeat=seat?.endsWith("A") ? chairs[2]:-chairs[2];
     eye.copy(camera.position).applyMatrix4(matrix.copy(root.matrixWorld).invert());
+    illuminate(s.reading,night);
+    windows(frustum);
+    overhead(frustum,eye,s.reading,night);
+    strips.color.setRGB(1-.77*night,1-.52*night,1-.09*night);
     let count=0,visible=0,idle=0,show=false;
     for(const p of placements){
       if((!seat && p.row>=4) || !frustum.intersectsBox(p.box))continue;

@@ -1,3 +1,4 @@
+import {lampBit,letters,seatBank} from "./readingLights";
 import {canServe} from "./galleyCart";
 import {tracks,trackLabel,wingSide,type Track} from "./flapStations";
 import {spoilerMix,speedBrakeCaution} from "./spoilerMix";
@@ -32,6 +33,20 @@ export function Glances({sim}:Props){
     {(["left","forward","panel","pfd","standby","levers","right"] as const).map(g=>
       <TouchButton key={g} onClick={()=>sim.glance(g)}>{g==="pfd" ? "PFD":g}</TouchButton>)}
   </div>;
+  const focus=sim.cabinFocus();
+  if(focus==="reading"){
+    const bank=seatBank(sim.seat);
+    return <div className="glances strip cabin-look" role="group" aria-label="Reading lights">
+      {Array.from(letters(sim.seat.endsWith("A") ? 1:-1),(letter,column)=>{
+        const label=parseInt(sim.seat)+letter;
+        return <TouchButton key={letter} aria-label={"Reading light "+label} aria-pressed={!!(sim.state.reading&lampBit(bank,column))}
+          onClick={()=>sim.lamp(column)}>{label}</TouchButton>;
+      })}
+      <TouchButton onClick={()=>sim.glance("forward")}>Window</TouchButton>
+      <TouchButton onClick={()=>sim.glance("seatback")}>Screen</TouchButton>
+      <TouchButton onClick={()=>sim.glance("rear")}>Look in</TouchButton>
+    </div>;
+  }
   if(sim.view==="Cabin")return <div className="glances strip cabin-look" role="group" aria-label="Cabin seats and view">
     {seats.map(seat=>seat==="Aisle" && sim.seat==="Aisle" ?
       <TouchButton key={seat} onClick={()=>sim.viewAs("Cabin","Galley")}>Galley</TouchButton>:
@@ -41,8 +56,8 @@ export function Glances({sim}:Props){
       <TouchButton disabled={!canServe(sim.state)} onClick={()=>sim.toggle("KeyM")}>
         {!canServe(sim.state) ? "Secured":sim.state.cart.out ? "Stow":"Roll out"}
       </TouchButton>:
-      <TouchButton onClick={()=>sim.glance(sim.cabinFocus()==="rear" ? "seatback":"rear")}>
-        {sim.seat==="Aisle" ? "Forward":sim.cabinFocus()==="rear" ? "Screen":"Look in"}
+      <TouchButton onClick={()=>sim.glance(focus==="rear" ? "seatback":focus==="seatback" ? "reading":"rear")}>
+        {sim.seat==="Aisle" ? "Forward":focus==="rear" ? "Screen":focus==="seatback" ? "Lights":"Look in"}
       </TouchButton>}
   </div>;
   return null;

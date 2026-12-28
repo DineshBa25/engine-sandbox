@@ -1,3 +1,5 @@
+import {cabinFrame} from "./cabinFrame";
+import {readingView} from "./readingLights";
 import {passengerEye,screenAngles} from "./seatback";
 import {trackBay,wingSide,type Track} from "./flapStations";
 import {fowlerTravel} from "./highLift";
@@ -28,7 +30,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const up=new T.Vector3(0,1,0),direction=new T.Vector3();
   const low=new T.Vector3(),high=new T.Vector3();
   let view:View="Exterior",seat:Seat="10F",last=0,hangar=true,mounted=false;
-  let cabinFocus:"rear"|"seatback"|undefined;
+  let cabinFocus:"rear"|"seatback"|"reading"|undefined;
   let range=1,gear=false,track=false,drive=false,nut=false,trackDrop=0,driveOffset=0;
   // Keep the tail cap clear of the camera bar as the flap drops. Shift
   // the eye and pivot together to preserve any manual orbit and zoom.
@@ -85,7 +87,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       if(g==="left" || g==="right")return [g==="left" ? 1.37:-1.37,-.104,82];
       return [0,-.108,camera.aspect<1 ? 69:64];
     }
-    cabinFocus=g==="rear" || g==="seatback" ? g:undefined;
+    cabinFocus=g==="reading" || g==="rear" || g==="seatback" ? g:undefined;
     if(seat==="Galley"){
       // Stand between the washrooms and look aft. Allow space for the
       // two rows of view buttons below the galley on a short display.
@@ -94,24 +96,29 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
       const x=12.67-.185*clamp((413-h)/134);
       position.splice(0,3,x,4.46,0);
       const top=Math.atan(.647/(14.466-x)),bottom=-Math.atan(1.446/(13.79-x));
-      const a=1-(hangar ? 10:101)/h,b=1-2*margin/h;
-      let lo=.54,hi=1.25;
-      for(let i=0;i<10;i++){
-        const t=(lo+hi)/2;
-        if(Math.atan(a*t)+Math.atan(b*t)<top-bottom)lo=t;
-        else hi=t;
-      }
-      const half=Math.min(1.25,Math.max(hi,.546/camera.aspect));
-      const pitch=(top-Math.atan(a*half)+bottom+Math.atan(b*half))/2;
-      return [Math.PI,pitch,2*Math.atan(half)*180/Math.PI];
+      const {pitch,fov}=cabinFrame(h,hangar ? 5:50.5,margin,top,bottom,Math.max(.54,.546/camera.aspect));
+      return [Math.PI,pitch,fov];
     }
     if(seat==="Aisle")return [g==="rear" ? 0:Math.PI,-.12,84];
     const side=seat.endsWith("A") ? 1:-1;
+    if(g==="reading"){
+      const {eye,angles}=readingView(seat,camera.aspect,Math.max(160,canvas.clientHeight),hangar,canvas.clientWidth<460);
+      position.splice(0,3,...eye);
+      return angles;
+    }
     if(g==="rear" || g==="seatback"){
       position.splice(0,3,...passengerEye(seat));
       if(g==="seatback")return screenAngles(camera.aspect,Math.max(160,canvas.clientHeight),hangar,canvas.clientWidth<460);
-      const half=Math.atan(camera.aspect*Math.tan(.66));
-      return [-Math.min(.69,Math.max(.015,half-.347))*side,-.144,76];
+      // Include the reading pool on the folded tray below the LCD.
+      const h=Math.max(160,canvas.clientHeight);
+      const above=hangar ? 7:96;
+      const below=hangar ? (h<540 ? 108:152):83;
+      const {pitch,fov}=cabinFrame(h,above,below,.238,-.942,.77);
+      // Limit the turn towards the aisle while the flap and trim
+      // controls are visible at either side of the top of the screen.
+      const limit=hangar ? .56:.56-.25*clamp((760-canvas.clientWidth)/192);
+      const half=Math.atan(camera.aspect*Math.tan(fov*Math.PI/360));
+      return [-Math.min(limit,Math.max(.015,half-.41))*side,pitch,fov];
     }
     // Re-centering from the screen restores the original window eye.
     const x=windowX(parseInt(seat)-1)+(seat.startsWith("24") ? .104:-.045);

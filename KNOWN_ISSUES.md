@@ -480,3 +480,9 @@ Only the window seats in rows 10 and 24 have an interactive display. Other displ
 The centre trolley responds to taps, M and the cabin control. The other four trolleys, appliances, rear doors, lockers and lavatory fronts are fixed details. Use L1 for boarding and leaving the aircraft. In flight the camera can inspect the galley and the cart remains secured.
 
 Cart dimensions use an ATLAS half cart as a reference. The brake linkage, travel, operating times and cabinet design are estimates. The cabin layout does not change passenger payload or centre of gravity. The two rear pairs of windows remain in the skin behind partitions. No evacuation, loading or certification claims follow from these dimensions.
+
+### 738 cabin illumination
+
+All 30 rows have overhead fittings. The four available window positions can operate the twelve lamps in rows 10 and 24. Other rows, air outlets, the blue crew-call switch and the volume keys are visual details. A new aircraft starts with the reading lights off. Light settings persist while changing cameras on the same flight.
+
+Panel dimensions, colour, brightness and beam spread are estimates. The cabin calculation lights the seat materials and nearby trim. It has no electrical load model, moving shadow map or certification photometry. Very short displays can show some perspective distortion at the edge of Look in. Use Screen to read the passenger display straight on.

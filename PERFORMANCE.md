@@ -3302,3 +3302,20 @@ An earlier measurement overlapped the end of the automated test suite. That run 
 The 30-row layout and conservative occlusion test eliminated 73,146 submitted triangles down the aisle. Each monitor, bezel and port assembly remains complete wherever the headrest fails to cover its projected bounds. Aft views include the custom cabin fittings, four rotating axles, pedal, catch, placards and soft ground shadows. This costs 13 more calls in the full aisle. The 900 × 416 hangar galley submitted 121 calls and 235,086 triangles and the 320 × 436 canvas submitted 117 calls and 234,638 triangles. The work lights share the metal material and require no extra shadow pass.
 
 The 22 emitted JavaScript files grew by 12,414 bytes before compression. At gzip level 6 their combined size changed from 1,334,914 to 1,340,414 bytes. The jet entry accounted for 4,670 of those 5,500 extra bytes. This is a comparison of the complete build output. A visit loads a subset of those files.
+
+### 738 reading lights · 2026-12-28
+
+Comparing the released `af55ac8` with the refit in a 900 × 460 Chromium window. Each time is the median of three synchronized WebGL 2 frame readbacks using SwiftShader, with all lights initially off. The two runs used the same hangar route, outside the flight and test runs. Look in now includes the tray and Screen includes the reading key. Timings vary with host scheduling and cannot establish sustained device frame rates.
+
+| View | Draw calls | Triangles | Median ms |
+| --- | --- | --- | --- |
+| 10F window | 137 → 139 | 269,992 → 238,040 | 913 → 1,135 |
+| 24A window | 137 → 139 | 302,050 → 280,042 | 1,274 → 1,726 |
+| Aisle towards tail | 202 → 207 | 566,966 → 559,150 | 2,933 → 3,450 |
+| Aisle towards nose | 111 → 116 | 285,781 → 265,773 | 1,762 → 1,898 |
+| 10F Look in | 118 → 123 | 325,060 → 304,254 | 2,585 → 2,546 |
+| 10F Screen | 111 → 118 | 262,830 → 254,770 | 3,218 → 3,101 |
+
+The overhead view in the hangar drew 103 calls and 198,172 triangles with one lamp on. All active lenses share one draw, with 204 triangles per lit lamp. The near hardware appears within 1.6 m. The plate retains its printed labels and controls beyond that distance. Three visible-cabin textures cover both letter groups and the row placards, plus a 64 × 64 key icon. Together they use 4,354,048 RGBA bytes before mipmaps and driver copies. The 22 JavaScript outputs totalled 1,344,634 bytes at gzip level 6, up by 4,220 bytes.
+
+The repeats along the straight fuselage now share a single window moulding. Local frustum checks remove hidden instances. Each tapered aft frame still follows the body loft. The close galley view went from 235,086 to 202,110 triangles with 121 calls in both builds.

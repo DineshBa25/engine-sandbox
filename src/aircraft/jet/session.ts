@@ -1,3 +1,4 @@
+import {changeLamp} from "./readingLights";
 import {toggleCart} from "./galleyCart";
 import {changeStandby,type StandbyControl} from "./standby";
 import type {Track} from "./flapStations";
@@ -20,7 +21,7 @@ import {openComputer,type Computer} from "./dispatch";
 import {stepRange,type Pilot} from "./ranges";
 import {jetScene} from "./scene";
 import {jetSound} from "./sound";
-import {gearCamera,type Seat,type View,type FlapView} from "./views";
+import {atWindow,gearCamera,type Seat,type View,type FlapView} from "./views";
 import type {Glance} from "../pilotLook";
 
 export function session(refresh:()=>void,controller:PilotController,showComputer:(c:Computer)=>void){
@@ -161,12 +162,24 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   function readComputer(seat:Pilot=0){
     if(!sim.passenger && !sim.state.failed)showComputer(openComputer(sim.state,seat));
   }
+  function lamp(column?:number){
+    if(sim.view!=="Cabin" || sim.paused || sim.editing || sim.passenger)return;
+    if(changeLamp(sim.state,sim.seat,column))redraw();
+  }
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed || (sim.passenger && code!=="Space"))return;
     if((code==="Comma" || code==="Period") && standbyFocused())
       return operateStandby(code==="Comma" ? "decrease":"increase");
     if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
+    if(code==="KeyL"){
+      if(!back)return lamp();
+      if(!sim.paused && !sim.editing && sim.view==="Cabin" && atWindow(sim.seat)){
+        display?.lens.glance(cabinFocus()==="reading" ? "rear":"reading");
+        redraw();
+      }
+      return;
+    }
     if(code==="KeyM"){
       if(!sim.paused && !sim.editing && sim.view==="Cabin"){
         if(sim.seat==="Galley"){
@@ -214,7 +227,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby);
+    const scene=jetScene(host,(key,right)=>{if(!sim.editing)toggle(key,right);},stepMap,readComputer,operateStandby,lamp);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -225,7 +238,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","KeyK","KeyM","Comma","Period","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","KeyU","KeyJ","KeyI","KeyK","KeyM","KeyL","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
@@ -246,7 +259,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       active=false;
     };
     document.addEventListener("webglcontextlost",interrupt,{...options,capture:true});
-    let hud=0,raf=0,focused:Pilot|"standby"|"rear"|"seatback"|undefined;
+    let hud=0,raf=0,focused:Pilot|"standby"|"rear"|"seatback"|"reading"|undefined;
     const clock=flightClock(.125,interrupt);
     function step(now:number){
       raf=requestAnimationFrame(step);
@@ -315,7 +328,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
   const cabinFocus=()=>sim.view==="Cabin" && sim.seat!=="Aisle" ? display?.lens.cabinFocus():undefined;
-  return Object.assign(sim,{mount,cabinFocus,command,mapSeat,stepMap,standbyFocused,operateStandby,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
+  return Object.assign(sim,{mount,cabinFocus,lamp,command,mapSeat,stepMap,standbyFocused,operateStandby,readComputer,inspectComputer:(c?:Computer)=>display?.inspectComputer(c),
     overhead:(next?:Overhead)=>display?.overhead(next),rain:()=>display?.rainAtJet(sim.state)??0,
     assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance(g:Glance){
       display?.lens.glance(g);
