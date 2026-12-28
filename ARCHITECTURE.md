@@ -1884,6 +1884,10 @@ The front glass mask and cabin trim share the same corner stations. The intermed
 
 The scene passes the current rain intensity and flight clock through the airframe. The simulator automatically selects park, intermittent, low or high. Each stroke finishes before parking. The seven-second intermittent cycle follows the [737NG wiper selector description](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=551). Automatic selection and continuous sweep rates are simulation choices.
 
+`windshield.ts` solves the crossing times of each motor at 128 angles. The most recent pass in either direction sets the local water depth even when the entire stroke fell between frames. The wet area grows with rain and indicated airspeed, then drains as the airplane leaves the shower. Rain tapers between 640 and 980 m like the shared cloud layer. Runway grip retains its own surface history.
+
+`wetGlass.ts` fits a transparent mesh to the six window outlines only when the pilot first encounters wet glass. On each front pane the shader reverses the blade mapping and checks distance from its spindle on the nose. It reads one row of a 128 × 2 single-channel texture. Outside that sector, including both side windows, droplets and moving streams use the undisturbed water level. The shader estimates the reflection of sky light on each bead. No extra scene camera is involved.
+
 ## 738 mode control panel
 
 The cockpit maps the circuit to the [737NG mode control panel layout](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=567). A single texture covers the board and the faces of its raised keys. The switches share a pivot axis and follow guidance engagement. The primary flight display shows the active guidance mode and speed reference above the airspeed tape.

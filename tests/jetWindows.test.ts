@@ -4,6 +4,7 @@ import * as T from "three";
 import { jetFlight } from "../src/aircraft/jet/flight";
 import { landingGear } from "../src/aircraft/jet/gear";
 import { aimNoseLight } from "../src/aircraft/jet/noseGear";
+import { windshield, automaticWiper } from "../src/aircraft/jet/windshield";
 import { wipers } from "../src/aircraft/jet/wipers";
 import { shell } from "../src/aircraft/jet/body";
 import { flightDeckWindows } from "../src/aircraft/jet/livery";
@@ -103,6 +104,53 @@ test("paired wipers follow the flight clock and finish the wet stroke before par
   assert.ok(v.version>waiting);
   wipe(0,0);
   assert.deepEqual(Array.from(v.array),parked);
+});
+
+test("water tracks the last pass on each pane even through missed frames and intermittent dwell",()=>{
+  assert.deepEqual([0,.16,.5,1].map(automaticWiper),["Park","Int","Low","High"]);
+  const motion=windshield(),fast=windshield(),pick={left:"Low",right:"Park"} as const;
+  const s=motion(0,1,0,pick);
+  for(let t=1;t<=45;t++)motion(t/60,1,0,pick);
+  assert.ok(Math.abs(s.left-.5)<1e-6 && s.right===0);
+  assert.ok(s.leftFilm[64]<.002 && s.leftFilm[0]>.35 && s.rightFilm.every(d=>d===1));
+  const jump=fast(.75,1,0,pick);
+  for(const [i,x] of jump.leftFilm.entries())assert.ok(Math.abs(x-s.leftFilm[i])<1e-6);
+  const park={left:"Park",right:"Int"} as const;
+  const before=s.leftFilm.slice();
+  motion(.75,1,0,park);
+  assert.deepEqual(s.leftFilm,before);
+  motion(1.25,1,0,park);
+  assert.equal(s.left,0);
+  assert.equal(s.right,1);
+  motion(7.5,1,0,park);
+  assert.equal(s.right,0);
+  assert.ok(s.leftFilm.every(v=>v===1) && s.rightFilm.every(v=>v===1));
+  motion(8,1,0,park);
+  assert.ok(Math.abs(s.right-.5)<1e-6);
+  motion(10,0,140,{});
+  assert.equal(s.water,0);
+  assert.ok(s.leftFilm.every(v=>!v) && s.rightFilm.every(v=>!v));
+});
+
+test("only a wet pilot view draws the curved glass, and a parked right motor holds its geometry",()=>{
+  const root=new T.Group(),wipe=wipers(root);
+  const mesh=root.getObjectByName("Windshield wipers") as T.Mesh;
+  const v=mesh.geometry.getAttribute("position") as T.BufferAttribute;
+  const parked=v.array.slice();
+  const selection={left:"Low",right:"Park"} as const;
+  wipe(0,0,selection,true);
+  wipe(.15,1,selection,false);
+  assert.equal(root.getObjectByName("Flight deck rain"),undefined);
+  wipe(.25,1,selection,true);
+  const wet=root.getObjectByName("Flight deck rain") as T.Mesh<T.BufferGeometry,T.ShaderMaterial>;
+  assert.ok(wet.visible && !wet.castShadow && wet.material.forceSinglePass);
+  const half=parked.length/2;
+  assert.deepEqual(v.array.slice(half),parked.slice(half));
+  assert.notDeepEqual(v.array.slice(0,half),parked.slice(0,half));
+  wipe(.25,1,selection,false);
+  assert.equal(wet.visible,false);
+  wipe(10,0,{},true);
+  assert.equal(wet.visible,false);
 });
 
 test("the nose well opens through both shell layers while the neighboring belly stays closed",()=>{

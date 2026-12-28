@@ -3210,3 +3210,9 @@ A search all the way to the pier spine took 90–220 ms over six Node samples fr
 A WebGL readback after each draw at the booth identified a streak from the shoreline batch. Breaking long slabs at the market deck cleared it in the same view. At B2 the pavement and shell added 1,200 triangles over the first skyline checkpoint. Close furnishing geometry stayed out of that view.
 
 The final departure used a separate depth offset for the outer beaches, with normal depth under the roads. The [24F view at 1,678 ft](docs/738-roasters-shore.jpg) cleared the large striped area on the west beach. B2 registered 251 calls and 358,882 triangles, four more calls and 2.84% more triangles than f8fd91b. The 10F view at 771 ft registered 163 calls and 397,826 triangles.
+
+## Rain on the 738 flight deck · 2026-12-28
+
+The glass adds one single-pass draw of 1,664 triangles when wet and visible to the pilot. The two rows of sweep data take 256 bytes per upload. The geometry and texture are created on first use. In a guided climb above 3,740 ft the baseline and revision both submitted 129 draws and 232,822 triangles. The side and cabin cameras use the same aircraft and weather. The cabin omits the glass pass.
+
+On final to 09L at 631 ft the 900 × 460 Chromium view went from 221 draws and 376,978 triangles at `3c19600` to 221 and 378,614. The scene also varies by a few road and traffic objects. The median of three synchronous SwiftShader readbacks rose from 1,029 ms to 2,052 ms with the full suite and a second browser sharing the CPU on the latter run. This comparison cannot isolate the cost of the glass. Physical GPU measurements remain open.

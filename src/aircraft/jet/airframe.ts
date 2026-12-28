@@ -28,9 +28,14 @@ export function airliner(lite=false){
     plane.position.set(0,-pivot,0).applyQuaternion(plane.quaternion);
     plane.position.y+=pivot+Math.max(0,droop-s.height)-s.compression;
   }
-  function update(s:Jet,inside=false,cut=false,night=0,rain=0){
+  let flight:Jet|undefined;
+  function update(s:Jet,inside=false,cut=false,night=0,rain=0,pilot=false){
     pose(s);
-    wipe?.(s.elapsed,rain);
+    if(wipe && flight!==s){
+      wipe(0,rain,s.wipers);
+      flight=s;
+    }
+    wipe?.(s.elapsed,rain,s.wipers,pilot,s.ias,night);
     skin(inside,night);wings.move(s);gear(s,night);
     engines[0].root.visible=!cut;
     engines.forEach((e,i)=>e.update(s.engines[i]));

@@ -2560,6 +2560,12 @@ From **Stand B2**, choose **Enter terminal → Walk to exit → Taxi to pier →
 
 The day trip returned to Terminal B and [reboarded the same aircraft](docs/738-roasters-board.jpg). The night run collected luggage, walked through the doors manually in rain and kept the bag on the return to the taxi. Checked six screen sizes including [320 × 480](docs/738-roasters-phone.jpg). The production build and 896 automated tests passed.
 
+## Rain on the flight deck · 2026-12-28
+
+Compare [the original departure](docs/738-wet-before.jpg) with [the captain’s view in rain](docs/738-wet-departure.jpg) on runway 36. Each front blade now clears its own arc. The droplets thin and the automatic wipers park [above the shower](docs/738-wet-climb.jpg). Rain returns for [the approach to 09L on a 320 px phone viewport](docs/738-wet-mobile.jpg). The cockpit rain sound follows the same altitude range.
+
+Both guided flights stopped at Gannet Bay after a 176 ft/min touchdown. Chromium exercised the cabin, panel and forward views, including six sizes from 320 × 480 to 1366 × 768 on approach. The production build and all 898 tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

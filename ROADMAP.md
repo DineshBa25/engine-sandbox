@@ -67,6 +67,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [ ] Verify the six windows, key lights and toggle movement from the pilot presets and with touch zoom. Confirm active mode changes in a rendered circuit and wet landing.
 - [x] Reshape the 738 windscreen, fit the side posts and replace the intruding rods with exterior blades. Verify the sweep, intermittent dwell, pause and park behavior.
 - [x] Check the moving wipers, night glass and approach sight line in a rainy browser flight.
+- [x] Restore water between passes, clear the area swept by each front blade and dry the glass above the rain layer.
+- [ ] Connect both forward overhead wiper selectors and verify their positions from a phone.
 - [x] Fit the glare shield to both windshields, close the corner by the sliding window and expose both cockpit air grilles from the seated and taxi positions.
 - [x] Model the 738 inboard flaps, slats, guide tracks, cockpit flap gauge, leading edge lights and gear selector. Check the slot opening on both wings and actuator reversal.
 - [ ] Compare the wing at flaps up, 5 and 30 in the browser. Watch the gauge, leading edge lights and landing gear indications from the captain’s seat during retraction and a go-around.

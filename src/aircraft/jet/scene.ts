@@ -204,6 +204,9 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     lens.set(s,view,seat,opts.mounted,detail);
     if(dial)lens.glance("dial");
   }
+  function rainAtJet(s:Jet){
+    return flying && field ? field.light.front.rain.value*(1-T.MathUtils.smoothstep(s.height,640,980)):0;
+  }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
     // Render just the installed CDU or overhead on input and resize.
     // The aircraft is paused. Neither view needs city or shadow passes.
@@ -239,7 +242,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     if(open || view==="Cabin")seats??=cabin(craft.plane,craft.entry);
     seats?.(view==="Cabin",open);
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
-      flying ? field?.light.lamps.value:0,flying ? field?.light.front.rain.value:0);
+      flying ? field?.light.lamps.value:0,rainAtJet(s),view==="Pilot" && flying);
     lens.update(s,craft.plane,passenger);
     const park=atBay(s) ? serviceBay:tugBay;
     if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
@@ -300,5 +303,5 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     key.shadow.dispose();env.dispose();renderer.dispose();renderer.domElement.remove();callout.remove();
   }
   return {prepare:entry.prepare,set,draw,dispose,lens,overhead,inspectComputer,get grip(){return tireGrip(field?.light.front.wet.value??0);},
-    get rain(){return flying ? field?.light.front.rain.value??0:0;}};
+    rainAtJet};
 }

@@ -357,7 +357,7 @@ The 738 estimates wheel spin by axle group. The four main tires share a tread sp
 
 The windshield air grilles are fixed. The simulator does not yet model defogging, condensation or the two air valves. Check the lower corners on a real phone during a turn and at night. The pilot view still shows the nose beyond the lower frame with the wipers parked.
 
-The outline, arm linkage and blade clearance are approximations of the curved fuselage. The two blades run together. Rain intensity selects the speed automatically. The wiper selectors are decorative and the blade geometry does not erase any rain texture. The first officer’s seat still obstructs part of a far rearward glance to the right. Review the glass edges, night reflections, apparent blade contact and rain in WebGL. The software projections use the window masks and substitute a flat sky and ground.
+The outline, arm linkage, blade clearance and water rates are estimates. Rain on the modeled glass appears in the pilot view. Droplets shade the surface without refracting the scene. Adjacent beads do not merge or pool along the rubber. Automatic operation still moves both blades together. The first officer’s seat still obstructs part of a far rearward glance to the right.
 
 ## 738 guidance panel
 
