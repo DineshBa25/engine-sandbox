@@ -200,8 +200,13 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         camera.rotation.set(pitch+(inside ? -.089:-.246)+tilt,-Math.PI/2-yaw,0,"YXZ");
       }else if(walking){
         const bounce=p.pace*Math.sin(p.steps*8.53);
-        camera.position.set(hall.x+p.x-s.x,visitFloor(p)+1.63+bounce*.023,hall.z+p.z-s.z);
+        camera.position.set(p.origin.x+p.x-s.x,visitFloor(p)+1.63+bounce*.023,p.origin.z+p.z-s.z);
         camera.rotation.set(p.pitch,-Math.PI/2-p.yaw,0,"YXZ");
+      }else if(p.alder){
+        const {door}=p;
+        const x=door.x-s.x,z=door.z-s.z;
+        camera.position.set(x-9.4,5.23,z-(camera.aspect<1 ? 14:10));
+        camera.lookAt(x-3.8,2.16,z);
       }else{
         // Stand off the left wing with a view of the bridge coupling.
         camera.position.set(-8,12,-29);

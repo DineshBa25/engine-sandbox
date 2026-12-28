@@ -4,7 +4,7 @@ import type { Encounter } from "../sidewalks";
 import { kiosk, lookout, callsigns, flightLine, type Track } from "./pattern";
 import { stands } from "./traffic";
 
-export function flightSchool(eye:Pose,time:number,tracks:Track[],appear:(p:Resident)=>void,say:(e:Encounter)=>void) {
+export function flightSchool(eye:Pose,time:number,tracks:Track[],appear:(p:Resident)=>void,say:(e:Encounter)=>void,arriving=false) {
   if(eye.x>79 || eye.x< -588 || eye.z>58 || eye.z< -247) return;
   const {x,z}=kiosk;
   appear({x,z,id:71001,facing:Math.PI*.5,walking:false,barista:true,drink:"ramp"});
@@ -25,7 +25,10 @@ export function flightSchool(eye:Pose,time:number,tracks:Track[],appear:(p:Resid
   }
   for(let i=0;i<14;i++) {
     const a=i*2*Math.PI/14+time*.055;
-    appear({x:-276+26*Math.cos(a),z:-118.33+1.683*Math.sin(a),id:71300+i,
+    // Leave the marked J1 crossing to the arriving passengers.
+    const x=-276+(arriving ? 19:26)*Math.cos(a)-(arriving ? 5:0);
+    if(arriving && Math.abs(x+271.5)<1.65)continue;
+    appear({x,z:-118.33+1.683*Math.sin(a),id:71300+i,
       facing:Math.atan2(1.683*Math.cos(a),-26*Math.sin(a)),walking:true,coffee:i%3===1});
   }
   for(let i=0;i<6;i++) {

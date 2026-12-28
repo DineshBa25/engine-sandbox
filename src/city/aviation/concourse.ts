@@ -7,7 +7,7 @@ import {luminous} from "./boardingBridge";
 import {surface,type Batch} from "./bayPavement";
 
 const navy="#172e44",teal="#077e86",steel="#879ca8",birch="#c69761",dark="#243439";
-function sign(root:T.Group,pos:[number,number,number],w:number,h:number,
+export function sign(root:T.Group,pos:[number,number,number],w:number,h:number,
   text:string,sub="",angle=-Math.PI/2,back="#102537"){
   const width=Math.round(w*256/h);
   const map=canvasMap(width,256,c=>{
@@ -121,7 +121,7 @@ function waiting(b:Batch,light:Batch){
   b.box(navy,[379,2.28,6.9],5.76,1.65,.25);
 }
 
-function reclaim(root:T.Group,b:Batch){
+export function reclaim(root:T.Group,b:Batch){
   const {x,z,half,r}=belt;
   for(const [color,y,h,radius] of [[steel,.29,.58,r+.12],[dark,.599,.047,r+.145],[steel,.78,.39,r-.84]] as const){
     b.box(color,[x,y,z],half*2,h,radius*2);

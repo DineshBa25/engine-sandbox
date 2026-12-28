@@ -1,4 +1,4 @@
-import {terminalPassengers,quayPassengers} from "./aviation/groundTransport";
+import {terminalPassengers,quayPassengers,alderPassengers} from "./aviation/groundTransport";
 import * as T from "three";
 import type { Point, Pose } from "./plan";
 import { sidewalkRoutes, walkers } from "./footpaths";
@@ -90,6 +90,7 @@ function lineAt(meeting:Meeting,seconds:number,rain:number) {
 
 type StreetEvents={
   terminal?:boolean;
+  alder?:boolean;
   quay?:boolean;
   buses?:Bus[];
   riders?:Rider[]; firstPerson?:Rider;
@@ -193,7 +194,8 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     }
     commuters(eye,time,appear,speaker);
     ferryRiders(eye,time,appear,speaker);
-    if(events.quay)quayPassengers(time,appear);
+    if(events.alder)alderPassengers(time,appear);
+    else if(events.quay)quayPassengers(time,appear);
     else if(events.terminal)terminalPassengers(time,appear);
     if(events.buses) passengers(events.buses,eye,appear,speaker);
     // Street walkers share the player's paving survey. Keep the crossing
@@ -229,7 +231,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       }
       visitors(eye,time,appear,say);
       festivalGuests(eye,broadcast??setAt(time),time,appear,say);
-      if(events.aircraft) flightSchool(eye,time,events.aircraft,appear,say);
+      if(events.aircraft) flightSchool(eye,time,events.aircraft,appear,say,events.alder);
       salesFloor(eye,time,appear,say);
       parkLife(eye,time,actors,dogs,appear,say,toss);
       cafeLife(eye,time,appear,say);

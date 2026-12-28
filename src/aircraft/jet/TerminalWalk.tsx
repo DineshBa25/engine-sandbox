@@ -2,6 +2,7 @@ import {useRef} from "react";
 import {WalkPad} from "../../city/WalkPad";
 import {TouchButton} from "../../controls/TouchButton";
 import {atTaxi,hail,nearestBag,atDoor,atExit,followSigns,type Passenger} from "./arrivals";
+import {apronZ,streetZ,atSteps} from "./alderArrival";
 import {clamp} from "./engines";
 import type {Session} from "./session";
 import "./terminal.css";
@@ -12,10 +13,13 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
   const ready=nearestBag(p,sim.state.elapsed)!==undefined;
   const car=p.ride;
   const left=car ? car.end-car.d:0;
-  const place=car ? car.pose.section+" · "+Math.round(car.speed*2.237)+" mph":
+  const place=p.alder ? atSteps(p.alder,p.x,p.z) ? "J1 · Stairs":p.z>apronZ ? "J1 · Apron":
+    p.z>streetZ ? ready ? "Baggage claim":"Port Alder · Arrivals":atExit(p) ? "Airport Road":"Terminal walk":
+    car ? car.pose.section+" · "+Math.round(car.speed*2.237)+" mph":
     p.shore ? p.x> -882 ? "Ferry Pier":"Quay St":p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
-  const stage=p.phase==="boarding" ? "Bridge retracting":
-    p.extension ? "Bridge connecting":"Waiting for engines";
+  const stage=p.alder && p.extension>.73 ? p.phase==="boarding" ? "Closing L1":"Opening L1":
+    p.phase==="boarding" ? p.alder ? "Stairs leaving":"Bridge retracting":
+    !p.extension ? "Waiting for engines":p.alder ? "Stairs approaching":"Bridge connecting";
   function guide(target:Passenger["target"]){
     followSigns(p,target);
     sim.redraw();
@@ -28,7 +32,7 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
     p.keys.clear();
     sim.redraw();
   }
-  return <section className="terminal-walk" aria-label="Gannet Bay arrivals">
+  return <section className="terminal-walk" aria-label={p.alder ? "Port Alder arrivals":"Gannet Bay arrivals"}>
     <div className="walk-look" aria-label="Drag to look around"
       onPointerDown={e=>{
         if(!walking || drag.current)return;
@@ -66,14 +70,14 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
           <TouchButton onClick={()=>{car.inside=!car.inside;car.look=car.tilt=0;sim.redraw();}}>{car.inside ? "Chase":"Cab view"}</TouchButton>
         </> : p.target ? <TouchButton onClick={()=>guide("")}>Stop walking</TouchButton> : <>
           {atTaxi(p) ? <TouchButton onClick={()=>{hail(p);sim.redraw();}}>{p.shore ? "Taxi to B2":"Taxi to pier"}</TouchButton>:
-            (p.shore || atExit(p)) && <TouchButton onClick={()=>guide("taxi")}>Walk to taxi</TouchButton>}
+            !p.alder && (p.shore || atExit(p)) && <TouchButton onClick={()=>guide("taxi")}>Walk to taxi</TouchButton>}
           {p.shore ? p.x< -754 && <TouchButton onClick={()=>guide("pier")}>Walk to pier</TouchButton>:<>
           {p.bag===undefined && !atExit(p) && (ready ?
             <TouchButton onClick={()=>{p.bag=nearestBag(p,sim.state.elapsed);sim.redraw();}}>Collect bag</TouchButton> :
             <TouchButton onClick={()=>guide("bags")}>Walk to bags</TouchButton>)}
           {!atExit(p) && <TouchButton onClick={()=>guide("exit")}>Walk to exit</TouchButton>}
           {atDoor(p) ? <TouchButton onClick={sim.board}>Board 738</TouchButton> :
-            <TouchButton onClick={()=>guide("gate")}>Walk to B2</TouchButton>}
+            <TouchButton onClick={()=>guide("gate")}>Walk to {p.alder ? "J1":"B2"}</TouchButton>}
           </>}
         </>}
       </div>

@@ -403,6 +403,12 @@ J1 offers a cold engine start and a scripted pushback. A fresh Stand J1 start ha
 
 Taxi A, Depart 36 and Taxi to J1 are optional gameplay assists for the local circuit. The steering preview, taxi speeds, hold margin and 600 kg departure fuel threshold are estimates. A manual arrival must stop aligned within 3 m of the runway centerline before the lead-off at C, with Park set, reverse off and both engines at idle. If the jet passes the turn, the pilot must taxi manually. Guided departures start in calm air. If the pilot takes over with practice wind enabled and requests a go-around, the wind continues through the next approach.
 
+### J1 passenger route
+
+On a cold **Stand J1** start or after shutdown at the stop mark, choose **Enter terminal**. The stairs and door operate on an accelerated eight-second cycle. The simulated single hinge, sliding guard, support legs and passenger route are estimates. There is no manual stair driving or cabin walk-through. A cold start keeps the tug attached. An arrival keeps the tug away until called.
+
+Follow the marked route or choose **Walk to bags** and **Walk to exit**. The J1 walk ends at the Airport Road curb. The taxi sign identifies the pickup point. A ride from that curb, unrestricted city walking, departures upstairs and persistent luggage remain open. Use **Walk to J1** and **Board 738** to resume. Physical touchscreens and controllers still need testing.
+
 ## Gannet Bay
 
 The 41 NM outbound crossing is the first regional flight. Guided arrivals use 09L. The other strip supports wheels, with no guided arrival or taxi service. Taxi to B2 needs a stop before the E2 turn on 09L, aligned and within 3 m of the centerline, with Park set, reverse off and engines idling. Passing the exit leaves manual control available. Selecting Gannet Bay in the hangar or away from the hold starts a new flight from Port Alder.

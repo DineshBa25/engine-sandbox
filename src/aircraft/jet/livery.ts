@@ -92,7 +92,7 @@ export function skinMap(side:number,inside=false,lite=false){
       p.roundRect(x-a/2,exit ? 1.857:1.617,a,h,.139);
       c.fillStyle=inside ? "#d3cdbc":paint;c.fill(p);
       c.strokeStyle="#536275";c.lineWidth=.027;c.stroke(p);
-      label("EXIT",x,exit ? 1.78:1.535,.106,"#c23a2a",.29);
+      label("EXIT",x,exit ? 1.78:x===forwardDoor ? 1.428:1.535,.106,"#c23a2a",.29);
       c.fillStyle="#6f8396";c.fillRect(x-.151,2.88,.302,.05);
       c.fillStyle="#ce463e";c.fillRect(x-.154,2.806,.151,.035);
       if(!exit){

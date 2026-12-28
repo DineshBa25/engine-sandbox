@@ -2536,6 +2536,12 @@ The follow-up flight with the speed changes in `186d863` ran from runway 36 to 0
 
 The [night arrival on 09L](docs/738-progress-approach.jpg) reached the threshold at 51 ft and landed at 176 ft/min in rain. The flight computer worked at 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768 in Chromium. See the [forecast comparisons](PERFORMANCE.md#738-crossing-progress) for both directions.
 
+## Stepping off at J1
+
+The guided 738 from Gannet Bay landed on 36 at 177 ft/min, took exit C and parked at J1. [Previously the trip ended here](docs/738-j1-before.jpg). After both engines spin down, **Enter terminal** brings [passenger stairs to L1](docs/738-j1-deployed.jpg). Wait for the feet, door and guard to finish moving, then take [the marked apron path](docs/738-j1-rail.jpg) to [baggage claim](docs/738-j1-aisle.jpg). The automatic doors lead to [Airport Road](docs/738-j1-curb.jpg). Returning to [the top platform](docs/738-j1-door.jpg) lets you board the same aircraft.
+
+Chromium completed the day trip from B2 through bag collection and back aboard. A separate cold start at J1 repeated the walk in [night rain](docs/738-j1-night-approach.jpg) and preserved the attached tug. Checked six emulated sizes from [320 × 480](docs/738-j1-night-stairs320.jpg) through 1366 × 768, including 568 × 320. The production build and 890 tests passed. See [measurements and limits](PERFORMANCE.md#port-alder-passenger-stairs-and-arrivals).
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

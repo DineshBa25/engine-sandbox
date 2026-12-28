@@ -1,4 +1,5 @@
 import type {Passenger} from "./arrivals";
+import {stairMotion} from "./alderArrival";
 import {atBay,serviceBay} from "../gannet";
 import * as T from "three";
 import { studioEnvironment } from "../../components/studioEnvironment";
@@ -91,6 +92,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   const framing=aircraftFraming(camera,host,invalidate);
   const env=studioEnvironment(scene,renderer);
   const key=new T.DirectionalLight(),lastSun=new T.Vector3();
+  let stairsDeployed=false;
   key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);
   // Offset the receiver by one shadow texel. A small depth allowance
@@ -102,7 +104,7 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
   const rim=new T.DirectionalLight(0xc2daff,1.21);
   rim.position.set(1,3,-4);
   const sky=new T.HemisphereLight(0xf1f9ff,0x9c9ba7,1.42);
-  let entryway:T.Group|undefined,jacks:T.Mesh|undefined;
+  let entryway:ReturnType<typeof doorway>|undefined,jacks:T.Mesh|undefined;
   const bay=hangar(),craft=airliner(),stand=new T.Group();
   const fog=new T.FogExp2("#c1d9ed",.00034);
   scene.background=new T.Color("#121c28");
@@ -228,10 +230,12 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
     if(flying && view==="Chase")framing.chase("jet");
-    const open=passenger?.phase==="walking" && !passenger.ride && !passenger.shore && passenger.x<330;
+    const swing=passenger?.alder ? stairMotion(passenger.extension).door:
+      Number(passenger?.phase==="walking" && !passenger.ride && !passenger.shore && passenger.x<330);
+    const open=swing>0;
     craft.entry.value=Number(open);
     if(open)entryway??=doorway(craft.plane);
-    if(entryway)entryway.visible=open;
+    entryway?.(swing);
     if(open || view==="Cabin")seats??=cabin(craft.plane,craft.entry);
     seats?.(view==="Cabin",open);
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
@@ -255,8 +259,12 @@ export function jetScene(host:HTMLElement,toggle:(code:string,right?:boolean)=>v
     // The 52 m shadow volume stays at the shut-down 738 while the passenger
     // travels elsewhere. Keep its depth texture, including when looking back
     // across the bay. Refresh immediately on approach or a change of sun.
-    key.shadow.autoUpdate=passenger?.phase!=="walking" || camera.position.lengthSq()<80**2 ||
-      !key.shadow.map || !lastSun.equals(key.position);
+    // At J1 neither the aircraft nor the stair chassis moves once the
+    // feet are down. Include L1 on the first frame after the door opens.
+    const parked=!!passenger?.alder && passenger.phase==="walking";
+    key.shadow.autoUpdate=passenger?.phase!=="walking" || (!stairsDeployed && camera.position.lengthSq()<80**2) ||
+      parked!==stairsDeployed || !key.shadow.map || !lastSun.equals(key.position);
+    stairsDeployed=parked;
     lastSun.copy(key.position);
     entry.render(renderer,scene,camera);
     if(view==="Engine" && cutaway){

@@ -3153,3 +3153,21 @@ These figures compare the flight computer with the same guided simulation at the
 | Port Alder 36 | 135 | 24 min 4.75 s | 5,921.2 kg | 4.28 s | 7.82 kg |
 
 In a separate Node 24 check on the return at cruise, projecting the jet onto the route took a median 0.81 µs and calculating the remaining estimates took 4.67 µs per call. Nine timed batches after one warm-up used 15,000 projections or 5,000 forecasts each, with Chromium running concurrently. These CPU timings exclude canvas drawing and GPU work. The installed computer still used two WebGL draws and 4,068 triangles in the focused view at all six emulated screen sizes. No extra texture, geometry or light was added. Phone frame rates remain unverified.
+
+## Port Alder passenger stairs and arrivals
+
+In a 60 Hz walking simulation, the centered J1 start reached the carousel in 38.1 s and walked 71.94 m. The curb was another 68.89 m and the route back to the aircraft measured 132.63 m. Across 75 combinations of nose-wheel offset, stop position and heading, all round trips reached the belt, curb and door. The closest approach to a canopy column center was 2.43 m.
+
+A separate model check sampled the 2,700 moving door vertices at 1,001 points from the start of the swing through guard deployment. The minimum height above the platform was 22 mm. Estimated minimum horizontal clearances to the sliding guard and fixed rail were 96 mm and 239 mm. Sampling vertices against simplified rail envelopes does not establish full mesh or real equipment clearance.
+
+The following WebGL counts include instanced draws and shadow passes on selected 900 × 460 frames during a guided B2 to J1 crossing. The comparison starts at commit `0181a7d`. City traffic can change across runs.
+
+| View | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Cold B2 | 247 → 248 | 348,984 → 349,048 |
+| Climb, seat 10F | 173 → 173 | 411,828 → 411,864 |
+| Inlet turn at 284° | 118 → 119 | 252,645 → 252,709 |
+| Final at 646 ft | 586 → 588 | 1,258,258 → 1,258,418 |
+| Taxi C | 430 → 430 | 1,187,866 → 1,186,506 |
+
+The dedicated hall and stair equipment are created on the first J1 visit. Once the door has opened and the stairs have stopped, the 738 retains its shadow map until boarding, a lighting change or a graphics reset. During the separate rainy night walk the view down the stairs used 368 calls and 1,161,246 triangles. The aisle view used 474 calls and 1,394,300 triangles. These are Chromium software renders. The automation advanced the simulation between captures and cannot establish sustained frame rates on phones.

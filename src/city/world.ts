@@ -1,5 +1,6 @@
 import {transfers} from "./aviation/groundTransport";
-import {hall,visitFloor} from "../aircraft/jet/arrivals";
+import {apronZ,streetZ} from "../aircraft/jet/alderArrival";
+import {visitFloor} from "../aircraft/jet/arrivals";
 import { buildNow } from "./entry";
 import { CityLayer, companionLayer } from "./cityLayer";
 import { buildPackCityShading } from "./packedShading";
@@ -213,9 +214,11 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   function update(vehiclePose: Pose, camera: T.Camera, events:RoadEvents={}) {
     const {walker,capture,chat,lights,order,speaker,radio}=events;
     const person=events.passenger;
-    const visitor=person?.phase==="walking" ? {x:hall.x+person.x,z:hall.z+person.z,
+    const visitor=person?.phase==="walking" ? {x:person.origin.x+person.x,z:person.origin.z+person.z,
       height:visitFloor(person),heading:person.yaw,pitch:person.pitch,bank:0}:undefined;
     const p=visitor??walker??vehiclePose;
+    const alder=!!visitor && !!person?.alder;
+    const terminal=!!visitor && !alder;
     surroundings.height=p.height;
     // Both driver cameras are ready. Walking still needs a simulation step
     // to determine the final camera position.
@@ -273,15 +276,15 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     rail=passage(seconds);
     shuttle.update(rail);
     lowlands(p.x,p.z);
-    crossing(p.x,p.z,events.passenger,events.jet?.elapsed);
-    scan(seconds,events.jet);
+    crossing(p.x,p.z,person?.alder ? undefined:person,events.jet?.elapsed);
+    scan(seconds,events.jet,person?.alder ? person:undefined);
     flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);
     fly(flights.tracks,seconds);
     for(const t of flights.tracks)tracks[t.id]=t;
     radar.tracks=tracks;
     liveLoop.buses=flow.buses;
     buses(p,seconds);
-    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor);
+    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || (alder && p.z<apronZ+6 && p.z>streetZ-6));
     const call=flow.service.call;
     glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);
@@ -294,7 +297,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     board.current=call && destination(call);
     sceneKit(call,p,seconds);
     parkingRow=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
-    if(visitor && person && (person.x>331 || person.shore || person.ride))parkingRow=transfers(events.jet?.elapsed??seconds,person);
+    if(terminal && person && (person.x>331 || person.shore || person.ride))parkingRow=transfers(events.jet?.elapsed??seconds,person);
     // Keep the full traffic simulation and collision list during a walk.
     // Only the vehicle instances depend on the final camera direction.
     const lit=lights && (lights.beam!=="auto" || light.lamps.value>0);
@@ -315,7 +318,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     remote.place(p,positions[peer],!!live);
     sky.position.copy(camera.position).sub(world.position).divideScalar(world.scale.x);
     const match=stadium.update(p,seconds,frame?.penalties);
-    const encounter=life.update(p,seconds,roadUser,!!walker,{terminal:!!visitor,quay:!!visitor && visitor.x<hall.x,horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
+    const encounter=life.update(p,seconds,roadUser,!!walker,{terminal,quay:terminal && !!person && person.x<0,alder,
+      horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
       riders:flow.riders,firstPerson:events.firstPerson,
       order:order??road?.order,speaker:speaker??road?.speaker,broadcast,aircraft:tracks,buses:flow.buses});
     const walkSignal=localWalker ? flow.pedestrians.cue(localWalker,seconds):undefined;

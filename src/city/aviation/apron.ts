@@ -2,6 +2,11 @@ import * as T from "three";
 import {airfieldSurface} from "../../aircraft/airfieldSurface";
 import { canvasMap } from "../../aircraft/geometry";
 import type {Jet} from "../../aircraft/jet/flight";
+import type {Passenger} from "../../aircraft/jet/arrivals";
+import {entryX} from "../../aircraft/jet/alderArrival";
+import {alderTerminal} from "./alderTerminal";
+import {model} from "../harbor/model";
+import {surface} from "./bayPavement";
 import {standDisplay} from "./docking";
 import {arrivalExit,exits,jetStand,taxi,tugBay} from "../../aircraft/taxiways";
 import type { City } from "../scenery";
@@ -195,11 +200,22 @@ function terminal(city:City) {
   city.addresses.add({x,z:-146,name:"Port Alder Terminal",yaw:0,accent:teal,entry:doors[0],doors,
     levels:[level("terminal",.1,5.54,59,39,"Arrivals"),level("terminal",6.21,4.57,59,39)]});
   shade.building(x,-146,59,39,12);
-  box("#27516a",x,5.5,-146,59,11,39);
+  // Leave a 27 m arrivals bay between the service rooms. The driver's
+  // address and solid footprint stay intact. The passenger can see from
+  // the apron through the same openings to the Airport Road side.
+  const blue="#27516a",closed=model();
+  box(blue,x,8.29,-146,59,5.42,39);
+  box(blue,-296,2.79,-146,19,5.58,39);
+  box(blue,-253,2.79,-146,13,5.58,39);
   for(const s of [-1,1]) {
     const z=-146+s*19.5;
+    box(blue,-279.9,2.79,z-.11*s,13.2,5.58,.22);
+    box(blue,-264.65,2.79,z-.11*s,10.3,5.58,.22);
+    box(blue,entryX,4.27,z-.11*s,3.6,2.62,.22);
+    closed.box("#0d2534",[entryX,1.78,z],4.74,3.56,.6);
     for(let i=-11;i<=11;i++) {
-      box(steel,x+i*2.58,5.5,z,.18,11,.28,true);
+      const h=Math.abs(x+i*2.58-entryX)<2 ? 7.44:11;
+      box(steel,x+i*2.58,11-h/2,z,.18,h,.28,true);
       box(i%4 ? "#44788c":"#396378",x+i*2.58+1.285,8.31,z,2.35,3.93,.09,true);
       box("#ffefc5",x+i*2.58+1.286,6.5,z+s*.058,2.31,.083,.057,true);
     }
@@ -212,10 +228,17 @@ function terminal(city:City) {
       shade.pool(x+7*i,z+s*5,12);
     }
     sign(city,x,9.18,z+s*.31,"PORT ALDER   /   TERMINAL",25.9,2.47,teal,s<0);
-    for(const dx of [-4.5,4.5]) box("#0d2534",x+dx,1.78,z,4.74,3.56,.6);
+    box("#0d2534",x-4.5,1.78,z,4.74,3.56,.6);
   }
+  const shutters=surface(city.world,closed);
   box(pale,x,11.24,-146,62.6,.52,41.63);
   for(let i=-3;i<=3;i++) box(steel,x+7.68*i,11.63,-146,6.78,.33,22,true);
+  let visit:ReturnType<typeof alderTerminal>|undefined;
+  return (p?:Passenger,time=0)=>{
+    shutters.visible=!p;
+    if(p)visit??=alderTerminal(city.world);
+    visit?.(p,time);
+  };
 }
 
 function tower(city:City) {
@@ -304,13 +327,13 @@ export function airport(city:City) {
   fieldEdges(city);
   ramp(city);
   directions(city);
-  for(let i=0;i<7;i++) {
-    if(i===3) terminal(city);
-    else hangar(city,-60-i*72,i);
-  }
+  for(let i=0;i<3;i++)hangar(city,-60-i*72,i);
+  const arrivals=terminal(city);
+  for(let i=4;i<7;i++)hangar(city,-60-i*72,i);
   groundCrew(city);
   const radar=tower(city),display=standDisplay(city);
-  return (seconds:number,jet?:Jet)=>{
+  return (seconds:number,jet?:Jet,passenger?:Passenger)=>{
+    arrivals(passenger,jet?.elapsed);
     radar(seconds);
     display(jet);
   };

@@ -5,7 +5,8 @@ import {forwardDoor} from "./shape";
 import {WalkKeys} from "../../city/walkKeys";
 import {clamp} from "./engines";
 import type {Jet} from "./flight";
-import {atGate} from "./taxi";
+import {alderAccess,atSteps,claim,closestDoor,entryX,rank,stair} from "./alderArrival";
+import {atGate,standPosition} from "./taxi";
 import {towing} from "./pushback";
 
 // Local axes at the B2 terminal portal. X heads landside, +Z west.
@@ -31,30 +32,35 @@ for(const z of [-9,9])solids.push([398,z,.32,14]);
 for(const z of [-13,-6,6,13])solids.push([403.7,z,.7,.7]);
 
 export function canVisit(s:Jet){
-  return atGate(s) && !s.failed && !s.auto && s.speed===0 && !s.throttle && !s.reverse &&
+  return (atGate(s) || !!standPosition(s)?.parked) && !s.failed && !s.auto && s.speed===0 && !s.throttle && !s.reverse &&
     (!towing(s) || s.tug?.phase==="ready") && s.engines.every(e=>!e.enabled);
 }
 
+const origin={x:0,z:0};
 export function doorPosition(s:Jet):Point{
   // Station of the forward left door on this 738. Transform it with the
   // parked heading, including the small yaw left over from a manual taxi.
   const c=Math.cos(s.heading),a=Math.sin(s.heading);
-  return {x:s.x-hall.x+forwardDoor*c-1.9*a,z:s.z-hall.z+forwardDoor*a+1.9*c};
+  const at=standPosition(s)?.parked ? origin:hall;
+  return {x:s.x-at.x+forwardDoor*c-1.9*a,z:s.z-at.z+forwardDoor*a+1.9*c};
 }
 
 export function passenger(s:Jet){
   const door=doorPosition(s);
-  return {door,x:door.x,z:door.z-1.35,yaw:-Math.PI/2,pitch:-.074,pace:0,steps:0,
+  const alder=standPosition(s)?.parked ? alderAccess(door,s.heading):undefined;
+  const spawn=alder ? alder.path[0]:{x:door.x,z:door.z-1.35};
+  return {door,alder,origin:alder ? origin:hall,...spawn,
+    yaw:alder ? Math.PI*1.5-s.heading:-Math.PI/2,pitch:alder ? -.46:-.074,pace:0,steps:0,
     phase:"connecting" as "connecting"|"walking"|"boarding",extension:0,panels:0,
     shore:false,ride:undefined as Cab|undefined,
     keys:new WalkKeys(),route:[] as Point[],target:"" as ""|"gate"|"exit"|"bags"|"taxi"|"pier",bag:undefined as number|undefined};
 }
 export type Passenger=ReturnType<typeof passenger>;
-export const visitFloor=(p:Passenger)=>p.ride?.pose.y??(p.shore ? 1.8:hall.floor);
+export const visitFloor=(p:Passenger)=>p.alder ? p.alder.floor(p.x,p.z):p.ride?.pose.y??(p.shore ? 1.8:hall.floor);
 export const atTaxi=(p:Passenger)=>p.shore ? Math.hypot(p.x-dock.x,p.z-pierZ)<5:
   p.x>399.1 && Math.abs(p.z-1)<5;
-export const atDoor=(p:Passenger)=>!p.ride && !p.shore && Math.hypot(p.x-p.door.x,p.z-p.door.z)<2.35;
-export const atExit=(p:Passenger)=>p.x>399.1;
+export const atDoor=(p:Passenger)=>p.alder ? Math.hypot(p.x-p.door.x,p.z-p.door.z)<stair.platform-.13:!p.ride && !p.shore && Math.hypot(p.x-p.door.x,p.z-p.door.z)<2.35;
+export const atExit=(p:Passenger)=>p.alder ? p.z<rank.z+1.3:p.x>399.1;
 export const circuit=4*belt.half+2*Math.PI*belt.r;
 export function bagPose(d:number){
   const a=2*belt.half,r=belt.r;
@@ -74,10 +80,13 @@ export function luggage(index:number,time:number){
   return {x:belt.x+t.x-.38*Math.sin(t.turn),z:belt.z+t.z-.38*Math.cos(t.turn),turn:t.turn};
 }
 export function nearestBag(p:Passenger,time:number){
-  if(p.bag!==undefined || Math.abs(p.x-belt.x)>belt.half+belt.r+2.1)return;
+  // The same type of carousel faces east in Port Alder and south at B2.
+  const x=p.alder ? belt.x-(p.z-claim.z):p.x;
+  const z=p.alder ? belt.z+(p.x-claim.x):p.z;
+  if(p.bag!==undefined || Math.abs(x-belt.x)>belt.half+belt.r+2.1)return;
   let nearest:number|undefined,reach=2.1;
   for(let i=0;i<bagCount;i++){
-    const bag=luggage(i,time),d=Math.hypot(bag.x-p.x,bag.z-p.z);
+    const bag=luggage(i,time),d=Math.hypot(bag.x-x,bag.z-z);
     if(d<reach){reach=d;nearest=i;}
   }
   return nearest;
@@ -107,7 +116,7 @@ export function walkable(door:Point,x:number,z:number){
 // Walkers may be behind a seat bank, counter or the baggage carousel.
 // Compute only on a route request. Shortcuts never cut a corner through glass.
 function free(p:Passenger,x:number,z:number){
-  return p.shore ? onPier(x,z):walkable(p.door,x,z);
+  return p.alder ? p.alder.allows(x,z):p.shore ? onPier(x,z):walkable(p.door,x,z);
 }
 function clear(p:Passenger,a:Point,b:Point){
   const dx=b.x-a.x,dz=b.z-a.z,n=Math.ceil(Math.hypot(dx,dz)*12);
@@ -142,6 +151,11 @@ function toAisle(p:Passenger){
 export function followSigns(p:Passenger,target:Passenger["target"]){
   p.route=[];p.target=target;
   if(!target || p.ride)return;
+  if(p.alder){
+    if(target==="gate" || target==="exit" || target==="bags")p.route=p.alder.route(p,target);
+    else p.target="";
+    return;
+  }
   const end=target==="pier" ? overlook:target==="taxi" ? (p.shore ? dock:{x:402,z:0}):target==="gate" ? {x:p.door.x,z:p.door.z-2.1}:
     target==="bags" ? {x:belt.x,z:belt.z+belt.r+1.25}:{x:402,z:0};
   const path=toAisle(p);
@@ -201,6 +215,7 @@ export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:{x:number;y:number
   p.yaw+=turn*dt*1.95;
   let dx=f*Math.cos(p.yaw)-r*Math.sin(p.yaw),dz=f*Math.sin(p.yaw)+r*Math.cos(p.yaw);
   let speed=(down("fast") ? 3.1:1.76)*Math.min(1,Math.hypot(f,r));
+  const onStairs=p.alder && atSteps(p.alder,p.x,p.z);
   const next=p.route[0];
   if(next){
     dx=next.x-p.x;dz=next.z-p.z;
@@ -208,7 +223,8 @@ export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:{x:number;y:number
     const change=Math.atan2(Math.sin(angle),Math.cos(angle));
     p.yaw+=clamp(change,-2.2*dt,2.2*dt);
     const nearEnd=p.route.length===1 && Math.hypot(dx,dz)<2;
-    const pitch=nearEnd && p.target==="bags" ? -.43:nearEnd && p.target==="gate" ? -.256:-.064;
+    const pitch=onStairs && !nearEnd ? p.target==="gate" ? .26:-.49:
+      nearEnd && p.target==="bags" ? -.43:nearEnd && p.target==="gate" ? -.256:-.064;
     p.pitch+=(pitch-p.pitch)*Math.min(1,3*dt);
     speed=2.15*clamp(1-Math.abs(change)/1.25);
     if(Math.hypot(dx,dz)<.095){
@@ -217,11 +233,14 @@ export function walkTerminal(p:Passenger,s:Jet,dt:number,pad?:{x:number;y:number
       speed=0;
     }
   }
+  if(onStairs)speed=Math.min(speed,1.04);
   const distance=Math.hypot(dx,dz),travel=Math.min(speed*dt,next ? distance:1);
-  const near=Math.abs(p.x-hall.exit)<3.45 && Math.abs(p.z)<3.6;
+  const panelZ=closestDoor(p.z);
+  const near=p.alder ? Math.abs(p.z-panelZ)<3.45 && Math.abs(p.x-entryX)<2.6:Math.abs(p.x-hall.exit)<3.45 && Math.abs(p.z)<3.6;
   p.panels=clamp(p.panels+dt*(near ? 1.45:-1.12));
-  const open=(x:number,z:number)=>free(p,x,z) &&
-    (Math.abs(x-hall.exit)>.42 || Math.abs(z)<p.panels*2-.33);
+  const open=(x:number,z:number)=>free(p,x,z) && (p.alder ?
+    Math.abs(z-panelZ)>.42 || Math.abs(x-entryX)<p.panels*1.7-.33:
+    Math.abs(x-hall.exit)>.42 || Math.abs(z)<p.panels*2-.33);
   const count=Math.ceil(travel/.065),x0=p.x,z0=p.z;
   for(let i=0;i<count;i++){
     const x=p.x+dx*travel/(distance*count),z=p.z+dz*travel/(distance*count);

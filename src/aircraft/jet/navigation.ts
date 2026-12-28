@@ -1,5 +1,5 @@
 import {homeRoute} from "./homeCourse";
-import {crossings,outboundRoute,routePosition} from "./progress";
+import {crossings,outboundRoute,routePosition,type Position} from "./progress";
 import {mapRange,type RangeNM} from "./ranges";
 import {atBay,bay} from "../gannet";
 import {degrees,knots,runwayTrack,strip} from "../flight";
@@ -94,7 +94,7 @@ function trend(c:Brush,s:Jet,speed:number,nm:RangeNM,mapScale:number){
 // Station the two vertical-profile changes on the same legs as guidance.
 // Keep text upright in track-up mode and give the airport priority when
 // compressed. At close range its actual runway outlines replace the ring.
-function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,activeFix?:string){
+function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,position?:Position){
   const home=s.returning;
   const airport=home ? {x:strip.start,z:0}:bay;
   const ink="#68defc";
@@ -104,7 +104,7 @@ function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,activeFix
     const east=(s.z-point.z)*scale,north=(s.x-point.x)*scale;
     const x=cos*east-sin*north,y=-sin*east-cos*north;
     const d=Math.hypot(x,y);
-    if(y>18 || Math.abs(x)>120 || d>radius-5 || d<8)return;
+    if(y>18 || Math.abs(x)>120 || d>radius-5 || d<8 || (y> -7 && Math.abs(x)<15))return;
     if(used.some(([u,v])=>Math.hypot(u-x,v-y)<14))return;
     used.push([x,y]);
     c.beginPath();
@@ -119,6 +119,8 @@ function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,activeFix
     const tx=x+side*(9+w/2);
     const edge=Math.abs(tx)+w/2;
     const ty=Math.max(8-Math.sqrt(Math.max(0,109**2-edge**2)),y);
+    // Leave the nose and both corners of the aircraft symbol clear.
+    if(ty> -10 && Math.abs(tx)<w/2+12)return;
     if(ty-y>6){
       c.beginPath();c.moveTo(x+side*4,y+3);c.lineTo(x+side*11,ty);
       c.lineWidth=1;c.stroke();
@@ -128,11 +130,14 @@ function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,activeFix
   }
   if(nm>10)fix(airport,home ? "ALDER":"GANNET",ink);
   const route=home ? crossings.home:crossings.outbound;
-  for(const point of route.fixes){
+  // The active leg is already sequenced by the flight computer. Don't
+  // redraw the passed intercept behind the aircraft on the turn to 36.
+  for(let i=position?.index??0;i<route.fixes.length;i++){
+    const point=route.fixes[i];
     const name=point.name;
     if(name.startsWith("RW"))continue;
     const range=name==="T/D" ? 160:name==="INTC" ? 40:20;
-    if(nm<=range)fix(point,name,name===activeFix ? magenta:name==="T/D" ? green:white,name!=="T/D");
+    if(nm<=range)fix(point,name,name===position?.to.name ? magenta:name==="T/D" ? green:white,name!=="T/D");
   }
 }
 
@@ -197,7 +202,7 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   }else circuit(c,active,mapScale);
   c.restore();
   trend(c,s,ground,nm,mapScale);
-  if(gannet || s.returning)routeMarks(c,s,track,nm,mapScale,position?.to.name);
+  if(gannet || s.returning)routeMarks(c,s,track,nm,mapScale,position);
   c.restore();
   compass(c,track);
   c.fillStyle=paper;c.fillRect(-72,-45,22,12);

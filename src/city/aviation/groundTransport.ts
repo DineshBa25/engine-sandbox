@@ -99,3 +99,22 @@ export function transfers(t:number,p?:Passenger){
   }
   return cars;
 }
+
+// The dispatch desk and seats are in the eastern bay of Port Alder arrivals.
+export function alderPassengers(t:number,appear:(person:Resident)=>void){
+  let id=83900;
+  function guest(x:number,z:number,facing:number,attrs:Partial<Resident>={}){
+    appear({x,z,id:id++,height:.105,walking:false,sheltered:true,facing,...attrs});
+  }
+  for(const z of [-135,-137,-156,-158]){
+    guest(-264.55,z,Math.PI,{seated:true,phone:z===-137,book:z===-158});
+  }
+  for(const z of [-144.6,-147.4]){
+    guest(-264,z,Math.PI,{typing:true,shirt:"#117875",look:.16*Math.sin(t+z)});
+  }
+  guest(-266.6,-144.6,0,{speaking:true});
+  guest(-275.65,-141.68,Math.PI,{phone:true});
+  guest(-275.46,-150.3,Math.PI,{look:.28*Math.cos(t)});
+  guest(-273.35,-206.6,Math.PI,{sheltered:false,phone:true,height:.06});
+  guest(-268.8,-123.1,Math.PI/2,{shirt:"#ffb731",height:.01});
+}
