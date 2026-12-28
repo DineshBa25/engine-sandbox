@@ -10,8 +10,9 @@ export type Computer={
   page:"RTE"|"LEGS"|"PROG"|"NAV";
   draft?:Route;
   armed?:boolean;
+  engines?:boolean;
 };
-export type ComputerKey=Computer["page"]|"EXEC"|"ACTIVATE"|"ERASE"|"CIRCUIT"|"CROSSING";
+export type ComputerKey=Computer["page"]|"PREV"|"NEXT"|"EXEC"|"ACTIVATE"|"ERASE"|"CIRCUIT"|"CROSSING";
 
 export function activeRoute(s:Jet):Route{
   return s.returning ? "home":s.gannet ? "outbound":"circuit";
@@ -40,6 +41,10 @@ export function computerKey(s:Jet,c:Computer,key:ComputerKey){
   switch(key){
     case "RTE":case "LEGS":case "PROG":case "NAV":
       c.page=key;
+      c.engines=false;
+      break;
+    case "PREV":case "NEXT":
+      if(c.page==="PROG")c.engines=!c.engines;
       break;
     case "CROSSING":case "CIRCUIT":{
       const route=key==="CIRCUIT" ? "circuit":atBay(s) ? "home":"outbound";

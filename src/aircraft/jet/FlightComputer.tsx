@@ -4,6 +4,7 @@ import {atBay} from "../gannet";
 import {crossFuel} from "./crossing";
 import {computerLayout,plate} from "./computerLens";
 import {activeRoute,computerKey,routeLock,routeOptions,type Computer,type ComputerKey} from "./dispatch";
+import {routePosition} from "./progress";
 import type {Session} from "./session";
 
 const destinations={circuit:"Harbor circuit",outbound:"Gannet Bay 09L",home:"Port Alder 36"};
@@ -41,9 +42,11 @@ export function FlightComputer({sim,computer:c,close}:Props){
         width:100*w/plate+"%",height:100*h/plate+"%"}}/>;
   }
   const route=c.page==="RTE",legs=c.page==="LEGS";
+  const progress=c.page==="PROG" && !!routePosition(s);
   const destination=destinations[c.draft??activeRoute(s)];
   const help=c.armed ? "Press EXEC to apply":
     c.draft ? route ? "Activate or erase changes":"RTE to activate or erase":
+    progress ? c.engines ? "PROG for arrival":"ETE in min/sec · ETA on ET clock":
     !route ? c.page==="NAV" ? "RTE for route · PROG for fuel":"RTE for route · MENU for nav":
     lock || (options.crossing ? "Select a route on line 4":"Need "+crossFuel.toLocaleString("en-US")+" kg to cross");
   return <dialog className="jet-computer" aria-label="Flight computer" ref={dialog} onCancel={close}>
@@ -58,6 +61,10 @@ export function FlightComputer({sim,computer:c,close}:Props){
       {route && button(c.draft ? "ERASE":"LEGS",c.draft ? "Erase changes":"Show legs",.132,.053,.106,.031)}
       {(legs || (route && !c.draft)) && button("PROG","Show progress",.132,-.053,.106,.031)}
       {route && c.draft && !c.armed && button("ACTIVATE","Activate route",.132,-.053,.106,.031)}
+      {progress && !c.engines && button("LEGS","Show legs",.132,.053,.106,.031)}
+      {progress && !c.engines && button("NEXT","Engine readings",.132,-.053,.106,.031)}
+      {progress && button("PREV","PREV",.226,.08)}
+      {progress && button("NEXT","NEXT",.226,.048)}
       {button("RTE","RTE",.163,.048)}
       {button("NAV","MENU",.184,.08)}
       {button("LEGS","LEGS",.184,.048)}

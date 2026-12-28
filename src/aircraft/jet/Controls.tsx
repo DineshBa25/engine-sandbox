@@ -10,6 +10,7 @@ import { FlightAdjustments, HudInputs, type FlightAdjustmentProps } from "../Fli
 import { FlightStick, FlightPedals, type useFlightControls } from "../../controls/FlightPad";
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
+import {routePosition} from "./progress";
 import {atBay,bayRange} from "../gannet";
 import {feet,degrees,strip} from "../flight";
 import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
@@ -344,9 +345,12 @@ function GroundControls({sim}:Props) {
 
 export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeof useFlightControls>}) {
   const s=sim.state, axes=sim.input;
+  const route=s.auto && routePosition(s);
   if(s.failed || s.auto) return <div className="hud-auto">
     {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}
-      <small>{s.leg==="Hold short" ? atBay(s) ? "Port Alder":s.gannet ? "Gannet 09L":"Routes in menu":s.returning && s.height>0 ?
+      <small>{s.leg==="Hold short" ? atBay(s) ? "Port Alder":s.gannet ? "Gannet 09L":"Routes in menu":
+        route ? (s.returning ? "36":"09L")+" · "+(route.remaining/1852).toFixed(1)+" NM":
+        s.returning && s.height>0 ?
         "36 · "+(Math.hypot(s.x-strip.start,s.z)/1852).toFixed(1)+" NM":s.gannet && s.height>0 ?
         "09L · "+bayRange(s).toFixed(1)+" NM":"± ends auto flight"}</small>
     </span>}

@@ -3142,3 +3142,14 @@ Projection of the installed 244 × 239 mm primary display through the pilot came
 | 900 × 460 | 287 × 260 | 299 × 270 | 61–331 |
 
 These are projections of all four display corners from the pilot eye. Both pilots use the same angles mirrored across the centerline. The change reuses the current camera, mesh and instrument textures. On a rainy 900 × 460 departure, the first officer’s display held its framing from CMD at 1,354 ft to FD at 1,365 ft. The two Chromium frames submitted 114 and 113 draws respectively, with 244,213 and 244,149 triangles. The build and all 883 tests passed.
+
+## 738 crossing progress
+
+These figures compare the flight computer with the same guided simulation at the runway threshold in calm air. The test advances in 0.25 s steps and samples every five simulated seconds from cruise through final. The first departure starts on 36 and the return starts cold at B2. The arrival clock includes pushback and taxi. The estimates use the two routes for calibration and the measurements cover the standard departure fuel load.
+
+| Destination | Samples | Arrival on ET | Fuel at threshold | Largest time error | Largest fuel error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gannet Bay 09L | 124 | 12 min 56.5 s | 6,029.7 kg | 3.91 s | 11.87 kg |
+| Port Alder 36 | 135 | 24 min 4.75 s | 5,921.2 kg | 4.28 s | 7.82 kg |
+
+In a separate Node 24 check on the return at cruise, projecting the jet onto the route took a median 0.81 µs and calculating the remaining estimates took 4.67 µs per call. Nine timed batches after one warm-up used 15,000 projections or 5,000 forecasts each, with Chromium running concurrently. These CPU timings exclude canvas drawing and GPU work. The installed computer still used two WebGL draws and 4,068 triangles in the focused view at all six emulated screen sizes. No extra texture, geometry or light was added. Phone frame rates remain unverified.

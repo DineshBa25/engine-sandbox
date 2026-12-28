@@ -1,5 +1,5 @@
-import {homeRoute,homeStation} from "./homeCourse";
-import {topOfDescent,intercept} from "./crossing";
+import {homeRoute} from "./homeCourse";
+import {crossings,outboundRoute,routePosition} from "./progress";
 import {mapRange,type RangeNM} from "./ranges";
 import {atBay,bay} from "../gannet";
 import {degrees,knots,runwayTrack,strip} from "../flight";
@@ -94,7 +94,7 @@ function trend(c:Brush,s:Jet,speed:number,nm:RangeNM,mapScale:number){
 // Station the two vertical-profile changes on the same legs as guidance.
 // Keep text upright in track-up mode and give the airport priority when
 // compressed. At close range its actual runway outlines replace the ring.
-function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number){
+function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number,activeFix?:string){
   const home=s.returning;
   const airport=home ? {x:strip.start,z:0}:bay;
   const ink="#68defc";
@@ -127,9 +127,13 @@ function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number){
     mark(c,name,tx,ty+4,13,color);
   }
   if(nm>10)fix(airport,home ? "ALDER":"GANNET",ink);
-  const station=(d:number)=>home ? homeStation(d):{x:bay.x,z:bay.z+d};
-  if(nm<=160)fix(station(topOfDescent),"T/D",green);
-  if(nm<=40)fix(station(intercept),"INTC",white,true);
+  const route=home ? crossings.home:crossings.outbound;
+  for(const point of route.fixes){
+    const name=point.name;
+    if(name.startsWith("RW"))continue;
+    const range=name==="T/D" ? 160:name==="INTC" ? 40:20;
+    if(nm<=range)fix(point,name,name===activeFix ? magenta:name==="T/D" ? green:white,name!=="T/D");
+  }
 }
 
 function compass(c:Brush,track:number){
@@ -160,6 +164,7 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   const mapScale=radius/(nm*mile);
   const {track,range,gannet,ground,gs,tas}=navigationData(s);
   const active=s.auto && !s.failed;
+  const position=routePosition(s);
   c.save();
   c.translate(128,183);
   c.save();
@@ -174,15 +179,9 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   c.rotate(-track);
   c.translate(s.z*mapScale,-s.x*mapScale);
   if(gannet || s.returning){
-    c.strokeStyle=active ? magenta:"#648a9f";c.lineWidth=2.5;
+    c.strokeStyle=position ? magenta:"#648a9f";c.lineWidth=2.5;
     c.beginPath();
-    if(s.returning){
-      for(const [x,z] of homeRoute)c.lineTo(-z*mapScale,x*mapScale);
-    }else{
-      c.moveTo(0,0);c.lineTo(0,harborTurn*mapScale);
-      c.quadraticCurveTo(0,bay.x*mapScale,2100*mapScale,bay.x*mapScale);
-      c.lineTo(-bay.z*mapScale,bay.x*mapScale);
-    }
+    for(const [x,z] of s.returning ? homeRoute:outboundRoute)c.lineTo(-z*mapScale,x*mapScale);
     c.stroke();
     if(nm<=10 && s.returning){
       c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
@@ -198,7 +197,7 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   }else circuit(c,active,mapScale);
   c.restore();
   trend(c,s,ground,nm,mapScale);
-  if(gannet || s.returning)routeMarks(c,s,track,nm,mapScale);
+  if(gannet || s.returning)routeMarks(c,s,track,nm,mapScale,position?.to.name);
   c.restore();
   compass(c,track);
   c.fillStyle=paper;c.fillRect(-72,-45,22,12);
@@ -236,8 +235,9 @@ export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
   mark(c,direction(track),128,25,18);
   mark(c,"MAG",172,24,12,green);
   c.strokeStyle=white;c.lineWidth=1.3;c.strokeRect(104,6,48,26);
-  mark(c,gannet ? "RW09L":"RW36",222,15,13,active ? magenta:white);
-  mark(c,range.toFixed(range<10 ? 2:1)+" NM",222,30,12);
+  const nmToFix=position ? position.distance/mile:range;
+  mark(c,position?.to.name??(gannet ? "RW09L":"RW36"),222,15,13,position || active ? magenta:white);
+  mark(c,nmToFix.toFixed(nmToFix<10 ? 2:1)+" NM",222,30,12);
   mark(c,"HDG "+direction(s.heading),39,240,13);
   mark(c,active ? s.leg.toUpperCase():s.failed ? "STOPPED":"MANUAL",137,240,13,active ? magenta:white);
   mark(c,nm+" NM",231,240,12,green);

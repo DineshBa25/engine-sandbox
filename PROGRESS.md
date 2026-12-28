@@ -2528,6 +2528,14 @@ Taking the controls from the first officer’s display used to [jump to the capt
 
 The follow-up flight with the speed changes in `186d863` ran from runway 36 to 09L on emulated gamepad and keyboard input. The crossing stayed in manual control through a [153 ft/min touchdown](docs/738-handoff-landing.jpg), reverse, braking and a full stop. The flight menu started guided taxi via E2 to [stand B2](docs/738-handoff-b2.jpg). After engine shutdown, the player entered the [jet bridge on foot](docs/738-handoff-bridge.jpg). Changing the lens in the subsequent camera pass did not change flight dynamics. The new lens was exercised separately in a rainy night handoff.
 
+## Following the 738 over the sound
+
+[Previously](docs/738-progress-before.jpg) the pilot could check fuel and flow but had to estimate fuel at the runway. In flight on either crossing choose **Flight menu → Flight computer → PROG**. The [new page](docs/738-progress-phone.jpg) shows the last fix, fuel on board and the planned distance, time remaining and estimated fuel at the next fixes and runway threshold. Compare ETA with the lower ET clock. Use [ENGINES](docs/738-progress-short.jpg) to check both engines on a short screen and **PROG** to return. The PREV and NEXT keys also switch pages when visible.
+
+[Both maps](docs/738-progress-officer.jpg) count down to the active fix in magenta in guided or manual flight. The guidance strip measures remaining route distance to the destination. The route home includes the inlet turn onto runway 36. **LEGS** still gives direct bearings and distances and **MENU** shows direct runway range.
+
+The [night arrival on 09L](docs/738-progress-approach.jpg) reached the threshold at 51 ft and landed at 176 ft/min in rain. The flight computer worked at 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768 in Chromium. See the [forecast comparisons](PERFORMANCE.md#738-crossing-progress) for both directions.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

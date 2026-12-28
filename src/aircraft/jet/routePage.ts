@@ -1,27 +1,21 @@
-import {atBay,bay} from "../gannet";
+import {atBay} from "../gannet";
 import {feet,strip} from "../flight";
-import {crossFuel,cruiseHeight,intercept,topOfDescent} from "./crossing";
+import {crossFuel,cruiseHeight} from "./crossing";
 import {activeRoute,routeLock,routeOptions,type Computer,type Route} from "./dispatch";
 import type {Jet} from "./flight";
 import {baseTurn,circuitHeight,harborTurn,turnRadius} from "./guidance";
-import {homeStation,inlet,turn} from "./homeCourse";
+import {crossings,routePosition} from "./progress";
 import {direction} from "./navigation";
 
 const labels={circuit:"CIRCUIT",outbound:"GANNET",home:"ALDER"};
 const white="#eef5ff",cyan="#96d9f2",magenta="#fb99f4",green="#88f3b8",amber="#ffc670";
-type Fix=[string,number,number];
-function legs(route:Route):Fix[]{
-  const alder:Fix=["RW36",strip.start,0];
-  if(route==="circuit")return [
-    ["HARBOR",harborTurn,0],["CITY",harborTurn,-turnRadius*2],
-    ["BASE",baseTurn,-turnRadius*2],["FINAL",baseTurn,0],alder
+function legs(route:Route){
+  if(route!=="circuit")return crossings[route].fixes;
+  return [
+    {name:"HARBOR",x:harborTurn,z:0},{name:"CITY",x:harborTurn,z:-turnRadius*2},
+    {name:"BASE",x:baseTurn,z:-turnRadius*2},{name:"FINAL",x:baseTurn,z:0},
+    {name:"RW36",x:strip.start,z:0}
   ];
-  if(route==="outbound")return [
-    ["HARBOR",harborTurn,0],["SOUND",bay.x,-2100],
-    ["T/D",bay.x,bay.z+topOfDescent],["INTC",bay.x,bay.z+intercept],["RW09L",bay.x,bay.z]
-  ];
-  const td=homeStation(topOfDescent),app=homeStation(intercept);
-  return [["SOUND",bay.x,bay.z],["T/D",td.x,td.z],["INTC",app.x,app.z],["INLET",inlet,-turn],alder];
 }
 
 // The six line keys are 18 mm apart. At the LCD scale of 256 px per
@@ -45,10 +39,12 @@ export function drawRoute(c:CanvasRenderingContext2D,s:Jet,computer:Computer){
   text(phase+" "+computer.page,128,19,white,18);
   if(computer.page==="LEGS"){
     field(0,"FIX","BRG / DIRECT NM");
-    legs(route).forEach(([name,x,z],i)=>{
+    const position=!computer.draft ? routePosition(s):undefined;
+    legs(route).forEach(({name,x,z},i)=>{
       const dx=s.x-x,dz=s.z-z,nm=Math.hypot(dx,dz)/1852;
       const bearing=nm<.001 ? "---":direction(Math.atan2(dz,dx));
-      row(i,name,bearing+"°  "+nm.toFixed(1),i===4 ? magenta:name==="T/D" ? green:white);
+      const color=i===(position?.index??4) ? magenta:position && i<position.index ? "#899baa":name==="T/D" ? green:white;
+      row(i,name,bearing+"°  "+nm.toFixed(1),color);
     });
     row(5,"<RTE","PROG>",cyan);
   }else{

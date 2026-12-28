@@ -41,7 +41,8 @@ export function JetGuide({sim,fly,close,inverted}:Props){
       </>,
       Takeoff:<>
         <p><strong>Load a route.</strong> Start at J1 or choose Fly manually. With Park set, open Flight computer from the menu or tap a computer in Cockpit → Levers. Choose RTE, GANNET on the fourth line, ACTIVATE and the illuminated EXEC key. Choose Done to return to your jet. ERASE or closing before EXEC discards a change. The computer pauses flight.</p>
-        <p><strong>Check the flight.</strong> LEGS lists bearings and direct distances to the route points. PROG shows fuel and engine performance. MENU returns to navigation status. For manual flight, follow the map toward 09L. With guided taxi, choose Depart 36 at the hold line. New Gannet flight starts over on the runway.</p>
+        <p><strong>Check the flight.</strong> The magenta fix on the map is your next waypoint. LEGS shows direct bearings and distances. MENU shows direct runway range. With guided taxi, choose Depart 36 at the hold line. New Gannet flight starts over on the runway.</p>
+        <p><strong>Check arrival.</strong> In flight over the sound, press PROG. Read distance along the route, time remaining in minutes and seconds and expected fuel at each fix. Compare ETA at the runway with the lower ET clock. ENGINES shows current fuel flow and N1. Press PROG to return.</p>
         <ol>
           <li><strong>Start the engines.</strong> Fly manually uses your hangar switch settings. For a cold start, stop both engines there. Tap Start engines on the runway and wait for idle. You can also use the separate engine switches in Flight control settings.</li>
           <li><strong>Roll.</strong> Begin with Park on, both engines running and flaps 5. Set full thrust and release Park. Use the rudder to stay on the centerline.</li>

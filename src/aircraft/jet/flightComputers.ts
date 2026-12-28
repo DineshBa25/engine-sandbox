@@ -7,6 +7,7 @@ import {direction,navigationData} from "./navigation";
 import {dispatchFuel,type Jet} from "./flight";
 import {angle,computerPoint,seatZ} from "./computerLens";
 import type {Computer} from "./dispatch";
+import {forecast,routePosition,type Position} from "./progress";
 import {drawRoute} from "./routePage";
 import {finish,place,steel,type V} from "./shape";
 
@@ -44,6 +45,47 @@ function page(c:Brush,side:number,lines:string[],screen:number){
     c.fillStyle=side===0 && j===0 ? "#ff91e4":"#ebf7f7";
     c.font="bold 16px monospace";c.textAlign="right";c.fillText(lines[j+1],x+248,y+7);
   }
+}
+
+function clock(seconds:number){
+  const t=Math.round(seconds);
+  const two=(value:number)=>String(Math.floor(value)%60).padStart(2,"0");
+  return t>=3600 ? Math.floor(t/3600)+":"+two(t/60)+":"+two(t):two(t/60)+":"+two(t);
+}
+
+function drawProgress(c:Brush,screen:number,s:Jet,p:Position){
+  const legs=forecast(s,p),dest=legs[legs.length-1];
+  const cyan="#96cfeb",white="#ebf7f7",magenta="#ff91e4";
+  c.save();c.translate(screen*256,0);
+  c.fillStyle="#080f17";c.fillRect(0,0,256,224);
+  function text(label:string,x:number,y:number,color=white,size=16){
+    c.textAlign=x===128 ? "center":x===7 ? "left":"right";
+    c.fillStyle=color;c.font="bold "+size+"px monospace";c.fillText(label,x,y);
+  }
+  function row(f:typeof dest,y:number,active:boolean){
+    const ink=active ? magenta:white;
+    text(f.name,7,y,ink);
+    text(f.nm.toFixed(1),114,y,ink);
+    text(f.seconds===undefined ? "--:--":clock(f.seconds),186,y,ink);
+    text(f.fuel===undefined ? "----":String(Math.round(f.fuel)),249,y,f.fuel===0 ? "#ffc670":ink);
+  }
+  text("PROGRESS",128,20);text("1/2",249,19,cyan,13);
+  const from=p.index ? p.fixes[p.index-1].name:s.returning ? "RW27R":"RW36";
+  text("FROM "+from,7,45,white,15);text("FOB "+Math.round(s.fuel)+" KG",249,45,white,15);
+  text("TO",7,68,cyan,13);text("DTG NM",114,68,cyan,13);text("ETE",186,68,cyan,13);text("KG",249,68,cyan,13);
+  if(legs.length>1)row(legs[0],88,true);
+  else text("FINAL LEG",7,88,magenta);
+  if(legs.length>2)row(legs[1],116,false);
+  else {
+    const {gs,track}=navigationData(s);
+    text("GS "+gs+" KT",7,116,white,14);text("TRK "+direction(track)+"°",249,116,white,14);
+  }
+  c.fillStyle="#587387";c.fillRect(8,129,240,1);
+  text(s.returning ? "PORT ALDER":"GANNET BAY",7,150,cyan,14);
+  text("ETA "+(dest.seconds===undefined ? "--:--":clock(s.elapsed+dest.seconds)),249,150,cyan,14);
+  row(dest,174,legs.length===1);
+  text("<LEGS",7,210,cyan);text("ENGINES>",249,210,cyan);
+  c.restore();
 }
 
 // Local u runs from the instrument panel towards the pilots. Both
@@ -153,18 +195,22 @@ export function flightComputers(parent:T.Group){
     flight=s;
     inspecting=!!computer;
     let dirty=false;
-    const normal=flightPages(s);
+    const normal=flightPages(s),position=routePosition(s);
     for(const i of [0,1]){
       const focus=computer?.seat===i ? computer:undefined;
       const side=focus ? focus.page==="NAV" ? 0:1:i;
       const lines=normal[side],route=focus?.page==="RTE" || focus?.page==="LEGS";
-      const key=lines.join("|");
+      const progress=position && side===1 && !focus?.engines;
+      const key=progress ? "route|"+last:lines.join("|");
       if(!focus && key===previous[i])continue;
       previous[i]=focus ? "":key;
       ctx.fillStyle=focus?.armed ? "#fffde3":"#33404b";
       ctx.fillRect(i ? 410:327,296,49,14);
       if(route)drawRoute(ctx,s,focus);
-      else page(ctx,side,lines,i);
+      else if(progress)drawProgress(ctx,i,s,position);
+      else {
+        page(ctx,side,position && side===1 ? ["ENGINES   2/2",...lines.slice(1)]:lines,i);
+      }
       dirty=true;
     }
     if(dirty)map.needsUpdate=true;
