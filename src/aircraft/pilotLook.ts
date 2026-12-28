@@ -1,8 +1,8 @@
 import { lookGestures } from "../controls/lookGestures";
 import * as T from "three";
 
-export type Glance = "forward" | "left" | "right" | "panel" | "pfd" | "dial" | "levers" | "rear";
-const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, pfd: -0.27, dial: -.72, levers: -1.24, rear: Math.PI};
+export type Glance = "forward" | "left" | "right" | "panel" | "pfd" | "nd" | "ndRight" | "dial" | "levers" | "rear";
+const bearings = {forward: 0, left: Math.PI/2, right: -Math.PI/2, panel: -0.27, pfd: -0.27, nd: -.225, ndRight: -.831, dial: -.72, levers: -1.24, rear: Math.PI};
 
 type EyePoint={
   position: [number,number,number];
@@ -43,7 +43,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
         pitch = Math.atan(Math.tan(elevation) * scale);
       }
     }
-    zoom(fov, next==="dial" ? 8:next==="pfd" ? 16:28);
+    zoom(fov, next==="dial" ? 8:next==="pfd" || next==="nd" || next==="ndRight" ? 16:28);
     preset = next;
   }
 
@@ -51,7 +51,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
     if (!enabled) return;
     if (nose) return aim(next, bearings[next], -0.10, camera.aspect < 1 ? 76 : 66);
     if (eye) return aim(next, ...eye.angles(next));
-    const pitches = { panel: -0.66, pfd: -0.66, dial: -.5, levers: -1.12, forward: camera.aspect < 1 ? -0.31 : -0.225, rear: -0.38, left: -0.09, right: -0.09 };
+    const pitches = { panel: -0.66, pfd: -0.66, nd: -.64, ndRight: -.476, dial: -.5, levers: -1.12, forward: camera.aspect < 1 ? -0.31 : -0.225, rear: -0.38, left: -0.09, right: -0.09 };
     // Keep the full panel in the horizontal field of view in portrait.
     const panelFov = T.MathUtils.radToDeg(2 * Math.atan(0.765 / camera.aspect));
     aim(next, bearings[next], pitches[next], next === "panel" ? Math.max(61, panelFov) : 72);
@@ -63,6 +63,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
     active:()=>enabled, field:()=>camera.fov, zoom, reset,
     pan(dx,dy) {
       const scale = camera.fov / 72 * Math.PI / Math.max(1,Math.min(canvas.clientWidth, canvas.clientHeight * 1.45));
+      if(!dx && !dy)return;
       preset = undefined;
       yaw += dx * scale;
       pitch = T.MathUtils.clamp(pitch + dy * scale, -1.45, 1.35);
@@ -79,6 +80,7 @@ export function pilotLook(camera: T.PerspectiveCamera, canvas: HTMLCanvasElement
 
   return {
     glance,
+    preset:()=>preset,
     toggleDial:()=>glance(dial ? "panel":"dial"),
     // Remains accurate after dragging, using Home or zooming a preset.
     // Blend rather than jump when the pilot pans away from the windscreen.

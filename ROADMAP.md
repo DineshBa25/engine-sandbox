@@ -14,6 +14,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Call the tractor at B2, push back, taxi on E4 and return from 27R to Port Alder 36 on the same fuel load. Park and shut down at J1.
 - [x] Share the three-degree descent path with fly-to needles for 36 and 09L. Arm the flare after an early manual takeover and check the PFD from the captain's seat.
 - [x] Model paired EFIS controls, clocks and caution panels. Check airborne time against elapsed time, remove engine power on approach and restore it.
+- [x] Give each 738 pilot a working navigation range collar and a close-up of the installed screen. Place the planned descent and glide path intercept on both crossings.
 - [x] Correct the roll direction of the 738 ailerons. Separate the four flight spoilers from each ground pair, add visible actuator travel and inspect both wings from the cabin.
 - [x] Bend both 738 wings with aerodynamic lift, keep the winglet seams closed and carry all moving hardware with its own spar. Inspect rotation, turns and rollout from both sides.
 - [x] Improve recognition of the 738 wing and tail lights in night rain. Check outboard flashes, steady navigation colours, the cockpit sight line and the cold stand at J1.

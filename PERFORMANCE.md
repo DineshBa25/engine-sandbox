@@ -3081,3 +3081,18 @@ The windshield and glare shield assemblies together rose from 2,572 to 3,074 tri
 | Panel | 176 → 177 | 478,852 → 479,418 |
 
 The runway readback median was 3,667 → 5,330 ms. The panel median was 1,411 → 1,371 ms. These are three-frame samples on shared SwiftShader with changing host load. The baseline ran separately. The second browser started while other checks were still running. These readings include synchronization with the renderer. Use isolated geometry counts to evaluate the mesh cost, since city visibility also varies between loads. Mobile frame times remain unmeasured.
+
+## 738 navigation display ranges
+
+The 900 × 460 Chromium run used the same Gannet Bay departure, seats, simulation steps and camera settings on both builds. At 31.1 NM the jet was at 6,001 ft and 235 kt. The earlier build was `56ffd60`.
+
+| View | Draw calls | Submitted triangles | Median readback |
+| --- | ---: | ---: | ---: |
+| Hangar panel with matching ranges | 126 → 127 | 193,258 → 193,466 | |
+| Row 24A | 145 → 146 | 416,630 → 416,694 | 1,327 → 1,129 ms |
+| Cruise panel at 5 NM versus split 40 and 5 NM | 142 → 144 | 217,630 → 217,838 | 1,406 → 1,364 ms |
+| Captain’s 40 NM close-up | 113 | 194,275 | |
+
+The rotating collars share one draw. In the hangar, setting only the captain to 10 NM took the panel from 127 to 128 calls. Moving the other selector to match brought it back to 127. The second image adds a 256 × 256 canvas and texture on first use, about 256 KiB each at four bytes per pixel before mipmaps. Matching the ranges stops the second paint and draw. The allocation remains available until the cockpit is disposed.
+
+The timing samples are three synchronized WebGL readbacks per view on shared SwiftShader. Their spread and variation in visible scenery preclude a frame rate or speedup claim. Physical device rendering and thermal behavior remain unmeasured.

@@ -26,13 +26,16 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
   const pointers = new Map<number,Point>();
   let spread = 0, field = 0;
   let tap:Tap | undefined, previous:Tap | undefined;
+  let pickedControl=false;
 
   function clear() {
     pointers.clear();
     tap = previous = undefined;
+    pickedControl=false;
   }
   function down(e:PointerEvent) {
     if (!look.active() || e.button !== 0 || pointers.size >= 2) return;
+    pickedControl=false;
     canvas.setPointerCapture(e.pointerId);
     const p = {x:e.clientX,y:e.clientY};
     pointers.set(e.pointerId,p);
@@ -66,6 +69,7 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
     if (!pointers.delete(e.pointerId)) return;
     if (e.type === "pointerup" && tap && e.timeStamp-tap.time<300) {
       const picked=look.select && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<5 && look.select(tap.x,tap.y);
+      pickedControl=!!picked;
       if(picked || e.pointerType!=="touch")previous=undefined;
       else if (previous && tap.time-previous.time<350 && distance(tap,previous)<24) {
         look.reset();
@@ -89,7 +93,7 @@ export function lookGestures(canvas:HTMLCanvasElement, look:Look) {
   canvas.addEventListener("pointercancel",end,options);
   canvas.addEventListener("lostpointercapture",end,options);
   canvas.addEventListener("wheel",wheel,{...options,passive:false});
-  canvas.addEventListener("dblclick",()=>{ if (look.active()) look.reset(); },options);
+  canvas.addEventListener("dblclick",()=>{ if (look.active() && !pickedControl) look.reset(); },options);
   canvas.addEventListener("webglcontextlost",clear,options);
   window.addEventListener("blur",clear,options);
   window.addEventListener("pagehide",clear,options);

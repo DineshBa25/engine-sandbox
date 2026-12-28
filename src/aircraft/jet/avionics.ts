@@ -1,8 +1,9 @@
 import * as T from "three";
-import type {model} from "../../city/harbor/model";
+import {model} from "../../city/harbor/model";
 import {canvasMap} from "../geometry";
 import {feet} from "../flight";
 import type {Jet} from "./flight";
+import {mapRange,ranges,selectorAngle,type Pilot} from "./ranges";
 import {finish,steel,type V} from "./shape";
 import {label,line,type Brush} from "./glass";
 
@@ -11,15 +12,52 @@ const dark="#1f2732",pale="#e6e8df",silver="#a4adbc";
 const width=800,height=320;
 const efisCenter=.696,keyOffset=.019,keyX=-15.8,keyY=3.948;
 
-// Intersect the key face in aircraft space so zoom, pilot lean and bank
-// move the hit area with the actual switch. Leave the MTRS key clear.
-export function hitsFpv(camera:T.PerspectiveCamera,plane:T.Group,rect:DOMRect,x:number,y:number){
-  const u=2*(x-rect.left)/rect.width-1,v=1-2*(y-rect.top)/rect.height;
-  const eye=plane.worldToLocal(camera.position.clone());
-  const ray=plane.worldToLocal(new T.Vector3(u,v,0).unproject(camera)).sub(eye);
-  if(ray.x>=0)return false;
-  const hit=eye.addScaledVector(ray,(keyX-eye.x)/ray.x);
-  return Math.abs(hit.y-keyY)<.012 && Math.abs(Math.abs(hit.z-keyOffset)-efisCenter)<.017;
+const rangeY=3.9155;
+const rangeZ=(seat:Pilot)=>(seat ? -efisCenter:efisCenter)-.0365;
+
+// Test the faces in aircraft space so the hit regions follow pilot lean,
+// aircraft roll and both zoomed and wide camera views.
+export function efisControl(plane:T.Group,ray:T.Ray){
+  const local=ray.clone().applyMatrix4(plane.matrixWorld.clone().invert());
+  if(local.direction.x>=0)return;
+  const hit=new T.Vector3();
+  function face(x:number){
+    return local.at((x-local.origin.x)/local.direction.x,hit);
+  }
+  face(keyX);
+  if(Math.abs(hit.y-keyY)<.012 && Math.abs(Math.abs(hit.z-keyOffset)-efisCenter)<.017)return "fpv";
+  face(-15.782);
+  const seat=hit.z>0 ? 0:1;
+  const offset=hit.z-rangeZ(seat);
+  if(Math.abs(hit.y-rangeY)<.018 && Math.abs(offset)<.029)return {seat,delta:offset>0 ? -1:1} as const;
+}
+
+// Both knurled collars use the same geometry. The centre TFC buttons stay
+// level, while the white tabs sweep from 5 through 640 on their own axes.
+function rangeCollars(root:T.Group){
+  const b=model();
+  b.addOwned(new T.CylinderGeometry(.013,.014,.009,24).rotateZ(-Math.PI/2),steel,[0,0,0]);
+  for(let k=0;k<16;k++){
+    const a=k*Math.PI/8;
+    b.addOwned(new T.BoxGeometry(.008,.003,.002).rotateX(a),silver,
+      [0,.013*Math.cos(a),.013*Math.sin(a)]);
+  }
+  b.box(dark,[.005,.013,0],.002,.009,.005);
+  b.box("#fff8ca",[.0065,.013,0],.001,.008,.0025);
+  const knobs=new T.InstancedMesh(b.finish(),new T.MeshBasicMaterial({vertexColors:true}),2);
+  knobs.name="EFIS range selectors";
+  root.add(knobs);
+  const matrix=new T.Matrix4(),last=[0,0];
+  return (s:Jet)=>{
+    for(const seat of [0,1] as const){
+      const range=mapRange(s,seat);
+      if(last[seat]===range)continue;
+      last[seat]=range;
+      matrix.makeRotationX(-selectorAngle(range)).setPosition(-15.7915,rangeY,rangeZ(seat));
+      knobs.setMatrixAt(seat,matrix);
+      knobs.instanceMatrix.needsUpdate=true;
+    }
+  };
 }
 const digits=(n:number)=>String(Math.floor(n)%60).padStart(2,"0");
 function elapsed(t:number){
@@ -73,7 +111,11 @@ function selectors(c:Brush){
     text(key,x,168,15);
   }
   for(const [j,key] of ["APP","VOR","MAP","PLN"].entries())text(key,120+35*j,70,12);
-  for(const [j,key] of ["5","10","20","40","80","160"].entries())text(key,274+25*j,70,11);
+  for(const range of ranges){
+    const a=selectorAngle(range),x=Math.sin(a),y=-Math.cos(a);
+    line(c,336+32*x,102+32*y,336+38*x,102+38*y,pale,2);
+    text(String(range),336+51*x,106+46*y,12);
+  }
   for(const [j,key] of ["FPV","MTRS"].entries()){
     const x=225+76*j;
     c.fillStyle=dark;c.fillRect(x-28,21,56,31);
@@ -110,11 +152,11 @@ function warnings(c:Brush,f:ReturnType<typeof deckCautions>){
   }
 }
 
-// Both sides share one backlit face atlas. The EFIS controls are modeled
-// in the fixed map configuration used by the navigation displays.
+// Both sides share one backlit face atlas.
 export function deckFaces(root:T.Group,board:T.Group,b:Builder){
   let ctx!:Brush;
   const texture=canvasMap(width,height,c=>{ctx=c;selectors(c);});
+  const collars=rangeCollars(root);
   const xyz:number[]=[],uv:number[]=[],index:number[]=[];
   function vertex(p:V,u:number,v:number){
     xyz.push(...p);uv.push(u/width,1-v/height);
@@ -149,10 +191,11 @@ export function deckFaces(root:T.Group,board:T.Group,b:Builder){
       const grip=-15.796+reach/2;
       for(const [x,radius,len,color] of [[-15.804,r+2,.016,dark],[grip,r,reach,steel],
         [-15.792+reach,r-4,.008,dark]] as const){
+        if(i===3 && x===grip)continue;
         b.addOwned(new T.CylinderGeometry(radius*.001,(radius+1)*.001,len,16)
           .rotateZ(-Math.PI/2),color,[x,y,axis]);
       }
-      for(let k=0;k<12;k++){
+      if(i!==3)for(let k=0;k<12;k++){
         const a=k*Math.PI/6;
         b.addOwned(new T.BoxGeometry(reach*.92,.0035,.0025).rotateX(a),silver,
           [grip,y+.001*r*Math.cos(a),axis+.001*r*Math.sin(a)]);
@@ -180,6 +223,7 @@ export function deckFaces(root:T.Group,board:T.Group,b:Builder){
   finish(root,g,new T.MeshBasicMaterial({map:texture,toneMapped:false}),"EFIS, timers and caution lamps");
   let last=-1,flight=-1,alerts=-1,fpv=false;
   return (s:Jet)=>{
+    collars(s);
     const f=deckCautions(s);
     const next=Number(f.flight)+2*Number(f.fuel)+4*Number(f.engine)+8*Number(f.gear);
     const second=s.start==="hangar" ? 0:Math.floor(s.elapsed);

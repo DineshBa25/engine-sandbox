@@ -1,3 +1,4 @@
+import type {RangeNM} from "./ranges";
 import {flightStop,spoilerForces,speedBrakeCaution,landingSpeedBrake,type SpeedBrakeMode} from "./spoilerMix";
 import type {Selection} from "./lightSwitches";
 import {distanceToThreshold,establishedManually} from "./ils";
@@ -58,7 +59,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const flaps=final ? 30:stand || air || start==="hangar" ? 0:5;
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
-    lights:{} as Selection,flightPathVector:false,
+    lights:{} as Selection,flightPathVector:false,mapRanges:[] as [RangeNM?,RangeNM?],
     leftWing:wingState(air),rightWing:wingState(air),
     referenceKnots:final ? vRef:circuitSpeed*knots,
     start,gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,

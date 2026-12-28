@@ -12,6 +12,7 @@ import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type S
 import {clamp} from "./engines";
 import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
+import {stepRange,type Pilot} from "./ranges";
 import {jetScene} from "./scene";
 import {jetSound} from "./sound";
 import {gearCamera,type Seat,type View,type FlapView} from "./views";
@@ -132,9 +133,27 @@ export function session(refresh:()=>void,controller:PilotController){
     sim.state.throttle=clamp(lever);
     redraw();
   }
+  function mapSeat():Pilot|undefined{
+    if(sim.view!=="Pilot")return;
+    const preset=display?.lens.preset();
+    if(preset==="nd" || preset==="ndRight")return preset==="nd" ? 0:1;
+  }
+  function stepMap(seat:Pilot,delta:-1|1){
+    if(sim.paused || sim.editing || sim.passenger || sim.state.failed)return;
+    stepRange(sim.state,seat,delta);
+    redraw();
+  }
   function toggle(code:string,back=false){
     const s=sim.state;
     if(s.failed || (sim.passenger && code!=="Space"))return;
+    if(code==="Comma" || code==="Period")return stepMap(back ? 1:0,code==="Period" ? 1:-1);
+    if(code==="KeyN"){
+      if(sim.paused || sim.editing)return;
+      if(sim.view!=="Pilot")view("Pilot");
+      const focus=back ? "ndRight":"nd";
+      display?.lens.glance(display.lens.preset()===focus ? "panel":focus);
+      return;
+    }
     if(code==="KeyP"){
       if(s.start==="hangar" || sim.paused)return;
       s.flightPathVector=!s.flightPathVector;
@@ -159,7 +178,7 @@ export function session(refresh:()=>void,controller:PilotController){
     redraw();
   }
   function mount(host:HTMLElement){
-    const scene=jetScene(host,()=>{if(!sim.editing)toggle("KeyP");});
+    const scene=jetScene(host,()=>{if(!sim.editing)toggle("KeyP");},stepMap);
     const unsubscribe=controller.subscribe(()=>{
       if(controller.read()!=="active") release();
     });
@@ -170,7 +189,7 @@ export function session(refresh:()=>void,controller:PilotController){
       "ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
     const walkCodes:Record<string,string>={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",ArrowUp:"w",ArrowDown:"s",
       ArrowLeft:"left",ArrowRight:"right",KeyQ:"left",KeyE:"right",ShiftLeft:"fast",ShiftRight:"fast"};
-    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","Space"];
+    const actions=["KeyB","KeyV","KeyG","KeyF","KeyZ","BracketLeft","BracketRight","Digit1","Digit2","KeyO","KeyP","KeyN","Comma","Period","Space"];
     window.addEventListener("keydown",e=>{
       if(!keys.includes(e.code) && !actions.includes(e.code))return;
       if(clock.away() || graphicsPaused() || !flightShortcut(e) || document.querySelector("dialog[open]"))return;
@@ -191,7 +210,7 @@ export function session(refresh:()=>void,controller:PilotController){
       active=false;
     };
     document.addEventListener("webglcontextlost",interrupt,{...options,capture:true});
-    let hud=0,raf=0;
+    let hud=0,raf=0,focused:Pilot|undefined;
     const clock=flightClock(.125,interrupt);
     function step(now:number){
       raf=requestAnimationFrame(step);
@@ -244,7 +263,9 @@ export function session(refresh:()=>void,controller:PilotController){
       else if(active)output.current?.quiet();
       active=play;
       if(running && now-hud>86){
-        if(sim.passenger || panel.changed(s))refresh();
+        const next=mapSeat();
+        if(sim.passenger || panel.changed(s) || focused!==next)refresh();
+        focused=next;
         hud=now;
       }
     }
@@ -257,7 +278,7 @@ export function session(refresh:()=>void,controller:PilotController){
   }
   // Read touch updates between physics frames without changing either source.
   const command=()=>held.size ? jetInputs(sticks(),sim.input,held):sim.input;
-  return Object.assign(sim,{mount,command,overhead:(open:boolean)=>display?.overhead(open),assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
+  return Object.assign(sim,{mount,command,mapSeat,stepMap,overhead:(open:boolean)=>display?.overhead(open),assistFlare:(enable:boolean)=>{c.flareAssist=enable;},viewAs:view,resetView,glance:(g:Glance)=>display?.lens.glance(g),
     forwardView:()=>sim.view==="Chase" || ((sim.view==="Pilot" || sim.view==="Nose") && display?.lens.forwardView()),
     disembark,board,start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
 }

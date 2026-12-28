@@ -2494,6 +2494,14 @@ From both pilot positions, rays to 51 points along each blade reached 189 of 255
 
 The build and 874 tests passed. Chromium touch emulation covered the forward view on runway 36 at 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768. On final the pilot looked forward, left and down at the instruments.
 
+## 738 navigation from either seat
+
+On the crossing at 31.1 NM compare the [old 5 NM panel](docs/738-map-before.jpg) with the [independent 40 and 5 NM displays](docs/738-map-after.jpg). Choose **Flight menu → Navigation display** or tap either map on the instrument panel. The [captain’s view](docs/738-map-close.jpg) shows the destination, planned descent and approach intercept. Tap the left or right third to change the range. Tap the middle to return. Both physical selector collars turn. On the keyboard use **N** for the map and comma or period for range. Hold Shift with those keys for the first officer.
+
+In the hangar, taps on the two knobs set 10 and 20 NM, then 5 and 10 NM. Two quick mouse clicks advanced the captain’s display from 5 to 20 NM without resetting the view. In [night rain](docs/738-map-night.jpg) the 320 × 480 flight stayed in guided cruise at 4× while the captain switched from 40 to 20 NM and back. In [manual flight](docs/738-map-manual.jpg) the pilot changed range, extended Flaps 1 and retracted them with the screen still in focus.
+
+The production build and 877 tests passed. Touch Chromium covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768. No physical phone was tested.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

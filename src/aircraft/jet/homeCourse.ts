@@ -22,10 +22,17 @@ export function coastTurn(x:number,z:number){
   return {angle,error};
 }
 
+// Station measured back from 36 along the level and turning legs.
+const coastOffset=turnLength+join-strip.start-turn;
+export function homeStation(distance:number){
+  const z=coastOffset-distance;
+  return {x:westbound(z).x,z};
+}
+
 export function homeLeg(x:number,z:number){
   if(z< -turn){
     const leg=westbound(z);
-    return {d:-z-turn+turnLength+join-strip.start,
+    return {d:coastOffset-z,
       course:leg.course+Math.atan((x-leg.x)/1100),curvature:0};
   }
   const {angle,error}=coastTurn(x,z);

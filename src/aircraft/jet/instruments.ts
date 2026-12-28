@@ -4,6 +4,7 @@ import {canvasMap} from "../geometry";
 import {feet,degrees} from "../flight";
 import {finish,type V} from "./shape";
 import type {Jet} from "./flight";
+import {mapRange} from "./ranges";
 import {navigation} from "./navigation";
 import {attitude} from "./primary";
 import {ink,white,amber,green,dial,line,label,type Brush} from "./glass";
@@ -66,6 +67,17 @@ function systems(c:Brush,s:Jet){
   else if(s.speedBrakeMode==="armed")label(c,"SPEED BRAKE ARMED",128,241,17,green);
 }
 
+const glassX=.028,glassWidth=.244,glassHeight=.239;
+export function hitNavigation(board:T.Group,ray:T.Ray){
+  const local=ray.clone().applyMatrix4(board.matrixWorld.clone().invert());
+  if(local.direction.x>=0 || local.origin.x<=glassX)return;
+  const {y,z}=local.at((glassX-local.origin.x)/local.direction.x,new T.Vector3());
+  const seat=z>0 ? 0:1;
+  const [cy,cz]=screenLocations[seat ? 3:1];
+  const across=(cz-z)/glassWidth;
+  if(Math.abs(y-cy)<glassHeight/2 && Math.abs(across)<.5)return {seat,across} as const;
+}
+
 export function panelScreens(root:T.Group){
   const display=hangarReadout();
   let ctx!:Brush,last=-1,lastFuel=-1,lastFlap=-1,lastSpoilers=-1;
@@ -74,29 +86,55 @@ export function panelScreens(root:T.Group){
   const size=4*256;
   const texture=canvasMap(size,256,c=>ctx=c);
   const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
-  // Both pilots share the same PFD and ND.
+  // The last face reuses the captain's map until the two ranges differ.
+  // Only then allocate a second map, with no overdraw under it.
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
   function face(y:number,z:number,w:number,h:number,tile:number){
     const k=positions.length/3;
     for(const row of [1,-1])for(const col of [0,1]){
-      positions.push(.028,y+row*h/2,z+(.5-col)*w);
+      positions.push(glassX,y+row*h/2,z+(.5-col)*w);
       uv.push((tile+col)/4,(row+1)/2);
     }
     indices.push(k,k+2,k+1,k+2,k+3,k+1);
   }
-  for(const [i,[y,z]] of screenLocations.entries()){
-    face(y,z,.244,.239,[0,1,2,1,0,3][i]);
+  for(const i of [0,1,2,4,5,3]){
+    const [y,z]=screenLocations[i];
+    face(y,z,glassWidth,glassHeight,[0,1,2,1,0,3][i]);
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);
   finish(root,geometry,material,"Flight display");
+  function separateMap(){
+    let pen!:Brush;
+    const map=canvasMap(256,256,c=>pen=c);
+    const [y,z]=screenLocations[3];
+    const face=new T.PlaneGeometry(glassWidth,glassHeight).rotateY(Math.PI/2).translate(glassX,y,z);
+    const mesh=finish(root,face,new T.MeshBasicMaterial({map,toneMapped:false}),"First officer navigation display");
+    mesh.castShadow=mesh.receiveShadow=false;
+    return {mesh,pen,map};
+  }
+  let other:ReturnType<typeof separateMap>|undefined,previous=0,opposite=0;
   return (s:Jet)=>{
-    if(Math.abs(s.elapsed-last)<.068)return;
+    const captain=mapRange(s,0),officer=mapRange(s,1);
+    const moved=previous!==captain || opposite!==officer;
+    if(!moved && Math.abs(s.elapsed-last)<.068)return;
     last=s.elapsed;
-    if(!display.changed(s) && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
+    if(!display.changed(s) && !moved && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
       lastSpoilers===s.spoilers && lastMode===s.speedBrakeMode)return;
+    if(moved){
+      previous=captain;opposite=officer;
+      const split=captain!==officer;
+      geometry.setDrawRange(0,indices.length-(split ? 6:0));
+      if(split)other??=separateMap();
+      if(other)other.mesh.visible=split;
+    }
+    if(other?.mesh.visible){
+      other.pen.fillStyle=ink;other.pen.fillRect(0,0,256,256);
+      navigation(other.pen,s,officer);
+      other.map.needsUpdate=true;
+    }
     lastMode=s.speedBrakeMode;
     lastFlap=s.flapAngle;
     lastSpoilers=s.spoilers;

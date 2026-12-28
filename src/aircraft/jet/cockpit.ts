@@ -191,7 +191,7 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   finish(selector,wheel.finish(),mat);
   finish(board,b.finish(),mat,"Instrument bezels");
   const screens=panelScreens(board);
-  return {dial:indicator.face,update(s:Jet){
+  return {board,dial:indicator.face,update(s:Jet){
     indicator.update(s);
     screens(s);
     faces(s);
@@ -264,7 +264,7 @@ export function flightDeck(parent:T.Group){
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return {root,lights,dial:screens.dial,update:(s:Jet)=>{
+  return {root,lights,board:screens.board,dial:screens.dial,update:(s:Jet)=>{
     screens.update(s);
     lights.update(s);
     modes(s);

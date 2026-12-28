@@ -1,4 +1,6 @@
-import {homeRoute} from "./homeCourse";
+import {homeRoute,homeStation} from "./homeCourse";
+import {topOfDescent,intercept} from "./crossing";
+import {mapRange,type RangeNM} from "./ranges";
 import {atBay,bay} from "../gannet";
 import {degrees,knots,runwayTrack,strip} from "../flight";
 import {gravity,type Jet} from "./flight";
@@ -30,9 +32,7 @@ export function navigationData(s:Jet){
 
 // Expanded map. Rotate the local metre grid around ownship. Runway 36
 // points along -X in Port Alder. East on the map is -Z in the world.
-export const mapRange=5;
 const radius=138;
-export const mapScale=radius/(mapRange*mile);
 type Brush=CanvasRenderingContext2D;
 const white="#ebf6ff",green="#63f7b1",magenta="#f477ea",paper="#080e18";
 function mark(c:Brush,text:string,x:number,y:number,size=12,color=white){
@@ -42,7 +42,7 @@ function mark(c:Brush,text:string,x:number,y:number,size=12,color=white){
   c.fillText(text,x,y);
 }
 
-function circuit(c:Brush,active:boolean){
+function circuit(c:Brush,active:boolean,mapScale:number){
   const r=turnRadius*mapScale,top=harborTurn*mapScale,bottom=baseTurn*mapScale;
   c.strokeStyle=active ? magenta:"#648a9f";
   c.lineWidth=active ? 2.5:1.3;
@@ -74,16 +74,62 @@ export function trendPoint(speed:number,bank:number,seconds:number){
   return [chord*Math.sin(half),-chord*Math.cos(half)];
 }
 
-function trend(c:Brush,s:Jet,speed:number){
+export const trendSeconds=(nm:RangeNM)=>nm<=10 ? 30:nm===20 ? 60:90;
+function trend(c:Brush,s:Jet,speed:number,nm:RangeNM,mapScale:number){
   if(s.height<=0 || speed<30 || Math.abs(s.bank)>Math.PI*.42)return;
+  // Split at 30-second intervals in simulated time, not at fixed pixels.
+  const gap=Math.min(10,2.5/(speed*mapScale));
   c.beginPath();
-  c.moveTo(0,0);
-  for(let t=2;t<=30;t+=2){
-    const [x,y]=trendPoint(speed,s.bank,t);
-    c.lineTo(x*mapScale,y*mapScale);
+  for(let start=0;start<trendSeconds(nm);start+=30){
+    const from=start ? start+gap:0;
+    for(let i=0;i<=15;i++){
+      const [x,y]=trendPoint(speed,s.bank,from+(30+start-from)*i/15);
+      if(i)c.lineTo(x*mapScale,y*mapScale);
+      else c.moveTo(x*mapScale,y*mapScale);
+    }
   }
-  c.lineWidth=1.6;c.strokeStyle=white;
-  c.setLineDash([5,3]);c.stroke();c.setLineDash([]);
+  c.lineWidth=1.7;c.strokeStyle=white;c.stroke();
+}
+
+// Station the two vertical-profile changes on the same legs as guidance.
+// Keep text upright in track-up mode and give the airport priority when
+// compressed. At close range its actual runway outlines replace the ring.
+function routeMarks(c:Brush,s:Jet,track:number,nm:RangeNM,scale:number){
+  const home=s.returning;
+  const airport=home ? {x:strip.start,z:0}:bay;
+  const ink="#68defc";
+  const cos=Math.cos(track),sin=Math.sin(track);
+  const used:number[][]=[];
+  function fix(point:{x:number;z:number},name:string,color:string,approach=false){
+    const east=(s.z-point.z)*scale,north=(s.x-point.x)*scale;
+    const x=cos*east-sin*north,y=-sin*east-cos*north;
+    const d=Math.hypot(x,y);
+    if(y>18 || Math.abs(x)>120 || d>radius-5 || d<8)return;
+    if(used.some(([u,v])=>Math.hypot(u-x,v-y)<14))return;
+    used.push([x,y]);
+    c.beginPath();
+    if(approach){
+      c.moveTo(x,y-5);c.lineTo(x+4,y);c.lineTo(x,y+5);c.lineTo(x-4,y);c.closePath();
+    }else c.arc(x,y,5,0,Math.PI*2);
+    c.fillStyle=paper;c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();
+    const w=name.length*8+4;
+    // The compass numbers sit 117 pixels from the tip of the triangle.
+    // Keep long names inside that band, on opposite sides of the route.
+    const side=(Math.abs(x)<16 ? approach:x>0) ? -1:1;
+    const tx=x+side*(9+w/2);
+    const edge=Math.abs(tx)+w/2;
+    const ty=Math.max(8-Math.sqrt(Math.max(0,109**2-edge**2)),y);
+    if(ty-y>6){
+      c.beginPath();c.moveTo(x+side*4,y+3);c.lineTo(x+side*11,ty);
+      c.lineWidth=1;c.stroke();
+    }
+    c.fillRect(tx-w/2,ty-8,w,15);
+    mark(c,name,tx,ty+4,13,color);
+  }
+  if(nm>10)fix(airport,home ? "ALDER":"GANNET",ink);
+  const station=(d:number)=>home ? homeStation(d):{x:bay.x,z:bay.z+d};
+  if(nm<=160)fix(station(topOfDescent),"T/D",green);
+  if(nm<=40)fix(station(intercept),"INTC",white,true);
 }
 
 function compass(c:Brush,track:number){
@@ -110,7 +156,8 @@ function compass(c:Brush,track:number){
   c.lineWidth=2;c.stroke();
 }
 
-export function navigation(c:Brush,s:Jet){
+export function navigation(c:Brush,s:Jet,nm=mapRange(s,0)){
+  const mapScale=radius/(nm*mile);
   const {track,range,gannet,ground,gs,tas}=navigationData(s);
   const active=s.auto && !s.failed;
   c.save();
@@ -137,24 +184,25 @@ export function navigation(c:Brush,s:Jet){
       c.lineTo(-bay.z*mapScale,bay.x*mapScale);
     }
     c.stroke();
-    if(s.returning){
+    if(nm<=10 && s.returning){
       c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
       c.fillRect(-2.5,strip.end*mapScale,5,(strip.start-strip.end)*mapScale);
       c.strokeRect(-2.5,strip.end*mapScale,5,(strip.start-strip.end)*mapScale);
     }
-    for(const offset of [0,bay.separation]){
+    if(nm<=10)for(const offset of [0,bay.separation]){
       c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
       const x=-bay.z*mapScale,y=(bay.x+offset)*mapScale-2.5;
       c.fillRect(x,y,bay.length*mapScale,5);
       c.strokeRect(x,y,bay.length*mapScale,5);
     }
-  }else circuit(c,active);
+  }else circuit(c,active,mapScale);
   c.restore();
-  trend(c,s,ground);
+  trend(c,s,ground,nm,mapScale);
+  if(gannet || s.returning)routeMarks(c,s,track,nm,mapScale);
   c.restore();
   compass(c,track);
   c.fillStyle=paper;c.fillRect(-72,-45,22,12);
-  mark(c,String(mapRange/2),-61,-35,11);
+  mark(c,String(nm/2),-61,-35,11);
   // Heading and track differ in a crab. The pointer and aircraft both
   // follow the nose. The grey line ahead shows the direction of travel.
   c.save();
@@ -164,7 +212,9 @@ export function navigation(c:Brush,s:Jet){
   c.moveTo(-6,-radius-1);c.lineTo(0,-radius+8);c.lineTo(6,-radius-1);
   c.stroke();
   c.beginPath();
-  c.moveTo(0,-12);c.lineTo(9,9);c.lineTo(-9,9);c.closePath();
+  // On the triangular symbol the tip is the present position. Keep
+  // even short trend arcs ahead of the nose at the longer ranges.
+  c.moveTo(0,0);c.lineTo(8,17);c.lineTo(-8,17);c.closePath();
   c.fillStyle=paper;c.fill();c.stroke();
   c.restore();
   // The wind is a signed world-Z velocity. Show the direction it blows.
@@ -190,5 +240,5 @@ export function navigation(c:Brush,s:Jet){
   mark(c,range.toFixed(range<10 ? 2:1)+" NM",222,30,12);
   mark(c,"HDG "+direction(s.heading),39,240,13);
   mark(c,active ? s.leg.toUpperCase():s.failed ? "STOPPED":"MANUAL",137,240,13,active ? magenta:white);
-  mark(c,mapRange+" NM",231,240,12,green);
+  mark(c,nm+" NM",231,240,12,green);
 }

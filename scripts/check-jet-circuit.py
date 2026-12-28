@@ -45,6 +45,17 @@ def check(browser, args):
         tap("1x speed")
         tap("2x speed")
 
+    def check_navigation(leg):
+        # Tap the installed glass at the phone's left and right thirds.
+        # Neither a camera change nor changing range may drop guidance.
+        tap("Flight menu")
+        tap("Navigation display")
+        advance(4, leg + "-map", "Cruise")
+        for x, name in [(92, "-near"), (227, "-far")]:
+            page.touchscreen.tap(x, 225)
+            page.evaluate("settle()")
+            advance(4, leg + name, "4x speed")
+
     tap("Stand J1")
     page.evaluate("stepFrame()")
     advance(5, "stand", "Push back")
@@ -67,7 +78,8 @@ def check(browser, args):
         tap("Cockpit")
         advance(126, "lineup", "Departure")
         advance(136, "turn", "Crossing")
-        advance(413, "cruise", "Cruise")
+        advance(401, "cruise", "Cruise")
+        check_navigation("outbound")
         tap("Flight menu")
         tap("Open city map")
         advance(5, "route", "BRG")
@@ -215,7 +227,8 @@ def check(browser, args):
         tap("Cabin")
         tap("Camera views")
         tap("10F")
-        advance(410, "wing", "Cruise")
+        advance(398, "wing", "Cruise")
+        check_navigation("home")
         tap("Flight menu")
         tap("Open city map")
         advance(4, "return", "Westbound")

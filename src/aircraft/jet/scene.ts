@@ -18,14 +18,16 @@ import {doorway} from "./doorway";
 import {cabin} from "./cabin";
 import {boardCamera} from "./lightBoard";
 import {flightDeck} from "./cockpit";
-import {hitsFpv} from "./avionics";
+import {efisControl} from "./avionics";
+import {hitNavigation} from "./instruments";
+import type {Pilot} from "./ranges";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
 import {views,gearCamera,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
-export function jetScene(host:HTMLElement,selectFpv:()=>void){
+export function jetScene(host:HTMLElement,selectFpv:()=>void,stepMap:(seat:Pilot,delta:-1|1)=>void){
   const renderer=new T.WebGLRenderer({antialias:true});
   let dirty=true;
   const invalidate=()=>{dirty=true;};
@@ -45,16 +47,28 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
   const lens=views(camera,renderer.domElement,invalidate,(x,y):boolean=>{
-    if(!flying || view!=="Pilot" || showLights)return false;
+    if(view!=="Pilot" || showLights || !deck)return false;
     const rect=renderer.domElement.getBoundingClientRect();
-    if(hitsFpv(camera,craft.plane,rect,x,y)){
+    const ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
+    const key=efisControl(craft.plane,ray.ray);
+    if(key==="fpv" && flying){
       selectFpv();
       return true;
     }
-    // Pick the installed dial in its current projection, even in a bank.
-    const ray=new T.Raycaster();
-    ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
-    if(!deck || !ray.intersectObject(deck.dial,false).length)return false;
+    if(key && key!=="fpv"){
+      stepMap(key.seat,key.delta);
+      return true;
+    }
+    const screen=hitNavigation(deck.board,ray.ray);
+    if(screen){
+      const focus=screen.seat ? "ndRight":"nd";
+      if(lens.preset()!==focus)lens.glance(focus);
+      else if(Math.abs(screen.across)<1/6)lens.glance("panel");
+      else stepMap(screen.seat,screen.across<0 ? -1:1);
+      return true;
+    }
+    if(!flying || !ray.intersectObject(deck.dial,false).length)return false;
     lens.toggleDial();
     return true;
   });

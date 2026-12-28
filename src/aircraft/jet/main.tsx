@@ -13,6 +13,7 @@ import {CameraBar,Icon,SceneHeading,SoundTool,Tool} from "../../components/Simul
 import SimulatorNav from "../../components/SimulatorNav";
 import {setTimeOfDay,timeOfDay,times,watchTime} from "../../city/timeOfDay";
 import {conditions,setWeather,watchWeather,weather} from "../../city/weather/conditions";
+import {mapRange,ranges} from "./ranges";
 import {session} from "./session";
 import {JetMap} from "./JetMap";
 import {canGoAround,jetAlert,jetLandingCue} from "./flight";
@@ -76,6 +77,7 @@ function App(){
     if(sim.editing || clean) sim.release();
   },[sim,controls.editing,guide,chart,clean,lights]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
+  const inspectMap=hangar ? sim.mapSeat():undefined;
   const flaps=sim.view==="Flaps";
   const [flapLocation,flapTitle,flapSpec]=flaps ? flapCaption(sim.flapView,s.leading):[];
   const items:View[]=hangar ? ["Exterior","Engine","Flaps","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
@@ -194,6 +196,7 @@ function App(){
           {setup}
           {map}
           {lightPanel}
+          <TouchButton onClick={()=>{sim.viewAs("Pilot");sim.glance("nd");}}>Navigation display</TouchButton>
           <TouchButton onClick={()=>{sim.viewAs("Pilot");sim.glance("dial");}}>Flap indicator</TouchButton>
           {arm}
           {groundAction}
@@ -213,7 +216,7 @@ function App(){
         </>}>
         {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
-      <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+      {inspectMap===undefined && <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
         title={hangar && !inside && (flaps ? flapTitle:cut ? "CFM56-7B" : "Alder Air 738")}
         spec={flaps ? flapSpec:
           cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
@@ -235,7 +238,7 @@ function App(){
             onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</TouchButton>}
           <TouchButton className="sim-launch" onClick={()=>sim.start("hangar","Exterior")}><Icon name="hangar"/>Hangar</TouchButton>
         </>}
-      </SceneHeading>
+      </SceneHeading>}
       {!hangar && <div className="routes">
         <TouchButton aria-label="Board flight" onClick={()=>sim.start("departure","Cabin")}>Board<span className="board-label"> flight</span></TouchButton>
         {map}
@@ -244,8 +247,14 @@ function App(){
         <TouchButton onClick={fly}>Runway</TouchButton>
         <Weather/>
       </div>}
-      <Glances sim={sim}/>
-      {cameras}
+      {inspectMap===undefined ? <><Glances sim={sim}/>{cameras}</> :
+        <div className="sim-camera-row">
+          <div className="sim-cameras" role="group" aria-label="Navigation display">
+            <TouchButton disabled={mapRange(s,inspectMap)===ranges[0]} onClick={()=>sim.stepMap(inspectMap,-1)}>− Nearer</TouchButton>
+            <TouchButton onClick={()=>sim.glance("panel")}>Panel</TouchButton>
+            <TouchButton disabled={mapRange(s,inspectMap)===ranges[ranges.length-1]} onClick={()=>sim.stepMap(inspectMap,1)}>Farther +</TouchButton>
+          </div>
+        </div>}
       {manual && !controls.editing && <Hands controller={controller} tilt={tilt} key={sim.generation} sim={sim} options={controls.options}/>}
       {clean && s.failed && <strong className="failure">{s.failed}</strong>}
       </>}

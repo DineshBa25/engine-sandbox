@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lookGestures } from "../src/controls/lookGestures";
 
-function seat(min=32,max=80) {
+function seat(min=32,max=80,select?:(x:number,y:number)=>boolean) {
   const surface=Object.assign(new EventTarget(),{setPointerCapture(){}});
   const target=new EventTarget();
   Object.assign(globalThis,{window:target, document:new EventTarget()});
   const view={active:true,field:80,x:0,y:0,resets:0};
   const gestures=lookGestures(surface as HTMLCanvasElement,{
-    active:()=>view.active,field:()=>view.field,
+    select,active:()=>view.active,field:()=>view.field,
     pan:(dx,dy)=>{ view.x+=dx;view.y+=dy; },
     zoom:value=>{view.field=Math.max(min,Math.min(max,value));},
     reset:()=>{view.x=view.y=0;view.field=80;view.resets++;},
@@ -17,7 +17,7 @@ function seat(min=32,max=80) {
     pointerId:id,button:0,pointerType:"touch",clientX:x,clientY:y,
   }));
   const wheel=(deltaY:number)=>surface.dispatchEvent(Object.assign(new Event("wheel",{cancelable:true}),{deltaY,deltaMode:0}));
-  return {view,point,wheel,target,...gestures};
+  return {view,point,wheel,target,surface,...gestures};
 }
 
 function apparentScale(start:number,end:number) {
@@ -102,4 +102,19 @@ test("wheel input is scoped to the active camera and ignored after disposal",()=
   dispose();
   assert.ok(wheel(-100));
   assert.equal(view.field,lens);
+});
+
+test("two quick picks on an instrument leave the map enlarged, a background double click still resets",()=>{
+  const {view,point,surface}=seat(16,80,x=>x>50);
+  function twice(x:number){
+    for(let i=0;i<2;i++){
+      point("pointerdown",2,x);
+      point("pointerup",2,x);
+    }
+    surface.dispatchEvent(new Event("dblclick"));
+  }
+  twice(80);
+  assert.equal(view.resets,0);
+  twice(20);
+  assert.ok(view.resets>0);
 });
