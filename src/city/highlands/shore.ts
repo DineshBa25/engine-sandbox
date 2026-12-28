@@ -1,55 +1,8 @@
 import {model} from "../harbor/model";
-import {seeded} from "../plan";
-import {lodge} from "./route";
 import {surveyCabins,privatePier} from "./landing/quays";
 
 type Batch=ReturnType<typeof model>;
 type Vec=[number,number,number];
-
-// A continuous divide rather than intersecting cones. Follow the same
-// buttresses down both flanks, letting snow collect in their gullies.
-export function divide(m:Batch) {
-  const rnd=seeded(1387);
-  const stone=["#344551","#546578","#788491","#9d9fa3"];
-  const ice=["#91adc6","#b7cddd","#e6ecf2","#fff9eb"];
-  const {sin,cos,abs}=Math;
-  const steps=11;
-  const section=(j:number)=>{
-    const z=j*31+lodge.z;
-    const u=j*.083;
-    const crest=888+154*cos(u)+133*sin(u*2.21)+107*sin(u*4.34)+55*cos(u*7.3)+rnd()*73;
-    // Bend the southern ridge behind the runway 36 base turn. Leave the
-    // silhouette above Lake Alder intact from the estate and observatory.
-    const bend=Math.max(0,Math.min(1,(1460-z)/1010));
-    const x=2880+148*sin(u*1.37)+53*cos(u*4.1)+3480*bend*bend*(3-2*bend);
-    return Array.from({length:2*steps+1},(_,i):Vec=>{
-      const t=(i-steps)/steps,d=abs(t);
-      const fold=sin(u*5.7+d*2.2)*86+sin(u*11.2-d*3.1)*34;
-      const foot=97+43*cos(u*1.8)+19*sin(j);
-      const y=crest*(1-d)**1.38+fold*sin(d*Math.PI)+foot*d+(rnd()-.55)*82;
-      return [x+t*875+55*rnd(),d===1 ? -12:y,z+t*112*sin(u*2.8)+rnd()*19];
-    });
-  };
-  let prev=section(-113);
-  const groups=new Map<string,Vec[]>();
-  function paint(a:Vec,b:Vec,c:Vec) {
-    const tilt=(a[1]-b[1])/(b[2]-a[2] || 1);
-    const light=Math.max(0,Math.min(3,Math.floor(1.85+tilt*.97+rnd()*.76)));
-    const snow=790+94*sin(a[2]/140)+64*sin(b[2]/62)+abs(tilt)*41;
-    const color=((a[1]+b[1]+c[1])/3>snow ? ice:stone)[light];
-    if(!groups.has(color)) groups.set(color,[]);
-    groups.get(color)!.push(a,b,c);
-  }
-  for(let j=-112;j<=113;j++){
-    const next=section(j);
-    for(let i=0;i<2*steps;i++) {
-      paint(prev[i],next[i],next[i+1]);
-      paint(next[i+1],prev[i+1],prev[i]);
-    }
-    prev=next;
-  }
-  groups.forEach((points,color)=>m.faces(color,points));
-}
 
 export function moorings(m:Batch,lit:Batch) {
   const cabins=surveyCabins();

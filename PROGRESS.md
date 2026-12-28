@@ -2370,6 +2370,18 @@ A 48-frame Chromium recording sampled the actual WebGL output at 100 ms interval
 
 At 320 × 480 the guided local circuit ran from a cold J1 through pushback, start, Taxi A and departure on 36. After a night go-around in rain the jet landed at 176 ft/min, exited at C, parked at J1 and shut down. The 568 × 320 manual check extended flaps from 30 to 40 and back. The 10A and 24F window checks also covered 390 × 844, 400 × 320, 812 × 375, 768 × 1024 and 1366 × 768. These were emulated touch viewports.
 
+## Port Alder from the left seat and Lake Alder
+
+Compare [the previous ridge](docs/738-ridge-left-before.jpg) with [the same view at 439 ft](docs/738-ridge-left-after.jpg). The inlet and snow ridge now have connected slopes, and the skyline includes the outer survey points of Ridge Highway. A comparison from seat 10A at 320 × 480 shows the view [before](docs/738-ridge-phone-before.jpg) and [after](docs/738-ridge-phone-after.jpg).
+
+For the local circuit and the crossing in both directions, a still-air physics replay sampled the aircraft centre and four corners of a 36 m square every 100 ms while airborne over the Port Alder terrain grid. Of 49,105 samples, none overlapped the new divide. Where the underlying coastal mesh rose above zero, the smallest vertical separation to the sampled aircraft height was 351.5 m. The nearest divide vertex was 601.7 m outside the planned arrival turn and its straight extensions. The surveyed crest near the lake reached 1,204 m.
+
+A guided daytime round trip in Chromium at 320 × 480 began at J1. After a go-around the aircraft landed on 09L at 177 ft/min and parked at B2. The passenger took a bag through Terminal B, rode to the waterfront, walked to Ferry Pier and returned to the same aircraft. Departure from 27R led to [the inlet turn](docs/738-ridge-inlet.jpg), a go-around on 36 and [a second approach](docs/738-ridge-return.jpg). The jet landed at 180 ft/min, taxied to J1 and shut down. This run predates the last change to the colours and vertex sharing on the highway slopes.
+
+The [first high flyover of Eagle Lookout](docs/738-ridge-eagle-before.jpg) exposed the old grass colour meeting a much lighter surface. [The corrected flyover](docs/738-ridge-eagle-after.jpg) shows the two survey levels using the same slope colours. Inspection of the 339,720 triangles found no downward-facing ones. Four have zero projected area at coincident strip ends. Both terrain levels can now hide their undersides. The separate bridge deck remains intact.
+
+The 738 window and cockpit checks covered 320 × 480, 390 × 844, 400 × 320, 568 × 320, 812 × 375, 768 × 1024 and 1366 × 768. Touch controls moved Flaps 30 to 40 and back in landscape. The closing flyover checked Lake Alder, Eagle Lookout and Cedar Pass. Ground checks covered the parked Integra at the lake and the 4Runner coasting, turning and braking on wet gravel. The build and all 850 tests passed. These are simulated flights and browser-emulated viewports. Hand-flown gate-to-gate and physical phone checks remain open.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

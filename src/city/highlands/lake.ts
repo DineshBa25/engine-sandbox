@@ -4,7 +4,9 @@ import {seeded} from "../plan";
 import {lodge} from "./route";
 import type {House} from "./houseKit";
 import {regatta} from "./regatta";
-import {divide,moorings} from "./shore";
+import {moorings} from "./shore";
+import {buildDivide} from "./divide";
+import {coastalTerrain} from "../../aircraft/coastalTerrain";
 import {buildBanks} from "./landing/banks";
 import {launch} from "./landing/launch";
 import {berth,type Cruise} from "./landing/cruise";
@@ -137,23 +139,22 @@ export function* buildLake(h:House) {
   }
 
   const wild=seeded(517);
-  const m=model();
-  const matte=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   // Put the whole snow line beyond the last city street. The runway's
   // downwind leg and the eastern suburbs pass directly in front of it.
-  divide(m);
-  const mountains=new T.Mesh(m.finish(),matte);
+  const mountains=new T.Mesh(yield* buildDivide(),coastalTerrain());
   mountains.name="Alder / ice divide";
-  world.add(mountains);
+  // The approach passes the southern spur well before the lake loads.
+  // Cull the divide in its own frustum, independently of the boats.
+  h.root.parent!.add(mountains);
   yield;
   const boats=regatta(world,Array.from({length:9},(_,i)=>new T.Vector2(-864+wild()*181,1575+i*35+wild()*22)));
   yield;
-  const lit=model();
+  const m=model(),lit=model();
   const nearCabin=moorings(m,lit);
   const windows=new T.MeshBasicMaterial({vertexColors:true});
   const gold=new T.Color("#fffbf4"),day=new T.Color("#3f6984");
   const landingLights=new T.Mesh(lit.finish(),windows);
-  const backdrop=new T.Mesh(m.finish(),matte.clone());
+  const backdrop=new T.Mesh(m.finish(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   h.cut.bind(windows);
   h.cut.bind(backdrop.material);
   backdrop.name="Alder / boathouses";

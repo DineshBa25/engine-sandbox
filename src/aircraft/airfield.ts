@@ -32,14 +32,20 @@ export function* buildAirfield(light=lighting()) {
   peaks.rotateX(-Math.PI / 2);
   const pos = peaks.attributes.position;
   const colors = new Float32Array(pos.count*3);
-  const snow = new T.Color("#e3ebf1"), rock = new T.Color("#62727f"), trees = new T.Color("#455e58");
+  const snow = new T.Color("#e3ebf1"), rock = new T.Color("#74786e"), trees = new T.Color("#455e52");
+  const cover = new T.Color();
+  const {smoothstep}=T.MathUtils;
   for (let i = 0; i < pos.count; i++) {
     if (i % 1024 === 0) yield;
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const d = Math.hypot(x+900, z);
     const mountain = Math.sin(x / 540 + Math.sin(z / 759)) * Math.cos(z / 450);
-    const h = Math.max(0, Math.min(1, (d - 2800) / 1900)) * (330 + 290 * mountain + random() * 155) - 10;
+    // Carry the folds across several grid cells. Keep the same one draw
+    // from the seeded stream per point so the runway layout is unchanged.
+    const fold=x+137*Math.sin(z/517);
+    const ribs=46*Math.sin(fold/201+z/353)+24*Math.cos(fold/128-z/191);
+    const h=smoothstep(d,2800,4700)*(408+281*mountain+ribs+(random()-.5)*32)-10;
     // Leave a continuous corridor for the shared, driveable mountain terrain.
     const downtown=z< -330 && z> -1200 && x> -2000 && x<200;
     // Keep the mountains beyond the 36 approach and harbor traffic pattern.
@@ -57,9 +63,13 @@ export function* buildAirfield(light=lighting()) {
     const inlet=(1-T.MathUtils.smoothstep(Math.abs(x-6100-180*Math.sin(z/770)),640,1660))*
       (1-T.MathUtils.smoothstep(z,250,1500));
     const coast=T.MathUtils.smoothstep(x,7830,8248);
-    const peak=h-(h+10)*Math.max(corridor,pass,shore,inlet,coast);
-    pos.setY(i,downtown ? -65:z>1190 && z<7100 && Math.abs(x+1000)<1750 ? -10:peak);
-    (peak > 620 ? snow : peak > 380 ? rock : trees).toArray(colors,i*3);
+    // Let the coastal foothills descend into the drivable valley on
+    // both sides. A hard cut here made a wall at the edge of the trail.
+    const valley=(1-smoothstep(Math.abs(x+1000),1750,2520))*smoothstep(z,950,1190)*(1-smoothstep(z,7100,7760));
+    const peak=h-(h+10)*Math.max(corridor,pass,shore,inlet,coast,valley);
+    pos.setY(i,downtown ? -65:peak);
+    const line=peak+.58*ribs;
+    cover.copy(trees).lerp(rock,smoothstep(line,302,488)).lerp(snow,smoothstep(line,548,673)).toArray(colors,i*3);
   }
   peaks.setAttribute("color", new T.BufferAttribute(colors, 3));
   peaks.computeVertexNormals();

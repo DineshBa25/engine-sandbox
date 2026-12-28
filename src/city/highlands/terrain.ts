@@ -42,7 +42,9 @@ function* material(city:City) {
   });
   map.wrapT=T.RepeatWrapping;
   map.anisotropy=4;
-  const mat=new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide});
+  // All survey strips face up. Cull their undersides to keep distant
+  // back faces from showing through the ridge at grazing angles.
+  const mat=new T.MeshLambertMaterial({map,vertexColors:true});
   mat.onBeforeCompile=shader=>{
     // Preserve the survey triangles, but map a repeating grass texture
     // across the huge slopes instead of stretching one strip over 400 m.
@@ -56,7 +58,12 @@ function* material(city:City) {
         texel=vec2(.757+.235*fract(field.x),field.y);
         vec3 soil=textureGrad(map,texel,dFdx(field)*vec2(.235,1.),dFdy(field)*vec2(.235,1.)).rgb;
         float patches=sin(field.x*.66+1.43*sin(field.y*1.77))+.74*sin(field.y*4.64+sin(field.x*1.4));
-        diffuseColor.rgb*=mix(soil*1.55,vec3(.345,.397,.224),.39+.136*patches);
+        vec3 grass=mix(soil*1.55,vec3(.345,.397,.224),.39+.136*patches);
+        // The U coordinate above .75 carries the blend into the outer
+        // slopes. Leave the painted road, gravel and grass verge alone.
+        float uphill=clamp((vMapUv.x-.77)*5.,0.,1.);
+        float heather=.91+.085*patches+.11*sin(field.y*1.4+sin(field.x*.7)+field.x*.4);
+        diffuseColor.rgb*=mix(grass,vec3(heather),uphill);
       }else{
         #include <map_fragment>
       }`);
@@ -76,17 +83,22 @@ export function* buildTerrain(city:City) {
   const roadTiles:T.Mesh[]=[];
   // Resolve the small palette once per build, including color management.
   const palette=new Map<string,T.Color>();
-  const horizon=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const forest=new T.Color("#445e49"),rock=new T.Color("#72776f"),top=new T.Color("#cbd4d2");
+  const shade=new T.Color();
   for(let z0=edge;z0<ridgeEnd;z0+=300) {
     const z1=Math.min(z0+300,ridgeEnd);
     for(const far of [false,true]) {
       const points:number[]=[],rgb:number[]=[],uv:number[]=[],faces:number[]=[];
+      // Both detail levels share colour, UVs and normals along the
+      // hillsides. The survey is quantized to half metres along the road.
+      const links=new Int32Array((2*(z1-z0)+1)*bands.length).fill(-1);
+      const corners=new Int32Array(4);
       let rows=0;
       for(let z=z0;z<z1;) {
         const next=Math.min(z1,z+(far ? 20:stride(z)));
         const a=rowAt(z),b=rowAt(next);
         function strip(i:number,j:number,tile:number,tint:string,side:number) {
-          const k=points.length/3;
+          let corner=0;
           const cut=!far && z>=villa.z-lane && z<villa.z+lane && side===1 && i>=0;
           if(cut && a.x+a.w+bands[i]>=villa.x && a.x+a.w+bands[j]<=villa.x+run)return;
           let color=palette.get(tint);
@@ -94,27 +106,41 @@ export function* buildTerrain(city:City) {
             color=new T.Color(tint);
             palette.set(tint,color);
           }
-          const asphalt=!far && tile===0;
+          const asphalt=tile===0;
           for(const row of [a,b]) {
             const {x,y,w,z:along,heights}=row;
             const scale=asphalt ? normalScale(along):1;
-            if(asphalt && row===b)station+=Math.hypot(b.z-a.z,b.x-a.x,b.y-a.y);
+            if(asphalt && !far && row===b)station+=Math.hypot(b.z-a.z,b.x-a.x,b.y-a.y);
             for(const idx of [i,j]) {
               const road=idx<0;
               const d=road ? 0:bands[idx];
+              const shared=tile===3 && !road && Math.abs(d)>=86;
+              const address=2*(along-z0)*bands.length+idx;
+              if(shared && links[address]>=0){
+                corners[corner++]=links[address];
+                continue;
+              }
+              const vertex=points.length/3;
+              corners[corner++]=vertex;
+              if(shared)links[address]=vertex;
               const width=idx===trackLeft || idx===trackRight ? trailHalfWidth:w;
               let offset=road ? (idx===left || idx===trackLeft ? -width:width):side*w+d;
               if(cut && idx===i && x+offset>=villa.x && x+offset<villa.x+run)offset=villa.x+run-x;
               const h=road ? y:heights[idx];
-              const u=tile===3 ? .77+Math.min(.21,Math.abs((road ? offset:d)%31)/162) :
-                (tile*256+(idx===i ? 6:250))/1024;
+              const blend=tile===3 ? T.MathUtils.smoothstep(Math.abs(d),80,290):0;
+              const u=tile===3 ? .77+.2*blend:(tile*256+(idx===i ? 6:250))/1024;
               points.push(x+offset,h,along);
-              rgb.push(color.r,color.g,color.b);
-              if(asphalt)uv.push(.125+offset*scale/128,station/40);
+              if(blend){
+                const level=h+39*Math.sin(offset/97+along/218);
+                shade.copy(forest).lerp(rock,T.MathUtils.smoothstep(level,205,446))
+                  .lerp(top,T.MathUtils.smoothstep(level,495,710)).lerp(color,1-blend);
+                rgb.push(shade.r,shade.g,shade.b);
+              }else rgb.push(color.r,color.g,color.b);
+              if(asphalt)uv.push(.125+offset*scale/128,(far ? along:station)/40);
               else uv.push(u,along/(tile===1 ? 24:40));
             }
           }
-          faces.push(k,k+2,k+3,k,k+3,k+1);
+          faces.push(corners[0],corners[2],corners[3],corners[0],corners[3],corners[1]);
         }
         const dirt=z>=trailStart;
         // Road deck spans the creek independently from the banks below.
@@ -138,11 +164,13 @@ export function* buildTerrain(city:City) {
             strip(left,trackLeft,2,"#ffeece",1);
             strip(trackRight,right,2,"#ffeece",1);
           }
-        } else strip(left,right,dirt ? 1:0,far ? dirt ? "#b19475":"#555f65":"#ffffff",1);
+        } else strip(left,right,dirt ? 1:0,"#ffffff",1);
         for(const sign of [-1,1]) {
           const mid=(bands.length-1)/2;
           for(let i=0;i<mid;) {
-            const j=far ? Math.min(mid,i+3):i+1;
+            // Keep the outer survey bands. Jumping straight from the
+            // lower valley to 680 m and 1820 m made a triangular skyline.
+            const j=far && i<9 ? i+3:i+1;
             const d=bands[mid+j],idx=mid+sign*i;
             const color=d>400 ? "#7d877b":d>80 ? terrainColors[(i+(sign+1)+Math.floor(z/140))%5]:
               d<4 ? "#e2d8c7":d<10 ? "#aaac77":"#819a62";
@@ -160,12 +188,12 @@ export function* buildTerrain(city:City) {
       const g=new T.BufferGeometry();
       g.setAttribute("position",new T.Float32BufferAttribute(points,3));
       g.setAttribute("color",new T.Float32BufferAttribute(rgb,3));
-      if(!far) g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
       g.setIndex(faces);
       if(!far)yield;
       g.computeVertexNormals();
-      // The ridge survey uses separate vertices for each surface strip.
-      // Average only grass normals across those seams, not the road edge.
+      // The unshared verges carry different tints across the estate.
+      // Join their grass normals without smoothing the asphalt edge.
       if(!far && z0<2450){
         const normals=g.getAttribute("normal"),normal=new T.Vector3();
         const totals=new Map<string,T.Vector3>();
@@ -182,7 +210,7 @@ export function* buildTerrain(city:City) {
           normals.setXYZ(i,normal.x,normal.y,normal.z);
         }
       }
-      const tile=new T.Mesh(g,far ? horizon:mat);
+      const tile=new T.Mesh(g,mat);
       tile.name=far ? "Ridge skyline":"Ridge Highway / Cedar Pass";
       tile.receiveShadow=!far;
       tile.userData.middle=(z0+z1)/2;

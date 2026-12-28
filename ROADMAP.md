@@ -18,7 +18,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Bend both 738 wings with aerodynamic lift, keep the winglet seams closed and carry all moving hardware with its own spar. Inspect rotation, turns and rollout from both sides.
 - [x] Improve recognition of the 738 wing and tail lights in night rain. Check outboard flashes, steady navigation colours, the cockpit sight line and the cold stand at J1.
 - [ ] Add overhead exterior light switches and check taxi light steering and reflected light on the wet apron.
-- [ ] Rework the abrupt blue cliffs and sawtooth hills visible through the port windows on final for 36. Preserve the glide path and the Lake Alder skyline.
+- [x] Rebuild the divide and coastal slopes seen from the port windows. Protect the return turn and the Lake Alder skyline and check the approach from the cockpit and cabin.
+- [ ] Carry ground detail beyond the runway shoulders. Break up the repeating fields with drainage, farm access roads, hedges and outbuildings while keeping the runway approaches clear.
 - [ ] Check spoiler roll authority with partial speed brake at approach speed and during a crosswind go-around.
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Dock a working bridge at B2 after engine shutdown. Walk through baggage claim to the taxi lane, collect luggage and return to the same 738.

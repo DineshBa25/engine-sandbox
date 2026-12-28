@@ -14,7 +14,8 @@ import {modeState} from "../src/aircraft/jet/modePanel";
 import {flightReadouts} from "../src/aircraft/jet/instruments";
 import {propagation} from "../src/aircraft/jet/sound";
 import {overflight,lap} from "../src/city/aviation/liner";
-import {divide} from "../src/city/highlands/shore";
+import {divide} from "../src/city/highlands/divide";
+import {join,turn} from "../src/aircraft/jet/homeCourse";
 import {model} from "../src/city/harbor/model";
 import * as T from "three";
 
@@ -752,12 +753,15 @@ test("ground pass closes continuously and pitch falls over the observer, not in 
 });
 
 test("the decorative ice divide clears the base turn and glide path without flattening the lake skyline",()=>{
-  const b=model();
-  divide(b);
-  const g=b.finish(),pos=g.attributes.position;
+  const g=divide(),pos=g.attributes.position;
+  assert.ok(g.index && g.index.count>pos.count);
+  assert.ok(g.attributes.normal.array.every(Number.isFinite));
   let summit=0;
   for(let i=0;i<pos.count;i++){
     if(pos.getZ(i)<260)assert.ok(pos.getX(i)>5100);
+    // The outer bank stays clear of both straight legs and the arc.
+    const offset=Math.hypot(Math.max(0,pos.getX(i)-join),Math.max(0,pos.getZ(i)+turn))-turn;
+    assert.ok(offset>520 && g.attributes.normal.getY(i)>0);
     if(Math.abs(pos.getZ(i)-1710)<100 && pos.getX(i)<3200)summit=Math.max(summit,pos.getY(i));
   }
   assert.ok(summit>950);

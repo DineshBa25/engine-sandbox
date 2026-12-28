@@ -2903,3 +2903,11 @@ Chromium with SwiftShader, DPR 1, 900 × 460 on the rainy night approach to runw
 | Chase at 436 ft | 633 | 633 | 784,606 | 787,248 |
 
 The old beacons had separate geometry draws during their flash. Their housings now share the body batch. The new glow pass uses 18 triangles. Each receiving vertex adds three unsigned bytes. Counts include other activity in the view. They measure submitted scene work and do not predict phone frame rates.
+
+### Port Alder approach terrain
+
+The old snow ridge used 29,832 separate vertices and 9,944 triangles. The new indexed ridge has 8,621 vertices and 16,574 triangles. The position, normal, colour and index arrays occupy 409,800 bytes, down from 1,073,952 bytes. The generator gives the loading loop 16 opportunities to yield. These counts exclude temporary construction data and the separate highway and airfield meshes.
+
+At 900 × 460 in Chromium with SwiftShader, the daytime runway 36 cockpit at 452 ft went from 599 draws and 1,318,837 triangles on `c1ce599` to 599 draws and 1,327,267. The captain's left view at 439 ft changed from 164 draws and 534,503 triangles to 164 and 542,933. Seat 24A at 412 ft changed from 217 and 933,388 to 218 and 941,882. These are whole-scene samples, including moving traffic. No hardware frame-rate result follows from the draw counts.
+
+For all 38 Ridge Highway tiles the before and after totals were 600,888 and 430,528 vertices, 336,348 and 339,720 triangles, and 29,799,064 and 20,981,552 bytes in vertex and index arrays. The 330,166 close-range triangles had identical positions at every index in draw order. The added triangles belong to the distant terrain. The two levels use the same existing texture atlas.
