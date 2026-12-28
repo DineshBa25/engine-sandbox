@@ -129,7 +129,8 @@ export function platform(city:City,x:number) {
       }
     }
   }
-  for(let i=-11;i<=11;i++) {
+  // The side rails already have a post at each end of the landing.
+  for(let i=-10;i<=10;i++) {
     const post=x+i*rail/11;
     if(Math.abs(post-opening)>entrance) box(navy,post,y+.61,end,.14,1.22,.14,true);
   }

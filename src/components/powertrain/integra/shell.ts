@@ -50,9 +50,13 @@ function glazing(body:Body,doors:DoorSet) {
     ] as const) {
       // B and C pillars sweep into the roof instead of standing vertically.
       const sweep=(x:number)=>x>=.274 && x<=.401 ? .039 : x>=1.079 && x<=1.122 ? -.138 : 0;
+      const joint=(x:number)=>x===.336 || x===1.101;
       const path=(u:number,v:number,band:number,d=0)=>{
         const q=band===0 ? 0 : band===2 ? 1 : v;
-        const x=mix(start+sweep(start)*q,end+sweep(end)*q,u);
+        // Leave 4 mm between moving window frames. The rail above stays continuous.
+        const gap=band===2 ? 0:.002;
+        const x=mix(start+sweep(start)*q+(joint(start) ? gap:0),
+          end+sweep(end)*q-(joint(end) ? gap:0),u);
         const stops=[shoulder(x),lower(x),upper(x),rail(x)];
         return at(x,s,mix(stops[band],stops[band+1],v),d);
       };
@@ -74,8 +78,16 @@ function glazing(body:Body,doors:DoorSet) {
         surface(panel.detail,m.black,row.map(u=>[path(u,0,0,-.056),path(u,1,0,-.046),path(u,1,0)]));
       }
       if (mat===m.trim) for (const u of [0,1]) {
-        line(panel.detail,m.seal,samples(0,1,20,v=>path(u,v,1,.003)),.004);
+        const shared=joint(u ? end:start);
+        line(panel.detail,m.seal,samples(0,1,20,v=>path(u,v,1,shared ? .001:.003)),shared ? .0018:.004);
         surface(panel.detail,m.trim,samples(0,1,12,v=>[path(u,v,1),path(u,v,1,-.021)]));
+        if(shared && u===1){
+          // A dark rebate behind the slit stays on the pillar when the door opens.
+          surface(detail,m.seal,samples(0,1,12,v=>{
+            const [x,y,z]=path(1,v,1,-.027);
+            return [[x-.012,y,z],[x+.016,y,z]];
+          }));
+        }
       }
     }
     line(detail,m.seal,samples(cowl,deck,102,x=>roof(x,s)),.003);

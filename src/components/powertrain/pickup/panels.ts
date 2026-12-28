@@ -1,4 +1,4 @@
-import { seams, type CrewDoors } from "./doors";
+import { halfGap, seams, type CrewDoors } from "./doors";
 import { vehicleLayout } from "../layout";
 import {
   axleY, bedStart, belt, box, cabEnd, front, line, nose, rear, samples, sides, sill, surface, tail,
@@ -68,10 +68,12 @@ function fender({ skin, detail, m }: Body, sign: number, axle: number, start: nu
     surface(skin,m.paint,outer.slice(a,c+1).map(row=>row.slice(0,5)));
     for(const [i,door] of doors.pair(sign).entries()) {
       const rows=outer.slice(i ? b:a,(i ? c:b)+1).map(row=>row.slice(4));
+      const j=i ? 0:rows.length-1;
+      const join=rows[j]=rows[j].map(([x,y,z]):Point=>[x+(i ? halfGap:-halfGap),y,z]);
       surface(door,m.paint,rows);
       for(const edge of [rows[0],rows[rows.length-1]]) {
         surface(door,m.paint,edge.map(p=>[p,[p[0],p[1],4.28*sign]]));
-        line(door,m.rubber,edge,.021);
+        line(door,m.rubber,edge,edge===join ? halfGap*.92:.021);
       }
       line(door,m.ruby,rows.map(row=>row[0]),.025);
     }

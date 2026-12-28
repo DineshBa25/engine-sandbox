@@ -517,3 +517,7 @@ The 380 window shows the wheel only briefly during the climb. Individual struts 
 The 380 exterior guard approximates the fuselage, tail, wings and nacelles. Very close views can still intersect ground equipment, landing gear or structures elsewhere. The triangle scan catches matching corners, including mirrored panels. It cannot identify every crossing triangle, moving joint, shadow artifact or thin detail that shimmers below one pixel. The Skyhawk glass deliberately shares the frame shape and passes a strict depth comparison only at the cutouts.
 
 Logarithmic depth can increase fragment processing cost. Check sustained frame rate and temperature on phones. Browser emulation has not established either.
+
+### Checking motion in the city
+
+A scan of an unplaced scene can report buses, lifts and balloons stacked at their local origins before the first update. It can also report distant lights whose vertices are positioned by shaders. Check an updated scene at the relevant position and review actual frames. Exact triangle matching cannot establish clearance between crossing panels, subpixel shimmer, transparency ordering or depth on another GPU. The latest street checks used Chromium with emulated touch.

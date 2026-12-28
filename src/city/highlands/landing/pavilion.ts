@@ -40,9 +40,9 @@ function floor(h:House,b:Builder,lit:Builder){
   }
   jetty(start,edge,half);
   jetty(edge,tip,neck);
-  function railing(a:V,c:V){
+  function railing(a:V,c:V,sharedEnd=false){
     const l=Math.hypot(a[0]-c[0],a[2]-c[2]),count=Math.ceil(l/1.74);
-    for(let i=0;i<=count;i++){
+    for(let i=0;i<=(sharedEnd ? count-1:count);i++){
       const u=a[0]+(c[0]-a[0])*i/count,d=a[2]+(c[2]-a[2])*i/count;
       b.box(ink,[u,y+.554,d],.075,1.093,.076);
     }
@@ -59,8 +59,8 @@ function floor(h:House,b:Builder,lit:Builder){
       railing([start,y,v],[platform.x-platform.walk,y,v]);
       railing([platform.x+platform.walk,y,v],[edge,y,v]);
     }
-    railing([start,y,z+s*stair.half],[start,y,v]);
-    railing([edge,y,z+s*neck],[edge,y,v]);
+    railing([start,y,z+s*stair.half],[start,y,v],true);
+    railing([edge,y,z+s*neck],[edge,y,v],true);
   }
 }
 

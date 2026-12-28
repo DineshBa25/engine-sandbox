@@ -1,4 +1,4 @@
-import { seams, type CrewDoors } from "./doors";
+import { halfGap, seams, type CrewDoors } from "./doors";
 import type { Material } from "three";
 import { belt, box, cabEnd, line, samples, sides, surface } from "./parts";
 import { cowl, width } from "./panels";
@@ -36,8 +36,8 @@ export function cab({ skin, detail, m }: Body,doors:CrewDoors) {
     surface(skin,m.paint,band(belt,header,trailing,c));
     surface(skin,m.paint,band(header,roofY,a,c));
     for(const [i,door] of [frontDoor,rearDoor].entries()) {
-      const left=i ? ()=>seams[1]:leading;
-      const right=i ? trailing:()=>seams[1];
+      const left=i ? ()=>seams[1]+halfGap:leading;
+      const right=i ? trailing:()=>seams[1]-halfGap;
       const edge=band(belt,header,left,right);
       const seal=band(2.65,5.025,y=>left(y)+.104,y=>right(y)-.105,-.025);
       const glass=band(2.76,4.94,y=>left(y)+.184,y=>right(y)-.19,-.067);
@@ -45,7 +45,7 @@ export function cab({ skin, detail, m }: Body,doors:CrewDoors) {
       frame(seal,glass,m.black,door);
       surface(door,m.glass,glass);
       line(door,m.rubber,edge[0],.05);
-      line(door,m.rubber,edge.map(row=>row[i ? 0:1]),.028);
+      line(door,m.rubber,edge.map(row=>row[i ? 0:1]),halfGap*.92);
     }
     surface(frontDoor, m.black, [
       [point(-2.99, 2.69, 0.06), point(-2.32, 2.69, 0.06)],

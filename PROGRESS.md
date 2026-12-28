@@ -2713,6 +2713,12 @@ Use the shared thrust slider, stick and pedals. Pull back at the 145 kt cue and 
 
 [320 px departure](docs/380-manual.jpg) · [Right turn](docs/380-turn-manual.jpg) · [Rainy night touchdown](docs/380-landing-manual.jpg)
 
+## Port Alder surfaces in motion
+
+At Alder Fuel, walk up to the driver's door on the [Integra](docs/integra-door-motion.jpg) or [Sierra](docs/sierra-door-motion.jpg). The two doors now have their own weatherstrips at the pillar and the console insert rests on a single metal deck. The steering wheel in the Bronco, Camry, Mustang and Sienna has one continuous horizontal spoke through the hub. The affected showroom and traffic files were rebuilt.
+
+The same check found duplicate rails on the canopy over the pumps and duplicate beams on the Market Street bridge. The Gannet tower now has open connecting sections with ledges at the changes in width. The J1 display, pier posts, mansion window corners, lake pavilion and summit platform have also had duplicate surfaces removed.
+
 ## Next
 
 Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.

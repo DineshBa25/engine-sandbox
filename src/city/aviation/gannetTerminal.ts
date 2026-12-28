@@ -23,10 +23,20 @@ function lettering(root:T.Group,u:number,v:number,h:number,title:string,w:number
 }
 
 function tower(b:Batch,u:number,v:number,lamp:Lamp){
-  for(const [bottom,top,height,y,color] of [
-    [17,12,14,7,navy],[8,5,57,42,edge],[6,16,9,75,navy],[16,17,3,81,edge],
-    [14,17,7,86,glass],[18,16,2,90,navy],[9,8,4,93,edge],[.5,.4,16,103,navy]
-  ] as const)b.addOwned(new T.CylinderGeometry(top,bottom,height,12),color,[v,y,-u]);
+  const tiers=[
+    [17,12,14,7,navy],[8,5,56.5,42.25,edge],[6,16,9,75,navy],[16,17,3,81,edge],
+    [14,17,6.5,85.75,glass],[18,16,2,90,navy],[9,8,4,93,edge],[.5,.4,16,103,navy]
+  ] as const;
+  // Only the exposed ledge joins adjacent tiers. Two complete end discs
+  // would compete for depth across the full width of the control room.
+  for(const [i,[bottom,top,height,y,color]] of tiers.entries()){
+    b.addOwned(new T.CylinderGeometry(top,bottom,height,12,1,true),color,[v,y,-u]);
+    const next=tiers[i+1]?.[0]??0;
+    if(top===next)continue;
+    const ledge=new T.RingGeometry(Math.min(top,next),Math.max(top,next),12);
+    ledge.rotateX(top>next ? -Math.PI/2:Math.PI/2);
+    b.addOwned(ledge,top>next ? color:tiers[i+1][4],[v,y+height/2,-u]);
+  }
   for(let i=0;i<12;i++){
     const s=Math.sin(i*Math.PI/6),c=Math.cos(i*Math.PI/6);
     b.span(edge,[v+s*14,82,-u+14*c],[v+s*17,89,-u+17*c],.65);

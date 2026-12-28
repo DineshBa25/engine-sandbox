@@ -38,11 +38,11 @@ function shell(h:House) {
     b.box(c,[x,1.985,z],l,3.968,w);
     solid(x,z,l,w,4);
   }
-  function window(x:number,z:number,l:number,w:number) {
+  function window(x:number,z:number,l:number,w:number,sharedEnd?:"first"|"last") {
     glass.box("#91c1c9",[x,2.02,z],l,3.79,w);
     solid(x,z,l,w,3.94);
     const count=Math.ceil(Math.max(l,w)/2.66);
-    for(let j=0;j<=count;j++) {
+    for(let j=sharedEnd==="first" ? 1:0;j<=(sharedEnd==="last" ? count-1:count);j++) {
       const f=j/count-.5;
       b.box(ink,[x+f*(l>.2 ? l:0),2,z+f*(w>.2 ? w:0)],.094,4,.094);
     }
@@ -53,7 +53,8 @@ function shell(h:House) {
     wall(0,s*2.8,.32,2.4,walnut);
     wall(4,s*15,8,.26,linen);
     window(16,s*15,16,.053);
-    window(24,s*8.42,.053,13.16);
+    // The long facade already owns the corner mullion at z = ±15.
+    window(24,s*8.42,.053,13.16,s<0 ? "first":"last");
     wall(5,s*5.1,10,.19,white);
     wall(19,s*5.1,10,.19,white);
     wall(12,s*11.85,.24,6.3,oak);

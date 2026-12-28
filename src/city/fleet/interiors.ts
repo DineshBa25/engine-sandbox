@@ -210,7 +210,7 @@ export function interior(car:T.Group,kind:Cabin) {
   steeringWheel(root,[wheel,level,z],.255,rim=>{
     target=rim;
     put(rubber,new T.TorusGeometry(.173,.016,6,24).rotateY(Math.PI/2),wheel,level,z,.25);
-    for(const s of [-1,1]) pipe(dash,[wheel,level,z],[wheel,level,z+.174*s],.023);
+    pipe(dash,[wheel,level,z-.174],[wheel,level,z+.174],.023);
     pipe(alloy,[wheel,level,z],[wheel+.043,level-.167,z],.017);
     box(rubber,wheel+.012,level,z,.071,.122,.132,.25);
     box(alloy,wheel+.052,level,z,.01,.026,.034,.25);

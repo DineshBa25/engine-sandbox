@@ -33,7 +33,10 @@ export function standDisplay(city:City){
     part("column",steel,post,2.5,z,.23,5,.23);
     solids.add(post,z,.48,.48,4.7);
     box("#687581",post,.21,z,.67,.42,.72);
-    for(let i=0;i<4;i++)part("column",i%2 ? steel:"#ffbd40",post,.54+i*.235,z,.31,.235,.31,true);
+    // Reveal the steel sleeve between reflective bands instead of
+    // stacking four separate cylinders with coincident end caps.
+    part("column",steel,post,.8925,z,.305,.94,.305,true);
+    for(const y of [.54,1.01])part("column","#ffbd40",post,y,z,.31,.231,.31,true);
     box(steel,post,5.72,z-.22,.19,2.62,.28,true);
     for(const end of [-1,1])box(iron,x+side*2.4,y+end*.72,z+.31,.085,1.21,.4,true);
   }

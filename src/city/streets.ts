@@ -9,6 +9,11 @@ function bridge(city: City, z: number) {
   const center = (river.north + river.south)/2;
   const paint = z === -420 ? "#db4b33" : z === -804 ? "#287889" : "#e6a046";
   box("#454f58",center,-.87,z,134,1.68,20);
+  // Each pair of uprights shares two crossbeams spanning the road.
+  if(z===-420)for(const dx of [-39,39]){
+    box(paint,center+dx,31,z,1.7,2,17.6);
+    box(paint,center+dx,20,z,1.7,1,17.6);
+  }
   for (const side of [-1,1]) {
     const edge = z+8.8*side;
     box("#aaaebb",center,.12,edge,134,.24,1.75);
@@ -22,8 +27,6 @@ function bridge(city: City, z: number) {
       if (z !== -420) continue;
       box(paint,center+dx,17.5,edge,2.4,35,2);
       part("light","#fff1b9",center+dx,35.1,edge,2.2,.26,1.9);
-      box(paint,center+dx,31,z,1.7,2,17.6);
-      box(paint,center+dx,20,z,1.7,1,17.6);
       beam(paint,[center+dx,34,edge],[center+Math.sign(dx)*65,1,edge],.44);
     }
     const height = (i: number) => z === -420 ? 8+26*(i/39)**2 : 18-16*(i/65)**2;

@@ -97,9 +97,10 @@ export function belvedere(parent:T.Group,b:Builder,lit:Builder,y:number){
     const u=s+4.1*i,lo=base(u,v);
     b.box(steel,[u,(y+lo-.342)/2,v],.852,y-lo-.342,.829);
   }
-  function railing(x1:number,z1:number,x2:number,z2:number){
+  // The runs parallel to the platform own the posts at shared corners.
+  function railing(x1:number,z1:number,x2:number,z2:number,shared:"both"|"end"|"none"="none"){
     const steps=Math.ceil(Math.hypot(x2-x1,z2-z1)/2.04);
-    for(let j=0;j<=steps;j++){
+    for(let j=shared==="both" ? 1:0;j<=(shared==="none" ? steps:steps-1);j++){
       const x=x1+(x2-x1)*j/steps,v=z1+(z2-z1)*j/steps;
       b.box(dark,[x,y+.52,v],.091,1.041,.091);
     }
@@ -121,8 +122,8 @@ export function belvedere(parent:T.Group,b:Builder,lit:Builder,y:number){
     b.box(wine,[s,y+.919,4.893*a],2.379,.17,.089);
     for(const t of [-1,1])b.box(gold,[s+t*1.193,y+.531,4.893*a],.093,1.064,.09);
     railing(s-8.436,10.372*a,s+14.314,10.372*a);
-    railing(s-8.436,4.393*a,s-8.436,10.372*a);
-    railing(s+14.314,3.55*a,s+14.314,10.372*a);
+    railing(s-8.436,4.393*a,s-8.436,10.372*a,"both");
+    railing(s+14.314,3.55*a,s+14.314,10.372*a,"end");
     b.box(cream,[s+12.3,y+4.85,6.92*a],.128,9.741,.118);
     b.box(wine,[s+12.3,y+8.657,8.26*a],.179,1.971,2.793);
     for(const u of tables) picnic(b,lit,s+u,y,7.16*a);
@@ -140,7 +141,7 @@ export function belvedere(parent:T.Group,b:Builder,lit:Builder,y:number){
       }
     }
   }
-  railing(s+6,-4.393,s+6,4.393);
+  railing(s+6,-4.393,s+6,4.393,"both");
   telescope(b,y);
   mapPanel(parent,b,y);
 }

@@ -7,6 +7,8 @@ import { badge } from "./badges";
 
 // Body stations in Sierra model units; the walk-up targets use metres.
 export const seams=[-3.14,2.03,6.79];
+// Each door carries a separate return and weatherstrip at the B-pillar.
+export const halfGap=.0023*scale;
 const pins=4.52;
 const pulls=[1.26,5.99];
 export const truckHandles=positions.flatMap(({row,angle},i)=>sides.map(side=>({

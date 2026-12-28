@@ -67,6 +67,8 @@ function shelter(city:City,sign:Sign) {
   box(panel,x,pumpRoof.top-.115/2,z,pumpRoof.length,.115,pumpRoof.width);
   solids.add(x,z,pumpRoof.length,pumpRoof.width,6.3,5.08);
   shade.building(x,z,24,22,6.3);
+  // Each rail spans both rows of pumps.
+  for(let i=-2;i<=2;i++)box(steel,x+i*canopyLights.spacing,5.055,z,.08,.05,22,true);
   for(const side of [-1,1]) {
     sign(0,x+12.09*side,5.78,z,side,0,7.82,.8);
     sign(0,x,5.78,z+11.09*side,0,side,7.82,.8);
@@ -80,7 +82,6 @@ function shelter(city:City,sign:Sign) {
     }
     for(let i=-2;i<=2;i++) {
       const dx=i*canopyLights.spacing;
-      box(steel,x+dx,5.055,z,.08,.05,22,true);
       for(const dz of canopyLights.rows) {
         part("light","#fffae8",x+dx,canopyLights.y,z+side*dz,canopyLights.length,.06,canopyLights.width,true);
       }

@@ -86,7 +86,8 @@ export function stampDoors(fixed:Body,doors:Body[],s:number,arch:number[][]) {
     return [[trailing(y)+.022,y,.735*s],[right,h<=belt ? h:mix(belt,.99,(h-belt)/(1-belt)),s*.686]];
   }));
   box(detail,m.lining,[-.901,.588,s*.728],[.163,.685,.077],.032);
-  box(detail,m.lining,[-.887,.513,0],[.132,.514,1.454],.02);
+  // The firewall spans both footwells. Stamp it once, not once per side.
+  if(s>0)box(detail,m.lining,[-.887,.513,0],[.132,.514,1.454],.02);
 }
 
 function doorCard({detail,m}:Body,s:number,front:boolean) {

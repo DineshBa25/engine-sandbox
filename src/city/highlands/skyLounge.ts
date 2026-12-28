@@ -74,11 +74,11 @@ function pavilion(h:House) {
   }
   cut(-.25,25.25,-13.5,12.5,ceiling);
   cut(-.8,21.2,2.1,13.9,ceiling+.34);
-  function pane(x:number,z:number,l:number,w:number) {
+  function pane(x:number,z:number,l:number,w:number,sharedEnd?:"first"|"last") {
     glass.box("#89b5c0",[x,y+1.9,z],l,3.8,w);
     solid(x,z,l,w,y+3.84,y);
     const n=Math.ceil(Math.max(l,w)/2.84);
-    for(let i=0;i<=n;i++) {
+    for(let i=sharedEnd==="first" ? 1:0;i<=(sharedEnd==="last" ? n-1:n);i++) {
       const u=i/n-.5;
       b.box(ink,[x+(l>1 ? u*l:0),y+1.92,z+(w>1 ? u*w:0)],.092,3.84,.092);
     }
@@ -100,7 +100,7 @@ function pavilion(h:House) {
   for(let i=0;i<15;i++) b.box(oak,[.73,y+1.9,1.66+.26*i],.154,3.8,.127);
   for(const s of [-1,1]) {
     pane(16,s*12,12,.045);
-    pane(22,s*7,.038,10);
+    pane(22,s*7,.038,10,s<0 ? "first":"last");
     wall(5.5,s*12,9,.19,linen);
     wall(6,s*5.12,10,.196,s>0 ? walnut:white);
     wall(17.8,s*5.12,6,.196,linen);

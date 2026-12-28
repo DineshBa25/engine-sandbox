@@ -43,6 +43,16 @@ export function consoleWells(group:T.Group,deck:Deck,edge:T.Material,trim:T.Mate
       s.holes.push(hole);
     }
     const geo=new T.ExtrudeGeometry(s,{depth:y-base,bevelEnabled:false,curveSegments:12});
+    if(m===trim){
+      // The upper insert sits flush on the metal deck. Its underside would
+      // duplicate the deck face, even through a cutaway with double-sided trim.
+      const p=geo.attributes.position,indices:number[]=[];
+      for(let i=0;i<p.count;i+=3){
+        if(p.getZ(i) || p.getZ(i+1) || p.getZ(i+2))indices.push(i,i+1,i+2);
+      }
+      geo.clearGroups();
+      geo.setIndex(indices);
+    }
     const panel=new T.Mesh(geo,m);
     panel.rotation.x=-Math.PI/2;
     panel.position.y=base;
