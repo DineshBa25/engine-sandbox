@@ -1,3 +1,4 @@
+import {flightStop,spoilerForces,speedBrakeCaution} from "./spoilerMix";
 import type {Selection} from "./lightSwitches";
 import {distanceToThreshold,establishedManually} from "./ils";
 import {atBay,bay} from "../gannet";
@@ -104,6 +105,7 @@ export function jetAlert(s:Jet) {
   if (!s.auto && s.throttle<.75 && s.height*feet<=100 && descendingFinal(s) &&
       (!aligned(s) || (s.height*feet<=50 && distanceToThreshold(s)>100)) &&
       s.fuel>0 && s.engines.some(e=>e.enabled && e.lit)) return "Go around";
+  if(speedBrakeCaution(s))return "Stow speed brakes";
   // Parked pilots already have the start prompt and live spool readings.
   // Once rolling, report lost power before offering a rotation target.
   if (s.auto || s.start==="hangar" || (!s.height && s.brake && s.speed<=.5)) return;
@@ -221,11 +223,15 @@ export function polar(alpha:number,flap:number,gear:number,spoilers:number,heigh
   const critical=(14.7+3.1*clamp(flap/5)-2.68*clamp((flap-10)/30))*rad;
   const a=clamp(alpha,-.245,critical);
   const breakaway=clamp(Math.abs(alpha-a)/.188);
-  const cl=(camber(flap)+a*5.08)*(1-.63*breakaway**1.24)*(1-.72*spoilers);
+  const unspoiled=(camber(flap)+a*5.08)*(1-.63*breakaway**1.24);
+  const cl=unspoiled*(1-.72*spoilers);
   const ground=1-.39*Math.exp(-height/4);
-  const cd=.022+.017*gear+.00078*flap+.000054*flap**2+.077*spoilers+
+  // Model the disturbed wake in flight. Without this term the fall in
+  // induced drag at high flap settings can outweigh the drag of the blade.
+  const wake=.041*(unspoiled*unspoiled-cl*cl)*clamp(height/8);
+  const cd=.022+.017*gear+.00078*flap+.000054*flap**2+.077*spoilers+wake+
     .041*cl*cl*ground+.56*beta*beta+.395*breakaway+1.22*Math.max(mach-.754,0)**2;
-  return {cl,cd,critical};
+  return {cl,cd,critical,unspoiled};
 }
 
 // Share the actuator with the pitch director. Looking ahead must never
@@ -265,7 +271,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   // This is visual actuator timing. The polar already includes slat lift.
   const leading=leadingTarget(s.flapAngle);
   s.leading+=clamp(leading-s.leading,-dt*.42,dt*.42);
-  s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:.48:0,.374,dt);
+  s.spoilers=follow(s.spoilers,s.spoiler ? ground ? 1:flightStop:0,.374,dt);
   let thrust=0;
   for(const e of s.engines){
     spool(e,s.throttle,s.fuel,reverse,atm,s.mach,dt);
@@ -282,15 +288,17 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     advanceTug(s,s.tug,dt,c.brakes>.1);
     return;
   }
-  const {cl,cd,critical}=polar(s.alpha,s.flapAngle,s.gear,s.spoilers,s.height,s.slip,s.mach);
+  const panels=spoilerForces(s);
+  const {cl,cd,critical,unspoiled}=polar(s.alpha,s.flapAngle,s.gear,panels.mean,s.height,s.slip,s.mach);
   const lift=q*cl+thrust*Math.sin(s.alpha);
   const normal=lift*Math.cos(s.bank);
   const supported=ground ? clamp(1-normal/(mass*gravity)):0;
   s.load=lift/(mass*gravity)+supported;
   // The struts support the airframe on the ground. Only the aerodynamic
   // part of the load bends the wings, including during the takeoff roll.
-  const bending=q*cl/((emptyLoaded+dispatchFuel)*gravity);
-  const split=.15*s.aileron*clamp((s.ias/vRef)**2);
+  const scale=q/((emptyLoaded+dispatchFuel)*gravity);
+  const bending=scale*cl;
+  const split=.078*s.aileron*clamp((s.ias/vRef)**2)+scale*unspoiled*.72*panels.imbalance;
   respond(s.leftWing,bending+split,dt);
   respond(s.rightWing,bending-split,dt);
   s.stalled=!ground && s.alpha>critical;
@@ -311,7 +319,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   if(ground && s.pitch===0)s.pitchRate=0;
   if(ground && s.pitch>.189)s.failed="Tail strike";
   if(!ground){
-    const rollCommand=(s.aileron*.407+.236*s.slip)*authority*(s.stalled ? .39:1);
+    const rollCommand=(panels.roll+.236*s.slip)*authority*(s.stalled ? .39:1);
     s.rollRate=follow(s.rollRate,rollCommand,.462,dt);
     s.bank=clamp(s.bank+s.rollRate*dt,-1.48,1.48);
   }else{

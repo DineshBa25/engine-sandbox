@@ -417,7 +417,7 @@ Manual capture requires a descent within four nautical miles, above 100 ft, near
 
 The 738 clock counters use flight and elapsed time in the simulator. The two EFIS panels are modeled in the current map configuration. Their knobs, the clock buttons and the fire warning switch are visual details. The master caution follows four simulated groups and clears as the fault resolves. Fire detection, acknowledgement and recall logic remain open.
 
-The 738 roll mixer models panel motion. Wheel travel, deflection limits, actuator dimensions and rigging are estimates. The flight model still uses aggregate spoiler travel and roll input. It does not calculate loads or hydraulic failures for individual panels. Sampled piston clearance does not cover every possible intersection between wing parts.
+The 738 roll mixer models panel motion. Wheel travel, deflection limits, actuator dimensions and rigging are estimates. Lift loss, disturbed wake and roll authority are estimates based on the two banks of flight spoilers and the ground pairs. Individual panel pressures, failures and hydraulic circuits remain unmodelled. Sampled piston clearance does not cover every possible intersection between wing parts.
 
 The 738 uses the published approximate winglet angles as references. Section slopes, the 1.65 Hz first-mode frequency, damping, roll contribution and load limits are estimates. The pylon and inner wing box stay rigid. Aerodynamic loads drive the visual response in one direction. Flex does not feed back into lift, drag or flutter. The near-ground wing surface and position lens still need an in-person mobile review.
 

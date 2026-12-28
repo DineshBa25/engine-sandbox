@@ -1,3 +1,4 @@
+import {spoilerMix,speedBrakeCaution} from "./spoilerMix";
 import * as T from "three";
 import {canvasMap} from "../geometry";
 import {feet,degrees} from "../flight";
@@ -32,21 +33,36 @@ export const screenLocations:[number,number][]=[
 ];
 
 function systems(c:Brush,s:Jet){
-  label(c,"FLIGHT CONTROLS",128,25,17,white);
+  label(c,"FLIGHT CONTROLS",128,22,17,white);
   for(const [i,name] of ["AIL","ELEV","RUD","TRIM"].entries()){
     const v=[s.aileron,s.elevator,s.rudder,s.trim/10][i];
-    const y=55+i*27;
+    const y=43+i*22;
     label(c,name,38,y+5,14);
     line(c,79,y,226,y,"#708595",2);
     line(c,152,y-5,152,y+5,white,2);
     const x=152+70*Math.max(-1,Math.min(1,v));
     line(c,x,y-7,x,y+7,green,5);
   }
-  label(c,"FLAPS   "+s.flapAngle.toFixed(1),74,175,16,green);
-  label(c,"SPLR "+Math.round(100*s.spoilers)+"%",192,175,15);
+  // Pilot's view, looking forward. The two outside panels of each
+  // bank are ground spoilers. Roll alone only moves the inner four.
+  const {left,right,ground}=spoilerMix(s);
+  const caution=speedBrakeCaution(s);
+  for(const [i,flight] of [left,right].entries()){
+    const edge=8+i*154;
+    for(let j=0;j<6;j++){
+      const x=edge+16*j,travel=j===0 || j===5 ? ground:flight;
+      c.fillStyle="#23323e";c.fillRect(x,128,13,36);
+      const h=Math.round(travel*34);
+      c.fillStyle=caution ? amber:green;
+      c.fillRect(x,162-h,13,h+2);
+    }
+  }
+  label(c,"SPLR",128,151,16,caution ? amber:white);
   const gear=flightReadouts(s)[0];
-  label(c,"GEAR "+(gear==="TRANS" ? "TRANSIT":gear),128,205,15,s.gear===1 ? green:amber);
-  label(c,"FUEL   "+Math.round(s.fuel)+" KG",128,234,17,white);
+  label(c,"FLAP "+s.flapAngle.toFixed(1),62,191,17,green);
+  label(c,"GEAR "+gear,189,191,17,s.gear===1 ? green:amber);
+  label(c,"FUEL "+Math.round(s.fuel)+" KG",128,215,17);
+  if(caution)label(c,"SPEEDBRAKES EXTENDED",128,241,17,amber);
 }
 
 // Space the detents around the dial and interpolate between them using

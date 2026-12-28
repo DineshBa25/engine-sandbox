@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {advanceJet,beginGoAround,canGoAround,detents,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
+import {spoilerMix} from "../src/aircraft/jet/spoilerMix";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
@@ -783,6 +784,34 @@ test("spoilers limit their travel in the air and stow progressively while the ge
   assert.ok(jet.spoilers>.3 && jet.spoilers<.47);
   advanceJet(jet,controls,2);
   assert.ok(jet.gear>0 && jet.gear<1 && jet.spoilers<.002);
+});
+
+test("the 738 roll mixer unloads the low wing and restores lift as the opposite panels close",()=>{
+  function roll(input:number,speedBrake=false){
+    const s=jetFlight("final"),c=sticks();
+    s.auto=false;s.spoiler=speedBrake;
+    advanceJet(s,c,1.1);
+    c.roll=input;
+    advanceJet(s,c,.7);
+    return s;
+  }
+  const level=roll(0),right=roll(.34),left=roll(-.34);
+  assert.ok(right.load<level.load && right.ias<level.ias);
+  assert.ok(right.rightWing.bend<right.leftWing.bend);
+  assert.equal(right.rightWing.bend,left.leftWing.bend);
+  assert.equal(right.rollRate,-left.rollRate);
+  assert.equal(jetAlert(right),undefined);
+  const extended=roll(.34,true),straight=roll(0,true);
+  const panels=spoilerMix(extended);
+  assert.ok(panels.right>extended.spoilers && panels.left<extended.spoilers && !panels.ground);
+  assert.ok(extended.rollRate>right.rollRate && extended.rollRate<roll(1,true).rollRate);
+  assert.ok(Math.abs(extended.load-straight.load)<.001);
+  assert.equal(jetAlert(extended),"Stow speed brakes");
+  extended.spoiler=false;
+  advanceJet(extended,sticks(),.1);
+  assert.equal(jetAlert(extended),"Stow speed brakes");
+  advanceJet(extended,sticks(),1.2);
+  assert.equal(jetAlert(extended),undefined);
 });
 
 test("lifting off during reverse clears the switch and lets the reverser doors stow progressively",()=>{

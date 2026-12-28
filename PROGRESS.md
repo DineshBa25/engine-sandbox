@@ -2400,6 +2400,12 @@ Two 60 Hz replays from J1 through runway 36 and back at grip 1.0 and 0.74 compar
 
 Chromium checks covered the tug and gear locks, automatic reset and the [small phone panel](docs/738-overhead-phone.jpg). The same guided approach on 36 paused at 450 ft and resumed at 449 ft after switching off the left lamp. Touch controls were checked at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 812 × 375, 768 × 1024 and 1366 × 768. All sizes used browser emulation. The production build, 854 tests and the two-aircraft menu check passed, including changing flaps and setting the parking brake while steering.
 
+## 738 spoiler response on approach
+
+The [old panel](docs/738-spoiler-before.jpg) gave the same indication for either wing. In [rain on final](docs/738-spoiler-bank.jpg), watch the two banks split as the pilot turns the wheel. In [daylight at 24A](docs/738-spoiler-wing.jpg), rolling left raises the four flight panels while the ground panels stay shut. The same positions now affect lift, drag, roll and wing flex.
+
+At 136 kt with 30° flap, the old model reached 5.35°/s after 0.7 s at 34% wheel input with or without speed brakes. The revised model reached 5.35°/s clean and 6.00°/s at the flight detent after 1.1 s to settle the lever. Reversing the input mirrored the result. These are repeatable simulator values. The build, 855 tests and simultaneous yoke, gear and spoiler checks passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

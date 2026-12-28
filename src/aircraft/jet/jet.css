@@ -417,7 +417,16 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
 }
 
 /* Use the gear row on touchdown. Retain the full width of the thrust lever. */
-.jet-gear { position:relative; }
+.jet-gear, .jet-spoilers { position:relative; }
+.jet-spoilers>span {
+  position:absolute; inset:auto 9% 3px; height:3px; pointer-events:none;
+  display:grid; grid-template-columns:1fr 1fr; gap:3px;
+}
+.jet-spoilers>span i {
+  border-radius:2px; background:#84edc4; transform-origin:right;
+}
+.jet-spoilers>span i+i { transform-origin:left; }
+.jet-spoilers[data-caution=true]>span i { background:#ffce6e; }
 .jet-gear>span {
   position:absolute; inset:auto 12% 3px; height:3px; border-radius:2px;
   background:#ffd181; transform-origin:left; pointer-events:none;

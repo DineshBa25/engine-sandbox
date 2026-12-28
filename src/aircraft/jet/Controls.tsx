@@ -1,3 +1,4 @@
+import {spoilerMix,speedBrakeCaution} from "./spoilerMix";
 import { TouchButton } from "../../controls/TouchButton";
 import { useLayoutEffect, useRef } from "react";
 import { placeJetPads } from "./reach";
@@ -148,7 +149,16 @@ function GuidedActions({sim}:Props) {
 }
 
 function SpoilerButton({sim}:Props) {
-  return <TouchButton aria-pressed={sim.state.spoiler} onClick={()=>sim.toggle("KeyZ")}>Spoilers</TouchButton>;
+  const s=sim.state;
+  const {left,right}=spoilerMix(s);
+  const travel=`Left ${Math.round(left*100)}%, right ${Math.round(right*100)}%`;
+  return <TouchButton className="jet-spoilers" aria-pressed={s.spoiler} aria-description={travel}
+    data-caution={speedBrakeCaution(s)} onClick={()=>sim.toggle("KeyZ")}>
+    Spoilers
+    {Math.max(left,right)>.025 && <span aria-hidden="true">
+      <i style={{transform:`scaleX(${left})`}}/><i style={{transform:`scaleX(${right})`}}/>
+    </span>}
+  </TouchButton>;
 }
 
 function GearButton({sim}:Props) {

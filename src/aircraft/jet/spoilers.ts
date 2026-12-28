@@ -1,6 +1,6 @@
 import * as T from "three";
 import type {model} from "../../city/harbor/model";
-import {clamp,rad} from "./engines";
+import {flightArc,groundArc,spoilerMix} from "./spoilerMix";
 import type {Jet} from "./flight";
 import type {V} from "./shape";
 
@@ -9,14 +9,10 @@ type Surface=(span:number,chord:number)=>V;
 const chrome="#bbc9cf",housing="#64757e",seal="#34414b";
 export const wellDepth=.131;
 
-// Each wing has ground panels at either end of four flight spoilers.
-// Positive roll is right wing down (negative local Z). Flight spoilers
-// rise on the up-aileron side after about ten degrees of wheel movement.
+// Positive local Z is the captain's wing.
 export function spoilerTravel(s:Jet,side:number,groundPanel:boolean){
-  if(groundPanel)return .986*clamp((s.spoilers-.48)/.52);
-  const wheel=-side*s.aileron*1.05;
-  const roll=Math.sign(wheel)*clamp((Math.abs(wheel)-10*rad)/(1.05-10*rad));
-  return 40*rad*clamp(s.spoilers+roll*.83);
+  const {left,right,ground}=spoilerMix(s);
+  return groundPanel ? groundArc*ground:flightArc*(side>0 ? left:right);
 }
 
 // A single instanced draw per wing contains the barrels, glands and
