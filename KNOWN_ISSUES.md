@@ -588,3 +588,7 @@ The spectral balance, turbulence and directivity are listening estimates. The re
 ### A380 flap geometry
 
 Track stations, clearances, lever lengths and fairing travel are estimates. The inboard support uses a simplified local actuator. The fitted panel path represents the rear constraint without a separate rear-link solve. The geometry checks sample a finite set of poses and exclude the intended pin and mount contacts. They cannot certify clearance under every load.
+
+### A380 drive sound
+
+The shaft pitch, roller resonance and propagation through the cabin are synthesized estimates. All six supports on a wing contribute to a single stereo position. The model does not simulate individual hydraulic motor failures or trace reflections through the structure. The level readings are digital signal levels, with no physical sound pressure calibration.

@@ -2862,3 +2862,9 @@ The optimized build repeated the rainy night circuit at 568 × 320 in Chromium, 
 [On approach](docs/380-flap-layout.jpg) and [close to the tracks](docs/380-fowler-drives.jpg), the panels move aft on two supports each and tip down as the fairings open. Checking the linkage against the skin caught a carriage entering a flap and a rod through a fairing. Changes to the sockets, rod path and fairing lips cleared the sampled interference. The 101-position sweep covers both sides and reversal.
 
 The production build and all 964 tests passed. Chromium exercised Flap tracks at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768, including approach and a separate ground sequence through the detents. The small screens were emulated.
+
+### A380 flap drive audio
+
+At idle on 27R, select **Flap tracks**, turn on the sound and extend from 2 to FULL. The rollers ease off as the panel pitches down. The shared drive remains audible until the surfaces stop. Try reversing the movement, then listen from the window seats and the cockpit. The new mix was compared against the previous drive with the same extension, retraction and reversal inputs.
+
+The production build and all 965 tests passed. Touch emulation at 320 × 480 covered extension, pause, resume, reversal and settling at 2. Pausing silenced the output and preserved the position. The same session extended to FULL at 568 × 320 and changed cameras during retraction. A separate rainy night run checked the new view from 320 through 1366 pixels. The guided circuit ran from B3 through takeoff and touchdown, returned via E2 to B3, shut down, docked, entered the terminal from the upper deck and reboarded.

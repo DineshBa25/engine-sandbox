@@ -1,5 +1,6 @@
 import {liftDrive} from "../liftDrive";
-import {flapRate,slatRate} from "./highLift";
+import {slatRate} from "./highLift";
+import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,inboard,tipMach} from "./fan";
@@ -198,24 +199,18 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const roll=wash(mains.bus,.84,.8),scrub=wash(mains.bus,3.38,2.9);
   const forward=wash(nose.bus,4.9,1.75);
   const undercarriage=gearSound(ctx,direct,wall,samples,wash);
-  // Independent drive trains at the front and rear spar. The two
-  // sources on either wing share a motor tone. Weight their directions
-  // by inverse square distance so a camera near one hears that side.
+  // The leading and trailing edges can stop and reverse independently.
   const transmission=ctx.createBiquadFilter();
   transmission.type="lowpass";transmission.Q.value=-2;
   transmission.connect(compress);
-  function drive(leading:boolean){
-    return liftDrive(ctx,transmission,noise,leading,(eye:Eye|undefined,deck:boolean)=>{
-      const dx=(leading ? 32:42)-(eye?.x??35),dy=5.7-(eye?.y??6),z=eye?.z??0;
-      const arm=leading ? 19:14;
-      const a=dx*dx+dy*dy+9,left=a+(z-arm)**2,right=a+(z+arm)**2;
-      const dz=arm*(right-left)/(left+right)-z;
-      const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.hypot(dx,dy,dz,1):0;
-      return {pan:pan*.84,level:(deck ? .46:1)*13/(7+Math.sqrt(Math.min(left,right)))};
-    },leading ? {pitch:.84,noiseLevel:.41,toneLevel:2.05,runup:.23}:
-      {pitch:.77,noiseLevel:.64,toneLevel:1.34,runup:.18});
-  }
-  const leading=drive(true),trailing=drive(false);
+  const leading=liftDrive(ctx,transmission,noise,true,(eye:Eye|undefined,deck:boolean)=>{
+    const dx=32-(eye?.x??35),dy=5.7-(eye?.y??6),z=eye?.z??0;
+    const a=dx*dx+dy*dy+9,left=a+(z-19)**2,right=a+(z+19)**2;
+    const dz=19*(right-left)/(left+right)-z;
+    const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.hypot(dx,dy,dz,1):0;
+    return {pan:pan*.84,level:(deck ? .46:1)*13/(7+Math.sqrt(Math.min(left,right)))};
+  },{pitch:.84,noiseLevel:.41,toneLevel:2.05,runup:.23});
+  const trailing=flapSound(ctx,transmission,noise);
   let lastFlap=0,lastSlat=0,lastTime=-1;
   function release(){
     if(lastTime<0)return;
@@ -228,9 +223,9 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const {flap,slat}=s.highLift;
     set(transmission.frequency,deck ? 760:1920);
     if(lastTime>=0 && dt>0 && dt<=1.21){
-      const front=slat-lastSlat,rear=flap-lastFlap;
+      const front=slat-lastSlat;
       leading.move(Math.sign(front),Math.min(1,Math.abs(front)/(dt*slatRate)),eye,deck);
-      trailing.move(Math.sign(rear),Math.min(1,Math.abs(rear)/(dt*flapRate)),eye,deck);
+      trailing.move(lastFlap,flap,dt,s.controls,eye,deck);
     }else if(dt!==0)release();
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
     undercarriage.update(s.gear,dt,s.airspeed,eye);

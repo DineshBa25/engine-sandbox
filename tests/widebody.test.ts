@@ -7,6 +7,7 @@ import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {intake} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
+import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
@@ -24,6 +25,24 @@ import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("380 flap sound follows actual rolling distance, direction and the listener on each wing",()=>{
+  const first=flapMotion(0,1,1),last=flapMotion(32,33,1),reverse=flapMotion(33,32,1);
+  assert.ok(first.roll>4*last.roll && first.shaft>last.shaft && last.shaft>last.roll);
+  assert.equal(reverse.roll,last.roll);
+  assert.deepEqual([first.sign,last.sign,reverse.sign],[1,1,-1]);
+  for(const m of [flapMotion(8,8,.1),flapMotion(0,33,0)])assert.deepEqual([m.roll,m.shaft,m.sign],[0,0,0]);
+  const observer={x:44,y:9,z:0,rightX:0,rightZ:-1};
+  const left=flapField(1,1,first.stroke,observer),right=flapField(-1,1,first.stroke,observer);
+  assert.equal(left.level,right.level);
+  assert.equal(left.pan,-right.pan);
+  assert.ok(right.pan>0 && right.pan<1);
+  observer.z=-10;
+  const near=flapField(-1,1,first.stroke,observer);
+  assert.ok(near.level>2*flapField(1,1,first.stroke,observer).level);
+  assert.notEqual(near.level,flapField(-1,1,last.stroke,observer).level);
+  assert.ok(flapField(-1,3,first.stroke,observer).level>near.level);
+});
 
 test("380 gear sound follows interlocked door and leg travel, including mid-stroke reversals",()=>{
   const sample=(a:number,b:number,wing=false,dt=.1)=>gearCues(gearMotion(a),gearMotion(b),dt,wing);

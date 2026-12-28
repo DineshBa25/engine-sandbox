@@ -2478,3 +2478,9 @@ The mesh and the sound read the same panel stations, chord and angular limits fr
 Each of the three Fowler panels per wing has two supports. The [DLRK A380 mechanism diagram and description, Fig. 2](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/dlrk2008/papers2008/81264.pdf#page=2) informed the lift layout, drive arms and 33° travel. The flap fraction drives a rail displacement that eases off as rotation takes over. Each carriage sets the moving rod end. The two fixed link lengths determine the elbow on the same branch of the triangle through a reversal. The contoured nose fits a recessed cove, with a separate lined opening at each drive. Panel joints replace faces in the skin. The same span stations bend the panels and drives with the wing.
 
 The shared view selector includes Flap tracks. Only the active aircraft builds all the internal drive details. Moving hardware uses contiguous ranges in the wing batch so a closed wing skips concealed parts.
+
+### A380 flap acoustics
+
+The [Airbus high-lift system account](https://www.aviationtoday.com/2001/10/01/a380-more-electric-aircraft/) describes the central power control unit and the transmission to the actuators. The sound model combines a shared drive at the centre wing box with two sets of local gear and roller sounds. It uses measured change in flap angle and the same nonlinear travel function as the meshes. A change of lever alone cannot trigger the tracks. The slats retain their own motor.
+
+Each side combines the six contact positions using distance and the current wing bend, then pans the result relative to the listener. Two moving sources per side use the shared engine noise buffer and an oscillator. Reversal retunes them in place. A stop releases them, with a short fade to avoid discontinuities. The central motor handles drive engagement and seating.

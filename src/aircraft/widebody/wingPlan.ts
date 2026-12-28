@@ -28,7 +28,9 @@ export const travelScale=(z:number)=>1.31-.022*Math.abs(z);
 export const trackDrop=.135,flapHinge=.832;
 // The first part of the stroke adds chord. Camber continues to increase
 // as the carriage slows towards the landing stop.
-export const fowler=(f:number)=>f*(1+.68*(1-f));
+const strokeBias=.68;
+export const initialStrokeRate=1+strokeBias;
+export const fowler=(f:number)=>f*(1+strokeBias*(1-f));
 export const flapSpans=[[5.86,11.72],[11.78,18.54],[18.6,26]] as const;
 // Track 1 is at the root. Tracks 2–6 have external fairings. The second
 // and third columns give the exposed tail length and final fairing angle.

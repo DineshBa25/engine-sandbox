@@ -565,3 +565,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 high lift
 
 Six contoured panels, twelve moving supports and the Flap tracks view are in place. Next, match the drive sound to carriage motion and check extension and reversal from the wing and both decks. A distinct inboard drive and rear-link geometry need better dimensional references.
+
+### A380 drive sound and follow-up
+
+The shared shaft and local track audio now respond to the wing pose, travel speed and listener. A CPU comparison against d04cd47 also showed increased vertex update time in full-flap flight. Reduce the cost of bending the denser wing while preserving the contour, linkages and close views.

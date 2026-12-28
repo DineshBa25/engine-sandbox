@@ -3651,3 +3651,9 @@ The sampled frames used 59 draws each, with 224,604 triangles stowed and 237,532
 ### A380 Fowler panels
 
 In Chromium with software WebGL at 900 × 460, manual Final 27R at 138 kt and full flap used 84 draw calls in Controls both before and after the rebuild. Submitted triangles including shadow work rose from 252,234 to 273,258 (+8.3%). Chase held at 182 calls and rose from 361,710 to 382,734 triangles. The matching close view with flaps stowed used 62 calls and went from 219,224 to 232,408 triangles. The draw counts compare the same poses against d04cd47. Device frame rates remain unmeasured.
+
+### A380 flap sound
+
+Only moving carriages and their 240 ms release tails use the additional four scheduled audio sources. Both wings reuse the engine noise buffer. In six 20-second Chromium renders at 44.1 kHz with stereo output, the largest absolute sample was 0.212 or less. The rendered cases covered the track view, the main and upper window seats, the pilot, an observer above the centreline and a camera change during travel. They exclude playback gain added for the comparison clips.
+
+A dry-run subtraction using the identical idle engines isolated the high-lift sound. From 4.1 to 5.1 seconds, after the slats settled, main deck RMS changed from −49.5 to −47.3 dBFS, upper from −49.7 to −47.4 and pilot from −53.6 to −52.0. In the 10.1–10.6 and 18.6–19.5 second holds, residual RMS was below −125 dBFS at all three seats and at the tracks. The comparison uses identical engine settings and seeded noise.
