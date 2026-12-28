@@ -120,8 +120,8 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
       field.world.visible=flying;
     }
     const inspect=view==="Engine";
-    const underside=view==="Flaps" && (detail==="Drive" || detail==="Track" || detail==="Krueger");
-    craft.exposeDrive(view==="Flaps" && detail==="Drive");
+    const underside=view==="Flaps" && (detail==="Drive" || detail==="Track" || detail==="Root" || detail==="Krueger");
+    craft.exposeDrive(view==="Flaps" ? detail:undefined);
     // Swing the existing rim light under the wing like a work lamp.
     if(underside)rim.position.set(-1.2,-3,1.8);
     else rim.position.set(1,3,-4);

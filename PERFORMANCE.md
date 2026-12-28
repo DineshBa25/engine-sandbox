@@ -3002,3 +3002,23 @@ Chromium with SwiftShader, 900 × 460, compared with `bbb2325`. The two new view
 Each visible wing adds one instanced draw for 24 moving pieces. Skipping enclosed ribs, plumbing and brackets at zero travel reduced opening geometry from 257,444 to 248,356 triangles. The leading edge sheet adds 800 KiB before mipmaps. The dial adds 768 KiB net on the flight deck. Removing the old strip from the shared display atlas saves 96 KiB per display upload. The new face uploads only when the lights change.
 
 Three-frame medians with synchronous pixel readback measured 784 ms in the opening view, 805 ms under the open Krueger and 715 ms at the hangar dial. These software timings include readback stalls and cannot predict phone frame rates. In the daylight go-around, 24A and 24F showed flaps up at 1,174 ft. Taking manual control and extending one notch returned the cockpit to 1° at 194 kt.
+
+### 738 root transmissions
+
+Matched Chromium touch runs at 900 × 460, comparing `d43aa43` with the eight-drive aircraft. Draws include shadow passes. The wing in the hangar used a 900 × 353 canvas. Approach views used the entire window.
+
+| Frame | Draws before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Hangar, stowed | 195 → 199 | 248,356 → 255,316 |
+| Wing, 40° | 154 → 155 | 235,634 → 240,934 |
+| Drive, 40° | 110 → 107 | 164,524 → 167,376 |
+| Root cutaway, 40°, gear up | 149 | 201,962 |
+| Pilot, 454 ft | 604 → 601 | 1,380,376 → 1,380,552 |
+| 24F, 450 ft | 413 → 412 | 1,229,102 → 1,233,158 |
+| 24A, 445 ft | 223 → 223 | 1,016,304 → 1,020,588 |
+| Low exterior, 419 ft | 229 → 232 | 542,314 → 549,210 |
+| 24A, 1,174 ft, flaps up | 163 → 165 | 525,856 → 530,660 |
+
+The first pass cost 209 draws and 261,828 triangles in the opening frame. The shaft inside each housing and the two root nuts now skip the shadow pass. The links and housings still cast shadows. The cutaway adds no textures. The same screws and wing structures remain in the aircraft while changing views.
+
+Three-frame medians with synchronous pixel readback on SwiftShader measured 797 → 921 ms opening, 1,201 → 1,151 ms over the deployed wing, 1,239 → 1,248 ms at Track and 656 → 711 ms at Drive. The go-around at 709 ft measured 1,390 → 1,941 ms with other tests running during the second pass. These samples include readback and host contention. Check frame pacing on actual mobile GPUs.

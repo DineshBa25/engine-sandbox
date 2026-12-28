@@ -76,9 +76,10 @@ export function FlapBench({sim}:Props){
       {angle.toFixed(1)}°
       <i><i style={{transform:`scaleX(${angle/limit})`}}/></i>
     </span>
+    {sim.flapView==="Root" ? <GearButton sim={sim}/> :
     <TouchButton className="primary" onClick={()=>command(s.flaps===40 ? 0:40)}>
       {s.flaps===40 ? "Retract":"Full flaps"}
-    </TouchButton>
+    </TouchButton>}
   </section>;
 }
 
@@ -208,7 +209,7 @@ function GearButton({sim}:Props) {
   const label=gearDown ? "Gear DN" : "Gear UP";
   const moving=gearDown ? gear<1 : gear>0;
   const position=moving ? gearDown ? "Lowering" : "Retracting" : gearDown ? "Down" : "Up";
-  return <TouchButton className="jet-gear" disabled={!height} aria-pressed={gearDown}
+  return <TouchButton className="jet-gear" disabled={!height && sim.state.start!=="hangar"} aria-pressed={gearDown}
     aria-label={label} aria-description={position} onClick={()=>sim.toggle("KeyG")}>
     {label}
     {moving && <span aria-hidden="true" style={{transform:`scaleX(${gear})`}}/>}

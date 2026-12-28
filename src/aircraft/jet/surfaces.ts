@@ -68,7 +68,7 @@ export function surfaces(parent:T.Group,lite=false){
   const bulbs=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const controls:((s:Jet)=>void)[]=[];
   const wells:(()=>void)[]=[];
-  let exposeDrive!:(open:boolean)=>void;
+  let exposeDrive!:ReturnType<typeof trailingEdge>;
   for(const side of [-1,1]){
     const spar=wingSpar(parent,b,side),tip=spar.at(5);
     lightHousings(b,side);

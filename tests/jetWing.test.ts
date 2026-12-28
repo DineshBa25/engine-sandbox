@@ -10,6 +10,8 @@ import {wingSpar} from "../src/aircraft/jet/flex";
 import {wingSource} from "../src/aircraft/jet/liftSound";
 import {flapNeedle,leadingLight} from "../src/aircraft/jet/flapIndicator";
 import {aftTrack} from "../src/aircraft/jet/flapTracks";
+import {rootFairing} from "../src/aircraft/jet/rootTrack";
+import {screwLead} from "../src/aircraft/jet/highLift";
 import {between,hinge,main,section,skin,trailingEdge} from "../src/aircraft/jet/wing";
 import {advanceJet,jetFlight,sticks,detents,type Jet} from "../src/aircraft/jet/flight";
 
@@ -86,6 +88,62 @@ test("738 track housings stay below the flaps through deployment",()=>{
         }
         assert.ok(samples>=2,"missing track under "+skin.name+" at "+flap);
       }
+    }
+  }
+});
+
+test("the root drives follow their trunnions and clear the descending aft flap",()=>{
+  const jet=jetFlight("runway");
+  for(const side of [-1,1]){
+    const root=new T.Group(),controls:((s:Jet)=>void)[]=[];
+    const inspect=trailingEdge(root,model(),side,false,controls);
+    const flap=root.getObjectByName("Fowler flap")!;
+    const arm=root.getObjectByName("Root drag link")!;
+    const shoe=root.getObjectByName("Root carriage")!;
+    const screw=root.getObjectByName("Root screw")!;
+    const aft=flap.getObjectByName("Aft flap skin") as T.Mesh;
+    // Measure in main-leaf coordinates. A proud tail cap first breaks
+    // through the lower surface between the 30 and 40 degree stops.
+    const cover=model();
+    rootFairing(cover,side);
+    const vertices=cover.finish().getAttribute("position");
+    const ray=new T.Raycaster();
+    const vertex=new T.Vector3(),up=new T.Vector3(0,1,0),pin=new T.Vector3();
+    let home=0;
+    for(let i=0;i<=80;i++){
+      jet.flapAngle=i/2;
+      for(const move of controls)move(jet);
+      root.updateMatrixWorld(true);
+      if(!i)home=shoe.position.x;
+      const travel=shoe.position.x-home;
+      assert.ok(Math.abs(travel+screw.rotation.x*screwLead/(2*Math.PI))<1e-7);
+      assert.ok(shoe.position.x>=home && shoe.position.x<2.47);
+      assert.equal(shoe.position.x,arm.position.x);
+      assert.equal(shoe.position.y,screw.position.y);
+      pin.set(2.56,2.112,arm.position.z).applyMatrix4(flap.matrixWorld);
+      arm.worldToLocal(pin);
+      assert.ok(Math.abs(pin.x-.544)<.002 && Math.abs(pin.y)<1e-6);
+      if(jet.flapAngle<10)continue;
+      ray.ray.direction.copy(up).transformDirection(flap.matrixWorld);
+      let samples=0;
+      for(let j=0;j<vertices.count;j++){
+        vertex.fromBufferAttribute(vertices,j);
+        if(vertex.x<2.8)continue;
+        ray.ray.origin.copy(vertex).applyMatrix4(flap.matrixWorld);
+        const hit=ray.intersectObject(aft,false)[0];
+        if(!hit)continue;
+        assert.ok(hit.distance>.004 && hit.face!.normal.y<0,"fairing inside aft leaf at "+jet.flapAngle);
+        samples++;
+      }
+      assert.ok(samples>=30);
+    }
+    assert.ok(shoe.position.x-home>.35);
+    if(side>0){
+      const lid=root.getObjectByName("Root access panel")!;
+      inspect("Root");
+      assert.ok(!lid.visible && aft.geometry.drawRange.start>0);
+      inspect();
+      assert.ok(lid.visible && !aft.geometry.drawRange.start);
     }
   }
 });

@@ -66,7 +66,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Fit and inspect eight slat cylinders under wing flex. Follow the leading edge through both stops in the hangar and hear each system start, reverse and stop independently.
 - [x] Inspect the deployed slats from both forward windows on a rainy night approach. Inspect the inboard Krueger hinges from below and check the nose linkages through travel and reversal.
 - [x] Focus the installed flap dial from the hangar and cockpit. Compare the actual flap angle with both leading edge lamps while changing the selected setting.
-- [ ] Locate the fourth trailing edge transmission on each wing and reconcile the six existing supports with the eight drives. Check drive and fairing clearance at the fuselage and main gear wells.
+- [x] Fit the two root drives next to the main gear wells. Check the link and fairing against the flap skins and cycle the gear during a flap reversal in the hangar.
+- [ ] Inspect the main gear doors and the exposed bay walls during retraction. Check the trailing edge behind each nacelle against photographs of the 737NG exhaust gates.
 
 - [ ] Fly the Alder Air 738 through a complete departure and arrival. Start with cockpit visibility, control access on phones and the relationship between inputs, instruments and moving surfaces. Improve the cabin, exterior, engines, sound, fuel use, flight model and ground handling against published aircraft references.
 - [ ] Connect Port Alder to a distinct second city in the shared world. Extend the route to long-haul distances with continuous navigation, fuel, time, weather, coastlines, mountains, settlements and city lighting. Measure streaming cost and stability on approach.

@@ -3,6 +3,7 @@ import {spoilerRams,spoilerTravel,wellDepth} from "./spoilers";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {aftTrack,carriage,screwDrive} from "./flapTracks";
+import {rootFairing,rootTrack} from "./rootTrack";
 import {fowlerTravel} from "./highLift";
 import {mainOpenings} from "./mainWell";
 import {printedLeaves} from "./wingPaint";
@@ -10,6 +11,7 @@ import {loft} from "../geometry";
 import {alloy,ellipse,finish,paint,place,steel,wing,type V} from "./shape";
 import {rad} from "./engines";
 import type {Jet} from "./flight";
+import type {FlapView} from "./views";
 
 type Builder=ReturnType<typeof model>;
 type Control=(s:Jet)=>void;
@@ -243,6 +245,8 @@ function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,i:numbe
   if(!drive)return {shell};
   const rollers=carriage(fixed,moving,[x,y,z],bracket,pose);
   const link=finish(parent,drive.geometry,drive.material,"Flap carriage");
+  // The casting and fairing already shadow the screw inside them.
+  link.castShadow=false;
   link.position.copy(rollers.start);
   return {shell,update:()=>rollers.update(link,group.matrix)};
 }
@@ -257,7 +261,7 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
   if(map)skinMaterial.map=map;
   const leafSkin=(b:Builder)=>print ? print.finish(b):b.finish();
   const drive=lite ? undefined:screwDrive();
-  let inboard:((open:boolean)=>void)|undefined;
+  let inspect!:(detail?:FlapView)=>void;
   // The wing-body blend is fixed, including the inner edge of the cove.
   fixed.addOwned(mainOpenings(skin([main[0],main[1],root],side,.513,1),side),wing,[0,0,0]);
   spar(4).fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
@@ -299,6 +303,8 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     const leaf=model(),edge=model();
     panel(leaf,first,last,side,.727,.9,"main",lite,print);
     panel(edge,first,last,side,.904,1,"aft",lite,print);
+    if(i===0 && drive)rootFairing(leaf,side);
+    const mainSkin=leaf.drawCount,aftSkin=edge.drawCount;
     const slide=(t:number)=>{
       slot(-10*t*rad,.084*t,.021*t);
       return aft.matrix;
@@ -312,7 +318,7 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
       }
       slide(0);
     }
-    finish(aft,leafSkin(edge),skinMaterial,"Aft flap skin");
+    const aftMesh=finish(aft,leafSkin(edge),skinMaterial,"Aft flap skin");
     const housing=model();
     const position=(angle:number)=>{
       const t=angle/40;
@@ -321,15 +327,26 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
       return flap.matrix;
     };
     const rail=track(parent,fixed,housing,flap,i,side,position,drive);
-    finish(flap,leafSkin(leaf),skinMaterial,"Main flap skin");
+    const inner=i===0 && drive ? rootTrack(parent,fixed,leaf,flap,side,drive,mat,
+      (z,u,d)=>section(between(A,B,(z-A[0])/(B[0]-A[0])),u,d,false,side),aft):undefined;
+    const mainMesh=finish(flap,leafSkin(leaf),skinMaterial,"Main flap skin");
     const cover=finish(flap,housing.finish(),mat,"Track fairing");
     // The shell comes first in this batch. Skip only its triangles for
     // servicing, leaving the entire carriage bolted to the moving flap.
-    if(i===0)inboard=open=>cover.geometry.setDrawRange(open ? rail.shell:0,Infinity);
+    if(i===0)inspect=detail=>{
+      cover.geometry.setDrawRange(detail==="Drive" ? rail.shell:0,Infinity);
+      // Remove only the skins in this bay for the root cutaway. Both
+      // sets of brackets and the aft rollers remain on the moving leaves.
+      const open=detail==="Root";
+      inner?.expose(open);
+      mainMesh.geometry.setDrawRange(open ? mainSkin:0,Infinity);
+      aftMesh.geometry.setDrawRange(open ? aftSkin:0,Infinity);
+    };
     controls.push(s=>{
       position(s.flapAngle);
       slide(Math.max(0,(s.flapAngle-10)/30));
       rail.update?.();
+      inner?.update();
     });
   }
   if(rams)controls.push(rams.update);
@@ -347,5 +364,5 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
   finish(outer,leafSkin(edge),skinMaterial,"Aileron skin");
   const roll=hinge(outer,section(main[4],.729,0,false,side),section(main[5],.729,0,false,side));
   controls.push(s=>roll(-side*s.aileron*.358));
-  return inboard!;
+  return inspect;
 }

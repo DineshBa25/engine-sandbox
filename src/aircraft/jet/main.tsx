@@ -39,6 +39,7 @@ function Weather(){
 
 function flapCaption(view:FlapView,leading:number){
   switch(view){
+    case "Root":return ["Left wing  /  Wheel well","Inboard drive","Flap transmission 4  ·  Cutaway"];
     case "Dial":return ["Cockpit  /  Centre panel","Flap indicator","Trailing edge gauge and leading edge lights"];
     case "Slats":return ["Left wing  /  Outboard","Leading edge",
       leading===2 ? "Slats  ·  Slot open":leading>1 ? "Slats  ·  In transit":"Slats  ·  Select Flaps 10 to open the slot"];

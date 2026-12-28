@@ -286,7 +286,10 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const pull=s.flareActive ? flarePull(s,q,mass,gamma) : guidance?.pull??c.pitch;
   s.elevator=follow(s.elevator,pull,.209,dt);
   s.pedal=follow(s.pedal,s.brake ? 1:guidance?.brakes ?? clamp(c.brakes),.24,dt);
-  s.gear=clamp(s.gear+(s.gearDown || ground ? .135:-.14)*dt);
+  // The hangar can cycle the gear on jacks. Weight on wheels still
+  // prevents retraction on the apron, runway and after touchdown.
+  const weightOnWheels=ground && s.start!=="hangar";
+  s.gear=clamp(s.gear+(s.gearDown || weightOnWheels ? .135:-.14)*dt);
   s.flapAngle=flapAfter(s,dt);
   // Use simulated seconds, including accelerated flights and reversals.
   // This is visual actuator timing. The polar already includes slat lift.

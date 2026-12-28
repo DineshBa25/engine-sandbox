@@ -347,7 +347,7 @@ The sound uses fitted frequencies, two source positions per system and an estima
 
 The inboard flap's 136° swing, 29° nose fold, hinge count and sliding tie rod mounts are visual approximations. The actuators follow the shared leading edge state. The two pointers share one trailing edge angle. Independent hydraulic pressure, asymmetry, jams and load relief remain open. The 121-position check sampled separate assemblies and excluded intentional pin contacts. It cannot rule out intersections between samples or within a single batch.
 
-The trailing edge currently has three modelled drives per wing. The [737 transmission test stand description](https://www.emprise-usa.com/test-stands/boeing-737-and-757-flap-transmission-test-stands) lists four positions. Inspect the inboard drive near the fuselage before changing fairings or track locations.
+The full 738 has four trailing edge drives per wing. The inboard case, screw length, link geometry, bearings and rib layout are fitted to the simulator. The root drive follows flap movement without separate torque, wear or backlash. The gear check in **Flaps → Root** assumes the aircraft is supported. The hangar has no physical jacks. Check for contact between sampled positions and compare the wing-body fairing with closer underside photographs. The cabin and flight views keep the cladding fitted.
 
 ## 738 windshield
 

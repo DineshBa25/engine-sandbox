@@ -10,7 +10,7 @@ import {tugInbound} from "./pushback";
 import {supportCentre} from "./wing";
 
 export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Flaps"|"Chase"|"Flyby"|"Nose";
-export const flapViews=["Wing","Track","Drive","Slats","Krueger","Dial"] as const;
+export const flapViews=["Wing","Track","Drive","Root","Slats","Krueger","Dial"] as const;
 export type FlapView=typeof flapViews[number];
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
@@ -129,6 +129,9 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         if(detail==="Wing"){
           orbit.target.set(x+.55,y+.23,z+1.33);
           camera.position.set(5.2,3.67,1.8);
+        }else if(detail==="Root"){
+          orbit.target.set(2.312,1.817,2.25);
+          camera.position.set(.078,-.48,1.61);
         }else if(detail==="Krueger"){
           orbit.target.set(-3.46,2.11,3.15);
           camera.position.set(1.47,-1.81,.61);

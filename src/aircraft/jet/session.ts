@@ -36,7 +36,9 @@ export function session(refresh:()=>void,controller:PilotController){
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,windEastKt:0,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };
+  const gearInspection=()=>sim.state.start==="hangar" && sim.view==="Flaps" && sim.flapView==="Root";
   const resetView=()=>{
+    if(sim.state.start==="hangar" && !gearInspection())sim.state.gearDown=true;
     display?.set(sim.state,sim.view,sim.seat,sim.opts,sim.flapView);
     redraw();
   };
@@ -140,6 +142,11 @@ export function session(refresh:()=>void,controller:PilotController){
       return;
     }
     if(code==="KeyO"){goAround();return;}
+    if(code==="KeyG" && gearInspection()){
+      s.gearDown=!s.gearDown;
+      redraw();
+      return;
+    }
     if(code==="Space"){
       sim.paused=!sim.paused;release();
     }else{

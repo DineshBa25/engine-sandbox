@@ -43,6 +43,26 @@ test("both engine switches, light-off and each hangar reading can wake the panel
   }
 });
 
+test("the hangar gear reverses on its flight timer without overriding the runway interlock",()=>{
+  const jet=jetFlight(),controls=sticks(),display=hangarReadout();
+  advanceJet(jet,controls,8);
+  display.changed(jet);
+  jet.gearDown=false;
+  advanceJet(jet,controls,3);
+  assert.ok(Math.abs(jet.gear-.58)<1e-6 && display.changed(jet));
+  jet.gearDown=true;
+  advanceJet(jet,controls,1);
+  assert.ok(Math.abs(jet.gear-.715)<1e-6 && display.changed(jet));
+  jet.gearDown=false;
+  advanceJet(jet,controls,6);
+  assert.equal(jet.gear,0);
+  const flight=jetFlight("runway",jet);
+  assert.ok(flight.gearDown && flight.gear===1);
+  flight.gearDown=false;
+  advanceJet(flight,controls,3);
+  assert.equal(flight.gear,1);
+});
+
 test("the flap meter settles even when the last fraction rounds to the target",()=>{
   const jet=jetFlight(),display=hangarReadout();
   assert.ok(display.changed(jet));

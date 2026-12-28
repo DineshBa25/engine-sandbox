@@ -2454,6 +2454,16 @@ In flight choose **Flight menu → Flap indicator** or tap the cockpit gauge bes
 
 The first sweep caught interference between adjacent hinge sleeves. Fitting each end to the swept pin and separating the folding lip resolved those contacts. A repeat at 121 positions per wing found only pin and fitting contacts between the fixed wing, moving leaf and folding nose. Sampling 31 points along each moving cylinder section and subtracting its radius gave a minimum gap to the skins of 15 mm. The two nose links on each flap stayed attached during reversal. The production build and all 868 tests passed. Chromium touch emulation covered ten hangar layouts from 320 × 480 to 1366 × 768.
 
+## 738 root flap drives and wheel wells
+
+In the jet hangar choose **Flaps → Root**. Select any detent and tap **Gear DN** or press **G** to raise the wheels. Tap again to reverse in transit. The progress bar on the gear control follows the legs. Switching to **Wing** refits the skins and commands the gear down. The flight controls still lock retraction on the ground.
+
+Compare the same angle [before](docs/738-root-before.jpg) and [after](docs/738-root-after.jpg) with the wheels stowed. The new drives fit behind the leg channels, with one on each side of the fuselage. The [cutaway at 40°](docs/738-root-cutaway.jpg) shows the carriage at the aft end of the screw. The [phone view](docs/738-root-phone.jpg) keeps both selectors and the gear control on the same row.
+
+An early fairing touched the underside of the aft flap from 32.5°. Lowering the tail and changing its taper cleared the aft leaf. A triangle sweep sampled both sides at 161 positions from 0° to 40°. A separate gear sweep covered 161 leg angles and 40 additional compression settings with the gear down. At these samples the moving root parts cleared the gear, and the fixed cases cleared the well walls. The wing regression checks cover the full stroke and the return from inspection to normal rendering.
+
+The production build and 870 tests passed. Chromium exercised both controls at ten emulated sizes from 320 × 480 to 1366 × 768. From final at 454 ft, a guided go-around reached clean flight at 1,174 ft. Taking control and extending one notch by touch gave 1° at 194 kt. Physical phone checks remain open.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

@@ -557,9 +557,10 @@ dialog.jet-light-controls {
 .flap-bench,.flap-angles { display:flex;align-items:center;justify-content:center;gap:6px; }
 .flap-bench { padding:9px 8px;gap:12px; }
 .flap-bench button,.flap-bench select { min-height:44px; }
+.flap-angles button { min-width:44px; }
 .flap-bench select { font:inherit;background:#1b2433;border:1px solid #394757;color:white;border-radius:8px;padding:0 8px; }
 .flap-bench select:first-of-type { display:none; }
-.flap-bench button.primary { min-width:96px; }
+.flap-bench :is(button.primary,.jet-gear) { min-width:96px; }
 .flap-reading { font:600 14px var(--mono);text-align:center;width:clamp(70px,18vw,194px); }
 .flap-reading i { display:block;margin-top:4px;height:4px;border-radius:4px;background:#354354; }
 .flap-reading i i { background:#6fe2ca;transform-origin:left; }
@@ -569,6 +570,6 @@ dialog.jet-light-controls {
   .flap-bench { gap:5px;padding:5px;font-size:12px; }
   .flap-bench select:first-of-type { display:block; }
   .flap-bench select,.flap-bench button { font-size:12px;padding:0 4px; }
-  .flap-bench button.primary { min-width:69px; }
+  .flap-bench :is(button.primary,.jet-gear) { min-width:69px; }
   .flap-reading { width:clamp(42px,17vw,94px);font-size:12px; }
 }
