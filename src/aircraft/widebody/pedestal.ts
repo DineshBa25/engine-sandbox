@@ -1,13 +1,15 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {canvasMap,mesh} from "../geometry";
-import {place} from "../jet/shape";
+import {flush,place} from "../jet/shape";
 import type {Circuit} from "./circuit";
 import {edge,fascia,ivory,round,rubber,trim} from "./panel";
 
 export function pedestal(parent:T.Object3D,paint:T.Material){
   const root=place(parent,[0,-.834,0],"Centre pedestal");
   const b=model();
+  const key=(color:string,x:number,y:number,z:number,w:number,h:number,d:number)=>
+    b.addOwned(flush(new T.BoxGeometry(w,h,d)),color,[x,y,z]);
   round(b,trim,[0,-.253,-.107],[.597,.49,1.146],.027);
   round(b,fascia,[0,-.016,-.112],[.576,.031,1.113],.009);
   const map=canvasMap(888,1728,c=>{
@@ -59,7 +61,7 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
       b.box(edge,[x+.013*sign,.004,-.217],.003,.003,.18);
       b.box(rubber,[x+.019*sign,.006,.009],.008,.011,.076);
     }
-    b.box(rubber,[x,.004,.009],.018,.006,.072);
+    key(rubber,x,.004,.009,.018,.006,.072);
     const handle=model();
     handle.box(edge,[0,.096,0],.019,.148,.034);
     round(handle,rubber,[0,.173,0],[.064,.045,.072],.014);
@@ -93,12 +95,12 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
     b.box(rubber,[side*.155,.003,-.214],.015,.003,.177);
     b.box(edge,[side*.283,.003,-.11],.005,.005,1.09);
     b.box(rubber,[side*.222,.008,-.017],.074,.012,.045);
-    for(let i=0;i<3;i++)b.box("#e9ab5c",[side*.222,.015,-.031+i*.012],.052,.002,.003);
+    for(let i=0;i<3;i++)key("#e9ab5c",side*.222,.015,-.031+i*.012,.052,.002,.003);
     for(let i=0;i<9;i++){
       b.addOwned(new T.CylinderGeometry(.003,.003,.003,6),edge,[side*.269,.002,-.626+i*.121]);
       b.box(trim,[side*.235,.004,-.301+i*.023],.046,.01,.017);
       b.box(edge,[side*.235,.011,-.301+i*.023],.016,.004,.004);
-      b.box(trim,[side*.22+(i%3-1)*.021,.011,.032+Math.floor(i/3)*.022],.018,.02,.019);
+      key(trim,side*.22+(i%3-1)*.021,.011,.032+Math.floor(i/3)*.022,.018,.02,.019);
     }
     for(let row=0;row<5;row++)for(let k=0;k<8;k++){
       const x=side*.174+(k-3.5)*.022,z=.183+row*.024;
@@ -108,19 +110,19 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
     round(b,rubber,[side*.175,.021,.389],[.118,.035,.061],.014);
     for(let i=0;i<3;i++){
       const z=-.553+i*.074;
-      b.addOwned(new T.CylinderGeometry(.021,.024,.023,16),rubber,[side*.202,.011,z]);
+      b.addOwned(flush(new T.CylinderGeometry(.021,.024,.023,16)),rubber,[side*.202,.011,z]);
       b.addOwned(new T.CylinderGeometry(.016,.016,.016,16),edge,[side*.202,.026,z]);
       b.box(ivory,[side*.202,.035,z],.004,.002,.021);
     }
   }
   for(let row=0;row<4;row++)for(let i=0;i<4;i++){
     const x=(i-1.5)*.053,z=-.52+row*.034;
-    b.box(trim,[x,.009,z],.043,.016,.028);
-    b.box(row===0 && i===0 ? "#67cfbc":edge,[x,.018,z],.023,.002,.004);
+    key(trim,x,.009,z,.043,.016,.028);
+    key(row===0 && i===0 ? "#67cfbc":edge,x,.018,z,.023,.002,.004);
   }
   b.box(edge,[-.155,.046,-.295],.013,.091,.014);
   round(b,rubber,[-.155,.095,-.295],[.048,.024,.036]);
-  b.addOwned(new T.CylinderGeometry(.042,.049,.021,16),rubber,[0,.01,.237]);
+  b.addOwned(flush(new T.CylinderGeometry(.042,.049,.021,16)),rubber,[0,.01,.237]);
   mesh(root,b.finish(),paint);
   round(b,trim,[0,0,0],[.076,.041,.031]);
   for(let i=0;i<5;i++)b.box("#eda443",[(i-2)*.014,.021,0],.007,.001,.026);

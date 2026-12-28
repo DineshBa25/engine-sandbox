@@ -67,7 +67,7 @@ export function cockpit(body: T.Group, finishes: CabinFinishes, shapes: Shapes) 
     knob.position.set(-0.53, 1.15, z);
     rod(knob, aluminum, [-0.07,0,0], [0,0,0], 0.007);
     rod(knob, i ? red : rubber, [-0.019,0,0], [0.017,0,0], 0.021);
-    rod(knob, i ? ivory : aluminum, [0.017,0,0], [0.021,0,0], 0.011);
+    rod(knob, i ? ivory : aluminum, [0.015,0,0], [0.021,0,0], 0.011);
     return knob;
   });
   const pedals: T.Group[] = [];

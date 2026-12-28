@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model,instances} from "../../city/harbor/model";
 import {canvasMap,loft} from "../geometry";
-import {mint,navy,silver,type V} from "../jet/shape";
+import {flush,mint,navy,silver,type V} from "../jet/shape";
 import {readings} from "./instruments";
 import {circuitExtent,routePose,type Circuit} from "./circuit";
 import {windowPitch,windowStation} from "./dimensions";
@@ -40,7 +40,7 @@ function seat(upper:boolean){
   b.box(dark,[0,.358,-.192],.423,.047,.38);
   b.box(casework,[0,.782,.057],.409,.582,.044);
   b.box(dark,[0,1.043,.102],.374,.25,.051);
-  b.box("#354556",[0,.736,.087],.367,.258,.016);
+  b.addOwned(flush(new T.BoxGeometry(.367,.258,.016),"z"),"#354556",[0,.736,.087]);
   b.box(tray,[0,.736,.098],.354,.246,.016);
   b.box(silver,[0,.859,.112],.077,.022,.016);
   b.box(dark,[0,.55,.099],.329,.087,.027);

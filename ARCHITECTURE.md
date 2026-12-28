@@ -2339,3 +2339,7 @@ ManualFlight integrates thrust from four fan speeds, drag, rolling resistance, l
 Separate adjacent moving panels at their meeting edges. The Integra uses a 4 mm opening at the window pillars and an inset dark strip behind it. The pickup uses a 4.6 mm opening in the local model scale, with the same positions on the lower panels and upper frames. Keep both hinge origins fixed. The console insert shares the deck as its base, so only its top and sides need triangles.
 
 The same ownership matters for long spans. Build a beam across a bridge or a pump island once, outside any loop over its sides. At shared corners one run owns the end post. Keep the rails, glazing, trim and collision volumes on both runs. At Gannet Bay, adjacent tower tiers meet at the same elevation and only exposed ledges receive horizontal geometry.
+
+#### Aircraft fittings
+
+The mounting face of a flush key, tray or bolt belongs to the supporting panel. `jet/shape.ts` removes that cap before rotating and batching the fitting. The 738 Krueger straps are extruded continuously through each bend. The hydraulic sleeve stops inside the collar and the narrow rod enters the seal by 2 mm. Slat actuators scale the insertion by chord. Both mechanisms still use instanced cylinders with their original pivot positions and extend through the wing flex transform.

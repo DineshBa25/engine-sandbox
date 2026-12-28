@@ -25,6 +25,19 @@ function crossPin(b:Builder,p:V,w:number,r:number,paint=steel){
   bolt(b,[p[0],p[1],p[2]-w],[p[0],p[1],p[2]+w],r,paint);
 }
 
+// Press each hinge rib and clevis cheek as a continuous strip. Meeting
+// on the angle bisector keeps its thickness constant through each bend.
+function strap(b:Builder,path:V[],width:number){
+  const normal=(p:V,q:V)=>new T.Vector2(p[1]-q[1],q[0]-p[0]).normalize();
+  const normals=path.slice(1).map((p,i)=>normal(path[i],p));
+  const rim=(sign:number)=>path.map(([x,y],i)=>{
+    const u=normals[Math.max(0,i-1)],v=normals[Math.min(i,normals.length-1)];
+    return new T.Vector2(x,y).addScaledVector(u.clone().add(v),sign*width*.5/(1+u.dot(v)));
+  });
+  const outline=new T.Shape([...rim(1),...rim(-1).reverse()]);
+  b.addOwned(new T.ExtrudeGeometry(outline,{depth:width,bevelEnabled:false}),bracket,[0,0,path[0][2]-width/2]);
+}
+
 // The two ends of a hinge sleeve must lie in chord planes like the
 // surrounding panels. A cylinder perpendicular to a swept pin would
 // cut into the next knuckle as soon as the hinge rotated.
@@ -117,8 +130,7 @@ export function kruegerDrives(parent:T.Group,side:number,wing:Builder,leaf:Build
         sleeve(wing,axis(off(.021*d)),axis(off(.039*d)),.016,steel);
       }
       const knee=at(t,.027,-.024),foot=at(t,.041,.009);
-      leaf.span(bracket,pivot,knee,.024);
-      leaf.span(bracket,knee,foot,.024);
+      strap(leaf,[pivot,knee,foot],.024);
       sleeve(leaf,axis(off(-.014)),axis(off(.014)),.015,dark);
       // Knuckles and the hinge running along the folding edge.
       sleeve(leaf,pin(off(-.045)),pin(off(.045)),.0045,bronze);
@@ -131,14 +143,14 @@ export function kruegerDrives(parent:T.Group,side:number,wing:Builder,leaf:Build
     }
     internal.push(()=>{
       for(const d of [-1,1]){
-        const top:V=[eye[0],eye[1],eye[2]+d*.026];
-        for(const u of [.033,.054])leaf.span(bracket,top,at(.5+d*.026/span,u,.027),.014);
+        const t=.5+d*.026/span;
+        strap(leaf,[at(t,.033,.027),[eye[0],eye[1],eye[2]+side*d*.026],at(t,.054,.027)],.014);
       }
       crossPin(leaf,eye,.038,.011,bronze);
-      crossPin(leaf,eye,.019,.018,dark);
+      crossPin(leaf,eye,.018,.018,dark);
       for(const t of hinges){
         const line=[.026,.04,.06,.078,.087].map(u=>at(t,u,.035));
-        for(let i=1;i<line.length;i++)leaf.span(bracket,line[i-1],line[i],.018);
+        strap(leaf,line,.018);
       }
       for(const t of [.21,.79]){
         const slide=at(t,.039,.089),horn=pin(row(t));
@@ -148,8 +160,9 @@ export function kruegerDrives(parent:T.Group,side:number,wing:Builder,leaf:Build
           const z=slide[2]+d*.015;
           const a:V=[slide[0]-.014,slide[1],z],b:V=[slide[0]+.059,slide[1],z];
           leaf.span(dark,a,b,.012);
-          leaf.span(bracket,a,at(t+side*d*.015/span,.036,.026),.012);
-          leaf.span(bracket,b,at(t+side*d*.015/span,.049,.026),.012);
+          // The narrower uprights fit inside the ends of the slide.
+          leaf.span(bracket,a,at(t+side*d*.015/span,.036,.026),.010);
+          leaf.span(bracket,b,at(t+side*d*.015/span,.049,.026),.010);
           nose.span(bracket,[horn[0],horn[1],z],at(t+side*d*.015/span,.096,.028),.013);
         }
         crossPin(nose,horn,.025,.009,bronze);
@@ -176,12 +189,14 @@ export function kruegerDrives(parent:T.Group,side:number,wing:Builder,leaf:Build
       function part(a:number,b:number,r:number){
         tube(x+a*dx/d,y+a*dy/d,z,dx*(b-a)/d,dy*(b-a)/d,r);
       }
-      part(0,barrel,.024);
+      // Terminate the barrel inside the collar. The 10 mm gland seats
+      // 2 mm into the collar and the rod enters it by the same amount.
+      part(0,barrel-.016,.024);
       part(.027,.051,.027);
       part(barrel-.065,barrel-.037,.026);
       part(barrel-.032,barrel,.028);
-      part(barrel,barrel+.008,.017);
-      part(barrel+.008,d,.012);
+      part(barrel-.002,barrel+.008,.017);
+      part(barrel+.006,d,.012);
       for(const {slide,horn,length} of links){
         p.fromArray(horn).applyMatrix4(tip.matrix);
         const dy=p.y-slide[1],dx=Math.sqrt(length*length-dy*dy);

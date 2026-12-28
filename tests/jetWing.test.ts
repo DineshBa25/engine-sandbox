@@ -376,7 +376,9 @@ test("Krueger rams pivot on their mounts and both nose links keep their lengths 
       for(const i of [0,12]){
         pin(i,end(i,0));
         pin(i+5,leaf.worldToLocal(end(i+5,1)));
-        assert.ok(end(i+4,1).distanceTo(end(i+5,0))<1e-5);
+        // The rod stays coaxial and seated 2 mm inside the 10 mm seal.
+        assert.ok(end(i+4,.8).distanceTo(end(i+5,0))<1e-5);
+        assert.ok(Math.abs(end(i+4,1).distanceTo(end(i+5,0))-.002)<1e-5);
         for(const j of [i+6,i+9]){
           const slider=end(j,0),horn=end(j,1),distance=slider.distanceTo(horn);
           pin(j,nose.worldToLocal(horn));
@@ -422,6 +424,15 @@ test("both ends of every slat cylinder stay on their clevis pins as the wing ben
         assert.equal(rams.visible,leading>0);
         if(!leading)continue;
         for(let i=0;i<4;i++){
+          const end=(n:number,t:number)=>{
+            rams.getMatrixAt(i*5+n,m);
+            return new T.Vector3(t,0,0).applyMatrix4(m);
+          };
+          for(const [seal,inset] of [[1,.8],[3,.75]]){
+            assert.ok(end(seal,.5).distanceTo(end(seal-1,1))<1e-5);
+            assert.ok(end(seal,inset).distanceTo(end(seal+1,0))<1e-5);
+            assert.ok(end(seal,1).distanceTo(end(seal+1,0))>.001);
+          }
           rams.getMatrixAt(i*5,m);
           assert.ok(pinned("Wing box",new T.Vector3().setFromMatrixPosition(m)));
           rams.getMatrixAt(i*5+4,m);

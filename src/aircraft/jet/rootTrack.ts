@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {axis,ellipse,finish,navy,paint,shadow,silver,steel,type V} from "./shape";
+import {axis,ellipse,finish,flush,navy,paint,shadow,silver,steel,type V} from "./shape";
 import {screwLead} from "./highLift";
 import type {screwDrive} from "./flapTracks";
 
@@ -104,10 +104,14 @@ function rootLug(leaf:Builder,side:number,skin:(z:number,u:number)=>V){
     leaf.addOwned(loft(web),silver,[0,0,0]);
     leaf.addOwned(new T.CylinderGeometry(.035,.035,.024,16).rotateX(Math.PI/2),cast,[pinX,pinY,z*side]);
   }
-  leaf.addOwned(new T.CylinderGeometry(.023,.023,end-2.279,16).rotateX(Math.PI/2),
+  // The link and bronze washer close the ends of the axle. The bolt
+  // seats on the outer face of the washer, clear of the rotating link.
+  leaf.addOwned(new T.CylinderGeometry(.023,.023,end-2.279,16,1,true).rotateX(Math.PI/2),
     steel,[pinX,pinY,side*(end+2.279)/2]);
-  for(const [r,d,colour,n] of [[.027,.005,bronze,16],[.017,.013,silver,6]] as const)
-    leaf.addOwned(new T.CylinderGeometry(r,r,d,n).rotateX(Math.PI/2),colour,[pinX,pinY,side*(end+d/2)]);
+  leaf.addOwned(new T.CylinderGeometry(.027,.027,.005,16).rotateX(Math.PI/2),
+    bronze,[pinX,pinY,side*(end+.0025)]);
+  leaf.addOwned(flush(new T.CylinderGeometry(.017,.017,.008,6)).rotateX(side*Math.PI/2),
+    silver,[pinX,pinY,side*(end+.009)]);
 }
 
 function dragLink(side:number){
@@ -126,7 +130,7 @@ function dragLink(side:number){
     for(const [radius,depth,colour] of [[.04,.026,steel],[.028,.032,shadow],[.02,.036,bronze]] as const){
       b.addOwned(new T.CylinderGeometry(radius,radius,depth,16).rotateX(Math.PI/2),colour,[x,0,0]);
     }
-    b.addOwned(new T.CylinderGeometry(.014,.014,.004,6).rotateX(Math.PI/2),silver,[x,0,.02*side]);
+    b.addOwned(flush(new T.CylinderGeometry(.014,.014,.004,6)).rotateX(side*Math.PI/2),silver,[x,0,.02*side]);
   }
   return b.finish();
 }

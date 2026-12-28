@@ -11,6 +11,21 @@ export const forwardDoor=-13.128,aftDoor=13.952;
 export const pivot=3.46;
 export const pilotEye:V=[-14.986,4.349,.57];
 
+// A flush fitting shares its mounting plane with the panel underneath.
+// Omit the buried face before rotation and batching. Keep the full profile
+// and the visible cap, even for a hex head on a circular washer.
+export function flush(g:T.BoxGeometry|T.CylinderGeometry,axis:"y"|"z"="y",sign=-1){
+  const n=g.attributes.normal;
+  const ids=g.index!.array;
+  const keep:number[]=[];
+  for(let i=0;i<ids.length;i+=3){
+    const v=ids[i];
+    if((axis==="y" ? n.getY(v):n.getZ(v))!==sign)keep.push(v,ids[i+1],ids[i+2]);
+  }
+  g.clearGroups();
+  return g.setIndex(keep);
+}
+
 export function place(parent:T.Object3D,at:V,name=""){
   const g=new T.Group();
   g.name=name;g.position.set(...at);

@@ -176,7 +176,8 @@ export function mainDoors(parent:T.Group,pivot:T.Group,mat:T.Material,lite:boole
       for(const d of [-1,1]){
         const at=x+d*.024;
         leaf.span(steel,[at,faceHeight(p[1])+.012,p[1]],[at,...p],.016);
-        pin(leaf,at,p,.019,.016,steel);
+        // The pivot boss projects 2 mm beyond each face of the strap.
+        pin(leaf,at,p,.019,.020,steel);
       }
     }
   }

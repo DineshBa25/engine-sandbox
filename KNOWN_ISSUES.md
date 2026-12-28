@@ -520,6 +520,8 @@ The 380 exterior guard approximates the fuselage, tail, wings and nacelles. Very
 
 Logarithmic depth can increase fragment processing cost. Check sustained frame rate and temperature on phones. Browser emulation has not established either.
 
+The partial overlap check finds pairs of flat triangles with a common plane. It skips very small faces, shader displacement and deliberate strict-depth glazing. Its counts include plates that touch back to back, even when the contact is entirely inside a part. Intersections at an angle, shadow aliasing and subpixel highlights need separate inspection.
+
 ### Checking motion in the city
 
 A scan of an unplaced scene can report buses, lifts and balloons stacked at their local origins before the first update. It can also report distant lights whose vertices are positioned by shaders. Check an updated scene at the relevant position and review actual frames. Exact triangle matching cannot establish clearance between crossing panels, subpixel shimmer, transparency ordering or depth on another GPU. The latest street checks used Chromium with emulated touch.

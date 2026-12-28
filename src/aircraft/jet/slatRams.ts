@@ -53,11 +53,13 @@ export function slatRams(wing:T.Group,side:number){
         mesh.setMatrixAt(index++,matrix);
       }
       const barrel=.06*chord,joint=(length+barrel)/2;
-      piece(0,barrel,.0051*chord);
+      // Each piston starts inside its seal. End the surrounding sleeve
+      // below the lip so the visible annulus has only one end face.
+      piece(0,barrel-.0025*chord,.0051*chord);
       piece(barrel-.005*chord,barrel,.0059*chord);
-      piece(barrel,joint,.0039*chord);
+      piece(barrel-.001*chord,joint-.002*chord,.0039*chord);
       piece(joint-.004*chord,joint,.0045*chord);
-      piece(joint,length,.0027*chord);
+      piece(joint-.001*chord,length,.0027*chord);
     }
     mesh.instanceMatrix.needsUpdate=true;
   }

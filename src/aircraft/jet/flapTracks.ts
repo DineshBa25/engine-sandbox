@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {axis,silver,steel,type V} from "./shape";
+import {axis,flush,silver,steel,type V} from "./shape";
 import {screwLead as lead} from "./highLift";
 
 type Builder=ReturnType<typeof model>;
@@ -65,8 +65,14 @@ export function carriage(fixed:Builder,moving:Builder,origin:V,bracket:V[][],pos
       fixed.addOwned(loft(rings),rail,[0,0,0]);
     }
     fixed.addOwned(loft(stations.map(at=>[at(-.0195,.011),at(.0195,.011)])),cheek,[0,0,0]);
-    const stop=new T.BoxGeometry(.006,.039,.022).rotateZ(Math.atan2(tangent.y,tangent.x));
-    fixed.addOwned(stop,steel,last.clone().addScaledVector(tangent,.023).toArray());
+    // The two lips and outer web already close three sides of the stop.
+    // Use the same end section to share the exact corners with the web.
+    const stop=stations[stations.length-1];
+    fixed.addOwned(loft([-.0195,.0195].map(h=>{
+      const end=stop(h,-.011),back=stop(h,.011);
+      const inset=([x,y,z]:V):V=>[x-.006*tangent.x,y-.006*tangent.y,z];
+      return [inset(back),inset(end),end,back];
+    })),steel,[0,0,0]);
     fixed.box(rail,[x-.17,y,centre],.082,.07,.036);
     for(let i=2;i<path.length-1;i+=2){
       const p=path[i];
@@ -106,9 +112,9 @@ export function carriage(fixed:Builder,moving:Builder,origin:V,bracket:V[][],pos
     for(const u of [base,tail]){
       moving.addOwned(new T.CylinderGeometry(.018,.018,.043,12).rotateX(Math.PI/2),
         cheek,[u,y+.081,z+side*.057]);
-      moving.addOwned(new T.CylinderGeometry(.014,.014,.003,12).rotateX(Math.PI/2),
+      moving.addOwned(flush(new T.CylinderGeometry(.014,.014,.003,12)).rotateX(side*Math.PI/2),
         pin,[u,y+.081,z+side*.08]);
-      moving.addOwned(new T.CylinderGeometry(.011,.011,.007,6).rotateX(Math.PI/2),
+      moving.addOwned(flush(new T.CylinderGeometry(.011,.011,.007,6)).rotateX(side*Math.PI/2),
         silver,[u,y+.081,z+side*.085]);
     }
   }

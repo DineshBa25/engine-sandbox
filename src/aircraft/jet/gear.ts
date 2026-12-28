@@ -55,7 +55,7 @@ function wheel(nose:boolean,lite:boolean){
     const z=(half+.0014)*d;
     b.faces(paint,[[.671,-.019,z],[.793,-.023,z],[.793,.023,z],
       [.671,-.019,z],[.793,.023,z],[.671,.019,z]]);
-    hardware(.019,.002,.729,.086,half+.001,"#c68b42");
+    b.addOwned(new T.CircleGeometry(.019,12),"#c68b42",[.729,.086,z]);
   }
   return b.finish().scale(r,r,r);
 }

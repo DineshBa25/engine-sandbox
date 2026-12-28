@@ -3462,3 +3462,11 @@ An additional CPU check updated the Integra and Sierra V8 cutaways before compar
 Chromium with software WebGL completed a round trip from B2 in daylight and another in rainy darkness with the bundled build offline. Both used a controlled clock and accelerated travel. A crossing at normal speed takes 283.82 simulation seconds. Boarding, the crossing and the wheel were checked in daylight at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768.
 
 At 900 × 460, the camera behind the ferry used 55 calls and 118,258 triangles during the day and 58 calls and 155,334 triangles in rain at night. Facing the airport from the cabin on the way up used 221 calls and 377,727 triangles by day. Facing the city near the top used 41 calls and 118,098 triangles. These are individual frames. The CPU check found no duplicate triangles in the ferry at berth or under way (6,152 triangles each) or in the sampled landing (33,178 triangles).
+
+## Partial surface overlaps on the aircraft
+
+A second CPU pass groups transformed triangles by plane. It projects each candidate pair onto the dominant plane, clips one triangle against the other and checks for more than 20 mm² of common projected area. The vertex-to-plane tolerance is 0.01 mm. Shared edges do not count. A qualifying overlap is a geometry finding. Visibility depends on material, camera, occlusion and motion.
+
+For the initial poses, pairs dropped from 242 to zero on the 380 pedestal, 296 and 444 to zero in the upper and main cabins, 1,088 to zero on the 738 and 194 to zero on the Skyhawk. The Skyhawk count included 160 overlapping transparent propeller faces. A separate sweep found up to 560 pairs on the extended 738 actuators. After seating the rods, six sampled combinations of gear and flap travel returned zero pairs on each jet. These captures exclude custom shader geometry and strict-depth glazing.
+
+Chromium with software WebGL exercised extension, reversal and stowage in the 738 inspection views. At 900 × 460 the 380 engine masters stayed at 59 calls while triangle count fell from 115,054 to 114,822. At 900 × 361 the extended Krueger view kept 100 calls and fell from 192,250 to 190,950 triangles. Main gear in motion kept 145 calls and fell from 240,178 to 238,508. A separate 568 × 320 Skyhawk run reached 55 kt with 10° flaps after starting the engine and releasing the brake.

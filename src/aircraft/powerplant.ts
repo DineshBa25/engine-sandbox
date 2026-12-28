@@ -53,12 +53,14 @@ export function createPowerplant(plane: T.Group, cowling: T.Group, model: T.Grou
     prop.rotation.x = 0.39 - s.propAngle;
   }
   if(!model)return turn;
-  const disc = mesh(prop, new T.CircleGeometry(0.955, 80), new T.MeshBasicMaterial({
+  // Share the boundary of the swept disc and the painted tip arc.
+  // Precompose the two 17% layers to avoid sorting two coplanar meshes.
+  const disc = mesh(prop, new T.CircleGeometry(0.886, 80), new T.MeshBasicMaterial({
     color: "#263039", transparent: true, opacity: 0.17, side: T.DoubleSide, depthWrite: false,
   }));
   disc.rotation.y = Math.PI / 2;
   const tips = mesh(prop, new T.RingGeometry(0.886, 0.955, 80), new T.MeshBasicMaterial({
-    color: "#ec4850", transparent: true, opacity: 0.17, side: T.DoubleSide, depthWrite: false,
+    color: "#923d46", transparent: true, opacity: 0.3111, side: T.DoubleSide, depthWrite: false,
   }));
   tips.rotation.y = Math.PI / 2;
   const engine = new T.Group();

@@ -2725,6 +2725,10 @@ At [Stand B2](./jet.html) choose **Enter terminal**, **Walk to exit**, **Taxi to
 
 To rejoin the aircraft, choose **Return ferry**, **Walk to taxi**, **Taxi to B2**, **Walk to B2** and **Board 738**. The parking stand, time and weather stay with the session.
 
+## Flight controls and fittings in motion
+
+The [380 engine masters](docs/380-centre-pedestal.jpg), pedestal switches and seat trays now have open mounting faces. On the 738, inspect [Krueger](docs/738-krueger-joints.jpg) under **Flaps** and watch the hydraulic rods slide through their seals. Switch to [Gear](docs/738-gear-clearance.jpg) for the door hinges during retraction. The Skyhawk now joins the wing root at one station and draws the blurred propeller disc and tip ring side by side.
+
 ## Next
 
 Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.

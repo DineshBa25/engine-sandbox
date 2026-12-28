@@ -14,7 +14,7 @@ type Rib = [span: number, leading: number, chord: number, height: number];
 // A cambered section sliced at the hinge, so the moving surfaces actually
 // share the wing's contour rather than sitting on top of a second wing.
 function foil(parent: T.Group, material: T.Material, ribs: Rib[], side: number, start = 0, end = 1,
-  caps: "both" | "root" | "tip" | "none" = "both") {
+  caps: "both" | "root" | "tip" | "none" = "both", hingedEdge = false) {
   const rows = ribs.map(([span, leading, chord, height]) =>
     Array.from({ length: 50 }, (_, i): Point => {
       const t = start + (end - start) * (1 - Math.cos(Math.min(i, 49 - i) * Math.PI / 24)) / 2;
@@ -31,7 +31,9 @@ function foil(parent: T.Group, material: T.Material, ribs: Rib[], side: number, 
     const row=rows[i];
     mesh(parent, loft([row.slice(0, 25), row.slice(25).reverse()]), material);
   }
-  if (start > 0) mesh(parent, loft(rows.map((row) => [row[0], row[49]])), material);
+  // Only a moving surface needs a leading wall at the hinge. The fixed
+  // inboard section already meets the rear face of the main wing.
+  if (hingedEdge) mesh(parent, loft(rows.map((row) => [row[0], row[49]])), material);
 }
 
 function hinged(parent: T.Group, material: T.Material, ribs: Rib[], side: number, fraction: number) {
@@ -42,7 +44,7 @@ function hinged(parent: T.Group, material: T.Material, ribs: Rib[], side: number
   skin.position.copy(pivot.position).negate();
   pivot.add(skin);
   parent.add(pivot);
-  foil(skin, material, ribs, side, fraction + 0.004);
+  foil(skin, material, ribs, side, fraction + 0.004, 1, "both", true);
   const [tipSpan, tipX, tipChord, tipY] = ribs[ribs.length - 1];
   const axis = new T.Vector3(tipX + fraction * tipChord, tipY, side * tipSpan)
     .sub(pivot.position).normalize().multiplyScalar(side);
@@ -117,8 +119,9 @@ export function* buildAirframe(mode:"interactive"|"parked"="interactive") {
     const root: Rib = [0, -0.58, 1.64, 2.03];
     const mid: Rib = [2.92, -0.58, 1.64, 2.08];
     const tip: Rib = [5.32, -0.19, 1.22, 2.13];
-    foil(plane, white, [root, mid, tip], side, 0, 0.74, "root");
-    foil(plane, white, [root, [0.57, -0.58, 1.64, 2.04]], side, 0.74);
+    const fillet: Rib = [0.57, -0.58, 1.64, 2.04];
+    foil(plane, white, [root, fillet, mid, tip], side, 0, 0.74, "root");
+    foil(plane, white, [root, fillet], side, 0.74);
     const flap = hinged(plane, white, [[0.58, -0.58, 1.64, 2.04], mid], side, 0.74);
     const aileron = hinged(plane, white, [[2.935, -0.58, 1.64, 2.08], tipClearance(mid, tip)], side, 0.74);
     foil(plane, red, [tip, [5.46, -0.13, 1.14, 2.12], [5.5, -0.05, 1, 2.105]], side);
