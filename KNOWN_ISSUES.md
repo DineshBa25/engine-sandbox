@@ -325,9 +325,9 @@ The flight equations, cockpit strings and actuator motion have been checked in i
 
 ## 738 go-around
 
-The guided maneuver is for the runway 36 circuit with both engines operating. It does not provide an instrument missed approach for other airports or single-engine guidance. Manual controls remain available outside the supported handoff conditions. A request below 200 ft from manual flight or 75 ft under guidance is ignored. As with other guided legs, the wind setting takes effect when the pilot takes control.
+The guided maneuver supports runway 36 and Gannet Bay 09L with both engines operating. It does not provide single-engine guidance. Manual controls remain available outside the supported handoff conditions. A request below 200 ft from manual flight or 75 ft under guidance is ignored. A go-around from manual flight retains the practice wind.
 
-The flight model and command handlers were exercised independently. The production build, browser controls, visible clearance of the scenery and physical device behavior still need verification for this change.
+Chromium exercised a guided go-around in rain at night, followed by landing and taxi back to J1. Terrain checks still cover only sampled paths. Physical device behavior remains unverified.
 
 ## 738 model review
 
@@ -343,7 +343,11 @@ The runway at 450 ft on final spans only a few pixels on a small screen. Lamp si
 
 The slat profiles, hinge angles, track paths, cylinder dimensions and timing are estimates. All eight cylinders share one travel state. The gear also uses a common position. Asymmetric faults and individual downlocks are outside this simulation. The lightweight aircraft omits the tracks and cylinders. The sampled cylinder clearance check excludes the pin joints and cannot rule out contact between samples or elsewhere in the wing.
 
-The sound uses fitted frequencies, two source positions per system and an estimate of motion from the hinge. It has no measured cabin transfer function or recorded 737 reference levels. Check the balance on phone speakers and headphones. Inspect the inboard hinges from underneath and the slat gaps from the forward cabin during a rendered flight.
+The sound uses fitted frequencies, two source positions per system and an estimate of motion from the hinge. It has no measured cabin transfer function or recorded 737 reference levels. Check the balance on phone speakers and headphones.
+
+The inboard flap's 136° swing, 29° nose fold, hinge count and sliding tie rod mounts are visual approximations. The actuators follow the shared leading edge state. The two pointers share one trailing edge angle. Independent hydraulic pressure, asymmetry, jams and load relief remain open. The 121-position check sampled separate assemblies and excluded intentional pin contacts. It cannot rule out intersections between samples or within a single batch.
+
+The trailing edge currently has three modelled drives per wing. The [737 transmission test stand description](https://www.emprise-usa.com/test-stands/boeing-737-and-757-flap-transmission-test-stands) lists four positions. Inspect the inboard drive near the fuselage before changing fairings or track locations.
 
 ## 738 windshield
 

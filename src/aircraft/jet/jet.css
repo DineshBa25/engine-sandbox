@@ -564,7 +564,7 @@ dialog.jet-light-controls {
 .flap-reading i { display:block;margin-top:4px;height:4px;border-radius:4px;background:#354354; }
 .flap-reading i i { background:#6fe2ca;transform-origin:left; }
 .flap-reading[data-moving=true] i i { background:#ffbd76; }
-@media(max-width:620px){
+@media(max-width:779px){
   .flap-angles { display:none; }
   .flap-bench { gap:5px;padding:5px;font-size:12px; }
   .flap-bench select:first-of-type { display:block; }

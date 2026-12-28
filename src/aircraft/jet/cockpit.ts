@@ -9,6 +9,7 @@ import {deckPoint} from "./body";
 import {flightDeckWindows} from "./livery";
 import {modePanel} from "./modePanel";
 import {panelScreens,overheadPanel,screenLocations} from "./instruments";
+import {flapIndicator,gearColumn} from "./flapIndicator";
 import type {Jet} from "./flight";
 import {rudderPedals} from "./pedals";
 import {controlStand} from "./controlStand";
@@ -133,7 +134,8 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   }
   // Wheel-shaped handle beside the upper engine display. The pilot's
   // selector and the three position lights reflect different states.
-  const zGear=-.1865;
+  const zGear=gearColumn;
+  const indicator=flapIndicator(board,b);
   soft(b,rim,[.01,.021,zGear],.03,.218,.086,.004);
   b.box(charcoal,[.009,-.201,zGear],.018,.225,.083);
   b.box(rim,[.02,-.18,zGear],.009,.159,.019);
@@ -148,12 +150,13 @@ function instrumentPanel(root:T.Group,mat:T.Material,controls:Builder){
   finish(selector,wheel.finish(),mat);
   finish(board,b.finish(),mat,"Instrument bezels");
   const screens=panelScreens(board);
-  return (s:Jet)=>{
+  return {dial:indicator.face,update(s:Jet){
+    indicator.update(s);
     screens(s);
     faces(s);
     selector.rotation.z=s.gearDown ? -.72:.72;
     for(const needle of clocks)needle.rotation.x=s.start==="hangar" ? 0:-s.elapsed*Math.PI/30;
-  };
+  }};
 }
 
 export function flightDeck(parent:T.Group){
@@ -220,8 +223,8 @@ export function flightDeck(parent:T.Group){
   finish(root,b.finish(),mat);
   finish(root,lit.finish(),new T.MeshBasicMaterial({vertexColors:true}));
   root.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-  return {root,lights,update:(s:Jet)=>{
-    screens(s);
+  return {root,lights,dial:screens.dial,update:(s:Jet)=>{
+    screens.update(s);
     lights.update(s);
     modes(s);
     handles(s);

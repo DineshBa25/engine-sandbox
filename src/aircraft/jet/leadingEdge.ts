@@ -6,9 +6,10 @@ import {loft} from "../geometry";
 import {alloy,finish,place,silver,steel,type V} from "./shape";
 import {between,hinge,main,section,skin,type Station} from "./wing";
 import {clamp,rad} from "./engines";
-import {slatAngle} from "./highLift";
+import {slatAngle,kruegerAngle} from "./highLift";
+import {bayDepth,kruegerDrives} from "./krueger";
 import {slatRams} from "./slatRams";
-import {slatSheet} from "./wingPaint";
+import {leadingSheet} from "./wingPaint";
 import type {Jet} from "./flight";
 
 type Builder=ReturnType<typeof model>;
@@ -34,7 +35,7 @@ function strip(b:Builder,A:Station,B:Station,outward:number,points:number[],oute
   return start;
 }
 
-function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],mat:T.Material,spar:Spar){
+function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],spar:Spar,lite:boolean,map?:T.Texture,wells?:(()=>void)[]){
   const row=(z:number)=>at(main[1],main[2],z);
   const left=2.26,right=4.59,split=3.437;
   const A=row(left),B=row(right);
@@ -47,42 +48,52 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
   fixed.addOwned(skin([main[0],main[1],A],side,0,join),silver,[0,0,0]);
   fixed.addOwned(skin([B,main[2]],side,0,join),silver,[0,0,0]);
   spar(2).fixed.addOwned(skin([main[2],at(main[2],main[3],6.46)],side,0,join),silver,[0,0,0]);
-  const points=[0,.0005,.002,.005,.009,.013,.018,.023,.029,.04,.06,.078,.096,.115,join];
+  const points=[0,.0005,.002,.005,.009,.013,.018,.023,.029,.04,.06,.078,.096,.115,.116,join];
   // Recess only the underside. The upper skin wraps over the fixed nose.
-  strip(fixed,A,B,side,points,(r,u)=>section(r,u,1,false,side),(r,u)=>{
+  const roof:Profile=(r,u)=>{
     const p=lower(r,u);
-    if(u>=.023 && u<=.115)p[1]+=u>=.078 ? .121:.068;
+    if(u>=.023 && u<=.115)p[1]+=bayDepth(u);
     return p;
-  },silver);
+  };
+  strip(fixed,A,B,side,points,(r,u)=>section(r,u,1,false,side),roof,silver);
+  // Close the ends of the recess down to the original lower contour.
+  for(const r of [A,B]){
+    fixed.addOwned(loft(points.slice(6,-1).map(u=>[lower(r,u),roof(r,u)])),recess,[0,0,0]);
+  }
   const g=place(parent,[0,0,0],"Krueger flaps");
   const swing=hinge(g,axis(A),axis(B));
   const tip=place(g,[0,0,0],"Folding bullnoses");
   const pin=(r:Station)=>{
-    const p=lower(r,.0896);
+    const p=lower(r,.0904);
     p[1]+=.013;
     return p;
   };
   const fold=hinge(tip,pin(A),pin(B));
   const leaf=model(),nose=model();
+  const drives=lite ? undefined:kruegerDrives(parent,side,fixed,leaf,nose,g,tip,axis,pin,wells);
+  const panels=map ? leadingSheet(true):undefined;
+  const samples=[.023,.029,.04,.06,.078,.0886];
   for(const [a,b] of [[left,split],[split,right]]){
     const start=row(a+.013),end=row(b-.013);
-    strip(leaf,start,end,-side,[.023,.029,.04,.06,.078,.089],lower,(r,u)=>{
+    const base=strip(leaf,start,end,-side,samples,lower,(r,u)=>{
       const p=lower(r,u);
       p[1]+=.029;
       return p;
     },silver);
+    panels?.mark(leaf,base,0,1);
     // The rounded nose nests inside the bay when stowed. Unfold it only
     // after the panel has swung clear of the underside of the wing.
     const profile=(r:Station,u:number,inner:boolean)=>{
       const p=lower(r,u);
-      const t=(u-.0915)/.0225;
+      const t=(u-.0923)/.0217;
       const tip=Math.sqrt(Math.max(0,1-((t-.59)/.41)**2));
       p[1]+=inner ? .043+.043*tip:t<.59 ? 0:.043*(1-tip);
       return p;
     };
-    strip(nose,start,end,-side,[.0915,.096,.099,.102,.105,.108,.11,.112,.113,.1138,.114],
+    strip(nose,start,end,-side,[.0923,.096,.099,.102,.105,.108,.11,.112,.113,.1138,.114],
       (r,u)=>profile(r,u,false),(r,u)=>profile(r,u,true),silver);
-    for(const t of [.14,.86]){
+    if(drives)drives.fit(start,end);
+    else for(const t of [.14,.86]){
       const r=between(start,end,t);
       // Two bearing cheeks carry the moving arm on the fixed nose.
       for(const d of [-1,1]){
@@ -100,12 +111,23 @@ function kruegers(parent:T.Group,fixed:Builder,side:number,controls:Control[],ma
       leaf.span(recess,pin(row(r[0]-.046)),pin(row(r[0]+.046)),.009);
     }
   }
-  lightReceiver(finish(g,leaf.finish(),mat,"Inboard flap skins"),"wing");
-  lightReceiver(finish(tip,nose.finish(),mat,"Krueger bullnoses"),"wing");
+  const outer=leaf.drawCount,lip=nose.drawCount;
+  drives?.install();
+  const mat=alloy(.312,.375);
+  if(map)mat.map=map;
+  const skinGeometry=panels ? panels.finish(leaf,samples):leaf.finish(),noseGeometry=nose.finish();
+  lightReceiver(finish(g,skinGeometry,mat,"Inboard flap skins"),"wing");
+  lightReceiver(finish(tip,noseGeometry,alloy(.312,.375),"Krueger bullnoses"),"wing");
+  let last=-1;
   controls.push(s=>{
     const t=clamp(s.leading);
-    swing(-136*rad*t);
+    if(t===last)return;
+    last=t;
+    swing(-kruegerAngle(t)*rad);
     fold(-29*rad*clamp((t-.31)/.62));
+    skinGeometry.setDrawRange(0,t>0 ? Infinity:outer);
+    noseGeometry.setDrawRange(0,t>0 ? Infinity:lip);
+    drives?.update(t>0);
   });
 }
 
@@ -227,7 +249,7 @@ function slats(wing:T.Group,spar:Spar,side:number,lite:boolean,controls:Control[
     const row=(z:number)=>at(A,B,z);
     const group=place(parent,[0,0,0],"Leading edge slats");
     const move=hinge(group,axis(A,side),axis(B,side));
-    const panels=model(),sheet=map ? slatSheet():undefined;
+    const panels=model(),sheet=map ? leadingSheet():undefined;
     for(let i=0;i<breaks.length-1;i++){
       const start=breaks[i],end=breaks[i+1];
       const a=Math.max(start,A[0]),b=Math.min(end,B[0]);
@@ -262,8 +284,7 @@ function slats(wing:T.Group,spar:Spar,side:number,lite:boolean,controls:Control[
   spar(4).fixed.addOwned(skin([at(main[4],main[5],16.49),main[5]],side,0,join),silver,[0,0,0]);
 }
 
-export function leadingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed}),map?:T.Texture){
-  const mat=alloy(.312,.375);
-  kruegers(parent,fixed,side,controls,mat,spar);
+export function leadingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed}),map?:T.Texture,wells?:(()=>void)[]){
+  kruegers(parent,fixed,side,controls,spar,lite,map,wells);
   slats(parent,spar,side,lite,controls,map);
 }

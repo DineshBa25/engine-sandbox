@@ -16,7 +16,7 @@ import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
 import {seats,flapViews,type FlapView} from "./views";
-import {slatAngle} from "./highLift";
+import {kruegerAngle,slatAngle} from "./highLift";
 import {canCallTug,towAction,towCue,towing,tugBusy} from "./pushback";
 import {canTaxiIn,canTaxiOut,canLineup} from "./taxiGuide";
 import {taxiCue} from "./taxi";
@@ -46,9 +46,10 @@ type PowerProps=Props & {fineLevers:boolean};
 
 export function FlapBench({sim}:Props){
   const s=sim.state;
-  const slats=sim.flapView==="Slats";
-  const angle=slats ? slatAngle(s.leading):s.flapAngle,limit=slats ? slatAngle(2):40;
-  const moving=slats ? s.leading!==leadingTarget(s.flapAngle):s.flapAngle!==s.flaps;
+  const slats=sim.flapView==="Slats",inboard=sim.flapView==="Krueger";
+  const position=slats ? slatAngle:inboard ? kruegerAngle:undefined;
+  const angle=position ? position(s.leading):s.flapAngle,limit=position ? position(2):40;
+  const moving=position ? angle!==position(leadingTarget(s.flapAngle)):s.flapAngle!==s.flaps;
   function aim(view:FlapView){
     sim.flapView=view;
     sim.resetView();
@@ -69,7 +70,7 @@ export function FlapBench({sim}:Props){
     <select aria-label="Flap setting" value={s.flaps} onChange={e=>command(Number(e.target.value))}>
       {detents.map(v=><option key={v} value={v}>Flaps {v}</option>)}
     </select>
-    <span className="flap-reading" role="meter" aria-label={slats ? "Slat angle":"Flap position"}
+    <span className="flap-reading" role="meter" aria-label={slats ? "Slat angle":inboard ? "Krueger angle":"Flap position"}
       aria-valuemin={0} aria-valuemax={limit} aria-valuenow={+angle.toFixed(1)}
       data-moving={moving}>
       {angle.toFixed(1)}°

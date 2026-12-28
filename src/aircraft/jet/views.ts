@@ -10,7 +10,7 @@ import {tugInbound} from "./pushback";
 import {supportCentre} from "./wing";
 
 export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Flaps"|"Chase"|"Flyby"|"Nose";
-export const flapViews=["Wing","Track","Drive","Slats"] as const;
+export const flapViews=["Wing","Track","Drive","Slats","Krueger","Dial"] as const;
 export type FlapView=typeof flapViews[number];
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
@@ -27,6 +27,15 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,select,angles:(g:Glance):V=>{
     if(view==="Pilot"){
+      if(g==="dial"){
+        // The dial and the three gear lights subtend 0.145 radians at
+        // the pilot's eye. Fit them between the speed tape and thrust.
+        const h=Math.max(300,canvas.clientHeight),short=clamp((520-h)/200);
+        const top=canvas.clientWidth<460 ? 90:54,bottom=108;
+        const half=Math.max(.058/camera.aspect,hangar ? .078+.028*short:.073*h/(h-top-bottom));
+        const pitch=hangar ? -.483-.015*short:-.498-Math.atan(half*(bottom-top)/h);
+        return [-.72,pitch,2*Math.atan(half)*180/Math.PI];
+      }
       if(g==="levers"){
         // Look down from the captain’s eye. Keep the flap gate below
         // the airspeed tape, even with the speed brake caution showing.
@@ -120,6 +129,9 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         if(detail==="Wing"){
           orbit.target.set(x+.55,y+.23,z+1.33);
           camera.position.set(5.2,3.67,1.8);
+        }else if(detail==="Krueger"){
+          orbit.target.set(-3.46,2.11,3.15);
+          camera.position.set(1.47,-1.81,.61);
         }else if(detail==="Slats"){
           // Look along the first slat outboard of the port engine.
           orbit.target.set(-1.25,2.77,7.8);
@@ -211,6 +223,6 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     eye.height=s.height+camera.position.y;
     eye.heading=Math.atan2(-direction.z,-direction.x);
   }
-  return {set,update,fit,eye,glance:look.glance,forwardView:look.forwardView,get sound(){return sound;},
+  return {set,update,fit,eye,glance:look.glance,toggleDial:look.toggleDial,forwardView:look.forwardView,get sound(){return sound;},
     dispose(){orbit.removeEventListener("change",invalidate);orbit.dispose();look.dispose();}};
 }

@@ -21,7 +21,7 @@ import {atBay} from "../gannet";
 import {crossFuel} from "./crossing";
 import {canLineup,canTaxiIn,canTaxiOut} from "./taxiGuide";
 import {atGate,standPosition,taxiCue} from "./taxi";
-import type {View} from "./views";
+import type {FlapView,View} from "./views";
 import {ApproachScale} from "./ApproachScale";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,FlapBench,Hands,Workshop} from "./Controls";
 import "./jet.css";
@@ -35,6 +35,17 @@ function Weather(){
     <TouchButton onClick={()=>setTimeOfDay(times[(times.indexOf(time)+1)%times.length])}>{time}</TouchButton>
     <TouchButton onClick={()=>setWeather(conditions[(conditions.indexOf(sky)+1)%conditions.length])}>{sky}</TouchButton>
   </div>;
+}
+
+function flapCaption(view:FlapView,leading:number){
+  switch(view){
+    case "Dial":return ["Cockpit  /  Centre panel","Flap indicator","Trailing edge gauge and leading edge lights"];
+    case "Slats":return ["Left wing  /  Outboard","Leading edge",
+      leading===2 ? "Slats  ·  Slot open":leading>1 ? "Slats  ·  In transit":"Slats  ·  Select Flaps 10 to open the slot"];
+    case "Krueger":return ["Left wing  /  Inboard","Krueger flap",
+      leading>=1 ? "Folding nose  ·  Extended":leading>0 ? "Folding nose  ·  In transit":"Folding nose  ·  Select Flaps 1 to extend"];
+    default:return ["Left wing  /  Inboard","Fowler flap",view==="Drive" ? "Ball screw  ·  Fairing off":"Double-slotted trailing edge"];
+  }
 }
 
 function App(){
@@ -64,7 +75,7 @@ function App(){
   },[sim,controls.editing,guide,chart,clean,lights]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
   const flaps=sim.view==="Flaps";
-  const slats=flaps && sim.flapView==="Slats";
+  const [flapLocation,flapTitle,flapSpec]=flaps ? flapCaption(sim.flapView,s.leading):[];
   const items:View[]=hangar ? ["Exterior","Engine","Flaps","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;
@@ -181,6 +192,7 @@ function App(){
           {setup}
           {map}
           {lightPanel}
+          <TouchButton onClick={()=>{sim.viewAs("Pilot");sim.glance("dial");}}>Flap indicator</TouchButton>
           {arm}
           {groundAction}
           {visit}
@@ -199,10 +211,9 @@ function App(){
         </>}>
         {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
-      <SceneHeading context={slats ? "Left wing  /  Outboard":flaps ? "Left wing  /  Inboard":cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
-        title={hangar && !inside && (slats ? "Leading edge":flaps ? "Fowler flap":cut ? "CFM56-7B" : "Alder Air 738")}
-        spec={slats ? (s.leading===2 ? "Slats  ·  Slot open":s.leading>1 ? "Slats  ·  In transit":"Slats  ·  Select Flaps 10 to open the slot"):
-          flaps ? sim.flapView==="Drive" ? "Ball screw  ·  Fairing off":"Double-slotted trailing edge":
+      <SceneHeading context={flaps ? flapLocation:cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+        title={hangar && !inside && (flaps ? flapTitle:cut ? "CFM56-7B" : "Alder Air 738")}
+        spec={flaps ? flapSpec:
           cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
         {hangar ? <>
           {!cut && !flaps && setup}

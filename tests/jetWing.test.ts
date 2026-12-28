@@ -8,7 +8,7 @@ import {model} from "../src/city/harbor/model";
 import {leadingEdge} from "../src/aircraft/jet/leadingEdge";
 import {wingSpar} from "../src/aircraft/jet/flex";
 import {wingSource} from "../src/aircraft/jet/liftSound";
-import {flapNeedle,leadingLight} from "../src/aircraft/jet/instruments";
+import {flapNeedle,leadingLight} from "../src/aircraft/jet/flapIndicator";
 import {aftTrack} from "../src/aircraft/jet/flapTracks";
 import {between,hinge,main,section,skin,trailingEdge} from "../src/aircraft/jet/wing";
 import {advanceJet,jetFlight,sticks,detents,type Jet} from "../src/aircraft/jet/flight";
@@ -202,6 +202,45 @@ test("the slats cover the cove at takeoff and open a slot for landing",()=>{
           ray.ray.origin.y=7;
           const hit=ray.intersectObject(root,true)[0];
           assert.equal(hit?.object.name,position===2 ? undefined:"Slat skins and tracks");
+        }
+      }
+    }
+  }
+});
+
+test("Krueger rams pivot on their mounts and both nose links keep their lengths through a reversal",()=>{
+  const s=jetFlight("runway"),m=new T.Matrix4();
+  for(const side of [-1,1]){
+    const root=new T.Group(),fixed=model(),controls:((s:Jet)=>void)[]=[];
+    leadingEdge(root,fixed,side,false,controls);
+    const rams=root.getObjectByName("Krueger actuators") as T.InstancedMesh;
+    const leaf=root.getObjectByName("Krueger flaps")!,nose=root.getObjectByName("Folding bullnoses")!;
+    assert.equal(rams.count,24);
+    const pins=new Map<number,T.Vector3>(),lengths=new Map<number,number>();
+    function end(i:number,u:number){
+      rams.getMatrixAt(i,m);
+      return new T.Vector3(u,0,0).applyMatrix4(m);
+    }
+    function pin(i:number,point:T.Vector3){
+      if(!pins.has(i))pins.set(i,point);
+      assert.ok(point.distanceTo(pins.get(i)!)<1e-5);
+    }
+    for(const leading of [0,.01,.32,.65,1,1.85,.68,.46,.85,.02,0]){
+      s.leading=leading;
+      controls.forEach(pose=>pose(s));
+      root.updateMatrixWorld(true);
+      assert.equal(rams.visible,leading>0);
+      if(!leading)continue;
+      for(const i of [0,12]){
+        pin(i,end(i,0));
+        pin(i+5,leaf.worldToLocal(end(i+5,1)));
+        assert.ok(end(i+4,1).distanceTo(end(i+5,0))<1e-5);
+        for(const j of [i+6,i+9]){
+          const slider=end(j,0),horn=end(j,1),distance=slider.distanceTo(horn);
+          pin(j,nose.worldToLocal(horn));
+          assert.ok(slider.distanceTo(end(j+2,.5))<1e-5);
+          if(!lengths.has(j))lengths.set(j,distance);
+          assert.ok(Math.abs(lengths.get(j)!-distance)<1e-5);
         }
       }
     }

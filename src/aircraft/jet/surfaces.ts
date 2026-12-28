@@ -1,7 +1,7 @@
 import {lightReceiver} from "./exteriorLights";
 import {lightHousings} from "./wingLights";
 import {winglet} from "./winglet";
-import {slatPaint,wingPaint} from "./wingPaint";
+import {leadingPaint,wingPaint} from "./wingPaint";
 import {wingSpar} from "./flex";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -63,15 +63,16 @@ function elevatorPanel(parent:T.Group,start:Station,end:Station,side:number,u:nu
 
 export function surfaces(parent:T.Group,lite=false){
   const markings=lite ? undefined:wingPaint();
-  const leading=lite ? undefined:slatPaint();
+  const leading=lite ? undefined:leadingPaint();
   const b=model(),rudder=vertical(parent),tips:T.Group[]=[];
   const bulbs=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const controls:((s:Jet)=>void)[]=[];
+  const wells:(()=>void)[]=[];
   let exposeDrive!:(open:boolean)=>void;
   for(const side of [-1,1]){
     const spar=wingSpar(parent,b,side),tip=spar.at(5);
     lightHousings(b,side);
-    leadingEdge(parent,b,side,lite,controls,spar.at,leading);
+    leadingEdge(parent,b,side,lite,controls,spar.at,leading,wells);
     b.add(skin(main.slice(0,3),side,.12,.513),wing,[0,0,0]);
     for(let k=2;k<5;k++)spar.at(k).fixed.addOwned(skin([main[k],main[k+1]],side,.12,.513),wing,[0,0,0]);
     if(!lite)for(let k=1;k<=4;k++)boxMarkings(spar.at(k).fixed,k,side);
@@ -89,8 +90,15 @@ export function surfaces(parent:T.Group,lite=false){
     // Set the supports before the actuators sample their mounting matrices.
     controls.unshift(spar.assemble());
   }
-  lightReceiver(finish(parent,b.finish(),alloy(.354,.29),"Wings / pylons"),"wing");
+  // Both inboard panels close together. Skip the ribs and feed pipes
+  // inside the wells when stowed, including in the shadow pass.
+  const outer=b.drawCount;
+  for(const build of wells)build();
+  wells.length=0;
+  const fixed=b.finish();
+  lightReceiver(finish(parent,fixed,alloy(.354,.29),"Wings / pylons"),"wing");
   return {tips,exposeDrive,move(s:Jet){
+    fixed.setDrawRange(0,s.leading>0 ? Infinity:outer);
     rudder(s.rudder*.32);
     for(const update of controls)update(s);
   }};

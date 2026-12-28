@@ -1858,6 +1858,16 @@ The actual trailing flap angle sets the target for `Jet.leading`. The three stop
 
 References include the [FAA description of 737 slat tracks](https://www.faa.gov/lessons_learned/transport_airplane/accidents/B18616), [737NG operations manual, Flight Controls](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=797) and [Boeing’s inboard flap bullnose assembly](https://shop.boeing.com/cpd/bpp_114a1110-14).
 
+### 738 inboard flap drives and indicator
+
+`krueger.ts` fits four gooseneck hinges and one hydraulic cylinder to each inboard flap. The ends of the pivot sleeves follow planes of constant span. This keeps the rotating knuckles between the fixed cheeks on the swept hinge. A second hinge folds the rounded nose after the main panel clears the wing. Each of its two tie rods has fixed length. Transform its nose attachment into panel coordinates, then solve for the sliding end on the straight guide. The guide absorbs the change in distance as the nose rotates.
+
+The controls update the main hinge, nose and rod transforms in that order. Each wing draws its moving cylinders, pins and rods in one instanced mesh. Build the well ribs, pipes and inner brackets last in the fixed wing and moving skin batches. At zero travel their index ranges can be skipped without changing the silhouette. Both sides of the flap share the leading edge texture with the slats.
+
+In **Flaps → Dial**, the camera uses the pilot eye and focuses on the actual instrument. In flight, the shortcut and a ray hit on the face both use that lens. The needle assembly rotates with measured trailing edge travel between adjacent detents. The face texture changes only when the state of the leading edge lights or gear lamps changes. The main screens keep their own rendering cadence.
+
+The mechanism follows the layout in [NASA CR-4746, Krueger flaps](https://ntrs.nasa.gov/api/citations/19960052267/downloads/19960052267.pdf#page=32) and the [Boeing flap installation](https://shop.boeing.com/cpd/bpp_114a1001-12). The [737NG controls and indicators](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=773) informed the dial and legend layout. Hinge spacing, slider geometry and pilot zoom are fitted to this model.
+
 ### 738 slat hardware and wing sound
 
 Each of the four slats on a wing has two main rails, two auxiliary rails and one telescoping cylinder. The [JTSB 737-800 investigation, p. 54 of the PDF](https://www.faa.gov/sites/faa.gov/files/2023-06/AA2009-7_1.pdf#page=54) describes the arrangement. The main rails have an I section and the cylinder moves through its own lined opening. In `slatRams.ts`, the moving slat transforms the clevis pin first. The barrel points from the spar to the pin. The wing bay then transforms the barrel, both sleeves and their seals as one assembly. The flex callback must run before the cylinder update.

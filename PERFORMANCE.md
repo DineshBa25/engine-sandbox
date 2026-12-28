@@ -2984,3 +2984,21 @@ The comparison used the same controls and flight timings against `5f33e9a`. Movi
 Replayed the same controls from `9027cc2` and the release build at 900 × 460. The hangar drawing buffer was 900 × 353. Each visible bank of four actuators submits one instanced draw, 20 parts and 800 triangles. Both banks disappear at flaps up. The city rows count the entire scene including changing traffic. The slat sheet adds 640 KiB of RGBA before mipmaps across the whole aircraft. The new Slats view recorded 125 draws and 178,670 triangles at 22°. The initial three-frame median with pixel readback was 643 ms under SwiftShader. Hardware frame time remains unmeasured.
 
 For sound, Chromium rendered stereo at 48 kHz with 50 simulation updates per second and identical initial noise. The isolated aft cabin with ventilation had a 349 Hz peak of −37.6 dBFS before and −73.3 dBFS after, using a Hann window from 1 to 3 seconds during extension. A separate Flaps 1 command at 0.5 s left the slats moving after the flap stopped. With engines off, the exterior mix measured −33.3 dBFS RMS from 1.4 to 2.6 s and digital silence from 3.5 to 4.5 s. The highest sample across 18 new renders was −12.8 dBFS. These are digital levels before the listening copy's gain. All playback, touch and graphics checks used browser emulation.
+
+### 738 inboard flap hardware and flight deck indicator
+
+Chromium with SwiftShader, 900 × 460, compared with `bbb2325`. The two new views use the same hangar canvas as the slat inspection, 900 × 353. Flight captures include the whole scene and changing traffic.
+
+| Camera and state | Draw calls | Submitted triangles |
+| --- | ---: | ---: |
+| Hangar opening, stowed | 195 → 195 | 237,764 → 248,356 |
+| 24F on final, 452 ft | 409 → 411 | 1,196,634 → 1,214,246 |
+| 24A on final, 448 ft | 221 → 223 | 998,656 → 1,016,268 |
+| Under the wing, 422 ft | 226 → 230 | 520,650 → 545,078 |
+| 24A clean, 192 kt | 163 → 163 | 517,200 → 525,856 |
+| Krueger, fully out | 108 | 174,752 |
+| Dial, Flaps 10 | 113 | 174,658 |
+
+Each visible wing adds one instanced draw for 24 moving pieces. Skipping enclosed ribs, plumbing and brackets at zero travel reduced opening geometry from 257,444 to 248,356 triangles. The leading edge sheet adds 800 KiB before mipmaps. The dial adds 768 KiB net on the flight deck. Removing the old strip from the shared display atlas saves 96 KiB per display upload. The new face uploads only when the lights change.
+
+Three-frame medians with synchronous pixel readback measured 784 ms in the opening view, 805 ms under the open Krueger and 715 ms at the hangar dial. These software timings include readback stalls and cannot predict phone frame rates. In the daylight go-around, 24A and 24F showed flaps up at 1,174 ft. Taking manual control and extending one notch returned the cockpit to 1° at 194 kt.

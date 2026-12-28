@@ -2446,6 +2446,14 @@ In Chromium the touch meter and flight deck followed a command from 5 to 10, [re
 
 Both cylinder ends followed the pin centres through flex and reversals. A separate sweep checked 160 positions on both wings at three bends. Outside the joints, sampling 21 points along each part and subtracting its radius gave minimum clearances of 3.4 mm to the moving slat and 6.9 mm to the fixed wing. The browser checks covered eight emulated layouts from 320 × 480 to 1366 × 768. The production build and 867 tests passed.
 
+## 738 inboard flaps and cockpit indicator
+
+Choose **Flaps → Krueger** in the jet hangar and select Flaps 1. Compare the [old underside](docs/738-krueger-before.jpg) and [new hydraulic cylinders, ribs and folding nose linkages](docs/738-krueger-after.jpg) from the same isolated camera. The [phone view](docs/738-krueger-phone.jpg) uses a selector for the six inspection angles. Switch to **Dial** before the panel finishes swinging to see [amber at 1°](docs/738-krueger-transit.jpg). The light changes to green once the leading edge reaches position.
+
+In flight choose **Flight menu → Flap indicator** or tap the cockpit gauge beside the engine display. The [needle at 7.5°](docs/738-krueger-dial.jpg) shows actual travel toward Flaps 10. Tap the gauge again to see the wider panel. The [320 px flight view](docs/738-krueger-mobile.jpg) keeps all three gear lights above the parking prompt.
+
+The first sweep caught interference between adjacent hinge sleeves. Fitting each end to the swept pin and separating the folding lip resolved those contacts. A repeat at 121 positions per wing found only pin and fitting contacts between the fixed wing, moving leaf and folding nose. Sampling 31 points along each moving cylinder section and subtracting its radius gave a minimum gap to the skins of 15 mm. The two nose links on each flap stayed attached during reversal. The production build and all 868 tests passed. Chromium touch emulation covered ten hangar layouts from 320 × 480 to 1366 × 768.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

@@ -101,8 +101,8 @@ export function printedLeaves(side:number){
 
 // One continuous sheet per slat. The first crosses the change in sweep
 // at 7.5 m, so the texture coordinates follow physical span on both bays.
-const sheetWidth=1024,sheetHeight=160;
-export function slatPaint(){
+const sheetWidth=1024,sheetHeight=360;
+export function leadingPaint(){
   return canvasMap(sheetWidth,sheetHeight,c=>{
     c.fillStyle="#fff";c.fillRect(0,0,sheetWidth,sheetHeight);
     const gradient=c.createLinearGradient(0,4,0,156);
@@ -141,10 +141,44 @@ export function slatPaint(){
         }
       }
     }
+    // The lower half carries both sides of the inboard flap. Keep the
+    // fasteners over the same four hinge ribs on the reverse face.
+    for(const offset of [0,512]){
+      c.save();
+      c.translate(offset+8,164);
+      line(0,0,496,192,offset ? "#bcc6ca":"#e4eaed");
+      for(const y of [3,19,164,187]){
+        line(0,y,496,2,"#647481");
+        line(0,y+2,496,1,"#f9f8eb");
+      }
+      for(let x=9;x<495;x+=13){
+        for(const y of [12,172,181])fastener(x,y);
+      }
+      for(const t of [.085,.335,.665,.915]){
+        const x=496*t;
+        line(x-8,21,16,143,offset ? "#9caaaf":"#d2dadf");
+        for(let y=27;y<164;y+=13){
+          fastener(x-6,y);fastener(x+6,y);
+        }
+      }
+      for(const x of [5,490]){
+        line(x,20,1.5,144,"#586575");
+        for(let y=25;y<164;y+=12)fastener(x<10 ? x+6:x-6,y);
+      }
+      if(!offset){
+        for(const t of [.21,.79]){
+          const x=t*496;
+          line(x-19,116,38,34,"#6e7984");
+          line(x-18,117,36,32,"#cad3da");
+          for(const a of [-1,1])for(const b of [-1,1])fastener(x+14*a,133+12*b);
+        }
+      }
+      c.restore();
+    }
   });
 }
 
-export function slatSheet(){
+export function leadingSheet(inboard=false){
   const strips:{start:number;stride:number;from:number;to:number}[]=[];
   function mark(b:Builder,start:number,from:number,to:number){
     strips.push({start,stride:(b.vertices-start)/2,from,to});
@@ -154,8 +188,16 @@ export function slatSheet(){
     const uv=new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
     for(const {start,stride,from,to} of strips){
       for(const [i,t] of [from,to].entries()){
-        samples.forEach((u,j)=>uv.setXY(start+i*stride+j,(12+1000*t)/sheetWidth,
-          1-(4+152*u/samples[samples.length-1])/sheetHeight));
+        const base=start+i*stride;
+        samples.forEach((u,j)=>{
+          const f=(u-samples[0])/(samples[samples.length-1]-samples[0]);
+          if(inboard){
+            const y=1-(164+192*f)/sheetHeight;
+            uv.setXY(base+j,(8+496*t)/sheetWidth,y);
+            uv.setXY(base+stride-2-j,(520+496*t)/sheetWidth,y);
+          }else uv.setXY(base+j,(12+1000*t)/sheetWidth,1-(4+152*f)/sheetHeight);
+        });
+        if(inboard)uv.copyAt(base+stride-1,uv,base+stride-2);
       }
     }
     return g.setAttribute("uv",uv);

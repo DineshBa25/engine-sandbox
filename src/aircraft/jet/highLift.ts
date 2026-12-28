@@ -8,6 +8,9 @@ export function fowlerTravel(angle:number){
 // The slats move through a sealed intermediate stop and a slotted
 // landing position. The inboard Krueger flaps only use the first stroke.
 export const leadingRate=.42;
+export function kruegerAngle(leading:number){
+  return 136*Math.min(leading,1);
+}
 export function slatAngle(leading:number){
   return 8*Math.min(leading,1)+14*Math.max(0,leading-1);
 }

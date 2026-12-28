@@ -43,10 +43,18 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
   host.append(callout);
   let station=-1,width=0,height=0;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.02,14000);
-  const lens=views(camera,renderer.domElement,invalidate,(x,y)=>{
-    if(!flying || view!=="Pilot" || showLights ||
-      !hitsFpv(camera,craft.plane,renderer.domElement.getBoundingClientRect(),x,y))return false;
-    selectFpv();
+  const lens=views(camera,renderer.domElement,invalidate,(x,y):boolean=>{
+    if(!flying || view!=="Pilot" || showLights)return false;
+    const rect=renderer.domElement.getBoundingClientRect();
+    if(hitsFpv(camera,craft.plane,rect,x,y)){
+      selectFpv();
+      return true;
+    }
+    // Pick the installed dial in its current projection, even in a bank.
+    const ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height),camera);
+    if(!deck || !ray.intersectObject(deck.dial,false).length)return false;
+    lens.toggleDial();
     return true;
   });
   const framing=aircraftFraming(camera,host,invalidate);
@@ -104,14 +112,15 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
   resize();
   function set(s:Jet,next:View,seat:Seat,opts:Inspection,detail:FlapView){
     framing.reset();
-    view=next;
+    const dial=next==="Flaps" && detail==="Dial";
+    view=dial ? "Pilot":next;
     flying=s.start!=="hangar";
     if(field){
       if(!flying && field.world.visible)field.pause();
       field.world.visible=flying;
     }
     const inspect=view==="Engine";
-    const underside=view==="Flaps" && (detail==="Drive" || detail==="Track");
+    const underside=view==="Flaps" && (detail==="Drive" || detail==="Track" || detail==="Krueger");
     craft.exposeDrive(view==="Flaps" && detail==="Drive");
     // Swing the existing rim light under the wing like a work lamp.
     if(underside)rim.position.set(-1.2,-3,1.8);
@@ -141,7 +150,8 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
     }
     if(cutaway)cutaway.root.visible=inspect;
     resize();
-    lens.set(s,next,seat,opts.mounted,detail);
+    lens.set(s,view,seat,opts.mounted,detail);
+    if(dial)lens.glance("dial");
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
     // The pilot has paused to operate the overhead. Render the installed
