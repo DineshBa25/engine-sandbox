@@ -51,7 +51,7 @@ function PanelViews() {
 
 export default function SimulatorNav({active, city, children, clean, restoreLabel="Show controls", onClean, returnToView, onPickerChange, pickerStatus}: HeaderProps) {
   const viewName=active==="vehicle" ? "Road view" : "Flight view";
-  const flying = active==="aircraft" || active==="jet";
+  const flying = active==="aircraft" || active==="jet" || active==="a380";
   const car = <><Icon name="vehicle"/><span>Vehicle</span></>;
   const [full, setFull] = useState(!!document.fullscreenElement);
   const [notice, setNotice] = useState("");

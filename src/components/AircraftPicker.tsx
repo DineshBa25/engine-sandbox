@@ -8,6 +8,8 @@ const aircraft = [
     image:new URL("./skyhawk.webp",import.meta.url).href },
   { name: "Alder Air 738", type: "Airliner · Twin jet", id: "jet", href: "./jet.html",
     image:new URL("./alder-air-738.webp",import.meta.url).href },
+  { name: "Alder Air 380", type: "A380 · Guided circuit", id: "a380", href: "./a380.html",
+    image:new URL("./alder-air-380.webp",import.meta.url).href },
 ] as const;
 
 export type Simulator = typeof aircraft[number]["id"] | "vehicle" | "fleet";

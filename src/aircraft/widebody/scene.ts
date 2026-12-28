@@ -1,0 +1,214 @@
+import {audioOutput} from "../../audioOutput";
+import {widebodySound} from "./sound";
+import * as T from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {studioEnvironment} from "../../components/studioEnvironment";
+import {graphicsPaused} from "../../components/graphics";
+import {coast} from "../../city/aviation/gannet";
+import {soundWater} from "../../city/aviation/soundWater";
+import {lighting,skyDome} from "../../city/lighting";
+import {timeOfDay} from "../../city/timeOfDay";
+import {obstacles} from "../../city/plan";
+import {sceneResolution} from "../../city/resolution";
+import {rainfall} from "../../city/weather/rain";
+import {bayPoint} from "../gannet";
+import {towModel} from "../jet/tractor";
+import {widebody} from "./airframe";
+import {b3,noseGear} from "./dimensions";
+import {Circuit,pivot} from "./circuit";
+
+const views={
+  Orbit:[-23,17,-95,-3,6,0,32],
+  Bridges:[-10,22,40,-22,5,9,34],
+  Engines:[-32,5,-26,-8,3.5,-17,39],
+  Gear:[16,2.8,-16,0,1.84,-2,40],
+  Chase:[102,26,-16,0,6.5,0,32],
+  Wing:[-14,9.3,-4.18,3,4.6,-28,51],
+  Bay:[6,55,146,0,6,0,33],
+  Harbour:[-12,25,136,-2,4,0,32],
+};
+type Preset=keyof typeof views;
+export type Camera=Preset|"Tour";
+function guided(s:Circuit):Preset{
+  if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
+  switch(s.phase){
+    case "bridges":case "clear":return "Bridges";
+    case "start":return "Engines";
+    case "taxi":case "lineup":case "hold":case "ready":case "roll":case "final":case "flare":case "land":return "Chase";
+    case "ridge":return "Wing";
+    case "coast":return "Bay";
+    default:return "Orbit";
+  }
+}
+export const cameras=["Tour",...Object.keys(views)] as Camera[];
+
+export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void){
+  const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
+  let muted=true;
+  const scene=new T.Scene(),world=new T.Group(),aircraft=new T.Group();
+  const camera=new T.PerspectiveCamera(36,1,.28,17500);
+  const renderer=new T.WebGLRenderer({antialias:true});
+  renderer.toneMapping=T.NeutralToneMapping;
+  renderer.toneMappingExposure=1.1;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFShadowMap;
+  const canvas=renderer.domElement;
+  host.append(canvas);
+  const resolution=sceneResolution(renderer);
+  const env=studioEnvironment(scene,renderer);
+  const light=lighting(),sky=skyDome(light),fill=new T.HemisphereLight(),key=new T.DirectionalLight();
+  key.castShadow=true;
+  key.shadow.mapSize.set(1536,1536);
+  key.shadow.normalBias=.062;
+  key.shadow.bias=-.00022;
+  Object.assign(key.shadow.camera,{left:-53,right:53,top:53,bottom:-53,near:6,far:193});
+  key.shadow.camera.updateProjectionMatrix();
+  scene.fog=new T.FogExp2(0xc9d4dd,.0002);
+  scene.add(aircraft,world,sky,fill,key);
+  const jet=widebody(),tug=towModel(scene);
+  aircraft.add(jet.root);
+  jet.root.position.x=-pivot;
+  const nav=new T.BufferGeometry();
+  nav.setAttribute("position",new T.Float32BufferAttribute([47.2,6.51,39.88,47.2,6.51,-39.88,72.74,8.96,0,31,10.91,0,28,1.62,0],3));
+  const tint=new T.Float32BufferAttribute([1,.02,.01,.02,1,.38,1,1,1,1,.01,0,1,.01,0],3);
+  nav.setAttribute("color",tint);
+  const lamps=new T.Points(nav,new T.PointsMaterial({size:4,vertexColors:true,sizeAttenuation:false,toneMapped:false}));
+  jet.root.add(lamps);
+  const landing=new T.SpotLight(0xfff3df,0,157,.47,.64,1.58);
+  landing.position.set(7,2.4,0);
+  landing.target.position.set(-31,0,0);
+  jet.root.add(landing,landing.target);
+  const apron=new T.SpotLight(0xffdba0,0,108,1.04,.76,1.68);
+  const [mast,stand]=bayPoint(b3.u-29,318);
+  apron.position.set(mast,17.4,stand);
+  apron.target.position.set(mast-34,3,stand-25);
+  world.add(apron,apron.target);
+  const harbor=coast(world,light,obstacles());
+  const {tide}=soundWater(world);
+  const rain=rainfall(world,light.front);
+
+  // Keep the orbit in aircraft coordinates. Banking and pitch move the
+  // model independently of the horizon, except at the window seat.
+  const rig=new T.PerspectiveCamera();
+  const orbit=new OrbitControls(rig,canvas);
+  orbit.enablePan=false;
+  orbit.minDistance=4;
+  orbit.maxDistance=525;
+  orbit.zoomSpeed=1.12;
+  const yaw=new T.Quaternion(),up=new T.Vector3(0,1,0);
+  let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
+  function invalidate(){dirty=true;}
+  function resize(){
+    const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
+    resolution.resize(w,h,devicePixelRatio,true);
+    camera.aspect=w/h;
+    camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(views[view][6]*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+    camera.updateProjectionMatrix();
+    invalidate();
+  }
+  function look(target:Camera){
+    tour=target==="Tour";
+    view=tour ? guided(s):target as Preset;
+    const [x,y,z,a,b,c]=views[view];
+    orbit.enabled=view!=="Wing";
+    rig.position.set(x,y,z);
+    orbit.target.set(a,b,c);
+    orbit.update();
+    resize();
+  }
+  look("Tour");
+  const observer=new ResizeObserver(resize);
+  observer.observe(host);
+  orbit.addEventListener("change",invalidate);
+  canvas.addEventListener("webglcontextrestored",invalidate);
+  function position(){
+    yaw.setFromAxisAngle(up,s.yaw);
+    aircraft.rotation.set(s.bank,s.yaw,-s.pitch,"YZX");
+    const angle=view==="Wing" ? aircraft.quaternion:yaw;
+    camera.position.copy(rig.position).applyQuaternion(angle);
+    camera.quaternion.copy(angle).multiply(rig.quaternion);
+    if(view!=="Wing"){
+      // Keep a free camera out of the pier and above the ramp.
+      camera.position.y=Math.max(camera.position.y,.57-s.height);
+      if(s.v>242 && s.v<325 && camera.position.y<45)
+        camera.position.x=Math.min(camera.position.x,317-s.v);
+      camera.lookAt(focus.copy(orbit.target).applyQuaternion(yaw));
+    }
+    sky.position.copy(camera.position);
+    jet.fans.forEach((fan,i)=>fan.rotation.x=s.rotation[i]);
+    jet.wheels(s.gear,s.steering);
+    jet.flaps(s.flaps);
+    tug.root.visible=s.tow<1;
+    if(tug.root.visible){
+      const turn=T.MathUtils.smoothstep(s.tow,.06,.61)*Math.PI/2;
+      tug.root.position.set(noseGear-pivot-12*Math.sin(turn)-3.2*Math.min(1,s.tow*7),
+        0,-12*(1-Math.cos(turn))-41*Math.max(0,(s.tow-.61)/.39)).applyQuaternion(yaw);
+      tug.root.rotation.y=s.yaw+s.steering-turn;
+      tug.move(-s.distance+64*s.tow,turn>0 && turn<Math.PI/2 ? .24:0,(s.elapsed*1.5)%1<.25);
+    }
+  }
+  const focus=new T.Vector3(),upRight=new T.Vector3();
+  function quiet(){audio.current?.(s,0,false,true);}
+  function visibility(){if(document.hidden)quiet();else invalidate();}
+  document.addEventListener("visibilitychange",visibility);
+  let last=0,refresh=0;
+  function draw(now:number){
+    frame=requestAnimationFrame(draw);
+    const dt=last ? Math.max(0,Math.min(.12,(now-last)*.001)):0;
+    last=now;
+    if(graphicsPaused() || document.hidden){quiet();return;}
+    if(paused && !dirty && !light.transitioning())return;
+    dirty=false;
+    const prior=s.phase;
+    if(!paused)s.step(dt*rate,light.front.wet.value);
+    if(prior!==s.phase || now-refresh>=110){
+      notify();refresh=now;
+    }
+    if(tour && view!==guided(s))look("Tour");
+    const [x,z]=bayPoint(s.u,s.v);
+    position();
+    const pan=upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
+    audio.current?.(s,pan,view==="Wing",muted||paused);
+    world.position.set(-x,-s.height,-z);
+    light.step(timeOfDay(),dt,s.elapsed,s.height);
+    light.illuminate(scene,fill,key);
+    // Extend the shadow volume to the tips without changing sun direction.
+    key.position.multiplyScalar(4.5);
+    if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
+    harbor.update(x,z,undefined,s.elapsed,s.bridge);
+    apron.intensity=light.lamps.value*1860;
+    jet.windows(light.lamps.value*(s.tow===1 && s.height<250 ? .17:1.14));
+    const flash=s.phase!=="docked" && s.elapsed%1.19<.147 ? 1:0;
+    nav.setDrawRange(0,flash ? 5:3);
+    landing.intensity=light.lamps.value*s.gear*(s.tow===1 ? 8500:0);
+    tide.value=s.elapsed;
+    rain(x+camera.position.x,z+camera.position.z,s.elapsed,s.height+camera.position.y);
+    resolution.frame(now);
+    renderer.render(scene,camera);
+  }
+  frame=requestAnimationFrame(draw);
+  return {look,sound:(on:boolean)=>{
+      muted=!on;
+      if(on)audio.start();else quiet();
+      invalidate();
+    },play:(hold:boolean,speed:number)=>{paused=hold;rate=speed;invalidate();},
+    dispose(){
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      audio.dispose();
+      document.removeEventListener("visibilitychange",visibility);
+      orbit.removeEventListener("change",invalidate);
+      orbit.dispose();
+      canvas.removeEventListener("webglcontextrestored",invalidate);
+      scene.traverse(o=>{
+        if(o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line){
+          o.geometry.dispose();
+          for(const m of Array.isArray(o.material) ? o.material:[o.material]){
+            for(const item of Object.values(m))if(item instanceof T.Texture)item.dispose();
+            m.dispose();
+          }
+        }
+      });
+      key.shadow.dispose();env.dispose();renderer.dispose();canvas.remove();
+    }};
+}

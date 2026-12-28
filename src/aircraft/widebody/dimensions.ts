@@ -1,0 +1,19 @@
+import {bay} from "../gannet";
+
+// Metres from the nose, ramp and centreline respectively. Airbus AC A380
+// §2.2–2.3, nominal loaded attitude. Door stations and contours are estimates.
+export const length=72.73,span=79.75,noseGear=4.97,wingGear=33.58,bodyGear=36.85;
+export const mainDoor={x:6.7,y:5.1,z:3.27},upperDoor={x:17.1,y:7.87,z:3.12};
+export const b3={u:bay.gate+96,stop:315,halfWidth:46};
+export const parkingNose=b3.stop+noseGear;
+export const engines=[
+  {x:28.8,y:3.87,z:25.7},{x:21.4,y:3.02,z:14.8},
+  {x:21.4,y:3.02,z:-14.8},{x:28.8,y:3.87,z:-25.7},
+];
+export const trucks=[
+  {x:noseGear,z:0,axles:[0],radius:.55},
+  ...[-1,1].flatMap(side=>[
+    {x:wingGear,z:side*6.23,axles:[-.87,.87],radius:.705},
+    {x:bodyGear,z:side*2.63,axles:[-1.7,0,1.7],radius:.705},
+  ]),
+];

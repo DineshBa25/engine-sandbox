@@ -97,8 +97,14 @@ export function terminal(root:T.Group,lamp:Lamp){
     b.box("#132835",[326.4,6.6,-u],2.4,2.75,6.1);
     b.box(navy,[327,3,-u],.6,6,.46);
     lettering(root,u,325.16,6.6,["A2","A4","B1","B2","B3","C1","C2"][i+3],6,2.65);
-    if(i)bridge(b,u,lamp);
-    carts(b,u);
+    if(i!==1){
+      if(i)bridge(b,u,lamp);
+      carts(b,u);
+    }else{
+      for(const v of [311,306,301])lamp(u+17,v,10.4,"#ffe3ad",1.22);
+      lettering(root,u,326,18,"B3   /   GANNET BAY",33,3.4);
+      b.box(teal,[327,18,-u],1.6,4.1,34);
+    }
     for(let j=0;j<7;j++){
       b.box(navy,[366+j*2,21,-u],1.3,1.7,16);
       lamp(u+j*12-36,321,15.8,"#ffffd8",2);

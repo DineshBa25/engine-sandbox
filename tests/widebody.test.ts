@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
+import {Circuit,pivot} from "../src/aircraft/widebody/circuit";
+import {b3,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
+
+test("B3 fits the double decker and interlocks bridge travel, push and start",()=>{
+  const f=new Circuit();
+  assert.equal(trucks.reduce((n,t)=>n+t.axles.length*2,0),22);
+  assert.equal(parkingNose-noseGear,b3.stop);
+  assert.ok(2*b3.halfWidth-span>12);
+  assert.ok(parkingNose-length-bay.parallel>40);
+  assert.ok(325.16-parkingNose>5);
+  assert.ok(engines.every(e=>e.y-1.97>=1.05 && Math.abs(e.z)+1.97<span/2));
+  f.command();f.step(4);f.command();f.start(2);
+  assert.ok(f.bridge>.48 && f.bridge<.52);
+  assert.equal(f.speed,0);
+  assert.ok(!f.started.some(Boolean));
+  f.step(4.1);f.command();f.step(8);f.start(1);
+  assert.equal(f.bridge,0);
+  assert.ok(!f.started[1]);
+  f.step(71);f.start(1);f.step(24);
+  assert.deepEqual(f.n1,[0,21,0,0]);
+  assert.equal(f.phase,"start");
+});
+
+function circuit(wet:number){
+  const f=new Circuit(),stops:string[]=[];
+  let climb=false,approach=false;
+  for(let tick=0;tick<19000;tick++){
+    if(f.prompt){
+      stops.push(f.phase);
+      if(f.phase==="end")break;
+      if(f.phase==="hold")assert.ok(f.v-pivot>=e4.hold+1.99);
+      if(f.phase==="ready")assert.ok(f.v===0 && Math.abs(Math.sin(f.yaw)-1)<1e-6);
+      f.command();
+    }
+    f.step(.05,wet);
+    if(f.height>950){
+      climb=true;
+      assert.equal(f.gear,0);
+      assert.equal(f.flaps,0);
+    }
+    if(f.phase==="flare"){
+      approach=true;
+      assert.equal(f.gear,1);
+      assert.equal(f.flaps,1);
+    }
+    if(f.height>0)continue;
+    for(const t of trucks)for(const axle of t.axles)for(const side of [-1,1]){
+      const dx=t.x+axle-pivot,z=t.z+side*t.radius*.672;
+      const u=f.u+dx*Math.sin(f.yaw)-z*Math.cos(f.yaw);
+      const v=f.v+dx*Math.cos(f.yaw)+z*Math.sin(f.yaw);
+      if(!bayPaved(...bayPoint(u,v),.26,true))assert.fail("Wheel left the pavement during "+f.phase+" at "+u+", "+v);
+    }
+  }
+  assert.ok(climb && approach);
+  assert.deepEqual(stops,["docked","clear","start","idle","hold","ready","end"]);
+  assert.ok(f.u>pivot && f.u<bay.length/2 && f.v===0);
+  return f;
+}
+test("the guided 380 tracks all 22 wheels through E4 and lands on 27R in the dry and wet",()=>{
+  const dry=circuit(0),wet=circuit(1);
+  assert.ok(dry.u>wet.u+300);
+  wet.command();
+  assert.deepEqual(wet,new Circuit());
+});

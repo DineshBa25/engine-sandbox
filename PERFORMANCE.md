@@ -3346,3 +3346,22 @@ Compared with `0543a4c` on the same 900 × 460 hangar page in Chromium with Swif
 | Levers | 135 → 135 | 205,835 → 215,651 | 1,120 → 1,128 |
 
 The first forward result prompted a second, isolated comparison in reverse order. After a warm-up frame, seven readbacks per build gave 684.4 ms on the earlier release and 678.5 ms with the new wheels. Timing was variable. Neither run establishes sustained frame rates on a phone. The new Yoke preset uses 123 calls and 206,288 triangles at 900 × 351. Both wheels share a 1,572,864 byte RGBA texture before mipmaps. At gzip level 6 the jet entry grew by 4,245 bytes, all JavaScript by 4,612 bytes and all CSS by 191 bytes.
+
+### Alder Air 380 at Gannet Bay
+
+Chromium with SwiftShader, touch emulation and a stepped clock. Counts include the submitted shadow passes. The first two rows use the 738 at B2 with the same camera at 900 × 460. The remaining views use the 380 at 900 × 416.
+
+| View | Draw calls | Triangles |
+| --- | ---: | ---: |
+| B2 looking at the empty apron, 52485d7 | 255 | 377,114 |
+| B2 with the parked widebody and Lantern Point | 266 | 436,606 |
+| B3 day | 83 | 182,854 |
+| B3 night with rain | 84 | 219,854 |
+| Both bridges | 106 | 231,192 |
+| 27R lineup | 136 | 244,586 |
+| Waterfront | 103 | 176,546 |
+| Lantern Point on approach | 34 | 115,398 |
+
+The first populated B2 view used 275 calls. Combining the stationary metal parts and adding the plan shadow brought this to 266. The B3 model is built within 3.25 km of the stand. The first frame at B3 transferred to the test browser in 5.6 s including setup and screenshot. Isolated medians of five full renders with a one-pixel readback after warm-up were 1,064.4 ms by day and 1,107.7 ms in rain at night. These include CPU rasterization. Physical device frame rates and memory remain unmeasured.
+
+Stereo browser output at the engine camera measured −40.2/−33.0 dBFS RMS with number 2 alone, −29.5/−28.9 at four-engine idle and −18.4/−18.4 at takeoff power. The highest sample in the takeoff excerpt was 0.446 full scale. These short captures measure signal levels only.

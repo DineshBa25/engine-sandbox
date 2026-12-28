@@ -2650,7 +2650,20 @@ Choose **Cockpit → Yoke** and choose **Yoke** again to swap seats. **Y** selec
 
 [Before](docs/738-yoke-before.jpg) · [Same view after](docs/738-yoke-after.jpg) · [Captain](docs/738-yoke-captain.jpg) · [Switches at 320 px](docs/738-yoke-trim.jpg) · [Three fingers](docs/738-yoke-drag.jpg) · [Runway](docs/738-yoke-approach.jpg) · [Night landing](docs/738-yoke-landed.jpg)
 
+## Alder Air 380 and Gannet Bay · 2026-12-28
+
+Open **Aircraft → Alder Air 380** or [start at B3](./a380.html). Use **Tour** for the guided camera sequence. Retract both passenger bridges, push back, then start each engine or run the staggered sequence. Taxi to E4, line up and select **Fly circuit**. Tap **1×** twice for 10× playback. At 1× the scripted route takes about 15 minutes plus time waiting for your commands.
+
+- The new exterior has two window decks, four rotating fans, moving flaps, illuminated windows and five gear assemblies. The 92 m stand has separate galleries aligned with the main and upper decks. The parked aircraft appears beside the 738 when starting at B2.
+- The right-hand circuit passes over the ridge at up to 3,740 ft and returns past the village, sailboats, breakwater and lighthouse at Lantern Point. After stopping on the runway, **Return to B3** starts a new flight. The 380 is currently a guided exterior experience.
+- Chromium completed the day and wet-night circuits with a stepped clock and returned to the stand. Browser checks covered 320 × 320 through 1,320 × 760, including engine start at 320 × 568 and 568 × 320. Checked the selector in 45 layouts across the car, 738 and Skyhawk pages. A separate 738 departure followed B2 to E4 and climbed over the coast. That departure preceded the parked aircraft batching. The final B2 check used the same start camera.
+- All 928 tests passed, including sampling wheel paths through the turns and comparing wet and dry stops. The production build passed. These are browser and numerical checks, with no physical phone test.
+
+[Before](docs/380-before.jpg) · [After](docs/380-b3.jpg) · [Boarding bridges](docs/380-boarding.jpg) · [Phone](docs/380-start.jpg) · [City](docs/380-bay.jpg) · [Harbour](docs/380-harbour.jpg) · [Night](docs/380-night.jpg) · [Approach](docs/380-final.jpg)
+
 ## Next
+
+Continue the 380 ground sequence after rollout and expand the airport apron and Gannet Bay scenery.
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 

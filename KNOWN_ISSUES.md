@@ -496,3 +496,9 @@ The P1 and P3 controls use one brightness shaft per display. The simulator does 
 The 87.5° roll, 8° forward and 11° aft travel are estimates. Both trim switches move together on each command. Split switch failures, trim motor timing, force feedback, microphone controls and the autopilot disconnect horn remain unmodeled. The reminder drums are local to the current aircraft session. The printed checklist uses the simulator’s fixed speeds. It is for gameplay only.
 
 Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with the runway and approach cues in view. The drag and simultaneous tap checks used emulated Chromium touch input. Real phones and mobile Safari still need testing.
+
+### A380-class guided circuit
+
+- The 380 currently supports a guided circuit from B3 to a stop on 27R. Return to B3 resets the session. Manual flight, taxi back, an operational cockpit, passenger interiors, door animation and a point-to-point service are future work. The passenger windows on both decks are lit surface detail.
+- Engine starts, sounds, aircraft contours, tug movement, gear folding, flap travel and airspeeds are estimates. The simplified approach does not respond to wind. Surface moisture lengthens the rollout. Checking wheel paths does not establish clearance against every obstruction or certify the fictional airfield.
+- Free orbit can pass through nearby equipment. The parked aircraft at B3 uses a fixed ground shadow in the other flights. The views do not exchange live traffic between tabs. Lantern Point is currently flight scenery.

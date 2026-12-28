@@ -333,13 +333,13 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
   color:#ffa48a; border-radius:9px; cursor:pointer;
 }
 .aircraft-picker {
-  width:min(520px,calc(100vw - 24px - var(--safe-left) - var(--safe-right))); padding:0;
+  width:min(720px,calc(100vw - 24px - var(--safe-left) - var(--safe-right))); padding:0;
   max-height:calc(var(--safe-height) - 16px); container:picker / inline-size;
   color:#fff; background:#111923;
   border:var(--sim-border); border-radius:18px; margin:auto;
 }
 .aircraft-picker::backdrop { background:#050a13a6; }
-.aircraft-picker>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:14px; }
+.aircraft-picker>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:14px; }
 .aircraft-picker header { grid-column:1/-1; justify-content:space-between; font-size:16px; padding-left:4px; }
 .aircraft-picker :is(a,button) {
   text-align:left; text-decoration:none; background:#ffffff08; border:var(--sim-border); border-radius:11px;
@@ -361,10 +361,19 @@ body :is(button, a, input, select):focus-visible { outline: 2px solid #ff967a; o
   .aircraft-picker>div { padding:9px; gap:8px; }
   .aircraft-picker .aircraft-choice { gap:6px; padding:8px; }
 }
-@container picker (max-width:384px) {
+@container picker (max-width:519px) {
   .aircraft-picker>div { grid-template-columns:minmax(0,1fr); }
   .aircraft-picker .aircraft-choice { flex-direction:row; align-items:center; padding:10px; gap:10px; }
-  .aircraft-choice img { width:41%; }
+  .aircraft-choice img { width:min(40%,130px); }
+}
+@media(max-height:395px) {
+  @container picker (max-width:519px) {
+    .aircraft-picker>div { padding:6px; gap:5px; }
+    .aircraft-picker .aircraft-choice { min-height:59px; padding:5px 9px; font-size:13px; }
+    .aircraft-picker .aircraft-choice span { gap:1px; }
+    .aircraft-choice img { width:96px; }
+    .aircraft-choice small { font-size:11px; }
+  }
 }
 @media(max-width:900px) {
   .sim-return { width:34px; padding:0; justify-content:center; }

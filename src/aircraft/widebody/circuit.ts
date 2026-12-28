@@ -1,0 +1,210 @@
+import {bay,departurePath,e4,lineupStation} from "../gannet";
+import {b3,noseGear,parkingNose} from "./dimensions";
+
+// Guided demonstration, not a flight dynamics model. Both horizontal paths
+// follow the bogie centre; the nose gear tracks outside a turn.
+export const pivot=35;
+const pi=Math.PI,quarter=pi/2;
+const radius=48,straight=parkingNose-pivot-bay.parallel-radius;
+const pushEnd=straight+quarter*radius;
+const tangent=e4.u-bay.radius;
+const stopAt=quarter*bay.radius+bay.parallel-bay.radius-e4.hold-pivot-2;
+const rollAt=tangent-35,touchdown=bay.length-390;
+const turnRadius=2450,arc=pi*turnRadius;
+const west=-3650,east=11400,final=east-touchdown;
+const downwind=arc+east-west,base=downwind+arc;
+const clamp=(a:number)=>Math.max(0,Math.min(a,1));
+function smooth(a:number){
+  const t=clamp(a);
+  return t*t*(3-2*t);
+}
+function approach(a:number,b:number,step:number){
+  return a+Math.max(-step,Math.min(step,b-a));
+}
+export function pushPose(d:number){
+  const a=Math.max(0,Math.min(quarter,(d-straight)/radius));
+  return {
+    v:parkingNose-pivot-Math.min(d,straight)-radius*Math.sin(a),
+    u:b3.u-radius*(1-Math.cos(a)),yaw:pi+a
+  };
+}
+
+export function routePose(d:number){
+  // Two level-radius right turns. Both tangents and headings match where
+  // the ridge, extended centreline and final approach meet.
+  if(d<0)return {u:west-d,v:0,yaw:quarter,bank:0};
+  const returning=d>=downwind;
+  if(!returning && d>=arc)return {u:west+d-arc,v:-2*turnRadius,yaw:-quarter,bank:0};
+  if(d>=base)return {u:east-(d-base),v:0,yaw:-3*quarter,bank:0};
+  const s=returning ? d-downwind:d;
+  const a=s/turnRadius;
+  return {
+    u:returning ? east+turnRadius*Math.sin(a):west-turnRadius*Math.sin(a),
+    v:-turnRadius+(returning ? -1:1)*turnRadius*Math.cos(a),
+    yaw:quarter-(returning ? pi:0)-a,
+    bank:-.397*smooth(Math.min(s,arc-s)/580),
+  };
+}
+
+export const captions={
+  docked:"B3 · Both decks connected",bridges:"Retracting both bridges",clear:"B3 · Bridges clear",
+  push:"Pushback",release:"Tug disconnecting",start:"Engine start",idle:"All four at idle",
+  taxi:"Taxi · E4",hold:"Holding short · 27R",lineup:"Line up · 27R",ready:"Runway 27R",
+  roll:"Takeoff · 27R",climb:"Climb · Alder Sound",ridge:"Gannet Ridge",coast:"Bay waterfront",
+  turn:"Right base",final:"Approach · 27R",flare:"Flare",land:"Rollout",end:"Stopped · 27R"
+};
+type Phase=keyof typeof captions;
+const actions:Partial<Record<Phase,string>>={
+  docked:"Retract bridges",clear:"Push back",start:"Start engines",idle:"Taxi to 27R",
+  hold:"Line up",ready:"Fly circuit",end:"Return to B3"
+};
+const idle=21;
+export class Circuit{
+  phase:Phase="docked";
+  elapsed=0;
+  timer=0;
+  bridge=1;
+  u=b3.u;
+  v=parkingNose-pivot;
+  yaw=Math.PI;
+  pitch=0;
+  bank=0;
+  gear=1;
+  flaps=0;
+  steering=0;
+  speed=0;
+  height=0;
+  distance=0;
+  n1=[0,0,0,0];
+  rotation=[0,0,0,0];
+  started=[false,false,false,false];
+  sequence=false;
+  thrust=0;
+  tow=0;
+  get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
+  private change(next:Phase){
+    this.phase=next;
+    this.timer=0;
+  }
+  start(i:number){
+    if(this.phase==="start" && Number.isInteger(i) && i>=0 && i<4)this.started[i]=true;
+  }
+  command(){
+    switch(this.phase){
+      case "docked":this.change("bridges");break;
+      case "clear":this.change("push");break;
+      case "start":this.sequence=true;this.timer=0;break;
+      case "idle":this.distance=this.u-tangent;this.change("taxi");break;
+      case "hold":this.change("lineup");break;
+      case "ready":this.change("roll");break;
+      case "end":Object.assign(this,new Circuit());break;
+    }
+  }
+  private ground(limit:number,target:number,acc:number,dt:number){
+    const remain=limit-this.distance;
+    this.speed=approach(this.speed,Math.min(target,Math.sqrt(2*acc*remain)),dt*acc);
+    this.distance=Math.min(limit,this.distance+this.speed*dt);
+    if(this.distance===limit)this.speed=0;
+    return this.distance===limit;
+  }
+  step(seconds:number,wet=0){
+    // Include intermediate stations at every playback rate.
+    while(seconds>0){
+      const dt=Math.min(.05,seconds);
+      seconds-=dt;this.advance(dt,wet);
+    }
+  }
+  private advance(dt:number,wet:number){
+    this.elapsed+=dt;
+    this.timer+=dt;
+    if(this.phase==="start" && this.sequence){
+      // Stagger the inboard pair and then the outboards.
+      for(const [order,i] of [1,2,0,3].entries())if(this.timer>=order*5)this.start(i);
+    }
+    for(let i=0;i<4;i++){
+      const target=this.started[i] ? idle+this.thrust*(1-.006*i):0;
+      const rpm=this.n1[i]=approach(this.n1[i],target,dt*(this.n1[i]<idle ? 1.04:12.7));
+      this.rotation[i]=(this.rotation[i]+rpm*2.81*dt)%(2*pi);
+    }
+    if(this.phase==="taxi")this.flaps=Math.min(.41,this.flaps+dt/38);
+    if(this.phase==="climb" && this.height>255)this.flaps=Math.max(0,this.flaps-dt/38);
+    if(this.phase==="final")this.flaps=Math.min(1,this.flaps+dt/38);
+    const oldYaw=this.yaw;
+    switch(this.phase){
+      case "bridges":
+        this.bridge=1-smooth(this.timer/8);
+        if(!this.bridge)this.change("clear");
+        break;
+      case "push":{
+        const done=this.ground(pushEnd,2,.42,dt);
+        Object.assign(this,pushPose(this.distance));
+        if(done)this.change("release");
+        break;
+      }
+      case "release":
+        this.tow=smooth(this.timer/17);
+        if(this.tow===1)this.change("start");
+        break;
+      case "start":
+        if(this.n1.every(value=>value>=idle))this.change("idle");
+        break;
+      case "taxi":
+      case "lineup":{
+        const taxi=this.phase==="taxi";
+        const limit=taxi ? stopAt:lineupStation+tangent-rollAt;
+        const target=this.distance<0 ? Math.min(12,Math.sqrt(4.5**2-this.distance*1.07)):4.5;
+        const done=this.ground(limit,target,.56,dt);
+        this.thrust=done ? 0:this.speed>5 ? 8:5;
+        const d=this.distance;
+        [this.u,this.v]=departurePath(d);
+        this.yaw=3*quarter+Math.min(quarter,Math.max(0,d/bay.radius))
+          +Math.max(0,Math.min(quarter,(d-lineupStation)/bay.radius+quarter));
+        if(done)this.change(taxi ? "hold":"ready");
+        break;
+      }
+      case "roll":
+        this.thrust=72;
+        if(this.n1[3]<85)break;
+        this.speed+=dt*(2.06-.000091*this.speed*this.speed);
+        this.u-=dt*this.speed;
+        this.pitch=.135*smooth((this.speed-75)/8);
+        if(this.speed>=83){
+          this.distance=west-this.u;
+          this.change("climb");
+        }
+        break;
+      case "climb":case "ridge":case "coast":case "turn":case "final":case "flare":{
+        const d=this.distance+=dt*this.speed;
+        const left=base+final-d;
+        Object.assign(this,routePose(d));
+        const climb=Math.min(1140,Math.max(0,rollAt-1997-this.u)*.131);
+        const ramp=left*.05241;
+        // A shallow round-out over the aiming point meets the runway with
+        // a finite descent rate. Keep the climb tangent at rotation.
+        const glide=left<260 ? Math.max(0,left*(.012+.04041*left/260)):ramp;
+        this.height=d<0 ? Math.min(climb,this.height+dt*this.speed*.131):
+          Math.min(1140,this.height+dt*13.2,glide);
+        this.pitch=approach(this.pitch,d<0 ? .152:left<260 ? .061:left<18000 ? .027:0,dt*.036);
+        if(this.height>16 && left>5500)this.gear=Math.max(0,this.gear-dt/13);
+        if(left<=5500)this.gear=Math.min(1,this.gear+dt/13);
+        this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*.51);
+        this.thrust=left<260 ? 0:d<0 ? 61:left<19000 ? 18:38;
+        if(d>=0 && this.phase==="climb")this.change("ridge");
+        if(d>=arc && this.phase==="ridge")this.change("coast");
+        if(d>=downwind && this.phase==="coast")this.change("turn");
+        if(d>=base && this.phase==="turn")this.change("final");
+        if(left<260 && this.phase==="final")this.change("flare");
+        if(left<=0)this.change("land");
+        break;
+      }
+      case "land":
+        this.pitch=Math.max(0,this.pitch-dt*.024);
+        this.speed=Math.max(0,this.speed-dt*1.71*(1-.21*wet));
+        this.u-=this.speed*dt;
+        if(!this.speed)this.change("end");
+    }
+    const steering=this.speed>0 && this.height===0 ?
+      Math.atan((this.yaw-oldYaw)*(pivot-noseGear)/(dt*this.speed)*(this.phase==="push" ? -1:1)):0;
+    this.steering=approach(this.steering,steering,dt*.59);
+  }
+}

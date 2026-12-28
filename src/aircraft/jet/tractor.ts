@@ -13,7 +13,7 @@ const axle=(radius:number,width:number,n=16)=>
 
 // Original low-profile tractor, 5.2 m by 2.08 m. Local origin is the
 // aircraft end of the towbar. Forward is negative X as on the airliner.
-export function tractor(scene:T.Scene){
+export function towModel(scene:T.Object3D){
   const root=place(scene,[0,0,0],"J1 pushback tractor");
   const b=model(),mat=alloy(.51,.21);
   b.box(steel,[-.22,.343,0],.44,.055,.05);
@@ -72,6 +72,18 @@ export function tractor(scene:T.Scene){
   const lamp=finish(root,new T.CylinderGeometry(.079,.093,.135,12),beacon);
   lamp.castShadow=lamp.receiveShadow=false;
   lamp.position.set(-7.693,2.193,.739);
+  function move(roll:number,steer:number,flash:boolean){
+    for(const w of wheels){
+      w.rotation.z=roll/.393;
+      if(w.position.x===-frontAxle)w.rotation.y=-steer;
+    }
+    beacon.color.setHex(flash ? 0xffd858:0xb55e08);
+  }
+  return {root,move};
+}
+
+export function tractor(scene:T.Scene){
+  const {root,move}=towModel(scene);
   const parked={...tugBay,heading:Math.PI/2,roll:0,phase:"clear",steer:0};
   const atB2={...parked,...serviceBay,heading:Math.PI};
   return (s:Jet)=>{
@@ -81,11 +93,6 @@ export function tractor(scene:T.Scene){
     if(!root.visible)return;
     root.position.set(t.x-s.x,-s.height,t.z-s.z);
     root.rotation.y=-t.heading;
-    for(const w of wheels){
-      w.rotation.z=t.roll/.393;
-      if(w.position.x===-frontAxle)w.rotation.y=-t.steer;
-    }
-    const flash=t.phase!=="clear" && (s.elapsed*1.5)%1<.25;
-    beacon.color.setHex(flash ? 0xffd858:0xb55e08);
+    move(t.roll,t.steer,t.phase!=="clear" && (s.elapsed*1.5)%1<.25);
   };
 }

@@ -1,3 +1,4 @@
+import {b3} from "../../aircraft/widebody/dimensions";
 import * as T from "three";
 import {bay,departurePath,e4,gatePath,gateStation,lineupStation,serviceBay} from "../../aircraft/gannet";
 import {canvasMap} from "../../aircraft/geometry";
@@ -182,11 +183,17 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     }
     for(let i=-3;i<=3;i++){
       const center=gate+i*96;
-      if(i)line(paint,yellow,.35,center,236,center,stop);
-      line(paint,yellow,.55,center-4,stop,center+4,stop);
+      const wide=center===b3.u,bar=wide ? b3.stop:stop,half=wide ? b3.halfWidth:36;
+      if(i)line(paint,yellow,.35,center,wide ? parallel:236,center,bar);
+      line(paint,yellow,.55,center-4,bar,center+4,bar);
       for(const edge of [-1,1]){
-        line(paint,"#c85046",.39,center+36*edge,253,center+36*edge,324);
-        line(paint,"#fff4df",.25,center+35.5*edge,253,center+35.5*edge,324);
+        line(paint,"#c85046",.39,center+half*edge,wide ? 244:253,center+half*edge,324);
+        line(paint,"#fff4df",.25,center+(half-.5)*edge,wide ? 244:253,center+(half-.5)*edge,324);
+        if(wide){
+          for(let v=245;v<321;v+=3)line(paint,"#fff4df",.23,center+edge*46.3,v,center+edge*48,v+1.7);
+          line(paint,"#c85046",.38,center+46*edge,244,center+9*edge,244);
+          line(paint,"#fff4df",.21,center+45*edge,244.43,center+9*edge,244.43);
+        }
       }
     }
   }

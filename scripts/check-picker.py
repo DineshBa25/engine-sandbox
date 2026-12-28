@@ -1,4 +1,4 @@
-"""Check the two aircraft choices from a car and from both active flights."""
+"""Check three aircraft choices from a car and from both active flights."""
 import argparse
 from pathlib import Path
 import runpy
@@ -43,17 +43,17 @@ def inspect(browser, mode, args):
     tap("Aircraft")
     picker=page.get_by_role("dialog",name="Choose aircraft")
     images=picker.locator("img")
-    assert images.count()==2
+    assert images.count()==3
     assert images.evaluate_all("""async list=>{
         await Promise.all(list.map(image=>image.decode()));
         return list.every(image=>image.naturalWidth===480 && image.naturalHeight===240);
     }""")
-    assert len(requests)==len(set(requests))==2,requests
-    print(mode,"loaded two previews on first open",flush=True)
+    assert len(requests)==len(set(requests))==3,requests
+    print(mode,"loaded three previews on first open",flush=True)
     assert picker.get_by_role("status").inner_text()==("Brakes on" if drive else "Flight paused")
     assert picker.locator("[aria-current=page]").count()==(0 if drive else 1)
     links=picker.locator("a")
-    assert links.count()==(2 if drive else 1)
+    assert links.count()==(3 if drive else 2)
     assert links.evaluate_all('links=>links.every(a=>a.search==="?city")')
 
     cases=[(w,h,0,0,0) for w,h in sizes]
@@ -92,7 +92,7 @@ def inspect(browser, mode, args):
     if not drive and not page.get_by_role("button",name="Aircraft",exact=True).is_visible():
         tap("Flight menu")
     tap("Aircraft")
-    assert picker.is_visible() and len(requests)==2
+    assert picker.is_visible() and len(requests)==3
     tap("Close aircraft selector")
     if drive:
         tap("Road view")

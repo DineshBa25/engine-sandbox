@@ -2271,3 +2271,13 @@ The [737 measurement drawings, pp. 49–51](https://www.homecockpit737.com/asset
 Yoke uses a separate inspection eye. A first tap selects a detail. Close views follow the wheel transform, so the next tap can operate the switch or digit as the aircraft turns. The flying eye remains fixed for the sight line test. The test projects the vertices of both wheels against the lower edge of the primary display at 17 roll settings and three column positions.
 
 The shared drag surfaces handle native touch start locally before the browser can claim a long gesture. Pointer capture still owns each axis separately. This keeps later finger taps available for flaps, trim and camera controls during a sustained input.
+
+### Alder Air 380 at Gannet Bay
+
+The aircraft picker loads a separate `a380.html` entry. Its scene uses the same `coast`, `soundWater`, time, weather, runway, E4 and terminal code as the existing flights. The scenery moves relative to the main bogies. B3 uses the same stand coordinates in both views. A visitor sees a parked airframe there. When flying the 380, the player owns the moving aircraft and passes the bridge position to B3. This is local to one session.
+
+The [Airbus A380 airport planning manual, sections 2.2 and 2.3](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-12/ac_a380_1223.pdf#page=34) supplies the envelope, engine stations across the wings, gear layout and loaded sill heights. Model coordinates are metres aft of the nose, above the ramp and to port. The flaps and their track fairings use the same moving mesh. Both door positions are shared with the boarding equipment. Rotunda positions, detail profiles, poses and timing are estimates.
+
+The guided circuit follows an analytic ground track, levels above the ridge, then turns back towards 27R. It integrates speed, fan spool, steering, gear and flaps in steps of at most 50 ms. The scripted speeds and descent are independent of the 738 flight model. Each engine drives its own fan and Web Audio synthesis. Select **Tour** for automatic camera changes, or choose a fixed preset to stay with one view.
+
+The east approach adds Lantern Point. The coast road follows the same shore stations as the terrain. Flight height queries interpolate the two rendered triangles of each terrain cell. The airport and the island load together at Gannet Bay.
