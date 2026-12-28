@@ -1,3 +1,4 @@
+import {coastalTerrain} from "./coastalTerrain";
 import { CityLayer } from "../city/cityLayer";
 import * as T from "three";
 import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
@@ -51,12 +52,18 @@ export function* buildAirfield(light=lighting()) {
     const pass=(1-T.MathUtils.smoothstep(Math.abs(x+3960),800,2300))*
       (1-T.MathUtils.smoothstep(z,0,900));
     const shore=1-T.MathUtils.smoothstep(z,-8240,-6380);
-    const peak=h-(h+10)*Math.max(corridor,pass,shore);
+    // The return crosses the ridge at the inlet before turning onto 36.
+    // Keep a channel through the seaward hills and taper it into the fields.
+    const inlet=(1-T.MathUtils.smoothstep(Math.abs(x-6100-180*Math.sin(z/770)),640,1660))*
+      (1-T.MathUtils.smoothstep(z,250,1500));
+    const coast=T.MathUtils.smoothstep(x,7830,8248);
+    const peak=h-(h+10)*Math.max(corridor,pass,shore,inlet,coast);
     pos.setY(i,downtown ? -65:z>1190 && z<7100 && Math.abs(x+1000)<1750 ? -10:peak);
-    (h > 620 ? snow : h > 380 ? rock : trees).toArray(colors,i*3);
+    (peak > 620 ? snow : peak > 380 ? rock : trees).toArray(colors,i*3);
   }
   peaks.setAttribute("color", new T.BufferAttribute(colors, 3));
-  mesh(world, peaks, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true }));
+  peaks.computeVertexNormals();
+  mesh(world, peaks, coastalTerrain());
   yield;
   yield* buildRunway(world, random, light.lamps,light.front);
   const asphalt = paint("#4c515a", 0, 0.96);

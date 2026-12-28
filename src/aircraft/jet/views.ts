@@ -95,10 +95,10 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         // Watch the approach from the equipment bay side. The fuselage
         // hides the first part of the maneuver from the cold-start angle.
         orbit.target.set(-9,3,0).applyAxisAngle(up,-last);
-        camera.position.set(-14,8,-34);
+        camera.position.set(-14,8,s.tug.b2 ? 34:-34);
       }else if(s.tug && s.tug.phase!=="clear"){
         orbit.target.set(-4.2,4.25,0).applyAxisAngle(up,-last);
-        camera.position.set(-12,7.25,40);
+        camera.position.set(-12,7.25,s.tug.b2 ? -40:40);
       }else camera.position.set(-26,3.5,29);
       camera.position.applyAxisAngle(up,-last).add(orbit.target);
       orbit.update();

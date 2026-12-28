@@ -10,7 +10,7 @@ import { FlightStick, FlightPedals, type useFlightControls } from "../../control
 import type { FlightOptions } from "../../controls/flight";
 import {Dial, Icon, PowerSlider} from "../../components/SimulatorUI";
 import {atBay,bayRange} from "../gannet";
-import {feet,degrees} from "../flight";
+import {feet,degrees,strip} from "../flight";
 import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
@@ -136,7 +136,7 @@ function GuidedActions({sim}:Props) {
   return <>
     {s.leg==="Hold short" ?
       <TouchButton key="depart" disabled={!canLineup(s)} onClick={sim.lineUp}
-        title="Line up and fly the guided circuit">Depart 36</TouchButton> :
+        title={atBay(s) ? "Line up on 27R for Port Alder":"Line up and fly the guided circuit"}>{atBay(s) ? "Depart 27R":"Depart 36"}</TouchButton> :
       canTaxiIn(s) ?
       <TouchButton key="taxi" onClick={sim.taxiIn}>{atBay(s) ? "Taxi to B2":"Taxi to J1"}</TouchButton> :
       <TouchButton key="speed" onClick={()=>{
@@ -258,7 +258,7 @@ function GroundControls({sim}:Props) {
       {park}
     </div>;
     if(canTaxiOut(s))return <div className="jet-rollout stopped">
-      <TouchButton onClick={sim.taxiOut} title="Guided taxi to the runway hold line">Taxi A</TouchButton>
+      <TouchButton onClick={sim.taxiOut} title="Guided taxi to the runway hold line">{atBay(s) ? "Taxi E4":"Taxi A"}</TouchButton>
       {park}
     </div>;
     const prompt=enginePrompt(s);
@@ -293,7 +293,8 @@ export function JetHudControls({sim,controls}:Props & {controls:ReturnType<typeo
   const s=sim.state, axes=sim.input;
   if(s.failed || s.auto) return <div className="hud-auto">
     {!s.failed && <span>{s.leg==="Arrived" ? "Landed / "+Math.round(s.touchdown)+" fpm" : s.leg}
-      <small>{s.leg==="Hold short" ? "Routes in menu":s.gannet && s.height>0 ?
+      <small>{s.leg==="Hold short" ? atBay(s) ? "Port Alder":"Routes in menu":s.returning && s.height>0 ?
+        "36 · "+(Math.hypot(s.x-strip.start,s.z)/1852).toFixed(1)+" NM":s.gannet && s.height>0 ?
         "09L · "+bayRange(s).toFixed(1)+" NM":"± ends auto flight"}</small>
     </span>}
     <GuidedActions sim={sim}/>

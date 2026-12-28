@@ -10,7 +10,7 @@ type Props = {sim:Session; pause:(open:boolean)=>void; runway:()=>void};
 /** Mount the shared chart only on request. A modal keeps both instrument
  * layouts and the aircraft shortcuts inactive while the pilot reads it. */
 export function JetMap({sim,pause,runway}:Props) {
-  const bay=sim.state.gannet || atBay(sim.state);
+  const bay=sim.state.gannet || atBay(sim.state) || (sim.state.returning && sim.state.height>0);
   const dialog=useRef<HTMLDialogElement>(null);
   const [Chart,setChart]=useState<typeof CityMap>();
   const [failed,setFailed]=useState(false);

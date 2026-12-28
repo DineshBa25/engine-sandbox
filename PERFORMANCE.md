@@ -2788,3 +2788,21 @@ Stepped 900 × 460 Chromium, software WebGL. The old build had no intercity flig
 The hangar stayed at 170 calls and 188,860 triangles. The jet entry grew from 35.86 to 37.85 kB gzip. Offshore terrain and the hub build by distance. Hidden sectors remain resident for re-entry. Counts alone do not establish phone frame rates.
 
 In a separate physics run starting on 36 with 6,450 kg, the 738 reached 235.6 kt IAS, spent 106 s level near 6,000 ft, crossed 09L at 49 ft, touched down at 176 ft/min and stopped 1,054 m from the threshold. It used 505 kg through parking. With grip 0.74 and a go-around from about 267 ft, the second approach crossed at 48 ft, touched down at 177 ft/min and stopped 1,189 m from the threshold. Both nose wheel stops were within 0.25 m of the B2 bar in those runs.
+
+## Gannet Bay departure and Port Alder return · 2026-12-28
+
+Two development runs at 900 × 460 in Chromium sampled the same stages before and after adding the E4 signs, islands and inlet scenery. Both already had the return route. The aircraft position varied slightly between samples. The final hold moved 3 m farther from the bars after these measurements.
+
+| View | Draw calls | Triangles |
+| --- | ---: | ---: |
+| B2 exterior | 202 → 205 | 242,274 → 243,470 |
+| E4 hold | 116 → 118 | 164,895 → 166,089 |
+| Seat 10F | 122 → 123 | 264,572 → 268,780 |
+| Inlet channel | 177 → 179 | 227,298 → 237,740 |
+| Right turn to 36 | 199 → 206 | 312,516 → 325,852 |
+
+The jet entry changed from 37.85 to 38.59 kB gzip. Timing a synchronous pixel readback on the shared software renderer includes GPU emulation and capture costs. These measurements do not establish physical phone frame rates.
+
+In a dry physics run from a cold B2 start, pushback took 126.5 simulated seconds. The tractor cleared at 174.7 s. After a 40 s engine start interval, taxi to the E4 hold took 287.7 s. The 738 crossed the runway 36 threshold at 51.5 ft, touched down at 177 ft/min and stopped 1,071 m from the threshold. It used 599 kg through parking at J1. A separate run at 0.74 grip started on runway 36, parked at B2, returned with a go-around at Port Alder, touched down at 178 ft/min and stopped 1,205 m from the threshold. That trip used 1,236 kg and finished 0.23 m from the J1 stop mark.
+
+A sweep of 45 wet B2 parking poses varied longitudinal error up to 1.45 m, lateral error up to 1.95 m and heading error up to 0.095 rad. All reached the E4 hold with at least 28.77 m of nose wheel clearance to the bars. At 0.1 s intervals the sampled tractor points stayed at least 4.68 m from the padded bridge posts, 1.88 m from the sign post and 2.21 m from the terminal face. These checks cover selected points and obstacles. A full swept-volume collision check remains open.

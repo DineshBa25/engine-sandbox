@@ -15,7 +15,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
   const hangar=s.start==="hangar";
   const takeover=!hangar && s.auto && !s.failed && !sim.paused;
   const landing=["Final","Flare","Rollout","Arrived"].includes(s.leg);
-  return <FlightGuide initial={landing ? "Landing":(s.start==="runway" || s.start==="stand") && !s.height ? "Takeoff":"Controls"}
+  return <FlightGuide initial={landing ? "Landing":(s.start==="runway" || s.start==="stand" || s.start==="b2") && !s.height ? "Takeoff":"Controls"}
     status={hangar ? "Alder Air 738":s.failed ? "Flight ended":sim.paused ? "Paused":s.auto ? s.leg:"Manual flight"}
     action={hangar ? {label:"Fly manually",run:fly}:takeover ? {label:"Take controls",run:sim.takeControls}:undefined}
     close={close} keys={keys} pages={{
@@ -26,6 +26,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <p><strong>Board flight.</strong> Fly a circuit from runway 36 over the harbor and back. Choose 10A or 10F to see the engines, 24A or 24F for the wings.</p>
         <p><strong>Gannet Bay.</strong> Start in the hangar for a guided 41 NM crossing to 09L, or start cold at J1. At the hold on A, open the flight menu and choose Depart for Gannet Bay. In Full panel use Flight control settings. Depart 36 keeps the local circuit.</p>
         <p>Follow the turn east to 090° and the climb to 6,000 ft. After landing on 09L choose Taxi to B2. At B2 use the menu to stop the engines.</p>
+        <p><strong>Port Alder return.</strong> Choose Call tug at B2 to continue on your remaining fuel. Stand B2 in the hangar starts a fresh return with the tractor attached.</p>
         <p>The Alder Air 738 is a simplified simulation for play only.</p>
       </>,
       Takeoff:<>
@@ -38,6 +39,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <p><strong>To stop on the runway,</strong> set thrust to idle and hold the wheel brake. Above 20 kt you can use Spoilers and Rev. Below 3 kt, tap Park and Stow.</p>
         <p><strong>Cold start at J1.</strong> Choose Stand J1. Tap Push back to release the brake. Use Hold push or the brake pedal to stop the tractor, then Resume push. At the end choose Set park. B operates the same sequence. Once the tug is clear, start the engines. For manual taxi, select Flaps 5 and release the parking brake. Follow the line to A, turn right and stop before the hold line.</p>
         <p><strong>Guided taxi.</strong> At idle with Park on, choose Taxi A for automatic flap selection and taxi. The jet waits at the hold line. Choose Depart 36 to enter the runway and fly the harbor circuit, or Take controls to continue by hand.</p>
+        <p><strong>Leaving B2.</strong> Choose Push back, then Set park at the end of the turn. Wait for the tug to leave. Choose Start engines, Taxi E4 and Depart 27R. Follow the westbound route on Map. The jet turns right over the inlet to land on 36.</p>
         <p><strong>Taxi to J1.</strong> From runway 36, creep forward at idle. At about 4 kt turn right onto A, then left onto the parallel yellow line. Larger rudder inputs engage the tiller at low speed. Slow before turning right toward J1. Stop on the nose wheel mark and set Park.</p>
       </>,
       Landing:<ol>
@@ -50,6 +52,7 @@ export function JetGuide({sim,fly,close,inverted}:Props){
         <li><strong>Flare assist.</strong> Enable it in Flight control settings. Line up at 120–155 kt with wings level, gear down, flaps 25 or more and spoilers stowed. At the cue, idle thrust and center the yoke. You still steer and brake. Move the yoke or add power to take over.</li>
         <li><strong>Rollout.</strong> The descent rate shows for six seconds. Use Spoilers and Rev and hold the wheel brake. Tap Rev again to cancel reverse. Below 3 kt, tap Park and Stow.</li>
         <li><strong>Return to J1.</strong> Choose Taxi to J1 when stopped after landing. For a manual arrival, stop straight on runway 36 before C, set Park with both engines idling and select Taxi to J1 from the menu. The stand display shows distance and steering corrections as you approach the nose wheel mark.</li>
+        <li><strong>At Gannet Bay.</strong> Stop on 09L before E2. Set Park, stow reverse and wait for idle before choosing Taxi to B2. After shutdown, Call tug starts the return to Port Alder.</li>
         <li><strong>Fly again.</strong> Once parked, open the flight menu and stop both engines. Choose Call tug. The tractor waits for the fans to slow, lines up and backs onto the tow pin. Choose Push back when connected. The next flight uses the fuel remaining in this jet.</li>
       </ol>
     }}/>;

@@ -1,14 +1,14 @@
 import {crossFuel} from "./crossing";
 import {atBay} from "../gannet";
-import {bayTaxi,canReachGate} from "./bayTaxi";
+import {bayTaxi,canReachGate,departBay,onDepartureLane} from "./bayTaxi";
 import {arrivalExit,exits,jetStand,taxi} from "../taxiways";
 import {clamp,follow} from "./engines";
 import type {Jet} from "./flight";
 import {mainStation,taxiSteering,wheelbase} from "./taxi";
 
-export type TaxiLeg="Taxi A"|"Hold short"|"Line up"|"Taxi C"|"Taxi J1"|"Stand J1"|"Taxi E2"|"Taxi B2"|"Stand B2";
+export type TaxiLeg="Taxi E4"|"Taxi A"|"Hold short"|"Line up"|"Taxi C"|"Taxi J1"|"Stand J1"|"Taxi E2"|"Taxi B2"|"Stand B2";
 export function taxiLeg(s:Jet){
-  return s.leg==="Taxi A" || s.leg==="Hold short" || s.leg==="Line up" ||
+  return s.leg==="Taxi E4" || s.leg==="Taxi A" || s.leg==="Hold short" || s.leg==="Line up" ||
     s.leg==="Taxi C" || s.leg==="Taxi J1" || s.leg==="Stand J1" || s.leg==="Taxi E2" || s.leg==="Taxi B2" || s.leg==="Stand B2";
 }
 
@@ -88,20 +88,21 @@ function lineupAim(d:number){
 }
 
 export function canTaxiOut(s:Jet){
-  return !s.auto && s.tug?.phase==="clear" && s.landingTime<0 && s.fuel>600 && !s.spoiler &&
-    s.x<cx-10 && Math.abs(s.z-taxi.parallel)<1 && Math.cos(s.heading)<-.998 && ready(s);
+  if(s.auto || s.tug?.phase!=="clear" || s.landingTime>=0 || s.spoiler || !ready(s))return false;
+  if(atBay(s))return onDepartureLane(s) && s.fuel>=crossFuel;
+  return s.fuel>600 && s.x<cx-10 && Math.abs(s.z-taxi.parallel)<1 && Math.cos(s.heading)<-.998;
 }
 export function beginTaxiOut(s:Jet){
   if(!canTaxiOut(s))return false;
-  s.auto=true;s.leg="Taxi A";s.flaps=5;s.trim=0;s.brake=false;
+  s.auto=true;s.leg=atBay(s) ? "Taxi E4":"Taxi A";s.flaps=5;s.trim=0;s.brake=false;
   return true;
 }
 export function canLineup(s:Jet){
-  return s.auto && s.leg==="Hold short" && ready(s) && s.flapAngle===5 && s.fuel>600;
+  return s.auto && s.leg==="Hold short" && ready(s) && s.flapAngle===5 && (atBay(s) ? s.fuel>=crossFuel:s.fuel>600);
 }
 export function beginLineup(s:Jet,gannet=false){
-  if(!canLineup(s) || (gannet && s.fuel<crossFuel))return false;
-  s.gannet=gannet;
+  if(!canLineup(s) || (gannet && (atBay(s) || s.fuel<crossFuel)))return false;
+  s.gannet=gannet;s.returning=atBay(s);
   s.leg="Line up";s.brake=false;
   return true;
 }
@@ -111,7 +112,9 @@ export function taxiDirector(s:Jet,dt:number){
   const cos=Math.cos(s.heading),sin=Math.sin(s.heading);
   const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
   let d:number,aim:typeof inboundAim,toTurn:number,remaining:number;
-  if(s.leg==="Taxi A"){
+  if(s.leg==="Taxi E4" || (s.leg==="Line up" && atBay(s))){
+    ({d,aim,toTurn,remaining}=departBay(s));
+  }else if(s.leg==="Taxi A"){
     d=x<ax ? x-ax:z<az ? bend*Math.atan2(x-ax,az-z):turn+z-az;
     aim=outboundAim;toTurn=-d;remaining=hold-d;
   }else if(s.leg==="Line up"){
@@ -151,7 +154,7 @@ export function taxiDirector(s:Jet,dt:number){
   if(remaining<.18 && s.speed<.55){
     s.throttle=0;s.brake=true;
     if(!s.speed){
-      if(s.leg==="Taxi A")s.leg="Hold short";
+      if(s.leg==="Taxi A" || s.leg==="Taxi E4")s.leg="Hold short";
       else {s.auto=false;s.leg="Arrived";}
     }
   }

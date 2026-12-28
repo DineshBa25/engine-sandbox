@@ -1,4 +1,4 @@
-import {atBay,bay,bayPaved} from "../gannet";
+import {atBay,bay,bayPaved,e4} from "../gannet";
 import {knots,strip} from "../flight";
 import {arrivalExit,exits,jetStand,paved,taxi} from "../taxiways";
 import {clamp,rad} from "./engines";
@@ -79,6 +79,12 @@ export function taxiCue(s:Jet){
   if(s.height>0 || s.auto || s.failed || s.speed*knots>25)return;
   if(atBay(s)){
     if(atGate(s))return "B2 · Parked";
+    if(s.returning && s.landingTime<0){
+      if(Math.abs(s.x-bay.x)<bay.width/2)return "Gannet · 27R";
+      const toExit=e4.u-(bay.z-s.z);
+      if(Math.abs(toExit)<16)return "E4 · Hold 27R";
+      if(toExit>0)return "E4 · "+Math.round(toExit)+" m";
+    }
     if(Math.abs(s.x-bay.x)<bay.width/2)return "Gannet · 09L";
     if(Math.abs(s.x-bay.x-bay.separation)<bay.width/2)return "Gannet · 09R";
     return "Gannet Bay";

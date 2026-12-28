@@ -1,5 +1,5 @@
 import * as T from "three";
-import {bay,gatePath,gateStation} from "../../aircraft/gannet";
+import {bay,departurePath,e4,gatePath,gateStation,lineupStation,serviceBay} from "../../aircraft/gannet";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
@@ -82,6 +82,57 @@ function line(b:Batch,color:string,width:number,u:number,v:number,a:number,d:num
   const p:V=[v-dv,0,-u+du],q:V=[v+dv,0,-u-du],r:V=[d+dv,0,-a-du],s:V=[d-dv,0,-a+du];
   b.faces(color,[p,q,r,p,r,s]);
 }
+// The taxiway location sits on black. The runway entry has a red
+// mandatory sign, facing the pilot approaching each holding position.
+function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean){
+  const width=entry ? 5.1:4.2,h=1.03;
+  const map=canvasMap(512,112,c=>{
+    c.fillStyle=entry ? "#b91420":"#ffd54b";c.fillRect(0,0,512,112);
+    c.fillStyle="#181a20";c.fillRect(0,0,188,112);
+    c.strokeStyle="#ffdc47";c.lineWidth=5;c.strokeRect(3,3,182,106);
+    c.fillStyle="#ffdc47";c.font="bold 88px sans-serif";
+    c.textAlign="center";c.textBaseline="middle";
+    c.fillText(entry ? "E4":"E",94,61);
+    c.fillStyle=entry ? "#ffffff":"#181a20";
+    c.fillText(entry ? "27R":"← E4",350,61);
+  });
+  const sign=new T.Mesh(new T.PlaneGeometry(width,h),new T.MeshBasicMaterial({map,toneMapped:false}));
+  if(entry)sign.rotation.y=Math.PI/2;
+  sign.position.set(v+(entry ? .165:0),.97,-u+(entry ? 0:.165));
+  root.add(sign);
+  b.box("#1e2428",[v,.97,-u],entry ? .26:width,h+.08,entry ? width:.26);
+  for(const side of [-1,1]){
+    const d=side*width*.35;
+    b.box("#7f8883",[v+(entry ? 0:d),.25,-u+(entry ? d:0)],.12,.51,.12);
+  }
+}
+
+function e4Turn(root:T.Group,asphalt:Batch,paint:Batch,fixtures:Batch,lamp:Lamp){
+  let [u,v]=departurePath(0);
+  for(let i=1;i<=240;i++){
+    const [a,b]=departurePath(lineupStation*i/240);
+    line(asphalt,"#494e53",30,u,v,a,b);
+    line(paint,"#ffd54d",.47,u,v,a,b);
+    if(i%12===0 && b>1)lamp(a,b,.065,b<e4.hold && i%24 ? "#ffca45":"#41eca1",1);
+    u=a;v=b;
+  }
+  // Enhanced centreline flanking the last stretch before the solid bars.
+  for(let v=e4.hold+2;v<parallel-bay.radius-1;v+=3)
+    for(const side of [-1,1])line(paint,"#ffd54d",.18,e4.u+side*.56,v,e4.u+side*.56,v+1.5);
+  taxiSign(root,fixtures,e4.u-75,parallel-19,false);
+  for(const side of [-1,1]){
+    taxiSign(root,fixtures,e4.u+side*20,e4.hold-2,true);
+    lamp(e4.u+side*16,e4.hold,.68,"#ffae16",1.75);
+    fixtures.box("#292c2b",[e4.hold,.37,-e4.u-side*16],.34,.74,.6);
+  }
+  // Outline the parking box around the rear and front tractor axles.
+  const x=bay.z-serviceBay.z,z=serviceBay.x-bay.x;
+  for(const s of [-1,1]){
+    line(paint,"#edead6",.14,x+2*s,z+3,x+2*s,z+11);
+    line(paint,"#edead6",.14,x-2,z+7+4*s,x+2,z+7+4*s);
+  }
+}
+
 export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   const asphalt=model(),paint=model(),fixtures=model();
   const side=axis ? -1:1;
@@ -90,19 +141,19 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   runwayLights(lamp,axis);
   line(asphalt,"#686b69",75,0,axis,length,axis);
   line(asphalt,coal,30,45,lane,length-45,lane);
-  line(paint,yellow,.39,60,lane,length-60,lane);
+  line(paint,yellow,.39,60,lane,axis ? e4.u:e4.u-bay.radius,lane);
   const exits=[60,exit,2900,length-60];
   for(let u=60;u<=length-60;u+=20){
     for(const edge of [-1,1])if(edge===side || exits.every(x=>Math.abs(x-u)>16))
       lamp(u,lane+edge*15,.16,"#328aff",.99);
-    if(axis || u<exit-35 || u>gate+35)lamp(u,lane,.052,"#44eda7");
+    if(axis || u<exit-35 || (u>gate+35 && u<e4.u-bay.radius))lamp(u,lane,.052,"#44eda7");
   }
   for(const u of exits){
     line(asphalt,coal,30,u,axis,u,lane);
-    if(axis || u!==exit)line(paint,yellow,.38,u,axis,u,lane);
+    if(axis || (u!==exit && u!==e4.u))line(paint,yellow,.38,u,axis,u,lane);
     // Two solid and two dashed bars on the taxiway side of the hold.
     for(let i=0;i<4;i++){
-      const v=axis+side*(104-i*.67);
+      const v=axis+side*(e4.hold-i*.67);
       if(i<2)line(paint,yellow,.29,u-15,v,u+15,v);
       else for(let p=-15;p<15;p+=2.1)line(paint,yellow,.29,u+p,v,u+p+1,v);
     }
@@ -119,6 +170,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     }
   }
   if(!axis){
+    e4Turn(root,asphalt,paint,fixtures,lamp);
     line(asphalt,"#888b8c",120,1690,267,2530,267);
     let [u,v]=gatePath(exit-95);
     for(let d=exit-94;d<=gateStation;d++){

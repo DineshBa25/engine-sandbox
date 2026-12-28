@@ -1,3 +1,4 @@
+import {fishingHarbor} from "./inlet";
 import * as T from "three";
 import {bay} from "../../aircraft/gannet";
 import {CityLayer} from "../cityLayer";
@@ -80,6 +81,7 @@ function* international(root:T.Group,light:Lighting){
 
 export function coast(parent:T.Group,light:Lighting){
   const passage=seaPassage(parent,light);
+  const farms=new CityLayer();
   const hub=new CityLayer();
   hub.position.set(bay.x,0,bay.z);
   hub.name="Gannet Bay International";
@@ -87,6 +89,14 @@ export function coast(parent:T.Group,light:Lighting){
   let ready=false;
   return (x:number,z:number)=>{
     passage(x,z);
+    // No extra construction for a local departure or road traffic.
+    const south=Math.hypot(x-5200,z+900);
+    if(!farms.parent && x>1750 && south<12500){
+      farms.name="South Inlet";
+      fishingHarbor(farms,light);
+      parent.add(farms);
+    }
+    farms.visible=south<10400 && x>1550;
     const distance=Math.hypot(x-bay.x,z-bay.z);
     if(!ready && distance<26500){
       // Stage the airport in the distance, before it reaches the far plane.

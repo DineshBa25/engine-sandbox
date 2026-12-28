@@ -1,10 +1,11 @@
+import {callTug,canCallTug} from "../src/aircraft/jet/pushback";
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {bay,bayPaved,bayPoint,gatePath,gateProgress,gateStation} from "../src/aircraft/gannet";
+import {bay,departurePath,departureProgress,e4,lineupStation,serviceBay,bayPaved,bayPoint,gatePath,gateProgress,gateStation} from "../src/aircraft/gannet";
 import {feet} from "../src/aircraft/flight";
 import {advanceJet,beginGoAround,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
-import {atGate,noseStation,onJetPavement,taxiCue} from "../src/aircraft/jet/taxi";
+import {atGate,noseStation,onJetPavement,standPosition,taxiCue} from "../src/aircraft/jet/taxi";
 import {beginLineup,beginTaxiIn,beginTaxiOut} from "../src/aircraft/jet/taxiGuide";
 import {navigationData} from "../src/aircraft/jet/navigation";
 import {crossFuel} from "../src/aircraft/jet/crossing";
@@ -89,3 +90,92 @@ for(const wet of [false,true]){
     assert.ok(s.engines.every(e=>!e.enabled && e.n1<4));
   });
 }
+
+test("E4 connects B2 to the westbound runway through two clear turns",()=>{
+  for(let i=-1660;i<=lineupStation+24;i++){
+    const [u,v]=departurePath(i);
+    assert.ok(Math.abs(departureProgress(u,v)-i)<1e-6);
+    assert.ok(bayPaved(...bayPoint(u,v),.44,true));
+  }
+});
+
+test("A wet return to J1 keeps the same jet, fuel, wheel motion and clock through B2",()=>{
+  const s=jetFlight("gannet"),c=sticks();
+  const engines=s.engines;
+  const step=(seconds:number)=>{
+    advanceJet(s,c,seconds,.74);
+    assert.equal(s.failed,"");
+    assert.ok(!s.warning && !s.stalled && !s.overspeed);
+  };
+  step(825);
+  assert.ok(beginTaxiIn(s));
+  step(360);
+  assert.ok(atGate(s) && !canCallTug(s));
+  const remaining=s.fuel,clock=s.elapsed;
+  applyJetSwitch(s,"Digit1");
+  applyJetSwitch(s,"Digit2");
+  assert.ok(callTug(s));
+  step(4);
+  assert.equal(s.tug?.phase,"wait");
+  step(48);
+  assert.equal(s.tug?.phase,"ready");
+  const roll=s.noseRoll;
+  applyJetSwitch(s,"KeyB");
+  assert.ok(s.returning && !s.gannet);
+  for(let i=0;i<134;i++){
+    step(1);
+    const t=s.tug!;
+    assert.ok(onJetPavement(s,true));
+    assert.ok(Math.hypot(t.x-s.x-noseStation*Math.cos(s.heading),t.z-s.z-noseStation*Math.sin(s.heading))<.001);
+  }
+  assert.equal(s.tug?.phase,"set");
+  assert.ok(Math.abs(s.x-bay.x-bay.parallel)<.01 && s.noseRoll<roll-90);
+  applyJetSwitch(s,"KeyB");
+  step(52);
+  assert.equal(s.tug?.phase,"clear");
+  assert.ok(Math.hypot(s.tug!.x-serviceBay.x,s.tug!.z-serviceBay.z)<.01);
+  startParkedEngines(s);
+  step(40);
+  assert.ok(!beginTaxiOut({...s,fuel:crossFuel-1}));
+  assert.ok(beginTaxiOut(s));
+  step(300);
+  assert.equal(s.leg,"Hold short");
+  assert.ok(s.brake && s.speed===0 && Math.abs(s.z-bay.z+e4.u)<.2);
+  const nose=s.x-bay.x+noseStation*Math.cos(s.heading);
+  assert.ok(nose>e4.hold+28 && nose<e4.hold+30);
+  assert.ok(!beginLineup(s,true));
+  assert.ok(beginLineup(s));
+  step(95);
+  assert.ok(Math.sin(s.heading)<-.9999 && Math.abs(s.x-bay.x)<.5);
+  step(202);
+  assert.ok(!navigationData(s).gannet && !s.gear && !s.flapAngle && Math.abs(s.height*feet-6000)<5);
+  step(510);
+  assert.ok(s.height>360 && s.gear && s.flapAngle===30 && s.x>6000);
+  step(91);
+  assert.ok(s.height*feet<320 && Math.abs(s.z)<1 && Math.cos(s.heading)>.999);
+  assert.ok(beginGoAround(s));
+  step(288);
+  assert.ok(s.brake && s.touchdown>0 && s.touchdown<220 && beginTaxiIn(s));
+  step(290);
+  assert.ok(standPosition(s)?.parked && taxiCue(s)==="J1 · Parked");
+  assert.equal(engines,s.engines);
+  assert.ok(s.elapsed>clock+1900 && s.fuel<remaining-600 && s.fuel>5000);
+});
+
+test("Stand B2 starts cold facing the terminal with the tow pin at the B2 bar",()=>{
+  const s=jetFlight("b2");
+  assert.ok(atGate(s) && s.tug?.b2 && s.tug.phase==="ready" && s.returning);
+  assert.ok(s.engines.every(e=>!e.enabled && !e.n1));
+  assert.ok(onJetPavement(s,true) && !beginTaxiIn(s) && !beginTaxiOut(s));
+  assert.equal(s.tug.x,bay.x+bay.stop);
+  assert.equal(s.tug.z,bay.z-bay.gate);
+  applyJetSwitch(s,"KeyB");
+  advanceJet(s,sticks(),85);
+  applyJetSwitch(s,"KeyB");
+  advanceJet(s,sticks(),5);
+  assert.equal(s.tug.phase,"hold");
+  assert.equal(s.speed,0);
+  applyJetSwitch(s,"KeyB");
+  advanceJet(s,sticks(),50);
+  assert.equal(s.tug.phase,"set");
+});

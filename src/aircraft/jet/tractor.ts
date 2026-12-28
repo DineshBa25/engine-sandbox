@@ -1,3 +1,4 @@
+import {atBay,serviceBay} from "../gannet";
 import * as T from "three";
 import {tugBay} from "../taxiways";
 import {model} from "../../city/harbor/model";
@@ -72,8 +73,10 @@ export function tractor(scene:T.Scene){
   lamp.castShadow=lamp.receiveShadow=false;
   lamp.position.set(-7.693,2.193,.739);
   const parked={...tugBay,heading:Math.PI/2,roll:0,phase:"clear",steer:0};
+  const atB2={...parked,...serviceBay,heading:Math.PI};
   return (s:Jet)=>{
-    const t=s.tug??parked;
+    const b2=atBay(s);
+    const t=s.tug?.b2===b2 ? s.tug:b2 ? atB2:parked;
     root.visible=s.start!=="hangar" && s.height<100 && Math.abs(t.x-s.x)<175 && Math.abs(t.z-s.z)<175;
     if(!root.visible)return;
     root.position.set(t.x-s.x,-s.height,t.z-s.z);

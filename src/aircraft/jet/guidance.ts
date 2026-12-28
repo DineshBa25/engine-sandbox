@@ -1,3 +1,4 @@
+import {turn,coastTurn} from "./homeCourse";
 import {bay,atBay} from "../gannet";
 import {crossing} from "./crossing";
 import {taxiDirector,taxiLeg,type TaxiLeg} from "./taxiGuide";
@@ -59,9 +60,9 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
   const gamma=Math.asin(clamp(s.climb/Math.max(1,s.speed),-.95,.95));
   // Rotate the missed approach into a runway-relative frame. Both
   // circuits turn right, with extra clearance beyond the longer 09L.
-  const east=atBay(s);
-  const x=east ? 60+s.z-bay.z:s.x,z=east ? bay.x-s.x:s.z;
-  const axis=east ? Math.PI/2:0,heading=s.heading-axis;
+  const west=s.returning && atBay(s),east=!s.returning && atBay(s);
+  const x=east ? 60+s.z-bay.z:s.x,z=west ? s.x-bay.x:east ? bay.x-s.x:s.z;
+  const axis=west ? -Math.PI/2:east ? Math.PI/2:0,heading=s.heading-axis;
   const desired=(east ? s.z-bay.z+275:x+233)*Math.tan(3*rad);
   let bank=0,speed=circuitSpeed,path=0,brakes=0;
   if(s.leg==="Departure" && s.height>.05)s.leg="Climb";
@@ -71,8 +72,13 @@ export function director(s:Jet,q:number,mass:number,dt:number):{stick:number;pul
     s.flaps=5;
     s.leg="Climb";
   }
-  if(s.leg==="Climb" && x<(east ? -4650:harborTurn))s.leg=s.gannet && !east ? "Crossing":"Harbor turn";
-  if(s.leg==="Descent" && s.z-bay.z<=7000)s.leg="Final";
+  if(s.leg==="Climb"){
+    if(west){
+      if(s.z>bay.z-bay.length+2100)s.leg="Crossing";
+    }else if(x<(east ? -4650:harborTurn))s.leg=s.gannet && !east ? "Crossing":"Harbor turn";
+  }
+  if(s.leg==="Descent" && (s.returning ?
+    s.z> -turn && coastTurn(s.x,s.z).angle>Math.PI/2-.078:s.z-bay.z<=7000))s.leg="Final";
   if(s.leg==="Harbor turn" && heading>Math.PI-.09)s.leg="City";
   if(s.leg==="City" && x>baseTurn){
     s.leg="Base turn";

@@ -1,3 +1,4 @@
+import {homeRoute} from "./homeCourse";
 import {atBay,bay} from "../gannet";
 import {degrees,knots,runwayTrack,strip} from "../flight";
 import {gravity,type Jet} from "./flight";
@@ -9,7 +10,7 @@ export const direction=(a:number)=>String((Math.round(a*degrees)%360+360)%360).p
 // Use the same horizontal travel and crosswind as the flight step.
 // Track is undefined at rest. Keep the compass on heading until rolling.
 export function navigationData(s:Jet){
-  const gannet=s.gannet || atBay(s);
+  const gannet=!s.returning && (s.gannet || atBay(s));
   const north=s.x-(gannet ? bay.x:strip.start),east=s.z-(gannet ? bay.z:0);
   const range=Math.hypot(north,east)/mile;
   const horizontal=Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));
@@ -120,12 +121,22 @@ export function navigation(c:Brush,s:Jet){
   c.save();
   c.rotate(-track);
   c.translate(s.z*mapScale,-s.x*mapScale);
-  if(gannet){
+  if(gannet || s.returning){
     c.strokeStyle=active ? magenta:"#648a9f";c.lineWidth=2.5;
-    c.beginPath();c.moveTo(0,0);c.lineTo(0,harborTurn*mapScale);
-    c.quadraticCurveTo(0,bay.x*mapScale,2100*mapScale,bay.x*mapScale);
-    c.lineTo(-bay.z*mapScale,bay.x*mapScale);
+    c.beginPath();
+    if(s.returning){
+      for(const [x,z] of homeRoute)c.lineTo(-z*mapScale,x*mapScale);
+    }else{
+      c.moveTo(0,0);c.lineTo(0,harborTurn*mapScale);
+      c.quadraticCurveTo(0,bay.x*mapScale,2100*mapScale,bay.x*mapScale);
+      c.lineTo(-bay.z*mapScale,bay.x*mapScale);
+    }
     c.stroke();
+    if(s.returning){
+      c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
+      c.fillRect(-2.5,strip.end*mapScale,5,(strip.start-strip.end)*mapScale);
+      c.strokeRect(-2.5,strip.end*mapScale,5,(strip.start-strip.end)*mapScale);
+    }
     for(const offset of [0,bay.separation]){
       c.fillStyle=paper;c.strokeStyle=white;c.lineWidth=1.3;
       const x=-bay.z*mapScale,y=(bay.x+offset)*mapScale-2.5;

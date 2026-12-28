@@ -80,9 +80,10 @@ function App(){
   const landing=jetLandingCue(s);
   const ground=s.tug && towCue(s.tug) || taxiCue(s);
   const stand=<TouchButton title="Cold start with tug attached" onClick={()=>sim.start("stand","Exterior")}>Stand J1</TouchButton>;
+  const b2=<TouchButton title="Cold start at Gannet Bay with tug attached" onClick={()=>sim.start("b2","Exterior")}>Stand B2</TouchButton>;
   const map=<TouchButton aria-label="Open city map" aria-haspopup="dialog" onClick={()=>showChart(true)}>Map</TouchButton>;
   const fineLevers=controls.options.fineLevers && !sim.paused && !controls.editing && !guide && !chart && !clean;
-  const bayFlight=s.leg==="Hold short" && s.auto ?
+  const bayFlight=s.leg==="Hold short" && s.auto ? atBay(s) ? null :
     <TouchButton disabled={sim.paused || !canLineup(s) || s.fuel<crossFuel}
       onClick={e=>{if(sim.lineUpEast())e.currentTarget.closest("dialog")?.close();}}>
       {s.fuel<crossFuel ? "Need 1800 kg":"Depart for Gannet Bay"}
@@ -94,7 +95,7 @@ function App(){
       title="Runway 36 or 09L up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."
       onClick={e=>{if(sim.goAround())e.currentTarget.closest("dialog")?.close();}}>Go around</TouchButton>;
   const groundAction=!s.auto && !s.failed && (canTaxiOut(s) ?
-    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiOut())e.currentTarget.closest("dialog")?.close();}}>Taxi A</TouchButton>
+    <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiOut())e.currentTarget.closest("dialog")?.close();}}>{atBay(s) ? "Taxi E4":"Taxi A"}</TouchButton>
     : canTaxiIn(s) ?
     <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiIn())e.currentTarget.closest("dialog")?.close();}}>{atBay(s) ? "Taxi to B2":"Taxi to J1"}</TouchButton>
     : canCallTug(s) ?
@@ -107,7 +108,7 @@ function App(){
       e.currentTarget.closest("dialog")?.close();
     }}>Stop engines</TouchButton>);
   const setup=<FlightSetup controls={controls} manual={manual} jet>
-            {!hud && !hangar && <div className="engine-toggles">{bayFlight}</div>}
+            {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
             {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
             {!s.auto && <div className="engine-toggles">
@@ -153,6 +154,7 @@ function App(){
           <TouchButton onClick={()=>sim.start("final",sim.view)}>Final</TouchButton>
           <TouchButton onClick={fly}>Runway</TouchButton>
           {stand}
+          {b2}
           <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
           <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
@@ -173,6 +175,7 @@ function App(){
               onClick={()=>showGauges(open=>!open)}>Gauges</TouchButton>
           </>}
           {!cut && stand}
+          {!cut && b2}
           {!cut && bayFlight}
           <TouchButton onClick={fly}>Fly manually</TouchButton>
           <TouchButton className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</TouchButton>

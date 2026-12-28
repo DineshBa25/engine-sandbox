@@ -5,7 +5,7 @@ import type {Lighting} from "../lighting";
 
 // All lenses share one draw per sector. Direction, colour transition and
 // luminance are evaluated in metres from the aircraft, including in orbit.
-export function lenses(root:T.Group,light:Lighting){
+export function lenses(root:T.Group,light:Lighting,daylight=.22){
   const points:number[]=[],rgb:number[]=[],optics:number[]=[];
   function lamp(u:number,v:number,h:number,color:string,size=.7,side=0,slope=0){
     points.push(v,h,-u);
@@ -19,10 +19,10 @@ export function lenses(root:T.Group,light:Lighting){
     g.setAttribute("lens",new T.Float32BufferAttribute(optics,3));
     const m=new T.ShaderMaterial({
       transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-      uniforms:{night:light.lamps,wet:light.front.wet},
+      uniforms:{night:light.lamps,wet:light.front.wet,daylight:{value:daylight}},
       vertexShader:`
         attribute vec3 tint,lens;
-        uniform float night,wet;
+        uniform float night,wet,daylight;
         varying vec3 glow;
         varying float damp;
         void main(){
@@ -34,7 +34,7 @@ export function lenses(root:T.Group,light:Lighting){
           float beam=lens.z>0.?float(-rel.y>forward*lens.z):1.;
           vec3 hue=mix(vec3(1.,.012,.008),tint,beam);
           float haze=exp(-pow(d*(.00019+.00022*wet),2.));
-          glow=hue*haze*show*(lens.y==0.?(.22+night*1.6):1.85);
+          glow=hue*haze*show*(lens.y==0.?(daylight+night*1.6):1.85);
           damp=position.y<.6?wet*(1.-smoothstep(110.,380.,d)):0.;
           gl_Position=projectionMatrix*eye;
           gl_PointSize=clamp((3.+170./d)*lens.x,1.,12.)*(1.+damp*2.);

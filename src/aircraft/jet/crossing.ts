@@ -1,3 +1,4 @@
+import {homeLeg} from "./homeCourse";
 import {bay} from "../gannet";
 import {knots} from "../flight";
 import {clamp,rad} from "./engines";
@@ -7,17 +8,20 @@ export const cruiseHeight=6000*.3048;
 export const topOfDescent=46500,intercept=12000;
 export const crossFuel=1800;
 const glide=Math.tan(3*rad);
-const slope=(cruiseHeight-(intercept+275)*glide)/(topOfDescent-intercept);
 
 // Follow the coast out of Port Alder. The leg length comes from position,
 // so a change of replay speed never advances the approach by itself.
 export function crossing(s:Jet,sigma:number,steer:(heading:number)=>number){
-  const d=s.z-bay.z;
-  const target=d<intercept ? (d+275)*glide:Math.min(cruiseHeight,cruiseHeight-(topOfDescent-d)*slope);
+  const home=s.returning ? homeLeg(s.x,s.z):undefined;
+  const d=home ? home.d:s.z-bay.z;
+  const aim=s.returning ? 293:275;
+  const slope=(cruiseHeight-(intercept+aim)*glide)/(topOfDescent-intercept);
+  const target=d<intercept ? (d+aim)*glide:Math.min(cruiseHeight,cruiseHeight-(topOfDescent-d)*slope);
   const descent=d<intercept ? 3*rad:d<topOfDescent ? Math.atan(slope):0;
   const path=clamp(-descent+(target-s.height)*.0019,-.07,.115);
   const interceptAngle=clamp(Math.atan((bay.x-s.x)/1200),-.45,.14);
-  const bank=clamp(steer(Math.PI/2+interceptAngle),-.414,.414);
+  const lead=home ? Math.atan(s.speed*s.speed*home.curvature/9.80665):0;
+  const bank=clamp(steer(home ? home.course:Math.PI/2+interceptAngle)+lead,-.414,.414);
   if(d<topOfDescent)s.leg="Descent";
   else if(s.height>cruiseHeight-20)s.leg="Cruise";
   // Start reducing thrust early. The clean airframe takes several miles

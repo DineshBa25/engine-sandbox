@@ -26,7 +26,7 @@ export function waterfront(city: City) {
       float ripple=sin(p.x*.7+sin(p.y*.93-tide))*.47+cos(p.x*.21+p.y*2.13)*.32+sin(p.y*3.5+tide)*.21;
       float shimmer=1.-smoothstep(.35,1.6,length(fwidth(p)));
       diffuseColor.rgb += shimmer*smoothstep(.65,1.,ripple)*vec3(.16,.28,.31);
-      float offshore=smoothstep(3200.,7800.,waterCoord.y);
+      float offshore=max(smoothstep(3200.,7800.,waterCoord.y),smoothstep(1750.,4100.,waterCoord.x));
       float swell=sin(p.y*.002+sin(p.x*.004)+tide*.033)+.62*cos(p.x*.006+p.y*.003);
       diffuseColor.rgb *= mix(vec3(.93+sin(p.y*.09+sin(p.x*.17))*.13),
         vec3(.48,.62,.75)*(.9+.072*swell),offshore);

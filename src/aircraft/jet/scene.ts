@@ -1,3 +1,4 @@
+import {atBay,serviceBay} from "../gannet";
 import * as T from "three";
 import { studioEnvironment } from "../../components/studioEnvironment";
 import {type createCity} from "../../city/world";
@@ -128,7 +129,8 @@ export function jetScene(host:HTMLElement){
     craft.update(s,view==="Cabin" || view==="Pilot",view==="Engine",
       flying ? field?.light.lamps.value:0,flying ? field?.light.front.rain.value:0);
     lens.update(s,craft.plane);
-    if(flying && s.height<100 && Math.abs(s.x-tugBay.x)<175 && Math.abs(s.z-tugBay.z)<175)
+    const park=atBay(s) ? serviceBay:tugBay;
+    if(flying && s.height<100 && Math.abs(s.x-park.x)<175 && Math.abs(s.z-park.z)<175)
       tug??=tractor(scene);
     tug?.(s);
     if(view==="Engine")cutaway?.update(s.engines[0],s.phase,opts,camera);

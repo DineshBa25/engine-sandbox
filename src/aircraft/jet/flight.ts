@@ -2,7 +2,7 @@ import {atBay,bay} from "../gannet";
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
 import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
-import {mainStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
+import {mainStation,noseStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
 import {advanceTug,standZ,towing,tugAtStand} from "./pushback";
 import {jetStand} from "../taxiways";
 
@@ -17,7 +17,7 @@ const gearLimit=270;
 const tireFriction=.45, brakeFriction=.423;
 // Estimated yaw radius of gyration (metres) and response time on the gear (seconds).
 const yawRadius=10.6, groundYawTime=.105;
-export type Start="hangar"|"stand"|"runway"|"departure"|"city"|"final"|"gannet";
+export type Start="hangar"|"stand"|"runway"|"departure"|"city"|"final"|"gannet"|"b2";
 export type Controls={roll:number;pitch:number;yaw:number;rudderHeld:boolean;throttle:number;brakes:number;flareAssist:boolean};
 export const sticks=():Controls=>({roll:0,pitch:0,yaw:0,rudderHeld:false,throttle:0,brakes:0,flareAssist:false});
 
@@ -28,7 +28,7 @@ export function leadingTarget(trailing:number):number{
 }
 
 export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:readonly Turbofan[]}){
-  const stand=start==="stand",final=start==="final",air=start==="city" || final;
+  const b2=start==="b2",stand=b2 || start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
   const angle=final ? -.05236:0;
@@ -41,13 +41,13 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const engines=[turbofan(throttle,stand ? false:switches?.[0]?.enabled),turbofan(throttle,stand ? false:switches?.[1]?.enabled)];
   return {
     referenceKnots:final ? vRef:circuitSpeed*knots,
-    start,gannet:start==="gannet",tug:stand ? tugAtStand():undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
+    start,gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
     spoiler:false,spoilers:0,reverse:false,brake:stand || start==="hangar" || start==="runway",
     pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
-    x:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:stand ? standZ:start==="city" ? -895:0,
-    heading:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
+    x:b2 ? bay.x+bay.stop+noseStation:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:b2 ? bay.z-bay.gate:stand ? standZ:start==="city" ? -895:0,
+    heading:b2 ? Math.PI:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
     groundRoll:0,groundYaw:0,noseRoll:0,elapsed:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || start==="gannet" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
@@ -124,7 +124,7 @@ export function beginGoAround(s:Jet) {
   // bearing, but let the outbound tracking loop steer toward zero.
   s.heading=Math.atan2(Math.sin(s.heading),Math.cos(s.heading));
   s.auto=true;
-  s.gannet=atBay(s);
+  s.gannet=atBay(s);s.returning=false;
   s.leg="Go-around";
   s.referenceKnots=circuitSpeed*knots;
   s.flareActive=false;

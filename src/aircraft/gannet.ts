@@ -73,5 +73,38 @@ export const islands=[
   [24,2750,3540,1860,550],[28,-3160,3930,2180,820],[32,1100,1350,780,95],
   [37,-1840,3000,1200,315],[41,3500,4040,2100,495],[46,-2650,4000,2140,690],
   [50,1650,2250,960,180],[54,-2740,2510,1470,462],[59,2900,3800,1930,490],
-  [63,-2620,2800,1490,285],[68,2070,2300,970,142],[72,-3200,1700,1020,304]
+  [63,-2620,2800,1490,285],[68,2070,2300,970,142],[72,-3200,1700,1020,304],
+  // South channel leading to Port Alder. Its two banks frame the return.
+  [40,7460,2400,1120,310],[35,9380,3150,1760,450],[31,5900,2600,1250,259],
+  [28,11800,2250,1080,339],[24,7360,3850,1610,411],[20,12900,3490,1730,410],
+  [17,7750,2080,1340,310],[12,12300,3050,1430,286],[11,8490,1700,820,186]
 ];
+
+// Departure from the east end of the northern runway, facing west.
+export const e4={u:bay.length-60,hold:104};
+export const serviceBay={x:bay.x+bay.stop-15,z:bay.z-bay.gate-10.5};
+
+// Station zero is the first turn off the parallel. A straight section
+// includes the hold point before the second left turn onto 27R.
+const tangent=e4.u-r,entry=arc+parallel-2*r;
+export const lineupStation=entry+arc;
+export function departurePath(d:number){
+  if(d<0)return [tangent+d,parallel];
+  if(d<arc)return [tangent+r*Math.sin(d/r),parallel-r+r*Math.cos(d/r)];
+  if(d<entry)return [e4.u,r+entry-d];
+  if(d<lineupStation){
+    const a=(d-entry)/r;
+    return [tangent+r*Math.cos(a),r*(1-Math.sin(a))];
+  }
+  return [tangent+lineupStation-d,0];
+}
+export function departureProgress(u:number,v:number){
+  if(v>parallel/2){
+    if(u<tangent)return u-tangent;
+    if(v>parallel-r)return r*Math.atan2(u-tangent,v-parallel+r);
+  }else{
+    if(u<tangent)return lineupStation+tangent-u;
+    if(v<r)return entry+r*Math.atan2(r-v,u-tangent);
+  }
+  return entry+r-v;
+}

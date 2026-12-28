@@ -2298,8 +2298,18 @@ The 738 climbs to 6,000 ft on the 41 NM route. Compare [the old ocean at the pla
 
 Chromium flew the daylight route from 36 and a rainy night run from J1, including a go-around from 270 ft on the latter. The landings registered 176 and 177 ft/min. Touch checks covered departure, both charts, flaps and manual handoff at eight emulated sizes from 320 × 480 to 1366 × 768. The production build and 824 tests passed. Reproduce the wet run with `python scripts/check-jet-circuit.py --port 4173 --gannet --go-around --rain --capture /tmp/gannet` against a preview.
 
+## Gannet Bay to Port Alder · 2026-12-28
+
+The [previous trip ended at B2](docs/738-b2-before.jpg). After parking, choose **Flight menu → Stop engines → Call tug** to return with the same aircraft, clock and remaining fuel. Leave Park set until the [tractor couples](docs/738-b2-tug.jpg). To fly only the return leg, choose **Stand B2** in the hangar for a fresh cold start.
+
+Choose **Push back**, wait for the 738 to face east, then choose **Set park**. After the tug clears, use **Start engines → Taxi E4**. At the [E4 holding position](docs/738-e4-hold.jpg), choose **Depart 27R**. The [route map](docs/738-westbound.jpg) follows the westbound climb to 6,000 ft, the crossing and descent through [South Inlet](docs/738-inlet-channel.jpg). The jet [banks over the farms](docs/738-south-inlet.jpg) to line up with Port Alder 36. After stopping, choose **Taxi to J1** and shut down at the stand.
+
+Two guided Chromium round trips from J1 parked and shut down at both stands on the same aircraft. The dry run landed at 176 and 179 ft/min. The [rainy night run](docs/738-rain-return.jpg) included a go-around at each airport and landed at 177 and 179 ft/min.
+
+A separate daylight run from B2 parked at J1 after a 177 ft/min landing. A separate touch run took control at 460 ft, idled the engines, used flare assist, [touched down at 201 ft/min](docs/738-return-landing.jpg) and deployed spoilers, reverse and wheel brakes. Eight emulated layouts from 320 × 480 to 1366 × 768 covered stand selection, departure, route and airport charts, and handoff to manual controls. The production build and 827 tests passed. Run `python scripts/check-jet-circuit.py --port 4173 --rain --round-trip --go-around --capture /tmp/alder` against a preview for both legs with a missed approach at each destination.
+
 ## Next
 
-Dispatch the return flight from B2 and connect Gannet Bay arrivals to the waterfront. The skyline is currently scenery. The return route and ground exploration remain open.
+Connect Gannet Bay arrivals to the waterfront. The skyline is currently scenery. Build a walkable terminal exit and a drivable route into town.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

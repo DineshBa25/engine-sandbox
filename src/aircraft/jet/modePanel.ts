@@ -1,3 +1,4 @@
+import {turn,westbound} from "./homeCourse";
 import {atBay} from "../gannet";
 import {taxiLeg} from "./taxiGuide";
 import * as T from "three";
@@ -23,10 +24,19 @@ export function modeState(s:Jet){
   const vnav=active && !approach && !toga;
   const downwind=s.leg==="City" || s.leg==="Harbor turn";
   const east=atBay(s),enroute=s.leg==="Crossing" || s.leg==="Cruise" || s.leg==="Descent";
-  const heading=east ? downwind ? "270":"090":enroute ? "090":downwind ? "180":"360";
+  const home=s.returning && (east || enroute);
+  let heading="360",course="360";
+  if(home){
+    // Arm the reciprocal runway on rollout, then show the varying
+    // westbound course and the inbound runway selection as we approach.
+    if(east && !enroute)course="270";
+    if(s.z< -turn)heading=String(Math.round(360+westbound(s.z).course*180/Math.PI));
+  }else if(east || enroute){
+    heading=downwind ? "270":"090";course="090";
+  }else if(downwind)heading="180";
   const speed=vnav ? "":String(Math.round(s.referenceKnots));
-  return {active,approach,toga,vnav,speed,heading,course:east || enroute ? "090":"360",
-    altitude:s.gannet && !east && s.leg!=="Descent" ? "06000":altitude};
+  return {active,approach,toga,vnav,speed,heading,course,
+    altitude:((s.gannet && !east) || home) && s.leg!=="Descent" ? "06000":altitude};
 }
 
 // The board coordinates are millimetres from its upper left corner.
