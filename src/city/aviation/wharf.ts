@@ -1,5 +1,6 @@
 import * as T from "three";
 import type {Passenger} from "../../aircraft/jet/arrivals";
+import {marketGate} from "../../aircraft/jet/landing";
 import {island,pierZ as z0} from "../../aircraft/jet/causeway";
 import {cafeShell,coffeeShop} from "./roasters";
 import {canopyFeet,roasters,wharfLights,wharfSeats,wharfStalls,wharfTrees} from "../../aircraft/jet/pier";
@@ -49,40 +50,7 @@ export function quay(parent:T.Group){
     b.box("#d6c6aa",[-951,h+1.56,z],18.94,.58,24);
     b.box(rail,[-950,h+2.28,z-5],7,1.45,4);
   }
-  ferry(b);
   surface(parent,b);
-}
-
-function ferry(b:Batch){
-  const x=-779,z=z0-26;
-  b.box("#174358",[x,-.28,z],56,3.74,14);
-  b.box("#f49935",[x,1.61,z],56.2,.37,14.1);
-  b.box(ivory,[x,1.99,z],56.6,.48,14.25);
-  for(const side of [-1,1]){
-    for(let j=-26;j<28;j+=6)b.box("#293035",[x+j,1,z+side*7.25],.74,2.56,.63);
-    for(let i=0;i<2;i++){
-      const deck=2.25+3.14*i;
-      if(side>0)b.box("#e6ede9",[x,deck+1.46,z],49-6*i,3.13,12-i);
-      b.box(ink,[x,deck+1.55,z+side*(6.04-i*.5)],46-6*i,1.68,.16);
-      for(let j=-22+i*3;j<=22-i*3;j+=2.4)
-        b.box("#d9e7de",[x+j,deck+1.55,z+side*(6.14-i*.5)],.23,1.85,.13);
-      if(side>0)b.box("#e0e4db",[x,deck+3,z],54-4*i,.32,14-1.24*i);
-      for(let j=-25+2*i;j<26-i*2;j+=2)
-        b.box(rail,[x+j,deck+.55,z+side*(6.95-.64*i)],.065,1.1,.07);
-      b.box(rail,[x,deck+1.09,z+side*(6.95-.64*i)],51-4*i,.075,.087);
-    }
-    for(const j of [-1,1]){
-      b.span("#507476",[x+j*23,2.87,z+side*6.83],[x+j*28,1.82,z+side*7.04],.17);
-    }
-    b.box("#f19b30",[x-11,10.15,z+side*3.61],4.56,3.5,2.38);
-    b.box(ink,[x-11,12.03,z+side*3.61],4.62,.95,2.43);
-  }
-  b.box(ivory,[x+15,9.28,z],9,1.86,11);
-  b.box("#254357",[x+15,10.72,z],9.8,1.3,11.8);
-  b.box(ivory,[x+15,11.53,z],10.55,.35,12.52);
-  b.box("#d7d9cf",[x+10,13,z],.32,8,.34);
-  b.box(ink,[x+10,15.66,z],.21,.24,5);
-  b.box(ivory,[x+12,12.07,z],2.8,.48,.76);
 }
 
 function tree(b:Batch,x:number,z:number,i:number){
@@ -161,7 +129,6 @@ function promenade(b:Batch,glow:Batch,root:T.Group,lamp:Lamp){
   lettering(root,[-876.52,4.53,z0],0,11.78,1.94,"GANNET BAY","Ferry Pier   •   03");
   b.box(ink,[-821.72,4.5,z0],.46,1.74,11.93);
   lettering(root,[-821.45,4.5,z0],pi,11.8,1.71,"Quay Street","↑  Public Market   /   Taxis",ink);
-  lettering(root,[-764,9.1,z0-20.42],-pi/2,8.5,1.3,"SEA LARK","GANNET SOUND",teal);
 }
 
 function walkDeck(b:Batch){
@@ -172,10 +139,11 @@ function walkDeck(b:Batch){
   }
   for(const s of [-1,1]){
     const z=z0+s*17.26;
-    for(let x=-880;x<=-748;x+=3)b.box(ink,[x,.55,z],.123,1.1,.123);
+    for(let x=-880;x<=-748;x+=3)if(s>0 || Math.abs(x-marketGate.x)>1.84)b.box(ink,[x,.55,z],.123,1.1,.123);
     for(let j=0;j<=3;j++){
       const h=.2+.295*j;
-      b.box(j===3 ? timber:rail,[-814.25,h,z],133.5,j===3 ? .115:.039,.079);
+      const spans=s>0 ? [[-881,-747.5]]:[[-881,marketGate.x-1.86],[marketGate.x+1.86,-747.5]];
+      for(const [a,c] of spans)b.box(j===3 ? timber:rail,[(a+c)*.5,h,z],c-a,j===3 ? .115:.039,.079);
       if(s>0)b.box(j===3 ? timber:rail,[-748,h,z0],.079,j===3 ? .115:.039,34.55);
       b.box(rail,[-881.41,h,z+s*(s>0 ? 83:32)],.075,.08,s>0 ? 166:64);
     }

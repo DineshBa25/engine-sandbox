@@ -286,7 +286,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     liveLoop.buses=flow.buses;
     buses(p,seconds);
     const cafe=!!person?.shore && !person.ride && inRoasters(person);
-    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || (alder && p.z<apronZ+6 && p.z>streetZ-6));
+    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || !!(person?.pod && person.pod.elapsed>=0) || (alder && p.z<apronZ+6 && p.z>streetZ-6));
     const call=flow.service.call;
     glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);

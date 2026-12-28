@@ -271,7 +271,15 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
         camera.near=.033;
         camera.updateProjectionMatrix();
       }
-      if(p.ride){
+      if(p.sailing){
+        const {pose,deck,home,look,tilt}=p.sailing;
+        const heading=(home ? Math.PI:0)-pose.angle;
+        const yaw=heading+look+(deck ? 0:home ? .59:-.59);
+        const distance=deck ? -21.9:camera.aspect<1 ? 92:66;
+        const dx=distance*Math.cos(deck ? heading:yaw),dz=distance*Math.sin(deck ? heading:yaw);
+        camera.position.set(hall.x+pose.x-s.x-dx,deck ? 10.17:27.2,hall.z+pose.z-s.z-dz);
+        camera.rotation.set((deck ? -.078:-.254)+tilt,-Math.PI/2-yaw,0,"YXZ");
+      }else if(p.ride){
         const {pose,inside,look,tilt}=p.ride;
         const {x,z,heading,pitch,y}=pose;
         const yaw=heading+look;

@@ -3454,3 +3454,11 @@ Port Alder measurements used the seeded city fixture after a simulation update, 
 A separate browser check drove both cars to a dispenser, restarted during refueling, stopped, walked, opened and closed the driver's door, and returned to the same parked car. The test used emulated touch at 844 × 390 and software WebGL.
 
 [Integra on Market Street](docs/market-bridge-motion.jpg) used a test start 274 m closer to the bridge after the normal start met a queue. The test changed only the initial station in the browser. Before and after runs used the same seeded traffic and drove from x = −649 m. Near the first tower (x = −662.34 m) the frame stayed at 609 draw calls, falling from 2,240,900 to 2,240,871 triangles. Near midspan at 43 mph, both frames used 614 calls with 2,256,978 and 2,256,911 triangles respectively. The counts include traffic and other moving geometry. They do not imply a measured frame rate improvement.
+
+An additional CPU check updated the Integra and Sierra V8 cutaways before comparing faces at crank angles of 0, 0.732, 2.25, π and 5.2 radians. Neither assembly had matching triangles at those positions. Partial intersections and positions between samples still require visual inspection.
+
+## Sea Lark and the wheel
+
+Chromium with software WebGL completed a round trip from B2 in daylight and another in rainy darkness with the bundled build offline. Both used a controlled clock and accelerated travel. A crossing at normal speed takes 283.82 simulation seconds. Boarding, the crossing and the wheel were checked in daylight at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768.
+
+At 900 × 460, the camera behind the ferry used 55 calls and 118,258 triangles during the day and 58 calls and 155,334 triangles in rain at night. Facing the airport from the cabin on the way up used 221 calls and 377,727 triangles by day. Facing the city near the top used 41 calls and 118,098 triangles. These are individual frames. The CPU check found no duplicate triangles in the ferry at berth or under way (6,152 triangles each) or in the sampled landing (33,178 triangles).

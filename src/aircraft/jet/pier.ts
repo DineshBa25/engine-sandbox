@@ -19,7 +19,7 @@ for(const side of [-1,1]){
   }
   for(let j=0;j<7;j++){
     wharfSeats.push([-877+19*j,pierZ+side*10.5,3.4,.77]);
-    wharfLights.push([-874+19*j,pierZ+side*14.55,.38,.38]);
+    wharfLights.push([side<0 && j===5 ? -774:-874+19*j,pierZ+side*14.55,.38,.38]);
   }
 }
 export const canopyFeet:Block[]=[];

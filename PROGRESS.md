@@ -2719,6 +2719,12 @@ At Alder Fuel, walk up to the driver's door on the [Integra](docs/integra-door-m
 
 The same check found duplicate rails on the canopy over the pumps and duplicate beams on the Market Street bridge. The Gannet tower now has open connecting sections with ledges at the changes in width. The J1 display, pier posts, mansion window corners, lake pavilion and summit platform have also had duplicate surfaces removed.
 
+## From the jet bridge to Sound Landing
+
+At [Stand B2](./jet.html) choose **Enter terminal**, **Walk to exit**, **Taxi to pier** and **Walk to pier**. Board [Sea Lark](docs/sea-lark-rain.jpg) and watch the wheel approach from the sun deck or the trailing camera. After docking at [Sound Landing](docs/sound-landing-pier.jpg), walk up the pier and ride the wheel. Look across the sound at the [airport](docs/sound-wheel-ride.jpg) or turn inland toward the [city](docs/sound-wheel-city.jpg).
+
+To rejoin the aircraft, choose **Return ferry**, **Walk to taxi**, **Taxi to B2**, **Walk to B2** and **Board 738**. The parking stand, time and weather stay with the session.
+
 ## Next
 
 Extend the two cabin sections to the doors and stairs. Check the tug approach and equipment clearance on turnaround.

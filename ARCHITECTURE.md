@@ -2314,6 +2314,10 @@ The listener moves with the passenger camera. The audio graph projects each inle
 
 The new waterfront occupies the 1,830 m station on the north shore. Both jets build it through the same coast layer. The wheel has a horizontal axle and 32 cabins on a 55.5 m radius. A 1,344 s rotation gives a tangential speed of 0.259 m/s, close to the [London Eye operator's published 26 cm/s](https://www.londoneye.com/media/q2nlmboz/le_presspack_aw_03.pdf#page=7). The radius, bearings, passenger deck and position are original to Gannet Bay. The truss rotates as one batch. The cabin instance matrices translate without rolling. Separate bands of collision volumes follow the disc above the quay.
 
+The 738 passenger controller in `jet/arrivals.ts` keeps the parked aircraft in the scene during the transfer. `jet/ferry.ts` integrates a 26 s acceleration ramp, an 11.5 kt cruise and a symmetric stop over 1,525.29 m. Two quarter turns of radius 108 m connect the slips to the channel. The return traverses the same curve backwards so the double-ended hull need not turn at the berth. `onLanding` checks pedestrian clearance against the promenade boundary, canopy posts, lights, planting and wheel supports.
+
+Boarding selects the cabin at the platform. The passenger camera and level cabin instances use the same wheel phase. Bearings sit outside the glass and the rim leaves room for the corners of the cabin as it moves. The wake uses the shared scene shader for depth and responds to lighting, speed and travel direction.
+
 #### Shared flight interface and exterior geometry
 
 The 380 uses FlightHud, useFlightControls, CameraBar, SimulatorNav and FlightSetup. Both airliners also use FlightWeather and the same base styles. The guided commands and four-engine start sequence come from Circuit. Each view uses the shared renderer and a separate pose. The free camera computes its offset relative to the selected part in aircraft coordinates, pushes the lens out of conservative airframe volumes and slides it along the boarding pier. The pilot and cabin views keep their own eye positions.

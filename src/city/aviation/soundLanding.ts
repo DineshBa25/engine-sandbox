@@ -1,18 +1,22 @@
+import {soundWalk} from "./soundWalk";
 import * as T from "three";
-import {arcades,lanterns,lawn,wheel,rimAngle,turn} from "../../aircraft/jet/landing";
+import {arcades,lanterns,lawn,wheel,rimAngle,turn,type WheelRide} from "../../aircraft/jet/landing";
 import {bay} from "../../aircraft/gannet";
 import {island} from "../../aircraft/jet/causeway";
 import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
 import {surface,type Batch} from "./bayPavement";
 import {lenses} from "./bayLights";
-import {luminous} from "./boardingBridge";
+import {luminous,windows} from "./boardingBridge";
 import type {Solids} from "./bayBuildings";
 
 type V=[number,number,number];
 const ivory="#eee7d4",steel="#35505c",copper="#ce582c",teal="#147678",gold="#ffb163";
 const {x,z,r,hub,count}=wheel;
 const station=turn/count;
+// A level cabin sweeps a 2.91 m radius at the lower floor corners. Leave
+// space for that sweep and the thickness of the diagonal braces.
+const rimRadius=r-3.1;
 const radial=(s:number,a:number,d:number):V=>[s,-Math.cos(a)*d,-Math.sin(a)*d];
 
 // Paired rims outside the cabin ends, crossed spokes and a third inner
@@ -40,19 +44,23 @@ function frame(parent:T.Group,light:Lighting,near:boolean){
     const a=i*station;
     for(const side of [-1,1]){
       const bearing=radial(side*3.25,a,r);
-      b.span(steel,radial(side*2.68,a,r),radial(side*3.82,a,r),.69);
-      b.span(ivory,radial(side*3.25,a-station/4,53),bearing,.38);
-      b.span(ivory,radial(side*3.25,a+station/4,53),bearing,.38);
-      b.span(ivory,radial(side*5.15,a+.45,3.1),radial(side*3.25,a,53),.21);
-      if(i%2===0)b.span(steel,radial(side*5.15,a-.68,3.1),radial(side*3.25,a,53),.18);
+      // The bearing rests against the outside of the central window post.
+      // The axle begins at the bearing face, clear of the passenger glass.
+      b.addOwned(new T.CylinderGeometry(.226,.226,.24,12).rotateZ(Math.PI/2),steel,radial(side*2.875,a,r));
+      b.addOwned(new T.CylinderGeometry(.115,.115,.83,8,1,true).rotateZ(Math.PI/2),steel,radial(side*3.41,a,r));
+      b.addOwned(new T.CylinderGeometry(.178,.178,.086,8).rotateZ(Math.PI/2),copper,radial(side*3.868,a,r));
+      b.span(ivory,radial(side*3.25,a-station/4,rimRadius),bearing,.38);
+      b.span(ivory,radial(side*3.25,a+station/4,rimRadius),bearing,.38);
+      b.span(ivory,radial(side*5.15,a+.45,3.1),radial(side*3.25,a,rimRadius),.21);
+      if(i%2===0)b.span(steel,radial(side*5.15,a-.68,3.1),radial(side*3.25,a,rimRadius),.18);
       const color=i%8<4 ? "#ff9947":"#6eeaed";
       for(let j=0;j<4;j++){
         const angle=a+j*station/4,next=angle+station/4;
-        b.span(ivory,radial(side*3.25,angle,53),radial(side*3.25,next,53),.64);
-        lit.span(color,radial(side*3.59,angle,53),radial(side*3.59,next,53),.27);
-        b.span(ivory,radial(side*3.25,angle,53),radial(0,j%2 ? next:angle,50.5),.22);
+        b.span(ivory,radial(side*3.25,angle,rimRadius),radial(side*3.25,next,rimRadius),.64);
+        lit.span(color,radial(side*3.59,angle,rimRadius),radial(side*3.59,next,rimRadius),.27);
+        b.span(ivory,radial(side*3.25,angle,rimRadius),radial(0,j%2 ? next:angle,50.5),.22);
         if(side>0)b.span(ivory,radial(0,angle,50.5),radial(0,next,50.5),.43);
-        const [px,y,pz]=radial(side*3.77,angle,53);
+        const [px,y,pz]=radial(side*3.77,angle,rimRadius);
         points.lamp(-pz,px,y,color,1.6);
       }
     }
@@ -70,6 +78,37 @@ function frame(parent:T.Group,light:Lighting,near:boolean){
   };
 }
 
+// Replace only the occupied instance with a hollow, glazed cabin. The
+// exterior sight lines use the same centre and attitude as the walker.
+function observationCabin(axle:T.Group){
+  const car=new T.Group(),b=model(),lit=model(),glass=model();
+  axle.add(car);
+  for(const s of [-1,1]){
+    b.box(ivory,[0,s*1.42-.49,0],5.7,.22,4.18);
+    b.box(steel,[0,s*1.29-.49,0],5.46,.07,3.93);
+    for(const k of [-1,1]){
+      b.box(ivory,[s*2.73,-.49,k*1.97],.15,2.78,.15);
+      b.box(copper,[k*2.74,s*1.19-.49,0],.1,.31,4.09);
+      b.box(copper,[0,s*1.19-.49,k*1.98],5.44,.31,.1);
+      b.box(steel,[k*2.6,s*1.05-.49,0],.19,.14,3.85);
+      b.box(steel,[0,s*1.05-.49,k*1.88],5.4,.14,.14);
+    }
+    b.box(steel,[s*2.7,-.49,0],.11,2.71,.11);
+    b.box(steel,[0,-.49,1.94*s],.09,2.68,.1);
+    glass.box("#8dcecd",[s*2.72,-.49,0],.012,2.57,3.88);
+    glass.box("#8dcecd",[0,-.49,s*1.95],5.43,2.57,.012);
+    b.box("#c3ccca",[s*2.44,-.89,0],.069,.065,3.88);
+    b.box("#c3ccca",[0,-.89,s*1.78],4.92,.065,.069);
+    for(const k of [-1,1])b.box(steel,[s*2.44,-1.31,k*1.78],.061,.85,.061);
+    lit.box("#fff0b5",[s*1.85,.731,0],.12,.058,3.46);
+    b.box(teal,[s*1.22,-1.37,-1.29],2.16,.14,.68);
+    b.box(teal,[s*1.22,-1.08,-1.61],2.16,.5,.11);
+    b.box(steel,[s*1.22,-1.57,-1.29],1.59,.31,.39);
+  }
+  surface(car,b);luminous(car,lit);windows(car,glass);
+  return car;
+}
+
 function cabins(parent:T.Group,near:boolean){
   const b=model();
   b.box("#204259",[0,-.49,0],5.5,2.87,3.95);
@@ -84,12 +123,20 @@ function cabins(parent:T.Group,near:boolean){
   pods.boundingSphere=new T.Sphere(new T.Vector3(),r+4);
   parent.add(pods);
   const mat=new T.Matrix4();
-  return (a:number,close:boolean)=>{
+  let car:T.Group|undefined;
+  return (a:number,close:boolean,ride?:WheelRide)=>{
+    const seat=ride && ride.elapsed>=0 ? ride.slot:-1;
+    if(car)car.visible=seat!==-1;
     pods.visible=near===close;
     if(!pods.visible)return;
     for(let j=0;j<count;j++){
       const angle=a+station*j;
-      mat.makeTranslation(0,-r*Math.cos(angle),-r*Math.sin(angle));
+      const py=-r*Math.cos(angle),pz=-r*Math.sin(angle);
+      if(j===seat){
+        car??=observationCabin(parent);
+        car.position.set(0,py,pz);
+        mat.makeScale(0,0,0);
+      }else mat.makeTranslation(0,py,pz);
       pods.setMatrixAt(j,mat);
     }
     pods.instanceMatrix.needsUpdate=true;
@@ -158,17 +205,23 @@ export function soundLanding(parent:T.Group,light:Lighting,solids:Solids){
     solids.add(bay.x+x,bay.z-island+z+j*10,Math.abs(j)<4 ? 26:8,10,hub+half,Math.max(0,hub-half));
   }
   const far=frame(axle,light,false),distant=cabins(axle,false);
+  let street:T.Group|undefined;
   let detail:ReturnType<typeof frame>|undefined,individual:ReturnType<typeof cabins>|undefined;
-  return (px:number,pz:number,time:number)=>{
+  return (px:number,pz:number,time:number,ride?:WheelRide)=>{
     const distance=Math.hypot(px-x,pz-z);
     root.visible=distance<7850;
-    if(!root.visible)return;
+    if(!root.visible){
+      if(street)street.visible=false;
+      return;
+    }
     const a=rimAngle(time),close=distance<420;
+    if(close)street??=soundWalk(parent,light);
+    if(street)street.visible=close;
     if(close){
       detail??=frame(axle,light,true);
       individual??=cabins(axle,true);
     }
     far(a,close);distant(a,close);
-    detail?.(a,close);individual?.(a,close);
+    detail?.(a,close);individual?.(a,close,ride);
   };
 }

@@ -1,3 +1,4 @@
+import {soundZ} from "../../aircraft/jet/landing";
 import {wharfSeats} from "../../aircraft/jet/pier";
 import {causeway,pierZ,roadAt} from "../../aircraft/jet/causeway";
 import {benches,hall,type Passenger} from "../../aircraft/jet/arrivals";
@@ -61,6 +62,17 @@ export function quayPassengers(t:number,appear:(person:Resident)=>void){
     guest(-753,pierZ+side*5.1,0,{phone:side>0});
     guest(-907,pierZ+side*23.84,direction,{coffee:true});
     guest(-830,pierZ+side*3.58,Math.PI,{speaking:true});
+    for(let i=0;i<5;i++){
+      const d=(t*1.26+22*i)%110;
+      guest(-828+side*(d-55),soundZ+side*2.71,side>0 ? 0:Math.PI,
+        {walking:true,stridePhase:t*9.2+i,coffee:i===0,phone:i===4});
+    }
+    for(let i=0;i<6;i++){
+      const d=(t*1.04+i*21)%126-63;
+      guest(-888+side*.7,soundZ+d*side,direction,{walking:true,stridePhase:t*8.2+i});
+    }
+    guest(-771,soundZ+side*8,0,{phone:true});
+    guest(-884,soundZ+side*6,Math.PI,{speaking:true});
   }
 }
 

@@ -312,7 +312,7 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         const guided=s.auto;
-        const elapsed=dt*(person?.ride?.fast && person.ride.auto ? 4:sim.rate);
+        const elapsed=dt*(person?.pod?.fast ? 32:person?.sailing?.fast ? 10:person?.ride?.fast && person.ride.auto ? 4:sim.rate);
         advanceJet(s,c,elapsed,scene.grip,animation,sim.windEastKt,dt);
         if(person){
           walkTerminal(person,s,elapsed,controller.poll(),scene.grip);
