@@ -2472,3 +2472,9 @@ The pocket depth tapers with the outer wing thickness. The spoiler drives sit at
 The [Southampton and Airbus Noise Technology Centre study](https://eprints.soton.ac.uk/502673/1/AIAA_Clean_OP_DA_Preprint.pdf) describes a broadband wake and higher-frequency noise near a deployed spoiler’s edges. The simulation uses two filtered noise bands per wing. The pressure envelope varies independently on each side using the existing noise buffer. Its cubic speed term approximates a sixth-power relation for acoustic energy, with a soft limit above approach speed.
 
 The mesh and the sound read the same panel stations, chord and angular limits from `wingPlan`. Each panel contributes in proportion to projected area. Distance and direction modify the contribution at the listener. The weighted pan moves with the camera, the active panels and wing flex. The [projected height](https://elib.dlr.de/112800/1/Aviation_2017_final.pdf#page=15) influences the wake band. Both bands pass through the existing cabin filter for interior views.
+
+### A380 trailing edge
+
+Each of the three Fowler panels per wing has two supports. The [DLRK A380 mechanism diagram and description, Fig. 2](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/dlrk2008/papers2008/81264.pdf#page=2) informed the lift layout, drive arms and 33° travel. The flap fraction drives a rail displacement that eases off as rotation takes over. Each carriage sets the moving rod end. The two fixed link lengths determine the elbow on the same branch of the triangle through a reversal. The contoured nose fits a recessed cove, with a separate lined opening at each drive. Panel joints replace faces in the skin. The same span stations bend the panels and drives with the wing.
+
+The shared view selector includes Flap tracks. Only the active aircraft builds all the internal drive details. Moving hardware uses contiguous ranges in the wing batch so a closed wing skips concealed parts.

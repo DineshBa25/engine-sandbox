@@ -1,4 +1,5 @@
 import {span} from "./dimensions";
+import type {V} from "../jet/shape";
 
 export type Section=[number,number,number,number,number];
 // Span station, leading and trailing edge, chord datum and half-thickness.
@@ -16,6 +17,24 @@ export function section(z:number,table=sections):Section{
   const a=table[i-1],b=table[i],t=(z-a[0])/(b[0]-a[0]);
   return a.map((v,j)=>v+t*(b[j]-v)) as Section;
 }
+
+export function skin(s:Section,u:number,side:number,face=1):V{
+  const [z,x,end,y,t]=s;
+  const thickness=t*(.026+2.56*Math.sqrt(u)*(1-u));
+  return [x+u*(end-x),y+(.5-u)*t*.48+face*thickness,z*side];
+}
+
+export const travelScale=(z:number)=>1.31-.022*Math.abs(z);
+export const trackDrop=.135,flapHinge=.832;
+// The first part of the stroke adds chord. Camber continues to increase
+// as the carriage slows towards the landing stop.
+export const fowler=(f:number)=>f*(1+.68*(1-f));
+export const flapSpans=[[5.86,11.72],[11.78,18.54],[18.6,26]] as const;
+// Track 1 is at the root. Tracks 2–6 have external fairings. The second
+// and third columns give the exposed tail length and final fairing angle.
+export const flapTracks=[
+  [6.24,0,0],[9.9,1.09,.45],[13.35,1.14,.46],[16.2,1.72,.47],[20.75,2.24,.48],[24.72,2.26,.51]
+] as const;
 
 // Leave a fixed carry-through section at the wing gear. The quadratic
 // bend carries the leading edge, flaps, fences, pylons and engines together.

@@ -561,3 +561,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 
 - [x] Drive wake and edge sound from the panel dimensions and angles. Compare roll reversals and air braking over the wings, next to the right wing, from the cockpit and from the cabin.
 - [x] Skip transfers for hidden drives while the wings flex. Check the first deployment frame after roll or air brake input.
+
+### A380 high lift
+
+Six contoured panels, twelve moving supports and the Flap tracks view are in place. Next, match the drive sound to carriage motion and check extension and reversal from the wing and both decks. A distinct inboard drive and rear-link geometry need better dimensional references.

@@ -3647,3 +3647,7 @@ With the controls centered, the difference between the earlier and new recording
 Recorded WebGL 2 `bufferSubData` requests during Final 27R from the Spoilers camera at 568 × 320 in Chromium with SwiftShader. Each changed pose previously uploaded the positions and normals for 17,466 vertices. With both spoiler banks closed, the two requests now cover 8,298 vertices. This reduces the combined transfer for this mesh from 419,184 to 199,152 bytes per update (52.5%). Opening either bank restores the full transfer on the first frame.
 
 The sampled frames used 59 draws each, with 224,604 triangles stowed and 237,532 deployed. These counts include shadows. The transfer measurement excludes initialization, unchanged poses and other meshes. Frame time on physical devices remains unmeasured.
+
+### A380 Fowler panels
+
+In Chromium with software WebGL at 900 × 460, manual Final 27R at 138 kt and full flap used 84 draw calls in Controls both before and after the rebuild. Submitted triangles including shadow work rose from 252,234 to 273,258 (+8.3%). Chase held at 182 calls and rose from 361,710 to 382,734 triangles. The matching close view with flaps stowed used 62 calls and went from 219,224 to 232,408 triangles. The draw counts compare the same poses against d04cd47. Device frame rates remain unmeasured.

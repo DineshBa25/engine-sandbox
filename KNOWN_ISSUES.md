@@ -584,3 +584,7 @@ The full mesh remains in memory when stowed. Opening even one bank updates the h
 ### A380 spoiler airflow
 
 The spectral balance, turbulence and directivity are listening estimates. The research describes generic spoiler geometries. The simulator recordings do not establish aircraft sound pressure levels. Eight projected panel sources on each side share a stereo position, so individual vortices cannot be isolated by moving the camera.
+
+### A380 flap geometry
+
+Track stations, clearances, lever lengths and fairing travel are estimates. The inboard support uses a simplified local actuator. The fitted panel path represents the rear constraint without a separate rear-link solve. The geometry checks sample a finite set of poses and exclude the intended pin and mount contacts. They cannot certify clearance under every load.

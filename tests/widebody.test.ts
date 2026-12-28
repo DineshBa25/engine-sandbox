@@ -16,6 +16,8 @@ import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
 import {HighLift,droop} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
+import {driveGeometry} from "../src/aircraft/widebody/fowler";
+import {flapSpans,flapTracks,section,travelScale} from "../src/aircraft/widebody/wingPlan";
 
 import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
@@ -343,6 +345,26 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   checkUpload(true);
   s.spoilers=.5;move(0,s);
   checkUpload(false);
+});
+
+test("380 Fowler panels each ride two supports with a fixed-length drive strut through reversal",()=>{
+  for(const [a,b] of flapSpans)assert.equal(flapTracks.filter(([z])=>z>a && z<b).length,2);
+  for(const [z] of flapTracks){
+    const {position,lever,rod,flap,carriage,length,radius,lugX,lugY}=driveGeometry(section(z));
+    let previous=-1;
+    for(let i=0;i<=100;i++){
+      const f=1-Math.abs(i/50-1);
+      position(f);
+      assert.ok(i<=50 ? carriage.x>previous:carriage.x<previous);
+      previous=carriage.x;
+      const ax=lever.x+radius*Math.cos(lever.angle),ay=lever.y+radius*Math.sin(lever.angle);
+      assert.ok(Math.hypot(rod.x+length*Math.cos(rod.angle)-ax,rod.y+length*Math.sin(rod.angle)-ay)<1e-9);
+      const c=Math.cos(flap.angle),s=Math.sin(flap.angle);
+      assert.ok(Math.hypot(rod.x-carriage.x-lugX*c+lugY*s,rod.y-carriage.y-lugX*s-lugY*c)<1e-9);
+      if(i===25)assert.ok(carriage.x>.6*travelScale(z));
+      if(i===50)assert.ok(Math.abs(carriage.x-travelScale(z))<1e-9);
+    }
+  }
 });
 
 test("380 full flaps and the five track fairings clear the runway through rotation",()=>{

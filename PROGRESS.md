@@ -2856,3 +2856,9 @@ A guided rainy night circuit on the standalone build went from B3 to 27R and bac
 The renderer now skips transfers for the 9,168 vertices hidden under closed spoilers. Seven matching 568 × 320 screenshots from Final 27R were byte-identical before and after the change. They cover the closed wing, the first frame and sustained movement of a right roll, centering, the first frame and sustained movement of the air brakes, and release. The geometry test also covers several changes in pose between renders.
 
 The optimized build repeated the rainy night circuit at 568 × 320 in Chromium, including touchdown, rollout, parking at B3, shutdown, docking and boarding from the terminal. The right wing showed closed spoilers at 34 ft, exposed linkages at 131 kt on the runway and closed panels at 15 kt.
+
+### A380 Fowler mechanisms
+
+[On approach](docs/380-flap-layout.jpg) and [close to the tracks](docs/380-fowler-drives.jpg), the panels move aft on two supports each and tip down as the fairings open. Checking the linkage against the skin caught a carriage entering a flap and a rod through a fairing. Changes to the sockets, rod path and fairing lips cleared the sampled interference. The 101-position sweep covers both sides and reversal.
+
+The production build and all 964 tests passed. Chromium exercised Flap tracks at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768, including approach and a separate ground sequence through the detents. The small screens were emulated.

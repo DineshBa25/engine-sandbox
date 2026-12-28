@@ -1,0 +1,221 @@
+import * as T from "three";
+import type {model} from "../../city/harbor/model";
+import {loft} from "../geometry";
+import {axis,shadow,silver,steel,wing,type V} from "../jet/shape";
+import {flapHinge,flapTracks,fowler,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
+import {fullFlap} from "./highLift";
+
+type Batch=ReturnType<typeof model>;
+const origin:V=[0,0,0];
+const turns=[0,.26,.53,.82,1.16,Math.PI/2,Math.PI-1.16,Math.PI-.82,Math.PI-.53,Math.PI-.26,Math.PI];
+const cheek=(b:Batch,points:V[])=>{
+  const faces=T.ShapeUtils.triangulateShape(points.map(([x,y])=>new T.Vector2(x,y)),[]);
+  b.faces(steel,faces.flat().map(i=>points[i]));
+};
+
+// A single rounded leading edge nests in each cove. Share the section
+// breaks so bending cannot close the clearance at a joint.
+const lines=[...sections.map(s=>s[0]),14,...flapTracks.map(([z])=>z)];
+function arc(s:Section,side:number,leaf:boolean){
+  const u=leaf ? .834:.831;
+  const top=skin(s,u,side),base=skin(s,u,side,-1);
+  return turns.map((a):V=>[
+    top[0]-s[4]*(leaf ? .462:.537)*Math.sin(a),
+    base[1]+(top[1]-base[1])*.5*(1+Math.cos(a)),top[2]
+  ]);
+}
+
+export function flapSocket(b:Batch,side:number){
+  const openings=flapTracks.map(([z])=>{
+    const half=.239*section(z)[4];
+    return [z-half,z+half];
+  });
+  const breaks=[...sections.map(s=>s[0]),14,...openings.flat()];
+  const stations=[5.86,...breaks.filter(z=>z>5.86 && z<26).sort((a,b)=>a-b),26].map(z=>section(z));
+  const chord=[.721,.8,.831];
+  const face=(s:Section,f:number)=>chord.map(u=>skin(s,u,side,f));
+  b.addOwned(loft(stations.map(s=>face(s,1)),undefined,side>0),wing,origin);
+  // Line the drive openings instead of running the linkage through a
+  // solid rear spar. The lower edge opens into the fairing underneath.
+  let start=stations[0][0];
+  const skinTo=(z:number)=>{
+    const span=[section(start),...stations.filter(s=>s[0]>start && s[0]<z),section(z)];
+    b.addOwned(loft(span.map(s=>face(s,-1)),undefined,side<0),wing,origin);
+    b.addOwned(loft(span.map(s=>arc(s,side,false)),undefined,side>0),"#576b7c",origin);
+  };
+  for(const [inner,outer] of openings){
+    skinTo(inner);
+    const floor:V[][]=[];
+    const rim=[section(inner),section(outer)].map(s=>{
+      const top=arc(s,side,false);
+      const [x,y,w]=skin(s,flapHinge,side,0);
+      const back=x-1.98*s[4];
+      const roof:V=[back,top[3][1],w],foot:V=[back,y-.557*s[4],w];
+      floor.push([skin(s,.721,side,-1),foot]);
+      cheek(b,[...top.slice(3),skin(s,.8,side,-1),skin(s,.721,side,-1),foot,roof]);
+      return [...top.slice(0,4),roof,foot];
+    });
+    b.addOwned(loft(floor,undefined,side<0),wing,origin);
+    b.addOwned(loft(rim.map(r=>r.slice(0,4)),undefined,side>0),"#576b7c",origin);
+    b.addOwned(loft(rim.map(r=>r.slice(3)),undefined,side>0),shadow,origin);
+    start=outer;
+  }
+  skinTo(26);
+  for(const s of [stations[0],stations[stations.length-1]]){
+    cheek(b,[...face(s,1),...arc(s,side,false).slice(1,-1),...face(s,-1).reverse()]);
+  }
+}
+
+export function flapLeaf(b:Batch,a:number,end:number,side:number){
+  const linesAt=[a,...lines.filter(z=>z>a && z<end),end];
+  // Spanwise joints and stainless edge strips own their triangles. No
+  // extra skin or coplanar decal follows the moving surface.
+  const ribs=[.27,.56,.82].map(u=>a+(end-a)*u);
+  const span=[...linesAt,...ribs.flatMap(z=>[z,z+.019])].sort((x,y)=>x-y).map(z=>section(z));
+  const chord=[.834,.857,.859,.915,.963,.965,.991,1];
+  const upper=["#b3c2ce","#728598","#c2cdd6","#c2cdd6","#8c9dac","#b5c4ce",steel];
+  const face=(s:Section,f:number)=>chord.map(u=>skin(s,u,side,f));
+  const top=span.map(s=>face(s,1));
+  for(let i=1;i<span.length;i++){
+    const joint=ribs.includes(span[i-1][0]);
+    for(let j=0;j<upper.length;j++){
+      const patch=[top[i-1].slice(j,j+2),top[i].slice(j,j+2)];
+      b.addOwned(loft(patch,undefined,side>0),joint ? "#8a9cad":upper[j],origin);
+    }
+  }
+  b.addOwned(loft(span.map(s=>face(s,-1)),undefined,side<0),"#acbbc8",origin);
+  b.addOwned(loft(span.map(s=>arc(s,side,true)),undefined,side<0),"#879baa",origin);
+  b.addOwned(loft(span.map(s=>[skin(s,1,side),skin(s,1,side,-1)]),undefined,side>0),steel,origin);
+  for(const s of [span[0],span[span.length-1]]){
+    cheek(b,[...face(s,1).reverse(),...arc(s,side,true).slice(1,-1),...face(s,-1)]);
+  }
+}
+
+// Airbus AC A380 §2-3-0. Tracks 2–6 project below the wing. The
+// forward canoe is fixed and the rear shell pivots below the sliding
+// flap. Their hinge angles and spanwise stations are estimates.
+export function flapCover(fixed:Batch,moving:Batch,s:Section,side:number,extension:number){
+  const [x,y,z]=skin(s,flapHinge,side,-1),t=s[4];
+  const len=s[2]-x+extension,w=.165+.235*t;
+  const at:V=[x,y,z];
+  // Open the centre of each canoe around the carriage. The top lip,
+  // return and bottom of the channel share vertices with the outer rim.
+  type Ring=[number,number,number,number,number];
+  const shell=(b:Batch,rows:Ring[])=>{
+    const outer:V[][]=[],liner:V[][]=[];
+    for(const [u,cy,ry,rz,gap] of rows){
+      const a=Math.asin(gap/rz);
+      const row=Array.from({length:17},(_,i):V=>{
+        const q=a+(2*Math.PI-2*a)*i/16;
+        return [u,cy+ry*Math.cos(q),-rz*Math.sin(q)];
+      });
+      outer.push(row);
+      const h=cy-ry*.718;
+      const channel:V[]=[row[0],[u,h,-gap*.879],[u,h,gap*.879],row[16]];
+      liner.push(channel);
+      if(u===rows[0][0] || u===rows[rows.length-1][0]){
+        const cap=gap ? [...row,channel[2],channel[1]]:row.slice(0,-1);
+        const indices=T.ShapeUtils.triangulateShape(cap.map(([,y,z])=>new T.Vector2(y,z)),[]);
+        b.faces("#5d6c78",indices.flat().map(i=>{
+          const [dx,dy,dz]=cap[i];
+          return [x+dx,y+dy,z+dz] as V;
+        }));
+      }
+    }
+    b.addOwned(loft(outer,undefined,true),silver,at);
+    b.addOwned(loft(liner.filter((_,i)=>rows[i][4] || rows[i-1]?.[4] || rows[i+1]?.[4])),"#536574",at);
+  };
+  const gap=.267*t;
+  shell(fixed,[[-3.04*t,.056,.025,.024,0],[-2.63*t,.037,.25*t,.63*w,0],
+    [-2.26*t,-.072*t,.389*t,.86*w,0],[-1.96*t,-.098*t,.451*t,.94*w,gap],[-1.24*t,-.173*t,.474*t,.974*w,gap],
+    [-.18,-.221*t,.352*t,w,gap],[-.065,-.2*t,.33*t,.973*w,gap]]);
+  shell(moving,[[.015,-.202*t,.325*t,.961*w,gap],[.23,-.191*t,.34*t,.98*w,gap],
+    [len*.36,-.148*t,.395*t,.95*w,gap],[len*.45,-.113*t,.35*t,.88*w,0],
+    [len*.68,-.045*t,.284*t,.69*w,0],[len*.9,.013*t,.13*t,.312*w,0],
+    [len,.045*t,.03,.037,0],[len+.014,.045*t,0,.001,0]]);
+}
+
+type Transform={x:number;y:number;angle:number};
+export type LinkPose=(f:number)=>Transform;
+const radians=fullFlap*Math.PI/180;
+
+// The rotating lever and the leading-edge clevis are connected by a
+// rigid drive strut. Solve the two circles on the lower branch, in the
+// plane of the support. All dimensions are relative to this station.
+export function driveGeometry(s:Section){
+  const t=s[4],run=travelScale(s[0]),ax=-1.16*t,ay=.03*t;
+  const radius=.235*t+.39*run,length=.625*t+.46*run;
+  const lugX=-.562*t,lugY=-.179*t;
+  const lever={x:ax,y:ay,angle:0},rod={x:0,y:0,angle:0};
+  const flap={x:0,y:0,angle:0},carriage={x:0,y:0,angle:0};
+  let previous=-1;
+  function position(f:number){
+    if(f===previous)return;
+    previous=f;
+    const a=-f*radians,c=Math.cos(a),h=Math.sin(a),travel=fowler(f)*run;
+    flap.x=carriage.x=travel;
+    flap.y=carriage.y=-travel*trackDrop;
+    flap.angle=a;
+    rod.x=travel+lugX*c-lugY*h;
+    rod.y=flap.y+lugX*h+lugY*c;
+    const dx=rod.x-ax,dy=rod.y-ay,d=Math.hypot(dx,dy);
+    const cos=(radius*radius+d*d-length*length)/(2*radius*d);
+    lever.angle=Math.atan2(dy,dx)-Math.acos(T.MathUtils.clamp(cos,-1,1));
+    rod.angle=Math.atan2(radius*Math.sin(lever.angle)-dy,radius*Math.cos(lever.angle)-dx);
+  }
+  return {position,lever,rod,flap,carriage,radius,length,lugX,lugY};
+}
+
+export function flapDrive(fixed:Batch,b:Batch,s:Section,side:number,
+  attach:(start:number,pivot:V,pose:LinkPose)=>void){
+  const pivot=skin(s,flapHinge,side,0),[x,y,z]=pivot;
+  const t=s[4],run=travelScale(z);
+  const {position,lever,rod,flap,carriage,radius,length,lugX,lugY}=driveGeometry(s);
+  const at=(dx:number,dy:number,dz=0):V=>[x+dx,y+dy,z+dz*t];
+  const pin=(batch:Batch,dx:number,dy:number,r:number,w:number,color:string)=>{
+    batch.addOwned(new T.CylinderGeometry(r*t,r*t,2*w*t,8).rotateX(Math.PI/2),color,at(dx,dy));
+  };
+  const joint=(start:number,pose:Transform)=>attach(start,pivot,f=>{position(f);return pose;});
+  // A beam and two running strips beneath the carriage. The mechanism
+  // closest to the fuselage sits outside the five fairings.
+  const rail=(paint:string,height:number,dz:number,width:number)=>{
+    const p=(d:number)=>at(d,height*t-d*trackDrop,dz);
+    fixed.span(paint,p(-.515*t),p(run-.135*t),width*t);
+  };
+  rail(shadow,-.712,0,.146);
+  for(const dir of [-1,1])rail(steel,-.691,dir*.105,.069);
+  pin(fixed,lever.x,lever.y,.178,.18,shadow);
+
+  let start=b.vertices;
+  for(const dir of [-1,1]){
+    b.box(steel,at(radius*.5,0,dir*.095),radius,.12*t,.072*t);
+    b.box("#475969",at(.5*radius,0,dir*.135),.67*radius,.056*t,.02*t);
+  }
+  pin(b,radius,0,.077,.156,silver);
+  joint(start,lever);
+
+  start=b.vertices;
+  const band=.13*t;
+  b.addOwned(axis([[0,.058*t],[band,.058*t],[band+.036*t,.046*t],
+    [length-band,.046*t],[length-band,.063*t],[length,.063*t]],10),"#cf913c",pivot);
+  pin(b,0,0,.072,.176,shadow);
+  pin(b,0,0,.048,.19,silver);
+  joint(start,rod);
+
+  start=b.vertices;
+  for(const dir of [-1,1]){
+    b.span("#718496",at(lugX,lugY,dir*.111),at(-.277*t,-.115*t,dir*.111),.094*t);
+  }
+  joint(start,flap);
+
+  start=b.vertices;
+  // Offset the shoe ahead of the hinge. Its yoke reaches the hinge
+  // from below while the sloping rail clears the rotated lower skin.
+  b.box(shadow,at(-.31*t,-.565*t),.32*t,.075*t,.35*t);
+  for(const dir of [-1,1]){
+    b.span("#98a6b5",at(-.31*t,-.558*t,dir*.098),at(-.11*t,-.18*t,dir*.098),.092*t);
+    b.box("#708496",at(-.31*t,-.637*t,dir*.174),.313*t,.176*t,.054*t);
+    pin(b,(-.31+dir*.092)*t,(-.612-dir*.092*trackDrop)*t,.058,.217,steel);
+  }
+  joint(start,carriage);
+}
