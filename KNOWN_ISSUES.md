@@ -359,7 +359,7 @@ Check passenger camera rotation, zoom and the glance back into the cabin on actu
 
 ## 738 pedestal
 
-The two computer pages are read-only. The modeled keys do not accept flight plans. The speedbrake scale includes an armed marking but the existing flight model has no separate armed state. Gate spacing, trim wheel gearing, trim indication speed and lever dimensions are visual estimates. The active controls still use the existing flight inputs.
+The two computer pages are read-only. The modeled keys do not accept flight plans. The armed speed brake uses one touchdown event with ground speed as a wheel speed proxy. Separate wheel sensors, right strut logic, automatic deployment from reverse alone and hydraulic failures remain open. The radio windows follow the selected destination with fictional channels. Radio tuning, communications, transponder, trim and fire controls on the aft panel are visual only. Gate spacing, trim wheel gearing, trim indication speed and lever dimensions are visual estimates. The active controls still use the existing flight inputs.
 
 The clearance sweep excludes intentional mount contacts and does not cover arbitrary combinations of control positions. Confirm yoke clearance in turns, legibility of the scales, throttle motion and the nighttime brightness from the pilot seat in a live browser. The pedestal behind the start levers still needs radio and fire panel detail.
 

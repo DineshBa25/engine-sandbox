@@ -1,4 +1,4 @@
-import {flightStop,spoilerForces,speedBrakeCaution} from "./spoilerMix";
+import {flightStop,spoilerForces,speedBrakeCaution,landingSpeedBrake,type SpeedBrakeMode} from "./spoilerMix";
 import type {Selection} from "./lightSwitches";
 import {distanceToThreshold,establishedManually} from "./ils";
 import {atBay,bay} from "../gannet";
@@ -60,7 +60,8 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     referenceKnots:final ? vRef:circuitSpeed*knots,
     start,gannet:start==="gannet",returning:b2,tug:stand ? tugAtStand(b2):undefined,engines,throttle,gearDown:start!=="city",gear:start==="city"?0:1,
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
-    spoiler:false,spoilers:0,reverse:false,brake:stand || start==="hangar" || start==="runway",
+    spoiler:false,spoilers:0,speedBrakeMode:"manual" as SpeedBrakeMode,
+    reverse:false,brake:stand || start==="hangar" || start==="runway",
     pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
     x:b2 ? bay.x+bay.stop+noseStation:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:b2 ? bay.z-bay.gate:stand ? standZ:start==="city" ? -895:0,
@@ -141,6 +142,7 @@ export function beginGoAround(s:Jet) {
   s.auto=true;
   s.gannet=atBay(s);s.returning=false;
   s.leg="Go-around";
+  s.speedBrakeMode="manual";
   s.referenceKnots=circuitSpeed*knots;
   s.flareActive=false;
   s.throttle=1;
@@ -390,6 +392,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.z+=s.windZ*dt;
   if(!s.failed && s.height===0 && !onJetPavement(s,ground))
     s.failed=s.z< -strip.halfWidth && ground && s.speed*knots<=25 ? "Taxiway excursion":"Runway excursion";
+  landingSpeedBrake(s);
 }
 
 export function advanceJet(s:Jet,c:Controls,delta:number,grip=1,rate=1,windEastKt=0,realTime=delta){

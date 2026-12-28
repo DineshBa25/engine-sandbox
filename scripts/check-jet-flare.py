@@ -69,6 +69,11 @@ def check(browser, args):
     advance(2)
     assert height()>445 and button("Gear DN").is_visible() and not cue(),(height(),cue())
     print("Hand flying",height(),"ft",flush=True)
+    if args.arm:
+        tap("Flight menu")
+        tap("Arm speed brake")
+        assert "ARMED" in button("Spoilers").inner_text()
+        assert button("Spoilers").get_attribute("aria-pressed")=="false"
     if args.missed:
         # Leave a small drift early enough for it to carry the wheels
         # past the runway edge. Never override the simulation position.
@@ -146,6 +151,9 @@ def check(browser, args):
     touch("End")
     advance(2)
     assert thrust.input_value()=="0"
+    if args.arm:
+        assert "ARMED" in button("Spoilers").inner_text()
+        assert button("Spoilers").get_attribute("aria-pressed")=="false"
     expected=["Idle · Flare"] if args.off else ["Flare assist"]
     assert cue()==expected,(height(),cue())
     if not args.off:
@@ -181,7 +189,9 @@ def check(browser, args):
     sink=int(rate.group(1))
     assert (600<sink<900 if args.off else 100<sink<340),sink
     print("assist",not args.off,"touchdown",sink,"ft/min",flush=True)
-    tap("Spoilers")
+    if not args.arm:
+        tap("Spoilers")
+    assert button("Spoilers").get_attribute("aria-pressed")=="true"
     tap("Reverse thrust")
     touch("Start",page.locator(".toe-brake"),.99)
     advance(36)
@@ -203,6 +213,7 @@ if __name__=="__main__":
     cli.add_argument("--port",type=int,default=4173)
     cli.add_argument("--capture",type=Path)
     cli.add_argument("--off",action="store_true",help="Repeat with default manual control")
+    cli.add_argument("--arm",action="store_true",help="Arm the speed brake before the flare and check automatic deployment")
     cli.add_argument("--missed",action="store_true",help="Leave the runway centerline and apply go-around power")
     args=cli.parse_args()
     with sync_playwright() as pw:

@@ -2927,3 +2927,9 @@ The same method on runway 36, using rows 225 through 318 and switching on one la
 ## 738 flight spoilers and systems screen
 
 The 900 × 460 Chromium rain capture with the lever extended and right roll held used 178 draws and 431,887 triangles both before and after. The forward daylight view at 452 ft stayed at 598 draws and 1,333,385 triangles. The 24A view at 435 ft changed from 216 draws and 932,750 triangles to 217 and 932,814. The new indicators reuse the existing systems canvas. Three daylight panel frame readbacks had medians of 1,258 ms before and 1,212 ms after under shared software rendering. The busier forward view varied from 2,610 to 4,932 ms with concurrent checks. These timings include synchronous readback and cannot establish device FPS. Touch checks ran at eight emulated sizes including 320 × 480, 400 × 320, tablet and desktop.
+
+## 738 speed brake lever and aft controls
+
+At 900 × 460 on manual final, the new Levers angle with the brake down used 150 draws and 291,133 triangles before the radio racks and 150 draws and 298,131 triangles after. Forward at 420 ft had 600 draws before and after. The revised stand adds 6,998 triangles to its fixed cockpit batch and scales mesh. Its single RGBA scale map grew from 512 × 384 to 512 × 1024, adding 1.25 MiB at the base level. The frequency readouts do not schedule per-frame uploads. These were software WebGL measurements.
+
+The camera picker check covered 75 viewport and inset combinations per mode with two control sizes and two sets of views. No sampled button blocked the central sight line. At 320 × 320 with large controls the six cockpit buttons are 44 CSS px tall and the main camera row is 31 CSS px high. Physical touch accuracy and frame rates remain unmeasured.

@@ -3,6 +3,9 @@ import {model} from "../../city/harbor/model";
 import {soft} from "../../city/highlands/interiors/decor";
 import {canvasMap,loft} from "../geometry";
 import {flightComputers} from "./flightComputers";
+import {aftPanel,panelCorners,tunePanel} from "./aftPanel";
+import {tunedForGannet} from "./navigation";
+import {speedBrakeAngle,leverGates} from "./spoilerMix";
 import {clamp} from "./engines";
 import {detents,type Jet} from "./flight";
 import {finish,paint,place,steel,type V} from "./shape";
@@ -37,7 +40,7 @@ function tracks(root:T.Group,b:Builder){
       b.addOwned(loft([top,arc(z,Math.abs(z)===.18 ? 0:r-.009)]),trim,[0,0,0]);
       for(const v of top){
         vertices.push(...v);
-        uv.push((.2-z)*2.5,.5-(v[0]-x)/.3);
+        uv.push((.2-z)*2.5,1-(.5+(v[0]-x)/.3)*384/1024);
       }
     }
     for(let i=0;i<28;i++){
@@ -45,10 +48,17 @@ function tracks(root:T.Group,b:Builder){
       indices.push(k,k+1,k+29,k+29,k+1,k+30);
     }
   }
+  const k=vertices.length/3;
+  for(const p of panelCorners)vertices.push(...p);
+  uv.push(0,640/1024,0,0,1,640/1024,1,0);
+  indices.push(k,k+1,k+2,k+2,k+1,k+3);
   face.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   face.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   face.setIndex(indices);
-  const map=canvasMap(512,384,c=>{
+  let ctx!:CanvasRenderingContext2D;
+  const map=canvasMap(512,1024,c=>{
+    ctx=c;
+    aftPanel(b,c);
     c.fillStyle="#475360";c.fillRect(0,0,512,384);
     const label=(text:string,u:number,v:number,size=12)=>{
       c.font="bold "+size+"px sans-serif";c.textAlign="center";
@@ -64,7 +74,7 @@ function tracks(root:T.Group,b:Builder){
     label("FLAPS",398,39,11);
     label("SPEED",116,39,10);label("BRAKE",116,51,10);
     for(const [j,name] of ["DOWN","ARMED","FLT DET","UP"].entries()){
-      const v=level([.74,.462,.031,-.74][j]);
+      const v=level([leverGates.down,leverGates.armed,leverGates.flight,leverGates.up][j]);
       label(name,137,v,10);
       c.fillStyle="#eee5ce";c.fillRect(44,v-1,22,2);
     }
@@ -88,6 +98,14 @@ function tracks(root:T.Group,b:Builder){
   for(const a of [.88,-.88])for(const z of [-.165,-.069,0,.069,.165]){
     b.addOwned(new T.CylinderGeometry(.003,.003,.002,8).rotateZ(a),steel,point(a,z));
   }
+  let last:boolean|undefined;
+  return (s:Jet)=>{
+    const gannet=tunedForGannet(s);
+    if(last===gannet)return;
+    last=gannet;
+    tunePanel(ctx,gannet);
+    map.needsUpdate=true;
+  };
 }
 
 function trimSystem(root:T.Group,mat:T.Material){
@@ -200,7 +218,7 @@ function secondary(root:T.Group,b:Builder,mat:T.Material){
   const lamp=finish(root,new T.BoxGeometry(.014,.003,.03),light,"Parking brake light");
   lamp.position.set(aft-.052,3.348,.137);
   return (s:Jet)=>{
-    handles[0].rotation.z=.74-1.48*s.spoilers;
+    handles[0].rotation.z=speedBrakeAngle(s);
     handles[1].rotation.z=flapHandleAngle(s.flaps);
     latch.position.y=s.brake ? 3.324:3.299;
     lamp.visible=s.brake;
@@ -231,10 +249,11 @@ export function controlStand(root:T.Group,b:Builder,mat:T.Material){
     b.addOwned(new T.CylinderGeometry(.016,.016,.066,14).rotateX(Math.PI/2),steel,[x,y,side*.184]);
     b.box(trim,[x-.187,3.32,.16*side],.143,.061,.041);
   }
-  tracks(root,b);
+  const panelScales=tracks(root,b);
   const trimWheels=trimSystem(root,mat),power=thrust(root,mat),handles=secondary(root,b,mat);
   return (s:Jet)=>{
     pages(s);
+    panelScales(s);
     trimWheels(s);
     power(s);
     handles(s);

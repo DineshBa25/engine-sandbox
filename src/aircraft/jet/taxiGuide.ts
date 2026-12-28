@@ -66,6 +66,7 @@ export function canTaxiIn(s:Jet){
 export function beginTaxiIn(s:Jet){
   if(!canTaxiIn(s))return false;
   s.auto=true;s.leg=atBay(s) ? "Taxi E2":"Taxi C";s.spoiler=false;s.brake=false;
+  s.speedBrakeMode="manual";
   return true;
 }
 

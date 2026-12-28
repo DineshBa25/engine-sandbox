@@ -23,6 +23,13 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   const position:V=[0,0,0];
   const look=pilotLook(camera,canvas,invalidate,{position,angles:(g:Glance):V=>{
     if(view==="Pilot"){
+      if(g==="levers"){
+        // Look down from the captain’s eye. Keep the flap gate below
+        // the airspeed tape, even with the speed brake caution showing.
+        const fov=2*Math.atan(.318/camera.aspect)*180/Math.PI;
+        const short=clamp((520-canvas.clientHeight)/200);
+        return [-1.24,-1.061,clamp(fov,38+6*short,76)];
+      }
       if(g==="pfd"){
         // Sight the captain's outboard glass from the actual eye point.
         // Keep it above the thrust lever even at 320px landscape height.

@@ -7,10 +7,12 @@ import {baseTurn,harborTurn,turnRadius} from "./guidance";
 const mile=1852;
 export const direction=(a:number)=>String((Math.round(a*degrees)%360+360)%360).padStart(3,"0");
 
+export const tunedForGannet=(s:Jet)=>!s.returning && (s.gannet || atBay(s));
+
 // Use the same horizontal travel and crosswind as the flight step.
 // Track is undefined at rest. Keep the compass on heading until rolling.
 export function navigationData(s:Jet){
-  const gannet=!s.returning && (s.gannet || atBay(s));
+  const gannet=tunedForGannet(s);
   const north=s.x-(gannet ? bay.x:strip.start),east=s.z-(gannet ? bay.z:0);
   const range=Math.hypot(north,east)/mile;
   const horizontal=Math.sqrt(Math.max(0,s.speed*s.speed-s.climb*s.climb));

@@ -1,4 +1,5 @@
 import {commandTug,towing} from "./pushback";
+import {canArmSpeedBrake} from "./spoilerMix";
 import { canTogglePark } from "../groundCue";
 import { clamp } from "./engines";
 import { detents, type Controls, type Jet } from "./flight";
@@ -42,6 +43,12 @@ export function applyJetSwitch(s:Jet, code:string, back=false) {
       s.brake=!s.brake;
       break;
     case "KeyZ":
+      if(back){
+        if(!canArmSpeedBrake(s))return false;
+        s.speedBrakeMode=s.speedBrakeMode==="armed" ? "manual":"armed";
+        break;
+      }
+      s.speedBrakeMode="manual";
       s.spoiler=!s.spoiler;
       break;
     case "KeyF":{

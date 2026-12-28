@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {advanceJet,beginGoAround,canGoAround,detents,area,emptyLoaded,gravity,enginePrompt,jetAlert,jetLandingCue,jetFlight,jetFlyover,polar,startParkedEngines,sticks,vRotate} from "../src/aircraft/jet/flight";
-import {spoilerMix} from "../src/aircraft/jet/spoilerMix";
+import {spoilerMix,speedBrakeAngle,leverGates} from "../src/aircraft/jet/spoilerMix";
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
@@ -769,6 +769,67 @@ test("the decorative ice divide clears the base turn and glide path without flat
   const mesh=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide}));
   const ray=new T.Raycaster(new T.Vector3(2420,143,0),new T.Vector3(-1,-.052,0).normalize(),0,3000);
   assert.equal(ray.intersectObject(mesh).length,0);
+});
+
+test("738 armed speed brake stays down through flare, deploys at idle and retracts with power",()=>{
+  const s=jetFlight("final"),c=sticks();
+  assert.equal(applyJetSwitch(s,"KeyZ",true),false);
+  s.auto=false;
+  assert.equal(speedBrakeAngle(s),leverGates.down);
+  assert.ok(applyJetSwitch(s,"KeyZ",true));
+  assert.equal(speedBrakeAngle(s),leverGates.armed);
+  c.flareAssist=true;
+  while(s.height>12 && s.elapsed<45)advanceJet(s,c,.05);
+  s.throttle=0;
+  while(s.height>0 && s.elapsed<55){
+    assert.equal(s.spoiler,false);
+    assert.equal(s.spoilers,0);
+    advanceJet(s,c,.02);
+  }
+  assert.equal(s.failed,"");
+  assert.ok(s.touchdown>100 && s.touchdown<340);
+  assert.equal(s.spoiler,true);
+  assert.equal(s.speedBrakeMode,"automatic");
+  advanceJet(s,c,2);
+  assert.ok(spoilerMix(s).ground>.98 && Math.abs(speedBrakeAngle(s)-leverGates.up)<.01);
+  s.throttle=.24;
+  advanceJet(s,c,2);
+  assert.equal(s.spoiler,false);
+  assert.ok(s.spoilers<.01);
+  assert.equal(s.speedBrakeMode,"manual");
+});
+
+test("738 speed brake arming respects the flight stop, go-around and wheel spin-up",()=>{
+  assert.equal(applyJetSwitch(jetFlight("runway"),"KeyZ",true),false);
+  const s=jetFlight("final");
+  s.auto=false;
+  assert.ok(applyJetSwitch(s,"KeyZ",true));
+  assert.ok(applyJetSwitch(s,"KeyZ"));
+  assert.equal(s.speedBrakeMode,"manual");
+  assert.ok(!applyJetSwitch(s,"KeyZ",true));
+  advanceJet(s,sticks(),2);
+  assert.ok(Math.abs(speedBrakeAngle(s)-leverGates.flight)<.01);
+  for(const which of ["goAround","slow","power","gear"]){
+    const jet=jetFlight("final");
+    jet.auto=false;
+    assert.ok(applyJetSwitch(jet,"KeyZ",true));
+    if(which==="goAround")assert.ok(beginGoAround(jet));
+    else {
+      jet.x=-231;
+      jet.height=.01;
+      jet.speed=(which==="slow" ? 59:134)/knots;
+      jet.throttle=which==="power" ? .18:0;
+      if(which==="gear")jet.gear=0;
+      advanceJet(jet,sticks(),.02);
+      assert.equal(jet.height,0);
+    }
+    assert.ok(!jet.spoiler && jet.spoilers===0);
+    if(which==="power"){
+      jet.throttle=0;
+      advanceJet(jet,sticks(),.15);
+      assert.ok(jet.spoiler && jet.spoilers>0);
+    }else assert.equal(jet.speedBrakeMode,"manual");
+  }
 });
 
 test("spoilers limit their travel in the air and stow progressively while the gear moves",()=>{

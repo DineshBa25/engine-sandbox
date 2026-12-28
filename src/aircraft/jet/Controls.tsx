@@ -24,7 +24,7 @@ import {detents,showRolloutControls,jetAlert,jetLandingCue,enginePrompt,startPar
 type Props={sim:Session};
 export function Glances({sim}:Props){
   if(sim.view==="Pilot")return <div className="glances strip pilot-look" role="group" aria-label="Cockpit look direction">
-    {(["left","forward","panel","pfd","right"] as const).map(g=>
+    {(["left","forward","panel","pfd","levers","right"] as const).map(g=>
       <TouchButton key={g} onClick={()=>sim.glance(g)}>{g==="pfd" ? "PFD":g}</TouchButton>)}
   </div>;
   if(sim.view==="Cabin")return <div className="glances strip cabin-look" role="group" aria-label="Cabin seats and view">
@@ -152,9 +152,12 @@ function SpoilerButton({sim}:Props) {
   const s=sim.state;
   const {left,right}=spoilerMix(s);
   const travel=`Left ${Math.round(left*100)}%, right ${Math.round(right*100)}%`;
-  return <TouchButton className="jet-spoilers" aria-pressed={s.spoiler} aria-description={travel}
+  const armed=s.speedBrakeMode==="armed";
+  return <TouchButton className="jet-spoilers" aria-pressed={s.spoiler} aria-label="Spoilers"
+    aria-description={armed ? "Armed for landing. "+travel:travel}
     data-caution={speedBrakeCaution(s)} onClick={()=>sim.toggle("KeyZ")}>
     Spoilers
+    {armed && <small>ARMED</small>}
     {Math.max(left,right)>.025 && <span aria-hidden="true">
       <i style={{transform:`scaleX(${left})`}}/><i style={{transform:`scaleX(${right})`}}/>
     </span>}

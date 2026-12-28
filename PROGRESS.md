@@ -2406,6 +2406,14 @@ The [old panel](docs/738-spoiler-before.jpg) gave the same indication for either
 
 At 136 kt with 30° flap, the old model reached 5.35°/s after 0.7 s at 34% wheel input with or without speed brakes. The revised model reached 5.35°/s clean and 6.00°/s at the flight detent after 1.1 s to settle the lever. Reversing the input mirrored the result. These are repeatable simulator values. The build, 855 tests and simultaneous yoke, gear and spoiler checks passed.
 
+## 738 speed brake and aft electronics panel
+
+The [first Levers view](docs/738-pedestal-before.jpg) exposed a bare pedestal. The [revised stand](docs/738-pedestal-armed.jpg) has paired active and standby windows, audio controls, guarded switches and fire handles. The striped lever has moved to ARMED. The [phone view](docs/738-pedestal-phone.jpg) keeps the same pilot eye at 320 × 480.
+
+From the manual Final preset, the pilot armed the lever, cancelled and rearmed it with Shift + Z, then used the thrust slider at 38 ft. With flare assist, the aircraft touched down at 197 ft/min. The lever moved to UP on its own. Compare [reverse selected at 124 kt](docs/738-pedestal-reverse.jpg) with [the raised panels from 24A at 122 kt](docs/738-rollout-panels.jpg). Advancing forward thrust after cancelling reverse stowed the spoilers.
+
+The first enlarged camera layout overlapped Forward and Levers. All 75 screen and safe-area combinations then passed in both standard and large modes with the cockpit and the cabin selected. The 400 × 320 touch test with the pitch override and a second flare-assist engagement measured 190 ft/min. The pilot could arm from Full panel settings and disarm from Flight menu. The simulated NAV window changed from 109.90 for Gannet Bay to 110.50 for Port Alder. Both aircraft passed the six-size menu check including changing flaps and setting the parking brake while steering. This used Chromium touch emulation. The production build and 857 tests passed.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.

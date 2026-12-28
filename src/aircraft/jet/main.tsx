@@ -1,4 +1,5 @@
 import {LightControls} from "./LightControls";
+import {canArmSpeedBrake} from "./spoilerMix";
 import {TerminalWalk} from "./TerminalWalk";
 import {canVisit} from "./arrivals";
 import { TouchButton, TouchCheckboxLabel } from "../../controls/TouchButton";
@@ -120,9 +121,14 @@ function App(){
     e.currentTarget.closest("dialog")?.close();
     showLights(true);
   }}>Lights</TouchButton>;
+  const arm=manual && canArmSpeedBrake(s) &&
+    <TouchButton aria-keyshortcuts="Shift+Z" onClick={()=>sim.toggle("KeyZ",true)}>
+      {s.speedBrakeMode==="armed" ? "Disarm speed brake":"Arm speed brake"}
+    </TouchButton>;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
             {!hud && lightPanel}
+            {!hud && arm}
             {!hud && groundAction && <div className="engine-toggles">{groundAction}</div>}
             {!hud && visit && <div className="engine-toggles">{visit}</div>}
             {!hud && goAround && <div className="engine-toggles">{goAround}</div>}
@@ -166,6 +172,7 @@ function App(){
           {setup}
           {map}
           {lightPanel}
+          {arm}
           {groundAction}
           {visit}
           {bayFlight}

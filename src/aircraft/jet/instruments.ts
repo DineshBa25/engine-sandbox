@@ -63,6 +63,7 @@ function systems(c:Brush,s:Jet){
   label(c,"GEAR "+gear,189,191,17,s.gear===1 ? green:amber);
   label(c,"FUEL "+Math.round(s.fuel)+" KG",128,215,17);
   if(caution)label(c,"SPEEDBRAKES EXTENDED",128,241,17,amber);
+  else if(s.speedBrakeMode==="armed")label(c,"SPEED BRAKE ARMED",128,241,17,green);
 }
 
 // Space the detents around the dial and interpolate between them using
@@ -114,6 +115,7 @@ function highLift(c:Brush,s:Jet){
 export function panelScreens(root:T.Group){
   const display=hangarReadout();
   let ctx!:Brush,last=-1,lastFuel=-1,lastFlap=-1,lastLeading=-1,lastSpoilers=-1;
+  let lastMode:Jet["speedBrakeMode"]|undefined;
   const draws=[attitude,navigation,instruments,systems,highLift];
   const size=4*256+96;
   const texture=canvasMap(size,256,c=>ctx=c);
@@ -142,7 +144,8 @@ export function panelScreens(root:T.Group){
     if(Math.abs(s.elapsed-last)<.068)return;
     last=s.elapsed;
     if(!display.changed(s) && lastFuel===Math.round(s.fuel) && lastFlap===s.flapAngle &&
-      lastLeading===s.leading && lastSpoilers===s.spoilers)return;
+      lastLeading===s.leading && lastSpoilers===s.spoilers && lastMode===s.speedBrakeMode)return;
+    lastMode=s.speedBrakeMode;
     lastFlap=s.flapAngle;
     lastLeading=s.leading;
     lastSpoilers=s.spoilers;

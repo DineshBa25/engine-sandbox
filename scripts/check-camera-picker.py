@@ -93,7 +93,7 @@ def exercise(browser,args,mode):
                 overlaps=page.evaluate(flight["deck"]["MEASURE"])
                 if (w,h) in flight["SIZES"]:
                     print(mode,view,large,w,h,"rows",result["rows"],"horizon blocked",result["pct"],"look height",result["minLook"],flush=True)
-                if (result["buttons"]!=(12 if view=="Cabin" else 10) or result["errors"] or
+                if (result["buttons"]!=(12 if mode=="jet" else 10) or result["errors"] or
                         result["rows"]!=1 or result["blocked"] or overlaps):
                     failures.append((w,h,safe,result,overlaps[:3]))
                 if args.capture:

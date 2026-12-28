@@ -23,6 +23,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Rebuild the divide and coastal slopes seen from the port windows. Protect the return turn and the Lake Alder skyline and check the approach from the cockpit and cabin.
 - [ ] Carry ground detail beyond the runway shoulders. Break up the repeating fields with drainage, farm access roads, hedges and outbuildings while keeping the runway approaches clear.
 - [x] Couple 738 wing loading and roll to both banks of flight spoilers. Compare left and right roll at approach speed with speed brakes down and at the flight detent.
+- [x] Arm the 738 speed brake from the flight deck. Follow the lever through touchdown, reverse and automatic retraction on the ground. Check both sets of radio displays and the captain’s view.
 - [ ] Verify spoiler response during a go-around with sustained crosswind. Practice wind currently drops out at guided takeover.
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Dock a working bridge at B2 after engine shutdown. Walk through baggage claim to the taxi lane, collect luggage and return to the same 738.
