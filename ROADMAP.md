@@ -14,7 +14,9 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Call the tractor at B2, push back, taxi on E4 and return from 27R to Port Alder 36 on the same fuel load. Park and shut down at J1.
 - [ ] Plan fuel with reserves and verify complete hand-flown legs in both directions. Touch handoffs on short final and guided flights have separate recordings.
 - [x] Dock a working bridge at B2 after engine shutdown. Walk through baggage claim to the taxi lane, collect luggage and return to the same 738.
-- [ ] Connect the airport to an explorable Gannet Bay. Drive from the pickup lane to the waterfront. Extend the route with changing weather and longer cruising segments.
+- [x] Connect Terminal B to Quay Street. Take a taxi from baggage reclaim, drive along the waterfront, explore Ferry Pier on foot and reboard the same 738.
+- [ ] Add a street junction and a usable destination beyond the promenade. Support pulling into a marked parking space and leaving on foot.
+- [ ] Extend the regional flight with changing weather and longer cruising segments.
 - [x] Correct mirrored wing shading, fit curved aft flap guides and check the four window seats on final. Fly a wet go-around by touch at 320 px and follow the return to a stop.
 - [x] Improve wet night approach lighting on 18 and 36. Check the threshold identifiers, touchdown bars, glide indications and reflections from the cockpit in Chromium.
 - [ ] Compare the same 450 ft approach on a physical phone. Check glare, flash visibility and legibility of the flight displays.

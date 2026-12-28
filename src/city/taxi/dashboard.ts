@@ -1,11 +1,12 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
+import {roadAt,type Cab} from "../../aircraft/jet/causeway";
 import { lanes } from "../junctions";
 import { fare, type Trip } from "./service";
 
 // Both instruments attach to the existing console surfaces on just the
 // booked Prius. They draw the same lane graph that feeds its steering.
-export function dashboard(world:T.Group) {
+function consoleMount(world:T.Group) {
   const mount=new T.Group();
   mount.visible=false;
   world.add(mount);
@@ -20,6 +21,11 @@ export function dashboard(world:T.Group) {
   }
   const speed=display(-.646,.919,0,.497,.059);
   const nav=display(-.391,.719,0,.224,.11);
+  return {mount,speed,nav};
+}
+
+export function dashboard(world:T.Group) {
+  const {mount,speed,nav}=consoleMount(world);
   let redraw=0;
   function instruments(trip:Trip) {
     const {car,to,path,index}=trip;
@@ -89,5 +95,45 @@ export function dashboard(world:T.Group) {
       instruments(trip);
       redraw=time+.12;
     }
+  };
+}
+
+// Reuse the XW50 instrument surfaces, with directions along the Gannet
+// road rather than Port Alder's dispatch network.
+export function airportCab(world:T.Group,island:number){
+  const {mount,speed,nav}=consoleMount(world);
+  let last=-1;
+  return (ride:Cab|undefined,time:number)=>{
+    mount.visible=!!ride?.inside;
+    if(!ride?.inside){last=-1;return;}
+    const {x,y,z,heading,pitch}=ride.pose;
+    mount.position.set(x,y+.009,z-island);
+    mount.rotation.set(0,Math.PI-heading,-pitch,"YXZ");
+    if(time>=last && time-last<.12)return;
+    last=time;
+    const s=speed.c;
+    s.fillStyle="#0a171d";s.fillRect(0,0,512,256);
+    s.fillStyle="#defaff";s.font="bold 192px monospace";
+    s.fillText(String(Math.round(ride.speed*2.237)),18,195,130);
+    s.font="bold 91px sans-serif";s.fillText("MPH",168,191,83);
+    s.fillStyle="#9af2cd";s.fillText("D",264,191,35);
+    s.fillText(((ride.end-ride.d)/1000).toFixed(1)+" km",329,194,163);
+    for(let i=0;i<14;i++){
+      s.fillStyle=i<ride.speed*.62 ? "#63dbe9":"#204858";
+      s.fillRect(175+i*10,44,8,46);
+    }
+    speed.map.needsUpdate=true;
+    const c=nav.c;
+    c.fillStyle="#172831";c.fillRect(0,0,512,256);
+    c.save();c.translate(256,194);c.rotate(-heading);
+    c.lineWidth=10;c.strokeStyle="#f4c368";c.beginPath();c.moveTo(0,0);
+    for(let d=2;d<=190;d+=2){
+      const a=roadAt(Math.min(ride.end,ride.d+d));
+      c.lineTo(a.z-z,x-a.x);
+    }
+    c.stroke();c.restore();
+    c.fillStyle="#adf0f9";c.beginPath();c.arc(256,194,12,0,Math.PI*2);c.fill();
+    c.font="bold 35px sans-serif";c.fillText(ride.home ? "Terminal B":"Ferry Pier",17,45);
+    nav.map.needsUpdate=true;
   };
 }

@@ -127,7 +127,7 @@ export function jetScene(host:HTMLElement){
     dirty=false;
     if(!flying && view==="Exterior")framing.update("jet");
     if(flying && view==="Chase")framing.chase("jet");
-    const open=passenger?.phase==="walking" && passenger.x<330;
+    const open=passenger?.phase==="walking" && !passenger.ride && !passenger.shore && passenger.x<330;
     craft.entry.value=Number(open);
     if(open)entryway??=doorway(craft.plane);
     if(entryway)entryway.visible=open;

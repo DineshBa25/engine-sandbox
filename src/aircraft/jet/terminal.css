@@ -28,3 +28,10 @@
 .terminal-walk .walk-pad button:nth-child(2){grid-column:1;transform:rotate(-90deg)}
 .terminal-walk .walk-pad button:nth-child(3){transform:rotate(180deg)}
 .terminal-walk .walk-pad button:last-child{transform:rotate(90deg)}
+
+.terminal-walk .cab-trip{display:flex;align-items:flex-start;gap:6px;position:absolute;left:var(--edge);top:calc(max(8px,env(safe-area-inset-top)) + 49px)}
+.terminal-walk .cab-trip strong{color:#f7fbff;font-size:12px;padding:0 9px;min-height:32px}
+.terminal-walk .cab-trip button{color:#abfdf3;font-size:12px;padding:0 10px}
+.terminal-walk .walk-pad[aria-label="Taxi controls"] button{font-size:12px}
+.terminal-walk .walk-pad[aria-label="Taxi controls"] button:first-child{background:#145e54}
+.terminal-walk .walk-pad[aria-label="Taxi controls"] button:nth-child(3){background:#942e29;transform:none}

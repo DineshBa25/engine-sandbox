@@ -1,7 +1,7 @@
 import {useRef} from "react";
 import {WalkPad} from "../../city/WalkPad";
 import {TouchButton} from "../../controls/TouchButton";
-import {nearestBag,atDoor,atExit,followSigns,type Passenger} from "./arrivals";
+import {atTaxi,hail,nearestBag,atDoor,atExit,followSigns,type Passenger} from "./arrivals";
 import {clamp} from "./engines";
 import type {Session} from "./session";
 import "./terminal.css";
@@ -10,11 +10,22 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
   const drag=useRef<{id:number;x:number;y:number}|null>(null);
   const walking=p.phase==="walking" && !sim.paused;
   const ready=nearestBag(p,sim.state.elapsed)!==undefined;
-  const place=p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
+  const car=p.ride;
+  const left=car ? car.end-car.d:0;
+  const place=car ? car.pose.section+" · "+Math.round(car.speed*2.237)+" mph":
+    p.shore ? p.x> -882 ? "Ferry Pier":"Quay St":p.x<330 ? "B2 · Jet bridge":p.x<356 ? "Terminal B":p.x<387 ? "Baggage claim":p.x<398 ? "Arrivals":"Pick-up · B";
   const stage=p.phase==="boarding" ? "Bridge retracting":
     p.extension ? "Bridge connecting":"Waiting for engines";
   function guide(target:Passenger["target"]){
     followSigns(p,target);
+    sim.redraw();
+  }
+  function mode(){
+    if(!car)return;
+    car.auto=!car.auto;
+    car.fast=false;
+    car.look=car.tilt=0;
+    p.keys.clear();
     sim.redraw();
   }
   return <section className="terminal-walk" aria-label="Gannet Bay arrivals">
@@ -28,26 +39,42 @@ export function TerminalWalk({sim,p}:{sim:Session;p:Passenger}){
         const d=drag.current;
         if(!walking || !d || d.id!==e.pointerId)return;
         const gain=2.7/Math.min(590,e.currentTarget.clientWidth);
-        p.yaw-=(e.clientX-d.x)*gain;
-        p.pitch=clamp(p.pitch+(e.clientY-d.y)*gain,-1.28,1.23);
+        if(car){
+          car.look-=gain*(e.clientX-d.x);
+          car.tilt=clamp(car.tilt+gain*(e.clientY-d.y),-.43,.29);
+        }else{
+          p.yaw-=(e.clientX-d.x)*gain;
+          p.pitch=clamp(p.pitch+(e.clientY-d.y)*gain,-1.28,1.23);
+        }
         d.x=e.clientX;d.y=e.clientY;
         if(p.target)guide("");
       }}
       onLostPointerCapture={e=>{if(drag.current?.id===e.pointerId)drag.current=null;}}/>
     <div className="arrival-tools">
-      <strong>{p.phase==="walking" ? place:stage}{p.bag!==undefined && " · Bag ✓"}</strong>
+      <strong>{p.phase==="walking" ? place:stage}{!car && p.bag!==undefined && " · Bag ✓"}</strong>
       <TouchButton onClick={()=>sim.toggle("Space")}>{sim.paused ? "Resume":"Pause"}</TouchButton>
     </div>
     {walking && <>
-      <WalkPad street={p}/>
+      {(!car || !car.auto) && <WalkPad street={p} driving={!!car}/>}
+      {car && <div className="cab-trip">
+        <strong>{car.home ? "Terminal B":"Ferry Pier"} · {left>=1000 ? (left/1000).toFixed(1)+" km":Math.ceil(left)+" m"}</strong>
+        {car.auto && <TouchButton onClick={()=>{car.fast=!car.fast;sim.redraw();}}>{car.fast ? "4x ride":"1x ride"}</TouchButton>}
+      </div>}
       <div className="arrival-actions">
-        {p.target ? <TouchButton onClick={()=>guide("")}>Stop walking</TouchButton> : <>
-          {p.bag===undefined && (ready ?
+        {car ? <>
+          <TouchButton onClick={mode}>{car.auto ? "Take wheel":"Auto drive"}</TouchButton>
+          <TouchButton onClick={()=>{car.inside=!car.inside;car.look=car.tilt=0;sim.redraw();}}>{car.inside ? "Chase":"Cab view"}</TouchButton>
+        </> : p.target ? <TouchButton onClick={()=>guide("")}>Stop walking</TouchButton> : <>
+          {atTaxi(p) ? <TouchButton onClick={()=>{hail(p);sim.redraw();}}>{p.shore ? "Taxi to B2":"Taxi to pier"}</TouchButton>:
+            (p.shore || atExit(p)) && <TouchButton onClick={()=>guide("taxi")}>Walk to taxi</TouchButton>}
+          {p.shore ? p.x< -754 && <TouchButton onClick={()=>guide("pier")}>Walk to pier</TouchButton>:<>
+          {p.bag===undefined && !atExit(p) && (ready ?
             <TouchButton onClick={()=>{p.bag=nearestBag(p,sim.state.elapsed);sim.redraw();}}>Collect bag</TouchButton> :
             <TouchButton onClick={()=>guide("bags")}>Walk to bags</TouchButton>)}
           {!atExit(p) && <TouchButton onClick={()=>guide("exit")}>Walk to exit</TouchButton>}
           {atDoor(p) ? <TouchButton onClick={sim.board}>Board 738</TouchButton> :
             <TouchButton onClick={()=>guide("gate")}>Walk to B2</TouchButton>}
+          </>}
         </>}
       </div>
     </>}

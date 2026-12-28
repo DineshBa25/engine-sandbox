@@ -107,7 +107,16 @@ export function terminal(root:T.Group,lamp:Lamp){
   b.box(teal,[327,18,-bay.gate],1.6,4.1,53);
   lettering(root,bay.gate,326,18,"GANNET  /  INTERNATIONAL",52,3.8);
   for(const u of [1120,2970]){
-    b.box("#657580",[657,7,-u],548,14,53);
+    if(u===1120){
+      // Leave the airport road a clear 18 m opening beneath the connector.
+      b.box("#657580",[421,7,-u],76,14,53);
+      b.box("#657580",[704,7,-u],454,14,53);
+      b.box("#61717c",[468,10.82,-u],18,6.36,53);
+      for(const s of [-1,1])for(let i=0;i<7;i++){
+        b.box(steel,[468+s*8.75,3.65,-u-24+i*8],.44,7.5,.69);
+        lamp(u+24-i*8,468+3.2*s,7.44,"#fff6d2",1.17);
+      }
+    }else b.box("#657580",[657,7,-u],548,14,53);
     for(let i=0;i<8;i++){
       const x=412+i*70;
       b.box(edge,[x,15,-u],62,3,68);

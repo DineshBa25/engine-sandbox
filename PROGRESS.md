@@ -2316,8 +2316,18 @@ Use the walking pad or WASD and drag to look. Left and right arrows turn. Choose
 
 The production build and 830 tests passed. A route sweep returned to B2 or reached the curb in 1,534 of 1,534 trials. Chromium touch emulation checked eight sizes from 320 × 480 to 1366 × 768. The 900 × 460 daytime run collected a suitcase, walked to the curb, returned and began pushback. A separate test used two simultaneous touch contacts to walk and turn, took manual control with W, then checked the cabin, wing and cockpit after boarding. A 320 × 480 [night arrival](docs/738-arrivals-night.jpg) in rain included a go-around on 09L and a 177 ft/min touchdown. Run `python scripts/check-jet-circuit.py --port 4173 --rain --round-trip --go-around --terminal --capture /tmp/b2-arrivals` against a preview to exercise both flights and the visit.
 
+## Gannet Sound by taxi · 2026-12-28
+
+The [previous visit ended at the curb](docs/738-quay-before.jpg). From **Stand B2**, choose **Enter terminal → Walk to exit → Taxi to pier**. A passenger arriving from Port Alder can make the same trip after parking and shutting down both engines.
+
+Stay with the driver, choose **Cab view** for the [hybrid dashboard](docs/738-quay-drive.jpg), or **Take wheel** to accelerate, brake and steer within the lane. Auto drive restores the guide. Press **1x ride** to switch to 4×. Cross [Gannet Sound](docs/738-quay-cables.jpg), descend to [Quay Street](docs/738-quay-station.jpg) and follow the [covered walkway](docs/738-quay-market.jpg) toward the [moored ferry](docs/738-quay-landing.jpg). Choose **Walk to taxi → Taxi to B2 → Walk to B2 → Board 738** to return to the same aircraft.
+
+The 320 × 480 guided night run went around on 09L, landed at 177 ft/min, parked at B2, collected a suitcase, crossed the [bridge in rain](docs/738-quay-night.jpg), walked under the [pier lights](docs/738-quay-lamps.jpg) and reboarded. The bag indicator persisted through the walk back to the jet. Run `python3 scripts/check-jet-circuit.py --gannet --rain --go-around --waterfront` against a local preview. Use `--round-trip` in place of `--gannet` to add the return flight.
+
+A separate Chromium run checked touch targets across eight sizes from 320 × 480 to 1366 × 768. [Simultaneous acceleration and steering](docs/738-quay-touch.jpg) reached 19 mph, braking reached 0 mph and keyboard input resumed motion. These are browser results. Physical phones and gamepads remain unverified.
+
 ## Next
 
-Connect the elevated pickup road to a drivable route into Gannet Bay. The skyline is currently scenery. Build the first waterfront destination and a way to return to the same aircraft.
+Measure and reduce the cost of the busiest Quay Street view. Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
 
 For the next driving pass, walk and drive the whole approach into Beacon Square. The ticket test started in line with the gate. Check the curb cut, the turn across the sidewalk and the exit sightline from both vehicle cabins.

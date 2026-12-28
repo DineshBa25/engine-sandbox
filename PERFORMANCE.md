@@ -2828,3 +2828,28 @@ Chromium WebGL 2 with SwiftShader, 900 × 460, daylight. Figures count submitted
 The jet entry grew from 38.59 to 40.36 kB gzip. The hall builds within 12 km of the airport. Furniture and the floor map build on the first visit. Passenger models, 24 cases in two instanced draws and curb traffic use the walker's position. The normal cabin view still uses all 32 seat rows. Culling the seats behind the first block from the bridge and batching the bags reduced the return corridor trial from 575,270 to 347,732 triangles. The doorway trial fell from 455,302 to 318,554.
 
 Three blocking readbacks per view returned medians of 2,352 ms in the reclaim hall, 1,716 ms at the curb and 1,302 ms after reboarding. The software renderer shared the CPU with tests. These capture timings include readback stalls and cannot establish phone frame rates. Physical frame pacing and peak device memory remain unmeasured.
+
+## The drive from Terminal B to Ferry Pier
+
+Chromium with software WebGL, 900 × 460, daylight. The previous curb capture used the public deployment at fe12abb. The cold stand baseline used the same shortcut in the previous B2 walkthrough. A cold B2 spawn includes the tractor. A completed flight has no tractor until the next dispatch.
+
+| View | Draw calls | Submitted triangles | Median readback, ms |
+| --- | ---: | ---: | ---: |
+| Cold B2 before | 221 | 253,598 | — |
+| Cold B2 with road | 225 | 259,908 | 2,733 |
+| Pickup after landing, before | 139 | 229,928 | — |
+| Pickup after B2 shortcut | 146 | 253,082 | 1,886 |
+| Airport Road, passenger seat | 174 | 280,018 | 1,820 |
+| Sound Bridge, chase | 144 | 199,304 | 1,310 |
+| Quay Street, chase | 311 | 402,456 | 3,268 |
+| Walking from the market | 280 | 370,038 | 2,210 |
+| End of the pier | 151 | 249,076 | 766 |
+| Reboarded 738 | 226 | 259,972 | 1,458 |
+
+Each timing is the median of three synchronous pixel readbacks. Tests and a second browser shared the software renderer. The measurements include CPU contention and blocking captures, so they cannot establish hardware FPS. The busiest measured part of the drive is Quay Street. The player can see several blocks, pedestrians, approaching cars and the pier at once. The updated route culls terminal furnishings at 365 m, quay blocks at 650 m and pier detail at 1,040 m. These samples precede a final two-box planter foundation at the turnaround. The repeated drive with that foundation submitted 311 draws and 402,480 triangles on Quay Street.
+
+A 60 Hz simulation following the two carriageways covered 5,830.57 m outbound and 6,611.35 m on return. Maximum measured grade was 3.731%. At dry grip the legs took 379.2 and 504.8 simulated seconds. At 0.74 grip they took 380.4 and 506.4 seconds. The largest sampled lateral error under automatic steering was 7.2 cm. Guided rides allow 4× clock speed. Hand driving runs at normal speed.
+
+Chromium OfflineAudioContext rendered twelve seconds of acceleration, coasting and braking at 22,050 Hz per take. The dry exterior peaked at 0.078, the dry cab at 0.058 and rain outside at 0.097 on a scale of 0 to 1. Reducing the filtered rain layer brought the final stopped second from −32.6 to −40.0 dBFS RMS. These are synthesized comparisons. No microphone or physical speaker test was performed.
+
+Vite reported a 41.10 kB gzip jet entry and a 524.20 kB gzip shared world module, up from 40.36 and 516.34 kB respectively. The cold hangar still submitted 170 draws and 188,860 triangles.

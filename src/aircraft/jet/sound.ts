@@ -1,3 +1,4 @@
+import type {Cab} from "./causeway";
 import {clamp,fanBlades,rpm} from "./engines";
 import type {Jet} from "./flight";
 import type {Pose} from "../../city/plan";
@@ -85,8 +86,28 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     env.gain.exponentialRampToValueAtTime(.0001,at+1.41);
     o.connect(env).connect(colour);o.start(at);o.stop(at+1.42);
   }
+  // The landside hybrid coasts electrically. Estimate the four-cylinder
+  // firing frequency from power demand, independent of motor/wheel speed.
+  // Reuse dormant tyre, wind, rain and hydraulic channels after shutdown.
+  function hybrid(){
+    const fundamental=layer(colour,"sine"),intake=layer(colour,"triangle");
+    const motor=layer(colour,"sine");
+    return (ride?:Cab)=>{
+      const v=ride?.speed??0,acc=ride?.accel??0;
+      const grade=ride ? Math.sin(ride.pose.pitch):0;
+      const load=clamp((acc+9.81*grade+.15+.00032*v*v)*v/36);
+      const running=clamp((load-.13)*7+clamp((v-13)/5)*clamp((acc+.17)*9));
+      const firing=(1140+2820*load+18*v)/30;
+      fundamental(firing,running*(.034+.054*load),.143);
+      intake(firing*2,running*(.013+.032*load),.12);
+      motor(147+34*v,clamp(v/3)*(.003+.007*clamp(Math.abs(acc)/2)));
+    };
+  }
+  let traction:ReturnType<typeof hybrid>|undefined;
   let previous:Jet|undefined;
-  function update(s:Jet,eye:Listener,mode:Perspective,volume=1,wet=0){
+  function update(s:Jet,eye:Listener,mode:Perspective,volume=1,wet=0,ride?:Cab){
+    if(ride)traction??=hybrid();
+    traction?.(ride);
     const p=propagation(s,eye,mode==="ground");
     const pilot=mode==="pilot",inside=pilot || mode==="aft" || mode==="front";
     const cabin=mode==="aft" || mode==="front";
@@ -96,6 +117,16 @@ export function jetSound(ctx:BaseAudioContext,dest:AudioNode){
     const touch=clamp(s.touchdown/345)*Math.exp(-Math.max(0,s.elapsed-s.landingTime)*6);
     const moving=s.gear>0 && s.gear<1;
     const aft=mode==="aft";
+    if(ride){
+      const v=clamp(ride.speed/23);
+      set(master.gain,volume*(ride.inside ? .72:.94),.039);
+      set(colour.frequency,ride.inside ? 1210:10500);
+      tire(118+81*v,v*(.39+.09*Math.sin(ride.d*.38)+.042*Math.sin(ride.d*2.16)));
+      wind(303+492*v,.11*v*v);
+      air(1210,v*(.034+.066*wet));
+      rain(1940,.044*wet);
+      return;
+    }
     set(master.gain,volume*p.level*(pilot ? .56:inside ? .8:remote ? 1.48:.96),.039);
     set(colour.frequency,inside ? pilot ? 1480:aft ? 710:960:remote ? 12500/(1+p.range*.006):15000);
     for(const engine of engines)engine(s,p,inside,eye.heading-s.heading,mode==="workshop");

@@ -206,9 +206,10 @@ export function session(refresh:()=>void,controller:PilotController){
         if(s.auto && (c.pitch || c.roll || c.yaw || c.throttle || c.brakes))manual();
         const animation=!inspect ? 1:sim.opts.paused ? 0:sim.opts.slow ? .008:1;
         const guided=s.auto;
-        advanceJet(s,c,dt*sim.rate,scene.grip,animation,sim.windEastKt);
+        const elapsed=dt*(person?.ride?.fast && person.ride.auto ? 4:sim.rate);
+        advanceJet(s,c,elapsed,scene.grip,animation,sim.windEastKt);
         if(person){
-          walkTerminal(person,s,dt,controller.poll());
+          walkTerminal(person,s,elapsed,controller.poll(),scene.grip);
           if(person.phase==="boarding" && !person.extension){
             sim.passenger=undefined;
             sim.generation++;
@@ -226,11 +227,11 @@ export function session(refresh:()=>void,controller:PilotController){
         hud=now;
       }
       const play=!sim.muted && running && !s.failed;
-      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain);
+      if(play)output.current?.update(s,scene.lens.eye,scene.lens.sound,sim.volume,scene.rain,sim.passenger?.ride);
       else if(active)output.current?.quiet();
       active=play;
       if(running && now-hud>86){
-        if(panel.changed(s))refresh();
+        if(sim.passenger || panel.changed(s))refresh();
         hud=now;
       }
     }

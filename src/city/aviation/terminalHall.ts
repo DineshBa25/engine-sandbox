@@ -14,15 +14,12 @@ function forecourt(b:Batch,light:Batch){
   b.box("#9ba4a2",[401.5,-.46,0],7,.92,374);
   b.box("#484f56",[412,-.63,0],14,1.02,374);
   for(const s of [-1,1]){
-    const slope=Math.atan(2.99/62);
-    b.addOwned(new T.BoxGeometry(14,1.02,62.08).rotateX(s*slope),"#484f56",[412,-2.125,218*s]);
-    b.box("#606b71",[412,-3.195,252*s],14,.21,7);
     b.box(white,[401.4,6.47,16*s],7,.25,6);
   }
   for(let i=-11;i<=11;i++){
     const z=16*i;
     b.box(steel,[409,-2.03,z],2,2.06,2);
-    b.box(white,[416.9,.48,z],.23,1.15,1);
+    b.box(white,[419.1,.48,z],.23,1.15,1);
     b.box("#79968f",[420,.38,z],2,1,15.9);
     b.box("#9cabaa",[401.35,6.61,z],7.4,.38,15.97);
     light.box("#fff0cd",[402,6.396,z],.23,.025,13);
@@ -123,14 +120,17 @@ export function terminalHall(parent:T.Group){
   }
   surface(root,b);windows(root,glass);luminous(root,light);
   const doors=automaticDoors(root);
+  const detail=new T.Group();
+  root.add(detail);
   let inside:ReturnType<typeof concourse>|undefined;
   return (p:Passenger|undefined,time:number)=>{
     bridge(p);
     for(const move of doors)move(p?.panels??0);
-    if(p && !inside){
-      terrazzo(root);
-      inside=concourse(root);
+    detail.visible=!!p && Math.hypot(p.x-364,p.z)<365;
+    if(detail.visible && !inside){
+      terrazzo(detail);
+      inside=concourse(detail);
     }
-    inside?.(p,time);
+    if(detail.visible)inside?.(p,time);
   };
 }

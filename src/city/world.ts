@@ -1,5 +1,5 @@
 import {transfers} from "./aviation/groundTransport";
-import {hall} from "../aircraft/jet/arrivals";
+import {hall,visitFloor} from "../aircraft/jet/arrivals";
 import { buildNow } from "./entry";
 import { CityLayer, companionLayer } from "./cityLayer";
 import { buildPackCityShading } from "./packedShading";
@@ -212,7 +212,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const {walker,capture,chat,lights,order,speaker,radio}=events;
     const person=events.passenger;
     const visitor=person?.phase==="walking" ? {x:hall.x+person.x,z:hall.z+person.z,
-      height:hall.floor,heading:person.yaw,pitch:person.pitch,bank:0}:undefined;
+      height:visitFloor(person),heading:person.yaw,pitch:person.pitch,bank:0}:undefined;
     const p=visitor??walker??vehiclePose;
     surroundings.height=p.height;
     // Both driver cameras are ready. Walking still needs a simulation step
@@ -291,7 +291,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     board.current=call && destination(call);
     sceneKit(call,p,seconds);
     parkingRow=garages.update(p,driver,seconds,!!walker,lights?.velocity??road?.velocity);
-    if(visitor && person && person.x>331)parkingRow=transfers(events.jet?.elapsed??seconds);
+    if(visitor && person && (person.x>331 || person.shore || person.ride))parkingRow=transfers(events.jet?.elapsed??seconds,person);
     // Keep the full traffic simulation and collision list during a walk.
     // Only the vehicle instances depend on the final camera direction.
     const lit=lights && (lights.beam!=="auto" || light.lamps.value>0);
@@ -312,7 +312,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     remote.place(p,positions[peer],!!live);
     sky.position.copy(camera.position).sub(world.position).divideScalar(world.scale.x);
     const match=stadium.update(p,seconds,frame?.penalties);
-    const encounter=life.update(p,seconds,roadUser,!!walker,{terminal:!!visitor,horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
+    const encounter=life.update(p,seconds,roadUser,!!walker,{terminal:!!visitor,quay:!!visitor && visitor.x<hall.x,horn:seconds<hornUntil,match,toss,remote:road?.walker,chat,
       riders:flow.riders,firstPerson:events.firstPerson,
       order:order??road?.order,speaker:speaker??road?.speaker,broadcast,aircraft:tracks,buses:flow.buses});
     const walkSignal=localWalker ? flow.pedestrians.cue(localWalker,seconds):undefined;

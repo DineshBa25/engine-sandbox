@@ -1,3 +1,7 @@
+import {airportCab} from "../taxi/dashboard";
+import {quay,wharf} from "./wharf";
+import {buildCauseway,roadLighting} from "./causeway";
+import {island} from "../../aircraft/jet/causeway";
 import {terminalHall} from "./terminalHall";
 import type {Passenger} from "../../aircraft/jet/arrivals";
 import {fishingHarbor} from "./inlet";
@@ -18,13 +22,13 @@ function waterfront(b:Batch,lamp:Lamp){
   const rand=seeded(73809);
   b.box("#4f7460",[-2130,-1.8,-1610],2480,5,5400);
   b.box("#87877d",[-902,1,-1610],42,1.1,5400);
-  b.box("#66736f",[-913,1.15,-1610],14,1.4,5400);
+  b.box("#66736f",[-913,1,-1610],14,1.38,5400);
   const colors=["#5c8087","#527188","#404f65","#bbaca0","#789aa7","#657a7c"];
   for(let i=-5;i<23;i++){
     const u=i*178;
     const focus=Math.exp(-(((i-8)/5)**2));
     b.box("#515e68",[-2080,.74,-u],2310,.28,13);
-    if(!(i%3))b.box("#847f71",[-819,.3,-u],143,3,35);
+    if(i!==3 && !(i%3))b.box("#847f71",[-819,.3,-u],143,3,35);
     for(let j=0;j<7;j++){
       const x=-1010-j*168;
       const w=42+rand()*54;
@@ -58,7 +62,7 @@ function waterfront(b:Batch,lamp:Lamp){
   }
 }
 
-function* international(root:T.Group,light:Lighting){
+function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof roadLighting>){
   const {lamp,finish}=lenses(root,light);
   const platform=model();
   platform.box("#718054",[800,-1.59,-1900],2380,3,4600);
@@ -78,7 +82,15 @@ function* international(root:T.Group,light:Lighting){
   const city=model();
   waterfront(city,lamp);
   surface(root,city);
+  yield;
+  const transport=new T.Group();
+  transport.position.z=-island;
+  root.add(transport);
+  const detail=buildCauseway(transport,light,beams);
+  yield;
+  quay(transport);
   finish();
+  return detail;
 }
 
 export function coast(parent:T.Group,light:Lighting){
@@ -87,8 +99,11 @@ export function coast(parent:T.Group,light:Lighting){
   const hub=new CityLayer();
   hub.position.set(bay.x,0,bay.z);
   hub.name="Gannet Bay International";
-  const build=international(hub,light);
-  let ready=false;
+  const beams=roadLighting(light);
+  const build=international(hub,light,beams);
+  let ready:ReturnType<typeof buildCauseway>|undefined;
+  let consoleView:ReturnType<typeof airportCab>|undefined;
+  let shoreline:ReturnType<typeof wharf>|undefined;
   let hall:ReturnType<typeof terminalHall>|undefined;
   return (x:number,z:number,passenger?:Passenger,elapsed=0)=>{
     passage(x,z);
@@ -103,10 +118,21 @@ export function coast(parent:T.Group,light:Lighting){
     const distance=Math.hypot(x-bay.x,z-bay.z);
     if(!ready && distance<26500){
       // Stage the airport in the distance, before it reaches the far plane.
-      do {ready=!!build.next().done;} while(!ready && distance<18000);
+      do {
+        const stage=build.next();
+        if(stage.done)ready=stage.value;
+      } while(!ready && distance<18000);
       if(ready)parent.add(hub);
     }
     hub.visible=distance<19000;
+    if(ready){
+      beams.update(passenger?.ride);
+      ready(x-bay.x,z-bay.z+island);
+    }
+    if(passenger?.ride?.inside)consoleView??=airportCab(hub,island);
+    consoleView?.(passenger?.ride,elapsed);
+    if(ready && passenger?.phase==="walking" && passenger.x<0)shoreline??=wharf(hub,light);
+    if(shoreline)shoreline(passenger);
     if(ready && distance<12000){
       hall??=terminalHall(hub);
       hall(passenger,elapsed);
