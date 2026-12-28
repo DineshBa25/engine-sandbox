@@ -61,6 +61,7 @@ const actions:Partial<Record<Phase,string>>={
 };
 export class Circuit{
   phase:Phase="docked";
+  wingLights:"Auto"|"On"|"Off"="Auto";
   manual:ManualFlight|undefined=undefined;
   passenger:Passenger|undefined=undefined;
   get canVisit(){

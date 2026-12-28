@@ -11,6 +11,7 @@ import {engines,length} from "./dimensions";
 import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
 import {fuselage} from "./livery";
+import {inspection,scanLamps} from "./inspection";
 
 type Batch=ReturnType<typeof model>;
 function belly(b:Batch){
@@ -82,6 +83,8 @@ export function widebody(parked=false){
   const windows=fuselage(root,wells.cut);
   const body=model(),metal=alloy(.48,.156);
   belly(body);
+  scanLamps(body);
+  const lamps=parked ? undefined:inspection(root,metal);
   const blades=rotor(),reverser=parked ? undefined:reverseAssembly(metal);
   const mounts=engines.map(({x,y,z},i)=>{
     const shell=model(),cowl=inboard(i) ? model():undefined;
@@ -89,7 +92,7 @@ export function widebody(parked=false){
     const mount=place(root,[x,y,z],"Pylon "+(i+1));
     finish(mount,shell.finish().translate(-x,-y,-z),metal,"Nacelle");
     const pivot=place(mount,[1.08,0,0],"Engine "+(i+1));
-    const drive=fanDrive(pivot,blades);
+    const drive=fanDrive(pivot,blades,lamps?.scan);
     const sleeve=cowl && finish(mount,cowl.finish().translate(-x,-y,-z),metal,"Translating reverser cowl");
     const reverse=sleeve && reverser?.(mount,sleeve);
     return {mount,drive,y,z,reverse,rise:deflection(z),slope:gradient(z),arm:pylonHeight(z)-y};
@@ -113,5 +116,5 @@ export function widebody(parked=false){
       reverse?.(input?.reversers??0);
     }
   }
-  return {root,fans,wheels,windows,flaps};
+  return {root,fans,wheels,windows,flaps,lamps};
 }

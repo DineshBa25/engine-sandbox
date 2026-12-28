@@ -94,6 +94,10 @@ function Flight(){
   function audio(on:boolean){
     failed(false);mute(!on);scene.current?.sound(on);
   }
+  const wingLightSwitch=<TouchButton onClick={()=>{
+    s.wingLights=s.wingLights==="Auto" ? "On":s.wingLights==="On" ? "Off":"Auto";
+    scene.current?.invalidate();refresh();
+  }}>Wing lights {s.wingLights}</TouchButton>;
   function exit(){
     if(paused || !s.canVisit)return;
     pilot.release();controls.tilt.stop();rate(1);
@@ -130,7 +134,9 @@ function Flight(){
   const cameraBar=<CameraBar items={views} view={view} select={look}
     symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin",Tour:"fly"}}/>;
-  const setup=<FlightSetup controls={controls} jet/>;
+  const setup=<FlightSetup controls={controls} jet>
+    {!hud && <div className="engine-toggles">{wingLightSwitch}</div>}
+  </FlightSetup>;
   const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
   const label=captions[s.phase];
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
@@ -162,6 +168,7 @@ function Flight(){
           <TouchButton onClick={()=>startAt("final")}>Final 27R</TouchButton>
           <TouchButton onClick={()=>look("Pedestal")}>Engine masters</TouchButton>
           <TouchButton onClick={()=>look("Panel")}>Instruments</TouchButton>
+          {wingLightSwitch}
           {stand}
           {flight ? <TouchButton onClick={()=>look("Front")}>Front view</TouchButton>:
             <TouchButton onClick={()=>look("Tour")}>Guided view</TouchButton>}

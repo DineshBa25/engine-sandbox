@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
+import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
@@ -16,6 +17,23 @@ import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("380 inspection switch is independent of automatic fin lighting and gear position",()=>{
+  const s=new Circuit();
+  assert.deepEqual(inspectionPower(s,1),{scan:0,logo:1});
+  s.practice(true);
+  s.gear=0;
+  assert.deepEqual(inspectionPower(s,.65),{scan:.65,logo:.65});
+  s.wingLights="Off";
+  assert.deepEqual(inspectionPower(s,1),{scan:0,logo:1});
+  s.highLift.preset(0);
+  s.gear=1;
+  assert.deepEqual(inspectionPower(s,1),{scan:0,logo:0});
+  s.wingLights="On";
+  assert.deepEqual(inspectionPower(s,0),{scan:1,logo:0});
+  s.practice();
+  assert.deepEqual(inspectionPower(s,0),{scan:0,logo:0});
+});
 
 test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
   assert.equal(fanHz(100)*bladesPerFan,1160);

@@ -80,10 +80,15 @@ export function exposure(n1:number){
   return {blade:response(hz*bladesPerFan*.0074),spinner:response(hz*.035)};
 }
 
-export function fanDrive(pivot:T.Group,geometry:T.BufferGeometry){
+export function fanDrive(pivot:T.Group,geometry:T.BufferGeometry,scan=new T.Uniform(0)){
   const metal=alloy(.42,.32),blur=new T.Vector2();
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fanExposure={value:blur};
+    // Much less light reaches the rotor than the silver intake lip.
+    shader.uniforms.inletSpill=scan;
+    shader.fragmentShader="uniform float inletSpill;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      outgoingLight+=inletSpill*diffuseColor.rgb*vec3(.25,.232,.204);
+      #include <opaque_fragment>`);
     shader.vertexShader="uniform vec2 fanExposure;\n"+shader.vertexShader.replace("#include <beginnormal_vertex>",`
       #include <beginnormal_vertex>
       float r=length(position.yz);

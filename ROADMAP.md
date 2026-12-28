@@ -535,3 +535,7 @@ Run `npm ci` on a clean install, `npm test` and `npm run build`. Serve the gener
 ### A380 fan sound
 
 - [x] Couple the intake tone to blade speed, model four individual fan signatures and compare a takeoff power sweep from four listening positions.
+
+### A380 night inspection
+
+- [x] Illuminate moving slats, nacelles, fan faces and the tail marking. Keep the inspection switch in the shared flight controls and check the view from both decks.

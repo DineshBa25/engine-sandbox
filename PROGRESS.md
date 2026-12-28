@@ -2814,3 +2814,9 @@ In a rainy night manual landing at 320 × 480, touch input changed reverse from 
 On **Fly 27R**, unmute and compare **Intake**, **Wing** and **Cockpit** while advancing power. The four fans now build up distinct sets of tones as their tips reach transonic speed. Each fan keeps its own sound across flights. The 24-blade passage tone and its surrounding noise move with N1.
 
 In the first recording all four engines shared one pattern. The cockpit level pulsed through a 4.22 dB range at steady power. The revised mix narrowed that range to 1.77 dB. See [the four listening positions](PERFORMANCE.md#a380-fan-audio) for the comparison method. In an offline Chromium rainy night departure, touch input advanced power at 320 × 480 and 568 × 320. The cockpit mix continued playing in the 768 × 1024 panel view. At 1366 × 768 the audio fell silent on pause and returned on resume. The pilot rotated, retracted the gear and reduced thrust at 773 ft. The flight deck was still climbing at 802 ft. The run used emulation and a software GPU.
+
+### Inspecting the A380 wing at night
+
+Select **Night** and **Rain**, start **Final 27R** and open **Wing**, **Slats** or a window on either deck. The [leading edges and intake rims](docs/380-scan.jpg) and [upper deck view](docs/380-scan-window.jpg) now pick up the inspection lights. Cycle **Wing lights** in the flight menu to compare Auto, On and Off, even with the flight paused. In Full panel mode use **Flight control settings**. The fin remains lit on approach with the wing lights off.
+
+Chromium touch emulation exercised the switch at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The first Full panel layout crowded the settings icon offscreen. After moving the switch into settings, the 320 px and landscape checks reached both controls. A right bank raised the starboard spoilers in Wing view.

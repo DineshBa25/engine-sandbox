@@ -309,6 +309,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     apron.intensity=light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
     jet.windows(light.lamps.value*(enginesOn && s.height<250 ? .17:1.14),!!person);
+    jet.lamps?.update(camera,s,light.lamps.value);
     const flash=(enginesOn || s.phase==="push" || s.phase==="release") && s.elapsed%1.19<.147 ? 1:0;
     const lights=nav.attributes.position;
     const port=Math.fround(6.51+s.controls.tip(1)),starboard=Math.fround(6.51+s.controls.tip(-1));
@@ -333,7 +334,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
   }
   frame=requestAnimationFrame(draw);
-  return {look,holdView:()=>{tour=false;return view;},volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
+  return {look,invalidate,holdView:()=>{tour=false;return view;},volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
       muted=!on;
       if(on)audio.start();else quiet();
       invalidate();

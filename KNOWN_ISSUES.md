@@ -558,3 +558,7 @@ The two sleeves move together. The simulator estimates the travel, number of van
 ### A380 takeoff sound
 
 Fan-face velocity, pulse variation, directionality and the transition into supersonic flow are estimates. The calculation uses standard temperature with height above the simulator runway and ignores pressure recovery and actual weather temperature. The recordings compare simulator revisions. There is no calibration to measured Trent 900 sound pressure or physical phone speakers.
+
+### A380 inspection lights
+
+Beam spread, fixture stations and brightness are visual estimates. The lights affect the aircraft locally. They do not calculate ice accumulation, self-shadowing from each pylon or light scattering by individual drops. A pilot can force the lights on at the stand. Auxiliary electrical buses are not simulated.

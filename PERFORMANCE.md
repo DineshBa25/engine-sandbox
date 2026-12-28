@@ -3579,3 +3579,16 @@ Four stereo Chromium Web Audio runs per revision used the same noise seed and 50
 | Aft of engine 3 | −16.33 → −16.49 | 2.00 → 1.93 | 0.609 |
 
 The new mix adds one filtered noise source per engine and shares the existing noise buffer. The four sets of harmonic coefficients are computed once. The standalone A380 build grew from 1,431,603 to 1,432,128 bytes.
+
+### A380 wing inspection
+
+Chromium with SwiftShader, 900 × 460, **Final 27R**, rain at night, 138 kt, FULL. Matched WebGL submissions against `e632ba8` include the shadow pass.
+
+| Camera | Draws before and after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: |
+| Wing | 59 | 260,584 | 261,064 |
+| Slats | 48 | 209,759 | 210,239 |
+| Main deck window | 54 | 228,481 | 228,961 |
+| Tail | 181 | 387,512 | 387,992 |
+
+Four fittings add 240 triangles to the existing fairing. The shader adds per-pixel work on illuminated metal. No new shadow map or scene light. Counts do not measure physical device frame times.
