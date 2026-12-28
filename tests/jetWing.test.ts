@@ -88,6 +88,67 @@ test("738 track housings stay below the flaps through deployment",()=>{
   }
 });
 
+test("both main flap carriages ride inside fixed guides on constant-length screws",()=>{
+  const jet=jetFlight("runway"),controls:((s:Jet)=>void)[]=[];
+  const root=new T.Group(),batch=model(),texture=new T.Texture();
+  for(const side of [-1,1])trailingEdge(root,batch,side,false,controls,undefined,texture);
+  const fixed=batch.finish(),index=fixed.getIndex()!,vertex=fixed.getAttribute("position");
+  const screws=root.children.filter(o=>o.name==="Flap carriage");
+  const flaps=root.children.filter(o=>o.name==="Fowler flap");
+  assert.equal(screws.length,6);
+  let printed=0;
+  root.traverse(o=>{
+    if(!(o instanceof T.Mesh) || o.material.map!==texture)return;
+    const {uv,normal}=o.geometry.attributes;
+    let ink=0;
+    for(let i=0;i<uv.count;i++)if(uv.getX(i)>0){
+      assert.ok(normal.getY(i)>0,"print only on the upper skin");
+      ink++;
+    }
+    assert.ok(ink>=18);
+    printed++;
+  });
+  assert.equal(printed,24);
+  const surfaces=screws.map(screw=>{
+    // A roller is 17 mm wide. Exclude the channel web beyond its face
+    // when measuring radial clearance against the top and bottom lips.
+    const lips:T.Triangle[][]=[[],[]];
+    for(let k=0;k<index.count;k+=3){
+      const a=index.getX(k),x=vertex.getX(a),y=vertex.getY(a);
+      if(Math.abs(y-screw.position.y)>.12 || Math.abs(x-screw.position.x)>.6)continue;
+      const t=new T.Triangle().setFromAttributeAndIndices(vertex,a,index.getX(k+1),index.getX(k+2));
+      for(let i=0;i<2;i++){
+        const z=screw.position.z+(i ? .043:-.043);
+        if(Math.min(t.a.z,t.b.z,t.c.z)<z+.0085 && Math.max(t.a.z,t.b.z,t.c.z)>z-.0085)
+          lips[i].push(t);
+      }
+    }
+    return lips;
+  });
+  const p=new T.Vector3(),q=p.clone(),axis=p.clone();
+  for(let step=0;step<=400;step++){
+    jet.flapAngle=step/10;
+    for(const move of controls)move(jet);
+    for(const [i,screw] of screws.entries()){
+      p.copy(screw.position);p.x+=.14;
+      p.applyMatrix4(flaps[i].matrix);
+      axis.set(1,0,0).applyQuaternion(screw.quaternion);
+      const travel=p.distanceTo(screw.position);
+      assert.ok(screw.scale.x===1 && travel<.522);
+      assert.ok(axis.multiplyScalar(travel).add(screw.position).distanceTo(p)<1e-6);
+      for(const [j,lips] of surfaces[i].entries())for(const offset of [-.0085,0,.0085]){
+        p.copy(screw.position);
+        p.x+=.14;
+        p.z+=(j ? .043:-.043)+offset;
+        p.applyMatrix4(flaps[i].matrix);
+        let gap=Infinity;
+        for(const t of lips)gap=Math.min(gap,t.closestPointToPoint(p,q).distanceTo(p)-.016);
+        assert.ok(gap>.0014 && gap<.004,JSON.stringify({i,j,gap,offset,angle:jet.flapAngle}));
+      }
+    }
+  }
+});
+
 test("leading edge holds its first stop, opens beyond five and reverses in transit",()=>{
   const s=jetFlight("runway"),c=sticks();
   assert.equal(s.leading,1);

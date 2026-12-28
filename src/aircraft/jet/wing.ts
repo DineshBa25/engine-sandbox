@@ -2,8 +2,9 @@ import type {Spar} from "./flex";
 import {spoilerRams,spoilerTravel,wellDepth} from "./spoilers";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
-import {aftTrack} from "./flapTracks";
+import {aftTrack,carriage,screwDrive} from "./flapTracks";
 import {mainOpenings} from "./mainWell";
+import {printedLeaves} from "./wingPaint";
 import {loft} from "../geometry";
 import {alloy,ellipse,finish,paint,place,steel,wing,type V} from "./shape";
 import {rad} from "./engines";
@@ -131,7 +132,7 @@ type Profile="cove"|"spoiler"|"main"|"aft"|"aileron";
 
 // Closed chord sections with independent end ribs. Panel lines are thin
 // strips on the actual upper skin and travel with the assembly.
-function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kind:Profile,lite:boolean){
+function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kind:Profile,lite:boolean,print?:ReturnType<typeof printedLeaves>){
   const spoiler=kind==="spoiler",cove=kind==="cove";
   const n=spoiler || cove ? 8:14;
   const samples=Array.from({length:n+1},(_,i)=>u0+(u1-u0)*(.5-.5*Math.cos(i*Math.PI/n)));
@@ -154,10 +155,12 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
     else b.faces("#71828f",rib);
     return [...top,...bottom.reverse(),top[0]];
   });
-  const shape=loft(rows,undefined,side>0);
+  const shape=loft(rows,undefined,side>0),start=b.vertices;
   b.addOwned(cove && A[0]<3.1 ? mainOpenings(shape,side):shape,cove ? "#7c8f9e":spoiler ? "#b1c0c9":wing,[0,0,0]);
   if(cove || lite)return;
-  if(A[0]<2.5 && B[0]>3.45 && kind!=="aileron")
+  const exit=A[0]<2.5 && B[0]>3.45 && kind!=="aileron";
+  print?.mark(b,start,exit ? "path":kind,samples);
+  if(exit)
     escapeMark(b,A,B,spoiler ? u0+.002:u0+.026,u1-.002,side);
   const seams=spoiler ? [0]:[0,.5];
   for(const t of seams){
@@ -172,27 +175,37 @@ function panel(b:Builder,A:Station,B:Station,side:number,u0:number,u1:number,kin
 }
 
 // The nose of each track housing stays with the spar. The canoe behind
-// the joint rides below the flap. A sliding rail bridges the opening.
-function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,A:Station,B:Station,t:number,side:number,alloyRail:T.Material|undefined){
-  const r=between(A,B,t);
-  const [x,low,z]=section(r,.724,-1,false,side);
-  const radius=.102+r[4]*.084,y=low-radius-.046;
-  const length=r[3]-x;
-  const n=alloyRail ? 16:12;
+// the joint rides below the flap. Recess the two facing bulkheads to
+// leave a continuous channel for the fixed tracks and drive screw.
+const root=between(main[1],main[2],.075);
+const rows=[root,main[2],main[3],main[4]];
+const stations=[.775,.83,.77];
+export function supportCentre(i:number,side:number){
+  const r=between(rows[i],rows[i+1],stations[i]);
+  const [x,low,z]=section(r,.724,-1,false,side),radius=.102+r[4]*.084;
+  return {x,y:low-radius-.046,z,radius,length:r[3]-x};
+}
+function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,i:number,
+  side:number,pose:(angle:number)=>T.Matrix4,drive?:ReturnType<typeof screwDrive>){
+  const A=rows[i],B=rows[i+1],t=stations[i];
+  const {x,y,z,radius,length}=supportCentre(i,side);
+  const n=drive ? 16:12;
+  type Ring=[number,number,number,number];
+  const front:Ring[]=drive ? [[-.094,0,radius*.85,radius*.85]]:[[-.094,0,0,0]];
+  const rear:Ring[]=drive ? [[-.065,0,radius*.91,radius*.91]]:[[-.065,0,0,0]];
   fixed.add(ellipse([
     [-1.39,.036,0,0],[-1.34,.036,radius*.31,radius*.325],
     [-1.17,.048,radius*.63,radius*.68],[-.57,.024,radius*1.1,radius*1.03],
-    [-.095,0,radius,radius*1.01],[-.094,0,0,0]
+    [-.095,0,radius,radius*1.01],...front
   ],n),paint,[x,y,z]);
   // Maintain the upper clearance under the aft leaf. Broaden the sides
   // of the canoe and round the removable tail cap below that envelope.
-  type Ring=[number,number,number,number];
   const shoulder:Ring=[length*.9,-.012,radius*.81,radius*.935];
   const waist:Ring=[length+.105,-.026,radius*.713,radius*.828];
   const joint:Ring=[length+.26,-.035,radius*.64,radius*.711];
   const cap:Ring=[length+.272,-.035,radius*.64,radius*.711];
   moving.add(ellipse([
-    [-.065,0,0,0],[-.064,0,radius,radius*1.01],
+    ...rear,[-.064,0,radius,radius*1.01],
     [length*.46,.005,radius*.98,radius*1.038],shoulder,waist,joint
   ],n),paint,[x,y,z]);
   moving.add(ellipse([joint,cap],n),"#65727d",[x,y,z]);
@@ -201,7 +214,9 @@ function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,A:Stati
     [length+.524,-.045,radius*.188,radius*.212],
     [length+.539,-.045,0,0]
   ],n),"#d5dfe5",[x,y,z]);
-  if(alloyRail){
+  if(drive){
+    fixed.addOwned(ellipse([...front,[-.21,0,radius*.85,radius*.85],[-.21,0,0,0]],n),"#475868",[x,y,z]);
+    moving.addOwned(ellipse([[.44,0,0,0],[.44,0,radius*.91,radius*.91],...rear],n),"#475868",[x,y,z]);
     // The two cover seams run down the curved shoulders to the joint.
     for(const d of [-1,1]){
       const seam=[shoulder,waist,joint].map(([u,v,h,w]):V[]=>{
@@ -212,37 +227,39 @@ function track(parent:T.Group,fixed:Builder,moving:Builder,group:T.Group,A:Stati
     }
   }
   // Match both sides of the bracket to the lower skin in this bay.
+  const shell=moving.drawCount;
+  const rise=drive ? .067:0;
   const bracket=[-1,1].map(d=>{
     const row=between(A,B,t+d*.038/(B[0]-A[0]));
     const a=section(row,.765,-1,false,side),b=section(row,.818,-1,false,side);
     a[1]-=.002;
     b[1]-=.002;
-    const c:V=[b[0],y,b[2]],e:V=[a[0],y,a[2]];
+    const c:V=[b[0],y+rise,b[2]],e:V=[a[0],y+rise,a[2]];
     moving.faces(steel,[a,b,c,a,c,e]);
     return [a,b,c,e,a];
   });
   moving.add(loft(bracket),"#738190",[0,0,0]);
-  if(!alloyRail)return;
-  const start=new T.Vector3(x-.16,y,z),end=new T.Vector3();
-  const link=finish(parent,new T.BoxGeometry(1,.082,.078).translate(.5,0,0),alloyRail,"Flap carriage");
-  link.position.copy(start);
-  return ()=>{
-    end.set(x+.14,y,z).applyMatrix4(group.matrix).sub(start);
-    link.scale.x=end.length();
-    link.rotation.z=Math.atan2(end.y,end.x);
-  };
+  if(!drive)return {shell};
+  const rollers=carriage(fixed,moving,[x,y,z],bracket,pose);
+  const link=finish(parent,drive.geometry,drive.material,"Flap carriage");
+  link.position.copy(rollers.start);
+  return {shell,update:()=>rollers.update(link,group.matrix)};
 }
 
 const hingeU=.724;
 
-export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],spar:Spar=()=>({parent,fixed})){
+export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boolean,controls:Control[],
+  spar:Spar=()=>({parent,fixed}),map?:T.Texture){
   const mat=alloy(.35,.26);
-  const alloyRail=lite ? undefined:new T.MeshStandardMaterial({color:steel,roughness:.3,metalness:.54});
-  const root=between(main[1],main[2],.075);
+  const print=map ? printedLeaves(side):undefined;
+  const skinMaterial=map ? mat.clone():mat;
+  if(map)skinMaterial.map=map;
+  const leafSkin=(b:Builder)=>print ? print.finish(b):b.finish();
+  const drive=lite ? undefined:screwDrive();
+  let inboard:((open:boolean)=>void)|undefined;
   // The wing-body blend is fixed, including the inner edge of the cove.
   fixed.addOwned(mainOpenings(skin([main[0],main[1],root],side,.513,1),side),wing,[0,0,0]);
   spar(4).fixed.add(skin([main[4],main[5]],side,.513,hingeU),wing,[0,0,0]);
-  const rows=[root,main[2],main[3],main[4]];
   const rams=lite ? undefined:spoilerRams(parent,side);
   for(let i=0;i<3;i++){
     const {parent,fixed}=spar(i+1);
@@ -266,10 +283,10 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
         for(let j=0;j<count;j++){
           if(ground!==((i===0 && j===0) || (i===2 && j===count-1)))continue;
           const a=between(A,B,j/count+gap),b=between(A,B,(j+1)/count-gap);
-          panel(tray,a,b,side,.517,.721,"spoiler",false);
+          panel(tray,a,b,side,.517,.721,"spoiler",false,print);
           rams!.mount(fixed,tray,blade,i ? parent.matrix:undefined,(t,u)=>section(between(a,b,t),u,1,false,side));
         }
-        finish(blade,tray.finish(),mat,"Spoiler skin");
+        finish(blade,leafSkin(tray),skinMaterial,"Spoiler skin");
         controls.push(s=>lift(spoilerTravel(s,side,ground)));
       }
     }
@@ -279,8 +296,8 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
     const pivot=(g:T.Group,u:number)=>hinge(g,section(A,u,0,false,side),section(B,u,0,false,side));
     const travel=pivot(flap,.727),slot=pivot(aft,.904);
     const leaf=model(),edge=model();
-    panel(leaf,first,last,side,.727,.9,"main",lite);
-    panel(edge,first,last,side,.904,1,"aft",lite);
+    panel(leaf,first,last,side,.727,.9,"main",lite,print);
+    panel(edge,first,last,side,.904,1,"aft",lite,print);
     const slide=(t:number)=>{
       slot(-10*t*rad,.084*t,.021*t);
       return aft.matrix;
@@ -294,24 +311,40 @@ export function trailingEdge(parent:T.Group,fixed:Builder,side:number,lite:boole
       }
       slide(0);
     }
-    finish(aft,edge.finish(),mat,"Aft flap skin");
+    finish(aft,leafSkin(edge),skinMaterial,"Aft flap skin");
     const housing=model();
-    const rail=track(parent,fixed,housing,flap,A,B,[.775,.83,.77][i],side,alloyRail);
-    finish(flap,leaf.finish(),mat,"Main flap skin");
-    finish(flap,housing.finish(),mat,"Track fairing");
+    const position=(angle:number)=>{
+      const t=angle/40,extension=t*(1.7-.7*t);
+      const extra=Math.max(0,(angle-10)/30);
+      travel(-(angle-10*extra)*rad,.5*extension,.112*t);
+      return flap.matrix;
+    };
+    const rail=track(parent,fixed,housing,flap,i,side,position,drive);
+    finish(flap,leafSkin(leaf),skinMaterial,"Main flap skin");
+    const cover=finish(flap,housing.finish(),mat,"Track fairing");
+    // The shell comes first in this batch. Skip only its triangles for
+    // servicing, leaving the entire carriage bolted to the moving flap.
+    if(i===0)inboard=open=>cover.geometry.setDrawRange(open ? rail.shell:0,Infinity);
     controls.push(s=>{
-      const t=s.flapAngle/40,extension=t*(1.7-.7*t);
-      const extra=Math.max(0,(s.flapAngle-10)/30);
-      travel(-(s.flapAngle-10*extra)*rad,.5*extension,.112*t);
-      slide(extra);
-      rail?.();
+      position(s.flapAngle);
+      slide(Math.max(0,(s.flapAngle-10)/30));
+      rail.update?.();
     });
   }
   if(rams)controls.push(rams.update);
   const outer=place(spar(4).parent,[0,0,0],"Aileron");
   const edge=model();
-  panel(edge,between(main[4],main[5],.003),between(main[4],main[5],.997),side,.729,1,"aileron",lite);
-  finish(outer,edge.finish(),mat,"Aileron skin");
+  panel(edge,between(main[4],main[5],.003),between(main[4],main[5],.997),side,.729,1,"aileron",lite,print);
+  // These discharge rods follow the aileron. The other pair moves
+  // with the winglet, on the far side of the outboard hinge.
+  if(!lite)for(const t of [.65,.93]){
+    const [x,y,z]=section(between(main[4],main[5],t),1,0,false,side);
+    edge.box(steel,[x-.027,y,z],.121,.017,.042);
+    edge.span("#283039",[x+.029,y,z],[x+.202,y,z],.009);
+    edge.box("#595f62",[x+.207,y,z],.022,.014,.014);
+  }
+  finish(outer,leafSkin(edge),skinMaterial,"Aileron skin");
   const roll=hinge(outer,section(main[4],.729,0,false,side),section(main[5],.729,0,false,side));
   controls.push(s=>roll(-side*s.aileron*.358));
+  return inboard!;
 }

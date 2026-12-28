@@ -23,7 +23,7 @@ import {canLineup,canTaxiIn,canTaxiOut} from "./taxiGuide";
 import {atGate,standPosition,taxiCue} from "./taxi";
 import type {View} from "./views";
 import {ApproachScale} from "./ApproachScale";
-import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,Hands,Workshop} from "./Controls";
+import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,FlapBench,Hands,Workshop} from "./Controls";
 import "./jet.css";
 import {JetGuide} from "./FlightGuide";
 import {FlightHud} from "../FlightHud";
@@ -63,7 +63,8 @@ function App(){
     if(sim.editing || clean) sim.release();
   },[sim,controls.editing,guide,chart,clean,lights]);
   const s=sim.state,hangar=s.start==="hangar",cut=sim.view==="Engine";
-  const items:View[]=hangar ? ["Exterior","Engine","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
+  const flaps=sim.view==="Flaps";
+  const items:View[]=hangar ? ["Exterior","Engine","Flaps","Pilot","Cabin"]:["Chase","Exterior","Pilot","Nose","Cabin","Flyby"];
   const passenger=sim.passenger;
   const piloting=!hangar && !s.auto && !s.failed && !clean;
   const suspended=sim.paused || guide || chart || lights;
@@ -154,7 +155,7 @@ function App(){
             </TouchCheckboxLabel>
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
-        symbols={{Exterior:"orbit",Engine:"turbine",Pilot:"cockpit",Nose:"camera",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;
+        symbols={{Exterior:"orbit",Engine:"turbine",Flaps:"layers",Pilot:"cockpit",Nose:"camera",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;
   const nav=<SimulatorNav active="jet" returnToView={!hangar && controls.expanded ? ()=>controls.expand(false) : undefined} city={!hangar} {...controls.navigation(manual)}>
       <Tool label="Guide" icon="help" action={()=>showGuide(true)}/>
       <input className="jet-volume" type="range" aria-label="Volume" value={volume}
@@ -197,19 +198,20 @@ function App(){
         </>}>
         {!controls.editing && !suspended && <JetHudControls key={sim.generation} sim={sim} controls={controls}/>}
       </FlightHud> : <>
-      <SceneHeading context={cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
-        title={hangar && !inside && (cut ? "CFM56-7B" : "Alder Air 738")}
-        spec={cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
+      <SceneHeading context={flaps ? "Left wing  /  Inboard":cut ? "Turbofan  /  01":"Hangar 07  /  N738PA"}
+        title={hangar && !inside && (flaps ? "Fowler flap":cut ? "CFM56-7B" : "Alder Air 738")}
+        spec={flaps ? sim.flapView==="Drive" ? "Ball screw  ·  Fairing off":"Double-slotted trailing edge":
+          cut ? "High-bypass turbofan  ·  Left engine" : "Twin turbofan  ·  35.8 m span"}>
         {hangar ? <>
-          {!cut && setup}
-          {!cut && <>
+          {!cut && !flaps && setup}
+          {!cut && !flaps && <>
             <TouchButton className="jet-cutaway" onClick={()=>sim.viewAs("Engine")}><Icon name="turbine"/>Engine cutaway</TouchButton>
             <TouchButton className="jet-gauges" aria-expanded={gauges} aria-controls="jet-engines"
               onClick={()=>showGauges(open=>!open)}>Gauges</TouchButton>
           </>}
-          {!cut && stand}
-          {!cut && b2}
-          {!cut && bayFlight}
+          {!cut && !flaps && stand}
+          {!cut && !flaps && b2}
+          {!cut && !flaps && bayFlight}
           <TouchButton onClick={fly}>Fly manually</TouchButton>
           <TouchButton className="sim-launch" onClick={()=>sim.start("departure","Cabin")}><Icon name="fly"/>Board flight</TouchButton>
         </>:<>
@@ -236,6 +238,7 @@ function App(){
     {/* Remove a hidden range so an old finger cannot resume thrust on return. */}
     {!hud && !passenger && !clean && <footer className="sim-console">
       {!hangar ? <FlightControls sim={sim} tilt={tilt} inverted={controls.options.inverted} fineLevers={fineLevers}/>
+        : flaps ? <FlapBench sim={sim}/>
         : cut ? <Workshop sim={sim} fineLevers={fineLevers}/>
         : <EngineDeck sim={sim} gauges={gauges} fineLevers={fineLevers}/>}
     </footer>}

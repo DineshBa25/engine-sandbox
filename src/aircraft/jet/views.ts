@@ -7,8 +7,11 @@ import type {Jet} from "./flight";
 import type {Listener,Perspective} from "./sound";
 import {clamp} from "./engines";
 import {tugInbound} from "./pushback";
+import {supportCentre} from "./wing";
 
-export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Chase"|"Flyby"|"Nose";
+export type View="Exterior"|"Pilot"|"Cabin"|"Engine"|"Flaps"|"Chase"|"Flyby"|"Nose";
+export const flapViews=["Wing","Track","Drive"] as const;
+export type FlapView=typeof flapViews[number];
 export const seats=["10A","10F","24A","24F","Aisle"] as const;
 export type Seat=typeof seats[number];
 
@@ -70,7 +73,7 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     const aspect=camera.aspect;
     if(view==="Flyby")return;
     if(!orbit.enabled){look.resize();return;}
-    const cut=view==="Engine";
+    const cut=view==="Engine" || view==="Flaps";
     const narrow=Math.min(1,aspect/1.59);
     const zoom=hangar && !cut ? Math.max(.64,narrow):narrow;
     const fov=cut ? 37:view==="Chase" ? 46:40;
@@ -87,13 +90,13 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
   }
   const eye:Listener={x:0,height:0,z:0,heading:0};
   let sound:Perspective="outside";
-  function set(s:Jet,v:View,chair:Seat,attach:boolean){
+  function set(s:Jet,v:View,chair:Seat,attach:boolean,detail:FlapView="Wing"){
     view=v;seat=chair;mounted=attach;
     hangar=s.start==="hangar";last=s.heading;range=1;
     const pilot=v==="Pilot",passenger=v==="Cabin",cut=v==="Engine";
     const front=v==="Nose";
     orbit.enabled=!pilot && !passenger && !front && v!=="Flyby";
-    camera.near=pilot || passenger || cut ? .018:hangar ? .057:.21;
+    camera.near=pilot || passenger || cut || v==="Flaps" ? .018:hangar ? .057:.21;
     sound=pilot ? "pilot":passenger ? chair.startsWith("24") ? "aft":"front":
       cut && !attach ? "workshop":v==="Flyby" ? "ground":"outside";
     if(pilot)position.splice(0,3,...pilotEye);
@@ -107,12 +110,22 @@ export function views(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,invali
     }
     look.enable(pilot || passenger || front,front ? [nose-.08,3.06,0] : undefined,pilot && !hangar);
     if(orbit.enabled){
-      orbit.minDistance=cut ? .315:1;
-      orbit.maxDistance=cut ? 14:hangar ? 42:350;
+      orbit.minDistance=v==="Flaps" ? .21:cut ? .315:1;
+      orbit.maxDistance=cut || v==="Flaps" ? 14:hangar ? 42:350;
       orbit.maxPolarAngle=Math.PI;
       orbit.target.set(cut ? 1.7:0,cut ? 0:4.26,0);
       if(cut && mounted)orbit.target.add(new T.Vector3(fanX,fanY,fanZ));
-      if(cut)camera.position.set(-.13,.15,4.61);
+      if(v==="Flaps"){
+        const {x,y,z}=supportCentre(0,1);
+        if(detail==="Wing"){
+          orbit.target.set(x+.55,y+.23,z+1.33);
+          camera.position.set(5.2,3.67,1.8);
+        }else{
+          orbit.target.set(x+(detail==="Track" ? .12:.224),y-.012,z);
+          if(detail==="Track")camera.position.set(.15,-.77,1.44);
+          else camera.position.set(.081,-.684,.438);
+        }
+      }else if(cut)camera.position.set(-.13,.15,4.61);
       else if(v==="Chase")camera.position.set(43,9,-3);
       else if(s.tug && tugInbound(s.tug)){
         // Watch the approach from the equipment bay side. The fuselage

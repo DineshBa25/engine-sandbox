@@ -1,6 +1,7 @@
 import {lightReceiver} from "./exteriorLights";
 import {lightHousings} from "./wingLights";
 import {winglet} from "./winglet";
+import {wingPaint} from "./wingPaint";
 import {wingSpar} from "./flex";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -61,9 +62,11 @@ function elevatorPanel(parent:T.Group,start:Station,end:Station,side:number,u:nu
 }
 
 export function surfaces(parent:T.Group,lite=false){
+  const markings=lite ? undefined:wingPaint();
   const b=model(),rudder=vertical(parent),tips:T.Group[]=[];
   const bulbs=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   const controls:((s:Jet)=>void)[]=[];
+  let exposeDrive!:(open:boolean)=>void;
   for(const side of [-1,1]){
     const spar=wingSpar(parent,b,side),tip=spar.at(5);
     lightHousings(b,side);
@@ -74,7 +77,8 @@ export function surfaces(parent:T.Group,lite=false){
     tips.push(tip.parent);
     winglet(tip.parent,tip.fixed,side,bulbs,lite);
     b.add(skin(tail,side,0,.724),wing,[0,0,0]);
-    trailingEdge(parent,b,side,lite,controls,spar.at);
+    const inboard=trailingEdge(parent,b,side,lite,controls,spar.at,markings);
+    if(side>0)exposeDrive=inboard;
     for(let i=0;i<4;i++){
       const elevator=elevatorPanel(parent,tail[i],tail[i+1],side,.724,"Elevator");
       controls.push(s=>elevator(s.elevator*.386+s.trim*radians));
@@ -85,7 +89,7 @@ export function surfaces(parent:T.Group,lite=false){
     controls.unshift(spar.assemble());
   }
   lightReceiver(finish(parent,b.finish(),alloy(.354,.29),"Wings / pylons"),"wing");
-  return {tips,move(s:Jet){
+  return {tips,exposeDrive,move(s:Jet){
     rudder(s.rudder*.32);
     for(const update of controls)update(s);
   }};

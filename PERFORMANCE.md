@@ -2956,3 +2956,16 @@ On the 900 × 460 Chromium run, the view from 24A at 448 ft went from 216 draws 
 The four local batches are a 1536 × 1152 terrain map on 864 triangles, a mesh of 10,968 triangles, 1,848 instances of a 15-triangle crown, and 43 points. Before city attribute packing, their combined geometry, transform and instance colour buffers measured 948,692 bytes. The first prototype used 4,147,172 bytes. The map costs 6.75 MiB at RGBA8 before mipmaps. The district uses no additional file requests.
 
 Median times for three SwiftShader frames including pixel readback were 2,502.1 → 2,574.6 ms at 437 ft, 3,719.8 → 3,776.1 ms at 209 ft and 2,206.3 → 2,254.2 ms in the climb. The after measurements came from an isolated replay after the test suite finished. During concurrent tests the 437 ft median had been 5,193.5 ms. These results describe a software renderer on a shared host. Mobile GPU performance remains unmeasured.
+
+### 738 flap drives
+
+With both complete trailing edges in a test scene, the geometry and index buffers grew from 928,258 to 1,477,994 bytes. Both versions used 39 mesh draws, including one batch for fixed parts. The three rotating screws on each side share one geometry. Their threads, the tracks, rollers, carrier brackets and discharge wicks add 12,936 triangles across the two wings. The 1024 × 512 atlas costs 2 MiB at RGBA8 before mipmaps. It is generated locally, shared by 24 moving batches and omitted on the distant 738.
+
+| Chromium, 900 × 460 | Draws before → after | Triangles before → after |
+| --- | --- | --- |
+| 24F on final, 452 ft | 408 → 409 | 1,170,294 → 1,193,210 |
+| 24A on final, 448 ft | 220 → 221 | 972,316 → 992,496 |
+| Under the wing, 422 ft | 224 → 225 | 486,018 → 511,882 |
+| Positive climb, 711 ft | 213 → 212 | 456,950 → 482,758 |
+
+The comparison used the same controls and flight timings against `5f33e9a`. Moving city traffic affects the complete frame. In the hangar at Flaps 40 the Wing, Track and Drive views recorded 150, 134 and 109 draws. Three-frame median times including pixel readback were 1,053, 1,217 and 733 ms respectively with SwiftShader and a 900 × 353 drawing buffer. These software-rendering measurements cannot predict phone frame rates.

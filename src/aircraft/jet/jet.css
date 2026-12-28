@@ -553,3 +553,22 @@ dialog.jet-light-controls {
 .jet-light-controls small { font-size:clamp(10px,1.6vw,13px); display:block; color:#c2ccdb; }
 .jet-light-controls :is(.light-title,.light-status) button { min-height:40px; min-width:74px; }
 .jet-light-controls .light-title button { background:#34465e; border:1px solid #60718a; }
+
+.flap-bench,.flap-angles { display:flex;align-items:center;justify-content:center;gap:6px; }
+.flap-bench { padding:9px 8px;gap:12px; }
+.flap-bench button,.flap-bench select { min-height:44px; }
+.flap-bench select { font:inherit;background:#1b2433;border:1px solid #394757;color:white;border-radius:8px;padding:0 8px; }
+.flap-bench select:first-of-type { display:none; }
+.flap-bench button.primary { min-width:96px; }
+.flap-reading { font:600 14px var(--mono);text-align:center;width:clamp(70px,18vw,194px); }
+.flap-reading i { display:block;margin-top:4px;height:4px;border-radius:4px;background:#354354; }
+.flap-reading i i { background:#6fe2ca;transform-origin:left; }
+.flap-reading[data-moving=true] i i { background:#ffbd76; }
+@media(max-width:620px){
+  .flap-angles { display:none; }
+  .flap-bench { gap:5px;padding:5px;font-size:12px; }
+  .flap-bench select:first-of-type { display:block; }
+  .flap-bench select,.flap-bench button { font-size:12px;padding:0 4px; }
+  .flap-bench button.primary { min-width:69px; }
+  .flap-reading { width:clamp(42px,17vw,94px);font-size:12px; }
+}

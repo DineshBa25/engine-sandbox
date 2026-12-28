@@ -15,7 +15,7 @@ import {feet,degrees,strip} from "../flight";
 import {brakingOnRoll,canTogglePark,groundCue} from "../groundCue";
 import {stations} from "./engine/section";
 import type {Session} from "./session";
-import {seats} from "./views";
+import {seats,flapViews,type FlapView} from "./views";
 import {canCallTug,towAction,towCue,towing,tugBusy} from "./pushback";
 import {canTaxiIn,canTaxiOut,canLineup} from "./taxiGuide";
 import {taxiCue} from "./taxi";
@@ -42,6 +42,40 @@ function Power({sim,fine}:Props & {fine?:boolean}){
 }
 
 type PowerProps=Props & {fineLevers:boolean};
+
+export function FlapBench({sim}:Props){
+  const s=sim.state;
+  function aim(view:FlapView){
+    sim.flapView=view;
+    sim.resetView();
+  }
+  function command(target:number){
+    s.flaps=target;
+    sim.redraw();
+  }
+  return <section className="flap-bench" aria-label="Flap inspection">
+    <div className="flap-angles">
+      {flapViews.map(v=><TouchButton key={v} aria-pressed={v===sim.flapView}
+        onClick={()=>aim(v)}>{v}</TouchButton>)}
+    </div>
+    <select aria-label="Flap camera" value={sim.flapView}
+      onChange={e=>aim(e.target.value as FlapView)}>
+      {flapViews.map(v=><option key={v}>{v}</option>)}
+    </select>
+    <select aria-label="Flap setting" value={s.flaps} onChange={e=>command(Number(e.target.value))}>
+      {detents.map(v=><option key={v} value={v}>Flaps {v}</option>)}
+    </select>
+    <span className="flap-reading" role="meter" aria-label="Flap position"
+      aria-valuemin={0} aria-valuemax={40} aria-valuenow={+s.flapAngle.toFixed(1)}
+      data-moving={s.flapAngle!==s.flaps}>
+      {s.flapAngle.toFixed(1)}°
+      <i><i style={{transform:`scaleX(${s.flapAngle/40})`}}/></i>
+    </span>
+    <TouchButton className="primary" onClick={()=>command(s.flaps===40 ? 0:40)}>
+      {s.flaps===40 ? "Retract":"Full flaps"}
+    </TouchButton>
+  </section>;
+}
 
 export function EngineDeck({sim,gauges,fineLevers}:PowerProps & {gauges:boolean}){
   const engines=sim.state.engines;

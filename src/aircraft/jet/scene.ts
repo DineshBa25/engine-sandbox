@@ -21,7 +21,7 @@ import {hitsFpv} from "./avionics";
 import {section,stations,type Inspection} from "./engine/section";
 import type {Jet} from "./flight";
 import {fanX,fanY,fanZ} from "./shape";
-import {views,type View,type Seat} from "./views";
+import {views,type View,type Seat,type FlapView} from "./views";
 import {aircraftFraming} from "../hangarFraming";
 
 export function jetScene(host:HTMLElement,selectFpv:()=>void){
@@ -102,7 +102,7 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
   const observer=new ResizeObserver(resize);
   observer.observe(host);
   resize();
-  function set(s:Jet,next:View,seat:Seat,opts:Inspection){
+  function set(s:Jet,next:View,seat:Seat,opts:Inspection,detail:FlapView){
     framing.reset();
     view=next;
     flying=s.start!=="hangar";
@@ -111,6 +111,11 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
       field.world.visible=flying;
     }
     const inspect=view==="Engine";
+    const underside=view==="Flaps" && detail!=="Wing";
+    craft.exposeDrive(view==="Flaps" && detail==="Drive");
+    // Swing the existing rim light under the wing like a work lamp.
+    if(underside)rim.position.set(-1.2,-3,1.8);
+    else rim.position.set(1,3,-4);
     if(!inspect)callout.hidden=true;
     craft.plane.visible=!inspect || opts.mounted;
     bay.visible=!flying && craft.plane.visible;
@@ -118,7 +123,7 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
     if(!flying){
       key.color.set(0xfff5e1);key.intensity=2.08;key.position.set(-13,29,19);
       sky.color.set(0xf1f9ff);sky.groundColor.set(0x9c9ba7);sky.intensity=1.42;
-      rim.intensity=1.21;
+      rim.intensity=underside ? 4.4:1.21;
       scene.environmentIntensity=.61;
       landing.intensity=0;
     }
@@ -136,7 +141,7 @@ export function jetScene(host:HTMLElement,selectFpv:()=>void){
     }
     if(cutaway)cutaway.root.visible=inspect;
     resize();
-    lens.set(s,next,seat,opts.mounted);
+    lens.set(s,next,seat,opts.mounted,detail);
   }
   function draw(s:Jet,opts:Inspection,now:number|undefined,covered:boolean,still:boolean,passenger?:Passenger){
     // The pilot has paused to operate the overhead. Render the installed

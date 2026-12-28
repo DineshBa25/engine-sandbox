@@ -43,6 +43,17 @@ test("both engine switches, light-off and each hangar reading can wake the panel
   }
 });
 
+test("the flap meter settles even when the last fraction rounds to the target",()=>{
+  const jet=jetFlight(),display=hangarReadout();
+  assert.ok(display.changed(jet));
+  jet.flaps=5;
+  for(const angle of [0,2,4.99,5]){
+    jet.flapAngle=angle;
+    assert.ok(display.changed(jet));
+    assert.equal(display.changed(jet),false);
+  }
+});
+
 test("only true idle reads zero and permits a parked 738 start",()=>{
   const jet=jetFlight("runway");
   for(const engine of jet.engines)engine.enabled=false;

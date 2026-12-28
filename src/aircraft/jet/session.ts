@@ -14,7 +14,7 @@ import {hangarReadout} from "./hangarReadout";
 import {inspection} from "./engine/section";
 import {jetScene} from "./scene";
 import {jetSound} from "./sound";
-import type {Seat,View} from "./views";
+import type {Seat,View,FlapView} from "./views";
 import type {Glance} from "../pilotLook";
 
 export function session(refresh:()=>void,controller:PilotController){
@@ -32,12 +32,12 @@ export function session(refresh:()=>void,controller:PilotController){
   const sim={
     state:jetFlight(cityEntry ? "city":"hangar"),view:(cityEntry ? "Chase":"Exterior") as View,
     passenger:undefined as Passenger|undefined,
-    seat:"10F" as Seat,opts:inspection(),
+    seat:"10F" as Seat,opts:inspection(),flapView:"Wing" as FlapView,
     volume:.68,muted:true,audioUnavailable:false,paused:false,rate:1,windEastKt:0,
     editing:false, generation:0, input:{roll:0,pitch:0,yaw:0,rudderHeld:false,brakes:0},
   };
   const resetView=()=>{
-    display?.set(sim.state,sim.view,sim.seat,sim.opts);
+    display?.set(sim.state,sim.view,sim.seat,sim.opts,sim.flapView);
     redraw();
   };
   const output=audioOutput(ctx=>jetSound(ctx,ctx.destination),()=>{

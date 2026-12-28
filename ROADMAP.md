@@ -60,7 +60,9 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 - [x] Accelerate out of the harbor turn, retract the 738 flaps in stages and slow for base. Check clean flight, actuator travel and pilot takeover in the flight model.
 - [x] Add a guided go-around from the current approach. Test a repeat circuit, engine response, positive climb before gear retraction, takeover and wet rollout in the flight equations.
 - [ ] Fly the missed approach in the browser. Verify the touch command, return to normal speed, terrain clearance and a second landing in the same session.
-- [ ] Verify the clean segment and a takeover from the cabin in a rendered flight. Check the wings, flight instruments and touch meter against the same actuator.
+- [x] Verify clean flight above Port Alder from both aft window seats, take control from the cabin and move the flaps by touch.
+- [x] Fit six screw drives, curved tracks and carrier arms. Inspect the moving flap hardware in the hangar and check travel against the guide surfaces.
+- [ ] Compare the cockpit needle and systems display with the touch meter during a reversal. Check flap motor sound from the flight deck and over the wing.
 
 - [ ] Fly the Alder Air 738 through a complete departure and arrival. Start with cockpit visibility, control access on phones and the relationship between inputs, instruments and moving surfaces. Improve the cabin, exterior, engines, sound, fuel use, flight model and ground handling against published aircraft references.
 - [ ] Connect Port Alder to a distinct second city in the shared world. Extend the route to long-haul distances with continuous navigation, fuel, time, weather, coastlines, mountains, settlements and city lighting. Measure streaming cost and stability on approach.

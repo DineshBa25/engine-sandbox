@@ -430,3 +430,7 @@ The 738 forward lamps use fitted cones on airport pavement. Wet glints are local
 ### South Inlet farms
 
 The lanes, ditches, pond and canal use a flat aerial map. The bridges, tide gate and farm buildings are 3D. Fields remain outside the supported driving area. Traffic, water flow and bridge crossings have no local simulation. The obstacle grid represents buildings and windbreaks but omits small field equipment, parapets and the pump gates. A separate pass should blend the boundary toward the foothills and add moving traffic on the village road.
+
+### 738 flap inspection
+
+**Flaps → Drive** opens the left inboard moving cover only. The linkage uses estimated dimensions, a fixed lead and a simplified nut with no internal threads or recirculating balls. The model sets the travel of the actuator. There is no independent hydraulic pressure, drive load or jam simulation. The roller checks cover the modelled travel at 0.1° intervals. They cannot establish tolerances for an actual aircraft. The lighter aircraft used as scenery retain closed covers and omit the detailed mechanisms.

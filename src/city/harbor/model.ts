@@ -231,7 +231,8 @@ export function model() {
     indexed=false;
     return combined;
   }
-  return { add, addOwned, box, span, faces, finish, get vertices(){return vertices;} };
+  return { add, addOwned, box, span, faces, finish,
+    get vertices(){return vertices;}, get drawCount(){return indexCount;} };
 }
 
 export function instances(parent:T.Object3D,geometry:T.BufferGeometry,n:number,material:T.Material) {

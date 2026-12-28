@@ -37,5 +37,5 @@ export function airliner(lite=false){
     lamps(s,night);
     beams(lightSwitches(s),night);
   }
-  return {plane,update,entry};
+  return {plane,update,entry,exposeDrive:wings.exposeDrive};
 }

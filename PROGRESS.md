@@ -2430,6 +2430,14 @@ In the 738 choose **Flight menu → Final**, then **Camera views → Cabin → 2
 
 During a guided daylight flight in Chromium, selecting Go around at 209 ft led back to a 176 ft/min landing and the Taxi to J1 option. With rain at night, the cockpit and 24F were reachable at 320 × 480, 400 × 320, 568 × 320, 390 × 844, 844 × 390, 768 × 1024 and 1366 × 768. Both flap controls stayed in bounds. A separate parked run used the two touch buttons through every detent, recording extension on the left and retraction on the right. These were emulated viewports. The production build and 862 tests passed.
 
+## Inside the 738 wing
+
+In the 738 hangar, tap **Flaps**. Select **Full flaps** to see the [wing at 40°](docs/738-flap-wing.jpg). **Track** looks up at the opening between the covers. **Drive** [removes the left inboard cover](docs/738-flap-drive.jpg) so you can watch the screw, nut and two arms as you tap **Retract**. The selector holds any of the nine settings. The amber bar follows actual movement and turns green at the selected angle. Both selectors fit in [320 px](docs/738-flap-phone.jpg).
+
+Compare the [old support](docs/738-track-before.jpg) with the [new rails and screw](docs/738-track-after.jpg) from below in an isolated model render. The guide check sampled both ends and the middle of each roller every 0.1° from 0° to 40°. The smallest measured gap to a guide lip was 1.81 mm. The original centreline estimate missed a clash at the outer support near full travel.
+
+On a guided go-around over South Inlet, the touch meter passed through 27.1°, 19.6°, 15° and 9.5° during the climb. At 192 kt and 1,174 ft both [24A](docs/738-flap-clean-left.jpg) and [24F](docs/738-flap-clean-right.jpg) showed the flaps up. Selecting **Take controls** returned the pilot to the cockpit, where **Extend flaps** moved the gauge to 1°. The production build and 864 tests passed. Touch and resize checks used Chromium emulation from 320 × 480 to 1366 × 768.
+
 ## Next
 
 Add a working junction, a destination with parking and a usable interior. Verify a fully manual return flight with the same parked aircraft.
