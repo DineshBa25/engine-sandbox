@@ -182,6 +182,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const exhaust=wash(aft,.43+.88*i,.63,period+.328),start=wash(pan,2.16+.51*i,1.56,period);
     const burner=wash(aft,1.37+.95*i,1.08,period+.608),turbine=wash(pan,.37+.71*i,32,period+.176);
     const bladeWash=wash(pan,1.24+i*1.33,5.5,period+.424);
+    const tipWash=wash(pan,1.69+.924*i,1.13,period+.474);
     const discharge=wash(aft,.61+i*1.46,1.04,period+.259);
     const cascade=inboard(i) ? reverser(pan,i):undefined;
     const fanSample=new EngineSample(),jetSample=new EngineSample();
@@ -214,18 +215,26 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // In established forward flow spread more of the blade interaction
       // across the band around blade passage. Keep every harmonic locked
       // to the physical fan, including the retarded sample heard on a pass.
-      fan(passage,inlet*run*(.0058+.015*working+.055*rise)*(1-.73*flight)*modulation);
-      bladeWash(1.013*passage,inlet*run*(.052+.079*working+.64*flight*rise));
       const shock=Math.min(1,Math.max(0,(mach-.985)/.275));
+      const transonic=shock*shock*(3-2*shock);
+      fan(passage,inlet*run*(.0058+.014*working+.041*rise)*(1-.73*flight)*modulation);
+      bladeWash(1.013*passage,inlet*run*(.052+.079*working+.18*rise+.59*flight*rise+.101*transonic));
       // Fan shock tones project forward, but a window abreast of the
       // intake can still hear the buzz. Roll off smoothly towards the
       // aft decks instead of clipping the lobe at the plane of the fan.
       const face=.058+1.4*((front+1)*.5)**.95;
-      shaft(spin*pitch,run*distance*face*.192*shock*shock*(3-2*shock)*modulation);
+      const pressure=run*distance*face;
+      shaft(spin*pitch,pressure*.111*transonic*modulation);
+      // Turbulent tip flow under the discrete orders (NASA CR-2014-218421).
+      // Follow local blade speed with a broad peak well below passage.
+      // Spreading the loop lengths, offsets and envelopes lets the four
+      // inlets build pressure independently without detuning the rotors.
+      const eddies=1+.07*Math.sin(state.time*(7.79+.431*i)+i)+.042*Math.sin(13.9*state.time+1.8*i);
+      tipWash(.284*passage,pressure*working*(.179+.278*transonic)*eddies);
       const jetPower=jet.n1/100,jetHp=jet.n3/100;
       core((63+45*jetPower)*jetPitch,rear*surge(jet.time)*flow.rumble);
       burner((285+191*jetHp)*jetPitch,rear*flow.combustion);
-      intake((293+638*power)*pitch,inlet*intakeFlow(state,state.n1)*(.042+.028*working));
+      intake((293+638*power+315*transonic)*pitch,inlet*intakeFlow(state,state.n1)*(.042+.049*working+.059*transonic));
       exhaust((194+156*jetPower)*jetPitch,rear*flow.jet);
       // Rotor wake against the outlet guide vanes. A broad peak near
       // 2.2 blade passages (NASA QF-1B) is an estimate for this fan.

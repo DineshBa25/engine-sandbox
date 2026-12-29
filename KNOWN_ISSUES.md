@@ -770,3 +770,7 @@ The support stations, dimensions of the pins, link lengths and local cut section
 ### Flap acoustics
 
 The fourth support stands in for the common shaft speed. The stereo image combines the other carriages per wing, so it cannot resolve an individual bearing failure. Sound pressure, spectral balance and engagement transients are synthesized. The listening comparison uses a virtual observer at the drive position for both builds, including the earlier one without that camera.
+
+### A380 intake reference limits
+
+The conical cap, panel joints and blade finish use estimated dimensions. The daylight reflection uses the sky and viewing direction. It does not trace nearby objects in the blade surface. At high speed the fan surface integrates blade motion over an estimated shutter interval. Pause to see the individual blades. The turbulent bands and fan harmonics use procedural sound without a calibrated Trent 900 recording.

@@ -3919,3 +3919,18 @@ Against ac25bb7, moving wing geometry grew from 45,674 to 48,271 vertices exclud
 A wing with zero bend and twist now copies the hinged geometry directly. Against de44c70, a sweep on the unloaded wing went from 2.20 to 1.51 ms per step in a Node thread CPU benchmark (median of seven warmed 180-step runs). Host timing varied considerably. This shortcut applies only when the wing is unloaded. The moving and fixed geometry counts stayed the same.
 
 In matching 13-second stereo Web Audio renders at 44.1 kHz, RMS from ac25bb7 to this mix changed from −25.25 to −25.48 dBFS at the mechanism and −40.02 to −40.08 dBFS on the upper deck. Approach levels changed from −19.28 to −19.16 dBFS outside and −33.46 to −33.32 inside. Peak sample magnitude stayed below 0.66 in all four revised takes. The held portion at 11–12 seconds stayed within 0.01 dB of the earlier aircraft in each case.
+
+### A380 intake at static thrust
+
+Matched stereo Web Audio captures used a 44.1 kHz context, 25 control samples per second and a fixed random seed. Apply full thrust at 1 second with the brakes set and pull it back at 10.68 seconds. Over seconds 7–10, the four indicated fan speeds settled around 93.00, 92.57, 92.14 and 91.70 percent.
+
+| Listener | 271b218 RMS | Revised RMS |
+| --- | ---: | ---: |
+| Engines | −20.72 dBFS | −21.40 dBFS |
+| Intake | −17.14 dBFS | −17.84 dBFS |
+| Upper deck | −31.10 dBFS | −31.12 dBFS |
+| Behind fan | −15.71 dBFS | −15.88 dBFS |
+
+Using a Hann window over the same three seconds, integrate the two channels within 1 Hz of orders 1–24 of each fan, counting overlapping bins once. In the 38–1,130 Hz band the fraction of intake energy in those bins fell from 90.17% to 52.47%. Peak absolute sample magnitude across the four revised 17-second takes was 0.838 or less. These numbers compare game mixes. They do not estimate real engine sound pressure.
+
+At 900 × 460 the first revised gate capture kept 99 calls and added 480 triangles including shadow passes. After opening up the camera to clear the HUD, the stopped inlet went from 99 calls and 397,208 triangles on 271b218 to 101 and 403,976. The static full-thrust view went from 75 calls and 363,982 triangles to 77 and 367,486. These counts include the surrounding world in Chromium software WebGL.

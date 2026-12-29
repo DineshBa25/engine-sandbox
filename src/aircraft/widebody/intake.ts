@@ -108,26 +108,31 @@ function blades(b:ReturnType<typeof model>){
 function spinner(running:boolean){
   const b=model();
   const cone=(r:number)=>-.656+.28*r+1.78*r*r+1.28*r**4;
+  // The bright cap meets a recessed annulus at the start of the
+  // painted cone. Use the same profile at rest and under exposure.
+  const shoulder=cone(.096);
+  b.addOwned(axis([[-.705,0],[-.701,.014],[-.624,.087],[shoulder-.006,.092]],48),"#e6e7e6",centre);
+  b.addOwned(axis([[shoulder-.006,.092],[shoulder,.096]],48),shadow,centre);
   const profile:[number,number][]=[];
-  for(let i=0;i<=12;i++){
+  for(let i=3;i<=12;i++){
     const r=i*.032;
     profile.push([cone(r),r]);
   }
   const end=cone(.384);
   b.addOwned(axis(profile,48),"#1c2024",centre);
   b.addOwned(axis([[end,.384],[end+.006,.398]],48),steel,centre);
-  b.addOwned(axis([[end+.006,.398],[end+.012,.443],[end+.035,.452]],48),running ? "#737780":"#444853",centre);
-  b.addOwned(axis([[end+.035,.452],[-.117,platform],[.241,platform]],48),"#aaa9a0",centre);
+  b.addOwned(axis([[end+.006,.398],[end+.012,.443],[end+.035,.452]],48),running ? "#45484d":"#1e2127",centre);
+  b.addOwned(axis([[end+.035,.452],[-.117,platform],[.241,platform]],48),"#d6cbb2",centre);
   if(!running)for(let i=0;i<12;i++){
     const at=point(end,.419,i*Math.PI/6);
-    b.addOwned(axis([[-.009,.009],[-.009,.02],[.013,.024]],6),paint,at);
-    b.addOwned(axis([[-.009,.009],[-.007,0]],6),shadow,at);
+    b.addOwned(axis([[-.009,.006],[-.009,.014],[.013,.017]],6),paint,at);
+    b.addOwned(axis([[-.009,.006],[-.007,0]],6),shadow,at);
   }
   return b;
 }
 
 export function rotor(){
-  function finishRotor(b:ReturnType<typeof model>,start:number){
+  function finishRotor(b:ReturnType<typeof model>,start:number,end=start){
     const g=b.finish();
     // Retain rotor coordinates when the airport bakes its parked
     // engines into a single mesh. Use the blade's actual sweep law.
@@ -135,7 +140,11 @@ export function rotor(){
     for(let i=0;i<p.count;i++){
       const y=p.getY(i),z=p.getZ(i);
       const u=(Math.hypot(y,z)-platform+.003)/(radius-platform+.003);
-      blade.setXYZW(i,i>=start ? 1:0,i>=start ? leadingAngle(u):0,y/radius,z/radius);
+      // The two vertices on the sweep line meet at the blade nose.
+      // Do not paint a second edge on the next overlapping airfoil or
+      // on the recessed disc visible between the roots.
+      const v=(i-start)%9,edge=i<end && (v===0 || v===8);
+      blade.setXYZW(i,i<start ? 0:edge ? 1:.625,i>=start ? leadingAngle(u):0,y/radius,z/radius);
     }
     g.setAttribute("fanBlade",blade);
     return g;
@@ -147,8 +156,8 @@ export function rotor(){
   // this surface behind the trailing edges, inside the stationary liner.
   const aft=b.vertices;
   b.addOwned(axis([[.232,platform-.003],[.232,.61],[.232,.82],[.232,1.24],[.232,radius]],48),"#101921",centre);
-  const g=finishRotor(b,start),color=g.attributes.color;
-  const finishColors=["#d8d8ce","#b9bab4","#747876","#525355","#1a2027","#303336","#474d52","#7d8284","#c4c1b8"].map(c=>new T.Color(c));
+  const g=finishRotor(b,start,aft),color=g.attributes.color;
+  const finishColors=["#efece4","#c7c7c4","#8b8d8b","#595f63","#1a2027","#33383b","#565a5e","#878a88","#deddd6"].map(c=>new T.Color(c));
   for(let i=start;i<aft;i++){
     const c=finishColors[(i-start)%finishColors.length];
     color.setXYZ(i,c.r,c.g,c.b);
@@ -184,28 +193,57 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       vec2 yz=rotorSample.zw;
       float px=max(.0001,length(fwidth(yz))*.5);
       float rFan=length(yz);
-      if(rotorSample.x<.5 && rFan<.38 && rFan>.012){
+      float azimuth=rFan>.001 ? atan(yz.x,yz.y):0.;
+      if(rotorSample.x<.5 && rFan<.092){
+        // Six countersunk fasteners. Suppress their contrast once
+        // motion or distance would make them flash between frames.
+        float arc=sin(3.*azimuth)*.022;
+        float bolt=length(vec2(rFan-.067,arc));
+        float spot=1.-smoothstep(.006-px,.006+px,bolt);
+        diffuseColor.rgb*=1.-.87*spot*(1.-fanExposure.x)*min(1.,.007/px);
+      }else if(rotorSample.x<.5 && rFan<.388){
         // Integrate the spiral painted on the cone over its angular
         // travel. Convolve its width with the projected pixel footprint.
-        float t=(rFan-.04)/.302;
+        float t=(rFan-.09)/.27;
         float theta=2.86+8.69*t;
-        float gap=abs(mod(atan(yz.x,yz.y)-theta+PI,PI2)-PI);
-        float halfPaint=(.004+.012*clamp(6.*t,0.,1.))*8.69/.302;
-        float halfArc=min(PI,fanExposure.y+px*(8.69/.302+1./rFan));
+        float gap=abs(mod(azimuth-theta+PI,PI2)-PI);
+        float halfPaint=(.006+.008*clamp(6.*t,0.,1.))*8.69/.27;
+        float halfArc=min(PI,fanExposure.y+px*(8.69/.27+1./rFan));
         float span=halfArc+halfPaint;
         float fill=2.*min(halfArc,halfPaint);
         float paint=(clamp(span-gap,0.,fill)+clamp(span+gap-PI2,0.,fill))/(2.*halfArc);
-        paint*=1.-smoothstep(.151,.151+max(.009,px),abs(rFan-.191));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.848,.61),paint);
-      }else if(rotorSample.x>.5 && fanExposure.x>0.){
+        paint*=1.-smoothstep(.135,.135+max(.006,px),abs(rFan-.225));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.951,.808),paint);
+      }else if(rotorSample.x<.5){
+        // Individual platform seams between roots, in rotor coordinates.
+        float seam=abs(sin(12.*azimuth+.57))*(rFan/12.);
+        float mark=1.-smoothstep(.002-px,.002+px,seam);
+        diffuseColor.rgb*=1.-.8*mark*min(1.,.005/px)*(1.-fanExposure.x);
+      }else if(fanExposure.x>0.){
         // The 24 leading edges merge into an annular reflection. Filter
         // the residual sheen by both blade-passing speed and pixel size.
-        float phase=${bladesPerFan}.0*(atan(yz.x,yz.y)-rotorSample.y);
+        float phase=${bladesPerFan}.0*(azimuth-rotorSample.y);
         float visible=1.-smoothstep(.55,1.8,${bladesPerFan}.0*px/rFan);
         float gleam=.84*cos(phase)+.16*cos(2.*phase);
         diffuseColor.rgb*=1.+fanExposure.x*fanExposure.z*visible*gleam;
       }`)
       .replace("#include <opaque_fragment>",`
+      // The inlet sees a strip of sky above the apron. Its reflection
+      // turns across the titanium blades and the dark spinner as the
+      // observer moves. Keep the bright edge on the actual swept nose.
+      vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+      float sky=smoothstep(-.13,.28,ray.y);
+      vec3 light=vec3(inletSpill*.52);
+      #if NUM_HEMI_LIGHTS > 0
+        light+=hemisphereLights[0].skyColor;
+      #endif
+      if(rotorSample.x<.5){
+        float coat=rFan<.092 ? .27:rFan<.39 ? .045:.087;
+        outgoingLight+=light*coat*(.027+.84*sky+.28*smoothstep(.62,.95,ray.y));
+      }else{
+        float line=smoothstep(.63,.97,rotorSample.x)*min(1.,.006/px);
+        outgoingLight+=light*(1.-fanExposure.x)*(.245*line+.073*sky*diffuseColor.rgb);
+      }
       outgoingLight+=inletSpill*diffuseColor.rgb*vec3(.25,.232,.204);
       #include <opaque_fragment>`);
     shader.vertexShader=vary+"attribute vec4 fanBlade;\n"+shader.vertexShader.replace("#include <beginnormal_vertex>",`

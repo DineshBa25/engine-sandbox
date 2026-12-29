@@ -221,16 +221,28 @@ test("380 fans clear the barrel, merge highlights per engine and recover blade p
   const pair=rotor(),pivots=[new Group(),new Group()];
   const [left,right]=pivots.map(p=>fanDrive(p,pair));
   const {position:p,fanBlade}=pair.still.attributes;
-  let tips=0,atTip=false;
+  let tips=0,atTip=false,noses=0;
   for(let i=0;i<p.count;i++)if(fanBlade.getX(i)){
     const r=Math.hypot(p.getY(i),p.getZ(i));
     const x=rotorStation+p.getX(i);
     assert.ok(x>.824 && x<1.325 && r<1.494*Math.cos(Math.PI/48));
     const rim=Math.abs(r-fanRadius)<1e-5;
+    if(fanBlade.getX(i)>.99){
+      // The presampled sweep belongs only to the two sides of the nose.
+      // It must not repeat on the blade behind it or the rear disc.
+      const azimuth=Math.atan2(p.getY(i),p.getZ(i))-fanBlade.getY(i);
+      assert.ok(Math.abs(Math.sin(azimuth*bladesPerFan/2))<.0003);
+      if(rim)noses++;
+    }
     if(rim && !atTip && x<rotorStation)tips++;
     atTip=rim;
   }
   assert.equal(tips,bladesPerFan);
+  assert.equal(noses,2*bladesPerFan);
+  for(const g of [pair.still,pair.fast]){
+    g.computeBoundingBox();
+    assert.equal(g.boundingBox!.min.x,Math.fround(-.705));
+  }
   const active=(p:Group)=>p.children.filter(c=>c.visible).map(c=>(c as Mesh).geometry);
   left(.46,21);right(1.47,5);
   assert.deepEqual(active(pivots[0]),[pair.fast]);

@@ -721,3 +721,7 @@ The crank, roller carriages, rear links, clearanced fairings and fourth-support 
 ### A380 engine run-up
 
 Flap sound now follows the linkage through a direction change. Check all four fan inlets from the gate through idle and full static thrust. Compare the intake, exhaust and upper deck on the same run-up, including the transition through transonic tip flow.
+
+### A380 intake follow-up
+
+The four inlet mixes, cap geometry and exposure-aware highlights now share the active fan state. Continue checking the blade-to-platform fit at oblique angles, transitions at starter cutout, and the relative strength of cabin and external noise during a rolling takeoff. Keep the stopped fan geometry available for inspection.

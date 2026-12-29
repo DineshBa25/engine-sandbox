@@ -3138,3 +3138,11 @@ All 1,007 tests and the production build passed. A separate triangle sweep first
 ### A380 flap gearbox and track recordings
 
 The paired recordings use the same thrust, starting flap positions and noise seed. A step toward retraction at 0.80 seconds reverses at 5.36 seconds. Compared the run-up, take-up on reversal and stop from the open section and the upper deck. A separate Chromium touch run checked live audio through pause and resume at 320 × 480, then full extension, a reversal on final in rain and switching between Flap drive, Flap tracks and Wing seat. The production build and 1,008 tests passed.
+
+### A380 Trent 900 fan and four-engine run-up
+
+At B3, open Camera views → Intake to see the stopped fan. On 27R, compare idle with a throttle increase and pause to resolve the individual blades. The camera follows bridge retraction and leaves space for the brake and rotation cues. Each fan now has a bright metal centre cap, reworked spiral, blade-edge reflections and a broader intake sound through transonic tip speeds.
+
+Recorded separate 17-second stereo comparisons in Engines, Intake, an upper-deck seat and near the nozzle. Verified the stopped rotor, run-up and return to idle in Chromium. A 10× guided circuit went from B3 through pushback, four starts and a climb to Gannet Ridge, then back via 27R, E2 and B3. Inspected the right wing at 597 ft on climb, the open drive at 2,531 ft, approach at 331 ft and lift dump at 120 kt. Shut down, docked, entered the terminal and reboarded. A second night rain run checked the intake on five emulated screens, including pause and resume during the roll.
+
+All 1,008 tests passed for the engine update. The last change adjusted the intake camera to clear the Release park prompt. The production build and 103 flight and widebody tests passed on that revision.
