@@ -4258,3 +4258,9 @@ Against dbfbd6d, the twelve scripts linked from a380.html grew by 4,130 bytes, o
 Matched 900 × 460 Chromium frames at 67 kt had 91 draws and 439,607 triangles before and after. The close bogie view at 73 kt retained 165 draws and 504,605 triangles. In rain on a 320 × 480 layout the chase view at 65 kt retained 192 draws and 555,120 triangles. These are WebGL submission counts on SwiftShader.
 
 With the browser and test workers active, 15 warmed alternating runs in Node gave median CPU costs of 23.1 and 29.6 µs per 60 Hz simulation update for a wet excursion and return. Wet takeoff medians were 17.8 and 20.9 µs. Individual runs varied widely under load. These measurements exclude rendering and do not establish phone frame rates.
+
+### Rolling over the A380 runway edge
+
+Relative to 2bdc090, the A380 entry scripts grew by 1,010 bytes, or 389 bytes with gzip level 6. The 208 history entries hold 4,160 additional bytes of floating-point audio data across the five struts. A mono 230 ms buffer uses about 43 KiB at 48 kHz and is generated on the first audible rolling crossing. It uses the existing panning and propagation path.
+
+The suspension checkpoint passed 1,079 tests in the full suite. After adding the tire sound, the production build and 247 focused tests passed. In six-second 48 kHz stereo renders, cabin RMS during the return went from −26.75 to −26.51 dBFS. The loudest sample in the three new renders reached −0.97 dBFS on the full-power departure. The other peaks were −6.64 beside the bogie on return and −11.86 in the cabin.

@@ -13,11 +13,11 @@ function newLeg({x,z,radius,axles,squash,ratedRadius,track}:typeof trucks[number
   const wing=Math.abs(z)>4;
   // Estimated hanging angles and free stroke relative to the loaded ramp
   // stance. Both main bogies hang front axle low on the A380.
-  return {x,z,radius,wing,dx:0,dz:0,impactEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
+  return {x,z,radius,wing,dx:0,dz:0,impactEnergy:0,edgeEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,squash,limit:radius-ratedRadius,flex:squash,extension:squash,tilt:0,roll:0,
     grade:0,cross:0,bed:0,
     axles:axles.map((offset,i)=>({offset,track:track[i],contact:true,deflection:squash,grounded:false,grass:false,
-      bed:0,lastBed:0,camber:0,uneven:0,leftSoil:0,rightSoil:0,
+      bed:0,lastBed:0,lastSide:0,camber:0,uneven:0,leftSoil:0,rightSoil:0,
       mark:{startU:0,startV:0,endU:0,endV:0,slip:0,strength:0,tail:0},
       u:0,v:0,speed:0,distance:0,spin:0,split:0,yaw:0,slip:0}))};
 }

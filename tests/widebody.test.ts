@@ -3299,6 +3299,35 @@ test("380 tread pickup follows individual tire contact and rewind restores the c
   assert.equal(f.gearState.field.roll.position,0);
 });
 
+test("380 shoulder knocks follow the loaded trucks, survive flyby delay and stay silent on a tow",()=>{
+  function crossing(outbound:boolean){
+    const f=new Circuit(),sample=new WheelSample(),heard=new AxleStrikes("edges");
+    f.practice();
+    f.u=2600;f.v=outbound ? -22:-53;f.yaw=-Math.PI/2+(outbound ? .26:-.26);
+    f.gearState.park(f);
+    f.manual!.park=false;f.speed=31;
+    sample.capture(f);heard.seed(sample,sample);
+    assert.ok(sample.edges.every(e=>!e));
+    f.step(1.35);
+    f.soundHistory.wheels(f,.7,sample);
+    assert.ok(sample.edges.every(e=>!e));
+    sample.capture(f);
+    assert.ok(heard.read(sample,0)>0);
+    assert.equal(heard.read(sample,0),0);
+    assert.ok(sample.edges.slice(1).some(e=>!e));
+    f.step(2);
+    sample.capture(f);
+    assert.ok(sample.edges.every(e=>e>0));
+    assert.ok(sample.impacts.every(e=>!e));
+    const rolled=sample.edges.slice();
+    f.step(1);
+    if(outbound)f.manual!.returnToRunway(f);
+    assert.deepEqual(sample.capture(f).edges,rolled);
+    return rolled.reduce((sum,e)=>sum+e,0);
+  }
+  assert.ok(crossing(false)>crossing(true));
+});
+
 test("380 anti-skid limits follow the eight braked axles across the shoulder",()=>{
   function stop(v:number,wet:number){
     const s=new Circuit();

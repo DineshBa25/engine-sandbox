@@ -946,3 +946,7 @@ The A380 direction on grass locates a runway relative to the nose. It does not c
 ### A380 field ride
 
 The published gear footprint establishes the wheel locations. Soil compliance, grip, damping and tread pickup are estimates for gameplay. Each beam uses a local plane, with residual differences taken up by the tires. The grass mesh stays at one height beneath the track marks. Tight turns along taxiway fillets can still produce a quicker step than a crossing of the main runway shoulder. These infield runs provide no operational guidance for a real aircraft.
+
+### Pavement edge sound
+
+The short tire and strut response is synthetic. The level is easier to hear from the main deck during a low-power return than beside four engines accelerating at full thrust. Simultaneous contacts on one truck can blend together, especially at low frame rates.

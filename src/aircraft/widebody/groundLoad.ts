@@ -1,4 +1,4 @@
-import {apronGrid,bay,grassAt} from "../gannet";
+import {airportIsland,apronGrid,bay,grassAt} from "../gannet";
 import type {Circuit} from "./circuit";
 import type {Leg} from "./undercarriage";
 import {pivot} from "./taxiPath";
@@ -8,6 +8,17 @@ const unit=(x:number)=>Math.min(1,Math.max(0,x));
 
 export function grassBump(u:number,v:number){
   return Math.sin(.32*u+.17*v)+.48*Math.sin(.43*v-.23*u);
+}
+
+// Excite the strut once as the tire rolls through the
+// middle of the step. Grass undulations stay below this height. Use
+// vertical speed so a shallow crossing at taxi pace stays quiet.
+const lip=airportIsland.turf*.5;
+function stepEnergy(from:number,to:number,dt:number){
+  if((from<lip)===(to<lip))return 0;
+  const speed=unit(Math.abs(to-from)/(1.6*dt));
+  // The tire takes a sharper hit climbing back onto hard pavement.
+  return (to>from ? .108:.049)*speed*speed;
 }
 
 // Crossing the same seam in either direction produces the same surface
@@ -121,10 +132,16 @@ export class GroundLoad{
         // The near wing lags the strut as it drops off the lip, then
         // reacts in the opposite direction on return. Use height change
         // per substep so one crossing produces one impulse at any rate.
-        if(moving && axle.grounded && axle.bed!==axle.lastBed){
+        const sideHeight=axle.camber+.5*axle.track*leg.cross;
+        if(moving && axle.grounded && (axle.bed!==axle.lastBed || sideHeight!==axle.lastSide)){
           impulse+=share*4*unit(s.speed/14)*(axle.bed-axle.lastBed);
+          if(axle.deflection-axle.uneven>0)
+            leg.edgeEnergy+=stepEnergy(axle.lastBed-axle.lastSide,axle.bed-sideHeight,dt);
+          if(axle.deflection+axle.uneven>0)
+            leg.edgeEnergy+=stepEnergy(axle.lastBed+axle.lastSide,axle.bed+sideHeight,dt);
         }
         axle.lastBed=axle.bed;
+        axle.lastSide=sideHeight;
         axle.u=u;axle.v=v;axle.grounded=true;
         this.common-=impulse;
         if(z)this.split-=Math.sign(z)*impulse*(wing ? .89:.47);

@@ -885,3 +885,7 @@ On a physical phone, hold a brake through a stop on the grass and try the recove
 ### A380 wheel contact on taxiway curves
 
 Repeat the 27R excursion in reverse across the flared E2 exit with the nose gear turned. Compare the two front tires, steering links and contact shadows at walking speed. Check a physical phone in sunlight and in night rain for tread shimmer and camera motion. Retain full rudder, brake and thrust authority on grass and keep the tow optional.
+
+### Listening from the A380 cabin
+
+Compare the shoulder crossing from the flight deck, the lower deck near the wing and the aft upper deck on phone speakers. Check how well each position locates the front and main wheels at low speed. Keep the transient short enough to leave cockpit warnings clear.

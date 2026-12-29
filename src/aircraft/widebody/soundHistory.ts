@@ -67,6 +67,7 @@ export class EngineSample{
 // nose sits about 32 m closer to an observer ahead of the aircraft.
 export class WheelSample{
   readonly impacts=new Float32Array(trucks.length);
+  readonly edges=new Float32Array(trucks.length);
   time=0;
   rolling=0;
   wet=0;
@@ -93,7 +94,10 @@ export class WheelSample{
 
   capture(s:Circuit){
     const g=s.gearState,front=g.legs[0].axles[0];
-    for(let i=0;i<g.legs.length;i++)this.impacts[i]=g.legs[i].impactEnergy;
+    for(let i=0;i<g.legs.length;i++){
+      this.impacts[i]=g.legs[i].impactEnergy;
+      this.edges[i]=g.legs[i].edgeEnergy;
+    }
     this.time=s.elapsed;
     this.rolling=g.mainRolling;
     this.wet=g.wet;
@@ -143,6 +147,7 @@ export class WheelSample{
     // Do not fade a new tire strike or squeal in before contact.
     const u=a.rolling===b.rolling ? f:0,n=a.noseDown===b.noseDown ? f:0;
     this.impacts.set(a.impacts);
+    this.edges.set(a.edges);
     this.time=time;
     this.rolling=a.rolling;
     this.wet=a.wet+(b.wet-a.wet)*f;

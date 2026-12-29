@@ -3018,3 +3018,9 @@ FieldRide samples the two contact points on each of the eleven axles using the s
 Heave, pitch and roll follow the mean and differential support heights with damping. These offsets affect the visible airframe and camera. Pilot commands, flight attitude and strike detection stay in the flight model. Signed height changes at rolling axles also drive the existing wing, pylon and cabin response. A tow seats the struts on pavement with the current fuel load and clears spring velocities. A rewind restores the earlier suspension and tread state.
 
 The two wheel batches store soil and wetness per tire. A loaded tire collects soil with distance over turf and sheds it with distance on pavement, faster in rain. The material samples a repeating grain texture in the rotating tire coordinates. The hub and its fittings keep their own finish. Soil stays on the tread during a tow, while stopped and in flight.
+
+### A380 tire sounds at a change of surface
+
+A loaded tire travelling through half the height of the runway step sends a pulse to its own strut. The squared vertical speed sets the pulse energy up to a limit. A tire climbing the hard edge excites a stronger pulse than a tire dropping onto soil. Rolling bumps deeper in the grass stay below the crossing height. Landing, towing and resetting a pose cannot create a rolling pulse on first contact.
+
+SoundHistory carries the cumulative energy for each of the five struts separately from touchdown. The mixer reads changes at the listener’s propagation delay and remembers the last audible energy, including through a camera change. Events on one strut within an update combine. A simultaneous landing takes precedence. The rubber attack and two estimated resonances use one shared procedural buffer with per-strut pitch, direction and attenuation.

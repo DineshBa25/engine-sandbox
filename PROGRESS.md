@@ -3464,3 +3464,9 @@ In a separate 320 × 480 night rain flight, the pilot crossed the edge at 67 kt,
 At 20 and 60 simulation updates per second the greatest difference between the wheel transform with tire compression and the computed contact height was under 0.04 mm on the dry excursion. Peak bogie tilt was 2.1° and airframe roll reached 0.62°. Enabling the signed height input produced up to 1.6 cm of additional estimated wingtip movement at the shoulder. From about 73 kt, full braking on pavement took an unchanged 196 m dry and 274 m wet. Grass took 259 m dry and 337 m wet.
 
 The production build and 246 focused tests passed. A separate daytime rain test used touch sliders for thrust, rudder and braking. The optional tow passed hit checks at 320 × 480, 390 × 844, 568 × 320, 400 × 320 and 768 × 1024. After towing and releasing Park the pilot accelerated to 28 kt in a 1366 × 768 viewport. These checks used browser emulation.
+
+### Hearing the A380 cross the runway edge
+
+Listen from the lower deck [before](docs/380-shoulder-cabin-before.mp3) and [after](docs/380-shoulder-cabin.mp3), then [from beside the bogie](docs/380-shoulder-exterior.mp3). Around seconds two to four, the nose and four main assemblies take the step in succession. The tire drops more softly onto grass and gives a sharper knock climbing back onto the shoulder. The same turns and noise seed drove six-second stereo renders in Chromium OfflineAudioContext. The clips use the aircraft mixer and fixed listening positions.
+
+In the final 320 × 480 night rain run, Chromium observed 16 starts of the short edge sound on the way out and 16 while returning. Each of the five strut playback rates was present. Braking to zero and rewinding the flight added no extra starts. The same aircraft resumed at 60 kt.
