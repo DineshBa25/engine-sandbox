@@ -3486,3 +3486,13 @@ On Final 27R, open the flight menu and [choose Brake to E2 or Brake to E1](docs/
 The original idle rollout with no pedal input, help or reverse [continued onto grass at 39 kt](docs/380-btv-coasting.jpg). With E2 selected the aircraft slowed to [10 kt before the turn](docs/380-btv-turn.jpg). Taxi guidance remained optional. The daylight arrival continued to B3, shutdown, docking and a walk onto the bridge. Night rain testing included reverse thrust and stow. These runs used Chromium with touch emulation.
 
 The final build passed 1,087 tests. E1 by day and [E2 in night rain](docs/380-btv-reverse.jpg) both continued from manual touchdown to a guided exit, B3, engine shutdown, bridge docking and [walking towards baggage claim](docs/380-btv-walk.jpg). In each run the recorded cockpit display text included the selected exit, DECEL and the matching B3 flight plan leg. Both exit buttons passed hit and text fit checks at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 768 × 1024 and 1366 × 768.
+
+### More room to land by touch
+
+Compare the A380 at 568 × 320 [before](docs/flight-touch-before-568.jpg) and [after](docs/flight-touch-568.jpg), or at 320 × 480 [before](docs/flight-touch-before-320.jpg) and [after](docs/flight-touch-320.jpg). The larger yoke, pedals and clear control backgrounds are the mobile defaults across all three aircraft. Flight menu → Flight control settings still lets pilots change Larger flight controls and Translucent controls separately.
+
+Chromium touch replays covered [an A380 flare in night rain](docs/flight-touch-rain.jpg) with three fingers on yoke, rudder and thrust, [a 738 landing](docs/flight-touch-738.jpg) at 211 ft/min with flare assist selected and [a Skyhawk flare](docs/flight-touch-skyhawk.jpg) at 9 ft. Brake to E2 released at 10 kt on the A380. Manual braking brought the A380 and Skyhawk to rest. The browser checks also covered dragging, releasing, swapping sides and restoring the touch defaults.
+
+### Separate A380 reverser drives
+
+See the [inboard sleeve opening](docs/380-electric-drive.jpg) during rollout. Listen to the same idle selection [before](docs/380-drive-before.mp3) and [after](docs/380-drive-after.mp3). The motor starts at 1 s and stow is selected at 4.4 s. The new drive noise changes with speed, with a short impact at the end of each stroke. The production build succeeded and 1,089 automated tests passed.

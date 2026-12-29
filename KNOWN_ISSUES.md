@@ -954,3 +954,9 @@ The short tire and strut response is synthetic. The level is easier to hear from
 ### A380 exit selection
 
 Brake to Vacate is an optional aid on manual approaches to 27R and 09L. Its distances and braking rates are gameplay estimates. Only these two directions connect to B3. The menu offers two exits in each direction. A late touchdown, too much speed or poor grip can put an exit out of reach. Brake manually if the selected turn is too close. The simulator does not provide certified runway overrun protection, a stopping-distance guarantee or a complete Airbus airport navigation system.
+
+### Touch flight visibility and A380 reverse
+
+Transparent controls still capture touches anywhere inside their outlines. Start a camera gesture in the open area between them. On bright scenery a label can blend into an instrument. Turn off Translucent controls to restore filled pads. Older mobile profiles start with both new defaults because older saves did not distinguish a deliberate choice from the previous defaults.
+
+The A380 sleeve motion and motor sounds are estimates. The two halves of each nacelle share a drive. Individual screw failures and electrical bus faults are outside this model.

@@ -86,7 +86,7 @@ test("keeping touch controls through Hide UI is a separate, opt-in driving prefe
   }
 });
 
-test("translucent controls are opt-in and remembered separately on the road and in flight", t=>{
+test("desktop translucent controls are opt-in and remembered separately on the road and in flight", t=>{
   const previous=globalThis.localStorage;
   const values=new Map<string,string>();
   Object.assign(globalThis,{localStorage:{
@@ -108,6 +108,21 @@ test("translucent controls are opt-in and remembered separately on the road and 
   assert.equal(roadSettings().translucent,false);
   savePreferences(flightKey,defaultFlightControls);
   assert.equal(loadFlightControls().translucent,false);
+});
+
+test("touch flight starts large and clear, keeping calibration and subsequent size and fill choices",t=>{
+  const previous=globalThis.localStorage;
+  let data:string|null=null;
+  Object.assign(globalThis,{localStorage:{getItem:()=>data}});
+  t.after(()=>Object.assign(globalThis,{localStorage:previous}));
+  const mobile={...defaultFlightControls,large:true,translucent:true};
+  assert.deepEqual(loadFlightControls(true),mobile);
+  const saved={...defaultFlightControls,swap:true,pitch:.65,jetLift:24};
+  data=JSON.stringify(saved);
+  assert.deepEqual(loadFlightControls(true),{...saved,large:true,translucent:true});
+  assert.deepEqual(loadFlightControls(false),saved);
+  data=JSON.stringify({...saved,touchLayout:true});
+  assert.deepEqual(loadFlightControls(true),saved);
 });
 
 test("gamepad stick and trigger dead zones are independent of touch, saved per profile and validated",()=>{

@@ -7,6 +7,7 @@ import { FlightPedals, FlightStick, type PedalReadings, type useFlightControls }
 import { crosswindLabel, windLabel } from "../controls/flight";
 import { feet, degrees } from "./flight";
 import "./flightHud.css";
+import "./touchFlight.css";
 
 type Controls = ReturnType<typeof useFlightControls>;
 export type FlightAdjustmentProps = {
@@ -78,7 +79,7 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
     <span aria-label="Altitude">{Math.round(data.height*feet)}<small>FT</small></span>
     <span aria-label="Vertical speed">{Math.round(data.climb*feet*60)}<small>FPM</small></span>
   </>;
-  return <div ref={root} className="flight-hud" data-large={controls.options.large}>
+  return <div ref={root} className="flight-hud" data-large={controls.options.large} data-translucent={controls.options.translucent}>
     <div className="hud-bar">
       {controls.focus ? <TouchButton className="hud-button" aria-label="Show tools" title="Show tools"
         onClick={()=>{setOpen(null);controls.showTools();}}><Icon name="show"/></TouchButton> :

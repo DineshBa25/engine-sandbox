@@ -5,12 +5,12 @@ import { setCityQuality } from "../city/quality";
 import { pilotController, type PilotController } from "./pilotController";
 import { resetTilt, TiltPanel, TiltTools, useTiltActive, useTiltOutput } from "./TiltPanel";
 import { tiltDevice, type Tilt } from "./tilt";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { pedalPressure, savePreferences } from "./analog";
-import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, manualWinds, windLabel, gannetCrosswinds, crosswindLabel, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
+import { flightDefaults, flightKey, flightLayout, loadFlightControls, manualWinds, windLabel, gannetCrosswinds, crosswindLabel, runwayCameras, rudderPosition, touchFlight, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
@@ -38,7 +38,7 @@ export function useFlightControls() {
   useEffect(()=>{ if(editing || choosing) controller.rearm(); },[controller,editing,choosing]);
   function change(next:FlightOptions) {
     setOptions(next);
-    savePreferences(flightKey,next);
+    savePreferences(flightKey,{...next,touchLayout:touchFlight()});
   }
   function navigation(piloting:boolean) {
     return {
@@ -159,7 +159,7 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
       <p className="touch-help">Lower this for gentler taxi braking in both aircraft. Slide all the way right for full wheel brakes. The default is 50%.</p>
       {controls.editing && <CityGraphics/>}
       <footer>
-        <TouchButton onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(defaultFlightControls);}}>Reset defaults</TouchButton>
+        <TouchButton onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(flightDefaults());}}>Reset defaults</TouchButton>
         {controls.editing && <SettingsJump key={String(manual)}/>}
         <TouchButton onClick={()=>dialog.current?.close()}>Done</TouchButton>
       </footer>
@@ -180,6 +180,19 @@ export function FlightStick({roll,pitch,options,change,tilt,controller,hud=false
 }) {
   const active = useTiltActive(tilt);
   const status = useControllerStatus(controller);
+  // Flight instruments are sampled less often than pointer events.
+  // Track the finger immediately without rerendering the whole deck.
+  const marker=useRef<HTMLElement>(null);
+  const dragging=useRef(false);
+  function indicate(bank:number,nose:number){
+    const node=marker.current;
+    if(!node)return;
+    node.style.left=50+bank*38+"%";
+    node.style.top=50+nose*(options.inverted ? -38:38)+"%";
+  }
+  useLayoutEffect(()=>{
+    if(!dragging.current)indicate(roll,pitch);
+  });
   useTiltOutput(tilt,(x,y)=>{
     const target = yokePosition((x+1)/2,(y+1)/2,options);
     change(target.roll,target.pitch);
@@ -188,9 +201,15 @@ export function FlightStick({roll,pitch,options,change,tilt,controller,hud=false
     controller.stop();
     tilt?.stop();
     const target = yokePosition(x,y,options);
+    dragging.current=true;
+    indicate(target.roll,target.pitch);
     change(target.roll, target.pitch);
     feedback?.(target.roll, target.pitch);
-  },()=>change(0,0),options.centerOnTouch,options.vibrate);
+  },()=>{
+    dragging.current=false;
+    indicate(0,0);
+    change(0,0);
+  },options.centerOnTouch,options.vibrate);
   // Keep the same motion subscription while replacing only the touch surface.
   if(hud && options.compactTilt && active && tilt) {
     return <TiltTools tilt={tilt} x={roll} y={options.inverted ? -pitch:pitch} fallback="Yoke">
@@ -201,7 +220,7 @@ export function FlightStick({roll,pitch,options,change,tilt,controller,hud=false
   const down = options.inverted ? "Dive" : "Climb";
   return <div className="flight-stick" data-tilt={active} data-controller={status} role="group" aria-label={"Yoke. Drag to bank, pull down to "+down.toLowerCase()} {...drag}>
     <span>↑ {up}</span><span>↓ {down}</span>
-    <i style={{left:50 + roll*38+"%", top:50 + pitch*(options.inverted ? -38:38)+"%"}}>
+    <i ref={marker}>
       <YokeIcon/>
     </i>
     <ControllerNotice status={status}/>

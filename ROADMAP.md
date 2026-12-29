@@ -897,3 +897,7 @@ Repeat the 75 kt turn at Port Alder and the 27R turn in rain on a phone. Check s
 ### Manual A380 arrivals at Gannet Bay
 
 Compare E1 and E2 at 27R in dry weather and rain using a physical phone and a controller. Check pedal takeover and reverse stow with a finger still on the rudder. Compare the exit marker with the painted turn from the flight deck. Repeat from 09L for E3 and E4 and check taxi handoff when the first available turn is missed.
+
+### Touch landings on physical phones
+
+Repeat the 27R night approach and runway 36 flare on iOS and Android. Compare thumb reach in portrait and landscape with the yoke swapped, especially while bringing thrust to idle and then braking. Check the guides over bright pavement, fingertip coverage near the runway threshold and response during sustained dragging. Compare inboard reverser stow from the wing seat and beside the runway on headphones.

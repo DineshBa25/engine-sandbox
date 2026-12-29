@@ -25,8 +25,15 @@ export const defaultFlightControls = {
 };
 export type FlightOptions = typeof defaultFlightControls;
 
-export function loadFlightControls() {
-  return loadPreferences<FlightOptions>(flightKey, defaultFlightControls, raw => ({
+// Previous versions saved both unchecked boxes on every settings change,
+// even if a pilot had only selected a different wind or runway camera.
+export const touchFlight=()=>typeof matchMedia==="function" && matchMedia("(pointer:coarse)").matches;
+export function flightDefaults(touch=touchFlight()){
+  return touch ? {...defaultFlightControls,large:true,translucent:true}:defaultFlightControls;
+}
+export function loadFlightControls(touch=touchFlight()) {
+  const defaults=flightDefaults(touch);
+  return loadPreferences<FlightOptions>(flightKey, defaults, raw => ({
     runwayCamera:runwayCameras.find(view=>view===raw.runwayCamera) ?? "Auto",
     windEastKt:manualWinds.find(wind=>wind===raw.windEastKt) ?? 0,
     windSouthKt:raw.windEastKt ? 0:gannetCrosswinds.find(wind=>wind===raw.windSouthKt) ?? 0,
@@ -39,14 +46,15 @@ export function loadFlightControls() {
     skyhawkInset:setting(raw.skyhawkInset,0,maxControlInset,0),
     jetLift:setting(raw.jetLift,0,maxControlInset,0),
     skyhawkLift:setting(raw.skyhawkLift,0,maxControlInset,0),
-    inverted:raw.inverted === true, swap:raw.swap === true, large:raw.large === true,
+    inverted:raw.inverted === true, swap:raw.swap === true,
+    large:(touch && !raw.touchLayout) || raw.large === true,
     ...controllerSettings(raw),
     compactTilt:raw.compactTilt === true,
     centerOnTouch:raw.centerOnTouch === true,
     centerRudder:raw.centerRudder === true,
     fineLevers:raw.fineLevers === true,
     vibrate:raw.vibrate === true,
-    translucent:raw.translucent === true,
+    translucent:(touch && !raw.touchLayout) || raw.translucent === true,
     keepDeck:raw.keepDeck === true,
   }));
 }

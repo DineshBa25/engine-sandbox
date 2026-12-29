@@ -10,15 +10,27 @@ deck = insets["flight"]
 quality = insets["quality"]
 layout = deck["layout"]
 SIZES = [(400, 320), (320, 480)] + layout["VIEWS"]
-# The projected scene, with a conservative rectangular mask over each
-# instrument, control and text label, regardless of transparency.
+# Measure the visible scene separately from the surface reserved for touch.
+# A clear yoke still owns its entire rectangle for hit tests and gestures.
 SIGHT = """safe=>{
   const rect=e=>e.getBoundingClientRect(), canvas=rect(document.querySelector('.sim-stage canvas'));
   const [t,r,b,l]=safe, w=innerWidth, h=innerHeight;
   const items=[...document.querySelectorAll('.sim-stage button,.sim-stage input,.sim-stage [role=slider],.flight-stick,.sim-slider,.hud-tape,.hud-surfaces .step,.jet-ils,.hud-mixture,.hud-message,.sim-camera-row,.routes,.glances,.flight-hint,.look-tools,.hud-power>span,.city-toggle')].filter(e=>rect(e).width && rect(e).height && getComputedStyle(e).visibility!=="hidden");
-  const masks=items.map(rect), errors=[];
+  const masks=[], guides=[], errors=[];
   for(const e of items) {
     const box=rect(e), x=box.x+box.width*.5, y=box.y+box.height*.5;
+    const clear=e.matches('.flight-stick,.flight-pedals [role=slider]') &&
+      e.closest('.flight-hud[data-translucent=true]') && matchMedia('(pointer:coarse)').matches;
+    if(clear) {
+      const style=getComputedStyle(e);
+      if(style.backgroundColor!=='rgba(0, 0, 0, 0)' ||
+         (e.matches('.flight-stick') ? style.backgroundImage.includes('radial-gradient') : style.backgroundImage!=='none'))
+        errors.push(['pad fill',e.className]);
+      // Count the moving indicators as obstructions. Include direction
+      // labels in the occupied area even when the runway shows through.
+      masks.push(...Array.from(e.querySelectorAll('i'),rect));
+      guides.push(...Array.from(e.querySelectorAll('span'),rect));
+    }else masks.push(box);
     if(box.left<l-.5 || box.right>w-r+.5 || box.top<t-.5 || box.bottom>h-b+.5)
       errors.push(['outside',e.className, e.textContent.slice(0,30)]);
     if(e.matches('button,input,[role=slider],.flight-stick') && !e.closest('.fine-lever') && !e.contains(document.elementFromPoint(x,y)))
@@ -41,14 +53,20 @@ SIGHT = """safe=>{
     if(style.color!==expected || Number(style.fontWeight)<600)
       errors.push(['dim flight reading',el.ariaLabel,style.color,style.fontWeight]);
   }
-  let open=0, total=0, horizon=0;
+  let open=0, total=0, horizon=0, guidePixels=0;
   for(let y=t+2;y<h-b;y+=4)for(let x=l+2;x<w-r;x+=4) {
     total++;
-    if(x>=canvas.left&&x<canvas.right&&y>=canvas.top&&y<canvas.bottom&&
-       masks.every(m=>x<m.left||x>=m.right||y<m.top||y>=m.bottom)) open++;
-    else if(x>w*.25 && x<w*.75 && y>h*.28 && y<h*.6) horizon++;
+    const outside=m=>x<m.left||x>=m.right||y<m.top||y>=m.bottom;
+    const visible=x>=canvas.left&&x<canvas.right&&y>=canvas.top&&y<canvas.bottom&&masks.every(outside);
+    const label=!guides.every(outside);
+    if(visible&&!label)open++;
+    if(x>w*.25 && x<w*.75 && y>h*.28 && y<h*.6){
+      if(!visible)horizon++;
+      if(label)guidePixels+=16;
+    }
   }
-  return {canvas:[canvas.width,canvas.height],open:Math.round(1000*open/total)/10,horizon,errors};
+  if(guidePixels>total*16*.01)errors.push(["direction labels over horizon",guidePixels]);
+  return {canvas:[canvas.width,canvas.height],open:Math.round(1000*open/total)/10,horizon,guidePixels,errors};
 }"""
 
 
@@ -179,6 +197,10 @@ def check(browser, args, jet):
                     "y": box["y"] + box["height"]*(.8 if index == 1 else .5)}
         points = [point(".flight-stick", 1), point(".rudder-pedal", 2)]
         cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": points})
+        if not args.baseline:
+            # Touch feedback must arrive before the next instrument tick.
+            page.evaluate("settle()")
+            assert page.locator(".flight-stick i").evaluate("e=>parseFloat(e.style.top)>55")
         if args.adjust:
             # Exercise a moving yoke. A stationary hold misses browsers
             # suppressing other fingers' button taps after repeated moves.
@@ -236,6 +258,9 @@ def check(browser, args, jet):
             assert not page.locator(".hud-adjust").count()
         assert min(x,y)>55 and int(yaw)>40
         cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        if not args.baseline:
+            page.evaluate("settle()")
+            assert page.locator(".flight-stick i").evaluate("e=>e.style.top==='50%' && e.style.left==='50%'")
         advance()
         assert page.locator(".rudder-pedal").get_attribute("aria-valuenow") == "0"
         if args.adjust:
