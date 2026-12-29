@@ -3006,3 +3006,9 @@ Compare the flight deck [before](docs/380-windshield-before.jpg) and [after](doc
 The production build and 991 tests passed. Chromium touch emulation exercised both selectors at 320 × 480 and 568 × 320, a change back to clear weather and a night approach at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. No physical phone was involved.
 
 The unmuted guided night circuit in rain ran at 10× from B3 through takeoff, touchdown at 130 kt, spoiler deployment, return to stand, shutdown, terminal entry and upper deck reboarding.
+
+### Steady A380 approach sound
+
+Compare the wing [before](docs/380-approach-wing-before.mp3) and [after](docs/380-approach-wing-after.mp3), then the close frontal position [before](docs/380-approach-front-before.mp3) and [after](docs/380-approach-front-after.mp3). Listen for the once-prominent pulse at 138 kt. The engine trims now vary slightly at part power. Forward airflow softens the pure fan tones without shifting them away from the simulated fans.
+
+The production build and 992 tests passed. Chromium touch emulation covered manual full thrust at 320 × 480, wing and nose gear views, the split windshield at 568 × 320 and a rainy night touchdown at 130 kt. The shared 738 window check passed across eight viewports. A separate night rain check exercised left and forward views in the 738. The audio review also covered a full-power run-up at the wing and on the upper deck.

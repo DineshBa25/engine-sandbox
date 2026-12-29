@@ -16,7 +16,8 @@ import {strakeWake} from "../src/aircraft/widebody/strakeWake";
 import {strake} from "../src/aircraft/widebody/cowl";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
-import {bladesPerFan,combinationTones,fanHz,fanRadius,tipMach} from "../src/aircraft/widebody/fan";
+import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,tipMach} from "../src/aircraft/widebody/fan";
+import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {wheelWells} from "../src/aircraft/widebody/bays";
@@ -183,6 +184,21 @@ test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
     assert.equal(spectrum.imag.length,bladesPerFan);
     for(const other of spectra.slice(0,i))assert.notDeepEqual(spectrum,other);
   }
+});
+
+test("380 approach fans separate at part power while preserving the collective trim",()=>{
+  const f=new Circuit();
+  f.practice(true);
+  const gaps=f.n1.slice(1).map((n,i)=>(fanHz(f.n1[i])-fanHz(n))*bladesPerFan);
+  assert.ok(Math.max(...gaps)-Math.min(...gaps)>.5);
+  for(const level of [0,1,12,30,58,72]){
+    const sum=engines.reduce((acc,_,i)=>acc+fanTarget(i,level),0);
+    assert.ok(Math.abs(sum-(84+level*(4-6*.006)))<1e-8);
+  }
+  const mach=tipMach(f.n1[0],f.speed,f.height);
+  assert.equal(flightInlet(0,mach),0);
+  assert.equal(flightInlet(f.speed,mach),1);
+  assert.equal(flightInlet(f.speed,tipMach(93,f.speed,0)),0);
 });
 
 test("the APU clears its inlet before start, takes starter loads and cools before closing",()=>{

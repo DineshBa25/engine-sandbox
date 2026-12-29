@@ -3803,3 +3803,9 @@ At 138 kt and 841 ft on wet Final 27R, the 900 × 460 Wing view in Chromium went
 Matched 900 × 460 daytime rain captures in Chromium software WebGL on Final 27R. At 849 ft the flight deck went from 155 draws and 249,130 submitted triangles to 154 and 250,078. At 854 ft the pilot view went from 133 and 241,968 to 132 and 242,964. Outside at 844 ft the close nose went from 68 and 313,854 to 69 and 314,838. These are scene counts at matched poses, with no device frame rate inferred.
 
 Eight seconds of stereo Web Audio at 44.1 kHz, identical inputs and noise seed, measured before encoding. The rain approach changed from −40.10 to −39.07 dBFS RMS and the parked sequence from −46.20 to −44.82. The dry approach stayed at −40.37. Peak sample magnitude on the wet approach was 0.0712 or less. Both linked listening examples add 14 dB.
+
+### Fan sound on final
+
+Two eight-second 44.1 kHz stereo renders per position, at 138 kt in rain with the same thrust and noise seed. Wing RMS changed from −28.07 to −28.43 dBFS and the close front estimate from −26.85 to −27.27 dBFS. The 12-second wing run-up peaked at 0.376. The change reuses the existing oscillators and filters.
+
+To isolate the pulse, average the channels and apply a fourth-order Butterworth bandpass of 552–648 Hz. Discard the first and last half second, take RMS in consecutive 10 ms windows and measure the amplitude of each sinusoidal component relative to mean RMS. The wing recording’s 2.125 Hz component fell from 72.3% to 3.8%. Searching 0.5–10 Hz in 0.0125 Hz increments, the strongest remaining component was 8.8%. In front, the maximum fell from 77.5% to 8.4%. Percentages refer to modulation within the fan band. The downloadable examples apply the same 8 dB gain to all four recordings.

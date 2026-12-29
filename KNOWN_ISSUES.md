@@ -678,3 +678,7 @@ The streamlines are visual approximations of the attached vortices over the lead
 ### A380 windscreen
 
 The manual slow and fast rates come from the aircraft training manual. Auto is a simulator aid. It uses airspeed, current rain and a fade from 640 to 980 m, and parks above 255 kt. The drop pattern, motor timbre, wipe paths and drying times are approximations. Parked scenery aircraft have fixed blades. Switches live in the flight menu.
+
+### Four-engine approach sound
+
+The model estimates part-load trim and inlet noise. The NASA research describes general fan behaviour. It provides no Trent 900 recording or aircraft-specific gains. Relative beat strength is a diagnostic for these simulator renders. The effect varies with camera position, engine power, wind and speakers.

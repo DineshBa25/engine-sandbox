@@ -4,7 +4,7 @@ import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
 import {WingBend} from "./wingPlan";
-import {bladesPerFan,combinationTones,fanHz,inboard,speedOfSound,tipMach} from "./fan";
+import {bladesPerFan,combinationTones,fanHz,flightInlet,inboard,speedOfSound,tipMach} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
 import {engineField,engineFlow,intakeFlow,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
@@ -193,11 +193,13 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const passage=bladesPerFan*spin*pitch;
       // A pronounced run-up gives way to the broader multiple tones
       // as the blade tips cross the speed of sound.
-      const rise=working*(1-working);
-      fan(passage,inlet*run*(.0058+.015*working+.055*rise)*modulation);
-      // Broad skirts around the blade tone follow changing fan speed.
-      bladeWash(1.013*passage,inlet*run*(.052+.079*working));
       const mach=tipMach(state.n1,state.airspeed,state.height);
+      const flight=flightInlet(state.airspeed,mach),rise=working*(1-working);
+      // In established forward flow spread more of the blade interaction
+      // across the band around blade passage. Keep every harmonic locked
+      // to the physical fan, including the retarded sample heard on a pass.
+      fan(passage,inlet*run*(.0058+.015*working+.055*rise)*(1-.73*flight)*modulation);
+      bladeWash(1.013*passage,inlet*run*(.052+.079*working+.64*flight*rise));
       const shock=Math.min(1,Math.max(0,(mach-.985)/.275));
       // Fan shock tones project forward, but a window abreast of the
       // intake can still hear the buzz. Roll off smoothly towards the

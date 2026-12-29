@@ -4,7 +4,14 @@ export const fanIdle=21;
 export const ipHz=(n2:number)=>n2*8300/6000;
 export const hpHz=(n3:number)=>n3*12200/6000;
 const ipIdle=43,hpIdle=59,ambient=15;
-export const fanTarget=(index:number,demand:number)=>fanIdle+demand*(1-.006*index);
+// A straight line between idle and the rated trims put the four fans at
+// equally spaced frequencies at every intermediate throttle setting.
+// Estimate small differences in the part-load response of each engine.
+// The corrections sum to zero and taper out at both calibration points.
+const trim=[-.0032,.0024,-.0006,.0014];
+export function fanTarget(index:number,demand:number){
+  return fanIdle+demand*(1-.006*index+trim[index]*(1-demand/72));
+}
 export const fanLoad=(n1:number)=>Math.max(0,(n1-fanIdle)/72);
 export const coreLoad=(n3:number)=>Math.max(0,(n3-hpIdle)/37);
 const chase=(v:number,to:number,step:number)=>v+Math.max(-step,Math.min(step,to-v));

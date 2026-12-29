@@ -631,3 +631,5 @@ The moving flap and tip vortices now follow flight history in rain. Compare uppe
 All four strakes now shed visible condensation at high incidence in rain. The wet approach exposed a mismatch at the nose. The cockpit blades sweep while the exterior blades remain parked. Check both windscreens, the sound from the captain’s seat and blade parking as the weather clears.
 
 The A380 now uses the same wiper positions in both views. Listen to the exterior at steady approach power next. Compare regular beating between fan tones, broadband inlet noise and the transition to high power without losing the distinction between the four engines.
+
+The approach mix now keeps the four subsonic fan tones from swelling together. Next, compare visible movement at the pylons with the outer wing during thrust changes and touchdown. Inspect the transitions between the running fans, nacelles and flexible wing from both decks.

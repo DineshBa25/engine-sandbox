@@ -17,6 +17,14 @@ export function tipMach(n1:number,speed:number,height:number){
   return Math.hypot(rim,axial)/speedOfSound(height);
 }
 
+// Forward flow reduces the subsonic inlet tones associated with static
+// inflow distortion (NASA NTRS 19790006704). Fade it out as shocks
+// take over. Speed is in m/s in the source aircraft's frame.
+export function flightInlet(speed:number,mach:number){
+  const t=Math.min(1,Math.max(0,(speed-8)/56));
+  return t*t*(3-2*t)*Math.min(1,Math.max(0,(1.07-mach)/.26));
+}
+
 // Slight differences in the spacing and strength of blade shocks give
 // each engine a repeatable set of shaft harmonics. Sum their Fourier
 // coefficients once per engine. Blade-passing tones have a separate voice.
