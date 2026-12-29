@@ -1256,11 +1256,28 @@ test("380 Fowler panels each ride two supports with a fixed-length drive strut t
 
 test("380 aft fairing crowns stay under the moving flap through partial travel and reversal",()=>{
   const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
-  const {position:p,uv}=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry.attributes;
+  const {position:p,uv,color}=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry.attributes;
   // The fairing skins occupy the last strip of the wing atlas.
   const crowns=Array.from({length:p.count},(_,i)=>i).filter(i=>uv.getY(i)>0 && uv.getY(i)<.2);
+  // The high visibility paint must follow the cone, including on a
+  // reversal. Only the five external tracks have painted ends.
+  const tips=crowns.filter(i=>color.getX(i)>5*color.getY(i));
+  const ends=new Map<number,number>();
+  for(const i of tips){
+    const z=p.getZ(i);
+    const track=flapTracks.find(([center,,,width])=>Math.abs(Math.abs(z)-center)<width/2);
+    assert.ok(track);
+    const key=Math.sign(z)*track[0],prior=ends.get(key);
+    if(prior===undefined || p.getX(i)>p.getX(prior))ends.set(key,i);
+  }
+  assert.equal(ends.size,10);
+  const initial=Array.from(ends.values(),i=>[i,p.getY(i)]);
   for(const f of [0,.1,.25,.55,.9,1,.75,.15,0]){
     move(f);
+    for(const [i,y] of initial){
+      if(!f)assert.equal(p.getY(i),y);
+      else assert.ok(p.getY(i)<y-f);
+    }
     const a=f*fullFlap*Math.PI/180,c=Math.cos(a),h=Math.sin(a);
     const checked=new Set<number>();
     for(const i of crowns){

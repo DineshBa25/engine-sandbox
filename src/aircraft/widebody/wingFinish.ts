@@ -1,12 +1,12 @@
 import * as T from "three";
 import {canvasMap} from "../geometry";
-import type {Section} from "./wingPlan";
+import {flapJoints,type Section} from "./wingPlan";
 
-// A strip for doors and slats, four wing tiles, then the flap fairings.
+// Doors and slats, flap skins, four wing tiles, then the track fairings.
 // The gutter leaves a white sample at (0,0) for unmarked parts.
 const tile={upper:0,lower:1,pocket:2,cove:3};
-type Face=keyof typeof tile|"slat";
-const size=768,strip=192,height=size+2*strip,cell=size/2,border=12,run=cell-2*border;
+type Face=keyof typeof tile|"slat"|"flap";
+const size=768,strip=192,tilesY=strip*2,height=size+tilesY+strip,cell=size/2,border=12,run=cell-2*border;
 const head=size/3,headWidth=head-2*border,headHeight=strip-2*border;
 export const wingMaterialName="380 wing skin";
 
@@ -94,7 +94,35 @@ export function wingFinish(source:T.Material){
     rect(0,0,232,168,"#ffffff48");
     rect(0,164,232,4,"#929da3");
     c.restore();
-    c.translate(0,strip);
+    // Continuous forward wear strip, transverse joints, attachment
+    // straps and stainless trailing edge. All are on the moving skin.
+    c.save();
+    c.translate(border,strip+border);
+    const span=size-2*border;
+    gradient(-2,-2,span+4,172,true,["#b4bec9","#edf1f4","#ffffff","#eef2f5","#ced6dc"]);
+    gradient(0,17,span,22,true,["#54626c","#8696a3","#697d90","#5c6f7e"]);
+    for(const y of [14,40,132,159]){
+      rect(0,y,span,1.5,"#81919f");
+      rect(0,y+1.5,span,1,"#f5fafc");
+      rivets(9,y<30 ? y-6:y+4,67);
+    }
+    rect(0,160,span,8,"#b6c2cb");
+    for(const u of [0,...flapJoints,1]){
+      const x=u*span;
+      rect(x-1,0,2,168,"#8192a0");
+      for(const dx of [-6,5])rivets(x+dx,53,7,true);
+      if(!u || u===1)continue;
+      rect(x-7,14,14,28,"#dce3e7");
+      rect(x-1,14,2,28,"#8192a0");
+      for(const dx of [-5,3])rivets(x+dx,20,2,true);
+    }
+    for(const u of [.13,.42,.69,.91]){
+      const x=span*u;
+      hatch(x-15,52,30,22,5,"#edf2f5");
+      rect(x-5,62,10,3,"#81909b");
+    }
+    c.restore();
+    c.translate(0,tilesY);
     for(const [face,k] of Object.entries(tile)){
       c.save();
       c.translate((k%2)*cell+border,Math.floor(k/2)*cell+border);
@@ -193,7 +221,7 @@ export class WingUV{
     const rings=rows.map(([u])=>({x:12+744*(u-a)/(end-a),lip:0}));
     this.shells.push({start,columns,rings});
   }
-  fairing(start:number,rows:[number,number,number,number,number][],columns:number,mid?:number){
+  fairing(start:number,rows:[number,number,number,number,number][],columns:number,mid?:number,tip=-1){
     const a=rows[0][0],end=rows[rows.length-1][0];
     const rings=rows.map(([u,,,radius,gap])=>{
       const x=!mid ? 12+216*(u-a)/(end-a):
@@ -201,6 +229,8 @@ export class WingUV{
       // A changing slot width must not bend a straight panel line.
       return {x,lip:84*Math.asin(gap/radius)/Math.PI};
     });
+    // The two paint regions own separate vertices at the same ring.
+    if(tip>0)rings.splice(tip,0,rings[tip]);
     this.shells.push({start,columns,rings});
   }
   mark(start:number,face:Face,rows:Section[],chord:number[]){
@@ -219,12 +249,13 @@ export class WingUV{
         uv.setXY(index++,(x+headWidth*i/(rows-1))/size,1-(y+h*j/(columns-1))/height);
     }
     for(const {start,face,rows,chord} of this.patches){
-      const k=face==="slat" ? 0:tile[face];
-      const x=(face==="slat" ? 2*head:(k%2)*cell)+border;
-      const y=(face==="slat" ? 0:strip+Math.floor(k/2)*cell)+border;
+      const slat=face==="slat",flap=face==="flap";
+      const k=slat || flap ? 0:tile[face];
+      const x=(slat ? 2*head:(k%2)*cell)+border;
+      const y=(slat ? 0:flap ? strip:tilesY+Math.floor(k/2)*cell)+border;
       const u=rows[0][0],v=chord[0];
-      const w=(face==="slat" ? headWidth:run)/(rows[rows.length-1][0]-u);
-      const h=(face==="slat" ? headHeight:run)/(chord[chord.length-1]-v);
+      const w=(slat ? headWidth:flap ? size-2*border:run)/(rows[rows.length-1][0]-u);
+      const h=(slat || flap ? headHeight:run)/(chord[chord.length-1]-v);
       let index=start;
       for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/size,1-(y+h*(t-v))/height);
     }
@@ -232,7 +263,7 @@ export class WingUV{
       let index=start;
       for(const {x,lip} of rings)for(let i=0;i<columns;i++){
         const y=lip+(168-2*lip)*i/(columns-1);
-        uv.setXY(index++,x/size,1-(strip+size+border+y)/height);
+        uv.setXY(index++,x/size,1-(tilesY+size+border+y)/height);
       }
     }
     return g.setAttribute("uv",uv);

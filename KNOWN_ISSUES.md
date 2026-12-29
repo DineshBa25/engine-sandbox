@@ -754,3 +754,7 @@ The two main panels are divided into front and rear mesh sections to fit the cur
 ### A380 aileron model limits
 
 The outer wing has one extra torsional mode per side. Stiffness, speed response, moment distribution, bearing dimensions and audio levels are estimates. The mode follows flight loads and moves the rendered wing, lamps, vapor and sound origins. It does not feed calculated torsional moments back into the pilot's roll law. Only one active drive per aileron is represented acoustically. The standby actuators and hydraulic failure modes remain outside the sound model.
+
+### Flap markings
+
+The width and color of the forward band, fastener spacing and inspection hatches are estimates. Red tips are an Alder Air finish based on a photographed A380. Paint can differ between aircraft. At passenger distance, some detail blends into the base color through texture filtering.

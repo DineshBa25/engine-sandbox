@@ -2702,3 +2702,9 @@ The three panels on each side now apply a torsional load to the outer wing. The 
 All 26 hinge shafts enter recessed bearings in the moving ribs. Skin UVs span the hinges continuously while the discharge wicks remain unpainted. AileronFlow projects hinge motion onto a chordwise stroke. The inner and centre flows mix by energy at their panel stations. Each outer pump has its own position and speed. Holding a fixed deflection releases the pump and valve sounds. The cabin and exterior share those same sources.
 
 See [NASA TM-2009-214649, p. 21](https://ntrs.nasa.gov/api/citations/20090030511/downloads/20090030511.pdf#page=21) for the direction of twist and [ATSB AO-2010-089, figure B58](https://www.faa.gov/sites/faa.gov/files/QantasA380_Accident_Report.pdf#page=243) for the actuator types.
+
+### A380 Fowler flap skins
+
+Each of the six upper surfaces uses one indexed loft. The forward band, straps over the joints, service covers and trailing edge finish share the moving wing material. The rib stations and texture share the same joint positions. Lower surfaces use the existing inspection panel tile. The last tenth of each of the ten external track covers carries high-visibility red paint. The color change shares a row of coordinates and UVs at the edge of the paint. The cover still rotates around its own transverse hinge.
+
+The [passenger view on slide 29 of W. H. Mason's high-lift presentation](https://archive.aoe.vt.edu/mason/Mason_f/HiLiftPresPt1.pdf#page=29) shows the band and red tips. The simulator draws its own markings procedurally.

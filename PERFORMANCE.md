@@ -3897,3 +3897,9 @@ For the same 16 second gear selection, Web Audio stereo renders at 44.1 kHz meas
 At 900 × 460 in Chromium software WebGL, the Ailerons camera retained 84 submissions during a full right input on runway 27R. Triangles including shadows went from 350,487 at 307c92f to 354,647. The opposite roll on final stayed at 74 submissions, moving from 349,815 to 353,975 triangles. The service markings reuse the wing texture. Idle pump oscillators and filter sources stop after their release.
 
 Eight-second stereo Web Audio comparisons used the same engine state, inputs and deterministic noise at 44.1 kHz. At the runway wingtip, RMS changed from −30.35 to −29.33 dBFS. In the approach wing view it changed from −23.66 to −23.55 dBFS. The new upper-deck mix measured −33.34 dBFS. The largest absolute sample among the four new comparisons was 0.375. These are emulator measurements.
+
+### A380 flap surface finish
+
+Sharing vertices across the upper skin reduced the moving wing batch from 46,696 to 45,674 vertices in flight and from 21,620 to 20,598 in the parked build. Geometry buffer attributes and indices fell by 44,968 bytes per assembly. Triangle counts stayed at 35,738 and 17,002 respectively. A dedicated 768 × 192 strip adds 576 KiB to the base RGBA8 wing texture, roughly 768 KiB with mipmaps. No extra texture binding is needed.
+
+At 900 × 460 in software WebGL, the runway Wing seat view stayed at 71 submissions and 353,274 triangles. Flap tracks on final stayed at 53 and 282,096. In seven warmed runs of 180 updates through the stroke with flex, median thread CPU time was 2.01 ms before and 1.75 ms after. Individual runs varied from 1.66 to 3.06 ms. This excludes GPU rendering.

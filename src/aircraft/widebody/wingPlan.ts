@@ -35,6 +35,7 @@ const strokeBias=.68;
 export const initialStrokeRate=1+strokeBias;
 export const fowler=(f:number)=>f*(1+strokeBias*(1-f));
 export const flapSpans=[[5.86,11.72],[11.78,18.54],[18.6,26]] as const;
+export const flapJoints=[.27,.56,.82];
 // Station, projection beyond the trailing edge, deployed angle, maximum
 // width and mid-fairing length (Vollrath, A380 fairings, table 1).
 // Track 1 is inside the belly and lacks the external shell and cone.

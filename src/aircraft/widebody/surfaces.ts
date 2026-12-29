@@ -413,7 +413,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     flapRoot(fixed,frameUV,side);
     for(const [a,b] of flapSpans){
       const start=moving.vertices;
-      flapLeaf(moving,a,b,side);
+      flapLeaf(moving,a,b,side,panelUV);
       parts.push({start,end:moving.vertices,angle:f=>-f*fullFlap*Math.PI/180,
         slide:"flap",axis:z=>skin(section(z),flapHinge,1,0)});
     }

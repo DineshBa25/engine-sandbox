@@ -2,7 +2,7 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {axis,shadow,silver,steel,wing,type V} from "../jet/shape";
-import {flapHinge,flapTracks,fowler,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
+import {flapHinge,flapJoints,flapTracks,fowler,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
 import {fullFlap} from "./highLift";
 import type {WingUV} from "./wingFinish";
 
@@ -76,23 +76,17 @@ export function flapSocket(b:Batch,side:number,uv:WingUV){
   }
 }
 
-export function flapLeaf(b:Batch,a:number,end:number,side:number){
+export function flapLeaf(b:Batch,a:number,end:number,side:number,uv:WingUV){
   const linesAt=[a,...lines.filter(z=>z>a && z<end),end];
-  // Spanwise joints and stainless edge strips own their triangles. No
-  // extra skin or coplanar decal follows the moving surface.
-  const ribs=[.27,.56,.82].map(u=>a+(end-a)*u);
+  // Share the vertices across bands and joints. Both faces follow
+  // the actual stroke and the edges of the joint stay on their ribs.
+  const ribs=flapJoints.map(u=>a+(end-a)*u);
   const span=[...linesAt,...ribs.flatMap(z=>[z,z+.019])].sort((x,y)=>x-y).map(z=>section(z));
   const chord=[.834,.857,.859,.915,.963,.965,.991,1];
-  const upper=["#b3c2ce","#728598","#c2cdd6","#c2cdd6","#8c9dac","#b5c4ce",steel];
   const face=(s:Section,f:number)=>chord.map(u=>skin(s,u,side,f));
-  const top=span.map(s=>face(s,1));
-  for(let i=1;i<span.length;i++){
-    const joint=ribs.includes(span[i-1][0]);
-    for(let j=0;j<upper.length;j++){
-      const patch=[top[i-1].slice(j,j+2),top[i].slice(j,j+2)];
-      b.addOwned(loft(patch,undefined,side>0),joint ? "#8a9cad":upper[j],origin);
-    }
-  }
+  uv.mark(b.vertices,"flap",span,chord);
+  b.addOwned(loft(span.map(s=>face(s,1)),undefined,side>0),"#c6d1da",origin);
+  uv.mark(b.vertices,"lower",span,chord);
   b.addOwned(loft(span.map(s=>face(s,-1)),undefined,side<0),"#acbbc8",origin);
   b.addOwned(loft(span.map(s=>arc(s,side,true)),undefined,side<0),"#879baa",origin);
   b.addOwned(loft(span.map(s=>[skin(s,1,side),skin(s,1,side,-1)]),undefined,side>0),steel,origin);
@@ -202,8 +196,14 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
         }));
       }
     }
-    (fore ? panelUV:frameUV).fairing(b.vertices,rows,outer[0].length,fore ? mid:undefined);
-    b.addOwned(loft(outer,undefined,true),silver,at);
+    // Apply the visibility paint on the existing aft shell. A separate
+    // band over the shell would flicker from the passenger windows.
+    const tip=fore ? rows.findIndex(([u])=>u>=len*.9):-1;
+    (fore ? panelUV:frameUV).fairing(b.vertices,rows,outer[0].length,fore ? mid:undefined,tip);
+    if(tip>0){
+      b.addOwned(loft(outer.slice(0,tip+1),undefined,true),silver,at);
+      b.addOwned(loft(outer.slice(tip),undefined,true),"#d32d32",at);
+    }else b.addOwned(loft(outer,undefined,true),silver,at);
     b.addOwned(loft(liner.filter((_,i)=>rows[i][4] || rows[i-1]?.[4] || rows[i+1]?.[4])),"#536574",at);
     return {start,rim:outer[outer.length-1]};
   };
