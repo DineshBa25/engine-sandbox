@@ -1082,8 +1082,10 @@ test("380 fences lean as the spar bends and the lamps and pylons follow both win
 test("380 chords twist nose down with upward bending after hinge travel, with a rigid carry-through",()=>{
   const root=new Group(),s=new Circuit().controls,move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const g=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry;
-  s.roll=.7;s.moveSpoilers(0,2);
+  // Extend the inner pair as well so this check covers every drive.
+  s.roll=.7;s.moveSpoilers(.1,2);
   move(1,s);
+  assert.equal(g.drawRange.count,g.index!.count);
   const rest=g.attributes.position.clone(),norm=g.attributes.normal.clone();
   for(const tip of [1.85,-.4,3.6,0]){
     s.flex=tip;
@@ -1583,25 +1585,36 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   assert.ok(links.length>0);
   const firstLink=Math.min(...links);
   assert.ok(index!.array.subarray(0,closed).every(i=>i<firstLink));
-  const checkUpload=(stowed:boolean)=>{
+  const checkUpload=()=>{
+    const end=drawRange.count;
+    const firstHidden=end===index!.count ? p.count:Math.min(...index!.array.subarray(end));
+    assert.ok(index!.array.subarray(0,end).every(i=>i<firstHidden));
     for(const attr of [p,n]){
-      assert.deepEqual(attr.updateRanges,stowed ? [{start:0,count:firstLink*attr.itemSize}]:[]);
+      assert.deepEqual(attr.updateRanges,firstHidden===p.count ? []:[{start:0,count:firstHidden*attr.itemSize}]);
     }
   };
   // Keep updates pending through several poses, as when the wing is off camera.
-  checkUpload(true);
+  checkUpload();
   // Sample each cylinder at the centre of its blade, clear of the ribs.
   const stations=[7.71,11.48,15.275,18.865,22.27,25.47,28.28,30.77];
   const raised=(sign:number)=>stations.filter(z=>links.some(i=>
     Math.abs(sign*p.getZ(i)-z)<.1 && p.getY(i)>rest.getY(i)+.12)).length;
   for(const sign of [-1,1]){
     s.roll=sign;s.moveSpoilers(0,2);move(0,s);
-    checkUpload(false);
+    checkUpload();
     assert.ok(drawRange.count>closed);
     assert.equal(raised(sign),0);
     assert.equal(raised(-sign),6);
   }
-  s.roll=0;s.moveSpoilers(1,2);move(0,s);
+  const rollCount=drawRange.count;
+  assert.ok(rollCount<index!.count);
+  s.roll=0;s.relief=1;s.moveSpoilers(0,2);move(0,s);
+  checkUpload();
+  assert.ok(drawRange.count>closed && drawRange.count<rollCount);
+  s.relief=0;s.moveSpoilers(1,.03);move(0,s);
+  assert.equal(drawRange.count,index!.count);
+  checkUpload();
+  s.moveSpoilers(1,2);move(0,s);
   assert.deepEqual([raised(-1),raised(1)],[8,8]);
   assert.deepEqual(spoilerPanels.filter(p=>p.backup).map(p=>p.index),[5,6]);
   // Measure the actual angle between stowed and deployed skin chords.
@@ -1616,11 +1629,11 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   s.moveSpoilers(0,2);move(0,s);
   assert.equal(drawRange.count,closed);
   assert.deepEqual(p.array,rest.array);
-  checkUpload(true);
+  checkUpload();
   s.flex=1.8;move(0,s);
-  checkUpload(true);
+  checkUpload();
   s.moveSpoilers(.5,2);move(0,s);
-  checkUpload(false);
+  checkUpload();
 });
 
 test("380 Fowler panels each ride two supports with a fixed-length drive strut through reversal",()=>{

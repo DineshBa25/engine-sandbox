@@ -3228,3 +3228,11 @@ Choose **Final 27R** and then **Ailerons**. Hold right for about a second, move 
 In a 60 Hz simulation on final, full right stick gave 0.17° of bank at 0.2 s, down from 3.21°. With a reversal at 0.9 s, bank peaked near 12.58° before the turn began to unwind. Equal 0.9 s inputs in opposite directions left under 0.1° of bank four seconds after release at 20, 60 and 120 Hz. The wider gap between the two large blades now makes a brief low rush. The actuator pumps are still audible on a stationary wing.
 
 The production build and 1,033 tests passed. Chromium ran left and right roll commands and release on the 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 touch layouts in night rain. A separate manual final reached the runway at 751 fpm, deployed the spoilers and selected reverse. These were browser tests with software rendering. The landing test used a direct reduction to idle without a pilot flare.
+
+### A380 spoiler drive batches
+
+The public A380 page and 21 assets matched the build at `88e7e8c`. The five touch layouts also ran against that release. In a separate local night and rain circuit at 10×, the guided aircraft left B3, landed on 27R, took E2 and returned to B3. After shutdown the passenger could enter the terminal from the upper deck and board again.
+
+The follow-up build skips covered pairs of spoiler actuators. All 1,033 tests passed. All 11 daytime frames and 15 of 18 night and rain frames matched the previous build pixel for pixel. The remaining three frames differed on fewer than 0.008% of pixels at a threshold of 10 on an 8-bit channel. The measured changes above that threshold were confined to the stick area. The night landing still raised the full set of spoilers.
+
+Compare the [original wing](docs/380-spar-before.jpg) and [revised wing](docs/380-spar-after.jpg) from the same angle. The [roll reversal](docs/380-roll-reversal.jpg) shows how the three ailerons change direction at different rates.

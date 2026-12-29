@@ -783,3 +783,5 @@ Include the end of the exhaust plug and the outer inlet lip in future checks of 
 ### A380 wing and roll calibration
 
 Compare roll onset, sustained shallow bank, steep-bank recovery and an equal-duration reversal with time-aligned cockpit and wing footage at known airspeed and configuration. Keep a final approach with the speed brakes in the comparison. Check whether the automatic corrections remain comfortable with a physical phone and gamepad. Measure the effect of the larger wing atlas on texture memory on those devices.
+
+For spoiler performance checks, include both a gust at speed and a full brake deployment during a reversal. Compare the visible drive rods and check that all sixteen remain available on touchdown. Profile the real mobile GPU before splitting the left and right drives into separate draws.

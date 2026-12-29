@@ -834,3 +834,5 @@ The wider inspection view fits the full nozzle at default zoom. Manual close-up 
 ### A380 manual turns
 
 The 33° neutral hold, approach envelope, roll damping, aerodynamic weights and speed schedule are simulator estimates. A commanded roll takes time to stop. To level out of a sustained turn, apply opposite stick. Near the runway the permitted bank narrows automatically. The hard bank limit and heading coordination remain simplified. Guided turns still follow the prescribed circuit. Panel markings, cover placement and airflow levels are illustrative. The sound comparison measures the simulator and has no calibration against a real A380 cabin.
+
+The A380 still draws the matching drive on the opposite wing during an asymmetric roll. Keeping the left and right drives together allows one contiguous geometry upload and one draw. Fully enclosed pairs closer to the fuselage are skipped until their blades move.

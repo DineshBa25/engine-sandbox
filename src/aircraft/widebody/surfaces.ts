@@ -104,7 +104,19 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry,opening:DriveO
 // Animate several dozen independently hinged panels in one indexed batch.
 // Only recompute the vertices when the actuator state changes.
 type Limit={count:number;parts:number;vertices:number};
-function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],clean:Limit,leadingOnly:Limit,extended:Limit,opening?:DriveOpening){
+type WingRanges={clean:Limit;leadingOnly:Limit;extended:Limit;spoilers:Limit[];opening:DriveOpening};
+function visibleRange(ranges:WingRanges,s:Actuators,f:number,slats:number,expose:boolean){
+  // The drives run from tip to root. Stop after the innermost raised
+  // pair, even during a reversal when the two banks can overlap.
+  if(s.raised(1) || s.raised(-1)){
+    for(let i=0;i<ranges.spoilers.length;i++){
+      if(s.spoiler(1,i+1) || s.spoiler(-1,i+1))return ranges.spoilers[i];
+    }
+  }
+  return f || expose ? ranges.extended:slats ? ranges.leadingOnly:ranges.clean;
+}
+function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],ranges?:WingRanges){
+  const opening=ranges?.opening;
   const mesh=finish(root,g,metal,opening ? "High lift, spoilers and ailerons":"Flap drive fittings");
   mesh.frustumCulled=false;
   const p=g.attributes.position,n=g.attributes.normal;
@@ -117,7 +129,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     const [x,y]=m.axis(Math.abs(z));
     pivot[2*i]=x;pivot[2*i+1]=y;
   }
-  const start=opening?.prepare(g,clean.count)??0;
+  const start=ranges?.opening.prepare(g,ranges.clean.count)??0;
   let prior:Limit|undefined,lastControls:Actuators|undefined,opened=false;
   let lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastBrake=0,lastDump=0,lastRelief=0;
   return (f:number,s:Actuators,slats:number,expose:boolean)=>{
@@ -130,7 +142,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastFlap=f;lastRoll=s.roll;lastControls=s;lastBrake=s.spoilerRevision;
-    const limit=s.raised(-1) || s.raised(1) ? undefined:f || expose ? extended:slats ? leadingOnly:clean;
+    const limit=ranges && visibleRange(ranges,s,f,slats,expose);
     // Reset a closing linkage once before skipping it on subsequent flex.
     const count=Math.max(prior?.parts??parts.length,limit?.parts??parts.length);
     if(limit!==prior || opened!==expose){
@@ -421,7 +433,8 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   }
   const attach=linkage(moving,parts);
   const detail={batch:fittings,attach:linkage(fittings,fittingParts)};
-  const drives:(()=>void)[]=[],tracks:(()=>void)[]=[],rails:(()=>void)[]=[];
+  const drives=spoilerPanels.map<(() => void)[]>(()=>[]);
+  const tracks:(()=>void)[]=[],rails:(()=>void)[]=[];
   for(const side of [-1,1]){
     panel(fixed,wingStations,side,.14,.54,wing,"walkway",frameUV);
     // Recess only the strip below the eight spoiler blades.
@@ -465,7 +478,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       spoiler(moving,rows(a,b),side,panelUV);
       const angle:Pose=(_,s)=>limit*s.spoiler(side,index);
       parts.push({start,end:moving.vertices,angle,axis:spoilerHinge});
-      if(!parked)drives.push(()=>spoilerDrive(moving,parts,index,side,angle));
+      if(!parked)drives[index-1].push(()=>spoilerDrive(moving,parts,index,side,angle));
     }
     for(const [a,b] of [[2.3,5.81],[38.83,lastRib]])panel(fixed,rows(a,b),side,.722,1,silver);
     const inspect=side<0 && !parked;
@@ -510,17 +523,21 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   const leadingOnly=limit();
   for(const fit of tracks)fit();
   const extended=limit();
-  for(const fit of drives)fit();
+  const spoilers:Limit[]=[];
+  for(let i=drives.length-1;i>=0;i--){
+    for(const fit of drives[i])fit();
+    spoilers[i]=limit();
+  }
   const flex=wingBox(root,wingMetal,cut(frameUV.apply(fixed.finish())),spar);
-  const animate=drive(root,wingMetal,panelUV.apply(moving.finish()),parts,clean,leadingOnly,extended,leaf);
+  const animate=drive(root,wingMetal,panelUV.apply(moving.finish()),parts,
+    {clean,leadingOnly,extended,spoilers,opening:leaf});
   const neutral=new Actuators();
   animate(0,neutral,0,false);
   let inspect:ReturnType<typeof drive>|undefined;
   return (f:number,s=neutral,slats=f,expose=false)=>{
     flex(s,expose);animate(f,s,slats,expose);tail(s);
     if(expose && !inspect && fittings.vertices){
-      const all={count:fittings.drawCount,parts:fittingParts.length,vertices:fittings.vertices};
-      inspect=drive(root,metal,fittings.finish(),fittingParts,all,all,all);
+      inspect=drive(root,metal,fittings.finish(),fittingParts);
     }
     inspect?.(f,s,slats,expose);
   };
