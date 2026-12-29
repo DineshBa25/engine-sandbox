@@ -17,7 +17,7 @@ import {flightScene,cameras,type Camera} from "./scene";
 import {Circuit,captions} from "./circuit";
 import "./widebody.css";
 
-const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Front"];
+const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Flyby","Front"];
 const views=[...primary,...cameras.filter(key=>!primary.includes(key))];
 
 function Flight(){
@@ -132,7 +132,7 @@ function Flight(){
     <Tool label="Reset view" icon="reset" action={()=>look(view)}/>
   </SimulatorNav>;
   const cameraBar=<CameraBar items={views} view={view} select={look}
-    symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",
+    symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",Flyby:"side",
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin",Tour:"fly"}}/>;
   const setup=<FlightSetup controls={controls} jet>
     {!hud && <div className="engine-toggles">{wingLightSwitch}</div>}

@@ -2908,3 +2908,9 @@ A separate rainy night manual approach at 1366 × 768 showed the gear cycle, opp
 Compare the [old surface](docs/380-cowl-pre.jpg) with the [new engine finish](docs/380-cowl-day.jpg), the [open inboard reverser](docs/380-cowl-reverse.jpg) and [both engines on the stand model](docs/380-cowl-stand.jpg). The inspection included the two sides of the parked B3 assembly in an isolated WebGL scene, plus day and rainy night circuits in the simulator.
 
 The nearer intake was [behind the bottom controls](docs/380-seat-before.jpg) at 568 × 320. Tilting the camera slightly down in landscape while retaining the seat position keeps the inlet clear in [guided flight](docs/380-seat-after.jpg) and on a [manual approach](docs/380-seat-rain.jpg). At this size the gear control still covers a small area of paint behind the lip. Chromium emulation covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768. The production build, guided 27R circuit through E2, manual night view switches and 972 tests passed.
+
+### A380 flyby
+
+Flyby tracks the aircraft from a fixed vantage point through each pass. Compare the [waterfront profile](docs/380-flyby-bay.jpg), [flare](docs/380-flyby-flare.jpg) and [rainy night approach](docs/380-flyby-night.jpg). The four engines move through the stereo field. The sound of the gear locking up and the doors closing follows liftoff during the climb.
+
+A sound-enabled Chromium run went from B3 through pushback, startup, taxi, 27R departure, the circuit, landing and exit E2. Manual tests switched between Flyby and Cockpit at 320 × 480 and 390 × 844 and checked the approach at 568 × 320, 768 × 1024 and 1366 × 768. The browser reported no errors in these runs. These were emulated displays. A separate Port Alder to Gannet Bay flight in the 738 verified the [parked A380 at B3](docs/380-b3-arrival.jpg) during arrival at B2. The production build and 974 tests passed.

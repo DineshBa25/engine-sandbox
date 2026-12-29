@@ -593,3 +593,7 @@ Load relief and differential flex are visible in the waterfront circuit. Check t
 ### A380 inspection from the wing
 
 The gate model now shares the flight model's paint and fins, and the window view clears the nearer intake in landscape. Continue comparing the nacelle, fan and wing sounds across the cabin windows and the exterior as the aircraft passes the runway. Review the perspective at the gate with both airbridges attached.
+
+### A380 flyby
+
+Runway, climb and waterfront passes now have a fixed stereo perspective. Check the next camera position against hills and buildings, particularly on banked turns. Compare abrupt changes of thrust from the ground with the wing seat, then evaluate buffering short engine histories to carry the timing of each change to the observer.

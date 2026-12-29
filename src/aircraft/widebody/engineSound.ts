@@ -1,21 +1,34 @@
 import {nozzleStation,pylonPose,rotorStation} from "./pylon";
 import type {Core} from "./core";
 
-type Eye={x:number;y:number;z:number;rightX:number;rightZ:number};
+type Velocity={x:number;y:number;z:number};
+export type EngineEar={x:number;y:number;z:number;rightX:number;rightY?:number;rightZ:number;velocity?:Velocity};
 
 // Resolve the inlet and jet independently. At a window over the wing,
 // the compressor can be ahead of the listener and the jet behind them.
-export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:Eye,cabin:boolean){
+export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:EngineEar,cabin:boolean,sound=340.29){
   const {y,z}=pylonPose(engine,tip);
-  const dz=z-ear.z,dy=y-ear.y;
   function source(station:number){
-    const dx=engine.x+station-ear.x;
+    let dx=engine.x+station-ear.x,dy=y-ear.y,dz=z-ear.z,pitch=1;
+    const v=ear.velocity;
+    if(v){
+      // Retarded position for a subsonic, locally straight pass.
+      // |r - v*t| = c*t. Use the same ray for Doppler, gain and pan.
+      const a=sound*sound-v.x*v.x-v.y*v.y-v.z*v.z;
+      if(a>0){
+        const dot=dx*v.x+dy*v.y+dz*v.z;
+        const t=(Math.sqrt(dot*dot+a*(dx*dx+dy*dy+dz*dz))-dot)/a;
+        dx-=v.x*t;dy-=v.y*t;dz-=v.z*t;
+        const radial=(dx*v.x+dy*v.y+dz*v.z)/Math.max(.01,sound*t);
+        pitch=sound/(sound+radial);
+      }
+    }
     const range=Math.sqrt(dx*dx+dz*dz+dy*dy+1);
-    const pan=(dx*ear.rightX+dz*ear.rightZ)/range;
+    const pan=(dx*ear.rightX+dy*(ear.rightY??0)+dz*ear.rightZ)/range;
     // Soften the inverse-distance law within a nacelle length. The ear
     // may be close to the cowl when orbiting or looking down a wing.
     const gain=(cabin ? 18:26)/Math.sqrt(range*range+100);
-    return {pan:.9*pan,gain,front:dx/range};
+    return {pan:.9*pan,gain,front:dx/range,pitch};
   }
   const fan=source(rotorStation),jet=source(nozzleStation);
   return {fan,jet,inlet:fan.gain*(1+.56*fan.front),rear:jet.gain*(1-.66*jet.front)};

@@ -6,14 +6,15 @@ export const bladesPerFan=24,fanRadius=116*.0254/2;
 export const fanHz=(n1:number)=>n1*2900/6000;
 export const inboard=(index:number)=>index===1 || index===2;
 
+export const speedOfSound=(height:number)=>Math.sqrt(1.4*287.05*(288.15-.0065*Math.min(11000,height)));
+
 // Supersonic blade-relative flow sends a train of shocks out of the
 // inlet. Estimate fan face velocity from the tip speed and free stream.
 // Standard troposphere lapse rate, capped at the tropopause.
 export function tipMach(n1:number,speed:number,height:number){
   const rim=2*Math.PI*fanRadius*fanHz(n1);
   const axial=Math.max(speed,rim*.37);
-  const sound=Math.sqrt(1.4*287.05*(288.15-.0065*Math.min(11000,height)));
-  return Math.hypot(rim,axial)/sound;
+  return Math.hypot(rim,axial)/speedOfSound(height);
 }
 
 // Slight differences in the spacing and strength of blade shocks give

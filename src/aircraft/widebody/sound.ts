@@ -3,14 +3,13 @@ import {slatRate} from "./highLift";
 import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
-import {bladesPerFan,combinationTones,fanHz,inboard,tipMach} from "./fan";
+import {bladesPerFan,combinationTones,fanHz,inboard,speedOfSound,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
-import {engineField,engineFlow} from "./engineSound";
+import {engineField,engineFlow,type EngineEar as Eye} from "./engineSound";
 import {groundSound} from "../jet/groundSound";
 import {bodyGear,engines,noseGear} from "./dimensions";
 import type {Circuit} from "./circuit";
 
-type Eye={x:number;y:number;z:number;rightX:number;rightZ:number};
 type Listener={x:number;y:number;z:number;yaw:number};
 
 // Four separate fan orders and broadly filtered fan and jet noise. Frequencies
@@ -74,17 +73,17 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   // depends on actual fan speed and stays audible during spool-down.
   function reverser(pan:AudioNode,i:number){
     const drive=whine(pan,blades),rumble=wash(pan,.67+1.46*i,.84),rush=wash(pan,1.94+1.71*i,.56);
-    return (s:Circuit,open:number,spin:number,distance:number,front:number)=>{
+    return (s:Circuit,open:number,spin:number,distance:number,front:number,pitch:number)=>{
       const load=Math.min(1,Math.max(0,(s.n1[i]-21)/34));
       const moving=open>0 && open<1;
-      drive(334+75*Math.sin(open*Math.PI)+i*3,moving ? distance*.015:0);
+      drive((334+75*Math.sin(open*Math.PI)+i*3)*pitch,moving ? distance*.015:0);
       // The bypass stream now projects forward and out to the sides.
       // Let the two jets buffet independently as the fans accelerate.
       const flow=open*distance*(1+.32*front-.29*front*front)*Math.min(1,spin/10);
       const t=s.elapsed;
       const pulse=1+.102*Math.sin(19.6*t+1.2*i)+.087*Math.sin(t*(31.5-i)+Math.sin(t*4.2));
-      rumble(71+2.25*spin,flow*(.089+1.86*load**1.54)*pulse);
-      rush(281+11.6*spin,flow*(.027+.241*load**1.27)*(.6+.4*pulse));
+      rumble((71+2.25*spin)*pitch,flow*(.089+1.86*load**1.54)*pulse);
+      rush((281+11.6*spin)*pitch,flow*(.027+.241*load**1.27)*(.6+.4*pulse));
     };
   }
   const layers=engines.map((engine,i)=>{
@@ -106,8 +105,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const state=s.cores[i],working=Math.max(0,(power-.2)/.74);
       const hp=state.n3/100,ip=state.n2/100;
       const reverse=cascade ? s.controls.reversers:0;
-      const field=engineField(engine,s.controls.tip(engine.z),ear,inside);
-      const {inlet,rear,fan:{gain:distance,front}}=field;
+      const field=engineField(engine,s.controls.tip(engine.z),ear,inside,speedOfSound(s.height));
+      const {inlet,rear,fan:{gain:distance,front,pitch},jet:{pitch:jetPitch}}=field;
       const flow=engineFlow(state,s.n1[i],reverse);
       const surge=.95+.029*Math.sin(s.elapsed*(2.47+i*.076))+.021*Math.sin(s.elapsed*4.1+i*.7);
       set(pan.pan,field.fan.pan);set(aft.pan,field.jet.pan);
@@ -115,11 +114,11 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // at cutout. Let the turbine fall away as the compressor keeps rising.
       const motor=state.starterSpeed/47,air=state.air;
       const pulse=state.starter ? 1+1.72*(1-air):1+.85*(1-air);
-      start(835+480*motor,distance*air*pulse*.052);
-      turbine(35+hpHz(state.starterSpeed)*16,distance*motor**.72*(.055+.102*air));
-      coreTone(hpHz(state.n3)*6,inlet*(.005*hp+.0021*air));
-      ipTone(ipHz(state.n2)*7,inlet*ip*.0062);
-      const passage=bladesPerFan*spin;
+      start((835+480*motor)*pitch,distance*air*pulse*.052);
+      turbine((35+hpHz(state.starterSpeed)*16)*pitch,distance*motor**.72*(.055+.102*air));
+      coreTone(hpHz(state.n3)*6*pitch,inlet*(.005*hp+.0021*air));
+      ipTone(ipHz(state.n2)*7*pitch,inlet*ip*.0062);
+      const passage=bladesPerFan*spin*pitch;
       fan(passage,inlet*run*(.0046+.0064*working)*surge);
       // Broad skirts around the blade tone follow changing fan speed.
       bladeWash(1.013*passage,inlet*run*(.064+.109*working));
@@ -127,12 +126,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const shock=Math.min(1,Math.max(0,(mach-.985)/.275));
       const projected=Math.max(0,front);
       const face=.087+projected*(2.37-1.05*projected);
-      shaft(spin,run*distance*face*.114*shock*shock*(3-2*shock)*surge);
-      core(63+45*power,rear*surge*flow.rumble);
-      burner(285+191*hp,rear*flow.combustion);
-      intake(293+638*power,inlet*flow.intake*(.048+.037*working));
-      exhaust(194+156*power,rear*flow.jet);
-      cascade?.(s,reverse,spin,distance,front);
+      shaft(spin*pitch,run*distance*face*.114*shock*shock*(3-2*shock)*surge);
+      core((63+45*power)*jetPitch,rear*surge*flow.rumble);
+      burner((285+191*hp)*jetPitch,rear*flow.combustion);
+      intake((293+638*power)*pitch,inlet*flow.intake*(.048+.037*working));
+      exhaust((194+156*power)*jetPitch,rear*flow.jet);
+      cascade?.(s,reverse,spin,distance,front,pitch);
     };
   });
   const wind=wash(compress,3.8,.55);
@@ -247,8 +246,9 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     roll(64+68*runway-43*slip,runway*texture*(deck ? .58:.94)*(1+1.3*slip));
     const drag=.11*s.flaps+s.controls.spoilers*.24;
     for(const wing of wings)wing(s,speed,eye);
-    buffet(98+63*speed,speed**2*drag*(deck ? .26:.52));
-    wind(213+343*speed,(.004+speed**2*(deck ? .136:.08))*(1+.17*wet));
+    const air=eye?.velocity ? Math.min(1,26/Math.hypot(eye.x-35,eye.y-6,eye.z)):1;
+    buffet(98+63*speed,air*speed**2*drag*(deck ? .26:.52));
+    wind(213+343*speed,(.004+air*speed**2*(deck ? .136:.08))*(1+.17*wet));
   }
   let trip:ReturnType<typeof groundSound>|undefined;
   let visiting=false;
@@ -260,7 +260,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       return;
     }
     if(visiting){trip?.quiet();visiting=false;}
-    set(volume.gain,mute ? 0:gain*(seat ? .52:deck ? .56:.79),mute ? .019:.064);
+    set(volume.gain,mute ? 0:gain*(seat ? .52:deck ? .56:eye?.velocity ? 1.45:.79),mute ? .019:.064);
     if(mute){release();return;}
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);

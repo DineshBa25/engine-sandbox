@@ -28,6 +28,8 @@ import {cabin,cabinViews,type CabinView} from "./cabin";
 import {dockingBoard} from "./docking";
 import {pivot} from "./taxiPath";
 import {exteriorEye} from "./clearance";
+import {Flyby} from "./flyby";
+import type {EngineEar} from "./engineSound";
 
 const views={
   Front:[-56,9.4,-5.4,-32,5.96,0,34],
@@ -53,8 +55,8 @@ const views={
   Strait:[94,72,-133,-48,-67,104,43],
   Harbour:[-12,25,136,-2,4,0,32],
 };
-type Preset=keyof typeof views|DeckView|CabinView;
-function interior(target:Preset):target is DeckView|CabinView{return !(target in views);}
+type Preset=keyof typeof views|DeckView|CabinView|"Flyby";
+function interior(target:Preset):target is DeckView|CabinView{return target!=="Flyby" && !(target in views);}
 function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck";}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
@@ -73,7 +75,7 @@ function guided(s:Circuit):Preset{
     default:return "Orbit";
   }
 }
-export const cameras=["Tour",...deckViews,...cabinViews,...Object.keys(views)] as Camera[];
+export const cameras=["Tour","Flyby",...deckViews,...cabinViews,...Object.keys(views)] as Camera[];
 
 export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void,sample:()=>void,pad:()=>WalkAxes|undefined){
   const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
@@ -129,7 +131,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const yaw=new T.Quaternion(),unbank=new T.Quaternion(),up=new T.Vector3(0,1,0);
   const clear=exteriorEye();
   const ear=new T.Vector3(),right=new T.Vector3(),local=new T.Quaternion();
-  const observerEar={x:0,y:0,z:0,rightX:0,rightZ:0};
+  const observerEar:EngineEar={x:0,y:0,z:0,rightX:0,rightZ:0};
+  const pass=new Flyby(),velocity=new T.Vector3();
   let gain=1;
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
   let wingLookDown=0;
@@ -174,7 +177,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const wide=view==="Wing" ? T.MathUtils.smoothstep(camera.aspect,.95,1.73):0;
     wingLookDown=.134*wide;
     if(interior(view))(section??deck)!.resize(camera.aspect,h);
-    else camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+4*wide)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+    else if(view!=="Flyby")camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+4*wide)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
     camera.updateProjectionMatrix();
     invalidate();
   }
@@ -185,8 +188,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     pointer=undefined;
     section=undefined;
     jet.root.visible=!interior(view) || passenger(view);
-    orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose";
+    orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose" && view!=="Flyby";
     canvas.style.cursor=view==="Panel" || view==="Pedestal" ? "pointer":"";
+    if(view==="Flyby"){pass.reset();resize();return;}
     if(interior(view)){
       if(passenger(view)){
         section=cabins[view]??=cabin(view==="Upper deck");
@@ -215,6 +219,14 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     aircraft.position.y=s.gearState.lift;
     if(section)interiorPose(camera,section.eye,aircraft,section.offset);
     else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
+    else if(view==="Flyby"){
+      const shot=pass.frame(s,camera.aspect,host.clientHeight<400);
+      camera.position.set(shot.x,shot.y,shot.z);
+      camera.lookAt(0,shot.aim,0);
+      camera.near=shot.range*.028;
+      camera.fov=shot.fov;
+      camera.updateProjectionMatrix();
+    }
     else if(view==="Wing" || view==="Nose"){
       camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
@@ -300,9 +312,13 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if((jet.root.visible && s.gear>0) || (audio.current && !person && !muted)){
       local.copy(aircraft.quaternion).invert();
       ear.copy(camera.position).sub(aircraft.position).applyQuaternion(local);
-      right.set(1,0,0).applyQuaternion(camera.quaternion).applyQuaternion(local);
+      if(view==="Flyby")right.copy(pass.right);
+      else right.set(1,0,0).applyQuaternion(camera.quaternion);
+      right.applyQuaternion(local);
       observerEar.x=ear.x+pivot;observerEar.y=ear.y;observerEar.z=ear.z;
       observerEar.rightX=right.x;observerEar.rightZ=right.z;
+      observerEar.rightY=right.y;
+      observerEar.velocity=view==="Flyby" ? velocity.copy(pass.velocity).applyQuaternion(local):undefined;
       const scale=canvas.height*camera.projectionMatrix.elements[5];
       jet.wheels.main.detail(scale,Math.hypot(observerEar.x-bodyGear,ear.y-1,ear.z)-8);
       jet.wheels.front.detail(scale,Math.hypot(observerEar.x-noseGear,ear.y-1,ear.z)-1);

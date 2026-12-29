@@ -9,6 +9,7 @@ import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow} from "../src/aircraft/widebody/engineSound";
+import {Flyby} from "../src/aircraft/widebody/flyby";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,tipMach} from "../src/aircraft/widebody/fan";
@@ -210,6 +211,46 @@ test("380 fan and nozzle straddle a window and the hot jet dies before the fan s
   assert.ok(fanSpeed>20 && coast.jet>0 && coast.jet<running.jet && coast.intake<running.intake);
   assert.equal(coast.combustion+coast.rumble,0);
   assert.equal(engineFlow(c,0,0).jet,0);
+});
+
+test("380 flyby holds a world position through a pass and measures track speed across cuts",()=>{
+  const s=new Circuit(),camera=new Flyby();
+  s.yaw=0;s.speed=100;s.u=0;s.v=0;s.height=930;
+  const start=camera.frame(s,2);
+  for(let i=1;i<=16;i++){
+    s.elapsed+=.5;s.v-=50;
+    const shot=camera.frame(s,2);
+    assert.equal(shot.x+s.v,start.x);
+    assert.equal(shot.z-s.u,start.z);
+    assert.equal(camera.velocity.x,-100);
+    assert.ok(shot.range>=96);
+  }
+  const portrait=camera.frame(s,2/3);
+  assert.ok(portrait.fov>camera.frame(s,2).fov);
+  s.elapsed+=1.2;s.v-=120;
+  const next=camera.frame(s,2);
+  assert.ok(next.x<0 && Math.abs(camera.velocity.x+100)<1e-7);
+  camera.reset();
+  assert.equal(camera.frame(s,2).x,next.x);
+});
+
+test("380 passing engine pitch follows closing speed only in Flyby",()=>{
+  const engine=engines[2],speed=85;
+  const eye={x:-320,y:engine.y,z:engine.z,rightX:1,rightZ:0};
+  const velocity={x:-speed,y:0,z:0};
+  const pass=(x:number)=>engineField(engine,0,{...eye,x,velocity},false,340);
+  const front=pass(eye.x),behind=pass(320);
+  assert.ok(Math.abs(front.fan.pitch-340/(340-speed))<1e-10);
+  assert.ok(Math.abs(behind.jet.pitch-340/(340+speed))<1e-10);
+  assert.ok(front.fan.pan>0 && behind.fan.pan<0);
+  assert.equal(engineField(engine,0,eye,false).fan.pitch,1);
+  // When the inlet is directly abeam, its sound still arrives from
+  // the approach side. Pitch crosses unity one propagation time later.
+  const x=engine.x+rotorStation;
+  const offset=(earX:number)=>engineField(engine,0,{...eye,x:earX,z:eye.z+100,velocity},false,340);
+  assert.ok(offset(x).fan.pitch>1);
+  assert.equal(offset(x+25).fan.pitch,1);
+  assert.ok(offset(x+25).jet.pitch>1);
 });
 
 test("380 door interlocks hold through a gear reversal while the body trucks clear the wing doors",()=>{

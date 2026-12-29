@@ -616,3 +616,9 @@ Gusts change wing loads, flex, surface deflections and the resulting spoiler sou
 ### A380 strakes and cowl finish
 
 The fins change the silhouette only. Airflow around the strakes is not resolved. Panel locations, warning symbols and catches are visual estimates. The two sides share a mirrored finish. Access covers stay shut while the inboard reverse sleeves move. At close range the parked aircraft submits more offscreen geometry than it did when each part drew separately.
+
+### A380 flyby
+
+The propagation estimate assumes locally straight subsonic motion. It updates engine pitch and spatial cues using the current engine state, without replaying earlier throttle changes. Gear impacts retain their own delay. Reflections, masking by buildings and Doppler shift for all airframe sounds remain open. The observer can cut to a new position during a turn and does not check all terrain for obstruction.
+
+Separately, while inspecting the parked widebody from the 738 at B2, zooming Orbit out could put the 738 camera behind the terminal facade. Dragging the view restored visibility.
