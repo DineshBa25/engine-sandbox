@@ -960,3 +960,9 @@ Brake to Vacate is an optional aid on manual approaches to 27R and 09L. Its dist
 Raise flight controls can stop short of the requested height on a small phone. Turning the phone recalculates the limit. Transparent controls still capture touches anywhere inside their outlines. Start a camera gesture in the open area between them. On bright scenery a label can blend into an instrument. Turn off Translucent controls to restore filled pads. Older mobile profiles start with both new defaults because older saves did not distinguish a deliberate choice from the previous defaults.
 
 The A380 sleeve motion and motor sounds are estimates. The two halves of each nacelle share a drive. Individual screw failures and electrical bus faults are outside this model.
+
+### A380 flare assistance
+
+The optional pitch aid assumes a stable approach. Reducing thrust at 10 ft leaves too little time to arrest a steep descent. A centered yoke can reengage the aid after a correction. The pilot still manages speed, alignment and rollout. The two jets share this preference, including a saved selection from the 738.
+
+Low heights use the runway elevation across the airport. The simulator has no terrain-following radio altimeter. The elevator gains, heights chosen for speech and synthesized voice are approximations. The cockpit and Nose views play only the latest crossing if fast playback skips several. A missing or undecodable voice file leaves the display, engines and other sounds working.

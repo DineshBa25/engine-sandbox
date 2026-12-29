@@ -187,13 +187,6 @@ function App(){
               <input type="checkbox" aria-label="Flight path vector" aria-keyshortcuts="P"
                 disabled={sim.paused || !!s.failed} checked={s.flightPathVector} onChange={()=>sim.toggle("KeyP")}/>
             </TouchCheckboxLabel>}
-            <TouchCheckboxLabel className="touch-center" data-setting="Flare assist">
-              <span>Flare assist
-                <small>On manual final, set thrust to idle and center the yoke. Below 39 ft the jet eases its nose up. Move the yoke or add power to take over.</small>
-              </span>
-              <input type="checkbox" aria-label="Flare assist" checked={controls.options.jetFlareAssist}
-                onChange={e=>controls.change({...controls.options,jetFlareAssist:e.target.checked})}/>
-            </TouchCheckboxLabel>
           </FlightSetup>;
   const cameras=<CameraBar items={items} labels={{Exterior:"Orbit",Pilot:"Cockpit"}} view={sim.view} select={v=>sim.viewAs(v)} hint={hangar && !inside && !cut}
         symbols={{Exterior:"orbit",Engine:"turbine",Flaps:"layers",Pilot:"cockpit",Nose:"camera",Cabin:"cabin",Chase:"chase",Flyby:"side"}}/>;

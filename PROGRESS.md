@@ -3498,3 +3498,13 @@ With Raise flight controls set to maximum, the 320 × 480 yoke marker used to re
 ### Separate A380 reverser drives
 
 See the [inboard sleeve opening](docs/380-electric-drive.jpg) during rollout. Listen to the same idle selection [before](docs/380-drive-before.mp3) and [after](docs/380-drive-after.mp3). The motor starts at 1 s and stow is selected at 4.4 s. The new drive noise changes with speed, with a short impact at the end of each stroke. The production build succeeded and 1,089 automated tests passed.
+
+### A380 manual landing by touch
+
+Unmute and select Cockpit or Nose on Final 27R to hear the height above the runway. Both jets now offer **Flight menu → Flight control settings → Flare assist**. Leave it off to fly the flare yourself. With the option on, reduce thrust to idle at the forty-foot call and center the yoke on a stable A380 final. The elevators ease the nose up. You can take over immediately by moving the yoke or adding power.
+
+In matched 568 × 320 touch replays with idle selected at 44 ft and no yoke input, touchdown went from [749 ft/min](docs/380-flare-before.jpg) to [244 ft/min](docs/380-flare-after.jpg). Both continued to a stop with manual reverse and wheel braking. Listen to the cockpit [before](docs/380-flare-before.mp3), [with spoken heights](docs/380-flare-after.mp3) and [with thrust held past 20 ft](docs/380-flare-reminder.mp3). In the last recording the thrust reminder replaces twenty around 7.2 seconds.
+
+A [320 × 480 night arrival in rain](docs/380-flare-rain.jpg) used a 10 kt northerly. The [panel showed the height, assist and E2 target together](docs/380-flare-panel.jpg). After touchdown the pilot selected reverse, stowed it and accepted taxi guidance at 10 kt. The run continued to B3, engine shutdown, bridge docking and walking toward baggage claim. A 1366 × 768 desktop replay confirmed manual pitch takeover at 28 ft and renewed assistance at 26 ft. Both jets saved the setting by touch at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 768 × 1024 and 1366 × 768. These are Chromium emulation results.
+
+In a second 320 × 480 touch replay the pilot moved thrust to full and pulled back together at about 30 ft. The A380 was [climbing at 350 ft/min at 20 ft](docs/380-flare-climb.jpg) and reached 141 ft at 866 ft/min. Initially the thrust reminder played while the aircraft was still sinking with full power selected. With the correction, the reminder stayed silent during the go-around. The Skyhawk retained its own settings without the jet checkbox.

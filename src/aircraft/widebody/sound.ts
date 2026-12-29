@@ -8,6 +8,7 @@ import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {aileronEdges,aileronSound} from "./aileronSound";
 import {tailSound} from "./tailSound";
 import {selectorSound} from "./selectorSound";
+import {landingVoice} from "./heightCalls";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,fanRestAngles,flightInlet,groundIngestion,inboard,ingestionPulse,
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
@@ -26,7 +27,7 @@ type Listener={x:number;y:number;z:number;yaw:number};
 
 // Four separate fan orders and broadly filtered fan and jet noise. Frequencies
 // and balance are estimates. No recorded engine or ambient samples are used.
-export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
+export function widebodySound(ctx:BaseAudioContext,out:AudioNode,speech?:string|AudioBuffer){
   const volume=ctx.createGain(),compress=ctx.createDynamicsCompressor();
   volume.gain.value=0;
   compress.threshold.value=-12;
@@ -42,6 +43,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   }
   guard.curve=curve;
   compress.connect(volume).connect(guard).connect(out);
+  const announce=speech ? landingVoice(ctx,compress,speech):undefined;
   // Once scheduled, a target keeps converging. Idle and switched-off
   // engines do not need to enqueue the same ramps every frame.
   const targets=new WeakMap<AudioParam,number>();
@@ -603,7 +605,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   }
   let trip:ReturnType<typeof groundSound>|undefined;
   let visiting=false;
-  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1,wet=0,eye?:Eye)=>{
+  return (s:Circuit,pan:number,seat:boolean,mute:boolean,deck=false,listener?:Listener,gain=1,wet=0,eye?:Eye,noseView=false)=>{
+    announce?.(s,!mute && !s.passenger && (deck && !listener || noseView));
     if(!mute && s.passenger){
       if(!visiting){release();set(volume.gain,0);visiting=true;}
       trip??=groundSound(ctx,out,noise);

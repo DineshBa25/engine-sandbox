@@ -81,6 +81,13 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
+      {jet && <TouchCheckboxLabel className="touch-center" data-setting="Flare assist">
+        <span>Flare assist
+          <small>For both jets on a stable manual approach. At {runway27 ? "40":"39"} ft, idle thrust and center the yoke to ease the nose up. Move the yoke or add power to take over. You still steer and brake.</small>
+        </span>
+        <input type="checkbox" aria-label="Flare assist" checked={options.jetFlareAssist}
+          onChange={e=>change({...options,jetFlareAssist:e.target.checked})}/>
+      </TouchCheckboxLabel>}
       <section className="flight-choice runway-camera" data-setting="Runway camera">
         Runway camera
         <div role="group" aria-label="Runway camera">

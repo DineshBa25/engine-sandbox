@@ -45,7 +45,8 @@ function primary(c:Pen,s:Circuit){
   const {knots,feet,fpm,heading,gear,flap,slat}=readings(s);
   const auto=s.brakes.target>0;
   const plan=s.manual?.vacate;
-  if(plan?.exit)text(c,"MANUAL   |   BTV "+plan.name,144,18,16,plan.late ? orange:plan.active ? green:blue);
+  if(s.manual?.flareActive)text(c,plan?.exit ? "FLARE ASSIST | BTV "+plan.name:"FLARE ASSIST",144,18,16,green);
+  else if(plan?.exit)text(c,"MANUAL   |   BTV "+plan.name,144,18,16,plan.late ? orange:plan.active ? green:blue);
   else text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":
     "GROUND   |   "+s.landingRunway+"   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
@@ -68,6 +69,13 @@ function primary(c:Pen,s:Circuit){
       path(c,col,w,139+side*66,142,139+side*30,142,139+side*30,151);
   }
   fill(c,yellow,135,138,8,8);
+  if(feet<=500 && s.height && s.gear===1){
+    // The tapes are relative to the airport. Give the pilot a larger
+    // near-ground reading in the scan below the attitude reference.
+    const height=feet<50 ? feet:Math.round(feet/5)*5;
+    fill(c,"#121921",111,196,56,25);
+    text(c,String(height),139,209,22,green);
+  }
   for(const speed of [true,false]){
     const x=speed ? 2:218,value=speed ? knots:feet,unit=speed ? 10:100;
     const w=speed ? 53:68;

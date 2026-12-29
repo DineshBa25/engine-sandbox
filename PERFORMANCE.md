@@ -4286,3 +4286,11 @@ The 568 × 320 cockpit approach drew 132 calls and 210,206 triangles before and 
 In matched 48 kHz stereo renders the idle exterior level before selection stayed at −29.53 dBFS RMS. During deployment from 1.38 to 2.53 s the 1.2–1.8 kHz band rose from −43.90 to −36.61 dBFS. During the stow latch at 6.18–6.41 s the cabin level rose from −41.55 to −37.86 dBFS. The separate powered rollout peaked at −0.97 dBFS outside and −6.53 dBFS in the cabin.
 
 The adjustment to the maximum control height adds 34 bytes to the shared flight stylesheet at gzip level 6 relative to 4a583c4. At the 64 px setting, the applied lift with no safe insets is 9 px at 400 × 320, 31.8 px at 320 × 480 and 64 px at 390 × 844.
+
+### A380 flare and voice
+
+Relative to fcf834a, A380 entry scripts grew by 1,337 bytes at gzip level 6. The shared preference added 63 bytes to the 738 entry scripts and 133 to the Skyhawk. Sound unlock on the A380 loads a separate 39,140-byte voice file. At 48 kHz its decoded 6.4 s mono buffer takes about 1.17 MiB.
+
+Chromium with SwiftShader at 568 × 320 drew 132 calls and 210,206 triangles on Final 27R and 133 calls and 203,554 triangles at 34 ft in both builds. These counts measure scene complexity. Physical phone frame times remain unmeasured.
+
+In 81 wet physics runs, nine thrust reduction heights were combined with 20, 60 and 120 Hz updates and calm air or a 10 kt crosswind from either side. Selecting idle at 40 ft produced 244–287 ft/min at touchdown, 516–540 m past the threshold. Waiting until 10 ft produced 613–632 ft/min. The 14 s stereo cockpit render at 48 kHz peaked at −13.1 dBFS with seven spoken heights. A separate passenger render triggered zero calls.

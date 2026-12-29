@@ -1,4 +1,4 @@
-import {useEffect,useReducer,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useReducer,useRef,useState} from "react";
 import {createRoot} from "react-dom/client";
 import {GraphicsGuard} from "../../components/GraphicsGuard";
 import SimulatorNav from "../../components/SimulatorNav";
@@ -43,6 +43,9 @@ function Flight(){
     return ()=>sim.dispose();
   },[s,pilot,controller]);
   useEffect(()=>scene.current?.play(paused||editing,speed),[paused,editing,speed]);
+  useLayoutEffect(()=>{
+    if(flight)flight.inputs.flareAssist=options.jetFlareAssist;
+  },[flight,options.jetFlareAssist]);
   useEffect(()=>{
     if(!flight)return;
     flight.motion.east=options.windEastKt;

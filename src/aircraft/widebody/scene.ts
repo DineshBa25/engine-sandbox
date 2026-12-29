@@ -102,7 +102,8 @@ function guided(s:Circuit,rate:number):Preset{
 export const cameras=["Tour","Flyby",...deckViews,...cabinViews,...Object.keys(views)] as Camera[];
 
 export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavailable:()=>void,sample:()=>void,pad:()=>WalkAxes|undefined){
-  const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination),unavailable);
+  const audio=audioOutput(ctx=>widebodySound(ctx,ctx.destination,
+    new URL("./heightCalls.mp3",import.meta.url).href),unavailable);
   let muted=true;
   const scene=new T.Scene(),world=new T.Group(),aircraft=new T.Group();
   const camera=new T.PerspectiveCamera(36,1,.28,17500);
@@ -439,7 +440,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       jet.wheels.main.detail(scale,Math.hypot(observerEar.x-bodyGear,ear.y-1,ear.z)-8);
       jet.wheels.front.detail(scale,Math.hypot(observerEar.x-noseGear,ear.y-1,ear.z)-1);
     }
-    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value,observerEar);
+    audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value,observerEar,view==="Nose");
     world.position.set(-x,-s.height,-z);
     light.step(timeOfDay(),dt,s.elapsed,s.height);
     light.illuminate(scene,fill,key);

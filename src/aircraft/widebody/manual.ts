@@ -9,6 +9,7 @@ import {trimDown,trimUp} from "./actuators";
 import {WindMotion,knot as kt} from "./wind";
 import {FlightHistory} from "./rewind";
 import {BrakeToVacate} from "./brakeToVacate";
+import {canAssist,flareHeight,flarePull,flareZone,pitchAuthority} from "./flare";
 import type {Circuit} from "./circuit";
 
 const g=9.80665;
@@ -54,6 +55,7 @@ export class ManualFlight{
   readonly motion=new WindMotion();
   private finalWind=0;
   aligning=false;
+  flareActive=false;
   // Start the 27R exercise established on the centreline with the
   // wings level. In a northerly the nose points north of west.
   lineUpFinal(s:Circuit){
@@ -73,7 +75,7 @@ export class ManualFlight{
     }
     // Airbus Safety First, A Focus on the Landing Flare, p.6. Use
     // 40 ft as the practice trigger. The control gains are estimates.
-    if(s.height<=40*.3048 && s.climbRate<0)this.aligning=true;
+    if(s.height<=flareHeight && s.climbRate<0)this.aligning=true;
     if(!this.aligning)return 0;
     const error=Math.PI/2-s.yaw;
     return clip(-39*(error-.35*this.pedalRate),-.9,.9);
@@ -182,6 +184,8 @@ export class ManualFlight{
     if(s.gear>.1 && s.speed>250*kt)return "Gear speed";
   }
   cue(s:Circuit){
+    if(this.flareActive)return "Flare assist";
+    if(flareZone(s) && !this.inputs.pitch)return this.throttle>.05 ? "Idle · Flare":"Flare";
     if(this.aligning && s.height)return "Aligning · 27R";
     if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":this.vacate.cue(s);
     if(this.park)return "Release park";
@@ -238,22 +242,23 @@ export class ManualFlight{
     const c=this.inputs,ground=s.height===0;
     s.controls.trimTo(this.trim,dt);
     const trimPitch=.006*(s.controls.stabilizer-this.balancedTrim);
+    const speed=s.airspeed;
+    const density=Math.exp(-s.height/9700);
+    const q=liftScale(s,speed,density);
+    this.flareActive=canAssist(s);
     const elevators=s.controls.elevators;
     const start=elevators.effort;
-    elevators.advance(c.pitch,dt);
+    elevators.advance(this.flareActive ? flarePull(s,q,trimPitch):c.pitch,dt);
     const effort=.5*(start+elevators.effort);
     const previousRudder=s.controls.yaw;
     s.controls.moveRudder(this.approachRudder(s),dt);
     const motion=this.motion;
-    const speed=s.airspeed;
     if(this.reverse)this.reversePower=clip(this.reversePower+c.throttle*.312*dt,0,1);
     else if(!s.controls.reversers)this.throttle=clip(this.throttle+c.throttle*.312*dt,0,1);
     s.thrust=this.throttle*72;
     s.lever=move(s.lever,this.reverse ? 0:this.throttle,dt*1.55);
     s.gear=move(s.gear,this.gearDown ? 1:0,dt/13);
     this.lift.advance(dt,speed*1.94384,!ground,s.pitch-this.path);
-    const density=Math.exp(-s.height/9700);
-    const q=liftScale(s,speed,density);
     const limitCL=maxLift(s);
     // Leave lift in reserve for braking and trim lag. Inhibit the
     // latched and momentary inputs together, with hysteresis so the
@@ -325,7 +330,7 @@ export class ManualFlight{
       // ATA 27 p.42. Compensate the lift loss as the actual panels
       // travel, excluding ground lift dump during the flare.
       const alpha=trimIncidence(s,q*s.controls.flightLift,this.path);
-      const target=this.path+alpha+.132*effort+trimPitch;
+      const target=this.path+alpha+pitchAuthority*effort+trimPitch;
       this.pitchToward(s,clip(target,-.30,.284),dt,false);
     }
     const lift=liftCoefficient(s,s.pitch-this.path);
@@ -356,6 +361,7 @@ export class ManualFlight{
     if(!s.height){
       if(flying){
         this.touchdown=Math.round(-s.speed*Math.sin(this.path)*196.85);
+        this.flareActive=false;
         motion.contact(s,along);
         this.finalWind=0;this.aligning=false;
         if(s.gear!==1)this.failed="Gear-up landing";
