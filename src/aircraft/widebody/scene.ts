@@ -274,7 +274,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   canvas.addEventListener("webglcontextrestored",invalidate);
   function position(){
     yaw.setFromAxisAngle(up,s.yaw);
-    aircraft.rotation.set(s.bank,s.yaw,-s.gearState.pitch,"YZX");
+    aircraft.rotation.set(s.gearState.bank,s.yaw,-s.gearState.pitch,"YZX");
     aircraft.position.y=s.gearState.lift;
     if(section){
       section.ride(s,!reduced?.matches && (!!s.manual || rate===1));
@@ -422,7 +422,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       jet.root.visible=true;
       sky.position.copy(camera.position);
     }else position();
-    contact(aircraft,s.height,jet.root.visible && s.gear===1);
+    contact(aircraft,s,jet.root.visible && s.gear===1);
     tracks(s);
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
     if((jet.root.visible && s.gear>0) || (audio.current && !person && !muted)){

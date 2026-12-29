@@ -1,5 +1,7 @@
 import * as T from "three";
 import {canvasMap} from "../geometry";
+import {airportIsland,grassAt} from "../gannet";
+import type {Circuit} from "./circuit";
 import type {landingGear} from "./landingGear";
 import {trucks} from "./dimensions";
 import {pivot} from "./taxiPath";
@@ -32,7 +34,8 @@ export function tireShadows(scene:T.Scene,wheels:ReturnType<typeof landingGear>)
   scene.add(shade);
   const pose=new T.Matrix4(),centre=new T.Vector3(),axis=new T.Vector3();
   const sets=[wheels.front,wheels.main];
-  return (body:T.Group,height:number,show:boolean)=>{
+  return (body:T.Group,s:Circuit,show:boolean)=>{
+    const height=s.height;
     shade.visible=show && height<1.75;
     if(!shade.visible)return;
     let used=0;
@@ -43,7 +46,8 @@ export function tireShadows(scene:T.Scene,wheels:ReturnType<typeof landingGear>)
         centre.setFromMatrixPosition(pose);
         centre.x-=pivot;
         centre.applyQuaternion(body.quaternion).add(body.position);
-        const clearance=centre.y+height-radius;
+        const surface=s.manual && grassAt(s.u-centre.z,s.v+centre.x) ? airportIsland.turf:0;
+        const clearance=centre.y+height-radius-surface;
         const gap=Math.max(0,clearance);
         if(gap>=.84)continue;
         axis.setFromMatrixColumn(pose,2).applyQuaternion(body.quaternion);
@@ -51,7 +55,7 @@ export function tireShadows(scene:T.Scene,wheels:ReturnType<typeof landingGear>)
         const a=radius*(1.13+gap+.16*load),b=width*(1+gap+.12*load),alpha=(1-gap/.84)**2;
         for(let j=0;j<4;j++){
           const along=j===1 || j===2 ? a:-a,side=j<2 ? -b:b;
-          position.setXYZ(used,centre.x+along*axis.z+side*axis.x,.016-height,centre.z-along*axis.x+side*axis.z);
+          position.setXYZ(used,centre.x+along*axis.z+side*axis.x,surface+.016-height,centre.z-along*axis.x+side*axis.z);
           color.setW(used++,alpha);
         }
       }

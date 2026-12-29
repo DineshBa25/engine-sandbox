@@ -3235,6 +3235,70 @@ test("380 grass bearings use the nose direction, nearest strip and both runway e
   }
 });
 
+test("380 trucks rock across the shoulder and keep the rendered tires on the loaded surface",()=>{
+  const f=new Circuit(),body=new Group(),pose=new Matrix4(),point=new Vector3();
+  const draw=landingGear(body,new MeshBasicMaterial(),()=>{},true);
+  f.practice();
+  const g=f.gearState,c=f.manual!.inputs;
+  c.throttle=1;f.step(8.4);c.throttle=0;
+  c.yaw=1;f.step(1.8);c.yaw=0;f.step(3.8);
+  let tilt=0,roll=0,split=0;
+  for(let step=0;step<100;step++){
+    if(step===34)c.throttle=-1;
+    f.step(.05);
+    draw(1,f.steering,0,g);
+    body.rotation.set(g.bank,f.yaw,-g.pitch,"YZX");
+    let index=0;
+    for(const [i,leg] of g.legs.entries()){
+      const set=i ? draw.main:draw.front;
+      if(i)tilt=Math.max(tilt,Math.abs(leg.tilt-g.pitch));
+      roll=Math.max(roll,Math.abs(g.bank));
+      for(const a of leg.axles){
+        split=Math.max(split,Math.abs(a.uneven));
+        for(const side of [1,-1]){
+          set.getMatrixAt(i ? index++:side===1 ? 0:1,pose);
+          point.setFromMatrixPosition(pose);
+          point.x-=pivot;point.applyQuaternion(body.quaternion);
+          const flex=a.deflection+side*a.uneven;
+          const height=g.lift+point.y-leg.radius+flex;
+          const bed=a.bed+side*(a.camber+leg.cross*a.track*.5);
+          assert.ok(flex>=0 && flex<=leg.limit+.0001);
+          assert.ok(flex ? Math.abs(height-bed)<.0005:height>=bed-.0005);
+        }
+      }
+    }
+  }
+  assert.ok(tilt>.01 && roll>.005 && split>.01);
+  assert.ok(g.field.heave.position<-.09 && !f.manual!.failed);
+  c.throttle=0;c.brakes=1;f.step(22);c.brakes=0;
+  assert.ok(!f.speed && g.lift<-.09 && !f.manual!.failed);
+  const tire=g.legs[1].axles[0];
+  assert.ok(tire.leftSoil>.99 && tire.rightSoil>.99);
+  f.manual!.returnToRunway(f);
+  assert.equal(g.lift,f.fuel.stance);
+  assert.equal(g.bank,0);
+  assert.ok(g.legs.every(l=>!l.bed && !l.grade && !l.cross));
+  const soil=tire.leftSoil;
+  f.step(1);
+  assert.equal(tire.leftSoil,soil);
+  f.manual!.park=false;f.speed=25;
+  f.step(4);
+  assert.ok(tire.leftSoil>.3 && tire.leftSoil<.5);
+});
+
+test("380 tread pickup follows individual tire contact and rewind restores the clean tire",()=>{
+  const f=new Circuit();
+  f.practice();f.manual!.park=false;
+  f.u=2300;f.v=-(bay.width/2+airportIsland.shoulder);f.speed=7;
+  const nose=f.gearState.legs[0].axles[0];
+  f.step(4);
+  assert.ok(nose.leftSoil>.9);
+  assert.equal(nose.rightSoil,0);
+  f.manual!.rewind(f);
+  assert.equal(nose.leftSoil,0);
+  assert.equal(f.gearState.field.roll.position,0);
+});
+
 test("380 anti-skid limits follow the eight braked axles across the shoulder",()=>{
   function stop(v:number,wet:number){
     const s=new Circuit();

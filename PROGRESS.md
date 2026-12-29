@@ -3454,3 +3454,13 @@ In night rain the [previously dark infield](docs/380-turf-dark.jpg) now [receive
 On the same 320 × 480 rain crossing, the [old advisory](docs/380-bearing-before.jpg) now [locates the runway to the left](docs/380-bearing-grass320.jpg) at 65 kt. It occupies the same space. A [Back to runway shortcut](docs/380-bearing-park320.jpg) appears only when stopped at low power on grass. The flight menu retains its existing tow and rewind options while rolling.
 
 In Chromium touch emulation, the pilot braked from 82 kt in landscape, paused, resumed and tapped the shortcut in portrait. The same aircraft [returned to 27R with Flaps 2](docs/380-bearing-resume320.jpg) and accelerated to 28 kt after releasing park. The shortcut passed touch hit checks at five screen sizes.
+
+### A380 struts and tires on the infield
+
+Compare the [previous bogie](docs/380-suspension-before.jpg) with the [same close view at 73 kt](docs/380-suspension-grass.jpg). The five assemblies now move over the pavement lip as each axle arrives. The tires compress separately and collect soil only while rolling under load on grass. In a dry test the pilot [stopped on grass](docs/380-suspension-stopped.jpg), took the optional tow with Flaps 2 and released Park. The soil carried over and [cleared as the aircraft accelerated to 90 kt](docs/380-suspension-clean.jpg).
+
+In a separate 320 × 480 night rain flight, the pilot crossed the edge at 67 kt, [steered back across the line at 60 kt](docs/380-suspension-return.jpg), braked to zero and took off through 71 ft at 152 kt without a reset or tow. Chromium ran the standalone build offline with keyboard flight inputs and camera taps.
+
+At 20 and 60 simulation updates per second the greatest difference between the wheel transform with tire compression and the computed contact height was under 0.04 mm on the dry excursion. Peak bogie tilt was 2.1° and airframe roll reached 0.62°. Enabling the signed height input produced up to 1.6 cm of additional estimated wingtip movement at the shoulder. From about 73 kt, full braking on pavement took an unchanged 196 m dry and 274 m wet. Grass took 259 m dry and 337 m wet.
+
+The production build and 246 focused tests passed. A separate daytime rain test used touch sliders for thrust, rudder and braking. The optional tow passed hit checks at 320 × 480, 390 × 844, 568 × 320, 400 × 320 and 768 × 1024. After towing and releasing Park the pilot accelerated to 28 kt in a 1366 × 768 viewport. These checks used browser emulation.

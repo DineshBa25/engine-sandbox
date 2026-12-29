@@ -60,7 +60,7 @@ export class GroundLoad{
     this.supported=s.gearState.rolling>0;
     const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
     const sp=Math.sin(s.gearState.pitch),cp=Math.cos(s.gearState.pitch);
-    const sb=Math.sin(s.bank),cb=Math.cos(s.bank);
+    const sb=Math.sin(s.gearState.bank),cb=Math.cos(s.gearState.bank);
     const runway=Math.min(Math.abs(s.v),Math.abs(s.v-bay.separation))<bay.width/2;
     const along=s.speed*sn;
     const moving=dt>1e-7 && s.speed>.12;
@@ -118,6 +118,13 @@ export class GroundLoad{
           if(z)this.main=Math.min(1,this.main+.59*hit);
           else this.nose=Math.min(1,this.nose+hit);
         }
+        // The near wing lags the strut as it drops off the lip, then
+        // reacts in the opposite direction on return. Use height change
+        // per substep so one crossing produces one impulse at any rate.
+        if(moving && axle.grounded && axle.bed!==axle.lastBed){
+          impulse+=share*4*unit(s.speed/14)*(axle.bed-axle.lastBed);
+        }
+        axle.lastBed=axle.bed;
         axle.u=u;axle.v=v;axle.grounded=true;
         this.common-=impulse;
         if(z)this.split-=Math.sign(z)*impulse*(wing ? .89:.47);

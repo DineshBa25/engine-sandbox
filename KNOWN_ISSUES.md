@@ -942,3 +942,7 @@ The A380 can roll and steer on firm grass. The estimated dry and wet grip limits
 ### Runway bearing
 
 The A380 direction on grass locates a runway relative to the nose. It does not check for obstacles or plan a taxi route around the terminal. A rear-facing camera reverses the apparent left and right sides. The shortcut at rest requires idle or near-idle thrust with park and reverse released. The flight menu also offers the tow.
+
+### A380 field ride
+
+The published gear footprint establishes the wheel locations. Soil compliance, grip, damping and tread pickup are estimates for gameplay. Each beam uses a local plane, with residual differences taken up by the tires. The grass mesh stays at one height beneath the track marks. Tight turns along taxiway fillets can still produce a quicker step than a crossing of the main runway shoulder. These infield runs provide no operational guidance for a real aircraft.

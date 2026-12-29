@@ -3,7 +3,7 @@
 export const bay={x:-3900,z:-76000,length:3800,width:60,separation:1600,
   parallel:207,exit:1560,gate:2070,stop:310,radius:32};
 // Grass extends well beyond the paved shoulders and thresholds.
-export const airportIsland={end:400,side:390,shoulder:7.5};
+export const airportIsland={end:400,side:390,shoulder:7.5,turf:-.09};
 export function onAirportIsland(u:number,v:number){
   return u>=-airportIsland.end && u<=bay.length+airportIsland.end &&
     v>=-airportIsland.side && v<=bay.separation+airportIsland.side;

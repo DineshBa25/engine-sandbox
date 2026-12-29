@@ -1,6 +1,7 @@
 import * as T from "three";
 import {seeded} from "../../city/plan";
 import {canvasMap} from "../geometry";
+import {airportIsland} from "../gannet";
 import type {Circuit} from "./circuit";
 import {trucks} from "./dimensions";
 import {trailLength,type TurfTracks} from "./turf";
@@ -78,7 +79,7 @@ export function turfView(scene:T.Scene){
       last=turf;revision=turf.revision;
     }
     // Below the pavement, just above the island surface.
-    view.mesh.position.set(-s.v,-.081-s.height,s.u);
+    view.mesh.position.set(-s.v,airportIsland.turf+.009-s.height,s.u);
     view.mesh.visible=true;
   };
 }

@@ -3010,3 +3010,11 @@ Gannet grass uses one mipmapped tile at three scales with alternating mowing pas
 The A380 manual cue projects the nearest point on either runway centreline onto the forward and right axes of the aircraft. Clamping the station to the thresholds lets the cue report a runway behind the aircraft after an overrun. Within about 22.5 degrees of the nose or tail it says ahead or behind. Otherwise it reports the side. This bearing uses the aircraft heading in every camera view.
 
 The shared FlightHud displays that advisory in flight practice. At rest with power low and reverse and park off, the advisory slot can show the existing Back to runway action. Opening the menu hides this shortcut. It checks speed again on activation so a delayed tap cannot tow a moving aircraft. The pilot can still request a tow from the menu while rolling.
+
+### A380 suspension at the pavement edge
+
+FieldRide samples the two contact points on each of the eleven axles using the steering angle, axle station and track widths from [Airbus AC A380 §7-2-0, landing gear footprint](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf). The airport mesh, track marks, contact shadows and suspension share the same grass elevation. Each truck follows the local longitudinal slope and cross slope. The highest supported tire limits travel of the rigid beam, and the two tires on each axle can compress by different amounts.
+
+Heave, pitch and roll follow the mean and differential support heights with damping. These offsets affect the visible airframe and camera. Pilot commands, flight attitude and strike detection stay in the flight model. Signed height changes at rolling axles also drive the existing wing, pylon and cabin response. A tow seats the struts on pavement with the current fuel load and clears spring velocities. A rewind restores the earlier suspension and tread state.
+
+The two wheel batches store soil and wetness per tire. A loaded tire collects soil with distance over turf and sheds it with distance on pavement, faster in rain. The material samples a repeating grain texture in the rotating tire coordinates. The hub and its fittings keep their own finish. Soil stays on the tread during a tow, while stopped and in flight.

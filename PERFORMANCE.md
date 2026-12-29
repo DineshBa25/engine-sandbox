@@ -4250,3 +4250,11 @@ Five seconds recorded from the Bogie view at 44.1 kHz stereo gave peaks of −5.
 Against 6a25017, the A380 entry scripts grew by 484 bytes, or 195 bytes after gzip level 6. The rain crossing at 65 kt on a simulated 320 × 480 phone stayed at 192 draws and 555,120 triangles. The stationary recovery target measured 109 × 36 CSS pixels at 320 × 480, 390 × 844, 400 × 320 and 568 × 320, and 109 × 44 at 768 × 1024. A centre tap hit the button at 320 pixels. Browser hit testing found the button at its centre on every layout.
 
 The full suite passed 1,076 tests for the grass simulation checkpoint. After the directional cue and shortcut, the production build and all 244 focused tests passed, including the new bearing test at both runways.
+
+### Wheel loads at the Gannet shoulder
+
+Against dbfbd6d, the twelve scripts linked from a380.html grew by 4,130 bytes, or 1,487 bytes with gzip level 6. The nose and main wheel materials use two 256 × 128 single-channel grain textures, about 85 KiB combined including mipmaps, and 176 bytes of additional instance data. The parked aircraft keeps its baked tires. The 22 extra surface samples run only in manual operation near ground level outside the runway centre, near a threshold or while clearing a previous sample.
+
+Matched 900 × 460 Chromium frames at 67 kt had 91 draws and 439,607 triangles before and after. The close bogie view at 73 kt retained 165 draws and 504,605 triangles. In rain on a 320 × 480 layout the chase view at 65 kt retained 192 draws and 555,120 triangles. These are WebGL submission counts on SwiftShader.
+
+With the browser and test workers active, 15 warmed alternating runs in Node gave median CPU costs of 23.1 and 29.6 µs per 60 Hz simulation update for a wet excursion and return. Wet takeoff medians were 17.8 and 20.9 µs. Individual runs varied widely under load. These measurements exclude rendering and do not establish phone frame rates.

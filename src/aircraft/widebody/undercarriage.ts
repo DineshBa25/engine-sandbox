@@ -1,6 +1,7 @@
 import type {Circuit} from "./circuit";
 import {bodyGear,bodyJournal,noseGear,trucks} from "./dimensions";
 import {GroundLoad} from "./groundLoad";
+import {FieldRide,soilAfterRoll} from "./fieldRide";
 import {TireWake} from "./tireWake";
 import {TurfTracks} from "./turf";
 import {pivot} from "./taxiPath";
@@ -14,7 +15,9 @@ function newLeg({x,z,radius,axles,squash,ratedRadius,track}:typeof trucks[number
   // stance. Both main bogies hang front axle low on the A380.
   return {x,z,radius,wing,dx:0,dz:0,impactEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,squash,limit:radius-ratedRadius,flex:squash,extension:squash,tilt:0,roll:0,
+    grade:0,cross:0,bed:0,
     axles:axles.map((offset,i)=>({offset,track:track[i],contact:true,deflection:squash,grounded:false,grass:false,
+      bed:0,lastBed:0,camber:0,uneven:0,leftSoil:0,rightSoil:0,
       mark:{startU:0,startV:0,endU:0,endV:0,slip:0,strength:0,tail:0},
       u:0,v:0,speed:0,distance:0,spin:0,split:0,yaw:0,slip:0}))};
 }
@@ -32,10 +35,12 @@ function freeHeight(leg:Leg,pitch:number,sp:number,cp:number){
 export class Undercarriage{
   readonly legs=trucks.map(newLeg);
   readonly pavement=new GroundLoad();
+  readonly field=new FieldRide();
   readonly wake=new TireWake();
   readonly turf=new TurfTracks();
   revision=0;
   pitch=0;
+  bank=0;
   lift=0;
   slip=0;
   wet=0;
@@ -67,6 +72,7 @@ export class Undercarriage{
   }
 
   advance(s:Circuit,dt:number,wet:number,oldSpeed:number,sink:number){
+    let changed=wet!==this.wet;
     this.wet=wet;
     const ground=s.height===0 && s.gear===1;
     const releasing=!!this.extensionRise && !this.airborne &&
@@ -81,17 +87,19 @@ export class Undercarriage{
     const braking=ground && dt>0 ? unit((oldSpeed-s.speed)/(dt*3)):0;
     this.dip+=(-.003*braking-this.dip)*(1-Math.exp(-5*dt));
     if(Math.abs(this.dip)<.000001)this.dip=0;
-    this.pitch=s.pitch+this.dip;
+    this.field.advance(s,this.legs,dt);
+    this.pitch=s.pitch+this.dip+this.field.nod.position;
+    this.bank=s.bank+this.field.roll.position;
     const lowering=dt>0 ? (this.lastPitch-this.pitch)/dt:0;
     this.lastPitch=this.pitch;
-    const sp=Math.sin(this.pitch),cp=Math.cos(this.pitch),cb=Math.cos(s.bank),sb=Math.sin(s.bank);
-    this.lift=aft*sp*s.gear+this.heave;
+    const sp=Math.sin(this.pitch),cp=Math.cos(this.pitch),cb=Math.cos(this.bank),sb=Math.sin(this.bank);
+    this.lift=aft*sp*s.gear+this.heave+this.field.heave.position;
     const vertical=cp*cb,curve=Math.tan(s.steering)/(pivot-noseGear);
     const velocity=s.phase==="push" ? -s.speed:s.speed;
     // Return the trucks to the bay pose while the doors are opening, before
     // any leg starts folding. Use the same path on a mid-cycle reversal.
     const free=unit((s.gear-.87)/.13);
-    const roll=s.bank*unit((2.6-s.height)/1.4)*free;
+    const level=this.bank*unit((2.6-s.height)/1.4)*free;
     // As the wings unload the trucks, the tires recover their free radius.
     // Include the actual spoilers and the spring/damper reaction at impact.
     const lift=liftScale(s,s.airspeed,1)*liftCoefficient(s,s.pitch)*s.controls.liftRemaining;
@@ -126,7 +134,7 @@ export class Undercarriage{
       this.lift+=this.extensionRise*(1-t*t*(3-2*t));
       if(t===1)this.extensionRise=0;
     }
-    let changed=false,loaded=0;
+    let loaded=0;
     this.slip=this.bodyContacts=this.wingContacts=0;
     this.mains*=Math.exp(-10*dt);this.nose*=Math.exp(-12*dt);
     // Terminate each impact below −120 dB. Multiplying subnormal
@@ -135,18 +143,19 @@ export class Undercarriage{
     if(this.nose<1e-6)this.nose=0;
     for(const leg of this.legs){
       const {x,z,radius,half}=leg;
+      const roll=level+(leg.cross ? Math.asin(leg.cross):0);
       let extension=free*leg.stroke,tilt=free*leg.hanging;
       let gap=Infinity,flex=0;
       if(s.gear===1 && s.height<2.6 && vertical>.8){
         // Inverse of scene's YZX attitude. Find the stroke at which the
         // centre of a level truck would just be one tire radius above ground.
-        const need=(s.height+this.lift+(pivot-x)*sp+cp*(radius*cb-z*sb)-radius)/vertical;
-        const sine=Math.sin(tilt-this.pitch);
+        const need=(s.height+this.lift+(pivot-x)*sp+cp*(radius*cb-z*sb)-radius-leg.bed)/vertical;
+        const sine=Math.sin(tilt-this.pitch)-leg.grade;
         const drop=half*Math.abs(sine)/vertical;
         // First one axle bears the load. The beam rocks onto the remaining
         // axles over the first 10 cm of oleo travel.
         const fraction=unit((need-extension+.1)/(drop+.1));
-        if(half)tilt=this.pitch+Math.asin(sine*fraction);
+        if(half)tilt=this.pitch+Math.asin(leg.grade+sine*fraction);
         // The six-wheel beam rocks around a pin above its centre axle.
         // Project the resulting axle displacement onto the runway normal.
         const offset=x===bodyGear ? bodyJournal*(Math.sin(tilt)*sp+Math.sin(roll)*Math.cos(tilt)*cp*sb):0;
@@ -181,10 +190,13 @@ export class Undercarriage{
       for(const axle of leg.axles){
         const across=(pivot-x-leg.dx-axle.offset)*curve;
         const yaw=free*(!z ? s.steering:x===bodyGear && axle.offset>0 ? Math.atan(across/along):0);
-        const clearance=gap+axle.offset*slope;
-        const contact=clearance<.0001;
-        const deflection=Math.max(0,-clearance);
-        if(axle.deflection!==deflection)changed=true;
+        const clearance=gap+axle.offset*slope+leg.bed-axle.bed;
+        const contact=clearance-Math.abs(axle.camber)<.0001;
+        const right=Math.max(0,axle.camber-clearance);
+        const left=Math.max(0,-axle.camber-clearance);
+        const deflection=(right+left)*.5,uneven=(right-left)*.5;
+        if(axle.deflection!==deflection || axle.uneven!==uneven)changed=true;
+        axle.uneven=uneven;
         axle.deflection=deflection;
         if(contact && !axle.contact && s.speed>10){
           const strength=unit(.19+Math.max(0,(pivot+aft-x)*lowering-sink)*.27);
@@ -203,6 +215,11 @@ export class Undercarriage{
         axle.speed=Math.abs(target-before)<=delta ? target:before+Math.sign(target-before)*delta;
         const distance=(before+axle.speed)*.5*dt;
         axle.distance+=distance;
+        if(contact && distance && (axle.bed || axle.leftSoil || axle.rightSoil)){
+          const side=axle.camber+.5*axle.track*leg.cross;
+          if(left)axle.leftSoil=soilAfterRoll(axle.leftSoil,axle.bed-side<-.001,Math.abs(distance),wet);
+          if(right)axle.rightSoil=soilAfterRoll(axle.rightSoil,axle.bed+side<-.001,Math.abs(distance),wet);
+        }
         // Effective rolling radius lies between the free and loaded
         // radii. The two wheels on each axle follow different turn arcs.
         const turn=distance/(radius-.36*deflection);

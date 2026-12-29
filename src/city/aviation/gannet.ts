@@ -37,7 +37,7 @@ function islandSurface(){
   function turf(u:number,end:number,v:number,far:number){
     const w=far-v,l=end-u;
     const g=new T.PlaneGeometry(w,l,Math.ceil(w/96),Math.ceil(l/96)).rotateX(-Math.PI/2);
-    platform.addOwned(g,grass,[(v+far)/2,-.09,-(u+end)/2]);
+    platform.addOwned(g,grass,[(v+far)/2,airportIsland.turf,-(u+end)/2]);
   }
   turf(west,0,north,south);
   turf(bay.length,east,north,south);

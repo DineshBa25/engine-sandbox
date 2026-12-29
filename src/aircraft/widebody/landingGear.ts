@@ -104,7 +104,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     // the tires. In motion the shader cancels spin on the rubber only.
     const initial=axles.map((_,i)=>parked ? 0:mountingAngle(first+i,nose));
     if(!nose)next+=axles.length;
-    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,pitch:number,state?:Leg)=>{
+    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,pitch:number,wet:number,state?:Leg)=>{
       pivot.visible=carrier.visible=motion.travel<1;
       const fold=wing ? motion.wingFold:motion.fold;
       const angle=fold*Math.PI/2;
@@ -127,8 +127,9 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
         if(i===axles.length-1)swivel?.(yaw);
         const spin=(axle?.spin??distance/r)+initial[i],split=axle?.split??0;
         const turn=spin+tilt-pitch,flex=axle?.deflection??0;
-        wheels.load?.(2*(first+i),turn-split,flex);
-        wheels.load?.(2*(first+i)+1,-turn-split,flex);
+        const uneven=axle?.uneven??0;
+        wheels.load?.(2*(first+i),turn-split,flex+uneven,axle?.rightSoil,wet);
+        wheels.load?.(2*(first+i)+1,-turn-split,flex-uneven,axle?.leftSoil,wet);
         pose.rotation.set(0,yaw,spin-split,"YXZ");
         pose.quaternion.premultiply(carrier.quaternion);
         pose.position.set(axles[i],0,0).applyQuaternion(carrier.quaternion).add(carrier.position);
@@ -152,8 +153,11 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     const motion=gearMotion(down);
     doors(motion);
     stay(motion.fold,down);
-    for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.pitch??0,state?.legs[i]);
-    if(!parked)for(const wheel of [main,front])wheel.geometry.attributes.rollingFrame.needsUpdate=true;
+    for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.pitch??0,state?.wet??0,state?.legs[i]);
+    if(!parked)for(const wheel of [main,front]){
+      wheel.geometry.attributes.rollingFrame.needsUpdate=true;
+      wheel.geometry.attributes.treadSoil.needsUpdate=true;
+    }
     main.visible=front.visible=down>0;
     main.instanceMatrix.needsUpdate=front.instanceMatrix.needsUpdate=true;
   }

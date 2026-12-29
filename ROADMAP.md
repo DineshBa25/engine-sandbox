@@ -881,3 +881,7 @@ Repeat the diagonal 27R crossing at low taxi speed with the nose and wing views 
 ### Checking the recovery shortcut
 
 On a physical phone, hold a brake through a stop on the grass and try the recovery shortcut with the other thumb. Repeat with the large controls option and check that adding thrust dismisses the shortcut. Include a night overrun viewed from the cockpit and a departure in the opposite direction.
+
+### A380 wheel contact on taxiway curves
+
+Repeat the 27R excursion in reverse across the flared E2 exit with the nose gear turned. Compare the two front tires, steering links and contact shadows at walking speed. Check a physical phone in sunlight and in night rain for tread shimmer and camera motion. Retain full rudder, brake and thrust authority on grass and keep the tow optional.
