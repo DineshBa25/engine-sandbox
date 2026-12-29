@@ -7,7 +7,7 @@ import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights";
-import {gearCues} from "../src/aircraft/widebody/gearSound";
+import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
@@ -75,6 +75,27 @@ test("380 gear sound follows interlocked door and leg travel, including mid-stro
     assert.equal(sample(0,0,wing).strike,0);
     assert.equal(sample(0,1,wing,5).strike,0);
   }
+});
+
+test("380 gear audio follows five folding legs and samples delayed door movement in Flyby",()=>{
+  const open=gearMotion(1),up=gearMotion(0);
+  const down=trucks.map(t=>gearSource(t,open)),stowed=trucks.map(t=>gearSource(t,up));
+  assert.equal(new Set(down.map(p=>p.z)).size,5);
+  assert.ok(stowed[0].x<down[0].x);
+  for(const [i,{x,z}] of trucks.entries()){
+    assert.equal(down[i].z,z);
+    assert.ok(stowed[i].y>down[i].y);
+    if(Math.abs(z)>4)assert.ok(Math.abs(stowed[i].z)<Math.abs(z));
+    else if(z)assert.ok(stowed[i].x>x);
+  }
+  const s=new Circuit(),data=new WheelSample();
+  s.practice(true);s.manual!.select(s,"KeyG");
+  s.step(4.5);
+  assert.ok(gearMotion(s.gear).wingDoor>0);
+  s.soundHistory.wheels(s,.5,data);
+  assert.equal(gearMotion(data.gear).wingDoor,0);
+  assert.ok(Math.abs(data.gear-(1-4/13))<1e-5);
+  assert.ok(data.airspeed>0);
 });
 
 test("380 pushback uses red beacons and only the airborne wingtips give a second flash",()=>{

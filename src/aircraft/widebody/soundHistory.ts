@@ -62,6 +62,8 @@ export class WheelSample{
   rolling=0;
   wet=0;
   speed=0;
+  airspeed=0;
+  gear=0;
   distance=0;
   main=0;
   nose=0;
@@ -78,6 +80,8 @@ export class WheelSample{
     this.rolling=g.mainRolling;
     this.wet=g.wet;
     this.speed=s.speed;
+    this.airspeed=s.airspeed;
+    this.gear=s.gear;
     this.distance=s.wheelDistance;
     this.main=g.mains;
     this.nose=g.nose;
@@ -98,6 +102,8 @@ export class WheelSample{
     this.rolling=a.rolling;
     this.wet=a.wet+(b.wet-a.wet)*f;
     this.speed=a.speed+(b.speed-a.speed)*f;
+    this.airspeed=a.airspeed+(b.airspeed-a.airspeed)*f;
+    this.gear=a.gear+(b.gear-a.gear)*f;
     this.distance=a.distance+(b.distance-a.distance)*f;
     this.main=a.main+(b.main-a.main)*u;
     this.nose=a.nose+(b.nose-a.nose)*n;

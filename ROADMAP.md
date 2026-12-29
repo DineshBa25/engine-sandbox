@@ -673,3 +673,7 @@ Checked the five moving fairings per wing against the adjacent flaps and forward
 ### A380 underwing follow-up
 
 The inner tracks, wing gear door split and leg fairings are in place. Check airflow and stop sounds independently at each truck. Revisit the body gear folded centre doors and detailed downlock links against Airbus AC A380 §2-9-0.
+
+### A380 sound and leading edge
+
+The five local gear sources are in place. Inspect the twelve leading-edge slats in motion, especially the openings where their curved tracks enter the fixed nose of the wing. Preserve both droop noses inboard of each engine pair.

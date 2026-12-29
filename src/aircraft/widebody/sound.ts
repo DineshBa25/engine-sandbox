@@ -367,7 +367,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     }else if(dt!==0)release();
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
     const sound=eye?.velocity ? speedOfSound(s.height):undefined;
-    undercarriage.update(s.gear,dt,s.airspeed,eye,sound);
+    undercarriage.update(s,dt,eye,sound);
     hydraulics.update(s.controls,dt,eye,sound);
     const speed=Math.min(1.35,s.airspeed/88);
     // The same slab crossings that jolt each leg excite its strut and

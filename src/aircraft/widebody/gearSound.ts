@@ -1,6 +1,8 @@
-import {bodyGear,noseGear,wingGear} from "./dimensions";
+import {mainTrunnion,trucks,wingGear} from "./dimensions";
 import {gearMotion} from "./landingGear";
 import {soundField,type EngineEar as Eye} from "./engineSound";
+import type {Circuit} from "./circuit";
+import {WheelSample} from "./soundHistory";
 
 type Pose=ReturnType<typeof gearMotion>;
 type Wash=(target:AudioNode,offset:number,q:number)=>(frequency:number,level:number)=>void;
@@ -20,80 +22,114 @@ export function gearCues(last:Pose,next:Pose,dt:number,wing:boolean){
   return {door,exposed:1-fold,doorRate,legRate,strike,opening:door>prevDoor};
 }
 
-// Two short mechanical impulses excite the latch plate and the much
-// lower ringing of its mounting. Reuse one buffer at different rates.
-function latch(ctx:BaseAudioContext,noise:Float32Array){
-  const sound=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.38),ctx.sampleRate);
+// The shorter latch rebound and the heavier stop at the trunnion
+// excite different modes. Synthesize both impulse responses once.
+function latch(ctx:BaseAudioContext,noise:Float32Array,leg:boolean){
+  const sound=ctx.createBuffer(1,Math.floor(ctx.sampleRate*(leg ? .54:.26)),ctx.sampleRate);
   const data=sound.getChannelData(0);
+  // Friction in the catch excites a broad, rapidly damped rattle.
+  const rate=1-Math.exp(-2*Math.PI*(leg ? 530:1730)/ctx.sampleRate);
+  let rattle=0;
+  const hit=(u:number)=>{
+    if(u<0)return 0;
+    const a=2*Math.PI*u;
+    const plate=leg ? .36*Math.sin((78-32*u)*a)*Math.exp(-11*u)+
+      .25*Math.sin(157*a)*Math.exp(-22*u)+.18*Math.sin(392*a)*Math.exp(-38*u):
+      .26*Math.sin(121*a)*Math.exp(-31*u)+.18*Math.sin(337*a)*Math.exp(-62*u)+
+      .13*Math.sin(976*a)*Math.exp(-88*u);
+    return Math.min(1,u*1600)*(plate+1.83*rattle*Math.exp(-(leg ? 29:51)*u));
+  };
   for(let i=0;i<data.length;i++){
     const t=i/ctx.sampleRate;
-    const hit=(u:number)=>{
-      if(u<0)return 0;
-      const a=2*Math.PI*u;
-      return Math.min(1,u*1200)*(.46*Math.sin((86-48*u)*a)*Math.exp(-16*u)+
-        .32*Math.sin(179*a)*Math.exp(-23*u)+.17*Math.sin(413*a)*Math.exp(-49*u)+
-        .39*noise[i]*Math.exp(-87*u));
-    };
-    data[i]=hit(t)+.46*hit(t-.043);
+    rattle+=rate*(noise[i]-rattle);
+    data[i]=leg ? hit(t)+.37*hit(t-.073):.73*hit(t)+.52*hit(t-.026)+.21*hit(t-.042);
   }
   return sound;
 }
 
-// Three local sound sources share the visual interlocks. Acoustic
-// levels, spectra and the effect of open bays are estimates.
+// Aerodynamic centre on the lower leg, approximately three quarters
+// of the way to the wheels. Match the fold directions in landingGear.
+export function gearSource(truck:typeof trucks[number],pose:Pose){
+  const {x,z,radius}=truck,wing=x===wingGear;
+  const fold=wing ? pose.wingFold:pose.fold,angle=fold*Math.PI/2;
+  const y=z ? mainTrunnion:3.89;
+  const arm=.74*(y-radius-(z ? 0:.86*fold)),offset=arm*Math.sin(angle);
+  return {x:x+(wing ? 0:z ? offset:-offset),y:y-arm*Math.cos(angle),
+    z:wing ? z-Math.sign(z)*offset:z};
+}
+
+// One source per truck. Separate bluff-body wake, small details and
+// open-bay resonance (NASA 19760021873). Spectra and levels estimated.
 export function gearSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,noise:Float32Array,wash:Wash){
-  const hit=latch(ctx,noise);
+  const lock=latch(ctx,noise,true),catchPlate=latch(ctx,noise,false);
   const active=new Set<AudioBufferSourceNode>();
   const set=(param:AudioParam,value:number)=>param.setTargetAtTime(value,ctx.currentTime,.066);
-  const groups=[noseGear,wingGear,bodyGear].map((x,i)=>{
+  const groups=trucks.map((truck,i)=>{
+    const wing=truck.x===wingGear,nose=!truck.z;
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
-    const air=wash(pan,.28+i*1.82,.97),struts=wash(pan,1.05+i*1.43,1.24);
-    const fluid=wash(pan,2.12+i*1.85,3.46);
-    const tone=[1.27,1.03,.84][i],size=[.66,.92,1.05][i];
-    return (last:Pose,next:Pose,dt:number,speed:number,pressure:number,eye?:Eye,sound?:number)=>{
-      const {exposed,door,legRate,doorRate,strike,opening}=gearCues(last,next,dt,x===wingGear);
-      const dx=x-(eye?.x??35),dz=-(eye?.z??0),dy=1.5-(eye?.y??6);
-      const pass=eye?.velocity ? soundField(x,1.5,0,eye,false,sound):undefined;
-      const range=pass?.range??Math.hypot(dx,dy,dz,1),gain=Math.min(1.28,22/(range+7))*size;
-      set(pan.pan,pass?.pan??(eye ? .84*(dx*eye.rightX+dz*eye.rightZ)/range:0));
-      const frequency=tone*(pass?.pitch??1);
-      // The door slot buffets before the bogie emerges. Wind around
-      // wheels and struts stays audible with the doors closed again.
-      const flow=pressure*gain;
-      air((69+speed*79)*frequency,flow*(.91*exposed+.73*door));
-      struts((286+speed*557)*frequency,flow*(.146*exposed+.071*door));
-      // Valve hiss rises with actuator travel and fades as the links
-      // slow at either stop, even with the aircraft stationary.
-      fluid((316+232*doorRate+136*legRate)*frequency,gain*(.52*doorRate+.325*legRate));
+    const air=wash(pan,.28+i*1.19,.87),struts=wash(pan,1.05+i*1.43,.63);
+    const fluid=wash(pan,2.12+i*1.85,2.72),cavity=wash(pan,.87+i*1.83,2.26);
+    const tone=nose ? 1.21:wing ? 1:.86,size=nose ? .62:wing ? .63:.72;
+    const history=new WheelSample();
+    let previous:Pose|undefined,time=0,lastPan=NaN;
+    function update(s:Circuit,pose:Pose,dt:number,eye?:Eye,sound?:number){
+      const {x,y,z}=gearSource(truck,pose);
+      const field=eye && soundField(x,y,z,eye,false,sound);
+      const range=field?.range??Math.hypot(x-35,y-6,z,1);
+      const gain=Math.min(1.88,21/(range+7))*size;
+      const delay=field?.delay??0;
+      if(delay)s.soundHistory.wheels(s,delay,history);
+      const next=delay ? gearMotion(history.gear):pose;
+      const now=delay ? history.time:s.elapsed;
+      // A camera cut must not replay a lock or infer a new movement.
+      const step=now-time,valid=dt>0 && step>0 && Math.abs(step-dt)<.45*dt+.003;
+      const cues=gearCues(previous??next,next,valid ? step:0,wing);
+      previous=next;time=now;
+      const {exposed,door,legRate,doorRate,strike,opening}=cues;
+      const balance=field?.pan??0;
+      if(balance!==lastPan){set(pan.pan,balance);lastPan=balance;}
+      const frequency=tone*(field?.pitch??1);
+      const speed=Math.min(1.65,(delay ? history.airspeed:s.airspeed)/74);
+      // Pressure scales as V³ below the soft knee, with slightly
+      // steeper growth in the high band. The last part of the fold
+      // shelters the truck before the doors have closed.
+      const u=speed<1 ? speed:1+.18*(1-Math.exp(-5.56*(speed-1)));
+      const flow=u**3*gain;
+      const projected=Math.sin(exposed*Math.PI/2)**1.6;
+      air((68+speed*105)*frequency,flow*projected*1.06);
+      struts((402+speed*928)*frequency,flow*Math.sqrt(u)*(.102*projected+.044*door));
+      // The cavity darkens as its opening grows. Flow across the
+      // aperture remains audible while the truck disappears inside.
+      const t=now*11+i*3721,k=Math.floor(t),f=t-k;
+      const eddy=noise[k%noise.length]*(1-f)+noise[(k+1)%noise.length]*f;
+      cavity((52+speed*(118-68*door))*frequency,flow*door*(2.07-.47*projected)*(1+.4*eddy));
+      fluid((289+244*doorRate+169*legRate)*frequency,gain*(.52*doorRate+.37*legRate));
       if(!strike)return;
       const source=ctx.createBufferSource(),level=ctx.createGain();
-      source.buffer=hit;
-      // The release click is lighter and shorter than the door closing.
-      // Allow sound from the three bays to reach the camera separately.
-      source.playbackRate.value=frequency*(legRate ? 1:opening ? 2.03:1.43);
-      level.gain.value=strike*gain*(legRate ? 1.13:1.04);
+      source.buffer=legRate ? lock:catchPlate;
+      source.playbackRate.value=frequency*(legRate ? 1:opening ? 1.47:1.04)*(1+.004*truck.z);
+      level.gain.value=strike*gain*(legRate ? 1:.95);
       source.connect(level).connect(pan);
       active.add(source);
       source.onended=()=>{active.delete(source);level.disconnect();};
-      source.start(ctx.currentTime+Math.hypot(dx,dy,dz,1)/(sound??343));
-    };
+      // The Flyby sample already includes acoustic propagation.
+      source.start(ctx.currentTime+(delay ? 0:range/(sound??343)));
+    }
+    return {update,release(){
+      previous=undefined;
+      air(180,0);struts(900,0);fluid(300,0);cavity(110,0);
+    }};
   });
-  let previous:Pose|undefined;
   return {
     release(){
-      previous=undefined;
+      for(const group of groups)group.release();
       for(const source of active)source.stop();
       active.clear();
     },
-    update(down:number,dt:number,airspeed:number,eye?:Eye,sound?:number){
-      const pose=gearMotion(down);
-      const speed=Math.min(1.65,airspeed/74);
-      // Approximate sixth-power acoustic energy scaling on approach,
-      // with a soft knee for high-speed deployments.
-      const pressure=(speed<1 ? speed:1+.18*(1-Math.exp(-5.56*(speed-1))))**3;
-      for(const group of groups)group(previous??pose,pose,dt,speed,pressure,eye,sound);
-      previous=pose;
+    update(s:Circuit,dt:number,eye?:Eye,sound?:number){
+      const pose=gearMotion(s.gear);
+      for(const group of groups)group.update(s,pose,dt,eye,sound);
     }
   };
 }

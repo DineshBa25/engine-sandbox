@@ -3074,3 +3074,7 @@ The build and all 996 tests passed, including the new clearance check on all ten
 Enclosed the two inner flap tracks, fitted the wing gear fairings to the legs and hinged the auxiliary leaves to the main doors. The lowest point of the moving inboard door assembly changed from 1.91 m below the wheel contact plane to 0.55 m below it during retraction in flight. Ran intersection checks through 41 flap positions and 101 gear positions. No track cover crossed a moving flap or drive, and the wing doors cleared the sampled tires and the new shoulder. Contacts remain at hinge pins, stay mounts and cylinder feet.
 
 The production build and 997 tests passed. Rendered a complete flap stroke, retracted and extended the gear on manual 27R final by day and in night rain, and inspected the parked B3 mesh separately. Checked the normal Gear view on five emulated sizes from 320 × 480 to 1366 × 768. Close inspection shots used additional camera positions.
+
+### A380 gear sounds on 27R
+
+Compared the same 16-second retraction from a low camera and a passenger seat. The closing catch is shorter and higher than the leg stop. Checked the wing, a mid-stroke reversal, Flyby and an exterior sequence with camera changes in offline Web Audio. A separate 1024 × 600 Chromium run landed manually at 416 ft/min on the wet runway, used reverse and brakes and stopped with the parking brake on. Verified the previous model release e1dfa6e separately at the public URL with 22 matched resources, mobile roll, pause and resume, flap travel, landing spoilers and reverse thrust.

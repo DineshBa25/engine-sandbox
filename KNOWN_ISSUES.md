@@ -722,3 +722,7 @@ The lower hinge, seal profile, crown clearance and access panel locations are es
 ### A380 door dimensions
 
 The wing gear leaf boundaries, auxiliary fold ratio, root fairing sections and inspection panel markings are visual estimates. The body gear centre and auxiliary doors still use simplified linked panels. Clearance checks cover sampled poses and allow actual attachment points. Physical phone GPU and speaker checks remain open.
+
+### A380 gear audio calibration
+
+The recordings use original synthesis in Chromium. Layer balances and cavity resonances are estimates. Each assembly has a single moving acoustic centre. The microphone position and playback device affect the contribution below 120 Hz. No in-aircraft recording or physical phone was used for calibration.

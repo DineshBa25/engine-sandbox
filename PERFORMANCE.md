@@ -3855,3 +3855,7 @@ A triangle sweep of the exposed linkages, flaps and fore and aft covers at 21 se
 ### A380 wing gear
 
 At 900 × 460 in Chromium with SwiftShader, the same runway Gear view went from 360,476 to 363,660 submitted triangles at 102 draws. On manual final at 854 ft the same view went from 281,236 to 284,420 at 72 draws. The 768 × 1152 wing atlas adds one 192 px strip (576 KiB at RGBA8 before mipmaps). The parked B3 model retains both door faces in the existing merged wing batch. Closed and parked wings skip the concealed inner linkage with the other five.
+
+### A380 gear audio
+
+Sixteen-second seeded stereo renders at 44.1 kHz, repeating the same manual 27R gear command, measured −19.99 to −20.01 dBFS RMS under the wing at the inspection position and −33.52 to −33.36 dBFS at the upper deck seat. In the open-bay interval from 6.9 to 10.8 seconds, 45–120 Hz energy increased by 1.70 dB in the exterior recording. The largest absolute sample in six new scenarios was 0.847. The compressor and final output curve are unchanged. Five panners replace three. The additional cavity filters run only while a door opens into the airflow, with a short decay after closing.
