@@ -694,3 +694,7 @@ The blade count follows the [Rolls-Royce Trent 900](https://www.rolls-royce.com/
 ### Landing sound limits
 
 The strut resonances, airframe transmission and contact gain are estimates. Contacts on a leg between two audio frames combine into one response. Wing and body legs share the main gear propagation delay on flyby. The sample comparisons are matched procedural renders, with no measured A380 sound-pressure calibration.
+
+### Bypass outlet sound
+
+The fan spectrum uses a research fan as a starting point. Exact Trent 900 spectra, levels, liner attenuation and directivity remain uncalibrated. In-browser measurements do not predict a physical phone’s speaker or audio-thread limits. Delivery through the production host requires a separate public bundle check after the Git push.

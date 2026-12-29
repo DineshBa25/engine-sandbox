@@ -3821,3 +3821,9 @@ Against b86bd1e, including the new support geometry, 900 × 460 engine 3 idle ch
 ### A380 touchdown audio
 
 Five additional single-precision values per wheel sample cost 4,160 bytes across 208 history entries, before array overhead. The first strike creates one shared 0.48 s mono buffer (84,672 bytes at 44.1 kHz). One-shot sources disconnect after decay. With identical simulated pilot inputs, the 40–200 Hz band in the 250 ms after the first main-deck thump rose from −28.0 to −19.0 dBFS in the firmer run and from −32.0 to −22.9 dBFS with flare. These are Hann-windowed stereo energy measurements from Chromium OfflineAudioContext.
+
+### A380 full-power audio and intake motion
+
+Each running engine adds one filtered noise voice sharing the existing source buffer. At zero speed it releases the nodes. Across seconds 5–8 of the same full-thrust run, the 1.6–3.6 kHz band behind the engine rose from −31.3 to −27.5 dBFS. Integrated level moved from −16.0 to −15.7 dBFS. In front, integrated level was −17.1 dBFS both times. Peak absolute sample behind the engine was 0.850 on a 1.0 scale. These use 44.1 kHz stereo OfflineAudioContext renders before encoding.
+
+Over 72 consecutive 768 × 432 software frames in rain, the 95th percentile absolute change in fan-face luma was 1 level out of 255. This measured a 45–78 px annulus around the hub in the fixed Intake view, excluding the moving spiral. The sample covers that camera and power change only.

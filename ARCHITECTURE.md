@@ -2628,3 +2628,7 @@ The fitted blade geometry and the high-speed reflection share one packed local c
 The [Airbus gear layout](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=87) supplies five legs. Each newly contacting axle contributes its squared impulse to the owning leg. Wheel history carries the five totals without interpolating future impacts. An audio update takes the square root of the increase so that it also hears contacts between frames. The first update after a mute seeds the totals. Revisiting an earlier emission time in Flyby cannot repeat an impact.
 
 A short filtered tire strike and two damped strut modes play at each leg, with different rates and stereo positions for the wing, body and nose assemblies. The longer scrub and spray still follow wheel slip and water separately. For background on spin-up and loading see [NASA’s landing loads study](https://ntrs.nasa.gov/citations/19980232079).
+
+### A380 fan discharge
+
+Each bypass outlet has its own band of rotor wake and guide vane noise. The center follows 2.2 times the fan blade passage frequency from the delayed nozzle sample. Level grows with squared fan speed and projects aft. The inboard channels attenuate with actual reverser opening as the forward cascade sound builds. [NASA’s fan prediction overview](https://ntrs.nasa.gov/citations/20120012957) distinguishes inlet and discharge sources. [The QF-1B measurements](https://ntrs.nasa.gov/citations/19770026169) inform the estimated broadband peak.

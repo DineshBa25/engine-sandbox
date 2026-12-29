@@ -645,3 +645,7 @@ Checked a single start, collective start, airborne power application, pause and 
 ### A380 landing audio
 
 Checked separate body, wing and nose strikes and the transition to wet rolling noise. Next compare the sound looking into the intake with the sound behind the fan outlet during a full run-up.
+
+### A380 engine and landing review
+
+Compared full-power output at the intake, wing and nozzle. Rechecked wet manual rollout and an accelerated gate circuit. Continue the airframe review with the exposed flap drive and adjacent belly panels visible in the low Gear camera while the trucks settle.

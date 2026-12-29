@@ -3030,3 +3030,9 @@ The simulator started engine 3 on the stand after pushback, then the other three
 [Touchdown at 130 kt](docs/380-trucks-wet.jpg) · [Ground spoilers](docs/380-trucks-dump.jpg)
 
 The production build and 993 tests passed. A guided night and rain run at 10× left B3, started all four engines, used 27R and returned to B3. After shutdown both bridges connected and the passenger entered the terminal and returned to the upper deck. The browser recorded no errors. Matched 44.1 kHz stereo comparisons covered flared and firmer arrivals, from the main deck, flight deck and outside.
+
+### A380 outlet sound, manual landing and parking
+
+[Outlet before](docs/380-outlet-before.mp3) · [Outlet after](docs/380-outlet-after.mp3) · [Main deck before](docs/380-landing-before.mp3) · [Main deck after](docs/380-landing-after.mp3) · [Gear at touchdown](docs/380-wet-gear.jpg) · [Parked](docs/380-wet-stop.jpg)
+
+The build and 993 tests passed. The first manual script requested reverse with one foot remaining and the control stayed unavailable. A fresh 1024 × 600 Chromium desktop run took thrust to idle, flared, touched down at 413 ft/min and selected reverse on the runway. Brake pressure and reverse brought the aircraft to 0 kt. The pilot stowed reverse and set the parking brake. The touch run checked the engine close-ups, full power, pause, resume, 568 × 320 wing, 320 × 480 engine and deck, and 1280 × 720 wing views. No physical device was used.

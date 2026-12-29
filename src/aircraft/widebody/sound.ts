@@ -168,6 +168,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const exhaust=wash(aft,.43+.88*i,.63,period+.328),start=wash(pan,2.16+.51*i,1.56,period);
     const burner=wash(aft,1.37+.95*i,1.08,period+.608),turbine=wash(pan,.37+.71*i,32,period+.176);
     const bladeWash=wash(pan,1.24+i*1.33,5.5,period+.424);
+    const discharge=wash(aft,.61+i*1.46,1.04,period+.259);
     const cascade=inboard(i) ? reverser(pan,i):undefined;
     const fanSample=new EngineSample(),jetSample=new EngineSample();
     const surge=(t:number)=>.95+.029*Math.sin(t*(2.47+i*.076))+.021*Math.sin(t*4.1+i*.7);
@@ -212,6 +213,13 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       burner((285+191*jetHp)*jetPitch,rear*flow.combustion);
       intake((293+638*power)*pitch,inlet*intakeFlow(state,state.n1)*(.042+.028*working));
       exhaust((194+156*jetPower)*jetPitch,rear*flow.jet);
+      // Rotor wake against the outlet guide vanes. A broad peak near
+      // 2.2 blade passages (NASA QF-1B) is an estimate for this fan.
+      // Use the aft emission time and Doppler shift. Only the inner
+      // pair diverts the bypass stream through the reverser cascades.
+      const fanRatio=jet.n1/93;
+      discharge(2.2*bladesPerFan*fanHz(jet.n1)*jetPitch,
+        rear*fanRatio**2*(1-.91*jet.reverse)*(.16-.043*field.jet.front));
       cascade?.(state,spin,distance,front,pitch);
     };
   });
