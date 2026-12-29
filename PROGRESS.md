@@ -3128,3 +3128,9 @@ Compared Wing seat and Flap tracks before and after the flap finish at takeoff a
 Matched the 568 × 320 Controls view on 27R and on final against 29fcd02. The old camera lost the tip during both roll inputs. The revised view keeps the right fence above the pedals and shows the ailerons and red track tips on approach. Switched to the Ailerons close-up and back, checked the spoilers after touchdown, and compared the wing lights in Auto and Off during a rainy approach.
 
 Reversed the touch stick in night rain at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Audio was running on all ten captures. Also checked mouse and keyboard input in a desktop browser at 1366 × 768. These were Chromium tests using software WebGL. The production build and 1,006 tests passed.
+
+### A380 flap drive on 27R
+
+Use Fly 27R, then Camera views → Flap drive. Retract to 0 and advance to FULL. Watch the crank, polished pin shoulders, carriage, tread marks and aft link. Reverse partway through the stroke, then switch to Flap tracks or Wing seat to see the closed fairings.
+
+All 1,007 tests and the production build passed. A separate triangle sweep first reproduced interference between each external aft fairing and its beam near clean on ac25bb7. The revised geometry passed 32,682 selected comparisons at 121 positions per support, including the inspection fittings. Chromium exercised the camera, flap reversals, wing and window views, and an airborne bank. Touch drags in night rain covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 followed by a 27R touchdown. Captures cover the previous exterior and an instrumented opening on the old geometry as well as the new section.

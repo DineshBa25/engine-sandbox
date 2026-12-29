@@ -762,3 +762,7 @@ The width and color of the forward band, fastener spacing and inspection hatches
 ### A380 Controls view
 
 The camera is attached to the airframe, so the horizon banks with it. Default framing is tuned for the right wing. A manual pan around the wing or a close zoom can still move a panel behind the controls. The work light is a viewing aid. Its reach is an estimate and turning the wing lights off disables it.
+
+### A380 flap drive limits
+
+The support stations, dimensions of the pins, link lengths and local cut section are approximations. The mechanism follows the commanded panel angle with no free play, asymmetric jamming or elastic strut deformation. The interference sweep checked selected linkage, beam and cover pairs in the unloaded frame. It cannot rule out every contact under flex. The cutaway is available on the active aircraft. Touch results are browser emulation. Physical phone performance remains unverified.

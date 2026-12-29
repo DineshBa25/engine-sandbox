@@ -60,7 +60,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       vec3 p=vec3(station.xy,abs(station.z));
       // Virtual work lights on the detail cameras. Feather a wider,
       // longer pool across the receding wing than in the gear bay.
-      if(inspectionEye.x>0. && p.y<4.7){
+      if(inspectionEye.x>0. && (p.y<4.7 || inspectionEye.x>1.)){
         vec3 eye=normalize(vViewPosition);
         float amount=smoothstep(.82,1.,eye.z)/(1.+.034*dot(vViewPosition,vViewPosition));
         float incidence=max(0.,dot(normal,eye));
@@ -120,10 +120,10 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       #include <opaque_fragment>`);
   };
-  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean,wing:"full"|"detail"|false){
+  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:"gear"|"flap"|false,wing:"full"|"detail"|false){
     // The full-span camera sits much farther away than the close-ups.
     // Extend the work light's reach without increasing near brightness.
-    inspectionEye.value.set(Number(bay),wing ? Math.min(light.night,light.scan):0,wing==="full" ? .003:.009);
+    inspectionEye.value.set(bay==="flap" ? 2:Number(!!bay),wing ? Math.min(light.night,light.scan):0,wing==="full" ? .003:.009);
     power.value.set(light.scan,light.logo,light.night,light.wing);
     lenses.value=light.lenses;
     beacon.value=light.beacon*light.night;

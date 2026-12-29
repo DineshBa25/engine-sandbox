@@ -3907,3 +3907,9 @@ At 900 × 460 in software WebGL, the runway Wing seat view stayed at 71 submissi
 ### A380 Controls camera
 
 At 568 × 320, matched daytime runway captures in Chromium software WebGL changed from 94 draw calls and 371,604 triangles to 89 and 351,706. At 320 × 480 the same view went from 180 and 449,260 to 184 and 447,660. On a right roll at 830 ft the 568 × 320 view included more scenery, moving from 75 and 351,146 to 89 and 388,010. The opposite input at 788 ft stayed at 89 submissions and went from 387,742 to 380,514 triangles. These are whole frames including shadows. The inspection light reuses a material pass and the model geometry is unchanged from 29fcd02.
+
+### A380 flap drive and fairings
+
+At 900 × 460 on 27R, the same low Flap tracks view at FULL retained 64 draw calls and went from 301,873 to 309,917 submitted triangles including shadows. Wing seat stayed at 71 calls and went from 353,274 to 362,542. The new Flap drive camera at FULL used 65 calls and 322,599 triangles. These are instrumented Chromium software WebGL frames.
+
+Against ac25bb7, moving wing geometry grew from 45,674 to 48,271 vertices excluding the inspection fittings. The fixed wing grew from 24,938 to 27,350. A Node benchmark with both flex and flap travel changing every step rose from 1.69 to 2.32 ms of thread CPU per update (median of seven warmed 180-step runs). Host timing varied. This is an isolated cost, separate from GPU work and device frame rate. The extra inspection batch stays out of normal animation and rendering.

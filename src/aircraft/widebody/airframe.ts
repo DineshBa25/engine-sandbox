@@ -70,8 +70,8 @@ export function widebody(parked=false){
   const wingMetal=wingFinish(metal);
   const controls=flightSurfaces(root,metal,wells.cut,parked,wingMetal);
   const wheels=landingGear(root,metal,wells.fit(root,metal,parked,wingMetal),parked);
-  function flaps(amount:number,input?:Actuators,slats=amount){
-    controls(amount,input,slats);
+  function flaps(amount:number,input?:Actuators,slats=amount,expose=false){
+    controls(amount,input,slats,expose);
     for(const {mount,engine,reverse,i} of mounts){
       const {angle,twist,x,y,z}=pylonPose(engine,input?.tip(engine.z)??0,input?.mounts[i].pitch);
       mount.rotation.set(angle,0,twist,"XYZ");

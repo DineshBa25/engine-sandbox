@@ -34,7 +34,8 @@ import {HighLift,droop,fullFlap} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
-import {flapHinge,flapSpans,flapTracks,fowler,lastRib,outboardSpoilerLimit,section,skin as wingSkin,spoilerPanels,trackDrop,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
+import {flapHinge,flapSpans,flapTracks,fowler,lastRib,outboardSpoilerLimit,rearPin,section,skin as wingSkin,spoilerPanels,trackDrop,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
+import {rollerHeight,rollerRadius,rollerStations,wheelTurn} from "../src/aircraft/widebody/trackBeam";
 
 import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
@@ -1237,7 +1238,8 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
 test("380 Fowler panels each ride two supports with a fixed-length drive strut through reversal",()=>{
   for(const [a,b] of flapSpans)assert.equal(flapTracks.filter(([z])=>z>a && z<b).length,2);
   for(const [z] of flapTracks){
-    const {position,lever,rod,flap,carriage,length,radius,lugX,lugY}=driveGeometry(section(z));
+    const {position,lever,rod,flap,carriage,length,radius,lugX,lugY,rear,aftX,aftY}=driveGeometry(section(z));
+    const t=section(z)[4],link=rearPin.length*travelScale(z);
     let previous=-1;
     for(let i=0;i<=100;i++){
       const f=1-Math.abs(i/50-1);
@@ -1248,10 +1250,44 @@ test("380 Fowler panels each ride two supports with a fixed-length drive strut t
       assert.ok(Math.hypot(rod.x+length*Math.cos(rod.angle)-ax,rod.y+length*Math.sin(rod.angle)-ay)<1e-9);
       const c=Math.cos(flap.angle),s=Math.sin(flap.angle);
       assert.ok(Math.hypot(rod.x-carriage.x-lugX*c+lugY*s,rod.y-carriage.y-lugX*s-lugY*c)<1e-9);
+      if(z!==flapTracks[0][0]){
+        const dx=flap.x+aftX*c-aftY*s-rear.x,dy=flap.y+aftX*s+aftY*c-rear.y;
+        assert.ok(Math.hypot(dx-link*Math.cos(rear.angle),dy-link*Math.sin(rear.angle))<1e-9);
+      }
+      const turn=wheelTurn(carriage.x,t);
+      assert.ok(Math.abs(turn*rollerRadius*t+Math.hypot(carriage.x,carriage.y))<1e-9);
+      for(const u of rollerStations){
+        const y=carriage.y+rollerHeight(u)*t;
+        assert.ok(Math.abs(y-t*rollerHeight(u+carriage.x/t))<1e-9);
+      }
       if(i===25)assert.ok(carriage.x>.6*travelScale(z));
       if(i===50)assert.ok(Math.abs(carriage.x-travelScale(z))<1e-9);
     }
   }
+});
+
+test("380 flap drive opens one inspection section and restores the wing when switching cameras",()=>{
+  const root=new Group(),s=new Circuit().controls,move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const mesh=(name:string)=>root.getObjectByName(name) as Mesh;
+  const frame=mesh("Flexible wing boxes").geometry,leaf=mesh("High lift, spoilers and ailerons").geometry;
+  const clean={...leaf.drawRange};
+  assert.equal(mesh("Flap drive fittings"),undefined);
+  move(0,s,0,true);
+  const detail=mesh("Flap drive fittings"),p=detail.geometry.attributes.position;
+  const home=p.array.slice();
+  assert.ok(detail.visible && frame.drawRange.start>0 && leaf.drawRange.start>0);
+  assert.ok(leaf.drawRange.count+leaf.drawRange.start>clean.count);
+  s.flex=1.37;move(.68,s,.86,true);
+  assert.ok(p.array.every(Number.isFinite) && p.array.some((v,i)=>Math.abs(v-home[i])>.3));
+  move(.68,s,.86,false);
+  assert.ok(!detail.visible && !frame.drawRange.start && !leaf.drawRange.start);
+  s.flex=0;move(0,s);
+  assert.deepEqual(leaf.drawRange,clean);
+  move(0,s,0,true);
+  assert.ok(detail.visible);
+  assert.deepEqual(p.array,home);
+  move(0,s);
+  assert.deepEqual(leaf.drawRange,clean);
 });
 
 test("380 aft fairing crowns stay under the moving flap through partial travel and reversal",()=>{

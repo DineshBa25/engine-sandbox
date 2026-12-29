@@ -33,7 +33,9 @@ import {pivot} from "./taxiPath";
 import {exteriorEye} from "./clearance";
 import {Flyby} from "./flyby";
 import type {EngineEar} from "./engineSound";
+import {driveStation,flapHinge,section as wingSection,skin,WingBend} from "./wingPlan";
 
+const [driveX,driveY]=skin(wingSection(-driveStation),flapHinge,-1,0);
 const views={
   Front:[-56,9.4,-5.4,-32,5.96,0,34],
   Nose:[-36,6.6,0,-117,2,0,56],
@@ -50,6 +52,7 @@ const views={
   Controls:[30.75,24.9,-15.15,6.4,3.55,-21,48.7],
   Spoilers:[10.27,8.06,-8.8,3.64,6.58,-16.4,33],
   "Flap tracks":[9.32,9.19,-9.6,6.62,5.24,-15.75,27],
+  "Flap drive":[driveX-pivot+.154,driveY-.74,driveStation+2.23,driveX-pivot+.14,driveY-.542,driveStation,59],
   Ailerons:[22.75,13.87,-30.4,11.2,6.08,-32.96,45],
   Elevators:[42.92,14.77,-17.45,31.23,9.25,-8.63,36],
   APU:[40.96,11.87,-6.24,35,9.01,-.5,37],
@@ -127,6 +130,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   // Keep the orbit in aircraft coordinates. Banking and pitch move the
   // model independently of the horizon, except at the window seat.
   const rig=new T.PerspectiveCamera();
+  const support=new WingBend(driveStation);
   const orbit=new OrbitControls(rig,canvas);
   orbit.enablePan=false;
   orbit.minDistance=4;
@@ -185,6 +189,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // Include the trailing edge at full stick even above the short
       // landscape thrust and gear controls.
       const extra=view==="Elevators" ? (h<400 ? 15:4)*T.MathUtils.smoothstep(camera.aspect,1,1.7):
+        view==="Flap drive" && h<400 ? 11*T.MathUtils.smoothstep(camera.aspect,1,1.7):
         view==="Ailerons" && h<400 ? 6*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
       camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
     }
@@ -198,7 +203,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     pointer=undefined;
     section=undefined;
     jet.root.visible=!interior(view) || passenger(view);
-    orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose" && view!=="Flyby";
+    orbit.minDistance=view==="Flap drive" ? 2:4;
+    orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose" && view!=="Flyby" && view!=="Flap drive";
     canvas.style.cursor=view==="Panel" || view==="Pedestal" ? "pointer":"";
     if(view==="Flyby"){pass.reset();resize();return;}
     if(interior(view)){
@@ -238,7 +244,21 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       camera.fov=shot.fov;
       camera.updateProjectionMatrix();
     }
-    else if(view==="Wing" || view==="Nose"){
+    else if(view==="Flap drive"){
+      // Stay in the open section, just outside the neighbouring cover.
+      // Apply the same bend and washout as the support to the whole eye.
+      support.set(s.controls.tip(driveStation));
+      const h=support.height(driveX,driveY);
+      camera.quaternion.setFromEuler(ribAngles.set(-Math.asin(support.sin),0,Math.asin(support.twistSin)));
+      camera.position.copy(rig.position).sub(driveOrigin).applyQuaternion(camera.quaternion);
+      camera.position.x+=support.x(driveX,driveY)-pivot;
+      camera.position.y+=support.y(h);
+      camera.position.z+=support.z(h);
+      camera.position.applyQuaternion(aircraft.quaternion).add(aircraft.position);
+      camera.quaternion.premultiply(aircraft.quaternion).multiply(rig.quaternion);
+      // Align the sloping track and lift the aft joint above the brake.
+      camera.rotateZ(-.243);
+    }else if(view==="Wing" || view==="Nose"){
       camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
       if(view==="Wing")camera.rotateX(-wingLookDown);
@@ -289,7 +309,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(jet.root.visible){
       jet.fans(s.rotation,s.n1,paused || !!s.manual?.failed);
       jet.wheels(s.gear,s.steering,s.wheelDistance,s.gearState);
-      jet.flaps(s.flaps,s.controls,s.slats);
+      jet.flaps(s.flaps,s.controls,s.slats,view==="Flap drive");
       jet.inlet(s.apu.door);
     }
     tug.root.visible=s.tow<1;
@@ -302,6 +322,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     }
   }
   const focus=new T.Vector3(),upRight=new T.Vector3();
+  const driveOrigin=new T.Vector3(driveX-pivot,driveY,driveStation),ribAngles=new T.Euler();
   function quiet(){audio.current?.(s,0,false,true);}
   function visibility(){if(document.hidden)quiet();else invalidate();}
   document.addEventListener("visibilitychange",visibility);
@@ -335,6 +356,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(tour && view!==guided(s))look("Tour");
     if(person){
       passengerView(camera,{x,z},person);
+      if(view==="Flap drive")jet.flaps(s.flaps,s.controls,s.slats);
       jet.root.visible=true;
       sky.position.copy(camera.position);
     }else position();
@@ -373,7 +395,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
     const detail=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons";
-    jet.lamps?.update(camera,lamps,!person && view==="Gear bay",!person && (view==="Controls" ? "full":detail && "detail"));
+    const bay=view==="Gear bay" ? "gear":view==="Flap drive" && "flap";
+    jet.lamps?.update(camera,lamps,!person && bay,!person && (view==="Controls" ? "full":detail && "detail"));
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;
     const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));

@@ -2,8 +2,9 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {axis,shadow,silver,steel,wing,type V} from "../jet/shape";
-import {flapHinge,flapJoints,flapTracks,fowler,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
+import {flapHinge,flapJoints,flapTracks,fowler,rearPin,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
 import {fullFlap} from "./highLift";
+import {rollerHeight,rollerStations,trackBeam,wheelTurn} from "./trackBeam";
 import type {WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
@@ -212,8 +213,16 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
   const {rim}=shell(fixed,[[-3.04*t,nose,.025,.024,0],[-2.63*t,nose+.018,.177*t,.63*w,0],
     [-2.26*t,-.072*t,.389*t,.86*w,0],[-1.96*t,-.098*t,.451*t,.94*w,gap],[-1.24*t,-.173*t,.474*t,.974*w,gap],
     [-.18,-.221*t,.352*t,w,gap],[-.019,-.2*t,.33*t,.973*w,gap]]);
-  const aft:Ring[]=[[.012,-.202*t,.325*t,.961*w,gap],[.23,-.191*t,.34*t,w,gap],
-    [len*.36,-.148*t,.395*t,.95*w,gap],[len*.45,-.113*t,.35*t,.88*w,0],
+  // Carry the trough beyond the rear link. Shape the keel around the
+  // fixed bearing even when the cover is tight against the stowed rail.
+  const run=travelScale(station);
+  const keel=rearPin.base*run-.016*t;
+  const trough=(u:number,top:number,bottom:number,r:number):Ring=>
+    [u*run,(top+bottom)*.5,(top-bottom)*.5,r*w,gap];
+  const aft:Ring[]=[[.012,-.202*t,.325*t,.961*w,gap],
+    trough(.4,.149*t,.48*keel-.30*t,1),trough(.95,.189*t,keel,.985),
+    trough(1.27,.224*t,keel,.973),trough(1.71,.242*t,.75*keel-.14*t,.946),
+    trough(2.08,.252*t,-.526*t,.9),[run*2.23,-.113*t,.35*t,.88*w,0],
     [len*.68,-.045*t,.284*t,.69*w,0],[len*.9,.013*t,.13*t,.312*w,0],
     [len,.045*t,.03,.037,0],[len+.014,.045*t,0,.001,0]];
   // Give the removable cone its own texture interval, even on tracks
@@ -235,11 +244,13 @@ const radians=fullFlap*Math.PI/180;
 // rigid drive strut. Solve the two circles on the lower branch, in the
 // plane of the support. All dimensions are relative to this station.
 export function driveGeometry(s:Section){
-  const t=s[4],run=travelScale(s[0]),ax=-1.16*t,ay=.03*t;
+  const t=s[4],run=travelScale(s[0]),ax=-1.16*t,ay=.126*t;
   const radius=.235*t+.39*run,length=.625*t+.46*run;
   const lugX=-.562*t,lugY=-.179*t;
   const lever={x:ax,y:ay,angle:0},rod={x:0,y:0,angle:0};
   const flap={x:0,y:0,angle:0},carriage={x:0,y:0,angle:0};
+  const rear={x:rearPin.foot*run,y:rearPin.base*run,angle:0};
+  const aftX=rearPin.lug*run,aftY=rearPin.depth*run;
   let previous=-1;
   function position(f:number){
     if(f===previous)return;
@@ -254,34 +265,43 @@ export function driveGeometry(s:Section){
     const cos=(radius*radius+d*d-length*length)/(2*radius*d);
     lever.angle=Math.atan2(dy,dx)-Math.acos(T.MathUtils.clamp(cos,-1,1));
     rod.angle=Math.atan2(radius*Math.sin(lever.angle)-dy,radius*Math.cos(lever.angle)-dx);
+    rear.angle=Math.atan2(flap.y+aftX*h+aftY*c-rear.y,travel+aftX*c-aftY*h-rear.x);
   }
-  return {position,lever,rod,flap,carriage,radius,length,lugX,lugY};
+  return {position,lever,rod,flap,carriage,rear,radius,length,lugX,lugY,aftX,aftY};
 }
 
+type Attach=(start:number,pivot:V,pose:LinkPose)=>void;
+
 export function flapDrive(fixed:Batch,b:Batch,s:Section,side:number,
-  attach:(start:number,pivot:V,pose:LinkPose)=>void){
+  attach:Attach,detail?:{batch:Batch;attach:Attach}){
   const pivot=skin(s,flapHinge,side,0),[x,y,z]=pivot;
   const t=s[4],run=travelScale(z);
-  const {position,lever,rod,flap,carriage,radius,length,lugX,lugY}=driveGeometry(s);
+  const {position,lever,rod,flap,carriage,rear,radius,length,lugX,lugY,aftX,aftY}=driveGeometry(s);
+  const external=s[0]!==flapTracks[0][0];
   const at=(dx:number,dy:number,dz=0):V=>[x+dx,y+dy,z+dz*t];
   const pin=(batch:Batch,dx:number,dy:number,r:number,w:number,color:string)=>{
     batch.addOwned(new T.CylinderGeometry(r*t,r*t,2*w*t,8).rotateX(Math.PI/2),color,at(dx,dy));
   };
-  const joint=(start:number,pose:Transform)=>attach(start,pivot,f=>{position(f);return pose;});
-  // A beam and two running strips beneath the carriage.
-  const rail=(paint:string,height:number,dz:number,width:number)=>{
-    const p=(d:number)=>at(d,height*t-d*trackDrop,dz);
-    fixed.span(paint,p(-.515*t),p(run-.135*t),width*t);
-  };
-  rail(shadow,-.712,0,.146);
-  for(const dir of [-1,1])rail(steel,-.691,dir*.105,.069);
-  pin(fixed,lever.x,lever.y,.178,.18,shadow);
-
-  let start=b.vertices;
-  for(const dir of [-1,1]){
-    b.box(steel,at(radius*.5,0,dir*.095),radius,.12*t,.072*t);
-    b.box("#475969",at(.5*radius,0,dir*.135),.67*radius,.056*t,.02*t);
+  // Put inspection hardware in its own batch. Both batches share the
+  // solved transforms, including the two independent tread rotations.
+  let first=0;
+  function fittings(pose:LinkPose){
+    if(detail && detail.batch.vertices>first){
+      detail.attach(first,pivot,pose);
+      first=detail.batch.vertices;
+    }
   }
+  function link(start:number,pose:LinkPose){
+    attach(start,pivot,pose);
+    fittings(pose);
+  }
+  const joint=(start:number,pose:Transform)=>link(start,f=>{position(f);return pose;});
+  const beam=trackBeam(fixed,b,pivot,t,run,detail?.batch);
+  beam.mount(lever.x/t,lever.y/t,external);
+  const frame={x:0,y:0,angle:0};
+  fittings(()=>frame);
+  let start=b.vertices;
+  beam.arm(radius/t);
   pin(b,radius,0,.077,.156,silver);
   joint(start,lever);
 
@@ -291,22 +311,34 @@ export function flapDrive(fixed:Batch,b:Batch,s:Section,side:number,
     [length-band,.046*t],[length-band,.063*t],[length,.063*t]],10),"#cf913c",pivot);
   pin(b,0,0,.072,.176,shadow);
   pin(b,0,0,.048,.19,silver);
+  beam.rod(length/t);
   joint(start,rod);
 
   start=b.vertices;
   for(const dir of [-1,1]){
     b.span("#718496",at(lugX,lugY,dir*.111),at(-.277*t,-.115*t,dir*.111),.094*t);
   }
+  if(external)beam.lug(aftX/t,aftY/t);
   joint(start,flap);
 
   start=b.vertices;
-  // Offset the shoe ahead of the hinge. Its yoke reaches the hinge
-  // from below while the sloping rail clears the rotated lower skin.
-  b.box(shadow,at(-.31*t,-.565*t),.32*t,.075*t,.35*t);
-  for(const dir of [-1,1]){
-    b.span("#98a6b5",at(-.31*t,-.558*t,dir*.098),at(-.11*t,-.18*t,dir*.098),.092*t);
-    b.box("#708496",at(-.31*t,-.637*t,dir*.174),.313*t,.176*t,.054*t);
-    pin(b,(-.31+dir*.092)*t,(-.612-dir*.092*trackDrop)*t,.058,.217,steel);
-  }
+  beam.shoe();
   joint(start,carriage);
+  for(const u of rollerStations){
+    const wheel={x:0,y:0,angle:0};
+    start=b.vertices;
+    beam.roller();
+    link(start,f=>{
+      position(f);
+      wheel.x=carriage.x+u*t;
+      wheel.y=carriage.y+rollerHeight(u)*t;
+      wheel.angle=wheelTurn(carriage.x,t);
+      return wheel;
+    });
+  }
+  if(external){
+    start=b.vertices;
+    beam.rearLink();
+    joint(start,rear);
+  }
 }

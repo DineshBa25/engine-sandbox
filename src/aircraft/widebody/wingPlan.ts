@@ -1,6 +1,7 @@
 import {span} from "./dimensions";
 import type {V} from "../jet/shape";
 import type {Actuators} from "./actuators";
+import {fullFlap} from "./highLift";
 
 export type Section=[number,number,number,number,number];
 // The last rib sits inside the fence. Leave room for its rounded skin.
@@ -29,11 +30,25 @@ export function skin(s:Section,u:number,side:number,face=1):V{
 
 export const travelScale=(z:number)=>1.31-.022*Math.abs(z);
 export const trackDrop=.135,flapHinge=.832;
-// The first part of the stroke adds chord. Camber continues to increase
-// as the carriage slows towards the landing stop.
-const strokeBias=.68;
-export const initialStrokeRate=1+strokeBias;
-export const fowler=(f:number)=>f*(1+strokeBias*(1-f));
+// One straight track and a constant-length rear link determine travel
+// at a given flap angle. Positions are estimates in units of total run.
+// Put the lower pin on the perpendicular bisector of the two end stops.
+const turn=fullFlap*Math.PI/180;
+const lug=1.48,depth=-.405,foot=1.148;
+const dx=1+lug*(Math.cos(turn)-1)+depth*Math.sin(turn);
+const dy=-trackDrop-lug*Math.sin(turn)+depth*(Math.cos(turn)-1);
+const base=depth+((dx*dx+dy*dy)*.5+(lug-foot)*dx)/dy;
+const length2=(lug-foot)**2+(depth-base)**2,rail2=1+trackDrop**2;
+export const rearPin={lug,depth,foot,base,length:Math.sqrt(length2)};
+// Derivative at the clean stop for the rolling sound.
+export const initialStrokeRate=turn*(lug*(depth-base)-depth*(lug-foot))/(lug-foot-trackDrop*(depth-base));
+export function fowler(f:number){
+  if(f===0 || f===1)return f;
+  const c=Math.cos(f*turn),s=Math.sin(f*turn);
+  const x=lug*c+depth*s-foot,y=depth*c-lug*s-base;
+  // Keep the same (aft) line/circle intersection on reversal.
+  return (Math.sqrt(rail2*length2-(y+x*trackDrop)**2)-x+trackDrop*y)/rail2;
+}
 export const flapSpans=[[5.86,11.72],[11.78,18.54],[18.6,26]] as const;
 export const flapJoints=[.27,.56,.82];
 // Station, projection beyond the trailing edge, deployed angle, maximum
@@ -43,6 +58,8 @@ export const flapTracks=[
   [6.24,0,0,0,0],[9.9,1.09,.45,.95,4.1],[13.35,1.14,.46,.85,3.8],
   [16.2,1.72,.47,.9,4],[20.75,2.24,.48,.83,3.2],[24.72,2.26,.51,.82,2.75]
 ] as const;
+// The cutaway looks outboard along the right wing at support 4.
+export const driveStation=-flapTracks[3][0];
 
 // Leave a fixed carry-through section at the wing gear. The quadratic
 // bend carries the leading edge, flaps, fences, pylons and engines together.

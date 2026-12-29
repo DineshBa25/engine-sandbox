@@ -2714,3 +2714,9 @@ The [passenger view on slide 29 of W. H. Mason's high-lift presentation](https:/
 The Controls camera orbits in aircraft coordinates. Its up vector follows the airframe during the look-at calculation and resets immediately so the other cameras retain their reference to the horizon. The aim point follows a third of the right tip's vertical displacement. The wing can still bend and twist relative to the frame. The existing exterior clearance calculation runs before the camera is placed.
 
 Controls uses a longer reach for the virtual inspection light than the close-ups of the ailerons, spoilers and flap tracks. Both settings use the existing aircraft material, night level and WING switch. The actual leading edge lamps and the pilot's view are unchanged.
+
+### A380 flap drive section
+
+The [DLRK 2008 A380 mechanism drawing, Fig. 2](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/dlrk2008/papers2008/81264.pdf#page=2) shows a crank, strut, sliding carriage and rear link. Each flap rides two supports. On supports 2–6, the rear link now sets the shared travel law. Intersect the line of carriage travel with the circle around the fixed rear pin, always on the same branch. Solve the forward crank and strut against the moving lug. Station 1 has a separate belly installation. Both pairs of rollers at every support travel down the inclined beam and turn through the distance rolled divided by their radius.
+
+**Camera views → Flap drive** looks out through the fourth starboard support. The camera rides its bending rib. A split in the existing triangle indices opens the near fairing and skin for colour and shadow passes. The inspection fittings share joint transforms and get a separate mesh on first use. Other cameras restore both covers, including when the flaps are stowed. The parked variant omits the enclosed mechanisms.
