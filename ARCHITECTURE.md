@@ -2776,3 +2776,9 @@ The paint uses the same rain layer as the windshield. Rain wets the upper panels
 The running fan resolves the forward edge and the blade face separately. Spanwise twist and stagger steer the broad sky reflection while exposure integrates the passing edges. Each throat uses the axial speed from the tip Mach model. Free-stream kinetic energy offsets fan suction. The resulting cooling and pressure ratio feed the wing’s humidity model. Two curved samples per throat share an instanced draw on the four moving pylons.
 
 Ground interaction depends on capture area, speed and intake height. Wet vortex cores use the existing condensation strips. The same intermittent flow modulates inlet sound on dry and wet pavement. Flyby evaluates it at emission time. The three groups of blade-passing orders run on each fan’s shaft clock. Cabin vibration follows the wing roots and the difference between core and fan load.
+
+### A380 rotation loads and guided vertical path
+
+The runway bend target and manual lift calculation now use the same airfoil coefficient. Ground incidence follows pitch, with separate contributions from the moving slats and flaps. The ground target reaches full weight as the trucks unload. Existing actuator losses, runway impulses, outer-wing inertia and pylon response still act on that motion. In flight, the common load follows the change in vertical velocity.
+
+The guided circuit records the actual departure station. The integrated gradient ramps over 600 m, blends through the cruise ceiling and eases into the glide. A quadratic flare matches the 3° slope at entry and carries a finite sink rate to contact. Pitch follows path angle plus a trim calculation shared with manual flight. Replaying faster still traverses the same intermediate stations.

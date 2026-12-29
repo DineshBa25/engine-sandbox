@@ -1,6 +1,6 @@
 import type {Circuit} from "./circuit";
 import {pivot} from "./taxiPath";
-import {baseLift,liftSlope,maxLift} from "./wingLoad";
+import {liftCoefficient} from "./wingLoad";
 import {inletCloud,relativeHumidity} from "./moisture";
 import {flapEdge,lastRib,outerFlap,section,skin,WingBend} from "./wingPlan";
 
@@ -18,7 +18,7 @@ export const wakeSamples=46;
 export function cloudWater(s:Circuit,rain:number){
   if(rain<.4 || s.height>=1020 || s.airspeed<35)return 0;
   const incidence=s.pitch-Math.atan2(s.climbRate,s.airspeed);
-  const lift=Math.min(maxLift(s),baseLift(s)+liftSlope*incidence);
+  const lift=liftCoefficient(s,incidence);
   if(lift<=0)return 0;
   const t=288.15-.0065*s.height;
   const qOverP=.5*s.airspeed**2/(287.05*t);

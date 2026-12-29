@@ -2,7 +2,7 @@ import {inboard} from "./fan";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
-import {baseLift,liftScale,liftSlope,maxLift} from "./wingLoad";
+import {liftCoefficient,liftScale,maxLift,trimIncidence} from "./wingLoad";
 import {trimDown,trimUp} from "./actuators";
 import type {Circuit} from "./circuit";
 
@@ -114,7 +114,7 @@ export class ManualFlight{
       thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
     }
     const q=liftScale(speed,density);
-    const base=baseLift(s),limitCL=maxLift(s);
+    const limitCL=maxLift(s);
     if(ground){
       const turn=c.rudderHeld || c.yaw ? c.yaw:c.roll;
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
@@ -131,12 +131,11 @@ export class ManualFlight{
       const bankRate=Math.abs(c.roll)>.01 ? -c.roll*.28:-s.bank*.48;
       s.bank=move(s.bank,clip(s.bank+dt*bankRate,-limit,limit),dt*.34);
       s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)-c.yaw*.026);
-      const level=g*Math.cos(this.path)/Math.max(.2,q*Math.cos(s.bank));
-      const alpha=clip((level-base)/liftSlope,-.09,.206);
+      const alpha=trimIncidence(s,q,this.path);
       const target=this.path+alpha+.132*c.pitch+trimPitch;
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
-    const lift=clip(base+liftSlope*(s.pitch-this.path),-.6,limitCL);
+    const lift=liftCoefficient(s,s.pitch-this.path);
     const load=q*lift*(1-.68*s.controls.spoilers-.12*s.controls.dump);
     const drag=q*(.021+.036*lift*lift+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;

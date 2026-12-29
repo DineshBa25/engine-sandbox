@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
-import {Circuit} from "../src/aircraft/widebody/circuit";
+import {Circuit,guidedHeight} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights";
 import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
-import {gustLoads} from "../src/aircraft/widebody/wingLoad";
+import {gustLoads,wingLoad} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow,reversePressure} from "../src/aircraft/widebody/engineSound";
 import {cabinTransmission} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
@@ -2024,6 +2024,56 @@ test("380 step thrust leads with N3 and the four fans accelerate independently t
   for(const [i,c] of f.cores.entries()){
     const hp=(c.n3-59)/37,ip=(c.n2-43)/51,lp=(f.n1[i]-21)/72;
     assert.ok(hp<ip && ip<lp && lp<1);
+  }
+});
+
+test("380 runway flex follows the airfoils through manual rotation at both physics rates",()=>{
+  for(const dt of [.05,1/60]){
+    const s=new Circuit();
+    s.practice();
+    s.speed=68;
+    const takeoff=wingLoad(s,0,dt);
+    s.highLift.select(0,130);
+    assert.equal(wingLoad(s,0,dt),takeoff);
+    s.highLift.preset(0);
+    assert.ok(wingLoad(s,0,dt)<takeoff*.6);
+    s.practice();
+    s.manual!.throttle=1;
+    const c=s.controls;
+    let peak=0,free=false;
+    for(let i=0;i*dt<36;i++){
+      if(i*dt>=31.9)s.manual!.inputs.pitch=1;
+      const before=c.flex;
+      s.step(dt,.9,1);
+      if(!free && s.height>0){
+        free=true;
+        assert.ok(c.flex>1.7 && c.flex<1.9);
+      }
+      peak=Math.max(peak,Math.abs(c.flex-before)/dt);
+    }
+    assert.ok(free && !s.manual!.failed);
+    assert.ok(peak<1);
+  }
+});
+
+test("380 guided climb and flare meet their adjacent flight paths without a rate step",()=>{
+  const up=(x:number)=>guidedHeight(x,40000);
+  const down=(x:number)=>guidedHeight(40000,x);
+  assert.equal(up(0),0);
+  assert.ok(up(5)<.001);
+  assert.equal(down(0),0);
+  assert.ok(Math.abs(down(390)-15.24)<.15);
+  for(const [height,points] of [[up,[600,300+1094/.131,300+1186/.131]],[down,[260,22000]]] as const){
+    for(const x of points){
+      const left=(height(x)-height(x-.1))*10,right=(height(x+.1)-height(x))*10;
+      assert.ok(Math.abs(left-right)<.0001);
+    }
+  }
+  let last=0;
+  for(let x=0;x<450;x++){
+    const slope=down(x+1)-down(x);
+    assert.ok(slope>last-1e-8 && slope<.053);
+    last=slope;
   }
 });
 

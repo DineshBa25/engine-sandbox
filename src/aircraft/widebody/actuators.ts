@@ -1,5 +1,5 @@
 import {droop} from "./highLift";
-import {gustLoads,OuterWing,reliefTarget} from "./wingLoad";
+import {gustLoads,OuterWing,reliefTarget,wingLoad} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
 import {SpoilerBank} from "./spoilerDrive";
@@ -127,8 +127,7 @@ export class Actuators{
     const brakes=Math.max(flying ? (c?.brakes??0)*.51:0,full ? 1:partial ? .28:0);
     this.dump=slew(this.dump,full ? 1:partial ? .29:0,dt*(partial ? .78:1.47));
 
-    const load=flying ? (1+clamp((s.climbRate-oldClimb)/(dt*9.81),-.65,.8))/Math.cos(s.bank):
-      clamp((s.airspeed/88)**2,0,1)*(.51+s.pitch*3.38);
+    const load=wingLoad(s,oldClimb,dt);
     const gust=gustLoads(s,rain);
     // Filter one-step changes in vertical velocity at a guided phase
     // boundary. A sustained manoeuvre or gust still loads the outer wing.

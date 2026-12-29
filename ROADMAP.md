@@ -753,3 +753,7 @@ Keep the window, aisle, Ailerons and near-flap microphone comparisons when tunin
 ### A380 rotation and runway loading
 
 Check wing rise against lift from actual slat travel, flap camber and pitch. Compare the last seconds of the roll with the first seconds airborne at multiple physics rates. Check the guided climb, level transitions, flare and the transfer to manual flight. Keep the new intake and wing-window recordings as references for future comparisons.
+
+### A380 takeoff and landing follow-up
+
+Retain the 20 and 60 Hz rotation comparisons when refining the main struts and flexible wing. Check the transfer from wheel support to lift at different masses and crosswinds. Compare the guided and manual flare from the same seat, including a late go-around, and recheck the new intake sound on phone speakers.

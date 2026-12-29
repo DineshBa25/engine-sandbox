@@ -802,3 +802,7 @@ The two noise regions approximate the exposed side edge of the last flap. The mo
 ### A380 inlet estimates
 
 The simulator uses lower-layer rain as a humidity proxy. Intake axial speed, ground vortex strength and optical density are estimates. Dry-air distortion still affects the sound. The inlet spectra are procedural and the captured levels are relative digital levels. No calibrated Trent recording, physical handset or crosswind ingestion test was used. References include [inlet cooling, fig. 13.3](https://link.springer.com/chapter/10.1007/978-981-16-8028-1_13), [ground vortices](https://doi.org/10.3390/aerospace11090699), [static fan noise](https://ntrs.nasa.gov/citations/19800021654) and [shaft-order noise](https://doi.org/10.1260/147547207780440785).
+
+### A380 wing loading on the runway
+
+The [NASA lift equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/) and Airbus Safety First articles on [rotation](https://safetyfirst.airbus.com/a-focus-on-the-takeoff-rotation/) and [flare](https://safetyfirst.airbus.com/a-focus-on-the-landing-flare/) informed the motion checks. Mass, coefficients, bending response and transition lengths remain estimates. The guide prescribes a local circuit with an approximately 50 ft threshold crossing in the simulator’s height convention. It does not model the offset from a real aircraft’s glideslope antenna to each wheel.

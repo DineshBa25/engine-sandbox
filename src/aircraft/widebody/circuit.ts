@@ -2,6 +2,7 @@ import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle,fanTarget} from "./core";
 import {SoundHistory} from "./soundHistory";
+import {liftScale,trimIncidence} from "./wingLoad";
 import {WingWake} from "./wingWake";
 import {Windshield} from "./windshield";
 import {AuxiliaryPower} from "./apu";
@@ -32,6 +33,24 @@ function smooth(a:number){
 function approach(a:number,b:number,step:number){
   return a+Math.max(-step,Math.min(step,b-a));
 }
+// Guided vertical path, in metres along the circuit. Integrate a
+// smoothstep in gradient through rotation. Keep both level transitions
+// tangent to cruise, so the airframe feels a load over several seconds.
+export function guidedHeight(travel:number,left:number){
+  const t=clamp(travel/600);
+  const climb=.131*(travel<600 ? 600*t**3*(1-.5*t):travel-300);
+  // A 3 degree glide crosses the threshold near 50 ft. Match its
+  // slope at flare entry, then ease down to 1.2% at wheel contact.
+  const distance=Math.max(0,left),flare=260,slope=Math.tan(pi/60);
+  const reduction=.5*(slope-.012);
+  const glide=distance<flare ? distance*(.012+reduction*distance/flare):
+    slope*distance-reduction*flare;
+  const cruise=1140,band=climb<glide ? 46:8;
+  const line=Math.min(climb,glide);
+  if(line<=cruise-band)return line;
+  return cruise-Math.max(0,cruise+band-line)**2/(4*band);
+}
+
 export function routePose(d:number){
   // Two level-radius right turns. Both tangents and headings match where
   // the ridge, extended centreline and final approach meet.
@@ -106,6 +125,7 @@ export class Circuit{
   height=0;
   climbRate=0;
   distance=0;
+  private liftoff=0;
   n1=[0,0,0,0];
   readonly cores=Array.from({length:4},(_,i)=>new Core(i));
   readonly soundHistory=new SoundHistory();
@@ -300,7 +320,7 @@ export class Circuit{
         this.u-=dt*this.speed;
         this.pitch=.135*smooth((this.speed-75)/8);
         if(this.speed>=83){
-          this.distance=west-this.u;
+          this.liftoff=this.distance=west-this.u;
           this.change("climb");
         }
         break;
@@ -308,14 +328,13 @@ export class Circuit{
         const d=this.distance+=dt*this.speed;
         const left=base+final-d;
         Object.assign(this,routePose(d));
-        const climb=Math.min(1140,Math.max(0,rollAt-1997-this.u)*.131);
-        const ramp=left*.05241;
-        // A shallow round-out over the aiming point meets the runway with
-        // a finite descent rate. Keep the climb tangent at rotation.
-        const glide=left<260 ? Math.max(0,left*(.012+.04041*left/260)):ramp;
-        this.height=d<0 ? Math.min(climb,this.height+dt*this.speed*.131):
-          Math.min(1140,this.height+dt*13.2,glide);
-        this.pitch=approach(this.pitch,d<0 ? .152:left<260 ? .061:left<18000 ? .027:0,dt*.036);
+        const travel=d-this.liftoff;
+        this.height=guidedHeight(travel,left);
+        const path=Math.atan2(this.height-oldHeight,dt*this.speed);
+        const q=liftScale(this.speed,Math.exp(-this.height/9700));
+        const trim=path+trimIncidence(this,q,path);
+        const target=travel<600 ? Math.max(.135,trim):trim;
+        this.pitch=approach(this.pitch,target,dt*.036);
         if(this.height>16 && left>5500)this.gear=Math.max(0,this.gear-dt/13);
         if(left<=5500)this.gear=Math.min(1,this.gear+dt/13);
         this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*.51);

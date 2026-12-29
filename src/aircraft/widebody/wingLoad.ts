@@ -10,6 +10,26 @@ export const maxLift=(s:Circuit)=>1.42+.46*s.flaps+.36*s.slats;
 export const liftScale=(speed:number,densityRatio:number)=>.5*1.225*densityRatio*speed*speed*845/395000;
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
 
+export function liftCoefficient(s:Circuit,incidence:number){
+  return Math.max(-.6,Math.min(maxLift(s),baseLift(s)+liftSlope*incidence));
+}
+
+// Incidence required to hold the current path at steady speed.
+export function trimIncidence(s:Circuit,q:number,path:number){
+  const level=9.80665*Math.cos(path)/Math.max(.2,q*Math.cos(s.bank));
+  return Math.max(-.09,Math.min(.206,(level-baseLift(s))/liftSlope));
+}
+
+// On the runway, incidence is pitch. The bogies carry the balance
+// until the aircraft rotates. Both pilots use the physical flap and
+// slat angles, independent of the lever detent. Apply spoiler loss
+// downstream, along with the differential load on the two wings.
+export function wingLoad(s:Circuit,oldClimb:number,dt:number){
+  if(!s.height)return unit(liftScale(s.airspeed,1)*liftCoefficient(s,s.pitch)/9.80665);
+  const acceleration=(s.climbRate-oldClimb)/(dt*9.80665);
+  return (1+Math.max(-.65,Math.min(.8,acceleration)))/Math.cos(s.bank);
+}
+
 // A smooth, signed one-minus-cosine gust. Each cell has a repeatable
 // peak. Traversing the same air faster shortens the encounter naturally.
 function pulse(distance:number,length:number,seed:number){

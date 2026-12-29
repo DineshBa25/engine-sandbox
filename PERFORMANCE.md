@@ -3980,3 +3980,13 @@ Vite reported a combined 457.31 kB gzip for the twelve JavaScript files referenc
 Chromium WebGL, 900 × 460, daytime rain. Compared to `c71fee8`, an intake run-up at rest changed from 78 draws and 407,710 triangles to 80 and 410,262. At 78 kt the ground vortices had faded. At 86 kt after closing the thrust lever the original 82 draws and 407,902 triangles returned. At 172 ft in the go-around, Engines changed from 84 draws and 402,320 triangles to 85 and 404,624. These counts include the whole frame. They do not establish a device frame rate.
 
 Rendered stereo Web Audio at 44.1 kHz, updating at 25 Hz. In seconds 6–9 of the exterior go-around the 96–200 Hz band rose 4.24 dB while 1.2–2 kHz fell 2.01 dB. In the same window by the wing, 25–96 Hz rose 1.32 dB. Whole-clip RMS changed from −21.64 to −20.42 dBFS outside and −29.03 to −28.57 at the window. The highest sample in the three new recordings including static run-up was 0.517 of full scale.
+
+### A380 rotation loads
+
+Full thrust on 27R in rain, flaps 2, pitch input from 31.9 s. In a 60 Hz simulation the first airborne sample was at 144.48 kt in both builds. The right wingtip rose 1.19 m above the unloaded datum in the earlier build and 1.79 m with the new runway load. Across ±1.5 s around this point, peak vertical speed at the last rib relative to the fuselage fell from 2.63 to 0.67 m/s. At 20 Hz it changed from 2.67 to 0.67 m/s. These are simulation rates.
+
+At 900 × 460 in Chromium, Controls at 142 kt held 112 draws and changed from 451,432 to 451,514 triangles. At 144 kt the frame changed from 120 draws and 464,866 triangles to 123 and 473,148. Wing seat at 156 kt held 93 draws and 439,248 triangles. The twelve directly referenced A380 scripts totaled 457,593 bytes using gzip level 6.
+
+In the 20 Hz guided runway test the first vertical rate changed from 10.88 to 0.001 m/s. Gear retraction still began above 16 m and took 13 s. The simulated round-out used to increase the sink rate from 3.77 to 6.57 m/s. It now begins at 3.76 m/s and eases toward 0.86 m/s. Touchdown occurred 516.8 s after the roll command in both builds.
+
+A Node comparison alternated six 300-step runs per build, with identical 60 Hz inputs through rotation. Process CPU time for the simulation step and control surface update had medians of 1.93 ms at `c71fee8` and 1.76 ms with both changes. The corresponding 95th percentiles were 7.62 and 6.60 ms. Other software-rendered checks shared the host. This measures CPU work only and the difference is too small to infer a hardware speedup.
