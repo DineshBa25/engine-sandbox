@@ -26,6 +26,11 @@ export class TireWake{
   private next=0;
   until=0;
 
+  clear(){
+    this.until=this.next=this.due=0;
+    for(const p of this.particles)p.time=-Infinity;
+  }
+
   private random(){
     this.seed=this.seed*16807%2147483647;
     return this.seed/2147483647;

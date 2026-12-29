@@ -167,6 +167,10 @@ function Flight(){
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
   const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart 27R":"Fly manually"}</TouchButton>;
+  const rewind=flight?.canRewind && <TouchButton className={flight.failed ? "primary":undefined}
+    title="Go back about 15 seconds in this flight" onClick={()=>{
+      pilot.release();flight.rewind(s);scene.current?.invalidate();refresh();
+    }}>Rewind flight</TouchButton>;
   const recover=flight?.canReturn(s) && <TouchButton onClick={()=>{
     pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
   }}>Back to runway</TouchButton>;
@@ -197,6 +201,7 @@ function Flight(){
         advisory={visit || (offerTaxi && taxiButton()) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {!flight?.failed && recover}
+          {!flight?.failed && rewind}
           {taxiButton(true)}
           {arm}
           {setup}
@@ -221,7 +226,7 @@ function Flight(){
             {s.phase==="docked" && <TouchButton onClick={()=>startAt("runway")}>Fly 27R</TouchButton>}
             {transfer}{action}
           </div>}
-          {flight?.failed && <div className="hud-auto">{recover || stand}{startManual}</div>}
+          {flight?.failed && <div className="hud-auto">{rewind || stand}{recover || startManual}</div>}
         </>}
       </FlightHud> : <>
         <div className="routes">{setup}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
@@ -236,6 +241,7 @@ function Flight(){
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
       {visit}{playback}{transfer}{action}{taxiButton(true)}
       {adjust && !paused && <FlightAdjustments {...adjust}/>}
+      {rewind}
       {recover}
       {flight && stand}
       {(!flight && s.phase==="docked" || flight?.failed) && startManual}

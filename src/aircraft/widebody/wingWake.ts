@@ -48,6 +48,11 @@ export class WingWake{
   runback=0;
   private next=0;
 
+  clear(){
+    this.until=this.head=this.next=0;
+    for(const trail of this.trails)for(const p of trail.history)p.time=-Infinity;
+  }
+
   advance(s:Circuit,rain:number,dt:number){
     // Rain on the paint persists after leaving the shower. Faster air
     // drives the film aft and clears it sooner. Use the lower rain layer

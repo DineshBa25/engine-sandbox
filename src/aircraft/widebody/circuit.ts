@@ -151,6 +151,7 @@ export class Circuit{
   }
   loadFuel(kg:FuelLoad){
     if(!this.canLoad || !fuelLoads.includes(kg))return;
+    this.manual?.clearHistory();
     this.fuel.block=kg;
     this.fuel.used=0;
   }
@@ -306,7 +307,8 @@ export class Circuit{
   }
   step(seconds:number,wet=0,rain=0){
     // Include intermediate stations at every playback rate.
-    while(seconds>0){
+    while(seconds>0 && !this.manual?.failed){
+      this.manual?.record(this);
       const dt=Math.min(.05,seconds);
       const pitch=this.pitch,bank=this.bank,climb=this.climbRate,speed=this.speed;
       const airspeed=this.airspeed,yaw=this.yaw,attitude=this.gearState.pitch;

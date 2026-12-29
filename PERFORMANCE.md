@@ -4214,3 +4214,9 @@ Compared with f3cc585, the 12 A380 scripts grew from 1,469,575 to 1,473,583 byte
 In Node, replacing per-frame triangle normal calculations with the tube normals and caching still fabric reduced the median CPU time per update from 153.92 to 14.76 µs at 10 kt and from 103.73 to 0.24 µs in calm air. Both versions ran 13 alternating batches of 720 updates after five warmups. These are costs of the wind indicators only. They exclude GPU work and do not establish a frame rate.
 
 At 900 × 460 facing the nearest mast, the daytime view increased from 97 to 100 draws and from 379,897 to 381,179 triangles. The night rain view increased from 98 to 101 draws and from 416,705 to 417,987 triangles. These are WebGL submissions in Chromium using software rendering, with intermediate draws skipped.
+
+### A380 manual rewind
+
+Against 10d8497 the twelve initial A380 scripts grew by 2,199 bytes, 696 bytes with per-file gzip level 6. The first simulated minute of a wet manual takeoff at 60 steps/s used a median 17.08 µs of Node CPU per step before and 18.30 µs after (15 alternating pairs after five warm-ups, concurrent browser load). Sixteen reusable samples are indexed at manual takeover, with no particle or audio history duplication. There are no extra render passes.
+
+In the matched 320 × 480 night rain approach the cockpit kept 139 draws and 246,562 triangles at 67 ft. The stopped Chase view at impact used 187 draws and 576,648 triangles on both builds. The two recovery actions left 89.1% to 97.2% of the canvas clear in Chromium at 320 × 480, 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. The Web Audio output returned from silence to −29.6 dBFS RMS after retry in Chase. These are emulated displays with sampled software rendering. They do not establish hardware frame rates or perceived audio quality.

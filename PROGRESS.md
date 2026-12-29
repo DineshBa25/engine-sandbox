@@ -3430,3 +3430,9 @@ Four lighted windsocks turn and fill with the same wind that carries the aircraf
 The final 320 × 480 test kept Flaps 2 and the northerly through Back to runway. After releasing Park the A380 [moved at 20 kt](docs/380-sock-resume.jpg). A separate night arrival from Final 27R in a southerly reached a [full stop](docs/380-sock-stop.jpg) after touchdown at 492 fpm. The stationary view was also checked at 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. The production build and 225 focused tests passed. A 738 wet-turn regression held 4° after braking and applying right rudder for two seconds from 59 kt. All browser runs used Chromium with software rendering and emulated viewport sizes.
 
 The public a200dd1 build was separately flown off the runway on a 320 × 480 viewport. It reached 67 kt on the grass, rejoined at 63 kt, stopped under braking and took off again at 152 kt without a tow or restart. The f3cc585 push reached both Git branches. Vercel reported a production build rate limit for that push.
+
+### A380 rewind during manual flight
+
+The old [hard landing prompt](docs/380-retry-before.jpg) offered two restarts. [Rewind flight](docs/380-retry-after.jpg) now returns to the same approach, and it is available from the flight menu before an accident. No intervention is required for a simple excursion. The quick restart choices are still in the menu.
+
+In night rain on a simulated 320 × 480 phone, the retry [restored the approach](docs/380-retry-approach.jpg) at 138 kt with full flaps, 42% thrust and a northerly, then [climbed to 448 ft](docs/380-retry-climb.jpg) after raising the gear. A daylight retry with the crosswind set before final [landed at 488 fpm](docs/380-retry-roll.jpg) and braked to zero. [Airbus Safety First on landing flare](https://safetyfirst.airbus.com/a-focus-on-the-landing-flare/) informed the go-around scenario. The rewind is a simulator convenience.

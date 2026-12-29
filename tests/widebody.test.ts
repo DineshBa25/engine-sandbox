@@ -3133,6 +3133,53 @@ test("27R manual departure needs rotation, unlocks gear after liftoff and banks 
   assert.equal(m.failed,"");
 });
 
+test("380 can retry the last part of a manual final and fly a different outcome",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  const f=s.manual!,wing=s.controls,leg=s.gearState.legs[2];
+  for(let i=0;i<1040;i++)s.step(.05,1,1);
+  const state=()=>[s.height,s.speed,s.pitch,s.u,s.v,s.climbRate,f.throttle,f.trim,
+    s.fuel.used,...s.n1,wing.flex,leg.extension,s.brakes.pairs[0].disc,s.gear,f.flap];
+  const approaching=state();
+  s.step(3.8,1,1);f.motion.south=10;s.step(9.1,1,1);
+  f.inputs.pitch=-1;s.step(2,1,1);f.inputs.pitch=0;s.step(4,1,1);
+  assert.equal(f.failed,"Hard landing");
+  assert.ok(f.touchdown!>800 && f.canRewind);
+  s.wingLights="On";
+  f.rewind(s);
+  assert.ok(s.manual===f && !f.failed && f.touchdown===undefined);
+  assert.deepEqual(state(),approaching);
+  assert.equal(f.motion.south,10);
+  assert.equal(s.wingLights,"On");
+  assert.equal(s.soundHistory.engine(s,0,1,new EngineSample()).time,s.elapsed);
+  assert.equal(s.soundHistory.wheels(s,.2,new WheelSample()).rolling,0);
+  assert.ok(!s.gearState.wake.until && !s.wingWake.until);
+  f.throttle=1;f.inputs.pitch=1;s.step(2.5,1,1);f.inputs.pitch=0;s.step(9,1,1);
+  assert.ok(s.height>100 && s.climbRate>4 && !f.failed && f.canRewind);
+  f.rewind(s);
+  assert.deepEqual(state(),approaching);
+});
+
+test("380 rewind stops at takeover, refuelling, tow and new flight boundaries",()=>{
+  const s=new Circuit();
+  s.practice();
+  const f=s.manual!;
+  s.step(3);
+  assert.ok(f.canRewind);
+  s.loadFuel(180000);
+  assert.ok(!f.canRewind);
+  s.v=100;s.step(.1);
+  f.returnToRunway(s);
+  assert.ok(!f.canRewind && f.park);
+  const start=s.elapsed;
+  s.step(.5);f.select(s,"KeyF");s.step(6);
+  f.rewind(s);
+  assert.ok(s.elapsed===start && f.flap===2 && s.fuel.block===180000 && !s.v);
+  s.step(.1);s.practice(true);
+  f.rewind(s);
+  assert.ok(s.height>250 && !s.manual!.canRewind);
+});
+
 test("380 can run onto the grass at speed, steer back, brake and depart in the same flight",()=>{
   for(const wet of [0,1]){
     const s=new Circuit();

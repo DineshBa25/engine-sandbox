@@ -926,3 +926,7 @@ Select N or S before starting Final 27R for alignment assistance. Selecting wind
 ### Gannet Bay wind indicators
 
 Windsock curvature, flutter, illumination, mast positions and ground markings are modeled approximations. The sleeves share a single wind field with no local shielding. Their lightweight masts do not stop an aircraft crossing the grass. The 738 supplies airborne drift and reports zero wind on the ground. HUD ground speed on the A380 is labeled GS and uses knots. A headwind can still register airspeed on the primary flight display with the brakes set.
+
+### A380 retry boundaries
+
+Rewind flight is an optional practice aid. It restores roughly 15 to 16 simulated seconds, less on a fresh handoff. The oldest point can already be off the runway if the aircraft has been on the grass that long. Steering and the optional Back to runway tow still work. Rewinding does not restore old weather settings or other traffic. The controls have been exercised in Chromium emulation. Multitouch release, controller rearming and audio transitions still need physical device checks.

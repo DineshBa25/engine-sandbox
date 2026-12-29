@@ -176,6 +176,7 @@ export class SoundHistory{
     engines:Array.from({length:4},()=>new EngineSample()),wheels:new WheelSample()
   }));
 
+  clear(){this.count=0;}
   record(s:Circuit){
     if(this.count){
       const last=this.frames[(this.count-1)%capacity];

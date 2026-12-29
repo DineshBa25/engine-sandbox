@@ -865,3 +865,7 @@ Repeat the 27R approach with both winds after changing wing or landing gear beha
 ### Wind from the flight deck
 
 Retain the stopped 318° heading check near the north side of 27R. The low-speed HUD and navigation display should agree on zero ground speed even with wind over the nose. Compare the runway indicators during a direction change in flight. Carry ground wind into the other aircraft’s airfield views and check close passes beside a mast before adding local wind variation.
+
+### Retrying a landing
+
+Keep the manual 27R retry in the approach checks. Branch into a go-around and a landing from a similar height, watch for stale touchdown sounds and spray and check the lever position. Include interrupted thumb and gamepad inputs on a physical phone. A grass crossing should always leave the choice of steering back or requesting a tow with the A380 pilot.

@@ -6,6 +6,7 @@ import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} fr
 import {flightLiftLoss,flightStroke} from "./spoilerDrive";
 import {trimDown,trimUp} from "./actuators";
 import {WindMotion,knot as kt} from "./wind";
+import {FlightHistory} from "./rewind";
 import type {Circuit} from "./circuit";
 
 const g=9.80665;
@@ -84,8 +85,26 @@ export class ManualFlight{
   unspoiledLoad=1;
   private stall=false;
   get lowSpeed(){return this.stall;}
-  touchdown?:number;
+  touchdown:number|undefined=undefined;
   failed="";
+  #history?:FlightHistory;
+  record(s:Circuit){
+    (this.#history??=new FlightHistory(s,this)).record(s.elapsed);
+  }
+  clearHistory(){this.#history=undefined;}
+  get canRewind(){return this.#history?.available??false;}
+  rewind(s:Circuit){
+    if(s.manual!==this || !this.#history?.available)return;
+    this.#history.restore();
+    // Keep the same starting point if the pilot makes another attempt
+    // immediately, even when the first action is a lever change.
+    this.#history.record(s.elapsed);
+    // Discard emissions from the abandoned path. Otherwise a flyby
+    // could hear the crash or see a plume before the next touchdown.
+    s.soundHistory.clear();
+    s.gearState.wake.clear();
+    s.wingWake.clear();
+  }
   canReturn(s:Circuit){
     return s.manual===this && !s.height && (this.failed==="Water contact" || (!this.failed && s.gearState.pavement.grass>0));
   }
@@ -93,6 +112,7 @@ export class ManualFlight{
   // temperatures and flight clock. Face the longer stretch of runway.
   returnToRunway(s:Circuit){
     if(!this.canReturn(s))return;
+    this.clearHistory();
     s.u=clip(s.u,90,bay.length-90);
     s.v=s.v<bay.separation/2 ? 0:bay.separation;
     s.yaw=s.u>=bay.length/2 ? Math.PI/2:-Math.PI/2;

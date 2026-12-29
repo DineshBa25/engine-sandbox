@@ -2984,3 +2984,9 @@ The weather front carries horizontal wind in metres per second in the world fram
 Four wind cones mark the runway ends, each 300 m along the strip and 155 m outside the centerline. [FAA AC 150/5345-27F](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5345-27F-Wind-Cone.pdf) gives the size 2 dimensions, L-807 mast, directional response from 3 kt and full extension at 15 kt. The sleeve follows a damped heading about the mast and bends from the end of the stiff frame. All stations share one dynamic fabric mesh. Analytic normals follow each deformed ring. The hanging mesh stays unchanged in calm air.
 
 On the A380, a manual wind at taxi speeds below 25 kt selects ground speed on the HUD. The cockpit primary display still shows airspeed. The navigation display gives wind direction of origin and speed in knots. The wind arrow points downwind, while the track diamond follows the aircraft over the ground.
+
+### A380 manual flight recovery
+
+The pilot holds sixteen rolling checkpoints, one per simulated second starting at manual takeover. FlightHistory indexes the flight model's fixed numeric fields and switches once, including the high-lift drives, wing and engine dynamics, fuel, brakes, linkages, wheel marks and struts. A rewind writes back to the same objects. No scene, DOM, keyboard, gamepad, or audio node is saved. Wind and weather selections stay current while the aircraft's lateral motion returns to the checkpoint. The input layer releases held controls, and the delayed sound samples and spray and vortex trails are discarded.
+
+The new branch starts from the restored state even if the pilot changes the thrust lever immediately. Changing dispatch fuel, accepting a tow, restarting or leaving manual flight ends that history. Merely crossing a shoulder does none of these things.
