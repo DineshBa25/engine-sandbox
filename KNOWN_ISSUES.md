@@ -642,3 +642,7 @@ Both leaves share the yaw actuator and the full mechanical travel at all speeds.
 ### A380 cabin acoustics and fresh air
 
 The cabin model assumes working electric fans, a normal automatic start with a common manifold, and an external ground air unit at B3. Relative flows, the timing of valve motion, engine bleed availability and transmission from wing to seats are estimates. It omits thermal control, pressure control, zone faults, individual vents and manual overhead operation. Audio recordings are synthetic. A mobile viewport in a desktop browser cannot establish phone audio latency, loudness or battery use.
+
+### A380 Flyby acoustics
+
+The delayed engine state assumes locally straight motion and uniform air at the current altitude. The buffer clamps to the oldest available state on a fresh start or at an extreme closing speed. Engine propagation uses simulation seconds, while Web Audio envelopes use real seconds. The pitch and direction of airframe noise follow motion, but airframe mechanisms, tire contact and the APU still use current control states. Ground reflections and atmospheric absorption remain unmodelled.

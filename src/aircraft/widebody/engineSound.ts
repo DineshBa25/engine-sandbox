@@ -5,7 +5,7 @@ type Velocity={x:number;y:number;z:number};
 export type EngineEar={x:number;y:number;z:number;rightX:number;rightY?:number;rightZ:number;velocity?:Velocity};
 
 export function soundField(x:number,y:number,z:number,ear:EngineEar,cabin:boolean,sound=340.29){
-  let dx=x-ear.x,dy=y-ear.y,dz=z-ear.z,pitch=1;
+  let dx=x-ear.x,dy=y-ear.y,dz=z-ear.z,pitch=1,delay=0;
   const v=ear.velocity;
   if(v){
     // Retarded position for a subsonic, locally straight pass.
@@ -14,6 +14,7 @@ export function soundField(x:number,y:number,z:number,ear:EngineEar,cabin:boolea
     if(a>0){
       const dot=dx*v.x+dy*v.y+dz*v.z;
       const t=(Math.sqrt(dot*dot+a*(dx*dx+dy*dy+dz*dz))-dot)/a;
+      delay=t;
       dx-=v.x*t;dy-=v.y*t;dz-=v.z*t;
       const radial=(dx*v.x+dy*v.y+dz*v.z)/Math.max(.01,sound*t);
       pitch=sound/(sound+radial);
@@ -24,7 +25,7 @@ export function soundField(x:number,y:number,z:number,ear:EngineEar,cabin:boolea
   // Soften the inverse-distance law within a nacelle length. The ear
   // may be close to the cowl when orbiting or looking down a wing.
   const gain=(cabin ? 18:26)/Math.sqrt(range*range+100);
-  return {pan:.9*pan,gain,front:dx/range,pitch};
+  return {pan:.9*pan,gain,front:dx/range,pitch,delay,range};
 }
 
 // Resolve the inlet and jet independently. At a window over the wing,
@@ -39,7 +40,8 @@ export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:E
 // Pressure envelopes are estimated. Fuel contributes immediately at
 // light-off, even while N1 is still near zero. With fuel off, the fan
 // and compressors coast without sustaining the hot jet.
-export function engineFlow(state:Core,n1:number,reverse:number){
+type Combustion=Pick<Core,"lit"|"n2"|"n3"|"fire">;
+export function engineFlow(state:Combustion,n1:number,reverse:number){
   const load=Math.max(0,(n1-20)/74);
   const flame=state.lit ? Math.min(1,state.n3/52):0;
   // The first flame is audible right away. Build the low-frequency
@@ -50,8 +52,11 @@ export function engineFlow(state:Core,n1:number,reverse:number){
   const rumble=.34*flame+1.26*load*flame+1.6*burst;
   const combustion=.18*gas/(1+.65*load);
   const jet=.031*bypass+.049*gas+.097*burst;
+  return {rumble,combustion,jet};
+}
+
+export function intakeFlow(fan:Combustion,fanSpeed:number){
   // Only residual windmilling flow remains after cutoff. Avoid pinning
   // inlet noise at idle strength for the first seconds of the coast.
-  const intake=state.lit ? Math.min(1,.55*state.n3/59+.45*state.n2/43):.53*(n1/21)**1.5;
-  return {rumble,combustion,jet,intake};
+  return fan.lit ? Math.min(1,.55*fan.n3/59+.45*fan.n2/43):.53*(fanSpeed/21)**1.5;
 }

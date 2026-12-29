@@ -1,6 +1,7 @@
 import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle} from "./core";
+import {EngineHistory} from "./engineHistory";
 import {AuxiliaryPower} from "./apu";
 import {CabinAir} from "./cabinAir";
 import {Actuators} from "./actuators";
@@ -103,6 +104,7 @@ export class Circuit{
   distance=0;
   n1=[0,0,0,0];
   readonly cores=Array.from({length:4},()=>new Core());
+  readonly engineHistory=new EngineHistory();
   readonly apu=new AuxiliaryPower();
   readonly air=new CabinAir();
   rotation=[0,0,0,0];
@@ -203,6 +205,7 @@ export class Circuit{
     while(seconds>0){
       const dt=Math.min(.05,seconds);
       const pitch=this.pitch,bank=this.bank,climb=this.climbRate,speed=this.speed;
+      this.engineHistory.record(this);
       seconds-=dt;this.advance(dt,wet);
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);

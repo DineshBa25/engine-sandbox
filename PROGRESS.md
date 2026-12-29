@@ -2948,3 +2948,9 @@ The flight with sound in Chromium covered B3, the upper deck during engine start
 The first gate return after optimizing idle filters left two silent strut sources running. The nose and main impact envelopes now finish at −120 dB. A second complete flight ended with 38 active sources in the cabin, matching the starting count. The revised landing recording differed by at most one step of the 16-bit output.
 
 With audio enabled, the rainy night manual approach covered the main deck, upper deck, wing seat, cockpit and exterior. The wing seat fit the controls at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 in Chromium emulation.
+
+### A380 Flyby engine timing
+
+Compare the [earlier recording](docs/380-flyby-before.mp3) and the [new recording](docs/380-flyby-after.mp3) in stereo. In the first eight seconds, the aircraft holds on the runway and the thrust lever moves at 0.6 s. Listen for the extra time at idle before the fan note rises. At eight seconds, a pass begins from Final 27R with full flaps and gear down. The same lever command sends the engines up through the approach roar. Both versions use +17 dB for the run-up and +8 dB for the pass.
+
+The production build and 982 tests passed. A guided flight with audio enabled covered pushback, engine starts, takeoff, the waterfront, flare, touchdown, reverse thrust and runway exit. Manual passes and cockpit switches ran in Chromium at 320 × 480 and 568 × 320 in night rain, and at 390 × 844, 768 × 1024 and 1366 × 768 in daylight. These are browser viewports.

@@ -613,3 +613,5 @@ The two rudder leaves now share a swept pivot and a recessed seal. Revisit defle
 ### A380 acoustic perspectives
 
 Recheck engine balance in Flyby against the two decks after the addition of transmitted shaft noise. Look at changes of thrust while passing the observer and at touchdown. The current outside listener accounts for propagation in the spatial field but still hears throttle changes without a travel delay.
+
+Flyby now samples all four engines at emission time. Compare the timing of tire contact with the delayed engines on a wet arrival. Review the outer wing and lamp positions through a roll, including the upper and lower fences and their motion as the tips bend.

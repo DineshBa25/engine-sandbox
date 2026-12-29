@@ -8,7 +8,8 @@ import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
-import {engineField,engineFlow} from "../src/aircraft/widebody/engineSound";
+import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
+import {EngineSample} from "../src/aircraft/widebody/engineHistory";
 import {Flyby} from "../src/aircraft/widebody/flyby";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
@@ -260,9 +261,10 @@ test("380 fan and nozzle straddle a window and the hot jet dies before the fan s
   f.practice();
   const c=f.cores[2];
   const running=engineFlow(c,f.n1[2],0);
+  const inlet=intakeFlow(c,f.n1[2]);
   const fanSpeed=c.step(.05,f.n1[2],0);
   const coast=engineFlow(c,fanSpeed,0);
-  assert.ok(fanSpeed>20 && coast.jet>0 && coast.jet<running.jet && coast.intake<running.intake);
+  assert.ok(fanSpeed>20 && coast.jet>0 && coast.jet<running.jet && intakeFlow(c,fanSpeed)<inlet);
   assert.equal(coast.combustion+coast.rumble,0);
   assert.equal(engineFlow(c,0,0).jet,0);
 });
@@ -297,6 +299,9 @@ test("380 passing engine pitch follows closing speed only in Flyby",()=>{
   assert.ok(Math.abs(front.fan.pitch-340/(340-speed))<1e-10);
   assert.ok(Math.abs(behind.jet.pitch-340/(340+speed))<1e-10);
   assert.ok(front.fan.pan>0 && behind.fan.pan<0);
+  assert.ok(Math.abs(front.fan.delay-(engine.x+rotorStation-eye.x)/(340-speed))<1e-10);
+  assert.ok(front.fan.delay<front.jet.delay && behind.fan.delay>behind.jet.delay);
+  assert.equal(engineField(engine,0,eye,false).fan.delay,0);
   assert.equal(engineField(engine,0,eye,false).fan.pitch,1);
   // When the inlet is directly abeam, its sound still arrives from
   // the approach side. Pitch crosses unity one propagation time later.
@@ -305,6 +310,31 @@ test("380 passing engine pitch follows closing speed only in Flyby",()=>{
   assert.ok(offset(x).fan.pitch>1);
   assert.equal(offset(x+25).fan.pitch,1);
   assert.ok(offset(x+25).jet.pitch>1);
+});
+
+test("380 Flyby hears each starter and light-off after propagation, including after a camera cut",()=>{
+  const s=new Circuit(),out=new EngineSample();
+  const hear=(delay:number,i=1)=>s.engineHistory.read(s,i,delay,out);
+  s.command();s.step(10);s.command();s.step(82);
+  s.start(1);
+  s.step(.5);
+  assert.equal(hear(1).starter,false);
+  assert.equal(hear(0).starter,true);
+  assert.ok(Math.abs(hear(.117).n3-4.36*.383)<1e-7);
+  s.step(4);
+  assert.equal(hear(.4).lit,false);
+  assert.equal(out.fire,0);
+  assert.ok(hear(.3).lit && out.fire>.95);
+  assert.equal(hear(.3,2).n3,0);
+  s.practice(true);
+  assert.equal(hear(2).n1,s.n1[1]);
+  s.manual!.throttle=1;
+  for(let i=0;i<960;i++)s.step(1/120);
+  assert.equal(hear(2).n1,s.n1[1]);
+  s.manual!.throttle=0;
+  s.step(1);
+  assert.ok(hear(1.5).n1>s.n1[1]+10);
+  assert.equal(hear(0).n1,s.n1[1]);
 });
 
 test("380 door interlocks hold through a gear reversal while the body trucks clear the wing doors",()=>{

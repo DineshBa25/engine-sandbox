@@ -3757,3 +3757,9 @@ Matched 44.1 kHz stereo Chromium renders used the same noise seed and 40 Hz simu
 Six seconds of stereo upper-deck audio rendered offline in a median of 486 ms versus 551 ms before the cabin change. This compares five alternating render pairs after warm-up with 40 updates per simulated second. With the flight state held constant, nine pairs gave 414 ms versus 507 ms. Timing varies with host load and includes browser scheduling. These are desktop offline measurements and do not establish real-time mobile capacity.
 
 At B3, the initial cabin build ran 78 sources outdoors and 96 inside. Starting broadband layers only when audible brought those counts down to 21 outside and 38 on either deck, in the cockpit and by the wing. In the 13-second manual gear and brake recording, two reversals of gear travel and two spoiler commands reached 0.895 peak without clipping.
+
+### A380 Flyby propagation
+
+At 44.1 kHz stereo with 40 simulation updates per second, the loudest spectral peak between 215 and 1,190 Hz in a 250 ms window centred at 2.25 s in the parked run-up moved from 475 to 387 Hz. The accelerating pass reached 0.301 peak and −28.84 dBFS RMS. During its first second the approaching aircraft favoured the right channel by 17.6 dB, up from 12.8 dB. Across eight seconds the attached engine view differed from the previous recording by at most one 16-bit step.
+
+A Node run of 46,200 flight steps at 60 Hz took a median of 110 ms before and 104 ms after across eleven timed runs per build. The spread was larger than the difference. The engine history uses fixed storage, with no additional audio buffers or delay nodes. Body wind and buffet share one additional stereo panner.
