@@ -38,7 +38,7 @@ export function scanLamps(b:ReturnType<typeof model>){
 export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector4());
   const scan=new T.Uniform(0),lenses=new T.Uniform<T.Vector3[]>([]),beacon=new T.Uniform(0);
-  const inspectionEye=new T.Uniform(new T.Vector2());
+  const inspectionEye=new T.Uniform(new T.Vector3());
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fromView=fromView;
     shader.uniforms.wash=power;
@@ -53,7 +53,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       uniform vec4 wash;
       uniform vec3 lenses[2];
       uniform float beacon;
-      uniform vec2 inspectionEye;
+      uniform vec3 inspectionEye;
       varying vec3 station;
       float pool(vec2 uv){return 1.-smoothstep(.015,1.,dot(uv,uv));}
     `+shader.fragmentShader.replace("#include <opaque_fragment>",`
@@ -68,7 +68,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       if(inspectionEye.y>0.){
         vec3 eye=normalize(vViewPosition);
-        float amount=inspectionEye.y*smoothstep(.74,.985,eye.z)/(1.+.009*dot(vViewPosition,vViewPosition));
+        float amount=inspectionEye.y*smoothstep(.74,.985,eye.z)/(1.+inspectionEye.z*dot(vViewPosition,vViewPosition));
         float incidence=max(0.,dot(normal,eye));
         outgoingLight+=amount*vec3(1.,.94,.848)*(diffuseColor.rgb*(.19+.53*incidence)+.058*pow(incidence,18.));
       }
@@ -120,8 +120,10 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       #include <opaque_fragment>`);
   };
-  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean,wing:boolean){
-    inspectionEye.value.set(Number(bay),wing ? Math.min(light.night,light.scan):0);
+  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean,wing:"full"|"detail"|false){
+    // The full-span camera sits much farther away than the close-ups.
+    // Extend the work light's reach without increasing near brightness.
+    inspectionEye.value.set(Number(bay),wing ? Math.min(light.night,light.scan):0,wing==="full" ? .003:.009);
     power.value.set(light.scan,light.logo,light.night,light.wing);
     lenses.value=light.lenses;
     beacon.value=light.beacon*light.night;

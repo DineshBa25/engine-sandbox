@@ -47,7 +47,7 @@ const views={
   Bogie:[4.72,1.37,-10.2,1.87,.57,-2.63,36],
   "Nose gear":[-35.4,-2.45,-7.5,-30.7,.62,0,40],
   Slats:[-6.54,10.62,-17.23,-1.32,6.1,-20.86,41],
-  Controls:[28,23,-28,7.2,5.4,-22,49],
+  Controls:[30.75,24.9,-15.15,6.4,3.55,-21,48.7],
   Spoilers:[10.27,8.06,-8.8,3.64,6.58,-16.4,33],
   "Flap tracks":[9.32,9.19,-9.6,6.62,5.24,-15.75,27],
   Ailerons:[22.75,13.87,-30.4,11.2,6.08,-32.96,45],
@@ -243,10 +243,15 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
       if(view==="Wing")camera.rotateX(-wingLookDown);
     }else{
-      // Track the selected part through pitch and roll. The orbit offset
-      // remains level with the horizon. Test clearance in aircraft axes.
-      unbank.copy(aircraft.quaternion).invert().multiply(yaw);
-      camera.position.subVectors(rig.position,orbit.target).applyQuaternion(unbank).add(orbit.target);
+      // Keep the full right wing above the pedals while banking. The
+      // inspection orbit stays in body axes so the relative movement
+      // comes from flex and the controls. Other orbits stay level.
+      const wing=view==="Controls";
+      if(wing)camera.position.copy(rig.position);
+      else{
+        unbank.copy(aircraft.quaternion).invert().multiply(yaw);
+        camera.position.subVectors(rig.position,orbit.target).applyQuaternion(unbank).add(orbit.target);
+      }
       focus.copy(orbit.target);
       if(view==="Gear bay"){
         // Keep the rear axle in view as the truck swings aft. Translate
@@ -272,7 +277,12 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         }
       }
       if(view==="Ailerons")focus.y+=.52*s.controls.tip(-1);
+      if(wing){
+        focus.y+=.33*s.controls.tip(-1);
+        camera.up.copy(up).applyQuaternion(aircraft.quaternion);
+      }
       camera.lookAt(focus.applyQuaternion(aircraft.quaternion).add(aircraft.position));
+      if(wing)camera.up.copy(up);
       if(view==="Elevators")camera.rotateX(-.03*T.MathUtils.smoothstep(camera.aspect,1,1.7));
     }
     sky.position.copy(camera.position);
@@ -362,8 +372,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
-    const inspectWing=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons";
-    jet.lamps?.update(camera,lamps,!person && view==="Gear bay",!person && inspectWing);
+    const detail=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons";
+    jet.lamps?.update(camera,lamps,!person && view==="Gear bay",!person && (view==="Controls" ? "full":detail && "detail"));
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;
     const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));

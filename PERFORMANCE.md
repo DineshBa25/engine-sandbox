@@ -3903,3 +3903,7 @@ Eight-second stereo Web Audio comparisons used the same engine state, inputs and
 Sharing vertices across the upper skin reduced the moving wing batch from 46,696 to 45,674 vertices in flight and from 21,620 to 20,598 in the parked build. Geometry buffer attributes and indices fell by 44,968 bytes per assembly. Triangle counts stayed at 35,738 and 17,002 respectively. A dedicated 768 × 192 strip adds 576 KiB to the base RGBA8 wing texture, roughly 768 KiB with mipmaps. No extra texture binding is needed.
 
 At 900 × 460 in software WebGL, the runway Wing seat view stayed at 71 submissions and 353,274 triangles. Flap tracks on final stayed at 53 and 282,096. In seven warmed runs of 180 updates through the stroke with flex, median thread CPU time was 2.01 ms before and 1.75 ms after. Individual runs varied from 1.66 to 3.06 ms. This excludes GPU rendering.
+
+### A380 Controls camera
+
+At 568 × 320, matched daytime runway captures in Chromium software WebGL changed from 94 draw calls and 371,604 triangles to 89 and 351,706. At 320 × 480 the same view went from 180 and 449,260 to 184 and 447,660. On a right roll at 830 ft the 568 × 320 view included more scenery, moving from 75 and 351,146 to 89 and 388,010. The opposite input at 788 ft stayed at 89 submissions and went from 387,742 to 380,514 triangles. These are whole frames including shadows. The inspection light reuses a material pass and the model geometry is unchanged from 29fcd02.

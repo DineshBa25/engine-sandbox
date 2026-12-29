@@ -758,3 +758,7 @@ The outer wing has one extra torsional mode per side. Stiffness, speed response,
 ### Flap markings
 
 The width and color of the forward band, fastener spacing and inspection hatches are estimates. Red tips are an Alder Air finish based on a photographed A380. Paint can differ between aircraft. At passenger distance, some detail blends into the base color through texture filtering.
+
+### A380 Controls view
+
+The camera is attached to the airframe, so the horizon banks with it. Default framing is tuned for the right wing. A manual pan around the wing or a close zoom can still move a panel behind the controls. The work light is a viewing aid. Its reach is an estimate and turning the wing lights off disables it.

@@ -2708,3 +2708,9 @@ See [NASA TM-2009-214649, p. 21](https://ntrs.nasa.gov/api/citations/20090030511
 Each of the six upper surfaces uses one indexed loft. The forward band, straps over the joints, service covers and trailing edge finish share the moving wing material. The rib stations and texture share the same joint positions. Lower surfaces use the existing inspection panel tile. The last tenth of each of the ten external track covers carries high-visibility red paint. The color change shares a row of coordinates and UVs at the edge of the paint. The cover still rotates around its own transverse hinge.
 
 The [passenger view on slide 29 of W. H. Mason's high-lift presentation](https://archive.aoe.vt.edu/mason/Mason_f/HiLiftPresPt1.pdf#page=29) shows the band and red tips. The simulator draws its own markings procedurally.
+
+### A380 right wing inspection
+
+The Controls camera orbits in aircraft coordinates. Its up vector follows the airframe during the look-at calculation and resets immediately so the other cameras retain their reference to the horizon. The aim point follows a third of the right tip's vertical displacement. The wing can still bend and twist relative to the frame. The existing exterior clearance calculation runs before the camera is placed.
+
+Controls uses a longer reach for the virtual inspection light than the close-ups of the ailerons, spoilers and flap tracks. Both settings use the existing aircraft material, night level and WING switch. The actual leading edge lamps and the pilot's view are unchanged.

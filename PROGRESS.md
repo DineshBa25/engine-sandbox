@@ -3122,3 +3122,9 @@ Steered on 27R and flew a manual approach with keyboard controls in daylight. Re
 ### A380 passenger view of the trailing edge
 
 Compared Wing seat and Flap tracks before and after the flap finish at takeoff and full landing flap. In Chromium touch emulation, checked the Controls camera at five sizes from 320 × 480 to 1366 × 768. Repeated the movement in night rain at 568 × 320. Used the flap buttons to move from 2 to clean and reverse a 1+F selection in transit. The red tips returned with the track covers. Production build and 1,006 tests passed. At 568 × 320 the rudder and brake controls still obscure the fence in the Controls view.
+
+### A380 wingtip framing through a bank
+
+Matched the 568 × 320 Controls view on 27R and on final against 29fcd02. The old camera lost the tip during both roll inputs. The revised view keeps the right fence above the pedals and shows the ailerons and red track tips on approach. Switched to the Ailerons close-up and back, checked the spoilers after touchdown, and compared the wing lights in Auto and Off during a rainy approach.
+
+Reversed the touch stick in night rain at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Audio was running on all ten captures. Also checked mouse and keyboard input in a desktop browser at 1366 × 768. These were Chromium tests using software WebGL. The production build and 1,006 tests passed.

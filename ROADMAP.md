@@ -709,3 +709,7 @@ Compare the full flap surfaces and fixed wing skin against close photographs fro
 ### A380 flap inspection
 
 Keep the upper deck window, external Controls view and close track camera in the same motion checks. Reframe Controls so the right wingtip stays inside the frame and clear of the rudder and brake at phone sizes. Retain the attachment and clearance checks on all ten painted tips.
+
+### A380 wing inspection
+
+The default Controls view now keeps the right wingtip above the pedals through the tested turns. Keep the right and left roll checks at 568 × 320 alongside the close-up views. Compare the underside track drives and their sound during a reversal from the passenger seat and the external camera.
