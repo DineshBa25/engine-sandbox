@@ -3,6 +3,8 @@ import type {EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
 import {ipHz} from "./core";
 import {engines,wingGear} from "./dimensions";
+import {rainSound} from "../jet/rainSound";
+import {wiperSound} from "../../city/weather/wiperSound";
 
 type Driver=(hz:number,level:number)=>void;
 type Wash=(to:AudioNode,offset:number,q:number,period:number,bank:AudioScheduledSourceNode[])=>Driver;
@@ -17,6 +19,31 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
   const bus=ctx.createGain();
   bus.gain.value=0;
   bus.connect(out);
+  // Keep the direct glass impacts and blade reversals in the cockpit.
+  // The two passenger decks still hear the wet boundary layer.
+  const drives:Array<ReturnType<typeof wiperSound>|undefined>=[];
+  let impacts:ReturnType<typeof rainSound>|undefined;
+  let cowl:GainNode|undefined;
+  function screen(s?:Circuit,speed=0){
+    const rain=s?.windshield.rain??0;
+    if(rain)impacts??=rainSound(ctx,bus);
+    impacts?.(rain,speed);
+    for(let i=0;i<2;i++){
+      const motor=s?.windshield.state.motors[i];
+      if(motor?.cpm && !drives[i]){
+        // Keep the fast motor's higher brush velocity from masking the
+        // rain impacts, air conditioning and low engine orders.
+        if(!cowl){cowl=ctx.createGain();cowl.gain.value=.44;cowl.connect(bus);}
+        drives[i]=wiperSound(ctx,cowl,i ? "firstOfficer":"captain");
+      }
+      const drive=drives[i];
+      drive?.(motor,true);
+      if(!motor?.cpm && drive){
+        drive.release();
+        drives[i]=undefined;
+      }
+    }
+  }
   // Structure-borne vibration travels through the wing roots. Each
   // engine retains its own N1 and N2, even when N1 is still winding
   // down. Small rotor speed differences beat against one another.
@@ -71,11 +98,13 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
   return {
     update(s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number){
       set(bus.gain,1,.043);
+      screen(flight ? s:undefined,speed);
       const transmission=(flight ? .46:ear.y>8 ? .62:1)/(1+Math.abs(ear.x-wingGear)/22);
       for(const mount of mounts)mount(s,ear,transmission);
       for(const side of sides)side(s,ear,flight,speed,wet);
     },
     release(){
+      screen();
       set(bus.gain,0,.022);
       for(const source of bank)source.stop(ctx.currentTime+.22);
     },

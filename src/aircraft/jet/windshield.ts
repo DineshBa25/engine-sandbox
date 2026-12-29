@@ -17,7 +17,7 @@ const saturate=(n:number)=>Math.max(0,Math.min(1,n));
 function reversals(t:number,period:number){
   return 2*Math.floor(t/period)+Math.min(2,Math.floor(2*(t%period)));
 }
-function motor(){
+function motor(slow:number,fast:number){
   let phase=0;
   const motion={phase:0,cpm:0,turns:0,water:0};
   const film=new Float32Array(bins);
@@ -26,7 +26,7 @@ function motor(){
     film.fill(rain);
   }
   function advance(stop:WiperStop,dt:number,gain:number,wet:boolean,water:number){
-    const period=stop==="Int" ? 7:1,rate=stop==="High" ? 1.54:1;
+    const period=stop==="Int" ? 7:1,cpm=stop==="High" ? fast:slow,rate=cpm/60;
     // A selection change during the intermittent dwell starts at rest.
     // Park finishes the moving stroke once, even across a long frame.
     const start=phase>=period ? 0:phase;
@@ -46,15 +46,15 @@ function motor(){
     phase=park ? (limit===1 ? 0:limit):end%period;
     motion.turns+=reversals(limit,period)-reversals(start,period);
     motion.phase=phase>=1 ? 0:phase;
-    motion.cpm=phase>=1 || (park && !phase) ? 0:rate*60;
+    motion.cpm=phase>=1 || (park && !phase) ? 0:cpm;
     motion.water=water;
     return .5-.5*Math.cos(2*Math.PI*motion.phase);
   }
   return {advance,reset,film,motion};
 }
 
-export function windshield(){
-  const left=motor(),right=motor();
+export function windshield({slow,fast}={slow:60,fast:92.4}){
+  const left=motor(slow,fast),right=motor(slow,fast);
   let last=-1;
   const state={left:0,right:0,water:0,flow:0,leftFilm:left.film,rightFilm:right.film,
     motors:[left.motion,right.motion] as const};

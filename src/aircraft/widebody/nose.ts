@@ -3,6 +3,8 @@ import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {alloy,finish,type V} from "../jet/shape";
 import {length} from "./dimensions";
+import {exteriorGlass,spindle,wiperPair} from "./wipers";
+import type {Windshield} from "./windshield";
 
 // Horizontal sections of the forebody meet the first complete ellipse at
 // 7.9 m. Heights and stations in metres. The flight deck eye is at 7.13 m.
@@ -101,19 +103,30 @@ function surround(b:Parts,glass:Parts,side:number,at:number){
   }
   const mid=inset(centre,0,-.009);
   for(let i=0;i<rim.length;i++)glass.faces("#1c3446",[mid,prev[i],prev[(i+1)%rim.length]]);
-  if(at===0){
-    const root=inset(station(1,bottom,side),.125,.049);
-    const elbow=inset(station(3,bottom,side),.25,.091);
-    b.span("#2a3540",root,elbow,.033);
-    b.span("#0c1a29",inset(station(1,bottom,side),.33,.053),inset(station(5,bottom,side),.29,.067),.042);
-    b.addOwned(new T.SphereGeometry(.063,10,6),"#435164",root);
+  if(at!==0)return;
+  // Locate each blade section in the exact triangle fan used for the
+  // screen. A flat rotating strip would pass through the curved pane.
+  function point(u:number,v:number,h:number):V{
+    const x=u*2-1,y=v*2-1,r=Math.max(Math.abs(x),Math.abs(y));
+    const t=!r ? 0:y===r ? (1+x/r)*.5:x===r ? 1+(1-y/r)*.5:
+      y===-r ? 2+(1-x/r)*.5:3+(1+y/r)*.5;
+    const index=t*divisions,k=Math.floor(index),a=prev[k%perimeter],d=prev[(k+1)%perimeter];
+    const p:V=[0,0,0];
+    for(let i=0;i<3;i++)p[i]=mid[i]+r*(a[i]+(d[i]-a[i])*(index-k)-mid[i]);
+    return [p[0]+normal.x*h,p[1]+normal.y*h,p[2]+normal.z*h];
   }
+  b.addOwned(new T.SphereGeometry(.046,10,6),"#374657",spindle(point));
+  return point;
 }
 
-export function forebody(parent:T.Group){
+export function forebody(parent:T.Group,parked=false){
   const trim=model(),glass=model();
+  let left:ReturnType<typeof surround>;
   for(const side of [-1,1]){
-    for(let k=0;k<panes;k++)surround(trim,glass,side,k*divisions);
+    for(let k=0;k<panes;k++){
+      const pane=surround(trim,glass,side,k*divisions);
+      if(side>0 && k===0)left=pane;
+    }
     for(const i of [0,1]){
       const anchor=station(15,42+i*2,side);
       const end:V=[anchor[0]-.23,anchor[1]-.05,anchor[2]+side*.108];
@@ -121,7 +134,7 @@ export function forebody(parent:T.Group){
       trim.span("#52636b",end,[end[0]-.19,end[1],end[2]],.033);
     }
   }
-  const frames=finish(parent,trim.finish(),alloy(.48,.156),"Window frames, wipers and probes");
+  const frames=finish(parent,trim.finish(),alloy(.48,.156),"Window frames and probes");
   // Each pane reflects as a single sheet, including the bevel corners.
   const sheet=glass.finish(),normals=sheet.attributes.normal;
   const size=perimeter*3;
@@ -131,8 +144,14 @@ export function forebody(parent:T.Group){
     sum.normalize();
     for(let j=i;j<i+size;j++)normals.setXYZ(j,sum.x,sum.y,sum.z);
   }
-  const glazing=finish(parent,sheet,new T.MeshStandardMaterial({color:"#254356",roughness:.18,metalness:.4,side:T.DoubleSide}),"Flight deck glazing");
+  const glazing=finish(parent,sheet,new T.MeshStandardMaterial({color:"#254356",roughness:.31,metalness:.22,side:T.DoubleSide}),"Flight deck glazing");
   glazing.castShadow=frames.castShadow=false;
+  const move=wiperPair(parent,left!);
+  const rain=parked ? undefined:exteriorGlass(sheet,glazing.material,divisions);
+  return (s:Windshield["state"],time:number,night:number)=>{
+    move(s.left,s.right);
+    rain?.(s,time,night);
+  };
 }
 
 export function skin(side:number){

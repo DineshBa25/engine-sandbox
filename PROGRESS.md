@@ -2998,3 +2998,11 @@ The production build and 989 tests passed. Chromium checks covered dry daylight,
 In the Wing view, compare the [earlier approach](docs/380-strakes-before.jpg) with the [four moving strake vortices](docs/380-strakes-after.jpg). The [upper deck window](docs/380-strakes-upper.jpg) looks down across the port engines. The streaks are strongest on the loaded wing in rain and disappear when the pilot pushes the nose down. Ray checks across three slat positions and three flex settings kept all four paths clear of the wing in the sampled poses.
 
 The build and 990 tests passed. Chromium checks covered both decks, the Wing view at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768, a daylight approach with pitch and roll inputs, and rain at night at 568 × 320.
+
+### A380 rain from both sides of the glass
+
+Compare the flight deck [before](docs/380-windshield-before.jpg) and [after](docs/380-windshield-after.jpg), the [outside of the nose](docs/380-windshield-front.jpg) and the [left blade moving with the right parked](docs/380-windshield-split.jpg). Listen to the captain’s seat [before](docs/380-rain-before.mp3) and [after](docs/380-rain-after.mp3). Both clips start at 138 kt on Final 27R. Rain stops 5.8 seconds in.
+
+The production build and 991 tests passed. Chromium touch emulation exercised both selectors at 320 × 480 and 568 × 320, a change back to clear weather and a night approach at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. No physical phone was involved.
+
+The unmuted guided night circuit in rain ran at 10× from B3 through takeoff, touchdown at 130 kt, spoiler deployment, return to stand, shutdown, terminal entry and upper deck reboarding.

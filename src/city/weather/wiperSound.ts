@@ -56,7 +56,7 @@ export function wiperSound(ctx:BaseAudioContext,output:AudioNode,source:keyof ty
     hit[i]=Math.min(1,t*760)*((link+.4*q)*Math.exp(-61*t)+.27*rubber+q*Math.exp(-155*t));
   }
   let last=-1,idle=true;
-  return (motion:Drive|undefined,cabin:boolean)=>{
+  function play(motion:Drive|undefined,cabin:boolean){
     const now=ctx.currentTime;
     if(!motion){
       last=-1;
@@ -101,5 +101,10 @@ export function wiperSound(ctx:BaseAudioContext,output:AudioNode,source:keyof ty
     const friction=(.092+.036*water)*(cabin ? .74:1)*(1+.047*Math.sin(turns*2.56));
     track(rubber.gain,level*friction*velocity*(phase>.5 ? .85:1));
     track(gear.gain,level*(.009+.006*velocity)*(cpm ? 1:0));
-  };
+  }
+  return Object.assign(play,{release(){
+    play(undefined,true);
+    brush.stop(ctx.currentTime+.16);
+    motor.stop(ctx.currentTime+.16);
+  }});
 }

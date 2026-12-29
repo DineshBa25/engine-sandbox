@@ -3797,3 +3797,9 @@ Matched daytime rain on Final 27R in Chromium software WebGL, Chase at 900 × 46
 ### Engine strake condensation
 
 At 138 kt and 841 ft on wet Final 27R, the 900 × 460 Wing view in Chromium went from 321,148 to 321,372 submitted triangles. Both captures used 61 draws. The four streams share the existing wake mesh. Each has 29 sample positions and uses at most 56 triangles. In clear weather the paths stay idle.
+
+### A380 wet glass
+
+Matched 900 × 460 daytime rain captures in Chromium software WebGL on Final 27R. At 849 ft the flight deck went from 155 draws and 249,130 submitted triangles to 154 and 250,078. At 854 ft the pilot view went from 133 and 241,968 to 132 and 242,964. Outside at 844 ft the close nose went from 68 and 313,854 to 69 and 314,838. These are scene counts at matched poses, with no device frame rate inferred.
+
+Eight seconds of stereo Web Audio at 44.1 kHz, identical inputs and noise seed, measured before encoding. The rain approach changed from −40.10 to −39.07 dBFS RMS and the parked sequence from −46.20 to −44.82. The dry approach stayed at −40.37. Peak sample magnitude on the wet approach was 0.0712 or less. Both linked listening examples add 14 dB.

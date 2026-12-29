@@ -59,7 +59,7 @@ export function widebody(parked=false){
   const root=new T.Group();
   root.name="Alder Air 380 · N380PA";
   const wells=wheelWells();
-  const windows=fuselage(root,wells.cut);
+  const {windows,wipers}=fuselage(root,wells.cut,parked);
   const body=model(),metal=alloy(.48,.156);
   belly(body);
   const inlet=tailCone(body,root,metal,parked);
@@ -94,5 +94,5 @@ export function widebody(parked=false){
       reverse?.(input?.reversers??0);
     }
   }
-  return {root,fans,wheels,windows,flaps,lamps,inlet};
+  return {root,fans,wheels,windows,wipers,flaps,lamps,inlet};
 }

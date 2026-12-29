@@ -84,7 +84,7 @@ function markings(side:number){
   });
 }
 
-export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeometry){
+export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeometry,parked:boolean){
   const emissiveMap=canvasMap(2048,256,c=>{
     c.fillStyle="#000";c.fillRect(0,0,2048,256);
     c.scale(2048/length,25.6);
@@ -96,7 +96,7 @@ export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeo
   });
   const skins:T.MeshStandardMaterial[]=[];
   const boarding={value:false},beacon={value:0};
-  forebody(parent);
+  const wipers=forebody(parent,parked);
   for(const side of [-1,1]){
     const g=cut(skin(side));
     const m=new T.MeshStandardMaterial({map:markings(side),emissiveMap,emissive:0xfff4e5,emissiveIntensity:0,roughness:.35,metalness:.08});
@@ -126,9 +126,10 @@ export function fuselage(parent:T.Group,cut:(skin:T.BufferGeometry)=>T.BufferGeo
     skins.push(m);
     finish(parent,g,m,"Double deck · "+(side>0 ? "Port":"Starboard"));
   }
-  return (intensity:number,open=false,flash=0)=>{
+  function lightWindows(intensity:number,open=false,flash=0){
     boarding.value=open;
     beacon.value=flash;
     for(const m of skins)m.emissiveIntensity=intensity;
-  };
+  }
+  return {windows:lightWindows,wipers};
 }

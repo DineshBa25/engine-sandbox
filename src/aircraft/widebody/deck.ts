@@ -97,7 +97,7 @@ export function flightDeck(){
       }
     }
   }
-  function update(renderer:T.WebGLRenderer,s:Circuit,night:number,rain:number){
+  function update(renderer:T.WebGLRenderer,s:Circuit,night:number){
     const active=s.phase==="start" || s.phase==="parked";
     if(active!==masters){masters=active;aim();}
     fill.intensity=2.06-1.68*night;
@@ -105,7 +105,7 @@ export function flightDeck(){
     flood.intensity=night*.234;
     front.update(s,night);
     centre.update(s,night);
-    wipers(s.elapsed,rain*(1-T.MathUtils.smoothstep(s.height,640,980)));
+    wipers(s.windshield,s.elapsed,night);
     renderer.autoClear=false;
     renderer.clearDepth();
     renderer.render(scene,eye);

@@ -31,6 +31,7 @@ import {flapSpans,flapTracks,lastRib,section,travelScale,WingBend} from "../src/
 
 import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
+import {Windshield} from "../src/aircraft/widebody/windshield";
 import {tailCone} from "../src/aircraft/widebody/tailCone";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
@@ -1489,6 +1490,36 @@ test("the 380 pilot sees the centreline ahead and the apron on the left when fac
   f.step(14);
   assert.equal(String(f.phase),"off");
   assert.ok(f.n1.every(n=>n===0));
+});
+
+test("380 windshields use independent two-speed drives and clear only the swept glass",()=>{
+  const w=new Windshield(),s=w.state;
+  const speeds=()=>s.motors.map(m=>m.cpm);
+  w.advance(0,1,0,0);
+  assert.deepEqual(speeds(),[83,83]);
+  const group=new Group(),pose=forebody(group);
+  const p=(group.getObjectByName("Windshield wipers") as Mesh).geometry.attributes.position;
+  const parked=p.array.slice(),half=parked.length/2;
+  w.selectors[1]="Stop";
+  w.advance(.24,1,200,138);
+  assert.deepEqual(speeds(),[125,0]);
+  assert.ok(Math.abs(s.left-1)<1e-6 && s.right===0);
+  pose(s,.24,0);
+  assert.notDeepEqual(p.array.slice(0,half),parked.slice(0,half));
+  assert.deepEqual(p.array.slice(half),parked.slice(half));
+  assert.ok(s.leftFilm[121]<.05 && s.rightFilm.every(x=>x===1));
+  w.selectors[0]="Stop";
+  w.advance(.36,1,200,138);
+  assert.ok(s.left>0 && s.left<1);
+  w.advance(.68,1,200,138);
+  pose(s,.68,0);
+  assert.deepEqual(p.array,parked);
+  assert.deepEqual(speeds(),[0,0]);
+  w.selectors.fill("Auto");
+  w.advance(1,1,1000,184);
+  assert.deepEqual(speeds(),[0,0]);
+  w.advance(4,0,0,140);
+  assert.equal(s.water,0);
 });
 
 test("380 skin closes around the cockpit panes, APU intake and exhaust",()=>{

@@ -98,6 +98,10 @@ function Flight(){
     s.wingLights=s.wingLights==="Auto" ? "On":s.wingLights==="On" ? "Off":"Auto";
     scene.current?.invalidate();refresh();
   }}>Wing lights {s.wingLights}</TouchButton>;
+  const wipeSwitches=s.windshield.selectors.map((mode,i)=>
+    <TouchButton key={i} onClick={()=>{s.windshield.cycle(i);refresh();}}>
+      {i ? "Right":"Left"} wiper {mode}
+    </TouchButton>);
   const upper=view==="Upper deck" || view==="Wing seat";
   function exit(){
     if(paused || !s.canVisit)return;
@@ -136,7 +140,7 @@ function Flight(){
     symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",Flyby:"side",
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin","Wing seat":"cabin",Tour:"fly"}}/>;
   const setup=<FlightSetup controls={controls} jet>
-    {!hud && <div className="engine-toggles">{wingLightSwitch}</div>}
+    {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
   </FlightSetup>;
   const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
   const label=captions[s.phase];
@@ -170,6 +174,7 @@ function Flight(){
           <TouchButton onClick={()=>look("Pedestal")}>Engine masters</TouchButton>
           <TouchButton onClick={()=>look("Panel")}>Instruments</TouchButton>
           {wingLightSwitch}
+          {wipeSwitches}
           {stand}
           {flight ? <TouchButton onClick={()=>look("Front")}>Front view</TouchButton>:
             <TouchButton onClick={()=>look("Tour")}>Guided view</TouchButton>}

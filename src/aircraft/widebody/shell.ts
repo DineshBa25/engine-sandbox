@@ -1,4 +1,5 @@
 import * as T from "three";
+import {cockpitPane,cockpitWipers,spindle,type Pane} from "./wipers";
 import {model} from "../../city/harbor/model";
 import {mesh} from "../geometry";
 import {type V} from "../jet/shape";
@@ -15,13 +16,22 @@ export function shell(scene:T.Scene,paint:T.Material){
   b.box(edge,[0,.153,-1.245],.019,.094,.048);
   // Red and white eye-alignment references on the centre post.
   for(let i=-1;i<=1;i++)b.addOwned(new T.SphereGeometry(.011,10,6),i ? ivory:"#d9432c",[i*.021,.154,-1.216]);
-  b.box(trim,[0,-.976,-1.097],2.63,1.35,.47);
+  // Keep the back of the panel behind the sloped sill. A wide square
+  // backing crossed the glass outboard and showed through the wet pane.
+  b.box(trim,[0,-.976,-.88],2.328,1.35,.036);
   b.box(trim,[0,-1.315,-.18],3.7,.09,2.6);
   b.box(edge,[0,.685,.25],3.58,.16,2.06);
+  const panes:Pane[]=[];
   for(const s of [-1,1]){
     const foot:V=[s*1.27,-.407,-.981],post:V=[s*1.184,.468,-.62];
     const sill:V=[s*1.646,-.391,-.084],top:V=[s*1.583,.429,-.113];
     const aft:V=[s*1.85,-.42,.966],roof:V=[s*1.726,.396,.894];
+    const front:Pane=[shoe,foot,post,brow];
+    quad(trim,[0,-.301,-.898],[0,-.301,-1.415],[s*1.164,-.301,-.93],[s*1.164,-.301,-.898]);
+    if(s<0)panes.push(front,[foot,sill,top,post],[sill,aft,roof,top]);
+    const hub=spindle(cockpitPane(front));
+    hub[0]=s*Math.abs(hub[0]);
+    b.addOwned(new T.SphereGeometry(.044,10,6),rubber,hub);
     for(const [a,d] of [[shoe,foot],[brow,post],[post,foot],[foot,sill],[post,top],[top,sill],[top,roof],[sill,aft],[aft,roof]]){
       b.span(rubber,a,d,.082);
       b.span(fascia,[a[0]*.974,a[1],a[2]+.028],[d[0]*.974,d[1],d[2]+.028],.057);
@@ -79,23 +89,5 @@ export function shell(scene:T.Scene,paint:T.Material){
   }
   mesh(scene,b.finish(),paint);
 
-  // Both windshields slope up and back from the sill. Each arm and rubber
-  // blade rotate together in the local plane of that pane.
-  const wipers=[-1,1].map(side=>{
-    b.span(rubber,[0,0,0],[.33,.062,0],.017);
-    b.span(trim,[.33,.062,0],[.674,.024,0],.016);
-    b.span(rubber,[.384,.024,0],[.976,.024,0],.017);
-    b.box(edge,[.662,.024,0],.08,.028,.021);
-    b.addOwned(new T.CylinderGeometry(.037,.037,.051,12).rotateX(Math.PI/2),rubber,[0,0,0]);
-    const mount=new T.Group();
-    mount.position.set(side*.099,-.372,-1.554);
-    mount.rotation.order="YXZ";mount.rotation.y=-side*.485;mount.rotation.x=.432;
-    mount.scale.x=side;
-    scene.add(mount);
-    return mesh(mount,b.finish(),paint);
-  });
-  return (seconds:number,rain:number)=>{
-    const sweep=.592*(1-Math.cos(seconds*4.76))*rain;
-    for(const wiper of wipers)wiper.rotation.z=sweep;
-  };
+  return cockpitWipers(scene,panes);
 }

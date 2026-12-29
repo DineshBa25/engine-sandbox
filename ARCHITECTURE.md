@@ -2600,3 +2600,9 @@ In each flight substep, `wingWake.ts` transforms the moving Fowler flap ends and
 ### Four A380 strake vortices
 
 [DLR's stereo-PIV work](https://elib.dlr.de/19155/) describes the inboard nacelle strake at high incidence. [Martin Oswald’s A380 approach photograph](https://www.planespotters.net/photo/1997506/a6-eee-emirates-airbus-a380-861) shows where condensation forms. Each short stream starts at the trailing corner of the actual fin. The first samples follow the rigid pylon. By the leading edge they follow the flexing rib inboard of the engine. Airspeed advances the irregularities along that path. Local load, spoiler position and incidence set visibility in rain. The paths end ahead of the spoilers and share the mesh and opacity texture used by the longer trails behind the moving flaps.
+
+### A380 rain and wiper drives
+
+Each flight substep advances two motors, the film on the glass and the falling rain level in `Circuit.windshield`. The two manual speeds follow [Airbus A380 technical training, ATA 30, p. 38](https://pdfcoffee.com/level-iii-ata-30-ice-amp-rain-pdf-free.html). The left and right selectors in the flight menu can run at 83 or 125 cycles per minute, stop at the next park position or use the simulator’s Auto setting. Switching views leaves both motors running.
+
+The 738 and A380 share the sweep integrator, blade builder and rain shader. Each model supplies its own windscreen shape and motor rates. The A380 maps blade travel and drops in metres from the centre post. The outer blade follows the actual nose triangles and water shades their existing material. Inside, the pilot sees this pattern on a matching subdivided pane. A tapered shroud closes the panel below the glass. Static aircraft bake parked arms into the fittings. The cockpit sound bus adds glass impacts and one panned drive per running blade. Leaving the cockpit releases these sources.

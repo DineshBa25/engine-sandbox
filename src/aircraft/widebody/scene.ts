@@ -353,6 +353,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     vortices(s,camera,night);
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
+    if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
     jet.lamps?.update(camera,lamps,!person && view==="Gear bay");
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;
@@ -362,7 +363,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     renderer.render(scene,camera);
     if(person)return;
     if(section)section.update(renderer,s,light.lamps.value);
-    else if(interior(view))deck!.update(renderer,s,light.lamps.value,light.front.rain.value);
+    else if(interior(view))deck!.update(renderer,s,light.lamps.value);
   }
   frame=requestAnimationFrame(draw);
   return {look,invalidate,holdView:()=>{tour=false;return view;},volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
