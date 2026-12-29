@@ -2804,3 +2804,11 @@ Each cabin shell shares a recessed lining and two seals across its window statio
 Manual flight supplies the unspoiled section lift to the wing. The airframe, landing gear and both wings share one lift reduction for speed brakes and ground dump. Common and differential bending now use the same analytic damped response as the outer panels, with a midpoint load and discrete axle impulses. The main wing velocity still drives the engine mounts and outer panels.
 
 The seat uses the same wheel impulses along with pitch acceleration, lateral force, fore-aft acceleration and filtered normal load. The cabin, exterior view and ears move together from the resting eye. The aisle, accelerated playback and reduced motion retain a fixed eye. Sidewall sound follows the nearest wing's speed and distance to the main and nose gear.
+
+### A380 exhaust and low-pressure turbine
+
+`turbine.ts` builds the fixed exhaust casing, struts, primary nozzle and plug into the nacelle batch. The last low-pressure stage shares the fan's pivot, phase, motion blur and draw call. Its exposure response uses the same shutter as the front fan. The blades approach the backing annulus as their highlights merge to keep the projected rim smooth. A reserved leading-angle value in `fanBlade` identifies the turbine when airport batching bakes a parked aircraft's transforms.
+
+The acoustic origin follows the primary nozzle on each moving pylon. The blade count and N1 drive a periodic wave and a band of filtered noise. The sound uses the nozzle's emission time, including the delayed N3 on a pass. The hot flow responds to the difference in core and fan load. The two inboard reversers divert bypass air independently of this sound.
+
+For low Reverse orbits, `exteriorEye` keeps the camera below the flexible wing panels before tracing out of the engine volumes. The gear camera passes underneath both wings and engines. The other exterior views retain their free orbit.

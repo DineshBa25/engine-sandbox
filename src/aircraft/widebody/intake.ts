@@ -2,8 +2,9 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {alloy,axis,finish,paint,shadow,steel,type V} from "../jet/shape";
-import {bladesPerFan,fanHz,fanRadius as radius} from "./fan";
+import {bladesPerFan,fanHz,fanRadius as radius,lastStageBlades} from "./fan";
 import {cowlPaint} from "./cowl";
+import {lastStage,stageDisc} from "./turbine";
 
 // The Trent 900 has a 116-inch swept fan. The twist, bow, spinner
 // profile and liner stations are visual estimates in metres.
@@ -59,6 +60,29 @@ export function nacelleMetal(metal:T.MeshStandardMaterial){
         // The twelve liner joints belong to the barrel surface. Fade
         // their contrast as each groove becomes smaller than a pixel.
         float linerPx=length(fwidth(pLip));
+        // Stay clear of the planar lip at x=5.36. Interpolated position
+        // can fall on either side of that value when orbiting the cowl.
+        if(cowlLocal.x>3.04 && cowlLocal.x<5.356 && dot(pLip,pLip)<2.5 && enamel<.5){
+          // Attenuate daylight along the bypass duct. Keep longitudinal
+          // panel joints on the liner as its sleeve slides aft.
+          float a=atan(pLip.x,pLip.y);
+          float joint=abs(sin(6.*a))*.24;
+          float seam=1.-smoothstep(.002,.01+linerPx,joint);
+          outgoingLight*=(.34+.92*smoothstep(3.04,5.36,cowlLocal.x))*
+            (1.-.68*seam*min(1.,.014/max(.001,linerPx)))*reflection;
+        }
+        if(cowlLocal.x>5.36 && dot(pLip,pLip)<1.1 && enamel<.5){
+          // Rolled sheet, darkened at the axial welds. Keep the lobe
+          // fixed to the reflected horizon, including in parked views.
+          float radius=max(.001,length(pLip));
+          float a=atan(pLip.x,pLip.y);
+          float px=max(.002,linerPx/radius);
+          float seam=1.-smoothstep(0.,.048+px*4.,abs(sin(4.*a)));
+          float grain=.047*sin(17.*a)+.027*cos(47.*a+.9*cowlLocal.x);
+          float streak=(grain-.34*seam)*(1.-smoothstep(.017,.068,px));
+          float shine=1.-smoothstep(.01,.48,abs(rayLip.y-.26));
+          outgoingLight*=(1.+streak)*(reflection+.28*shine);
+        }
         if(cowlLocal.x>.305 && cowlLocal.x<.795 && dot(pLip,pLip)<2.49){
           float arc=abs(cos(6.*atan(pLip.x,pLip.y)))*.25;
           float width=max(.002,linerPx*.5);
@@ -133,12 +157,17 @@ function spinner(running:boolean){
 
 export function rotor(){
   function finishRotor(b:ReturnType<typeof model>,start:number,end=start){
+    const turbine=b.vertices;
+    lastStage(b,end>start);
     const g=b.finish();
     // Retain rotor coordinates when the airport bakes its parked
     // engines into a single mesh. Use the blade's actual sweep law.
     const p=g.attributes.position,blade=new T.BufferAttribute(new Int16Array(p.count*4),4,true);
     for(let i=0;i<p.count;i++){
       const y=p.getY(i),z=p.getZ(i);
+      // -1 is outside the fan's leading-angle range. It tags the
+      // turbine even after the parked aircraft bakes its transforms.
+      if(i>=turbine){blade.setXYZW(i,0,-1,y/radius,z/radius);continue;}
       const u=(Math.hypot(y,z)-platform+.003)/(radius-platform+.003);
       // The two vertices on the sweep line meet at the blade nose.
       // Do not paint a second edge on the next overlapping airfoil or
@@ -177,14 +206,14 @@ export function exposure(n1:number){
   const hz=fanHz(n1);
   const response=(turns:number)=>1-Math.exp(-turns*turns);
   return {blade:response(hz*bladesPerFan*.0092),sweep:Math.min(Math.PI,Math.PI*hz*.018),
-    contrast:1-response(hz*bladesPerFan*.0055)};
+    contrast:1-response(hz*bladesPerFan*.0055),turbine:response(hz*lastStageBlades*.0092)};
 }
 
 export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=new T.Uniform(0)){
-  const metal=alloy(.45,.25),blur=new T.Vector3();
+  const metal=alloy(.45,.25),blur=new T.Vector4(0,0,0,0);
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fanExposure={value:blur};
-    const vary="uniform vec3 fanExposure; varying vec4 rotorSample; varying vec3 bladeFace;\n";
+    const vary="uniform vec4 fanExposure; varying vec4 rotorSample; varying vec3 bladeFace;\n";
     // Much less light reaches the rotor than the silver intake lip.
     shader.uniforms.inletSpill=scan;
     shader.fragmentShader=vary+"uniform float inletSpill;\n"+shader.fragmentShader
@@ -194,7 +223,9 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       float px=max(.0001,length(fwidth(yz))*.5);
       float rFan=length(yz);
       float azimuth=rFan>.001 ? atan(yz.x,yz.y):0.;
-      if(rotorSample.x<.5 && rFan<.092){
+      if(rotorSample.y<-.5){
+        diffuseColor.rgb*=.66+.34*sin(PI*clamp((rFan-.46)/.265,0.,1.));
+      }else if(rotorSample.x<.5 && rFan<.092){
         // Six countersunk fasteners. Suppress their contrast once
         // motion or distance would make them flash between frames.
         float arc=sin(3.*azimuth)*.022;
@@ -237,7 +268,9 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       #if NUM_HEMI_LIGHTS > 0
         light+=hemisphereLights[0].skyColor;
       #endif
-      if(rotorSample.x<.5){
+      if(rotorSample.y<-.5){
+        outgoingLight=outgoingLight*.72+light*diffuseColor.rgb*(.05+.14*sky);
+      }else if(rotorSample.x<.5){
         float coat=rFan<.092 ? .27:rFan<.39 ? .045:.087;
         outgoingLight+=light*coat*(.027+.84*sky+.28*smoothstep(.62,.95,ray.y));
       }else{
@@ -261,7 +294,12 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       rotorSample=vec4(fanBlade.xy,fanBlade.zw*${radius});
       float r=length(rotorSample.zw);
       bladeFace=vec3(0.,0.,1.);
-      if(fanBlade.x>.5){
+      if(fanBlade.y<-.5){
+        // Same shutter as the fan, many more blade passages per turn.
+        float smear=fanExposure.w;
+        vColor.rgb=mix(vColor.rgb,vec3(.092,.094,.093),smear);
+        objectNormal=normalize(mix(objectNormal,vec3(1.,0.,0.),smear));
+      }else if(fanBlade.x>.5){
         // Follow the changing slope of the leading edge from the dark
         // root platform through the bright shoulder to the swept tip.
         float u=clamp((r-.473)/${radius-platform+.003},0.,1.);
@@ -282,6 +320,13 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       }else{
         float flange=smoothstep(.384,.4,r)*(1.-smoothstep(.44,.453,r));
         vColor.rgb=mix(vColor.rgb,vec3(.18,.19,.215),flange*fanExposure.x);
+      }`).replace("#include <begin_vertex>",`
+      #include <begin_vertex>
+      // As the LP highlights merge, bring the projected blade tips
+      // inside the annulus. Keep a small axial clearance so the
+      // faces never coincide. Paused and parked poses stay untouched.
+      if(fanBlade.y<-.5 && fanExposure.w>0.){
+        transformed.x=mix(transformed.x,${stageDisc},.96*fanExposure.w);
       }`);
   };
   metal.side=T.FrontSide;
@@ -290,9 +335,9 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
   running.visible=false;
   return (angle:number,n1:number)=>{
     pivot.rotation.x=angle;
-    const {blade,sweep,contrast}=exposure(n1);
+    const {blade,sweep,contrast,turbine}=exposure(n1);
     running.visible=blade>=.99;
     detail.visible=!running.visible;
-    blur.set(running.visible ? 1:blade,sweep,contrast);
+    blur.set(running.visible ? 1:blade,sweep,contrast,turbine);
   };
 }

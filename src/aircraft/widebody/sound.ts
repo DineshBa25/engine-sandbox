@@ -8,7 +8,7 @@ import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {aileronSound} from "./aileronSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,groundIngestion,inboard,ingestionPulse,
-  inletTones,outletTones,speedOfSound,tipMach} from "./fan";
+  inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
 import {engineField,engineFlow,intakeFlow,reversePressure,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
@@ -199,6 +199,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const {real,imag}=combinationTones(i);
     const buzz=ctx.createPeriodicWave(real,imag);
     const intakeOrders=inletTones(i),outlet=outletTones(i);
+    const lp=turbineTones(i);
+    const rearStage=whine(aft,ctx.createPeriodicWave(lp.real,lp.imag),undefined,1);
     const vane=whine(aft,ctx.createPeriodicWave(outlet.real,outlet.imag),undefined,1);
     const fan=whine(pan,ctx.createPeriodicWave(intakeOrders.real,intakeOrders.imag),undefined,1);
     const shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
@@ -211,6 +213,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const bladeWash=wash(pan,1.24+i*1.33,5.5,period+.424);
     const tipWash=wash(pan,1.69+.924*i,1.13,period+.474);
     const discharge=wash(aft,.61+i*1.46,1.04,period+.259);
+    const wake=wash(aft,.91+.99*i,9,period+.135);
     const cascade=inboard(i) ? reverser(i):undefined;
     const fanSample=new EngineSample(),jetSample=new EngineSample();
     const surge=(t:number)=>.95+.029*Math.sin(t*(2.47+i*.076))+.021*Math.sin(t*4.1+i*.7);
@@ -281,6 +284,13 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const runUp=fanLoad(jet.n1);
       const aftTone=exit*(.56-.44*field.jet.front)*Math.min(1,(jet.n1/21)**2);
       vane(turn,aftTone*(.013+.007*runUp+.081*runUp*(1-runUp))*surge(jet.time));
+      // The hot stream continues aft in reverse. Build pressure as
+      // the HP core lights off, then let the LP tone recede into the
+      // turbulent wake at high power. Coast quietly after fuel cutoff.
+      const drive=rear*flow.turbine*(.72-.28*field.jet.front);
+      const riseLP=runUp*(1-runUp);
+      rearStage(turn,drive*(.016+.031*riseLP-.008*runUp)*surge(jet.time));
+      wake(lastStageBlades*turn,drive*(.077+.158*riseLP+.019*runUp));
       if(field.cascade)cascade?.(s,field.cascade);
     };
   });

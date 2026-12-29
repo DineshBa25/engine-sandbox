@@ -773,3 +773,7 @@ Use the same window on approach and rollout to judge seat response to wing loadi
 ### A380 wing response and seated passengers
 
 Use the 27R reversal, spoiler deployment and loaded wing-seat landing as reference maneuvers. Compare the rear seat with an upper-deck seat forward of the wing when evaluating four-engine run-up, reverse transitions and wing-root noise. Check cabin comfort and sound balance on physical mobile hardware.
+
+### A380 exhaust and low-pressure turbine
+
+Keep the B3 cold start, aft orbit, forward run-up and inboard reverse as comparison points for the four exhausts. For calibration, collect a matched set of exterior and over-wing recordings with known engine variant, speed and microphone location. Inspect the rotating blades under a moving light at low N1 and check sustained audio load on physical mobile hardware.

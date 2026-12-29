@@ -1,6 +1,7 @@
 import {Box3,Ray,Vector3} from "three";
 import {engines,length} from "./dimensions";
 import {pivot} from "./taxiPath";
+import {plugEnd} from "./pylon";
 import type {Actuators} from "./actuators";
 import {deflection,outerDeflection} from "./wingPlan";
 
@@ -23,6 +24,7 @@ const shell=[
 export function exteriorEye(){
   const ray=new Ray();
   const volumes=shell.slice();
+  const panels:Box3[]=[];
   function flexible(box:Box3,z:number,far=z){
     volumes.push(box);
     const low=box.min.y,high=box.max.y,a=deflection(z),b=deflection(far);
@@ -35,14 +37,16 @@ export function exteriorEye(){
   }
   const wings=[-1,1].map(side=>{
     const parts=engines.filter(e=>e.z*side>0).map(({x,y,z})=>
-      flexible(bounds(x,y-1.98,z-1.98,x+7.44,y+1.98,z+1.98),z));
+      flexible(bounds(x,y-1.98,z-1.98,x+plugEnd+.05,y+1.98,z+1.98),z));
     // The underside at the forward spar sits well above the engine
     // axis. Keep the path behind the exhaust clear of the lower box
     // that protects the extended flaps and their track fairings.
     for(const [x,end,z,far,y,top] of [[21,47,3,11.4,2.4,6],
       [26,36,11.4,22,3.82,6.75],[36,47,11.4,22,3,6.75],
       [32,48,22,32,3.8,7],[40,50.05,32,40,5,7.7]]){
-      parts.push(flexible(bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z),z,far));
+      const panel=bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z);
+      panels.push(panel);
+      parts.push(flexible(panel,z,far));
     }
     let previous=0,lastOuter=0;
     return (controls?:Actuators)=>{
@@ -53,23 +57,30 @@ export function exteriorEye(){
       for(const move of parts)move(tip,outer);
     };
   });
-  return (eye:Vector3,target:Vector3,controls?:Actuators,underWing=false)=>{
+  function below(eye:Vector3,boxes:Box3[]){
+    for(const {min,max} of boxes){
+      const gap=Math.max(0,min.x-eye.x,eye.x-max.x,min.z-eye.z,eye.z-max.z);
+      eye.y=Math.min(eye.y,min.y-.025+1.35*gap);
+    }
+  }
+  return (eye:Vector3,target:Vector3,controls?:Actuators,inspection:"gear"|"engine"|"free"="free")=>{
     for(const adjust of wings)adjust(controls);
-    if(underWing){
+    if(inspection==="gear"){
       // The wing settles several metres during lift dump. Following a
       // shallow ray OUT of a descending box can carry the gear camera
       // right through another nacelle. Stay below the moving underside.
       // Slope the ceiling away from the edges for a continuous orbit.
-      for(const {min,max} of volumes){
-        const gap=Math.max(0,min.x-eye.x,eye.x-max.x,min.z-eye.z,eye.z-max.z);
-        eye.y=Math.min(eye.y,min.y-.025+1.35*gap);
-      }
+      below(eye,volumes);
       return eye;
     }
-    ray.direction.subVectors(eye,target).normalize();
+    // A level orbit behind the reverser can graze the spar's underside.
+    // Follow that ceiling before resolving the nacelle itself. Otherwise
+    // a shallow ray exits behind the flaps, well past the desired eye.
     for(let i=0;i<volumes.length;i++){
+      if(inspection==="engine")below(eye,panels);
       const hit=volumes.find(box=>box.containsPoint(eye));
       if(!hit)break;
+      ray.direction.subVectors(eye,target).normalize();
       ray.origin.copy(eye);
       if(!ray.intersectBox(hit,eye))break;
       eye.addScaledVector(ray.direction,.01);

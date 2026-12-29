@@ -3,6 +3,8 @@ import {seeded} from "../../city/plan";
 // Trent 900 reference speed at 100% LP (EASA E.012). The aircraft
 // simulates indicated N1 as physical shaft speed, without FADEC corrections.
 export const bladesPerFan=24,fanRadius=116*.0254/2;
+// Estimated count for the visible fifth LP stage and its acoustic order.
+export const lastStageBlades=98;
 export const fanHz=(n1:number)=>n1*2900/6000;
 export const inboard=(index:number)=>index===1 || index===2;
 const rimSpeed=(n1:number)=>2*Math.PI*fanRadius*fanHz(n1);
@@ -107,6 +109,21 @@ export function outletTones(engine:number){
       real[k]=amplitude*Math.cos(angle);
       imag[k]=amplitude*Math.sin(angle);
     }
+  }
+  return {real,imag};
+}
+
+// LP rotor/stator interaction. Give each exhaust its own wake pattern
+// around the blade passage frequency without detuning the common shaft.
+export function turbineTones(engine:number){
+  const random=seeded(19362+7901*engine);
+  const real=new Float32Array(lastStageBlades+5),imag=new Float32Array(real.length);
+  for(let i=-4;i<=4;i++){
+    const k=lastStageBlades+i;
+    const amplitude=i ? (.23+.25*random())/Math.abs(i):1;
+    const angle=2*Math.PI*random();
+    real[k]=amplitude*Math.cos(angle);
+    imag[k]=amplitude*Math.sin(angle);
   }
   return {real,imag};
 }

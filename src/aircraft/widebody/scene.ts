@@ -288,8 +288,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         focus.x+=aft;
         focus.y+=1.68*fold+.37*(1-T.MathUtils.smoothstep(s.height,0,3));
       }
-      const under=rig.position.y<4.8 && (view==="Gear" || view==="Bogie" || view==="Gear bay" || view==="Nose gear");
-      clear(camera.position,focus,s.controls,under).applyQuaternion(aircraft.quaternion).add(aircraft.position);
+      const gear=view==="Gear" || view==="Bogie" || view==="Gear bay" || view==="Nose gear";
+      const inspection=rig.position.y>=4.8 ? "free":gear ? "gear":view==="Reverse" ? "engine":"free";
+      clear(camera.position,focus,s.controls,inspection).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       // Keep a free camera out of the pier and above the ramp.
       const ramp=view==="Gear bay" ? 1.31:.57;
       camera.position.y=Math.max(camera.position.y,ramp-s.height);

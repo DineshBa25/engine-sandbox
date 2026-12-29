@@ -3214,3 +3214,7 @@ Checked the wing seat in Chromium at 320×480, 390×844, 568×320, 768×1024 and
 ### A380 wing response and seated passengers
 
 Verified manual banking, touchdown, spoiler deployment and reverse in rainy night conditions in Chromium. The wet daytime replay at 20 Hz took the simulated right tip from 1.89 m above its unloaded position to 0.23 m during rollout. The aft seat dipped 13 mm near contact. The automatic 10× circuit also deployed the spoilers after landing. Matched stereo listening checks covered dry and wet landings, the aisle, a window and an exterior control. All 122 focused flight tests passed.
+
+### A380 exhaust and low-pressure turbine
+
+Replaced the pointed exhaust with stepped nozzles, truncated plugs, stationary struts, bypass guide vanes and a rotating last turbine stage on all four engines. Checked the parked stage in night rain at B3 and orbited the running engine on 27R. Moved the blade roots clear of the centre housing and corrected unstable shading on the flat sleeve rim. Listened to matched stereo renders of a single start, run-up, reverse, intake and passenger cabin. The new turbine sound follows its own engine through thrust changes and reverse. A level orbit initially moved the camera behind the flaps. Replaying the same drag now keeps the exhaust centered. All 125 focused flight tests passed, including both close and normal zoom distances.

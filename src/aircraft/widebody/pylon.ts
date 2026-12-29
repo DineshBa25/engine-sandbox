@@ -3,7 +3,9 @@ import {fanIdle} from "./core";
 import {inboard} from "./fan";
 
 export const pylonHeight=(z:number)=>Math.abs(z)>20 ? 6.25:5.34;
-export const rotorStation=1.08,nozzleStation=6.56;
+// AC A380 2-12-0, Fig. 009. The primary nozzle is well forward of
+// the end of the plug. Both stay put while the fan cowl translates.
+export const rotorStation=1.08,nozzleStation=6.105,plugEnd=5.36+2.19;
 export const sleeveTravel=.73,cascadeStation=3.01+sleeveTravel*.5;
 
 // Tilt the entire nacelle about the wing attachment. Use the same

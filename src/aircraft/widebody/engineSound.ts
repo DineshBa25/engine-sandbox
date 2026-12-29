@@ -71,7 +71,11 @@ export function engineFlow(state:Combustion,n1:number,reverse:number){
   const rumble=(.34+1.26*load+1.5*lead)*flame+1.6*burst;
   const combustion=.18*gas/(1+.65*load);
   const jet=.031*bypass+.049*gas+.097*burst;
-  return {rumble,combustion,jet};
+  // The LP stage is in the core. It keeps radiating through the rear
+  // nozzle as the bypass blocker doors close. Use the HP rotor's lead
+  // to soften a run-down relative to a run-up at the same fan speed.
+  const turbine=Math.min(1,(n1/10)**1.18)*(state.lit ? Math.min(1,state.n3/59)*(1+2.1*lead):.17);
+  return {rumble,combustion,jet,turbine};
 }
 
 export function intakeFlow(fan:Combustion,fanSpeed:number){

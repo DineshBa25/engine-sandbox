@@ -21,10 +21,11 @@ import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {AileronFlow} from "../src/aircraft/widebody/aileronSound";
-import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,groundIngestion,inletTones,outletTones,tipMach} from "../src/aircraft/widebody/fan";
+import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,groundIngestion,inletTones,
+  lastStageBlades,outletTones,tipMach,turbineTones} from "../src/aircraft/widebody/fan";
 import {inletCloud} from "../src/aircraft/widebody/moisture";
-import {fanTarget} from "../src/aircraft/widebody/core";
-import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
+import {Core,fanTarget} from "../src/aircraft/widebody/core";
+import {nozzleStation,plugEnd,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {bodyStay} from "../src/aircraft/widebody/dragstay";
 import {wheelWells} from "../src/aircraft/widebody/bays";
@@ -273,6 +274,8 @@ test("380 fans clear the barrel, merge highlights per engine and recover blade p
   assert.ok(idle.contrast>.1 && idle.contrast<.2 && power.contrast<.001);
   assert.ok(power.sweep>2 && power.sweep<Math.PI);
   assert.equal(exposure(0).sweep,0);
+  assert.equal(exposure(0).turbine,0);
+  assert.ok(exposure(5).turbine>.99 && exposure(5).blade<.3);
   // Frozen airport geometry must keep the spinner's original paint coordinates.
   const parked=pair.still.clone().rotateY(.5).translate(36,5,-12);
   for(let i=0;i<p.count;i++){
@@ -283,6 +286,29 @@ test("380 fans clear the barrel, merge highlights per engine and recover blade p
   left(.46,0);
   assert.deepEqual(active(pivots[0]),[pair.still]);
   assert.equal(pivots[0].rotation.x,.46);
+});
+
+test("380 rear turbine clears the stationary exhaust case at every shaft angle",()=>{
+  const {still,fast}=rotor();
+  for(const g of [still,fast]){
+    const {position:p,normal:n,fanBlade}=g.attributes;
+    let edges=0,annulus=0;
+    for(let i=0;i<p.count;i++)if(fanBlade.getY(i)<-.5){
+      const r=Math.hypot(p.getY(i),p.getZ(i)),x=p.getX(i)+rotorStation;
+      assert.ok(x>5.2 && x<5.55 && r>.453+(x-5.2)*.017/.58 && r<.733*Math.cos(Math.PI/48));
+      assert.ok(n.getX(i)>0,"aft face must be visible through the struts");
+      if(x<5.3)annulus++;
+      if(r>.72 && x>5.48)edges++;
+    }
+    assert.ok(annulus>0);
+    assert.equal(edges,g===still ? lastStageBlades:0);
+  }
+  const shell=model();
+  exhaust(shell,[0,0,0],model());
+  const g=shell.finish();
+  g.computeBoundingBox();
+  assert.ok(Math.abs(g.boundingBox!.max.x-5.36-2.19)<.00001);
+  assert.ok(plugEnd-nozzleStation>1.4);
 });
 
 test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
@@ -305,7 +331,27 @@ test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
     const peak=amplitudes.indexOf(Math.max(...amplitudes));
     assert.equal(peak,2*bladesPerFan);
     assert.ok(Math.abs(peak*fanHz(21)-487.2)<1e-6);
+    const lp=turbineTones(i);
+    const rear=Array.from(lp.real,(x,j)=>Math.hypot(x,lp.imag[j]));
+    assert.equal(rear.indexOf(Math.max(...rear)),lastStageBlades);
+    assert.notDeepEqual(lp,turbineTones((i+1)%4));
   }
+});
+
+test("380 LP turbine follows the hot core through reverse, throttle changes and coast",()=>{
+  const engine=new Core();
+  engine.steady(55);
+  const ahead=engineFlow(engine,55,0),reverse=engineFlow(engine,55,1);
+  assert.ok(reverse.jet<ahead.jet && reverse.turbine===ahead.turbine);
+  engine.steady(63);
+  const rising=engineFlow(engine,55,0);
+  engine.steady(47);
+  const falling=engineFlow(engine,55,0);
+  assert.ok(rising.turbine>ahead.turbine && ahead.turbine>falling.turbine);
+  engine.step(.1,55,0);
+  const coast=engineFlow(engine,55,0);
+  assert.ok(coast.turbine>0 && coast.turbine<falling.turbine);
+  assert.equal(engineFlow(engine,0,0).turbine,0);
 });
 
 test("380 approach fans separate at part power while preserving the collective trim",()=>{
@@ -2508,6 +2554,27 @@ test("external zoom clears nose, engines and belly while leaving the low gear vi
   assert.ok(clear(below.clone(),target).equals(below));
 });
 
+test("380 level reverse orbit stays under the spar through a full aft quarter turn",()=>{
+  const f=new Circuit(),clear=exteriorEye();
+  f.practice();
+  const centre=new Vector3(-10.05,3.08,-14.8);
+  const axis=new Vector3(0,1,0);
+  for(const distance of [4,6.81]){
+    let previous:Vector3|undefined;
+    for(let i=0;i<=90;i++){
+      const raw=new Vector3(2.77,.48,-6.22).setLength(distance)
+        .applyAxisAngle(axis,-i*Math.PI/180).add(centre);
+      const eye=clear(raw.clone(),centre,f.controls,"engine");
+      // After passing the axis, the camera approaches the lower root
+      // fairing. At near zoom it also has to round the nacelle box.
+      assert.ok(eye.y>(i<=66 ? 2.9:1.8) && eye.y<3.27);
+      assert.ok(eye.distanceTo(centre)<Math.max(distance,Math.hypot(4.6,2.53))+.1);
+      if(previous)assert.ok(previous.distanceTo(eye)<.21);
+      previous=eye;
+    }
+  }
+});
+
 test("380 low gear orbit stays on the same side of the engine as the wing settles",()=>{
   const f=new Circuit(),clear=exteriorEye();
   const axis=new Vector3(0,0,1);
@@ -2520,7 +2587,7 @@ test("380 low gear orbit stays on the same side of the engine as the wing settle
       // the wing lowered by a few centimetres after spoiler deployment.
       const offset=new Vector3(-4.23,1.66,side*18.85);
       const raw=offset.applyAxisAngle(axis,f.gearState.pitch).add(centre);
-      const eye=clear(raw.clone(),centre,f.controls,true);
+      const eye=clear(raw.clone(),centre,f.controls,"gear");
       assert.ok(eye.x===raw.x && eye.z===raw.z && eye.y<=raw.y && eye.y>3);
       if(last)assert.ok(eye.distanceTo(last)<.08);
       last=eye;f.step(.05);

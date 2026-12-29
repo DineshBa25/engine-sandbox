@@ -4014,3 +4014,9 @@ Against `0610b3c`, the rainy 320×480 wing seat at B3 went from 132 to 133 draws
 On manual 27R final, roll right for 0.5 s, left for 0.5 s, then release and extend the speed brakes for 1 s. Sample every 0.1 s. Against each revision's 240 Hz reference the largest 20 Hz error in common bending fell from 72.9 to 3.8 mm. The error in left minus right deflection fell from 79.9 to 7.2 mm. Six alternating 300-step Node replays per build gave median step times including gear pose of 0.038 ms on `0610b3c` and 0.037 ms here. The 95th percentile was 0.264 and 0.323 ms respectively under concurrent software rendering.
 
 Reserving seat travel in the visibility check brought the rainy 900×460 night approach to 69 draws and 408,348 triangles. In matched 44.1 kHz stereo renders the added vibration changed the rainy 5.60–5.95 s impact interval from −23.17 to −23.06 dBFS RMS. The peak stayed below 0.35 in the cabin.
+
+### A380 exhaust and low-pressure turbine
+
+With identical inputs in 900 × 460 Chromium software WebGL, a direct view of the exhaust at idle on 27R changed from 433,451 to 440,571 in 171 draws and open reverse from 447,869 to 454,989 in 177 draws. Night rain at B3 with stopped rotors changed from 378,857 to 389,897 in 100 draws. Counts include the world. At speed, each turbine uses a single annular surface in the running fan mesh.
+
+Five matched 19 s stereo renders at 44.1 kHz used the same random seed and 40 ms control intervals. During the aft run-up, RMS changed from −16.67 to −16.56 dBFS with peak 0.895 in both. Idle energy from 912 to 1,075 Hz in the 0.40–1.40 s interval rose from −41.3 to −32.9 dBFS with a peak at 995 Hz. The cabin changed from −33.24 to −33.27 dBFS across the run. No source recording or additional audio asset is loaded.

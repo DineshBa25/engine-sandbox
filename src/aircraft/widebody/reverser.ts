@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {axis,finish,navy,shadow,silver,steel,tire,type V} from "../jet/shape";
 import {sleeveTravel} from "./pylon";
+import {hotSection} from "./turbine";
 
 type Batch=ReturnType<typeof model>;
 const origin:V=[0,0,0];
@@ -29,7 +30,8 @@ export function exhaust(b:Batch,at:V,sleeve?:Batch){
   cowl(navy,[[3.01,caseRadius(3.01)],[4.32,1.812],[5.302,1.565]]);
   const end=aft.vertices;
   cowl(silver,[[5.302,1.565],[5.36,1.55],[5.36,1.48]]);
-  cowl(shadow,[[5.36,1.48],[4.75,1.492],[3.037,1.571]]);
+  cowl("#63676b",[[5.36,1.48],[4.75,1.492]]);
+  cowl("#343a40",[[4.75,1.492],[3.037,1.571]]);
   if(sleeve){
     cowl("#2d3841",[[3.037,1.571],[3.037,1.584],[3.835,1.6],[3.835,1.735]]);
     cowl("#525e66",[[3.835,1.735],[3.02,1.839],[3.01,caseRadius(3.01)]]);
@@ -40,15 +42,18 @@ export function exhaust(b:Batch,at:V,sleeve?:Batch){
   // Recessed bypass passage, inner core fairing and heat-stained
   // exhaust lip. The old flat annulus travelled through the core.
   band(b,"#101820",[[3.037,1.571],[3.01,1.59],[2.27,1.52],[2.27,1.075]]);
-  band(b,"#414952",[[2.27,1.075],[4.65,1.075],[5.45,1.01]]);
-  band(b,"#888782",[[5.45,1.01],[5.86,.96],[6.35,.867]]);
-  band(b,"#595852",[[6.35,.867],[6.49,.829]]);
-  band(b,"#acaaa1",[[6.49,.829],[6.56,.82],[6.56,.773]]);
-  band(b,"#221f1b",[[6.56,.773],[5.87,.746],[5.87,.535]]);
-  band(b,"#696259",[[5.87,.535],[6.28,.522],[6.36,.5]]);
-  band(b,"#45403b",[[6.36,.5],[6.415,.493]]);
-  band(b,"#948777",[[6.415,.493],[6.6,.461],[6.84,.37],[7.23,.136],[7.39,.022]]);
-  band(b,tire,[[7.39,.022],[7.39,0]]);
+  // Swept outlet guide vanes sit upstream of the blocker door hinges.
+  // Leave the pylon channel at twelve o'clock clear.
+  for(let i=0;i<36;i++){
+    if(i===9)continue;
+    const a=i*Math.PI/18;
+    const rows=[1.07,1.564].map(r=>{
+      const off=a+(r-1.07)*.13;
+      return [polar(2.36,r,off-.08),polar(2.53,r,off-.022),polar(2.75,r,off)];
+    });
+    b.addOwned(loft(rows),"#64676a",at);
+  }
+  hotSection(b,at);
   return [skin,end] as [number,number];
 }
 
