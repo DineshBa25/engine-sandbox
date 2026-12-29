@@ -152,6 +152,7 @@ export class WingPose{
     this.port=port;this.starboard=starboard;this.left=left;this.right=right;
     return true;
   }
+  get unloaded(){return !this.port && !this.starboard && !this.left && !this.right;}
   apply(b:WingBend){
     return b.station<0 ? b.set(this.starboard,this.right):b.set(this.port,this.left);
   }

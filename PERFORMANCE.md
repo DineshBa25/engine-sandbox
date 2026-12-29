@@ -3913,3 +3913,9 @@ At 568 × 320, matched daytime runway captures in Chromium software WebGL change
 At 900 × 460 on 27R, the same low Flap tracks view at FULL retained 64 draw calls and went from 301,873 to 309,917 submitted triangles including shadows. Wing seat stayed at 71 calls and went from 353,274 to 362,542. The new Flap drive camera at FULL used 65 calls and 322,599 triangles. These are instrumented Chromium software WebGL frames.
 
 Against ac25bb7, moving wing geometry grew from 45,674 to 48,271 vertices excluding the inspection fittings. The fixed wing grew from 24,938 to 27,350. A Node benchmark with both flex and flap travel changing every step rose from 1.69 to 2.32 ms of thread CPU per update (median of seven warmed 180-step runs). Host timing varied. This is an isolated cost, separate from GPU work and device frame rate. The extra inspection batch stays out of normal animation and rendering.
+
+### A380 ramp animation and flap sound
+
+A wing with zero bend and twist now copies the hinged geometry directly. Against de44c70, a sweep on the unloaded wing went from 2.20 to 1.51 ms per step in a Node thread CPU benchmark (median of seven warmed 180-step runs). Host timing varied considerably. This shortcut applies only when the wing is unloaded. The moving and fixed geometry counts stayed the same.
+
+In matching 13-second stereo Web Audio renders at 44.1 kHz, RMS from ac25bb7 to this mix changed from −25.25 to −25.48 dBFS at the mechanism and −40.02 to −40.08 dBFS on the upper deck. Approach levels changed from −19.28 to −19.16 dBFS outside and −33.46 to −33.32 inside. Peak sample magnitude stayed below 0.66 in all four revised takes. The held portion at 11–12 seconds stayed within 0.01 dB of the earlier aircraft in each case.

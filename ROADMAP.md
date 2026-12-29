@@ -717,3 +717,7 @@ The default Controls view now keeps the right wingtip above the pedals through t
 ### A380 high lift
 
 The crank, roller carriages, rear links, clearanced fairings and fourth-support camera are in place. Follow the real stroke and crank rate in the sound mix. Reduce repeated wing transforms on the ramp and compare the exterior and upper deck during a reversal. Keep checking the covers through lift, bank and touchdown.
+
+### A380 engine run-up
+
+Flap sound now follows the linkage through a direction change. Check all four fan inlets from the gate through idle and full static thrust. Compare the intake, exhaust and upper deck on the same run-up, including the transition through transonic tip flow.

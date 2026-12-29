@@ -766,3 +766,7 @@ The camera is attached to the airframe, so the horizon banks with it. Default fr
 ### A380 flap drive limits
 
 The support stations, dimensions of the pins, link lengths and local cut section are approximations. The mechanism follows the commanded panel angle with no free play, asymmetric jamming or elastic strut deformation. The interference sweep checked selected linkage, beam and cover pairs in the unloaded frame. It cannot rule out every contact under flex. The cutaway is available on the active aircraft. Touch results are browser emulation. Physical phone performance remains unverified.
+
+### Flap acoustics
+
+The fourth support stands in for the common shaft speed. The stereo image combines the other carriages per wing, so it cannot resolve an individual bearing failure. Sound pressure, spectral balance and engagement transients are synthesized. The listening comparison uses a virtual observer at the drive position for both builds, including the earlier one without that camera.

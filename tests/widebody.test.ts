@@ -32,10 +32,9 @@ import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,bodyJournal,engines,length,mainTrunnion,noseGear,parkingNose,span,trucks,wingTrack} from "../src/aircraft/widebody/dimensions";
 import {HighLift,droop,fullFlap} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
-import {driveGeometry} from "../src/aircraft/widebody/fowler";
+import {driveGeometry,rollerHeight,rollerRadius,rollerStations,wheelTurn} from "../src/aircraft/widebody/flapLinkage";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
 import {flapHinge,flapSpans,flapTracks,fowler,lastRib,outboardSpoilerLimit,rearPin,section,skin as wingSkin,spoilerPanels,trackDrop,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
-import {rollerHeight,rollerRadius,rollerStations,wheelTurn} from "../src/aircraft/widebody/trackBeam";
 
 import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
@@ -73,6 +72,19 @@ test("380 flap sound follows actual rolling distance, direction and the listener
   assert.ok(near.level>2*flapField(1,1,first.stroke,observer).level);
   assert.notEqual(near.level,flapField(-1,1,last.stroke,observer).level);
   assert.ok(flapField(-1,3,first.stroke,observer).level>near.level);
+  const pass=(x:number)=>flapField(-1,1,first.stroke,{...observer,x,velocity:{x:-70,y:0,z:0}});
+  assert.ok(pass(-120).pitch>1 && pass(130).pitch<1);
+  const above=flapField(-1,1,first.stroke,{...observer,rightZ:0,rightY:1});
+  assert.ok(above.pan<0 && above.pitch===1);
+});
+
+test("380 flap drive sound follows the crank turning faster near FULL while roller speed falls",()=>{
+  const middle=flapMotion(19,20,1),late=flapMotion(32,33,1),reverse=flapMotion(33,32,1);
+  assert.ok(late.shaft>middle.shaft && late.roll<middle.roll);
+  assert.equal(reverse.shaft,late.shaft);
+  assert.ok(late.wheel<reverse.wheel && reverse.wheel<middle.wheel);
+  assert.equal(flapMotion(31,32,1).wheel,reverse.wheel);
+  assert.equal(flapMotion(19,20,1).shaft,middle.shaft);
 });
 
 test("380 gear sound follows interlocked door and leg travel, including mid-stroke reversals",()=>{

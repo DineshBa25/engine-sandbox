@@ -365,16 +365,16 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       aircraft=s.controls;
     }
     const {flap,slat}=s.highLift;
+    const sound=eye?.velocity ? speedOfSound(s.height):undefined;
     set(transmission.frequency,deck ? 760:1920);
     let velocity=0;
     if(lastTime>=0 && dt>0 && dt<=1.21){
       const front=slat-lastSlat;
       velocity=Math.max(-1,Math.min(1,front/(dt*slatRate)));
       leading.move(Math.sign(front),Math.abs(velocity),eye,deck);
-      trailing.move(lastFlap,flap,dt,s.controls,eye,deck);
+      trailing.move(lastFlap,flap,dt,s.controls,eye,deck,sound);
     }
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
-    const sound=eye?.velocity ? speedOfSound(s.height):undefined;
     undercarriage.update(s,dt,eye,sound);
     hydraulics.update(s.controls,dt,eye,sound);
     ailerons.update(s.controls,s.flaps,dt,eye,sound);

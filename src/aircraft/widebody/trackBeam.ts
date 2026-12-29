@@ -2,17 +2,10 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {axis,shadow,silver,steel,type V} from "../jet/shape";
 import {flapHinge,rearPin,section,skin,trackDrop} from "./wingPlan";
+import {railHeight,rollerHeight,rollerRadius,rollerStations,slope} from "./flapLinkage";
 
 type Batch=ReturnType<typeof model>;
 type Pt=[number,number];
-// In units of the local half-thickness. Contact is normal to the rail,
-// so the centre height includes the cosine of the rail inclination.
-const railHeight=-.687,slope=Math.hypot(1,trackDrop);
-export const rollerRadius=.068;
-export const rollerStations=[-.428,-.199];
-export const rollerHeight=(u:number)=>railHeight+rollerRadius*slope-u*trackDrop;
-export const wheelTurn=(distance:number,t:number)=>-distance*slope/(rollerRadius*t);
-
 const primer="#617a7e",gunmetal="#344859",bronze="#b87937",bright="#ebeff1";
 
 export function trackBeam(fixed:Batch,b:Batch,pivot:V,t:number,run:number,detail?:Batch){

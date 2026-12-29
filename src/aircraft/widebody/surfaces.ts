@@ -42,6 +42,12 @@ function bendingSkin(g:T.BufferGeometry){
   });
   const stations=Array.from(bySpan.values()),pose=new WingPose();
   return {local,direction,pose,update(count=p.count){
+    p.needsUpdate=n.needsUpdate=true;
+    // On the ramp, hinge motion alone already gives the final vertices.
+    if(pose.unloaded){
+      xyz.set(local);normal.set(direction);
+      return;
+    }
     for(const b of stations)pose.apply(b);
     for(let i=0,j=0;i<count;i++,j+=3){
       const b=points[i],x=local[j],y=local[j+1],h=b.height(x,y);
@@ -52,7 +58,6 @@ function bendingSkin(g:T.BufferGeometry){
       normal[j+1]=b.cos*ny+b.sin*nz;
       normal[j+2]=b.cos*nz-b.sin*ny;
     }
-    p.needsUpdate=n.needsUpdate=true;
   }};
 }
 

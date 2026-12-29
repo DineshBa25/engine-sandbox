@@ -2,7 +2,7 @@
 // The shaped noise shares the engines' buffer. Only a moving device owns
 // sources, including the short run-down after its last moving sample.
 export function liftDrive<Args extends unknown[]>(ctx:BaseAudioContext,out:AudioNode,noise:AudioBuffer,
-  slat:boolean,source:(...args:Args)=>{pan:number;level:number},
+  slat:boolean,source:(...args:Args)=>{pan:number;level:number;pitch?:number},
   {pitch=1,noiseLevel=1,toneLevel=1,runup=.129}={}){
   const pan=ctx.createStereoPanner(),bus=ctx.createGain();
   bus.gain.value=0;
@@ -59,8 +59,8 @@ export function liftDrive<Args extends unknown[]>(ctx:BaseAudioContext,out:Audio
     motor.connect(tone).connect(volume);
     volume.gain.value=0;volume.connect(bus);
     motor.start(at);flutter.start(at);ripple.start(at);
-    return {sign,run(speed:number){
-      const hz=pitch*(slat ? 184+speed*41:62+speed*27)*(sign>0 ? 1:.94);
+    return {sign,run(speed:number,ratio=1){
+      const hz=ratio*pitch*(slat ? 184+speed*41:62+speed*27)*(sign>0 ? 1:.94);
       tune(motor.frequency,hz,runup);
       tune(ripple.frequency,slat ? 3.5:8*speed);
       tune(flutter.frequency,1+speed*1.5);
@@ -90,7 +90,7 @@ export function liftDrive<Args extends unknown[]>(ctx:BaseAudioContext,out:Audio
     }else if(!voice)catchLoad(false);
     if(sign){
       voice??=spin(sign);
-      voice.run(speed);
+      voice.run(speed,mix.pitch);
     }
   }
   return {move,release};

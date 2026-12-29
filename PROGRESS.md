@@ -3134,3 +3134,7 @@ Reversed the touch stick in night rain at 320 × 480, 390 × 844, 568 × 320, 76
 Use Fly 27R, then Camera views → Flap drive. Retract to 0 and advance to FULL. Watch the crank, polished pin shoulders, carriage, tread marks and aft link. Reverse partway through the stroke, then switch to Flap tracks or Wing seat to see the closed fairings.
 
 All 1,007 tests and the production build passed. A separate triangle sweep first reproduced interference between each external aft fairing and its beam near clean on ac25bb7. The revised geometry passed 32,682 selected comparisons at 121 positions per support, including the inspection fittings. Chromium exercised the camera, flap reversals, wing and window views, and an airborne bank. Touch drags in night rain covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 followed by a 27R touchdown. Captures cover the previous exterior and an instrumented opening on the old geometry as well as the new section.
+
+### A380 flap gearbox and track recordings
+
+The paired recordings use the same thrust, starting flap positions and noise seed. A step toward retraction at 0.80 seconds reverses at 5.36 seconds. Compared the run-up, take-up on reversal and stop from the open section and the upper deck. A separate Chromium touch run checked live audio through pause and resume at 320 × 480, then full extension, a reversal on final in rain and switching between Flap drive, Flap tracks and Wing seat. The production build and 1,008 tests passed.

@@ -1,52 +1,58 @@
 import {liftDrive} from "../liftDrive";
+import {soundField,type EngineEar} from "./engineSound";
 import {flapRate,fullFlap} from "./highLift";
-import {flapHinge,flapTracks,fowler,initialStrokeRate,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
+import {driveGeometry,rollerHeight,rollerStations,wheelTurn} from "./flapLinkage";
+import {driveStation,flapHinge,flapTracks,fowler,initialStrokeRate,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
 import type {Actuators} from "./actuators";
 
-type Eye={x:number;y:number;z:number;rightX:number;rightZ:number};
+const centre=(rollerStations[0]+rollerStations[1])*.5;
 const supports=flapTracks.map(([z])=>{
-  const [x,y]=skin(section(z),flapHinge,1,0);
-  return {x,y,run:travelScale(z),frame:new WingBend(z)};
+  const rib=section(z),[x,y]=skin(rib,flapHinge,1,0);
+  return {x:x+centre*rib[4],y:y+rollerHeight(centre)*rib[4],run:travelScale(z),frame:new WingBend(z)};
 });
+const rib=section(-driveStation),output=driveGeometry(rib);
+const defaultEar:EngineEar={x:35,y:6,z:0,rightX:0,rightZ:1};
 
-// Average over the actual distance in this frame. At the landing end
-// the flap is still turning after most of its aft travel is complete.
+// A common drive moves the six supports on each side. Use the crank
+// at station 4 as a proxy for its speed, independently of tread speed.
+// The output arm slows near mid-travel and speeds up again near FULL.
 export function flapMotion(from:number,to:number,dt:number){
-  const stroke=fowler(to/fullFlap);
-  const step=dt*flapRate;
-  const speed=step>0 ? Math.min(1,Math.abs(to-from)/step):0;
-  const roll=step>0 ? Math.min(1,Math.abs(stroke-fowler(from/fullFlap))*fullFlap/(step*initialStrokeRate)):0;
-  return {stroke,roll,shaft:.48*speed+.52*roll,sign:speed ? Math.sign(to-from):0};
+  const start=from/fullFlap,end=to/fullFlap,stroke=fowler(end);
+  const step=dt*flapRate/fullFlap;
+  output.position(start);
+  const angle=output.lever.angle;
+  output.position(end);
+  const rate=dt>0 ? Math.abs(output.lever.angle-angle)/dt:0;
+  const shaft=rate/(.057+rate);
+  const roll=step>0 ? Math.min(1,Math.abs(stroke-fowler(start))/(step*initialStrokeRate)):0;
+  const wheel=wheelTurn(output.carriage.x,rib[4]);
+  return {stroke,wheel,roll,shaft,sign:dt>0 ? Math.sign(to-from):0};
 }
 
-// Collapse the six moving contacts on each wing to one noise source,
-// preserving their combined energy and listener-relative direction.
-export function flapField(side:number,tip:number,stroke:number,eye?:Eye){
-  let energy=0,lateral=0;
+// Position the sound halfway between the axles. Preserve the energy,
+// direction and Doppler shift of all six supports in one voice per wing.
+export function flapField(side:number,tip:number,stroke:number,eye?:EngineEar,sound?:number){
+  let energy=0,lateral=0,frequency=0;
   for(const p of supports){
     const travel=stroke*p.run;
     const {x,y,z}=p.frame.set(tip).point(p.x+travel,p.y-trackDrop*travel);
-    const dx=x-(eye?.x??35),dz=z*side-(eye?.z??0);
-    const dy=y-(eye?.y??6);
-    const d2=dx*dx+dy*dy+dz*dz;
-    const weight=p.run*p.run/(25+d2);
+    const field=soundField(x,y,z*side,eye??defaultEar,false,sound);
+    const weight=p.run*p.run/(24+field.range*field.range);
     energy+=weight;
-    lateral+=weight*(eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.sqrt(d2+1):side*.5);
+    lateral+=weight*(eye ? field.pan:side*.5);
+    frequency+=weight*field.pitch;
   }
-  return {pan:lateral/energy,level:4*Math.sqrt(energy)};
+  return {pan:lateral/energy,level:4*Math.sqrt(energy),pitch:frequency/energy};
 }
 
 export function flapSound(ctx:BaseAudioContext,out:AudioNode,noise:AudioBuffer){
-  // One shaft note from the centre wing box. Keep this separate from
-  // the broadband vibration transmitted at the two sets of tracks.
-  const drive=liftDrive(ctx,out,noise,false,(eye:Eye|undefined,deck:boolean)=>{
-    const dx=37-(eye?.x??35),dy=4.2-(eye?.y??6),dz=-(eye?.z??0);
-    const d=Math.hypot(dx,dy,dz,2);
-    const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/d:0;
-    return {pan:pan*(deck ? .4:.81),level:(deck ? .42:.95)*11/(8+d)};
-  },{pitch:1.06,noiseLevel:.37,toneLevel:1.46,runup:.21});
+  const drive=liftDrive(ctx,out,noise,false,(eye:EngineEar|undefined,deck:boolean,sound?:number)=>{
+    const field=soundField(37,4.2,0,eye??defaultEar,false,sound);
+    return {pan:field.pan*(deck ? .4:.9),level:(deck ? .42:.95)*11/(8+field.range),pitch:field.pitch};
+  },{pitch:1.06,noiseLevel:.32,toneLevel:1.38,runup:.21});
   const tune=(param:AudioParam,v:number,t=.052)=>param.setTargetAtTime(v,ctx.currentTime,t);
-  function carriage(side:number){
+  let partials:PeriodicWave|undefined;
+  function carriage(side:number,sign:number){
     const source=ctx.createBufferSource(),pan=ctx.createStereoPanner(),volume=ctx.createGain();
     source.buffer=noise;source.loop=true;
     volume.gain.value=0;
@@ -58,48 +64,80 @@ export function flapSound(ctx:BaseAudioContext,out:AudioNode,noise:AudioBuffer){
       source.connect(filter).connect(gain).connect(volume);
       return filter.frequency;
     }
-    const structure=band(107,1.9,.82),rollers=band(390,2.43,.23),reduction=band(203,22,1.04);
-    // Mesh vibration is coherent across both wings via the shaft.
-    // Keep a small order above the much broader local rolling noise.
+    // Take up the clearance once per change of load. Feed the same
+    // local structure with a short impulse while the motor runs down.
+    function takeUp(seat:boolean){
+      const now=ctx.currentTime,impact=ctx.createGain(),tap=ctx.createBufferSource();
+      tap.buffer=noise;
+      tap.start(now,(now+(side>0 ? 1.54:2.27))%(noise.duration-.32),.31);
+      impact.gain.value=0;
+      impact.gain.linearRampToValueAtTime(seat ? 2.7:2.24,now+.017);
+      impact.gain.exponentialRampToValueAtTime(.0001,now+.29);
+      impact.connect(volume);
+      for(const hz of [seat ? 128:169,seat ? 385:613]){
+        const f=ctx.createBiquadFilter();
+        f.type="bandpass";f.frequency.value=hz;f.Q.value=hz>300 ? 3.8:1.92;
+        tap.connect(f).connect(impact);
+      }
+    }
+    takeUp(false);
+    const structure=band(107,2.4,.51),rollers=band(390,3.1,.16),reduction=band(203,17,.74);
+    // Rounded gear orders, with sidebands from the turning carrier.
+    // Ratios and resonances are listening estimates, not measured teeth.
+    if(!partials){
+      const amps=Float32Array.of(0,.85,.63,.44,.24,.8,.13,.18,.135,.063,.096);
+      partials=ctx.createPeriodicWave(new Float32Array(amps.length),amps);
+    }
     const mesh=ctx.createOscillator(),coupling=ctx.createGain();
-    mesh.frequency.value=295;coupling.gain.value=.021;
+    const ripple=ctx.createOscillator(),depth=ctx.createGain();
+    mesh.setPeriodicWave(partials);
+    mesh.frequency.value=41;coupling.gain.value=0;
+    ripple.frequency.value=3.2;depth.gain.value=.019;
+    ripple.connect(depth).connect(coupling.gain);
     mesh.connect(coupling).connect(volume);
-    mesh.start();
-    source.start(ctx.currentTime,side>0 ? .73:3.59);
+    mesh.start();ripple.start();
+    source.start(ctx.currentTime,(ctx.currentTime+(side>0 ? .73:3.59))%noise.duration);
     return {
-      run(m:ReturnType<typeof flapMotion>,tip:number,deck:boolean,eye?:Eye){
-        const field=flapField(side,tip,m.stroke,eye);
-        const texture=1+.091*Math.sin(173*m.stroke+side)+.067*Math.sin(271*m.stroke-side);
-        tune(source.playbackRate,(.61+.63*m.roll)*(1+side*.009));
-        tune(structure,89+118*m.roll);
-        tune(rollers,342+691*m.roll+49*m.sign);
-        tune(reduction,(154+194*m.shaft)*(m.sign>0 ? 1:.94),.11);
-        tune(mesh.frequency,(315+236*m.shaft)*(m.sign>0 ? 1:.94),.14);
-        tune(mesh.detune,6*Math.sin(67*m.stroke+side));
-        tune(pan.pan,field.pan*(deck ? .52:.91));
-        tune(volume.gain,field.level*texture*Math.sqrt(m.roll)*(deck ? .46:1));
+      sign,
+      run(m:ReturnType<typeof flapMotion>,tip:number,deck:boolean,eye?:EngineEar,sound?:number){
+        const field=flapField(side,tip,m.stroke,eye,sound);
+        const texture=1+.085*Math.sin(11*m.wheel+side)+.055*Math.sin(7*m.wheel-side);
+        const speed=(sign>0 ? 1:.956)*field.pitch;
+        const rate=(49+64*m.shaft)*speed;
+        tune(source.playbackRate,(.51+.68*m.roll)*(1+side*.009));
+        tune(structure,(82+95*m.roll)*field.pitch);
+        tune(rollers,(289+671*m.roll+45*sign)*field.pitch);
+        tune(reduction,rate*3.11,.1);
+        tune(mesh.frequency,rate,.168);
+        tune(mesh.detune,5*Math.sin(3*m.wheel+side)+side*2.3);
+        tune(ripple.frequency,(2.7+6.8*m.shaft)*speed,.098);
+        tune(coupling.gain,(deck ? .102:.109)*(.82+.48*m.shaft),.072);
+        tune(pan.pan,field.pan*(deck ? .52:1));
+        tune(volume.gain,field.level*texture*(.36+.54*Math.sqrt(m.roll))*(deck ? .49:1),.026);
       },
-      stop(){
-        tune(volume.gain,0,.032);
-        source.stop(ctx.currentTime+.24);
-        mesh.stop(ctx.currentTime+.24);
+      stop(seat:boolean){
+        if(seat)takeUp(true);
+        tune(mesh.frequency,37,.066);
+        tune(volume.gain,0,.036);
+        for(const n of [source,mesh,ripple])n.stop(ctx.currentTime+.28);
       }
     };
   }
   let port:ReturnType<typeof carriage>|undefined,starboard:typeof port;
-  function stop(){
-    port?.stop();starboard?.stop();
+  function stop(seat=false){
+    port?.stop(seat);starboard?.stop(seat);
     port=starboard=undefined;
   }
   return {
-    move(from:number,to:number,dt:number,controls:Actuators,eye:Eye|undefined,deck:boolean){
+    move(from:number,to:number,dt:number,controls:Actuators,eye:EngineEar|undefined,deck:boolean,sound?:number){
       if(from===to && !port)return;
       const m=flapMotion(from,to,dt);
-      drive.move(m.sign,m.shaft,eye,deck);
-      if(!m.sign){stop();return;}
-      port??=carriage(1);starboard??=carriage(-1);
-      port.run(m,controls.tip(1),deck,eye);
-      starboard.run(m,controls.tip(-1),deck,eye);
+      drive.move(m.sign,m.shaft,eye,deck,sound);
+      if(port && m.sign!==port.sign)stop(!m.sign);
+      if(!m.sign)return;
+      port??=carriage(1,m.sign);starboard??=carriage(-1,m.sign);
+      port.run(m,controls.tip(1),deck,eye,sound);
+      starboard.run(m,controls.tip(-1),deck,eye,sound);
     },
     release(){drive.release();stop();}
   };
