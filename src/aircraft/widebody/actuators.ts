@@ -2,7 +2,7 @@ import {droop} from "./highLift";
 import {gustLoads,reliefTarget} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
-import {outboardSpoilerLimit} from "./wingPlan";
+import {SpoilerBank} from "./spoilerDrive";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -28,7 +28,8 @@ export class Actuators{
   pitch=0;
   stabilizer=0;
   yaw=0;
-  spoilers=0;
+  private port=new SpoilerBank();
+  private starboard=new SpoilerBank();
   dump=0;
   reversers=0;
   readonly mounts=engines.map((engine,i)=>new EngineSupport(engine,i));
@@ -45,23 +46,16 @@ export class Actuators{
     this.stabilizer=slew(this.stabilizer,clamp(setting,trimDown,trimUp),dt*1.25);
   }
 
-  private commonSpoiler(index:number){
-    const relief=index>=6 ? this.relief*(.101+.021*(index-6)):0;
-    return Math.max(this.spoilers,relief);
-  }
-
-  // Positive Z is port. A right roll raises the starboard spoilers and
-  // ailerons, unloading that wing while the port ailerons add lift.
-  spoiler(z:number,index=8){
-    // Panels 1 and 2 are speed brakes and ground spoilers only.
-    if(index<=2)return this.spoilers;
-    // Limit buffet in small corrections. The outermost panels carry
-    // more of a strong demand. The breakpoint and distribution are
-    // estimates, while speed brake commands still reach all panels.
-    const demand=clamp((-Math.sign(z)*this.roll-.085)/.915,0,1);
-    const gentle=(3*Math.PI/180)/outboardSpoilerLimit,limit=.595-.039*(8-index);
-    const deploy=demand<.42 ? gentle*demand/.42:gentle+(limit-gentle)*(demand-.42)/.58;
-    return Math.max(this.commonSpoiler(index),deploy);
+  // The inner pair sees only symmetric demands. Use its physical
+  // response for the common lift, drag and buffet terms.
+  get spoilers(){return (this.port.positions[0]+this.port.positions[1])*.5;}
+  get spoilerRevision(){return this.port.revision+this.starboard.revision;}
+  raised(z:number){return (z<0 ? this.starboard:this.port).open;}
+  spoiler(z:number,index=8){return (z<0 ? this.starboard:this.port).positions[index-1];}
+  spoilerTravel(z:number,index:number){return (z<0 ? this.starboard:this.port).travel[index-1];}
+  moveSpoilers(brake:number,dt:number){
+    this.port.advance(-this.roll,brake,this.relief,dt);
+    this.starboard.advance(this.roll,brake,this.relief,dt);
   }
   aileron(side:number,index:number,flaps:number){
     const roll=index===1 ? this.middleRoll:index===2 ? .4*this.roll:this.roll;
@@ -123,7 +117,6 @@ export class Actuators{
     const full=armed && wingContacts===2 && bodyContacts===2;
     const partial=armed && !full && wingContacts+bodyContacts>0;
     const brakes=Math.max(flying ? (c?.brakes??0)*.51:0,full ? 1:partial ? .28:0);
-    this.spoilers=slew(this.spoilers,brakes,dt*(partial ? .64:brakes ? 1.7:1.24));
     this.dump=slew(this.dump,full ? 1:partial ? .29:0,dt*(partial ? .78:1.47));
 
     const load=flying ? (1+clamp((s.climbRate-oldClimb)/(dt*9.81),-.65,.8))/Math.cos(s.bank):
@@ -134,10 +127,11 @@ export class Actuators{
     if(flying)this.sensedLoad+=(load+gust.common-this.sensedLoad)*(1-Math.exp(-dt/.17));
     else this.sensedLoad=1;
     this.relief=slew(this.relief,reliefTarget(s,this.sensedLoad),dt*2.45);
+    this.moveSpoilers(brakes,dt);
     // Use the actual actuator positions, including the spoiler dead band.
     // Scale lateral loads with dynamic pressure, fading out at taxi speed.
     const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
-    const common=this.commonSpoiler(8);
+    const common=Math.min(this.spoiler(1),this.spoiler(-1));
     const port=this.spoiler(1)-common,starboard=this.spoiler(-1)-common;
     const relieved=load+gust.common-.085*this.relief;
     const tip=1.85*relieved*(1-.86*this.spoilers-.12*this.dump)-pressure*.22*(port+starboard);

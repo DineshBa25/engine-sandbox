@@ -16,7 +16,8 @@ import {Flyby} from "../src/aircraft/widebody/flyby";
 import {strakeWake} from "../src/aircraft/widebody/strakeWake";
 import {strake} from "../src/aircraft/widebody/cowl";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
-import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
+import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
+import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,tipMach} from "../src/aircraft/widebody/fan";
 import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
@@ -505,10 +506,14 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   f.step(.1);
   assert.ok(c.roll>0 && c.roll<1 && c.pitch<0 && c.yaw>0);
   f.step(.48);
+  assert.ok(Math.abs(c.spoilerTravel(1,1)-.058)<1e-9 && c.spoilers<.51);
+  f.step(.06);
   assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[1,-1,.7,.51]);
   assert.ok(c.flex>0 && c.flex<1.85);
   Object.assign(inputs,{roll:0,pitch:0,yaw:0,brakes:0});
   f.step(.6);
+  assert.ok(c.spoilers>0 && c.spoilers<.2);
+  f.step(.2);
   assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[0,0,0,0]);
   f.practice();
   assert.equal(f.controls.flex,0);
@@ -719,7 +724,7 @@ test("380 fences lean as the spar bends and the lamps and pylons follow both win
 test("380 chords twist nose down with upward bending after hinge travel, with a rigid carry-through",()=>{
   const root=new Group(),s=new Circuit().controls,move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const g=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry;
-  s.roll=.7;
+  s.roll=.7;s.moveSpoilers(0,2);
   move(1,s);
   const rest=g.attributes.position.clone(),norm=g.attributes.normal.clone();
   for(const tip of [1.85,-.4,3.6,0]){
@@ -842,13 +847,34 @@ test("380 centre ailerons follow roll by 350 ms while common droop and lift dump
   }
 });
 
+test("380 spoiler pins follow 116 mm strokes and reverse at hydraulic rates without a position jump",()=>{
+  const s=new Circuit().controls;
+  const check=(stroke:number)=>{
+    for(const {index,limit} of spoilerPanels)for(const side of [-1,1]){
+      const {hx,hy,armX,armY,closed}=spoilerRams[index-1];
+      const a=limit*s.spoiler(side,index),c=Math.cos(a),h=Math.sin(a);
+      const length=Math.hypot(hx+armX*c-armY*h,hy+armX*h+armY*c);
+      assert.ok(Math.abs(length-closed-stroke)<1e-9);
+      assert.ok(Math.abs(s.spoilerTravel(side,index)-stroke)<1e-9);
+    }
+  };
+  check(0);
+  s.moveSpoilers(1,.5);check(.05);
+  s.moveSpoilers(0,.25);check(.03);
+  s.moveSpoilers(1,.86);check(.116);
+  assert.equal(spoilerStroke,.116);
+  s.moveSpoilers(0,1.44);check(.0008);
+  s.moveSpoilers(0,.01);check(0);
+  assert.ok(!s.raised(-1) && !s.raised(1));
+});
+
 test("380 roll spoilers limit gentle corrections, favour the tip and still follow the air brake",()=>{
   const s=new Circuit().controls;
-  s.roll=.45;
+  s.roll=.45;s.moveSpoilers(0,2);
   for(let i=3;i<=8;i++)assert.ok(s.spoiler(-1,i)*outboardSpoilerLimit<=3*Math.PI/180);
-  s.roll=1;
+  s.roll=1;s.moveSpoilers(0,2);
   for(let i=4;i<=8;i++)assert.ok(s.spoiler(-1,i)>s.spoiler(-1,i-1));
-  s.spoilers=.7;
+  s.moveSpoilers(.7,2);
   for(let i=1;i<=8;i++)for(const side of [-1,1])assert.equal(s.spoiler(side,i),.7);
 });
 
@@ -905,6 +931,8 @@ test("380 phases both ailerons and spoilers from the first main contact and canc
     for(let i=0;i<3;i++)assert.ok(c.aileron(side,i,f.flaps)>.4);
   }
   m.throttle=1;
+  hold();
+  assert.ok(!c.dump && Math.abs(c.spoilerTravel(1,1)-.036)<1e-9);
   hold();
   assert.ok(!c.dump && !c.spoilers && c.aileron(1,0,f.flaps)<0);
 });
@@ -967,18 +995,41 @@ test("380 slat-only travel moves the leading edges while both trailing edges sta
 test("380 spoiler noise follows the projected panels and the camera's right vector",()=>{
   const s=new Circuit().controls,ear={x:35,y:13,z:0,rightX:0,rightZ:-1};
   assert.equal(spoilerWake(s,-1,ear),undefined);
-  s.roll=1;
+  s.roll=1;s.moveSpoilers(0,2);
   const right=spoilerWake(s,-1,ear)!;
   assert.ok(right.pan>0 && right.gain>0);
   assert.equal(spoilerWake(s,1,ear),undefined);
   assert.equal(spoilerWake(s,-1,{...ear,rightZ:1})!.pan,-right.pan);
-  s.spoilers=s.spoiler(-1);
+  s.moveSpoilers(s.spoiler(-1),2);
   const both=spoilerWake(s,-1,ear)!;
   assert.ok(both.gain>right.gain && both.pan<right.pan);
   assert.equal(spoilerWake(s,1,ear)!.pan,-both.pan);
-  s.spoilers=1;
+  s.moveSpoilers(1,2);
   assert.ok(spoilerWake(s,-1,ear)!.height>both.height);
   assert.ok(spoilerWake(s,-1,{...ear,y:150})!.gain<both.gain*.25);
+});
+
+test("380 valve sound follows real stroke, falls silent on hold and skips resets and seeks",()=>{
+  const s=new Circuit().controls,ear={x:35,y:10,z:0,rightX:0,rightZ:-1};
+  const left=new SpoilerFlow(1),right=new SpoilerFlow(-1);
+  assert.equal(left.sample(s,.1,ear),undefined);
+  assert.equal(right.sample(s,.1,ear),undefined);
+  s.roll=1;s.moveSpoilers(0,.2);
+  assert.equal(left.sample(s,.2,ear),undefined);
+  const up=right.sample(s,.2,ear)!;
+  assert.ok(up.level>0 && up.pan>0 && !up.returning && !up.stop);
+  s.moveSpoilers(0,.9);right.sample(s,.9,ear);
+  assert.equal(right.sample(s,.1,ear),undefined);
+  s.roll=0;s.moveSpoilers(0,.1);
+  const back=right.sample(s,.1,ear)!;
+  assert.ok(back.returning===1 && !back.stop && back.speed<up.speed);
+  s.moveSpoilers(0,1);
+  assert.ok(right.sample(s,1,ear)!.stop>0);
+  assert.equal(right.sample(s,.04,ear),undefined);
+  s.moveSpoilers(1,2);assert.equal(right.sample(s,2,ear),undefined);
+  s.moveSpoilers(0,.2);right.reset();
+  assert.equal(right.sample(s,.2,ear),undefined);
+  assert.equal(right.sample(new Circuit().controls,.02,ear),undefined);
 });
 
 test("380 spoiler linkages follow six roll panels or all sixteen brakes and disappear at rest",()=>{
@@ -1003,13 +1054,13 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   const raised=(sign:number)=>stations.filter(z=>links.some(i=>
     Math.abs(sign*p.getZ(i)-z)<.1 && p.getY(i)>rest.getY(i)+.12)).length;
   for(const sign of [-1,1]){
-    s.roll=sign;move(0,s);
+    s.roll=sign;s.moveSpoilers(0,2);move(0,s);
     checkUpload(false);
     assert.ok(drawRange.count>closed);
     assert.equal(raised(sign),0);
     assert.equal(raised(-sign),6);
   }
-  s.roll=0;s.spoilers=1;move(0,s);
+  s.roll=0;s.moveSpoilers(1,2);move(0,s);
   assert.deepEqual([raised(-1),raised(1)],[8,8]);
   assert.deepEqual(spoilerPanels.filter(p=>p.backup).map(p=>p.index),[5,6]);
   // Measure the actual angle between stowed and deployed skin chords.
@@ -1021,13 +1072,13 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
     const angle=(attr:typeof p)=>Math.atan2(attr.getY(i+2)-attr.getY(i),attr.getX(i+2)-attr.getX(i));
     assert.ok(Math.abs((angle(p)-angle(rest))*180/Math.PI-(index<=2 ? 35:50))<.001);
   }
-  s.spoilers=0;move(0,s);
+  s.moveSpoilers(0,2);move(0,s);
   assert.equal(drawRange.count,closed);
   assert.deepEqual(p.array,rest.array);
   checkUpload(true);
   s.flex=1.8;move(0,s);
   checkUpload(true);
-  s.spoilers=.5;move(0,s);
+  s.moveSpoilers(.5,2);move(0,s);
   checkUpload(false);
 });
 

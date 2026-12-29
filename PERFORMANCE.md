@@ -3831,3 +3831,7 @@ Over 72 consecutive 768 × 432 software frames in rain, the 95th percentile abso
 ### A380 moving skins
 
 At 900 × 460 in Chromium software WebGL, the flush Spoilers view went from 285,106 to 285,298 triangles at 80 calls. At full lift dump it went from 330,264 to 339,448 triangles at 87 calls. The atlas adds about 3 MiB with mipmaps per visible aircraft material. The static stand keeps a separate wing batch. The active aircraft skips the hidden fittings when closed.
+
+### A380 hydraulic audio
+
+Six noise filters at most, sharing the existing noise buffer. They wind down on hold. The two wings share a 190 ms contact buffer created on demand. In 44.1 kHz stereo Chromium renders at idle, with the right roll input held from 1.00 to 2.52 s, the 125–300 Hz band over 1.00–1.80 s changed from −35.90 to −33.19 dBFS. From 2.14 to 2.48 s it was −34.30 dBFS in both renders. The peak absolute sample for the new full idle comparison was 0.216.

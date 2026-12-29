@@ -9,6 +9,7 @@ import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {wingFence} from "./fence";
 import {fullFlap,fullSlat} from "./highLift";
 import {Actuators} from "./actuators";
+import {spoilerHinge,spoilerRams} from "./spoilerDrive";
 import {wingSignals} from "./signals";
 import {empennage} from "./tailplane";
 import {wingFinish,WingUV} from "./wingFinish";
@@ -84,17 +85,17 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     const [x,y]=m.axis(Math.abs(z));
     pivot[2*i]=x;pivot[2*i+1]=y;
   }
-  let prior:Limit|undefined;
+  let prior:Limit|undefined,lastControls:Actuators|undefined;
   let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastBrake=0,lastDump=0,lastRelief=0;
   return (f:number,s:Actuators,slats:number)=>{
     const port=s.tip(1),starboard=s.tip(-1);
     if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll &&
-       lastBrake===s.spoilers && lastDump===s.dump && lastRelief===s.relief)return;
+       lastControls===s && lastBrake===s.spoilerRevision && lastDump===s.dump && lastRelief===s.relief)return;
     lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
-    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastBrake=s.spoilers;
-    const limit=s.spoiler(-1) || s.spoiler(1) ? undefined:f ? extended:clean;
+    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastControls=s;lastBrake=s.spoilerRevision;
+    const limit=s.raised(-1) || s.raised(1) ? undefined:f ? extended:clean;
     // Reset a closing linkage once before skipping it on subsequent flex.
     const count=Math.max(prior?.parts??parts.length,limit?.parts??parts.length);
     if(limit!==prior)g.setDrawRange(0,limit?.count??Infinity);
@@ -253,10 +254,6 @@ function spoiler(b:Batch,span:Section[],side:number,uv:WingUV){
 // One servocontrol per spoiler. Taper the recess toward the tip, where
 // there is less room between the upper and lower skins.
 const pocketDepth=(s:Section)=>Math.min(.387,.81*s[4]);
-function spoilerHinge(station:number):V{
-  const [x,y,z]=skin(section(station),.542,1);
-  return [x+.08,y-.032,z];
-}
 // The paired lines follow the actual chord of the pocket floor. Fit
 // the motor/pump and electrical feed only to the two EBHAs on each wing
 // (ATSB AO-2010-089). The packaging and dimensions are estimates.
@@ -297,16 +294,12 @@ function hydraulics(b:Batch,station:number,side:number,backup:boolean){
   b.span(shadow,floor(.407,.584,.127),floor(.498,.571,.052),.036);
   b.span(shadow,floor(.498,.571,.052),floor(.498,.543,.047),.035);
 }
-function spoilerDrive(b:Batch,parts:Motion[],a:number,endZ:number,side:number,angle:Pose,backup:boolean){
-  const station=(a+endZ)/2,s=section(station);
-  const [x,y,z]=skin(s,.542,side),depth=pocketDepth(s);
-  const center:V=[x+.106,y-depth+.089,z];
-  // Attach to the actual straight chord on the underside of the blade.
-  const [end,top]=skin(s,.68,side);
-  const upperX=x+(end-x)*.472,upperY=y+(top-y)*.472-.147;
-  const [px,py]=spoilerHinge(station);
-  const armX=upperX-px,armY=upperY-py;
-  const hx=px-center[0],hy=py-center[1],closed=Math.hypot(hx+armX,hy+armY);
+function spoilerDrive(b:Batch,parts:Motion[],index:number,side:number,angle:Pose){
+  const {z:station,a,b:endZ,backup}=spoilerPanels[index-1];
+  const {x,y,hx,hy,armX,armY,closed}=spoilerRams[index-1];
+  const z=side*station,center:V=[x,y,z];
+  const upperX=x+hx+armX,upperY=y+hy+armY;
+  const s=section(station),floor=skin(s,.542,side)[1]-pocketDepth(s);
   const hinges=[.19,.81].map(t=>section(a+(endZ-a)*t));
   const mount=b.vertices;
   // Aft spar lugs, hinge pins and the two pressure lines. Tie these to
@@ -328,7 +321,7 @@ function spoilerDrive(b:Batch,parts:Motion[],a:number,endZ:number,side:number,an
   }
   hydraulics(b,station,side,backup);
   for(const sign of [-1,1])
-    b.box(steel,[center[0],center[1]-.025,z+sign*.078],.134,.166,.03);
+    b.box(steel,[x,(y+floor)*.5+.02,z+sign*.078],.134,y-floor+.085,.03);
   b.span(silver,[center[0],center[1],z-.105],[center[0],center[1],z+.105],.065);
   parts.push({start:mount,end:b.vertices,axis:()=>center,angle:()=>0});
   const blade=b.vertices;
@@ -441,7 +434,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
         parts.push({start,end:moving.vertices,leading:true,angle:l=>l*slatAngle,axis:slatPivot});
       }
     }
-    for(const {a,b,index,limit,backup} of spoilerPanels){
+    for(const {a,b,index,limit} of spoilerPanels){
       // Two ribs in each spoiler pocket. Follow the section breaks to
       // stay between the recessed wing skin and the stowed blade.
       for(const t of [.19,.81]){
@@ -456,7 +449,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       spoiler(moving,rows(a,b),side,panelUV);
       const angle:Pose=(_,s)=>limit*s.spoiler(side,index);
       parts.push({start,end:moving.vertices,angle,axis:spoilerHinge});
-      if(!parked)drives.push(()=>spoilerDrive(moving,parts,a,b,side,angle,backup));
+      if(!parked)drives.push(()=>spoilerDrive(moving,parts,index,side,angle));
     }
     for(const [a,b] of [[2.3,5.81],[38.83,lastRib]])panel(fixed,rows(a,b),side,.722,1,silver);
     flapSocket(fixed,side,frameUV);

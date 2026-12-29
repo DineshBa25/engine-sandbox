@@ -653,3 +653,7 @@ Compared full-power output at the intake, wing and nozzle. Rechecked wet manual 
 ### A380 flap tracks and spoilers
 
 The moving wing now exposes individual fasteners, service covers, valves and hydraulic runs. Match each cylinder to the published stroke and rates, then drive the valve noise with the measured movement through roll, touchdown and stow.
+
+### A380 response to roll and lift dump
+
+Checked physical rod travel, roll reversal, independent stops, reseating sound and the cabin view. Next compare the rear fan harmonics with the inlet at rest, during acceleration and in reverse.

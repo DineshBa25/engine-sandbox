@@ -3,7 +3,7 @@ import {slatRate} from "./highLift";
 import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
-import {spoilerWake} from "./spoilerSound";
+import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,inboard,speedOfSound,tipMach} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
@@ -311,6 +311,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const squeak=wash(mains.bus,4.43,24);
   const forward=wash(nose.bus,4.9,1.75);
   const undercarriage=gearSound(ctx,direct,wall,samples,wash);
+  const hydraulics=hydraulicSound(ctx,direct,wall,samples,wash);
   const strikes=touchdownSound(ctx,compress,samples);
   // The leading and trailing edges can stop and reverse independently.
   const transmission=ctx.createBiquadFilter();
@@ -330,6 +331,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     lastTime=-1;
     interior?.release();interior=undefined;
     undercarriage.release();
+    hydraulics.release();
     strikes.release();
     leading.release();trailing.release();
   }
@@ -345,6 +347,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
     const sound=eye?.velocity ? speedOfSound(s.height):undefined;
     undercarriage.update(s.gear,dt,s.airspeed,eye,sound);
+    hydraulics.update(s.controls,dt,eye,sound);
     const speed=Math.min(1.35,s.airspeed/88);
     // The same slab crossings that jolt each leg excite its strut and
     // mounting. Keep the nose and main responses separate in the cabin.

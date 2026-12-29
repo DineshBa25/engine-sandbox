@@ -2636,3 +2636,9 @@ Each bypass outlet has its own band of rotor wake and guide vane noise. The cent
 ### A380 spoiler pockets
 
 The wing material uses one 768 × 768 atlas for two faces of each spoiler, the floor under it and the access panels over the flap drives. The loft assigns the coordinates before well cutting and wing flex. The far stand preserves those coordinates when it combines the parked aircraft. Hinge feet taper along the swept pin axis. The indicated travel used here is 35° on the inner pair and 50° on the other six. The exposed drive includes a backup pump on numbers 5 and 6, per [ATSB AO-2010-089, appendix B](https://www.atsb.gov.au/sites/default/files/media/4173625/ao-2010-089_final.pdf#page=243) and SAE AIR4253B table 22B.
+
+### A380 spoiler travel and sound
+
+[SAE AIR4253B](https://saemobilus.sae.org/standards/air4253b-description-actuation-systems-aircraft-fly-wire-flight-control-systems), table 22B gives a 116 mm stroke and 100/80 mm/s hydraulic rates. Solve each lower pin location once from the closed and open geometry. Each of the 16 servos follows its own target in metres. Invert the pin triangle to drive the skin, rod and wake. The inner pair supplies the common lift and drag response. Roll, relief and brake orders can reverse mid-stroke.
+
+Flow noise and a cushioned closing sound follow piston motion. The direction and level are energy weighted across each wing. A raised surface continues making aerodynamic noise with airspeed after its valve closes. [Parker's hydraulic vibration guide](https://discover.parker.com/noiseandvibration) describes the distinct fluid and structure paths.

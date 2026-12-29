@@ -702,3 +702,7 @@ The fan spectrum uses a research fan as a starting point. Exact Trent 900 spectr
 ### A380 wing hardware
 
 The rib, access cover and motor package dimensions are estimates. The backup pumps are visual details. The collision sweep checks the spoiler upper skin and flap panels at sampled loads and angles, excludes intentional flap lug and carriage yoke contacts, and does not cover the whole aircraft.
+
+### A380 hydraulic model
+
+Full travel takes 1.16 s out and 1.45 s back at the published maximum rates. The simulation uses those rates under normal hydraulic power and approximates the linkage. Hydraulic pressure losses, backup-mode transitions and individual fault behavior remain outside this model. Valve spectra and levels are procedural estimates.

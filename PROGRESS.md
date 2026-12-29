@@ -3042,3 +3042,9 @@ The build and 993 tests passed. The first manual script requested reverse with o
 [Previous landing](docs/380-spoilers-before.jpg) · [Fitted drives](docs/380-spoilers-fitted.jpg) · [Flap tracks on a phone](docs/380-track-access.jpg)
 
 Replayed manual flap retraction, extension, roll reversals and runway lift dump. A triangle sweep caught straight hinge supports crossing the raised blades. After tapering the supports it found zero crossings in 2,016 spoiler hardware and 1,452 flap linkage comparisons across two bend loads. The build and 61 widebody tests passed. Chromium emulation checked the two detail views and button centres at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768.
+
+### A380 independent spoiler travel
+
+[Right roll](docs/380-bank-hold.jpg) · [Landing from the window](docs/380-bank-seat.jpg) · [Original at idle](docs/380-valve-before.mp3) · [Hydraulic movement at idle](docs/380-valve-motion.mp3)
+
+The earlier geometry gave 157–213 mm of travel. A pin-distance test now measures 116 mm on all 16 units and checks reversals at both rates. The widebody suite passed 63 tests and TypeScript passed. A Chromium run held right roll, paused and resumed on return, reversed the roll in flight, and landed on 27R. The paused analyser buffer was silent. Both triangle sweeps remained clear after moving the lower pins.
