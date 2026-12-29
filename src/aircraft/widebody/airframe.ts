@@ -1,11 +1,12 @@
 import {caseRadius,exhaust,reverseAssembly} from "./reverser";
+import {mapCowl,strake} from "./cowl";
 import {fanDrive,intake,nacelleMetal,rotor} from "./intake";
 import {inboard} from "./fan";
 import type {Actuators} from "./actuators";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {alloy,axis,ellipse,finish,mint,navy,paint,place,shadow,silver,steel,teal,tire,type V} from "../jet/shape";
+import {alloy,axis,ellipse,finish,navy,paint,place,silver,steel,tire} from "../jet/shape";
 import {flightSurfaces} from "./surfaces";
 import {pylonHeight,pylonPose,rotorStation} from "./pylon";
 import {engines,length} from "./dimensions";
@@ -26,16 +27,12 @@ function belly(b:Batch){
 }
 
 function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
-  const add=(col:string,profile:[number,number][])=>b.addOwned(axis(profile,48),col,[x,y,z]);
-  // Integrate the joint bands into the skin. The sleeve owns the aft
-  // trim so that no separate rings float above the translating cowl.
-  add(navy,[[.34,1.86],[.47,1.875]]);
-  add(teal,[[.47,1.875],[.545,1.884]]);
-  add(navy,[[.545,1.884],[1.2,1.959],[1.434,caseRadius(1.434)]]);
-  add(shadow,[[1.434,caseRadius(1.434)],[1.47,caseRadius(1.47)]]);
-  add(navy,[[1.47,caseRadius(1.47)],[2.45,1.97],[2.966,caseRadius(2.966)]]);
+  const begin=b.vertices;
+  b.addOwned(axis([[.34,1.86],[.545,1.884],[1.2,1.959],[2.45,1.97],[2.966,caseRadius(2.966)]]),navy,[x,y,z]);
+  const fixed:[number,number]=[begin,b.vertices];
+  strake(b,[x,y,z]);
   intake(b,[x,y,z]);
-  exhaust(b,[x,y,z],sleeve);
+  const aft=exhaust(b,[x,y,z],sleeve);
   const roof=pylonHeight(z);
   // Narrow the pylon below the crown of the sleeve. The saddle rests
   // on the fixed core and clears the hot exhaust lip at the rear.
@@ -53,28 +50,7 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
         [a,low+.04*r,h],[a,low,0],[a,low+.04*r,-h],[a,neck,-w],[a,high-r*.49,-r],
         [a,high-r*.16,-r*.68],[a,high,0]];
     })),silver,[x,y,z]);
-  // Follow the six circumferential facets across the crest. A single
-  // flat decal disappears into the fan case at the middle of its span.
-  for(const s of [-1,1]){
-    const point=(a:number,h:number):V=>{
-      const r=caseRadius(a);
-      const step=Math.PI/24,t=Math.asin(h/r);
-      const normal=(Math.floor(t/step)+.5)*step;
-      const dz=(r*Math.cos(step/2)-h*Math.sin(normal))/Math.cos(normal);
-      return [x+a,y+h,z+s*(dz+.009)];
-    };
-    // Three slivers of the Alder Air tail motif between the latch rings.
-    for(const [color,left,right,top,bottom] of [[teal,1.66,2.88,.73,-.45],
-      [mint,1.66,2.59,.22,-.55],[paint,1.66,2.34,-.15,-.62]] as const){
-      const edge=(t:number)=>point(left+(right-left)*t,top+(bottom-top)*t);
-      const inner=(t:number)=>point(left+(right-left)*t,top+(bottom-top)*t-.165*(1-t));
-      for(let i=0;i<10;i++){
-        const a=i/10,d=(i+1)/10;
-        b.faces(color,[edge(a),inner(a),edge(d)]);
-        if(i<9)b.faces(color,[inner(a),inner(d),edge(d)]);
-      }
-    }
-  }
+  return {fixed,aft};
 }
 
 export function widebody(parked=false){
@@ -91,12 +67,12 @@ export function widebody(parked=false){
   const blades=rotor(),reverser=parked ? undefined:reverseAssembly(metal);
   const mounts=engines.map(({x,y,z},i)=>{
     const shell=model(),cowl=inboard(i) ? model():undefined;
-    nacelle(shell,x,y,z,cowl);
+    const {fixed,aft}=nacelle(shell,x,y,z,cowl);
     const mount=place(root,[x,y,z],"Pylon "+(i+1));
-    finish(mount,shell.finish().translate(-x,-y,-z),cowlMetal,"Nacelle");
+    finish(mount,mapCowl(shell.finish().translate(-x,-y,-z),cowl ? [fixed]:[fixed,aft]),cowlMetal,"Nacelle");
     const pivot=place(mount,[rotorStation,0,0],"Engine "+(i+1));
     const drive=fanDrive(pivot,blades,lamps?.scan);
-    const sleeve=cowl && finish(mount,cowl.finish().translate(-x,-y,-z),metal,"Translating reverser cowl");
+    const sleeve=cowl && finish(mount,mapCowl(cowl.finish().translate(-x,-y,-z),[aft]),cowlMetal,"Translating reverser cowl");
     const reverse=sleeve && reverser?.(mount,sleeve);
     return {mount,drive,engine:engines[i],reverse};
   });

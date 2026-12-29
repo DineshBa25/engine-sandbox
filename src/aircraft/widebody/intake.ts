@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {alloy,axis,finish,paint,shadow,steel,type V} from "../jet/shape";
 import {bladesPerFan,fanHz,fanRadius as radius} from "./fan";
+import {cowlPaint} from "./cowl";
 
 // The Trent 900 has a 116-inch swept fan. The twist, bow, spinner
 // profile and liner stations are visual estimates in metres.
@@ -29,22 +30,25 @@ export function intake(b:ReturnType<typeof model>,at:V){
   }
 }
 
-// This material is limited to the fixed cowls. Keep the existing scan
+// Shared by the cowls and moving sleeves. Keep the existing scan
 // light, but let the bare inlet ring reflect a broader strip of the
 // environment than the painted case. Filter the joints in screen space
 // instead of laying strips of geometry over the lip.
 export function nacelleMetal(metal:T.MeshStandardMaterial){
   const m=metal.clone();
+  m.map=cowlPaint();
   m.onBeforeCompile=(shader,renderer)=>{
     metal.onBeforeCompile(shader,renderer);
     const varying="varying vec3 cowlLocal;\n";
-    shader.vertexShader=varying+shader.vertexShader.replace("#include <begin_vertex>",`
+    shader.vertexShader="attribute vec3 cowlStation;\n"+varying+shader.vertexShader.replace("#include <begin_vertex>",`
       #include <begin_vertex>
-      cowlLocal=position;`);
+      cowlLocal=cowlStation;`);
     shader.fragmentShader=varying+shader.fragmentShader
       .replace("#include <metalnessmap_fragment>",`
         #include <metalnessmap_fragment>
         float lip=1.-smoothstep(.333,.341,cowlLocal.x);
+        float enamel=step(.01,vMapUv.x);
+        roughnessFactor=mix(roughnessFactor,.346,enamel);
         metalnessFactor=mix(metalnessFactor,.39,lip);
         roughnessFactor=mix(roughnessFactor,.31,lip);`)
       .replace("#include <opaque_fragment>",`
@@ -55,6 +59,7 @@ export function nacelleMetal(metal:T.MeshStandardMaterial){
         vec3 rayLip=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
         float skyLip=smoothstep(-.16,.23,rayLip.y);
         vec3 reflection=mix(vec3(.81,.76,.71),vec3(1.26,1.34,1.41),skyLip);
+        outgoingLight*=mix(vec3(1.),reflection,enamel*.57);
         outgoingLight*=mix(vec3(1.),reflection*(1.-.44*line*min(1.,.011/edge)),lip);
         #include <opaque_fragment>`);
   };

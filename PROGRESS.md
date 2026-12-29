@@ -2902,3 +2902,9 @@ A frame at 17% N1 revealed [dark spokes at the roots](docs/380-root-gap.jpg) aft
 The wings now move in level flight and respond differently across the span in rougher air. Compare the same rainy right turn [before](docs/380-load-before.jpg), [with the outer spoilers and ailerons lifting](docs/380-load-raised.jpg) and [after release](docs/380-load-settled.jpg). Both clear and rainy Chromium circuits passed through takeoff, level flight, approach, rollout and the E2 exit. The full suite passed 972 tests. The production build and 40 focused checks passed with the final low-speed accessor.
 
 A separate rainy night manual approach at 1366 × 768 showed the gear cycle, opposite roll inputs and neutral recovery with FULL selected. Both the outboard panels and the open spoiler bays were checked in Ailerons view.
+
+### A380 cowls, strakes and wing seat
+
+Compare the [old surface](docs/380-cowl-pre.jpg) with the [new engine finish](docs/380-cowl-day.jpg), the [open inboard reverser](docs/380-cowl-reverse.jpg) and [both engines on the stand model](docs/380-cowl-stand.jpg). The inspection included the two sides of the parked B3 assembly in an isolated WebGL scene, plus day and rainy night circuits in the simulator.
+
+The nearer intake was [behind the bottom controls](docs/380-seat-before.jpg) at 568 × 320. Tilting the camera slightly down in landscape while retaining the seat position keeps the inlet clear in [guided flight](docs/380-seat-after.jpg) and on a [manual approach](docs/380-seat-rain.jpg). At this size the gear control still covers a small area of paint behind the lip. Chromium emulation covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024, 900 × 460 and 1366 × 768. The production build, guided 27R circuit through E2, manual night view switches and 972 tests passed.

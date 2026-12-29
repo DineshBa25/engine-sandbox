@@ -612,3 +612,7 @@ The airfoils, fasteners and liner are visual approximations. Exposure approximat
 ### A380 gust response
 
 Gusts change wing loads, flex, surface deflections and the resulting spoiler sound. The aircraft centre of mass still follows the manual or guided flight model without a gust disturbance. Only positive load relief is modeled. The stationary weather field, near-ground fade, low-speed and landing inhibits are simulator choices. The motion traces measure this model and cannot establish aircraft certification limits.
+
+### A380 strakes and cowl finish
+
+The fins change the silhouette only. Airflow around the strakes is not resolved. Panel locations, warning symbols and catches are visual estimates. The two sides share a mirrored finish. Access covers stay shut while the inboard reverse sleeves move. At close range the parked aircraft submits more offscreen geometry than it did when each part drew separately.

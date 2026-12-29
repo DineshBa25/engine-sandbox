@@ -3715,3 +3715,11 @@ The full blade and spinner assembly adds 3.7% to the cold close-up. Once all fou
 Across 894 level samples 0.1 s apart over Bay waterfront, the standard deviation of starboard tip height relative to the wing root changed from 1.2 mm in either condition to 25.6 mm in clear air and 114.6 mm in rain. This motion costs CPU time where a previously static pose could skip updates. For flush, unlinked moving panels the solver can now apply local bend directly. Across 82 poses all 25,612,536 sampled position and normal values matched the general solver.
 
 On the cloud CPU, 27 alternating pairs of 24 updates at 40 Hz gave median thread times of 0.744 to 0.373 ms in clear weather and 0.611 to 0.341 ms in rain with that optimization. This measures circuit and surface updates only. The 900 × 460 rainy Ailerons capture during relief used 35 draws. Browser emulation does not establish physical device frame rates.
+
+### A380 nacelles and parked model
+
+Matched 900 × 460 Chromium views during pushback dropped from 387,402 to 385,178 triangles in Engines at 136 calls and from 398,324 to 396,656 in Intake at 133 calls. A 768 × 864 RGBA texture shared across all four engines costs about 3.38 MiB including mipmaps. Mesh paint replaces the former decal strips. The Wing shot before reframing used 75 calls and 254,436 triangles, down from 256,104 at the same call count.
+
+A 900 × 490 isolated rendering of the whole B3 assembly compared with 2f9d7db dropped from 36 calls and 135,921 triangles to 10 calls and 134,809 triangles. The earlier attempt to merge plain and fan geometry logged an incompatible attribute error and fell back to separate meshes. In a tight intake view, grouping draws more triangles by including distant engines that were individually culled. The same close shot changed from 20 calls and 98,701 triangles to 6 calls and 131,521 triangles. These measurements exclude terminal scenery.
+
+The final wider landscape camera includes more of the ground. The 568 × 320 Wing view over the waterfront went from 74 calls and 253,056 triangles to 75 and 254,436. The wider 900 × 460 capture went from 75 calls and 254,436 triangles to 81 and 272,238. Both portrait phone captures retained 74 calls and 253,056 triangles.

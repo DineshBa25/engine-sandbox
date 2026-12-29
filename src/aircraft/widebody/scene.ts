@@ -132,6 +132,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const observerEar={x:0,y:0,z:0,rightX:0,rightZ:0};
   let gain=1;
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
+  let wingLookDown=0;
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
   let section:ReturnType<typeof cabin>|undefined;
@@ -167,8 +168,13 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     resolution.resize(w,h,devicePixelRatio,true);
     camera.aspect=w/h;
+    // In landscape the nearer inlet used to sit behind the flight
+    // controls. Look down from the same seat and retain the outboard
+    // tip in the extra vertical field. Portrait already has ample room.
+    const wide=view==="Wing" ? T.MathUtils.smoothstep(camera.aspect,.95,1.73):0;
+    wingLookDown=.134*wide;
     if(interior(view))(section??deck)!.resize(camera.aspect,h);
-    else camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan(views[view][6]*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+    else camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+4*wide)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
     camera.updateProjectionMatrix();
     invalidate();
   }
@@ -212,6 +218,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(view==="Wing" || view==="Nose"){
       camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
+      if(view==="Wing")camera.rotateX(-wingLookDown);
     }else{
       // Track the selected part through pitch and roll. The orbit offset
       // remains level with the horizon. Test clearance in aircraft axes.

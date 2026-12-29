@@ -63,28 +63,35 @@ export function widebodyStand(parent:T.Group,visitor:boolean){
   }};
 }
 
-// The neighbouring plane never animates. Bake the gear, blades, wings and
-// fairings together, retaining every vertex and both textured skin halves.
+// Keep the parked cowls' UVs and inlet coordinates separate from the
+// rotor shader and plain metal. Only the full, stationary fans are visible.
 function visitorPlane(root:T.Group){
-  const craft=widebody(true),pieces:T.BufferGeometry[]=[];
+  const craft=widebody(true);
   craft.root.updateMatrixWorld(true);
-  const frozen:T.Mesh[]=[];
-  craft.root.traverse(node=>{
-    if(node instanceof T.Mesh && node.material.vertexColors){
-      if(node instanceof T.InstancedMesh){
-        const pose=new T.Matrix4();
-        for(let i=0;i<node.count;i++){
-          node.getMatrixAt(i,pose);
-          pieces.push(node.geometry.clone().applyMatrix4(pose.premultiply(node.matrixWorld)));
-        }
-      }else pieces.push(node.geometry.clone().applyMatrix4(node.matrixWorld));
-      frozen.push(node);
-    }
+  const batches=new Map<string,{pieces:T.BufferGeometry[],frozen:T.Mesh[]}>();
+  craft.root.traverseVisible(node=>{
+    if(!(node instanceof T.Mesh) || !node.material.vertexColors)return;
+    const g=node.geometry;
+    const name=g.hasAttribute("cowlStation") ? "Parked nacelles":
+      g.hasAttribute("fanBlade") ? "Parked fans":"Parked 380";
+    let batch=batches.get(name);
+    if(!batch)batches.set(name,batch={pieces:[],frozen:[]});
+    if(node instanceof T.InstancedMesh){
+      const pose=new T.Matrix4();
+      for(let i=0;i<node.count;i++){
+        node.getMatrixAt(i,pose);
+        batch.pieces.push(g.clone().applyMatrix4(pose.premultiply(node.matrixWorld)));
+      }
+    }else batch.pieces.push(g.clone().applyMatrix4(node.matrixWorld));
+    batch.frozen.push(node);
   });
-  const body=mergeGeometries(pieces);
-  if(body && frozen.length && !Array.isArray(frozen[0].material)){
-    for(const piece of frozen)piece.removeFromParent();
-    finish(craft.root,body,frozen[0].material,"Parked 380");
+  for(const [name,{pieces,frozen}] of batches){
+    const body=mergeGeometries(pieces);
+    const material=frozen[0].material;
+    if(body && !Array.isArray(material)){
+      for(const piece of frozen)piece.removeFromParent();
+      finish(craft.root,body,material,name);
+    }
   }
   root.add(craft.root);
   // The neighbouring aircraft is outside the player's small shadow map.

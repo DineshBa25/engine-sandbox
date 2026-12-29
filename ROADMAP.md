@@ -589,3 +589,7 @@ The engine close-up now covers the transition from cold blades to high thrust. C
 ### A380 wing and engine follow-up
 
 Load relief and differential flex are visible in the waterfront circuit. Check the nacelles from the wing seat and on the ramp, including the inboard strakes, cowl joints and service fittings, then watch the inboard sleeves through reverse thrust. Evaluate body acceleration from gusts separately against manual handling and landing tolerances.
+
+### A380 inspection from the wing
+
+The gate model now shares the flight model's paint and fins, and the window view clears the nearer intake in landscape. Continue comparing the nacelle, fan and wing sounds across the cabin windows and the exterior as the aircraft passes the runway. Review the perspective at the gate with both airbridges attached.

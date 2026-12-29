@@ -25,7 +25,9 @@ export function exhaust(b:Batch,at:V,sleeve?:Batch){
     aft.addOwned(axis(profile,46,-Math.PI/2+cut,Math.PI*2-2*cut),color,at);
     for(const [x,r] of profile.slice(1))section.push(new T.Vector2(x,r));
   }
+  const skin=aft.vertices;
   cowl(navy,[[3.01,caseRadius(3.01)],[4.32,1.812],[5.302,1.565]]);
+  const end=aft.vertices;
   cowl(silver,[[5.302,1.565],[5.36,1.55],[5.36,1.48]]);
   cowl(shadow,[[5.36,1.48],[4.75,1.492],[3.037,1.571]]);
   if(sleeve){
@@ -47,6 +49,7 @@ export function exhaust(b:Batch,at:V,sleeve?:Batch){
   band(b,"#45403b",[[6.36,.5],[6.415,.493]]);
   band(b,"#948777",[[6.415,.493],[6.6,.461],[6.84,.37],[7.23,.136],[7.39,.022]]);
   band(b,tire,[[7.39,.022],[7.39,0]]);
+  return [skin,end] as [number,number];
 }
 
 // Both engines use the same vane geometry. Separate channels accommodate
