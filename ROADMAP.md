@@ -793,3 +793,7 @@ Compare trim travel and the brief difference between inner and outer elevator po
 ### A380 directional control
 
 Check a sustained crosswind correction and the transition from tire steering to aerodynamic yaw. Compare measured pedal-to-rudder timing at different airspeeds with the current estimates. Check the upper and lower hinges from the Tail camera during a bank and keep testing the side view for gaps at full travel.
+
+### A380 engine observations
+
+Check all four fan faces from the guided start camera. The first engine in the automatic sequence is on the far wing from the existing paired view. Retain individual inlet and reverser close-ups when improving the sight line. Compare the rear and window sounds with a documented Trent 900 recording at the same power and observer location. Measure framebuffer transfers on mobile hardware in a direct aft inspection and a normal chase.

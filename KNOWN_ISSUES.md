@@ -844,3 +844,9 @@ The two inner leaves move together, as do the two outer leaves. The model estima
 ### A380 rudder response
 
 Both leaves move together. The model estimates the 72°/s rate, acceleration limit, 0.21 s yaw response time and sound spectra. It approximates the contribution to heading and omits sideslip dynamics, individual actuator failures and the aircraft’s full rudder travel schedule. The on-screen pedal shows pilot demand. The rudder indicator on the systems page shows achieved travel.
+
+### A380 exhaust heat and noise
+
+The visible plume covers only the near field. It approximates refraction from a moving density field and samples the current screen. A foreground edge close to a displaced pixel may bleed slightly. Overlapping jets share the same background. The effect omits offscreen imagery, crosswind drift and long-range thermal transport. Do not use the visible length as a jet blast clearance.
+
+The stream velocities, source offset, spectra and pressure are estimates. The stereo comparisons use the simulator's procedural sounds. They do not establish real aircraft sound levels. Check the GPU cost of copying the scene on physical tile-based mobile hardware.

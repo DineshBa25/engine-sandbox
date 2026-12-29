@@ -430,6 +430,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const throughGlass=section && !person ? .49-.31*s.windshield.panes.flow:1;
     rain(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter,throughGlass);
     resolution.frame(now);
+    jet.heat?.(s,camera,canvas,!person && !interior(view) && !reduced?.matches);
     renderer.render(scene,camera);
     if(person)return;
     if(section)section.update(renderer,s,light.lamps.value);

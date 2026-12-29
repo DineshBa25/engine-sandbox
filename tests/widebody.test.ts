@@ -9,7 +9,8 @@ import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights";
 import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
 import {gustLoads,rollMoment,wingLoad} from "../src/aircraft/widebody/wingLoad";
-import {engineField,engineFlow,intakeFlow,reversePressure} from "../src/aircraft/widebody/engineSound";
+import {engineField,engineFlow,intakeFlow,mixingNoise,reversePressure} from "../src/aircraft/widebody/engineSound";
+import {exhaustStream} from "../src/aircraft/widebody/exhaust";
 import {cabinTransmission,panePath} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
 import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
@@ -355,6 +356,35 @@ test("380 LP turbine follows the hot core through reverse, throttle changes and 
   assert.equal(engineFlow(engine,0,0).turbine,0);
 });
 
+test("380 exhaust heat and mixing follow the individual cores, free stream and bypass doors",()=>{
+  const f=new Circuit(),sample=new EngineSample();
+  const stream=(i:number)=>{
+    sample.capture(f,i);
+    return exhaustStream(sample,sample.n1,sample.reverse,sample.airspeed);
+  };
+  const pressure=()=>mixingNoise(sample.capture(f,2)).pressure;
+  assert.equal(pressure(),0);
+  f.n1[2]=55;f.cores[2].steady(55);
+  const forward=stream(2),initial=pressure();
+  assert.ok(forward.heat>0 && stream(1).heat===0 && initial>0);
+  f.controls.reversers=1;
+  const reverse=stream(2);
+  assert.equal(reverse.primary,forward.primary);
+  assert.equal(reverse.heat,forward.heat);
+  assert.equal(reverse.bypass,0);
+  assert.ok(pressure()>0 && pressure()<initial);
+  f.controls.reversers=0;
+  f.speed=70;
+  assert.ok(pressure()<initial);
+  f.speed=0;
+  f.n1[2]=93;f.cores[2].steady(93);
+  assert.ok(stream(2).heat>forward.heat && pressure()>initial);
+  f.n1[2]=f.cores[2].step(.05,f.n1[2],0);
+  assert.ok(stream(2).heat>0 && stream(2).primary===0);
+  f.cores[2].step(35,f.n1[2],0);
+  assert.ok(f.cores[2].egt>100 && stream(2).heat===0);
+});
+
 test("380 approach fans separate at part power while preserving the collective trim",()=>{
   const f=new Circuit();
   f.practice(true);
@@ -607,6 +637,7 @@ test("380 passing engine pitch follows closing speed only in Flyby",()=>{
   assert.ok(front.fan.pan>0 && behind.fan.pan<0);
   assert.ok(Math.abs(front.fan.delay-(engine.x+rotorStation-eye.x)/(340-speed))<1e-10);
   assert.ok(front.fan.delay<front.jet.delay && behind.fan.delay>behind.jet.delay);
+  assert.ok(front.jet.delay<front.mixing.delay && behind.jet.delay>behind.mixing.delay);
   assert.equal(engineField(engine,0,eye,false).fan.delay,0);
   assert.equal(engineField(engine,0,eye,false).fan.pitch,1);
   // When the inlet is directly abeam, its sound still arrives from
@@ -630,7 +661,9 @@ test("380 Flyby hears each starter and light-off after propagation, including af
   s.step(4);
   assert.equal(hear(.4).lit,false);
   assert.equal(out.fire,0);
+  assert.equal(out.egt,15);
   assert.ok(hear(.3).lit && out.fire>.95);
+  assert.ok(out.egt>15 && out.egt<s.cores[1].egt);
   assert.equal(hear(.3,2).n3,0);
   s.practice(true);
   assert.equal(hear(2).n1,s.n1[1]);

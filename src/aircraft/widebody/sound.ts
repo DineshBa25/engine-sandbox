@@ -11,7 +11,7 @@ import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,groundIngestion,inboard,ingestionPulse,
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
-import {engineField,engineFlow,intakeFlow,reversePressure,soundField,type EngineEar as Eye} from "./engineSound";
+import {engineField,engineFlow,intakeFlow,mixingNoise,reversePressure,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
 import {sprayLevel} from "./tireWake";
 import {cabinTransmission,interiorSound} from "./cabinSound";
@@ -195,8 +195,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   }
   const layers=engines.map((engine,i)=>{
-    const pan=ctx.createStereoPanner(),aft=ctx.createStereoPanner();
-    for(const source of [pan,aft]){source.connect(direct);source.connect(wall);}
+    const pan=ctx.createStereoPanner(),aft=ctx.createStereoPanner(),downstream=ctx.createStereoPanner();
+    for(const source of [pan,aft,downstream]){source.connect(direct);source.connect(wall);}
     const {real,imag}=combinationTones(i);
     const buzz=ctx.createPeriodicWave(real,imag);
     const intakeOrders=inletTones(i),outlet=outletTones(i);
@@ -215,9 +215,19 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const tipWash=wash(pan,1.69+.924*i,1.13,period+.474);
     const discharge=wash(aft,.61+i*1.46,1.04,period+.259);
     const wake=wash(aft,.91+.99*i,9,period+.135);
+    const bass=ctx.createBiquadFilter();
+    bass.type="lowpass";bass.frequency.value=178;bass.Q.value=-3;
+    bass.connect(downstream);
+    const large=wash(bass,.41+1.261*i,.84,5.971-.193*i);
     const cascade=inboard(i) ? reverser(i):undefined;
-    const fanSample=new EngineSample(),jetSample=new EngineSample();
+    const fanSample=new EngineSample(),jetSample=new EngineSample(),mixSample=new EngineSample();
     const surge=(t:number)=>.95+.029*Math.sin(t*(2.47+i*.076))+.021*Math.sin(t*4.1+i*.7);
+    // Interpolate aperiodic fluctuations from a different stretch of
+    // the noise table on each engine. Avoid a metronomic exhaust pulse.
+    const gust=(t:number)=>{
+      const n=Math.floor(t),f=t-n,a=(n+i*41333)%samples.length;
+      return samples[a]+(samples[(a+1)%samples.length]-samples[a])*f*f*(3-2*f);
+    };
     return (s:Circuit,ear:Eye,inside:boolean)=>{
       const field=engineField(engine,s.controls.tip(engine.z),ear,inside,speedOfSound(s.height),s.controls.mounts[i].pitch,!!cascade);
       const {inlet,rear,fan:{gain:distance,front,pitch},jet:{pitch:jetPitch}}=field;
@@ -269,7 +279,16 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const eddies=1+.07*Math.sin(state.time*(7.79+.431*i)+i)+.042*Math.sin(13.9*state.time+1.8*i);
       tipWash((.284-.081*transonic)*passage,pressure*working*(.179+.287*transonic+.23*distortion)*eddies);
       const jetPower=jet.n1/100,jetHp=jet.n3/100;
-      core((63+45*jetPower)*jetPitch,rear*surge(jet.time)*flow.rumble);
+      // Split the rolling low end from the nearer combustor and lip.
+      // Each has its own travel time on a pass. At a wing window the
+      // core can be ahead of the listener and the mixing region aft.
+      const {mixing}=field;
+      const plume=mixing.delay ? s.soundHistory.engine(s,i,mixing.delay,mixSample):state;
+      const {hz,pressure:roar}=mixingNoise(plume);
+      const waves=1+.32*gust(plume.time*4.71)+.19*gust(757+plume.time*13.87);
+      set(downstream.pan,mixing.pan);
+      large(hz*mixing.pitch,mixing.gain*(1-.48*field.jet.front)*roar*waves*2.52);
+      core((63+45*jetPower)*jetPitch,rear*surge(jet.time)*flow.rumble*(1-.28*jetPower));
       burner((285+191*jetHp)*jetPitch,rear*flow.combustion);
       intake((293+638*power+315*transonic)*pitch,inlet*intakeFlow(state,state.n1)*(.042+.049*working+.018*transonic));
       exhaust((194+156*jetPower)*jetPitch,rear*flow.jet);
@@ -279,7 +298,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // pair diverts the bypass stream through the reverser cascades.
       const fanRatio=jet.n1/93;
       const turn=fanHz(jet.n1)*jetPitch,exit=rear*(1-.91*jet.reverse);
-      discharge(2.2*bladesPerFan*turn,exit*fanRatio**2*(.16-.043*field.jet.front));
+      discharge(2.2*bladesPerFan*turn,exit*fanRatio**2*(.099-.021*field.jet.front));
       // Use the nozzle's delayed rotor speed on a pass. Only the two
       // engines with a cascade lose their outlet tone in reverse.
       const runUp=fanLoad(jet.n1);

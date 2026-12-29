@@ -1,6 +1,8 @@
 import {reverseSpeed} from "./fan";
 import {cascadeStation,nozzleStation,pylonFrame,rotorStation} from "./pylon";
 import {coreLoad,fanLoad,type Core} from "./core";
+import {exhaustStream} from "./exhaust";
+import type {EngineSample} from "./soundHistory";
 
 type Velocity={x:number;y:number;z:number};
 export type EngineEar={x:number;y:number;z:number;rightX:number;rightY?:number;rightZ:number;velocity?:Velocity};
@@ -40,8 +42,18 @@ export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:E
   const fan=source(rotorStation),jet=source(nozzleStation);
   // Centre of the exposed row of turning vanes, 3.01 m + half
   // the 0.73 m sleeve travel. Sample that point on a moving pass.
-  return {fan,jet,cascade:cascade ? source(cascadeStation):undefined,
+  return {fan,jet,mixing:source(nozzleStation+8),cascade:cascade ? source(cascadeStation):undefined,
     inlet:fan.gain*(1+.56*fan.front),rear:jet.gain*(1-.66*jet.front)};
+}
+
+// The largest turbulent structures radiate well downstream of the
+// small eddies at the lip (NASA 20090015381). Estimate their centre
+// at eight metres aft. An estimated velocity exponent of 5.6 for
+// heated jet intensity gives 2.8 for pressure (NASA 20120002931).
+export function mixingNoise(sample:EngineSample){
+  const {n1,reverse,airspeed}=sample;
+  const {heat,mixed}=exhaustStream(sample,n1,reverse,airspeed);
+  return {hz:38+32*mixed,pressure:mixed**2.8*(.48+.52*heat)};
 }
 
 // NASA NTRS 19740009391, cascade reverser tests. Measured acoustic power
