@@ -4,6 +4,7 @@ import {aileronThrow,gustLoads,OuterWing,outerRatio,reliefTarget,wingLoad} from 
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
 import {SpoilerBank} from "./spoilerDrive";
+import {Elevators,trimRate} from "./elevators";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -12,7 +13,7 @@ export const rollRate=2.87;
 // FAA A58NM p.5. The panel reads positive nose up. In our aft-positive
 // body frame this lowers the leading edge about the rear spar.
 export const trimDown=-2,trimUp=10;
-export const elevatorDegrees=(command:number)=>command*(command<0 ? 20:30);
+export {elevatorDegrees} from "./elevators";
 export const rudderDegrees=(command:number)=>30*command;
 
 // Control demands are normalized. Flex is tip displacement in metres,
@@ -26,8 +27,11 @@ export class Actuators{
   private history=new Float64Array(36);
   private cursor=0;
   private phase=0;
-  pitch=0;
+  readonly elevators=new Elevators();
+  get pitch(){return this.elevators.command;}
+  set pitch(value:number){this.elevators.command=value;}
   stabilizer=0;
+  trimTravel=0;
   yaw=0;
   private port=new SpoilerBank();
   private starboard=new SpoilerBank();
@@ -51,7 +55,9 @@ export class Actuators{
   trimTo(setting:number,dt:number){
     // The actuator moves much more slowly than the elevator servos.
     // Travel rate is estimated, even when playback is accelerated.
-    this.stabilizer=slew(this.stabilizer,clamp(setting,trimDown,trimUp),dt*1.25);
+    const next=slew(this.stabilizer,clamp(setting,trimDown,trimUp),dt*trimRate);
+    this.trimTravel+=Math.abs(next-this.stabilizer);
+    this.stabilizer=next;
   }
 
   // The inner pair sees only symmetric demands. Use its physical
@@ -115,10 +121,10 @@ export class Actuators{
       const trim=s.phase==="land" || s.phase==="exit" ? 0:3.5*s.flaps+clamp(alpha*19,-1,2);
       this.trimTo(Math.round(trim*4)/4,dt);
     }
-    const pitch=c ? c.pitch:pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0);
+    // Manual flight has already integrated the stroke alongside pitch.
+    if(!c)this.elevators.advance(pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0),dt);
     const yaw=c ? c.yaw:flying ? .26*roll:-s.steering;
     this.rollCommand(clamp(roll),dt);
-    this.pitch=slew(this.pitch,clamp(pitch),dt*2.3);
     this.yaw=slew(this.yaw,clamp(yaw),dt*2.4);
     // On release, keep the cascade exposed during fan rundown.
     // A new deployment while cancelling a stow continues from that pose.

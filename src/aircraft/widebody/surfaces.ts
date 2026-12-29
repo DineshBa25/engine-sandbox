@@ -515,7 +515,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     wingFence(fixed,side);
     wingSignals(fixed,side);
   }
-  const tail=empennage(root,metal);
+  const tail=empennage(root,wingMetal);
   const limit=()=>({count:moving.drawCount,parts:parts.length,vertices:moving.vertices});
   // In CONF 1 the slat rails are visible but the flap drives stay enclosed.
   const clean=limit();

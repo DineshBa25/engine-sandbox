@@ -147,7 +147,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const pass=new Flyby(),velocity=new T.Vector3();
   let gain=1;
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
-  let wingLookDown=0,shortEngine=0;
+  let wingLookDown=0,tailLookDown=0,shortEngine=0;
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
   let section:ReturnType<typeof cabin>|undefined;
@@ -189,12 +189,16 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     // tip in the extra vertical field. Portrait already has ample room.
     const wide=view==="Wing" ? T.MathUtils.smoothstep(camera.aspect,.95,1.73):0;
     wingLookDown=.134*wide;
-    shortEngine=(1-T.MathUtils.smoothstep(h,320,460))*T.MathUtils.smoothstep(camera.aspect,1,1.7);
+    const landscape=T.MathUtils.smoothstep(camera.aspect,1,1.7);
+    shortEngine=(1-T.MathUtils.smoothstep(h,320,460))*landscape;
+    // Keep the outer trailing edge above the gear and thrust controls
+    // even with full down elevator and the stabilizer at its down stop.
+    tailLookDown=(.03+.1*(1-T.MathUtils.smoothstep(h,320,570)))*landscape;
     if(interior(view))(section??deck)!.resize(camera.aspect,h);
     else if(view!=="Flyby"){
       // Include the trailing edge at full stick even above the short
       // landscape thrust and gear controls.
-      const extra=view==="Elevators" ? (h<400 ? 15:4)*T.MathUtils.smoothstep(camera.aspect,1,1.7):
+      const extra=view==="Elevators" ? 4*landscape+6*shortEngine:
         view==="Intake" ? 12*shortEngine:
         view==="Reverse" ? 4*shortEngine:
         view==="Flap drive" && h<400 ? 11*T.MathUtils.smoothstep(camera.aspect,1,1.7):
@@ -276,8 +280,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // Keep the full right wing above the pedals while banking. The
       // inspection orbit stays in body axes so the relative movement
       // comes from flex and the controls. Other orbits stay level.
-      const wing=view==="Controls";
-      if(wing)camera.position.copy(rig.position);
+      const wing=view==="Controls",attached=wing || view==="Elevators";
+      if(attached)camera.position.copy(rig.position);
       else{
         unbank.copy(aircraft.quaternion).invert().multiply(yaw);
         camera.position.subVectors(rig.position,orbit.target).applyQuaternion(unbank).add(orbit.target);
@@ -313,13 +317,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // bridges through the transition so the camera never snaps.
       if(view==="Intake")focus.y+=T.MathUtils.lerp(-.23-.32*shortEngine,.64+.16*shortEngine,s.bridge);
       if(view==="Ailerons")focus.y+=.52*s.controls.tip(-1);
-      if(wing){
-        focus.y+=.33*s.controls.tip(-1);
-        camera.up.copy(up).applyQuaternion(aircraft.quaternion);
-      }
+      if(wing)focus.y+=.33*s.controls.tip(-1);
+      if(attached)camera.up.copy(up).applyQuaternion(aircraft.quaternion);
       camera.lookAt(focus.applyQuaternion(aircraft.quaternion).add(aircraft.position));
-      if(wing)camera.up.copy(up);
-      if(view==="Elevators")camera.rotateX(-.03*T.MathUtils.smoothstep(camera.aspect,1,1.7));
+      if(attached)camera.up.copy(up);
+      if(view==="Elevators")camera.rotateX(-tailLookDown);
     }
     sky.position.copy(camera.position);
     if(jet.root.visible){
@@ -413,7 +415,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     vortices(s,camera,lamps);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
-    const detail=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons";
+    const detail=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons" || view==="Elevators";
     const bay=view==="Gear bay" || view==="Bogie" || view==="Nose gear" ? "gear":view==="Flap drive" && "flap";
     jet.lamps?.update(camera,lamps,!person && bay,!person && (view==="Controls" ? "full":detail && "detail"));
     beams(lamps.forward,camera.position,night,s.height);

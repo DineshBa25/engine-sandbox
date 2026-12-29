@@ -21,6 +21,7 @@ import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {aileronEdges,AileronFlow} from "../src/aircraft/widebody/aileronSound";
+import {TailMotion,elevatorField} from "../src/aircraft/widebody/tailSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,groundIngestion,inletTones,
   lastStageBlades,outletTones,tipMach,turbineTones} from "../src/aircraft/widebody/fan";
 import {inletCloud} from "../src/aircraft/widebody/moisture";
@@ -767,6 +768,60 @@ test("380 trim drives the stabilizer without using up elevator travel",()=>{
   assert.equal(handoff.controls.stabilizer,1.75);
 });
 
+test("380 pitch responds to the moving elevator pairs and carries rate through a reversal",()=>{
+  const peaks:number[]=[];
+  for(const hz of [20,60,120]){
+    const s=new Circuit();
+    s.practice(true);
+    const {elevators}=s.controls,[inner,outer]=elevators.drives;
+    const step=(seconds:number)=>{for(let i=0;i<seconds*hz;i++)s.step(1/hz);};
+    const level=s.pitch;
+    s.manual!.inputs.pitch=1;
+    step(.2);
+    assert.ok(inner.angle>6 && outer.angle>inner.angle && outer.angle<10);
+    assert.ok(s.pitch>level && s.pitch<level+.008);
+    step(.6);
+    assert.deepEqual([inner.angle,outer.angle],[30,30]);
+    const atReversal=s.pitch;
+    s.manual!.inputs.pitch=-1;
+    step(.2);
+    assert.ok(inner.angle>outer.angle && outer.angle>20 && elevators.effort>0);
+    assert.ok(s.pitch>atReversal);
+    step(.2);peaks.push(s.pitch);
+    step(.7);
+    assert.deepEqual([inner.angle,outer.angle],[-20,-20]);
+    assert.ok(s.pitch<atReversal);
+  }
+  assert.ok(Math.max(...peaks)-Math.min(...peaks)<.002);
+});
+
+test("380 tail sounds measure actual strokes through reversal, trim and reset",()=>{
+  const s=new Circuit(),c=s.controls,motion=new TailMotion();
+  const eye={x:70,y:11,z:-10,rightX:0,rightZ:1};
+  const near=elevatorField(c,-1,1,eye),far=elevatorField(c,1,1,eye);
+  assert.ok(near.gain>far.gain && near.pan<0 && far.pan>0);
+  motion.sample(c,0);
+  c.elevators.advance(.3,.5);
+  c.elevators.advance(0,.5);
+  motion.sample(c,1);
+  assert.equal(c.pitch,0);
+  assert.ok(motion.flow.every(v=>v>.28 && v<.34));
+  assert.equal(motion.screw,0);
+  c.trimTo(10,.4);motion.sample(c,.4);
+  assert.deepEqual(motion.flow,[0,0]);
+  assert.equal(motion.screw,1);
+  assert.notEqual(elevatorField(c,-1,1,eye).range,near.range);
+  motion.reset();
+  c.elevators.advance(1,.8);
+  motion.sample(c,.8);
+  assert.deepEqual(motion.flow,[0,0]);
+  motion.sample(c,.1);
+  assert.deepEqual(motion.flow,[0,0]);
+  s.practice(true);motion.sample(s.controls,.05);
+  assert.deepEqual(motion.flow,[0,0]);
+  assert.equal(motion.screw,0);
+});
+
 test("380 elevators rotate rigidly on both swept hinges and follow the trimmed spar",()=>{
   const root=new Group(),change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const c=new Circuit().controls;
@@ -1356,7 +1411,7 @@ test("380 aileron gap noise follows unequal panel travel, camera position and wi
   assert.equal(aileronEdges(c,-1,1,eye),undefined);
 });
 
-test("380 aileron audio separates the outer pump from the delayed centre valve",()=>{
+test("380 outer hydraulic flow stops before the delayed centre valve",()=>{
   const f=new Circuit();
   f.practice();
   const c=f.controls,right=new AileronFlow(-1),left=new AileronFlow(1);
@@ -1367,17 +1422,17 @@ test("380 aileron audio separates the outer pump from the delayed centre valve",
   f.manual!.inputs.roll=1;
   f.step(.05);
   const a=sample()!,b=sample(left)!;
-  assert.ok(a.motor>.9 && a.oil>0 && a.pan>0 && a.azimuth>0);
-  assert.ok(b.motor>.9 && b.oil>0 && b.pan<0 && b.azimuth<0);
+  assert.ok(a.outer>0 && a.outer<1 && a.oil>0 && a.azimuth>0);
+  assert.ok(b.outer>0 && b.outer<1 && b.oil>0 && b.azimuth<0);
   f.step(.3);sample(right,.3);
   f.step(.05);
   const delayed=sample()!;
-  assert.ok(delayed.oil>0 && delayed.motor===0 && delayed.level===0);
+  assert.ok(delayed.oil>0 && delayed.outer===0);
   f.step(.4);sample(right,.4);
   assert.equal(sample(),undefined);
   f.manual!.inputs.roll=-1;
   f.step(.05);
-  assert.ok(sample()!.motor>0);
+  assert.ok(sample()!.outer>0);
   f.step(.1);
   right.reset();
   assert.equal(sample(),undefined);

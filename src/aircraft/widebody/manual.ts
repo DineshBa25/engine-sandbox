@@ -36,6 +36,7 @@ export class ManualFlight{
   reversePower:number;
   wind=0;
   private path:number;
+  private pitchRate=0;
   private rollRate=0;
   private commandedBank:number;
   private correcting=false;
@@ -112,6 +113,24 @@ export class ManualFlight{
     const room=bankLimit(s.height)+Math.sign(demand)*projected;
     return demand*clip(room/.12,0,1);
   }
+  // Damped pitch response around the balanced flight path. Integrate
+  // the rate as well as the attitude, preserving inertia through a
+  // reversal and through rotation or main gear contact.
+  private pitchToward(s:Circuit,target:number,dt:number,ground:boolean){
+    const limit=ground ? .057:.095,tau=ground ? .118:.088;
+    // With the mains loaded, the centre of mass is ahead of the
+    // supporting trucks. Let the nose settle onto its strut before
+    // damping the descent. An airborne attitude hold would slow it
+    // prematurely and remove the impulse at nose wheel contact.
+    const supported=ground && s.gearState.legs[0].axles[0].contact;
+    const settling=ground && !supported && target===0 && s.pitch>0;
+    const steady=settling ? -limit:clip((target-s.pitch)*(supported ? 6:3.1),-limit,limit);
+    const delta=(steady-this.pitchRate)*-Math.expm1(-dt/tau);
+    const next=s.pitch+steady*dt-tau*delta;
+    this.pitchRate+=delta;
+    s.pitch=clip(next,ground ? 0:-.30,.284);
+    if(next!==s.pitch)this.pitchRate=0;
+  }
   // A reduced lift/drag model around the 395 t approach condition.
   // The control law holds flight path with neutral pitch and compensates
   // for bank until the wing reaches its lift limit. All angles in radians.
@@ -120,6 +139,10 @@ export class ManualFlight{
     const c=this.inputs,ground=s.height===0;
     s.controls.trimTo(this.trim,dt);
     const trimPitch=.006*(s.controls.stabilizer-this.balancedTrim);
+    const elevators=s.controls.elevators;
+    const start=elevators.effort;
+    elevators.advance(c.pitch,dt);
+    const effort=.5*(start+elevators.effort);
     const wind=this.wind*kt,headwind=wind*Math.sin(s.yaw);
     const speed=s.airspeed;
     if(this.reverse)this.reversePower=clip(this.reversePower+c.throttle*.312*dt,0,1);
@@ -147,8 +170,8 @@ export class ManualFlight{
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
       s.steering=move(s.steering,-turn*limit,dt*.62);
       s.yaw+=dt*s.speed*Math.tan(s.steering)/(pivot-noseGear);
-      const pull=clip(c.pitch*.159+trimPitch,0,.159)*clip((speed-63)/11,0,1);
-      s.pitch=move(s.pitch,pull,dt*.057);
+      const pull=clip(effort*.159+trimPitch,0,.159)*clip((speed-63)/11,0,1);
+      this.pitchToward(s,pull,dt,true);
       s.bank=move(s.bank,0,dt*.23);
     }else{
       s.steering=move(s.steering,0,dt*.62);
@@ -177,8 +200,8 @@ export class ManualFlight{
       s.bank=move(s.bank,clip(next,-limit,limit),dt*.34);
       s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)-c.yaw*.026);
       const alpha=trimIncidence(s,q,this.path);
-      const target=this.path+alpha+.132*c.pitch+trimPitch;
-      s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
+      const target=this.path+alpha+.132*effort+trimPitch;
+      this.pitchToward(s,clip(target,-.30,.284),dt,false);
     }
     const lift=liftCoefficient(s,s.pitch-this.path);
     this.unspoiledLoad=q*lift/g;

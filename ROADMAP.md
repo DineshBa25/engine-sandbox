@@ -704,7 +704,7 @@ Keep the centre doors, fairings and rear steering in the approach and reversal c
 
 ### A380 wing follow-up
 
-Compare the full flap surfaces and fixed wing skin against close photographs from over the wing, including the view from the upper deck. Keep the two flap ends and the 26 aileron bearings in clearance checks. Preserve the two separate outer pump positions and the delayed middle response when changing the flight controls.
+Compare the full flap surfaces and fixed wing skin against close photographs from over the wing, including the view from the upper deck. Keep the two flap ends and the 26 aileron bearings in clearance checks. Preserve the two separate outer valve positions and the delayed middle response when changing the flight controls.
 
 ### A380 flap inspection
 
@@ -785,3 +785,7 @@ Include the end of the exhaust plug and the outer inlet lip in future checks of 
 Compare roll onset, sustained shallow bank, steep-bank recovery and an equal-duration reversal with time-aligned cockpit and wing footage at known airspeed and configuration. Keep a final approach with the speed brakes in the comparison. Check whether the automatic corrections remain comfortable with a physical phone and gamepad. Measure the effect of the larger wing atlas on texture memory on those devices.
 
 For spoiler performance checks, include both a gust at speed and a full brake deployment during a reversal. Compare the visible drive rods and check that all sixteen remain available on touchdown. Profile the real mobile GPU before splitting the left and right drives into separate draws.
+
+### A380 tail controls
+
+Compare trim travel and the brief difference between inner and outer elevator positions with footage taken at a known speed. Check a loaded rotation, pitch reversal, go-around and nose wheel contact with a physical phone and gamepad. Keep the hydraulic sound distinct from the wake on a held surface. Compare the trim drive and the four elevator locations with synchronized recordings where available.

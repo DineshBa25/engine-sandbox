@@ -753,7 +753,7 @@ The two main panels are divided into front and rear mesh sections to fit the cur
 
 ### A380 aileron model limits
 
-The outer wing has one extra torsional mode per side. Stiffness, speed response, moment distribution, bearing dimensions and audio levels are estimates. The mode follows flight loads and moves the rendered wing, lamps, vapor and sound origins. It does not feed calculated torsional moments back into the pilot's roll law. Only one active drive per aileron is represented acoustically. The standby actuators and hydraulic failure modes remain outside the sound model.
+The outer wing has one extra torsional mode per side. Stiffness, speed response, moment distribution, bearing dimensions and audio levels are estimates. The mode follows flight loads and moves the rendered wing, lamps, vapor and sound origins. The manual roll model uses an estimated loss in local incidence from twist. Only one active hydraulic drive per aileron is represented acoustically. The standby actuators and hydraulic failure modes remain outside the sound model.
 
 ### Flap markings
 
@@ -836,3 +836,7 @@ The wider inspection view fits the full nozzle at default zoom. Manual close-up 
 The 33° neutral hold, approach envelope, roll damping, aerodynamic weights and speed schedule are simulator estimates. A commanded roll takes time to stop. To level out of a sustained turn, apply opposite stick. Near the runway the permitted bank narrows automatically. The hard bank limit and heading coordination remain simplified. Guided turns still follow the prescribed circuit. Panel markings, cover placement and airflow levels are illustrative. The sound comparison measures the simulator and has no calibration against a real A380 cabin.
 
 The A380 still draws the matching drive on the opposite wing during an asymmetric roll. Keeping the left and right drives together allows one contiguous geometry upload and one draw. Fully enclosed pairs closer to the fuselage are skipped until their blades move.
+
+### A380 elevator actuation
+
+The two inner leaves move together, as do the two outer leaves. The model estimates their 56°/s and 59°/s travel rates, acceleration, pitch authority and damping. Trim remains under pilot control in manual flight. It omits independent failures, control law reconfiguration and actuator pressure networks. The valve spectra, trim sounds, markings and access panels are illustrative. The local inspection light in the Elevators view is a camera aid. The aircraft's wing lamps do not physically light the tailplane.

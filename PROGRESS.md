@@ -3225,14 +3225,26 @@ The full suite passed 1,030 tests at `809faa3`. The guided night circuit returne
 
 Choose **Final 27R** and then **Ailerons**. Hold right for about a second, move left for the same time and release. Watch the centre panel lag as the inner blade reverses. The aircraft now takes time to change direction. After a single input it holds a moderate bank. Apply opposite stick to level out. Try **Controls** for the walkway and new spar covers, or orbit under the ailerons to see the fasteners, access hatches and wing tank covers.
 
-In a 60 Hz simulation on final, full right stick gave 0.17° of bank at 0.2 s, down from 3.21°. With a reversal at 0.9 s, bank peaked near 12.58° before the turn began to unwind. Equal 0.9 s inputs in opposite directions left under 0.1° of bank four seconds after release at 20, 60 and 120 Hz. The wider gap between the two large blades now makes a brief low rush. The actuator pumps are still audible on a stationary wing.
+In a 60 Hz simulation on final, full right stick gave 0.17° of bank at 0.2 s, down from 3.21°. With a reversal at 0.9 s, bank peaked near 12.58° before the turn began to unwind. Equal 0.9 s inputs in opposite directions left under 0.1° of bank four seconds after release at 20, 60 and 120 Hz. The wider gap between the two large blades now makes a brief low rush. The hydraulic valves are still audible on a stationary wing.
 
 The production build and 1,033 tests passed. Chromium ran left and right roll commands and release on the 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 touch layouts in night rain. A separate manual final reached the runway at 751 fpm, deployed the spoilers and selected reverse. These were browser tests with software rendering. The landing test used a direct reduction to idle without a pilot flare.
 
 ### A380 spoiler drive batches
 
-The public A380 page and 21 assets matched the build at `88e7e8c`. The five touch layouts also ran against that release. In a separate local night and rain circuit at 10×, the guided aircraft left B3, landed on 27R, took E2 and returned to B3. After shutdown the passenger could enter the terminal from the upper deck and board again.
+The public A380 page and 21 asset responses matched the build at `88e7e8c`. The five touch layouts also ran against that release. In a separate local night and rain circuit at 10×, the guided aircraft left B3, landed on 27R, took E2 and returned to B3. After shutdown the passenger could enter the terminal from the upper deck and board again.
 
 The follow-up build skips covered pairs of spoiler actuators. All 1,033 tests passed. All 11 daytime frames and 15 of 18 night and rain frames matched the previous build pixel for pixel. The remaining three frames differed on fewer than 0.008% of pixels at a threshold of 10 on an 8-bit channel. The measured changes above that threshold were confined to the stick area. The night landing still raised the full set of spoilers.
 
 Compare the [original wing](docs/380-spar-before.jpg) and [revised wing](docs/380-spar-after.jpg) from the same angle. The [roll reversal](docs/380-roll-reversal.jpg) shows how the three ailerons change direction at different rates.
+
+### A380 elevators and pitch response
+
+Compare the [previous tail](docs/380-stabilizer-before.jpg), [revised tail](docs/380-stabilizer-after.jpg) and [forward stick](docs/380-stabilizer-forward.jpg) on final. The paired inner and outer elevators now accelerate and brake separately. Their actual travel drives manual pitch and the sound of the hydraulic valves. The trim drive moves the whole stabilizer more slowly. Air keeps flowing over a deflected surface after the valves quiet down. The outer ailerons now use hydraulic valve sounds too.
+
+In a 60 Hz simulation, full aft stick for 0.8 s followed by full forward stick previously reversed pitch rate in one step. The largest step in pitch rate fell from 10.89 to 0.83°/s. The nose reached 7.57° at 1.20 s, about 0.4 s after the reversal. With a 34% pull for 1.2 s and idle thrust from 41 ft, touchdown went from 408 to 470 fpm. Holding the same input for 2 s gave 310 fpm. These are simulator results with estimated damping and actuator speeds.
+
+The production build and 1,035 tests passed. A geometry check sampled 51 elevator angles and 160 steps of reversals per side. It found no crossings between elevator panels or through the fixed tailplane. A separate sweep against the fuselage skin at −2°, 0° and +10° trim found no crossings. These checks exclude coplanar contact.
+
+Chromium ran aft stick, forward stick and release in night rain at 320 × 480, 390 × 844, [568 × 320](docs/380-stabilizer-phone.jpg), 768 × 1024 and 1366 × 768. A [manual go-around](docs/380-stabilizer-go-around.jpg) from 57 ft reached 70 ft climbing at 1,502 fpm. An unflared landing at 746 fpm deployed the spoilers and accepted reverse thrust. A guided circuit at 10× pushed back from B3, took off and landed on 27R, cleared via E2 and returned to B3. After shutdown the passenger exited from the upper deck and boarded again. The tests used browser emulation and software rendering.
+
+In another manual landing in the 568 × 320 browser, the pilot reduced thrust to idle at 41 ft and pulled the on-screen stick back to 34% for two seconds. The vertical speed changed from −727 fpm at 41 ft to −253 fpm at 7 ft. The [wing camera at touchdown](docs/380-stabilizer-touch.jpg) shows the spoilers rising and a landing rate of 299 fpm.

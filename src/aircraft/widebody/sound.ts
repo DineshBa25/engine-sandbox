@@ -6,6 +6,7 @@ import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
 import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {aileronEdges,aileronSound} from "./aileronSound";
+import {tailSound} from "./tailSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,groundIngestion,inboard,ingestionPulse,
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
@@ -342,7 +343,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
         edge(900,0);curl(220,0);
         flowing=false;
       }
-      // Unlike the servo pump, this sound needs airspeed and can last
+      // The edge sound needs airspeed and can last
       // after the actuators stop. Larger gaps shift the rush downwards.
       const edges=flow>.08 && aileronEdges(s.controls,side,s.flaps,eye,sound);
       if(edges){
@@ -430,6 +431,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const undercarriage=gearSound(ctx,direct,wall,samples,wash);
   const hydraulics=hydraulicSound(ctx,direct,wall,samples,wash);
   const ailerons=aileronSound(ctx,direct,wall,wash);
+  const tail=tailSound(ctx,direct,wall,wash);
   const strikes=touchdownSound(ctx,compress,samples);
   // The leading and trailing edges can stop and reverse independently.
   const transmission=ctx.createBiquadFilter();
@@ -451,6 +453,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     undercarriage.release();
     hydraulics.release();
     ailerons.release();
+    tail.release();
     strikes.release();
     leading.release();rails.release();trailing.release();
   }
@@ -478,6 +481,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     hydraulics.update(s.controls,dt,eye,sound);
     ailerons.update(s.controls,s.flaps,dt,eye,sound);
     const speed=Math.min(1.35,s.airspeed/88);
+    tail.update(s.controls,dt,flowSpeed(speed),eye,sound);
     rails.update(s,velocity,flowSpeed(speed),deck,eye,sound);
     // The same slab crossings that jolt each leg excite its strut and
     // mounting. Keep the nose and main responses separate in the cabin.

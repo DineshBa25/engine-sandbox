@@ -339,9 +339,10 @@ export function wingFinish(source:T.Material,film?:T.Vector4){
 // wheel wells clip the skin and before any bending or actuator motion.
 export class WingUV{
   private patches:{start:number;face:Face;rows:Section[];chord:number[]}[]=[];
-  private sheets:{start:number;face:keyof typeof sheet;rows:Section[];chord:number[];reverse:boolean}[]=[];
-  skin(start:number,face:keyof typeof sheet,rows:Section[],chord:number[],reverse=false){
-    this.sheets.push({start,face,rows,chord,reverse});
+  private sheets:{start:number;face:keyof typeof sheet;span:number[];chord:number[];reverse:boolean}[]=[];
+  skin(start:number,face:keyof typeof sheet,rows:Section[]|number[],chord:number[],reverse=false){
+    const span=rows.map(row=>typeof row==="number" ? row:row[0]);
+    this.sheets.push({start,face,span,chord,reverse});
   }
   private shells:{start:number;columns:number;rings:{x:number;lip:number}[]}[]=[];
   private doors:{start:number;rows:number;columns:number;inside:boolean;width:number}[]=[];
@@ -391,11 +392,11 @@ export class WingUV{
       let index=start;
       for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/width,1-(y+h*(t-v))/height);
     }
-    for(const {start,face,rows,chord,reverse} of this.sheets){
-      const a=rows[0][0],b=rows[rows.length-1][0],lead=chord[0],edge=chord[chord.length-1];
+    for(const {start,face,span,chord,reverse} of this.sheets){
+      const a=span[0],b=span[span.length-1],lead=chord[0],edge=chord[chord.length-1];
       const y=sheet[face]*strip+border;
       let index=start;
-      for(const [z] of rows){
+      for(const z of span){
         const x=size+border+run*(reverse ? b-z:z-a)/(b-a);
         for(const t of chord)uv.setXY(index++,x/width,1-(y+headHeight*(t-lead)/(edge-lead))/height);
       }
