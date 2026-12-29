@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {axis,finish,shadow,silver,steel} from "../jet/shape";
-import type {trucks} from "./dimensions";
+import {bodyJournal,type trucks} from "./dimensions";
 
 // AC A380 §2-9-0, pp. 2 and 7. The wing trucks and first two body
 // axles carry brakes. The aft body axle swivels about a vertical pin.
@@ -45,7 +45,15 @@ export function bogie(parent:T.Group,metal:T.Material,{axles,track}:typeof truck
   const end=body ? rear-.23:rear+.12;
   b.addOwned(axis([[front-.129,.022],[front-.09,.158],[front+.21,.166],
     [0,.195],[end,.155],[end,.03]],16),steel,[0,0,0]);
-  post(0,.019,0,.213,.383,"#63788a");
+  if(body){
+    for(const side of [-1,1]){
+      const z=side*.186;
+      b.span(steel,[-.19,.038,z*.61],[0,bodyJournal,z],.105);
+      b.span(steel,[.19,.038,z*.61],[0,bodyJournal,z],.105);
+    }
+    b.addOwned(axis([[-.269,.005],[-.268,.083],[-.234,.085],[-.222,.135],
+      [.222,.135],[.234,.085],[.268,.083],[.269,.005]],12).rotateY(-Math.PI/2),"#63788a",[0,bodyJournal,0]);
+  }else post(0,.019,0,.213,.383,"#63788a");
   for(const side of [-1,1]){
     for(const x of [front,rear]){
       const z=side*.169;

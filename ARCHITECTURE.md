@@ -2684,3 +2684,7 @@ The [Airbus high-lift diagram](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/h
 ### A380 body steering and wheel brakes
 
 [Airbus AC A380 §2-9-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=71) specifies carbon brakes on the four wing axles and on the front and middle body axles. The [body gear drawing](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=77) shows the steering actuator and brake rods. The spinning tire instances now end at their hubs. Each beam carries the axle housings, brake rods and stacks. The two aft body axles turn independently on vertical pins. Their steering horns rotate through the same yaw as the wheels. Each sliding rod follows the distance between its fixed mount and moving horn. These parts use the existing beam draw on the flyable aircraft and the parked model.
+
+### Six-wheel A380 body gear supports
+
+Each leg hangs from a cross pin between the bay walls. A pair of rigid links connects its cylinder to a fixed bearing. Their knee is the lower intersection of two equal-radius circles. The straight position supplies the downlock stop described in [Airbus AC A380 §2-9-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=70). The beam now rocks about a journal 475 mm above its centre axle. Both the contact solver and the rendered assembly account for that offset. Moving the upper pin up by the same amount preserves the stowed wheel heights.

@@ -1,5 +1,5 @@
 import type {Circuit} from "./circuit";
-import {bodyGear,noseGear,trucks} from "./dimensions";
+import {bodyGear,bodyJournal,noseGear,trucks} from "./dimensions";
 import {GroundLoad} from "./groundLoad";
 import {TireWake} from "./tireWake";
 import {pivot} from "./taxiPath";
@@ -10,7 +10,7 @@ function newLeg({x,z,radius,axles}:typeof trucks[number]){
   const wing=Math.abs(z)>4;
   // Estimated hanging angles and free stroke relative to the loaded ramp
   // stance. Both main bogies hang front axle low on the A380.
-  return {x,z,radius,wing,impactEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
+  return {x,z,radius,wing,dx:0,dz:0,impactEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,extension:0,tilt:0,roll:0,
     axles:axles.map(offset=>({offset,contact:true,grounded:false,u:0,v:0,speed:0,distance:0,yaw:0,slip:0}))};
 }
@@ -83,15 +83,23 @@ export class Undercarriage{
         // axles over the first 10 cm of oleo travel.
         const fraction=unit((need-extension+.1)/(drop+.1));
         if(half)tilt=this.pitch+Math.asin(sine*fraction);
-        extension=Math.max(-.67,Math.min(extension,need-drop*fraction));
-        gap=(need-extension)*vertical;
+        // The six-wheel beam rocks around a pin above its centre axle.
+        // Project the resulting axle displacement onto the runway normal.
+        const offset=x===bodyGear ? bodyJournal*(Math.sin(tilt)*sp+Math.sin(roll)*Math.cos(tilt)*cp*sb):0;
+        const centre=need-offset/vertical;
+        extension=Math.max(-.67,Math.min(extension,centre-drop*fraction));
+        gap=(centre-extension)*vertical;
       }
       if(leg.extension!==extension || leg.tilt!==tilt || leg.roll!==roll)changed=true;
       leg.extension=extension;leg.tilt=tilt;leg.roll=roll;
-      const slope=Math.sin(tilt-this.pitch),along=1-z*curve;
+      if(x===bodyGear){
+        leg.dx=bodyJournal*Math.sin(tilt);
+        leg.dz=bodyJournal*Math.sin(roll)*Math.cos(tilt);
+      }
+      const slope=Math.sin(tilt-this.pitch),along=1-(z+leg.dz)*curve;
       let supported=false;
       for(const axle of leg.axles){
-        const across=(pivot-x-axle.offset)*curve;
+        const across=(pivot-x-leg.dx-axle.offset)*curve;
         const yaw=free*(!z ? s.steering:x===bodyGear && axle.offset>0 ? Math.atan(across/along):0);
         const contact=gap+axle.offset*slope<.0001;
         if(contact && !axle.contact && s.speed>10){

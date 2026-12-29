@@ -51,8 +51,8 @@ export class GroundLoad{
       const share=!z ? .11:wing ? .096:.084;
       for(const axle of leg.axles){
         if(!axle.contact){axle.grounded=false;continue;}
-        const arm=x+axle.offset-pivot;
-        const u=s.u+arm*sn-z*cs,v=s.v+arm*cs+z*sn;
+        const arm=x+leg.dx+axle.offset-pivot;
+        const u=s.u+arm*sn-(z+leg.dz)*cs,v=s.v+arm*cs+(z+leg.dz)*sn;
         let impulse=0;
         if(!axle.grounded){
           // The fuselage is arrested first. The tips initially keep

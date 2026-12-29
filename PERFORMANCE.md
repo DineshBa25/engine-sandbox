@@ -3881,3 +3881,7 @@ In a Node 24 comparison against 83ec4b0, median main-thread CPU time per wing up
 ### A380 bogie steering
 
 Against 7bc4010, an isolated gear assembly with the untextured test wheels used 12 mesh draws both times. The assembly rose from 34,792 to 39,948 submitted triangles and from 282,132 to 607,788 bytes of geometry attributes and indices. Median CPU time over seven warmed runs of 450 updates including contact physics was 10 to 68 µs while steering, 7 to 8 µs taxiing straight and 12 to 13 µs retracting. The production Gear bay view also changes framing. At 900 × 460, full right steering went from 178 draws and 452,579 triangles to 182 and 470,993 in Chromium software WebGL. These are submission counts and CPU timings, without physical device FPS data.
+
+### Body leg pin and brace
+
+One shared mesh updates both pairs of dragstays only when the fold angle changes. In the same 900 × 460 close inspection of the extended gear, Chromium recorded 54 submissions and 283,279 triangles including shadows, up from 52 and 277,255 at 572014c. The isolated untextured gear model uses 13 meshes, 43,044 triangles and 731,628 bytes of geometry attributes and indices. Median CPU time for a retraction step including ground contact was 18 µs over seven warmed sets of 450 steps.

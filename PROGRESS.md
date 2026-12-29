@@ -3102,3 +3102,7 @@ Inspected the top and underside from additional close cameras, including full tr
 ### A380 steering axle inspection
 
 Replaced block beams with axle housings, brake hardware and linked rear steering cylinders. Gear bay now follows the steering axle through the aft swing. Compared the previous and new views on the runway, in flight, at both steering limits and during a gear reversal. Checked 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 in Chromium emulation. The night rain run landed and selected reverse with sound active. A triangle sweep of the starboard body beam across 101 gear positions and 10 steering poses found no crossings of the wheels, doors or lining. The oleo attachment is checked separately.
+
+### A380 raised journals and folding braces
+
+Added cross pins, bearings, two-link stays and shorter lateral torque links on both six-wheel legs. Inspected the attachments in the browser and sampled the right-hand assembly through 101 positions plus ten steering cases. The new stays cleared the wheels, beams and doors. The scissor pin initially clipped a middle tire and now clears it. Chromium checks included manual gear reversals, five viewport sizes and a 568 × 320 night rain landing. The build and all 1,002 tests passed.

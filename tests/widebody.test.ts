@@ -23,11 +23,12 @@ import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,outletTones,ti
 import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
+import {bodyStay} from "../src/aircraft/widebody/dragstay";
 import {wheelWells} from "../src/aircraft/widebody/bays";
 import {belly} from "../src/aircraft/widebody/airframe";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
-import {b3,bodyGear,engines,length,mainTrunnion,noseGear,parkingNose,span,trucks,wingTrack} from "../src/aircraft/widebody/dimensions";
+import {b3,bodyGear,bodyJournal,engines,length,mainTrunnion,noseGear,parkingNose,span,trucks,wingTrack} from "../src/aircraft/widebody/dimensions";
 import {HighLift,droop,fullFlap} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
@@ -1287,6 +1288,30 @@ test("380 wing fairings ride the legs and both auxiliary doors fold back before 
   assert.deepEqual(p.array,closed.array);
 });
 
+test("380 dragstays straighten at downlock and both rigid arms retrace a mid-cycle reversal",()=>{
+  const root=new Group(),gear=landingGear(root,new MeshBasicMaterial(),()=>{},true);
+  const stays=root.getObjectByName("Body gear dragstays") as Mesh;
+  const p=stays.geometry.attributes.position;
+  const locked=bodyStay(0),length=Math.hypot(locked.wallX-locked.x,locked.wallY-locked.y)/2;
+  const extended=p.array.slice();
+  for(let j=0;j<=100;j++){
+    const {x,y,kneeX,kneeY,wallX,wallY}=bodyStay(j/100);
+    assert.ok(Math.abs(Math.hypot(x-kneeX,y-kneeY)-length)<1e-8);
+    assert.ok(Math.abs(Math.hypot(wallX-kneeX,wallY-kneeY)-length)<1e-8);
+    assert.ok(j ? kneeY<(wallY+y)/2:kneeY===(wallY+y)/2);
+  }
+  gear(.57,0);
+  const half=p.array.slice();
+  assert.notDeepEqual(half,extended);
+  gear(0,0);
+  assert.equal(stays.visible,false);
+  gear(.57,0);
+  assert.deepEqual(p.array,half);
+  gear(.28,0);gear(1,0);
+  assert.equal(stays.visible,true);
+  assert.deepEqual(p.array,extended);
+});
+
 test("380 wheel instances match the published tire tracks and move with the inclined beams",()=>{
   const f=new Circuit();
   const gear=landingGear(new Group(),new MeshBasicMaterial(),()=>{},true);
@@ -1304,7 +1329,9 @@ test("380 wheel instances match the published tire tracks and move with the incl
         wheels.getMatrixAt(k ? i++:1,m);right.setFromMatrixPosition(m);
         const spacing=!k ? 1.05:leg.axles.length===2 ? 1.35:j===1 ? 1.55:1.53;
         assert.ok(Math.abs(left.distanceTo(right)-spacing)<1e-5);
-        assert.ok(Math.abs(left.x-leg.x-axle.offset*Math.cos(leg.tilt))<1e-5);
+        const shift=leg.x===bodyGear ? bodyJournal*Math.sin(leg.tilt):0;
+        assert.equal(leg.dx,shift);
+        assert.ok(Math.abs(left.x-leg.x-shift-axle.offset*Math.cos(leg.tilt))<1e-5);
         assert.ok(Math.abs(left.y-leg.radius+leg.extension-axle.offset*Math.sin(leg.tilt))<1e-5);
       }
     }
@@ -1333,7 +1360,7 @@ test("380 trucks rock onto the runway and spin up before the nose lowers",()=>{
     }
     if(g.nose>.1 && nose.axles[0].slip>0)noseImpact=true;
     for(const leg of g.legs)for(const a of leg.axles){
-      const bottom=f.height+g.lift+(pivot-leg.x)*Math.sin(g.pitch)+
+      const bottom=f.height+g.lift+(pivot-leg.x-leg.dx)*Math.sin(g.pitch)+
         (leg.radius-leg.extension)*Math.cos(g.pitch)+a.offset*Math.sin(leg.tilt-g.pitch)-leg.radius;
       assert.ok(a.contact ? Math.abs(bottom)<.0001:bottom>0);
     }

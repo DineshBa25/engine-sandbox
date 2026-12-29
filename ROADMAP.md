@@ -693,3 +693,7 @@ The droop nose covers now follow the hinged skin. Follow the underside from each
 ### A380 body gear load path
 
 The aft wheel pairs and their steering hardware turn together. Next carry the six-wheel beams on raised journals, connect the body legs to the bay frames with folding dragstays and check the scissors against the centre tire sidewalls.
+
+### A380 body doors
+
+The folding links now reach their straight stop on extension. Fit the body doors around the deployed cylinders, fold the centre panels into the wells and match their hydraulic sounds to the separate movement.

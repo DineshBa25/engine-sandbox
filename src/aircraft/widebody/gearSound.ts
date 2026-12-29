@@ -1,4 +1,4 @@
-import {mainTrunnion,trucks,wingGear} from "./dimensions";
+import {bodyGear,bodyJournal,mainTrunnion,trucks,wingGear} from "./dimensions";
 import {gearMotion} from "./landingGear";
 import {soundField,type EngineEar as Eye} from "./engineSound";
 import type {Circuit} from "./circuit";
@@ -54,7 +54,7 @@ export function gearSource(truck:typeof trucks[number],pose:Pose){
   const fold=wing ? pose.wingFold:pose.fold,angle=fold*Math.PI/2;
   const y=z ? mainTrunnion:3.89;
   const arm=.74*(y-radius-(z ? 0:.86*fold)),offset=arm*Math.sin(angle);
-  return {x:x+(wing ? 0:z ? offset:-offset),y:y-arm*Math.cos(angle),
+  return {x:x+(wing ? 0:z ? offset:-offset),y:y+(x===bodyGear ? bodyJournal:0)-arm*Math.cos(angle),
     z:wing ? z-Math.sign(z)*offset:z};
 }
 

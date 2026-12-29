@@ -742,3 +742,7 @@ The exposed sleeve is a geometric approximation. It shows the closed upper joint
 ### A380 rear axle estimates
 
 Airbus documents the brake locations and steering function. Pin dimensions, exposed piston travel, brake stack details and linkage geometry are visual estimates. Brake torque and temperature are still aggregate approximations. The upper leg and centre beam need more separation at the end of retraction.
+
+### Body gear clearance
+
+The raised journal supersedes the centre beam overlap noted above. The two-link stay models the geometric lock point. Its pin stations and throwing angles are estimates. Hydraulic pressure, internal latch travel and load limits are not simulated. The large front body doors still hang open with gear down in this checkpoint.

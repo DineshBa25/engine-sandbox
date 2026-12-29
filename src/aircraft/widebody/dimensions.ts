@@ -4,6 +4,9 @@ import {bay} from "../gannet";
 // §2.2–2.3, nominal loaded attitude. Door stations and contours are estimates.
 export const length=72.73,span=79.75,noseGear=4.97,wingGear=noseGear+28.605,bodyGear=noseGear+31.881;
 export const mainTrunnion=3.77,wingTrack=6.228;
+// The body truck rocks about a journal above its centre axle. Raise the
+// upper pivot by the same amount to retain tire travel and stowed height.
+export const bodyJournal=.475;
 export const mainDoor={x:6.7,y:5.1,z:3.27},upperDoor={x:17.1,y:7.87,z:3.12};
 export const windowPitch=.81;
 // Approximate lighting stations from AC A380 §2-10-0.

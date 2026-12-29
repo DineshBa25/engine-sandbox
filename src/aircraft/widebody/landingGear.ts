@@ -4,7 +4,8 @@ import {finish,place,shadow,silver,steel} from "../jet/shape";
 import {noseLights} from "./forwardLights";
 import {wheelSet} from "./wheel";
 import {bogie} from "./bogie";
-import {bodyGear,mainTrunnion,noseGear,trucks} from "./dimensions";
+import {dragstays} from "./dragstay";
+import {bodyGear,bodyJournal,mainTrunnion,noseGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
 import type {Leg,Undercarriage} from "./undercarriage";
 
@@ -25,15 +26,16 @@ export function gearMotion(down:number){
 type Doors=ReturnType<ReturnType<typeof wheelWells>["fit"]>;
 // Keep the moving slider, both scissor arms and pin in the same draw as
 // the fixed barrel. Solve the two equal-length links about the moving knee.
-function shock(oleo:ReturnType<typeof model>,r:number,reach:number){
-  const first=oleo.vertices,upper=-reach+.78,lower=-reach+.09,length=.65;
+function shock(oleo:ReturnType<typeof model>,r:number,reach:number,body:boolean){
+  const first=oleo.vertices,upper=-reach+(body ? .55:.78),lower=-reach+.09;
+  const length=body ? .458:.65,offset=body ? .042:.1;
   oleo.addOwned(new T.CylinderGeometry(.209*r,.209*r,reach-.13,16),"#c7d2d9",[0,-(reach+.13)*.5,0]);
   const arms=oleo.vertices;
   for(const y of [upper,lower]){
     for(const side of [-1,1])oleo.box(steel,[length*.5,y,side*r*.193],length,.072,y===upper ? .064:.049);
   }
-  const pin=oleo.vertices;
-  oleo.addOwned(new T.CylinderGeometry(.07,.07,.612*r,12).rotateX(Math.PI/2),shadow,[0,0,0]);
+  const pin=oleo.vertices,pinRadius=body ? .046:.07;
+  oleo.addOwned(new T.CylinderGeometry(pinRadius,pinRadius,.612*r,12).rotateX(Math.PI/2),shadow,[0,0,0]);
   const geometry=oleo.finish(),{position,normal}=geometry.attributes;
   const points=position.array.slice(),normals=normal.array.slice();
   let last=Infinity;
@@ -47,12 +49,12 @@ function shock(oleo:ReturnType<typeof model>,r:number,reach:number){
     for(let i=arms;i<pin;i++){
       const top=i<(arms+pin)/2,sin=top ? -sine:sine;
       const x=points[3*i],y=points[3*i+1]-(top ? upper:lower);
-      position.setXY(i,.1+x*cos-y*sin,(top ? upper:lower-stroke)+x*sin+y*cos);
+      position.setXY(i,offset+x*cos-y*sin,(top ? upper:lower-stroke)+x*sin+y*cos);
       const nx=normals[3*i],ny=normals[3*i+1];
       normal.setXY(i,nx*cos-ny*sin,nx*sin+ny*cos);
     }
     for(let i=pin;i<position.count;i++)
-      position.setXY(i,points[3*i]+.1+length*cos,points[3*i+1]+upper-half);
+      position.setXY(i,points[3*i]+offset+length*cos,points[3*i+1]+upper-half);
     position.needsUpdate=normal.needsUpdate=true;
   }
   slide(0);
@@ -72,22 +74,26 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
   main.boundingSphere=new T.Sphere(new T.Vector3(bodyGear,2,0),9.5);
   front.boundingSphere=new T.Sphere(new T.Vector3(noseGear-1,2,0),4);
   root.add(main,front);
+  const stay=dragstays(root,metal);
   const pose=new T.Object3D();
   const halfTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
   let next=0;
   const legs=trucks.map(truck=>{
     const {x,z,radius:r,axles,track}=truck;
     const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:mainTrunnion,reach=height-r;
-    const pivot=place(root,[x,height,z],"Gear trunnion");
+    const body=x===bodyGear,journal=body ? bodyJournal:0;
+    const pivot=place(root,[x,height+journal,z],"Gear trunnion");
     const oleo=model();
     const tube=(color:string,radius:number,top:number,bottom:number)=>{
       oleo.addOwned(new T.CylinderGeometry(radius,radius,top-bottom,16),color,[0,(top+bottom)*.5,0]);
     };
     tube(silver,.306*r,0,.71*r-reach);
     tube(steel,.339*r,.83*r-reach,.69*r-reach);
-    const offset=nose ? .51:wing ? -.87:-.96;
-    oleo.span(shadow,[offset,-.1,0],[0,-reach*.64,0],r*.193);
-    oleo.span(steel,[offset,-.1,0],[offset*.62,-reach*.27,0],r*.267);
+    if(!body){
+      const offset=nose ? .51:-.87;
+      oleo.span(shadow,[offset,-.1,0],[0,-reach*.64,0],r*.193);
+      oleo.span(steel,[offset,-.1,0],[offset*.62,-reach*.27,0],r*.267);
+    }
     for(const y of [.37,.49,.67]){
       oleo.addOwned(new T.CylinderGeometry(.36*r,.36*r,.081,12),shadow,[0,-reach*y,0]);
     }
@@ -97,8 +103,11 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
       oleo.span(shadow,[-.088,-reach*.17,sign*r*.28],[-.088,-reach*.77,sign*r*.28],.024);
       oleo.span(shadow,[-.088,-reach*.77,sign*r*.28],[0,-reach*.95,sign*r*.297],.024);
     }
-    const damper=shock(oleo,r,reach);
+    const damper=shock(oleo,r,reach,body);
     const leg=finish(pivot,damper.geometry,metal,"Oleo, torque links and drag brace");
+    // Put the short body scissors in the space between the tires. An
+    // aft-facing knee would pass through the roof as the leg rotates.
+    if(body)leg.rotation.y=-Math.sign(z)*Math.PI/2;
     const carrier=place(root,[x,r,z],axles.length*2+" wheel bogie");
     const swivel=bogie(carrier,metal,truck);
     const wheels=nose ? front:main;
@@ -113,10 +122,14 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
       else pivot.rotation.z=nose ? -angle-.012*fold:angle;
       const length=reach-(nose ? .86:0)*fold;
       leg.scale.y=length/reach;
-      const stroke=state?.extension??0;
+      const tilt=state?.tilt??0,roll=state?.roll??0;
+      // Physics stores the centre axle height. The sliding piston ends
+      // at the journal, so account for the arc between them as it rocks.
+      const stroke=(state?.extension??0)+journal*(1-Math.cos(tilt)*Math.cos(roll));
       damper.slide(stroke);
       carrier.position.set(0,-length-stroke,0).applyQuaternion(pivot.quaternion).add(pivot.position);
-      carrier.rotation.set(-(state?.roll??0),0,state?.tilt??0,"XZY");
+      carrier.rotation.set(-roll,0,tilt,"XZY");
+      if(journal)carrier.translateY(-journal);
       for(let i=0;i<axles.length;i++){
         // Only the aft body axle steers, opposite the nose in tight turns.
         const axle=state?.axles[i],yaw=axle?.yaw??(nose ? steer*(1-fold):!wing && i===2 ? -.25*steer*(1-fold):0);
@@ -142,6 +155,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     lastDown=down;lastSteer=steer;lastDistance=distance;
     const motion=gearMotion(down);
     doors(motion);
+    stay(motion.fold,down);
     for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.legs[i]);
     main.visible=front.visible=down>0;
     main.instanceMatrix.needsUpdate=front.instanceMatrix.needsUpdate=true;
