@@ -2618,3 +2618,7 @@ The original linear trims put every adjacent pair of fans the same distance apar
 Each engine has one damped pitch degree of freedom around its leading wing attachment. The moment estimate uses that fan’s squared N1 above idle, with the sign changing as an inboard reverser deploys. Vertical wing velocity changes and runway impulses excite the support. The same transform carries the sleeve, rotor, strake wake and inlet and nozzle sound sources. A practice approach starts at equilibrium.
 
 The fore fairing, narrow saddle and aft heat shield use a sectioned loft with the service panels painted into the shared cowl map. See the [Airbus planning drawings](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-12/ac_a380_1223.pdf#page=102) for the installation envelope and [NASA’s engine load analysis](https://ntrs.nasa.gov/citations/20040000616) for background on engine load paths.
+
+### Fan reflections and spinner paint
+
+The fitted blade geometry and the high-speed reflection share one packed local coordinate attribute. Sweep is sampled from the same leading-edge law on both meshes and survives the parked aircraft batch. Blade contrast falls with both shaft speed and projected pixel size. The paint on the spinner is integrated over the angular travel of a nominal 18 ms exposure, with periodic wrap. The spiral and twelve intake liner joints now live on the underlying surfaces, removing separate strips of geometry.

@@ -637,3 +637,7 @@ The approach mix now keeps the four subsonic fan tones from swelling together. N
 ### A380 engine supports
 
 Four independently loaded engine mounts and fitted pylon fairings reached the wet landing check. Check the rotating inlet next, particularly the visual transition from individual blades to a continuous reflection at idle and approach power.
+
+### A380 intake
+
+Checked a single start, collective start, airborne power application, pause and resume. Follow the engine sounds through touchdown, especially where the main wheel impacts are hard to distinguish from the steady airflow.

@@ -23,11 +23,6 @@ export function intake(b:ReturnType<typeof model>,at:V){
   band(steel,[[.795,1.495],[.824,1.494]]);
   band("#35383b",[[.824,1.494],[1.325,1.494],[1.4,1.436]]);
   band("#101921",[[1.4,1.436],[1.406,.01]]);
-  // Narrow panel joints run along the barrel, clear of the swept tips.
-  for(let i=0;i<12;i++){
-    const a=(i+.5)*Math.PI/6;
-    b.addOwned(loft([[.313,1.54],[.785,1.489]].map(([x,r])=>[point(x,r,a-.005),point(x,r,a+.005)])),shadow,at);
-  }
 }
 
 // Shared by the cowls and moving sleeves. Keep the existing scan
@@ -61,6 +56,15 @@ export function nacelleMetal(metal:T.MeshStandardMaterial){
         vec3 reflection=mix(vec3(.81,.76,.71),vec3(1.26,1.34,1.41),skyLip);
         outgoingLight*=mix(vec3(1.),reflection,enamel*.57);
         outgoingLight*=mix(vec3(1.),reflection*(1.-.44*line*min(1.,.011/edge)),lip);
+        // The twelve liner joints belong to the barrel surface. Fade
+        // their contrast as each groove becomes smaller than a pixel.
+        float linerPx=length(fwidth(pLip));
+        if(cowlLocal.x>.305 && cowlLocal.x<.795 && dot(pLip,pLip)<2.49){
+          float arc=abs(cos(6.*atan(pLip.x,pLip.y)))*.25;
+          float width=max(.002,linerPx*.5);
+          float sum=1.-smoothstep(.006-width,.006+width,arc);
+          outgoingLight*=1.-.72*sum*min(1.,.009/width);
+        }
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey=()=>"380-cowl:"+metal.customProgramCacheKey();
@@ -111,14 +115,6 @@ function spinner(running:boolean){
   }
   const end=cone(.384);
   b.addOwned(axis(profile,48),"#1c2024",centre);
-  // The spiral is paint on the curved nose cone. Taper it towards the
-  // centre and leave the outer retaining band free for the fasteners.
-  const curl=Array.from({length:81},(_,i)=>{
-    const v=i/80,r=.04+.302*v,a=2.86+v*8.69;
-    const half=.004+.012*Math.min(1,6*v);
-    return [r-half,r,r+half].map(t=>point(cone(t)-.006,t,a));
-  });
-  b.addOwned(loft(curl),"#ffedcd",centre);
   b.addOwned(axis([[end,.384],[end+.006,.398]],48),steel,centre);
   b.addOwned(axis([[end+.006,.398],[end+.012,.443],[end+.035,.452]],48),running ? "#737780":"#444853",centre);
   b.addOwned(axis([[end+.035,.452],[-.117,platform],[.241,platform]],48),"#aaa9a0",centre);
@@ -133,8 +129,15 @@ function spinner(running:boolean){
 export function rotor(){
   function finishRotor(b:ReturnType<typeof model>,start:number){
     const g=b.finish();
-    const blade=new Uint8Array(g.attributes.position.count);
-    g.setAttribute("fanBlade",new T.BufferAttribute(blade.fill(1,start),1));
+    // Retain rotor coordinates when the airport bakes its parked
+    // engines into a single mesh. Use the blade's actual sweep law.
+    const p=g.attributes.position,blade=new T.BufferAttribute(new Int16Array(p.count*4),4,true);
+    for(let i=0;i<p.count;i++){
+      const y=p.getY(i),z=p.getZ(i);
+      const u=(Math.hypot(y,z)-platform+.003)/(radius-platform+.003);
+      blade.setXYZW(i,i>=start ? 1:0,i>=start ? leadingAngle(u):0,y/radius,z/radius);
+    }
+    g.setAttribute("fanBlade",blade);
     return g;
   }
   const b=spinner(false),start=b.vertices;
@@ -164,30 +167,61 @@ export function rotor(){
 export function exposure(n1:number){
   const hz=fanHz(n1);
   const response=(turns:number)=>1-Math.exp(-turns*turns);
-  return {blade:response(hz*bladesPerFan*.0092),spinner:response(hz*.035)};
+  return {blade:response(hz*bladesPerFan*.0092),sweep:Math.min(Math.PI,Math.PI*hz*.018),
+    contrast:1-response(hz*bladesPerFan*.0055)};
 }
 
 export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=new T.Uniform(0)){
-  const metal=alloy(.45,.25),blur=new T.Vector2();
+  const metal=alloy(.45,.25),blur=new T.Vector3();
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fanExposure={value:blur};
+    const vary="uniform vec3 fanExposure; varying vec4 rotorSample;\n";
     // Much less light reaches the rotor than the silver intake lip.
     shader.uniforms.inletSpill=scan;
-    shader.fragmentShader="uniform float inletSpill;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+    shader.fragmentShader=vary+"uniform float inletSpill;\n"+shader.fragmentShader
+      .replace("#include <color_fragment>",`
+      #include <color_fragment>
+      vec2 yz=rotorSample.zw;
+      float px=max(.0001,length(fwidth(yz))*.5);
+      float rFan=length(yz);
+      if(rotorSample.x<.5 && rFan<.38 && rFan>.012){
+        // Integrate the spiral painted on the cone over its angular
+        // travel. Convolve its width with the projected pixel footprint.
+        float t=(rFan-.04)/.302;
+        float theta=2.86+8.69*t;
+        float gap=abs(mod(atan(yz.x,yz.y)-theta+PI,PI2)-PI);
+        float halfPaint=(.004+.012*clamp(6.*t,0.,1.))*8.69/.302;
+        float halfArc=min(PI,fanExposure.y+px*(8.69/.302+1./rFan));
+        float span=halfArc+halfPaint;
+        float fill=2.*min(halfArc,halfPaint);
+        float paint=(clamp(span-gap,0.,fill)+clamp(span+gap-PI2,0.,fill))/(2.*halfArc);
+        paint*=1.-smoothstep(.151,.151+max(.009,px),abs(rFan-.191));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.848,.61),paint);
+      }else if(rotorSample.x>.5 && fanExposure.x>0.){
+        // The 24 leading edges merge into an annular reflection. Filter
+        // the residual sheen by both blade-passing speed and pixel size.
+        float phase=${bladesPerFan}.0*(atan(yz.x,yz.y)-rotorSample.y);
+        float visible=1.-smoothstep(.55,1.8,${bladesPerFan}.0*px/rFan);
+        float gleam=.84*cos(phase)+.16*cos(2.*phase);
+        diffuseColor.rgb*=1.+fanExposure.x*fanExposure.z*visible*gleam;
+      }`)
+      .replace("#include <opaque_fragment>",`
       outgoingLight+=inletSpill*diffuseColor.rgb*vec3(.25,.232,.204);
       #include <opaque_fragment>`);
-    shader.vertexShader="uniform vec2 fanExposure; attribute float fanBlade;\n"+shader.vertexShader.replace("#include <beginnormal_vertex>",`
+    shader.vertexShader=vary+"attribute vec4 fanBlade;\n"+shader.vertexShader.replace("#include <beginnormal_vertex>",`
       #include <beginnormal_vertex>
-      float r=length(position.yz);
-      if(fanBlade>.5){
-        // At speed the annulus has a nearly continuous radial reflection.
-        vec3 radial=vec3(-1.,position.yz*(.65-r*.55));
-        float face=smoothstep(.39,.73,r)*(1.-.38*smoothstep(1.13,1.5,r));
-        vColor.rgb=mix(vColor.rgb,vec3(.043,.044,.05)+face*vec3(.142,.146,.15),fanExposure.x);
+      rotorSample=vec4(fanBlade.xy,fanBlade.zw*${radius});
+      float r=length(rotorSample.zw);
+      if(fanBlade.x>.5){
+        // Follow the changing slope of the leading edge from the dark
+        // root platform through the bright shoulder to the swept tip.
+        float u=clamp((r-.473)/${radius-platform+.003},0.,1.);
+        float slope=-.035+.102*PI*cos(PI*u)-.306*u*u;
+        vec3 radial=vec3(-1.,rotorSample.zw*slope/r);
+        float face=smoothstep(.012,.29,u)*(1.-.76*smoothstep(.60,1.,u));
+        vColor.rgb=mix(vColor.rgb,vec3(.055,.063,.072)+face*vec3(.301,.317,.337),fanExposure.x);
         objectNormal=normalize(mix(objectNormal,normalize(radial),fanExposure.x));
       }else{
-        float ring=1.-smoothstep(.04,.35,r);
-        vColor.rgb=mix(vColor.rgb,vec3(.045,.047,.05)+ring*vec3(.16,.13,.092),fanExposure.y*(1.-smoothstep(.38,.4,r)));
         float flange=smoothstep(.384,.4,r)*(1.-smoothstep(.44,.453,r));
         vColor.rgb=mix(vColor.rgb,vec3(.18,.19,.215),flange*fanExposure.x);
       }`);
@@ -198,9 +232,9 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
   running.visible=false;
   return (angle:number,n1:number)=>{
     pivot.rotation.x=angle;
-    const {blade,spinner}=exposure(n1);
+    const {blade,sweep,contrast}=exposure(n1);
     running.visible=blade>=.99;
     detail.visible=!running.visible;
-    blur.set(running.visible ? 1:blade,spinner);
+    blur.set(running.visible ? 1:blade,sweep,contrast);
   };
 }

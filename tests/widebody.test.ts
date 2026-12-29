@@ -167,7 +167,18 @@ test("380 fans clear the barrel, merge highlights per engine and recover blade p
   left(.46,21);right(1.47,5);
   assert.deepEqual(active(pivots[0]),[pair.fast]);
   assert.deepEqual(active(pivots[1]),[pair.still]);
-  assert.ok(exposure(21).spinner<.2 && exposure(21).blade>.99);
+  const idle=exposure(21),power=exposure(93);
+  assert.ok(idle.sweep<Math.PI*.2 && idle.blade>.99);
+  assert.ok(idle.contrast>.1 && idle.contrast<.2 && power.contrast<.001);
+  assert.ok(power.sweep>2 && power.sweep<Math.PI);
+  assert.equal(exposure(0).sweep,0);
+  // Frozen airport geometry must keep the spinner's original paint coordinates.
+  const parked=pair.still.clone().rotateY(.5).translate(36,5,-12);
+  for(let i=0;i<p.count;i++){
+    const coords=parked.attributes.fanBlade;
+    assert.ok(Math.abs(coords.getZ(i)*fanRadius-p.getY(i))<.00003);
+    assert.ok(Math.abs(coords.getW(i)*fanRadius-p.getZ(i))<.00003);
+  }
   left(.46,0);
   assert.deepEqual(active(pivots[0]),[pair.still]);
   assert.equal(pivots[0].rotation.x,.46);

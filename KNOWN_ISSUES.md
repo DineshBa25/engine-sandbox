@@ -686,3 +686,7 @@ The model estimates part-load trim and inlet noise. The NASA research describes 
 ### A380 pylon dynamics
 
 The inner and outer responses (3.6 and 3.05 Hz), thrust moments, damping, travel and service panel layout are visual estimates. They lack measured A380 modal data. The pitch mode affects rendering, sound location and condensation. It adds no thrust or lift to the flight model. Sampled clearances cover the sleeve and leading edge only.
+
+### Fan appearance
+
+The blade count follows the [Rolls-Royce Trent 900](https://www.rolls-royce.com/products-and-services/civil-aerospace/widebody/trent-900.aspx). Blade profiles, paint geometry, angular exposure and the response of the metal to light remain estimates. A real camera can show different aliasing with shutter speed. The simulator retains true shaft angle and restores the full geometry on pause.

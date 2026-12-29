@@ -3813,3 +3813,7 @@ To isolate the pulse, average the channels and apply a fourth-order Butterworth 
 ### A380 engine supports
 
 At 900 × 460 the same reverse camera at idle took 78 draws before and after, with 317,011 → 319,587 triangles. Main deck on final took 54 draws and 245,689 → 247,897 triangles. Upper deck took 58 draws and 265,893 → 268,101 triangles. The atlas grows from 768 × 864 to 768 × 1024 (+480 KiB RGBA before mipmaps). Chromium software WebGL counts, with no physical-device frame rate inferred.
+
+### A380 intake across two changes
+
+Against b86bd1e, including the new support geometry, 900 × 460 engine 3 idle changed from 417,556 to 418,020 triangles at 135 draws. On final the intake used 263,782 → 264,246 triangles with 58 draws. Pausing at full thrust restored 16,320 triangles of individual blades across the four engines. Resuming returned to 264,246. Fan coordinates use eight bytes per vertex including the blade flag and sweep.

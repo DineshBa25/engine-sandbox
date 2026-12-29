@@ -3018,3 +3018,9 @@ The production build and 992 tests passed. Chromium touch emulation covered manu
 [Prior pylon](docs/380-pylon-before.jpg) · [Fitted fairing](docs/380-pylon-after.jpg) · [Main deck](docs/380-pylon-seat.jpg) · [Wet reverse](docs/380-pylon-open.jpg)
 
 A full-power simulator run lifted the four inlet rims roughly 50–55 mm relative to the wing. A triangle sweep found zero fairing intersections across 41 sleeve positions and 240 combinations of slat travel, bend, support pitch and engine station. The production build and 61 widebody tests passed. Chromium ran manual thrust, attitude changes, both passenger decks and wet touchdown into reverse. Emulated wet night views covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768.
+
+### A380 engine 3 start through airborne power
+
+[Earlier idle](docs/380-inlet-before.jpg) · [New idle](docs/380-inlet-idle.jpg) · [Power](docs/380-inlet-power.jpg) · [Paused at the same shaft angle](docs/380-inlet-paused.jpg)
+
+The simulator started engine 3 on the stand after pushback, then the other three engines. On final, full throttle raised speed from 138 to 149 kt. Pause restored the 24 blades and silenced the mix. Resume restored the running fan. The build and 61 widebody tests passed. Chromium touch emulation checked the intake from 320 × 480 through 1366 × 768.
