@@ -91,6 +91,22 @@ test("380 gear sound follows interlocked door and leg travel, including mid-stro
   }
 });
 
+test("380 body centre doors seat only at their own stops, including after reversing the lever",()=>{
+  const sample=(a:number,b:number,dt=.1)=>gearCues(gearMotion(a),gearMotion(b),dt,false,true);
+  const outside=gearCues(gearMotion(.82),gearMotion(.81),.1,true);
+  assert.equal(outside.centreRate+outside.fairingRate,0);
+  const moving=sample(.82,.81);
+  assert.ok(moving.centreRate>0 && !moving.doorRate && !moving.seat);
+  assert.equal(sample(.81,.82).centreRate,moving.centreRate);
+  assert.equal(sample(.81,.82).seat,false);
+  assert.equal(sample(.78,.77).seat,true);
+  assert.equal(sample(.77,.76).seat,false);
+  assert.equal(sample(.91,.92).seat,true);
+  assert.equal(sample(.78,.77,0).seat,false);
+  assert.equal(sample(.77,.77).centreRate,0);
+  assert.ok(sample(.25,.24).fairingRate>0 && sample(.25,.24).centreRate===0);
+});
+
 test("380 gear audio follows five folding legs and samples delayed door movement in Flyby",()=>{
   const open=gearMotion(1),up=gearMotion(0);
   const down=trucks.map(t=>gearSource(t,open)),stowed=trucks.map(t=>gearSource(t,up));
@@ -1254,6 +1270,40 @@ test("380 door cylinders stay pinned, sequence the wing pair later and retrace o
   assert.equal(moved.size,8);
   assert.deepEqual(travel(.62),middle);
   assert.deepEqual(travel(0),closed);
+});
+
+test("380 body doors close around each leg, tuck the forward panels inside and retrace both jacks",()=>{
+  const wells=wheelWells(),root=new Group(),metal=new MeshBasicMaterial();
+  wells.cut(skin(1));wells.cut(skin(-1));
+  const fairing=model();
+  belly(fairing);wells.cut(fairing.finish());
+  const move=wells.fit(root,metal);
+  const p=(root.getObjectByName("Gear doors · powered and strut leaves") as Mesh).geometry.attributes.position;
+  const down=p.clone();
+  move(gearMotion(0));
+  const up=p.clone();
+  for(const side of [-1,1]){
+    let folded=0;
+    for(let i=0;i<p.count;i++){
+      if(p.getX(i)<35.48 || side*p.getZ(i)<0)continue;
+      assert.ok(down.getY(i)>1.7);
+      if(p.getX(i)<39.5 && Math.abs(p.getZ(i))>2.4 && Math.abs(p.getZ(i))<2.8){
+        assert.ok(Math.abs(down.getZ(i)-side*2.632)>.31);
+        if(down.getY(i)>p.getY(i)+.25)folded++;
+      }
+    }
+    assert.ok(folded>25);
+  }
+  for(const pose of [.89,.825,.26,.18]){
+    move(gearMotion(pose));
+    const middle=p.array.slice();
+    move(gearMotion(1));
+    assert.deepEqual(p.array,down.array);
+    move(gearMotion(pose));
+    assert.deepEqual(p.array,middle);
+    move(gearMotion(0));
+    assert.deepEqual(p.array,up.array);
+  }
 });
 
 test("380 wing fairings ride the legs and both auxiliary doors fold back before the tires swing in",()=>{

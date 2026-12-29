@@ -9,17 +9,20 @@ type Wash=(target:AudioNode,offset:number,q:number)=>(frequency:number,level:num
 
 // The door and the folding leg have separate stops. Never play a latch
 // for reversing a partially moved actuator or sampling a static pose.
-export function gearCues(last:Pose,next:Pose,dt:number,wing:boolean){
+export function gearCues(last:Pose,next:Pose,dt:number,wing:boolean,body=false){
   const door=wing ? next.wingDoor:next.door,prevDoor=wing ? last.wingDoor:last.door;
   const fold=wing ? next.wingFold:next.fold,prevFold=wing ? last.wingFold:last.fold;
   const moving=dt>0 && dt<=1.21;
   const doorRate=moving ? Math.min(1,Math.abs(door-prevDoor)*1.2/dt):0;
   const legRate=moving ? Math.min(1,Math.abs(fold-prevFold)*(wing ? 3.5:6.15)/dt):0;
+  const centreRate=moving && body ? Math.min(1,Math.abs(next.centre-last.centre)*1.19/dt):0;
+  const fairingRate=moving && body ? Math.min(1,Math.abs(next.fairing-last.fairing)*.445/dt):0;
+  const seat=centreRate>0 && (next.centre===0 || next.centre===1);
   let strike=0;
   if(doorRate && !prevDoor)strike=.43;
   if(doorRate && !door)strike=.69;
   if(legRate && (fold===1 || !fold))strike=fold ? .81:1;
-  return {door,exposed:1-fold,doorRate,legRate,strike,opening:door>prevDoor};
+  return {door,exposed:1-fold,doorRate,legRate,centreRate,fairingRate,seat,strike,opening:door>prevDoor};
 }
 
 // The shorter latch rebound and the heavier stop at the trunnion
@@ -70,6 +73,7 @@ export function gearSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,n
     pan.connect(direct);pan.connect(wall);
     const air=wash(pan,.28+i*1.19,.87),struts=wash(pan,1.05+i*1.43,.63);
     const fluid=wash(pan,2.12+i*1.85,2.72),cavity=wash(pan,.87+i*1.83,2.26);
+    const pump=truck.x===bodyGear ? wash(pan,.42+.73*i,14.8):undefined;
     const tone=nose ? 1.21:wing ? 1:.86,size=nose ? .62:wing ? .63:.72;
     const history=new WheelSample();
     let previous:Pose|undefined,time=0,lastPan=NaN;
@@ -84,9 +88,9 @@ export function gearSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,n
       const now=delay ? history.time:s.elapsed;
       // A camera cut must not replay a lock or infer a new movement.
       const step=now-time,valid=dt>0 && step>0 && Math.abs(step-dt)<.45*dt+.003;
-      const cues=gearCues(previous??next,next,valid ? step:0,wing);
+      const cues=gearCues(previous??next,next,valid ? step:0,wing,!!pump);
       previous=next;time=now;
-      const {exposed,door,legRate,doorRate,strike,opening}=cues;
+      const {exposed,door,legRate,doorRate,centreRate,fairingRate,seat,strike,opening}=cues;
       const balance=field?.pan??0;
       if(balance!==lastPan){set(pan.pan,balance);lastPan=balance;}
       const frequency=tone*(field?.pitch??1);
@@ -103,13 +107,21 @@ export function gearSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,n
       // aperture remains audible while the truck disappears inside.
       const t=now*11+i*3721,k=Math.floor(t),f=t-k;
       const eddy=noise[k%noise.length]*(1-f)+noise[(k+1)%noise.length]*f;
-      cavity((52+speed*(118-68*door))*frequency,flow*door*(2.07-.47*projected)*(1+.4*eddy));
-      fluid((289+244*doorRate+169*legRate)*frequency,gain*(.52*doorRate+.37*legRate));
-      if(!strike)return;
+      const aperture=pump ? door+.19*next.centre*(1-door):door;
+      cavity((52+speed*(118-68*aperture))*frequency,flow*aperture*(2.07-.47*projected)*(1+.4*eddy));
+      // A narrower pressure whine follows the hydraulic centre panel.
+      // The driven inner fairing adds a short broadband movement only.
+      pump?.((309+162*centreRate+39*next.centre+6*eddy)*frequency,gain*centreRate*1.87);
+      fluid((289+244*doorRate+169*legRate+338*centreRate)*frequency,
+        gain*(.52*doorRate+.37*legRate+.23*fairingRate+.26*centreRate));
+      if(!strike && !seat)return;
+      // At accelerated playback prefer the heavy lock if a single sample
+      // spans both a centre-door stop and the end of the leg stroke.
+      const leg=!!strike && !!legRate;
       const source=ctx.createBufferSource(),level=ctx.createGain();
-      source.buffer=legRate ? lock:catchPlate;
-      source.playbackRate.value=frequency*(legRate ? 1:opening ? 1.47:1.04)*(1+.004*truck.z);
-      level.gain.value=strike*gain*(legRate ? 1:.95);
+      source.buffer=leg ? lock:catchPlate;
+      source.playbackRate.value=frequency*(leg ? 1:seat ? 1.81:opening ? 1.47:1.04)*(1+.004*truck.z);
+      level.gain.value=(strike || .53)*gain*(leg ? 1:.95);
       source.connect(level).connect(pan);
       active.add(source);
       source.onended=()=>{active.delete(source);level.disconnect();};
@@ -118,6 +130,7 @@ export function gearSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,n
     }
     return {update,release(){
       previous=undefined;
+      pump?.(315,0);
       air(180,0);struts(900,0);fluid(300,0);cavity(110,0);
     }};
   });

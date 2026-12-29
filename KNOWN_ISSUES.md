@@ -746,3 +746,7 @@ Airbus documents the brake locations and steering function. Pin dimensions, expo
 ### Body gear clearance
 
 The raised journal supersedes the centre beam overlap noted above. The two-link stay models the geometric lock point. Its pin stations and throwing angles are estimates. Hydraulic pressure, internal latch travel and load limits are not simulated. The large front body doors still hang open with gear down in this checkpoint.
+
+### Limits of the body door check
+
+The two main panels are divided into front and rear mesh sections to fit the curved belly. The centre jack uses fitted geometry and the fairing follows a prescribed path. Pin seats and cylinder mounts have intentional contact. Sampled sweeps can miss contact between frames. The 37 mm relief above the inner rear tire is a local clearance correction for the simulated suspension. Neither that profile nor the valve and latch sounds have been measured on an aircraft.

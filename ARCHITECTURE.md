@@ -2688,3 +2688,9 @@ The [Airbus high-lift diagram](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/h
 ### Six-wheel A380 body gear supports
 
 Each leg hangs from a cross pin between the bay walls. A pair of rigid links connects its cylinder to a fixed bearing. Their knee is the lower intersection of two equal-radius circles. The straight position supplies the downlock stop described in [Airbus AC A380 §2-9-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=70). The beam now rocks about a journal 475 mm above its centre axle. Both the contact solver and the rendered assembly account for that offset. Moving the upper pin up by the same amount preserves the stowed wheel heights.
+
+### A380 body gear doors
+
+Each six-wheel well has inner and outer powered doors, a centre door on the outer hinge and a fairing on the inner hinge. The forward cutout leaves space for the strut after the two main doors close. The aft sections meet behind the rear axle. One jack per side follows two moving pins in the door batch. The other eight cylinders keep fixed anchors. All four leaves use the same reversible travel coordinate as the wheels. A reversal preserves hinge position and jack length. The centre drive sound follows stroke speed and direction, the fairing adds valve flow and only a completed centre movement can seat.
+
+The arrangement follows [Airbus AC A380 §2-9-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=77) and [ATA 32 landing gear training, page 12](https://studylib.net/doc/18850153/ata-32-landing-gear). Cutouts, linkage lengths, hinge angles and timing are estimates for the simulator.

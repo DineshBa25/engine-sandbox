@@ -1,5 +1,5 @@
-import type {gearMotion} from "./landingGear";
-import {doorActuators,type DoorMount} from "./doorActuator";
+import {gearMotion} from "./landingGear";
+import {centreJack,centrePin,doorActuators,type DoorMount} from "./doorActuator";
 import {mainTrunnion,wingGear,wingTrack} from "./dimensions";
 import {WingUV} from "./wingFinish";
 import * as T from "three";
@@ -18,11 +18,12 @@ export const bays=[
 ];
 type Sample=(x:number,z:number)=>number;
 type Pivot={hinge:number;axis:(x:number)=>number;angle:number};
-type Door=Pivot & {start:number;end:number;drive:"powered"|"strut"|"leg"|"auxiliary";wing:boolean;parent?:Pivot};
+type Door=Pivot & {start:number;end:number;drive:"powered"|"strut"|"leg"|"auxiliary"|"fairing"|"centre";wing:boolean;parent?:Pivot};
 // Clear the tires and the crossmembers below the main deck. Stay within
 // the rounded shoulder of the fairing at the two outboard aft corners.
 const ceiling=4.64;
 const hingeDrop=.089;
+const bodySplit=39.51,bodyHinge=.161;
 
 // Cut the actual textured skins and wing roots. Keep the original vertices
 // outside each opening and interpolate normals, UVs and paint on cut edges.
@@ -110,6 +111,7 @@ export function wheelWells(){
   function fit(root:T.Group,metal:T.Material,parked=false,skinMetal=metal){
     const lining=model(),leaves=model(),uv=new WingUV();
     const mounts:DoorMount[]=[];
+    const jacks:ReturnType<typeof centreJack>[]=[];
     const pivots:Door[]=[];
     const line=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
     for(const bay of bays){
@@ -137,11 +139,22 @@ export function wheelWells(){
         }
       }
       for(const side of [-1,1])lining.box("#c7964a",[(fore+aft)/2,roof-.121,mid+side*span*.32],aft-fore-.1,.037,.054);
+      const jackX=37.31;
+      let head=0,foot=0;
       function leaf(a:number,b:number,hinge:number,seam:number,drive:Door["drive"],parent?:Pivot){
         const dir=Math.sign(seam-hinge),start=leaves.vertices;
         const stations=line(a+.014,b-.014,8);
         const radii=line(hinge+.012*dir,seam-.014*dir,wing ? Math.ceil(3*Math.abs(seam-hinge))+1:5);
-        const surface=(x:number,z:number,offset:number):V=>[x,height(x,z)+offset,z];
+        // A shallow blister above the inboard rear tire clears the crown
+        // at full strut compression. Fade it to zero at the cut edges.
+        const surface=(x:number,z:number,offset:number):V=>{
+          let y=height(x,z)+offset;
+          if(kind==="body" && b===bodySplit){
+            const u=(x-38.55)/.91,v=(Math.abs(z)-1.792)/.374;
+            y+=.037*Math.max(0,1-u*u-v*v)**2;
+          }
+          return [x,y,z];
+        };
         const skin=(x:number,z:number)=>[surface(x,z,-.006),surface(x,z,.063)];
         for(const offset of [-.006,.063]){
           uv.door(leaves.vertices,stations.length,radii.length,offset>0,Math.abs(hinge-seam));
@@ -150,11 +163,12 @@ export function wheelWells(){
         }
         for(const x of [stations[0],stations[stations.length-1]])leaves.addOwned(loft(radii.map(z=>skin(x,z))),steel,[0,0,0]);
         for(const z of [radii[0],radii[radii.length-1]])leaves.addOwned(loft(stations.map(x=>skin(x,z))),steel,[0,0,0]);
-        const rib=nose ? .064:.086;
+        const lowRib=kind==="body" && b===bodySplit && Math.abs(hinge)<2;
+        const rib=nose ? .064:lowRib ? .068:.086;
         for(let i=1;i<8;i+=2){
           const x=stations[i];
           for(let j=1;j<radii.length-2;j++)
-            leaves.span("#d3d9d4",surface(x,radii[j],rib),surface(x,radii[j+1],rib),nose ? .034:.056);
+            leaves.span("#d3d9d4",surface(x,radii[j],rib),surface(x,radii[j+1],rib),nose || lowRib ? .034:.056);
         }
         // The fairing is bolted to the moving leg. Construct the two
         // stays in the retracted frame, then turn the entire assembly
@@ -174,13 +188,22 @@ export function wheelWells(){
           return pivot;
         }
         // Interpolate a hinge line through the sampled skin at either end.
-        const drop=parent ? hingeDrop:0,from=height(a,hinge)-drop,to=height(b,hinge)-drop;
+        const drop=parent ? wing ? hingeDrop:-bodyHinge:kind==="body" && b===aft ? .04:0;
+        const from=height(a,hinge)-drop,to=height(b,hinge)-drop;
         // The inner body doors swing past vertical to clear the wider centre pair.
-        const angle=dir*(parent ? 2.06:kind==="body" && hinge===inner ? 1.94:1.51);
+        const fold=drive==="centre" ? -2.38:drive==="fairing" ? -1:2.06;
+        const angle=dir*(parent ? fold:kind==="body" && hinge===inner ? 2.108:1.51);
         const axis=(x:number)=>from+(to-from)*(x-a)/(b-a);
-        if(wing && (parent || drive==="powered")){
+        if((wing || kind==="body" && b===bodySplit) && (parent || drive==="powered")){
           const z=parent ? hinge:seam;
-          const fore=height(a,z)-hingeDrop,aft=height(b,z)-hingeDrop;
+          const offset=wing ? -hingeDrop:bodyHinge;
+          const fore=height(a,z)+offset,aft=height(b,z)+offset;
+          if(!wing && (drive==="centre" || hinge===outer)){
+            const y=fore+(aft-fore)*(jackX-a)/(b-a);
+            const index=centrePin(leaves,jackX,y,z,height,!parent);
+            if(parent)foot=index;
+            else head=index;
+          }
           for(const x of [a+.39,(a+b)/2,b-.39]){
             const y=fore+(aft-fore)*(x-a)/(b-a);
             if(parent){
@@ -194,7 +217,7 @@ export function wheelWells(){
         }
         const pivot={hinge,axis,angle};
         pivots.push({start,end:leaves.vertices,drive,wing,parent,...pivot});
-        if(!parked && drive==="powered"){
+        if(!parked && drive==="powered" && (kind!=="body" || b===aft)){
           const x=mountX;
           const arm=dir*(wing ? .736:nose ? .347:.392);
           const axisY=axis(x),headY=Math.min(roof-.17,axisY+(wing ? 1.43:1.14));
@@ -215,11 +238,20 @@ export function wheelWells(){
         leaf(fore,aft,knuckle,split,"auxiliary",main);
         leaf(fore,aft,top,split,"leg");
         leaf(fore,aft,outer,top,"strut");
-      }else{
-        const split=nose ? 4.4:39.44;
+      }else if(!nose){
+        // BLG, ATA 32. The forward cutout leaves room for the leg.
+        // Behind the third axle the powered panels meet on the centre seam.
         for(const z of [inner,outer]){
-          leaf(fore,split,z,mid,nose ? "powered":"strut");
-          leaf(split,aft,z,mid,nose ? "strut":"powered");
+          const knee=Math.sign(z)*(z===inner ? 1.834:3.122);
+          const main=leaf(fore,bodySplit,z,knee,"powered");
+          leaf(fore,bodySplit,knee,mid,z===inner ? "fairing":"centre",main);
+          if(z===outer)jacks.push(centreJack(leaves,jackX,head,foot));
+          leaf(bodySplit,aft,z,mid,"powered");
+        }
+      }else{
+        for(const z of [inner,outer]){
+          leaf(fore,4.4,z,mid,"powered");
+          leaf(4.4,aft,z,mid,"strut");
         }
       }
     }
@@ -229,7 +261,7 @@ export function wheelWells(){
     const p=doors.attributes.position,n=doors.attributes.normal,rest=p.clone(),norm=n.clone();
     const actuate=parked ? undefined:doorActuators(root,metal,mounts,height);
     let last=-1;
-    function move({travel,door,strut,wingDoor,wingFold}:ReturnType<typeof gearMotion>){
+    function move({travel,door,strut,wingDoor,wingFold,centre,fairing}:ReturnType<typeof gearMotion>){
       if(last===travel)return;
       last=travel;
       actuate?.(door,wingDoor);
@@ -239,7 +271,8 @@ export function wheelWells(){
         // Carry the auxiliary hinge on the main door. Its own fold is
         // relative to that hinge, including on a mid-cycle reversal.
         const turn=outer ? outer.angle*stroke:0,cos=Math.cos(turn),sin=Math.sin(turn);
-        const angle=turn+stroke*leaf.angle,c=Math.cos(angle),s=Math.sin(angle);
+        const own=leaf.drive==="centre" ? centre:leaf.drive==="fairing" ? fairing:stroke;
+        const angle=turn+own*leaf.angle,c=Math.cos(angle),s=Math.sin(angle);
         for(let i=leaf.start;i<leaf.end;i++){
           const x=rest.getX(i),y=leaf.axis(x),dy=rest.getY(i)-y,dz=rest.getZ(i)-leaf.hinge;
           let py=y,pz=leaf.hinge;
@@ -252,10 +285,11 @@ export function wheelWells(){
           n.setXYZ(i,norm.getX(i),norm.getY(i)*c-norm.getZ(i)*s,norm.getY(i)*s+norm.getZ(i)*c);
         }
       }
+      for(const jack of jacks)jack(p,n,rest,norm);
       p.needsUpdate=n.needsUpdate=true;
     }
     floor.length=0;
-    move({travel:0,door:0,wingDoor:0,strut:1,fold:0,wingFold:0});
+    move(gearMotion(1));
     return move;
   }
   return {cut,fit};

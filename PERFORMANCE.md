@@ -3885,3 +3885,9 @@ Against 7bc4010, an isolated gear assembly with the untextured test wheels used 
 ### Body leg pin and brace
 
 One shared mesh updates both pairs of dragstays only when the fold angle changes. In the same 900 × 460 close inspection of the extended gear, Chromium recorded 54 submissions and 283,279 triangles including shadows, up from 52 and 277,255 at 572014c. The isolated untextured gear model uses 13 meshes, 43,044 triangles and 731,628 bytes of geometry attributes and indices. Median CPU time for a retraction step including ground contact was 18 µs over seven warmed sets of 450 steps.
+
+### Body door fold
+
+In 568 × 320 Chromium touch emulation during night rain, the revised doors added 6,160 submitted triangles including shadow passes. Compared with 5104fde, the right turn stayed at 185 draws, gear stowed at 44 and braking with reverse at 189. Braking submitted 531,093 triangles. The two moving jacks share the existing door batch. These counts come from software WebGL. Physical phone frame time remains unmeasured.
+
+For the same 16 second gear selection, Web Audio stereo renders at 44.1 kHz measured −19.59 to −19.50 dBFS RMS outside and −33.31 to −33.23 upstairs. Peak absolute sample across the four new renders, including reversals and a moving listener, was 0.875. These are signal measurements at a fixed mix gain.

@@ -697,3 +697,7 @@ The aft wheel pairs and their steering hardware turn together. Next carry the si
 ### A380 body doors
 
 The folding links now reach their straight stop on extension. Fit the body doors around the deployed cylinders, fold the centre panels into the wells and match their hydraulic sounds to the separate movement.
+
+### A380 undercarriage follow-up
+
+Keep the centre doors, fairings and rear steering in the approach and reversal checks. Compare ground and loaded clearances again if the bogie, tire radius or belly changes. Check the gear mix on phone speakers and headphones. The next wing inspection covers hinge bearings and the different drives on the three ailerons per side.

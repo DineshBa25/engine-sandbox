@@ -7,6 +7,45 @@ export type DoorMount={
   arm:number;pinY:number;headY:number;
 };
 
+// The body centre door is driven from another moving door. Both pin
+// centres are vertices of their respective panels. Read them back after
+// posing the hinges so the ram follows the actual compound rotation.
+export function centrePin(b:ReturnType<typeof model>,x:number,y:number,z:number,
+  height:(x:number,z:number)=>number,outer:boolean){
+  const u=y+(outer ? .304:-.02),v=z+Math.sign(z)*(outer ? .396:-.136);
+  const pin=b.vertices;
+  b.addOwned(axis([[-.061,0],[-.061,.023],[.061,.023],[.061,0]],8),shadow,[x,u,v]);
+  for(const side of [-1,1]){
+    const a=x+.046*side;
+    b.span(steel,[a,height(a,v)+.045,v],[a,u,v],.027);
+  }
+  return pin;
+}
+
+type Attribute=T.BufferAttribute|T.InterleavedBufferAttribute;
+export function centreJack(b:ReturnType<typeof model>,x:number,head:number,foot:number){
+  const start=b.vertices;
+  function tube(profile:[number,number][],paint:string){
+    b.addOwned(axis(profile,10).rotateZ(Math.PI/2),paint,[x,0,0]);
+  }
+  tube([[0,.03],[.043,.041],[.275,.041],[.281,.026]],"#b68d55");
+  tube([[.219,.039],[.224,.047],[.256,.047],[.261,.039]],shadow);
+  const rod=b.vertices;
+  tube([[.272,.02],[.36,.02],[.368,.03],[.385,.03]],silver);
+  const end=b.vertices;
+  return (p:Attribute,n:Attribute,rest:Attribute,norm:Attribute)=>{
+    const y=p.getY(head),z=p.getZ(head);
+    const dy=p.getY(foot)-y,dz=p.getZ(foot)-z,length=Math.hypot(dy,dz);
+    const c=dy/length,s=dz/length;
+    for(let i=start;i<end;i++){
+      const u=rest.getY(i),v=rest.getZ(i),ny=norm.getY(i),nz=norm.getZ(i);
+      const along=i>=rod && u>.3 ? u+length-.385:u;
+      p.setXYZ(i,rest.getX(i),y+along*c-v*s,z+along*s+v*c);
+      n.setXYZ(i,norm.getX(i),ny*c-nz*s,ny*s+nz*c);
+    }
+  };
+}
+
 // A380 AC §2-3-0. Draw a pinned cylinder between the bay wall and the
 // driven door. Only the rod slides. Both barrel and trunnions are rigid.
 export function doorActuators(root:T.Group,metal:T.Material,mounts:DoorMount[],height:(x:number,z:number)=>number){

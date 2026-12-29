@@ -3106,3 +3106,9 @@ Replaced block beams with axle housings, brake hardware and linked rear steering
 ### A380 raised journals and folding braces
 
 Added cross pins, bearings, two-link stays and shorter lateral torque links on both six-wheel legs. Inspected the attachments in the browser and sampled the right-hand assembly through 101 positions plus ten steering cases. The new stays cleared the wheels, beams and doors. The scissor pin initially clipped a middle tire and now clears it. Chromium checks included manual gear reversals, five viewport sizes and a 568 × 320 night rain landing. The build and all 1,002 tests passed.
+
+### A380 folding centre doors
+
+Replaced the two body doors that stayed down with openings around the extended legs. The centre sections fold against the outer panels and the inner fairings tuck up while the wheels pass. Both new jacks move with their hinges. Listened to the exterior and upper deck mixes and compared the exterior against 5104fde.
+
+Checked 301 gear positions and ten steering poses per side. A forced compression case found a rear tire crossing. Shaping the inner panel cleared it on the repeat sweep. Sampled 576 landing frames per side as well. No further panel-to-tire crossings appeared. Reversed the lever during travel in the browser and checked 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Completed a guided 27R circuit back to B3 and a manual approach through wet touchdown and reverse. The production build and 1,004 tests passed. These were Chromium emulation checks.
