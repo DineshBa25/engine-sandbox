@@ -9,6 +9,7 @@ const rollRate=2.87;
 // body frame this lowers the leading edge about the rear spar.
 export const trimDown=-2,trimUp=10;
 export const elevatorDegrees=(command:number)=>command*(command<0 ? 20:30);
+export const rudderDegrees=(command:number)=>30*command;
 
 // Control demands are normalized. Flex is tip displacement in metres,
 // relative to the unloaded aircraft, rather than a clock-driven animation.

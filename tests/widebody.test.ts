@@ -25,7 +25,7 @@ import {driveGeometry} from "../src/aircraft/widebody/fowler";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
 import {flapSpans,flapTracks,section,travelScale} from "../src/aircraft/widebody/wingPlan";
 
-import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
+import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {tailCone} from "../src/aircraft/widebody/tailCone";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
@@ -387,6 +387,38 @@ test("380 elevators rotate rigidly on both swept hinges and follow the trimmed s
   assert.deepEqual(p.array,rest.array);
 });
 
+test("380 both rudders turn 30 degrees either way without shearing or uploading the wings",()=>{
+  const root=new Group(),change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const c=new Circuit().controls;
+  change(0,c);
+  const tail=root.getObjectByName("Stabilizers") as Mesh;
+  const wings=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
+  const wing=wings.geometry.attributes.position as BufferAttribute,version=wing.version;
+  const p=tail.geometry.attributes.position,rest=p.clone();
+  const point=(i:number)=>new Vector3().fromBufferAttribute(p,i);
+  const axis=new Vector3(8.66-.763*7.36,11.55,0).normalize();
+  const panels=[false,true].map(upper=>{
+    const ids=Array.from({length:p.count},(_,i)=>i).filter(i=>
+      rest.getX(i)>71.1 && rest.getY(i)>11.399 && (rest.getY(i)>17.175)===upper);
+    assert.ok(ids.length>3);
+    const a=ids.reduce((i,j)=>rest.getY(i)<rest.getY(j) ? i:j);
+    const b=ids.reduce((i,j)=>rest.getY(i)>rest.getY(j) ? i:j);
+    const edge=()=>point(b).sub(point(a));
+    assert.ok(edge().length()>5);
+    return {a,edge,original:edge()};
+  });
+  for(const yaw of [1,-1,.5]){
+    c.yaw=yaw;change(0,c);
+    for(const {a,edge,original} of panels){
+      assert.ok((point(a).z-rest.getZ(a))*yaw<-.25);
+      assert.ok(edge().distanceTo(original.clone().applyAxisAngle(axis,yaw*Math.PI/6))<.00002);
+    }
+  }
+  c.yaw=0;change(0,c);
+  assert.deepEqual(p.array,rest.array);
+  assert.equal(wing.version,version);
+});
+
 test("380 gusts follow position and span and fade to zero at runway height",()=>{
   const f=new Circuit();
   f.practice();
@@ -501,7 +533,7 @@ test("380 roll spoilers limit gentle corrections, favour the tip and still follo
 
 test("380 aileron edges rotate at constant radius on a stationary wing as the centre catches up",()=>{
   const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
-  const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
   const p=mesh.geometry.attributes.position,rest=p.clone(),s=new Circuit().controls;
   assert.deepEqual(ailerons.map(panel=>panel[2].length),[4,4,5]);
   s.roll=-1;
@@ -588,7 +620,7 @@ test("380 lever 1 keeps slats out while the flaps unload and re-extend independe
 
 test("380 slat-only travel moves the leading edges while both trailing edges stay put",()=>{
   const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
-  const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
   const p=mesh.geometry.attributes.position,rest=p.clone();
   move(0,undefined,20/23);
   for(const side of [-1,1]){
@@ -629,7 +661,7 @@ test("380 spoiler noise follows the projected panels and the camera's right vect
 test("380 spoiler linkages follow six roll panels or all sixteen brakes and disappear at rest",()=>{
   const root=new Group(),s=new Circuit().controls;
   const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
-  const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
   const {drawRange,index,attributes:{position:p,normal:n}}=mesh.geometry;
   const closed=drawRange.count,rest=p.clone();
   const links=[...new Set(index!.array.slice(closed))];
@@ -689,7 +721,7 @@ test("380 Fowler panels each ride two supports with a fixed-length drive strut t
 test("380 full flaps and the five track fairings clear the runway through rotation",()=>{
   const root=new Group();
   const change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
-  const moving=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const moving=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
   const p=moving.geometry.attributes.position;
   // AC A380 §2-3-0, approximate extended edge and track heights in metres.
   const stations=[[5.86,1.54],[14,3.43],[21.5,4.56],[26,5.11],

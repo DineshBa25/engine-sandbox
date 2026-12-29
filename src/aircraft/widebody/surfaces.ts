@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {axis,finish,mint,navy,paint,shadow,signal,silver,steel,teal,wing,type V} from "../jet/shape";
+import {axis,finish,shadow,silver,steel,teal,wing,type V} from "../jet/shape";
 export {deflection,gradient} from "./wingPlan";
 import {deflection,flapHinge,flapSpans,flapTracks,fowler,gradient,section,sections,skin,spoilerPanels,trackDrop,travelScale,type Section} from "./wingPlan";
 import {flapCover,flapDrive,flapLeaf,flapSocket,type LinkPose} from "./fowler";
@@ -10,7 +10,7 @@ import {span} from "./dimensions";
 import {fullFlap,fullSlat} from "./highLift";
 import {Actuators} from "./actuators";
 import {wingSignals} from "./signals";
-import {horizontalTail} from "./tailplane";
+import {empennage} from "./tailplane";
 
 type Batch=ReturnType<typeof model>;
 const stations=[0,.002,.006,.017,.034,.065,.096,.122,.14,.31,.54,.68,.72,.8,.91,.997,1];
@@ -19,7 +19,7 @@ function rows(a:number,b:number,table=sections){
 }
 
 type Pose=(f:number,s:Actuators)=>number;
-type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;leading?:boolean;slide?:"flap";vertical?:boolean;tail?:boolean;link?:LinkPose;
+type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;leading?:boolean;slide?:"flap";link?:LinkPose;
   servo?:{hx:number;hy:number;armX:number;armY:number;closed:number;rod:number}};
 
 // Fixed skin bends without hinge rotation or rail travel. Only its height
@@ -56,7 +56,7 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry){
 // Only recompute the vertices when the actuator state changes.
 type Limit={count:number;parts:number;vertices:number};
 function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],clean:Limit,extended:Limit){
-  const mesh=finish(root,g,metal,"High lift, spoilers, ailerons, elevators and rudders");
+  const mesh=finish(root,g,metal,"High lift, spoilers and ailerons");
   mesh.frustumCulled=false;
   const p=g.attributes.position,n=g.attributes.normal;
   const xyz=p.array,normal=n.array,rest=xyz.slice(),norm=normal.slice();
@@ -64,23 +64,21 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
   const pivot=new Float32Array(p.count*2),bend=new Float32Array(p.count),slope=new Float32Array(p.count);
   for(const m of parts)for(let i=m.start;i<m.end;i++){
     const z=p.getZ(i);
-    const [x,y]=m.axis(m.vertical ? p.getY(i):Math.abs(z));
+    const [x,y]=m.axis(Math.abs(z));
     pivot[2*i]=x;pivot[2*i+1]=y;
-    if(!m.tail){
-      bend[i]=deflection(z);
-      slope[i]=gradient(z);
-    }
+    bend[i]=deflection(z);
+    slope[i]=gradient(z);
   }
   let prior:Limit|undefined;
-  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastYaw=0,lastBrake=0,lastDump=0,lastRelief=0;
+  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastBrake=0,lastDump=0,lastRelief=0;
   return (f:number,s:Actuators,slats:number)=>{
     const port=s.tip(1),starboard=s.tip(-1);
     if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll &&
-       lastYaw===s.yaw && lastBrake===s.spoilers && lastDump===s.dump && lastRelief===s.relief)return;
+       lastBrake===s.spoilers && lastDump===s.dump && lastRelief===s.relief)return;
     lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
-    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastYaw=s.yaw;lastBrake=s.spoilers;
+    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastBrake=s.spoilers;
     const limit=s.spoiler(-1) || s.spoiler(1) ? undefined:f ? extended:clean;
     // Reset a closing linkage once before skipping it on subsequent flex.
     const count=Math.max(prior?.parts??parts.length,limit?.parts??parts.length);
@@ -97,7 +95,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
       // needs the rest pose and the local flex, even on the frame when
       // it returns from a deflection. Leave the pin geometry to the
       // full solver, including at zero commanded angle.
-      if(!a && !slide && !link && !m.servo && !m.tail && !m.vertical){
+      if(!a && !slide && !link && !m.servo){
         for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
           const tip=rest[j+2]<0 ? starboard:port;
           xyz[j]=rest[j];
@@ -115,15 +113,6 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
         const dx=hx+armX*c-armY*h,dy=hy+armX*h+armY*c;
         const length=Math.hypot(dx,dy);
         c=dx/length;h=dy/length;extension=length-closed;
-      }
-      // A rudder rotates in XZ. Every other surface keeps its original Z.
-      if(m.vertical){
-        for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
-          const x=pivot[2*i],dx=rest[j]-x,z=rest[j+2],nx=norm[j],nz=norm[j+2];
-          xyz[j]=x+dx*c-z*h;xyz[j+2]=dx*h+z*c;
-          normal[j]=nx*c-nz*h;normal[j+2]=nx*h+nz*c;
-        }
-        continue;
       }
       for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
         const x=pivot[2*i],y=pivot[2*i+1],dy=rest[j+1]-y,z=rest[j+2];
@@ -357,78 +346,9 @@ function slatTracks(b:Batch,a:number,end:number,side:number){
   }
 }
 
-// Split the fin and the paint at both rudder hinges. No rigid badge
-// floats across the moving trailing edge.
-function fin(base:Batch,b:Batch,parts:Motion[]){
-  const row=(v:number)=>{
-    const x=56.7+v*8.66,y=11.4+11.55*v,chord=14.42-v*7.36,w=.03+.83*chord/14.42;
-    const at=(u:number,side:number):V=>[x+chord*u,y,side*(.03+(w-.03)*(1-u)/.68)];
-    return {x,y,w,at};
-  };
-  const lead=(v:number):V[]=>{
-    const {x,y,w,at}=row(v);
-    return [[x,y,0],[x+.6,y,w*.6],at(.32,1),at(.747,1),at(.747,-1),at(.32,-1),[x+.6,y,-w*.6],[x,y,0]];
-  };
-  const first:V[]=[[51.5,9,0],[52.1,9,.62],[57.67,9,1.04],[67.11,9,.37],[67.11,9,-.37],[57.67,9,-1.04],[52.1,9,-.62],[51.5,9,0]];
-  const cap=lead(1.105);
-  base.addOwned(loft([first,lead(0),lead(.5),lead(1),cap]),navy,[0,0,0]);
-  for(let i=1;i<cap.length-2;i++)base.faces(navy,[cap[0],cap[i],cap[i+1]]);
-  // The rudder ends above the APU. Close the fixed fillet under its
-  // lower edge without doubling the faces along the fin's aft spar.
-  const fillet:V[]=[[67.11,9,.37],[70.85,9,.056],[70.85,9,-.056],[67.11,9,-.37]];
-  const end:V[]=[];
-  for(const [u,side] of [[.747,1],[1,1],[1,-1],[.747,-1]]){
-    const point=row(0).at(u,side);
-    point[1]-=.044;
-    end.push(point);
-  }
-  base.addOwned(loft([fillet,end]),navy,[0,0,0]);
-  base.faces(navy,[end[0],end[1],end[3],end[1],end[2],end[3]]);
-  type UV=[number,number];
-  function stripes(batch:Batch,u0:number,u1:number,v0:number,v1:number){
-    function patch(color:string,...path:UV[]){
-      for(const [axis,cut,dir] of [[0,u0,1],[0,u1,-1],[1,v0,1],[1,v1,-1]]){
-        const next:UV[]=[];
-        for(let i=0;i<path.length;i++){
-          const a=path[i],d=path[(i+1)%path.length],l=dir*(a[axis]-cut),r=dir*(d[axis]-cut);
-          if(l>=0)next.push(a);
-          if(l*r<0)next.push([a[0]+(d[0]-a[0])*l/(l-r),a[1]+(d[1]-a[1])*l/(l-r)]);
-        }
-        path=next;
-      }
-      for(const side of [-1,1]){
-        const pts=path.map(([u,v])=>{
-          const p=row(v).at(u,side);p[2]+=side*(color===teal ? .009:color===mint ? .015:color===paint ? .021:.027);return p;
-        });
-        for(let j=2;j<pts.length;j++)batch.faces(color,[pts[0],pts[j-1],pts[j]]);
-      }
-    }
-    patch(teal,[.34,.15],[.946,.02],[.37,.85]);
-    patch(mint,[.377,.408],[.894,.118],[.55,.46]);
-    patch(paint,[.332,.66],[.973,.23],[.59,.32]);
-    patch(signal,[.336,.35],[.69,.234],[.477,.344]);
-  }
-  stripes(base,0,.747,0,1);
-  for(const [low,high] of [[0,.498],[.502,1.102]]){
-    const start=b.vertices;
-    const cross=(v:number)=>{
-      const {at}=row(v);
-      return [at(.756,1),at(1,1),at(1,-1),at(.756,-1),at(.756,1)];
-    };
-    b.addOwned(loft([cross(low),cross(high)]),navy,[0,0,0]);
-    for(const v of [low,high]){
-      const [a,c,d,e]=cross(v);b.faces(navy,[a,c,e,e,c,d]);
-    }
-    stripes(b,.756,1,low,high);
-    parts.push({start,end:b.vertices,vertical:true,tail:true,
-      angle:(_,c)=>-c.yaw*(low ? .43:.51),axis:y=>row((y-11.4)/11.55).at(.752,1)});
-  }
-}
-
 export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry,parked=false){
-  const fixed=model(),moving=model(),tail=model(),parts:Motion[]=[];
+  const fixed=model(),moving=model(),parts:Motion[]=[];
   const drives:(()=>void)[]=[],tracks:(()=>void)[]=[];
-  fin(tail,moving,parts);
   for(const side of [-1,1]){
     const joint=(start:number,hinge:number,angle:Pose,slide?:Motion["slide"],face=0)=>{
       parts.push({start,end:moving.vertices,angle,slide,
@@ -503,7 +423,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       .map(([y,x,last])=>[[x,y,0],[x+.51,y,.044],[last,y,0],[x+.51,y,-.044],[x,y,0]])),teal,[0,0,tip]);
     wingSignals(fixed,side);
   }
-  const trim=horizontalTail(root,metal,tail);
+  const tail=empennage(root,metal);
   const limit=()=>({count:moving.drawCount,parts:parts.length,vertices:moving.vertices});
   const clean=limit();
   for(const fit of tracks)fit();
@@ -513,5 +433,5 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   const animate=drive(root,metal,moving.finish(),parts,clean,extended);
   const neutral=new Actuators();
   animate(0,neutral,0);
-  return (f:number,s=neutral,slats=f)=>{flex(s);animate(f,s,slats);trim(s);};
+  return (f:number,s=neutral,slats=f)=>{flex(s);animate(f,s,slats);tail(s);};
 }

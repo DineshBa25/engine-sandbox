@@ -2487,7 +2487,7 @@ Each side combines the six contact positions using distance and the current wing
 
 ### A380 wing vertex updates
 
-The fixed and moving batches use the packed three-component floating point attributes produced by the harbor model builder and wheel-well cutter. The flight update reads the original positions and normals and writes just the coordinates that can change. The wing box changes Y and the normal's Z. The rudders rotate in XZ, and the other hinged surfaces retain their original span station. All three cases retain the same buffer objects, draw ranges and upload rules.
+The fixed and moving batches use the packed three-component floating point attributes produced by the harbor model builder and wheel-well cutter. The flight update reads the original positions and normals and writes just the coordinates that can change. The wing box changes Y and the normal's Z. The hinged wing surfaces retain their original span station. All tail surfaces now use rigid 3D transforms and their own upload ranges.
 
 ### A380 aileron response and hinges
 
@@ -2544,3 +2544,7 @@ B3 requests ground power from bridge retraction through engine start, then again
 **Wing seat** moves the existing upper deck module aft by 24 window pitches and starts in the seat at window 50. Its listener follows the same station change. The eye aims farther outboard on tall phones so the wingtip stays in the opening. The two upper-deck views share one cabin and use the upper bridge.
 
 The apron texture and the axle model read the same 6 m grid in Gannet Bay coordinates. Each of the 11 axles samples only while loaded. The speed perpendicular to each crossing excites separate nose and main strut sounds. On asphalt, the acceleration of two long-wavelength profiles drives the wing response. The first contact of each bogie contributes an impulse based on sink rate. The existing symmetric and differential bending modes carry these velocity changes into the flaps, lights, pylons and engines. See [Kirk and Perry on taxi vibration](https://www.cambridge.org/core/journals/aeronautical-journal/article/abs/analysis-of-taxiing-induced-vibrations-in-aircraft-by-the-power-spectral-density-method/7A5160F3402F662A3D612298996151E4) and the [FAA joint spacing guidance](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5320_6e.pdf#page=50).
+
+### A380 vertical tail
+
+The [Airbus surface diagram, page 21](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=21) and [FAA A58NM, page 5](https://openairdocs.org/files/sha256/32/9a/329a98798893eeb41bbe8a3e784996186b7da3a59510083d8e03df0aa21888ea#page=5) inform the two rudder leaves and their 30° travel to each side. The WHEEL / F CTL page and fin use the same achieved pedal angle. The leading edge turns inside a rounded recess about an inclined hinge. The lower seal lifts with the blade. Clipping the emblem into the flat sides at assembly time gives each point on the surface just one paint colour. The cove, hinge bands, seals and discharge wicks share the stabilizer draw.

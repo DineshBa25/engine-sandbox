@@ -3745,3 +3745,7 @@ At the tail camera, eight seconds at steady unloaded power measured −36.55 dBF
 On a dry manual approach with the actuators neutral, the new seat submitted 63 calls and 315,742 triangles at 900 × 460, equal to the trial camera before ground loads. Holding right roll at 320 × 480 submitted 54 calls and 271,332 triangles. Both readings include the interior and world passes in software WebGL. The forward and rear positions reuse one upper cabin. The ground model has no new meshes and skips wheel surveys in sustained flight.
 
 Sampling the same dry circuit every 20 ms gave a maximum change at the starboard tip of 1.05 cm on pushback, 0.81 cm on takeoff roll and 5.51 cm at first contact. The sampled speed, height and pitch traces were unchanged. Ten seconds of stereo cabin pushback went from −57.1 to −53.0 dBFS RMS with the joint impulses.
+
+### A380 fin and moving surfaces
+
+At full right pedal on 27R in the 900 × 460 Tail view, Chromium software WebGL submitted 400,838 triangles across 174 calls, up from 398,766 across 174. The isolated B3 stand viewed from the rear quarter remained at ten calls and six textures, with 145,363 triangles versus 144,327. Rudder motion now updates its part of the tail buffer independently. A gust no longer uploads the rudders with the wing, and pedal movement alone no longer deforms the wing buffers.

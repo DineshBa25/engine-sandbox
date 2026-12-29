@@ -634,3 +634,7 @@ The PW980A sequence is automatic at B3. Door geometry, motor speed, exhaust deta
 ### Wing seat and pavement response
 
 The aft window uses a repositioned upper cabin section. The aisle is local to that section. The two asphalt profiles, axle weight shares, joint heights and structural resonances are estimated. The apron uses the painted grid, while the runway response approximates roughness below the visible surface. Small tip excursions at taxi speed can be hard to see in a wide shot.
+
+### A380 rudder
+
+Both leaves share the yaw actuator and the full mechanical travel at all speeds. Rudder travel limitation with airspeed, yaw damper and independent hydraulic faults remain open. The hinge line, fairing, recess, seals and dischargers have estimated dimensions.

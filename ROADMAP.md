@@ -605,3 +605,7 @@ The four elevator panels, trimmable stabilizer and separate WHEEL / F CTL indica
 ### Wing and empennage
 
 The aft upper-deck seat now faces the moving surfaces. Slab crossings and wheel contact drive wing vibration and strut sound. The parked inspection exposed daylight between the two rudders. Recheck the hinge, logo and clearance at full left and right pedal.
+
+### A380 controls and cabin sound
+
+The two rudder leaves now share a swept pivot and a recessed seal. Revisit deflection scheduling at speed with flight control data. Compare cabin sound between the decks at B3, during the staggered start and over the waterfront. Check how much of the engine character survives the wind noise.

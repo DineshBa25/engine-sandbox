@@ -3,7 +3,7 @@ import {canvasMap} from "../geometry";
 import {bay,e4} from "../gannet";
 import {b3} from "./dimensions";
 import {inboard} from "./fan";
-import {elevatorDegrees} from "./actuators";
+import {elevatorDegrees,rudderDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
@@ -179,7 +179,13 @@ function systems(c:Pen,s:Circuit){
   }
   text(c,"GEAR "+gear,72,261,17,col===grey ? white:col);
   text(c,"N/W "+Math.round(-s.steering*deg)+"°",216,261,17,green);
-  const {stabilizer,pitch}=s.controls;
+  const {stabilizer,pitch,yaw}=s.controls;
+  const rudder=Math.round(rudderDegrees(yaw)),pointer=222+44*yaw;
+  text(c,"RUD",222,55,16);
+  path(c,white,2,178,82,178,74,266,74,266,82);
+  path(c,white,2,222,69,222,79);
+  path(c,green,3,pointer-5,87,pointer,77,pointer+5,87);
+  text(c,Math.abs(rudder)+"°"+(rudder ? rudder>0 ? " R":" L":""),222,104,18,green);
   function position(label:string,x:number,value:number){
     text(c,label,x,288,15,white,"left");
     text(c,Math.abs(value).toFixed(1)+"°"+(Math.abs(value)<.05 ? "":value>0 ? " UP":" DN"),x+124,288,16,green,"right");
@@ -226,7 +232,7 @@ export function instruments(){
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
-      s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.reverseSelected,s.reversePower,
+      s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.apu.mode,Math.round(s.apu.n1),...s.n1,
       ...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;

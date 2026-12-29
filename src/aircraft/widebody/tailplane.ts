@@ -1,7 +1,8 @@
 import * as T from "three";
-import type {model} from "../../city/harbor/model";
+import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {finish,shadow,silver,steel,wing,type V} from "../jet/shape";
+import {verticalTail} from "./verticalTail";
 import {elevatorDegrees,type Actuators} from "./actuators";
 
 type Batch=ReturnType<typeof model>;
@@ -139,7 +140,8 @@ function elevator(b:Batch,side:number,a:number,end:number,slots:Rib[][]){
   }
 }
 
-export function horizontalTail(root:T.Group,metal:T.Material,b:Batch){
+export function empennage(root:T.Group,metal:T.Material){
+  const b=model(),rudder=verticalTail(b);
   const first=b.vertices;
   const leaves=[-1,1].map(side=>{
     stabilizer(b,side);
@@ -172,26 +174,38 @@ export function horizontalTail(root:T.Group,metal:T.Material,b:Batch){
       }
     }
   }
-  let last=0,pitch=0;
+  let last=0,pitch=0,yaw=0;
   return (s:Actuators)=>{
-    if(last===s.stabilizer && pitch===s.pitch)return;
-    const baseMoved=last!==s.stabilizer;
-    last=s.stabilizer;pitch=s.pitch;
+    const turned=yaw!==s.yaw,baseMoved=last!==s.stabilizer,deflected=baseMoved || pitch!==s.pitch;
+    if(!turned && !deflected)return;
+    if(turned){
+      yaw=s.yaw;
+      pose(rudder.first,first,rudder.pose(yaw));
+    }
     if(baseMoved){
+      last=s.stabilizer;
       trim.makeRotationZ(last*rad).setPosition(pivot).multiply(trimBack);
       pose(first,split[0],trim);
     }
-    const angle=elevatorDegrees(pitch)*rad;
-    for(let i=0;i<2;i++){
-      hinge.makeRotationAxis(i ? axis:mirrored,i ? angle:-angle).setPosition(origin).multiply(back).premultiply(trim);
-      pose(split[i],split[i+1]??p.count,hinge);
+    if(deflected){
+      pitch=s.pitch;
+      const angle=elevatorDegrees(pitch)*rad;
+      for(let i=0;i<2;i++){
+        hinge.makeRotationAxis(i ? axis:mirrored,i ? angle:-angle).setPosition(origin).multiply(back).premultiply(trim);
+        pose(split[i],split[i+1]??p.count,hinge);
+      }
     }
     for(const attribute of [p,n]){
       if(attribute instanceof T.BufferAttribute){
-        // Keep any pending stabilizer update until a renderer sees it.
-        const start=baseMoved || attribute.updateRanges.some(r=>r.start===3*first) ? first:split[0];
+        // Keep pending changes on a culled tail until a renderer sees it.
+        let from=3*(turned ? rudder.first:baseMoved ? first:split[0]);
+        let to=3*(deflected ? attribute.count:first);
+        for(const range of attribute.updateRanges){
+          from=Math.min(from,range.start);
+          to=Math.max(to,range.start+range.count);
+        }
         attribute.clearUpdateRanges();
-        attribute.addUpdateRange(3*start,3*(attribute.count-start));
+        attribute.addUpdateRange(from,to-from);
       }
       attribute.needsUpdate=true;
     }
