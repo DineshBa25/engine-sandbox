@@ -3158,3 +3158,9 @@ Switched to the aisle and back, opened and closed the fourth drive and reversed 
 ### A380 wet wing on final
 
 On the 138 kt manual 27R approach, vapour forms over both bent wings, thins on the spoiler side through a right roll and returns as the controls move left. The effect clears at touchdown while the wheels still throw spray. Compared the same positions from Controls, Wing and Wing seat in daytime rain. Used the [Heathrow A380 approach in low cloud and rain](https://www.alamy.com/stock-photo-january-3rd-2015-heathrow-airport-london-low-cloud-and-rain-provide-77070045.html) for visual context. No photograph ships in the simulator.
+
+### A380 reverse from the upper deck
+
+Reverse now builds at the two translating sleeves as their fans accelerate. The window passes more of the vane noise than the aisle, and the deck width controls a short stereo return. Compared six pairs of stereo recordings, including wet and dry touchdown, simultaneous flap travel and gear extension, and listening beside the exposed cascade. The closest reverse recording peaked at −1.0 dBFS.
+
+The production build and 106 flight tests passed. Flew the manual final, changed seats, landed, selected full reverse, paused, resumed and stowed the sleeves in Chromium. Used a 320 × 480 to 568 × 320 rainy touch session and a dry 1366 × 768 desktop session. Both reached 96 kt with the sleeves shut and no page errors. Public checks of the preceding wing cloud build also passed on both phone orientations.

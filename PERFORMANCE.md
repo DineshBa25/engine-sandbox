@@ -3950,3 +3950,9 @@ On the revised 568 × 320 Wing seat approach at 839 ft and 138 kt the whole scen
 The production build passed 104 flight tests. In paired Chromium software WebGL captures at 900 × 460 in rain, Controls on 27R final moved from 90 draws and 407,258 triangles to 91 and 407,810. Wing seat changed from 65 and 400,542 to 66 and 401,104. With the spoilers up after landing both versions submitted 95 draws and 442,084 triangles. The one cloud batch allocates on demand and uses one 64 × 64 procedural texture.
 
 Night rain touch checks covered both stick directions and control hit targets at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. These are emulated viewports. Readback and controlled stepping do not establish device frame rates.
+
+### A380 powered reverse
+
+Paired 14 s stereo Web Audio renders in Chromium at 44.1 kHz used the same noise seed, 25 updates per second, a 138 kt wet approach, idle at 2.6 s and reverse selection at 5.24 s. Comparing 5.35–6.85 s against 11–13.65 s isolates sleeve opening at low power and established reverse. Stereo RMS change at the wing window went from −0.9 to +4.8 dB, in the aisle from −0.9 to +5.6 dB, and outside aft of the wing from +0.8 to +5.2 dB. The new exterior peak was −2.0 dBFS. The window peak remained −7.5 dBFS.
+
+In separate flap reversal and gear extension recordings the window measured 3.3 dB above the aisle during 5.35–6.85 s, up from 0.8 dB. Timings and levels use the uncompressed files before review encoding. These are relative measures of the simulated mix.

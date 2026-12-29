@@ -9,7 +9,8 @@ import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights";
 import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
-import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
+import {engineField,engineFlow,intakeFlow,reversePressure} from "../src/aircraft/widebody/engineSound";
+import {cabinTransmission} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
 import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
 import {Flyby} from "../src/aircraft/widebody/flyby";
@@ -438,6 +439,40 @@ test("380 fan and nozzle straddle a window and the hot jet dies before the fan s
   assert.ok(fanSpeed>20 && coast.jet>0 && coast.jet<running.jet && intakeFlow(c,fanSpeed)<inlet);
   assert.equal(coast.combustion+coast.rumble,0);
   assert.equal(engineFlow(c,0,0).jet,0);
+});
+
+test("380 reverse sound travels from the inboard sleeves and follows fan speed through stow",()=>{
+  const ear={x:12,y:6,z:-14,rightX:1,rightZ:0,velocity:{x:-63,y:0,z:0}};
+  const field=engineField(engines[2],.7,ear,false,340,.006,true);
+  const chute=field.cascade!;
+  assert.ok(field.fan.delay<chute.delay && chute.delay<field.jet.delay);
+  assert.ok(reversePressure(55,1,0)>9*reversePressure(21,1,0));
+  assert.equal(reversePressure(55,.5,0),.5*reversePressure(55,1,0));
+  assert.equal(reversePressure(55,0,0),0);
+  assert.equal(reversePressure(0,1,0),0);
+  const s=new Circuit();
+  s.practice(true);s.step(69.1,.9,1);s.manual!.throttle=0;s.step(2,.9,1);
+  s.manual!.select(s,"KeyV");s.step(5.8,.9,1);
+  const sample=new EngineSample();
+  const pressure=engines.map((_,i)=>{
+    sample.capture(s,i);
+    return reversePressure(sample.n1,sample.reverse,0);
+  });
+  assert.ok(!pressure[0] && pressure[1]>.9 && pressure[2]>.9 && !pressure[3]);
+  s.manual!.select(s,"KeyV");s.step(.5,.9,1);
+  sample.capture(s,1);
+  assert.ok(sample.reverse && reversePressure(sample.n1,sample.reverse,0)<pressure[1]);
+  s.step(5,.9,1);
+  assert.equal(s.controls.reversers,0);
+});
+
+test("380 cabin returns follow deck width and the distance to either window",()=>{
+  for(const [half,y] of [[2.78,9.05],[3.24,6.34]]){
+    const seat=cabinTransmission(half-.11,y),aisle=cabinTransmission(-1.31,y);
+    assert.deepEqual(seat,cabinTransmission(.11-half,y));
+    assert.ok(seat.cutoff>aisle.cutoff && seat.gain>aisle.gain && seat.reflection<aisle.reflection);
+    assert.ok(Math.abs(343*seat.delay-2*half)<1e-6);
+  }
 });
 
 test("380 flyby holds a world position through a pass and measures track speed across cuts",()=>{

@@ -2746,3 +2746,9 @@ In Wing seat, the upper-deck camera moves up to 39 mm closer to the window in la
 `WingWake` estimates the peak pressure drop from the manual lift curve and dynamic pressure. It applies isentropic cooling and compares the local water vapour pressure with saturation. The expansion follows [Gierens et al., JAS 66, 217–226](https://elib.dlr.de/58309/1/i1520-0469-66-2-217.pdf). The low-altitude pressure distribution, temperature and humidity are estimates. The same calculation runs on manual and guided legs.
 
 The upper wing cloud shares air distance with the strake trails. Its centres move with the local rib, its thickness in view depends on the angle to the wing and each spoiler weakens its own region. The white wing strobes and inspection lamps affect the night tint. The free trails keep their world history when the cloud clears.
+
+### A380 reverse sound and passenger transmission
+
+Engines 2 and 3 have an additional acoustic source at the centre of the exposed cascade. Each samples its own fan speed and sleeve travel at the emission time. The band around blade passage tracks 24 times the fan frequency. The broader turbulent components use an estimated velocity exponent from the [NASA cascade tests](https://ntrs.nasa.gov/citations/19740009391). A separate vibration enters each wing root.
+
+The passenger path uses the distance to the glazing, a filtered direct path and a weaker stereo reflection delayed by one deck width. See the [NASA window study](https://ntrs.nasa.gov/citations/19870002889) for the transmission mechanism and [Assessment of in-cabin noise of wide-body aircrafts](https://www.sciencedirect.com/science/article/abs/pii/S0003682X22001839) for A380 measurements. The cockpit retains its own filtering. All material is synthesized.

@@ -9,6 +9,7 @@ export const mainTrunnion=3.77,wingTrack=6.228;
 export const bodyJournal=.475;
 export const mainDoor={x:6.7,y:5.1,z:3.27},upperDoor={x:17.1,y:7.87,z:3.12};
 export const windowPitch=.81;
+export const cabinHalfWidth=(upper:boolean)=>upper ? 2.78:3.24;
 // Approximate lighting stations from AC A380 §2-10-0.
 export const beaconX=27.25,scanStations=[16.54,18.55];
 export const windowStation=(index:number)=>7.83+index*windowPitch;

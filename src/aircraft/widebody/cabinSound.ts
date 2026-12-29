@@ -1,8 +1,8 @@
 import type {Circuit} from "./circuit";
-import type {EngineEar} from "./engineSound";
+import {reversePressure,type EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
 import {ipHz} from "./core";
-import {engines,wingGear} from "./dimensions";
+import {cabinHalfWidth,engines,wingGear} from "./dimensions";
 import {rainSound} from "../jet/rainSound";
 import {wiperSound} from "../../city/weather/wiperSound";
 
@@ -10,6 +10,18 @@ type Driver=(hz:number,level:number)=>void;
 type Wash=(to:AudioNode,offset:number,q:number,period:number,bank:AudioScheduledSourceNode[])=>Driver;
 type Tone=(to:AudioNode,wave:PeriodicWave|undefined,bank:AudioScheduledSourceNode[])=>Driver;
 type Target=(param:AudioParam,value:number,time?:number)=>void;
+
+// Glazing is a more direct path for the high bands next to a window
+// (NASA NTRS 19870002889). Use the actual distance to the sidewall.
+// Cutoffs and gain are estimates. The camera can lean towards the pane.
+export function cabinTransmission(lateral:number,height:number){
+  const upper=height>8;
+  const half=cabinHalfWidth(upper);
+  const gap=Math.max(0,half-Math.abs(lateral));
+  const glass=1/(1+(gap/.68)**2);
+  return {cutoff:(upper ? 408:514)+glass*(upper ? 438:556),gain:.32+.159*glass,
+    delay:2*half/343,reflection:.53-.145*glass};
+}
 
 // A left and right patch of windows and overhead diffusers. Sit near a
 // window to hear more of the flow at that wall. Look out and the same
@@ -52,6 +64,7 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
     const path=ctx.createStereoPanner();
     path.connect(bus);
     const low=tone(path,harmonics,bank),intermediate=tone(path,undefined,bank);
+    let reverse:Driver|undefined;
     return (s:Circuit,ear:EngineEar,transmission:number)=>{
       const dx=wingGear-ear.x,z=Math.sign(engine.z)*4-ear.z;
       set(path.pan,.43*(dx*ear.rightX+z*ear.rightZ)/Math.hypot(dx,z,2));
@@ -59,6 +72,10 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       const fan=fanHz(s.n1[i]),ip=ipHz(s.cores[i].n2);
       low(fan,.052*strength*(fan/45)**2);
       intermediate(ip,.012*strength*(ip/120)**1.73);
+      // A separate low-frequency response of the structure under
+      // reverse. Its direction follows the root, not the intake.
+      if(inboard(i) && s.controls.reversers)reverse??=wash(path,.37+i*2.1,2.2,5.39-.24*i,bank);
+      reverse?.(148+1.91*fan,2.91*strength*reversePressure(s.n1[i],s.controls.reversers,0));
     };
   });
   const sides=[-1,1].map((side,i)=>{
@@ -71,7 +88,7 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
     const glass=wash(skin,3.08-1.47*i,1.09,4.36+.51*i,bank);
     return (s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number)=>{
       const upper=!flight && ear.y>8;
-      const half=flight ? 1.65:upper ? 2.78:3.18;
+      const half=flight ? 1.65:cabinHalfWidth(upper);
       const near=1/(1+.42*Math.abs(half*side-ear.z));
       const ahead=-ear.rightX*side;
       const across=ear.rightZ*side;

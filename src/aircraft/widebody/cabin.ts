@@ -2,7 +2,7 @@ import * as T from "three";
 import {model,instances} from "../../city/harbor/model";
 import {canvasMap,loft} from "../geometry";
 import {navy,silver,teal,type V} from "../jet/shape";
-import {floorLevel,windowPitch,windowStation} from "./dimensions";
+import {cabinHalfWidth,floorLevel,windowPitch,windowStation} from "./dimensions";
 import {cabinSeats} from "./cabinSeats";
 import {pivot} from "./taxiPath";
 import type {Circuit} from "./circuit";
@@ -119,7 +119,7 @@ export function cabin(upper:boolean){
   const wash=new T.DirectionalLight(upper ? 0xffc686:0x8abfff);
   wash.position.set(.5,.1,-.8);
   scene.add(fill,key,wash);
-  const half=upper ? 2.78:3.24;
+  const half=cabinHalfWidth(upper);
   const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   const {lamps,exit}=cabinShell(scene,paint,upper,half);
   const screens=cabinSeats(scene,paint,upper,front);

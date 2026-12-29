@@ -733,3 +733,7 @@ The five external fairings per wing now have blunt ends and track 5 carries a je
 ### A380 wet approach
 
 The loaded wing now develops a transient cloud in rain. Check the visual handoff to tire spray and the sound of the two inboard reversers from the wing seat and aisle. Retain separate flap, slat and actuator cues when the cabin filters change.
+
+### A380 passenger listening checks
+
+Keep the matched landing and flap sequences when comparing cabin changes. Check outer wing motion and the sound locations of the moving slat racks and roll controls during a reversal, a gust and ground contact. Verify that fast playback and camera changes leave the wing settled at the gate.

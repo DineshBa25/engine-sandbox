@@ -782,3 +782,7 @@ The fairing profiles, deployed hinge angles and outlet dimensions are visual est
 ### A380 approach condensation
 
 Rain estimates humidity below 1,020 m. The upper wing effect models short-lived droplets and omits wake ice and cruise contrails. The density field is sampled at the wing and projected using soft flattened shapes. Individual droplets, local pressure taps and light transport in the cloud are outside this approximation.
+
+### A380 cabin sound
+
+Passenger filtering and the first lateral reflection approximate seating effects. The model has no measured A380 impulse responses. Reverse uses fan speed to estimate bypass jet velocity. The recorded levels describe digital output in Chromium at a fixed gain. Speaker response, physical cabin sound pressure and mobile audio processing remain unmeasured.

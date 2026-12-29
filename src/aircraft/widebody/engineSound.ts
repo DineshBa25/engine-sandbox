@@ -30,14 +30,26 @@ export function soundField(x:number,y:number,z:number,ear:EngineEar,cabin:boolea
 
 // Resolve the inlet and jet independently. At a window over the wing,
 // the compressor can be ahead of the listener and the jet behind them.
-export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:EngineEar,cabin:boolean,sound=340.29,pitch=0){
+export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:EngineEar,cabin:boolean,sound=340.29,pitch=0,cascade=false){
   const mount=pylonFrame(engine.z,tip,pitch);
   const source=(station:number)=>{
     const {x,y,z}=mount.point(engine.x+station,engine.y);
     return soundField(x,y,z,ear,cabin,sound);
   };
   const fan=source(rotorStation),jet=source(nozzleStation);
-  return {fan,jet,inlet:fan.gain*(1+.56*fan.front),rear:jet.gain*(1-.66*jet.front)};
+  // Centre of the exposed row of turning vanes, 3.01 m + half
+  // the 0.73 m sleeve travel. Sample that point on a moving pass.
+  return {fan,jet,cascade:cascade ? source(3.375):undefined,
+    inlet:fan.gain*(1+.56*fan.front),rear:jet.gain*(1-.66*jet.front)};
+}
+
+// NASA NTRS 19740009391, cascade reverser tests. Measured acoustic power
+// rose roughly as jet velocity to the 4.5–6 power. Use fan speed as
+// a velocity proxy and its 2.6 power for pressure. Directivity and
+// the relative level at idle are estimates for this installation.
+export function reversePressure(n1:number,open:number,front:number){
+  const velocity=Math.min(1,Math.max(0,n1/55));
+  return open*velocity**2.6*(1+.12*front-.14*front*front);
 }
 
 // Pressure envelopes are estimated. Fuel contributes immediately at

@@ -9,10 +9,10 @@ import {aileronSound} from "./aileronSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,inboard,outletTones,speedOfSound,tipMach} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
-import {engineField,engineFlow,intakeFlow,soundField,type EngineEar as Eye} from "./engineSound";
+import {engineField,engineFlow,intakeFlow,reversePressure,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
 import {sprayLevel} from "./tireWake";
-import {interiorSound} from "./cabinSound";
+import {cabinTransmission,interiorSound} from "./cabinSound";
 import {groundSound} from "../jet/groundSound";
 import {bodyGear,engines,length,noseGear} from "./dimensions";
 import type {Circuit} from "./circuit";
@@ -108,6 +108,14 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
   direct.connect(compress);wall.connect(cabin).connect(compress);
   cabin.gain.value=0;
+  // First lateral reflection across the passenger cabin. Swap the
+  // stereo channels on the return path, leaving the direct pan intact.
+  const bounce=ctx.createDelay(.03),split=ctx.createChannelSplitter(2),across=ctx.createChannelMerger(2);
+  const reflection=ctx.createGain();
+  reflection.gain.value=0;
+  wall.connect(bounce).connect(split);
+  split.connect(across,0,1);split.connect(across,1,0);
+  across.connect(reflection).connect(cabin);
   // Build the tail sources only while the APU is in use. The inlet
   // carries the electric starter, load compressor and door drive. Keep
   // exhaust energy and gas-generator orders at the muffler outlet.
@@ -152,19 +160,36 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   let apu:ReturnType<typeof auxiliary>|undefined;
   // The sleeve motor runs during travel. Flow through the cascade
   // depends on actual fan speed and stays audible during spool-down.
-  function reverser(pan:AudioNode,i:number){
-    const drive=whine(pan,blades),rumble=wash(pan,.67+1.46*i,.84),rush=wash(pan,1.94+1.71*i,.56);
-    return (state:EngineSample,spin:number,distance:number,front:number,pitch:number)=>{
-      const {reverse:open,time:t}=state;
-      const load=Math.min(1,Math.max(0,(state.n1-21)/34));
+  function reverser(i:number){
+    const pan=ctx.createStereoPanner(),sample=new EngineSample();
+    pan.connect(direct);pan.connect(wall);
+    const drive=whine(pan,blades);
+    const rumble=wash(pan,.67+1.46*i,.93,5.92-.21*i);
+    const washout=wash(pan,3.09-1.36*i,1.39,4.33+.34*i);
+    const rush=wash(pan,1.94+1.71*i,1.04,5.56-.43*i);
+    const passage=wash(pan,1.06+.91*i,18,4.82+.47*i);
+    let sounding=false;
+    return (s:Circuit,field:ReturnType<typeof soundField>)=>{
+      const {reverse:open,time:t,n1}=s.soundHistory.engine(s,i,field.delay,sample);
+      if(!sounding && !open)return;
+      sounding=!!open;
+      const {gain,pitch}=field;
+      set(pan.pan,field.pan);
       const moving=open>0 && open<1;
-      drive((334+75*Math.sin(open*Math.PI)+i*3)*pitch,moving ? distance*.015:0);
-      // The bypass stream now projects forward and out to the sides.
-      // Let the two jets buffet independently as the fans accelerate.
-      const flow=open*distance*(1+.32*front-.29*front*front)*Math.min(1,spin/10);
-      const pulse=1+.102*Math.sin(19.6*t+1.2*i)+.087*Math.sin(t*(31.5-i)+Math.sin(t*4.2));
-      rumble((71+2.25*spin)*pitch,flow*(.089+1.86*load**1.54)*pulse);
-      rush((281+11.6*spin)*pitch,flow*(.027+.241*load**1.27)*(.6+.4*pulse));
+      drive((334+75*Math.sin(open*Math.PI)+i*3)*pitch,moving ? gain*.018:0);
+      // Independent low roar and churning mid-band under the broad
+      // vane hiss. Follow fan speed through the idle interlock and
+      // spool-down even after the pilot has cancelled reverse.
+      const flow=gain*reversePressure(n1,open,field.front);
+      const spin=fanHz(n1);
+      const pulse=.97+.14*Math.sin(19.6*t+1.2*i)+.096*Math.sin(t*(31.5-i)+Math.sin(t*4.2));
+      const swirl=1+.21*Math.sin((7.34+.38*i)*t+2.31*i)+.12*Math.sin(12.74*t+1.63*i);
+      rumble((49+2.17*spin)*pitch,flow*3.37*pulse);
+      washout((93+5.31*spin)*pitch,flow*1.93*swirl);
+      rush((276+22.6*spin)*pitch,flow*.57*(.42+.58*pulse));
+      // Some of the aft fan field now leaves through the vanes.
+      // Broaden it around blade passage as it mixes with the crossflow.
+      passage(bladesPerFan*spin*pitch,gain*open*(n1/55)**2*.88*swirl);
     };
   }
   const layers=engines.map((engine,i)=>{
@@ -184,11 +209,11 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const bladeWash=wash(pan,1.24+i*1.33,5.5,period+.424);
     const tipWash=wash(pan,1.69+.924*i,1.13,period+.474);
     const discharge=wash(aft,.61+i*1.46,1.04,period+.259);
-    const cascade=inboard(i) ? reverser(pan,i):undefined;
+    const cascade=inboard(i) ? reverser(i):undefined;
     const fanSample=new EngineSample(),jetSample=new EngineSample();
     const surge=(t:number)=>.95+.029*Math.sin(t*(2.47+i*.076))+.021*Math.sin(t*4.1+i*.7);
     return (s:Circuit,ear:Eye,inside:boolean)=>{
-      const field=engineField(engine,s.controls.tip(engine.z),ear,inside,speedOfSound(s.height),s.controls.mounts[i].pitch);
+      const field=engineField(engine,s.controls.tip(engine.z),ear,inside,speedOfSound(s.height),s.controls.mounts[i].pitch,!!cascade);
       const {inlet,rear,fan:{gain:distance,front,pitch},jet:{pitch:jetPitch}}=field;
       // Flyby hears the inlet and nozzle at their own emission times.
       // All attached cameras use one current sample per engine.
@@ -248,7 +273,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const runUp=fanLoad(jet.n1);
       const aftTone=exit*(.56-.44*field.jet.front)*Math.min(1,(jet.n1/21)**2);
       vane(turn,aftTone*(.013+.007*runUp+.081*runUp*(1-runUp))*surge(jet.time));
-      cascade?.(state,spin,distance,front,pitch);
+      if(field.cascade)cascade?.(s,field.cascade);
     };
   });
   const body=ctx.createStereoPanner();
@@ -431,8 +456,11 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     if(visiting){trip?.quiet();visiting=false;}
     set(volume.gain,mute ? 0:gain*(seat ? .52:deck ? .56:eye?.velocity ? 1.45:.79),mute ? .019:.064);
     if(mute){release();return;}
-    set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
-    set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);
+    const lining=listener && cabinTransmission(listener.x,listener.y);
+    if(lining)set(bounce.delayTime,lining.delay,.022);
+    set(reflection.gain,lining?.reflection??0);
+    set(wall.frequency,lining?.cutoff??465);
+    set(direct.gain,deck ? 0:1);set(cabin.gain,lining?.gain??(deck ? .29:0));
     mechanisms(s,deck,wet,eye);
     const ear=listener ? {x:listener.z,y:listener.y,z:-listener.x,rightX:-Math.sin(listener.yaw),rightZ:-Math.cos(listener.yaw)}
       :eye??{x:34,y:12,z:seat ? -17:0,rightX:0,rightZ:pan};
