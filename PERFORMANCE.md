@@ -4284,3 +4284,5 @@ Against e81e898 the yoke grew from 88 × 88 CSS pixels to 187 × 157 at 568 × 3
 The 568 × 320 cockpit approach drew 132 calls and 210,206 triangles before and after. At 320 × 480 both readings were 136 calls and 214,798 triangles. Entry scripts at gzip level 6 grew by 817 bytes for the A380, 163 for the 738 and 165 for the Skyhawk. Measurements used Chromium with touch emulation and software WebGL. The simulation clock was stepped for replay. Physical phone frame rates remain unmeasured.
 
 In matched 48 kHz stereo renders the idle exterior level before selection stayed at −29.53 dBFS RMS. During deployment from 1.38 to 2.53 s the 1.2–1.8 kHz band rose from −43.90 to −36.61 dBFS. During the stow latch at 6.18–6.41 s the cabin level rose from −41.55 to −37.86 dBFS. The separate powered rollout peaked at −0.97 dBFS outside and −6.53 dBFS in the cabin.
+
+The adjustment to the maximum control height adds 34 bytes to the shared flight stylesheet at gzip level 6 relative to 4a583c4. At the 64 px setting, the applied lift with no safe insets is 9 px at 400 × 320, 31.8 px at 320 × 480 and 64 px at 390 × 844.

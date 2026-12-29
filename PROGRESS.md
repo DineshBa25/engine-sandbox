@@ -3493,6 +3493,8 @@ Compare the A380 at 568 × 320 [before](docs/flight-touch-before-568.jpg) and [a
 
 Chromium touch replays covered [an A380 flare in night rain](docs/flight-touch-rain.jpg) with three fingers on yoke, rudder and thrust, [a 738 landing](docs/flight-touch-738.jpg) at 211 ft/min with flare assist selected and [a Skyhawk flare](docs/flight-touch-skyhawk.jpg) at 9 ft. Brake to E2 released at 10 kt on the A380. Manual braking brought the A380 and Skyhawk to rest. The browser checks also covered dragging, releasing, swapping sides and restoring the touch defaults.
 
+With Raise flight controls set to maximum, the 320 × 480 yoke marker used to reach into the central sightline. Compare the same A380 approach [before](docs/flight-raised-before.jpg) and [after the height limit changed](docs/flight-raised-after.jpg). The 400 × 320 layout can also lift the controls by 9 px. The default position stays put.
+
 ### Separate A380 reverser drives
 
 See the [inboard sleeve opening](docs/380-electric-drive.jpg) during rollout. Listen to the same idle selection [before](docs/380-drive-before.mp3) and [after](docs/380-drive-after.mp3). The motor starts at 1 s and stow is selected at 4.4 s. The new drive noise changes with speed, with a short impact at the end of each stroke. The production build succeeded and 1,089 automated tests passed.

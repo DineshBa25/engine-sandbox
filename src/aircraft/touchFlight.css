@@ -9,7 +9,10 @@
     --pad:min(34%,(100% - 132px)/2,62dvh,360px);
     --command-height:clamp(44px,11dvh,53px);
     --row-height:var(--throw);
-    margin-bottom:clamp(0px,min(var(--room) - var(--throw) - 151px,58dvh - var(--throw) - var(--safe-bottom)),var(--lift));
+    /* A raised pad may overlap the scenery, but keep its centre marker
+       and the engine buttons below the central sightline. */
+    --clearance:max(110px,var(--throw) / 2 + 24px);
+    margin-bottom:clamp(0px,min(var(--room) - var(--throw) - 132px,40dvh - var(--edge) - var(--safe-bottom) - var(--clearance)),var(--lift));
     padding-inline:clamp(0px,(100% - 2 * var(--pad) - 132px)/2,var(--inset));
     & .flight-stick {
       width:var(--pad); height:var(--throw); aspect-ratio:auto; border-radius:24px;
@@ -42,7 +45,9 @@
      yoke as the gear and spoiler buttons switch to rollout controls. */
   @media (max-width:540px) and (min-height:440px) {
     .flight-hud[data-large=true] .hud-inputs:not([data-compact=true]) {
-      --throw:clamp(205px,min(46dvh,71vw),325px);
+      --throw:clamp(210px,min(46dvh,71vw),325px);
+      /* Leave the lower pedal label below the runway as well. */
+      --clearance:max(var(--throw) / 2 + 24px,var(--throw) / 4 + 96px);
       --pad:100%;
       --command-height:clamp(44px,6dvh,52px);
       display:grid; grid-template-columns:1.13fr 1fr;

@@ -900,4 +900,4 @@ Compare E1 and E2 at 27R in dry weather and rain using a physical phone and a co
 
 ### Touch landings on physical phones
 
-Repeat the 27R night approach and runway 36 flare on iOS and Android. Compare thumb reach in portrait and landscape with the yoke swapped, especially while bringing thrust to idle and then braking. Check the guides over bright pavement, fingertip coverage near the runway threshold and response during sustained dragging. Compare inboard reverser stow from the wing seat and beside the runway on headphones.
+Repeat the 27R night approach and runway 36 flare on iOS and Android. Compare thumb reach in portrait and landscape with the yoke swapped and raised, especially while bringing thrust to idle and then braking. Check the guides over bright pavement, fingertip coverage near the runway threshold and response during sustained dragging. Compare inboard reverser stow from the wing seat and beside the runway on headphones.
