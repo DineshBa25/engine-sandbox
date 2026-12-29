@@ -4184,3 +4184,9 @@ The manual pedestal camera and lever fittings moved the 320 × 480 view from 31 
 In Chromium at 320 × 480 the earlier view from the A380 cockpit after stopping on 27R submitted 98 draws and 193,792 triangles. The cutouts, curved paint, signs and taxi display submitted 97 draws and 197,658 triangles in the repeat, about 2% more geometry. The spoiler view at 126 kt went from 87 draws and 411,530 triangles to 88 and 415,400. One canvas atlas and one draw cover the new exit sign faces. The turf shares its original island batch.
 
 At 900 × 460 in night rain the cockpit at rest submitted 119 draws and 234,682 triangles. The E2 turn in Chase used 121 draws and 472,978 triangles. These counts include the visible aircraft and airport. Software rendering with concurrent Chromium replays and skipped intermediate draws cannot establish physical phone frame rates.
+
+### A380 guidance after manual taxi
+
+Both production builds list 12 JavaScript resources on the A380 page. Across those resources, resuming guidance and supporting manual docking added 1,633 bytes before compression and 690 bytes after gzip at level 6 (486,209 to 486,899 bytes). The docking board reuses its existing canvas and mesh.
+
+On a 320 × 480 emulated phone at 6 kt, taking over 23 m from B3 used 49 draws and 113,040 triangles before the manual docking board correction. Keeping the board visible used 50 draws and 113,042 triangles. On the parallel at 19 kt, the cockpit submitted 125 draws and 201,222 triangles with both manual and guided controls.

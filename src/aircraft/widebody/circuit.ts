@@ -18,7 +18,7 @@ import {ManualFlight} from "./manual";
 import {acceleration,Departure} from "./runway";
 import {Brakes} from "./brakes";
 import {b3,noseGear,parkingNose} from "./dimensions";
-import {clearAt,exitStart,gateStop,inbound,pivot,pushEnd,pushPose,runwayJoin} from "./taxiPath";
+import {clearAt,exitStart,gateStop,inbound,onParallel,pivot,pushEnd,pushPose,taxiJoin} from "./taxiPath";
 
 // The guided demonstration and the manual handoff share one airframe. Both horizontal paths
 // follow the bogie centre; the nose gear tracks outside a turn.
@@ -171,11 +171,15 @@ export class Circuit{
       this.phase==="boarding" || this.phase==="complete";
   }
   get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
-  private arrival:ReturnType<typeof runwayJoin>=undefined;
+  private arrival:ReturnType<typeof taxiJoin>=undefined;
   private get stop(){return gateStop+(this.arrival?.route.extra??0);}
   get toStop(){return this.stop-this.distance;}
   get exitName(){return this.arrival?.route.name??"E2";}
   get landingRunway(){return this.arrival?.route.west===false ? "09L":"27R";}
+  get approachingStand(){
+    return !!this.manual && !this.manual.failed && !this.height && this.gear===1 && this.speed<8 &&
+      this.v>bay.parallel+35 && this.v<parkingNose && Math.abs(this.u-b3.u)<12 && Math.cos(this.yaw)<-.94;
+  }
   get taxiingIn(){
     return this.phase==="exit" || this.phase==="clearRunway" || this.phase==="inbound" || this.phase==="parking";
   }
@@ -191,25 +195,25 @@ export class Circuit{
     const m=this.manual;
     if(!m || m.failed || this.height || this.gear!==1 || this.pitch>.0001 || this.bank ||
       m.reverse || this.controls.reversers || m.throttle>.13)return;
-    return runwayJoin(this.u,this.v,this.yaw,this.speed);
+    return taxiJoin(this.u,this.v,this.yaw,this.speed,this.arrival?.route);
   }
-  vacate(name:string){
+  acceptTaxi(label:string){
     // Recheck at the tap. The aircraft may have passed the turn while
     // the menu was open. Never silently take a different exit.
     const join=this.taxiOption;
-    if(!join || join.route.name!==name)return;
+    if(!join || join.label!==label)return;
     this.arrival=join;
-    this.distance=-join.ahead;
+    this.distance=join.start;
     this.manual=undefined;
-    this.change("exit");
+    if(join.phase==="parked")this.thrust=0;
+    this.change(join.phase);
   }
   get canTakeControls(){
-    return ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land","exit","clearRunway"].includes(this.phase);
+    return this.taxiingIn || ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land"].includes(this.phase);
   }
   takeControls(){
     if(!this.canTakeControls)return;
     this.check.cancel();
-    this.arrival=undefined;
     this.manual=new ManualFlight(this);
     this.change("manual");
   }
@@ -304,8 +308,7 @@ export class Circuit{
     // docking. Practice starts on the runway with engine power established.
     const support=this.phase==="bridges" || this.phase==="clear" || this.phase==="push" ||
       this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
-      this.phase==="exit" || this.phase==="clearRunway" || this.phase==="inbound" ||
-      this.phase==="parking" || this.phase==="parked" || this.phase==="shutdown" || this.phase==="off";
+      this.taxiingIn || this.approachingStand || this.phase==="parked" || this.phase==="shutdown" || this.phase==="off";
     this.apu.step(dt,support,this.cores,this.air.auxiliaryLoad);
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.
@@ -333,7 +336,7 @@ export class Circuit{
     }
     const knots=this.airspeed*1.94384;
     if(this.phase==="idle" || this.phase==="taxi")this.highLift.select(2,knots);
-    if((this.phase==="climb" && this.height>255) || this.phase==="exit")this.highLift.select(0,knots);
+    if((this.phase==="climb" && this.height>255) || this.taxiingIn)this.highLift.select(0,knots);
     if(this.phase==="final")this.highLift.select(4,knots);
     this.highLift.advance(dt,knots,this.height>0,this.pitch-Math.atan2(this.climbRate,this.airspeed));
     this.check.advance(this,dt);
@@ -423,9 +426,10 @@ export class Circuit{
         const toBend=this.toStop-pushEnd;
         const joining=leaving && this.distance<0;
         const limit=joining ? Math.min(12,Math.sqrt(4.6**2-.88*this.distance)):
-          leaving ? 4.6:this.v<bay.parallel && toBend>0 ? 4.5:
+          leaving ? 4.6:this.distance<onParallel ? 4.5:
           toBend>0 ? Math.min(10,Math.sqrt(3.6**2+.81*toBend)):this.toStop<28 ? 1.65:3.6;
-        const done=this.ground(leaving ? clearAt:this.stop,limit,.48,dt,joining ? Math.abs(Math.sin(this.yaw)):1);
+        const along=this.arrival && this.distance<this.arrival.end ? Math.cos(this.yaw-this.arrival.heading):1;
+        const done=this.ground(leaving ? clearAt:this.stop,limit,.48,dt,along);
         const pose=this.taxiPose();
         this.u=pose.u;this.v=pose.v;
         // Stay on the same revolution as the pilot, including after 360° turns.

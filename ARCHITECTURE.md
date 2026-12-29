@@ -2952,3 +2952,9 @@ The taxi offer uses the pilot's current position, speed and heading. A cubic cur
 The pilot accepts the route in the current aircraft. The engine cores, wheel travel, brakes, APU, camera and clock keep running. The map and ground markings use the same turn geometry as guidance. Brake planning reserves the distance travelled in the current time step before computing the remaining stopping distance.
 
 See [Airbus A380 Aircraft Characteristics, December 2025](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf), sections 4-3-0 and 4-5-2, for swept paths and 90° runway exits. Gannet Bay uses a 60 m runway, a 30 m taxiway and a 32 m bogie turn radius. The simulated path is an estimate. The Airbus examples also include procedures that track the centreline with the cockpit.
+
+### Handing the A380 back to taxi guidance
+
+The runway lead-in also works on the straight portions of E1 through E4, the parallel taxiway and the B3 stand. At each candidate station the aircraft's lateral offset and heading are measured relative to the painted line. The joining curve ends before the next bend. A minimum turning radius and the remaining braking distance determine whether the offer appears. Taking control keeps the previous exit and direction for the next handoff.
+
+The B3 board measures the actual nose gear in manual and assisted parking. Near the stand the auxiliary power unit starts so electrical power is available during shutdown. A stationary pilot can secure the aircraft at the stop without a final position correction. Both passenger bridges use their existing door locations.

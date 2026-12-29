@@ -3176,8 +3176,8 @@ test("manual 380 arrivals can take the next usable exit and park at B3 from eith
     s.yaw=(west ? 1:-1)*Math.PI/2+4*Math.PI+.19;
     assert.equal(s.taxiOption?.route.name,name);
     const yaw=s.yaw;
-    s.vacate("missed");assert.ok(s.manual);
-    s.vacate(name);
+    s.acceptTaxi("missed");assert.ok(s.manual);
+    s.acceptTaxi("Taxi via "+name);
     assert.ok(!s.manual && s.caption.includes(name));
     assert.deepEqual([s.u,s.yaw,s.speed],[u,yaw,11]);
     let cleared=false;
@@ -3200,6 +3200,61 @@ test("manual 380 arrivals can take the next usable exit and park at B3 from eith
   }
 });
 
+test("B3 guidance resumes from the exit, parallel and final straight without repositioning",()=>{
+  for(const [u,v,yaw,speed,label] of [
+    [bay.exit+2,87,Math.PI+.04,4,"Taxi via E2"],
+    [2900,149,Math.PI,0,"Taxi to B3"],
+    [2560,bay.parallel+3,Math.PI/2-.03,10,"Taxi to B3"],
+    [1810,bay.parallel-2,-Math.PI/2+.06,9,"Taxi to B3"],
+    [b3.u+.7,257,Math.PI-.012,2,"Park at B3"]
+  ] as const){
+    const f=new Circuit();f.practice();
+    Object.assign(f,{u,v,yaw,speed});
+    f.manual!.park=!speed;
+    assert.equal(f.taxiOption?.label,label);
+    f.acceptTaxi(label);
+    assert.deepEqual([f.u,f.v,f.yaw,f.speed],[u,v,yaw,speed]);
+    assert.ok(!f.manual);
+    for(let i=0;i<3400 && f.phase!=="parked";i++){
+      const {speed,u,v,yaw}=f;
+      f.step(.05);
+      assert.ok(Math.abs(speed-f.speed)<.025 && Math.abs(yaw-f.yaw)<.012);
+      assert.ok(Math.abs(Math.hypot(f.u-u,f.v-v)-f.speed*.05)<.001);
+      onPavement(f);
+      if(f.phase==="clearRunway")f.command();
+    }
+    assert.ok(f.parkBrake && f.toStop===0 && guidance(f)==="STOP");
+  }
+});
+
+test("A380 pilots can take over on the way to B3 and secure a manually parked aircraft",()=>{
+  const s=new Circuit();s.practice();
+  s.acceptTaxi("Taxi via E3");s.step(140);
+  for(const [after,label] of [[50,"Taxi to B3"],[67,"Taxi to B3"],[12,"Park at B3"]] as const){
+    s.takeControls();
+    assert.ok(s.manual);
+    s.step(.1);
+    assert.equal(s.taxiOption?.label,label);
+    s.acceptTaxi(label);s.step(after);
+  }
+  s.takeControls();
+  assert.ok(s.manual && s.approachingStand);
+  assert.match(guidance(s),/ M$/);
+  s.u+=.9;assert.equal(guidance(s),"RIGHT");
+  s.u-=1.8;assert.equal(guidance(s),"LEFT");
+  s.v=parkingNose-pivot+1;assert.equal(guidance(s),"TOO FAR");
+  assert.ok(!s.taxiOption);
+  s.u=b3.u+.05;s.v=parkingNose-pivot-.1;s.speed=0;
+  s.manual!.throttle=0;s.manual!.park=true;
+  const {u,v,elapsed}=s;
+  assert.equal(guidance(s),"STOP");
+  s.acceptTaxi("Secure B3");
+  assert.deepEqual([s.u,s.v,s.elapsed],[u,v,elapsed]);
+  assert.ok(s.parkBrake && s.prompt==="Shut down");
+  s.command();s.step(35);s.command();s.step(9);
+  assert.ok(s.canVisit);
+});
+
 test("manual rollout keeps hot brakes and fan state, with an optional exit after reverse stows",()=>{
   const s=new Circuit();
   s.practice(true);
@@ -3214,7 +3269,7 @@ test("manual rollout keeps hot brakes and fan state, with an optional exit after
   s.step(5);
   const record=()=>[s.u,s.v,s.elapsed,s.wheelDistance,s.brakes.hottest,...s.n1];
   const before=record();
-  s.vacate("E2");
+  s.acceptTaxi("Taxi via E2");
   assert.deepEqual(record(),before);
   assert.ok(!s.parkBrake && !s.manual);
   s.step(4);s.takeControls();

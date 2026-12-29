@@ -11,10 +11,15 @@ export function guidance(s:Circuit){
   const offset=s.u+(noseGear-pivot)*Math.sin(s.yaw)-b3.u;
   const distance=b3.stop-s.v-(noseGear-pivot)*Math.cos(s.yaw);
   switch(s.phase){
-    case "parking":
-      if(Math.cos(s.yaw)>-.99999)return "A380";
+    case "manual":case "parking":
+      const aligned=Math.cos(s.yaw)<=-.99999;
+      if(s.manual){
+        if(!s.approachingStand)return "";
+        if(s.taxiOption?.phase==="parked")return "STOP";
+      }else if(!aligned)return "A380";
       if(distance<-.2)return "TOO FAR";
       if(Math.abs(offset)>.4)return offset>0 ? "RIGHT":"LEFT";
+      if(!aligned)return "A380";
       if(distance<.08)return "STOP";
       return (distance>15 ? Math.ceil(distance).toFixed(0):distance.toFixed(1))+" M";
     case "parked":return s.timer<2 ? "STOP":"OK";

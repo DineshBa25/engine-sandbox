@@ -852,4 +852,4 @@ Check the A380 overhead pedestal view on physical touchscreens with both normal 
 
 ### Gannet Bay arrivals
 
-Check E1 through E4 in both phone orientations on real hardware. Compare the painted turns, the map and the steering angle from the flight deck. Extend manual docking to pilots who leave guidance on a taxiway. Survey a paved connection from the southern runway before offering B3 guidance there.
+Check E1 through E4 in both phone orientations on real hardware. Compare the painted turns, the map and the steering angle from the flight deck. Test resuming guidance on the E1 and E4 bends. Explore adjustable bridge heads that can meet a wider range of manual stops. Survey a paved connection from the southern runway before offering B3 guidance there.

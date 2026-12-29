@@ -159,13 +159,14 @@ function Flight(){
   const recover=flight?.canReturn(s) && <TouchButton onClick={()=>{
     pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
   }}>Back to runway</TouchButton>;
-  const taxi=s.taxiOption?.route.name;
-  function vacate(compact=false){
+  const taxi=s.taxiOption;
+  const offerTaxi=taxi && (taxi.start>=0 || flight?.touchdown!==undefined);
+  function taxiButton(compact=false){
     if(!taxi || paused)return;
-    const action=flight?.park ? "Release park":"Exit runway";
-    return <TouchButton key={taxi} className="enter-terminal" title={action+" and taxi via "+taxi} onClick={()=>{
-      pilot.release();rate(1);s.vacate(taxi);refresh();
-    }}>{compact ? "Taxi via "+taxi:<>{action} <span>Taxi via {taxi} ›</span></>}</TouchButton>;
+    const action=taxi.phase==="parked" ? "On stand":flight?.park ? "Release park":"Guidance";
+    return <TouchButton key={taxi.label} className="enter-terminal" title={action+" · "+taxi.label} onClick={()=>{
+      pilot.release();rate(1);s.acceptTaxi(taxi.label);refresh();
+    }}>{compact ? taxi.label:<>{action} <span>{taxi.label} ›</span></>}</TouchButton>;
   }
   const stand=<TouchButton onClick={()=>startAt("stand")}>Restart at B3</TouchButton>;
   const transfer=s.canTakeControls && <TouchButton onClick={()=>startAt("here")}>Take controls</TouchButton>;
@@ -182,10 +183,10 @@ function Flight(){
       <div ref={host} className="canvas"/>
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
         adjustments={adjust} warning={flight?.warning(s)}
-        advisory={visit || (flight?.touchdown!==undefined && vacate()) || flight?.cue(s)}
+        advisory={visit || (offerTaxi && taxiButton()) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {!flight?.failed && recover}
-          {vacate(true)}
+          {taxiButton(true)}
           {arm}
           {setup}
           <FlightWeather/>
@@ -221,7 +222,7 @@ function Flight(){
       <span>{label}<small>{flight?.warning(s) || flight?.cue(s) || status}</small></span>
       <span>{Math.round(data.ias)} kt<small>{Math.round(s.height*3.281)} ft</small></span>
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
-      {visit}{playback}{transfer}{action}{vacate(true)}
+      {visit}{playback}{transfer}{action}{taxiButton(true)}
       {adjust && !paused && <FlightAdjustments {...adjust}/>}
       {recover}
       {flight && stand}

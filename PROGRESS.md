@@ -3392,3 +3392,11 @@ The island mesh could hide the runway from the cockpit. Compare the [previous ru
 A 320 × 480 Chromium touch replay left the runway, crossed [grass at 67 kt](docs/380-taxi-grass.jpg), used Back to runway with Flaps 3 and took E3 to [stand B3](docs/380-taxi-stand.jpg). After shutdown and bridge docking, the pilot entered the main-deck gallery. Six additional simulations checked all 22 tire paths across all four exits. The largest speed step at a 50 ms update fell from 0.362 to 0.024 m/s in those runs.
 
 Daylight touch emulation at 320 × 480 and a 900 × 460 mouse replay in night rain both landed at 463 ft/min. After reverse and pedal braking, each pilot selected E2, stopped beyond the holding bars, continued to [the B3 stop](docs/380-taxi-docking.jpg), shut down the four engines, docked both bridges, entered the terminal and reboarded. Also checked the taxi offer at 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The menu uses a shorter label after an overflow at 320 px. These were browser checks.
+
+### A380 manual taxi and parking at B3
+
+After taking control at [E3](docs/380-b3-resume.jpg) or along the parallel taxiway, use **Taxi to B3** to resume from the current position. On the final straight, choose **Park at B3** or steer and brake by the docking board. The [previous board](docs/380-b3-board-before.jpg) went dark on takeover. The [same approach](docs/380-b3-board-after.jpg) now shows 23 metres remaining.
+
+A 320 × 480 Chromium touch replay handed control back at the hold, at 19 kt on the parallel and at 6 kt on the stand. A 900 × 460 mouse replay in night rain continued from [25 metres out](docs/380-b3-manual.jpg) to a [manual stop](docs/380-b3-secure.jpg) and used **Secure B3**. Both continued through shutdown, docking and terminal entry.
+
+The full suite passed 1,061 tests for f8adce1. On that public build a 320 × 480 night rain replay ran onto grass at 67 kt, returned to the runway with Flaps 3, took E3 to B3 and entered the terminal. The subsequent manual taxi changes passed the production build and 194 focused tests. Input and screen sizes were emulated.

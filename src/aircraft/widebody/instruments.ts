@@ -41,7 +41,8 @@ function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
 function primary(c:Pen,s:Circuit){
   const {knots,feet,fpm,heading,gear,flap,slat}=readings(s);
   const auto=s.brakes.target>0;
-  text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
+  text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":
+    "GROUND   |   "+s.landingRunway+"   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
   c.save();c.translate(139,142);
   c.beginPath();c.arc(0,0,93,0,2*Math.PI);c.clip();
@@ -97,7 +98,7 @@ export function relative(s:Circuit,u:number,v:number){
 function navigation(c:Pen,s:Circuit){
   const {knots,heading}=readings(s);
   text(c,"GS "+knots,8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
-  text(c,s.taxiingIn ? s.exitName:s.landingRunway,274,17,18,blue,"right");
+  text(c,s.phase==="inbound" || s.phase==="parking" ? "B3":s.taxiingIn ? s.exitName:s.landingRunway,274,17,18,blue,"right");
   const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
   const scale=123/(1852*nm);
   c.save();c.translate(144,174);c.beginPath();c.arc(0,0,123,0,2*Math.PI);c.clip();
