@@ -706,3 +706,7 @@ The rib, access cover and motor package dimensions are estimates. The backup pum
 ### A380 hydraulic model
 
 Full travel takes 1.16 s out and 1.45 s back at the published maximum rates. The simulation uses those rates under normal hydraulic power and approximates the linkage. Hydraulic pressure losses, backup-mode transitions and individual fault behavior remain outside this model. Valve spectra and levels are procedural estimates.
+
+### A380 outlet harmonics
+
+The NASA fan test informs the direction and relative emphasis of the second harmonic. The sideband levels, blade phases and spectra remain estimates. The audio samples are procedural Chromium renders at 44.1 kHz. The comparison does not establish real Trent 900 sound levels or phone speaker response.

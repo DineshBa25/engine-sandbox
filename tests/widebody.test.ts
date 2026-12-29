@@ -18,7 +18,7 @@ import {strake} from "../src/aircraft/widebody/cowl";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
-import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,tipMach} from "../src/aircraft/widebody/fan";
+import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,outletTones,tipMach} from "../src/aircraft/widebody/fan";
 import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
@@ -196,6 +196,11 @@ test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
     assert.equal(spectrum.real[0],0);
     assert.equal(spectrum.imag.length,bladesPerFan);
     for(const other of spectra.slice(0,i))assert.notDeepEqual(spectrum,other);
+    const aft=outletTones(i);
+    const amplitudes=Array.from(aft.real,(x,j)=>Math.hypot(x,aft.imag[j]));
+    const peak=amplitudes.indexOf(Math.max(...amplitudes));
+    assert.equal(peak,2*bladesPerFan);
+    assert.ok(Math.abs(peak*fanHz(21)-487.2)<1e-6);
   }
 });
 

@@ -2642,3 +2642,7 @@ The wing material uses one 768 × 768 atlas for two faces of each spoiler, the f
 [SAE AIR4253B](https://saemobilus.sae.org/standards/air4253b-description-actuation-systems-aircraft-fly-wire-flight-control-systems), table 22B gives a 116 mm stroke and 100/80 mm/s hydraulic rates. Solve each lower pin location once from the closed and open geometry. Each of the 16 servos follows its own target in metres. Invert the pin triangle to drive the skin, rod and wake. The inner pair supplies the common lift and drag response. Roll, relief and brake orders can reverse mid-stroke.
 
 Flow noise and a cushioned closing sound follow piston motion. The direction and level are energy weighted across each wing. A raised surface continues making aerodynamic noise with airspeed after its valve closes. [Parker's hydraulic vibration guide](https://discover.parker.com/noiseandvibration) describes the distinct fluid and structure paths.
+
+### A380 fan outlet tones
+
+One periodic wave per outlet keeps the first three blade-passing harmonics and their sidebands locked to the delayed LP shaft sample. The second harmonic projects preferentially aft, following [NASA 19990031947, figure 14](https://ntrs.nasa.gov/api/citations/19990031947/downloads/19990031947.pdf#page=8). Only the inner two bypass streams divert in reverse. A new sound graph or flight starts oscillators directly at their sampled frequencies. This avoids an audible slide from Web Audio's initial 440 Hz setting.

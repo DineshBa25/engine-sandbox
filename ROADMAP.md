@@ -657,3 +657,7 @@ The moving wing now exposes individual fasteners, service covers, valves and hyd
 ### A380 response to roll and lift dump
 
 Checked physical rod travel, roll reversal, independent stops, reseating sound and the cabin view. Next compare the rear fan harmonics with the inlet at rest, during acceleration and in reverse.
+
+### A380 inspection views
+
+The fan outlet harmonics now follow each engine's N1. Continue inspecting the moving wing at night and in rain, especially when the extended spoilers cast the mechanism into shadow.

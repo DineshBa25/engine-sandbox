@@ -3835,3 +3835,7 @@ At 900 × 460 in Chromium software WebGL, the flush Spoilers view went from 285,
 ### A380 hydraulic audio
 
 Six noise filters at most, sharing the existing noise buffer. They wind down on hold. The two wings share a 190 ms contact buffer created on demand. In 44.1 kHz stereo Chromium renders at idle, with the right roll input held from 1.00 to 2.52 s, the 125–300 Hz band over 1.00–1.80 s changed from −35.90 to −33.19 dBFS. From 2.14 to 2.48 s it was −34.30 dBFS in both renders. The peak absolute sample for the new full idle comparison was 0.216.
+
+### A380 fan spectrum and wing motion
+
+At 21% N1 the 24 blades pass at 243.6 Hz, placing the second harmonic at 487.2 Hz. In the Spoilers camera the energy within 2 Hz of that frequency increased from −49.81 to −38.76 dBFS over seconds 5.7–7.7 at idle. The overall mix moved from −28.80 to −28.48 dBFS. The highest absolute sample in the full-power climb comparison was 0.836 at the engine outlet. Each outlet adds one oscillator and one gain node.

@@ -44,3 +44,24 @@ export function combinationTones(engine:number){
   }
   return {real,imag};
 }
+
+// Rotor wakes passing the outlet guide vanes radiate aft. Use a
+// stronger second blade-passing harmonic in that direction (NASA
+// 19990031947, fig. 14). The relative levels and sidebands are estimates.
+// Put all orders on one shaft clock per fan so they stay phase locked.
+export function outletTones(engine:number){
+  const random=seeded(90072+engine*101);
+  const real=new Float32Array(3*bladesPerFan+3),imag=new Float32Array(real.length);
+  const azimuth=random()*2*Math.PI;
+  for(const [n,level] of [[1,.46],[2,1],[3,.24]]){
+    const phase=n*azimuth+.17*random();
+    for(let i=-2;i<=2;i++){
+      const k=n*bladesPerFan+i;
+      const amplitude=level*(i ? (.09+.12*random())/Math.abs(i):1);
+      const angle=phase+(i ? 2*Math.PI*random():0);
+      real[k]=amplitude*Math.cos(angle);
+      imag[k]=amplitude*Math.sin(angle);
+    }
+  }
+  return {real,imag};
+}

@@ -3048,3 +3048,9 @@ Replayed manual flap retraction, extension, roll reversals and runway lift dump.
 [Right roll](docs/380-bank-hold.jpg) · [Landing from the window](docs/380-bank-seat.jpg) · [Original at idle](docs/380-valve-before.mp3) · [Hydraulic movement at idle](docs/380-valve-motion.mp3)
 
 The earlier geometry gave 157–213 mm of travel. A pin-distance test now measures 116 mm on all 16 units and checks reversals at both rates. The widebody suite passed 63 tests and TypeScript passed. A Chromium run held right roll, paused and resumed on return, reversed the roll in flight, and landed on 27R. The paused analyser buffer was silent. Both triangle sweeps remained clear after moving the lower pins.
+
+### A380 fan harmonics and wet rollout
+
+[Run-up before](docs/380-fan-ramp-before.mp3) · [Run-up after](docs/380-fan-ramp-after.mp3) · [Wet lift dump](docs/380-lift-dump.jpg) · [Parking brake](docs/380-park-brake.jpg)
+
+The production build and 995 tests passed. A 1024 × 600 desktop Chromium flight flared to a 416 ft/min touchdown in rain. The pilot selected reverse, used the wheel brakes, stopped, stowed reverse and engaged the parking brake. A separate rainy night touch run checked the flap and spoiler views at five sizes from 320 to 1366 px.

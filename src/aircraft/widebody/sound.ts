@@ -5,7 +5,7 @@ import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
 import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {WingBend} from "./wingPlan";
-import {bladesPerFan,combinationTones,fanHz,flightInlet,inboard,speedOfSound,tipMach} from "./fan";
+import {bladesPerFan,combinationTones,fanHz,flightInlet,inboard,outletTones,speedOfSound,tipMach} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
 import {engineField,engineFlow,intakeFlow,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
@@ -77,15 +77,25 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       }
     };
   }
-  function whine(to:AudioNode,wave?:PeriodicWave,bank?:AudioScheduledSourceNode[]){
+  let generation=0,aircraft:Circuit["controls"]|undefined;
+  function whine(to:AudioNode,wave?:PeriodicWave,bank?:AudioScheduledSourceNode[],minimum=12){
     const rotor=ctx.createOscillator(),tone=ctx.createGain();
     if(wave)rotor.setPeriodicWave(wave);
     tone.gain.value=0;
     rotor.connect(tone).connect(to);
     bank?.push(rotor);
     rotor.start();
+    let started=-1;
     return (hz:number,gain:number)=>{
-      set(rotor.frequency,Math.max(12,hz));set(tone.gain,gain);
+      const frequency=Math.max(minimum,hz);
+      // Starting at Web Audio's default 440 Hz and sliding to the
+      // shaft speed briefly sweeps the vane orders through the mix.
+      if(started!==generation){
+        started=generation;
+        rotor.frequency.setValueAtTime(frequency,ctx.currentTime);
+        targets.set(rotor.frequency,frequency);
+      }else set(rotor.frequency,frequency);
+      set(tone.gain,gain);
     };
   }
   // A fan's blade-passing tone is distinct from the shaft orders that
@@ -160,6 +170,8 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     for(const source of [pan,aft]){source.connect(direct);source.connect(wall);}
     const {real,imag}=combinationTones(i);
     const buzz=ctx.createPeriodicWave(real,imag);
+    const outlet=outletTones(i);
+    const vane=whine(aft,ctx.createPeriodicWave(outlet.real,outlet.imag),undefined,1);
     const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
     // Stagger the loop points across bands and engines. This keeps
     // their textures from repeating together without resampling.
@@ -218,8 +230,13 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // Use the aft emission time and Doppler shift. Only the inner
       // pair diverts the bypass stream through the reverser cascades.
       const fanRatio=jet.n1/93;
-      discharge(2.2*bladesPerFan*fanHz(jet.n1)*jetPitch,
-        rear*fanRatio**2*(1-.91*jet.reverse)*(.16-.043*field.jet.front));
+      const turn=fanHz(jet.n1)*jetPitch,exit=rear*(1-.91*jet.reverse);
+      discharge(2.2*bladesPerFan*turn,exit*fanRatio**2*(.16-.043*field.jet.front));
+      // Use the nozzle's delayed rotor speed on a pass. Only the two
+      // engines with a cascade lose their outlet tone in reverse.
+      const runUp=fanLoad(jet.n1);
+      const aftTone=exit*(.56-.44*field.jet.front)*Math.min(1,(jet.n1/21)**2);
+      vane(turn,aftTone*(.013+.007*runUp+.081*runUp*(1-runUp))*surge(jet.time));
       cascade?.(state,spin,distance,front,pitch);
     };
   });
@@ -337,6 +354,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   }
   function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
     const dt=s.elapsed-lastTime;
+    if(s.controls!==aircraft || lastTime<0 || dt<0 || dt>1.21){
+      generation++;
+      aircraft=s.controls;
+    }
     const {flap,slat}=s.highLift;
     set(transmission.frequency,deck ? 760:1920);
     if(lastTime>=0 && dt>0 && dt<=1.21){
