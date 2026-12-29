@@ -3733,3 +3733,9 @@ Three paired eight-second stereo renders in Chromium used a 44.1 kHz sample rate
 ### A380 stabilizer
 
 At a fixed 900 × 460 framing on 27R, the initial Elevators camera in Chromium SwiftShader submitted 107 calls and 326,488 triangles across render passes on the previous tail. The new fixed and hinged geometry at the same pose submitted 107 and 336,284 (+3.0%). The wider gameplay framing submitted 110 and 344,468. Guided climb in this view used 84 and 311,486, flare used 109 and 344,424. The horizontal surfaces now share the fin batch and update position and normal ranges only on trim or pitch movement. These counts measure submitted work in browser emulation, not device frame rate.
+
+### A380 auxiliary power
+
+At the same B3 opening pose (900 × 460, Chromium SwiftShader) the earlier model submitted 125 draw calls and 354,046 triangles. The revised tail submitted 127 and 363,286 (+2.6% triangles across passes). The flap adds one mesh plus its shadow. The static aircraft batches the closed door into the belly. The 900 × 460 APU inspection view stayed at 96 calls and 315,858 triangles through opening. Sound sources are created on demand and stopped once the shafts and door are at rest.
+
+At the tail camera, eight seconds at steady unloaded power measured −36.55 dBFS RMS. The 19-second staggered engine start measured −35.39 dBFS with the auxiliary sources suppressed and −31.86 dBFS with them active, peak 0.204 full scale. Both mixes used the same 44.1 kHz stereo Chromium OfflineAudioContext, listener, seed and master gain. This measures the synthetic mix, not real aircraft sound pressure.

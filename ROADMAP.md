@@ -600,4 +600,4 @@ Runway, climb and waterfront passes now have a fixed stereo perspective. Check t
 
 ### A380 tail
 
-The four elevator panels, trimmable stabilizer and separate WHEEL / F CTL indications are in place. Next, fit the exhaust to the tail loft and connect the auxiliary turbine, inlet and sound to ground operations at B3.
+The four elevator panels, trimmable stabilizer and separate WHEEL / F CTL indications are in place. The exhaust, moving inlet and two-spool auxiliary unit now follow B3 operations. Next, check flex and cabin sound from behind the wing, especially when the bogies take weight.

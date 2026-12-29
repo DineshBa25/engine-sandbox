@@ -50,11 +50,28 @@ function station(i:number,j:number,side:number):V{
   const x=front(height);
   return [x+(join-x)*(1-Math.cos(theta)),y,side*beam*Math.sin(a)*amount];
 }
+// Use exactly the same stations and meridians for the tail hardware as
+// the painted loft. The exhaust starts at the last paint edge.
+const aft=(x:number)=>{
+  const d=x-66;
+  return [x,8+.28*d/3,2.1-.24*d,2.08-.7*d/3];
+};
+const inletFront=aft(67.02),inletBack=aft(68.36);
+const collar=[length-.51,8.51,.51,.54];
+const high=9,low=18;
+function ring([x,y,h,r]:number[],side:number){
+  return angles.map((a):V=>[x,y+h*Math.cos(a),side*r*Math.sin(a)]);
+}
+export function tailEdges(){
+  const inlet=[inletFront,inletBack].map(row=>ring(row,-1).slice(high,low+1));
+  const outlet=ring(collar,-1).concat(ring(collar,1).reverse().slice(1));
+  return {inlet,outlet};
+}
 const frames=[
   [join,axis,3.96,beam],[10.2,6.54,4.17,3.56],[12,6.545,4.205,3.57],[54,6.545,4.205,3.57],
   [57,6.65,4.07,3.53],[60,6.94,3.68,3.33],[62,7.27,3.16,3.02],
-  [64,7.64,2.61,2.56],[66,8,2.1,2.08],[69,8.28,1.38,1.38],
-  [71.6,8.47,.68,.71],[length,8.54,.37,.39]
+  [64,7.64,2.61,2.56],aft(66),inletFront,inletBack,aft(69),
+  [71.6,8.47,.68,.71],collar
 ];
 
 type Parts=ReturnType<typeof model>;
@@ -120,12 +137,14 @@ export function forebody(parent:T.Group){
 
 export function skin(side:number){
   const rows=Array.from({length:4*divisions},(_,i)=>angles.map((_,j)=>station(i,j,side)));
-  for(const [x,y,h,r] of frames)rows.push(angles.map((a):V=>[x,y+h*Math.cos(a),side*r*Math.sin(a)]));
+  const inlet=side<0 ? rows.length+frames.indexOf(inletFront):-1;
+  for(const frame of frames)rows.push(ring(frame,side));
   const g=loft(rows,([x,y])=>[x/length,(y-1)/10],side<0);
   const cells=g.index!.array;
   let n=0;
   for(let i=0;i<rows.length-1;i++)for(let j=0;j<steps;j++){
     if(i<panes*divisions && j>=top && j<bottom)continue;
+    if(i===inlet && j>=high && j<low)continue;
     const start=(i*steps+j)*6;
     // At either pole all the meridians end at one point. Only the
     // non-collapsed triangle of the last quad belongs in the mesh.

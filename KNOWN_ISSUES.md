@@ -625,4 +625,8 @@ Separately, while inspecting the parked widebody from the 738 at B2, zooming Orb
 
 ### A380 pitch control limits
 
-The 1.25°/s trim rate, pitch response and guided trim schedule are estimates. Manual flight retains the sandbox trim adjustment. It does not reproduce Airbus flight control laws, hydraulic channel failures or elevator asymmetry. A separate defect is visible at the very end of the tail where the metal exhaust collar intersects the painted skin.
+The 1.25°/s trim rate, pitch response and guided trim schedule are estimates. Manual flight retains the sandbox trim adjustment. It does not reproduce Airbus flight control laws, hydraulic channel failures or elevator asymmetry.
+
+### Auxiliary power
+
+The PW980A sequence is automatic at B3. Door geometry, motor speed, exhaust details, free-turbine acceleration, compressor loading and sound frequencies are estimates. Generator bus, pack, fuel and bleed pressure networks, faults and manual overhead controls are outside this model. The main engine start schedule still uses the shortened B3 demonstration timing.

@@ -162,7 +162,11 @@ function engines(c:Pen,s:Circuit){
   const reverse=!s.reverseSelected ? "REV STOW":!deployed ? "REV DEPLOY":
     s.reversePower ? "REV "+Math.round(s.reversePower*100)+"%":"REV IDLE";
   text(c,reversing ? reverse:forward,144,320,19,reversing && !deployed ? orange:green);
-  text(c,captions[s.phase].toUpperCase(),144,357,15,blue);
+  const apu=s.apu;
+  if(apu.mode==="OFF")text(c,captions[s.phase].toUpperCase(),144,357,15,blue);
+  else{
+    text(c,"APU   N1 "+Math.round(apu.n1)+"%   "+apu.mode,144,357,17,apu.available ? green:blue);
+  }
 }
 
 function systems(c:Pen,s:Circuit){
@@ -223,7 +227,8 @@ export function instruments(){
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.reverseSelected,s.reversePower,
-      ...s.n1,...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
+      s.apu.mode,Math.round(s.apu.n1),...s.n1,
+      ...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;
     key=next;
     for(const page of screens)page.paint(s);

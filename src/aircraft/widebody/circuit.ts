@@ -1,6 +1,7 @@
 import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle} from "./core";
+import {AuxiliaryPower} from "./apu";
 import {Actuators} from "./actuators";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
@@ -101,6 +102,7 @@ export class Circuit{
   distance=0;
   n1=[0,0,0,0];
   readonly cores=Array.from({length:4},()=>new Core());
+  readonly apu=new AuxiliaryPower();
   rotation=[0,0,0,0];
   started=[false,false,false,false];
   sequence=false;
@@ -164,7 +166,7 @@ export class Circuit{
     this.timer=0;
   }
   start(i:number){
-    if(this.phase==="start" && Number.isInteger(i) && i>=0 && i<4)this.started[i]=true;
+    if(this.phase==="start" && this.apu.available && Number.isInteger(i) && i>=0 && i<4)this.started[i]=true;
   }
   cut(i:number){
     if(this.phase!=="parked" || !Number.isInteger(i) || i<0 || i>=4)return;
@@ -207,6 +209,13 @@ export class Circuit{
     if(this.manual?.failed)return;
     this.elapsed+=dt;
     this.timer+=dt;
+    // Take the ground supply off line for pushback and restore it when
+    // docking. Practice starts on the runway with engine power established.
+    const support=this.phase==="bridges" || this.phase==="clear" || this.phase==="push" ||
+      this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
+      this.phase==="exit" || this.phase==="clearRunway" || this.phase==="inbound" ||
+      this.phase==="parking" || this.phase==="parked" || this.phase==="shutdown" || this.phase==="off";
+    this.apu.step(dt,support,this.cores);
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.
       for(const [order,i] of [1,2,0,3].entries())if(this.timer>=order*5)this.start(i);

@@ -5,9 +5,9 @@ import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,inboard,speedOfSound,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
-import {engineField,engineFlow,type EngineEar as Eye} from "./engineSound";
+import {engineField,engineFlow,soundField,type EngineEar as Eye} from "./engineSound";
 import {groundSound} from "../jet/groundSound";
-import {bodyGear,engines,noseGear} from "./dimensions";
+import {bodyGear,engines,length,noseGear} from "./dimensions";
 import type {Circuit} from "./circuit";
 
 type Listener={x:number;y:number;z:number;yaw:number};
@@ -41,21 +41,23 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
   const samples=noise.getChannelData(0);
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-  function wash(to:AudioNode,offset:number,q:number,period=6){
+  function wash(to:AudioNode,offset:number,q:number,period=6,bank?:AudioScheduledSourceNode[]){
     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),depth=ctx.createGain();
     filter.type="bandpass";filter.Q.value=q;
     source.buffer=noise;source.loop=true;
     source.loopEnd=Math.floor(period*ctx.sampleRate)/ctx.sampleRate;
     source.connect(filter).connect(depth).connect(to);
-    source.start(0,offset);
+    bank?.push(source);
+    source.start(ctx.currentTime,offset);
     depth.gain.value=0;
     return (f:number,d:number)=>{set(filter.frequency,f);set(depth.gain,d);};
   }
-  function whine(to:AudioNode,wave?:PeriodicWave){
+  function whine(to:AudioNode,wave?:PeriodicWave,bank?:AudioScheduledSourceNode[]){
     const rotor=ctx.createOscillator(),tone=ctx.createGain();
     if(wave)rotor.setPeriodicWave(wave);
     tone.gain.value=0;
     rotor.connect(tone).connect(to);
+    bank?.push(rotor);
     rotor.start();
     return (hz:number,gain:number)=>{
       set(rotor.frequency,Math.max(12,hz));set(tone.gain,gain);
@@ -69,6 +71,48 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   wall.type="lowpass";wall.frequency.value=465;wall.Q.value=-3;
   direct.connect(compress);wall.connect(cabin).connect(compress);
   cabin.gain.value=0;
+  // Build the tail sources only while the APU is in use. The inlet
+  // carries the electric starter, load compressor and door drive. Keep
+  // exhaust energy and gas-generator orders at the muffler outlet.
+  function auxiliary(){
+    const bank:AudioScheduledSourceNode[]=[];
+    const inlet=ctx.createStereoPanner(),pipe=ctx.createStereoPanner();
+    for(const p of [inlet,pipe]){p.connect(direct);p.connect(wall);}
+    const servo=whine(inlet,blades,bank),motor=wash(inlet,2.62,5,4.61,bank);
+    const shaft=whine(inlet,blades,bank),compressor=wash(inlet,.73,21,5.22,bank);
+    const intake=wash(inlet,3.3,.91,5.66,bank);
+    const low=wash(pipe,1.8,1.31,5.83,bank),jet=wash(pipe,2.5,.83,5.17,bank);
+    const turbine=wash(pipe,.82,38,4.93,bank),whistle=whine(pipe,blades,bank);
+    return (s:Circuit,ear:Eye,cabin:boolean)=>{
+      const {door,n1,n2,starter,lit,bleed}=s.apu;
+      const front=soundField(67.69,9.59,-.94,ear,cabin);
+      const back=soundField(length,8.54,0,ear,cabin);
+      set(inlet.pan,front.pan);set(pipe.pan,back.pan);
+      const t=s.elapsed,lp=n1*.01,hp=n2*.01;
+      const air=front.gain*(.46+.145*front.front);
+      const tail=back.gain*(.38-.161*back.front);
+      const wobble=Math.sin(t*4.17)+.56*Math.sin(t*7.93);
+      const flow=lp*(1+bleed*.64);
+      const burn=lit ? Math.min(1,Math.max(0,(hp-.08)*3))+.27*bleed:0;
+      const travel=Math.min(1,10*door,10*(1-door));
+      const drive=front.pitch*(92+164*travel+6*Math.sin(door*71));
+      servo(drive,air*.004*travel);
+      motor(starter ? front.pitch*(237+hp*2620):drive*3.4,
+        air*(starter ? .069+.17*hp:.062*travel));
+      shaft(front.pitch*(387+.36*wobble)*lp,air*.021*flow);
+      compressor(front.pitch*(139+lp*2180),air*.105*flow);
+      intake(front.pitch*(201+lp*1023),air*.051*flow);
+      low(back.pitch*(81+hp*70),tail*.37*burn*(1+.082*wobble));
+      jet(back.pitch*(205+hp*435),tail*(.079*burn+.041*hp));
+      turbine(back.pitch*(86+hp*1484),tail*.165*hp);
+      whistle(back.pitch*(863+1.38*wobble)*hp,tail*.016*hp);
+      if(!door && !lp && !hp){
+        for(const source of bank)source.stop(ctx.currentTime+.4);
+        apu=undefined;
+      }
+    };
+  }
+  let apu:ReturnType<typeof auxiliary>|undefined;
   // The sleeve motor runs during travel. Flow through the cascade
   // depends on actual fan speed and stays audible during spool-down.
   function reverser(pan:AudioNode,i:number){
@@ -268,5 +312,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const ear=listener ? {x:listener.z,y:listener.y,z:-listener.x,rightX:-Math.sin(listener.yaw),rightZ:-Math.cos(listener.yaw)}
       :eye??{x:34,y:12,z:seat ? -17:0,rightX:0,rightZ:pan};
     for(const layer of layers)layer(s,ear,!!listener);
+    if(s.apu.door)apu??=auxiliary();
+    apu?.(s,ear,!!listener);
   };
 }

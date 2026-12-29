@@ -27,6 +27,7 @@ import {flapSpans,flapTracks,section,travelScale} from "../src/aircraft/widebody
 
 import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
+import {tailCone} from "../src/aircraft/widebody/tailCone";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
@@ -153,6 +154,37 @@ test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
     assert.equal(spectrum.imag.length,bladesPerFan);
     for(const other of spectra.slice(0,i))assert.notDeepEqual(spectrum,other);
   }
+});
+
+test("the APU clears its inlet before start, takes starter loads and cools before closing",()=>{
+  const f=new Circuit(),a=f.apu;
+  f.command();f.step(2);
+  assert.ok(a.door>0 && a.door<1 && !a.starter && !a.n2);
+  f.step(3);
+  assert.ok(a.door===1 && a.starter && a.n2>0 && !a.lit);
+  f.step(4);
+  assert.ok(a.starter && a.lit && a.n1>0 && a.n1<a.n2);
+  f.command();f.step(7);
+  assert.ok(a.lit && !a.starter && !a.available);
+  f.step(75);
+  assert.deepEqual([f.phase,a.mode,a.n1,a.n2],["start","AVAIL",100,86]);
+  f.start(1);f.step(1);
+  const one=a.bleed;
+  assert.ok(one>0 && a.n2>86);
+  f.start(3);f.step(2);
+  assert.ok(a.bleed>one && a.mode==="BLEED" && a.n1===100);
+  f.command();f.step(42);
+  assert.deepEqual([f.phase,a.mode,a.bleed],["idle","AVAIL",0]);
+  f.command();f.step(49);
+  assert.deepEqual([a.mode,a.n1],["COOL",100]);
+  f.step(6);
+  assert.ok(a.lit && !a.available && Math.abs(a.n1-83.5)<.01);
+  f.step(6);
+  assert.ok(!a.lit && a.n2>7 && a.door===1);
+  f.step(16);
+  assert.ok(a.n2<7 && a.door>0 && a.door<1);
+  f.step(5);
+  assert.deepEqual([a.mode,a.door,a.n1,a.n2],["OFF",0,0,0]);
 });
 
 test("380 motoring, light-off, air cutout and idle follow the selected engine",()=>{
@@ -1081,12 +1113,14 @@ test("the 380 pilot sees the centreline ahead and the apron on the left when fac
   assert.ok(f.n1.every(n=>n===0));
 });
 
-test("380 skin, cockpit frames and glazing have no open edges forward of the tail",()=>{
+test("380 skin closes around the cockpit panes, APU intake and exhaust",()=>{
   const assembly=new Group();
   forebody(assembly);
+  const hardware=model();
+  tailCone(hardware,assembly,new MeshBasicMaterial());
   const edges=new Map<string,number>();
   const fuselage=[skin(1),skin(-1)];
-  for(const g of [...fuselage,...assembly.children.map(child=>(child as Mesh).geometry)]){
+  for(const g of [...fuselage,hardware.finish(),...assembly.children.map(child=>(child as Mesh).geometry)]){
     const p=g.attributes.position,idx=g.index;
     const vertices=Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)].map(x=>Math.round(x*1e5)).join(","));
     for(let i=0;i<(idx?.count??p.count);i+=3){
@@ -1094,7 +1128,6 @@ test("380 skin, cockpit frames and glazing have no open edges forward of the tai
       if(fuselage.includes(g))assert.equal(new Set(ids.map(id=>vertices[id])).size,3);
       for(let j=0;j<3;j++){
         const a=ids[j],b=ids[(j+1)%3];
-        if(p.getX(a)>72 && p.getX(b)>72)continue;
         const key=[vertices[a],vertices[b]].sort().join("/");
         edges.set(key,1+(edges.get(key)??0));
       }

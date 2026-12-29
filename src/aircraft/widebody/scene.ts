@@ -49,6 +49,7 @@ const views={
   "Flap tracks":[9.32,9.19,-9.6,6.62,5.24,-15.75,27],
   Ailerons:[19.95,13.55,-28,10.42,7.36,-32.2,41],
   Elevators:[42.92,14.77,-17.45,31.23,9.25,-8.63,36],
+  APU:[40.96,11.87,-6.24,35,9.01,-.5,37],
   Tail:[55,18,-18,30,15.3,0,55],
   Chase:[102,26,-16,0,6.5,0,32],
   Wing:[-17.35,8.45,-4.18,1.7,3.15,-24,52],
@@ -267,6 +268,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       jet.fans(s.rotation,s.n1,paused || !!s.manual?.failed);
       jet.wheels(s.gear,s.steering,s.wheelDistance,s.gearState);
       jet.flaps(s.flaps,s.controls,s.slats);
+      jet.inlet(s.apu.door);
     }
     tug.root.visible=s.tow<1;
     if(tug.root.visible){

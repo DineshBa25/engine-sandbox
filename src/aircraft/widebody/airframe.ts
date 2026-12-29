@@ -6,10 +6,11 @@ import type {Actuators} from "./actuators";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
-import {alloy,axis,ellipse,finish,navy,paint,place,silver,steel,tire} from "../jet/shape";
+import {alloy,axis,ellipse,finish,navy,paint,place,silver} from "../jet/shape";
 import {flightSurfaces} from "./surfaces";
 import {pylonHeight,pylonPose,rotorStation} from "./pylon";
-import {engines,length} from "./dimensions";
+import {engines} from "./dimensions";
+import {tailCone} from "./tailCone";
 import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
 import {fuselage} from "./livery";
@@ -20,8 +21,6 @@ type Batch=ReturnType<typeof model>;
 function belly(b:Batch){
   b.addOwned(ellipse([[18,4,.15,.28],[22,3.95,1.72,3.33],[28,3.75,2.02,4.4],
     [34,3.73,2.07,4.61],[41,3.82,1.97,4.34],[46,3.91,1.34,3.45],[51,4,.04,.17]]),silver,[0,0,0]);
-  b.addOwned(axis([[-.45,.48],[0,.39],[0,.255],[-.45,.27]],24),steel,[length,8.54,0]);
-  b.addOwned(axis([[-.2,.26],[-.21,.01]],24),tire,[length,8.54,0]);
   for(const x of [11.4,25.2,46.2])b.span(paint,[x,10.64,0],[x+.16,11.19,0],.088);
   b.addOwned(new T.SphereGeometry(1,16,10).scale(1.55,.34,.62),paint,[41,10.64,0]);
 }
@@ -60,6 +59,7 @@ export function widebody(parked=false){
   const windows=fuselage(root,wells.cut);
   const body=model(),metal=alloy(.48,.156);
   belly(body);
+  const inlet=tailCone(body,root,metal,parked);
   scanLamps(body);
   bodySignals(body);
   const lamps=parked ? undefined:inspection(root,metal);
@@ -92,5 +92,5 @@ export function widebody(parked=false){
       reverse?.(input?.reversers??0);
     }
   }
-  return {root,fans,wheels,windows,flaps,lamps};
+  return {root,fans,wheels,windows,flaps,lamps,inlet};
 }

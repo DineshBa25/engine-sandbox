@@ -39,7 +39,16 @@ function markings(side:number){
       c.lineTo(75,14);c.lineTo(75,0);c.lineTo(0,0);c.fill();
     }
     for(let i=9;i<58;i+=3.28)rect(i,6.55,.014,8.9,0,"#48566726");
-    for(const x of [60.9,64.5,70,72.54])rect(x,6.5,.031,10,0,"#0c1d3960");
+    for(const x of [60.9,64.5,70])rect(x,6.5,.031,10,0,"#0c1d3960");
+    // Access panels below the stabilizer and the aft service joint.
+    // Paint them on the shell so they cannot fight the tapered surface.
+    const seam="#91a8bc52";
+    for(const x of [69.98,71.65])rect(x,8,.022,5,0,seam);
+    rect(67.65,7.38,2.46,.82,.092,"#8ba0ad0d",seam,.023);
+    for(const x of [66.73,67.63,68.55])rect(x,7.67,.123,.043,.012,"#afbcca98");
+    rect(70.77,8.51,.81,.47,.063,"#16223033",seam,.023);
+    rect(70.77,8.62,.23,.047,.01,"#a8bbca9e");
+    for(const x of [70.53,71.01])rect(x,8.39,.067,.035,.01,"#a8bbca9e");
     for(let deck=0;deck<2;deck++){
       const row=doors[deck];
       for(const [i,[x,y]] of windows[deck].entries()){
