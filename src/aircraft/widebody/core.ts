@@ -4,10 +4,24 @@ export const fanIdle=21;
 export const ipHz=(n2:number)=>n2*8300/6000;
 export const hpHz=(n3:number)=>n3*12200/6000;
 const ipIdle=43,hpIdle=59,ambient=15;
-const load=(n1:number)=>Math.max(0,(n1-fanIdle)/72);
+export const fanTarget=(index:number,demand:number)=>fanIdle+demand*(1-.006*index);
+export const fanLoad=(n1:number)=>Math.max(0,(n1-fanIdle)/72);
+export const coreLoad=(n3:number)=>Math.max(0,(n3-hpIdle)/37);
 const chase=(v:number,to:number,step:number)=>v+Math.max(-step,Math.min(step,to-v));
+// Resolve the last fraction of a tachometer division to the set point.
+// This also gives the idle and reverse interlocks a definite end state.
+function lag(speed:number,target:number,dt:number,tau:number){
+  const gap=target-speed;
+  return Math.abs(gap)<.018 ? target:speed+gap*(1-Math.exp(-dt/tau));
+}
 
 export class Core{
+  private readonly response:number;
+  constructor(index=0){
+    // Small fixed differences in acceleration, independent of the
+    // steady thrust trim. No random pitch modulation on the audio side.
+    this.response=[1.009,.986,1.015,.99][index]??1;
+  }
   n2=0;
   n3=0;
   egt=ambient;
@@ -28,7 +42,7 @@ export class Core{
     this.lit=true;
     this.starter=false;
     this.air=this.starterSpeed=this.fire=0;
-    const demand=load(n1);
+    const demand=fanLoad(n1);
     this.n2=ipIdle+51*demand;
     this.n3=hpIdle+37*demand;
     this.egt=423+374*demand;
@@ -49,9 +63,14 @@ export class Core{
     }
     // The pneumatic starter drives only the HP compressor. Fuel enters
     // after airflow builds up. The fan initially turns in the induced flow.
-    const demand=load(target);
+    const demand=fanLoad(target);
+    const starting=fan<fanIdle;
+    const hp=coreLoad(this.n3);
     const accel=this.lit ? this.starter ? 4.7:3.34:4.36;
-    this.n3=chase(this.n3,hpIdle+37*demand,(fan<fanIdle ? accel:7.2)*dt);
+    // Fuel first accelerates the high-pressure rotor. Limit the rise
+    // near idle and rated thrust and allow faster changes in mid range.
+    const rate=demand>hp ? 8.84-12.6*(hp-.5)**2:9.3+.65*hp;
+    this.n3=chase(this.n3,hpIdle+37*demand,(starting ? accel:rate*this.response)*dt);
     if(this.starter)this.starterSpeed=this.n3;
     if(!this.lit && this.n3>=18){
       this.lit=true;
@@ -61,10 +80,16 @@ export class Core{
       this.n2=this.n3*.23;
       return this.n2*.22;
     }
-    this.n2=chase(this.n2,ipIdle+51*demand,(fan<fanIdle ? 3.1:8.9)*dt);
-    const heat=423+374*load(fan)+154*this.fire+104*Math.max(0,1-this.n2/ipIdle);
+    // Reduced-order gas path. The IP and LP turbines see the work
+    // available downstream of the preceding spool. The fan carries
+    // more inertia and continues accelerating briefly on a quick cut.
+    const hot=coreLoad(this.n3);
+    const ipTarget=ipIdle+51*hot;
+    this.n2=starting ? chase(this.n2,ipIdle+51*demand,3.1*dt):lag(this.n2,ipTarget,dt,.16/this.response);
+    const heat=423+374*hot+154*this.fire+104*Math.max(0,1-this.n2/ipIdle);
     this.egt+=(heat-this.egt)*(1-Math.exp(-dt/1.62));
-    if(fan<fanIdle)return Math.min(fanIdle,fan+dt*(.4+1.45*this.n2/ipIdle));
-    return chase(fan,target,dt*12.7);
+    if(starting)return Math.min(fanIdle,fan+dt*(.4+1.45*this.n2/ipIdle));
+    const lpTarget=fanIdle+72*Math.max(0,(this.n2-ipIdle)/51);
+    return lag(fan,lpTarget,dt,(lpTarget>fan ? .34:.228)/this.response);
   }
 }

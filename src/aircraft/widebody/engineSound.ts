@@ -1,5 +1,5 @@
 import {nozzleStation,pylonFrame,rotorStation} from "./pylon";
-import type {Core} from "./core";
+import {coreLoad,fanLoad,type Core} from "./core";
 
 type Velocity={x:number;y:number;z:number};
 export type EngineEar={x:number;y:number;z:number;rightX:number;rightY?:number;rightZ:number;velocity?:Velocity};
@@ -45,14 +45,17 @@ export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:E
 // and compressors coast without sustaining the hot jet.
 type Combustion=Pick<Core,"lit"|"n2"|"n3"|"fire">;
 export function engineFlow(state:Combustion,n1:number,reverse:number){
-  const load=Math.max(0,(n1-20)/74);
+  const load=fanLoad(n1);
   const flame=state.lit ? Math.min(1,state.n3/52):0;
   // The first flame is audible right away. Build the low-frequency
   // pressure pulse over the next third of a second as the annulus lights.
   const burst=state.fire*Math.min(1,5*(1-state.fire));
-  const gas=flame*(.85+.15*load)+burst;
+  // During a thrust change the hot core leads the large fan. Reflect
+  // that difference in the burner while bypass noise follows N1.
+  const lead=Math.max(-.16,Math.min(.16,coreLoad(state.n3)-load));
+  const gas=flame*(.85+.15*load+1.95*lead)+burst;
   const bypass=(n1/21)**1.32*(1-.72*reverse);
-  const rumble=.34*flame+1.26*load*flame+1.6*burst;
+  const rumble=(.34+1.26*load+1.5*lead)*flame+1.6*burst;
   const combustion=.18*gas/(1+.65*load);
   const jet=.031*bypass+.049*gas+.097*burst;
   return {rumble,combustion,jet};

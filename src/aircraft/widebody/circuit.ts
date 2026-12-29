@@ -1,6 +1,6 @@
 import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
-import {Core,fanIdle as idle} from "./core";
+import {Core,fanIdle as idle,fanTarget} from "./core";
 import {SoundHistory} from "./soundHistory";
 import {AuxiliaryPower} from "./apu";
 import {CabinAir} from "./cabinAir";
@@ -103,7 +103,7 @@ export class Circuit{
   climbRate=0;
   distance=0;
   n1=[0,0,0,0];
-  readonly cores=Array.from({length:4},()=>new Core());
+  readonly cores=Array.from({length:4},(_,i)=>new Core(i));
   readonly soundHistory=new SoundHistory();
   readonly apu=new AuxiliaryPower();
   readonly air=new CabinAir();
@@ -159,8 +159,10 @@ export class Circuit{
       this.climbRate=-this.speed*Math.sin(pi/60);
     }
     this.thrust=this.lever*72;
-    this.n1.fill(idle+this.thrust);
-    for(const core of this.cores)core.steady(this.n1[0]);
+    for(const [i,core] of this.cores.entries()){
+      this.n1[i]=fanTarget(i,this.thrust);
+      core.steady(this.n1[i]);
+    }
     this.air.onEngines();
     this.change(approach ? "final":"ready");
     this.takeControls();
@@ -233,7 +235,7 @@ export class Circuit{
     const reverse=open===1 ? 34*this.reversePower:0;
     for(let i=0;i<4;i++){
       const demand=forward+(inboard(i) ? reverse:0);
-      const target=this.started[i] ? idle+demand*(1-.006*i):0;
+      const target=this.started[i] ? fanTarget(i,demand):0;
       const before=this.n1[i];
       const n1=this.n1[i]=this.cores[i].step(dt,before,target);
       this.rotation[i]=(this.rotation[i]+fanHz((before+n1)/2)*2*pi*dt)%(2*pi);

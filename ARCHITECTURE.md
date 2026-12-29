@@ -2584,3 +2584,9 @@ The 738 and A380 share the conversion from ground vertices to aircraft coordinat
 ### A380 swept wing under load
 
 Each signed rib in `wingPlan.ts` first rotates about an estimated 38% chord axis, then tilts with the spar. Increasing upward bend lowers the leading edge on either side. See [NASA CP 3022](https://ntrs.nasa.gov/citations/19890009876) and [the XRF-1 deformation study, §3.1](https://doi.org/10.1007/s00348-023-03642-7) for the direction of this effect on swept wings. The mesh caches hinge positions and normals before the two rotations. The same transform moves both light projections, the nacelle groups and the individual acoustic sources. The first 7.7 m of span remain fixed. The belly fairing tapers past the aft ends of the two body wheel wells to contain their roofs.
+
+### A380 engine acceleration
+
+The [EASA E.012 Trent 900 certificate](https://www.easa.europa.eu/en/downloads/7779/en) describes three shafts. Above idle, the model in `core.ts` limits high-pressure acceleration with rotor speed. N2 follows available core power and N1 follows the intermediate stage with a longer lag. Each engine has a small fixed response variation and its usual steady thrust trim. The practice presets initialize all three speeds for each engine. Fan angle, manual thrust, the instruments, the hot jet and the blade-passing note share these values. Cutoff and starter engagement retain their separate paths.
+
+The intake changes from a rising blade passage note to multiple shaft harmonics when the relative flow at the blade tips becomes supersonic. See [NASA's multiple pure tone report](https://ntrs.nasa.gov/citations/19750003121). The forward radiation pattern now rolls off smoothly toward the rear windows. No extra audio nodes or recordings are required at runtime.

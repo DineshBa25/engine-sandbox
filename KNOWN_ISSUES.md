@@ -662,3 +662,7 @@ The automatic schedule approximates crew selection for the circuit. It does not 
 ### A380 elastic wing
 
 The coupling gives about 2° of washout at 1.85 m of tip rise. It is an estimate for the visual and audio model. It does not solve an independent torsional vibration mode or feed the local angle back into the lift calculation. Timing and mobile views have only been checked on the host and in browser emulation.
+
+### A380 rotor sound and response
+
+The gas path uses estimated response times, rotor trims, temperature and acoustic levels. The fan diameter, blade count and shaft speed references constrain the frequencies. The model has no proprietary engine maps or calibrated in-cabin measurements. The comparisons used rendered stereo audio and digital signal analysis. Physical phone speakers, headphones and cockpit sound-pressure levels remain unverified.

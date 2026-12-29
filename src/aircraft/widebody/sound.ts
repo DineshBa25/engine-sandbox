@@ -5,7 +5,7 @@ import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,inboard,speedOfSound,tipMach} from "./fan";
-import {hpHz,ipHz} from "./core";
+import {fanLoad,hpHz,ipHz} from "./core";
 import {engineField,engineFlow,intakeFlow,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
 import {sprayLevel} from "./tireWake";
@@ -178,7 +178,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const state=s.soundHistory.engine(s,i,field.fan.delay,fanSample);
       const jet=field.jet.delay ? s.soundHistory.engine(s,i,field.jet.delay,jetSample):state;
       const power=state.n1/100,spin=fanHz(state.n1),run=Math.min(1,power/.21);
-      const working=Math.max(0,(power-.2)/.74),modulation=surge(state.time);
+      const working=fanLoad(state.n1),modulation=surge(state.time);
       const hp=state.n3/100,ip=state.n2/100;
       const flow=engineFlow(jet,jet.n1,jet.reverse);
       set(pan.pan,field.fan.pan);set(aft.pan,field.jet.pan);
@@ -191,18 +191,23 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       coreTone(hpHz(state.n3)*6*pitch,inlet*(.005*hp+.0021*air));
       ipTone(ipHz(state.n2)*7*pitch,inlet*ip*.0062);
       const passage=bladesPerFan*spin*pitch;
-      fan(passage,inlet*run*(.0046+.0064*working)*modulation);
+      // A pronounced run-up gives way to the broader multiple tones
+      // as the blade tips cross the speed of sound.
+      const rise=working*(1-working);
+      fan(passage,inlet*run*(.0058+.015*working+.055*rise)*modulation);
       // Broad skirts around the blade tone follow changing fan speed.
-      bladeWash(1.013*passage,inlet*run*(.064+.109*working));
+      bladeWash(1.013*passage,inlet*run*(.052+.079*working));
       const mach=tipMach(state.n1,state.airspeed,state.height);
       const shock=Math.min(1,Math.max(0,(mach-.985)/.275));
-      const projected=Math.max(0,front);
-      const face=.087+projected*(2.37-1.05*projected);
-      shaft(spin*pitch,run*distance*face*.114*shock*shock*(3-2*shock)*modulation);
+      // Fan shock tones project forward, but a window abreast of the
+      // intake can still hear the buzz. Roll off smoothly towards the
+      // aft decks instead of clipping the lobe at the plane of the fan.
+      const face=.058+1.4*((front+1)*.5)**.95;
+      shaft(spin*pitch,run*distance*face*.192*shock*shock*(3-2*shock)*modulation);
       const jetPower=jet.n1/100,jetHp=jet.n3/100;
       core((63+45*jetPower)*jetPitch,rear*surge(jet.time)*flow.rumble);
       burner((285+191*jetHp)*jetPitch,rear*flow.combustion);
-      intake((293+638*power)*pitch,inlet*intakeFlow(state,state.n1)*(.048+.037*working));
+      intake((293+638*power)*pitch,inlet*intakeFlow(state,state.n1)*(.042+.028*working));
       exhaust((194+156*jetPower)*jetPitch,rear*flow.jet);
       cascade?.(state,spin,distance,front,pitch);
     };

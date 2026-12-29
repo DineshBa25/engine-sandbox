@@ -3785,3 +3785,7 @@ On the original nose door, 58.8% of a 33 × 32 pixel patch beginning at (434, 88
 ### A380 bend and twist
 
 At 900 × 460 in Chromium software WebGL the aft window stayed at 63 draws before and after a right roll. The longer fairing and wheel-well cuts added 340 submitted triangles to the original 323,794 at rest on final and 336,722 during the roll. A Node benchmark of two wing batches, median of seven sets of 380 updates after warmup, moved from 0.32 to 0.48 ms in clean flex and 0.55 to 0.73 ms during full flap roll. The extra local coordinates cost about 658 KiB over 56,124 vertices. These are CPU updates, excluding GPU upload or drawing.
+
+### A380 run-up sound
+
+A 44.1 kHz stereo Chromium OfflineAudioContext render updated the simulation and mix at 25 Hz with seed 888. For each engine, measure energy within 1.5 Hz of orders four through twelve of the LP shaft from 7.2 to 8.4 s with a Hann window. Compare mean power per bin with bins in 170–555 Hz at least 4.5 Hz from the orders. On the main deck the contrast rose from 3.1 to 11.4 dB. On the upper deck it rose from 3.1 to 10.8 dB. At the aft wing seat on an airborne approach it changed from 1.5 to 1.8 dB. Full 12-second main-deck RMS rose by 1.5 dB. The highest absolute unencoded sample in the four revised renders was 0.376 on the outside wing camera. The listening copies use the same +6 dB gain. These values describe the digital signal, independent of speaker volume.

@@ -2980,3 +2980,9 @@ After sharing the pavement projection calculation, the 738 rendered the wet Port
 In Controls on final, a black triangle showed through the upper wing next to the fuselage. Compare the [old wing root](docs/380-root-before.jpg) with the [reshaped fairing](docs/380-root-after.jpg). A downward ray grid on the affected corner found 179 exposed points before and zero afterwards. The new wing also pitches down at the leading edge as the spar rises. Full flaps, ailerons, spoiler drives, lamps and all four engines move with the section.
 
 The production build and 987 tests passed. In Chromium, Final 27R with opposite roll inputs covered both window seats, both aisles, [Wing seat on a 320 px screen](docs/380-flex-phone.jpg), Wing and Controls. The five viewport checks ran at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. A separate night rain run used 568 × 320.
+
+### A380 thrust changes from both decks
+
+Compare the main deck [before](docs/380-runup-before.mp3) and [after](docs/380-runup-after.mp3), then [listen outside by the wing](docs/380-runup-wing.mp3). These 12-second stereo renders use the same noise seed and gain. The throttle moves from idle to full at 0.60 s and returns to idle at 8.44 s. Listen for the rising fan note, the rougher chord under power and the delay as the fans slow. The fan speeds now separate during acceleration as well as at steady power.
+
+The production build and 988 tests passed. A Chromium night rain flight at 10× simulation speed went from B3 through the start sequence, taxi, takeoff, approach, touchdown, reverse, E2 exit, parking, shutdown and bridge docking. The upper deck and terminal remained accessible after return. Independent tests covered a step in thrust, delayed Flyby sound and both inboard engines settling after partial reverse.

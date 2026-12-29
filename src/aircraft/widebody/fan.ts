@@ -27,7 +27,9 @@ export function combinationTones(engine:number){
     const arrival=(blade+.16*(random()-.5))*Math.PI*2/bladesPerFan;
     const strength=.85+.3*random();
     for(let k=1;k<bladesPerFan;k++){
-      const envelope=(k/(3+k))/(1+(k/7)**2.36);
+      // Favour the mid orders. The low ones already transmit through
+      // the mounts and the blade-passing tone has its own source.
+      const envelope=(k*k/(19+k*k))/(1+(k/10)**2.82);
       real[k]+=strength*envelope*Math.cos(k*arrival);
       imag[k]+=strength*envelope*Math.sin(k*arrival);
     }

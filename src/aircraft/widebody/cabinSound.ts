@@ -20,7 +20,7 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
   // Structure-borne vibration travels through the wing roots. Each
   // engine retains its own N1 and N2, even when N1 is still winding
   // down. Small rotor speed differences beat against one another.
-  const harmonics=ctx.createPeriodicWave(new Float32Array(5),Float32Array.of(0,1,.64,.21,.09));
+  const harmonics=ctx.createPeriodicWave(new Float32Array(7),Float32Array.of(0,1,.69,.32,.24,.17,.08));
   const mounts=engines.map((engine,i)=>{
     const path=ctx.createStereoPanner();
     path.connect(bus);
@@ -30,8 +30,8 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       set(path.pan,.43*(dx*ear.rightX+z*ear.rightZ)/Math.hypot(dx,z,2));
       const strength=transmission*(inboard(i) ? 1:.61);
       const fan=fanHz(s.n1[i]),ip=ipHz(s.cores[i].n2);
-      low(fan,.031*strength*(fan/45)**2);
-      intermediate(ip,.009*strength*(ip/120)**1.73);
+      low(fan,.052*strength*(fan/45)**2);
+      intermediate(ip,.012*strength*(ip/120)**1.73);
     };
   });
   const sides=[-1,1].map((side,i)=>{

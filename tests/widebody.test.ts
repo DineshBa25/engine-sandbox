@@ -1176,7 +1176,33 @@ test("380 hands partial reverse to the pilot and holds at idle reverse until sto
   assert.deepEqual(f.n1,[21,21,21,21]);
   m.inputs.throttle=1;
   f.step(1.6);
+  // The lever now leads the fan by the time needed to load both
+  // downstream spools. Hold the lever at half reverse and let it settle.
+  assert.ok(m.reversePower>.49 && m.reversePower<.51);
+  assert.ok(f.n1[1]>31 && f.n1[1]<35 && f.n1[2]>31 && f.n1[2]<35);
+  m.inputs.throttle=0;
+  f.step(.65);
   assert.ok(f.n1[1]>36 && f.n1[2]>36 && f.n1[0]===21 && f.n1[3]===21);
+});
+
+test("380 step thrust leads with N3 and the four fans accelerate independently then settle",()=>{
+  const f=new Circuit();
+  f.practice();
+  f.manual!.throttle=1;
+  f.step(2);
+  assert.equal(new Set(f.n1.map(n=>n.toFixed(2))).size,4);
+  for(const [i,c] of f.cores.entries()){
+    const hp=(c.n3-59)/37,ip=(c.n2-43)/51,lp=(f.n1[i]-21)/72;
+    assert.ok(hp>ip && ip>lp && lp>.23 && lp<.35);
+  }
+  f.step(6);
+  for(const [i,n] of f.n1.entries())assert.ok(Math.abs(n-(93-.432*i))<1e-8);
+  f.manual!.throttle=0;
+  f.step(.7);
+  for(const [i,c] of f.cores.entries()){
+    const hp=(c.n3-59)/37,ip=(c.n2-43)/51,lp=(f.n1[i]-21)/72;
+    assert.ok(hp<ip && ip<lp && lp<1);
+  }
 });
 
 test("380 handoff preserves the aircraft, moving gear, flap position and engine speeds",()=>{
