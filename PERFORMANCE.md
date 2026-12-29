@@ -4094,3 +4094,7 @@ Compared with 072e931, the parked 30–100 Hz level increased 1.63 dB during ste
 A matched 900 × 460 Chromium capture on 27R at Flaps 2 used 60 draws in both versions. Submitted triangles across the frame went from 313,993 to 316,769. On final the same comparison used 52 draws, with 303,087 and 305,863 triangles. The extra 1,388 triangles per aircraft fit the existing batches. The idle slat drive skips the airflow update at zero airspeed. The distance to each lip is cached through steady flight and reused on the second wing.
 
 Stereo Web Audio at 44.1 kHz, fixed 138 kt, same input and random seed as 77f2b4a. The 260–550 Hz band measured within 0.01 dB of the earlier mix with the slats closed and rose by 2.91 dB from 16 to 19 seconds with the slats at 20°. The approach reversal from 7 to 10 seconds gained 1.93 dB in that band outside and 0.92 dB at the upper deck window. Peak amplitude across the five revised renders was 0.63. No physical device frame rate or acoustic level was measured.
+
+### A380 forward camber
+
+The revised contour uses the existing vertices. With wheel well cuts applied, each aircraft still submits 22,710 triangles in the two wing boxes and 41,750 in the batch for high lift, spoilers and ailerons. On the shared CPU, 13 alternating runs of 66 moving poses gave trimmed means of 5.06 ms per update before and 5.04 ms after, excluding the two fastest and two slowest runs on each build. Individual runs varied considerably. This measures the mesh update in Node, without GPU rendering.

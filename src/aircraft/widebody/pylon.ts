@@ -2,7 +2,9 @@ import {deflection,section,WingBend} from "./wingPlan";
 import {fanIdle} from "./core";
 import {inboard} from "./fan";
 
-export const pylonHeight=(z:number)=>Math.abs(z)>20 ? 6.25:5.34;
+// The taller inner fairing reaches the raised fixed nose between
+// droop nose 2 and the first slat. Keep all four fan axes in place.
+export const pylonHeight=(z:number)=>Math.abs(z)>20 ? 6.25:5.54;
 // AC A380 2-12-0, Fig. 009. The primary nozzle is well forward of
 // the end of the plug. Both stay put while the fan cowl translates.
 export const rotorStation=1.08,nozzleStation=6.105,plugEnd=5.36+2.19;

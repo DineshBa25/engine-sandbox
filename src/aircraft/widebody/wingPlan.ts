@@ -3,15 +3,17 @@ import type {V} from "../jet/shape";
 import type {Actuators} from "./actuators";
 import {fullFlap} from "./highLift";
 
-export type Section=[number,number,number,number,number];
+export type Section=[number,number,number,number,number,number];
 // The last rib sits inside the fence. Leave room for its rounded skin.
 export const lastRib=span/2-.082;
-// Span station, leading and trailing edge, chord datum and half-thickness.
+// Span station, leading and trailing edge, chord datum, half-thickness,
+// forward camber rise. Fit the lower contour at full extension within
+// the 300 t and maximum ramp weight envelopes in AC A380 2-3-0 Fig. 004.
 export const sections:Section[]=[
-  [2.3,21.2,46.6,4.15,1.58],[5.8,23.1,45,4.02,1.29],[11.4,26.2,43.74,4.89,1.06],
-  [15,28.4,43.61,5.37,.93],[21.5,32.52,44.56,5.95,.66],
-  [26,35.72,45.71,6.26,.52],[32,40.19,46.85,6.47,.36],
-  [37.3,44.64,48.31,6.48,.203],[lastRib,47.03,49.2,6.37,.118]
+  [2.3,21.2,46.6,4.15,1.58,.54],[5.8,23.1,45,4.02,1.29,1.08],[11.4,26.2,43.74,4.89,1.06,.94],
+  [15,28.4,43.61,5.37,.93,.69],[21.5,32.52,44.56,5.95,.66,.35],
+  [26,35.72,45.71,6.26,.52,.215],[32,40.19,46.85,6.47,.36,.1215],
+  [37.3,44.64,48.31,6.48,.203,.039],[lastRib,47.03,49.2,6.37,.118,0]
 ];
 
 export function section(z:number,table=sections):Section{
@@ -23,9 +25,22 @@ export function section(z:number,table=sections):Section{
 }
 
 export function skin(s:Section,u:number,side:number,face=1):V{
-  const [z,x,end,y,t]=s;
-  const thickness=t*(.026+2.56*Math.sqrt(u)*(1-u));
-  return [x+u*(end-x),y+(.5-u)*t*.48+face*thickness,z*side];
+  const [z,x,end,y,t,rise]=s;
+  let thickness=t*(.026+2.56*Math.sqrt(u)*(1-u));
+  let height=y+(.5-u)*t*.48;
+  if(u<.54){
+    // Keep the lower inboard skin intact from 31% chord through the
+    // wheel wells. Elsewhere blend into the wing box at the spoilers.
+    const root=Math.min(1,Math.max(0,(15.44-z)/(15.44-9.4)));
+    const run=face<0 ? .4-.23*root:.4;
+    const w=Math.min(1,Math.max(0,(u-.14)/run)),blend=1-w*w*(3-2*w);
+    // Taper the underside only ahead of the pivot. Retain full depth
+    // at the hinge so the upper seal can unwrap as the panel droops.
+    const taper=face<0 ? Math.min(1,Math.max(0,(.137-u)/.088)):1;
+    height+=rise*blend;
+    thickness*=1-.37*root*blend*taper;
+  }
+  return [x+u*(end-x),height+face*thickness,z*side];
 }
 
 // Closest approach of a lip to a piecewise linear section in the

@@ -1,7 +1,7 @@
 import {MathUtils,Vector3} from "three";
 import type {Circuit} from "./circuit";
 import {strakeTip} from "./cowl";
-import {section,WingBend} from "./wingPlan";
+import {section,skin,WingBend} from "./wingPlan";
 import {pylonFrame} from "./pylon";
 
 export const strakeSamples=29;
@@ -14,13 +14,14 @@ export function strakeWake(engine:{x:number;y:number;z:number},index:number){
   const {x,y,z}=engine;
   const [start,base,span]=strakeTip([x,y,z]);
   const rib=new WingBend(span);
-  const [,lead,aft,datum,thickness]=section(Math.abs(span));
+  const profile=section(Math.abs(span)),[,lead,aft]=profile;
   const length=lead-start+.53*(aft-lead);
   const samples=Array.from({length:strakeSamples},(_,i)=>{
     const t=i/(strakeSamples-1),dx=length*t;
     const u=(start+dx-lead)/(aft-lead);
-    const climb=smooth(u,-.225,.15);
-    const crown=datum+1.2*thickness+.4-.084*smooth(u,.31,.55);
+    // Clear the forward lip, then follow the camber of the upper skin.
+    const climb=smooth(u,-.24,.095);
+    const crown=skin(profile,Math.max(.14,u),1)[1]+.5;
     const expansion=smooth(u,-.14,.51);
     return {point:new Vector3(),x:start+dx,y:base+(crown-base)*climb,dx,
       transfer:smooth(t,0,.29),width:.083+.108*t+.205*expansion,

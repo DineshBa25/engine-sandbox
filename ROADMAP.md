@@ -810,6 +810,6 @@ Compare the motion of the leading and trailing edges in a slow reversal. Look fo
 
 Time the first and last half-second of each flap and slat movement against video with a known frame rate. Compare a stop at a detent with a reversal before the detent. Check the change in pitch near the drive, inside at the wing and in a distant cabin row.
 
-### A380 leading edge clearance
+### A380 wing loading
 
-Compare the fully extended droop noses and slats with the stations in Airbus AC A380 figure 2-3-0-991-004. Check the lower contour, the gap at the fuselage windows, the pylon crowns and the visible condensation from each strake as the wing bends. Keep the clean and fully deployed views aligned for comparison.
+Compare the parked span and the transition to flight under different fuel loads. Separate changes in landing gear compression from bending due to the weight of fuel in the wings. Check the same low viewing angle on 27R, then watch from a window as lift builds and the tips rise. Keep the ground clearances and engine mounts consistent as the load changes.

@@ -3302,3 +3302,13 @@ Open **Fly 27R**, choose **Slats** and press minus twice. Wait for the wing to c
 At full extension the lip gap at the 12 stations on either side changed from 6.37–13.71% of local chord to 2.35–2.72%. A triangle sweep at 97 positions and three bend and twist settings found no crossings in 24,444 checks of the slats and rails against the fixed nose and the rails against the outer skins. All 24 rails reached the inside surface of their panel at 25 sampled positions under each bend.
 
 The production build and all 1,042 tests passed. In Chromium, Fly 27R and Final 27R covered clean, intermediate and fully extended positions and a bank. Night rain with touch emulation covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. A reversal from Flaps 2 towards 0 and back completed on the 320 px screen. On final, the 568 px screen returned from partial retraction to FULL. Reviewed matched stereo recordings of extension, approach, the passenger window, flyby and a parked reversal.
+
+### A380 wing height above the runway
+
+On the public build at `bd7561f`, 11 daytime screenshots matched the corresponding local frames byte for byte. In a separate local run at 10× in daytime rain, the guided circuit went from B3 through pushback, engine start, taxi, 27R departure and landing, then returned to B3. Leaving through the upper deck bridge and boarding again worked.
+
+The first six leading edge stations on each side sat below the minimum heights in [Airbus AC A380 §2-3-0, figure 004](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=38). After reshaping the wing, the innermost clearance at full extension rose from 2.82 to 3.98 m. The mesh at all 11 stations on each side is now between the published extremes. Compare [before](docs/380-root-clearance-before.jpg) and [after](docs/380-root-clearance-after.jpg) from the same low inspection camera on 27R at Flaps 3. Flaps 3 and FULL both give full leading edge extension.
+
+The first shape interfered with the hinge seal and folded gear doors. Preserving the pivot thickness and the underside over the wells resolved both checks. A repeat sweep through 49 poses at three bend and twist settings found no triangle crossings in 12,348 comparisons. All 1,800 sampled rail contacts remained inside the panels.
+
+The production build and 1,043 tests passed. Chromium captured 12 daytime views on the runway and on approach, including the engine mounts, hinges and lamps. The wet night check used touch emulation from 320 × 480 through 1366 × 768, with audio running, flap extension and retraction on 27R and a 138 kt final approach. No physical phone was used.

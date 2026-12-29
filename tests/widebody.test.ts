@@ -1730,6 +1730,28 @@ test("380 lever 1 keeps slats out while the flaps unload and re-extend independe
   assert.deepEqual([h.locked,h.position,h.slat,h.flap],[false,0,0,0]);
 });
 
+test("380 extended leading edge clears the ramp at the eleven Airbus reference stations",()=>{
+  const root=new Group(),controls=new Circuit().controls;
+  flightSurfaces(root,new MeshBasicMaterial(),g=>g)(1,controls,1);
+  const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
+  const p=mesh.geometry.attributes.position;
+  // AC 2-3-0 Fig. 004, A through L. Take the lowest corner on each
+  // end rib, excluding the rear flaps which share some span stations.
+  for(const [span,low,high] of [[4.98,3.95,4.10],[9.4,4.60,4.78],[14.2,5.12,5.32],
+    [15.44,5.12,5.35],[18.54,5.34,5.61],[21.48,5.53,5.85],[25.08,5.65,6.04],
+    [26.31,5.77,6.21],[30.54,5.87,6.40],[34.87,5.96,6.58],[38.79,6.02,6.75]]){
+    const [,lead,aft]=section(span);
+    for(const side of [-1,1]){
+      let y=Infinity;
+      for(let i=0;i<p.count;i++){
+        if(Math.abs(p.getZ(i)-span*side)<.0001 && p.getX(i)<lead+.15*(aft-lead))
+          y=Math.min(y,p.getY(i));
+      }
+      assert.ok(y>=low && y<=high,`span ${span*side}, height ${y}`);
+    }
+  }
+});
+
 test("380 droop covers stay joined to the rotating lip and the flexing spar through reversals",()=>{
   const root=new Group(),controls=new Circuit().controls;
   const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
