@@ -193,14 +193,14 @@ export class Circuit{
     if(this.distance===limit)this.speed=0;
     return this.distance===limit;
   }
-  step(seconds:number,wet=0){
+  step(seconds:number,wet=0,rain=0){
     // Include intermediate stations at every playback rate.
     while(seconds>0){
       const dt=Math.min(.05,seconds);
       const pitch=this.pitch,bank=this.bank,climb=this.climbRate,speed=this.speed;
       seconds-=dt;this.advance(dt,wet);
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
-      if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb);
+      if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
     }
   }
   private advance(dt:number,wet:number){

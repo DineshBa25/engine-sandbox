@@ -585,3 +585,7 @@ With the starter, burner and bypass audible separately, inspect their visual cou
 ### A380 structural motion
 
 The engine close-up now covers the transition from cold blades to high thrust. Check that the two inlets on each side follow the flexing wing in steady flight, through weather and during changes in load. Compare the outer spoiler and aileron responses with roll control and ground lift dump.
+
+### A380 wing and engine follow-up
+
+Load relief and differential flex are visible in the waterfront circuit. Check the nacelles from the wing seat and on the ramp, including the inboard strakes, cowl joints and service fittings, then watch the inboard sleeves through reverse thrust. Evaluate body acceleration from gusts separately against manual handling and landing tolerances.

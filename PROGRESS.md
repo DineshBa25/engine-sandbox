@@ -2896,3 +2896,9 @@ Select **Intake** during engine start. Compare the [previous rotor](docs/380-fan
 The first automated pause capture skipped the only frame drawn on pause. Capturing that frame directly confirmed the detailed blades returned both at idle and during the takeoff roll. The second engine test started No. 3 alone, selected the remaining engines and continued via 27R. The production build and 970 tests passed.
 
 A frame at 17% N1 revealed [dark spokes at the roots](docs/380-root-gap.jpg) after the highlights had already merged. The [retested frame](docs/380-root-blend.jpg) includes the blur in the gaps behind the blades. That adjustment passed the production build and 38 focused tests. The 1366 × 768 rainy night run used Chromium desktop input. The five-size touch check used browser emulation.
+
+### A380 flex and load alleviation
+
+The wings now move in level flight and respond differently across the span in rougher air. Compare the same rainy right turn [before](docs/380-load-before.jpg), [with the outer spoilers and ailerons lifting](docs/380-load-raised.jpg) and [after release](docs/380-load-settled.jpg). Both clear and rainy Chromium circuits passed through takeoff, level flight, approach, rollout and the E2 exit. The full suite passed 972 tests. The production build and 40 focused checks passed with the final low-speed accessor.
+
+A separate rainy night manual approach at 1366 × 768 showed the gear cycle, opposite roll inputs and neutral recovery with FULL selected. Both the outboard panels and the open spoiler bays were checked in Ailerons view.

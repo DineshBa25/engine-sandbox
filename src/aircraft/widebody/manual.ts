@@ -2,6 +2,7 @@ import {inboard} from "./fan";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
+import {liftScale,liftSlope} from "./wingLoad";
 import type {Circuit} from "./circuit";
 
 const g=9.80665,kt=1852/3600;
@@ -33,6 +34,7 @@ export class ManualFlight{
   wind=0;
   private path:number;
   private stall=false;
+  get lowSpeed(){return this.stall;}
   touchdown?:number;
   failed="";
   constructor(s:Circuit){
@@ -103,7 +105,7 @@ export class ManualFlight{
       const power=Math.pow(clip((s.n1[i]-21)/72,0,1),1.65)*.25;
       thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
     }
-    const q=.5*1.225*density*speed*speed*845/395000;
+    const q=liftScale(speed,density);
     // Slats mainly raise the stall limit. The larger camber change
     // and most of the drag come from the trailing-edge flaps.
     const base=.39+.59*s.flaps+.06*s.slats,maxLift=1.42+.46*s.flaps+.36*s.slats;
@@ -124,11 +126,11 @@ export class ManualFlight{
       s.bank=move(s.bank,clip(s.bank+dt*bankRate,-limit,limit),dt*.34);
       s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)-c.yaw*.026);
       const level=g*Math.cos(this.path)/Math.max(.2,q*Math.cos(s.bank));
-      const alpha=clip((level-base)/4.9,-.09,.206);
+      const alpha=clip((level-base)/liftSlope,-.09,.206);
       const target=this.path+alpha+.132*c.pitch+.006*this.trim;
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
-    const lift=clip(base+4.9*(s.pitch-this.path),-.6,maxLift);
+    const lift=clip(base+liftSlope*(s.pitch-this.path),-.6,maxLift);
     const load=q*lift*(1-.68*s.controls.spoilers-.12*s.controls.dump);
     const drag=q*(.021+.036*lift*lift+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;

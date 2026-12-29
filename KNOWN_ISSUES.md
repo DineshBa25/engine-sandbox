@@ -608,3 +608,7 @@ Air turbine gearing, spin-down time, combustion levels and directivity are estim
 ### A380 fan exposure
 
 The airfoils, fasteners and liner are visual approximations. Exposure approximates the combined reflections of the moving blade faces. The spinner can still appear to turn slowly or backwards at low frame rates. Pausing reveals the actual simulated angular position. The lip uses the scene's environment lighting and an approximate horizon tint.
+
+### A380 gust response
+
+Gusts change wing loads, flex, surface deflections and the resulting spoiler sound. The aircraft centre of mass still follows the manual or guided flight model without a gust disturbance. Only positive load relief is modeled. The stationary weather field, near-ground fade, low-speed and landing inhibits are simulator choices. The motion traces measure this model and cannot establish aircraft certification limits.

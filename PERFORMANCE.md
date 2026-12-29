@@ -3709,3 +3709,9 @@ Chromium with SwiftShader, matching 900 × 460 touch captures and shadow passes 
 | Engines at 28 kt | 78 | 278,672 | 275,984 |
 
 The full blade and spinner assembly adds 3.7% to the cold close-up. Once all four fans are spinning the cheaper integrated surface takes over. These are geometry counts, not mobile GPU frame times.
+
+### A380 moving wing in cruise
+
+Across 894 level samples 0.1 s apart over Bay waterfront, the standard deviation of starboard tip height relative to the wing root changed from 1.2 mm in either condition to 25.6 mm in clear air and 114.6 mm in rain. This motion costs CPU time where a previously static pose could skip updates. For flush, unlinked moving panels the solver can now apply local bend directly. Across 82 poses all 25,612,536 sampled position and normal values matched the general solver.
+
+On the cloud CPU, 27 alternating pairs of 24 updates at 40 Hz gave median thread times of 0.744 to 0.373 ms in clear weather and 0.611 to 0.341 ms in rain with that optimization. This measures circuit and surface updates only. The 900 × 460 rainy Ailerons capture during relief used 35 draws. Browser emulation does not establish physical device frame rates.

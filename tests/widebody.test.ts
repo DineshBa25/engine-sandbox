@@ -7,6 +7,7 @@ import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
+import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow} from "../src/aircraft/widebody/engineSound";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
@@ -257,6 +258,57 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[0,0,0,0]);
   f.practice();
   assert.equal(f.controls.flex,0);
+});
+
+test("380 gusts follow position and span and fade to zero at runway height",()=>{
+  const f=new Circuit();
+  f.practice();
+  f.speed=101;
+  assert.deepEqual(gustLoads(f,1),{common:0,split:0});
+  f.height=900;
+  const a=gustLoads(f,1);
+  f.elapsed+=51;
+  assert.deepEqual(a,gustLoads(f,1));
+  const dry=gustLoads(f,0);
+  assert.equal(dry.split,0);
+  f.yaw+=Math.PI;
+  const b=gustLoads(f,1);
+  assert.ok(Math.abs(a.common-b.common)<1e-12);
+  assert.ok(Math.abs(a.split+b.split)<1e-12 && Math.abs(a.split)>1e-6);
+  let rainEnergy=0,clearEnergy=0;
+  for(let i=0;i<200;i++){
+    f.u+=7;
+    rainEnergy+=gustLoads(f,1).common**2;
+    clearEnergy+=gustLoads(f,0).common**2;
+  }
+  assert.ok(clearEnergy>0 && rainEnergy>clearEnergy*4);
+});
+
+test("380 positive load relief uses only the outer three spoilers and leaves full roll authority",()=>{
+  const f=new Circuit();
+  f.practice();
+  const c=f.controls;
+  f.speed=101;f.height=750;
+  f.highLift.preset(0);
+  const load=(acc:number)=>{
+    for(let i=0;i<30;i++)c.advance(f,.025,0,0,-acc*.025);
+  };
+  load(3.5);
+  assert.ok(c.relief>.9 && c.spoilers===0);
+  for(const side of [-1,1]){
+    for(let j=1;j<=8;j++)assert.equal(c.spoiler(side,j)>0,j>=6);
+    for(let j=0;j<3;j++)assert.ok(c.aileron(side,j,0)>0);
+  }
+  f.manual!.inputs.roll=1;
+  load(3.5);
+  assert.equal(c.aileron(-1,0,0),.42);
+  assert.equal(c.aileron(1,0,0),-.42);
+  f.highLift.preset(4);load(3.5);
+  assert.equal(c.relief,0);
+  f.highLift.preset(0);f.speed=72;load(3.5);
+  assert.equal(c.relief,0);
+  f.speed=101;load(0);
+  assert.equal(c.relief,0);
 });
 
 test("380 roll transfers lift to the opposite wing and the two tips settle on release",()=>{

@@ -272,7 +272,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         explore(person,s.elapsed,elapsed,pad(),tireGrip(wet));
       }else{
         sample();
-        s.step(dt*(s.manual ? 1:rate),wet);
+        s.step(dt*(s.manual ? 1:rate),wet,light.front.rain.value);
       }
     }
     const [x,z]=bayPoint(s.u,s.v);

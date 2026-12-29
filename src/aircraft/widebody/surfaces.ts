@@ -72,11 +72,12 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     }
   }
   let prior:Limit|undefined;
-  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastPitch=0,lastYaw=0,lastBrake=0,lastDump=0;
+  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastPitch=0,lastYaw=0,lastBrake=0,lastDump=0,lastRelief=0;
   return (f:number,s:Actuators,slats:number)=>{
     const port=s.tip(1),starboard=s.tip(-1);
     if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll && lastPitch===s.pitch &&
-       lastYaw===s.yaw && lastBrake===s.spoilers && lastDump===s.dump)return;
+       lastYaw===s.yaw && lastBrake===s.spoilers && lastDump===s.dump && lastRelief===s.relief)return;
+    lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
     lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastPitch=s.pitch;lastYaw=s.yaw;lastBrake=s.spoilers;
@@ -92,6 +93,20 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
       const a=link ? link.angle:m.angle(m.leading ? slats:f,s);
       const offsetX=link?.x??0,offsetY=link?.y??0;
       const slide=m.slide==="flap" ? stroke:0;
+      // Gusts continuously bend the clean wing. A flush panel only
+      // needs the rest pose and the local flex, even on the frame when
+      // it returns from a deflection. Leave the pin geometry to the
+      // full solver, including at zero commanded angle.
+      if(!a && !slide && !link && !m.servo && !m.tail && !m.vertical){
+        for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
+          const tip=rest[j+2]<0 ? starboard:port;
+          xyz[j]=rest[j];
+          xyz[j+1]=rest[j+1]+bend[i]*tip;
+          normal[j]=norm[j];normal[j+1]=norm[j+1];
+          normal[j+2]=norm[j+2]-norm[j+1]*slope[i]*tip;
+        }
+        continue;
+      }
       let c=Math.cos(a),h=Math.sin(a),extension=0;
       if(m.servo){
         // Resolve the rotating blade lug relative to its fixed lower pin.

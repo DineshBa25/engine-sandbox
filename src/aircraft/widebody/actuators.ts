@@ -1,4 +1,5 @@
 import {droop} from "./highLift";
+import {gustLoads,reliefTarget} from "./wingLoad";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -22,9 +23,16 @@ export class Actuators{
   dump=0;
   reversers=0;
   flex=0;
+  relief=0;
+  private sensedLoad=1;
   private velocity=0;
   private differential=0;
   private differentialRate=0;
+
+  private commonSpoiler(index:number){
+    const relief=index>=6 ? this.relief*(.101+.021*(index-6)):0;
+    return Math.max(this.spoilers,relief);
+  }
 
   // Positive Z is port. A right roll raises the starboard spoilers and
   // ailerons, unloading that wing while the port ailerons add lift.
@@ -37,11 +45,13 @@ export class Actuators{
     const demand=clamp((-Math.sign(z)*this.roll-.085)/.915,0,1);
     const gentle=(3*Math.PI/180)/.91,limit=.595-.039*(8-index);
     const deploy=demand<.42 ? gentle*demand/.42:gentle+(limit-gentle)*(demand-.42)/.58;
-    return Math.max(this.spoilers,deploy);
+    return Math.max(this.commonSpoiler(index),deploy);
   }
   aileron(side:number,index:number,flaps:number){
     const roll=index===1 ? this.middleRoll:index===2 ? .4*this.roll:this.roll;
-    const normal=-roll*side*.42-droop(flaps);
+    // Common upward travel takes only the authority left after roll.
+    const liftOff=this.relief*(.105+.019*index)*(1-Math.abs(roll));
+    const normal=-roll*side*.42-droop(flaps)+liftOff;
     return normal+this.dump*(.43-normal);
   }
   tip(z:number){
@@ -63,7 +73,7 @@ export class Actuators{
     this.middleRoll=a+(b-a)*this.phase;
   }
 
-  advance(s:Circuit,dt:number,oldPitch:number,oldBank:number,oldClimb:number){
+  advance(s:Circuit,dt:number,oldPitch:number,oldBank:number,oldClimb:number,rain=0){
     if(dt<1e-7)return;
     const f=s.manual,c=f?.inputs,flying=s.height>0;
     const bankRate=(s.bank-oldBank)/dt,pitchRate=(s.pitch-oldPitch)/dt;
@@ -95,18 +105,26 @@ export class Actuators{
 
     const load=flying ? (1+clamp((s.climbRate-oldClimb)/(dt*9.81),-.65,.8))/Math.cos(s.bank):
       clamp((s.airspeed/88)**2,0,1)*(.51+s.pitch*3.38);
+    const gust=gustLoads(s,rain);
+    // Filter one-step changes in vertical velocity at a guided phase
+    // boundary. A sustained manoeuvre or gust still loads the outer wing.
+    if(flying)this.sensedLoad+=(load+gust.common-this.sensedLoad)*(1-Math.exp(-dt/.17));
+    else this.sensedLoad=1;
+    this.relief=slew(this.relief,reliefTarget(s,this.sensedLoad),dt*2.45);
     // Use the actual actuator positions, including the spoiler dead band.
     // Scale lateral loads with dynamic pressure, fading out at taxi speed.
     const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
-    const port=this.spoiler(1)-this.spoilers,starboard=this.spoiler(-1)-this.spoilers;
-    const tip=1.85*load*(1-.86*this.spoilers-.12*this.dump)-pressure*.22*(port+starboard);
+    const common=this.commonSpoiler(8);
+    const port=this.spoiler(1)-common,starboard=this.spoiler(-1)-common;
+    const relieved=load+gust.common-.085*this.relief;
+    const tip=1.85*relieved*(1-.86*this.spoilers-.12*this.dump)-pressure*.22*(port+starboard);
     this.velocity+=dt*((tip-this.flex)*30-6.5*this.velocity);
     this.flex+=dt*this.velocity;
     if(Math.abs(this.velocity)+Math.abs(tip-this.flex)<.0001){this.flex=tip;this.velocity=0;}
 
     // A separate damped response allows the two sides to rebound through
-    // neutral on release. A bank held without roll input stays symmetric.
-    const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port));
+    // neutral on release. A steady bank in smooth air stays symmetric.
+    const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port))+1.85*gust.split;
     this.differentialRate+=dt*((split-this.differential)*44-7.1*this.differentialRate);
     this.differential+=dt*this.differentialRate;
     if(Math.abs(this.differentialRate)+Math.abs(split-this.differential)<.0001){
