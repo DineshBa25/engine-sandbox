@@ -116,9 +116,9 @@ export class WingWake{
       const a=p.time*(flap ? 17:22)+side*2.4;
       const curl=.24+.14*Math.cos(a*1.83);
       const drift=side*curl*Math.cos(a);
-      p.dx=sy*drift+(s.manual?.motion.south??0)*knot;
+      p.dx=sy*drift+s.motion.south*knot;
       p.dy=-(.8+1.48*load)+curl*Math.sin(a);
-      p.dz=cy*drift-(s.manual?.motion.east??0)*knot;
+      p.dz=cy*drift-s.motion.east*knot;
       if(p.strength>.01)this.until=p.time+wakeLife;
     }
   }

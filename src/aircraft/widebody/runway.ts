@@ -60,12 +60,12 @@ export class Departure{
     if(s.airspeed>=s.fuel.rotation*1852/3600)this.pitchRate=Math.min(rotation,this.pitchRate+dt*rotation/.32);
     const previous=s.pitch;
     s.pitch=Math.min(.135,previous+dt*this.pitchRate);
-    const v=s.speed,q=liftScale(s,v,1),cl=liftCoefficient(s,s.pitch);
-    this.lastAcceleration=this.brakeRelease*acceleration(s,v,1,q,cl);
+    const v=s.speed,air=s.airspeed,q=liftScale(s,air,1),cl=liftCoefficient(s,s.pitch);
+    this.lastAcceleration=this.brakeRelease*acceleration(s,air,1,q,cl);
     s.speed=Math.max(0,v+dt*this.lastAcceleration);
     s.u-=dt*(s.speed+v)*.5;
     if(s.pitch<=.035)return false;
-    const pressure=liftScale(s,s.speed,1)*s.controls.liftRemaining;
+    const pressure=liftScale(s,s.airspeed,1)*s.controls.liftRemaining;
     if(pressure*cl<g)return false;
     // End rotation at the lift balance within the last step. Otherwise
     // the guided pitch controller has to push the nose down one frame.

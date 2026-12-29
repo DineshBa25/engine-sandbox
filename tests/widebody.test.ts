@@ -2915,11 +2915,12 @@ test("380 autobrake blends with reverse and heats just the braked pairs through 
   const f=new Circuit(),b=f.brakes;
   for(const delay of [9,82,42,180,55]){f.command();f.step(delay);}
   f.command();
-  f.step(512);
+  // Start at flare entry. The approach speed and flap schedule change
+  // the time to the runway, but braking must still wait for the wheels.
+  for(let i=0;i<600 && f.phase!=="flare";i++)f.step(1);
+  assert.equal(f.phase,"flare");
   const start=f.speed;
   assert.equal(b.decel,0);
-  // Sample relative to actual touchdown as the approach speed now
-  // follows the amount burned during the climb and the circuit.
   for(let i=0;i<120 && f.phase!=="land";i++)f.step(.05);
   f.step(.45);
   assert.equal(f.phase,"land");

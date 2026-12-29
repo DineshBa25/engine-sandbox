@@ -10,12 +10,24 @@ import {liftScale,liftSlope} from "./wingLoad";
 
 const g=9.80665;
 const clip=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
-const aim=base+east-bay.length+glideAim;
+export const glideStation=base+east-bay.length+glideAim;
+export const gearRun=8800;
+
+// Airbus Safety First #24, p.15. Aim to be configured at approach
+// speed by 1,000 ft. Distances to the glide aim and speed margins
+// below VFE are estimates for the short Gannet circuit.
+export function arrivalFlaps(s:Circuit,left:number,knots:number){
+  const lift=s.highLift;
+  if(left<17000 && knots<218 && !lift.lever)lift.select(1,knots);
+  else if(left<14300 && knots<214 && lift.lever===1)lift.select(2,knots);
+  else if(left<11000 && knots<192 && lift.lever===2)lift.select(3,knots);
+  else if(left<7800 && knots<178 && lift.lever===3)lift.select(4,knots);
+}
 
 // Limit this short return to the westbound approach with a working
 // airframe. Evaluate at the tap too, since an open menu does not pause.
 export function canGoAround(s:Circuit){
-  if(s.goAround && !s.goAround.onFinal)return false;
+  if(s.guide && !s.guide.onFinal)return false;
   const f=s.manual;
   if(f ? f.failed || f.lowSpeed || !f.gearDown:s.phase!=="final")return false;
   const knots=s.airspeed/knot/s.fuel.speedScale;
@@ -34,13 +46,17 @@ export function canGoAround(s:Circuit){
 // Airbus Safety First, Preventing Tailstrike During Go-Around Near the
 // Ground. Delay reconfiguration until established in the climb. Gains,
 // acceleration heights and the Gannet circuit are simulator estimates.
-export class GoAround{
+export class CircuitGuide{
   leg:"climb"|"ridge"|"coast"|"turn"|"final"|"flare"|"land"="climb";
   private elapsed=0;
   private positive=0;
-  get initial(){return this.elapsed<15;}
+  get initial(){return this.missed && this.elapsed<15;}
   get onFinal(){return this.leg==="final" || this.leg==="flare";}
-  constructor(s:Circuit,f:ManualFlight){
+  constructor(s:Circuit,f:ManualFlight,readonly missed:boolean){
+    if(!missed){
+      this.leg=this.routeLeg(s.distance);
+      return;
+    }
     s.distance=west-s.u;
     f.handoff(s);
     f.vacate.cancel();
@@ -49,7 +65,10 @@ export class GoAround{
     f.throttle=1;
   }
 
-  guide(s:Circuit,f:ManualFlight,dt:number){
+  private routeLeg(d:number){
+    return d<0 ? "climb":d<arc ? "ridge":d<downwind ? "coast":d<base ? "turn":"final";
+  }
+  advance(s:Circuit,f:ManualFlight,dt:number){
     this.elapsed+=dt;
     if(!s.height){
       this.leg="land";
@@ -74,8 +93,8 @@ export class GoAround{
     const lateral=2*speed**2*Math.sin(bearing-track)/look;
     const limit=s.height<90 ? .16:.49;
     f.guideBank(clip(-Math.atan(lateral/g),-limit,limit));
-    const left=aim-d;
-    this.leg=d<0 ? "climb":d<arc ? "ridge":d<downwind ? "coast":d<base ? "turn":"final";
+    const left=glideStation-d;
+    this.leg=this.routeLeg(d);
     if(this.onFinal && s.height<=flareHeight){
       this.leg="flare";
       f.throttle=0;
@@ -98,11 +117,8 @@ export class GoAround{
       if(equivalent>89 && f.flap===2)f.setFlap(s,1);
       if(equivalent>96 && f.flap===1)f.setFlap(s,0);
     }else{
-      if(knots<218 && !f.flap)f.setFlap(s,1);
-      if(left<22200 && knots<214 && f.flap===1)f.setFlap(s,2);
-      if(left<16300 && knots<192 && f.flap===2)f.setFlap(s,3);
-      if(left<8000)f.gearDown=true;
-      if(left<7200 && knots<178 && f.flap===3)f.setFlap(s,4);
+      arrivalFlaps(s,left,knots);
+      if(left<gearRun)f.gearDown=true;
       if(this.onFinal){
         if(!f.vacate.exit)f.vacate.select(s,bay.exit);
         f.armAlignment();
@@ -119,9 +135,9 @@ export class GoAround{
     const normal=clip((vertical-s.climbRate)*.55,-1.55,1.9);
     f.inputs.pitch=clip((normal/(q*liftSlope*Math.cos(s.bank))-f.trimBias(s))/pitchAuthority,-.6,.65);
 
-    const demand=left<8000 ? 71*scale:left<16300 ? 82*scale:left<24500 ? 89*scale:
+    const demand=left<gearRun ? 71*scale:left<16300 ? 82*scale:left<24500 ? 89*scale:
       d<0 && s.height<300 ? 80*scale:Math.min(104,100*scale);
     const accel=clip((demand-s.speed)*.22,-.75,.6);
-    f.throttle=this.elapsed<5 ? 1:powerFor(s,density,q,accel);
+    f.throttle=this.missed && this.elapsed<5 ? 1:powerFor(s,density,q,accel);
   }
 }

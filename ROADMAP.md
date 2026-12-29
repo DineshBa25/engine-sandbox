@@ -912,4 +912,4 @@ Repeat Final 27R and the 738 arrival on 09L on physical phones. Check the four-l
 
 ### Returning to Gannet Bay
 
-Compare the 27R go-around with hand flying on a real phone. Check the transition from holding the yoke to selecting Go around, and back to manual control with the gear in transit. Test the return in a tailwind with a heavy dispatch before adding more routes. A reciprocal approach will need its own obstacle and turn-clearance checks, radio indications and exit selection.
+Compare the 27R go-around with hand flying on a real phone. Check the transition from holding the yoke to selecting Go around, and back to manual control with the gear in transit. Repeat the simulated 180 t fuel dispatch and 6 kt tailwind on a phone, including a manual takeover after the second turn. A reciprocal approach will need its own obstacle and turn-clearance checks, radio indications and exit selection.

@@ -12,7 +12,7 @@ export const touchdownStation=390;
 export const glideAim=touchdownStation-flareReduction*flareRun/glideGradient;
 
 export function approachSignal(s:Circuit){
-  if(!s.height || s.manual?.failed || (s.goAround && !s.goAround.onFinal) || goAroundPower(s) || s.climbRate>1 ||
+  if(!s.height || s.manual?.failed || (s.guide && !s.guide.onFinal) || goAroundPower(s) || s.climbRate>1 ||
     (!s.manual && s.phase!=="final" && s.phase!=="flare"))return;
   const {speed,track}=groundTrack(s);
   const along=Math.sin(track),west=along<0,south=s.v>bay.separation/2;

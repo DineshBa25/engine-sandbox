@@ -11,6 +11,7 @@ export class WindMotion{
   slip=0;
   lateral=0; // Ground velocity towards the right in m/s.
 
+  get active(){return !!(this.south || this.east);}
   head(yaw:number){
     return (this.east*Math.sin(yaw)+this.south*Math.cos(yaw))*knot;
   }
@@ -23,7 +24,7 @@ export class WindMotion{
   release(s:Circuit){
     const forward=s.speed+this.head(s.yaw),side=this.across(s.yaw)-this.lateral;
     this.slip=Math.atan2(side,forward);
-    s.speed=Math.hypot(forward,side);
+    s.speed=Math.hypot(forward,side,s.climbRate);
     this.lateral=0;
   }
   contact(s:Circuit,horizontal:number){
@@ -61,8 +62,8 @@ export class WindMotion{
 // The navigation display uses the same velocity that moves the aircraft.
 export function groundTrack(s:Circuit){
   const w=s.manual?.motion;
-  // Guided paths already advance by horizontal distance. Only the
-  // manual airborne speed includes the vertical component.
+  // The scripted path advances in horizontal metres. In free flight,
+  // both guide and pilot use airspeed including the vertical component.
   const horizontal=s.height && w ? Math.sqrt(Math.max(0,s.speed*s.speed-s.climbRate*s.climbRate)):s.speed;
   const forward=s.height && w ? horizontal*Math.cos(w.slip)-w.head(s.yaw):s.phase==="push" ? -s.speed:s.speed;
   const right=w ? s.height ? w.across(s.yaw)-horizontal*Math.sin(w.slip):w.lateral:0;

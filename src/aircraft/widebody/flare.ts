@@ -32,7 +32,7 @@ export function flareZone(s:Circuit){
 
 export function canAssist(s:Circuit){
   const f=s.manual;
-  if(!f || (!s.goAround && !f.inputs.flareAssist) || f.throttle>.05 || f.inputs.throttle>0 ||
+  if(!f || (!s.guide && !f.inputs.flareAssist) || f.throttle>.05 || f.inputs.throttle>0 ||
      f.inputs.pitch || f.inputs.roll || !flareZone(s))return false;
   const speed=s.airspeed/(knot*s.fuel.speedScale);
   return speed>=122 && speed<=158 && Math.abs(s.bank)<5*Math.PI/180 &&

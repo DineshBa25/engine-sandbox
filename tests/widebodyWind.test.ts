@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {bay} from "../src/aircraft/gannet";
+import {Circuit} from "../src/aircraft/widebody/circuit";
+import {flareHeight} from "../src/aircraft/widebody/flare";
+import {glideGradient} from "../src/aircraft/widebody/ils";
+import {groundTrack,knot} from "../src/aircraft/widebody/wind";
+
+function approach(south:number){
+  const s=new Circuit();
+  s.motion.south=south;
+  for(const wait of [9,82,42,180,55]){s.command();s.step(wait,1,1);}
+  s.command();
+  for(let i=0;i<600 && !s.canGoAround;i++)s.step(1,1,1);
+  assert.ok(s.canGoAround && s.height>290);
+  assert.equal(s.gear,1);
+  assert.equal(s.highLift.flap,33);
+  assert.ok(s.lever>.38 && s.lever<.46);
+  return s;
+}
+
+test("27R is configured at 1,000 ft and holds approach speed after a calm handoff",()=>{
+  const s=approach(0);
+  s.takeControls();
+  s.step(65);
+  assert.ok(s.height>35 && s.height<90 && s.gear===1);
+  assert.ok(Math.abs(s.airspeed/knot-140)<3);
+});
+
+test("A380 keeps its crab, track and thrust when the pilot takes a windy final",()=>{
+  const s=approach(10);
+  for(let i=0;i<600 && s.height>350*.3048;i++)s.step(.1,1,1);
+  assert.ok(s.height>105 && s.height<107);
+  const f=s.manual!;
+  const state=()=>[s.u,s.v,s.yaw,s.pitch,s.bank,s.height,s.speed,s.climbRate,s.lever,...s.n1,groundTrack(s)];
+  const before=state();
+  assert.ok(!s.pilot && s.guide?.onFinal && !s.goAround);
+  assert.ok(Math.abs(Math.cos(groundTrack(s).track))<.001 && Math.cos(s.yaw)>.06);
+  s.takeControls();
+  assert.equal(s.pilot,f);
+  assert.deepEqual(state(),before);
+  assert.equal(f.motion.south,10);
+  f.inputs.flareAssist=true;
+  for(let i=0;i<320 && s.height>flareHeight;i++)s.step(.1,1,1);
+  assert.ok(Math.abs(s.v)<1 && Math.abs(s.airspeed/knot-138)<2);
+  f.throttle=0;s.step(1,1,1);
+  assert.ok(f.aligning && f.flareActive);
+  s.step(5,1,1);
+  assert.ok(!f.failed && f.touchdown && f.touchdown<330);
+  assert.ok(Math.abs(s.v)<2 && s.u<bay.length-350 && s.u>bay.length-540);
+});
+
+test("the first windy circuit can land, vacate and return to B3 without a go-around",()=>{
+  const s=approach(-10),f=s.manual!;
+  assert.ok(Math.cos(s.yaw)<-.06);
+  for(let i=0;i<210 && s.phase!=="clearRunway";i++)s.step(1,1,1);
+  assert.equal(s.phase,"clearRunway");
+  assert.ok(f.touchdown && f.touchdown<330 && !f.failed);
+  assert.equal(s.u,bay.exit);
+  assert.ok(!s.manual && !s.guide && !s.motion.lateral && !s.motion.slip);
+  s.command();s.step(180,1,1);
+  assert.equal(s.prompt,"Shut down");
+  assert.equal(s.motion.south,-10);
+});
+
+test("Final 27R resolves headwind and tailwind along the same glide line",()=>{
+  for(const east of [6,-6]){
+    const s=new Circuit();s.practice(true,0,east);
+    const ground=groundTrack(s);
+    assert.ok(Math.abs(s.climbRate+ground.speed*glideGradient)<1e-8);
+    assert.ok((s.speed-ground.speed)*east>0);
+    const f=s.manual!;
+    f.inputs.flareAssist=true;
+    for(let i=0;i<750 && s.height>flareHeight;i++)s.step(.1);
+    assert.ok(Math.abs(s.airspeed/knot-138)<2);
+    f.throttle=0;
+    for(let i=0;i<80 && s.height;i++)s.step(.1);
+    assert.ok(f.touchdown && f.touchdown<330 && !f.failed);
+    assert.ok(s.u<bay.length-350 && s.u>bay.length-540);
+  }
+});

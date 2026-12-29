@@ -79,7 +79,7 @@ function passenger(target:Preset):target is CabinView{return target==="Main deck
 export type Camera=Preset|"Tour";
 function guided(s:Circuit,rate:number):Preset{
   if(s.pilot)return "Cockpit";
-  const phase=s.goAround?.leg??s.phase;
+  const phase=s.guide?.leg??s.phase;
   // Keep one continuous shot on accelerated playback. A chosen
   // inspection, cockpit or window camera always stays with its user.
   if(s.check.axis){
@@ -413,7 +413,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const [x,z]=bayPoint(s.u,s.v);
     if(s.manual && !s.manual.failed && (harbor.elevation(x,z)>s.height+1 || solids.blocked(x,z,s.height+2,3.5))){
       s.manual.failed="Terrain or obstacle";
-      if(s.goAround)s.takeControls();
+      if(s.guide)s.takeControls();
     }
     if(prior!==s.phase || s.manual?.failed || now-refresh>=110){
       notify();refresh=now;
@@ -450,9 +450,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     key.position.multiplyScalar(4.5);
     if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
     const eyeX=x+camera.position.x,eyeZ=z+camera.position.z;
-    const air=s.manual?.motion;
-    light.front.wind.x=(air?.south??0)*knot;
-    light.front.wind.z=-(air?.east??0)*knot;
+    const air=s.motion;
+    light.front.wind.x=air.south*knot;
+    light.front.wind.z=-air.east*knot;
     harbor.update(person ? eyeX:x,person ? eyeZ:z,person,s.elapsed,s.bridge);
     standGuide(s);
     apron.intensity=light.lamps.value*1860;

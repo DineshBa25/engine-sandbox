@@ -978,3 +978,7 @@ Lamp intensity, rain attenuation and installation stations are estimates. Reduce
 Automatic recovery covers the local 27R circuit at Gannet Bay with all four engines running and over 4,000 kg of fuel. It requires a stable track, landing gear down and at least 25° of actual flap travel at setting 3 or FULL. High sink rates and extended spoilers raise the minimum engagement height above 75 ft. This still leaves a short descent after engagement while the engines accelerate and the elevators move.
 
 The return uses a simplified speed and pitch controller and a fixed right-hand circuit. It omits engine-out guidance, published missed-approach procedures and air traffic separation. A new manual rewind history starts at Take controls. The guided return chooses E2. A pilot taking over on the next final can cancel or change that brake plan. Physical phone grip, latency and screen glare still need hands-on checks.
+
+### Practice wind on the A380
+
+The first guided flight models a steady, uniform wind around Gannet Bay. The calm demonstration remains scripted, so its timing and exact touchdown point can differ. The measured 27R landings used a wind chosen before takeoff, a stable aircraft and no steering after handoff. A late wind change, a pilot correction or holding power into the flare can move the touchdown point substantially. Manual flare assist is optional and starts off. Taking control on a windy final keeps the E2 brake plan armed until changed or overridden.

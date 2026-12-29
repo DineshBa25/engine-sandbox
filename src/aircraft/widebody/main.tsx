@@ -38,7 +38,7 @@ function Flight(){
   const controls=useFlightControls();
   const {hud,editing,controller,options}=controls;
   const [pilot]=useState(()=>widebodyPilot(s,controller));
-  const flight=s.pilot,motion=s.manual?.motion,person=s.passenger;
+  const flight=s.pilot,motion=s.motion,person=s.passenger;
   const manual=!!flight && !flight.failed;
   useEffect(()=>{
     const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);},pilot.sample,controller.poll);
@@ -48,8 +48,7 @@ function Flight(){
   useLayoutEffect(()=>{
     if(flight)flight.inputs.flareAssist=options.jetFlareAssist;
   },[flight,options.jetFlareAssist]);
-  useEffect(()=>{
-    if(!motion)return;
+  useLayoutEffect(()=>{
     motion.east=options.windEastKt;
     motion.south=options.windSouthKt;
   },[motion,options.windEastKt,options.windSouthKt]);
@@ -108,7 +107,7 @@ function Flight(){
       Object.assign(s,new Circuit());
       look("Tour");
     }else{
-      s.practice(target==="final",options.windSouthKt);
+      s.practice(target==="final",options.windSouthKt,options.windEastKt);
       look(options.runwayCamera==="Auto" ? "Cockpit":options.runwayCamera);
     }
     refresh();
@@ -186,10 +185,10 @@ function Flight(){
   </FlightSetup>;
   // A stationary aircraft can have a headwind. At taxi speeds make
   // movement over the ground unambiguous without changing the PFD.
-  const taxiKnots=flight && (flight.motion.east || flight.motion.south) && !s.height && s.speed<25*knot
+  const taxiKnots=motion.active && !s.height && s.speed<25*knot
     ? s.speed/knot:undefined;
   const data={ias:s.airspeed/knot,taxiKnots,height:s.height,heading:-s.yaw,climb:s.climbRate,
-    windZ:motion?.east??0,windSouthKt:motion?.south};
+    windZ:motion.east,windSouthKt:motion.south};
   const label=s.caption;
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:

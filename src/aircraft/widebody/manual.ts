@@ -6,7 +6,7 @@ import {pivot} from "./taxiPath";
 import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} from "./wingLoad";
 import {flightLiftLoss,flightStroke} from "./spoilerDrive";
 import {trimDown,trimUp} from "./actuators";
-import {WindMotion,knot as kt} from "./wind";
+import {type WindMotion,knot as kt} from "./wind";
 import {FlightHistory} from "./rewind";
 import {BrakeToVacate} from "./brakeToVacate";
 import {canAssist,flareHeight,flarePull,flareZone,pitchAuthority} from "./flare";
@@ -53,7 +53,7 @@ export class ManualFlight{
     const landing=this.touchdown!==undefined || s.climbRate<0 || (this.throttle<.07 && this.inputs.brakes>.5);
     return this.reverse || (this.throttle<.13 && (this.speedBrake>0 || (this.armed && landing)));
   }
-  readonly motion=new WindMotion();
+  readonly motion:WindMotion;
   private finalWind=0;
   aligning=false;
   flareActive=false;
@@ -92,7 +92,9 @@ export class ManualFlight{
   private correcting=false;
   guideBank(bank:number){this.commandedBank=bank;}
   handoff(s:Circuit){
-    this.commandedBank=s.bank;
+    // Capture wings level when transferring from a nearly straight
+    // final. Keep the actual roll rate, bank and actuator positions.
+    this.commandedBank=s.guide?.onFinal && Math.abs(s.bank)<.004 ? 0:s.bank;
     this.correcting=false;
     const c=this.inputs;
     c.pitch=c.roll=c.yaw=c.throttle=c.brakes=0;
@@ -148,6 +150,7 @@ export class ManualFlight{
     s.gearState.park(s);
   }
   constructor(s:Circuit){
+    this.motion=s.motion;
     this.commandedBank=s.bank;
     // The reduced flight model already balances the current path at
     // neutral stick. Carry any existing trim through a guided handoff.
@@ -156,7 +159,7 @@ export class ManualFlight{
     this.reverse=s.reverseSelected;
     this.reversePower=s.reversePower;
     this.throttle=this.reverse ? 0:s.lever;
-    this.gearDown=s.gear===1 || (s.phase==="final" && s.gear>0);
+    this.gearDown=s.gear===1 || ((s.phase==="turn" || s.phase==="final") && s.gear>0);
     this.park=s.parkBrake;
     this.path=Math.asin(clip(s.climbRate/Math.max(1,s.speed),-.4,.4));
     this.lift=s.highLift;
@@ -222,8 +225,10 @@ export class ManualFlight{
     let demand=input;
     if(Math.abs(input)<=.01){
       const error=(projected-this.commandedBank)*7.5;
-      // Do not repeatedly restart the servo at the edge of its dead band.
-      this.correcting=Math.abs(error)>(this.correcting ? .006:.014);
+      // The guide needs continuous corrections down to wings level.
+      // Even 0.08 degrees of bank after an 850 ft handoff can carry
+      // the jet past the runway edge. Keep the dead band in turns.
+      this.correcting=!!s.guide || !this.commandedBank || Math.abs(error)>(this.correcting ? .006:.014);
       demand=this.correcting ? clip(error,-.8,.8):0;
     }
     const room=bankLimit(s.height)+Math.sign(demand)*projected;
