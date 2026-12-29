@@ -2888,3 +2888,11 @@ At B3 retract the bridges, push back, select **Intake**, enable sound and start 
 Compare the same 23 seconds [before](docs/380-engine-start-before.mp3) and [after](docs/380-engine-start-after.mp3). Both stereo clips use the simulator's audio graph with a fixed 16 dB playback boost. The start command is at 0.8 seconds and starter cutout is near 11.1 seconds.
 
 A Chromium touch run started only No. 3. Pause, resume, mute, unmute and a second pause cycle switched correctly between silence and the same idling engine. Intake remained accessible at 320 × 480, 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. A separate rainy night run flew the guided 27R circuit, returned via E2 and shut down at B3. The terminal sound took over on leaving the upper deck and the parked mix returned on boarding.
+
+### A380 inlet and spinner
+
+Select **Intake** during engine start. Compare the [previous rotor](docs/380-fan-original.jpg) with the [swept blades and retained spinner](docs/380-fan-platform.jpg). [Pause at takeoff thrust](docs/380-fan-paused.jpg) to see light catching the edges. [Resume](docs/380-fan-running.jpg) to see the reflection spread across the moving fan.
+
+The first automated pause capture skipped the only frame drawn on pause. Capturing that frame directly confirmed the detailed blades returned both at idle and during the takeoff roll. The second engine test started No. 3 alone, selected the remaining engines and continued via 27R. The production build and 970 tests passed.
+
+A frame at 17% N1 revealed [dark spokes at the roots](docs/380-root-gap.jpg) after the highlights had already merged. The [retested frame](docs/380-root-blend.jpg) includes the blur in the gaps behind the blades. That adjustment passed the production build and 38 focused tests. The 1366 × 768 rainy night run used Chromium desktop input. The five-size touch check used browser emulation.

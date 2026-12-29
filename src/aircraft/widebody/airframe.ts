@@ -1,5 +1,5 @@
 import {caseRadius,exhaust,reverseAssembly} from "./reverser";
-import {fanDrive,intake,rotor} from "./intake";
+import {fanDrive,intake,nacelleMetal,rotor} from "./intake";
 import {inboard} from "./fan";
 import type {Actuators} from "./actuators";
 import * as T from "three";
@@ -87,12 +87,13 @@ export function widebody(parked=false){
   scanLamps(body);
   bodySignals(body);
   const lamps=parked ? undefined:inspection(root,metal);
+  const cowlMetal=nacelleMetal(metal);
   const blades=rotor(),reverser=parked ? undefined:reverseAssembly(metal);
   const mounts=engines.map(({x,y,z},i)=>{
     const shell=model(),cowl=inboard(i) ? model():undefined;
     nacelle(shell,x,y,z,cowl);
     const mount=place(root,[x,y,z],"Pylon "+(i+1));
-    finish(mount,shell.finish().translate(-x,-y,-z),metal,"Nacelle");
+    finish(mount,shell.finish().translate(-x,-y,-z),cowlMetal,"Nacelle");
     const pivot=place(mount,[rotorStation,0,0],"Engine "+(i+1));
     const drive=fanDrive(pivot,blades,lamps?.scan);
     const sleeve=cowl && finish(mount,cowl.finish().translate(-x,-y,-z),metal,"Translating reverser cowl");

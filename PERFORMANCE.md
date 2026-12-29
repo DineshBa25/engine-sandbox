@@ -3696,3 +3696,16 @@ Chromium rendered eight matched pairs at 44.1 kHz from revision `138dbb0` and th
 The remaining two comparisons were final approach and the four-engine start sequence. The highest absolute sample among all eight revised runs was 0.850 of full scale. These levels describe the game mix. They do not establish how closely it matches a real A380.
 
 Seven alternating runs per build, after a warmup, rendered 15 s of takeoff thrust and rollback in median wall times of 1.906 s before and 1.995 s after (+4.6%). The earlier prototype with per-band resampling cost 28.5% more in its own paired run. The revised graph staggers loop lengths and skips duplicate AudioParam targets. These offline measurements include suspension callbacks, simulation steps and automation. Host timing was variable, from 1.65 to 2.70 s across the final pairs. No physical-device frame or audio deadline measurement was made.
+
+### A380 fan geometry
+
+Chromium with SwiftShader, matching 900 × 460 touch captures and shadow passes included. Counts compare the original fan with the new model. All four engines share each set of rotor buffers.
+
+| View | Draws in both | Original triangles | Revised triangles |
+| --- | ---: | ---: | ---: |
+| Intake before start | 133 | 384,244 | 398,324 |
+| Intake with No. 3 at idle | 133 | 384,244 | 391,796 |
+| Intake at takeoff power | 71 | 292,402 | 290,162 |
+| Engines at 28 kt | 78 | 278,672 | 275,984 |
+
+The full blade and spinner assembly adds 3.7% to the cold close-up. Once all four fans are spinning the cheaper integrated surface takes over. These are geometry counts, not mobile GPU frame times.

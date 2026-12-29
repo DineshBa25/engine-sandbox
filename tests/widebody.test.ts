@@ -4,13 +4,14 @@ import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
-import {intake} from "../src/aircraft/widebody/intake";
+import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {engineField,engineFlow} from "../src/aircraft/widebody/engineSound";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
-import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
+import {bladesPerFan,combinationTones,fanHz,fanRadius,tipMach} from "../src/aircraft/widebody/fan";
+import {rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {wheelWells} from "../src/aircraft/widebody/bays";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
@@ -113,6 +114,30 @@ test("380 inspection switch is independent of automatic fin lighting and gear po
   assert.deepEqual(inspectionPower(s,0),{scan:1,logo:0});
   s.practice();
   assert.deepEqual(inspectionPower(s,0),{scan:0,logo:0});
+});
+
+test("380 fans clear the barrel, merge highlights per engine and recover blade position on pause",()=>{
+  const pair=rotor(),pivots=[new Group(),new Group()];
+  const [left,right]=pivots.map(p=>fanDrive(p,pair));
+  const {position:p,fanBlade}=pair.still.attributes;
+  let tips=0,atTip=false;
+  for(let i=0;i<p.count;i++)if(fanBlade.getX(i)){
+    const r=Math.hypot(p.getY(i),p.getZ(i));
+    const x=rotorStation+p.getX(i);
+    assert.ok(x>.824 && x<1.325 && r<1.494*Math.cos(Math.PI/48));
+    const rim=Math.abs(r-fanRadius)<1e-5;
+    if(rim && !atTip && x<rotorStation)tips++;
+    atTip=rim;
+  }
+  assert.equal(tips,bladesPerFan);
+  const active=(p:Group)=>p.children.filter(c=>c.visible).map(c=>(c as Mesh).geometry);
+  left(.46,21);right(1.47,5);
+  assert.deepEqual(active(pivots[0]),[pair.fast]);
+  assert.deepEqual(active(pivots[1]),[pair.still]);
+  assert.ok(exposure(21).spinner<.2 && exposure(21).blade>.99);
+  left(.46,0);
+  assert.deepEqual(active(pivots[0]),[pair.still]);
+  assert.equal(pivots[0].rotation.x,.46);
 });
 
 test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{

@@ -604,3 +604,7 @@ The simulator uses the published sub-300 kt aileron ratios throughout its flight
 ### A380 turbine acoustics
 
 Air turbine gearing, spin-down time, combustion levels and directivity are estimates. The sound is synthesized and has no absolute sound pressure calibration. A shared cabin filter represents insulation. Structural vibration, propagation delay and reflections from the ramp and terminal are unresolved. The B3 start still uses accelerated timing.
+
+### A380 fan exposure
+
+The airfoils, fasteners and liner are visual approximations. Exposure approximates the combined reflections of the moving blade faces. The spinner can still appear to turn slowly or backwards at low frame rates. Pausing reveals the actual simulated angular position. The lip uses the scene's environment lighting and an approximate horizon tint.

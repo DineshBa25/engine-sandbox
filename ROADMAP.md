@@ -581,3 +581,7 @@ The inner, centre and outer panels now have distinct responses and individual hi
 ### A380 fan and nacelle
 
 With the starter, burner and bypass audible separately, inspect their visual counterpart in Intake and Engines. Compare the sweep, blade platforms, spinner ring and lit inlet against a mounted Trent 900. Check for apparent reverse rotation or patches of frozen blades while running up the engines.
+
+### A380 structural motion
+
+The engine close-up now covers the transition from cold blades to high thrust. Check that the two inlets on each side follow the flexing wing in steady flight, through weather and during changes in load. Compare the outer spoiler and aileron responses with roll control and ground lift dump.
