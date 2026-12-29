@@ -1,7 +1,7 @@
 import {exitArc,gateStop,gateTurn,inbound} from "../../aircraft/widebody/taxiPath";
 import {b3} from "../../aircraft/widebody/dimensions";
 import * as T from "three";
-import {apronGrid,bay,departurePath,e4,exitHalfWidth,gatePath,gateStation,lineupStation,serviceBay,taxiExits,taxiHalf} from "../../aircraft/gannet";
+import {airportIsland,apronGrid,bay,departurePath,e4,exitHalfWidth,gatePath,gateStation,lineupStation,serviceBay,taxiExits,taxiHalf} from "../../aircraft/gannet";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
@@ -140,7 +140,7 @@ function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean,destinati
 // at a mouth is also an edge of the shoulder. Never lay another road on
 // top when the arrival and departure paths share a taxiway.
 function pavement(b:Batch,axis:number,side:number){
-  const coal="#494e53",stone="#686b69",edge=width/2,shoulder=(75-width)/2;
+  const coal="#494e53",stone="#686b69",edge=width/2,shoulder=airportIsland.shoulder;
   const lane=axis+side*parallel;
   line(b,stone,shoulder,0,axis-side*(edge+shoulder/2),length,axis-side*(edge+shoulder/2));
   line(b,coal,2*taxiHalf,45,lane,length-45,lane);

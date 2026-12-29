@@ -20,7 +20,10 @@ export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:n
   }
   const drag=q*(.021+.036*cl*cl+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
   const support=1-q*cl*s.controls.liftRemaining/g;
-  const wheel=s.height ? 0:.148*Math.max(.14,unit(support));
+  // Soft ground adds rolling resistance as each axle leaves the
+  // shoulder. Keep enough authority to taxi back under power.
+  const gear=s.gearState;
+  const wheel=s.height ? 0:(.148+gear.pavement.grass*(.31+.09*gear.wet))*Math.max(.14,unit(support));
   return thrust-drag-wheel;
 }
 

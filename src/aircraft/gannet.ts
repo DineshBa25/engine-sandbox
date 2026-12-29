@@ -2,6 +2,8 @@
 // Use the same surveyed dimensions for the paint, wheel support and guidance.
 export const bay={x:-3900,z:-76000,length:3800,width:60,separation:1600,
   parallel:207,exit:1560,gate:2070,stop:310,radius:32};
+// Grass extends well beyond the paved shoulders and thresholds.
+export const airportIsland={end:400,side:390,shoulder:7.5};
 export const bayPoint=(u:number,v:number)=>[bay.x+v,bay.z-u] as const;
 export const atBay=(s:{z:number})=>s.z<bay.z/2;
 export const bayRange=(s:{x:number;z:number})=>Math.hypot(s.x-bay.x,s.z-bay.z)/1852;

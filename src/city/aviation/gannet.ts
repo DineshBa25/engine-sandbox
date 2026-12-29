@@ -12,7 +12,7 @@ import {terminalHall} from "./terminalHall";
 import type {Passenger} from "../../aircraft/jet/arrivals";
 import {fishingHarbor} from "./inlet";
 import * as T from "three";
-import {bay} from "../../aircraft/gannet";
+import {airportIsland,bay} from "../../aircraft/gannet";
 import {CityLayer} from "../cityLayer";
 import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
@@ -28,7 +28,8 @@ import {seaPassage} from "./soundIslands";
 function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof roadLighting>,solids:Solids){
   const {lamp,finish}=lenses(root,light);
   const platform=model();
-  platform.box("#718054",[800,-1.59,-1900],2380,3,4600);
+  platform.box("#718054",[bay.separation/2,-1.59,-bay.length/2],
+    bay.separation+2*airportIsland.side,3,bay.length+2*airportIsland.end);
   for(let i=0;i<56;i++){
     const u=i*80-330;
     for(const v of [-218,1818])platform.box(i%3 ? "#747d55":"#838655",[v,-.095,-u],265,.026,72);

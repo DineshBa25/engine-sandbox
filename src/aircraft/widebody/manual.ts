@@ -1,6 +1,6 @@
 import {acceleration} from "./runway";
-import {bay,bayPaved} from "../gannet";
-import {trucks,noseGear} from "./dimensions";
+import {airportIsland,bay} from "../gannet";
+import {noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence} from "./wingLoad";
 import {trimDown,trimUp} from "./actuators";
@@ -10,18 +10,6 @@ const g=9.80665,kt=1852/3600;
 const bankLimit=(height:number)=>Math.min(.91,.058+height/33);
 const clip=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 const move=(from:number,to:number,max:number)=>from+clip(to-from,-max,max);
-export function onPavement(s:Circuit){
-  const sin=Math.sin(s.yaw),cos=Math.cos(s.yaw);
-  for(const t of trucks){
-    for(const axle of t.axles){
-      const offset=t.x+axle-pivot;
-      const x=bay.x+s.v+cos*offset+sin*t.z;
-      const z=bay.z-s.u+cos*t.z-sin*offset;
-      if(!bayPaved(x,z,.55,s.speed<13))return false;
-    }
-  }
-  return true;
-}
 
 export class ManualFlight{
   readonly inputs={pitch:0,roll:0,yaw:0,rudderHeld:false,brakes:0,throttle:0,flareAssist:false};
@@ -47,6 +35,25 @@ export class ManualFlight{
   get lowSpeed(){return this.stall;}
   touchdown?:number;
   failed="";
+  canReturn(s:Circuit){
+    return s.manual===this && !s.height && (this.failed==="Water contact" || (!this.failed && s.gearState.pavement.grass>0));
+  }
+  // Optional tow. Keep the same pilot, engine spools, trim, flaps, brake
+  // temperatures and flight clock. Face the longer stretch of runway.
+  returnToRunway(s:Circuit){
+    if(!this.canReturn(s))return;
+    s.u=clip(s.u,90,bay.length-90);
+    s.v=s.v<bay.separation/2 ? 0:bay.separation;
+    s.yaw=s.u>=bay.length/2 ? Math.PI/2:-Math.PI/2;
+    s.speed=s.steering=s.pitch=s.bank=0;
+    this.pitchRate=this.rollRate=this.pedalRate=this.commandedBank=0;
+    this.path=0;
+    this.failed="";
+    this.reverse=false;
+    this.throttle=this.reversePower=s.thrust=s.lever=0;
+    this.park=true;
+    s.gearState.park(s);
+  }
   constructor(s:Circuit){
     this.commandedBank=s.bank;
     // The reduced flight model already balances the current path at
@@ -93,6 +100,7 @@ export class ManualFlight{
     if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
     if(s.controls.reversers)return "REV · Stowing";
+    if(s.gearState.pavement.grass && s.airspeed<145*kt)return "Grass · Steer back";
     if(this.touchdown!==undefined)return "Landing · "+this.touchdown+" fpm";
     if(s.speed>25 && this.throttle>.55)return s.airspeed>145*kt ? "Rotate":"Rotate at 145 kt";
   }
@@ -236,7 +244,10 @@ export class ManualFlight{
         else if(s.pitch>.196)this.failed="Tail strike";
         this.path=0;
       }
-      if(!this.failed && !onPavement(s))this.failed="Off pavement";
+      // The entire airport island supports a ground roll. Only leaving
+      // the island itself puts the aircraft in the bay.
+      if(!this.failed && (s.u< -airportIsland.end || s.u>bay.length+airportIsland.end ||
+        s.v< -airportIsland.side || s.v>bay.separation+airportIsland.side))this.failed="Water contact";
     }
   }
 }

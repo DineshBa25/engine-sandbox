@@ -152,6 +152,9 @@ function Flight(){
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
   const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart 27R":"Fly manually"}</TouchButton>;
+  const recover=flight?.canReturn(s) && <TouchButton onClick={()=>{
+    pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
+  }}>Back to runway</TouchButton>;
   const stand=<TouchButton onClick={()=>startAt("stand")}>Restart at B3</TouchButton>;
   const transfer=s.canTakeControls && <TouchButton onClick={()=>startAt("here")}>Take controls</TouchButton>;
   const pads=manual && !paused && !editing && <ManualControls s={s} pilot={pilot} controls={controls} refresh={refresh}/>;
@@ -168,6 +171,7 @@ function Flight(){
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
         adjustments={adjust} warning={flight?.warning(s)} advisory={visit || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
+          {!flight?.failed && recover}
           {setup}
           <FlightWeather/>
           {startManual}
@@ -189,7 +193,7 @@ function Flight(){
             {s.phase==="docked" && <TouchButton onClick={()=>startAt("runway")}>Fly 27R</TouchButton>}
             {transfer}{action}
           </div>}
-          {flight?.failed && <div className="hud-auto">{stand}{startManual}</div>}
+          {flight?.failed && <div className="hud-auto">{recover || stand}{startManual}</div>}
         </>}
       </FlightHud> : <>
         <div className="routes">{setup}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
@@ -204,6 +208,7 @@ function Flight(){
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
       {visit}{playback}{transfer}{action}
       {adjust && !paused && <FlightAdjustments {...adjust}/>}
+      {recover}
       {flight && stand}
       {(!flight && s.phase==="docked" || flight?.failed) && startManual}
     </section>}

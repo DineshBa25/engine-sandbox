@@ -3354,3 +3354,9 @@ The [previous light panel](docs/380-root-cluster-before.jpg) cut through the lea
 In night rain, the upper [taxi lamp](docs/380-root-cluster-taxi.jpg) lit at idle on 27R. The two lower lamps joined it [under takeoff power](docs/380-root-cluster-departure.jpg). The simulator still groups the landing pair for runway illumination.
 
 The production build and all 1,051 tests passed. Local Chromium runs covered daylight and rainy night at 900 × 460 with sound. The wet approach included the Wing view at 320 × 480, Engines at 390 × 844, Wing seat at 568 × 320, Controls at 768 × 1024 and Cockpit at 1366 × 768. No page or WebGL errors were reported. Mobile sizes used browser emulation.
+
+### A380 runway excursions
+
+The [old edge check](docs/380-grass-before.jpg) stopped a takeoff at 54 kt with the nose wheels still inside the line. Now you can [keep rolling](docs/380-grass-now.jpg), [steer back](docs/380-grass-turn.jpg), brake and [take off again](docs/380-grass-climb.jpg). The [flight menu](docs/380-grass-return.jpg) also offers Back to runway. Tap Park to release the brake after returning.
+
+The production build and 137 focused tests passed. In local Chromium the manual return and departure reached 152 kt and 70 ft. In night rain at 320 × 480, Back to runway retained Flaps 3 and the running engines. The aircraft reached 32 kt after releasing Park. A separate run recovered from the water at 568 × 320.

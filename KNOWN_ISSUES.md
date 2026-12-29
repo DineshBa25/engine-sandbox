@@ -896,3 +896,7 @@ The pilot stroke and hold times, control dimensions and combined F/CTL page are 
 ### A380 hydraulic and lighting estimates
 
 The pump gear ratio, nine piston ripple, flow weights and sound levels are estimates. The sound combines the pair of pumps on each engine and represents normal operation. Fluid pressure, leaks, individual pump failures and changes in control authority remain unmodelled. The reflector dimensions and fairing contours are estimates. Each wing combines the two landing lamps into one projected beam.
+
+### A380 ground recovery
+
+Grass resistance and bump strength are gameplay estimates. The airport island is flat and does not simulate sinking in mud. Rolling into the bay stops motion and offers Back to runway. Gear-up landings, hard impacts and strikes still end the attempt. The 737 and Skyhawk retain their own ground handling.

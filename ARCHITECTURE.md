@@ -2922,3 +2922,9 @@ The fixed leading edge carries two landing lamps and a taxi lamp on each side. S
 [ATSB AO-2010-089 pp. 216–225 and figure B58](https://www.faa.gov/sites/faa.gov/files/QantasA380_Accident_Report.pdf#page=243) describe the hydraulic systems. [EASA E.012 §9](https://www.easa.europa.eu/en/downloads/7779/en) specifies two pump drives per engine. Engines 1 and 2 supply Green, 3 and 4 supply Yellow. The acoustic model estimates delivery from actual movement of the flight controls, high lift devices, landing gear, doors and reversers. The nose and wing gear contribute to Green and the body gear to Yellow. Gear motion comes from the same function that positions the model.
 
 Each engine stores circuit demand alongside spool speed in its sound history. A periodic wave and filtered noise share the engine's position, propagation delay and Doppler shift. Pump frequency follows N3. Displacement changes the sound level. A stopped shaft produces no pump sound and a held surface stops drawing flow.
+
+### A380 runway excursions
+
+Manual flight samples each loaded axle against the Gannet Bay runways, 7.5 m shoulders, taxiways and apron. The renderer and ground model share the island dimensions. The fraction of the gear on grass drives extra rolling resistance, and the suspension reacts to small bumps. The same pavement boundaries apply at every speed.
+
+Back to runway moves the existing aircraft to the nearer centreline, facing the longer clear stretch. It keeps the pilot, engines, aircraft configuration and clock, sets idle and the parking brake, and seats the wheels without drawing a skid across the field. The action is available on grass and after rolling into the bay.

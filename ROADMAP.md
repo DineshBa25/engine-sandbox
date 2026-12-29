@@ -837,3 +837,7 @@ Keep the parked check, a taxi start partway through flap travel and manual takeo
 ### A380 flight model follow-up
 
 Keep the wing lights in view as the droop noses extend in rain. Compare the sound beside engine 3 with the rear window during a roll reversal. Use the same input at different airspeeds to separate actuator movement from the noise of airflow. Check the timing of that sound and the wing response with touch input on physical hardware when available.
+
+### A380 runway excursions
+
+Keep the wet shoulder crossing and the dry turn back from the grass in manual flight checks. On a physical phone, check rudder sensitivity while returning to the runway and confirm the parking brake is easy to release after using Back to runway.

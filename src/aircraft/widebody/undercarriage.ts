@@ -51,6 +51,19 @@ export class Undercarriage{
   private airborne=false;
   private lastPitch=0;
 
+  park(s:Circuit){
+    // Re-seat the tires without simulating a high-speed skid from the
+    // grass to the centreline or connecting two distant tire marks.
+    this.heave=this.extensionRise=this.rate=this.dip=this.lastPitch=0;
+    this.airborne=false;
+    for(const leg of this.legs)for(const axle of leg.axles){
+      axle.speed=0;
+      axle.grounded=false;
+    }
+    this.advance(s,0,this.wet,0,0);
+    this.revision++;
+  }
+
   advance(s:Circuit,dt:number,wet:number,oldSpeed:number,sink:number){
     this.wet=wet;
     const ground=s.height===0 && s.gear===1;

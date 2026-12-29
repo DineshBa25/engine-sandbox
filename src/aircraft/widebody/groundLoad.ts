@@ -1,10 +1,20 @@
-import {apronGrid,bay} from "../gannet";
+import {airportIsland,apronGrid,bay,bayPaved} from "../gannet";
 import type {Circuit} from "./circuit";
 import type {Leg} from "./undercarriage";
 import {pivot} from "./taxiPath";
 
 const {near,far,west,east,slab}=apronGrid;
 const unit=(x:number)=>Math.min(1,Math.max(0,x));
+
+// A taxiway is still pavement at takeoff speed. Include the runway
+// shoulders, which lie outside the painted strip.
+export function grassAt(u:number,v:number){
+  const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
+  if(u>=0 && u<=bay.length && inset<=bay.width/2+airportIsland.shoulder)return false;
+  // Both parallel taxiways are on the terminal side.
+  if(v<0 || v>bay.separation)return true;
+  return !bayPaved(bay.x+v,bay.z-u,0,true);
+}
 
 // Crossing the same seam in either direction produces the same surface
 // irregularity. The normal component of the crossing speed sets its energy.
@@ -33,6 +43,7 @@ export function runwayTexture(u:number,v:number){
 }
 
 export class GroundLoad{
+  grass=0;
   marks=0;
   nose=0;
   main=0;
@@ -42,6 +53,7 @@ export class GroundLoad{
   private supported=false;
 
   advance(s:Circuit,legs:Leg[],dt:number,sink:number){
+    this.grass=0;
     this.common=this.split=0;
     this.nose*=Math.exp(-dt*18);
     this.main*=Math.exp(-dt*17);
@@ -70,11 +82,13 @@ export class GroundLoad{
         const dz=z+leg.dz-axle.offset*tilt*sb;
         const arm=dx*cp+(dy*cb-dz*sb)*sp,side=dz*cb+dy*sb;
         const u=s.u+arm*sn-side*cs,v=s.v+arm*cs+side*sn;
+        const soft=s.manual && grassAt(u,v);
+        if(soft)this.grass+=share;
         // Retain the latest spin-up per axle in runway coordinates.
         // Stop at rolling contact, even at 10x or between render frames.
         const mark=axle.mark;
         if(!axle.grounded){
-          mark.slip=runway && s.speed>14 && axle.slip>7 ? axle.slip:0;
+          mark.slip=runway && !soft && s.speed>14 && axle.slip>7 ? axle.slip:0;
           if(mark.slip){
             mark.startU=mark.endU=u;mark.startV=mark.endV=v;
             mark.strength=unit(mark.slip/58)*(1-.89*s.gearState.wet)**2;
@@ -84,7 +98,7 @@ export class GroundLoad{
         }else if(mark.slip){
           mark.endU=u;mark.endV=v;
           mark.tail=unit(axle.slip/mark.slip);
-          if(!axle.slip || !runway)mark.slip=0;
+          if(!axle.slip || !runway || soft)mark.slip=0;
           this.marks++;
         }
         let impulse=0;
@@ -92,6 +106,10 @@ export class GroundLoad{
           // The fuselage is arrested first. The tips initially keep
           // moving down. Each truck starts carrying load independently.
           if(moving && z)impulse=share*.74*Math.max(0,Math.min(2.8,-sink));
+        }else if(moving && soft){
+          // Feed gentle bumps into the suspension, wing and cockpit.
+          const bump=Math.sin(.32*u+.17*v)+.48*Math.sin(.43*v-.23*u);
+          impulse=share*dt*unit(s.speed/18)*.43*bump;
         }else if(moving && runway){
           impulse=share*dt*ripple(u,v,along);
         }else if(moving && v>=near && v<=far && u>=west && u<=east &&

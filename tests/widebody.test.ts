@@ -2898,6 +2898,77 @@ test("27R manual departure needs rotation, unlocks gear after liftoff and banks 
   assert.equal(m.failed,"");
 });
 
+test("380 can run onto the grass at speed, steer back, brake and depart in the same flight",()=>{
+  for(const wet of [0,1]){
+    const s=new Circuit();
+    s.practice();
+    const f=s.manual!,c=f.inputs,ground=s.gearState.pavement;
+    const run=(ticks:number)=>{for(let i=0;i<ticks;i++)s.step(.1,wet);};
+    c.throttle=1;run(84);c.throttle=0;
+    c.yaw=1;run(18);c.yaw=0;run(33);
+    // The old 55 cm margin ended this run just inside the edge.
+    const nose=s.gearState.legs[0].axles[0];
+    assert.ok(nose.v< -bay.width/2+.55 && nose.v> -bay.width/2);
+    assert.equal(f.failed,"");
+    run(1);
+    assert.ok(nose.v< -bay.width/2);
+    assert.equal(ground.grass,0);
+    assert.equal(f.failed,"");
+    run(23);
+    assert.ok(ground.grass>0 && ground.grass<.95);
+    c.throttle=-1;run(32);c.throttle=0;
+    assert.ok(ground.grass>.99 && s.v< -65 && f.canReturn(s));
+    assert.equal(f.warning(s),undefined);
+    c.yaw=-1;run(74);c.yaw=0;run(60);
+    c.yaw=1;run(33);c.yaw=0;
+    assert.ok(Math.abs(s.v)<6 && !ground.grass && !f.canReturn(s));
+    c.brakes=1;run(147);c.brakes=0;
+    assert.equal(s.speed,0);
+    assert.ok(s.u>2500 && s.u<2700);
+    c.throttle=1;run(330);c.pitch=1;run(60);
+    assert.ok(s.height>5 && s.manual===f && !f.failed);
+  }
+});
+
+test("380 shoulder and taxiway support is independent of speed and the optional tow keeps the flight",()=>{
+  for(const axis of [0,bay.separation]){
+    const s=new Circuit();
+    s.practice();
+    const f=s.manual!,gear=s.gearState,sign=axis ? -1:1;
+    s.u=3100;s.speed=21;
+    for(const v of [-30,30,bay.parallel]){
+      s.v=axis+sign*v;s.step(.1);
+      assert.ok(!f.failed && !f.canReturn(s) && !gear.pavement.grass);
+    }
+    s.v=axis+sign*90;f.select(s,"KeyF");f.select(s,"BracketRight");s.step(1);
+    const before=[s.elapsed,s.u,s.slats,s.flaps,f.flap,f.trim,...s.n1];
+    assert.ok(f.canReturn(s));
+    f.returnToRunway(s);
+    assert.deepEqual([s.elapsed,s.u,s.slats,s.flaps,f.flap,f.trim,...s.n1],before);
+    assert.ok(s.manual===f && !f.failed && f.park && !f.canReturn(s));
+    assert.ok(!s.speed && !f.throttle && !gear.pavement.grass);
+    assert.equal(s.v,axis);
+    assert.ok(gear.legs.every(leg=>leg.axles.every(a=>!a.speed && !a.slip && a.contact)));
+    f.select(s,"KeyB");f.throttle=.6;s.step(5);
+    assert.ok(s.speed>1 && s.u<before[1] && !f.failed);
+  }
+});
+
+test("380 runway overruns use the grass beyond the threshold and allow recovery at the water",()=>{
+  const s=new Circuit();
+  s.practice();
+  const f=s.manual!;
+  s.u=2;s.speed=32;s.step(4);
+  assert.ok(s.u< -100 && !f.failed && f.canReturn(s));
+  s.step(15);
+  assert.equal(f.failed,"Water contact");
+  f.returnToRunway(s);
+  assert.ok(!f.failed && f.park && s.u>0 && !s.speed);
+  f.select(s,"KeyB");f.throttle=.5;
+  const start=s.u;s.step(6);
+  assert.ok(s.u>start);
+});
+
 test("manual final supports a flare and rollout, a gear warning, or a go-around",()=>{
   function final(){
     const f=new Circuit();
