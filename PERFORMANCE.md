@@ -4166,3 +4166,9 @@ Matching 50 kt frames before and after the change held at 194 draws and 548,568 
 At 69 kt during the 900 × 460 turn, dry soil took the frame from 184 to 185 draws and from 503,014 to 503,178 triangles. The 320 × 480 wet crossing held at 194 draws and 553,656 triangles. The rolling sounds reuse the existing Web Audio sources.
 
 Stereo Chromium renders at 44.1 kHz used the same descent, flare and noise seed. From seconds 5–8 of the grass landing, the exterior level went from −18.62 to −14.36 dBFS RMS. The 25–95 Hz band gained 7.08 dB. The upper cabin went from −25.90 to −21.64 dBFS RMS. A paved run held at −18.50 dBFS RMS. All four new renders, including rain, peaked below 0.90 full scale.
+
+### A380 speed brake and pitch response
+
+Chromium with SwiftShader at 320 × 480 on Final 27R showed the same 186 draws and 499,686 triangles in Chase before and after. The Spoiler panels camera held at 63 draws in both positions, with 360,644 triangles flush and 382,564 extended. Pedestal held at 31 draws and went from 42,518 to 42,482 visible triangles with the adjusted camera. The flight HUD left 73.7% of the screen open at 320 × 480, 86.7% at 390 × 844, 74.2% at 568 × 320, 89.0% at 768 × 1024 and 91.8% at 1366 × 768. These are emulated layouts and submitted geometry counts. Hardware frame times remain unmeasured.
+
+In matched manual replays starting at 138 kt, brake input began 2.4 seconds into final and lasted 1.2 seconds. Descent at release changed from 1,286 to 809 ft/min and 1.8 seconds later from 1,523 to 736 ft/min. The unbraked replay was at 738 ft/min. With the same roll reversal and brake input, the two-second wingtip deflections at 20 and 120 Hz were 1.756 and 1.759 m.

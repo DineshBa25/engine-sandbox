@@ -7,6 +7,7 @@ import {FlightSetup,useFlightControls} from "../../controls/FlightPad";
 import {TouchButton} from "../../controls/TouchButton";
 import {FlightWeather} from "../FlightWeather";
 import {FlightAdjustments,FlightHud} from "../FlightHud";
+import {ArmSpeedBrake} from "../AirlinerControls";
 import {flightShortcut} from "../flightKeys";
 import {TerminalWalk} from "../jet/TerminalWalk";
 import {walkCodes} from "../jet/arrivals";
@@ -136,10 +137,13 @@ function Flight(){
     }}/>
     <Tool label="Reset view" icon="reset" action={()=>look(view)}/>
   </SimulatorNav>;
-  const cameraBar=<CameraBar items={views} view={view} select={look}
+  const cameraBar=<CameraBar items={views} view={view} select={look} labels={{Spoilers:"Spoiler panels"}}
     symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",Flyby:"side",
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin","Wing seat":"cabin",Tour:"fly"}}/>;
+  const arm=manual && !flight.handle(s) && !flight.reverse && <ArmSpeedBrake armed={flight.armed}
+    onClick={()=>{flight.select(s,"KeyZ",true);refresh();}}/>;
   const setup=<FlightSetup controls={controls} jet>
+    {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
   </FlightSetup>;
   const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
@@ -172,6 +176,7 @@ function Flight(){
         adjustments={adjust} warning={flight?.warning(s)} advisory={visit || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {!flight?.failed && recover}
+          {arm}
           {setup}
           <FlightWeather/>
           {startManual}

@@ -7,6 +7,7 @@ import type {Actuators} from "./actuators";
 // Same reference wing area, flight mass and CL slope as manual flight.
 // Dynamic pressure times wing area per unit mass, in m/s² per unit CL.
 export const liftSlope=4.9;
+export const trimLimit=.206;
 // Flaps add camber. Slats mainly raise the stall limit.
 export const baseLift=(s:Circuit)=>.39+.59*s.flaps+.06*s.slats;
 export const maxLift=(s:Circuit)=>1.42+.46*s.flaps+.36*s.slats;
@@ -22,7 +23,7 @@ export function liftCoefficient(s:Circuit,incidence:number){
 // rotation also needs the normal acceleration of the curved path.
 export function trimIncidence(s:Circuit,q:number,path:number,normal=0){
   const level=(9.80665*Math.cos(path)+normal)/Math.max(.2,q*Math.cos(s.bank));
-  return Math.max(-.09,Math.min(.206,(level-baseLift(s))/liftSlope));
+  return Math.max(-.09,Math.min(trimLimit,(level-baseLift(s))/liftSlope));
 }
 
 // First moment of projected spoiler area about the centreline. Normalise

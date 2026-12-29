@@ -3,7 +3,7 @@ import {DampedMode} from "./dampedMode";
 import {aileronThrow,gustLoads,OuterWing,outerRatio,reliefTarget,wingLoad} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
-import {SpoilerBank} from "./spoilerDrive";
+import {flightLiftLoss,flightStroke,SpoilerBank} from "./spoilerDrive";
 import {Elevators,trimRate} from "./elevators";
 import {SurfaceServo} from "./surfaceServo";
 import {rudderDegrees,rudderRate} from "./rudder";
@@ -45,6 +45,7 @@ export class Actuators{
   private port=new SpoilerBank();
   private starboard=new SpoilerBank();
   dump=0;
+  brakeLever=0;
   reversers=0;
   readonly mounts=engines.map((engine,i)=>new EngineSupport(engine,i));
   // Retain the spring and damping constants of both modes. The damped
@@ -72,14 +73,24 @@ export class Actuators{
   // The inner pair sees only symmetric demands. Use its physical
   // response for the common lift, drag and buffet terms.
   get spoilers(){return (this.port.positions[0]+this.port.positions[1])*.5;}
-  get liftRemaining(){return 1-.68*this.spoilers-.12*this.dump;}
+  // The flight setting removes less lift than steep ground deployment.
+  // This estimated loss also drives pitch compensation.
+  private brakingInFlight=false;
+  get flightLift(){return this.brakingInFlight ? 1-flightLiftLoss*this.spoilers:1;}
+  get liftRemaining(){return this.brakingInFlight ? this.flightLift:1-.68*this.spoilers-.12*this.dump;}
   get spoilerRevision(){return this.port.revision+this.starboard.revision;}
   raised(z:number){return (z<0 ? this.starboard:this.port).open;}
+  panelMean(z:number){
+    const positions=(z<0 ? this.starboard:this.port).positions;
+    let sum=0;
+    for(const position of positions)sum+=position;
+    return sum/positions.length;
+  }
   spoiler(z:number,index=8){return (z<0 ? this.starboard:this.port).positions[index-1];}
   spoilerTravel(z:number,index:number){return (z<0 ? this.starboard:this.port).travel[index-1];}
   moveSpoilers(brake:number,dt:number){
-    this.port.advance(-this.roll,brake,this.relief,dt);
-    this.starboard.advance(this.roll,brake,this.relief,dt);
+    this.port.advance(-this.roll,brake,this.relief,dt,this.brakingInFlight);
+    this.starboard.advance(this.roll,brake,this.relief,dt,this.brakingInFlight);
   }
   aileron(side:number,index:number,flaps:number){
     const roll=index===1 ? this.middleRoll:index===2 ? outerRatio*this.roll:this.roll;
@@ -143,13 +154,14 @@ export class Actuators{
     // Begin the partial command on either kind of main truck. All six
     // ailerons share it, independently of the delayed centre roll order.
     // Full travel requires all four. Rates and fractions are estimates.
-    const selected=f ? f.reverse || (f.throttle<.13 && (f.touchdown!==undefined ||
-      s.climbRate<0 || (f.throttle<.07 && f.inputs.brakes>.5))) : s.phase==="land" || s.phase==="flare";
+    const selected=f ? f.groundSpoilers(s):s.phase==="land" || s.phase==="flare";
     const {wingContacts,bodyContacts}=s.gearState;
     const armed=selected && s.gear===1 && s.speed>12;
     const full=armed && wingContacts===2 && bodyContacts===2;
     const partial=armed && !full && wingContacts+bodyContacts>0;
-    const brakes=Math.max(flying ? (c?.brakes??0)*.51:0,full ? 1:partial ? .28:0);
+    this.brakingInFlight=flying && !full && !partial && !this.dump;
+    this.brakeLever=slew(this.brakeLever,f?.handle(s)??0,dt*4.6);
+    const brakes=full ? 1:partial ? .28:flying ? this.brakeLever*flightStroke:0;
     this.dump=slew(this.dump,full ? 1:partial ? .29:0,dt*(partial ? .78:1.47));
 
     const load=wingLoad(s,oldClimb,dt);

@@ -4,6 +4,7 @@ import type {V} from "../jet/shape";
 // SAE AIR4253B table 22B, normal hydraulic mode. All eight servos
 // have the same stroke. Their arms and angular travel are different.
 export const spoilerStroke=.116,extendSpeed=.100,returnSpeed=.080;
+export const flightStroke=.51,flightLiftLoss=.28;
 // Panels are numbered from the root, starting at one.
 export const fullRollSpoiler=(index:number)=>index<3 ? 0:.595-.039*(8-index);
 export function spoilerHinge(station:number):V{
@@ -52,8 +53,8 @@ export class SpoilerBank{
   readonly positions=new Float64Array(8);
   open=false;
   revision=0;
-  advance(roll:number,brake:number,relief:number,dt:number){
-    const demand=Math.max(0,Math.min(1,(roll-.085)/.915));
+  advance(roll:number,brake:number,relief:number,dt:number,flight=false){
+    const demand=Math.max(0,Math.min(1,(Math.abs(roll)-.085)/.915));
     const gentle=(3*Math.PI/180)/outboardSpoilerLimit;
     let open=false;
     for(let i=0;i<8;i++){
@@ -61,7 +62,13 @@ export class SpoilerBank{
       // six assist roll. Only the last three provide load alleviation.
       const limit=fullRollSpoiler(i+1);
       const assist=i<2 ? 0:demand<.42 ? gentle*demand/.42:gentle+(limit-gentle)*(demand-.42)/.58;
-      const target=Math.max(brake,assist,i>=5 ? relief*(.101+.021*(i-5)):0);
+      // Preserve the differential roll order with the speed brake out.
+      // Reduce the shared angle on both sides to make room for the
+      // rising panel. Ground lift dump takes precedence on touchdown.
+      const ceiling=Math.max(limit,flightStroke);
+      const common=flight ? Math.max(0,Math.min(brake-assist*.5,ceiling-assist)):brake;
+      const raised=roll>0 ? assist:0;
+      const target=Math.max(flight ? common+raised:Math.max(common,raised),i>=5 ? relief*(.101+.021*(i-5)):0);
       if(target!==this.positions[i]){
         const ram=spoilerRams[i],goal=ram.stroke(target),prior=this.travel[i];
         const delta=goal-prior;

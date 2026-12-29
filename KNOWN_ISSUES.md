@@ -902,3 +902,7 @@ The pump gear ratio, nine piston ripple, flow weights and sound levels are estim
 Grass resistance and bump strength are gameplay estimates. The airport island is flat and does not simulate sinking in mud. Rolling into the bay stops motion and offers Back to runway. Gear-up landings, hard impacts and strikes still end the attempt. The 737 and Skyhawk retain their own ground handling.
 
 The grass sound and dry dust are procedural estimates. Grass uses a shared bump profile for the gear and cabin. Soil type, grass height, wheel ruts and discrete debris are not simulated.
+
+### A380 speed brakes
+
+The travel cap, handle rate, pitch compensation and automatic stow margins are simulator estimates. Automatic stow checks the lift available at the trim limit, bank and thrust. A steep descent, high bank or late flare can still produce a hard landing. The two HUD bars show mean left and right panel angles as fractions of full deployment. The handle percentage on the flight control display shows the pilot's selection.

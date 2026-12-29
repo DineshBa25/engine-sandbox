@@ -1,3 +1,4 @@
+import {GearButton,SpoilerButton} from "../AirlinerControls";
 import {PowerSlider} from "../../components/SimulatorUI";
 import {TouchButton} from "../../controls/TouchButton";
 import type {useFlightControls} from "../../controls/FlightPad";
@@ -20,18 +21,26 @@ export function ManualControls({s,controls,pilot,refresh}:{
   const {touch}=pilot,{options,controller}=controls;
   const f=s.manual!,c=f.inputs;
   function select(code:string){f.select(s,code);refresh();}
+  const flying=s.height>0,rollout=s.speed>12 && (f.throttle<.13 || f.reverse || f.touchdown!==undefined);
+  const selected=flying ? f.handle(s)>0:f.groundSpoilers(s);
+  const spoilers=<SpoilerButton selected={selected} armed={f.armed && !selected}
+    left={s.controls.panelMean(1)} right={s.controls.panelMean(-1)}
+    disabled={!f.canExtend(s)} onClick={()=>select("KeyZ")}
+    caution={flying && s.controls.spoilers>.025 && (s.height<244 || f.flap===4)}/>;
   return <HudInputs controls={controls} roll={c.roll} pitch={c.pitch}
     pedals={{yaw:c.yaw,brake:c.brakes,held:c.rudderHeld,yawInput:touch.yaw,brakeInput:touch.brakes}}
     inset={options.jetInset} lift={options.jetLift}
     yoke={(roll,pitch)=>{touch.roll=roll;touch.pitch=pitch;}}
     rudder={(yaw,held)=>{touch.yaw=yaw;touch.rudderHeld=held;}}
     stop={brake=>{touch.brakes=brake;}}>
-    {s.height>0 ?
-      <TouchButton key="gear" aria-pressed={f.gearDown} onClick={()=>select("KeyG")}>
-        Gear {f.gearDown ? "DN":"UP"}{s.gear>0 && s.gear<1 ? " · Moving":""}
-      </TouchButton> :
-      <div className="engine-park">
-        <TouchButton aria-pressed={f.park} disabled={s.speed>=1} onClick={()=>select("KeyB")}>Park</TouchButton>
+    {flying ?
+      <div key="flight" className="jet-rollout airborne">
+        {spoilers}
+        <GearButton gear={s.gear} gearDown={f.gearDown} onClick={()=>select("KeyG")}/>
+      </div> :
+      <div key="ground" className={rollout ? "jet-rollout":"engine-park"}>
+        {rollout ? spoilers:
+          <TouchButton aria-pressed={f.park} disabled={s.speed>=1} onClick={()=>select("KeyB")}>Park</TouchButton>}
         <TouchButton aria-label="Reverse thrust" aria-pressed={f.reverse} disabled={f.throttle>.04}
           onClick={()=>select("KeyV")}>Rev</TouchButton>
       </div>}

@@ -4,7 +4,7 @@ import type {Circuit} from "./circuit";
 
 const keys=new Set(["ShiftLeft","ShiftRight","KeyD","KeyA","KeyW","KeyS","KeyQ","KeyE","KeyX",
   "ArrowRight","ArrowLeft","ArrowUp","ArrowDown"]);
-const switches=new Set(["KeyG","KeyB","KeyV","KeyF","BracketLeft","BracketRight"]);
+const switches=new Set(["KeyG","KeyB","KeyV","KeyF","KeyZ","BracketLeft","BracketRight"]);
 
 export function widebodyPilot(s:Circuit,controller:PilotController){
   const touch={pitch:0,roll:0,yaw:0,brakes:0,rudderHeld:false};

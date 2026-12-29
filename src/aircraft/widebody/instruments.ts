@@ -217,6 +217,10 @@ function systems(c:Pen,s:Circuit){
   path(c,white,3,144,47,144,180,144,127,16,158,144,116,272,158,144,127);
   // Show the actual eight panel angles per side, including partial
   // deployment when only the aft trucks have reached the pavement.
+  const lever=s.controls.brakeLever;
+  const state=s.controls.dump ? "GND SPLR":lever ? "BRK "+Math.round(lever*100)+"%":
+    s.manual?.armed ? "ARMED":"";
+  if(state)text(c,state,66,106,14,green);
   for(const side of [-1,1])for(let i=1;i<=8;i++){
     const x=144-side*(i*14+5),y=110+i*4.6,h=22*s.controls.spoiler(side,i);
     fill(c,white,x-5,y,10,2);
@@ -292,7 +296,8 @@ export function instruments(){
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,
-      s.controls.spoilerRevision,s.parkBrake,s.brakes.limited,s.brakes.achieved,s.brakes.target,
+      s.controls.spoilerRevision,s.controls.brakeLever,s.controls.dump,s.manual?.armed,
+      s.parkBrake,s.brakes.limited,s.brakes.achieved,s.brakes.target,
       ...s.brakes.pairs.map(p=>Math.round(p.indicated)*100+Math.round(48*p.pressure)),
       s.apu.mode,Math.round(s.apu.n1),...s.n1,
       ...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");

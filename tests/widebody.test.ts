@@ -839,6 +839,73 @@ test("380 door interlocks hold through a gear reversal while the body trucks cle
   assert.deepEqual([door,wingDoor,strut],[0,0,1]);
 });
 
+test("380 speed brake handle, hydraulic panels and pitch compensation follow the same selection",()=>{
+  for(const setting of [.25,.5,.75,1]){
+    const s=new Circuit();
+    s.practice(true);
+    const m=s.manual!,c=s.controls;
+    if(setting===1)m.select(s,"KeyZ");
+    else m.setBrake(s,setting);
+    s.step(.1);
+    assert.ok(c.brakeLever>0 && c.spoilers<c.brakeLever*.51);
+    s.step(1.1);
+    assert.equal(c.brakeLever,setting);
+    for(const side of [-1,1])for(let i=1;i<=8;i++)assert.equal(c.spoiler(side,i),setting*.51);
+    assert.ok(s.pitch>.045 && s.climbRate>-4.3 && s.speed<71);
+    assert.equal(s.brakes.decel,0);
+    m.select(s,"KeyZ");
+    s.step(1.8);
+    assert.equal(c.spoilers,0);
+    assert.ok(Math.abs(s.climbRate*196.85+739)<15);
+  }
+});
+
+test("380 retracts the flight speed brakes with low lift reserve or go-around thrust",()=>{
+  for(const latched of [true,false]){
+    const s=new Circuit();
+    s.practice(true);
+    const m=s.manual!;
+    if(latched)m.select(s,"KeyZ");
+    else m.inputs.brakes=1;
+    s.step(5);
+    assert.equal(s.controls.spoilers,.51);
+    s.step(6);
+    if(latched)assert.equal(m.cue(s),"Speed brake · Auto stow");
+    assert.ok(!m.canExtend(s) && !m.lowSpeed && s.climbRate>-4);
+    m.select(s,"KeyZ");
+    assert.equal(m.handle(s),0);
+    assert.equal(s.controls.spoilers,0);
+  }
+  const s=new Circuit();
+  s.practice(true);
+  const m=s.manual!;
+  m.select(s,"KeyZ");
+  s.step(1);
+  m.throttle=1;
+  s.step(1);
+  assert.ok(!m.speedBrake && m.armed && !s.controls.spoilers);
+});
+
+test("380 manual landing can disarm automatic lift dump and still command it during rollout",()=>{
+  for(const armed of [false,true]){
+    const s=new Circuit();
+    s.practice(true);
+    const m=s.manual!;
+    if(!armed)m.select(s,"KeyZ",true);
+    assert.equal(m.armed,armed);
+    s.step(69);
+    m.throttle=0;
+    s.step(3);
+    assert.ok(!m.failed && m.touchdown && s.gearState.mainRolling);
+    assert.equal(s.controls.dump,Number(armed));
+    assert.equal(s.controls.spoilers,Number(armed));
+    m.select(s,"KeyZ");
+    s.step(1.8);
+    assert.equal(s.controls.dump,Number(!armed));
+    assert.equal(s.controls.spoilers,Number(!armed));
+  }
+});
+
 test("380 controls slew with the stick, unload the wing under speed brakes and reset on the runway",()=>{
   const f=new Circuit();
   f.practice(true);
@@ -855,11 +922,13 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   f.step(.6);
   assert.ok(c.spoilers>0 && c.spoilers<.2);
   f.step(.2);
-  // The pilot has released all controls. A small automatic correction
-  // is still available as the speed brakes finish retracting.
+  // Roll priority preserves the commanded bank under braking.
+  // Opposite stick arrests the roll as the brakes finish retracting.
   assert.deepEqual([c.pitch,c.yaw,c.spoilers],[0,0,0]);
+  assert.ok(c.roll<0 && c.roll>-.15 && f.bank<-.14 && f.bank>-.16);
+  f.step(.2);
   assert.ok(Math.abs(c.roll)<.05);
-  f.step(2);
+  f.step(1.8);
   assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[0,0,0,0]);
   f.practice();
   assert.equal(f.controls.flex,0);
@@ -1248,7 +1317,10 @@ test("380 wing deflection follows the same roll reversal and speed brake travel 
       s.step(1/hz);
       if((i+1)%(hz/10)===0)samples.push(c.flex,c.tip(1)-c.tip(-1));
     }
-    assert.ok(c.spoilers>.5 && c.flex>1 && c.flex<1.5);
+    // The wing unloads briefly, then recovers with pitch compensation
+    // even though the speed brake is still extended.
+    assert.ok(c.spoilers>.5 && c.flex>1.7 && c.flex<1.81);
+    assert.ok(c.flex>samples[samples.length-6] && s.climbRate>-4.3);
     return samples;
   }
   const reference=trace(120);

@@ -2,7 +2,8 @@ import {acceleration} from "./runway";
 import {airportIsland,bay} from "../gannet";
 import {noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
-import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence} from "./wingLoad";
+import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} from "./wingLoad";
+import {flightLiftLoss,flightStroke} from "./spoilerDrive";
 import {trimDown,trimUp} from "./actuators";
 import type {Circuit} from "./circuit";
 
@@ -22,6 +23,26 @@ export class ManualFlight{
   park:boolean;
   reverse:boolean;
   reversePower:number;
+  // Retain automatic lift dump for practice and guided handoff.
+  armed=true;
+  speedBrake=0;
+  private limited=false;
+  private autoStowUntil=0;
+  canExtend(s:Circuit){
+    return !this.failed && (s.height ? !this.limited && !this.stall && this.throttle<.85:s.speed>12 && this.throttle<.13 && !this.reverse);
+  }
+  handle(s:Circuit){
+    return Math.max(this.speedBrake,s.height && this.canExtend(s) ? this.inputs.brakes:0);
+  }
+  setBrake(s:Circuit,value:number){
+    if(value && !this.canExtend(s))return;
+    this.speedBrake=clip(value,0,1);
+    this.autoStowUntil=0;
+  }
+  groundSpoilers(s:Circuit){
+    const landing=this.touchdown!==undefined || s.climbRate<0 || (this.throttle<.07 && this.inputs.brakes>.5);
+    return this.reverse || (this.throttle<.13 && (this.speedBrake>0 || (this.armed && landing)));
+  }
   wind=0;
   private path:number;
   private pitchRate=0;
@@ -49,7 +70,7 @@ export class ManualFlight{
     this.pitchRate=this.rollRate=this.pedalRate=this.commandedBank=0;
     this.path=0;
     this.failed="";
-    this.reverse=false;
+    this.reverse=false;this.speedBrake=0;
     this.throttle=this.reversePower=s.thrust=s.lever=0;
     this.park=true;
     s.gearState.park(s);
@@ -80,6 +101,13 @@ export class ManualFlight{
         }
         break;
       case "KeyG":if(s.height>0)this.gearDown=!this.gearDown;break;
+      case "KeyZ":
+        if(shift){
+          if(!this.handle(s))this.armed=!this.armed;
+        }else if(!s.height && this.canExtend(s) && this.groundSpoilers(s)){
+          this.speedBrake=0;this.armed=false;
+        }else this.setBrake(s,this.speedBrake ? 0:1);
+        break;
       case "KeyF":this.lift.select(clip(this.flap+(shift ? -1:1),0,4),s.airspeed*1.94384);break;
       case "BracketLeft":case "BracketRight":
         this.trim=clip(this.trim+(code==="BracketLeft" ? -.25:.25),trimDown,trimUp);
@@ -95,7 +123,7 @@ export class ManualFlight{
     if(s.gear>.1 && s.speed>250*kt)return "Gear speed";
   }
   cue(s:Circuit){
-    if(s.height)return;
+    if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":undefined;
     if(this.park)return "Release park";
     if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
@@ -165,6 +193,15 @@ export class ManualFlight{
     const density=Math.exp(-s.height/9700);
     const q=liftScale(speed,density);
     const limitCL=maxLift(s);
+    // Leave lift in reserve for braking and trim lag. Inhibit the
+    // latched and momentary inputs together, with hysteresis so the
+    // panels cannot hunt near the limit. Margins are tuning estimates.
+    const available=q*liftCoefficient(s,trimLimit)*Math.cos(s.bank)*(1-flightLiftLoss*flightStroke);
+    this.limited=!ground && available<g*(this.limited ? 1.09:1.035);
+    if(this.speedBrake && !this.canExtend(s)){
+      this.speedBrake=0;
+      if(!ground)this.autoStowUntil=s.elapsed+3;
+    }
     if(ground){
       this.rollRate=0;
       this.pedalRate=0;
@@ -210,7 +247,9 @@ export class ManualFlight{
       const change=(pedalTarget-this.pedalRate)*-Math.expm1(-dt/pedalTau);
       s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)+pedalTarget)-pedalTau*change;
       this.pedalRate+=change;
-      const alpha=trimIncidence(s,q,this.path);
+      // ATA 27 p.42. Compensate the lift loss as the actual panels
+      // travel, excluding ground lift dump during the flare.
+      const alpha=trimIncidence(s,q*s.controls.flightLift,this.path);
       const target=this.path+alpha+.132*effort+trimPitch;
       this.pitchToward(s,clip(target,-.30,.284),dt,false);
     }

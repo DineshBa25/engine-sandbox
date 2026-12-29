@@ -2930,3 +2930,9 @@ Manual flight samples each loaded axle against the Gannet Bay runways, 7.5 m sho
 Back to runway moves the existing aircraft to the nearer centreline, facing the longer clear stretch. It keeps the pilot, engines, aircraft configuration and clock, sets idle and the parking brake, and seats the wheels without drawing a skid across the field. The action is available on grass and after rolling into the bay.
 
 Each axle records whether its contact patch is on grass. The wheel sound history carries the surface at the nose and the fraction of the loaded main tires on grass for distant cameras. Only paved contact contributes to rubber squeal. Soft ground changes the rolling filters and the floor vibration follows the same bumps as the suspension. Each truck leaves at most one dust or spray trail in the existing particle batch.
+
+### Airliner speed brakes
+
+The 738 and A380 share the gear, spoiler and arming buttons. Each aircraft supplies its own selection, interlocks and actual surface travel. The A380 uses the same manual selection from the HUD, keyboard and pedestal. Holding the pedal in flight adds a temporary request. The handle moves first. Sixteen rate-limited spoiler actuators drive the panel geometry, cockpit display, wake and hydraulic sounds.
+
+In flight a roll request takes priority over symmetric braking. The mixer reduces the shared deflection to leave room for the differential. The inner pair on each side supplies the symmetric lift-loss signal for pitch compensation. On the ground the existing main-gear contacts govern partial and full lift dump. Arming defaults on during manual practice and guided handoff. See [Airbus A380 Technical Training Manual, ATA 27, pp. 42–45](https://studylib.net/doc/25657804/ata27-mc1) for the control priorities and the distinction between flight speed brakes and lift dump.

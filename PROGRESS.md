@@ -3366,3 +3366,11 @@ The production build and 137 focused tests passed. In local Chromium the manual 
 The wheels now kick up [low dry dust](docs/380-grass-dust.jpg) or water spray. Only the wheels on pavement produce rubber smoke and squeal. Compare the [earlier touchdown](docs/380-grass-field-before.mp3) with the [new exterior](docs/380-grass-field-ground.mp3) and [upper cabin](docs/380-grass-seat-ground.mp3) at the same 54 m offset. The first few seconds capture the flare.
 
 The production build and 138 focused tests passed. In Chromium with touch emulation the pilot used thrust and rudder at 390 × 844, crossed grass at 768 × 1024, braked from 83 kt to a stop at 568 × 320 and selected Back to runway. The aircraft reached 28 kt after releasing Park and adding thrust at 1366 × 768. Separate runs covered manual steering back to the runway at 900 × 460 and a night return in rain at 320 × 480.
+
+### A380 manual speed brakes
+
+The A380 now shares Gear and Spoilers controls with the 738. In flight tap Spoilers or press Z to extend or retract, or hold Brake for temporary drag. Choose Arm or Disarm speed brake in the flight menu or use Shift+Z. In Pedestal, tap the lever or select a position along its slot. Compare the [previous quadrant](docs/380-speed-before.jpg) with [half travel](docs/380-speed-half.jpg). The wing camera is called Spoiler panels.
+
+The aircraft pitches to compensate as the panels move, gives roll priority, and retracts the speed brakes at high power or when lift reserve runs low. The production build and 189 focused tests passed. Chromium captured [flight extension in night rain](docs/380-speed-rain.jpg) and [full lift dump on touchdown](docs/380-speed-rollout.jpg). The 320 × 480 manual replay landed at 463 ft/min. Reverse and wheel braking stopped the aircraft and the parking brake held at 568 × 320. Checked both control rows for fit and touch access across five emulated sizes.
+
+Holding the speed brakes out after a brief pedal input triggered [automatic retraction](docs/380-speed-protection.jpg) on the 320 × 480 approach. Both panel indicators returned to zero at 130 kt with 737 ft/min of descent remaining.

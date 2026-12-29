@@ -1,6 +1,6 @@
 import * as T from "three";
 import {panel} from "./panel";
-import {pedestal} from "./pedestal";
+import {brakeSlot,pedestal} from "./pedestal";
 import {shell} from "./shell";
 import {pivot} from "./taxiPath";
 import type {Circuit} from "./circuit";
@@ -33,7 +33,7 @@ export function flightDeck(){
   const front=panel(scene,paint),centre=pedestal(scene,paint);
   const ray=new T.Raycaster(),mouse=new T.Vector2();
   let view:DeckView="Cockpit",focus:T.Mesh|undefined,pan=0,tilt=0;
-  let short=false,masters=false;
+  let short=false,masters=false,manual=false;
   const clamp=T.MathUtils.clamp;
   function aim(){
     const aspect=eye.aspect;
@@ -54,6 +54,11 @@ export function flightDeck(){
       eye.position.set(-.264,-.353,-.155);
       eye.lookAt(-.264,-.589,-.81);
       eye.fov=Math.min(112,fit(.768,.747,.64));
+    }else if(view==="Pedestal" && manual){
+      // Keep both selectors below the HUD and above the power controls.
+      eye.position.set(0,-.168,-.02);
+      eye.lookAt(0,-.834,-.154);
+      eye.fov=Math.min(98,fit(.51,.73,.68));
     }else if(view==="Pedestal"){
       eye.position.set(0,-.138,.176);
       const close=short && masters;
@@ -89,6 +94,17 @@ export function flightDeck(){
       // handle in either detent. Reject the gaps outside the four masters.
       mouse.set(x,y);
       ray.setFromCamera(mouse,eye);
+      if(s.manual && !s.manual.failed){
+        if(ray.intersectObject(centre.brake,false).length){
+          s.manual.select(s,"KeyZ");
+          return;
+        }
+        const slot=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),.831),new T.Vector3());
+        if(!slot || Math.abs(slot.x-brakeSlot.x)>.03)return;
+        const position=(slot.z-brakeSlot.start)/brakeSlot.length;
+        if(position>=-.14 && position<=1.14)s.manual.setBrake(s,Math.round(position*4)/4);
+        return;
+      }
       const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),.806),new T.Vector3());
       if(!p || p.z<-.079 || p.z>.093)return;
       for(const [i,master] of centre.masters.entries())if(Math.abs(master.position.x-p.x)<.033){
@@ -99,7 +115,7 @@ export function flightDeck(){
   }
   function update(renderer:T.WebGLRenderer,s:Circuit,night:number){
     const active=s.phase==="start" || s.phase==="parked";
-    if(active!==masters){masters=active;aim();}
+    if(active!==masters || manual!==!!s.manual){masters=active;manual=!!s.manual;aim();}
     fill.intensity=2.06-1.68*night;
     key.intensity=1.14-.97*night;
     flood.intensity=night*.234;

@@ -380,40 +380,6 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
   white-space:nowrap; font-variant-numeric:tabular-nums;
 }
 
-/* Use the gear row on touchdown. Retain the full width of the thrust lever. */
-.jet-gear, .jet-spoilers { position:relative; }
-.jet-spoilers:has(small) { display:grid; align-content:center; justify-items:center; gap:0; line-height:1.1; }
-.jet-spoilers small { color:#84edc4; font:bold 9px/1.1 var(--mono); letter-spacing:.07em; }
-.jet-spoilers>span {
-  position:absolute; inset:auto 9% 3px; height:3px; pointer-events:none;
-  display:grid; grid-template-columns:1fr 1fr; gap:3px;
-}
-.jet-spoilers>span i {
-  border-radius:2px; background:#84edc4; transform-origin:right;
-}
-.jet-spoilers>span i+i { transform-origin:left; }
-.jet-spoilers[data-caution=true]>span i { background:#ffce6e; }
-.jet-gear>span {
-  position:absolute; inset:auto 12% 3px; height:3px; border-radius:2px;
-  background:#ffd181; transform-origin:left; pointer-events:none;
-}
-.jet-rollout { display:grid; grid-template-columns:1.35fr 1fr; gap:4px; }
-.jet-rollout.airborne { grid-template-columns:repeat(2,minmax(0,1fr)); container-type:inline-size; }
-/* With a large yoke and an inset, the row can stay narrow on a wide screen. */
-.flight-hud .jet-rollout.airborne button {
-  padding-inline:0; font-size:clamp(10px,10.5cqw,12px);
-}
-.jet-rollout.stopped { grid-template-columns:1fr 1.2fr; }
-.flight-hud .jet-rollout button {
-  padding:0 2px; min-height:var(--command-height); min-width:0; white-space:normal;
-  background:var(--tint); border:var(--line); border-radius:10px;
-  font-size:clamp(10px,2.8vw,12px);
-}
-.hud-inputs[data-large=true] .jet-rollout button { min-width:44px; }
-.flight-hud .jet-rollout button[aria-pressed=true] {
-  background:#623422ee; border-color:#ffa071; color:#fff6ea;
-}
-
 /* Prioritize the engine and throttle. Small cutaways share the same stage
    selection and readings as the expanded workshop. */
 .stage-picker { display:none; }

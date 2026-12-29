@@ -1,3 +1,4 @@
+import {GearButton as AirlinerGear,SpoilerButton as AirlinerSpoilers} from "../AirlinerControls";
 import {lampBit,letters,seatBank} from "./readingLights";
 import {canServe} from "./galleyCart";
 import {tracks,trackLabel,wingSide,type Track} from "./flapStations";
@@ -263,29 +264,14 @@ function GuidedActions({sim}:Props) {
 function SpoilerButton({sim}:Props) {
   const s=sim.state;
   const {left,right}=spoilerMix(s);
-  const travel=`Left ${Math.round(left*100)}%, right ${Math.round(right*100)}%`;
-  const armed=s.speedBrakeMode==="armed";
-  return <TouchButton className="jet-spoilers" aria-pressed={s.spoiler} aria-label="Spoilers"
-    aria-description={armed ? "Armed for landing. "+travel:travel}
-    data-caution={speedBrakeCaution(s)} onClick={()=>sim.toggle("KeyZ")}>
-    Spoilers
-    {armed && <small>ARMED</small>}
-    {Math.max(left,right)>.025 && <span aria-hidden="true">
-      <i style={{transform:`scaleX(${left})`}}/><i style={{transform:`scaleX(${right})`}}/>
-    </span>}
-  </TouchButton>;
+  return <AirlinerSpoilers selected={s.spoiler} left={left} right={right}
+    armed={s.speedBrakeMode==="armed"} caution={speedBrakeCaution(s)} onClick={()=>sim.toggle("KeyZ")}/>;
 }
 
 function GearButton({sim}:Props) {
   const {gear,gearDown,height}=sim.state;
-  const label=gearDown ? "Gear DN" : "Gear UP";
-  const moving=gearDown ? gear<1 : gear>0;
-  const position=moving ? gearDown ? "Lowering" : "Retracting" : gearDown ? "Down" : "Up";
-  return <TouchButton className="jet-gear" disabled={!height && sim.state.start!=="hangar"} aria-pressed={gearDown}
-    aria-label={label} aria-description={position} onClick={()=>sim.toggle("KeyG")}>
-    {label}
-    {moving && <span aria-hidden="true" style={{transform:`scaleX(${gear})`}}/>}
-  </TouchButton>;
+  return <AirlinerGear gear={gear} gearDown={gearDown} disabled={!height && sim.state.start!=="hangar"}
+    onClick={()=>sim.toggle("KeyG")}/>;
 }
 
 export function FlightControls({sim,inverted,tilt,fineLevers}:PowerProps & {inverted:boolean; tilt:Tilt}){

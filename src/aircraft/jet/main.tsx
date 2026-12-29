@@ -1,3 +1,4 @@
+import {ArmSpeedBrake} from "../AirlinerControls";
 import {DimmerControls} from "./DimmerControls";
 import {trackBay,wingSide,type Track} from "./flapStations";
 import {FlightComputer} from "./FlightComputer";
@@ -153,9 +154,7 @@ function App(){
     sim.readComputer();
   }}>Flight computer</TouchButton>;
   const arm=manual && canArmSpeedBrake(s) &&
-    <TouchButton aria-keyshortcuts="Shift+Z" onClick={()=>sim.toggle("KeyZ",true)}>
-      {s.speedBrakeMode==="armed" ? "Disarm speed brake":"Arm speed brake"}
-    </TouchButton>;
+    <ArmSpeedBrake armed={s.speedBrakeMode==="armed"} onClick={()=>sim.toggle("KeyZ",true)}/>;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
             {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
             {!hud && overheadPanels}
