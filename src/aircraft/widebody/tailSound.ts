@@ -1,5 +1,6 @@
 import type {Actuators} from "./actuators";
 import {elevatorPanels,tailHinge,trimPivot,trimRate} from "./elevators";
+import {finPoint,rudderPanels,rudderRate,spar} from "./rudder";
 import {soundField,type EngineEar} from "./engineSound";
 
 const rad=Math.PI/180;
@@ -12,8 +13,10 @@ export class TailMotion{
   private previous?:Actuators;
   private travel=[0,0];
   private trim=0;
+  private pedal=0;
   readonly flow=[0,0];
   screw=0;
+  rudder=0;
   reset(){this.previous=undefined;}
   sample(s:Actuators,dt:number){
     const moving=this.previous===s && dt>0 && dt<=1.21;
@@ -25,6 +28,8 @@ export class TailMotion{
     }
     this.screw=moving ? Math.min(1,(s.trimTravel-this.trim)/(trimRate*dt)):0;
     this.trim=s.trimTravel;
+    this.rudder=moving ? Math.min(1,(s.rudder.travel-this.pedal)/(rudderRate*dt)):0;
+    this.pedal=s.rudder.travel;
   }
 }
 
@@ -48,6 +53,30 @@ export function tailSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,w
   }
   const centreline=emitter();
   const gear=wash(centreline,2.53,12),drive=wash(centreline,4.86,3.6);
+  // ATSB AO-2010-089 p.224. Two EBHAs per blade. Combine each
+  // pair at the centre of its hinge in normal hydraulic operation.
+  const rudders=rudderPanels.map(([a,b],i)=>{
+    const source=emitter(),[x,y]=finPoint(spar,(a+b)*.5);
+    const line=wash(source,.92+2.31*i,5.1),wake=wash(source,1.47+2.65*i,1.06);
+    let active=false;
+    function quiet(){
+      if(!active)return;
+      line(390,0);wake(200,0);active=false;
+    }
+    return {quiet,update(s:Actuators,flow:number,eye:EngineEar,sound?:number){
+      const v=motion.rudder,edge=Math.abs(Math.sin(s.rudder.angle*rad));
+      const turbulent=flow>.08 && edge>.009;
+      if(v<.008 && !turbulent){quiet();return;}
+      const ray=soundField(x,y,0,eye,false,sound);
+      source.pan.setTargetAtTime(ray.pan,ctx.currentTime,.03);
+      // Shorter upper chord raises the wake band. A held pedal
+      // continues to disturb the air after the valve is closed.
+      const gain=ray.gain/(i ? 4.6:3.5);
+      line((245+178*v+52*i)*ray.pitch,v<.008 ? 0:.91*v*gain);
+      wake((64+flow*(178+77*i)/(.72+edge))*ray.pitch,turbulent ? 2.15*flow**2.5*edge*gain:0);
+      active=true;
+    }};
+  });
   const panels=[-1,1].flatMap(side=>elevatorPanels.map((_,index)=>{
     const source=emitter(),phase=(side<0 ? .15:3.1)+index*1.27;
     const line=wash(source,phase,5.5),valve=wash(source,phase+.7,1.5);
@@ -84,11 +113,13 @@ export function tailSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,w
   return {
     update(s:Actuators,dt:number,flow:number,eye=centre,sound?:number){
       motion.sample(s,dt);
+      for(const blade of rudders)blade.update(s,flow,eye,sound);
       for(const panel of panels)panel.update(s,flow,eye,sound);
       trim(motion.screw,eye,sound);
     },
     release(){
       motion.reset();
+      for(const blade of rudders)blade.quiet();
       for(const panel of panels)panel.quiet();
       trim(0);
     }

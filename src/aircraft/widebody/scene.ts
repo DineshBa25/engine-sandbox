@@ -199,11 +199,14 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // Include the trailing edge at full stick even above the short
       // landscape thrust and gear controls.
       const extra=view==="Elevators" ? 4*landscape+6*shortEngine:
+        view==="Tail" ? 6*shortEngine:
         view==="Intake" ? 12*shortEngine:
         view==="Reverse" ? 4*shortEngine:
         view==="Flap drive" && h<400 ? 11*T.MathUtils.smoothstep(camera.aspect,1,1.7):
         view==="Ailerons" && h<400 ? 6*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
-      camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+      // The tall fin needs less horizontal room than the main wings.
+      const fit=view==="Tail" ? 1.31:1.76;
+      camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,fit/camera.aspect)));
     }
     camera.updateProjectionMatrix();
     invalidate();
@@ -280,7 +283,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // Keep the full right wing above the pedals while banking. The
       // inspection orbit stays in body axes so the relative movement
       // comes from flex and the controls. Other orbits stay level.
-      const wing=view==="Controls",attached=wing || view==="Elevators";
+      const wing=view==="Controls",attached=wing || view==="Elevators" || view==="Tail";
       if(attached)camera.position.copy(rig.position);
       else{
         unbank.copy(aircraft.quaternion).invert().multiply(yaw);
@@ -317,6 +320,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // bridges through the transition so the camera never snaps.
       if(view==="Intake")focus.y+=T.MathUtils.lerp(-.23-.32*shortEngine,.64+.16*shortEngine,s.bridge);
       if(view==="Ailerons")focus.y+=.52*s.controls.tip(-1);
+      if(view==="Tail")focus.y-=.85*shortEngine;
       if(wing)focus.y+=.33*s.controls.tip(-1);
       if(attached)camera.up.copy(up).applyQuaternion(aircraft.quaternion);
       camera.lookAt(focus.applyQuaternion(aircraft.quaternion).add(aircraft.position));

@@ -840,3 +840,7 @@ The A380 still draws the matching drive on the opposite wing during an asymmetri
 ### A380 elevator actuation
 
 The two inner leaves move together, as do the two outer leaves. The model estimates their 56°/s and 59°/s travel rates, acceleration, pitch authority and damping. Trim remains under pilot control in manual flight. It omits independent failures, control law reconfiguration and actuator pressure networks. The valve spectra, trim sounds, markings and access panels are illustrative. The local inspection light in the Elevators view is a camera aid. The aircraft's wing lamps do not physically light the tailplane.
+
+### A380 rudder response
+
+Both leaves move together. The model estimates the 72°/s rate, acceleration limit, 0.21 s yaw response time and sound spectra. It approximates the contribution to heading and omits sideslip dynamics, individual actuator failures and the aircraft’s full rudder travel schedule. The on-screen pedal shows pilot demand. The rudder indicator on the systems page shows achieved travel.

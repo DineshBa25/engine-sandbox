@@ -159,7 +159,7 @@ function elevator(b:Batch,side:number,a:number,end:number,slots:Rib[][],uv:WingU
 }
 
 export function empennage(root:T.Group,metal:T.Material){
-  const b=model(),rudder=verticalTail(b),uv=new WingUV();
+  const b=model(),uv=new WingUV(),rudder=verticalTail(b,uv);
   const first=b.vertices;
   const leaves=[-1,1].map(side=>{
     stabilizer(b,side,uv);

@@ -789,3 +789,7 @@ For spoiler performance checks, include both a gust at speed and a full brake de
 ### A380 tail controls
 
 Compare trim travel and the brief difference between inner and outer elevator positions with footage taken at a known speed. Check a loaded rotation, pitch reversal, go-around and nose wheel contact with a physical phone and gamepad. Keep the hydraulic sound distinct from the wake on a held surface. Compare the trim drive and the four elevator locations with synchronized recordings where available.
+
+### A380 directional control
+
+Check a sustained crosswind correction and the transition from tire steering to aerodynamic yaw. Compare measured pedal-to-rudder timing at different airspeeds with the current estimates. Check the upper and lower hinges from the Tail camera during a bank and keep testing the side view for gaps at full travel.

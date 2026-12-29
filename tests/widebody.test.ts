@@ -850,6 +850,43 @@ test("380 elevators rotate rigidly on both swept hinges and follow the trimmed s
   assert.deepEqual(p.array,rest.array);
 });
 
+test("380 pedals drive the swept rudder before the heading reverses and the valves quiet down",()=>{
+  const rates:number[]=[];
+  for(const hz of [20,60,120]){
+    const s=new Circuit(),motion=new TailMotion();
+    s.practice(true);
+    const c=s.controls,inputs=s.manual!.inputs;
+    const fly=(n:number)=>{
+      const previous=s.yaw;
+      for(let i=0;i<n*hz;i++)s.step(1/hz);
+      motion.sample(c,n);
+      return (s.yaw-previous)/n;
+    };
+    motion.sample(c,0);
+    inputs.yaw=1;
+    const first=fly(.2);
+    assert.ok(first<0 && first>-.002 && c.yaw>0 && c.yaw<.5);
+    assert.ok(motion.rudder>.5 && motion.rudder<1);
+    fly(.4);
+    assert.equal(c.yaw,1);
+    assert.ok(fly(.2)<-.015);
+    assert.equal(motion.rudder,0);
+    inputs.yaw=-1;
+    assert.ok(fly(.4)<0 && c.yaw>0 && motion.rudder>.7);
+    // Even after the rudder has crossed neutral, the airframe needs
+    // time to arrest the original turn.
+    assert.ok(fly(.2)<0 && c.yaw<0);
+    rates.push(fly(.4));
+    assert.equal(c.yaw,-1);
+    inputs.yaw=0;
+    fly(1);fly(.8);
+    assert.equal(c.yaw,0);
+    assert.equal(motion.rudder,0);
+    assert.ok(Math.abs(fly(.2))<.0001);
+  }
+  assert.ok(Math.min(...rates)>.005 && Math.max(...rates)-Math.min(...rates)<.001);
+});
+
 test("380 both rudders turn 30 degrees either way without shearing or uploading the wings",()=>{
   const root=new Group(),change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const c=new Circuit().controls;

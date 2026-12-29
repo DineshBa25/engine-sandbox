@@ -38,6 +38,7 @@ export class ManualFlight{
   private path:number;
   private pitchRate=0;
   private rollRate=0;
+  private pedalRate=0;
   private commandedBank:number;
   private correcting=false;
   // Normal force in g before losses from speed brakes and lift dump.
@@ -143,6 +144,8 @@ export class ManualFlight{
     const start=elevators.effort;
     elevators.advance(c.pitch,dt);
     const effort=.5*(start+elevators.effort);
+    const previousRudder=s.controls.yaw;
+    s.controls.moveRudder(c.yaw,dt);
     const wind=this.wind*kt,headwind=wind*Math.sin(s.yaw);
     const speed=s.airspeed;
     if(this.reverse)this.reversePower=clip(this.reversePower+c.throttle*.312*dt,0,1);
@@ -165,6 +168,7 @@ export class ManualFlight{
     const limitCL=maxLift(s);
     if(ground){
       this.rollRate=0;
+      this.pedalRate=0;
       this.commandedBank=0;
       const turn=c.rudderHeld || c.yaw ? c.yaw:c.roll;
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
@@ -198,7 +202,15 @@ export class ManualFlight{
       this.rollRate+=delta;
       if(Math.abs(next)>limit && next*this.rollRate>0)this.rollRate=0;
       s.bank=move(s.bank,clip(next,-limit,limit),dt*.34);
-      s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)-c.yaw*.026);
+      // The vertical tail responds to the actual deflection over this
+      // step. Damp the extra yaw rate separately from the coordinated
+      // turn. Steering on the runway is still set by the nose wheels.
+      const rudder=.5*(previousRudder+s.controls.yaw);
+      const pedalTarget=-.026*authority*rudder;
+      const pedalTau=.21;
+      const change=(pedalTarget-this.pedalRate)*-Math.expm1(-dt/pedalTau);
+      s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)+pedalTarget)-pedalTau*change;
+      this.pedalRate+=change;
       const alpha=trimIncidence(s,q,this.path);
       const target=this.path+alpha+.132*effort+trimPitch;
       this.pitchToward(s,clip(target,-.30,.284),dt,false);

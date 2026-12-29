@@ -5,6 +5,8 @@ import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
 import {SpoilerBank} from "./spoilerDrive";
 import {Elevators,trimRate} from "./elevators";
+import {SurfaceServo} from "./surfaceServo";
+import {rudderDegrees,rudderRate} from "./rudder";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -14,7 +16,7 @@ export const rollRate=2.87;
 // body frame this lowers the leading edge about the rear spar.
 export const trimDown=-2,trimUp=10;
 export {elevatorDegrees} from "./elevators";
-export const rudderDegrees=(command:number)=>30*command;
+export {rudderDegrees};
 
 // Control demands are normalized. Flex is tip displacement in metres,
 // relative to the unloaded aircraft, rather than a clock-driven animation.
@@ -32,7 +34,14 @@ export class Actuators{
   set pitch(value:number){this.elevators.command=value;}
   stabilizer=0;
   trimTravel=0;
-  yaw=0;
+  // The upper and lower blades share a pedal order. Keep the joint
+  // sealed and measure their common motion, including reversals.
+  readonly rudder=new SurfaceServo(-30,30);
+  get yaw(){return this.rudder.angle/30;}
+  set yaw(value:number){this.rudder.angle=rudderDegrees(value);this.rudder.rate=0;}
+  moveRudder(order:number,dt:number){
+    this.rudder.move(rudderDegrees(clamp(order)),rudderRate,dt);
+  }
   private port=new SpoilerBank();
   private starboard=new SpoilerBank();
   dump=0;
@@ -123,9 +132,8 @@ export class Actuators{
     }
     // Manual flight has already integrated the stroke alongside pitch.
     if(!c)this.elevators.advance(pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0),dt);
-    const yaw=c ? c.yaw:flying ? .26*roll:-s.steering;
+    if(!c)this.moveRudder(flying ? .26*roll:-s.steering,dt);
     this.rollCommand(clamp(roll),dt);
-    this.yaw=slew(this.yaw,clamp(yaw),dt*2.4);
     // On release, keep the cascade exposed during fan rundown.
     // A new deployment while cancelling a stow continues from that pose.
     const unloading=this.reversers===1 && !flying && Math.max(s.n1[1],s.n1[2])>36;

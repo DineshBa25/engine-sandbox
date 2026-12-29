@@ -2,16 +2,14 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {mint,navy,paint,shadow,signal,silver,steel,teal,type V} from "../jet/shape";
-import {rudderDegrees} from "./actuators";
+import {finPoint as point,rudderDegrees,rudderPanels,spar,top} from "./rudder";
+import type {WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
 type Point=[number,number];
 const zero:V=[0,0,0];
-const spar=.763,footLevel=-.0038,top=1.102;
+const footLevel=-.0038;
 const scale=.83/(.68*14.42);
-function point(u:number,v:number):Point{
-  return [56.7+8.66*v+u*(14.42-7.36*v),11.4+11.55*v];
-}
 const origin=new T.Vector3(...point(spar,0),0);
 const axis=new T.Vector3(...point(spar,1),0).sub(origin).normalize();
 const back=new T.Matrix4().makeTranslation(-origin.x,-origin.y,0);
@@ -31,8 +29,9 @@ const badge:[string,Point[]][]=[
   [teal,[point(.34,.15),point(.946,.02),point(.37,.85)]],
 ];
 const area=(a:Point,b:Point,p:Point)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
-function markings(b:Batch,moving:boolean,low:number,high:number){
+function markings(b:Batch,uv:WingUV,moving:boolean,low:number,high:number){
   const start=moving ? spar:.32,end=moving ? 1:spar;
+  const first=b.vertices;
   function draw(poly:Point[],color:string){
     for(const side of [-1,1]){
       const tri:V[]=[];
@@ -67,6 +66,11 @@ function markings(b:Batch,moving:boolean,low:number,high:number){
     draw(poly,color);
   }
   clip([point(start,low),point(end,low),point(end,high),point(start,high)],0);
+  // Project through the livery triangles without drawing a second
+  // skin. Keep the rivet rows straight and parallel to the spar.
+  const [x,y]=point(spar,low),[x1,y1]=point(spar,high);
+  const chord=point(end,low)[0]-point(start,low)[0];
+  uv.fin(first,b.vertices,x,y,(x1-x)/(y1-y),y1-y,moving ? chord:-chord);
 }
 
 function rib(v:number){
@@ -92,7 +96,7 @@ function cap(b:Batch,ring:V[],col:string){
 
 // Two rudder leaves share a swept hinge. Both have 30° of travel in
 // either direction (FAA type certificate A58NM). Dimensions estimated.
-export function verticalTail(b:Batch){
+export function verticalTail(b:Batch,uv:WingUV){
   const bottom=rib(footLevel),tip=rib(top);
   const foot:V[]=[[57.67,9,-1.04],[52.1,9,-.62],[51.7,9,-.38],[51.54,9,-.168],
     [51.5,9,0],[51.54,9,.168],[51.7,9,.38],[52.1,9,.62],[57.67,9,1.04],
@@ -103,7 +107,7 @@ export function verticalTail(b:Batch){
   cap(b,[...bottom.round(false),bottom.at(1,-1),bottom.at(1,1)],navy);
   b.addOwned(loft([bottom.leading,tip.leading]),navy,zero);
   b.addOwned(loft([bottom.round(false),tip.round(false)]),shadow,zero);
-  markings(b,false,footLevel,top);
+  markings(b,uv,false,footLevel,top);
   cap(b,[...tip.leading,...tip.round(false)],navy);
 
   const first=b.vertices;
@@ -113,16 +117,16 @@ export function verticalTail(b:Batch){
   b.addOwned(loft([bottom.leading[0][1]+.001,origin.y].map(y=>
     [[origin.x,y,.004],[seal,y,.004],[seal,y,-.004],[origin.x,y,-.004],[origin.x,y,.004]])),shadow,zero);
   // Recessed seal in the horizontal joint moves with both leaves.
-  b.addOwned(loft([.49925,.50075].map(v=>{
+  b.addOwned(loft([rudderPanels[0][1],rudderPanels[1][0]].map(v=>{
     const r=rib(v);
     return [r.at(spar,1,true),r.at(1,1,true),r.at(1,-1,true),r.at(spar,-1,true)]
       .map(([x,y,z]):V=>[x,y,.64*z]);
   })),shadow,zero);
-  for(const [low,high] of [[0,.49925],[.50075,top]]){
+  for(const [low,high] of rudderPanels){
     const from=rib(low),to=rib(high);
-    markings(b,true,low,high);
+    markings(b,uv,true,low,high);
     b.addOwned(loft([from,to].map(r=>[r.at(1,1,true),r.at(1,-1,true)])),steel,zero);
-    const bands=[low,high];
+    const bands:number[]=[low,high];
     for(const fraction of [.09,.36,.64,.91]){
       const at=low+(high-low)*fraction;
       bands.push(at-.006,at+.006);

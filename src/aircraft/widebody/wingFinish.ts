@@ -338,6 +338,10 @@ export function wingFinish(source:T.Material,film?:T.Vector4){
 // Loft vertices are in span-major order. Bake the UVs once, before the
 // wheel wells clip the skin and before any bending or actuator motion.
 export class WingUV{
+  private finSkins:{start:number;end:number;x:number;y:number;sweep:number;span:number;chord:number}[]=[];
+  fin(start:number,end:number,x:number,y:number,sweep:number,span:number,chord:number){
+    this.finSkins.push({start,end,x,y,sweep,span,chord});
+  }
   private patches:{start:number;face:Face;rows:Section[];chord:number[]}[]=[];
   private sheets:{start:number;face:keyof typeof sheet;span:number[];chord:number[];reverse:boolean}[]=[];
   skin(start:number,face:keyof typeof sheet,rows:Section[]|number[],chord:number[],reverse=false){
@@ -371,6 +375,16 @@ export class WingUV{
   }
   apply(g:T.BufferGeometry){
     const uv=new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
+    // Reuse the smooth outboard skin. Each side shares the same
+    // coordinates across the clipped colours of the tail emblem.
+    const p=g.attributes.position;
+    for(const {start,end,x,y,sweep,span,chord} of this.finSkins){
+      for(let i=start;i<end;i++){
+        const h=p.getY(i)-y;
+        const t=(p.getX(i)-x-h*sweep)/chord;
+        uv.setXY(i,(size+border+run*h/span)/width,1-(sheet.tip*strip+border+headHeight*t)/height);
+      }
+    }
     for(const {start,rows,columns,inside,width:doorWidth} of this.doors){
       const x=(inside ? head:0)+border;
       // Crop along the hinge on narrow leaves so the two catches do

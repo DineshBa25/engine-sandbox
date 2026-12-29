@@ -1,3 +1,4 @@
+import {SurfaceServo} from "./surfaceServo";
 import {pivot} from "./taxiPath";
 
 // A common pitch order goes to both sides. The inboard and outboard
@@ -22,35 +23,8 @@ export const elevatorPanels=[panel(2.72,8.57,56),panel(8.62,14.97,59)] as const;
 const [inner,outer]=elevatorPanels;
 const fraction=outer.moment/(inner.moment+outer.moment);
 
-class Servo{
-  angle=0;
-  rate=0;
-  travel=0;
-  move(target:number,limit:number,seconds:number){
-    if(seconds<=0 || (this.angle===target && !this.rate))return;
-    // Ramp valve flow up and down. Start braking a stopping distance
-    // before the order. Reversing the stick cannot reverse a moving rod
-    // instantly. Limit the substep even at accelerated playback rates.
-    const acceleration=520;
-    const steps=Math.ceil(seconds*120),dt=seconds/steps,step=acceleration*dt;
-    for(let i=0;i<steps;i++){
-      const gap=target-this.angle;
-      const braking=Math.sqrt(2*acceleration*Math.abs(gap)+.25*step*step)-.5*step;
-      const request=Math.sign(gap)*Math.min(limit,braking);
-      const velocity=Math.max(this.rate-step,Math.min(this.rate+step,request));
-      const next=this.angle+(this.rate+velocity)*.5*dt;
-      const arrived=(target-next)*gap<=0 && (gap!==0 || Math.abs(this.rate)<=step);
-      const angle=arrived ? target:Math.min(30,Math.max(-20,next));
-      this.travel+=Math.abs(angle-this.angle);
-      this.angle=angle;
-      this.rate=arrived || angle!==next ? 0:velocity;
-      if(arrived)break;
-    }
-  }
-}
-
 export class Elevators{
-  readonly drives=[new Servo(),new Servo()] as const;
+  readonly drives=[new SurfaceServo(-20,30),new SurfaceServo(-20,30)] as const;
   get degrees(){
     const [a,b]=this.drives;
     return a.angle+fraction*(b.angle-a.angle);
