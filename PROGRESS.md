@@ -3206,3 +3206,7 @@ The 22 tires now flatten at the contact patch, spread at the sidewalls and unloa
 Reproduced the low Gear camera entering an engine at 137 kt on 27R. Replayed the same drag in Chromium and kept the wheels in view through lift dump. The tires leave paired, tapered streaks while spinning up. The rolling sound follows how much weight they carry. Compared nine-second window, dry exterior and wet exterior recordings from the same manual approach.
 
 The guided circuit in night rain ran at 10× from B3 through pushback, engine starts, 27R departure, Gannet Ridge, landing, spoiler deployment, E2, shutdown and bridge docking. The production build and all 1,023 tests passed.
+
+### A380 passenger windows in rain
+
+Checked the wing seat in Chromium at 320×480, 390×844, 568×320, 768×1024 and 1366×768. Compared rainy gate and approach views, looked along the wing, switched decks and aisle, banked and paused with sound on. Both sides keep the droplets on the glazing as the view turns. The focused flight suite passed 120 tests.

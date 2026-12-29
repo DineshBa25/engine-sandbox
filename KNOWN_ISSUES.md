@@ -816,3 +816,7 @@ The [Airbus aircraft characteristics manual](https://www.aircraft.airbus.com/sit
 [SAE 2009-01-2104](https://saemobilus.sae.org/articles/modeling-experimental-investigation-tire-cavity-noise-generation-mechanisms-a-rolling-tire-2009-01-2104) and [Michelin, Acoustic Comfort](https://docenti.ing.unipi.it/guiggiani-m/Michelin_Tire_Noise.pdf#page=85) describe tire cavity resonance. The frequencies, damping and transmission here are estimates. There is no calibration against recorded A380 levels.
 
 The [Airfield Marking Handbook, §4.2.3.1](https://www.icao.int/SAM/Documents/2012/VISUALAIDS.11/Airfield%20Marking%20Handbook.pdf#page=50) describes rubber buildup. The simulator retains the last pair of spin-up marks per axle until a new practice run. Wet tracks are fainter. Marks have no effect on runway friction.
+
+### A380 passenger windows in rain
+
+[Airbus](https://safetyfirst.airbus.com/under-the-spotlights/) describes the window assembly and the [AAIB report on G-OATW, p. 5](https://assets.publishing.service.gov.uk/media/661e3918d4a839725cbd3d78/Airbus_A321-253NX_G-OATW_06-24.pdf#page=5) illustrates a vent on an A321. The A380 cross section and wet glazing are approximations. Drop adhesion, slip and individual taps are procedural. The effect omits optical refraction and ice.

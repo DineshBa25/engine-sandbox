@@ -23,6 +23,42 @@ export function cabinTransmission(lateral:number,height:number){
     delay:2*half/343,reflection:.53-.145*glass};
 }
 
+// Rain at the two sidewalls. The protective lining and the space
+// between panes soften the short taps, particularly from the aisle.
+// Use the listener's right vector so turning towards the glass moves
+// that side towards the centre of the stereo image.
+export function panePath(ear:EngineEar,side:number,flow:number){
+  const gap=side*cabinHalfWidth(ear.y>8)-ear.z;
+  const near=1/(1+Math.abs(gap)*1.65);
+  return {
+    gain:(.18+1.94*near)*(1-.41*flow),
+    frequency:475+near*1050,
+    pan:.87*side*ear.rightZ,
+  };
+}
+
+function windowRain(ctx:BaseAudioContext,out:AudioNode,set:Target){
+  const split=ctx.createChannelSplitter(2);
+  const impacts=rainSound(ctx,split);
+  const windows=[-1,1].map((side,i)=>{
+    const filter=ctx.createBiquadFilter(),gain=ctx.createGain(),pan=ctx.createStereoPanner();
+    filter.type="lowpass";filter.Q.value=-3;
+    gain.gain.value=0;
+    split.connect(filter,i).connect(gain).connect(pan).connect(out);
+    return (ear:EngineEar,flow:number)=>{
+      const path=panePath(ear,side,flow);
+      set(filter.frequency,path.frequency);
+      set(gain.gain,path.gain);
+      set(pan.pan,path.pan);
+    };
+  });
+  return (s?:Circuit,ear?:EngineEar)=>{
+    const flow=s?.windshield.panes.flow??0;
+    impacts(s?.windshield.rain??0,flow*.42);
+    if(ear)for(const apply of windows)apply(ear,flow);
+  };
+}
+
 // A left and right patch of windows and overhead diffusers. Sit near a
 // window to hear more of the flow at that wall. Look out and the same
 // side extends ahead and behind the listener, across the stereo field.
@@ -31,8 +67,8 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
   const bus=ctx.createGain();
   bus.gain.value=0;
   bus.connect(out);
-  // Keep the direct glass impacts and blade reversals in the cockpit.
-  // The two passenger decks still hear the wet boundary layer.
+  // Keep the direct front impacts and blade reversals in the cockpit.
+  let panes:ReturnType<typeof windowRain>|undefined;
   const drives:Array<ReturnType<typeof wiperSound>|undefined>=[];
   let impacts:ReturnType<typeof rainSound>|undefined;
   let cowl:GainNode|undefined;
@@ -113,19 +149,28 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       const eddy=1+.061*Math.sin(t*(2.9+i)+Math.sin(t*3.7))+.035*Math.sin(t*(8.7+i));
       const pressure=speed**2*(.59+.72*near)*eddy;
       body(83+speed*(152-51*aft),pressure*(.124+.041*aft)*(upper ? .78:1));
-      glass(327+speed*(flight ? 812:458-135*aft),pressure*(flight ? .052:upper ? .028:.022)*(1+.42*wet));
+      // As droplets shed into the boundary layer the patter gives way
+      // to a wash. Follow local rain and the film left on the window.
+      const {panes,rain}=s.windshield;
+      const spray=panes.flow*(.58*rain+.42*panes.film)*near;
+      const water=flight ? 1+.42*wet:1+.42*rain+spray*3.8;
+      glass(327+speed*(flight ? 812:458-135*aft)+(!flight ? 540*spray:0),
+        pressure*(flight ? .052:upper ? .028:.022)*water);
     };
   });
   return {
     update(s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number){
       set(bus.gain,1,.043);
       screen(flight ? s:undefined,speed);
+      if(!flight && s.windshield.rain)panes??=windowRain(ctx,bus,set);
+      panes?.(flight ? undefined:s,ear);
       const transmission=(flight ? .46:ear.y>8 ? .62:1)/(1+Math.abs(ear.x-wingGear)/22);
       for(const mount of mounts)mount(s,ear,transmission);
       for(const side of sides)side(s,ear,flight,speed,wet);
     },
     release(){
       screen();
+      panes?.();
       set(bus.gain,0,.022);
       for(const source of bank)source.stop(ctx.currentTime+.22);
     },

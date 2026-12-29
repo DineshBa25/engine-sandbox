@@ -10,7 +10,7 @@ import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights
 import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
 import {gustLoads,wingLoad} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow,reversePressure} from "../src/aircraft/widebody/engineSound";
-import {cabinTransmission} from "../src/aircraft/widebody/cabinSound";
+import {cabinTransmission,panePath} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
 import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
 import {Flyby} from "../src/aircraft/widebody/flyby";
@@ -497,6 +497,34 @@ test("380 cabin returns follow deck width and the distance to either window",()=
     assert.deepEqual(seat,cabinTransmission(.11-half,y));
     assert.ok(seat.cutoff>aisle.cutoff && seat.gain>aisle.gain && seat.reflection<aisle.reflection);
     assert.ok(Math.abs(343*seat.delay-2*half)<1e-6);
+  }
+});
+
+test("380 side panes drain at rest, shed water aft in flight and dry above the rain layer",()=>{
+  const s=new Circuit(),pane=s.windshield.panes;
+  s.step(3,.9,1);
+  assert.ok(pane.film>.95 && pane.down>0 && !pane.aft && !pane.flow);
+  s.practice(true);
+  const flying=s.windshield.panes;
+  assert.equal(flying.film,0);
+  s.step(3,.9,1);
+  assert.ok(flying.aft && flying.flow>.9 && flying.film>.4 && flying.film<.65);
+  const film=flying.film;
+  s.height=1120;
+  s.step(.2,.9,1);
+  assert.ok(!s.windshield.rain && flying.film>0 && flying.film<film);
+  s.step(12,.9,1);
+  assert.equal(flying.film,0);
+});
+
+test("380 rain follows the nearer sidewall and the passenger's head direction on both decks",()=>{
+  for(const [half,y] of [[2.78,9.05],[3.24,6.34]])for(const side of [-1,1]){
+    const ear={x:22,y,z:side*(half-.12),rightX:0,rightZ:1};
+    const near=panePath(ear,side,0),far=panePath(ear,-side,0);
+    assert.ok(near.gain>2*far.gain && near.frequency>far.frequency);
+    assert.ok(near.pan*side>0 && near.pan===-far.pan);
+    assert.ok(panePath(ear,side,1).gain<near.gain);
+    assert.ok(!panePath({...ear,rightX:side,rightZ:0},side,0).pan);
   }
 });
 

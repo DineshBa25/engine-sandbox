@@ -11,7 +11,29 @@ function select(mode:Mode,rain:number,knots:number):WiperStop{
   }
   return mode==="Stop" ? "Park":mode==="Fast" ? "High":"Low";
 }
+// Side windows sit nearly parallel to the airflow. Gravity drains the
+// larger beads at the gate. Above an estimated adhesion threshold, air
+// carries them aft. Integrate travel in half-metre texture repeats.
+export class PaneWater{
+  film=0;
+  aft=0;
+  down=0;
+  flow=0;
+  advance(dt:number,rain:number,speed:number){
+    if(!rain && !this.film)return;
+    const u=Math.min(1,Math.max(0,(speed-6)/72));
+    this.flow=u*u*(3-2*u);
+    const target=rain*(1-.43*this.flow);
+    const rate=target>this.film ? 1.55:.052+.59*this.flow;
+    this.film+=(target-this.film)*(1-Math.exp(-rate*dt));
+    if(!rain && this.film<.003)this.film=0;
+    this.aft=(this.aft+dt*.68*this.flow)%1;
+    this.down=(this.down+dt*(.032+.052*this.film))%1;
+  }
+}
+
 export class Windshield{
+  readonly panes=new PaneWater();
   readonly selectors:Mode[]=["Auto","Auto"];
   readonly #sweep=windshield({slow:83,fast:125});
   readonly state=this.#sweep(0,0,0,{});

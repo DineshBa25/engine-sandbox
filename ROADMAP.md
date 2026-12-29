@@ -765,3 +765,7 @@ Retain the dry 27R comparisons of Bogie, Gear bay and Nose gear, including the t
 ### A380 underwing motion
 
 Keep the low Gear orbit in the landing checks. Follow the axle and strut fore and aft as each pair of tires spins up. Compare the recovery of the wing and engine mounts under braking with the movement seen from a window seat. Check the cabin rumble and wet exterior balance on real speakers.
+
+### A380 passenger windows in rain
+
+Use the same window on approach and rollout to judge seat response to wing loading, gear contact and braking. Keep an unobstructed view of the flap tracks, including on short phone screens.

@@ -412,7 +412,10 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;
     const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));
-    rain(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter);
+    // In a passenger seat the eye focuses through a wet side window.
+    // Long, fast streaks outside contribute much less than the beads.
+    const throughGlass=section && !person ? .49-.31*s.windshield.panes.flow:1;
+    rain(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter,throughGlass);
     resolution.frame(now);
     renderer.render(scene,camera);
     if(person)return;

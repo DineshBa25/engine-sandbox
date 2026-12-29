@@ -4,6 +4,7 @@ import {canvasMap,loft} from "../geometry";
 import {navy,silver,teal,type V} from "../jet/shape";
 import {cabinHalfWidth,floorLevel,windowPitch,windowStation} from "./dimensions";
 import {cabinSeats} from "./cabinSeats";
+import {cabinPanes} from "./cabinPane";
 import {pivot} from "./taxiPath";
 import type {Circuit} from "./circuit";
 
@@ -17,6 +18,7 @@ const aisle=1.31,mid=(front+back)/2,length=back-front;
 // aircraft is X, floor to ceiling is Y and station aft of the nose is Z.
 function cabinShell(parent:T.Object3D,paint:T.Material,upper:boolean,half:number){
   const b=model(),lights=model(),ceiling=upper ? 2.21:2.36;
+  const glass=cabinPanes();
   const liner=(y:number)=>half-(upper ? .44*(y-1.08)+.145*(y-1.08)**2:.065*(y-1.08)**2);
   const wall=(y:number,side:number,z:number):V=>[side*liner(y),y,z];
   const along=(pairs:number[][],side:number,col:string,z=mid,depth=length)=>{
@@ -66,10 +68,12 @@ function cabinShell(parent:T.Object3D,paint:T.Material,upper:boolean,half:number
     for(let i=16;i<=30;i++){
       const z=windowStation(i);
       // Recessed reveals share the spacing and centre heights of the livery.
+      const near=(i===18 || i===26) && side===(upper ? 1:-1);
+      const steps=near ? 16:5;
       const contour=(w:number,height:number,r:number,offset:number)=>{
         const ring:V[]=[];
-        for(let j=0;j<4;j++)for(let k=0;k<=5;k++){
-          const a=Math.PI/2*(j+k/5);
+        for(let j=0;j<4;j++)for(let k=0;k<=steps;k++){
+          const a=Math.PI/2*(j+k/steps);
           const y=1.08+(j<2 ? 1:-1)*(height-r)+r*Math.sin(a);
           const q=z+(j===0 || j===3 ? 1:-1)*(w-r)+r*Math.cos(a);
           const p=wall(y,side,q);
@@ -80,10 +84,23 @@ function cabinShell(parent:T.Object3D,paint:T.Material,upper:boolean,half:number
       };
       const outside=contour(windowPitch/2,.46,.001,0),rim=contour(.234,.309,.175,-.018);
       const well=contour(.217,.295,.168,-.032),lip=contour(.171,.241,.139,.102);
-      const pane=contour(.164,.229,.143,.124);
+      const pane=contour(.164,.229,.143,.124),opening=contour(.156,.221,.134,.142);
       const strip=(a:V[],d:V[],col:string)=>b.addOwned(loft([a,d]),col,[0,0,0]);
-      strip(outside,rim,white);strip(rim,well,silver);strip(well,lip,trim);strip(lip,pane,shade);
-      strip(pane,contour(.156,.221,.134,.142),"#192c40");
+      strip(outside,rim,white);strip(rim,well,silver);
+      if(near){
+        // The recessed lining, protective cover and the two glazing
+        // seals are most visible with the eye close to the reveal.
+        const bevel=contour(.179,.249,.143,.077);
+        b.addOwned(loft([well,contour(.201,.279,.159,-.014),bevel,lip]),trim,[0,0,0]);
+        const cover=contour(.169,.236,.142,.107);
+        const inner=contour(.161,.225,.139,.127);
+        const spacer=contour(.16,.225,.137,.137);
+        strip(lip,cover,"#8296a7");strip(cover,pane,"#344457");
+        strip(pane,inner,"#9badb8");strip(inner,spacer,"#202b37");strip(spacer,opening,"#496172");
+      }else{
+        strip(well,lip,trim);strip(lip,pane,shade);strip(pane,opening,"#192c40");
+      }
+      glass.add(opening,[side*(half+.142),1.08,z]);
       b.box(trim,[side*(half-.029),1.344,z],.05,.027,.117);
       if(upper)b.box(shade,[side*(half-.038),.666,z],.027,.012,.144);
       const end=z+windowPitch/2;
@@ -109,7 +126,7 @@ function cabinShell(parent:T.Object3D,paint:T.Material,upper:boolean,half:number
   }
   const lamps=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   parent.add(new T.Mesh(b.finish(),paint),new T.Mesh(lights.finish(),lamps));
-  return {lamps,exit};
+  return {lamps,exit,panes:glass.finish(parent,upper)};
 }
 
 export function cabin(upper:boolean){
@@ -121,7 +138,7 @@ export function cabin(upper:boolean){
   scene.add(fill,key,wash);
   const half=cabinHalfWidth(upper);
   const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  const {lamps,exit}=cabinShell(scene,paint,upper,half);
+  const {lamps,exit,panes}=cabinShell(scene,paint,upper,half);
   const screens=cabinSeats(scene,paint,upper,front);
   // Reuse this same 15-window shell aft of the upper deck second door.
   // Local windows 16–30 line up with 40–54, clear of both exits.
@@ -178,6 +195,7 @@ export function cabin(upper:boolean){
       fill.intensity=2.39-night*1.66;key.intensity=1.15-night*1.094;
       wash.intensity=.26+.71*night;
       lamps.color.setScalar(1-.57*night);exit.color.setScalar(1-.38*night);
+      panes(s.windshield.panes,night);
       screens.update(s,night);
       renderer.autoClear=false;
       renderer.clearDepth();renderer.render(scene,eye);

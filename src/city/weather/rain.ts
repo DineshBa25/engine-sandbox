@@ -50,6 +50,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
     [-1,0,0, 1,0,0, 1,1,0, -1,0,0, 1,1,0, -1,1,0],3));
   geometry.setAttribute("drop",new T.InstancedBufferAttribute(drops,4));
   const speed={value:new T.Vector2()};
+  const visibility={value:1};
   const trainX={value:0};
   const ferry={value:new T.Vector3()};
   const coach={value:new T.Vector4(1e5,1e5,1,0)};
@@ -63,7 +64,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
     ))exposure=0.;`).join("");
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{speed,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
+    uniforms:{speed,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
       market:shelter(marketRoof),pumps:shelter(pumpRoof),
       stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
@@ -79,7 +80,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
       uniform int coverCount;
       uniform vec2 cart, stationTops;
       uniform vec3 ferry;
-      uniform float rain, seconds, trainX;
+      uniform float rain, seconds, trainX, visibility;
       varying float alpha;
       varying vec2 edge;
       void main() {
@@ -126,7 +127,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         if(stopDist<19. && p.y<track.w+3.2 && dz>1.5 && dz<11.43) exposure=0.;
         if(stopDist<1.5 && dz>11.43 && dz<13.8 && p.y<track.w+3.2) exposure=0.;
         float strength=step(drop.w, .15+.85*rain);
-        alpha=exposure*underCloud*strength*rain*(.16+.22*drop.z);
+        alpha=visibility*exposure*underCloud*strength*rain*(.16+.22*drop.z);
         vec3 trail=velocity-vec3(speed.x,0.,speed.y);
         vec3 side=cross(local,trail);
         side/=max(.001,length(side));
@@ -158,7 +159,8 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   world.add(mesh);
   const previous=new T.Vector2();
   let last=-1;
-  return (x:number,z:number,time:number,height:number,bus?:Bus,indoor=false)=>{
+  return (x:number,z:number,time:number,height:number,bus?:Bus,indoor=false,transmission=1)=>{
+    visibility.value=transmission;
     const dt=time-last;
     const dx=x-previous.x,dz=z-previous.y;
     if(last>=0 && dt>0 && dt<.4 && Math.hypot(dx,dz)<dt*94) {

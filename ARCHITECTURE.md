@@ -2794,3 +2794,7 @@ The instanced wheels have two sampled rubber shapes. The shader holds the contac
 Each physics step projects the rocked axle onto the runway using bank, pitch and heading. A pair of tire marks starts at contact and ends when slip runs out. The renderer combines the pairs into one mesh, keeps the texture fixed in metres and reuses its buffers. Sound history carries actual rolling speeds and normalized tire deflection on separate main and nose gear channels. Broad tire resonances respond to load and speed. The runway texture varies with distance travelled.
 
 Low orbits in Gear, Gear bay, Bogie and Nose gear follow a sloped clearance limit below the moving wing and nacelles. This keeps the lateral camera position stable while the wing descends after spoiler deployment.
+
+### A380 passenger windows in rain
+
+Each cabin shell shares a recessed lining and two seals across its window stations. A pane shader samples one mipmapped droplet field per occupied deck, allocated on the first wet frame. The circuit advances runoff even when the pilot looks away. Passenger views attenuate exterior streaks and the nearest window supplies a directional rain sound to the cabin listener.

@@ -4004,3 +4004,7 @@ At 136 kt in Gear bay, the same 900 × 460 Chromium software WebGL frame went fr
 In matched nine-second 44.1 kHz stereo Web Audio renders, upper-deck RMS changed by +0.03 dB at touchdown (5.63–6.16 s) and +2.85 dB during rollout (6.4–8.6 s). The 25–96 Hz band rose 5.20 dB in the latter interval. Peak absolute sample stayed below 0.59 across the new window, dry exterior and wet exterior runs. These are digital levels in a comparison run.
 
 Six alternating 300-step Node samples per build compared the combined change with `cca095b`. The median 60 Hz step including landing gear pose was 0.0313 ms before and 0.0346 ms after. The 95th percentiles were 0.1182 and 0.1138 ms on a shared host. Drawing and audio are excluded. Peak simulated right wingtip speed relative to the airframe in a wet manual landing held at 2.44 m/s at 60 Hz.
+
+### A380 passenger windows in rain
+
+Against `0610b3c`, the rainy 320×480 wing seat at B3 went from 132 to 133 draws and 451,850 to 454,898 triangles. At 138 kt on final, the 900×460 night view went from 66 to 67 draws and 404,712 to 407,760 triangles. Matched 11 s, 44.1 kHz Web Audio captures at B3 measured −50.24 to −47.35 dBFS RMS by an upper window and −51.03 to −50.57 in the aisle. Browser emulation does not establish phone frame rates.

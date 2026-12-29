@@ -238,6 +238,7 @@ export class Circuit{
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
       if(!this.manual?.failed){
         this.windshield.advance(this.elapsed,rain,this.height,this.airspeed*3600/1852);
+        this.windshield.panes.advance(dt,this.windshield.rain,this.airspeed);
         this.wingWake.advance(this,rain,dt);
       }
     }
