@@ -668,6 +668,43 @@ test("380 chords twist nose down with upward bending after hinge travel, with a 
   assert.deepEqual(g.attributes.normal.array,norm.array);
 });
 
+test("380 wet wake follows both moving flap edges and leaves the old air behind during roll",()=>{
+  const f=new Circuit(),root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const skin=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry.attributes.position;
+  f.practice(true);
+  const wake=f.wingWake;
+  f.step(.5,1,0);
+  assert.equal(wake.until,0);
+  f.manual!.select(f,"KeyF",true);
+  f.step(1,1,1);
+  const old=wake.trails[0].history[wake.head],saved={...old};
+  f.manual!.inputs.roll=1;
+  f.step(.8,1,1);
+  assert.deepEqual(old,saved);
+  const [right,left]=wake.trails;
+  assert.ok(left.history[wake.head].strength>right.history[wake.head].strength);
+  move(f.flaps,f.controls,f.slats);
+  root.rotation.set(f.bank,f.yaw,-f.gearState.pitch,"YZX");
+  root.position.set(f.v,f.height+f.gearState.lift,-f.u);
+  root.updateMatrixWorld();
+  for(const trail of [right,left]){
+    const p=trail.history[wake.head];
+    const origin=new Vector3(p.x,p.y,p.z).applyMatrix4(root.matrixWorld.clone().invert());
+    origin.x+=pivot;
+    let gap=Infinity;
+    const vertex=new Vector3();
+    for(let i=0;i<skin.count;i++)gap=Math.min(gap,origin.distanceTo(vertex.fromBufferAttribute(skin,i)));
+    // Midpoint between the upper and lower edges of the 27 mm seam.
+    assert.ok(Math.abs(gap-.01352)<.00002,"distance to flap "+gap);
+  }
+  f.manual!.inputs.roll=0;
+  f.step(2,1,0);
+  assert.ok(wake.until<f.elapsed);
+  f.practice();
+  f.speed=70;f.step(.3,1,1);
+  assert.equal(f.wingWake.until,0);
+});
+
 test("380 centre ailerons follow roll by 350 ms while common droop and lift dump stay together",()=>{
   for(const dt of [.05,.025,1/60]){
     const f=new Circuit();

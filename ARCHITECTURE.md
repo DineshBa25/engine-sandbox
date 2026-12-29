@@ -2590,3 +2590,9 @@ Each signed rib in `wingPlan.ts` first rotates about an estimated 38% chord axis
 The [EASA E.012 Trent 900 certificate](https://www.easa.europa.eu/en/downloads/7779/en) describes three shafts. Above idle, the model in `core.ts` limits high-pressure acceleration with rotor speed. N2 follows available core power and N1 follows the intermediate stage with a longer lag. Each engine has a small fixed response variation and its usual steady thrust trim. The practice presets initialize all three speeds for each engine. Fan angle, manual thrust, the instruments, the hot jet and the blade-passing note share these values. Cutoff and starter engagement retain their separate paths.
 
 The intake changes from a rising blade passage note to multiple shaft harmonics when the relative flow at the blade tips becomes supersonic. See [NASA's multiple pure tone report](https://ntrs.nasa.gov/citations/19750003121). The forward radiation pattern now rolls off smoothly toward the rear windows. No extra audio nodes or recordings are required at runtime.
+
+### A380 flap and tip condensation
+
+The outer edge of the extended flap can generate a stronger vortex than the wingtip at approach incidence. See [NASA's flap vortex research](https://ntrs.nasa.gov/citations/20080014303) and [NASA Glenn's explanation of visible wingtip vortices](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/).
+
+In each flight substep, `wingWake.ts` transforms the moving Fowler flap ends and fence stations through the bent and twisted wing, aircraft attitude and gear heave. Four short histories retain world position, release velocity, time and intensity. A turn moves the next release point without rotating the entire wake. `condensation.ts` expands and fades the trails in one transparent draw with normal depth testing. The aircraft can stop emitting before the last air dissipates.

@@ -666,3 +666,7 @@ The coupling gives about 2° of washout at 1.85 m of tip rise. It is an estimate
 ### A380 rotor sound and response
 
 The gas path uses estimated response times, rotor trims, temperature and acoustic levels. The fan diameter, blade count and shaft speed references constrain the frequencies. The model has no proprietary engine maps or calibrated in-cabin measurements. The comparisons used rendered stereo audio and digital signal analysis. Physical phone speakers, headphones and cockpit sound-pressure levels remain unverified.
+
+### A380 visible wake
+
+Rain approximates air close to saturation. The simulator estimates intensity from incidence, flap extension, wing loading and spoiler deployment. It lacks a measured humidity profile and cannot predict wake separation distances. The 1.38 s visual history represents short-lived condensation only. Atmospheric circulation can last much longer.

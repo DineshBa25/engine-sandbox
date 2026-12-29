@@ -3789,3 +3789,7 @@ At 900 × 460 in Chromium software WebGL the aft window stayed at 63 draws befor
 ### A380 run-up sound
 
 A 44.1 kHz stereo Chromium OfflineAudioContext render updated the simulation and mix at 25 Hz with seed 888. For each engine, measure energy within 1.5 Hz of orders four through twelve of the LP shaft from 7.2 to 8.4 s with a Hann window. Compare mean power per bin with bins in 170–555 Hz at least 4.5 Hz from the orders. On the main deck the contrast rose from 3.1 to 11.4 dB. On the upper deck it rose from 3.1 to 10.8 dB. At the aft wing seat on an airborne approach it changed from 1.5 to 1.8 dB. Full 12-second main-deck RMS rose by 1.5 dB. The highest absolute unencoded sample in the four revised renders was 0.376 on the outside wing camera. The listening copies use the same +6 dB gain. These values describe the digital signal, independent of speaker volume.
+
+### A380 approach condensation
+
+Matched daytime rain on Final 27R in Chromium software WebGL, Chase at 900 × 460 and 837 ft. Adding the four trails took the frame from 185 draws and 454,262 submitted triangles to 186 draws and 454,472 triangles. During a right bank the extra draw used 180 triangles. The strips are bounded by 46 samples each and share a 64 × 1 opacity texture. Clear air skips the draw once the wake expires. These are submission counts, without a physical-device frame-rate measurement.

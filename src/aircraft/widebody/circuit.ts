@@ -2,6 +2,7 @@ import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle,fanTarget} from "./core";
 import {SoundHistory} from "./soundHistory";
+import {WingWake} from "./wingWake";
 import {AuxiliaryPower} from "./apu";
 import {CabinAir} from "./cabinAir";
 import {Actuators} from "./actuators";
@@ -91,6 +92,7 @@ export class Circuit{
   bank=0;
   gear=1;
   readonly controls=new Actuators();
+  readonly wingWake=new WingWake();
   readonly gearState=new Undercarriage();
   get wheelDistance(){return this.gearState.legs[2].axles[1].distance;}
   get tireSlip(){return this.gearState.slip;}
@@ -211,6 +213,7 @@ export class Circuit{
       seconds-=dt;this.advance(dt,wet);
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
+      if(!this.manual?.failed)this.wingWake.advance(this,rain);
     }
   }
   private advance(dt:number,wet:number){

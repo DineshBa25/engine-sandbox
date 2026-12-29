@@ -625,3 +625,5 @@ The forward lights now sit in the fixed leading edges and on the nose gear. Chec
 Wing sections and nacelles now twist with the load. Next, compare the engine notes heard on both passenger decks during acceleration and power reduction. Preserve the separate rotor speeds and mechanical timing through idle and reverse.
 
 The run-up and power reduction have matched recordings at both decks. Check how wet approach cues track the moving flap edges in banks and lift dump, then listen for balance between the airframe and fan tones in rain.
+
+The moving flap and tip vortices now follow flight history in rain. Compare upper-surface moisture near the engine strakes with approach imagery, especially from the forward window, before adding any broader condensation effects.
