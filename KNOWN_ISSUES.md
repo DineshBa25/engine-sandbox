@@ -774,3 +774,7 @@ The fourth support stands in for the common shaft speed. The stereo image combin
 ### A380 intake reference limits
 
 The conical cap, panel joints and blade finish use estimated dimensions. The daylight reflection uses the sky and viewing direction. It does not trace nearby objects in the blade surface. At high speed the fan surface integrates blade motion over an estimated shutter interval. Pause to see the individual blades. The turbulent bands and fan harmonics use procedural sound without a calibrated Trent 900 recording.
+
+### A380 aft cover profiles
+
+The fairing profiles, deployed hinge angles and outlet dimensions are visual estimates. The two outlets move with their covers. They have no fuel discharge controls or fluid simulation. The three outer covers are visible on the tested short landscape approach. The nearer covers can still disappear behind the window frame or centre controls, especially with a manual pan. Use Controls for a full-span view.

@@ -3934,3 +3934,13 @@ Matched stereo Web Audio captures used a 44.1 kHz context, 25 control samples pe
 Using a Hann window over the same three seconds, integrate the two channels within 1 Hz of orders 1–24 of each fan, counting overlapping bins once. In the 38–1,130 Hz band the fraction of intake energy in those bins fell from 90.17% to 52.47%. Peak absolute sample magnitude across the four revised 17-second takes was 0.838 or less. These numbers compare game mixes. They do not estimate real engine sound pressure.
 
 At 900 × 460 the first revised gate capture kept 99 calls and added 480 triangles including shadow passes. After opening up the camera to clear the HUD, the stopped inlet went from 99 calls and 397,208 triangles on 271b218 to 101 and 403,976. The static full-thrust view went from 75 calls and 363,982 triangles to 77 and 367,486. These counts include the surrounding world in Chromium software WebGL.
+
+### A380 aft fairing profiles
+
+The moving wing batch grew from 48,271 to 49,643 vertices and from 38,970 to 40,582 triangles. Its attribute and index arrays grew by 70,040 bytes. The fairings reuse the wing material, atlas and draw call. The parked aircraft has the same 1,612 additional triangles. At 900 × 460, looking through the same window with flaps up took 71 calls in both versions and 343,382 versus 346,606 triangles, including shadows.
+
+An alternating Node benchmark with an oscillating wingtip around 1.85 m and 180 steps of flap travel measured median thread CPU time of 3.41 ms before and 3.08 ms after, across seven warmed runs. Individual runs spanned 1.55–6.40 ms during concurrent software rendering. This does not establish a speed improvement or a device frame rate.
+
+The geometry sweep used 121 positions from clean to full flap. It checked 32,682 selected pairs of parts near the supports without flex. A second sweep tested the posed outer cover triangles against the flap undersides at −0.35, 0, 1.85 and 3.1 m tip displacement on all ten covers. None of the 4,840 comparisons detected an intersection. These are selected contact checks at discrete poses.
+
+On the revised 568 × 320 Wing seat approach at 839 ft and 138 kt the whole scene took 60 calls and 344,996 triangles, compared with 63 calls and 359,990 before the framing change. At 320 × 480 and 849 ft, both frames used 56 calls. Triangle count rose from 309,722 to 312,946. The moving aircraft and its shadow are both included. Both checks used Chromium software WebGL.

@@ -144,6 +144,19 @@ export function flapRoot(b:Batch,uv:WingUV,side:number){
   b.addOwned(loft(liner,undefined,side<0),"#465763",origin);
 }
 
+const capRed="#e3333a";
+// Track 5 carries the jettison outlet. End the dark tube at an open
+// lip and recess the bore into the collar. Every ring moves with the
+// track cover, including during wing flex.
+function jettisonOutlet(b:Batch,at:V){
+  const band=(color:string,rings:[number,number][])=>b.addOwned(axis(rings,16),color,at);
+  band(capRed,[[0,.069],[.021,.069],[.043,.061],[.047,.053]]);
+  band("#c2c6c9",[[.047,.053],[.113,.053]]);
+  band("#987858",[[.113,.053],[.117,.06],[.15,.06]]);
+  band("#282c30",[[.15,.06],[.154,.064],[.334,.064],[.338,.061],[.338,.055]]);
+  band("#11171c",[[.338,.055],[.154,.053],[.049,.044],[.049,0]]);
+}
+
 // Airbus AC A380 §2-3-0. Tracks 2–6 project below the wing. The
 // forward canoe is fixed and the rear shell pivots below the sliding
 // flap. Their hinge angles and spanwise stations are estimates.
@@ -153,6 +166,7 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
   const [x,y,z]=skin(s,flapHinge,side,-1),t=s[4];
   const len=s[2]-x+extension,w=width/2;
   const at:V=[x,y,z];
+  const inner=station<flapTracks[3][0],outlet=station===flapTracks[4][0];
   // Open the centre of each canoe around the carriage. The top lip,
   // return and bottom of the channel share vertices with the outer rim.
   type Ring=[number,number,number,number,number];
@@ -161,9 +175,13 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
     let start=b.vertices;
     for(const [u,cy,ry,rz,gap] of rows){
       const a=Math.asin(gap/rz);
+      // Roll the keel into almost vertical sides past the carriage.
+      // Reduce the corner radius as the aft section narrows.
+      const power=fore && !gap ? .68-.28*T.MathUtils.smoothstep(u,.55*len,.92*len):1;
+      const corner=(v:number)=>power===1 ? v:Math.sign(v)*Math.pow(Math.abs(v)<1e-12 ? 0:Math.abs(v),power);
       const row=Array.from({length:17},(_,i):V=>{
         const q=a+(2*Math.PI-2*a)*i/16;
-        const dz=-rz*Math.sin(q);
+        const dz=-rz*corner(Math.sin(q));
         // Cut the crown to follow the lower face of the flap. The
         // inboard rim sits lower than the outboard rim on a swept wing.
         const rib=section(Math.abs(z+dz));
@@ -173,9 +191,10 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
         // pitch difference aft of the carriage. Fit the fixed nose
         // directly to the lower wing skin ahead of the running joint.
         const roof=u>0
-          ? skin(rib,flapHinge,side,-1)[1]-y-.052+.063*u
+          ? skin(rib,flapHinge,side,-1)[1]-y-.052+(inner ? .033*Math.min(2.42,u):.043*u)
           : skin(rib,chord,side,-1)[1]-y+.012-.053*T.MathUtils.smoothstep(u,-.53,0);
-        return [u,Math.min(cy+ry*Math.cos(q),roof),dz];
+        const height=cy+ry*corner(Math.cos(q));
+        return [u,u>len-.45 ? height:Math.min(height,roof),dz];
       });
       outer.push(row);
       if(fore && outer.length===1){
@@ -191,7 +210,7 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
       if(u===rows[0][0] || u===rows[rows.length-1][0]){
         const cap=gap ? [...row,channel[2],channel[1]]:row.slice(0,-1);
         const indices=T.ShapeUtils.triangulateShape(cap.map(([,y,z])=>new T.Vector2(y,z)),[]);
-        b.faces("#5d6c78",indices.flat().map(i=>{
+        b.faces(fore && !gap ? capRed:"#5d6c78",indices.flat().map(i=>{
           const [dx,dy,dz]=cap[i];
           return [x+dx,y+dy,z+dz] as V;
         }));
@@ -203,7 +222,7 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
     (fore ? panelUV:frameUV).fairing(b.vertices,rows,outer[0].length,fore ? mid:undefined,tip);
     if(tip>0){
       b.addOwned(loft(outer.slice(0,tip+1),undefined,true),silver,at);
-      b.addOwned(loft(outer.slice(tip),undefined,true),"#d32d32",at);
+      b.addOwned(loft(outer.slice(tip),undefined,true),capRed,at);
     }else b.addOwned(loft(outer,undefined,true),silver,at);
     b.addOwned(loft(liner.filter((_,i)=>rows[i][4] || rows[i-1]?.[4] || rows[i+1]?.[4])),"#536574",at);
     return {start,rim:outer[outer.length-1]};
@@ -219,18 +238,28 @@ export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV
   const keel=rearPin.base*run-.016*t;
   const trough=(u:number,top:number,bottom:number,r:number):Ring=>
     [u*run,(top+bottom)*.5,(top-bottom)*.5,r*w,gap];
+  // Deep closed section aft of the open channel. Keep the underside
+  // falling away smoothly from the rear bearing. The last few cm form
+  // a small rolled edge around the blunt end plate.
+  const heel=outlet ? -.056:inner ? -.136:-.115;
+  const crown=inner ? .084:.174;
+  const endWidth=outlet ? .112:.066;
+  const tail=(u:number,top:number,bottom:number,r:number):Ring=>
+    [u,(top+bottom)*.5,(top-bottom)*.5,r,0];
   const aft:Ring[]=[[.012,-.202*t,.325*t,.961*w,gap],
     trough(.4,.149*t,.48*keel-.30*t,1),trough(.95,.189*t,keel,.985),
-    trough(1.27,.224*t,keel,.973),trough(1.71,.242*t,.75*keel-.14*t,.946),
-    trough(2.08,.252*t,-.526*t,.9),[run*2.23,-.113*t,.35*t,.88*w,0],
-    [len*.68,-.045*t,.284*t,.69*w,0],[len*.9,.013*t,.13*t,.312*w,0],
-    [len,.045*t,.03,.037,0],[len+.014,.045*t,0,.001,0]];
+    trough(1.27,.224*t,keel,.973),trough(1.71,.242*t,.84*keel,.946),
+    trough(2.08,.252*t,.73*keel,.9),tail(run*2.23,.21*t,.69*keel,.874*w),
+    tail(len*.68,.133,.52*keel,.687*w),tail(len*.82,inner ? .021:.094,.333*keel,.47*w),
+    tail(len*.9,inner ? .027:.156,heel-.167,.348*w),tail(len-.046,crown,heel,endWidth+.014),
+    tail(len-.014,crown-.009,heel+.007,endWidth+.008),tail(len,crown-.029,heel+.028,endWidth)];
   // Give the removable cone its own texture interval, even on tracks
   // where the joint falls only a few centimetres from the tip.
   const i=aft.findIndex(r=>r[0]>=mid),a=aft[i-1],b=aft[i];
   const ratio=(mid-a[0])/(b[0]-a[0]);
   aft.splice(i,0,a.map((v,j)=>T.MathUtils.lerp(v,b[j],ratio)) as Ring);
   const {start}=shell(moving,aft,rim);
+  if(outlet)jettisonOutlet(moving,[x+len,y+heel+.104,z]);
   // One transverse hinge along the keel. Pivoting individual vertices
   // around the swept wing surface shears the shell into the forebody.
   return {start,hinge:[x,y-.53*t,z] as V};

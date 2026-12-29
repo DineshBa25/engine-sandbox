@@ -129,7 +129,7 @@ export function cabin(upper:boolean){
   const shift=24*windowPitch;
   const offset=new T.Vector3(-pivot,floorLevel(upper,station),0);
   const listener={x:0,y:0,z:0,yaw:0};
-  let wing=false,seated=false,pan=0,tilt=0;
+  let wing=false,seated=false,pan=0,tilt=0,short=0;
   function aim(){
     const portrait=T.MathUtils.clamp(1-eye.aspect,0,.61);
     if(seated){
@@ -138,10 +138,14 @@ export function cabin(upper:boolean){
       // Sit slightly aft of the reveal when looking forward over the flaps.
       const wide=T.MathUtils.smoothstep(eye.aspect,.7,1.48);
       const seat=wing ? windowStation(26)+.082+.026*wide:station-.074;
-      eye.position.set(side*(half-.133-.25*sitBack),1.102,seat+.038*sitBack);
-      const yaw=wing ? -1.299+.146*wide:-1.864*side;
-      eye.rotation.set((wing ? -.159:upper ? -.232:-.117)+tilt,yaw+pan,0,"YXZ");
-      eye.fov=44+portrait*71;
+      // Lean slightly towards the pane to see the trailing edge on
+      // approach. On short screens keep the tip inboard of the flap
+      // selector and the moving covers above the centre controls.
+      const lean=wing ? wide:0;
+      eye.position.set(side*(half-.133+.039*lean-.25*sitBack),1.102,seat+.038*sitBack);
+      const yaw=wing ? -1.299+(.109-.125*short)*wide:-1.864*side;
+      eye.rotation.set((wing ? -.159-(.068+.023*short)*wide:upper ? -.232:-.117)+tilt,yaw+pan,0,"YXZ");
+      eye.fov=44+portrait*71+lean*short*6;
     }else{
       eye.position.set(-aisle,1.572,back-.42);
       eye.rotation.set(-.112+tilt,-.196+pan,0,"YXZ");
@@ -158,7 +162,11 @@ export function cabin(upper:boolean){
   }
   return {scene,eye,offset,listener,
     look(aft=false){pan=tilt=0;wing=aft;seated=wing;aim();},
-    resize(aspect:number){eye.aspect=aspect;aim();},
+    resize(aspect:number,height=480){
+      eye.aspect=aspect;
+      short=1-T.MathUtils.smoothstep(height,320,460);
+      aim();
+    },
     drag(x:number,y:number){
       const look=pan+x*1.96;
       const side=upper ? 1:-1;

@@ -3146,3 +3146,11 @@ At B3, open Camera views → Intake to see the stopped fan. On 27R, compare idle
 Recorded separate 17-second stereo comparisons in Engines, Intake, an upper-deck seat and near the nozzle. Verified the stopped rotor, run-up and return to idle in Chromium. A 10× guided circuit went from B3 through pushback, four starts and a climb to Gannet Ridge, then back via 27R, E2 and B3. Inspected the right wing at 597 ft on climb, the open drive at 2,531 ft, approach at 331 ft and lift dump at 120 kt. Shut down, docked, entered the terminal and reboarded. A second night rain run checked the intake on five emulated screens, including pause and resume during the roll.
 
 All 1,008 tests passed for the engine update. The last change adjusted the intake camera to clear the Release park prompt. The production build and 103 flight and widebody tests passed on that revision.
+
+### A380 upper-deck view of the moving fairings
+
+On 27R, choose Wing seat, retract to zero and then extend to FULL. The tapered covers end in rounded red plates, with a dark open tube on the second one in from each tip. Compare the complete wing in Controls. Switch to Flap drive to look through the fourth cover, then back to Wing seat to see it closed again.
+
+The new geometry passed the 103 flight and widebody tests and the production build. Compared the covers at zero and full flap using the same camera, then checked the revised passenger angle on the runway and on approach. In the 568 × 320 view the wingtip clears the selector and the three outer covers clear the gear control at 839 ft. Checked the passenger view with reversed roll commands in night rain at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 using Chromium touch emulation.
+
+Switched to the aisle and back, opened and closed the fourth drive and reversed the flap selection in flight. A separate unflared wet approach touched down at 136 kt and 751 fpm. This run checks motion on contact and intentionally omits a landing flare.

@@ -725,3 +725,7 @@ Flap sound now follows the linkage through a direction change. Check all four fa
 ### A380 intake follow-up
 
 The four inlet mixes, cap geometry and exposure-aware highlights now share the active fan state. Continue checking the blade-to-platform fit at oblique angles, transitions at starter cutout, and the relative strength of cabin and external noise during a rolling takeoff. Keep the stopped fan geometry available for inspection.
+
+### A380 trailing edge from the cabin
+
+The five external fairings per wing now have blunt ends and track 5 carries a jettison outlet. Keep the clean and full-flap window views paired. Check the inner cover seals from ground level and the motion of the wing light on the rear fairings during a turn. Compare flap noise in an aft window seat and in the aisle while the landing gear extends.

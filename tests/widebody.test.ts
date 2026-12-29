@@ -1331,6 +1331,23 @@ test("380 aft fairing crowns stay under the moving flap through partial travel a
     if(prior===undefined || p.getX(i)>p.getX(prior))ends.set(key,i);
   }
   assert.equal(ends.size,10);
+  // The blunt end plates have a finite depth. Only the second
+  // fairing in from each tip has an outlet beyond that plate.
+  for(const [z,i] of ends){
+    const end=p.getX(i);
+    let low=Infinity,high=-Infinity,aft=end;
+    for(let j=0;j<p.count;j++){
+      if(Math.abs(p.getZ(j)-z)>.12)continue;
+      const x=p.getX(j),y=p.getY(j);
+      if(Math.abs(x-end)<1e-4){
+        low=Math.min(low,y);high=Math.max(high,y);
+      }
+      if(x>end)aft=Math.max(aft,x);
+    }
+    assert.ok(high-low>.15 && high-low<.27);
+    if(Math.abs(z)===flapTracks[4][0])assert.ok(aft-end>.3 && aft-end<.36);
+    else assert.equal(aft,end);
+  }
   const initial=Array.from(ends.values(),i=>[i,p.getY(i)]);
   for(const f of [0,.1,.25,.55,.9,1,.75,.15,0]){
     move(f);
