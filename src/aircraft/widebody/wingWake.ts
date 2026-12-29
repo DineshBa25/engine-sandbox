@@ -76,7 +76,7 @@ export class WingWake{
     this.strakes=density*unit((alpha-.037)/.055)*(.2+.8*s.slats);
     for(const {side,flap,frame,history} of this.trails){
       const lift=s.controls.tip(side),p=history[this.head];
-      const point=frame.set(lift,s.controls.twist(side)).point(flap ? tx:tipX,flap ? ty:tipY);
+      const point=frame.set(lift,s.controls.twist(side),s.controls.outerBend(side)).point(flap ? tx:tipX,flap ? ty:tipY);
       // Match the aircraft's YZX rotation and the offset of the nose.
       const up=cb*point.y-sb*point.z,span=sb*point.y+cb*point.z;
       const aft=cp*(point.x-pivot)+sp*up;

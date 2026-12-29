@@ -16,7 +16,7 @@ export function spoilerWake(s:Actuators,side:number,eye?:Ear){
     const fraction=Math.sin(p.limit*s.spoiler(side,p.index));
     if(!fraction)continue;
     const h=p.chord*fraction;
-    const {x,y,z}=mounts[p.index-1].set(s.tip(side),s.twist(side)).point(p.x,p.y+h*.5);
+    const {x,y,z}=mounts[p.index-1].set(s.tip(side),s.twist(side),s.outerBend(side)).point(p.x,p.y+h*.5);
     const dx=x-(eye?.x??35),dz=z*side-(eye?.z??0);
     const dy=y-(eye?.y??6);
     const range=Math.max(1,Math.hypot(dx,dy,dz));
@@ -53,7 +53,7 @@ export class SpoilerFlow{
       if(seed){this.excursion[i]=0;continue;}
       if(!delta)continue;
       const ram=spoilerRams[i];
-      const point=mounts[i].set(s.tip(side),s.twist(side)).point(ram.x,ram.y);
+      const point=mounts[i].set(s.tip(side),s.twist(side),s.outerBend(side)).point(ram.x,ram.y);
       const ray=eye && soundField(point.x,point.y,side*point.z,eye,false,sound);
       const v=Math.min(1,Math.abs(delta)/(extendSpeed*dt));
       const distance=(ray?.gain??1)*.5;

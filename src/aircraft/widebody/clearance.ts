@@ -2,7 +2,7 @@ import {Box3,Ray,Vector3} from "three";
 import {engines,length} from "./dimensions";
 import {pivot} from "./taxiPath";
 import type {Actuators} from "./actuators";
-import {deflection} from "./surfaces";
+import {deflection,outerDeflection} from "./wingPlan";
 
 // Conservative bounds in airframe coordinates. Leave room for the near
 // plane on a portrait phone and space below the belly for the gear view.
@@ -26,9 +26,11 @@ export function exteriorEye(){
   function flexible(box:Box3,z:number,far=z){
     volumes.push(box);
     const low=box.min.y,high=box.max.y,a=deflection(z),b=deflection(far);
-    return (tip:number)=>{
-      box.min.y=low+Math.min(a*tip,b*tip);
-      box.max.y=high+Math.max(a*tip,b*tip);
+    const c=outerDeflection(z),d=outerDeflection(far);
+    return (tip:number,outer:number)=>{
+      // Opposing bends can put the extremum between the end ribs.
+      box.min.y=low+Math.min(a*tip,b*tip)+Math.min(c*outer,d*outer);
+      box.max.y=high+Math.max(a*tip,b*tip)+Math.max(c*outer,d*outer);
     };
   }
   const wings=[-1,1].map(side=>{
@@ -42,12 +44,13 @@ export function exteriorEye(){
       [32,48,22,32,3.8,7],[40,50.05,32,40,5,7.7]]){
       parts.push(flexible(bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z),z,far));
     }
-    let previous=0;
+    let previous=0,lastOuter=0;
     return (controls?:Actuators)=>{
       const tip=controls?.tip(side)??0;
-      if(tip===previous)return;
-      previous=tip;
-      for(const move of parts)move(tip);
+      const outer=controls?.outerBend(side)??0;
+      if(tip===previous && outer===lastOuter)return;
+      previous=tip;lastOuter=outer;
+      for(const move of parts)move(tip,outer);
     };
   });
   return (eye:Vector3,target:Vector3,controls?:Actuators)=>{

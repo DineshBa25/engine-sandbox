@@ -31,7 +31,7 @@ export class AileronFlow{
       // Project a rotating horn onto a chordwise cylinder axis.
       const d=drives[i],v=(Math.sin(next)-Math.sin(last))/(dt*d.rate);
       if(Math.abs(v)<.006)continue;
-      const p=d.frame.set(s.tip(this.side),s.twist(this.side)).point(d.x,d.y);
+      const p=d.frame.set(s.tip(this.side),s.twist(this.side),s.outerBend(this.side)).point(d.x,d.y);
       const ray=eye && soundField(p.x,p.y,p.z*this.side,eye,false,sound);
       const gain=(ray?.gain??1)*.5,azimuth=ray?.pan??.62*this.side;
       if(i===2){

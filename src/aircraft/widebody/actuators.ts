@@ -1,5 +1,5 @@
 import {droop} from "./highLift";
-import {gustLoads,OuterTwist,reliefTarget} from "./wingLoad";
+import {gustLoads,OuterWing,reliefTarget} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
 import {SpoilerBank} from "./spoilerDrive";
@@ -39,8 +39,8 @@ export class Actuators{
   private velocity=0;
   private differential=0;
   private differentialRate=0;
-  private leftTip=new OuterTwist(1);
-  private rightTip=new OuterTwist(-1);
+  private leftTip=new OuterWing(1);
+  private rightTip=new OuterWing(-1);
 
   trimTo(setting:number,dt:number){
     // The actuator moves much more slowly than the elevator servos.
@@ -70,7 +70,10 @@ export class Actuators{
     return this.flex+(z<0 ? -this.differential:this.differential);
   }
   twist(z:number){
-    return (z<0 ? this.rightTip:this.leftTip).angle;
+    return (z<0 ? this.rightTip:this.leftTip).torsion.position;
+  }
+  outerBend(z:number){
+    return (z<0 ? this.rightTip:this.leftTip).bend.position;
   }
 
   private rollCommand(target:number,dt:number){
@@ -136,8 +139,6 @@ export class Actuators{
     // Use the actual actuator positions, including the spoiler dead band.
     // Scale lateral loads with dynamic pressure, fading out at taxi speed.
     const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
-    this.leftTip.advance(this,s.flaps,pressure,dt);
-    this.rightTip.advance(this,s.flaps,pressure,dt);
     const common=Math.min(this.spoiler(1),this.spoiler(-1));
     const port=this.spoiler(1)-common,starboard=this.spoiler(-1)-common;
     const relieved=load+gust.common-.085*this.relief;
@@ -161,10 +162,13 @@ export class Actuators{
       this.differential=split;
       this.differentialRate=0;
     }
+    const commonChange=this.velocity-v,splitChange=this.differentialRate-splitRate;
+    this.leftTip.advance(this,s.flaps,pressure,dt,commonChange+splitChange);
+    this.rightTip.advance(this,s.flaps,pressure,dt,commonChange-splitChange);
     for(let i=0;i<this.mounts.length;i++){
       const side=Math.sign(engines[i].z);
       this.mounts[i].advance(dt,s.n1[i],this.reversers,
-        this.velocity-v+side*(this.differentialRate-splitRate),pavement.common+side*pavement.split);
+        commonChange+side*splitChange,pavement.common+side*pavement.split);
     }
   }
 }

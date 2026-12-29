@@ -737,3 +737,7 @@ The loaded wing now develops a transient cloud in rain. Check the visual handoff
 ### A380 passenger listening checks
 
 Keep the matched landing and flap sequences when comparing cabin changes. Check outer wing motion and the sound locations of the moving slat racks and roll controls during a reversal, a gust and ground contact. Verify that fast playback and camera changes leave the wing settled at the gate.
+
+### A380 rollout from the moving wing
+
+Compare the sleeve opening with the wet runway wake of engines 2 and 3. Keep the outer fans at forward idle. Check the inboard vanes, actuators and closure clearance in the Reverse view as the pilot selects and cancels reverse power.

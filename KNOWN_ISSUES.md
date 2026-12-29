@@ -786,3 +786,7 @@ Rain estimates humidity below 1,020 m. The upper wing effect models short-lived 
 ### A380 cabin sound
 
 Passenger filtering and the first lateral reflection approximate seating effects. The model has no measured A380 impulse responses. Reverse uses fan speed to estimate bypass jet velocity. The recorded levels describe digital output in Chromium at a fixed gain. Speaker response, physical cabin sound pressure and mobile audio processing remain unmeasured.
+
+### A380 outer bending estimates
+
+The support station, inertia, aerodynamic weights, response frequencies and damping are estimates. This models local motion for the wing, its equipment and wake. It does not predict flutter or feed extra forces back into the flight path. The wing seat shows only a few pixels of additional movement during landing at phone resolution.

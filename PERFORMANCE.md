@@ -3956,3 +3956,9 @@ Night rain touch checks covered both stick directions and control hit targets at
 Paired 14 s stereo Web Audio renders in Chromium at 44.1 kHz used the same noise seed, 25 updates per second, a 138 kt wet approach, idle at 2.6 s and reverse selection at 5.24 s. Comparing 5.35–6.85 s against 11–13.65 s isolates sleeve opening at low power and established reverse. Stereo RMS change at the wing window went from −0.9 to +4.8 dB, in the aisle from −0.9 to +5.6 dB, and outside aft of the wing from +0.8 to +5.2 dB. The new exterior peak was −2.0 dBFS. The window peak remained −7.5 dBFS.
 
 In separate flap reversal and gear extension recordings the window measured 3.3 dB above the aisle during 5.35–6.85 s, up from 0.8 dB. Timings and levels use the uncompressed files before review encoding. These are relative measures of the simulated mix.
+
+### A380 tip response
+
+In two paired Node runs of 1,800 manual final steps per version, each step included physics and posing the wing meshes with alternating roll. Median CPU time changed from 1.79 to 1.87 ms and 1.73 to 2.02 ms. The respective 95th percentiles changed from 4.85 to 5.41 ms and 5.57 to 6.73 ms. These timings vary with host load and exclude drawing. Both versions retained 27,350 vertices in the fixed wing batch.
+
+At 900 × 460 the rendered reversal sample held at 77 draws and 404,967 triangles. The wing seat sample after spoiler deployment held at 78 draws and 432,722 triangles. The comparison used software WebGL with fixed flight inputs.

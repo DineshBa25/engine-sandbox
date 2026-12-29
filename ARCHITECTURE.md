@@ -2752,3 +2752,9 @@ The upper wing cloud shares air distance with the strake trails. Its centres mov
 Engines 2 and 3 have an additional acoustic source at the centre of the exposed cascade. Each samples its own fan speed and sleeve travel at the emission time. The band around blade passage tracks 24 times the fan frequency. The broader turbulent components use an estimated velocity exponent from the [NASA cascade tests](https://ntrs.nasa.gov/citations/19740009391). A separate vibration enters each wing root.
 
 The passenger path uses the distance to the glazing, a filtered direct path and a weaker stereo reflection delayed by one deck width. See the [NASA window study](https://ntrs.nasa.gov/citations/19870002889) for the transmission mechanism and [Assessment of in-cabin noise of wide-body aircrafts](https://www.sciencedirect.com/science/article/abs/pii/S0003682X22001839) for A380 measurements. The cockpit retains its own filtering. All material is synthesized.
+
+### A380 bending beyond the flap tip
+
+The outboard panel bends and twists about its moving support. The additional bend starts at station 26 m with zero offset and zero slope. Each wing retains its own vertical velocity as the main spar moves, then responds to the three ailerons, outer spoiler and ground dump. A damped response advances on every flight substep. Two adjoining quadratic sections share a continuous slope and account for span contraction by integrating the local slope on each side of the join.
+
+Wing skins, fences, lamps, wake release points, mist, camera clearances and the outer actuator sound positions use that deformation. See Claude Lelaie, [A380 flutter tests](https://safetyfirst.airbus.com/app/themes/mh_newsdesk/documents/archives/a380-flutter-tests.pdf), for the distinction between bending and torsional motion.

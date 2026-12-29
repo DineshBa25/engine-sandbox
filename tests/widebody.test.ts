@@ -797,6 +797,50 @@ test("380 roll transfers lift to the opposite wing and the two tips settle on re
   }
 });
 
+test("380 outer panels flex in opposite directions in a roll and settle independently after contact",()=>{
+  for(const dt of [.05,1/60]){
+    const s=new Circuit();
+    s.practice(true);
+    const c=s.controls;
+    s.manual!.inputs.roll=1;
+    for(let t=0;t<1;t+=dt)s.step(dt);
+    assert.ok(c.outerBend(-1)<-.05 && c.outerBend(1)>.08);
+    s.manual!.inputs.roll=-1;
+    for(let t=0;t<1;t+=dt)s.step(dt);
+    assert.ok(c.outerBend(-1)>.08 && c.outerBend(1)<-.05);
+    s.practice(true);
+    s.step(69.1,.9,1);
+    s.manual!.throttle=0;
+    let high=0,low=0;
+    for(let t=0;t<4;t+=dt){
+      s.step(dt,.9,1);
+      const h=s.controls.outerBend(1);
+      if(s.gearState.rolling)high=Math.max(high,h);
+      if(high>.035)low=Math.min(low,h);
+    }
+    assert.ok(high>.035 && low<-.035 && Math.abs(s.controls.outerBend(1))<.002);
+  }
+});
+
+test("380 outer bending preserves spar length and leaves the outer engine and flap hinge in place",()=>{
+  for(const side of [-1,1])for(const lift of [-.19,.19]){
+    const point=(z:number,extra:number)=>{
+      const [,lead,end,y]=section(z);
+      return new WingBend(side*z).set(2.6,.021,extra).point(lead+.38*(end-lead),y);
+    };
+    for(const z of [25.7,26])assert.deepEqual(point(z,lift),point(z,0));
+    let previous=point(26,lift),length=0;
+    for(let i=1;i<=200;i++){
+      const z=26+(lastRib-26)*i/200,p=point(z,lift);
+      const height=(p.y-section(z)[3])-(previous.y-section(26+(lastRib-26)*(i-1)/200)[3]);
+      length+=Math.hypot(p.z-previous.z,height);
+      previous=p;
+    }
+    assert.ok(Math.abs(length-(lastRib-26))<.00001);
+    assert.ok(Math.abs(previous.y-point(lastRib,0).y-lift)<1e-8);
+  }
+});
+
 test("380 fences lean as the spar bends and the lamps and pylons follow both wings through rebound",()=>{
   const root=new Group(),flight=new Circuit();
   const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g),lights=signalLights(root);

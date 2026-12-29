@@ -3164,3 +3164,7 @@ On the 138 kt manual 27R approach, vapour forms over both bent wings, thins on t
 Reverse now builds at the two translating sleeves as their fans accelerate. The window passes more of the vane noise than the aisle, and the deck width controls a short stereo return. Compared six pairs of stereo recordings, including wet and dry touchdown, simultaneous flap travel and gear extension, and listening beside the exposed cascade. The closest reverse recording peaked at −1.0 dBFS.
 
 The production build and 106 flight tests passed. Flew the manual final, changed seats, landed, selected full reverse, paused, resumed and stowed the sleeves in Chromium. Used a 320 × 480 to 568 × 320 rainy touch session and a dry 1366 × 768 desktop session. Both reached 96 kt with the sleeves shut and no page errors. Public checks of the preceding wing cloud build also passed on both phone orientations.
+
+### A380 tip motion during reversal and landing
+
+The panel beyond the outer pylon now bends independently under roll and ground loads. In a rainy manual reversal the added displacement peaked between 13.2 and 13.3 cm at 20, 60 and 120 simulation steps per second. In paired Ailerons captures the median row of the turquoise wingtip marking moved from 178 to 171 pixels at 900 × 460. In the upper deck touchdown sequence the difference was much smaller and settled with the rest of the wing. The production build and all 1,013 project tests passed, including spar length, inboard attachment and touchdown checks.

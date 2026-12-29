@@ -66,6 +66,16 @@ export const driveStation=-flapTracks[3][0];
 const rootSpan=7.7,beam=lastRib-rootSpan;
 export const deflection=(z:number)=>(Math.max(0,Math.abs(z)-rootSpan)/beam)**2;
 export const gradient=(z:number)=>Math.sign(z)*2*Math.sqrt(deflection(z))/beam;
+const joint=flapSpans[flapSpans.length-1][1],outerSpan=lastRib-joint;
+export const outerDeflection=(z:number)=>(Math.max(0,Math.abs(z)-joint)/outerSpan)**2;
+// Mean span loss 1 - sqrt(1 - sin²) for a linear variation in sin
+// from a to b. Integrate the expansion through sixth order about
+// the segment midpoint so a straight segment also has a finite limit.
+const rootLoss=(q:number)=>q*(1/6+q*(1/40+q/112));
+function loss(a:number,b:number){
+  const m=.25*(a+b)**2,d=.25*(b-a)**2;
+  return .5*(m+d/3)+.125*(m*m+2*m*d+d*d/5)+.0625*(m*m*(m+5*d)+d*d*(3*m+d/7));
+}
 
 // Treat distance along the unloaded spar as arc length. Its vertical
 // derivative is sin(theta), so bending the spar draws the tip inboard.
@@ -77,6 +87,9 @@ export class WingBend{
   private readonly axis:number;
   private readonly arm:number;
   private readonly outer:number;
+  private readonly endArm:number;
+  private readonly endRise:number;
+  private readonly endSlope:number;
   sin=0;
   cos=1;
   twistSin=0;
@@ -95,18 +108,26 @@ export class WingBend{
     this.arm=Math.sign(station)*Math.max(0,Math.abs(station)-rootSpan);
     // No additional twist at the engine mount or the last flap track.
     // Fade in smoothly to full control-induced twist at the fence.
-    const u=Math.min(1,Math.max(0,(Math.abs(station)-26)/(lastRib-26)));
+    this.endArm=Math.sign(station)*Math.max(0,Math.abs(station)-joint);
+    this.endRise=outerDeflection(station);
+    this.endSlope=2*this.endArm/(outerSpan*outerSpan);
+    const u=Math.min(1,Math.abs(this.endArm)/outerSpan);
     this.outer=u*u*(3-2*u);
     this.spanwise=station;
   }
-  set(tip:number,twist=0){
-    const sin=this.sin=Math.max(-1,Math.min(1,this.slope*tip));
+  set(tip:number,twist=0,outerBend=0){
+    const sin=this.sin=Math.max(-1,Math.min(1,this.slope*tip+this.endSlope*outerBend));
     const q=sin*sin;
     this.cos=Math.sqrt(1-q);
-    this.offset=tip*this.rise+this.datum*(1-this.cos);
-    // Integral of 1 - sqrt(1 - sin²) along the quadratic beam,
-    // expanded through sixth order in the local slope.
-    this.spanwise=this.station-this.arm*q*(1/6+q*(1/40+q/112))+this.datum*sin;
+    this.offset=tip*this.rise+outerBend*this.endRise+this.datum*(1-this.cos);
+    // The additional curvature starts at the last flap track with
+    // zero displacement and slope. Keep the spar arc continuous.
+    let shortening;
+    if(this.endArm && outerBend){
+      const inner=this.arm-this.endArm,join=2*inner*tip/(beam*beam);
+      shortening=inner*rootLoss(join*join)+this.endArm*loss(join,sin);
+    }else shortening=this.arm*rootLoss(q);
+    this.spanwise=this.station-shortening+this.datum*sin;
     // Swept-back wings wash out as they bend upwards (NASA CP 3022).
     // Rotate each chord about the wing box *before* rolling its rib.
     // Estimated elastic axis and coupling, about 2° at 1.85 m tip rise.
@@ -146,15 +167,20 @@ export class WingPose{
   private starboard=0;
   private left=0;
   private right=0;
+  private leftBend=0;
+  private rightBend=0;
   changed(s:Actuators){
     const port=s.tip(1),starboard=s.tip(-1),left=s.twist(1),right=s.twist(-1);
-    if(port===this.port && starboard===this.starboard && left===this.left && right===this.right)return false;
+    const leftBend=s.outerBend(1),rightBend=s.outerBend(-1);
+    if(port===this.port && starboard===this.starboard && left===this.left && right===this.right &&
+      leftBend===this.leftBend && rightBend===this.rightBend)return false;
     this.port=port;this.starboard=starboard;this.left=left;this.right=right;
+    this.leftBend=leftBend;this.rightBend=rightBend;
     return true;
   }
-  get unloaded(){return !this.port && !this.starboard && !this.left && !this.right;}
+  get unloaded(){return !this.port && !this.starboard && !this.left && !this.right && !this.leftBend && !this.rightBend;}
   apply(b:WingBend){
-    return b.station<0 ? b.set(this.starboard,this.right):b.set(this.port,this.left);
+    return b.station<0 ? b.set(this.starboard,this.right,this.rightBend):b.set(this.port,this.left,this.leftBend);
   }
 }
 

@@ -78,7 +78,7 @@ export function wingCloud(root:T.Group){
         .095*Math.sin(air*.51+phase);
       const water=load*pressure*cloud*billow;
       if(water<.015)continue;
-      bend.set(tip,s.controls.twist(z));
+      bend.set(tip,s.controls.twist(z),s.controls.outerBend(z));
       const cy=y+.09+radius*(.056+.23*water),h=bend.height(x,cy);
       const a=bend.x(x,cy),b=bend.y(h),c=bend.z(h);
       toEye.set(eye.x-a,eye.y-b,eye.z-c);
