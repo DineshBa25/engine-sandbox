@@ -1,5 +1,13 @@
 import {TouchButton} from "../controls/TouchButton";
 
+export function BackToRunway({shortcut=false,onTow}:{shortcut?:boolean;onTow:(shortcut:boolean)=>void}){
+  return <TouchButton className={shortcut ? "enter-terminal":undefined}
+    title="Tow to the runway without restarting this flight" onClick={e=>{
+      onTow(shortcut);
+      e.currentTarget.closest("dialog")?.close();
+    }}>Back to runway</TouchButton>;
+}
+
 // The pilot selects a setting. The bars follow actual surface or gear
 // travel, including a reversal before the mechanism reaches its stop.
 export function SpoilerButton({selected,armed,left,right,caution,disabled,onClick}:{

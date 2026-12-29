@@ -933,7 +933,7 @@ Rewind flight is an optional practice aid. It restores roughly 15 to 16 simulate
 
 ### 738 field limits
 
-Outside the airport pavement masks the rolling model approximates clear land as turf, including distant roads and fields. It does not model mud depth, rutting or damage from soil ingestion. The field model gives steering back to the pilot on grass. Water contact, occupied stands, terrain collisions, strikes and damaging landings can still end the 738 flight. The optional tow to the runway and the manual rewind belong to the A380.
+Outside the airport pavement masks the rolling model approximates clear land as turf, including distant roads and fields. It does not model mud depth, rutting or damage from soil ingestion. In the 738 you can steer back or choose Back to runway. After water contact or an obstacle hit on grass the same option appears alongside Try again with the gear down. Occupied stands, strikes and damaging landings can still end the flight. Rewind flight remains specific to the A380.
 
 ### Grass contact at Gannet
 
@@ -941,7 +941,7 @@ The A380 can roll and steer on firm grass. The estimated dry and wet grip limits
 
 ### Runway bearing
 
-The A380 direction on grass locates a runway relative to the nose. It does not check for obstacles or plan a taxi route around the terminal. A rear-facing camera reverses the apparent left and right sides. The shortcut at rest requires idle or near-idle thrust with park and reverse released. The flight menu also offers the tow.
+The 738 and A380 grass cues point toward the closest runway relative to the nose. Check for obstacles before steering. A rear-facing camera reverses the apparent left and right sides. The shortcut at rest requires idle or near-idle thrust with park and reverse released. The flight menu also offers the tow. At Gannet the 738 tow goes to the northern runway for access to B2 even if the southern runway is closer. Both aircraft move instantly. There is no animated recovery vehicle.
 
 ### A380 field ride
 

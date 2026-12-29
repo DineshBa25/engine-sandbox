@@ -889,3 +889,7 @@ Repeat the 27R excursion in reverse across the flared E2 exit with the nose gear
 ### Listening from the A380 cabin
 
 Compare the shoulder crossing from the flight deck, the lower deck near the wing and the aft upper deck on phone speakers. Check how well each position locates the front and main wheels at low speed. Keep the transient short enough to leave cockpit warnings clear.
+
+### 738 and A380 runway recovery
+
+Repeat the 75 kt turn at Port Alder and the 27R turn in rain on a phone. Check steering with one thumb while the other holds the brakes. Try a tow after stopping, then release Park and turn back under power. On a separate run taxi across the edge without asking for help. Compare a controller reconnect during the tow with a fresh touch on the rudder. Check the gate route after landing and after a missed exit.

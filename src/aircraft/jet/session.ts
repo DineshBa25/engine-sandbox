@@ -14,6 +14,7 @@ import { flightShortcut } from "../flightKeys";
 import type { PilotController } from "../../controls/pilotController";
 import { graphicsPaused } from "../../components/graphics";
 import {beginTaxiIn,beginTaxiOut,beginLineup} from "./taxiGuide";
+import {returnToRunway} from "./recovery";
 import {callTug,towing} from "./pushback";
 import {advanceJet,beginGoAround,jetFlight,jetFlyover,sticks,type Flyover,type Start} from "./flight";
 import {clamp} from "./engines";
@@ -82,6 +83,13 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
     sim.state=typeof at==="string" ? jetFlight(at,sim.state) : jetFlyover(at);
     sim.paused=false;sim.rate=1;
     view(v);
+  }
+  function recover(shortcut:boolean){
+    if(sim.passenger || (shortcut && (sim.paused || sim.editing)) || !returnToRunway(sim.state,shortcut))return;
+    release();
+    sim.generation++;
+    sim.rate=1;
+    redraw();
   }
   function disembark(){
     if(sim.paused || sim.passenger || !canVisit(sim.state))return;
@@ -361,6 +369,6 @@ export function session(refresh:()=>void,controller:PilotController,showComputer
       if(sim.view==="Cabin" || sim.view==="Pilot")redraw();
     },
     forwardView:()=>sim.view==="Chase" || ((sim.view==="Pilot" || sim.view==="Nose") && display?.lens.forwardView()),
-    disembark,board,start,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
+    disembark,board,start,recover,power,takeControls,requestTug,taxiIn,taxiOut,lineUp,lineUpEast,goAround,toggle,release,audio,redraw});
 }
 export type Session=ReturnType<typeof session>;

@@ -3007,9 +3007,11 @@ Gannet grass uses one mipmapped tile at three scales with alternating mowing pas
 
 ### Finding the runway again
 
-The A380 manual cue projects the nearest point on either runway centreline onto the forward and right axes of the aircraft. Clamping the station to the thresholds lets the cue report a runway behind the aircraft after an overrun. Within about 22.5 degrees of the nose or tail it says ahead or behind. Otherwise it reports the side. This bearing uses the aircraft heading in every camera view.
+The two airliners share a bearing calculation in runwayRecovery. The 738 supplies clockwise heading and the A380 negates its yaw. Projecting the nearest point on a runway centreline onto the forward and right axes gives a direction relative to the nose in every camera view. Clamping the station to the thresholds lets the cue report a runway behind the aircraft after an overrun. Within about 22.5 degrees of the nose or tail it says ahead or behind. Otherwise it reports the side.
 
-The shared FlightHud displays that advisory in flight practice. At rest with power low and reverse and park off, the advisory slot can show the existing Back to runway action. Opening the menu hides this shortcut. It checks speed again on activation so a delayed tap cannot tow a moving aircraft. The pilot can still request a tow from the menu while rolling.
+The shared FlightHud displays that advisory in flight practice. At rest with power low and reverse and park off, the advisory slot can show Back to runway. Opening the menu hides this shortcut. It checks motion, power, park and reverse again on activation so a delayed tap cannot tow a moving aircraft. The pilot can still request a tow from the menu while rolling.
+
+The 738 tow keeps the existing flight object, including its engines, fuel, controls configuration, clock and touchdown record. The session releases held inputs. The tow sets idle and Park, stops rotation and translation and clears old guidance commands. Arrivals align at least 90 m before the C or E2 turn so taxi guidance can still take them to J1 or B2. Departures use the normal 36 start or line up 90 m inside the Gannet threshold. The [Boeing 737NG airport planning manual, section 4.2.6](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737NG_REV_C.pdf) gives a 22.1 m wingtip radius at maximum steering for the 737-800W. The extra straight approach is a game allowance for resuming a flight, independent of real recovery procedures.
 
 ### A380 suspension at the pavement edge
 

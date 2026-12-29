@@ -1,4 +1,5 @@
-import {GearButton as AirlinerGear,SpoilerButton as AirlinerSpoilers} from "../AirlinerControls";
+import {BackToRunway,GearButton as AirlinerGear,SpoilerButton as AirlinerSpoilers} from "../AirlinerControls";
+import {canReturnToRunway} from "./recovery";
 import {lampBit,letters,seatBank} from "./readingLights";
 import {canServe} from "./galleyCart";
 import {tracks,trackLabel,wingSide,type Track} from "./flapStations";
@@ -246,7 +247,10 @@ export function jetAdjustments(sim:Session):FlightAdjustmentProps {
 
 function GuidedActions({sim}:Props) {
   const s=sim.state;
-  if(s.failed)return <TouchButton onClick={()=>sim.start(s.start,sim.view)}>Try again</TouchButton>;
+  if(s.failed)return <>
+    {canReturnToRunway(s) && <BackToRunway onTow={sim.recover}/>}
+    <TouchButton onClick={()=>sim.start(s.start,sim.view)}>Try again</TouchButton>
+  </>;
   return <>
     {s.leg==="Hold short" ?
       <TouchButton key="depart" disabled={!canLineup(s)} onClick={sim.lineUp}

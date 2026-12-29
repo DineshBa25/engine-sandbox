@@ -1,6 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {knots} from "../src/aircraft/flight";
+import {knots,strip} from "../src/aircraft/flight";
+import {bay} from "../src/aircraft/gannet";
+import {canReturnToRunway,returnToRunway} from "../src/aircraft/jet/recovery";
 import {advanceJet,enginePrompt,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
 import {noseStation,onJetPavement,taxiCue,taxiSteering} from "../src/aircraft/jet/taxi";
@@ -23,7 +25,8 @@ test("738 can steer off runway 36 at 75 knots, return to asphalt and stop withou
   const run=(n:number,yaw=0,brakes=0)=>advanceJet(s,{...sticks(),yaw,brakes},n);
   run(10.5);run(1.7,-1);s.throttle=0;run(3.7);
   assert.ok(s.speed*knots>75 && s.z>20 && !s.failed);
-  assert.equal(taxiCue(s),"Grass · Steer back");
+  assert.equal(taxiCue(s),"Grass · Runway right");
+  assert.ok(canReturnToRunway(s) && !returnToRunway(s,true));
   const coast=structuredClone(s);
   coast.z=0;coast.heading=0;
   const turf={...structuredClone(coast),z:40};
@@ -33,6 +36,77 @@ test("738 can steer off runway 36 at 75 knots, return to asphalt and stop withou
   assert.ok(!s.grass && s.speed*knots>65);
   run(11,0,1);
   assert.ok(!s.failed && !s.speed && Math.abs(s.z)<6 && s.elapsed>35);
+});
+
+test("738 grass directions follow the nose, including past thresholds and between the Bay strips",()=>{
+  const s={...jetFlight("runway"),x:-500,z:-50,grass:1};
+  assert.equal(taxiCue(s),"Grass · Runway left");
+  s.heading=Math.PI;
+  assert.equal(taxiCue(s),"Grass · Runway right");
+  s.x=strip.end-200;s.z=0;
+  assert.equal(taxiCue(s),"Grass · Runway ahead");
+  s.heading=0;
+  assert.equal(taxiCue(s),"Grass · Runway behind");
+  s.x=bay.x+60;s.z=bay.z-300;s.heading=Math.PI/2;
+  assert.equal(taxiCue(s),"Grass · Runway left");
+  s.x=bay.x+bay.separation-60;
+  assert.equal(taxiCue(s),"Grass · Runway right");
+});
+
+test("optional tow checks current controls and keeps the same running aircraft",()=>{
+  const s=jetFlight("runway");
+  assert.ok(!returnToRunway(s));
+  s.brake=false;s.throttle=1;
+  advanceJet(s,sticks(),10.5);
+  advanceJet(s,{...sticks(),yaw:-1},1.7);
+  s.throttle=0;
+  advanceJet(s,sticks(),3.7);
+  advanceJet(s,{...sticks(),brakes:1},18);
+  assert.ok(!s.failed && !s.speed && s.grass && canReturnToRunway(s,true));
+  for(const change of [{speed:.1},{throttle:.08},{brake:true},{reverse:true}]){
+    assert.ok(!returnToRunway({...s,...change},true));
+  }
+  for(const change of [{height:1},{gear:.5},{auto:true},{failed:"Hard landing"},{failed:"Stand collision"}]){
+    assert.ok(!returnToRunway({...s,...change}));
+  }
+  assert.ok(!returnToRunway({...jetFlight("stand"),grass:1}));
+  s.trim=1.5;s.flaps=15;
+  const state=()=>structuredClone([s.start,s.elapsed,s.fuel,s.engines,s.flaps,s.flapAngle,s.trim,s.lights,s.groundRoll,s.noseRoll]);
+  const before=state();
+  assert.ok(returnToRunway(s,true));
+  assert.deepEqual(state(),before);
+  assert.deepEqual([s.x,s.z,s.heading,s.speed,s.grass,s.brake,s.throttle],[strip.start-30,0,0,0,0,true,0]);
+  assert.ok(!returnToRunway(s));
+  s.brake=false;s.throttle=.6;
+  advanceJet(s,sticks(),6);
+  assert.ok(!s.failed && !s.grass && s.speed>2);
+});
+
+test("water contact offers a tow and a spooled-up jet stays parked on wet pavement",()=>{
+  const s={...jetFlight("departure"),auto:false,brake:false,x:-500,z:-1500,speed:60};
+  advanceJet(s,sticks(),.1);
+  assert.equal(s.failed,"Water contact");
+  assert.ok(s.engines[0].n1>90 && !returnToRunway(s,true) && returnToRunway(s));
+  const x=s.x;
+  advanceJet(s,sticks(),6,.68);
+  assert.deepEqual([s.speed,s.x,s.brake,s.failed],[0,x,true,""]);
+  Object.assign(s,{x:bay.x-70,z:bay.z-300,returning:true,grass:1});
+  assert.ok(returnToRunway(s));
+  assert.equal(taxiCue(s),"Gannet · 27R");
+  assert.ok(s.z<bay.z-bay.length+100 && Math.sin(s.heading)<-.999);
+});
+
+test("a towed arrival still taxis to J1 or B2 after missing the exit",()=>{
+  for(const remote of [false,true]){
+    const s={...jetFlight("runway"),landingTime:400,elapsed:420,touchdown:218,grass:1,
+      x:remote ? bay.x+70:strip.end-60,z:remote ? bay.z-bay.length:4,gannet:remote};
+    assert.ok(returnToRunway(s));
+    assert.deepEqual([s.landingTime,s.elapsed,s.touchdown],[400,420,218]);
+    assert.ok(beginTaxiIn(s));
+    advanceJet(s,sticks(),300);
+    assert.equal(s.failed,"");
+    assert.equal(taxiCue(s),remote ? "B2 · Parked":"J1 · Parked");
+  }
 });
 
 test("turf affects wet and dry wheel braking but leaves water and aircraft stands protected",()=>{

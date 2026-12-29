@@ -3470,3 +3470,11 @@ The production build and 246 focused tests passed. A separate daytime rain test 
 Listen from the lower deck [before](docs/380-shoulder-cabin-before.mp3) and [after](docs/380-shoulder-cabin.mp3), then [from beside the bogie](docs/380-shoulder-exterior.mp3). Around seconds two to four, the nose and four main assemblies take the step in succession. The tire drops more softly onto grass and gives a sharper knock climbing back onto the shoulder. The same turns and noise seed drove six-second stereo renders in Chromium OfflineAudioContext. The clips use the aircraft mixer and fixed listening positions.
 
 In the final 320 × 480 night rain run, Chromium observed 16 starts of the short edge sound on the way out and 16 while returning. Each of the five strut playback rates was present. Braking to zero and rewinding the flight added no extra starts. The same aircraft resumed at 60 kt.
+
+### Staying in the same flight on grass
+
+Compare the [old forced retry](docs/738-grass-before.jpg) with [the runway bearing at 75 kt](docs/738-return-side.jpg). The 738 and A380 now share a nose-relative cue while rolling. On the 738, keep steering or choose Back to runway in the flight menu. At idle with Park and reverse off, a [shortcut at rest](docs/738-return-tow.jpg) fits in the same space. The tow keeps the flight clock, fuel, engine state, trim and flaps. The parking brake holds even during spool-down on wet pavement.
+
+The production build and 1,084 tests passed. The suite includes high-speed steering back onto pavement, a wet tow after water contact and onward taxi to J1 and B2 after missing the exit. In a 320 × 480 night rain replay the A380 showed the runway to the left at 67 kt, stopped on grass, took the tow and accelerated to 28 kt on 27R with Flaps 2.
+
+A daytime 738 replay used touch thrust, rudder and brakes. The shortcut returned the jet to 36 with Flaps 5 and it [accelerated to 27 kt](docs/738-return-release.jpg). Button centre hit tests passed at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 768 × 1024 and 1366 × 768. A separate [95 kt night rain run](docs/738-return-night.jpg) kept full thrust until a deliberate menu tow. Release park and thrust took the same jet to 53 kt. These are local Chromium touch emulations. Physical devices and the public deployment need separate verification.

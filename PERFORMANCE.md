@@ -4264,3 +4264,9 @@ With the browser and test workers active, 15 warmed alternating runs in Node gav
 Relative to 2bdc090, the A380 entry scripts grew by 1,010 bytes, or 389 bytes with gzip level 6. The 208 history entries hold 4,160 additional bytes of floating-point audio data across the five struts. A mono 230 ms buffer uses about 43 KiB at 48 kHz and is generated on the first audible rolling crossing. It uses the existing panning and propagation path.
 
 The suspension checkpoint passed 1,079 tests in the full suite. After adding the tire sound, the production build and 247 focused tests passed. In six-second 48 kHz stereo renders, cabin RMS during the return went from −26.75 to −26.51 dBFS. The loudest sample in the three new renders reached −0.97 dBFS on the full-power departure. The other peaks were −6.64 beside the bogie on return and −11.86 in the cabin.
+
+### Airliner runway recovery
+
+Against 4d0f595, the initial 738 scripts grew by 2,626 bytes (938 bytes with gzip level 6). The A380 scripts grew by 375 bytes (113 compressed). Both pages kept the same script counts, 14 and 12 respectively. The direction uses one trigonometric projection per grass advisory. The optional tow reuses the flight and scene.
+
+At 320 × 480 the 738 takeoff view drew 560 calls and 1,779,906 triangles in both runs. At 75 kt in the nose view the readings went from 235 calls and 1,163,623 triangles to 237 and 1,163,947. Parked on grass in chase view they went from 342 calls and 1,383,232 triangles to 342 and 1,382,660. These are individual Chromium WebGL frames with live traffic. The local touch replay used software rendering and stepped simulation time. These figures cannot establish device frame rates.

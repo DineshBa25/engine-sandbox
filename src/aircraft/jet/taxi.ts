@@ -1,6 +1,7 @@
 import {atBay,bay,bayPaved,e4,grassAt,onAirportIsland} from "../gannet";
 import {inWater} from "../../city/plan";
 import {knots,strip} from "../flight";
+import {bayGrassCue,runwayBearing} from "../runwayRecovery";
 import {arrivalExit,exits,jetStand,paved,taxi} from "../taxiways";
 import {clamp,rad} from "./engines";
 import type {Jet} from "./flight";
@@ -103,7 +104,10 @@ export function standPosition(s:Jet){
 }
 
 export function taxiCue(s:Jet){
-  if(!s.height && !s.failed && s.grass)return "Grass · Steer back";
+  if(!s.height && !s.failed && s.grass){
+    if(atBay(s))return bayGrassCue(bay.z-s.z,s.x-bay.x,s.heading);
+    return runwayBearing(s.z,Math.min(strip.start,Math.max(strip.end,s.x))-s.x,s.heading);
+  }
   if(s.height>0 || s.auto || s.failed || s.speed*knots>25)return;
   if(atBay(s)){
     if(atGate(s))return "B2 · Parked";

@@ -1,4 +1,5 @@
-import {ArmSpeedBrake} from "../AirlinerControls";
+import {ArmSpeedBrake,BackToRunway} from "../AirlinerControls";
+import {canReturnToRunway} from "./recovery";
 import {DimmerControls} from "./DimmerControls";
 import {trackBay,wingSide,type Track} from "./flapStations";
 import {FlightComputer} from "./FlightComputer";
@@ -155,7 +156,10 @@ function App(){
   }}>Flight computer</TouchButton>;
   const arm=manual && canArmSpeedBrake(s) &&
     <ArmSpeedBrake armed={s.speedBrakeMode==="armed"} onClick={()=>sim.toggle("KeyZ",true)}/>;
+  const recover=!s.failed && !passenger && canReturnToRunway(s) && <BackToRunway onTow={sim.recover}/>;
+  const shortcut=manual && !controls.editing && canReturnToRunway(s,true) && <BackToRunway shortcut onTow={sim.recover}/>;
   const setup=<FlightSetup controls={controls} manual={manual} jet>
+            {!hud && recover && <div className="engine-toggles">{recover}</div>}
             {!hud && !hangar && <div className="engine-toggles">{bayFlight}{b2}</div>}
             {!hud && overheadPanels}
             {!hud && dimmers}
@@ -211,9 +215,10 @@ function App(){
         approach={manual && sim.forwardView() && <ApproachScale s={s}/>}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
         warning={jetAlert(s)} advisory={service ? null:terminal ? <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={sim.disembark}>
-          {ground}<span>Enter terminal ›</span></TouchButton> : landing && !s.height ? "Touchdown · "+landing : landing ?? ground}
+          {ground}<span>Enter terminal ›</span></TouchButton> : shortcut || (s.grass ? ground:landing && !s.height ? "Touchdown · "+landing : landing ?? ground)}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
+          {recover}
           {setup}
           {map}
           {overheadPanels}

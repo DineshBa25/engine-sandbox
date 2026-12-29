@@ -400,7 +400,10 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const resistance=gravity*supported*(rolling+braking*grip);
   const accel=(thrust*Math.cos(s.alpha)-q*cd)/mass-gravity*Math.sin(gamma)-resistance;
   const old=s.speed;
-  s.speed=Math.max(0,s.speed+accel*dt);
+  // Hold a parked jet at idle while residual takeoff thrust spools down
+  // after a tow. Rolling brakes still use the surface friction limit.
+  const parked=ground && !old && s.brake && !s.throttle;
+  s.speed=parked ? 0:Math.max(0,s.speed+accel*dt);
   if(ground){
     const roll=(old+s.speed)*.5*dt,yaw=s.yawRate*dt;
     s.groundRoll+=roll;

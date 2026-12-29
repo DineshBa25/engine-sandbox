@@ -8,7 +8,8 @@ import {TouchButton} from "../../controls/TouchButton";
 import {FlightWeather} from "../FlightWeather";
 import {knot} from "./wind";
 import {FlightAdjustments,FlightHud} from "../FlightHud";
-import {ArmSpeedBrake} from "../AirlinerControls";
+import {ArmSpeedBrake,BackToRunway} from "../AirlinerControls";
+import {stoppedForTow} from "../runwayRecovery";
 import {flightShortcut} from "../flightKeys";
 import {TerminalWalk} from "../jet/TerminalWalk";
 import {walkCodes} from "../jet/arrivals";
@@ -173,16 +174,15 @@ function Flight(){
     }}>Rewind flight</TouchButton>;
   function recoveryButton(onField=false){
     if(!flight?.canReturn(s))return;
-    return <TouchButton className={onField ? "enter-terminal":undefined}
-      title="Tow to the nearest runway without restarting this flight" onClick={()=>{
-        if(onField && s.speed)return;
-        pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
-      }}>Back to runway</TouchButton>;
+    return <BackToRunway shortcut={onField} onTow={shortcut=>{
+      if(shortcut && !stoppedForTow(s.speed,flight.throttle,flight.park,flight.reverse))return;
+      pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
+    }}/>;
   }
   const recover=recoveryButton();
   // A rolling pilot can steer straight across the grass. Keep the
   // shortcut out of the control area until the aircraft has stopped.
-  const stopped=manual && !editing && !s.speed && !flight.park && !flight.reverse && flight.throttle<.05;
+  const stopped=manual && !editing && stoppedForTow(s.speed,flight.throttle,flight.park,flight.reverse);
   const taxi=s.taxiOption;
   const offerTaxi=taxi && (taxi.start>=0 || flight?.touchdown!==undefined);
   function taxiButton(compact=false){
