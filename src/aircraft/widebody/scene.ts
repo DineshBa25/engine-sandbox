@@ -22,6 +22,7 @@ import {signalLights} from "./signals";
 import {tireShadows} from "./contact";
 import {runwayBeams} from "./forwardLights";
 import {tireMist} from "./tireMist";
+import {tireTracks} from "./tireTracks";
 import {condensation} from "./condensation";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {gearMotion} from "./landingGear";
@@ -111,6 +112,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const jet=widebody(),tug=towModel(scene);
   const contact=tireShadows(scene,jet.wheels);
   const mist=tireMist(scene);
+  const tracks=tireTracks(scene);
   const vortices=condensation(scene,jet.root);
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
@@ -283,7 +285,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         focus.x+=aft;
         focus.y+=1.68*fold+.37*(1-T.MathUtils.smoothstep(s.height,0,3));
       }
-      clear(camera.position,focus,s.controls).applyQuaternion(aircraft.quaternion).add(aircraft.position);
+      const under=rig.position.y<4.8 && (view==="Gear" || view==="Bogie" || view==="Gear bay" || view==="Nose gear");
+      clear(camera.position,focus,s.controls,under).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       // Keep a free camera out of the pier and above the ramp.
       const ramp=view==="Gear bay" ? 1.31:.57;
       camera.position.y=Math.max(camera.position.y,ramp-s.height);
@@ -367,6 +370,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       sky.position.copy(camera.position);
     }else position();
     contact(aircraft,s.height,jet.root.visible && s.gear===1);
+    tracks(s);
     const pan=interior(view) ? -.72:upRight.set(1,0,0).applyQuaternion(rig.quaternion).z;
     if((jet.root.visible && s.gear>0) || (audio.current && !person && !muted)){
       local.copy(aircraft.quaternion).invert();

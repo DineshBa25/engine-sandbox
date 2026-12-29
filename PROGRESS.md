@@ -3200,3 +3200,9 @@ Checked the same wet 27R manual takeoff in Chromium before and after at 134, 142
 ### A380 tire compression and steering
 
 The 22 tires now flatten at the contact patch, spread at the sidewalls and unload through rotation. The two wheels on each axle rotate at different rates when turning. Bogie, Gear bay and Nose gear share the work light. Compared the same manual 27R landing before and after in Chromium. Checked the inspection view in night rain at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Steered at ground speed, then reversed a retraction in flight across a change of orientation. The production build and 116 focused tests passed.
+
+### A380 landing from the wing and the ground
+
+Reproduced the low Gear camera entering an engine at 137 kt on 27R. Replayed the same drag in Chromium and kept the wheels in view through lift dump. The tires leave paired, tapered streaks while spinning up. The rolling sound follows how much weight they carry. Compared nine-second window, dry exterior and wet exterior recordings from the same manual approach.
+
+The guided circuit in night rain ran at 10× from B3 through pushback, engine starts, 27R departure, Gannet Ridge, landing, spoiler deployment, E2, shutdown and bridge docking. The production build and all 1,023 tests passed.

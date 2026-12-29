@@ -72,6 +72,10 @@ export class WheelSample{
   mainSlip=0;
   noseSlip=0;
   noseDown=false;
+  mainLoad=0;
+  noseLoad=0;
+  mainRoll=0;
+  noseRoll=0;
 
   capture(s:Circuit){
     const g=s.gearState,front=g.legs[0].axles[0];
@@ -90,6 +94,21 @@ export class WheelSample{
     this.mainSlip=g.mainScrub;
     this.noseSlip=front.slip;
     this.noseDown=front.contact;
+    // Share the actual tire compression and spin with the rolling
+    // sound. A wheel can spin in free air or skid before it starts rolling.
+    this.noseLoad=front.deflection/g.legs[0].squash;
+    this.noseRoll=front.contact ? Math.abs(front.speed):0;
+    let load=0,roll=0;
+    if(g.mainRolling)for(let i=1;i<g.legs.length;i++){
+      const leg=g.legs[i];
+      for(const axle of leg.axles){
+        const force=axle.deflection/leg.squash;
+        load+=force;
+        roll+=force*Math.abs(axle.speed);
+      }
+    }
+    this.mainLoad=load/10;
+    this.mainRoll=load ? roll/load:0;
     return this;
   }
 
@@ -111,6 +130,10 @@ export class WheelSample{
     this.noseJoint=a.noseJoint+(b.noseJoint-a.noseJoint)*n;
     this.mainSlip=a.mainSlip+(b.mainSlip-a.mainSlip)*u;
     this.noseSlip=a.noseSlip+(b.noseSlip-a.noseSlip)*n;
+    this.mainLoad=a.mainLoad+(b.mainLoad-a.mainLoad)*u;
+    this.noseLoad=a.noseLoad+(b.noseLoad-a.noseLoad)*n;
+    this.mainRoll=a.mainRoll+(b.mainRoll-a.mainRoll)*u;
+    this.noseRoll=a.noseRoll+(b.noseRoll-a.noseRoll)*n;
     this.noseDown=a.noseDown;
     return this;
   }

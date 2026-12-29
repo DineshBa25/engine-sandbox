@@ -1891,6 +1891,40 @@ test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rol
   assert.ok(contact(1)>contact(0));
 });
 
+test("380 axle loads, rolling sound and touchdown deposits follow spin-up and reset together",()=>{
+  for(const wet of [0,.9]){
+    const s=new Circuit(),sample=new WheelSample();
+    s.practice(true);
+    const g=s.gearState,marks=g.legs.flatMap(l=>l.axles.map(a=>a.mark));
+    s.step(69,wet);
+    s.manual!.throttle=0;
+    const hear=(delay=0)=>s.soundHistory.wheels(s,delay,sample);
+    assert.equal(hear().mainLoad+sample.mainRoll+sample.noseLoad+sample.noseRoll,0);
+    assert.equal(g.pavement.marks,0);
+    let first=0;
+    for(let i=0;i<120;i++){
+      s.step(.02,wet);
+      if(!first && hear().mainLoad){
+        first=s.elapsed;
+        assert.ok(sample.mainRoll>0 && sample.mainRoll<s.speed && !sample.noseRoll);
+        assert.ok(hear(.03).mainLoad===0 && !sample.mainRoll);
+      }
+    }
+    assert.ok(first>69 && hear().mainLoad>.6 && sample.noseLoad>.6);
+    assert.ok(Math.abs(sample.mainRoll-s.speed)<.001 && Math.abs(sample.noseRoll-s.speed)<.001);
+    for(const m of marks){
+      assert.ok(!m.slip && !m.tail && m.startU-m.endU>8 && m.startU-m.endU<32);
+      assert.ok(wet ? m.strength<.08:m.strength>.7);
+    }
+    const snapshot=marks.map(m=>({...m}));
+    s.step(1,wet);
+    assert.deepEqual(marks,snapshot);
+    s.practice();
+    assert.equal(s.gearState.pavement.marks,0);
+    assert.equal(hear(1).mainRoll+sample.noseRoll,0);
+  }
+});
+
 test("380 spin-up smoke stays at the tire tracks and spray stops at liftoff",()=>{
   const f=new Circuit();
   f.practice(true);
@@ -2400,4 +2434,24 @@ test("external zoom clears nose, engines and belly while leaving the low gear vi
   }
   const below=new Vector3(0,1,0);
   assert.ok(clear(below.clone(),target).equals(below));
+});
+
+test("380 low gear orbit stays on the same side of the engine as the wing settles",()=>{
+  const f=new Circuit(),clear=exteriorEye();
+  const axis=new Vector3(0,0,1);
+  for(const side of [-1,1]){
+    f.practice(true);f.step(69.2);f.manual!.throttle=0;f.step(.8);
+    const centre=new Vector3(1.5,1.84,side);
+    let last:Vector3|undefined;
+    for(let i=0;i<36;i++){
+      // Shallow orbit used to jump out past the outboard nacelle when
+      // the wing lowered by a few centimetres after spoiler deployment.
+      const offset=new Vector3(-4.23,1.66,side*18.85);
+      const raw=offset.applyAxisAngle(axis,f.gearState.pitch).add(centre);
+      const eye=clear(raw.clone(),centre,f.controls,true);
+      assert.ok(eye.x===raw.x && eye.z===raw.z && eye.y<=raw.y && eye.y>3);
+      if(last)assert.ok(eye.distanceTo(last)<.08);
+      last=eye;f.step(.05);
+    }
+  }
 });

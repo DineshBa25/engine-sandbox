@@ -15,7 +15,7 @@ import {EngineSample,WheelSample} from "./soundHistory";
 import {sprayLevel} from "./tireWake";
 import {cabinTransmission,interiorSound} from "./cabinSound";
 import {groundSound} from "../jet/groundSound";
-import {bodyGear,engines,length,noseGear} from "./dimensions";
+import {bodyGear,engines,length,noseGear,trucks} from "./dimensions";
 import type {Circuit} from "./circuit";
 
 type Listener={x:number;y:number;z:number;yaw:number};
@@ -354,6 +354,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const spray=wash(bus,offset+1.31,.64);
     const resonance=whine(bus,blades);
     const sample=new WheelSample(),nose=x===noseGear;
+    const tire=trucks[nose ? 0:1];
+    const roll=wash(bus,offset+.84,.91,5.73);
+    const low=wash(bus,offset+1.63,9.3,5.19),high=wash(bus,offset+2.61,8.2,5.51);
+    const casing=wash(bus,offset+.31,2.12,5.36);
     return {bus,sample,update(s:Circuit,deck:boolean,eye?:Eye,sound?:number){
       const pass=eye?.velocity ? soundField(x,1,0,eye,false,sound):undefined;
       const pitch=pass?.pitch??1;
@@ -369,12 +373,31 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       strut((65+29*energy)*pitch,energy*(deck ? 2.05:2.83)+landing*.96);
       rattle((214+73*energy)*pitch,energy*energy*(deck ? .34:.51)+landing*landing*.43);
       const water=sprayLevel(sample.speed,sample.wet)*(nose ? Number(sample.noseDown)*.36:sample.rolling);
-      spray((deck ? 570:2280)*pitch,water*(deck ? .045:.159));
+      spray((deck ? 570:2280)*pitch,water*(deck ? .051:.232));
+      // The two directions around the cavity resonate near c / circumference.
+      // Estimate the split from rolling speed and flattening. Broad noise
+      // from the pavement excites both modes, independently on each bus.
+      const load=nose ? sample.noseLoad:sample.mainLoad;
+      const speed=nose ? sample.noseRoll:sample.mainRoll;
+      const motion=Math.min(1.16,speed/72);
+      const gain=Math.sqrt(load)*motion**.82*(nose ? .49:1);
+      const centre=343/(Math.PI*(tire.radius+tire.rim-.13*load*tire.squash));
+      const split=load*1.4+motion*4.1;
+      low((centre-split)*pitch,gain*(deck ? 1.22:1.56));
+      high((centre+split)*pitch,gain*(deck ? .83:1.26));
+      // Sample surface variations by distance, so slowing the aircraft
+      // stretches the time between bumps instead of just fading a loop.
+      const d=(sample.distance+(nose ? bodyGear-noseGear:0))*.14;
+      const i=Math.floor(d),u=d-i,k=(i%samples.length+samples.length)%samples.length;
+      const rough=samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
+      const texture=gain*(1+.44*rough+.16*Math.sin(d*3.4));
+      roll((nose ? 59+68*motion:37+39*motion)*pitch,texture*(deck ? 1.62:2.48));
+      casing((centre*1.69+93*motion)*pitch,texture*(deck ? .34:.55));
       return pitch;
     }};
   }
   const mains=contactSound(bodyGear,.16),nose=contactSound(noseGear,2.32);
-  const roll=wash(mains.bus,.84,.8),scrub=wash(mains.bus,3.38,2.9);
+  const scrub=wash(mains.bus,3.38,2.9);
   const squeak=wash(mains.bus,4.43,24);
   const forward=wash(nose.bus,4.9,1.75);
   const undercarriage=gearSound(ctx,direct,wall,samples,wash);
@@ -436,18 +459,14 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     strikes.update(main,front,deck,eye,sound);
     // Rubber scrub follows slip at the ten main axles. The nose pair
     // spins up separately under the flight deck as the pilot lowers it.
-    const runway=Math.min(1,main.speed/74)*main.rolling;
-    const frontRoll=front.noseDown ? Math.min(1,front.speed/74):0;
     const slip=Math.min(1,main.mainSlip/55);
     const noseSlip=Math.min(1,front.noseSlip/62);
     // The short rubber chirp sweeps down as the tires catch up. The
     // broad spray hiss above continues after the wheels roll freely.
     const rubber=slip*(1-.81*main.wet);
-    scrub((570+810*slip)*mainPitch,rubber*(deck ? .076:.47));
-    squeak((692+993*slip)*mainPitch,rubber*(deck ? .095:1.89));
-    forward((157+910*noseSlip)*nosePitch,(frontRoll*.13+noseSlip*.32*(1-.81*front.wet))*(deck ? .54:1));
-    const texture=.86+.14*Math.sin(main.distance*.416);
-    roll((64+68*runway-43*slip)*mainPitch,runway*texture*(deck ? .58:.94)*(1+1.3*slip));
+    scrub((445+840*slip)*mainPitch,rubber*(deck ? .10:.61));
+    squeak((652+940*slip)*mainPitch,rubber*(deck ? .13:1.65));
+    forward((265+993*noseSlip)*nosePitch,noseSlip*.49*(1-.81*front.wet)*(deck ? .5:1));
     const drag=.11*s.flaps+s.controls.spoilers*.24;
     for(const wing of wings)wing(s,speed,eye,sound);
     const pass=eye?.velocity ? soundField(35,6,0,eye,false,sound):undefined;

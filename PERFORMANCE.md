@@ -3996,3 +3996,11 @@ A Node comparison alternated six 300-step runs per build, with identical 60 Hz i
 Chromium software WebGL at 900 × 460 against `cca095b`, stationary on 27R. Bogie held 76 draws and went from 358,229 to 361,837 triangles. Gear bay held 184 draws and went from 478,653 to 482,349. Both radial detail levels sample the bottom of the tread. The interactive wheel meshes add one static four-float attribute per vertex and 352 bytes of per-instance data for the 22 wheels.
 
 Alternating six 300-step Node runs per build through manual landing at 60 Hz yielded median elapsed time of 0.0323 and 0.0346 ms for simulation plus landing gear pose. The pose alone measured 0.0174 and 0.0206 ms. The host was shared and these measurements exclude drawing. Peak right wingtip speed around manual rotation remained 0.669 m/s at both 20 and 60 Hz.
+
+### A380 touchdown
+
+At 136 kt in Gear bay, the same 900 × 460 Chromium software WebGL frame went from 178 draws and 502,077 triangles on `7bf1968` to 179 and 502,165 with all 22 tire streaks. A 20 Hz run reproduced an 8.39 m lateral displacement of the low Gear camera within 0.25 s of touchdown. With the clearance change the lateral coordinate held at −19.85 m throughout that interval.
+
+In matched nine-second 44.1 kHz stereo Web Audio renders, upper-deck RMS changed by +0.03 dB at touchdown (5.63–6.16 s) and +2.85 dB during rollout (6.4–8.6 s). The 25–96 Hz band rose 5.20 dB in the latter interval. Peak absolute sample stayed below 0.59 across the new window, dry exterior and wet exterior runs. These are digital levels in a comparison run.
+
+Six alternating 300-step Node samples per build compared the combined change with `cca095b`. The median 60 Hz step including landing gear pose was 0.0313 ms before and 0.0346 ms after. The 95th percentiles were 0.1182 and 0.1138 ms on a shared host. Drawing and audio are excluded. Peak simulated right wingtip speed relative to the airframe in a wet manual landing held at 2.44 m/s at 60 Hz.

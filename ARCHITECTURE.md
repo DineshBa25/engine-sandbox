@@ -2788,3 +2788,9 @@ The guided circuit records the actual departure station. The integrated gradient
 The axle support solve uses the free tire radius first. Each leg then divides the available stroke between the oleo and its tires. The hub drops with the rigid beam. Each axle compresses only after taking up its own remaining gap. Wheel spin integrates the effective rolling radius and the two track lengths through a turn.
 
 The instanced wheels have two sampled rubber shapes. The shader holds the contact patch level and moves the tread texture with the rim, including the reversed wheels. The same deformation runs in the depth pass. The parked B3 aircraft bakes in the ramp load before batch merging. Wheel materials take the inspection lighting from the aircraft.
+
+### A380 rollout under the wing
+
+Each physics step projects the rocked axle onto the runway using bank, pitch and heading. A pair of tire marks starts at contact and ends when slip runs out. The renderer combines the pairs into one mesh, keeps the texture fixed in metres and reuses its buffers. Sound history carries actual rolling speeds and normalized tire deflection on separate main and nose gear channels. Broad tire resonances respond to load and speed. The runway texture varies with distance travelled.
+
+Low orbits in Gear, Gear bay, Bogie and Nose gear follow a sloped clearance limit below the moving wing and nacelles. This keeps the lateral camera position stable while the wing descends after spoiler deployment.

@@ -761,3 +761,7 @@ Retain the 20 and 60 Hz rotation comparisons when refining the main struts and f
 ### A380 tire contact and touchdown
 
 Retain the dry 27R comparisons of Bogie, Gear bay and Nose gear, including the tilted trucks in the last metre of descent. Listen from the cabin and at the beam for changes in tire load, spin and runway texture as the spoilers rise. Follow the start and end of wheel slip on the pavement.
+
+### A380 underwing motion
+
+Keep the low Gear orbit in the landing checks. Follow the axle and strut fore and aft as each pair of tires spins up. Compare the recovery of the wing and engine mounts under braking with the movement seen from a window seat. Check the cabin rumble and wet exterior balance on real speakers.

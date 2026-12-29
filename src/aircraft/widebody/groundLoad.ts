@@ -25,6 +25,7 @@ function ripple(u:number,v:number,speed:number){
 }
 
 export class GroundLoad{
+  marks=0;
   nose=0;
   main=0;
   // Increment in wingtip velocity relative to the fuselage this substep.
@@ -41,18 +42,43 @@ export class GroundLoad{
     if(!this.supported && !s.gearState.rolling)return;
     this.supported=s.gearState.rolling>0;
     const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
+    const sp=Math.sin(s.gearState.pitch),cp=Math.cos(s.gearState.pitch);
+    const sb=Math.sin(s.bank),cb=Math.cos(s.bank);
     const runway=Math.min(Math.abs(s.v),Math.abs(s.v-bay.separation))<bay.width/2;
     const along=s.speed*sn;
     const moving=dt>1e-7 && s.speed>.12;
     for(const leg of legs){
       const {x,z,wing}=leg;
+      const tilt=Math.sin(leg.tilt),fore=Math.cos(leg.tilt);
       // Static mass shares across the nose pair, four wing axles
       // and six body axles. The load split is approximate.
       const share=!z ? .11:wing ? .096:.084;
       for(const axle of leg.axles){
         if(!axle.contact){axle.grounded=false;continue;}
-        const arm=x+leg.dx+axle.offset-pivot;
-        const u=s.u+arm*sn-(z+leg.dz)*cs,v=s.v+arm*cs+(z+leg.dz)*sn;
+        // Project the rocked beam and actual hub height onto the runway
+        // before yaw. This keeps the deposit and the spray under the axle.
+        const dx=x+leg.dx+axle.offset*fore-pivot;
+        const dy=leg.radius-leg.extension+axle.offset*tilt*cb;
+        const dz=z+leg.dz-axle.offset*tilt*sb;
+        const arm=dx*cp+(dy*cb-dz*sb)*sp,side=dz*cb+dy*sb;
+        const u=s.u+arm*sn-side*cs,v=s.v+arm*cs+side*sn;
+        // Retain the latest spin-up per axle in runway coordinates.
+        // Stop at rolling contact, even at 10x or between render frames.
+        const mark=axle.mark;
+        if(!axle.grounded){
+          mark.slip=runway && s.speed>14 && axle.slip>7 ? axle.slip:0;
+          if(mark.slip){
+            mark.startU=mark.endU=u;mark.startV=mark.endV=v;
+            mark.strength=unit(mark.slip/58)*(1-.89*s.gearState.wet)**2;
+            mark.tail=1;
+            this.marks++;
+          }
+        }else if(mark.slip){
+          mark.endU=u;mark.endV=v;
+          mark.tail=unit(axle.slip/mark.slip);
+          if(!axle.slip || !runway)mark.slip=0;
+          this.marks++;
+        }
         let impulse=0;
         if(!axle.grounded){
           // The fuselage is arrested first. The tips initially keep

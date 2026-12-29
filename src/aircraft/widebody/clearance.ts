@@ -53,8 +53,19 @@ export function exteriorEye(){
       for(const move of parts)move(tip,outer);
     };
   });
-  return (eye:Vector3,target:Vector3,controls?:Actuators)=>{
+  return (eye:Vector3,target:Vector3,controls?:Actuators,underWing=false)=>{
     for(const adjust of wings)adjust(controls);
+    if(underWing){
+      // The wing settles several metres during lift dump. Following a
+      // shallow ray OUT of a descending box can carry the gear camera
+      // right through another nacelle. Stay below the moving underside.
+      // Slope the ceiling away from the edges for a continuous orbit.
+      for(const {min,max} of volumes){
+        const gap=Math.max(0,min.x-eye.x,eye.x-max.x,min.z-eye.z,eye.z-max.z);
+        eye.y=Math.min(eye.y,min.y-.025+1.35*gap);
+      }
+      return eye;
+    }
     ray.direction.subVectors(eye,target).normalize();
     for(let i=0;i<volumes.length;i++){
       const hit=volumes.find(box=>box.containsPoint(eye));
