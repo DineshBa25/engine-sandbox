@@ -750,3 +750,7 @@ The raised journal supersedes the centre beam overlap noted above. The two-link 
 ### Limits of the body door check
 
 The two main panels are divided into front and rear mesh sections to fit the curved belly. The centre jack uses fitted geometry and the fairing follows a prescribed path. Pin seats and cylinder mounts have intentional contact. Sampled sweeps can miss contact between frames. The 37 mm relief above the inner rear tire is a local clearance correction for the simulated suspension. Neither that profile nor the valve and latch sounds have been measured on an aircraft.
+
+### A380 aileron model limits
+
+The outer wing has one extra torsional mode per side. Stiffness, speed response, moment distribution, bearing dimensions and audio levels are estimates. The mode follows flight loads and moves the rendered wing, lamps, vapor and sound origins. It does not feed calculated torsional moments back into the pilot's roll law. Only one active drive per aileron is represented acoustically. The standby actuators and hydraulic failure modes remain outside the sound model.

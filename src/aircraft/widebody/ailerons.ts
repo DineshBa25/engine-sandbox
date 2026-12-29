@@ -2,6 +2,7 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {shadow,silver,steel,wing,type V} from "../jet/shape";
+import type {WingUV} from "./wingFinish";
 import {section,sections,skin} from "./wingPlan";
 
 type Batch=ReturnType<typeof model>;
@@ -17,12 +18,14 @@ export function hingeAxis(z:number,side=1):V{
   return p;
 }
 
-function cap(b:Batch,color:string,points:V[]){
-  const triangles=T.ShapeUtils.triangulateShape(points.map(([x,y])=>new T.Vector2(x,y)),[]);
+function cap(b:Batch,color:string,rim:V[],bearing?:V[]){
+  const map=([x,y]:V)=>new T.Vector2(x,y);
+  const triangles=T.ShapeUtils.triangulateShape(rim.map(map),bearing ? [bearing.map(map)]:[]);
+  const points=bearing ? rim.concat(bearing):rim;
   b.faces(color,triangles.flat().map(i=>points[i]));
 }
 
-export function aileron(fixed:Batch,moving:Batch,side:number,index:number){
+export function aileron(fixed:Batch,moving:Batch,side:number,index:number,uv:WingUV){
   const [a,b,fittings]=ailerons[index];
   const slots=fittings.map(f=>{
     const z=a+(b-a)*f,w=.056+.109*section(z)[4];
@@ -44,9 +47,13 @@ export function aileron(fixed:Batch,moving:Batch,side:number,index:number){
     return {at,top:edge(1),bottom:edge(-1),nose:arc(-.553,.553),cut};
   };
   const rows=stations.map(profile);
+  const span=stations.map(z=>section(z));
   for(const key of ["top","bottom"] as const){
     const flip=(key==="top")===(side>0);
     const strips=rows.map(r=>r[key]);
+    // Wrap each face once across the full set of hinge cutouts. Keep
+    // the conductive strip and static discharge shoes free of paint.
+    uv.mark(moving.vertices,key==="top" ? "upper":"lower",span,[.72,.806,.912,.983]);
     moving.addOwned(loft(strips.map(p=>p.slice(0,4)),undefined,flip),"#adbccc",origin);
     moving.addOwned(loft(strips.map(p=>p.slice(3)),undefined,flip),silver,origin);
   }
@@ -77,23 +84,28 @@ export function aileron(fixed:Batch,moving:Batch,side:number,index:number){
       if(!breaks.includes(stations[i]))cap(fixed,steel,lip[1]);
       continue;
     }
-    for(const r of pair)cap(moving,steel,[...r.nose,...r.cut.slice(1,-1).reverse()]);
-    // Each end of the through pin bears on a rotating rib. The centre
-    // knuckle is part of the spar, with a shoulder around the shaft.
+    // Each shaft end enters a blind socket in a rotating rib. A flat
+    // cheek across the pin would shear through it as the panel turns.
     const z0=stations[i-1],z1=stations[i];
     const pin=[pair[0],profile(.69*z0+.31*z1),profile(.31*z0+.69*z1),pair[1]];
-    const ring=(r:typeof pin[number])=>Array.from({length:11},(_,j)=>
-      r.at(.156*Math.sin(j*Math.PI/5),.156*Math.cos(j*Math.PI/5)));
-    for(const n of [0,2])fixed.addOwned(loft(pin.slice(n,n+2).map(ring),undefined,side>0),"#b18c50",origin);
+    const ring=(r:typeof pin[number],radius=.156)=>Array.from({length:11},(_,j)=>
+      r.at(radius*Math.sin(j*Math.PI/5),radius*Math.cos(j*Math.PI/5)));
+    for(const [j,r] of pair.entries()){
+      const z=stations[i-1+j],depth=(j ? 1:-1)*.07*span[i-1+j][4];
+      const mouth=ring(r,.19),base=ring(profile(z+depth),.19);
+      cap(moving,steel,[...r.nose,...r.cut.slice(1,-1).reverse()],mouth.slice(0,-1));
+      moving.addOwned(loft([mouth,base],undefined,(side>0)===(j===1)),shadow,origin);
+      cap(moving,shadow,base.slice(0,-1));
+      pin[3*j]=profile(z+.54*depth);
+    }
+    // The centre knuckle stays on the spar.
+    for(const n of [0,2])fixed.addOwned(loft(pin.slice(n,n+2).map(r=>ring(r)),undefined,side>0),"#b18c50",origin);
     const fork=pin.slice(1,3).map(r=>[r.at(-.68,.218),r.at(0,.264),r.at(.19,.19),r.at(.27,0),
       r.at(.19,-.19),r.at(0,-.264),r.at(-.68,-.364)]);
     fixed.addOwned(loft(fork,undefined,side>0),steel,origin);
     for(let j=0;j<2;j++){
       const rim=fork[j],hole=ring(pin[j+1]).slice(0,-1);
-      const map=([x,y]:V)=>new T.Vector2(x,y);
-      const triangles=T.ShapeUtils.triangulateShape(rim.map(map),[hole.map(map)]);
-      const points=rim.concat(hole);
-      fixed.faces(steel,triangles.flat().map(k=>points[k]));
+      cap(fixed,steel,rim,hole);
     }
   }
 }

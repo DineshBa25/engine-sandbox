@@ -6,7 +6,7 @@ import type {Circuit} from "./circuit";
 import {beaconX,length,scanStations,span} from "./dimensions";
 import {inspectionPower} from "./inspection";
 import {forwardLenses,forwardPower,rootLights} from "./forwardLights";
-import {WingBend} from "./wingPlan";
+import {WingBend,WingPose} from "./wingPlan";
 
 // Airbus AC A380 §2-10-0. Stations are estimates from the three views.
 type Batch=ReturnType<typeof model>;
@@ -143,16 +143,16 @@ export function signalLights(root:T.Group){
   glows.name="Navigation, scan and anti-collision lights";
   glows.frustumCulled=false;
   root.add(glows);
-  let clock=0,port=NaN,starboard=NaN;
+  const pose=new WingPose();
+  let clock=0;
   return (s:Circuit,dt:number,height:number,night:number)=>{
     clock+=dt;
     const flash=flashState(s,clock);
     const levels=inspectionPower(s,night);
-    if(port!==s.controls.tip(1) || starboard!==s.controls.tip(-1)){
-      port=s.controls.tip(1);starboard=s.controls.tip(-1);
+    if(pose.changed(s.controls)){
       for(const {index,frame} of moving){
         const [x,y,z]=positions[index];
-        const lens=frame.set(z>0 ? port:starboard).point(x,y);
+        const lens=pose.apply(frame).point(x,y);
         points.setXYZ(index,lens.x,lens.y,lens.z);
         if(channels[index]===0)lenses[z>0 ? 0:1].set(lens.x,lens.y,Math.abs(lens.z));
       }

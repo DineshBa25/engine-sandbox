@@ -701,3 +701,7 @@ The folding links now reach their straight stop on extension. Fit the body doors
 ### A380 undercarriage follow-up
 
 Keep the centre doors, fairings and rear steering in the approach and reversal checks. Compare ground and loaded clearances again if the bogie, tire radius or belly changes. Check the gear mix on phone speakers and headphones. The next wing inspection covers hinge bearings and the different drives on the three ailerons per side.
+
+### A380 wing follow-up
+
+Compare the full flap surfaces and fixed wing skin against close photographs from over the wing, including the view from the upper deck. Keep the two flap ends and the 26 aileron bearings in clearance checks. Preserve the two separate outer pump positions and the delayed middle response when changing the flight controls.

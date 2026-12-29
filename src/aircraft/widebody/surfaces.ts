@@ -3,7 +3,7 @@ import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {axis,finish,shadow,silver,steel,wing,type V} from "../jet/shape";
 export {deflection,gradient} from "./wingPlan";
-import {flapHinge,flapSpans,flapTracks,fowler,lastRib,section,sections,skin,spoilerPanels,trackDrop,travelScale,WingBend,type Section} from "./wingPlan";
+import {flapHinge,flapSpans,flapTracks,fowler,lastRib,section,sections,skin,spoilerPanels,trackDrop,travelScale,WingBend,WingPose,type Section} from "./wingPlan";
 import {flapCover,flapDrive,flapLeaf,flapRoot,flapSocket,type LinkPose} from "./fowler";
 import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {wingFence} from "./fence";
@@ -40,9 +40,9 @@ function bendingSkin(g:T.BufferGeometry){
     if(!frame)bySpan.set(z,frame=new WingBend(z));
     return frame;
   });
-  const stations=Array.from(bySpan.values());
-  return {local,direction,update(port:number,starboard:number,count=p.count){
-    for(const b of stations)b.set(b.station<0 ? starboard:port);
+  const stations=Array.from(bySpan.values()),pose=new WingPose();
+  return {local,direction,pose,update(count=p.count){
+    for(const b of stations)pose.apply(b);
     for(let i=0,j=0;i<count;i++,j+=3){
       const b=points[i],x=local[j],y=local[j+1],h=b.height(x,y);
       xyz[j]=b.x(x,y);xyz[j+1]=b.y(h);xyz[j+2]=b.z(h);
@@ -62,12 +62,8 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry){
   const mesh=finish(root,g,metal,"Flexible wing boxes");
   mesh.frustumCulled=false;
   const bend=bendingSkin(g);
-  let lastPort=0,lastStarboard=0;
   return (s:Actuators)=>{
-    const port=s.tip(1),starboard=s.tip(-1);
-    if(port===lastPort && starboard===lastStarboard)return;
-    lastPort=port;lastStarboard=starboard;
-    bend.update(port,starboard);
+    if(bend.pose.changed(s))bend.update();
   };
 }
 
@@ -88,14 +84,12 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     pivot[2*i]=x;pivot[2*i+1]=y;
   }
   let prior:Limit|undefined,lastControls:Actuators|undefined;
-  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastBrake=0,lastDump=0,lastRelief=0;
+  let lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastBrake=0,lastDump=0,lastRelief=0;
   return (f:number,s:Actuators,slats:number)=>{
-    const port=s.tip(1),starboard=s.tip(-1);
-    if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll &&
+    if(!bend.pose.changed(s) && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll &&
        lastControls===s && lastBrake===s.spoilerRevision && lastDump===s.dump && lastRelief===s.relief)return;
     lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
-    lastPort=port;lastStarboard=starboard;
     lastFlap=f;lastRoll=s.roll;lastControls=s;lastBrake=s.spoilerRevision;
     const limit=s.raised(-1) || s.raised(1) ? undefined:f ? extended:slats ? leadingOnly:clean;
     // Reset a closing linkage once before skipping it on subsequent flex.
@@ -154,7 +148,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
         bend.direction[j+1]=nx*h+ny*c;
       }
     }
-    bend.update(port,starboard,parts[count-1].end);
+    bend.update(parts[count-1].end);
     // The hidden drives follow the last visible vertex. Discard any pending
     // partial upload when the panels open, even after skipped render frames.
     for(const attribute of animated){
@@ -436,7 +430,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     }
     for(const i of ailerons.keys()){
       const start=moving.vertices;
-      aileron(fixed,moving,side,i);
+      aileron(fixed,moving,side,i,panelUV);
       parts.push({start,end:moving.vertices,axis:hingeAxis,angle:(f,s)=>s.aileron(side,i,f)});
     }
     wingFence(fixed,side);

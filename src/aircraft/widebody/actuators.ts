@@ -1,5 +1,5 @@
 import {droop} from "./highLift";
-import {gustLoads,reliefTarget} from "./wingLoad";
+import {gustLoads,OuterTwist,reliefTarget} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
 import {SpoilerBank} from "./spoilerDrive";
@@ -7,7 +7,7 @@ import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const slew=(v:number,to:number,rate:number)=>v+clamp(to-v,-rate,rate);
-const rollRate=2.87;
+export const rollRate=2.87,aileronThrow=.42,outerRatio=.4;
 // FAA A58NM p.5. The panel reads positive nose up. In our aft-positive
 // body frame this lowers the leading edge about the rear spar.
 export const trimDown=-2,trimUp=10;
@@ -39,6 +39,8 @@ export class Actuators{
   private velocity=0;
   private differential=0;
   private differentialRate=0;
+  private leftTip=new OuterTwist(1);
+  private rightTip=new OuterTwist(-1);
 
   trimTo(setting:number,dt:number){
     // The actuator moves much more slowly than the elevator servos.
@@ -58,14 +60,17 @@ export class Actuators{
     this.starboard.advance(this.roll,brake,this.relief,dt);
   }
   aileron(side:number,index:number,flaps:number){
-    const roll=index===1 ? this.middleRoll:index===2 ? .4*this.roll:this.roll;
+    const roll=index===1 ? this.middleRoll:index===2 ? outerRatio*this.roll:this.roll;
     // Common upward travel takes only the authority left after roll.
     const liftOff=this.relief*(.105+.019*index)*(1-Math.abs(roll));
-    const normal=-roll*side*.42-droop(flaps)+liftOff;
+    const normal=-roll*side*aileronThrow-droop(flaps)+liftOff;
     return normal+this.dump*(.43-normal);
   }
   tip(z:number){
     return this.flex+(z<0 ? -this.differential:this.differential);
+  }
+  twist(z:number){
+    return (z<0 ? this.rightTip:this.leftTip).angle;
   }
 
   private rollCommand(target:number,dt:number){
@@ -131,6 +136,8 @@ export class Actuators{
     // Use the actual actuator positions, including the spoiler dead band.
     // Scale lateral loads with dynamic pressure, fading out at taxi speed.
     const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
+    this.leftTip.advance(this,s.flaps,pressure,dt);
+    this.rightTip.advance(this,s.flaps,pressure,dt);
     const common=Math.min(this.spoiler(1),this.spoiler(-1));
     const port=this.spoiler(1)-common,starboard=this.spoiler(-1)-common;
     const relieved=load+gust.common-.085*this.relief;

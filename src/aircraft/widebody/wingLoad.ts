@@ -1,4 +1,5 @@
 import type {Circuit} from "./circuit";
+import type {Actuators} from "./actuators";
 
 // Same reference wing area, flight mass and CL slope as manual flight.
 // Dynamic pressure times wing area per unit mass, in m/s² per unit CL.
@@ -38,4 +39,29 @@ export function reliefTarget(s:Circuit,load:number){
   if(!s.height || s.highLift.lever===4 || s.manual?.lowSpeed)return 0;
   const equivalent=s.airspeed*Math.exp(-s.height/19400);
   return unit((equivalent-79)/12)*unit((load-1.07)/.21);
+}
+
+// A downward deflection adds lift aft of the elastic axis, turning
+// the leading edge down. NASA TM-2009-214649, p. 21. Approximate the
+// first torsional mode outboard of the pylon on each wing. The moment
+// weights, compliance, decay and frequency are estimates.
+export class OuterTwist{
+  angle=0;
+  private rate=0;
+  constructor(private side:number){}
+  advance(controls:Actuators,flaps:number,pressure:number,dt:number){
+    const torque=pressure && (.44*Math.sin(controls.aileron(this.side,0,flaps))+
+      .35*Math.sin(controls.aileron(this.side,1,flaps))+.21*Math.sin(controls.aileron(this.side,2,flaps)));
+    const target=torque ? -.052*pressure*torque:0;
+    const x=this.angle-target;
+    if(Math.abs(x)+Math.abs(this.rate)<1e-6){
+      this.angle=target;this.rate=0;
+      return;
+    }
+    // Exact damped response over this physics step for a fixed target.
+    // Preserve angular velocity when the centre panel catches up.
+    const decay=Math.exp(-7*dt),cos=Math.cos(12*dt),sin=Math.sin(12*dt)/12;
+    this.angle=target+decay*(x*cos+(this.rate+7*x)*sin);
+    this.rate=decay*(this.rate*cos-(7*this.rate+193*x)*sin);
+  }
 }

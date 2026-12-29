@@ -11,11 +11,11 @@ const spanWeight=tracks.reduce((sum,p)=>sum+p.radius,0);
 
 // Centre each source on the exposed part of its curved rack. Combine
 // incoherent sources by energy to keep one stereo image per wing.
-export function slatField(side:number,tip:number,extension:number,eye?:EngineEar,sound?:number){
+export function slatField(side:number,tip:number,extension:number,eye?:EngineEar,sound?:number,twist=0){
   const half=.5*slatAngle*extension,c=Math.cos(half),s=Math.sin(half);
   let energy=0,lateral=0,frequency=0;
   for(const p of tracks){
-    const {x,y,z}=p.frame.set(tip).point(p.x-p.radius*s,p.y+p.radius*c);
+    const {x,y,z}=p.frame.set(tip,twist).point(p.x-p.radius*s,p.y+p.radius*c);
     const field=eye && soundField(x,y,side*z,eye,false,sound);
     const weight=p.radius*(field?.gain??1)**2;
     energy+=weight;
@@ -88,7 +88,7 @@ export function slatSound(ctx:BaseAudioContext,direct:AudioNode,wall:AudioNode,t
       if(!v && !air){if(rolling || flowing)quiet();return;}
       for(const b of banks){
         const {side}=b;
-        const {level,pan,pitch}=slatField(side,s.controls.tip(side),extension,eye,sound);
+        const {level,pan,pitch}=slatField(side,s.controls.tip(side),extension,eye,sound,s.controls.twist(side));
         if(air){
           b.pan.pan.setTargetAtTime(pan,ctx.currentTime,.047);
           const ripple=1+.092*Math.sin(9.3*time+side)+.067*Math.sin(14.1*time-side);

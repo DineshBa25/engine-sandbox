@@ -1,5 +1,6 @@
 import {span} from "./dimensions";
 import type {V} from "../jet/shape";
+import type {Actuators} from "./actuators";
 
 export type Section=[number,number,number,number,number];
 // The last rib sits inside the fence. Leave room for its rounded skin.
@@ -57,6 +58,7 @@ export class WingBend{
   private readonly datum:number;
   private readonly axis:number;
   private readonly arm:number;
+  private readonly outer:number;
   sin=0;
   cos=1;
   twistSin=0;
@@ -73,9 +75,13 @@ export class WingBend{
     this.datum=y;
     this.axis=lead+.38*(end-lead);
     this.arm=Math.sign(station)*Math.max(0,Math.abs(station)-rootSpan);
+    // No additional twist at the engine mount or the last flap track.
+    // Fade in smoothly to full control-induced twist at the fence.
+    const u=Math.min(1,Math.max(0,(Math.abs(station)-26)/(lastRib-26)));
+    this.outer=u*u*(3-2*u);
     this.spanwise=station;
   }
-  set(tip:number){
+  set(tip:number,twist=0){
     const sin=this.sin=Math.max(-1,Math.min(1,this.slope*tip));
     const q=sin*sin;
     this.cos=Math.sqrt(1-q);
@@ -87,7 +93,8 @@ export class WingBend{
     // Rotate each chord about the wing box *before* rolling its rib.
     // Estimated elastic axis and coupling, about 2° at 1.85 m tip rise.
     // Both sides pitch nose-down under lift, including in a steady bank.
-    const t=this.twistSin=Math.max(-.07,Math.min(.07,Math.sign(this.station)*sin*.3));
+    const bend=Math.max(-.07,Math.min(.07,Math.sign(this.station)*sin*.3));
+    const t=this.twistSin=bend+twist*this.outer;
     const c=this.twistCos=Math.sqrt(1-t*t);
     this.chordOffset=this.axis*(1-c)+this.datum*t;
     this.heightOffset=this.datum*(1-c)-this.axis*t;
@@ -111,6 +118,24 @@ export class WingBend{
   point(x:number,y:number){
     const h=this.height(x,y);
     return {x:this.x(x,y),y:this.y(h),z:this.z(h)};
+  }
+}
+
+// Each geometry batch and the lights keep their own last rendered
+// pose. Twist can continue to settle with the tip at a fixed height.
+export class WingPose{
+  private port=NaN;
+  private starboard=0;
+  private left=0;
+  private right=0;
+  changed(s:Actuators){
+    const port=s.tip(1),starboard=s.tip(-1),left=s.twist(1),right=s.twist(-1);
+    if(port===this.port && starboard===this.starboard && left===this.left && right===this.right)return false;
+    this.port=port;this.starboard=starboard;this.left=left;this.right=right;
+    return true;
+  }
+  apply(b:WingBend){
+    return b.station<0 ? b.set(this.starboard,this.right):b.set(this.port,this.left);
   }
 }
 

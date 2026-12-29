@@ -19,6 +19,7 @@ import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
+import {AileronFlow} from "../src/aircraft/widebody/aileronSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,outletTones,tipMach} from "../src/aircraft/widebody/fan";
 import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
@@ -933,6 +934,66 @@ test("380 roll spoilers limit gentle corrections, favour the tip and still follo
   for(let i=4;i<=8;i++)assert.ok(s.spoiler(-1,i)>s.spoiler(-1,i-1));
   s.moveSpoilers(.7,2);
   for(let i=1;i<=8;i++)for(const side of [-1,1])assert.equal(s.spoiler(side,i),.7);
+});
+
+test("380 outboard twist follows the moving ailerons under load and unwinds at taxi speed",()=>{
+  const f=new Circuit();
+  f.practice();
+  const c=f.controls;
+  f.manual!.inputs.roll=1;
+  f.step(1);
+  assert.equal(c.twist(1),0);
+  assert.equal(c.twist(-1),0);
+  f.highLift.preset(0);
+  f.speed=96;f.height=600;
+  const step=(dt:number)=>c.advance(f,dt,f.pitch,f.bank,f.climbRate);
+  for(let i=0;i<30;i++)step(.04);
+  const a=c.twist(1);
+  assert.ok(a>.015 && a<.03 && Math.abs(c.twist(-1)+a)<1e-8);
+  const mount=new WingBend(25);
+  assert.equal(mount.set(1.8,a).twistSin,mount.set(1.8,0).twistSin);
+  const tip=new WingBend(lastRib);
+  assert.ok(tip.set(1.8,a).point(47,6).y<tip.set(1.8,0).point(47,6).y);
+  f.manual!.inputs.roll=-1;
+  step(.04);
+  assert.ok(c.twist(1)>a*.9);
+  for(let i=0;i<40;i++)step(.04);
+  assert.ok(c.twist(1)<-.015);
+  f.speed=6;f.height=0;
+  for(let i=0;i<70;i++)step(.04);
+  assert.equal(c.twist(1),0);
+  assert.equal(c.twist(-1),0);
+});
+
+test("380 aileron audio separates the outer pump from the delayed centre valve",()=>{
+  const f=new Circuit();
+  f.practice();
+  const c=f.controls,right=new AileronFlow(-1),left=new AileronFlow(1);
+  const ear={x:43,y:8,z:0,rightX:0,rightZ:-1};
+  const sample=(flow=right,dt=.05)=>flow.sample(c,f.flaps,dt,ear);
+  assert.equal(sample(),undefined);
+  assert.equal(sample(left),undefined);
+  f.manual!.inputs.roll=1;
+  f.step(.05);
+  const a=sample()!,b=sample(left)!;
+  assert.ok(a.motor>.9 && a.oil>0 && a.pan>0 && a.azimuth>0);
+  assert.ok(b.motor>.9 && b.oil>0 && b.pan<0 && b.azimuth<0);
+  f.step(.3);sample(right,.3);
+  f.step(.05);
+  const delayed=sample()!;
+  assert.ok(delayed.oil>0 && delayed.motor===0 && delayed.level===0);
+  f.step(.4);sample(right,.4);
+  assert.equal(sample(),undefined);
+  f.manual!.inputs.roll=-1;
+  f.step(.05);
+  assert.ok(sample()!.motor>0);
+  f.step(.1);
+  right.reset();
+  assert.equal(sample(),undefined);
+  f.step(.1);
+  assert.equal(sample(right,0),undefined);
+  f.practice(true);
+  assert.equal(right.sample(f.controls,f.flaps,.05,ear),undefined);
 });
 
 test("380 aileron edges rotate at constant radius on a stationary wing as the centre catches up",()=>{

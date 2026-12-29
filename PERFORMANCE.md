@@ -3891,3 +3891,9 @@ One shared mesh updates both pairs of dragstays only when the fold angle changes
 In 568 × 320 Chromium touch emulation during night rain, the revised doors added 6,160 submitted triangles including shadow passes. Compared with 5104fde, the right turn stayed at 185 draws, gear stowed at 44 and braking with reverse at 189. Braking submitted 531,093 triangles. The two moving jacks share the existing door batch. These counts come from software WebGL. Physical phone frame time remains unmeasured.
 
 For the same 16 second gear selection, Web Audio stereo renders at 44.1 kHz measured −19.59 to −19.50 dBFS RMS outside and −33.31 to −33.23 upstairs. Peak absolute sample across the four new renders, including reversals and a moving listener, was 0.875. These are signal measurements at a fixed mix gain.
+
+### A380 aileron bearings and drives
+
+At 900 × 460 in Chromium software WebGL, the Ailerons camera retained 84 submissions during a full right input on runway 27R. Triangles including shadows went from 350,487 at 307c92f to 354,647. The opposite roll on final stayed at 74 submissions, moving from 349,815 to 353,975 triangles. The service markings reuse the wing texture. Idle pump oscillators and filter sources stop after their release.
+
+Eight-second stereo Web Audio comparisons used the same engine state, inputs and deterministic noise at 44.1 kHz. At the runway wingtip, RMS changed from −30.35 to −29.33 dBFS. In the approach wing view it changed from −23.66 to −23.55 dBFS. The new upper-deck mix measured −33.34 dBFS. The largest absolute sample among the four new comparisons was 0.375. These are emulator measurements.
