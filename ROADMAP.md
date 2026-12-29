@@ -665,3 +665,7 @@ The fan outlet harmonics now follow each engine's N1. Continue inspecting the mo
 ### A380 movable wing detail
 
 Night inspection now exposes the hinge arms, hydraulic rods and tracks even with the panels fully raised. Next check how the inboard flap carriers move relative to the fairings throughout deployment and retraction, including reversals as the wing bends.
+
+### A380 lower wing clearance
+
+Checked the five moving fairings per wing against the adjacent flaps and forward housings during extension and retraction. Follow the first inboard support into the belly fairing and check the nearby gear doors through a loaded takeoff and a wet landing.

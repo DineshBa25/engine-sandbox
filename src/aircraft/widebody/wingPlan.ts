@@ -34,10 +34,12 @@ const strokeBias=.68;
 export const initialStrokeRate=1+strokeBias;
 export const fowler=(f:number)=>f*(1+strokeBias*(1-f));
 export const flapSpans=[[5.86,11.72],[11.78,18.54],[18.6,26]] as const;
-// Track 1 is at the root. Tracks 2–6 have external fairings. The second
-// and third columns give the exposed tail length and final fairing angle.
+// Station, projection beyond the trailing edge, deployed angle, maximum
+// width and mid-fairing length (Vollrath, A380 fairings, table 1).
+// Track 1 is inside the belly and lacks the external shell and cone.
 export const flapTracks=[
-  [6.24,0,0],[9.9,1.09,.45],[13.35,1.14,.46],[16.2,1.72,.47],[20.75,2.24,.48],[24.72,2.26,.51]
+  [6.24,0,0,0,0],[9.9,1.09,.45,.95,4.1],[13.35,1.14,.46,.85,3.8],
+  [16.2,1.72,.47,.9,4],[20.75,2.24,.48,.83,3.2],[24.72,2.26,.51,.82,2.75]
 ] as const;
 
 // Leave a fixed carry-through section at the wing gear. The quadratic

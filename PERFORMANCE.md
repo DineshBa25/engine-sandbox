@@ -3845,3 +3845,9 @@ At 21% N1 the 24 blades pass at 243.6 Hz, placing the second harmonic at 487.2 H
 With lift dump at 134 kt in rain at night, the median brightness of a 516 × 152 px area across the exposed mechanisms rose from 26 to 68 on a 0–255 scale. Both 900 × 460 Chromium frames used 91 draws and 382,214 triangles. During 75 frames of flap deployment the pixels in a fixed 99 × 55 px upper skin sample stayed identical. The flap sample moved by a mean 104 levels between the first and last frame.
 
 In a separate Node 24 CPU comparison against 390660b, animating full flaps, flex and alternating roll took 0.80 ms per update versus 0.70 ms previously. These are medians of 24 batches of 40 updates after two warmup batches. This measures the wing pose alone and excludes rendering, the world and device performance.
+
+### A380 lower wing detail
+
+In the same 900 × 460 Chromium inspection at Flaps 2, the underside took 63 draws both times. Visible triangles changed from 303,060 to 304,340 (+0.42%). The wing atlas grew from 768 × 768 to 768 × 960, adding 576 KiB per uncompressed RGBA8 base level. The extra rows hold the entire fairing finish. It uses the existing material and no new transparent layers.
+
+A triangle sweep of the exposed linkages, flaps and fore and aft covers at 21 settings and two wing loads found intersections in 504 of 4,796 comparisons on 7bb2be0. The revised shape had zero in the same sweep. Each comparison tests a group of triangles, so multiple crossings within one group count once.

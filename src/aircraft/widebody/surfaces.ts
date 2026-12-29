@@ -409,10 +409,6 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   const wingMetal=wingFinish(metal),frameUV=new WingUV(),panelUV=new WingUV();
   const drives:(()=>void)[]=[],tracks:(()=>void)[]=[];
   for(const side of [-1,1]){
-    const joint=(start:number,hinge:number,angle:Pose,slide?:Motion["slide"],face=0)=>{
-      parts.push({start,end:moving.vertices,angle,slide,
-        axis:z=>skin(section(z),hinge,1,face)});
-    };
     panel(fixed,wingStations,side,.14,.54,wing,"walkway");
     // Recess only the strip below the eight spoiler blades.
     panel(fixed,rows(2.3,5.86),side,.541,.72,wing);
@@ -456,13 +452,14 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     for(const [a,b] of flapSpans){
       const start=moving.vertices;
       flapLeaf(moving,a,b,side);
-      joint(start,flapHinge,f=>-f*fullFlap*Math.PI/180,"flap");
+      parts.push({start,end:moving.vertices,angle:f=>-f*fullFlap*Math.PI/180,
+        slide:"flap",axis:z=>skin(section(z),flapHinge,1,0)});
     }
-    for(const [z,extension,angle] of flapTracks){
+    for(const track of flapTracks){
+      const [z,extension,angle]=track;
       if(extension){
-        const start=moving.vertices;
-        flapCover(fixed,moving,section(z),side,extension);
-        joint(start,flapHinge,f=>-f*angle,undefined,-1);
+        const {start,hinge}=flapCover(fixed,moving,frameUV,panelUV,track,side);
+        parts.push({start,end:moving.vertices,angle:f=>-f*angle,axis:()=>hinge});
       }
       const fit=()=>flapDrive(fixed,moving,section(z),side,(start,pivot,link)=>{
         parts.push({start,end:moving.vertices,axis:()=>pivot,angle:()=>0,link});

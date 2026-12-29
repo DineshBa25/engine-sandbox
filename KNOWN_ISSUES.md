@@ -714,3 +714,7 @@ The NASA fan test informs the direction and relative emphasis of the second harm
 ### A380 night inspection
 
 The wing inspection light is a virtual viewing aid with approximate falloff. It adds no shadow maps and does not simulate an extra airframe lamp. Tests used Chromium with software WebGL and emulated touch. The sampled areas cannot rule out flicker elsewhere on the aircraft or on physical phones.
+
+### A380 fairing clearance
+
+The lower hinge, seal profile, crown clearance and access panel locations are estimates. The swept checks cover selected component pairs at two loads and discrete settings. They exclude intentional mounts and the seal's shared edges. The first support at the wing root still needs a closer look at how it meets the belly fairing. The close underside comparisons use a repositioned inspection camera.

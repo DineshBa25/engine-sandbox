@@ -104,22 +104,44 @@ export function flapLeaf(b:Batch,a:number,end:number,side:number){
 // Airbus AC A380 §2-3-0. Tracks 2–6 project below the wing. The
 // forward canoe is fixed and the rear shell pivots below the sliding
 // flap. Their hinge angles and spanwise stations are estimates.
-export function flapCover(fixed:Batch,moving:Batch,s:Section,side:number,extension:number){
+export function flapCover(fixed:Batch,moving:Batch,frameUV:WingUV,panelUV:WingUV,
+  track:typeof flapTracks[number],side:number){
+  const [station,extension,,width,mid]=track,s=section(station);
   const [x,y,z]=skin(s,flapHinge,side,-1),t=s[4];
-  const len=s[2]-x+extension,w=.165+.235*t;
+  const len=s[2]-x+extension,w=width/2;
   const at:V=[x,y,z];
   // Open the centre of each canoe around the carriage. The top lip,
   // return and bottom of the channel share vertices with the outer rim.
   type Ring=[number,number,number,number,number];
-  const shell=(b:Batch,rows:Ring[])=>{
+  const shell=(b:Batch,rows:Ring[],fore?:V[])=>{
     const outer:V[][]=[],liner:V[][]=[];
+    let start=b.vertices;
     for(const [u,cy,ry,rz,gap] of rows){
       const a=Math.asin(gap/rz);
       const row=Array.from({length:17},(_,i):V=>{
         const q=a+(2*Math.PI-2*a)*i/16;
-        return [u,cy+ry*Math.cos(q),-rz*Math.sin(q)];
+        const dz=-rz*Math.sin(q);
+        // Cut the crown to follow the lower face of the flap. The
+        // inboard rim sits lower than the outboard rim on a swept wing.
+        const rib=section(Math.abs(z+dz));
+        const chord=(x+u-rib[1])/(rib[2]-rib[1]);
+        // As the flap runs aft its underside first drops towards the
+        // crown. Leave room for the entire stroke, including the larger
+        // pitch difference aft of the carriage. Fit the fixed nose
+        // directly to the lower wing skin ahead of the running joint.
+        const roof=u>0
+          ? skin(rib,flapHinge,side,-1)[1]-y-.052+.063*u
+          : skin(rib,chord,side,-1)[1]-y+.012-.053*T.MathUtils.smoothstep(u,-.53,0);
+        return [u,Math.min(cy+ry*Math.cos(q),roof),dz];
       });
       outer.push(row);
+      if(fore && outer.length===1){
+        // The dark flexible seal spans the opening joint. Its forward
+        // edge only bends with the wing. Its aft edge turns with the
+        // cover, so the two rims meet the seal even during reversal.
+        start+=fore.length;
+        b.addOwned(loft([fore,row],undefined,true),"#354453",at);
+      }
       const h=cy-ry*.718;
       const channel:V[]=[row[0],[u,h,-gap*.879],[u,h,gap*.879],row[16]];
       liner.push(channel);
@@ -132,17 +154,29 @@ export function flapCover(fixed:Batch,moving:Batch,s:Section,side:number,extensi
         }));
       }
     }
+    (fore ? panelUV:frameUV).fairing(b.vertices,rows,outer[0].length,fore ? mid:undefined);
     b.addOwned(loft(outer,undefined,true),silver,at);
     b.addOwned(loft(liner.filter((_,i)=>rows[i][4] || rows[i-1]?.[4] || rows[i+1]?.[4])),"#536574",at);
+    return {start,rim:outer[outer.length-1]};
   };
   const gap=.267*t;
-  shell(fixed,[[-3.04*t,.056,.025,.024,0],[-2.63*t,.037,.25*t,.63*w,0],
+  const nose=skin(s,flapHinge-3.04*t/(s[2]-s[1]),side,-1)[1]-y;
+  const {rim}=shell(fixed,[[-3.04*t,nose,.025,.024,0],[-2.63*t,nose+.018,.177*t,.63*w,0],
     [-2.26*t,-.072*t,.389*t,.86*w,0],[-1.96*t,-.098*t,.451*t,.94*w,gap],[-1.24*t,-.173*t,.474*t,.974*w,gap],
-    [-.18,-.221*t,.352*t,w,gap],[-.065,-.2*t,.33*t,.973*w,gap]]);
-  shell(moving,[[.015,-.202*t,.325*t,.961*w,gap],[.23,-.191*t,.34*t,.98*w,gap],
+    [-.18,-.221*t,.352*t,w,gap],[-.019,-.2*t,.33*t,.973*w,gap]]);
+  const aft:Ring[]=[[.012,-.202*t,.325*t,.961*w,gap],[.23,-.191*t,.34*t,w,gap],
     [len*.36,-.148*t,.395*t,.95*w,gap],[len*.45,-.113*t,.35*t,.88*w,0],
     [len*.68,-.045*t,.284*t,.69*w,0],[len*.9,.013*t,.13*t,.312*w,0],
-    [len,.045*t,.03,.037,0],[len+.014,.045*t,0,.001,0]]);
+    [len,.045*t,.03,.037,0],[len+.014,.045*t,0,.001,0]];
+  // Give the removable cone its own texture interval, even on tracks
+  // where the joint falls only a few centimetres from the tip.
+  const i=aft.findIndex(r=>r[0]>=mid),a=aft[i-1],b=aft[i];
+  const ratio=(mid-a[0])/(b[0]-a[0]);
+  aft.splice(i,0,a.map((v,j)=>T.MathUtils.lerp(v,b[j],ratio)) as Ring);
+  const {start}=shell(moving,aft,rim);
+  // One transverse hinge along the keel. Pivoting individual vertices
+  // around the swept wing surface shears the shell into the forebody.
+  return {start,hinge:[x,y-.53*t,z] as V};
 }
 
 type Transform={x:number;y:number;angle:number};

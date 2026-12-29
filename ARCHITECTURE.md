@@ -2650,3 +2650,9 @@ One periodic wave per outlet keeps the first three blade-passing harmonics and t
 ### A380 night inspection lighting
 
 Spoilers, Flap tracks and Ailerons share a soft work light on the existing aircraft material. The shader uses distance from the camera, view angle and the deformed surface normal. The pool reaches along the wing and fades at the edge of the frame. At night the cockpit wing light switch selects automatic operation with a turning engine, manual operation even with engines stopped, or Off. The gear bay retains its own focus and falloff. Passenger views, ground observers and the surrounding scene receive no extra light.
+
+### A380 flap track fairings
+
+Each of the five external fairings per wing now has a single transverse hinge at its lower edge. The old pivot followed the swept wing surface across each shell, which twisted the moving section into the fixed nose. A strip of seal geometry holds one edge on the fixed rim while the other follows the hinge. Both ends bend with the spar. Cut the crown of the moving cover for the lowest point swept by the flap, including its initial aft and downward travel.
+
+The widths and midsection lengths use [Alexander Vollrath, table 1 and figure 4](https://opendata.uni-halle.de/bitstream/1981185920/32137/1/Vollrath_Alexander_Erarbeitung_Loesung_Lagerung_Fairings_fuer_AirbusA380.pdf#page=16). Separate texture intervals for the fixed nose, moving section and tail cone put the cone seam at the corresponding station on each track. All use the existing fixed and moving wing batches.

@@ -2,12 +2,11 @@ import * as T from "three";
 import {canvasMap} from "../geometry";
 import type {Section} from "./wingPlan";
 
-// Four tiles on the same material for the back of the fixed wing,
-// the lift-dump recess and the two sides of each spoiler. The gutter
-// also leaves a white sample at (0,0) for unmarked parts of the batch.
+// Four tiles for the upper wing with a strip below for the fairings.
+// The gutter leaves a white sample at (0,0) for unmarked parts.
 const tile={upper:0,lower:1,pocket:2,cove:3};
 type Face=keyof typeof tile;
-const size=768,cell=size/2,border=12,run=cell-2*border;
+const size=768,height=960,cell=size/2,border=12,run=cell-2*border;
 export const wingMaterialName="380 wing skin";
 
 export function wingFinish(source:T.Material){
@@ -15,8 +14,8 @@ export function wingFinish(source:T.Material){
   const metal=source.clone();
   metal.name=wingMaterialName;
   metal.onBeforeCompile=source.onBeforeCompile;
-  metal.map=canvasMap(size,size,c=>{
-    c.fillStyle="#fff";c.fillRect(0,0,size,size);
+  metal.map=canvasMap(size,height,c=>{
+    c.fillStyle="#fff";c.fillRect(0,0,size,height);
     const rect=(x:number,y:number,w:number,h:number,color:string)=>{
       c.fillStyle=color;c.fillRect(x,y,w,h);
     };
@@ -95,6 +94,27 @@ export function wingFinish(source:T.Material){
       }
       c.restore();
     }
+    // Wrap from one lip, across the keel and back up the
+    // other side. End the moving centre section at the cone joint.
+    c.translate(0,size+border);
+    gradient(8,-3,752,174,true,["#919da5","#fafafa","#f2f3f4","#fafafa","#919da5"]);
+    for(const x of [84,192,217,264,288,542,638]){
+      rect(x,0,1.4,168,"#838e96");
+      rivets(x+5,8,15,true);
+    }
+    for(const y of [27,114]){
+      hatch(113,y,45,27,7,"#ecedef");
+      hatch(322,y,69,27,6,"#e5e8e9");
+      hatch(343,y+8,27,9,3,"#c1c7cc");
+      rect(400,y+10,127,1.2,"#a3abb0");
+      rivets(404,y+15,11);
+    }
+    hatch(417,68,85,32,9,"#e4e7e8");
+    for(const x of [225,250,640]){
+      gradient(x-7,0,14,168,false,["#ffffff00","#54606d99","#ffffff00"]);
+      rect(x-1,0,2,168,"#616b75");
+    }
+    rect(8,-3,752,174,"#ffffff50");
   });
   return metal;
 }
@@ -103,6 +123,17 @@ export function wingFinish(source:T.Material){
 // wheel wells clip the skin and before any bending or actuator motion.
 export class WingUV{
   private patches:{start:number;face:Face;rows:Section[];chord:number[]}[]=[];
+  private shells:{start:number;columns:number;rings:{x:number;lip:number}[]}[]=[];
+  fairing(start:number,rows:[number,number,number,number,number][],columns:number,mid?:number){
+    const a=rows[0][0],end=rows[rows.length-1][0];
+    const rings=rows.map(([u,,,radius,gap])=>{
+      const x=!mid ? 12+216*(u-a)/(end-a):
+        u<=mid ? 248+392*(u-a)/(mid-a):640+116*(u-mid)/(end-mid);
+      // A changing slot width must not bend a straight panel line.
+      return {x,lip:84*Math.asin(gap/radius)/Math.PI};
+    });
+    this.shells.push({start,columns,rings});
+  }
   mark(start:number,face:Face,rows:Section[],chord:number[]){
     this.patches.push({start,face,rows,chord});
   }
@@ -113,7 +144,14 @@ export class WingUV{
       const u=rows[0][0],v=chord[0];
       const w=run/(rows[rows.length-1][0]-u),h=run/(chord[chord.length-1]-v);
       let index=start;
-      for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/size,1-(y+h*(t-v))/size);
+      for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/size,1-(y+h*(t-v))/height);
+    }
+    for(const {start,columns,rings} of this.shells){
+      let index=start;
+      for(const {x,lip} of rings)for(let i=0;i<columns;i++){
+        const y=lip+(168-2*lip)*i/(columns-1);
+        uv.setXY(index++,x/size,1-(size+border+y)/height);
+      }
     }
     return g.setAttribute("uv",uv);
   }

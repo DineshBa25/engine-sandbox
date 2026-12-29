@@ -3060,3 +3060,11 @@ The production build and 995 tests passed. A 1024 × 600 desktop Chromium flight
 [Before](docs/380-inspection-before.jpg) · [After](docs/380-inspection-after.jpg) · [Flap tracks at 320 px](docs/380-inspection-phone.jpg) · [Gear folding](docs/380-inspection-bay.jpg)
 
 The production build and all 995 tests passed. Checked night rain, wing lighting, in-flight gear retraction and extension, roll, flap travel and landing spoilers in Chromium. The wing views were checked at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. A separate accelerated guided circuit ran from B3 via 27R back to B3 in night rain, including shutdown, the upper bridge, terminal walkway and reboarding.
+
+### A380 fore and aft flap covers
+
+[Before](docs/380-flap-cover-before.jpg) · [After](docs/380-flap-cover-after.jpg) · [Full extension](docs/380-flap-cover-extended.jpg) · [Flap drive on a phone](docs/380-flap-cover-mobile.jpg)
+
+Rendered a 0–33° ground extension in one-degree increments from a low inspection camera. An 83 × 44 px patch of the fixed cover stayed identical through all 34 frames. The aft section moved through every step. Reversed the drive partway through retraction and checked full extension again. At full flaps, the lowest points on the external covers were 2.13, 2.82, 3.03, 3.45 and 3.84 m above a level runway, inboard to outboard.
+
+The build and all 996 tests passed, including the new clearance check on all ten moving covers. In the normal simulator, emulated touch runs covered the flap tracks and landing spoilers at five sizes from 320 to 1366 px. Checked both directions of roll, passenger view and touchdown on 27R.

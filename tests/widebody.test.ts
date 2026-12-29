@@ -26,11 +26,11 @@ import {wheelWells} from "../src/aircraft/widebody/bays";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
-import {HighLift,droop} from "../src/aircraft/widebody/highLift";
+import {HighLift,droop,fullFlap} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
-import {flapSpans,flapTracks,lastRib,outboardSpoilerLimit,section,skin as wingSkin,spoilerPanels,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
+import {flapHinge,flapSpans,flapTracks,fowler,lastRib,outboardSpoilerLimit,section,skin as wingSkin,spoilerPanels,trackDrop,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
 
 import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
@@ -1104,6 +1104,32 @@ test("380 Fowler panels each ride two supports with a fixed-length drive strut t
       if(i===25)assert.ok(carriage.x>.6*travelScale(z));
       if(i===50)assert.ok(Math.abs(carriage.x-travelScale(z))<1e-9);
     }
+  }
+});
+
+test("380 aft fairing crowns stay under the moving flap through partial travel and reversal",()=>{
+  const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const {position:p,uv}=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry.attributes;
+  // The fairing skins occupy the last strip of the wing atlas.
+  const crowns=Array.from({length:p.count},(_,i)=>i).filter(i=>uv.getY(i)>0 && uv.getY(i)<.2);
+  for(const f of [0,.1,.25,.55,.9,1,.75,.15,0]){
+    move(f);
+    const a=f*fullFlap*Math.PI/180,c=Math.cos(a),h=Math.sin(a);
+    const checked=new Set<number>();
+    for(const i of crowns){
+      // Take the actual posed vertex back into the flap's rest frame.
+      const z=p.getZ(i),rib=section(Math.abs(z)),slide=fowler(f)*travelScale(z);
+      const [x,y]=wingSkin(rib,flapHinge,1,0);
+      const dx=p.getX(i)-x-slide,dy=p.getY(i)-y+trackDrop*slide;
+      const u=(x+dx*c-dy*h-rib[1])/(rib[2]-rib[1]);
+      if(u<.834 || u>1)continue;
+      const gap=wingSkin(rib,u,1,-1)[1]-(y+dx*h+dy*c);
+      assert.ok(gap>.005,`fairing at ${z} m, stroke ${f}, clearance ${gap} m`);
+      const track=flapTracks.find(([center,,,width])=>Math.abs(Math.abs(z)-center)<=width/2+1e-4);
+      assert.ok(track);
+      checked.add(Math.sign(z)*track[0]);
+    }
+    assert.equal(checked.size,10);
   }
 });
 
