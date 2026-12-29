@@ -3090,3 +3090,11 @@ The twelve slats now carry sealed panel edges and access covers. The 24 tracks r
 Compared 1+F, a mid-stroke reversal, approach airflow and a flyby. The trailing flaps stop about 7.3 s into a runway extension and the leading edge keeps moving for about 7.4 s more. In the stereo comparisons the drive note continues until the slats stop. Captured 31 leading-edge frames at half-second intervals with the normal Slats camera.
 
 The production build and all 999 tests passed. In emulated Chromium, a 320 × 480 roll and pause went silent and resumed, followed by a wet 568 × 320 manual touchdown on 27R with spoiler deployment and reverse thrust. A separate daytime guided circuit at 10× ran from B3 through pushback, start, takeoff, approach, landing and taxi back to the stand. Checked the slats in the climb and the upper deck on right base. Physical phone performance and sound remain unverified.
+
+### A380 inboard hinge clearance
+
+[Before](docs/380-droop-before.jpg) · [After](docs/380-droop-after.jpg) · [Bank in night rain](docs/380-droop-turn.jpg)
+
+The previous cover passed through the moving end ribs in all 336 sampled configurations. Replaced it with a sleeve whose ends share the actual hinge motion. In a repeat sweep through 21 settings at −0.45, 0, 1.85 and 3.8 m wingtip displacement, none of 1,008 comparisons between the cover, panel and wing found crossings. The separate slat and rail sweep also passed all 1,512 comparisons.
+
+Inspected the top and underside from additional close cameras, including full travel, a right turn on 27R and a rainy night pass. Repeated the normal Slats view at five emulated sizes from 320 × 480 to 1366 × 768. The production build and all 1,000 tests passed.

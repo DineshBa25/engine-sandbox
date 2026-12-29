@@ -3871,3 +3871,9 @@ In the 900 × 460 Slats view, runway triangles increased from 285,934 to 297,534
 The slats share one panner per wing for wind and one for the mechanism. Each moving wing adds one shaft oscillator and one filtered noise source. Both ramp out when motion ceases. The two wind bands run only with an open slot and airflow.
 
 In a 19 s stereo Web Audio recording of a runway 1+F command at 44.1 kHz, the Slats camera changed from −28.37 to −27.31 dBFS RMS and the upper deck from −40.39 to −39.46 dBFS. During seconds 10–15 the right channel in the 550–590 Hz band went from −45.7 to −32.1 dBFS. Once the slats stopped, that band returned to −47.1 dBFS in both versions. The largest absolute sample across six new slat cases was 0.663.
+
+### A380 droop seals
+
+At Flaps 2 the 900 × 460 close-up went from 283,795 to 283,523 triangles at 63 draws. The moving mesh grows by 352 vertices. Removing buried walls saves 584 fixed triangles for 448 additional moving triangles per model. The runway view also includes the parked aircraft.
+
+In a Node 24 comparison against 83ec4b0, median main-thread CPU time per wing update was 0.465 → 0.432 ms clean, 0.500 → 0.513 ms extended and 0.916 → 1.047 ms with the high-lift devices moving. Each median uses seven alternating 240-step samples after warmup, with continuously changing bend on both wings. Some batches had timing outliers. These are isolated update costs, excluding rendering, other physics and audio.

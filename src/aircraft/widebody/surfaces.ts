@@ -8,7 +8,7 @@ import {flapCover,flapDrive,flapLeaf,flapRoot,flapSocket,type LinkPose} from "./
 import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {wingFence} from "./fence";
 import {fullFlap} from "./highLift";
-import {fixedNose,leading,railStations,slatAngle,slatCove,slatPivot,slatTracks} from "./slats";
+import {droopAngle,droopSeal,droopSteps,fixedNose,leading,railStations,slatAngle,slatCove,slatPivot,slatTracks} from "./slats";
 import {Actuators} from "./actuators";
 import {spoilerHinge,spoilerRams} from "./spoilerDrive";
 import {wingSignals} from "./signals";
@@ -22,7 +22,7 @@ function rows(a:number,b:number,table=sections){
 }
 
 type Pose=(f:number,s:Actuators)=>number;
-type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;leading?:boolean;slide?:"flap";link?:LinkPose;previous?:number;
+type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;leading?:boolean;seal?:number;slide?:"flap";link?:LinkPose;previous?:number;
   servo?:{hx:number;hy:number;armX:number;armY:number;closed:number;rod:number}};
 
 // Share the same transform across a rib. Compute the trigonometry once
@@ -81,6 +81,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
   const rest=p.array.slice(),norm=n.array.slice();
   const animated=[p,n];
   const pivot=new Float32Array(p.count*2),bend=bendingSkin(g);
+  const arcCos=new Float64Array(droopSteps+1),arcSin=new Float64Array(droopSteps+1);
   for(const m of parts)for(let i=m.start;i<m.end;i++){
     const z=p.getZ(i);
     const [x,y]=m.axis(Math.abs(z));
@@ -95,13 +96,18 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
-    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastControls=s;lastBrake=s.spoilerRevision;
+    lastFlap=f;lastRoll=s.roll;lastControls=s;lastBrake=s.spoilerRevision;
     const limit=s.raised(-1) || s.raised(1) ? undefined:f ? extended:slats ? leadingOnly:clean;
     // Reset a closing linkage once before skipping it on subsequent flex.
     const count=Math.max(prior?.parts??parts.length,limit?.parts??parts.length);
     if(limit!==prior)g.setDrawRange(0,limit?.count??Infinity);
     prior=limit;
     const stroke=fowler(f);
+    if(slats && slats!==lastSlat)for(let i=0;i<=droopSteps;i++){
+      const a=droopAngle*slats*(1-i/droopSteps);
+      arcCos[i]=Math.cos(a);arcSin[i]=Math.sin(a);
+    }
+    lastSlat=slats;
     for(let k=0;k<count;k++){
       const m=parts[k];
       // Linkage and carriage geometry depend on flap position. Other
@@ -131,6 +137,12 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
         c=dx/length;h=dy/length;extension=length-closed;
       }
       for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
+        // The exposed sleeve runs from the moving lip to the fixed
+        // spar. Both edges keep exactly the angle of the adjoining skin.
+        if(m.seal!==undefined && i>=m.seal){
+          const k=(i-m.seal)%(droopSteps+1);
+          c=arcCos[k];h=arcSin[k];
+        }
         const x=pivot[2*i],y=pivot[2*i+1],dy=rest[j+1]-y,z=rest[j+2];
         let dx=rest[j]-x;
         if(m.servo && i>=m.servo.rod && dx>m.servo.closed-.1)dx+=extension;
@@ -182,7 +194,7 @@ function upperSkin(b:Batch,side:number){
 }
 
 function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:string,
-  surface:"plain"|"walkway"|"slat"|WingUV="plain",nose?:WingUV){
+  surface:"plain"|"walkway"|"droop"|"slat"|WingUV="plain",nose?:WingUV){
   const recess=surface instanceof WingUV;
   const chord=surface==="walkway" ? walkway:[from,...stations.filter(u=>u>from && u<to),to];
   const point=(s:Section,u:number,face:number)=>{
@@ -222,6 +234,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
     b.addOwned(loft(chord.map(u=>[point(s,u,1),point(s,u,-1)])),steel,[0,0,0]);
   }
   for(const u of [from,to]){
+    if(surface==="droop" && u===to)continue; // Closed by the droop seal.
     if(surface==="slat" && u===to){
       b.addOwned(loft(span.map(s=>slatCove(s,side)),undefined,side>0),"#657586",[0,0,0]);
       continue;
@@ -352,16 +365,6 @@ function spoilerDrive(b:Batch,parts:Motion[],index:number,side:number,angle:Pose
   parts.push({start,end:b.vertices,axis:()=>center,angle,servo:{hx,hy,armX,armY,closed,rod}});
 }
 
-// The inboard nose turns on a lower hinge. A rounded spar closes the
-// gap across the upper surface. Farther out, two rails per slat slide
-// through the front spar with the slat and keep the air slot open.
-function droopSpar(b:Batch,span:Section[],side:number){
-  b.addOwned(loft(span.map(s=>{
-    const [x,y,z]=skin(s,.14,side,-1),radius=skin(s,.14,side)[1]-y-.074*s[4];
-    return [0,.09,.18,.27,.36,.45].map((a):V=>[x-radius*Math.sin(a),y+radius*Math.cos(a),z]);
-  }),undefined,side<0),silver,[0,0,0]);
-}
-
 export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry,parked=false,wingMetal=metal){
   const fixed=model(),moving=model(),parts:Motion[]=[];
   const frameUV=new WingUV(),panelUV=new WingUV();
@@ -378,10 +381,11 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       panel(fixed,rows(a,b),side,0,.139,silver);
     for(const [i,[a,b]] of leading.entries()){
       const start=moving.vertices,spanRows=rows(a,b,wingStations);
-      panel(moving,spanRows,side,0,.137,silver,i<2 ? "plain":"slat",panelUV);
+      panel(moving,spanRows,side,0,.137,silver,i<2 ? "droop":"slat",panelUV);
       if(i<2){
-        droopSpar(fixed,spanRows,side);
-        parts.push({start,end:moving.vertices,leading:true,angle:l=>l*.356,
+        const seal=moving.vertices;
+        droopSeal(moving,spanRows,side);
+        parts.push({start,end:moving.vertices,seal,leading:true,angle:l=>l*droopAngle,
           axis:z=>skin(section(z),.14,1,-1)});
       }else{
         const hinge={leading:true,angle:(l:number)=>l*slatAngle,axis:slatPivot};

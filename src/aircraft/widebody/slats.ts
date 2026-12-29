@@ -27,11 +27,40 @@ const openings=leading.slice(2).flatMap(([a,b])=>supports(a,b).map(z=>{
 }));
 export const railStations=openings.map(o=>o.z);
 
+// Unlike a slat the inboard nose is hinged, with a closed upper joint.
+// Model just the exposed arc between lip and spar so the buried part
+// of the cover cannot cross the two end ribs or the upper skin.
+export const droopSteps=6,droopAngle=.356;
+export function droopSeal(b:Batch,span:Section[],side:number){
+  const row=(s:Section,face:number)=>{
+    const start=skin(s,.137,side,face),end=skin(s,.14,side,face);
+    return Array.from({length:droopSteps+1},(_,i):V=>{
+      const t=i/droopSteps;
+      return [start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t,start[2]];
+    });
+  };
+  const upper=span.map(s=>row(s,1)),lower=span.map(s=>row(s,-1));
+  b.addOwned(loft(upper,undefined,side>0),silver,origin);
+  b.addOwned(loft(lower,undefined,side<0),shadow,origin);
+  for(const i of [0,span.length-1])
+    b.addOwned(loft([upper[i],lower[i]],undefined,(side<0)===(i===0)),steel,origin);
+}
+
 // Divide the fixed leading edge at both jambs of each rail. The lower
 // lip needs extra clearance for the descending, swept running surface.
 // Use the same top and bottom vertices as the wing box at every joint.
 export function fixedNose(b:Batch,span:Section[],side:number){
-  const stations=span.concat(openings.flatMap(({z,gap})=>
+  // The closed droop joint already joins the upper and lower skins.
+  // Keep flat webs only in the gaps between devices. Their two corners
+  // match the ends of the seal even when the spar twists under load.
+  const hinged=leading.slice(0,2);
+  const first=span.findIndex(s=>s[0]>=leading[2][0])-1;
+  for(let i=1;i<=first;i++){
+    const from=span[i-1],to=span[i];
+    if(hinged.some(([a,b])=>from[0]>=a && to[0]<=b))continue;
+    b.addOwned(loft([from,to].map(s=>[skin(s,.14,side),skin(s,.14,side,-1)]),undefined,side<0),steel,origin);
+  }
+  const stations=span.slice(first).concat(openings.flatMap(({z,gap})=>
     [z-gap,z+gap].map(u=>section(u)))).sort((a,b)=>a[0]-b[0]);
   const rows=stations.map(s=>{
     const [z,,,,t]=s;

@@ -734,3 +734,7 @@ The station layout and panel count are based on Airbus material. Track section, 
 ### A380 mechanism recordings
 
 The slat gear orders, wind bands and transmission through the cabin are procedural approximations. The sound field uses the 24 simulated track positions. It combines the tracks on each side, with one pitch and pan per wing. The laboratory recordings use fixed inputs and an offline audio clock. Device speakers, live frame pacing and the acoustic response of an actual aircraft remain unmeasured.
+
+### A380 inboard leading edge
+
+The exposed sleeve is a geometric approximation. It shows the closed upper joint, lower seal and two end ribs. The internal rotary actuator, hinged arms and link geometry remain unmodelled. Four wing loads and 21 configurations were sampled for clearance. This does not establish clearance for the entire aircraft.

@@ -1009,6 +1009,34 @@ test("380 lever 1 keeps slats out while the flaps unload and re-extend independe
   assert.deepEqual([h.locked,h.position,h.slat,h.flap],[false,0,0,0]);
 });
 
+test("380 droop covers stay joined to the rotating lip and the flexing spar through reversals",()=>{
+  const root=new Group(),controls=new Circuit().controls;
+  const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const positions=(name:string)=>(root.getObjectByName(name) as Mesh).geometry.attributes.position;
+  const wing=positions("Flexible wing boxes"),nose=positions("High lift, spoilers and ailerons");
+  const indices=(p:typeof nose,z:number,side:number,u:number)=>{
+    const point=new Vector3(...wingSkin(section(z),u,side)),found:number[]=[];
+    for(let i=0;i<p.count;i++)if(new Vector3().fromBufferAttribute(p,i).distanceTo(point)<.00001)found.push(i);
+    return found;
+  };
+  const joints=[-1,1].flatMap(side=>[5.8,11.4].map(z=>{
+    const lip=indices(nose,z,side,.137),back=indices(nose,z,side,.14),fixed=indices(wing,z,side,.14);
+    assert.ok(lip.length>=2 && back.length && fixed.length);
+    const at=(i:number)=>new Vector3().fromBufferAttribute(nose,i);
+    return (stroke:number)=>{
+      const edge=new Vector3().fromBufferAttribute(wing,fixed[0]);
+      for(const i of lip)assert.ok(at(i).distanceTo(at(lip[0]))<.00001);
+      for(const i of back)assert.ok(at(i).distanceTo(edge)<.00001);
+      assert.ok(at(lip[0]).distanceTo(edge)>.6*stroke);
+    };
+  }));
+  for(const stroke of [0,.6,.27,1,0]){
+    controls.flex=3*stroke;
+    move(0,controls,stroke);
+    for(const check of joints)check(stroke);
+  }
+});
+
 test("380 slat-only travel moves the leading edges while both trailing edges stay put",()=>{
   const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;

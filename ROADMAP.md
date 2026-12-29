@@ -685,3 +685,7 @@ The rail openings are in place. Separate the sound at the front of each flexing 
 ### A380 moving wing and gear
 
 Both the leading edge and undercarriage now have local sources. Next inspect the droop noses near the engine pylons as they seal against the fixed wing, and the main body gear doors at the moment the trucks clear the belly.
+
+### A380 transition from wing to belly
+
+The droop nose covers now follow the hinged skin. Follow the underside from each wing root to the two body gear wells and inspect the centre doors, downlock links and wheel clearances during extension, a reversal and landing.
