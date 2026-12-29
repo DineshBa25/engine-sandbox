@@ -16,7 +16,7 @@ import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
 import {Flyby} from "../src/aircraft/widebody/flyby";
 import {strakeWake} from "../src/aircraft/widebody/strakeWake";
 import {strake} from "../src/aircraft/widebody/cowl";
-import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
+import {edgeField,flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
@@ -77,6 +77,25 @@ test("380 flap sound follows actual rolling distance, direction and the listener
   assert.ok(pass(-120).pitch>1 && pass(130).pitch<1);
   const above=flapField(-1,1,first.stroke,{...observer,rightZ:0,rightY:1});
   assert.ok(above.pan<0 && above.pitch===1);
+});
+
+test("380 flap wind follows the deployed side edge and unloads under the local roll spoiler",()=>{
+  const {controls}=new Circuit();
+  const ear={x:45.4,y:8,z:-26,rightX:1,rightZ:0};
+  const stowed=edgeField(-1,controls,0,ear),full=edgeField(-1,controls,1,ear);
+  assert.equal(stowed.level,0);
+  assert.ok(full.front.pan<0 && full.aft.pan>0);
+  assert.ok(full.aft.pan>stowed.aft.pan);
+  assert.ok(full.aft.gain>4*edgeField(1,controls,1,ear).aft.gain);
+  controls.flex=2;
+  const raised=edgeField(-1,controls,1,ear);
+  assert.ok(raised.aft.range<full.aft.range && raised.level>full.level);
+  controls.roll=1;
+  for(let i=0;i<80;i++)controls.moveSpoilers(0,.01);
+  assert.ok(edgeField(-1,controls,1,ear).level<raised.level);
+  assert.equal(edgeField(1,controls,1,ear).level,raised.level);
+  const pitch=(x:number)=>edgeField(1,controls,1,{...ear,x,velocity:{x:-71,y:0,z:0}}).front.pitch;
+  assert.ok(pitch(-120)>1 && pitch(130)<1);
 });
 
 test("380 flap drive sound follows the crank turning faster near FULL while roller speed falls",()=>{
@@ -946,6 +965,23 @@ test("380 wet wake follows both moving flap edges and leaves the old air behind 
   f.practice();
   f.speed=70;f.step(.3,1,1);
   assert.equal(f.wingWake.until,0);
+});
+
+test("380 rain stays on the flap after the shower and drains faster at approach speed",()=>{
+  const parked=new Circuit(),flying=new Circuit();
+  flying.practice(true);
+  for(const s of [parked,flying]){
+    s.step(.25,1,0);
+    assert.equal(s.wingWake.film,0);
+    s.step(2,1,1);
+    assert.ok(s.wingWake.film>.95);
+    s.step(3,0,0);
+    assert.ok(s.wingWake.film>0 && s.wingWake.film<.95);
+  }
+  assert.ok(flying.wingWake.film<.5*parked.wingWake.film);
+  assert.ok(flying.wingWake.runback>parked.wingWake.runback);
+  flying.step(18,0,0);
+  assert.equal(flying.wingWake.film,0);
 });
 
 test("380 upper wing cloud forms under load in rain and clears on lift dump or unloading",()=>{

@@ -395,6 +395,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     apron.intensity=light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
     const night=light.lamps.value;
+    jet.film.set(s.wingWake.film,s.wingWake.runback,Math.min(1,s.airspeed/82),night);
     mist(s,camera,night);
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
     vortices(s,camera,lamps);

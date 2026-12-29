@@ -794,3 +794,7 @@ The support station, inertia, aerodynamic weights, response frequencies and damp
 ### A380 sleeve drive and wet wake limits
 
 The visible glands, collars, channel angles and feet use estimated dimensions. The motor, flexible shafts and internal ball screws are not visible. Both sleeves take the same travel command. Separate fan speeds can produce different sound and spray on the two sides. The water sheets use soft particles and estimated momentum. Local puddle depth, fluid ingestion and jet interaction with nearby vehicles are unmodelled.
+
+### A380 wing surface and flow estimates
+
+The two noise regions approximate the exposed side edge of the last flap. The model omits separate sources at the narrow internal joints. The roll recordings use synthetic broadband noise. Their levels are relative to the preceding simulator build. The panel film uses estimated drainage, an approximate sky reflection and an averaged texture at distance. It does not change lift or simulate icing. Parked background copies retain their original paint.

@@ -745,3 +745,7 @@ Compare the sleeve opening with the wet runway wake of engines 2 and 3. Keep the
 ### A380 flap air noise
 
 Check the sound against the moving edge of the outer flap. Compare roll in both directions, a flap selection and lift dump from the Ailerons view, a seat at the wing and a passing camera. Keep drive sounds distinct at the gate.
+
+### A380 final approach and rotation
+
+Keep the window, aisle, Ailerons and near-flap microphone comparisons when tuning approach noise. Recheck the transition from rain to clear air during rotation, flap retraction and a go-around. Compare the wet slats and wingtip lights on a physical phone when one is available.

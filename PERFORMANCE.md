@@ -3966,3 +3966,11 @@ At 900 × 460 the rendered reversal sample held at 77 draws and 404,967 triangle
 ### A380 reverser drives and spray
 
 At 900 × 460 in daytime rain, paired 114 kt Chase captures stayed at 193 draws. Triangles rose from 541,984 to 548,736 with both reversers deployed. The 113 kt Engines view held at 94 draws and grew from 427,226 to 432,348 triangles. Both versions used 185 draws and 529,292 triangles before reverse selection. The 100 kt Chase view after stow used 178 draws in both. These are WebGL counts in Chromium with software rendering. They exclude the cost of alpha blending on device GPUs.
+
+### A380 moving flap sound and rain film
+
+Compared four pairs of 12 s stereo Web Audio recordings at 44.1 kHz, with the same seed and 25 control updates per second. Across the full clip, stereo RMS changed by +0.48 dB at Ailerons, +0.35 dB in the window seat, +0.63 dB near the exposed flap and +0.28 dB at the distant microphone. In the 2.65–3.12 s reversal sample the Ailerons right channel gained 2.4 dB in the 140–285 Hz band. The largest new peak was 0.512 of digital full scale beside the flap. The uncompressed levels describe this mix and these inputs only.
+
+The wet surface adds a 64 × 32 single-channel texture with mipmaps and uses the wing’s existing draw. At 900 × 460 in daytime rain the Slats view retained 53 draws and 316,648 triangles and the wing seat retained 66 draws and 401,104 triangles. These counts do not measure the additional fragment work.
+
+Vite reported a combined 457.31 kB gzip for the twelve JavaScript files referenced directly by the A380 page after adding the moving sound sources and wet paint. The preceding reverser build reported 456.16 kB for the corresponding files. These totals exclude CSS, fonts and lazy loads.

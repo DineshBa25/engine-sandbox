@@ -50,6 +50,20 @@ export function fowler(f:number){
   return (Math.sqrt(rail2*length2-(y+x*trackDrop)**2)-x+trackDrop*y)/rail2;
 }
 export const flapSpans=[[5.86,11.72],[11.78,18.54],[18.6,26]] as const;
+export const outerFlap=flapSpans[flapSpans.length-1][1];
+const edgeRib=section(outerFlap);
+const [pinX,pinY]=skin(edgeRib,flapHinge,1,0);
+const [aftX,aftY]=skin(edgeRib,1,1,0);
+
+// The local chord line at the outer end of the last flap. Move the
+// hinge down its track and rotate the trailing edge about that hinge.
+// Apply the appropriate wing's bending frame to both points afterwards.
+export function flapEdge(f:number){
+  const angle=-f*fullFlap*Math.PI/180,travel=fowler(f)*travelScale(outerFlap);
+  const hx=pinX+travel,hy=pinY-trackDrop*travel,c=Math.cos(angle),s=Math.sin(angle);
+  return {hx,hy,x:hx+(aftX-pinX)*c-(aftY-pinY)*s,y:hy+(aftX-pinX)*s+(aftY-pinY)*c};
+}
+
 export const flapJoints=[.27,.56,.82];
 // Station, projection beyond the trailing edge, deployed angle, maximum
 // width and mid-fairing length (Vollrath, A380 fairings, table 1).

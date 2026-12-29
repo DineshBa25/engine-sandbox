@@ -1,14 +1,10 @@
 import type {Circuit} from "./circuit";
-import {fullFlap} from "./highLift";
 import {pivot} from "./taxiPath";
 import {baseLift,liftSlope,maxLift} from "./wingLoad";
-import {flapHinge,flapSpans,fowler,lastRib,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
+import {flapEdge,lastRib,outerFlap,section,skin,WingBend} from "./wingPlan";
 
 // NASA 20080014303. At approach incidence the strongest vortex can
 // roll up from the outboard flap edge, well inside the wingtip.
-const outer=flapSpans[flapSpans.length-1][1];
-const [hx,hy]=skin(section(outer),flapHinge,1,0);
-const [x,y]=skin(section(outer),1,1,0);
 const [tipX,tipY]=skin(section(lastRib),1,1,0);
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
 export const wakeLife=1.38;
@@ -35,7 +31,7 @@ export function cloudWater(s:Circuit,rain:number){
 // Record in the same local world axes as the runway. Each sample is a
 // parcel of air, left behind even when the wing rolls or the camera cuts.
 function filament(side:number,flap:boolean){
-  return {side,flap,frame:new WingBend(side*(flap ? outer:lastRib)),
+  return {side,flap,frame:new WingBend(side*(flap ? outerFlap:lastRib)),
     history:Array.from({length:wakeSamples},()=>({time:-Infinity,x:0,y:0,z:0,strength:0,dx:0,dy:0,dz:0}))};
 }
 
@@ -46,9 +42,22 @@ export class WingWake{
   strakes=0;
   cloud=0;
   distance=0;
+  film=0;
+  runback=0;
   private next=0;
 
   advance(s:Circuit,rain:number,dt:number){
+    // Rain on the paint persists after leaving the shower. Faster air
+    // drives the film aft and clears it sooner. Use the lower rain layer
+    // sampled at the windshield, independently of pressure condensation.
+    const drops=s.windshield.rain;
+    if(drops || this.film){
+      const flow=unit(s.airspeed/82);
+      const rate=drops>this.film ? 1.9:.047+.36*flow;
+      this.film+=(drops-this.film)*(1-Math.exp(-dt*rate));
+      if(!drops && this.film<.003)this.film=0;
+      this.runback=(this.runback+dt*(.008+.098*flow))%1;
+    }
     // The attached cloud forms during rotation and clears as lift
     // decays. Only the free vortex trails stop shedding on contact.
     const water=cloudWater(s,rain)*(1-s.controls.dump);
@@ -64,9 +73,7 @@ export class WingWake{
       this.head=(this.head+1)%wakeSamples;
       this.next=s.elapsed+1/30;
     }
-    const f=s.flaps,angle=-f*fullFlap*Math.PI/180,travel=fowler(f)*travelScale(outer);
-    const tx=hx+(x-hx)*Math.cos(angle)-(y-hy)*Math.sin(angle)+travel;
-    const ty=hy+(x-hx)*Math.sin(angle)+(y-hy)*Math.cos(angle)-trackDrop*travel;
+    const f=s.flaps,{x:tx,y:ty}=flapEdge(f);
     const cb=Math.cos(s.bank),sb=Math.sin(s.bank),cy=Math.cos(s.yaw),sy=Math.sin(s.yaw);
     const cp=Math.cos(s.gearState.pitch),sp=Math.sin(s.gearState.pitch);
     const alpha=s.pitch-Math.atan2(s.climbRate,s.airspeed);

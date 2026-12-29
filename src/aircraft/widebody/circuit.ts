@@ -217,8 +217,8 @@ export class Circuit{
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
       if(!this.manual?.failed){
-        this.wingWake.advance(this,rain,dt);
         this.windshield.advance(this.elapsed,rain,this.height,this.airspeed*3600/1852);
+        this.wingWake.advance(this,rain,dt);
       }
     }
   }

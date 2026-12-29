@@ -3174,3 +3174,13 @@ The panel beyond the outer pylon now bends independently under roll and ground l
 Added six sliding actuators to each inboard reverser. Dry daytime checks showed the vanes and the polished rod appearing during opening and the sleeve covering them on closure. A 101-position geometry check found at least 13 mm between the sampled drive vertices and the channel walls, and 5 mm between the stationary grid vertices and the outer lip. These are model clearances.
 
 In daytime rain the two inboard engines now throw water beyond the wheel tracks. Compared 12 matching frames at touchdown, opening, full reverse and stow, including the views from ahead and behind. Used the [A380 runway spray photograph](https://www.flightaware.com/photos/view/926135-ba349b1d3d0f44e3c55154a2785f061fa2bac1a1) for visual context. The outer engines stay at forward idle. The production build and all 1,014 tests passed, including 109 flight tests. The preceding wing response release also passed a public Chromium wet landing check using 320 × 480 and 568 × 320 touch emulation.
+
+### A380 wing noise and wet paint
+
+The high and low parts of the flap airflow now move with the end of the outer flap. Recorded both roll directions and a flap retraction from the Ailerons camera, upper deck, beside the flap and at distance. The change is clearest near the surface. The new film on the paint drains after rain and remains distinct from the cloud that disappears at lift dump.
+
+Checked daytime rain at 138 kt from Controls, Wing seat and Slats. The wet night manual approach accepted roll input in both directions at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The landing reached 136 kt on contact. Audio continued through deployment of the spoilers. These were Chromium emulations using software WebGL.
+
+The preceding reverser build also completed the guided B3 circuit at 10× in night rain. Four-engine start, taxi, 27R departure, approach, spoiler deployment, E2 exit, docking, upper deck disembarkation and reboarding ran without page errors.
+
+The production build and 1,016 tests passed. In a separate rainy touch run the pilot selected flaps 3 from FULL and raised the gear at 320 × 480. The bay doors opened, the wheels folded in and the doors closed. After rotation to 568 × 320, selecting FULL and extending the gear restored both positions. All three dry 900 × 460 images matched the preceding release byte for byte.

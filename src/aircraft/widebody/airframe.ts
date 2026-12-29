@@ -67,7 +67,8 @@ export function widebody(parked=false){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
   }
   finish(root,wells.cut(body.finish()),metal,"Belly fairing and tail cone");
-  const wingMetal=wingFinish(metal);
+  const film=new T.Vector4();
+  const wingMetal=wingFinish(metal,parked ? undefined:film);
   const controls=flightSurfaces(root,metal,wells.cut,parked,wingMetal);
   const wheels=landingGear(root,metal,wells.fit(root,metal,parked,wingMetal),parked);
   function flaps(amount:number,input?:Actuators,slats=amount,expose=false){
@@ -79,5 +80,5 @@ export function widebody(parked=false){
       reverse?.(input?.reversers??0);
     }
   }
-  return {root,fans,wheels,windows,wipers,flaps,lamps,inlet};
+  return {root,fans,wheels,windows,wipers,flaps,lamps,inlet,film};
 }

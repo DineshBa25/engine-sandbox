@@ -2,7 +2,7 @@ import {liftDrive} from "../liftDrive";
 import {soundField,type EngineEar} from "./engineSound";
 import {flapRate,fullFlap} from "./highLift";
 import {driveGeometry,rollerHeight,rollerStations,wheelTurn} from "./flapLinkage";
-import {driveStation,flapHinge,flapTracks,fowler,initialStrokeRate,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
+import {driveStation,flapEdge,flapHinge,flapTracks,fowler,initialStrokeRate,outerFlap,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
 import type {Actuators} from "./actuators";
 
 const centre=(rollerStations[0]+rollerStations[1])*.5;
@@ -12,6 +12,25 @@ const supports=flapTracks.map(([z])=>{
 });
 const rib=section(-driveStation),output=driveGeometry(rib);
 const defaultEar:EngineEar={x:35,y:6,z:0,rightX:0,rightZ:1};
+
+// NASA 19970022599. The dominant frequency falls along the side edge.
+// Resolve the turbulent forward region and the larger, slower vortex
+// aft separately. The relative levels and spoiler shielding are estimates.
+const endFrame=new WingBend(outerFlap);
+const maxSin=Math.sin(fullFlap*Math.PI/180);
+export function edgeField(side:number,s:Actuators,f:number,eye?:EngineEar,sound?:number){
+  const {hx,hy,x,y}=flapEdge(f);
+  const tip=s.tip(side);
+  endFrame.set(tip);
+  const field=(u:number)=>{
+    const p=endFrame.point(hx+(x-hx)*u,hy+(y-hy)*u);
+    return soundField(p.x,p.y,p.z*side,eye??defaultEar,false,sound);
+  };
+  const load=Math.max(0,Math.min(1,(tip-.65)/1.45));
+  const projected=Math.sin(f*fullFlap*Math.PI/180)/maxSin;
+  const level=projected*(.56+.44*load)*(1-.78*s.spoiler(side,6));
+  return {front:field(.08),aft:field(.87),level};
+}
 
 // A common drive moves the six supports on each side. Use the crank
 // at station 4 as a proxy for its speed, independently of tread speed.

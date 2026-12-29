@@ -1,7 +1,7 @@
 import {liftDrive} from "../liftDrive";
 import {slatRate} from "./highLift";
 import {slatSound} from "./slatSound";
-import {flapSound} from "./flapSound";
+import {edgeField,flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
 import {hydraulicSound,spoilerWake} from "./spoilerSound";
@@ -287,9 +287,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const flowSpeed=(speed:number)=>speed<.84 ? speed:.84+.14*(1-Math.exp(-7.14*(speed-.84)));
   const wings=[-1,1].map(side=>{
     const station=new WingBend(side*21.5);
-    const pan=ctx.createStereoPanner();
-    pan.connect(direct);pan.connect(wall);
-    const edge=wash(pan,side<0 ? .32:3.9,.78);
+    const shear=ctx.createStereoPanner(),eddy=ctx.createStereoPanner();
+    for(const p of [shear,eddy]){p.connect(direct);p.connect(wall);}
+    const edge=wash(shear,side<0 ? .32:3.9,.89,side<0 ? 5.78:5.17);
+    const curl=wash(eddy,side<0 ? 4.61:1.47,1.17,side<0 ? 5.36:5.93);
     const brakes=ctx.createStereoPanner();
     brakes.connect(direct);brakes.connect(wall);
     const wake=wash(brakes,side<0 ? 1.97:5.52,1.07);
@@ -301,23 +302,29 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const k=(i+(side<0 ? 7109:19713))%samples.length;
       return samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
     };
-    let open=false;
+    let open=false,flowing=false;
     return (s:Circuit,speed:number,eye?:Eye,sound?:number)=>{
-      const {x,y,z}=station.set(s.controls.tip(side)).point(42,6);
-      const dx=x-(eye?.x??35),dz=z-(eye?.z??0);
-      const pass=eye?.velocity ? soundField(x,y,z,eye,false,sound):undefined;
-      const pitch=pass?.pitch??1;
-      const distance=pass?.range??Math.hypot(dx,dz,y-(eye?.y??6));
-      const azimuth=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.max(1,distance):side*.56;
-      set(pan.pan,pass?.pan??(.88*azimuth));
-      // Roll off the gain above approach speed. Frequency still follows
-      // the airspeed through a high-speed deployment.
       const flow=flowSpeed(speed);
-      const dynamic=flow**2.5*Math.min(1.27,32/(distance+11));
-      const gust=1+.16*Math.sin(s.elapsed*8.9+side)+.09*Math.sin(s.elapsed*14.3-side);
-      edge((344+689*speed)*pitch,dynamic*s.flaps*(.122+.021*gust));
+      if(flow>.035 && s.flaps){
+        const {front,aft,level}=edgeField(side,s.controls,s.flaps,eye,sound);
+        set(shear.pan,front.pan);set(eddy.pan,aft.pan);
+        // Approximate fifth-power intensity scaling. Larger eddies on
+        // the aft end of the flap shift down as the flap deflects.
+        const strength=flow**2.5*level,t=s.elapsed;
+        const higher=1+.22*turbulence(11*t+1648);
+        const lower=1+.38*turbulence(4.6*t+874)+.2*turbulence(14*t+163);
+        edge((113+1300*speed)*front.pitch,strength*front.gain*.142*higher);
+        curl((45+231*speed/(.56+.44*s.flaps))*aft.pitch,strength*aft.gain*.64*lower);
+        flowing=true;
+      }else if(flowing){
+        edge(900,0);curl(220,0);
+        flowing=false;
+      }
       const source=spoilerWake(s.controls,side,eye);
       if(source){
+        const {x,y,z}=station.set(s.controls.tip(side)).point(42,6);
+        const pass=eye?.velocity ? soundField(x,y,z,eye,false,sound):undefined;
+        const pitch=pass?.pitch??1;
         set(brakes.pan,pass?.pan??(.91*source.pan));
         // Approximate sixth-power energy scaling with cubic pressure.
         // A low wake and brighter side edges replace a single centre

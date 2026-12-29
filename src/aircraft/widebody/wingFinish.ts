@@ -1,4 +1,5 @@
 import * as T from "three";
+import {seeded} from "../../city/plan";
 import {canvasMap} from "../geometry";
 import {flapJoints,type Section} from "./wingPlan";
 
@@ -10,11 +11,63 @@ const size=768,strip=192,tilesY=strip*2,height=size+tilesY+strip,cell=size/2,bor
 const head=size/3,headWidth=head-2*border,headHeight=strip-2*border;
 export const wingMaterialName="380 wing skin";
 
-export function wingFinish(source:T.Material){
+// Sample the water in panel coordinates so the pattern follows the
+// hardware through hinge motion and wing flex. Mipmaps average out the
+// narrow streaks on the far wing. No second layer of geometry.
+function wetPaint(metal:T.MeshStandardMaterial,film:T.Vector4){
+  const data=new Uint8Array(64*32),random=seeded(8621);
+  for(let i=0;i<data.length;i++)data[i]=Math.floor(256*random());
+  const ripple=new T.DataTexture(data,64,32,T.RedFormat);
+  ripple.wrapS=ripple.wrapT=T.RepeatWrapping;
+  ripple.magFilter=T.LinearFilter;
+  ripple.minFilter=T.LinearMipmapLinearFilter;
+  ripple.generateMipmaps=true;
+  ripple.needsUpdate=true;
+  metal.addEventListener("dispose",()=>ripple.dispose());
+  const illuminate=metal.onBeforeCompile;
+  metal.onBeforeCompile=(shader,renderer)=>{
+    illuminate(shader,renderer);
+    shader.uniforms.wingWater={value:film};
+    shader.uniforms.trails={value:ripple};
+    shader.fragmentShader="uniform vec4 wingWater; uniform sampler2D trails;\n"+shader.fragmentShader
+      .replace("#include <roughnessmap_fragment>",`
+        #include <roughnessmap_fragment>
+        float coating=0.;
+        if(wingWater.x>0.){
+          // Paint atlas rows in units of one strip. Exclude door
+          // linings, lower panels, cove interiors and bare hardware.
+          float row=(1.-vMapUv.y)*7.;
+          float mask=float((row<1. && vMapUv.x>.6667) ||
+            (row>=1. && row<2.) || (row>=2. && row<4. && vMapUv.x<.5));
+          vec2 uv=vec2(vMapUv.x*mix(4.,13.,step(2.,row)),row);
+          float track=texture2D(trails,vec2(uv.x,uv.y*.18-wingWater.y)).r;
+          float bead=texture2D(trails,vec2(uv.x*1.57,uv.y*2.1-wingWater.y)).r;
+          float water=mix(bead,track,wingWater.z);
+          coating=mask*wingWater.x*(.49+.51*water);
+          roughnessFactor=mix(roughnessFactor,.145,coating);
+          diffuseColor.rgb*=1.-.15*coating;
+        }`)
+      .replace("#include <opaque_fragment>",`
+        if(coating>0.){
+          vec3 eyeWater=normalize(vViewPosition);
+          vec3 skyRay=inverseTransformDirection(reflect(-eyeWater,normal),viewMatrix);
+          float angleWater=1.-clamp(dot(normal,eyeWater),0.,1.);
+          float fresnel=.02+.98*pow(angleWater,5.);
+          float above=smoothstep(-.17,.25,skyRay.y);
+          vec3 skyWater=mix(vec3(.72,.845,.97),vec3(.036,.067,.125),wingWater.w);
+          outgoingLight=mix(outgoingLight,skyWater*(.18+.82*above),fresnel*coating);
+        }
+        #include <opaque_fragment>`);
+  };
+  metal.customProgramCacheKey=()=>"380-wet-wing";
+}
+
+export function wingFinish(source:T.Material,film?:T.Vector4){
   if(!(source instanceof T.MeshStandardMaterial))return source;
   const metal=source.clone();
   metal.name=wingMaterialName;
   metal.onBeforeCompile=source.onBeforeCompile;
+  if(film)wetPaint(metal,film);
   metal.map=canvasMap(size,height,c=>{
     c.fillStyle="#fff";c.fillRect(0,0,size,height);
     const rect=(x:number,y:number,w:number,h:number,color:string)=>{
