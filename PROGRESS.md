@@ -2974,3 +2974,9 @@ The [nose gear before](docs/380-nose-light-before.jpg) shows the landing beam st
 The production build and 986 tests passed. A night rain run covered taxi power, advancing the thrust lever, the cockpit and nose views, a roll to 31 kt and retraction from Final 27R. Chromium viewport checks covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Additional daylight checks covered the powered strut at 568 × 320. These checks used browser emulation.
 
 After sharing the pavement projection calculation, the 738 rendered the wet Port Alder runway from Cockpit and Chase with no browser errors.
+
+### A380 wing twist and wheel-well clearance
+
+In Controls on final, a black triangle showed through the upper wing next to the fuselage. Compare the [old wing root](docs/380-root-before.jpg) with the [reshaped fairing](docs/380-root-after.jpg). A downward ray grid on the affected corner found 179 exposed points before and zero afterwards. The new wing also pitches down at the leading edge as the spar rises. Full flaps, ailerons, spoiler drives, lamps and all four engines move with the section.
+
+The production build and 987 tests passed. In Chromium, Final 27R with opposite roll inputs covered both window seats, both aisles, [Wing seat on a 320 px screen](docs/380-flex-phone.jpg), Wing and Controls. The five viewport checks ran at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. A separate night rain run used 568 × 320.

@@ -15,7 +15,7 @@ import {Flyby} from "../src/aircraft/widebody/flyby";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,tipMach} from "../src/aircraft/widebody/fan";
-import {pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
+import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {wheelWells} from "../src/aircraft/widebody/bays";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
@@ -609,27 +609,63 @@ test("380 fences lean as the spar bends and the lamps and pylons follow both win
     const {lenses}=lights(flight,.05,480,1);
     for(const side of [-1,1]){
       const rim=new WingBend(side*lastRib).set(tip);
-      const top=7.67,bottom=5.24;
-      assert.ok(Math.abs(Math.hypot(rim.y(top)-rim.y(bottom),rim.z(top)-rim.z(bottom))-(top-bottom))<1e-8);
-      if(tip>0)assert.ok(side*rim.z(top)<side*rim.z(bottom) && side*rim.z(6.37)<lastRib);
-      const lamp=side>0 ? [lenses.x,lenses.y]:[lenses.z,lenses.w];
+      const top=rim.point(48.63,7.67),bottom=rim.point(48.63,5.24);
+      assert.ok(Math.abs(Math.hypot(top.x-bottom.x,top.y-bottom.y,top.z-bottom.z)-2.43)<1e-8);
+      if(tip>0)assert.ok(side*top.z<side*bottom.z && side*rim.point(48,6.37).z<lastRib);
+      const lamp=lenses[side>0 ? 0:1];
       let gap=Infinity,upper=Infinity;
       for(let i=0;i<skin.count;i++){
         if(side*rest.getZ(i)<39)continue;
         const y=skin.getY(i),z=skin.getZ(i);
-        gap=Math.min(gap,Math.hypot(skin.getX(i)-46.94,y-lamp[0],side*z-lamp[1]));
-        upper=Math.min(upper,Math.hypot(y-rim.y(top),z-rim.z(top)));
+        gap=Math.min(gap,Math.hypot(skin.getX(i)-lamp.x,y-lamp.y,side*z-lamp.z));
+        upper=Math.min(upper,Math.hypot(skin.getX(i)-top.x,y-top.y,z-top.z));
       }
       assert.ok(gap<.025 && upper<.016);
     }
     for(const e of engines){
       const mount=pylonPose(e,tip),frame=new WingBend(e.z).set(tip);
-      const y=section(Math.abs(e.z))[3],arm=y-e.y;
-      assert.ok(Math.abs(mount.y+arm*Math.cos(mount.angle)-frame.y(y))<1e-9);
-      assert.ok(Math.abs(mount.z+arm*Math.sin(mount.angle)-frame.z(y))<1e-9);
+      const pose=new Matrix4().makeRotationX(mount.angle).multiply(new Matrix4().makeRotationZ(mount.twist));
+      pose.setPosition(mount.x,mount.y,mount.z);
+      const [,lead,,y]=section(Math.abs(e.z));
+      const point=frame.point(lead,y),attach=new Vector3(lead-e.x,y-e.y,0).applyMatrix4(pose);
+      assert.ok(attach.distanceTo(new Vector3(point.x,point.y,point.z))<1e-9);
+      const eye={x:22,y:6,z:3,rightX:1,rightZ:0};
+      const {fan,jet}=engineField(e,tip,eye,true);
+      for(const [x,field] of [[rotorStation,fan],[nozzleStation,jet]] as const){
+        const mapped=new Vector3(x,0,0).applyMatrix4(pose);
+        assert.ok(Math.abs(field.range-Math.hypot(mapped.x-eye.x,mapped.y-eye.y,mapped.z-eye.z,1))<1e-9);
+      }
     }
   }
   assert.deepEqual(skin.array,rest.array);
+});
+
+test("380 chords twist nose down with upward bending after hinge travel, with a rigid carry-through",()=>{
+  const root=new Group(),s=new Circuit().controls,move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const g=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry;
+  s.roll=.7;
+  move(1,s);
+  const rest=g.attributes.position.clone(),norm=g.attributes.normal.clone();
+  for(const tip of [1.85,-.4,3.6,0]){
+    s.flex=tip;
+    move(1,s);
+    for(const side of [-1,1]){
+      const tipFrame=new WingBend(side*lastRib).set(tip);
+      const front=tipFrame.point(47,6.37),back=tipFrame.point(49,6.37);
+      assert.equal(Math.sign(back.y-front.y),Math.sign(tip));
+      assert.ok(Math.abs(Math.hypot(back.x-front.x,back.y-front.y,back.z-front.z)-2)<1e-9);
+      assert.deepEqual(new WingBend(side*6).set(tip).point(39,5),{x:39,y:5,z:side*6});
+    }
+    for(let i=0;i<rest.count;i+=37){
+      const v=new Vector3().fromBufferAttribute(g.attributes.position,i);
+      const frame=new WingBend(rest.getZ(i)).set(tip).point(rest.getX(i),rest.getY(i));
+      assert.ok(v.distanceTo(new Vector3(frame.x,frame.y,frame.z))<.00001);
+      const n=new Vector3().fromBufferAttribute(g.attributes.normal,i);
+      assert.ok(Math.abs(n.length()-new Vector3().fromBufferAttribute(norm,i).length())<1e-6);
+    }
+  }
+  assert.deepEqual(g.attributes.position.array,rest.array);
+  assert.deepEqual(g.attributes.normal.array,norm.array);
 });
 
 test("380 centre ailerons follow roll by 350 ms while common droop and lift dump stay together",()=>{

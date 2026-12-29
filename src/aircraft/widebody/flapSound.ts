@@ -25,9 +25,9 @@ export function flapField(side:number,tip:number,stroke:number,eye?:Eye){
   let energy=0,lateral=0;
   for(const p of supports){
     const travel=stroke*p.run;
-    const frame=p.frame.set(tip),y=p.y-trackDrop*travel;
-    const dx=p.x+travel-(eye?.x??35),dz=frame.z(y)*side-(eye?.z??0);
-    const dy=frame.y(y)-(eye?.y??6);
+    const {x,y,z}=p.frame.set(tip).point(p.x+travel,p.y-trackDrop*travel);
+    const dx=x-(eye?.x??35),dz=z*side-(eye?.z??0);
+    const dy=y-(eye?.y??6);
     const d2=dx*dx+dy*dy+dz*dz;
     const weight=p.run*p.run/(25+d2);
     energy+=weight;

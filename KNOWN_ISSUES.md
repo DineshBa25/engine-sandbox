@@ -658,3 +658,7 @@ The partial command fractions and surface rates are estimates. Tire puffs repres
 ### A380 forward lighting
 
 The automatic schedule approximates crew selection for the circuit. It does not model independent switch positions, lamp warm-up or failures. Lamp placement, beam widths and output are estimates. The two landing reflectors at each root share one projected beam, as do the three takeoff reflectors on the nose gear. The detailed footprints and wet reflections apply to registered airfield surfaces. Other scenery receives only the weaker forward spill.
+
+### A380 elastic wing
+
+The coupling gives about 2° of washout at 1.85 m of tip rise. It is an estimate for the visual and audio model. It does not solve an independent torsional vibration mode or feed the local angle back into the lift calculation. Timing and mobile views have only been checked on the host and in browser emulation.

@@ -14,9 +14,9 @@ export function spoilerWake(s:Actuators,side:number,eye?:Ear){
     const fraction=Math.sin(p.limit*s.spoiler(side,p.index));
     if(!fraction)continue;
     const h=p.chord*fraction;
-    const frame=mounts[p.index-1].set(s.tip(side)),y=p.y+h*.5;
-    const dx=p.x-(eye?.x??35),dz=frame.z(y)*side-(eye?.z??0);
-    const dy=frame.y(y)-(eye?.y??6);
+    const {x,y,z}=mounts[p.index-1].set(s.tip(side)).point(p.x,p.y+h*.5);
+    const dx=x-(eye?.x??35),dz=z*side-(eye?.z??0);
+    const dy=y-(eye?.y??6);
     const range=Math.max(1,Math.hypot(dx,dy,dz));
     const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/range:side*.56;
     const amplitude=Math.min(1.56,31/(range+9))*(1-.125*dx/range);

@@ -1,4 +1,4 @@
-import {nozzleStation,pylonPose,rotorStation} from "./pylon";
+import {nozzleStation,pylonFrame,rotorStation} from "./pylon";
 import type {Core} from "./core";
 
 type Velocity={x:number;y:number;z:number};
@@ -31,8 +31,11 @@ export function soundField(x:number,y:number,z:number,ear:EngineEar,cabin:boolea
 // Resolve the inlet and jet independently. At a window over the wing,
 // the compressor can be ahead of the listener and the jet behind them.
 export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:EngineEar,cabin:boolean,sound=340.29){
-  const {y,z}=pylonPose(engine,tip);
-  const source=(station:number)=>soundField(engine.x+station,y,z,ear,cabin,sound);
+  const mount=pylonFrame(engine.z,tip);
+  const source=(station:number)=>{
+    const {x,y,z}=mount.point(engine.x+station,engine.y);
+    return soundField(x,y,z,ear,cabin,sound);
+  };
   const fan=source(rotorStation),jet=source(nozzleStation);
   return {fan,jet,inlet:fan.gain*(1+.56*fan.front),rear:jet.gain*(1-.66*jet.front)};
 }

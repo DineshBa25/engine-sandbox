@@ -621,3 +621,5 @@ The outer wing now turns and contracts with flex, including the fence, ailerons 
 First contact now drives the partial command and wheel effects. The wet rollout revealed a bright wash on the nose gear doors. Check the beam origin, forward lamps and door clearance against the A380 exterior lighting diagrams.
 
 The forward lights now sit in the fixed leading edges and on the nose gear. Check the turnoff pair from the captain’s seat at E2 during a slow turn. Revisit how the runway reflections and spray look from outside as the nose settles.
+
+Wing sections and nacelles now twist with the load. Next, compare the engine notes heard on both passenger decks during acceleration and power reduction. Preserve the separate rotor speeds and mechanical timing through idle and reverse.

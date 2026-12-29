@@ -3781,3 +3781,7 @@ In two 8 s stereo renders at 44.1 kHz the dry Flyby reached 0.190 peak and the w
 Matched 900 × 460 night rain captures in Chromium retained 77 draws from Nose gear at rest and 87 from Front. The landing fixtures, taxi lamps and larger nose cluster added 2,104 submitted triangles in both views. The pavement shader shares its coordinates and wet response with the 738. The scene still uses one spotlight for forward spill.
 
 On the original nose door, 58.8% of a 33 × 32 pixel patch beginning at (434, 88) exceeded 250 in 8-bit grayscale. The new image measured 0% there. In the paired cockpit images, median grayscale in a 96 × 34 patch of runway beginning at (404, 198) rose from 8 to 78. These are screenshot measurements from software rendering. They do not measure real illuminance.
+
+### A380 bend and twist
+
+At 900 × 460 in Chromium software WebGL the aft window stayed at 63 draws before and after a right roll. The longer fairing and wheel-well cuts added 340 submitted triangles to the original 323,794 at rest on final and 336,722 during the roll. A Node benchmark of two wing batches, median of seven sets of 380 updates after warmup, moved from 0.32 to 0.48 ms in clean flex and 0.55 to 0.73 ms during full flap roll. The extra local coordinates cost about 658 KiB over 56,124 vertices. These are CPU updates, excluding GPU upload or drawing.

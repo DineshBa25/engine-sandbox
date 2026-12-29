@@ -75,7 +75,7 @@ export function signalLights(root:T.Group){
   const points=new T.Float32BufferAttribute(positions.flat(),3);
   geo.setAttribute("position",points);
   geo.setAttribute("channel",new T.Float32BufferAttribute(channels,1));
-  const pulse=new T.Uniform(new T.Vector4()),lenses=new T.Vector4();
+  const pulse=new T.Uniform(new T.Vector4()),lenses=[new T.Vector3(),new T.Vector3()];
   const forward=new T.Uniform(new T.Vector4());
   const exposure=new T.Uniform(new T.Vector2());
   const material=new SceneShader({
@@ -152,13 +152,9 @@ export function signalLights(root:T.Group){
       port=s.controls.tip(1);starboard=s.controls.tip(-1);
       for(const {index,frame} of moving){
         const [x,y,z]=positions[index];
-        frame.set(z>0 ? port:starboard);
-        const h=frame.y(y),w=frame.z(y);
-        points.setXYZ(index,x,h,w);
-        if(channels[index]===0){
-          if(z>0){lenses.x=h;lenses.y=w;}
-          else{lenses.z=h;lenses.w=-w;}
-        }
+        const lens=frame.set(z>0 ? port:starboard).point(x,y);
+        points.setXYZ(index,lens.x,lens.y,lens.z);
+        if(channels[index]===0)lenses[z>0 ? 0:1].set(lens.x,lens.y,Math.abs(lens.z));
       }
       points.needsUpdate=true;
     }

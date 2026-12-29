@@ -234,10 +234,9 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
     let open=false;
     return (s:Circuit,speed:number,eye?:Eye,sound?:number)=>{
-      station.set(s.controls.tip(side));
-      const y=station.y(6),z=station.z(6);
-      const dx=42-(eye?.x??35),dz=z-(eye?.z??0);
-      const pass=eye?.velocity ? soundField(42,y,z,eye,false,sound):undefined;
+      const {x,y,z}=station.set(s.controls.tip(side)).point(42,6);
+      const dx=x-(eye?.x??35),dz=z-(eye?.z??0);
+      const pass=eye?.velocity ? soundField(x,y,z,eye,false,sound):undefined;
       const pitch=pass?.pitch??1;
       const distance=pass?.range??Math.hypot(dx,dz,y-(eye?.y??6));
       const azimuth=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.max(1,distance):side*.56;

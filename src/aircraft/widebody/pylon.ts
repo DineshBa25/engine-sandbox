@@ -6,9 +6,12 @@ export const rotorStation=1.08,nozzleStation=6.56;
 // Tilt the entire nacelle about the wing attachment. Use the same
 // centreline for the visible parts and the two acoustic sources.
 const mounts=new Map<number,WingBend>();
-export function pylonPose({y,z}:{y:number;z:number},tip:number){
+export function pylonFrame(z:number,tip:number){
   let mount=mounts.get(z);
   if(!mount)mounts.set(z,mount=new WingBend(z));
-  mount.set(tip);
-  return {angle:-Math.asin(mount.sin),y:mount.y(y),z:mount.z(y)};
+  return mount.set(tip);
+}
+export function pylonPose({x,y,z}:{x:number;y:number;z:number},tip:number){
+  const mount=pylonFrame(z,tip);
+  return {...mount.point(x,y),angle:-Math.asin(mount.sin),twist:Math.asin(mount.twistSin)};
 }

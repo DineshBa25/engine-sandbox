@@ -30,22 +30,22 @@ function bendingSkin(g:T.BufferGeometry){
   const xyz=p.array,normal=n.array;
   // Store each section after hinge motion, before applying any flex.
   // Stationary controls then cost the same to bend as the fixed skin.
-  const local=new Float32Array(p.count*3);
+  const local=xyz.slice(),direction=normal.slice();
   const points=Array.from({length:p.count},(_,i)=>{
     const z=p.getZ(i);
-    local[3*i]=p.getY(i);
-    local[3*i+1]=n.getY(i);
-    local[3*i+2]=n.getZ(i);
     let frame=bySpan.get(z);
     if(!frame)bySpan.set(z,frame=new WingBend(z));
     return frame;
   });
   const stations=Array.from(bySpan.values());
-  return {local,update(port:number,starboard:number,count=p.count){
+  return {local,direction,update(port:number,starboard:number,count=p.count){
     for(const b of stations)b.set(b.station<0 ? starboard:port);
     for(let i=0,j=0;i<count;i++,j+=3){
-      const b=points[i],y=local[j],ny=local[j+1],nz=local[j+2];
-      xyz[j+1]=b.y(y);xyz[j+2]=b.z(y);
+      const b=points[i],x=local[j],y=local[j+1],h=b.height(x,y);
+      xyz[j]=b.x(x,y);xyz[j+1]=b.y(h);xyz[j+2]=b.z(h);
+      const nx=direction[j],up=direction[j+1],nz=direction[j+2];
+      const ny=b.twistSin*nx+b.twistCos*up;
+      normal[j]=b.twistCos*nx-b.twistSin*up;
       normal[j+1]=b.cos*ny+b.sin*nz;
       normal[j+2]=b.cos*nz-b.sin*ny;
     }
@@ -75,7 +75,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
   const mesh=finish(root,g,metal,"High lift, spoilers and ailerons");
   mesh.frustumCulled=false;
   const p=g.attributes.position,n=g.attributes.normal;
-  const xyz=p.array,normal=n.array,rest=xyz.slice(),norm=normal.slice();
+  const rest=p.array.slice(),norm=n.array.slice();
   const animated=[p,n];
   const pivot=new Float32Array(p.count*2),bend=bendingSkin(g);
   for(const m of parts)for(let i=m.start;i<m.end;i++){
@@ -113,8 +113,8 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
       // Restore flush panels exactly. Pins follow the linkage at zero.
       if(!a && !slide && !link && !m.servo){
         for(let i=m.start,j=i*3;i<m.end;i++,j+=3){
-          xyz[j]=rest[j];normal[j]=norm[j];
-          bend.local[j]=rest[j+1];bend.local[j+1]=norm[j+1];
+          bend.local[j]=rest[j];bend.local[j+1]=rest[j+1];
+          bend.direction[j]=norm[j];bend.direction[j+1]=norm[j+1];
         }
         continue;
       }
@@ -132,11 +132,11 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
         let dx=rest[j]-x;
         if(m.servo && i>=m.servo.rod && dx>m.servo.closed-.1)dx+=extension;
         const travel=slide ? slide*travelScale(z):0;
-        xyz[j]=x+dx*c-dy*h+travel+offsetX;
-        bend.local[j]=y+dx*h+dy*c-trackDrop*travel+offsetY;
+        bend.local[j]=x+dx*c-dy*h+travel+offsetX;
+        bend.local[j+1]=y+dx*h+dy*c-trackDrop*travel+offsetY;
         const nx=norm[j],ny=norm[j+1];
-        normal[j]=nx*c-ny*h;
-        bend.local[j+1]=nx*h+ny*c;
+        bend.direction[j]=nx*c-ny*h;
+        bend.direction[j+1]=nx*h+ny*c;
       }
     }
     bend.update(port,starboard,parts[count-1].end);

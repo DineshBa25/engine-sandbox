@@ -19,8 +19,11 @@ import {bodySignals} from "./signals";
 
 type Batch=ReturnType<typeof model>;
 function belly(b:Batch){
+  // Keep the fairing full through the aft corners of the body-gear bays
+  // (42.57 m). An early taper exposed the liner above both wing roots.
   b.addOwned(ellipse([[18,4,.15,.28],[22,3.95,1.72,3.33],[28,3.75,2.02,4.4],
-    [34,3.73,2.07,4.61],[41,3.82,1.97,4.34],[46,3.91,1.34,3.45],[51,4,.04,.17]]),silver,[0,0,0]);
+    [34,3.73,2.07,4.61],[39,3.79,2.03,4.56],[41,3.82,2,4.52],
+    [43,3.86,1.92,4.39],[44,3.88,1.79,4.2],[46,3.91,1.34,3.45],[51,4,.04,.17]]),silver,[0,0,0]);
   for(const x of [11.4,25.2,46.2])b.span(paint,[x,10.64,0],[x+.16,11.19,0],.088);
   b.addOwned(new T.SphereGeometry(1,16,10).scale(1.55,.34,.62),paint,[41,10.64,0]);
 }
@@ -85,10 +88,9 @@ export function widebody(parked=false){
   function flaps(amount:number,input?:Actuators,slats=amount){
     controls(amount,input,slats);
     for(const {mount,engine,reverse} of mounts){
-      const {angle,y,z}=pylonPose(engine,input?.tip(engine.z)??0);
-      mount.rotation.x=angle;
-      mount.position.y=y;
-      mount.position.z=z;
+      const {angle,twist,x,y,z}=pylonPose(engine,input?.tip(engine.z)??0);
+      mount.rotation.set(angle,0,twist,"XYZ");
+      mount.position.set(x,y,z);
       reverse?.(input?.reversers??0);
     }
   }

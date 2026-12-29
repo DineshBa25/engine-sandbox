@@ -53,16 +53,23 @@ export class WingBend{
   private readonly rise:number;
   private readonly slope:number;
   private readonly datum:number;
+  private readonly axis:number;
   private readonly arm:number;
   sin=0;
   cos=1;
+  twistSin=0;
+  twistCos=1;
+  private chordOffset=0;
+  private heightOffset=0;
   private offset=0;
   private spanwise:number;
 
   constructor(readonly station:number){
     this.rise=deflection(station);
     this.slope=gradient(station);
-    this.datum=section(Math.abs(station))[3];
+    const [,lead,end,y]=section(Math.abs(station));
+    this.datum=y;
+    this.axis=lead+.38*(end-lead);
     this.arm=Math.sign(station)*Math.max(0,Math.abs(station)-rootSpan);
     this.spanwise=station;
   }
@@ -74,10 +81,25 @@ export class WingBend{
     // Integral of 1 - sqrt(1 - sin²) along the quadratic beam,
     // expanded through sixth order in the local slope.
     this.spanwise=this.station-this.arm*q*(1/6+q*(1/40+q/112))+this.datum*sin;
+    // Swept-back wings wash out as they bend upwards (NASA CP 3022).
+    // Rotate each chord about the wing box *before* rolling its rib.
+    // Estimated elastic axis and coupling, about 2° at 1.85 m tip rise.
+    // Both sides pitch nose-down under lift, including in a steady bank.
+    const t=this.twistSin=Math.max(-.07,Math.min(.07,Math.sign(this.station)*sin*.3));
+    const c=this.twistCos=Math.sqrt(1-t*t);
+    this.chordOffset=this.axis*(1-c)+this.datum*t;
+    this.heightOffset=this.datum*(1-c)-this.axis*t;
     return this;
   }
-  y(y:number){return this.offset+this.cos*y;}
-  z(y:number){return this.spanwise-this.sin*y;}
+  // Use the scalar operations in the mesh loop to avoid per-vertex objects.
+  x(x:number,y:number){return this.chordOffset+this.twistCos*x-this.twistSin*y;}
+  height(x:number,y:number){return this.heightOffset+this.twistSin*x+this.twistCos*y;}
+  y(h:number){return this.offset+this.cos*h;}
+  z(h:number){return this.spanwise-this.sin*h;}
+  point(x:number,y:number){
+    const h=this.height(x,y);
+    return {x:this.x(x,y),y:this.y(h),z:this.z(h)};
+  }
 }
 
 // The model and the aeroacoustic sources use the same panel areas,

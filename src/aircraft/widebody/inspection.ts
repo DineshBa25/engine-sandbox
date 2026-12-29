@@ -37,7 +37,7 @@ export function scanLamps(b:ReturnType<typeof model>){
 // pylons pass through fixed pools of light as the aircraft moves.
 export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector4());
-  const scan=new T.Uniform(0),lenses=new T.Uniform(new T.Vector4()),beacon=new T.Uniform(0);
+  const scan=new T.Uniform(0),lenses=new T.Uniform<T.Vector3[]>([]),beacon=new T.Uniform(0);
   const inspectionEye=new T.Uniform(false);
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fromView=fromView;
@@ -51,7 +51,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
     shader.fragmentShader=`
       uniform mat4 fromView;
       uniform vec4 wash;
-      uniform vec4 lenses;
+      uniform vec3 lenses[2];
       uniform float beacon;
       uniform bool inspectionEye;
       varying vec3 station;
@@ -70,9 +70,9 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
         // Colour stays on the fence even when viewed outside the direct
         // navigation sector. The strobe briefly catches the outer slat.
         vec3 lens=station.z>0.?vec3(1.,.012,.004):vec3(.009,1.,.25);
-        vec2 lamp=station.z>0.?lenses.xy:lenses.zw;
-        vec2 offset=p.xz-vec2(46.94,lamp.y);
-        float h=p.y-lamp.x;
+        vec3 lamp=station.z>0.?lenses[0]:lenses[1];
+        vec2 offset=p.xz-lamp.xz;
+        float h=p.y-lamp.y;
         outgoingLight+=wash.z*(lens*pool(offset*1.24)*.23*exp(-6.*h*h)+
           wash.w*pool(offset*.206)*(diffuseColor.rgb+.085)*.46);
       }
@@ -117,7 +117,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean){
     inspectionEye.value=bay;
     power.value.set(light.scan,light.logo,light.night,light.wing);
-    lenses.value.copy(light.lenses);
+    lenses.value=light.lenses;
     beacon.value=light.beacon*light.night;
     scan.value=light.scan;
     if((!light.scan && !light.night && !bay) || !root.visible)return;
