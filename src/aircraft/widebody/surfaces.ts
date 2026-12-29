@@ -4,7 +4,7 @@ import {loft} from "../geometry";
 import {axis,finish,shadow,silver,steel,wing,type V} from "../jet/shape";
 export {deflection,gradient} from "./wingPlan";
 import {flapHinge,flapSpans,flapTracks,fowler,lastRib,section,sections,skin,spoilerPanels,trackDrop,travelScale,WingBend,type Section} from "./wingPlan";
-import {flapCover,flapDrive,flapLeaf,flapSocket,type LinkPose} from "./fowler";
+import {flapCover,flapDrive,flapLeaf,flapRoot,flapSocket,type LinkPose} from "./fowler";
 import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {wingFence} from "./fence";
 import {fullFlap,fullSlat} from "./highLift";
@@ -12,7 +12,7 @@ import {Actuators} from "./actuators";
 import {spoilerHinge,spoilerRams} from "./spoilerDrive";
 import {wingSignals} from "./signals";
 import {empennage} from "./tailplane";
-import {wingFinish,WingUV} from "./wingFinish";
+import {WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
 const stations=[0,.002,.006,.017,.034,.065,.096,.122,.14,.31,.54,.68,.72,.8,.91,.997,1];
@@ -404,9 +404,9 @@ function slatTracks(b:Batch,a:number,end:number,side:number){
   }
 }
 
-export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry,parked=false){
+export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry,parked=false,wingMetal=metal){
   const fixed=model(),moving=model(),parts:Motion[]=[];
-  const wingMetal=wingFinish(metal),frameUV=new WingUV(),panelUV=new WingUV();
+  const frameUV=new WingUV(),panelUV=new WingUV();
   const drives:(()=>void)[]=[],tracks:(()=>void)[]=[];
   for(const side of [-1,1]){
     panel(fixed,wingStations,side,.14,.54,wing,"walkway");
@@ -449,6 +449,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     }
     for(const [a,b] of [[2.3,5.81],[38.83,lastRib]])panel(fixed,rows(a,b),side,.722,1,silver);
     flapSocket(fixed,side,frameUV);
+    flapRoot(fixed,frameUV,side);
     for(const [a,b] of flapSpans){
       const start=moving.vertices;
       flapLeaf(moving,a,b,side);
@@ -461,13 +462,10 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
         const {start,hinge}=flapCover(fixed,moving,frameUV,panelUV,track,side);
         parts.push({start,end:moving.vertices,angle:f=>-f*angle,axis:()=>hinge});
       }
-      const fit=()=>flapDrive(fixed,moving,section(z),side,(start,pivot,link)=>{
+      // All six drives are enclosed with the flaps stowed.
+      if(!parked)tracks.push(()=>flapDrive(fixed,moving,section(z),side,(start,pivot,link)=>{
         parts.push({start,end:moving.vertices,axis:()=>pivot,angle:()=>0,link});
-      });
-      // The inner support is exposed even with the panels up. The other
-      // five sit inside their fairings until the flaps begin to travel.
-      if(!extension)fit();
-      else if(!parked)tracks.push(fit);
+      }));
     }
     for(const i of ailerons.keys()){
       const start=moving.vertices;

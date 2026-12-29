@@ -718,3 +718,7 @@ The wing inspection light is a virtual viewing aid with approximate falloff. It 
 ### A380 fairing clearance
 
 The lower hinge, seal profile, crown clearance and access panel locations are estimates. The swept checks cover selected component pairs at two loads and discrete settings. They exclude intentional mounts and the seal's shared edges. The first support at the wing root still needs a closer look at how it meets the belly fairing. The close underside comparisons use a repositioned inspection camera.
+
+### A380 door dimensions
+
+The wing gear leaf boundaries, auxiliary fold ratio, root fairing sections and inspection panel markings are visual estimates. The body gear centre and auxiliary doors still use simplified linked panels. Clearance checks cover sampled poses and allow actual attachment points. Physical phone GPU and speaker checks remain open.

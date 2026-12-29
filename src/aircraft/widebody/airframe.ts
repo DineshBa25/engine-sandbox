@@ -8,6 +8,7 @@ import {model} from "../../city/harbor/model";
 import {fairing} from "./fairing";
 import {alloy,axis,ellipse,finish,navy,paint,place,silver} from "../jet/shape";
 import {flightSurfaces} from "./surfaces";
+import {wingFinish} from "./wingFinish";
 import {pylonPose,rotorStation} from "./pylon";
 import {engines} from "./dimensions";
 import {tailCone} from "./tailCone";
@@ -18,7 +19,7 @@ import {inspection,scanLamps} from "./inspection";
 import {bodySignals} from "./signals";
 
 type Batch=ReturnType<typeof model>;
-function belly(b:Batch){
+export function belly(b:Batch){
   // Keep the fairing full through the aft corners of the body-gear bays
   // (42.57 m). An early taper exposed the liner above both wing roots.
   b.addOwned(ellipse([[18,4,.15,.28],[22,3.95,1.72,3.33],[28,3.75,2.02,4.4],
@@ -66,8 +67,9 @@ export function widebody(parked=false){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
   }
   finish(root,wells.cut(body.finish()),metal,"Belly fairing and tail cone");
-  const controls=flightSurfaces(root,metal,wells.cut,parked);
-  const wheels=landingGear(root,metal,wells.fit(root,metal,parked),parked);
+  const wingMetal=wingFinish(metal);
+  const controls=flightSurfaces(root,metal,wells.cut,parked,wingMetal);
+  const wheels=landingGear(root,metal,wells.fit(root,metal,parked,wingMetal),parked);
   function flaps(amount:number,input?:Actuators,slats=amount){
     controls(amount,input,slats);
     for(const {mount,engine,reverse,i} of mounts){

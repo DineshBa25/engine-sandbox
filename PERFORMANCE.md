@@ -3851,3 +3851,7 @@ In a separate Node 24 CPU comparison against 390660b, animating full flaps, flex
 In the same 900 × 460 Chromium inspection at Flaps 2, the underside took 63 draws both times. Visible triangles changed from 303,060 to 304,340 (+0.42%). The wing atlas grew from 768 × 768 to 768 × 960, adding 576 KiB per uncompressed RGBA8 base level. The extra rows hold the entire fairing finish. It uses the existing material and no new transparent layers.
 
 A triangle sweep of the exposed linkages, flaps and fore and aft covers at 21 settings and two wing loads found intersections in 504 of 4,796 comparisons on 7bb2be0. The revised shape had zero in the same sweep. Each comparison tests a group of triangles, so multiple crossings within one group count once.
+
+### A380 wing gear
+
+At 900 × 460 in Chromium with SwiftShader, the same runway Gear view went from 360,476 to 363,660 submitted triangles at 102 draws. On manual final at 854 ft the same view went from 281,236 to 284,420 at 72 draws. The 768 × 1152 wing atlas adds one 192 px strip (576 KiB at RGBA8 before mipmaps). The parked B3 model retains both door faces in the existing merged wing batch. Closed and parked wings skip the concealed inner linkage with the other five.

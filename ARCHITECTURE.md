@@ -2656,3 +2656,9 @@ Spoilers, Flap tracks and Ailerons share a soft work light on the existing aircr
 Each of the five external fairings per wing now has a single transverse hinge at its lower edge. The old pivot followed the swept wing surface across each shell, which twisted the moving section into the fixed nose. A strip of seal geometry holds one edge on the fixed rim while the other follows the hinge. Both ends bend with the spar. Cut the crown of the moving cover for the lowest point swept by the flap, including its initial aft and downward travel.
 
 The widths and midsection lengths use [Alexander Vollrath, table 1 and figure 4](https://opendata.uni-halle.de/bitstream/1981185920/32137/1/Vollrath_Alexander_Erarbeitung_Loesung_Lagerung_Fairings_fuer_AirbusA380.pdf#page=16). Separate texture intervals for the fixed nose, moving section and tail cone put the cone seam at the corresponding station on each track. All use the existing fixed and moving wing batches.
+
+### A380 wing root and articulated gear doors
+
+The inner flap drive runs inside a fixed shoulder between the body well and the flap cove. Its liner falls with the rail and returns inboard ahead of the descending flap. The other five tracks on each side retain their separate moving covers. See [Vollrath, figure 4](https://opendata.uni-halle.de/bitstream/1981185920/32137/1/Vollrath_Alexander_Erarbeitung_Loesung_Lagerung_Fairings_fuer_AirbusA380.pdf#page=18).
+
+Each wing well has a main door, a folding auxiliary leaf on its moving hinge, a fairing attached to the trunnion with the leg and an upper hinged door. The shared wing material supplies both sides of the doors, including on the B3 visitor aircraft. See [Airbus AC A380 §2-9-0, sheet 1](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=74) and [ATA 32 training, p. 10](https://studylib.net/doc/18850153/ata-32-landing-gear).

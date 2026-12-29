@@ -3068,3 +3068,9 @@ The production build and all 995 tests passed. Checked night rain, wing lighting
 Rendered a 0–33° ground extension in one-degree increments from a low inspection camera. An 83 × 44 px patch of the fixed cover stayed identical through all 34 frames. The aft section moved through every step. Reversed the drive partway through retraction and checked full extension again. At full flaps, the lowest points on the external covers were 2.13, 2.82, 3.03, 3.45 and 3.84 m above a level runway, inboard to outboard.
 
 The build and all 996 tests passed, including the new clearance check on all ten moving covers. In the normal simulator, emulated touch runs covered the flap tracks and landing spoilers at five sizes from 320 to 1366 px. Checked both directions of roll, passenger view and touchdown on 27R.
+
+### A380 inner flap supports and four doors per wing gear
+
+Enclosed the two inner flap tracks, fitted the wing gear fairings to the legs and hinged the auxiliary leaves to the main doors. The lowest point of the moving inboard door assembly changed from 1.91 m below the wheel contact plane to 0.55 m below it during retraction in flight. Ran intersection checks through 41 flap positions and 101 gear positions. No track cover crossed a moving flap or drive, and the wing doors cleared the sampled tires and the new shoulder. Contacts remain at hinge pins, stay mounts and cylinder feet.
+
+The production build and 997 tests passed. Rendered a complete flap stroke, retracted and extended the gear on manual 27R final by day and in night rain, and inspected the parked B3 mesh separately. Checked the normal Gear view on five emulated sizes from 320 × 480 to 1366 × 768. Close inspection shots used additional camera positions.

@@ -669,3 +669,7 @@ Night inspection now exposes the hinge arms, hydraulic rods and tracks even with
 ### A380 lower wing clearance
 
 Checked the five moving fairings per wing against the adjacent flaps and forward housings during extension and retraction. Follow the first inboard support into the belly fairing and check the nearby gear doors through a loaded takeoff and a wet landing.
+
+### A380 underwing follow-up
+
+The inner tracks, wing gear door split and leg fairings are in place. Check airflow and stop sounds independently at each truck. Revisit the body gear folded centre doors and detailed downlock links against Airbus AC A380 §2-9-0.

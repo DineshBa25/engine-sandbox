@@ -23,9 +23,10 @@ import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {wheelWells} from "../src/aircraft/widebody/bays";
+import {belly} from "../src/aircraft/widebody/airframe";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
-import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../src/aircraft/widebody/dimensions";
+import {b3,bodyGear,engines,length,mainTrunnion,noseGear,parkingNose,span,trucks,wingTrack} from "../src/aircraft/widebody/dimensions";
 import {HighLift,droop,fullFlap} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
@@ -1184,6 +1185,38 @@ test("380 door cylinders stay pinned, sequence the wing pair later and retrace o
   assert.equal(moved.size,8);
   assert.deepEqual(travel(.62),middle);
   assert.deepEqual(travel(0),closed);
+});
+
+test("380 wing fairings ride the legs and both auxiliary doors fold back before the tires swing in",()=>{
+  const wells=wheelWells(),root=new Group(),metal=new MeshBasicMaterial();
+  wells.cut(skin(1));wells.cut(skin(-1));
+  const body=model();
+  belly(body);wells.cut(body.finish());
+  flightSurfaces(root,metal,wells.cut);
+  const move=wells.fit(root,metal);
+  const {position:p,uv}=(root.getObjectByName("Gear doors · powered and strut leaves") as Mesh).geometry.attributes;
+  move(gearMotion(0));
+  const closed=p.clone();
+  const ids=Array.from({length:p.count},(_,i)=>i).filter(i=>
+    uv.getX(i)>0 && uv.getX(i)<.5 && p.getX(i)>31 && p.getX(i)<35.4);
+  const fairing=ids.filter(i=>Math.abs(p.getZ(i))>4.24 && Math.abs(p.getZ(i))<6.74);
+  const fold=ids.filter(i=>Math.abs(p.getZ(i))<4.24);
+  assert.ok(fairing.length && fold.length);
+  for(const down of [1,.8,.55,.34,.15,.34,.55,1,0]){
+    const motion=gearMotion(down);
+    move(motion);
+    const a=(1-motion.wingFold)*Math.PI/2;
+    for(const i of fairing){
+      const dy=closed.getY(i)-mainTrunnion,dz=Math.abs(closed.getZ(i))-wingTrack;
+      assert.ok(Math.abs(p.getY(i)-mainTrunnion-dy*Math.cos(a)-dz*Math.sin(a))<1e-5);
+      assert.ok(Math.abs(Math.abs(p.getZ(i))-wingTrack-dz*Math.cos(a)+dy*Math.sin(a))<1e-5);
+    }
+    if(motion.wingDoor===1)for(const i of fold){
+      assert.ok(p.getY(i)>-.62 && Math.abs(p.getZ(i))>.75);
+      if(Math.abs(closed.getZ(i))>4.2)assert.ok(Math.abs(p.getZ(i))<1.3);
+    }
+  }
+  assert.deepEqual(p.array,closed.array);
 });
 
 test("380 wheel instances match the published tire tracks and move with the inclined beams",()=>{

@@ -3,7 +3,7 @@ import {model} from "../../city/harbor/model";
 import {finish,place,shadow,silver,steel} from "../jet/shape";
 import {noseLights} from "./forwardLights";
 import {wheelSet} from "./wheel";
-import {bodyGear,noseGear,trucks} from "./dimensions";
+import {bodyGear,mainTrunnion,noseGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
 import type {Leg,Undercarriage} from "./undercarriage";
 
@@ -75,7 +75,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
   const halfTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
   let next=0;
   const legs=trucks.map(({x,z,radius:r,axles,track})=>{
-    const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:3.77,reach=height-r;
+    const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:mainTrunnion,reach=height-r;
     const pivot=place(root,[x,height,z],"Gear trunnion");
     const oleo=model();
     const tube=(color:string,radius:number,top:number,bottom:number)=>{

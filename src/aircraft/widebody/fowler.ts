@@ -101,6 +101,54 @@ export function flapLeaf(b:Batch,a:number,end:number,side:number){
   }
 }
 
+// Track 1 sits inside the belly fairing (Vollrath, fig. 4). Sweep a
+// shoulder from the body well to the wing instead of fitting a sixth
+// canoe. Dimensions are estimates in the unbent carry-through section.
+export function flapRoot(b:Batch,uv:WingUV,side:number){
+  const station=flapTracks[0][0],s=section(station);
+  const [x,y]=skin(s,flapHinge,side,0),t=s[4];
+  const last=travelScale(station)+.14;
+  // Station relative to the hinge, keel height, outboard reach and lip
+  // height. Roll inboard before the trailing edge passes the rail at FULL.
+  const shoulder=[
+    [-5.74,2.99,6.18,3.22],[-5.34,2.79,6.36,3.18],
+    [-4.51,2.54,6.69,3.21],[-3.53,2.43,6.89,3.24],
+    [-2.64,2.4,6.96,3.26],[-1.68,2.41,6.99,3.34],
+    [-.62,2.45,6.97,3.44],[-.23,2.47,6.94,3.4],
+    [0,2.48,6.9,3.35],[.39,2.49,6.85,3.29],
+    [.86,2.51,6.8,3.2],[last,2.53,6.73,3.03],
+    [last+.10,2.55,6.62,2.91],[1.53,2.59,6.39,2.83],
+    [1.61,2.64,6.06,2.8],[1.68,2.68,5.8,2.76],
+    [1.91,2.78,5.4,3.56],[2.41,3.08,4.91,3.62],[2.85,3.57,4.66,3.72]
+  ];
+  const outer:V[][]=[],liner:V[][]=[];
+  for(const [dx,base,reach,lip] of shoulder){
+    const at=(z:number,h:number):V=>[x+dx,h,side*z];
+    const inner=station-.34,rim=Math.min(station+.34,reach-.13);
+    const width=reach-3.89,rise=lip-base;
+    const row=[
+      at(3.89,base+.47),at(3.89+.11*width,base+.182),
+      at(3.89+.23*width,base+.059),at(3.89+.36*width,base),
+      at(3.89+.53*width,base+.006),at(3.89+.68*width,base+.016),
+      at(3.89+.81*width,base+.04*rise),at(3.89+.9*width,base+.097*rise),
+      at(3.89+.957*width,base+.203*rise),at(3.89+.99*width,base+.364*rise),
+      at(reach,base+.59*rise),at(reach-.038,base+.87*rise),
+      at(rim,lip)
+    ];
+    outer.push(row);
+    if(dx>=-2.64 && dx<=last){
+      const floor=y-.824*t-Math.max(0,dx)*trackDrop;
+      // Leave the drive tunnel open upwards. Its outboard lip follows
+      // the swept wing while the floor falls with the running strips.
+      liner.push([row[12],at(rim,floor),at(inner,floor),at(inner,lip-.116),at(5.81,lip-.086)]);
+    }else liner.push([row[12],at(rim-.04,lip-.012),at(rim-.1,lip-.018),
+      at(rim-.12,lip-.02),at(Math.min(5.81,rim-.15),lip-.04)]);
+  }
+  uv.shoulder(b.vertices,shoulder,outer[0].length);
+  b.addOwned(loft(outer,undefined,side<0),silver,origin);
+  b.addOwned(loft(liner,undefined,side<0),"#465763",origin);
+}
+
 // Airbus AC A380 §2-3-0. Tracks 2–6 project below the wing. The
 // forward canoe is fixed and the rear shell pivots below the sliding
 // flap. Their hinge angles and spanwise stations are estimates.
@@ -220,8 +268,7 @@ export function flapDrive(fixed:Batch,b:Batch,s:Section,side:number,
     batch.addOwned(new T.CylinderGeometry(r*t,r*t,2*w*t,8).rotateX(Math.PI/2),color,at(dx,dy));
   };
   const joint=(start:number,pose:Transform)=>attach(start,pivot,f=>{position(f);return pose;});
-  // A beam and two running strips beneath the carriage. The mechanism
-  // closest to the fuselage sits outside the five fairings.
+  // A beam and two running strips beneath the carriage.
   const rail=(paint:string,height:number,dz:number,width:number)=>{
     const p=(d:number)=>at(d,height*t-d*trackDrop,dz);
     fixed.span(paint,p(-.515*t),p(run-.135*t),width*t);
