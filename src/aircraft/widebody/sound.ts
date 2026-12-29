@@ -1,5 +1,6 @@
 import {liftDrive} from "../liftDrive";
 import {slatRate} from "./highLift";
+import {slatSound} from "./slatSound";
 import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
@@ -248,12 +249,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   // Flap edge noise is broad and changes with airspeed. The lower,
   // unsteady pressure fluctuations follow the spoilers on that wing.
   // Route each side through the same cabin insulation as the engines.
+  const flowSpeed=(speed:number)=>speed<.84 ? speed:.84+.14*(1-Math.exp(-7.14*(speed-.84)));
   const wings=[-1,1].map(side=>{
     const station=new WingBend(side*21.5);
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
     const edge=wash(pan,side<0 ? .32:3.9,.78);
-    const slot=wash(pan,side<0 ? 4.27:2.86,1.12);
     const brakes=ctx.createStereoPanner();
     brakes.connect(direct);brakes.connect(wall);
     const wake=wash(brakes,side<0 ? 1.97:5.52,1.07);
@@ -276,11 +277,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       set(pan.pan,pass?.pan??(.88*azimuth));
       // Roll off the gain above approach speed. Frequency still follows
       // the airspeed through a high-speed deployment.
-      const flow=speed<.84 ? speed:.84+.14*(1-Math.exp(-7.14*(speed-.84)));
+      const flow=flowSpeed(speed);
       const dynamic=flow**2.5*Math.min(1.27,32/(distance+11));
       const gust=1+.16*Math.sin(s.elapsed*8.9+side)+.09*Math.sin(s.elapsed*14.3-side);
       edge((344+689*speed)*pitch,dynamic*s.flaps*(.122+.021*gust));
-      slot((591+1168*speed)*pitch,dynamic*s.slats**1.5*(.067+.018*gust));
       const source=spoilerWake(s.controls,side,eye);
       if(source){
         set(brakes.pan,pass?.pan??(.91*source.pan));
@@ -335,12 +335,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   transmission.type="lowpass";transmission.Q.value=-2;
   transmission.connect(compress);
   const leading=liftDrive(ctx,transmission,noise,true,(eye:Eye|undefined,deck:boolean)=>{
-    const dx=32-(eye?.x??35),dy=5.7-(eye?.y??6),z=eye?.z??0;
-    const a=dx*dx+dy*dy+9,left=a+(z-19)**2,right=a+(z+19)**2;
-    const dz=19*(right-left)/(left+right)-z;
-    const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.hypot(dx,dy,dz,1):0;
-    return {pan:pan*.84,level:(deck ? .46:1)*13/(7+Math.sqrt(Math.min(left,right)))};
-  },{pitch:.84,noiseLevel:.41,toneLevel:2.05,runup:.23});
+    const dx=32-(eye?.x??35),dy=5.7-(eye?.y??6),dz=-(eye?.z??0);
+    const d=Math.hypot(dx,dy,dz,2);
+    const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/d:0;
+    return {pan:pan*(deck ? .4:.81),level:(deck ? .46:1)*12/(9+d)};
+  },{pitch:.84,noiseLevel:.36,toneLevel:1.88,runup:.23});
+  const rails=slatSound(ctx,direct,wall,transmission,wash);
   const trailing=flapSound(ctx,transmission,noise);
   let lastFlap=0,lastSlat=0,lastTime=-1;
   function release(){
@@ -350,26 +350,32 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     undercarriage.release();
     hydraulics.release();
     strikes.release();
-    leading.release();trailing.release();
+    leading.release();rails.release();trailing.release();
   }
   function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
     const dt=s.elapsed-lastTime;
     if(s.controls!==aircraft || lastTime<0 || dt<0 || dt>1.21){
+      // A new practice start can change the lever and position together.
+      // Discard the old stroke before sampling the new aircraft.
+      release();
       generation++;
       aircraft=s.controls;
     }
     const {flap,slat}=s.highLift;
     set(transmission.frequency,deck ? 760:1920);
+    let velocity=0;
     if(lastTime>=0 && dt>0 && dt<=1.21){
       const front=slat-lastSlat;
-      leading.move(Math.sign(front),Math.min(1,Math.abs(front)/(dt*slatRate)),eye,deck);
+      velocity=Math.max(-1,Math.min(1,front/(dt*slatRate)));
+      leading.move(Math.sign(front),Math.abs(velocity),eye,deck);
       trailing.move(lastFlap,flap,dt,s.controls,eye,deck);
-    }else if(dt!==0)release();
+    }
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
     const sound=eye?.velocity ? speedOfSound(s.height):undefined;
     undercarriage.update(s,dt,eye,sound);
     hydraulics.update(s.controls,dt,eye,sound);
     const speed=Math.min(1.35,s.airspeed/88);
+    rails.update(s,velocity,flowSpeed(speed),deck,eye,sound);
     // The same slab crossings that jolt each leg excite its strut and
     // mounting. Keep the nose and main responses separate in the cabin.
     const mainPitch=mains.update(s,deck,eye,sound),nosePitch=nose.update(s,deck,eye,sound);

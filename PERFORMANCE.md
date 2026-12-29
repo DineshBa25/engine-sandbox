@@ -3865,3 +3865,9 @@ Sixteen-second seeded stereo renders at 44.1 kHz, repeating the same manual 27R 
 Through 21 settings at 0 and 3.8 m tip rise on both sides, tested 1,008 rail and 504 slat skin positions against the fixed nose and adjoining skin. Before the change all 1,008 rail positions crossed solid faces. Afterward none of the 1,512 comparisons found an intersection. This sweep keeps the hardware in the batch at zero extension for inspection.
 
 In the 900 × 460 Slats view, runway triangles increased from 285,934 to 297,534 at Flaps 2 and 278,094 to 281,982 at Flaps 0 compared with 9313c1b. Both include the intervening gear work. All four captured frames used 63 draws. Packing the slat finish into the door strip kept the texture at 768 × 1152. The stowed draw range omits the racks, which parked scenery also skips at construction.
+
+### A380 leading-edge sound
+
+The slats share one panner per wing for wind and one for the mechanism. Each moving wing adds one shaft oscillator and one filtered noise source. Both ramp out when motion ceases. The two wind bands run only with an open slot and airflow.
+
+In a 19 s stereo Web Audio recording of a runway 1+F command at 44.1 kHz, the Slats camera changed from −28.37 to −27.31 dBFS RMS and the upper deck from −40.39 to −39.46 dBFS. During seconds 10–15 the right channel in the 550–590 Hz band went from −45.7 to −32.1 dBFS. Once the slats stopped, that band returned to −47.1 dBFS in both versions. The largest absolute sample across six new slat cases was 0.663.

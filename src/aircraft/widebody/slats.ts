@@ -69,7 +69,7 @@ export function fixedNose(b:Batch,span:Section[],side:number){
 // centre. The rear of the curved rack stays inside the spar. At full
 // extension its exposed length tapers towards the wingtip.
 export const slatAngle=fullSlat*Math.PI/180;
-const trackRadius=(z:number)=>.93*travelScale(z)/Math.sin(slatAngle);
+export const trackRadius=(z:number)=>.93*travelScale(z)/Math.sin(slatAngle);
 export function slatPivot(z:number){
   const p=skin(section(z),.14,1,0);
   p[1]-=trackRadius(z);

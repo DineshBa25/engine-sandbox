@@ -2670,3 +2670,9 @@ Each truck now has its own stereo position along the folding leg. Use the trunni
 ### A380 leading edge
 
 The [Airbus plan](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=38) and [high lift presentation](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=13) guide the two droop noses and six slats per wing. Each slat carries two curved rails. The fixed nose uses a single smooth loft with real openings and recessed edges. The moving panel, rails and fixed skin all sample the same wing stations under bending and torsion. The combined draw range exposes the rails first, flap carriages second, then spoiler drives. This also covers slat travel with the flaps at zero.
+
+### A380 slat drive and wind
+
+The centre drive and the two wing racks use actual slat travel between physics samples. Each wing combines the 12 moving rail positions by energy, accounting for wing bend, camera orientation and relative motion. The roller noise and geared shaft stop at the end of travel. A held, open slot still produces broadband noise in moving air. A reset or a change of practice start discards the previous stroke.
+
+The distinction between track noise and gap noise follows the [DLR INTONE study](https://elib.dlr.de/192867/). Below the speed roll-off, the pressure envelope uses the square root of the fifth-power intensity relation described in [Koch §2.1.2](https://elib.dlr.de/145546/1/ELIB-Eintrag-2021-KochM-145546-DissertationFB.pdf#page=35).

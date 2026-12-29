@@ -3084,3 +3084,9 @@ Compared the same 16-second retraction from a low camera and a passenger seat. T
 [Before](docs/380-rail-before.jpg) · [After](docs/380-rail-after.jpg) · [320 px phone](docs/380-rail-mobile.jpg) · [Night approach in rain](docs/380-rail-rain.jpg)
 
 The twelve slats now carry sealed panel edges and access covers. The 24 tracks run through cutouts as the wing flexes. Captured the same views stowed, partway out and fully extended, then rolled on manual final. Checked button bounds and centres in Chromium emulation at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Repeated travel and roll in rain at night at 568 × 320. The build and 998 tests passed.
+
+### A380 slat movement and sound
+
+Compared 1+F, a mid-stroke reversal, approach airflow and a flyby. The trailing flaps stop about 7.3 s into a runway extension and the leading edge keeps moving for about 7.4 s more. In the stereo comparisons the drive note continues until the slats stop. Captured 31 leading-edge frames at half-second intervals with the normal Slats camera.
+
+The production build and all 999 tests passed. In emulated Chromium, a 320 × 480 roll and pause went silent and resumed, followed by a wet 568 × 320 manual touchdown on 27R with spoiler deployment and reverse thrust. A separate daytime guided circuit at 10× ran from B3 through pushback, start, takeoff, approach, landing and taxi back to the stand. Checked the slats in the climb and the upper deck on right base. Physical phone performance and sound remain unverified.

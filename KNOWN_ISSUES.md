@@ -730,3 +730,7 @@ The recordings use original synthesis in Chromium. Layer balances and cavity res
 ### A380 slat geometry
 
 The station layout and panel count are based on Airbus material. Track section, aperture size, seals and cover spacing are estimates. The visible running faces follow the movement, with no internal pinion teeth or roller bearings. The sweep checks the slats and rails against the fixed wing, leaving intentional attachment contacts between each rail and its own slat.
+
+### A380 mechanism recordings
+
+The slat gear orders, wind bands and transmission through the cabin are procedural approximations. The sound field uses the 24 simulated track positions. It combines the tracks on each side, with one pitch and pan per wing. The laboratory recordings use fixed inputs and an offline audio clock. Device speakers, live frame pacing and the acoustic response of an actual aircraft remain unmeasured.

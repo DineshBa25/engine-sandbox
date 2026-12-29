@@ -16,6 +16,7 @@ import {Flyby} from "../src/aircraft/widebody/flyby";
 import {strakeWake} from "../src/aircraft/widebody/strakeWake";
 import {strake} from "../src/aircraft/widebody/cowl";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
+import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,outletTones,tipMach} from "../src/aircraft/widebody/fan";
@@ -40,6 +41,18 @@ import {tailCone} from "../src/aircraft/widebody/tailCone";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("380 slat sound follows the curved racks, wing flex, camera orientation and flyby",()=>{
+  const eye={x:28.46,y:10.62,z:-17.23,rightX:.571,rightZ:-.821};
+  const near=slatField(-1,0,1,eye),far=slatField(1,0,1,eye);
+  assert.ok(near.level>2*far.level);
+  assert.ok(near.pan>0 && far.pan<0);
+  assert.equal(slatField(-1,0,1,{...eye,rightX:-eye.rightX,rightZ:-eye.rightZ}).pan,-near.pan);
+  assert.notEqual(slatField(-1,0,0,eye).level,near.level);
+  assert.ok(slatField(-1,2,1,eye).level>near.level);
+  const pass=(x:number)=>slatField(-1,2,1,{...eye,x,velocity:{x:-71,y:0,z:0}}).pitch;
+  assert.ok(pass(-90)>1 && pass(120)<1);
+});
 
 test("380 flap sound follows actual rolling distance, direction and the listener on each wing",()=>{
   const first=flapMotion(0,1,1),last=flapMotion(32,33,1),reverse=flapMotion(33,32,1);
