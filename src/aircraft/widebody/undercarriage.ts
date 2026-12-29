@@ -67,8 +67,7 @@ export class Undercarriage{
     const roll=s.bank*unit((2.6-s.height)/1.4)*free;
     // As the wings unload the trucks, the tires recover their free radius.
     // Include the actual spoilers and the spring/damper reaction at impact.
-    const lift=liftScale(s.airspeed,1)*liftCoefficient(s,s.pitch)*
-      (1-.68*s.controls.spoilers-.12*s.controls.dump);
+    const lift=liftScale(s.airspeed,1)*liftCoefficient(s,s.pitch)*s.controls.liftRemaining;
     const support=1-(lift+82*this.heave+11*this.rate)/9.80665;
     let changed=false,sliding=0,loaded=0;
     this.slip=this.bodyContacts=this.wingContacts=0;

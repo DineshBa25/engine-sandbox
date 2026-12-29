@@ -2,7 +2,7 @@ import type {Circuit} from "./circuit";
 import {reversePressure,type EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
 import {coreLoad,fanLoad,ipHz} from "./core";
-import {cabinHalfWidth,engines,wingGear} from "./dimensions";
+import {bodyGear,cabinHalfWidth,engines,noseGear,wingGear} from "./dimensions";
 import {rainSound} from "../jet/rainSound";
 import {wiperSound} from "../../city/weather/wiperSound";
 
@@ -126,6 +126,7 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
     const duct=wash(vents,2.31+1.74*i,.88,4.54+.48*i,bank);
     const body=wash(skin,1.71+2.41*i,.92,5.97-.61*i,bank);
     const glass=wash(skin,3.08-1.47*i,1.09,4.36+.51*i,bank);
+    let trim:Driver|undefined;
     return (s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number)=>{
       const upper=!flight && ear.y>8;
       const half=flight ? 1.65:cabinHalfWidth(upper);
@@ -156,6 +157,19 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       const water=flight ? 1+.42*wet:1+.42*rain+spray*3.8;
       glass(327+speed*(flight ? 812:458-135*aft)+(!flight ? 540*spray:0),
         pressure*(flight ? .052:upper ? .028:.022)*water);
+      // Short trim vibration travels through the floor after each
+      // truck loads. Forward passengers hear the nose gear more clearly.
+      // Leave the tire contact itself on the wheel channels.
+      const gear=s.gearState;
+      const main=gear.mains+.15*gear.pavement.main;
+      const front=gear.nose+.13*gear.pavement.nose;
+      // Rapid changes in wing loading also excite the sidewall nearest
+      // that wing root. A held deflection adds no sustained noise.
+      const flex=Math.min(1,Math.max(0,(Math.abs(s.controls.tipRate(side))-.45)/2.7));
+      const shake=flight ? 0:main/(1+Math.abs(ear.x-bodyGear)/21)+front/(1+Math.abs(ear.x-noseGear)/17)
+        +.41*flex/(1+Math.abs(ear.x-wingGear)/17);
+      if(shake)trim??=wash(skin,1.37+2.13*i,3.12,5.17+.36*i,bank);
+      trim?.((upper ? 433:372)+51*i+93*shake-135*flex,1.58*shake*near);
     };
   });
   return {

@@ -850,6 +850,50 @@ test("380 roll transfers lift to the opposite wing and the two tips settle on re
   }
 });
 
+test("380 wing deflection follows the same roll reversal and speed brake travel at 20 and 120 Hz",()=>{
+  function trace(hz:number){
+    const s=new Circuit();
+    s.practice(true);
+    const {controls:c}=s,inputs=s.manual!.inputs;
+    const samples:number[]=[];
+    for(let i=0;i<2*hz;i++){
+      inputs.roll=i<hz/2 ? 1:i<hz ? -1:0;
+      inputs.brakes=i<hz ? 0:1;
+      s.step(1/hz);
+      if((i+1)%(hz/10)===0)samples.push(c.flex,c.tip(1)-c.tip(-1));
+    }
+    assert.ok(c.spoilers>.5 && c.flex>1 && c.flex<1.5);
+    return samples;
+  }
+  const reference=trace(120);
+  trace(20).forEach((v,i)=>assert.ok(Math.abs(v-reference[i])<.01));
+});
+
+test("380 seats compress on contact, rebound and lean forward under braking without carrying motion across resets",()=>{
+  for(const hz of [20,60]){
+    const s=new Circuit();
+    s.practice(true);
+    s.step(69);
+    s.manual!.throttle=0;
+    let dip=0,recovery=0;
+    for(let i=0;i<hz*3;i++){
+      s.step(1/hz);
+      const dy=s.ride.up(48.43);
+      if(s.gearState.mainRolling){
+        dip=Math.min(dip,dy);
+        recovery=Math.max(recovery,dy);
+      }
+    }
+    assert.ok(dip<-.01 && dip>=-.014 && recovery>.002);
+    assert.ok(Math.abs(s.ride.up(48.43))<.001);
+    s.manual!.inputs.brakes=1;
+    s.step(1);
+    assert.ok(s.ride.aft<-.015 && s.ride.aft>=-.019);
+    s.practice();
+    assert.deepEqual([s.ride.up(22),s.ride.aft,s.ride.right],[0,0,0]);
+  }
+});
+
 test("380 outer panels flex in opposite directions in a roll and settle independently after contact",()=>{
   for(const dt of [.05,1/60]){
     const s=new Circuit();

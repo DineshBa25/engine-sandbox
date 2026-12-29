@@ -35,6 +35,8 @@ export class ManualFlight{
   reversePower:number;
   wind=0;
   private path:number;
+  // Normal force in g before losses from speed brakes and lift dump.
+  unspoiledLoad=1;
   private stall=false;
   get lowSpeed(){return this.stall;}
   touchdown?:number;
@@ -136,7 +138,8 @@ export class ManualFlight{
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
     const lift=liftCoefficient(s,s.pitch-this.path);
-    const load=q*lift*(1-.68*s.controls.spoilers-.12*s.controls.dump);
+    this.unspoiledLoad=q*lift/g;
+    const load=q*lift*s.controls.liftRemaining;
     const drag=q*(.021+.036*lift*lift+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;
     const accel=thrust-drag-wheel-g*Math.sin(this.path);

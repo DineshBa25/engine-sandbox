@@ -820,3 +820,7 @@ The [Airfield Marking Handbook, §4.2.3.1](https://www.icao.int/SAM/Documents/20
 ### A380 passenger windows in rain
 
 [Airbus](https://safetyfirst.airbus.com/under-the-spotlights/) describes the window assembly and the [AAIB report on G-OATW, p. 5](https://assets.publishing.service.gov.uk/media/661e3918d4a839725cbd3d78/Airbus_A321-253NX_G-OATW_06-24.pdf#page=5) illustrates a vent on an A321. The A380 cross section and wet glazing are approximations. Drop adhesion, slip and individual taps are procedural. The effect omits optical refraction and ice.
+
+### A380 wing response and seated passengers
+
+[NASA's transport seat experiments](https://ntrs.nasa.gov/citations/19750017510) and [cabin measurements](https://ntrs.nasa.gov/citations/19750020964) inform the distinction between floor input and seat response. The simulated compliance, damping, sidewall sound and eye travel are estimates. Agreement between simulation rates does not validate absolute wing deflections. The reduced-motion preference affects the passenger eye only. The aircraft and control surfaces keep moving.

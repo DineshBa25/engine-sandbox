@@ -4008,3 +4008,9 @@ Six alternating 300-step Node samples per build compared the combined change wit
 ### A380 passenger windows in rain
 
 Against `0610b3c`, the rainy 320×480 wing seat at B3 went from 132 to 133 draws and 451,850 to 454,898 triangles. At 138 kt on final, the 900×460 night view went from 66 to 67 draws and 404,712 to 407,760 triangles. Matched 11 s, 44.1 kHz Web Audio captures at B3 measured −50.24 to −47.35 dBFS RMS by an upper window and −51.03 to −50.57 in the aisle. Browser emulation does not establish phone frame rates.
+
+### A380 wing response and seated passengers
+
+On manual 27R final, roll right for 0.5 s, left for 0.5 s, then release and extend the speed brakes for 1 s. Sample every 0.1 s. Against each revision's 240 Hz reference the largest 20 Hz error in common bending fell from 72.9 to 3.8 mm. The error in left minus right deflection fell from 79.9 to 7.2 mm. Six alternating 300-step Node replays per build gave median step times including gear pose of 0.038 ms on `0610b3c` and 0.037 ms here. The 95th percentile was 0.264 and 0.323 ms respectively under concurrent software rendering.
+
+Reserving seat travel in the visibility check brought the rainy 900×460 night approach to 69 draws and 408,348 triangles. In matched 44.1 kHz stereo renders the added vibration changed the rainy 5.60–5.95 s impact interval from −23.17 to −23.06 dBFS RMS. The peak stayed below 0.35 in the cabin.

@@ -7,6 +7,7 @@ import {WingWake} from "./wingWake";
 import {Windshield} from "./windshield";
 import {AuxiliaryPower} from "./apu";
 import {CabinAir} from "./cabinAir";
+import {CabinRide} from "./cabinRide";
 import {Actuators} from "./actuators";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
@@ -115,6 +116,7 @@ export class Circuit{
   readonly wingWake=new WingWake();
   readonly windshield=new Windshield();
   readonly gearState=new Undercarriage();
+  readonly ride=new CabinRide();
   get wheelDistance(){return this.gearState.legs[2].axles[1].distance;}
   get tireSlip(){return this.gearState.slip;}
   readonly highLift=new HighLift();
@@ -232,11 +234,13 @@ export class Circuit{
     while(seconds>0){
       const dt=Math.min(.05,seconds);
       const pitch=this.pitch,bank=this.bank,climb=this.climbRate,speed=this.speed;
+      const airspeed=this.airspeed,yaw=this.yaw,attitude=this.gearState.pitch;
       this.soundHistory.record(this);
       seconds-=dt;this.advance(dt,wet);
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
       if(!this.manual?.failed){
+        this.ride.advance(this,dt,airspeed,yaw,attitude);
         this.windshield.advance(this.elapsed,rain,this.height,this.airspeed*3600/1852);
         this.windshield.panes.advance(dt,this.windshield.rain,this.airspeed);
         this.wingWake.advance(this,rain,dt);

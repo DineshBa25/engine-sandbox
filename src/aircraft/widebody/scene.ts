@@ -149,6 +149,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
   let section:ReturnType<typeof cabin>|undefined;
+  const reduced=typeof matchMedia==="function" ? matchMedia("(prefers-reduced-motion: reduce)"):undefined;
   let pointer:{id:number;x:number;y:number;drag:boolean}|undefined;
   function down(e:PointerEvent){
     if(!interior(view) || !e.isPrimary || e.button!==0)return;
@@ -238,8 +239,10 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     yaw.setFromAxisAngle(up,s.yaw);
     aircraft.rotation.set(s.bank,s.yaw,-s.gearState.pitch,"YZX");
     aircraft.position.y=s.gearState.lift;
-    if(section)interiorPose(camera,section.eye,aircraft,section.offset);
-    else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
+    if(section){
+      section.ride(s,!reduced?.matches && (!!s.manual || rate===1));
+      interiorPose(camera,section.eye,aircraft,section.offset);
+    }else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
     else if(view==="Flyby"){
       const shot=pass.frame(s,camera.aspect,host.clientHeight<400);
       camera.position.set(shot.x,shot.y,shot.z);

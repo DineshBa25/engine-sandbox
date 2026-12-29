@@ -3210,3 +3210,7 @@ The guided circuit in night rain ran at 10× from B3 through pushback, engine st
 ### A380 passenger windows in rain
 
 Checked the wing seat in Chromium at 320×480, 390×844, 568×320, 768×1024 and 1366×768. Compared rainy gate and approach views, looked along the wing, switched decks and aisle, banked and paused with sound on. Both sides keep the droplets on the glazing as the view turns. The focused flight suite passed 120 tests.
+
+### A380 wing response and seated passengers
+
+Verified manual banking, touchdown, spoiler deployment and reverse in rainy night conditions in Chromium. The wet daytime replay at 20 Hz took the simulated right tip from 1.89 m above its unloaded position to 0.23 m during rollout. The aft seat dipped 13 mm near contact. The automatic 10× circuit also deployed the spoilers after landing. Matched stereo listening checks covered dry and wet landings, the aisle, a window and an exterior control. All 122 focused flight tests passed.

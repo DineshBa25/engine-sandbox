@@ -1,3 +1,4 @@
+import {DampedMode} from "./dampedMode";
 import type {Circuit} from "./circuit";
 import type {Actuators} from "./actuators";
 
@@ -64,32 +65,13 @@ export function reliefTarget(s:Circuit,load:number){
   return unit((equivalent-79)/12)*unit((load-1.07)/.21);
 }
 
-// Exact damped response to a fixed target during this substep.
-// Keep the velocity through a reversal or a change of playback speed.
-class Mode{
-  position=0;
-  private rate=0;
-  constructor(private decay:number,private frequency:number){}
-  advance(target:number,dt:number,impulse=0){
-    const x=this.position-target,v=this.rate+impulse;
-    if(Math.abs(x)+Math.abs(v)<1e-6){
-      this.position=target || 0;this.rate=0;
-      return;
-    }
-    const k=this.decay,w=this.frequency;
-    const decay=Math.exp(-k*dt),cos=Math.cos(w*dt),sin=Math.sin(w*dt)/w;
-    this.position=target+decay*(x*cos+(v+k*x)*sin);
-    this.rate=decay*(v*cos-(k*v+(w*w+k*k)*x)*sin);
-  }
-}
-
 // A downward deflection adds lift aft of the elastic axis, turning
 // the leading edge down. NASA TM-2009-214649, p. 21. Let the lighter
 // outer panel also bend relative to its moving support at the last
 // pylon. These weights, compliance, decay and frequencies are estimates.
 export class OuterWing{
-  readonly torsion=new Mode(7,12);
-  readonly bend=new Mode(4.3,15.6);
+  readonly torsion=new DampedMode(7,12);
+  readonly bend=new DampedMode(4.3,15.6);
   constructor(private side:number){}
   advance(controls:Actuators,flaps:number,pressure:number,dt:number,deltaV:number){
     const torque=pressure && (.44*Math.sin(controls.aileron(this.side,0,flaps))+

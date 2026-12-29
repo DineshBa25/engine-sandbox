@@ -1,4 +1,5 @@
 import {droop} from "./highLift";
+import {DampedMode} from "./dampedMode";
 import {gustLoads,OuterWing,reliefTarget,wingLoad} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
@@ -33,12 +34,17 @@ export class Actuators{
   dump=0;
   reversers=0;
   readonly mounts=engines.map((engine,i)=>new EngineSupport(engine,i));
-  flex=0;
+  // Retain the spring and damping constants of both modes. The damped
+  // angular frequency is sqrt(stiffness - (damping / 2)^2).
+  private bending=new DampedMode(3.25,Math.sqrt(30-3.25**2));
+  private rocking=new DampedMode(3.55,Math.sqrt(44-3.55**2));
+  private lastTip=0;
+  private lastSplit=0;
+  get flex(){return this.bending.position;}
+  set flex(y:number){this.bending.position=this.lastTip=y;}
   relief=0;
   private sensedLoad=1;
-  private velocity=0;
-  private differential=0;
-  private differentialRate=0;
+  get loadFactor(){return this.sensedLoad;}
   private leftTip=new OuterWing(1);
   private rightTip=new OuterWing(-1);
 
@@ -51,6 +57,7 @@ export class Actuators{
   // The inner pair sees only symmetric demands. Use its physical
   // response for the common lift, drag and buffet terms.
   get spoilers(){return (this.port.positions[0]+this.port.positions[1])*.5;}
+  get liftRemaining(){return 1-.68*this.spoilers-.12*this.dump;}
   get spoilerRevision(){return this.port.revision+this.starboard.revision;}
   raised(z:number){return (z<0 ? this.starboard:this.port).open;}
   spoiler(z:number,index=8){return (z<0 ? this.starboard:this.port).positions[index-1];}
@@ -67,7 +74,10 @@ export class Actuators{
     return normal+this.dump*(.43-normal);
   }
   tip(z:number){
-    return this.flex+(z<0 ? -this.differential:this.differential);
+    return this.flex+(z<0 ? -this.rocking.position:this.rocking.position);
+  }
+  tipRate(z:number){
+    return this.bending.rate+(z<0 ? -this.rocking.rate:this.rocking.rate);
   }
   twist(z:number){
     return (z<0 ? this.rightTip:this.leftTip).torsion.position;
@@ -140,28 +150,27 @@ export class Actuators{
     const pressure=clamp((s.airspeed**2-22**2)*Math.exp(-s.height/9700)/6800,0,1.28);
     const common=Math.min(this.spoiler(1),this.spoiler(-1));
     const port=this.spoiler(1)-common,starboard=this.spoiler(-1)-common;
-    const relieved=load+gust.common-.085*this.relief;
-    const tip=1.85*relieved*(1-.86*this.spoilers-.12*this.dump)-pressure*.22*(port+starboard);
+    // In free flight the acceleration already includes the spoiler loss.
+    // Start with the same section lift as the flight model to avoid
+    // subtracting it again when the surfaces extend.
+    const available=f && flying ? clamp(f.unspoiledLoad,-.5,2.5):load;
+    const relieved=available+gust.common-.085*this.relief;
+    const tip=1.85*relieved*this.liftRemaining-pressure*.22*(port+starboard);
     // Base excitation enters as a velocity change. Let the same damped
     // wing respond to the pavement, weight transfer and the first gust.
     const pavement=s.gearState.pavement;
-    const v=this.velocity,splitRate=this.differentialRate;
-    this.velocity+=pavement.common;
-    this.velocity+=dt*((tip-this.flex)*30-6.5*this.velocity);
-    this.flex+=dt*this.velocity;
-    if(Math.abs(this.velocity)+Math.abs(tip-this.flex)<.0001){this.flex=tip;this.velocity=0;}
+    const v=this.bending.rate,splitRate=this.rocking.rate;
+    // Surface positions are sampled at the end of each step. Use the
+    // midpoint load during travel, but apply axle impulses just once.
+    this.bending.advance((this.lastTip+tip)*.5,dt,pavement.common);
+    this.lastTip=tip;
 
     // A separate damped response allows the two sides to rebound through
     // neutral on release. A steady bank in smooth air stays symmetric.
     const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port))+1.85*gust.split;
-    this.differentialRate+=pavement.split;
-    this.differentialRate+=dt*((split-this.differential)*44-7.1*this.differentialRate);
-    this.differential+=dt*this.differentialRate;
-    if(Math.abs(this.differentialRate)+Math.abs(split-this.differential)<.0001){
-      this.differential=split;
-      this.differentialRate=0;
-    }
-    const commonChange=this.velocity-v,splitChange=this.differentialRate-splitRate;
+    this.rocking.advance((this.lastSplit+split)*.5,dt,pavement.split);
+    this.lastSplit=split;
+    const commonChange=this.bending.rate-v,splitChange=this.rocking.rate-splitRate;
     this.leftTip.advance(this,s.flaps,pressure,dt,commonChange+splitChange);
     this.rightTip.advance(this,s.flaps,pressure,dt,commonChange-splitChange);
     for(let i=0;i<this.mounts.length;i++){

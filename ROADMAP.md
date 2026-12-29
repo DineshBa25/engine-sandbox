@@ -769,3 +769,7 @@ Keep the low Gear orbit in the landing checks. Follow the axle and strut fore an
 ### A380 passenger windows in rain
 
 Use the same window on approach and rollout to judge seat response to wing loading, gear contact and braking. Keep an unobstructed view of the flap tracks, including on short phone screens.
+
+### A380 wing response and seated passengers
+
+Use the 27R reversal, spoiler deployment and loaded wing-seat landing as reference maneuvers. Compare the rear seat with an upper-deck seat forward of the wing when evaluating four-engine run-up, reverse transitions and wing-root noise. Check cabin comfort and sound balance on physical mobile hardware.

@@ -145,8 +145,15 @@ export function cabin(upper:boolean){
   const station=windowStation(18);
   const shift=24*windowPitch;
   const offset=new T.Vector3(-pivot,floorLevel(upper,station),0);
+  const rest=new T.Vector3();
   const listener={x:0,y:0,z:0,yaw:0};
   let wing=false,seated=false,pan=0,tilt=0,short=0;
+  function syncListener(){
+    listener.x=eye.position.x;
+    listener.y=eye.position.y+offset.y;
+    listener.z=eye.position.z+(wing ? shift:0);
+    listener.yaw=eye.rotation.y;
+  }
   function aim(){
     const portrait=T.MathUtils.clamp(1-eye.aspect,0,.61);
     if(seated){
@@ -171,13 +178,20 @@ export function cabin(upper:boolean){
     eye.updateProjectionMatrix();
     offset.x=(wing ? shift:0)-pivot;
     offset.y=floorLevel(upper,wing ? windowStation(50):station);
-    listener.x=eye.position.x;
-    listener.y=eye.position.y+offset.y;
-    listener.z=eye.position.z+(wing ? shift:0);
-    listener.yaw=eye.rotation.y;
+    rest.copy(eye.position);
+    syncListener();
     screens.cull(eye);
   }
   return {scene,eye,offset,listener,
+    ride(s:Circuit,enabled:boolean){
+      eye.position.copy(rest);
+      if(seated && enabled){
+        eye.position.x+=s.ride.right;
+        eye.position.y+=s.ride.up(rest.z+(wing ? shift:0));
+        eye.position.z+=s.ride.aft;
+      }
+      syncListener();
+    },
     look(aft=false){pan=tilt=0;wing=aft;seated=wing;aim();},
     resize(aspect:number,height=480){
       eye.aspect=aspect;

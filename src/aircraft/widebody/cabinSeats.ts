@@ -103,7 +103,10 @@ export function cabinSeats(root:T.Object3D,paint:T.Material,upper:boolean,front:
   // only on a camera change, even while the aircraft pitches and banks.
   const frustum=new T.Frustum(),matrix=new T.Matrix4();
   seats.geometry.computeBoundingBox();
-  const boxes=points.map(p=>seats.geometry.boundingBox!.clone().translate(new T.Vector3(...p)));
+  // Include the full passenger travel without repeating the seat tests
+  // for every millimetre of vertical or fore-aft movement.
+  const bounds=seats.geometry.boundingBox!.clone().expandByScalar(.02);
+  const boxes=points.map(p=>bounds.clone().translate(new T.Vector3(...p)));
   const refresh=passengerMap(m);
   let show=false;
   seats.frustumCulled=displays.frustumCulled=false;

@@ -2798,3 +2798,9 @@ Low orbits in Gear, Gear bay, Bogie and Nose gear follow a sloped clearance limi
 ### A380 passenger windows in rain
 
 Each cabin shell shares a recessed lining and two seals across its window stations. A pane shader samples one mipmapped droplet field per occupied deck, allocated on the first wet frame. The circuit advances runoff even when the pilot looks away. Passenger views attenuate exterior streaks and the nearest window supplies a directional rain sound to the cabin listener.
+
+### A380 wing response and seated passengers
+
+Manual flight supplies the unspoiled section lift to the wing. The airframe, landing gear and both wings share one lift reduction for speed brakes and ground dump. Common and differential bending now use the same analytic damped response as the outer panels, with a midpoint load and discrete axle impulses. The main wing velocity still drives the engine mounts and outer panels.
+
+The seat uses the same wheel impulses along with pitch acceleration, lateral force, fore-aft acceleration and filtered normal load. The cabin, exterior view and ears move together from the resting eye. The aisle, accelerated playback and reduced motion retain a fixed eye. Sidewall sound follows the nearest wing's speed and distance to the main and nose gear.
