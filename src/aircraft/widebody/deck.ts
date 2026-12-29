@@ -120,7 +120,7 @@ export function flightDeck(){
     return {brake,grip:false,point};
   }
   function grab(x:number,y:number,s:Circuit){
-    const pilot=s.manual;
+    const pilot=s.pilot;
     if(view!=="Pedestal" || !pilot || pilot.failed)return;
     const target=pick(x,y);
     if(!target)return;
@@ -131,7 +131,7 @@ export function flightDeck(){
     const start=grip ? (brake ? s.controls.brakeLever:s.highLift.handle/4):(point.z-quadrant.start)/quadrant.length;
     const current=new T.Vector3();
     return (nextY:number)=>{
-      if(s.manual!==pilot || pilot.failed || view!=="Pedestal")return;
+      if(s.pilot!==pilot || pilot.failed || view!=="Pedestal")return;
       mouse.set(x,nextY);
       ray.setFromCamera(mouse,eye);
       if(!ray.ray.intersectPlane(plane,current))return;
@@ -160,15 +160,15 @@ export function flightDeck(){
       aim();
     }
     if(view==="Pedestal" && !paused){
-      if(s.manual && !s.manual.failed){
+      if(s.pilot && !s.pilot.failed){
         const target=pick(x,y);
         if(!target)return;
         if(target.grip){
-          if(target.brake)s.manual.select(s,"KeyZ");
+          if(target.brake)s.pilot.select(s,"KeyZ");
         }else{
           const notch=clamp(Math.round(4*(target.point.z-quadrant.start)/quadrant.length),0,4);
-          if(target.brake)s.manual.setBrake(s,notch/4);
-          else s.manual.setFlap(s,notch);
+          if(target.brake)s.pilot.setBrake(s,notch/4);
+          else s.pilot.setFlap(s,notch);
         }
         return;
       }

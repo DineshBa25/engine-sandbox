@@ -17,10 +17,13 @@ import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
+import {arc,base,downwind,east,routePose,smooth,west} from "./circuitPath";
+import {canGoAround,GoAround} from "./goAround";
 import {acceleration,Departure} from "./runway";
 import {Brakes} from "./brakes";
 import {b3,noseGear,parkingNose} from "./dimensions";
 import {clearAt,exitStart,gateStop,inbound,onParallel,pivot,pushEnd,pushPose,taxiJoin} from "./taxiPath";
+export {routePose} from "./circuitPath";
 
 // The guided demonstration and the manual handoff share one airframe. Both horizontal paths
 // follow the bogie centre; the nose gear tracks outside a turn.
@@ -28,16 +31,10 @@ const pi=Math.PI,quarter=pi/2;
 const tangent=e4.u-bay.radius;
 const stopAt=quarter*bay.radius+bay.parallel-bay.radius-e4.hold-pivot-2;
 const rollAt=tangent-35,touchdown=bay.length-touchdownStation;
-const turnRadius=2450,arc=pi*turnRadius;
-const west=-3650,east=11400,final=east-touchdown;
+const final=east-touchdown;
 const pullUp=600,gradient=.131;
-const downwind=arc+east-west,base=downwind+arc;
 export const circuitExtent=[west-rollAt,base+final] as const;
 const clamp=(a:number)=>Math.max(0,Math.min(a,1));
-function smooth(a:number){
-  const t=clamp(a);
-  return t*t*(3-2*t);
-}
 function approach(a:number,b:number,step:number){
   return a+Math.max(-step,Math.min(step,b-a));
 }
@@ -56,23 +53,6 @@ export function guidedHeight(travel:number,left:number){
   const line=Math.min(climb,glide);
   if(line<=cruise-band)return line;
   return cruise-Math.max(0,cruise+band-line)**2/(4*band);
-}
-
-export function routePose(d:number){
-  // Two level-radius right turns. Both tangents and headings match where
-  // the ridge, extended centreline and final approach meet.
-  if(d<0)return {u:west-d,v:0,yaw:quarter,bank:0};
-  const returning=d>=downwind;
-  if(!returning && d>=arc)return {u:west+d-arc,v:-2*turnRadius,yaw:-quarter,bank:0};
-  if(d>=base)return {u:east-(d-base),v:0,yaw:-3*quarter,bank:0};
-  const s=returning ? d-downwind:d;
-  const a=s/turnRadius;
-  return {
-    u:returning ? east+turnRadius*Math.sin(a):west-turnRadius*Math.sin(a),
-    v:-turnRadius+(returning ? -1:1)*turnRadius*Math.cos(a),
-    yaw:quarter-(returning ? pi:0)-a,
-    bank:-.397*smooth(Math.min(s,arc-s)/580),
-  };
 }
 
 export const captions={
@@ -94,6 +74,8 @@ export class Circuit{
   phase:Phase="docked";
   wingLights:"Auto"|"On"|"Off"="Auto";
   manual:ManualFlight|undefined=undefined;
+  goAround:GoAround|undefined=undefined;
+  get pilot(){return this.goAround ? undefined:this.manual;}
   passenger:Passenger|undefined=undefined;
   get canVisit(){
     return !this.passenger && (this.phase==="docked" || this.phase==="complete") &&
@@ -143,7 +125,7 @@ export class Circuit{
   readonly cores=Array.from({length:4},(_,i)=>new Core(i));
   readonly fuel=new Fuel();
   get canLoad(){
-    if(this.passenger || this.height || this.speed || this.manual?.failed)return false;
+    if(this.goAround || this.passenger || this.height || this.speed || this.manual?.failed)return false;
     if(this.phase==="docked" || this.phase==="ready")return true;
     const f=this.manual;
     return !!f && !f.reverse && !f.throttle && !this.controls.reversers &&
@@ -213,6 +195,7 @@ export class Circuit{
     return this.arrival ? this.arrival.pose(d):inbound(d);
   }
   get caption(){
+    if(this.goAround)return this.goAround.initial ? "Go-around · 27R":captions[this.goAround.leg];
     if(this.phase==="exit" || this.phase==="clearRunway")return captions[this.phase].replace("E2",this.exitName);
     return captions[this.phase];
   }
@@ -231,15 +214,28 @@ export class Circuit{
     if(!join || join.label!==label)return;
     this.arrival=join;
     this.distance=join.start;
+    this.goAround=undefined;
     this.manual=undefined;
     if(join.phase==="parked")this.thrust=0;
     this.change(join.phase);
   }
   get canTakeControls(){
-    return this.taxiingIn || ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land"].includes(this.phase);
+    return !!this.goAround || this.taxiingIn || ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land"].includes(this.phase);
+  }
+  get canGoAround(){return canGoAround(this);}
+  beginGoAround(){
+    if(!this.canGoAround)return false;
+    if(!this.manual)this.takeControls();
+    this.goAround=new GoAround(this,this.manual!);
+    return true;
   }
   takeControls(){
     if(!this.canTakeControls)return;
+    if(this.goAround){
+      this.manual!.handoff(this);
+      this.goAround=undefined;
+      return;
+    }
     this.check.cancel();
     this.manual=new ManualFlight(this);
     this.change("manual");
@@ -321,7 +317,7 @@ export class Circuit{
   step(seconds:number,wet=0,rain=0){
     // Include intermediate stations at every playback rate.
     while(seconds>0 && !this.manual?.failed){
-      this.manual?.record(this);
+      this.pilot?.record(this);
       const dt=Math.min(.05,seconds);
       const pitch=this.pitch,bank=this.bank,climb=this.climbRate,speed=this.speed;
       const airspeed=this.airspeed,yaw=this.yaw,attitude=this.gearState.pitch;
@@ -373,7 +369,13 @@ export class Circuit{
       acceleration(this,this.airspeed,1,liftScale(this,this.airspeed,1),liftCoefficient(this,this.pitch)):0;
     this.brakes.advance(this,dt,wet,coast);
     if(this.manual){
+      this.goAround?.guide(this,this.manual,dt);
       this.manual.advance(this,dt);
+      if(this.goAround && this.manual.failed)this.takeControls();
+      if(this.goAround && !this.height && this.speed<=12){
+        const taxi=this.taxiOption;
+        if(taxi)this.acceptTaxi(taxi.label);
+      }
       return;
     }
     const knots=this.airspeed*1.94384;

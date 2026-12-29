@@ -14,17 +14,17 @@ export function widebodyPilot(s:Circuit,controller:PilotController){
     touch.pitch=touch.roll=touch.yaw=touch.brakes=0;
     touch.rudderHeld=false;
     controller.rearm();
-    if(s.manual)jetInputs(s.manual.inputs,touch,held);
+    if(s.pilot)jetInputs(s.pilot.inputs,touch,held);
   }
   function down(e:KeyboardEvent){
-    if(!s.manual || (!keys.has(e.code) && !switches.has(e.code)))return;
+    if(!s.pilot || (!keys.has(e.code) && !switches.has(e.code)))return;
     e.preventDefault();
     if(e.repeat)return;
     if(keys.has(e.code))held.add(e.code);
-    else s.manual.select(s,e.code,e.shiftKey);
+    else s.pilot.select(s,e.code,e.shiftKey);
   }
   function sample(){
-    const flight=s.manual;
+    const flight=s.pilot;
     if(!flight || flight.failed)return;
     const pad=controller.flight();
     if(pad){

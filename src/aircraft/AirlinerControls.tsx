@@ -1,5 +1,12 @@
 import {TouchButton} from "../controls/TouchButton";
 
+export function GoAroundButton({disabled,title,engage}:{
+  disabled:boolean;title:string;engage:()=>boolean;
+}){
+  return <TouchButton className="go-around" aria-keyshortcuts="O" disabled={disabled} title={title}
+    onClick={e=>{if(engage())e.currentTarget.closest("dialog")?.close();}}>Go around</TouchButton>;
+}
+
 export function BackToRunway({shortcut=false,onTow}:{shortcut?:boolean;onTow:(shortcut:boolean)=>void}){
   return <TouchButton className={shortcut ? "enter-terminal":undefined}
     title="Tow to the runway without restarting this flight" onClick={e=>{

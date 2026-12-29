@@ -1,0 +1,127 @@
+import {bay} from "../gannet";
+import type {Circuit} from "./circuit";
+import {arc,base,downwind,east,routePose,west} from "./circuitPath";
+import {flareHeight,pitchAuthority} from "./flare";
+import {glideAim,glideGradient} from "./ils";
+import type {ManualFlight} from "./manual";
+import {powerFor} from "./runway";
+import {groundTrack,knot} from "./wind";
+import {liftScale,liftSlope} from "./wingLoad";
+
+const g=9.80665;
+const clip=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x));
+const aim=base+east-bay.length+glideAim;
+
+// Limit this short return to the westbound approach with a working
+// airframe. Evaluate at the tap too, since an open menu does not pause.
+export function canGoAround(s:Circuit){
+  if(s.goAround && !s.goAround.onFinal)return false;
+  const f=s.manual;
+  if(f ? f.failed || f.lowSpeed || !f.gearDown:s.phase!=="final")return false;
+  const knots=s.airspeed/knot/s.fuel.speedScale;
+  // Reserve more room to arrest a high sink rate or retract deployed
+  // spoilers. At normal approach speed the 75 ft minimum still applies.
+  const recovery=75*.3048+8*Math.max(0,-s.climbRate-4.5)+30*s.controls.spoilers;
+  return s.height>=recovery && s.height<=1000*.3048 && s.climbRate>=-6.5 && s.climbRate<=1 &&
+    s.u>=bay.length && s.u<=bay.length+5500 && Math.abs(s.v)<=70 &&
+    Math.sin(groundTrack(s).track)<-.98 && Math.abs(s.bank)<.2 && s.pitch>=-.05 && s.pitch<=.2 &&
+    s.gear===1 && s.highLift.lever>=3 && s.highLift.flap>=25 && knots>=128 && knots<=160 &&
+    s.fuel.remaining>4000 && s.cores.every((core,i)=>core.lit && s.started[i]);
+}
+
+// A feedback pilot for the existing free-flight model. Only the route
+// reference moves along routePose. The aircraft still has to fly there.
+// Airbus Safety First, Preventing Tailstrike During Go-Around Near the
+// Ground. Delay reconfiguration until established in the climb. Gains,
+// acceleration heights and the Gannet circuit are simulator estimates.
+export class GoAround{
+  leg:"climb"|"ridge"|"coast"|"turn"|"final"|"flare"|"land"="climb";
+  private elapsed=0;
+  private positive=0;
+  get initial(){return this.elapsed<15;}
+  get onFinal(){return this.leg==="final" || this.leg==="flare";}
+  constructor(s:Circuit,f:ManualFlight){
+    s.distance=west-s.u;
+    f.handoff(s);
+    f.vacate.cancel();
+    f.setBrake(s,0);
+    f.armed=true;
+    f.throttle=1;
+  }
+
+  guide(s:Circuit,f:ManualFlight,dt:number){
+    this.elapsed+=dt;
+    if(!s.height){
+      this.leg="land";
+      f.throttle=0;
+      f.inputs.pitch=0;
+      f.reverse=s.speed>21;
+      f.reversePower=clip((s.speed/knot-60)/20,0,1);
+      const error=Math.atan2(-Math.cos(s.yaw),Math.sin(s.yaw));
+      f.inputs.yaw=clip(8*error+.06*s.v,-.55,.55);
+      return;
+    }
+
+    // Project onto the local tangent, then steer toward a point about
+    // six seconds ahead using actual ground track including wind drift.
+    const p=routePose(s.distance);
+    s.distance-=(s.u-p.u)*Math.sin(p.yaw)+(s.v-p.v)*Math.cos(p.yaw);
+    const d=s.distance;
+    const {speed,track}=groundTrack(s);
+    const look=Math.max(440,speed*6);
+    const target=routePose(d+look);
+    const bearing=Math.atan2(target.u-s.u,s.v-target.v);
+    const lateral=2*speed**2*Math.sin(bearing-track)/look;
+    const limit=s.height<90 ? .16:.49;
+    f.guideBank(clip(-Math.atan(lateral/g),-limit,limit));
+    const left=aim-d;
+    this.leg=d<0 ? "climb":d<arc ? "ridge":d<downwind ? "coast":d<base ? "turn":"final";
+    if(this.onFinal && s.height<=flareHeight){
+      this.leg="flare";
+      f.throttle=0;
+      f.inputs.pitch=0;
+      return;
+    }
+
+    const scale=s.fuel.speedScale;
+    const equivalent=s.speed/scale;
+    const knots=s.speed/knot;
+    if(d<0){
+      this.positive=s.climbRate>1 ? this.positive+dt:0;
+      if(this.positive>1 && s.height>24){
+        f.gearDown=false;
+        if(f.flap===4)f.setFlap(s,3);
+      }
+    }
+    if(left>24500){
+      if(s.height>300 && !s.gear && equivalent>82 && f.flap===3)f.setFlap(s,2);
+      if(equivalent>89 && f.flap===2)f.setFlap(s,1);
+      if(equivalent>96 && f.flap===1)f.setFlap(s,0);
+    }else{
+      if(knots<218 && !f.flap)f.setFlap(s,1);
+      if(left<22200 && knots<214 && f.flap===1)f.setFlap(s,2);
+      if(left<16300 && knots<192 && f.flap===2)f.setFlap(s,3);
+      if(left<8000)f.gearDown=true;
+      if(left<7200 && knots<178 && f.flap===3)f.setFlap(s,4);
+      if(this.onFinal){
+        if(!f.vacate.exit)f.vacate.select(s,bay.exit);
+        f.armAlignment();
+      }
+    }
+
+    const density=Math.exp(-s.height/9700);
+    const q=liftScale(s,s.speed,density);
+    const cruise=1140;
+    const climb=clip(8+.7*(equivalent-73),2,10);
+    const level=(cruise-s.height)*.14;
+    const descend=-speed*glideGradient+(left*glideGradient-s.height)*.22;
+    const vertical=clip(Math.min(climb,level,descend),-7,10);
+    const normal=clip((vertical-s.climbRate)*.55,-1.55,1.9);
+    f.inputs.pitch=clip((normal/(q*liftSlope*Math.cos(s.bank))-f.trimBias(s))/pitchAuthority,-.6,.65);
+
+    const demand=left<8000 ? 71*scale:left<16300 ? 82*scale:left<24500 ? 89*scale:
+      d<0 && s.height<300 ? 80*scale:Math.min(104,100*scale);
+    const accel=clip((demand-s.speed)*.22,-.75,.6);
+    f.throttle=this.elapsed<5 ? 1:powerFor(s,density,q,accel);
+  }
+}

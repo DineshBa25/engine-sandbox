@@ -63,7 +63,11 @@ function primary(c:Pen,s:Circuit){
   const signal=approachSignal(s);
   const auto=s.brakes.target>0;
   const plan=s.manual?.vacate;
-  if(s.manual?.flareActive)text(c,plan?.exit ? "FLARE ASSIST | BTV "+plan.name:"FLARE ASSIST",144,18,16,green);
+  if(s.goAround){
+    const mode=s.goAround.initial ? "GO AROUND":!s.height ? "BTV "+s.exitName:s.manual?.flareActive ? "FLARE":
+      signal ? "ILS "+signal.runway:"NAV";
+    text(c,(s.manual?.throttle===1 ? "TOGA":"GUIDED")+"  |  "+mode,144,18,16,green);
+  }else if(s.manual?.flareActive)text(c,plan?.exit ? "FLARE ASSIST | BTV "+plan.name:"FLARE ASSIST",144,18,16,green);
   else if(plan?.exit)text(c,"MANUAL   |   BTV "+plan.name,144,18,16,plan.late ? orange:plan.active ? green:blue);
   else if(signal)text(c,(s.manual ? "MANUAL":"GUIDED")+"  |  "+(signal.glide===undefined ? "LOC ":"ILS ")+signal.runway,144,18,16,green);
   else text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":
@@ -192,7 +196,7 @@ function navigation(c:Pen,s:Circuit){
     for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
     mark(s.taxiPose(s.toStop));
   }else{
-    for(let d=circuitExtent[0];d<=circuitExtent[1];d+=160)mark(routePose(d));
+    for(let d=s.goAround ? s.distance:circuitExtent[0];d<=circuitExtent[1];d+=160)mark(routePose(d));
   }
   c.stroke();c.restore();
   arc(c,144,174,124,white);
@@ -368,8 +372,8 @@ function flightPlan(c:Pen,s:Circuit){
   fill(c,grey,0,45,288,30);text(c,"FROM B3    RWY 27R",144,61,18,green);
   const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP",s.landingRunway+"       LAND",s.exitName+"     B3 IN"];
   const names=["taxi","roll","climb","ridge","coast","turn","flare","exit"];
-  const phase=Object.keys(captions).indexOf(s.phase);
-  const current=s.manual ? s.manual.vacate.exit ? (s.height ? 6:7):-1:
+  const phase=Object.keys(captions).indexOf(s.goAround?.leg??s.phase);
+  const current=s.manual?.vacate.exit ? (s.height ? 6:7):s.pilot ? -1:
     Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
   legs.forEach((leg,i)=>{
     if(i===current)fill(c,"#163d44",0,87+i*30,288,30);
@@ -450,7 +454,7 @@ export function instruments(){
     for(const {material} of screens)material.color.setScalar(1-.27*night);
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
-    const next=[s.phase,s.u,s.v,s.height,s.yaw,s.manual?.motion.east,s.manual?.motion.south,
+    const next=[s.phase,s.goAround?.leg,s.u,s.v,s.height,s.yaw,s.manual?.motion.east,s.manual?.motion.south,
       s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.sleeve(1)?.position,s.controls.sleeve(2)?.position,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,

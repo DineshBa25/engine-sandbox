@@ -1,9 +1,11 @@
 /* Give touch pilots longer throws without putting a second dashboard
    over the runway. Keep the centre open for looking around and zooming. */
 @media (pointer:coarse) {
+  .widebody[data-large=true] .sim-console > button { min-height:44px; }
   .flight-hud[data-large=true] {
     --room:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 2 * var(--edge));
     --throw:min(49dvh,var(--room) - 144px,310px);
+    & .hud-options .go-around, & .hud-auto button { min-height:44px; }
   }
   .flight-hud[data-large=true] .hud-inputs:not([data-compact=true]) {
     --pad:min(34%,(100% - 132px)/2,62dvh,360px);

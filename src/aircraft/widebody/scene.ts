@@ -78,18 +78,19 @@ function interior(target:Preset):target is DeckView|CabinView{return target!=="F
 function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck" || target==="Wing seat";}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit,rate:number):Preset{
-  if(s.manual)return "Cockpit";
+  if(s.pilot)return "Cockpit";
+  const phase=s.goAround?.leg??s.phase;
   // Keep one continuous shot on accelerated playback. A chosen
   // inspection, cockpit or window camera always stays with its user.
   if(s.check.axis){
     if(rate>1)return "Controls";
     return s.check.axis==="pitch" ? "Elevators":s.check.axis==="roll" ? "Controls":"Tail";
   }
-  if(s.phase==="parking" || s.phase==="parked")return "Cockpit";
-  if(s.phase==="coast" && s.u>4800 && s.u<10400)return "Strait";
-  if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
-  if(s.phase==="ready" || s.phase==="roll" || (s.phase==="final" && s.u<=6040) || s.phase==="flare")return "Cockpit";
-  switch(s.phase){
+  if(phase==="parking" || phase==="parked")return "Cockpit";
+  if(phase==="coast" && s.u>4800 && s.u<10400)return "Strait";
+  if(phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
+  if(phase==="ready" || phase==="roll" || (phase==="final" && s.u<=6040) || phase==="flare")return "Cockpit";
+  switch(phase){
     case "bridges":case "clear":case "off":case "boarding":case "complete":return "Bridges";
     case "start":case "shutdown":return "Engines";
     case "exit":case "inbound":return "Chase";
@@ -278,7 +279,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     aircraft.rotation.set(s.gearState.bank,s.yaw,-s.gearState.pitch,"YZX");
     aircraft.position.y=s.gearState.lift;
     if(section){
-      section.ride(s,!reduced?.matches && (!!s.manual || rate===1));
+      section.ride(s,!reduced?.matches && (!!s.pilot || rate===1));
       interiorPose(camera,section.eye,aircraft,section.offset);
     }else if(interior(view))interiorPose(camera,deck!.eye,aircraft);
     else if(view==="Flyby"){
@@ -406,12 +407,13 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         explore(person,s.elapsed,elapsed,pad(),tireGrip(wet));
       }else{
         sample();
-        s.step(dt*(s.manual ? 1:rate),wet,light.front.rain.value);
+        s.step(dt*(s.pilot ? 1:rate),wet,light.front.rain.value);
       }
     }
     const [x,z]=bayPoint(s.u,s.v);
     if(s.manual && !s.manual.failed && (harbor.elevation(x,z)>s.height+1 || solids.blocked(x,z,s.height+2,3.5))){
       s.manual.failed="Terrain or obstacle";
+      if(s.goAround)s.takeControls();
     }
     if(prior!==s.phase || s.manual?.failed || now-refresh>=110){
       notify();refresh=now;

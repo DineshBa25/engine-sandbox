@@ -84,11 +84,11 @@ export function inceptors(scene:T.Scene,paint:T.Material,b:Batch){
   const captain=station(scene,paint,b,-1),officer=station(scene,paint,b,1);
   const left=pedals(scene,paint,b,-1),right=pedals(scene,paint,b,1);
   return (s:Circuit)=>{
-    const input=s.manual?.inputs??s.check;
+    const input=s.pilot?.inputs??s.check;
     captain.handle.rotation.set(.28*input.pitch,0,-.32*input.roll);
     captain.tiller.rotation.y=officer.tiller.rotation.y=1.21*s.steering;
-    const yaw=s.manual || s.check.axis ? input.yaw:s.controls.yaw;
-    const brake=s.manual?.inputs.brakes??0;
+    const yaw=s.pilot || s.check.axis ? input.yaw:s.controls.yaw;
+    const brake=s.pilot?.inputs.brakes??0;
     left(yaw,brake);right(yaw,brake);
   };
 }

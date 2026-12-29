@@ -1,4 +1,4 @@
-import {ArmSpeedBrake,BackToRunway} from "../AirlinerControls";
+import {ArmSpeedBrake,BackToRunway,GoAroundButton} from "../AirlinerControls";
 import {canReturnToRunway} from "./recovery";
 import {DimmerControls} from "./DimmerControls";
 import {trackBay,wingSide,type Track} from "./flapStations";
@@ -126,9 +126,8 @@ function App(){
     <TouchButton title="New flight from runway 36 to Gannet Bay 09L" onClick={()=>sim.start("gannet","Chase")}>{hangar ? "Gannet Bay":"New Gannet flight"}</TouchButton>;
   const available=canGoAround(s);
   const goAround=(available || (s.leg==="Final" && s.height>0 && !s.failed)) &&
-    <TouchButton aria-keyshortcuts="O" disabled={!available || sim.paused}
-      title="Runway 36 or 09L up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."
-      onClick={e=>{if(sim.goAround())e.currentTarget.closest("dialog")?.close();}}>Go around</TouchButton>;
+    <GoAroundButton disabled={!available || sim.paused} engage={sim.goAround}
+      title="Runway 36 or 09L up to 600 ft. Minimum 75 ft on a guided final or 200 ft when flying manually."/>;
   const groundAction=!s.auto && !s.failed && (canTaxiOut(s) ?
     <TouchButton disabled={sim.paused} onClick={e=>{if(sim.taxiOut())e.currentTarget.closest("dialog")?.close();}}>{atBay(s) ? "Taxi E4":"Taxi A"}</TouchButton>
     : canTaxiIn(s) ?
@@ -212,6 +211,7 @@ function App(){
           {ground}<span>Enter terminal ›</span></TouchButton> : shortcut || (s.grass ? ground:landing && !s.height ? "Touchdown · "+landing : landing ?? ground)}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
+          {goAround}
           {recover}
           {setup}
           {map}
@@ -232,7 +232,6 @@ function App(){
           <TouchButton onClick={()=>sim.start("departure","Cabin")}>Board flight</TouchButton>
           <TouchButton onClick={()=>sim.start("hangar","Exterior")}>Hangar</TouchButton>
           <Weather/>
-          {goAround}
           {manual && s.height>0 && !s.spoiler &&
             <TouchButton onClick={()=>sim.toggle("KeyZ")}>Deploy spoilers</TouchButton>}
         </>}>

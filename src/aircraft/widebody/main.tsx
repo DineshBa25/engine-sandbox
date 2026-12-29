@@ -10,7 +10,7 @@ import {approachSignal} from "./ils";
 import {FlightWeather} from "../FlightWeather";
 import {knot} from "./wind";
 import {FlightAdjustments,FlightHud} from "../FlightHud";
-import {ArmSpeedBrake,BackToRunway} from "../AirlinerControls";
+import {ArmSpeedBrake,BackToRunway,GoAroundButton} from "../AirlinerControls";
 import {stoppedForTow} from "../runwayRecovery";
 import {flightShortcut} from "../flightKeys";
 import {TerminalWalk} from "../jet/TerminalWalk";
@@ -38,7 +38,7 @@ function Flight(){
   const controls=useFlightControls();
   const {hud,editing,controller,options}=controls;
   const [pilot]=useState(()=>widebodyPilot(s,controller));
-  const flight=s.manual,person=s.passenger;
+  const flight=s.pilot,motion=s.manual?.motion,person=s.passenger;
   const manual=!!flight && !flight.failed;
   useEffect(()=>{
     const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);},pilot.sample,controller.poll);
@@ -49,10 +49,10 @@ function Flight(){
     if(flight)flight.inputs.flareAssist=options.jetFlareAssist;
   },[flight,options.jetFlareAssist]);
   useEffect(()=>{
-    if(!flight)return;
-    flight.motion.east=options.windEastKt;
-    flight.motion.south=options.windSouthKt;
-  },[flight,options.windEastKt,options.windSouthKt]);
+    if(!motion)return;
+    motion.east=options.windEastKt;
+    motion.south=options.windSouthKt;
+  },[motion,options.windEastKt,options.windSouthKt]);
   useEffect(()=>{if(editing || paused || !manual)pilot.release();},[editing,paused,manual,pilot]);
   useEffect(()=>{
     function release(){pilot.release();person?.keys.clear();}
@@ -68,6 +68,8 @@ function Flight(){
           e.preventDefault();
           person.keys.press(e.code,walkCodes[e.code]);
         }
+      }else if(!paused && e.code==="KeyO"){
+        if(goAround())e.preventDefault();
       }else if(!paused)pilot.down(e);
     }
     window.addEventListener("keydown",key);
@@ -88,6 +90,13 @@ function Flight(){
   function command(){
     if(s.phase==="complete"){look("Tour");rate(1);}
     s.command();refresh();
+  }
+  function goAround(){
+    if(!s.beginGoAround())return false;
+    pilot.release();
+    rate(1);
+    refresh();
+    return true;
   }
   function startAt(target:"stand"|"runway"|"final"|"here"){
     pilot.release();rate(1);pause(false);
@@ -165,7 +174,12 @@ function Flight(){
         refresh();
       }}>{selected ? "Cancel "+name+" brake":"Brake to "+name}</TouchButton>;
   });
+  const available=s.canGoAround;
+  const retry=(available || approachSignal(s)?.runway==="27R") &&
+    <GoAroundButton disabled={paused || !available} engage={goAround}
+      title="Stable 27R final between 75 and 1,000 ft with landing gear down and flaps 3 or FULL."/>;
   const setup=<FlightSetup controls={controls} jet runway27>
+    {!hud && retry && <div className="engine-toggles">{retry}</div>}
     {!hud && braking && <div className="engine-toggles">{braking}</div>}
     {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
@@ -175,7 +189,7 @@ function Flight(){
   const taxiKnots=flight && (flight.motion.east || flight.motion.south) && !s.height && s.speed<25*knot
     ? s.speed/knot:undefined;
   const data={ias:s.airspeed/knot,taxiKnots,height:s.height,heading:-s.yaw,climb:s.climbRate,
-    windZ:flight?.motion.east??0,windSouthKt:flight?.motion.south};
+    windZ:motion?.east??0,windSouthKt:motion?.south};
   const label=s.caption;
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
@@ -201,7 +215,7 @@ function Flight(){
   // A rolling pilot can steer straight across the grass. Keep the
   // shortcut out of the control area until the aircraft has stopped.
   const stopped=manual && !editing && stoppedForTow(s.speed,flight.throttle,flight.park,flight.reverse);
-  const taxi=s.taxiOption;
+  const taxi=flight && s.taxiOption;
   const offerTaxi=taxi && (taxi.start>=0 || flight?.touchdown!==undefined);
   function taxiButton(compact=false){
     if(!taxi || paused)return;
@@ -228,6 +242,7 @@ function Flight(){
         adjustments={adjust} warning={flight?.warning(s)}
         advisory={visit || (offerTaxi && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
+          {retry}
           {!flight?.failed && recover}
           {!flight?.failed && rewind}
           {taxiButton(true)}

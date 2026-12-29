@@ -28,6 +28,7 @@ export class ManualFlight{
   }
   trim:number;
   private readonly balancedTrim:number;
+  trimBias(s:Circuit){return .006*(s.controls.stabilizer-this.balancedTrim);}
   park:boolean;
   reverse:boolean;
   reversePower:number;
@@ -62,6 +63,9 @@ export class ManualFlight{
     this.finalWind=this.motion.south;
     s.yaw-=Math.asin(this.finalWind*kt/(s.speed*Math.cos(this.path)));
   }
+  // The return circuit flies its own intercept. Arm alignment without
+  // rotating the aircraft or resetting any of the aerodynamic rates.
+  armAlignment(){this.finalWind=this.motion.south;}
   private approachRudder(s:Circuit){
     const c=this.inputs;
     if(!this.finalWind)return c.yaw;
@@ -77,7 +81,7 @@ export class ManualFlight{
     // 40 ft as the practice trigger. The control gains are estimates.
     if(s.height<=flareHeight && s.climbRate<0)this.aligning=true;
     if(!this.aligning)return 0;
-    const error=Math.PI/2-s.yaw;
+    const error=Math.atan2(Math.cos(s.yaw),Math.sin(s.yaw));
     return clip(-39*(error-.35*this.pedalRate),-.9,.9);
   }
   private path:number;
@@ -86,6 +90,15 @@ export class ManualFlight{
   private pedalRate=0;
   private commandedBank:number;
   private correcting=false;
+  guideBank(bank:number){this.commandedBank=bank;}
+  handoff(s:Circuit){
+    this.commandedBank=s.bank;
+    this.correcting=false;
+    const c=this.inputs;
+    c.pitch=c.roll=c.yaw=c.throttle=c.brakes=0;
+    c.rudderHeld=false;
+    this.clearHistory();
+  }
   // Normal force in g before losses from speed brakes and lift dump.
   unspoiledLoad=1;
   private stall=false;
@@ -241,7 +254,7 @@ export class ManualFlight{
     if(this.failed)return;
     const c=this.inputs,ground=s.height===0;
     s.controls.trimTo(this.trim,dt);
-    const trimPitch=.006*(s.controls.stabilizer-this.balancedTrim);
+    const trimPitch=this.trimBias(s);
     const speed=s.airspeed;
     const density=Math.exp(-s.height/9700);
     const q=liftScale(s,speed,density);

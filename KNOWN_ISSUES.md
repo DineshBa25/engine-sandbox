@@ -972,3 +972,9 @@ Low heights use the runway elevation across the airport. The simulator has no te
 The simulator selects a course from position and track. It omits frequency selection, radio propagation and terrain screening of the radio signal. These cues provide practice guidance only. The glide slope uses wheel height. The red and white lamps respond to camera height, so an outside view or a different aircraft on the same runway can give a different indication. Use the cockpit view for the visual approach. The spacing of distant lights is exaggerated on small screens.
 
 Lamp intensity, rain attenuation and installation stations are estimates. Reduced motion is read when the airport loads. Reload after changing the operating system preference. The A380 circuit and its gate route still use 27R. Receiving the opposite or parallel course does not add new guided routes.
+
+### A380 go-around envelope
+
+Automatic recovery covers the local 27R circuit at Gannet Bay with all four engines running and over 4,000 kg of fuel. It requires a stable track, landing gear down and at least 25° of actual flap travel at setting 3 or FULL. High sink rates and extended spoilers raise the minimum engagement height above 75 ft. This still leaves a short descent after engagement while the engines accelerate and the elevators move.
+
+The return uses a simplified speed and pitch controller and a fixed right-hand circuit. It omits engine-out guidance, published missed-approach procedures and air traffic separation. A new manual rewind history starts at Take controls. The guided return chooses E2. A pilot taking over on the next final can cancel or change that brake plan. Physical phone grip, latency and screen glare still need hands-on checks.

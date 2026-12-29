@@ -3,11 +3,23 @@ import {fanIdle,fanLoad,fanTarget} from "./core";
 import {liftCoefficient,liftScale,trimIncidence} from "./wingLoad";
 
 const g=9.80665,unit=(x:number)=>Math.min(1,Math.max(0,x));
+const forwardPower=(speed:number,density:number)=>3*density*Math.max(.42,1-speed*.002);
+const drag=(s:Circuit,q:number,cl:number)=>
+  q*(.021+.036*cl*cl+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
+
+// Estimate a lever setting for four running engines in flight. Feed
+// forward the steady load, leaving the actual response to the cores.
+export function powerFor(s:Circuit,density:number,q:number,accel:number){
+  const cl=g/(q*Math.cos(s.bank));
+  const force=drag(s,q,cl)+g*s.climbRate/s.speed+accel;
+  const power=(force*s.fuel.ratio-.115)/forwardPower(s.speed,density);
+  return unit(unit(power)**(1/1.65)*1.009);
+}
 
 // Forces per unit mass. Use the same thrust lapse, polar and tire drag
 // during the guided roll and on either side of a manual handoff.
 export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:number){
-  const forward=3*density*Math.max(.42,1-speed*.002);
+  const forward=forwardPower(speed,density);
   const reverse=2.5*Math.max(.12,unit((s.speed/48)**2));
   let thrust=0;
   for(let i=0;i<4;i++){
@@ -19,13 +31,12 @@ export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:n
     thrust+=.115*.25*(1-2*cascade)*unit(s.n1[i]/fanIdle);
     thrust+=power*(forward-(forward+reverse)*cascade);
   }
-  const drag=q*(.021+.036*cl*cl+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
   const support=1-q*cl*s.controls.liftRemaining/g;
   // Soft ground adds rolling resistance as each axle leaves the
   // shoulder. Keep enough authority to taxi back under power.
   const gear=s.gearState;
   const wheel=s.height ? 0:(.148+gear.pavement.grass*(.31+.09*gear.wet))*Math.max(.14,unit(support));
-  return thrust/s.fuel.ratio-drag-wheel;
+  return thrust/s.fuel.ratio-drag(s,q,cl)-wheel;
 }
 
 // Airbus Safety First, Engine Thrust Management and A Focus on the

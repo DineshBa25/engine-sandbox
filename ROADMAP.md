@@ -909,3 +909,7 @@ Repeat Final 27R with phone speakers and headphones in wind and rain. Check whet
 ### Gannet Bay approach practice
 
 Repeat Final 27R and the 738 arrival on 09L on physical phones. Check the four-light pattern from the pilot seat against the instrument indications in sun and rain. Measure legibility with automatic brightness and the phone tilted. Compare the last mile under manual control with the guided path, especially after a crosswind correction. Include the view change from a focused instrument back to looking out during the flare.
+
+### Returning to Gannet Bay
+
+Compare the 27R go-around with hand flying on a real phone. Check the transition from holding the yoke to selecting Go around, and back to manual control with the gear in transit. Test the return in a tailwind with a heavy dispatch before adding more routes. A reciprocal approach will need its own obstacle and turn-clearance checks, radio indications and exit selection.

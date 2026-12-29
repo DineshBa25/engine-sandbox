@@ -68,7 +68,8 @@ label.fine-lever input::-moz-range-thumb { background-image:var(--lever-grip); }
 .flight-pedals .toe-brake i { left:0; background:#ff73534d; height:100%; box-shadow:0 3px #ff856b inset; }
 .flight-pedals .rudder-pedal i { width:11px; height:4px; transform:translateX(-50%); background:#80d8ff; border-radius:2px; }
 .flight-settings .engine-toggles { display:flex; gap:6px; margin:10px 0; }
-.flight-settings .engine-toggles button { flex:1; padding:4px; font-size:12px; }
+.flight-settings .engine-toggles button { flex:1; padding:4px; font-size:12px; white-space:normal; }
+.flight-settings :is(.engine-toggles button,button.go-around) { min-height:44px; }
 .flight-settings .engine-toggles button[aria-pressed=true] { color:#91e2b9; }
 .flight-settings footer { overflow:visible; }
 @media (max-height:580px) and (min-width:400px) {
