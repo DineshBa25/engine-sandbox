@@ -1,4 +1,4 @@
-import {acceleration} from "./departure";
+import {acceleration} from "./runway";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
@@ -135,7 +135,7 @@ export class ManualFlight{
   // A reduced lift/drag model around the 395 t approach condition.
   // The control law holds flight path with neutral pitch and compensates
   // for bank until the wing reaches its lift limit. All angles in radians.
-  advance(s:Circuit,dt:number,wet:number){
+  advance(s:Circuit,dt:number){
     if(this.failed)return;
     const c=this.inputs,ground=s.height===0;
     s.controls.trimTo(this.trim,dt);
@@ -209,7 +209,7 @@ export class ManualFlight{
     const lift=liftCoefficient(s,s.pitch-this.path);
     this.unspoiledLoad=q*lift/g;
     const load=q*lift*s.controls.liftRemaining;
-    const accel=acceleration(s,speed,density,q,lift,c.brakes,wet)-g*Math.sin(this.path);
+    const accel=acceleration(s,speed,density,q,lift)-g*Math.sin(this.path)-s.brakes.decel;
     s.speed=this.park ? 0:Math.max(0,s.speed+accel*dt);
     this.stall=!ground && q*limitCL*Math.cos(s.bank)<g*1.12;
     const flying=!ground || (s.pitch>.035 && load>g && !this.reverse && !this.park);

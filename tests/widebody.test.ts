@@ -2548,6 +2548,58 @@ test("380 reverse spools up only engines two and three once the sleeves open",()
   assert.deepEqual(f.n1,[21,21,21,21]);
 });
 
+test("380 autobrake blends with reverse and heats just the braked pairs through the exit",()=>{
+  const f=new Circuit(),b=f.brakes;
+  for(const delay of [9,82,42,180,55]){f.command();f.step(delay);}
+  f.command();
+  f.step(512);
+  const start=f.speed;
+  assert.equal(b.decel,0);
+  f.step(4.3);
+  assert.equal(f.phase,"land");
+  assert.ok(f.speed<start && b.target && b.decel<1);
+  f.step(6);
+  assert.ok(b.achieved && f.n1[1]>50 && b.decel<1);
+  const early=b.decel;
+  f.step(17);
+  const wheel=f.soundHistory.wheels(f,0,new WheelSample());
+  assert.ok(b.decel>early+1 && f.n1[1]<25 && wheel.braking===b.decel);
+  assert.equal(b.pairs.length,8);
+  assert.ok(b.pairs.every(p=>p.energy>0 && p.disc>p.indicated && p.indicated>20));
+  const sensed=b.hottest;
+  f.step(12);
+  assert.ok(!b.achieved && !b.decel && b.hottest>sensed);
+  f.takeControls();
+  assert.equal(f.brakes,b);
+  f.practice();
+  assert.ok(f.brakes.hottest===20 && f.brakes.pairs.every(p=>!p.pressure && !p.energy));
+});
+test("380 separates body parking brakes, wet grip and the free aft wheels on retraction",()=>{
+  const f=new Circuit();
+  f.step(1);
+  for(const [i,p] of f.brakes.pairs.entries()){
+    assert.equal(p.pressure>0,i%4>=2);
+    assert.equal(p.energy,0);
+  }
+  f.practice();
+  const m=f.manual!;
+  f.speed=40;m.inputs.brakes=1;
+  f.step(.08,1);
+  assert.ok(f.brakes.limited && !f.brakes.decel);
+  f.step(1.2,1);
+  assert.ok(f.brakes.limited && f.brakes.decel>2 && f.brakes.decel<2.8);
+  f.practice();
+  const gear=f.gearState;
+  f.speed=72;
+  gear.advance(f,.4,0,0,0);
+  f.height=20;f.gear=.75;
+  for(let i=0;i<60;i++)gear.advance(f,.05,0,72,0);
+  for(const leg of gear.legs.filter(t=>t.z)){
+    assert.ok(leg.axles.slice(0,2).every(a=>!a.speed));
+    if(!leg.wing)assert.ok(leg.axles[2].speed>60);
+  }
+});
+
 test("380 hands partial reverse to the pilot and holds at idle reverse until stow",()=>{
   const f=new Circuit();
   for(let i=0;i<1500 && f.phase!=="land";i++){

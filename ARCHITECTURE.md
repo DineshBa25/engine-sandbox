@@ -2894,3 +2894,9 @@ Each wing section carries a forward camber offset. It peaks near the inner droop
 ### A380 floor vibration
 
 The cabin reuses the two spatial waves from `GroundLoad` to vary rolling noise. `floorVibration` sums energy from each loaded axle using tire deflection, rolling speed and distance from the listener to the leg. Each side takes the centreline nose gear and its own wing and body trucks. Lower and upper deck transmission differ. Two filtered bands per side decay and stop independently when their wheels lose contact or the listener goes outside.
+
+### A380 landing and wheel brakes
+
+`runway.ts` supplies the common thrust, aerodynamic drag and rolling resistance for both pilots. The guided circuit blends into this model during the last 260 m of approach. On rollout the controller requests the remaining deceleration after drag and the two inboard reversers. Actual panel angles feed wing lift and drag, axle load limits brake pressure, and tire spin-up delays braking. A separate pedal demand slows the aircraft for E2 once the ground spoilers retract.
+
+`Brakes` integrates pressure, heat input per wheel and lagged temperature for the two braked axles of each main truck. Only the forward and centre body pairs receive parking pressure. The rear steering pairs coast during retraction. WHEEL / F CTL shows the sixteen spoiler positions, maximum indicated temperature per truck and mean pressure. DECEL uses the measured speed change. The delayed main gear sound source carries achieved brake force and wheel speed to the exterior, cabin and passing observer.

@@ -821,3 +821,7 @@ The four-engine power check, strut extension and transition to wing support have
 ### A380 cabin comparison
 
 Keep the 128 kt pilot, main deck and upper deck recordings as checks on the transition to flight. Compare wet and dry landing rolls at the same seat, paying attention to the separate nose contact, body truck impacts and reverse thrust from the two inboard engines. Check the resulting low end on physical speakers.
+
+### A380 landing detail
+
+Keep the dry and wet 27R rollouts, manual stop and synchronized upper deck replay as comparison points for spoiler travel and brake response. Compare wheel wells, tie bolts, hubs, pressure fittings and fixed brake hardware with close views of the A380 nose and main trucks. Check wheel rotation, stationary axle clearances, distant views and the visitor at B3.

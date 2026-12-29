@@ -456,6 +456,9 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     }};
   }
   const mains=contactSound(bodyGear,.16),nose=contactSound(noseGear,2.32);
+  const chatter=wash(mains.bus,2.42,3.1,5.61);
+  const friction=wash(mains.bus,.97,20,5.18);
+  const torqueTube=wash(mains.bus,4.3,8,4.83);
   const scrub=wash(mains.bus,3.38,2.9);
   const squeak=wash(mains.bus,4.43,24);
   const forward=wash(nose.bus,4.9,1.75);
@@ -478,6 +481,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const trailing=flapSound(ctx,transmission,noise);
   let lastFlap=0,lastSlat=0,lastTime=-1;
   function release(){
+    chatter(90,0);friction(510,0);torqueTube(190,0);
     if(lastTime<0)return;
     lastTime=-1;
     interior?.release();interior=undefined;
@@ -519,6 +523,18 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const mainPitch=mains.update(s,deck,eye,sound),nosePitch=nose.update(s,deck,eye,sound);
     const main=mains.sample,front=nose.sample;
     strikes.update(main,front,deck,eye,sound);
+    // NASA NTRS 19990047095, brake-induced vibration. Excite the truck
+    // and the higher disc mode under torque as the rotors slow down.
+    // Use actual braking after anti-skid and the delayed main wheel speed
+    // for a passing observer. Neither reverse nor a parked brake excites it.
+    const turning=Math.min(1,main.mainRoll/4);
+    const torque=Math.min(1,main.braking/2.8);
+    const rub=turning*torque**.72/(1+(main.mainRoll/28)**2);
+    const pulse=1+.14*Math.sin(.31*main.distance)+.08*Math.sin(.69*main.distance);
+    chatter((74+28*torque)*mainPitch,rub*pulse*(deck ? 1.97:2.84));
+    const ripple=1+.31*Math.sin(main.distance/1.39)+.23*Math.sin(main.distance/1.51);
+    torqueTube((168+41*torque)*mainPitch,rub*ripple*(deck ? .94:1.5));
+    friction((487+68*torque)*mainPitch,rub*pulse*ripple*(deck ? .46:1.36));
     // Rubber scrub follows slip at the ten main axles. The nose pair
     // spins up separately under the flight deck as the pilot lowers it.
     const slip=Math.min(1,main.mainSlip/55);

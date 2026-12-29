@@ -10,7 +10,8 @@ export const liftSlope=4.9;
 // Flaps add camber. Slats mainly raise the stall limit.
 export const baseLift=(s:Circuit)=>.39+.59*s.flaps+.06*s.slats;
 export const maxLift=(s:Circuit)=>1.42+.46*s.flaps+.36*s.slats;
-export const liftScale=(speed:number,densityRatio:number)=>.5*1.225*densityRatio*speed*speed*845/395000;
+export const mass=395000;
+export const liftScale=(speed:number,densityRatio:number)=>.5*1.225*densityRatio*speed*speed*845/mass;
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
 
 export function liftCoefficient(s:Circuit,incidence:number){

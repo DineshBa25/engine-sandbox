@@ -878,3 +878,9 @@ Airbus describes [thrust stabilization](https://safetyfirst.airbus.com/engine-th
 ### A380 interior noise
 
 [FAA AC 150/5380-9, chapter 2](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5380_9.pdf) discusses the relationship between runway profile and aircraft response. The wavelength mix, deck resonances and transmission through the structure are estimates. The recordings measure relative changes at fixed listening positions. No calibrated A380 cabin levels or handset speaker measurements are available.
+
+### A380 brake model limits
+
+Wheel allocation and spin-down follow [Airbus AC A380 §2-9-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=72). The simulator pairs the wheels on each axle. It estimates adhesion from load, slip and weather and does not model individual hydraulic faults. The 2.0 and 1.53 m/s² guided targets are tuning values for this circuit. The combined WHEEL / F CTL display condenses the indications for legibility.
+
+See Airbus on [braking and DECEL](https://safetyfirst.airbus.com/is-it-a-loss-of-braking/) and [heat and reverse thrust](https://safetyfirst.airbus.com/take-care-of-your-brakes/). Heat capacity, cooling and sensor delay are estimates. [NASA's landing gear dynamics review](https://ntrs.nasa.gov/citations/19990047095) describes brake vibration modes. The sound frequencies and levels are procedural estimates. These simulations cannot establish real landing distances or brake limits.

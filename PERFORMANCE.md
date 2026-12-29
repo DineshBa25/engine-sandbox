@@ -4116,3 +4116,18 @@ The audio change adds 689 bytes to the A380 JavaScript entry before compression.
 | Upper deck wing seat | +3.23 dB | <0.01 dB | 0.278 |
 
 Levels use the original PCM samples before listening gain. In the 110–210 Hz band the same ground segments gained 4.23, 2.63 and 1.98 dB respectively.
+
+### A380 approach and braking on 27R
+
+Measured from the guided aircraft reaching its loaded ground height to 13 m/s. The tires begin contacting the runway earlier as the trucks hang down. The revised dry run reached that datum at 135.6 kt. Each run used the same 395 t mass. Step rates below describe the simulation clock.
+
+| Run | Distance at 60 Hz | Distance at 20 Hz | Time at 60 Hz | Peak change in acceleration at 60 Hz |
+| --- | ---: | ---: | ---: | ---: |
+| Previous dry | 1,286 m | 1,285 m | 30.27 s | 117.0 m/s³ |
+| Revised dry | 1,206 m | 1,204 m | 29.88 s | 5.83 m/s³ |
+| Previous rain | 1,627 m | 1,626 m | 38.30 s | 92.43 m/s³ |
+| Revised rain | 1,520 m | 1,516 m | 37.78 s | 5.49 m/s³ |
+
+A dry 60 Hz landing put 23.4–26.7 MJ into each braked wheel through runway clearance. The highest indicated temperature then was 184 °C dry and 122 °C wet. At 900 × 460 in Chromium, the raised Spoilers view changed from 98 draws and 420,590 triangles to 97 and 415,914. Bogie changed from 83 and 413,145 to 84 and 413,225. The aircraft occupied slightly different positions at the same elapsed times. These are software WebGL captures.
+
+Six pairs of 16 s stereo renders used the same random seed, 44.1 kHz PCM and 25 Hz simulation updates. Starting at 39 m/s, the 65–115 Hz band in seconds 7–11 gained 2.55 dB near the dry main gear and 3.05 dB at a main deck window. The exterior 490–570 Hz band rose 3.02 dB. The maximum absolute sample across all six revised recordings was 0.623, before listening gain.

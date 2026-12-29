@@ -3324,3 +3324,9 @@ The production build and 1,044 tests passed, including a delayed inboard engine 
 The floor now carries a rolling rumble from each loaded axle. Listen from the cockpit as the nose pair lifts and from the passenger decks as the main trucks unload. Matched recordings confirmed a stronger change near the pilot than at the upper wing seat. The new voices fade out while the tires are still spinning.
 
 The production build and all 118 focused tests passed. An unmuted Chromium departure used the cockpit at 320 × 480 and the main deck, wing seat, Engines and upper deck at 568 × 320. The run reached 629 ft with gear up and audio active after both interior and exterior camera changes. These checks used touch emulation and keyboard input.
+
+### A380 flare, spoilers and braking
+
+The two pilots now share the same thrust, drag and rolling forces through touchdown. Main gear spin-up, spoiler positions and the two inboard reversers affect wheel braking. The wheel display tracks the pressure and temperature of four trucks. Listen beside the main gear late in the landing roll for vibration under brake load. Compare the [previous display](docs/380-landing-before.jpg) with the [updated one](docs/380-landing-brakes.jpg) and [wet reverse thrust](docs/380-landing-wet.jpg).
+
+The production build and all 1,047 tests passed. A Chromium keyboard landing on 27R reached a full stop with reverse and pedal braking. A separate night circuit in rain used touch inputs at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 through approach and rollout. It continued through E2, B3 shutdown, docking, entry into the terminal and reboarding. These are emulated sizes. The dry WHEEL / F CTL check at 70 kt showed all sixteen spoiler bars raised with the rudder indication clear of them.

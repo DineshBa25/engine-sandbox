@@ -7,7 +7,7 @@ const g=9.80665,unit=(x:number)=>Math.min(1,Math.max(0,x));
 
 // Forces per unit mass. Use the same thrust lapse, polar and tire drag
 // during the guided roll and on either side of a manual handoff.
-export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:number,brakes:number,wet:number){
+export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:number){
   const forward=3*density*Math.max(.42,1-speed*.002);
   const cascade=s.controls.reversers;
   const reverse=2.5*Math.max(.12,unit((s.speed/48)**2));
@@ -20,7 +20,7 @@ export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:n
   }
   const drag=q*(.021+.036*cl*cl+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
   const support=1-q*cl*s.controls.liftRemaining/g;
-  const wheel=s.height ? 0:(.148+brakes*(3.58-wet*1.08))*Math.max(.14,unit(support));
+  const wheel=s.height ? 0:.148*Math.max(.14,unit(support));
   return thrust-drag-wheel;
 }
 
@@ -46,7 +46,7 @@ export class Departure{
     const previous=s.pitch;
     s.pitch=Math.min(.135,previous+dt*this.pitchRate);
     const v=s.speed,q=liftScale(v,1),cl=liftCoefficient(s,s.pitch);
-    this.lastAcceleration=this.brakeRelease*acceleration(s,v,1,q,cl,0,0);
+    this.lastAcceleration=this.brakeRelease*acceleration(s,v,1,q,cl);
     s.speed=Math.max(0,v+dt*this.lastAcceleration);
     s.u-=dt*(s.speed+v)*.5;
     if(s.pitch<=.035)return false;

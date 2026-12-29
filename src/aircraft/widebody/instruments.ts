@@ -40,7 +40,8 @@ function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
 
 function primary(c:Pen,s:Circuit){
   const {knots,feet,fpm,heading,gear,flap,slat}=readings(s);
-  text(c,s.manual ? "MANUAL   |   A380":s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
+  const auto=s.brakes.target>0;
+  text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":"GROUND   |   27R   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
   c.save();c.translate(139,142);
   c.beginPath();c.arc(0,0,93,0,2*Math.PI);c.clip();
@@ -73,7 +74,8 @@ function primary(c:Pen,s:Circuit){
     }
     fill(c,yellow,x,125,w,34);fill(c,"#00080b",x+2,127,w-4,30);
     text(c,String(value),x+w/2,143,22,green);
-    text(c,speed ? "KT":"FT AAL",x+w/2,242,14,blue);
+    if(speed && s.brakes.achieved)text(c,"DECEL",x+w/2,242,16,green);
+    else text(c,speed ? "KT":"FT AAL",x+w/2,242,14,blue);
   }
   fill(c,grey,53,258,182,28);
   text(c,"HDG "+heading+"°",144,273,21,green);
@@ -172,20 +174,40 @@ function engines(c:Pen,s:Circuit){
 function systems(c:Pen,s:Circuit){
   const {gear,flap,slat}=readings(s);
   text(c,"WHEEL    /    F CTL",144,21,20);
-  path(c,white,3,144,47,144,184,144,157,22,194,144,143,266,194,144,157);
+  const b=s.brakes;
+  text(c,"BRK °C",65,54,16);
+  const mode=s.parkBrake ? "PARK":b.limited ? "A/SKID":b.target ? "AUTO":b.decel>.03 ? "PEDAL":"";
+  text(c,mode,65,83,18,mode==="A/SKID" ? orange:green);
+  path(c,white,3,144,47,144,180,144,127,16,158,144,116,272,158,144,127);
+  // Show the actual eight panel angles per side, including partial
+  // deployment when only the aft trucks have reached the pavement.
+  for(const side of [-1,1])for(let i=1;i<=8;i++){
+    const x=144-side*(i*14+5),y=110+i*4.6,h=22*s.controls.spoiler(side,i);
+    fill(c,white,x-5,y,10,2);
+    if(h>.5)fill(c,green,x-3,y-h,6,h);
+  }
   const col=gear==="DOWN" ? green:gear==="UP" ? grey:orange;
-  for(const [x,y,n] of [[144,86,1],[62,177,2],[226,177,2],[109,200,3],[179,200,3]]){
+  // Looking forward. Positive body Z is port. Each number is the
+  // hottest indicated axle on that truck, with mean pressure below.
+  for(const [x,y,n,i] of [[144,77,1,-1],[37,161,2,4],[251,161,2,0],[106,156,3,6],[182,156,3,2]]){
     for(let j=0;j<n;j++)for(const a of [-11,3])fill(c,col,x+a,y+j*12,8,10);
+    if(i<0)continue;
+    const first=b.pairs[i],second=b.pairs[i+1];
+    const t=Math.round(Math.max(first.indicated,second.indicated));
+    text(c,String(t),x,209,20,t>=300 ? orange:green);
+    fill(c,grey,x-24,226,48,5);
+    fill(c,blue,x-24,226,24*(first.pressure+second.pressure),5);
   }
   text(c,"GEAR "+gear,72,261,17,col===grey ? white:col);
   text(c,"N/W "+Math.round(-s.steering*deg)+"°",216,261,17,green);
   const {stabilizer,pitch,yaw}=s.controls;
   const rudder=Math.round(rudderDegrees(yaw)),pointer=222+44*yaw;
-  text(c,"RUD",222,55,16);
+  // Keep the indication above the scale, clear of fully raised spoilers.
+  text(c,"RUD",173,54,16,white,"left");
+  text(c,Math.abs(rudder)+"°"+(rudder ? rudder>0 ? " R":" L":""),271,54,18,green,"right");
   path(c,white,2,178,82,178,74,266,74,266,82);
   path(c,white,2,222,69,222,79);
   path(c,green,3,pointer-5,87,pointer,77,pointer+5,87);
-  text(c,Math.abs(rudder)+"°"+(rudder ? rudder>0 ? " R":" L":""),222,104,18,green);
   function position(label:string,x:number,value:number){
     text(c,label,x,288,15,white,"left");
     text(c,Math.abs(value).toFixed(1)+"°"+(Math.abs(value)<.05 ? "":value>0 ? " UP":" DN"),x+124,288,16,green,"right");
@@ -233,6 +255,8 @@ export function instruments(){
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
+      s.controls.spoilerRevision,s.parkBrake,s.brakes.limited,s.brakes.achieved,s.brakes.target,
+      ...s.brakes.pairs.map(p=>Math.round(p.indicated)*100+Math.round(48*p.pressure)),
       s.apu.mode,Math.round(s.apu.n1),...s.n1,
       ...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;

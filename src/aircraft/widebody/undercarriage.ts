@@ -169,7 +169,10 @@ export class Undercarriage{
           else this.nose=strength;
         }
         const target=contact ? velocity*(along*Math.cos(yaw)+across*Math.sin(yaw)):0;
-        const delta=dt*(contact ? 248-66*wet:s.gear<1 ? 28:1.7);
+        // The steerable aft body axle is unbraked. Allow it to coast
+        // while the front and centre pairs stop on retraction (AC §2-9).
+        const stop=s.gear<1 && !(x===bodyGear && axle.offset>0);
+        const delta=dt*(contact ? 248-66*wet:stop ? 28:1.7);
         const before=axle.speed;
         axle.speed=Math.abs(target-before)<=delta ? target:before+Math.sign(target-before)*delta;
         const distance=(before+axle.speed)*.5*dt;

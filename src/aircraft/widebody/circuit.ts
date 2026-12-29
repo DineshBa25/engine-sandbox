@@ -2,7 +2,7 @@ import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,fanRestAngles,inboard} from "./fan";
 import {Core,fanIdle as idle,fanTarget} from "./core";
 import {SoundHistory} from "./soundHistory";
-import {liftScale,trimIncidence} from "./wingLoad";
+import {liftCoefficient,liftScale,trimIncidence} from "./wingLoad";
 import {WingWake} from "./wingWake";
 import {Windshield} from "./windshield";
 import {AuxiliaryPower} from "./apu";
@@ -13,7 +13,8 @@ import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {ManualFlight} from "./manual";
-import {Departure} from "./departure";
+import {acceleration,Departure} from "./runway";
+import {Brakes} from "./brakes";
 import {b3,noseGear,parkingNose} from "./dimensions";
 import {clearAt,exitStart,gateStop,gateTurn,inbound,pivot,pushEnd,pushPose} from "./taxiPath";
 
@@ -118,6 +119,8 @@ export class Circuit{
   readonly wingWake=new WingWake();
   readonly windshield=new Windshield();
   readonly gearState=new Undercarriage();
+  readonly brakes=new Brakes();
+  get exitSpeed(){return Math.min(13,Math.sqrt(4.6**2+1.2*Math.max(0,this.u-exitStart)));}
   readonly ride=new CabinRide();
   get wheelDistance(){return this.gearState.legs[2].axles[1].distance;}
   get tireSlip(){return this.gearState.slip;}
@@ -240,6 +243,7 @@ export class Circuit{
       const airspeed=this.airspeed,yaw=this.yaw,attitude=this.gearState.pitch;
       this.soundHistory.record(this);
       seconds-=dt;this.advance(dt,wet);
+      this.brakes.measure(dt,speed,this.speed);
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
       if(!this.manual?.failed){
@@ -279,8 +283,10 @@ export class Circuit{
     }
     const ground=this.phase==="docked" || this.phase==="boarding" || this.phase==="complete";
     this.air.step(dt,ground,support && this.apu.available,this.cores);
+    const coast=this.phase==="land" ? acceleration(this,this.speed,1,liftScale(this.speed,1),liftCoefficient(this,this.pitch)):0;
+    this.brakes.advance(this,dt,wet,coast);
     if(this.manual){
-      this.manual.advance(this,dt,wet);
+      this.manual.advance(this,dt);
       return;
     }
     const knots=this.airspeed*1.94384;
@@ -344,7 +350,10 @@ export class Circuit{
         if(this.height>16 && left>5500)this.gear=Math.max(0,this.gear-dt/13);
         if(left<=5500)this.gear=Math.min(1,this.gear+dt/13);
         const rate=.51+(this.departure.lastAcceleration-.51)*(1-smooth(travel/165));
-        this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*rate);
+        if(left<260){
+          const net=acceleration(this,this.speed,1,q,liftCoefficient(this,this.pitch-path))-9.80665*Math.sin(path);
+          this.speed+=net*dt*smooth((260-left)/160);
+        }else this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*rate);
         this.thrust=left<260 ? 0:d<0 ? 61:left<19000 ? 18:38;
         if(d>=0 && this.phase==="climb")this.change("ridge");
         if(d>=arc && this.phase==="ridge")this.change("coast");
@@ -355,12 +364,10 @@ export class Circuit{
         break;
       }
       case "land":{
-        this.pitch=Math.max(0,this.pitch-dt*.024);
-        // Brake to taxi speed, then slow for the 32 m bend. Even on
-        // wet pavement the bogies arrive at the tangent at 4.6 m/s.
-        const limit=Math.min(13,Math.sqrt(4.6**2+1.2*Math.max(0,this.u-exitStart)));
-        this.speed=approach(this.speed,limit,dt*1.95*(1-.21*wet));
-        this.u-=this.speed*dt;
+        this.pitch=Math.max(0,this.pitch-dt*.028*smooth(this.timer/.48));
+        const v=this.speed;
+        this.speed=Math.max(0,v+dt*(coast-this.brakes.decel));
+        this.u-=(v+this.speed)*dt*.5;
         if(this.u<=exitStart){
           this.distance=exitStart-this.u;
           this.change("exit");

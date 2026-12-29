@@ -76,6 +76,7 @@ export class WheelSample{
   noseSlip=0;
   noseDown=false;
   mainLoad=0;
+  braking=0;
   noseLoad=0;
   mainRoll=0;
   noseRoll=0;
@@ -91,6 +92,7 @@ export class WheelSample{
     this.gear=s.gear;
     this.distance=s.wheelDistance;
     this.main=g.mains;
+    this.braking=s.brakes.decel;
     this.nose=g.nose;
     this.mainJoint=g.pavement.main;
     this.noseJoint=g.pavement.nose;
@@ -128,6 +130,7 @@ export class WheelSample{
     this.gear=a.gear+(b.gear-a.gear)*f;
     this.distance=a.distance+(b.distance-a.distance)*f;
     this.main=a.main+(b.main-a.main)*u;
+    this.braking=a.braking+(b.braking-a.braking)*u;
     this.nose=a.nose+(b.nose-a.nose)*n;
     this.mainJoint=a.mainJoint+(b.mainJoint-a.mainJoint)*u;
     this.noseJoint=a.noseJoint+(b.noseJoint-a.noseJoint)*n;
