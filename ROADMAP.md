@@ -809,3 +809,7 @@ Compare the motion of the leading and trailing edges in a slow reversal. Look fo
 ### A380 drive calibration
 
 Time the first and last half-second of each flap and slat movement against video with a known frame rate. Compare a stop at a detent with a reversal before the detent. Check the change in pitch near the drive, inside at the wing and in a distant cabin row.
+
+### A380 leading edge clearance
+
+Compare the fully extended droop noses and slats with the stations in Airbus AC A380 figure 2-3-0-991-004. Check the lower contour, the gap at the fuselage windows, the pylon crowns and the visible condensation from each strake as the wing bends. Keep the clean and fully deployed views aligned for comparison.

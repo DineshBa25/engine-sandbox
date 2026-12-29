@@ -4088,3 +4088,9 @@ The 44.1 kHz stereo comparisons used matching random seeds and control updates e
 The two drives now solve a motion profile once per moving shaft per physics step. They reuse the existing animated batches and audio nodes. From clean at 60 updates per second the slats reached 23° at 17.15 s and the flaps reached 33° at 30.60 s. The tests at 20, 60 and 144 Hz found less than 0.002° error relative to the calculated stopping travel of 0.1564° for slats and 0.1744° for flaps.
 
 Compared with 072e931, the parked 30–100 Hz level increased 1.63 dB during steady travel (3–7.5 s). It fell 3.60 dB during the reversal (9.12–9.75 s). The first 1.25 s of idle matched to 0.01 dB. At the window in flight the same band changed by +1.25 and −0.70 dB in the two movement intervals. The new parked, window and outside approach Web Audio renders peaked at 0.316, 0.163 and 0.646 of full scale at 44.1 kHz, before encoding.
+
+### A380 leading edge geometry and sound
+
+A matched 900 × 460 Chromium capture on 27R at Flaps 2 used 60 draws in both versions. Submitted triangles across the frame went from 313,993 to 316,769. On final the same comparison used 52 draws, with 303,087 and 305,863 triangles. The extra 1,388 triangles per aircraft fit the existing batches. The idle slat drive skips the airflow update at zero airspeed. The distance to each lip is cached through steady flight and reused on the second wing.
+
+Stereo Web Audio at 44.1 kHz, fixed 138 kt, same input and random seed as 77f2b4a. The 260–550 Hz band measured within 0.01 dB of the earlier mix with the slats closed and rose by 2.91 dB from 16 to 19 seconds with the slats at 20°. The approach reversal from 7 to 10 seconds gained 1.93 dB in that band outside and 0.92 dB at the upper deck window. Peak amplitude across the five revised renders was 0.63. No physical device frame rate or acoustic level was measured.

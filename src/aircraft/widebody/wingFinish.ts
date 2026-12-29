@@ -342,7 +342,7 @@ export class WingUV{
   fin(start:number,end:number,x:number,y:number,sweep:number,span:number,chord:number){
     this.finSkins.push({start,end,x,y,sweep,span,chord});
   }
-  private patches:{start:number;face:Face;rows:Section[];chord:number[]}[]=[];
+  private patches:{start:number;face:Face;rows:Section[];chord:number[];mirror:boolean}[]=[];
   private sheets:{start:number;face:keyof typeof sheet;span:number[];chord:number[];reverse:boolean}[]=[];
   skin(start:number,face:keyof typeof sheet,rows:Section[]|number[],chord:number[],reverse=false){
     const span=rows.map(row=>typeof row==="number" ? row:row[0]);
@@ -370,8 +370,8 @@ export class WingUV{
     if(tip>0)rings.splice(tip,0,rings[tip]);
     this.shells.push({start,columns,rings});
   }
-  mark(start:number,face:Face,rows:Section[],chord:number[]){
-    this.patches.push({start,face,rows,chord});
+  mark(start:number,face:Face,rows:Section[],chord:number[],mirror=false){
+    this.patches.push({start,face,rows,chord,mirror});
   }
   apply(g:T.BufferGeometry){
     const uv=new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
@@ -395,7 +395,7 @@ export class WingUV{
       for(let i=0;i<rows;i++)for(let j=0;j<columns;j++)
         uv.setXY(index++,(x+headWidth*i/(rows-1))/width,1-(y+h*j/(columns-1))/height);
     }
-    for(const {start,face,rows,chord} of this.patches){
+    for(const {start,face,rows,chord,mirror} of this.patches){
       const slat=face==="slat",flap=face==="flap";
       const k=slat || flap ? 0:tile[face];
       const x=(slat ? 2*head:(k%2)*cell)+border;
@@ -404,7 +404,10 @@ export class WingUV{
       const w=(slat ? headWidth:flap ? size-2*border:run)/(rows[rows.length-1][0]-u);
       const h=(slat || flap ? headHeight:run)/(chord[chord.length-1]-v);
       let index=start;
-      for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/width,1-(y+h*(t-v))/height);
+      for(const [z] of rows){
+        const offset=mirror ? rows[rows.length-1][0]-z:z-u;
+        for(const t of chord)uv.setXY(index++,(x+w*offset)/width,1-(y+h*(t-v))/height);
+      }
     }
     for(const {start,face,span,chord,reverse} of this.sheets){
       const a=span[0],b=span[span.length-1],lead=chord[0],edge=chord[chord.length-1];

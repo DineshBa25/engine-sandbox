@@ -866,3 +866,7 @@ Each wing combines the openings into one spatial sound with a separate voice for
 ### A380 drive timing
 
 The slat and flap acceleration times of 0.23 and 0.32 seconds are tuning estimates. The model assumes normal power and one transmission per system. It omits hydraulic loss, individual motor failures, shaft windup and asymmetric jams. Headphones or speakers with bass extension make the pitch change easier to hear during reversal.
+
+### A380 leading edge measurements
+
+The slat profile, pivot depth and gap ratios are estimates. [Airbus ground clearances](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=38) describe the extended aircraft and do not give an internal rail drawing. The inboard droop noses sit low in the current model. The sound uses a weighted mean opening for each wing. No calibrated A380 microphone recording or physical phone was used for this comparison.

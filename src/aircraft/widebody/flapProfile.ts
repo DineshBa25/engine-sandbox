@@ -1,6 +1,6 @@
 import type {V} from "../jet/shape";
 import {fullFlap} from "./highLift";
-import {flapHinge,fowler,skin,trackDrop,travelScale,type Section} from "./wingPlan";
+import {flapHinge,fowler,sectionDistance,skin,trackDrop,travelScale,type Section} from "./wingPlan";
 
 const turns=[0,.26,.53,.82,1.16,Math.PI/2,Math.PI-1.16,Math.PI-.82,Math.PI-.53,Math.PI-.26,Math.PI];
 
@@ -56,14 +56,7 @@ export function flapSlot(s:Section){
     const cos=Math.cos(angle),sin=Math.sin(angle);
     const dx=x-hx-travel,dy=y-hy+travel*trackDrop;
     const u=hx+dx*cos-dy*sin,v=hy+dx*sin+dy*cos;
-    let best=Infinity;
-    for(let i=1;i<profile.length;i++){
-      const a=profile[i-1],b=profile[i];
-      const px=u-a[0],py=v-a[1],ex=b[0]-a[0],ey=b[1]-a[1];
-      const t=Math.max(0,Math.min(1,(px*ex+py*ey)/(ex*ex+ey*ey)));
-      best=Math.min(best,(px-t*ex)**2+(py-t*ey)**2);
-    }
-    width=Math.sqrt(best);
+    width=sectionDistance(profile,u,v);
     return width;
   }
   return {x,y,z,gap,closed:gap(0),full:gap(1)};

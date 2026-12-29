@@ -3294,3 +3294,11 @@ All 1,039 tests passed on the exterior and sound changes. After refitting the se
 Start **Fly 27R** and choose **Flap drive**. Select Flaps 3 and return to 2 before the carriage reaches the end. The crank and rollers decelerate, change direction and settle at the stop. Hear the gears fall in pitch as the brake takes hold. From Flaps 2, select 0 and then 2 again during travel to see the [slats](docs/380-drive-slats.jpg) change direction before the [flap carriage](docs/380-drive-reversal.jpg).
 
 The production build and 114 widebody, B3 and Sound Landing tests passed. Chromium touch emulation at night in rain covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1,366 × 768. At 320 px the meter moved from 2.417 to 2.435 after the reversal command, then dropped to 2.349 by 1.2 s and settled at 2. The 568 px approach reached 3 and FULL with sound running. The preceding wing build 072e931 also passed a public approach with asset verification in portrait and landscape.
+
+### A380 slat profile and airflow
+
+Open **Fly 27R**, choose **Slats** and press minus twice. Wait for the wing to close, then press plus three times. Watch the rails carry the leading edge down and forward. Select **Final 27R** to hear the wind after the motors stop. Compare the [previous geometry](docs/380-leading-slot-before.jpg) and [revised geometry](docs/380-leading-slot-after.jpg) from the same new camera position.
+
+At full extension the lip gap at the 12 stations on either side changed from 6.37–13.71% of local chord to 2.35–2.72%. A triangle sweep at 97 positions and three bend and twist settings found no crossings in 24,444 checks of the slats and rails against the fixed nose and the rails against the outer skins. All 24 rails reached the inside surface of their panel at 25 sampled positions under each bend.
+
+The production build and all 1,042 tests passed. In Chromium, Fly 27R and Final 27R covered clean, intermediate and fully extended positions and a bank. Night rain with touch emulation covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. A reversal from Flaps 2 towards 0 and back completed on the 320 px screen. On final, the 568 px screen returned from partial retraction to FULL. Reviewed matched stereo recordings of extension, approach, the passenger window, flyby and a parked reversal.

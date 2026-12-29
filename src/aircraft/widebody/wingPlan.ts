@@ -28,6 +28,19 @@ export function skin(s:Section,u:number,side:number,face=1):V{
   return [x+u*(end-x),y+(.5-u)*t*.48+face*thickness,z*side];
 }
 
+// Closest approach of a lip to a piecewise linear section in the
+// local rib plane. Wing flex rotates the whole section together.
+export function sectionDistance(profile:V[],u:number,v:number){
+  let best=Infinity;
+  for(let i=1;i<profile.length;i++){
+    const a=profile[i-1],b=profile[i];
+    const px=u-a[0],py=v-a[1],ex=b[0]-a[0],ey=b[1]-a[1];
+    const t=Math.max(0,Math.min(1,(px*ex+py*ey)/(ex*ex+ey*ey)));
+    best=Math.min(best,(px-t*ex)**2+(py-t*ey)**2);
+  }
+  return Math.sqrt(best);
+}
+
 export const travelScale=(z:number)=>1.31-.022*Math.abs(z);
 export const trackDrop=.135,flapHinge=.832;
 // One straight track and a constant-length rear link determine travel

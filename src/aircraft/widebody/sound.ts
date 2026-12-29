@@ -323,6 +323,13 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   // unsteady pressure fluctuations follow the spoilers on that wing.
   // Route each side through the same cabin insulation as the engines.
   const flowSpeed=(speed:number)=>speed<.84 ? speed:.84+.14*(1-Math.exp(-7.14*(speed-.84)));
+  // Read at a few samples per second. The two wings encounter
+  // different packets of turbulence without a regular pulse.
+  const packets=(side:number)=>(t:number)=>{
+    const i=Math.floor(t),u=t-i;
+    const k=(i+(side<0 ? 7109:19713))%samples.length;
+    return samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
+  };
   const wings=[-1,1].map(side=>{
     const station=new WingBend(side*21.5);
     const shear=ctx.createStereoPanner(),eddy=ctx.createStereoPanner();
@@ -340,13 +347,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     brakes.connect(direct);brakes.connect(wall);
     const wake=wash(brakes,side<0 ? 1.97:5.52,1.07);
     const vortex=wash(brakes,side<0 ? 4.12:1.78,.74);
-    // Read at a few samples per second. The two wings encounter
-    // different packets of turbulence without a regular pulse.
-    const turbulence=(t:number)=>{
-      const i=Math.floor(t),u=t-i;
-      const k=(i+(side<0 ? 7109:19713))%samples.length;
-      return samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
-    };
+    const turbulence=packets(side);
     let open=false,flowing=false,separated=false;
     return (s:Circuit,speed:number,eye?:Eye,sound?:number)=>{
       const flow=flowSpeed(speed);
@@ -473,7 +474,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/d:0;
     return {pan:pan*(deck ? .4:.81),level:(deck ? .46:1)*12/(9+d),pitch:.6+.4*speed};
   },{pitch:.84,noiseLevel:.36,toneLevel:1.88,runup:.053});
-  const rails=slatSound(ctx,direct,wall,transmission,wash);
+  const rails=slatSound(ctx,direct,wall,transmission,wash,packets);
   const trailing=flapSound(ctx,transmission,noise);
   let lastFlap=0,lastSlat=0,lastTime=-1;
   function release(){

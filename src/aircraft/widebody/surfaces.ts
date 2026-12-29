@@ -8,7 +8,7 @@ import {flapCover,flapDrive,flapLeaf,flapRoot,flapSocket,type LinkPose} from "./
 import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {wingFence} from "./fence";
 import {fullFlap} from "./highLift";
-import {droopAngle,droopSeal,droopSteps,fixedNose,leading,railStations,slatAngle,slatCove,slatPivot,slatTracks} from "./slats";
+import {droopAngle,droopSeal,droopSteps,fixedNose,leading,lowerLip,railStations,slatAngle,slatCove,slatPivot,slatTracks} from "./slats";
 import {Actuators} from "./actuators";
 import {spoilerHinge,spoilerRams} from "./spoilerDrive";
 import {wingSignals} from "./signals";
@@ -241,6 +241,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
   surface:"plain"|"walkway"|"shroud"|"droop"|"slat"|WingUV="plain",paint?:WingUV){
   const recess=surface instanceof WingUV;
   const chord=surface==="walkway" ? walkway:[from,...stations.filter(u=>u>from && u<to),to];
+  const lower=surface==="slat" ? [...chord.filter(u=>u<lowerLip),lowerLip]:chord;
   const point=(s:Section,u:number,face:number)=>{
     const p=skin(s,u,side,face);
     if(recess && face>0)p[1]-=pocketDepth(s);
@@ -273,8 +274,9 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
       }
       continue;
     }
-    paint?.mark(b.vertices,"slat",span,chord);
-    b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),color,[0,0,0]);
+    const line=face>0 ? chord:lower;
+    paint?.mark(b.vertices,"slat",span,line);
+    b.addOwned(loft(span.map(s=>line.map(u=>point(s,u,face))),undefined,side*face>0),color,[0,0,0]);
   }
   for(const s of [span[0],span[span.length-1]]){
     if(!s[0])continue;
@@ -282,7 +284,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
       // Close each curved cheek once. A flat cap across this cut would
       // poke through the rounded fixed nose when the slat is stowed.
       const cheek=[...chord.map(u=>point(s,u,1)),...slatCove(s,side).slice(1,-1),
-        ...chord.slice().reverse().map(u=>point(s,u,-1))];
+        ...lower.slice().reverse().map(u=>point(s,u,-1))];
       const triangles=T.ShapeUtils.triangulateShape(cheek.map(([x,y])=>new T.Vector2(x,y)),[]);
       b.faces(steel,triangles.flat().map(i=>cheek[i]));
       continue;
@@ -292,11 +294,14 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
   for(const u of [from,to]){
     if(surface==="droop" && u===to)continue; // Closed by the droop seal.
     if(surface==="slat" && u===to){
-      b.addOwned(loft(span.map(s=>slatCove(s,side)),undefined,side>0),"#657586",[0,0,0]);
+      // Reuse the two reinforced lanes in the lower-skin atlas. The
+      // doublers are aligned with the supports at 19% and 81% span.
+      paint!.mark(b.vertices,"lower",span,[0,.045,.11,.23,.35,.43,.55,.71,.89,1]);
+      b.addOwned(loft(span.map(s=>slatCove(s,side)),undefined,side>0),"#8697aa",[0,0,0]);
       continue;
     }
     if(surface==="walkway" && u===from){
-      fixedNose(b,span,side);
+      fixedNose(b,span,side,paint!);
       continue;
     }
     b.addOwned(loft(span.map(s=>[point(s,u,1),point(s,u,-1)])),steel,[0,0,0]);
@@ -458,8 +463,8 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
         parts.push({start,end:moving.vertices,...hinge});
         if(!parked)rails.push(()=>{
           const start=moving.vertices;
-          slatTracks(moving,a,b,side);
-          parts.push({start,end:moving.vertices,...hinge});
+          const axis=slatTracks(moving,a,b,side);
+          parts.push({start,end:moving.vertices,...hinge,axis});
         });
       }
     }

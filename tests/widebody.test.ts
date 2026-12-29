@@ -19,6 +19,7 @@ import {strakeWake} from "../src/aircraft/widebody/strakeWake";
 import {strake} from "../src/aircraft/widebody/cowl";
 import {flapSlot} from "../src/aircraft/widebody/flapProfile";
 import {edgeField,flapField,flapMotion,slotField} from "../src/aircraft/widebody/flapSound";
+import {railStations,slatSlot} from "../src/aircraft/widebody/slats";
 import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
@@ -49,6 +50,29 @@ import {tailCone} from "../src/aircraft/widebody/tailCone";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
+
+test("380 slat gaps taper with the wing and drive the wind sound through reversal",()=>{
+  assert.equal(railStations.length,12);
+  for(const z of railStations){
+    const [,lead,end]=section(z),slot=slatSlot(z);
+    assert.ok(slot.closed>0 && slot.closed<.016);
+    const relative=slot.full/(end-lead);
+    assert.ok(relative>.02 && relative<.03);
+    const widths=Array.from({length:24},(_,i)=>slot.gap(i/23));
+    for(let i=22;i>=0;i--){
+      assert.ok(widths[i]<widths[i+1]);
+      assert.equal(widths[i],slot.gap(i/23));
+    }
+  }
+  const field=(f:number)=>slatField(1,1.8,f);
+  const clean=field(0),takeoff=field(20/23),full=field(1);
+  assert.equal(clean.opening,0);
+  assert.equal(clean.width,0);
+  assert.ok(full.width>takeoff.width && takeoff.width>0);
+  assert.ok(takeoff.opening>0 && takeoff.opening<1);
+  assert.ok(Math.abs(full.opening-1)<1e-6);
+  assert.deepEqual(field(20/23),takeoff);
+});
 
 test("380 slat sound follows the curved racks, wing flex, camera orientation and flyby",()=>{
   const eye={x:28.46,y:10.62,z:-17.23,rightX:.571,rightZ:-.821};
