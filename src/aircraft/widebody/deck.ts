@@ -3,9 +3,11 @@ import {panel} from "./panel";
 import {pedestal,quadrant} from "./pedestal";
 import {shell} from "./shell";
 import {pivot} from "./taxiPath";
+import {fuelLoads} from "./fuel";
+import {fuelKey} from "./instruments";
 import type {Circuit} from "./circuit";
 
-export const deckViews=["Cockpit","Panel","Pedestal","Flight deck"] as const;
+export const deckViews=["Cockpit","Panel","Pedestal","Fuel","Flight deck"] as const;
 export type DeckView=typeof deckViews[number];
 const forward=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2);
 const origin=new T.Vector3(4.01-pivot,7.13,0);
@@ -33,7 +35,7 @@ export function flightDeck(){
   const front=panel(scene,paint),centre=pedestal(scene,paint);
   const ray=new T.Raycaster(),mouse=new T.Vector2();
   let view:DeckView="Cockpit",focus:T.Mesh|undefined,pan=0,tilt=0;
-  let short=false,masters=false,manual=false;
+  let short=false,masters=false,manual=false,viewportHeight=480;
   const clamp=T.MathUtils.clamp;
   function aim(){
     const aspect=eye.aspect;
@@ -44,8 +46,21 @@ export function flightDeck(){
       focus.getWorldPosition(eye.position);
       focus.getWorldQuaternion(eye.quaternion);
       eye.translateZ(.269);
-      eye.translateY(-.024);
-      eye.fov=fit(.195,.332,.269);
+      if(focus===front.fuel){
+        // The shared HUD puts the rotation cue below the top rows on
+        // tall screens and above the thrust levers on short ones.
+        const h=viewportHeight;
+        const lowCue=manual && h<=470;
+        const top=lowCue && aspect>1.55 ? 48:manual && !lowCue ? 122:90;
+        const bottom=lowCue || masters ? 126:manual ? 105:79;
+        const window=Math.max(.49*h,Math.min(.68*h,h-top-bottom));
+        const height=.2032*h/window;
+        eye.translateY((top-bottom)*.5*height/h);
+        eye.fov=fit(.195,height,.269);
+      }else{
+        eye.translateY(-.024);
+        eye.fov=fit(.195,.332,.269);
+      }
     }else if(view==="Cockpit"){
       eye.position.set(-.524,0,0);
       eye.rotation.set(-.128-.09*portrait+tilt,pan,0,"YXZ");
@@ -76,7 +91,7 @@ export function flightDeck(){
     eye.updateMatrixWorld();
   }
   function look(next:DeckView){
-    view=next;pan=tilt=0;focus=undefined;aim();
+    view=next;pan=tilt=0;focus=next==="Fuel" ? front.fuel:undefined;aim();
   }
   function drag(dx:number,dy:number){
     if(view!=="Cockpit")return;
@@ -129,9 +144,18 @@ export function flightDeck(){
   }
   function tap(x:number,y:number,s:Circuit,paused:boolean){
     if(view==="Cockpit"){pan=tilt=0;aim();return;}
-    if(view==="Panel"){
+    if(view==="Panel" || view==="Fuel"){
       mouse.set(x,y);
       ray.setFromCamera(mouse,eye);
+      if(focus===front.fuel){
+        const uv=ray.intersectObject(front.fuel,false)[0]?.uv;
+        const key=uv && fuelKey(uv.x*288,(1-uv.y)*384);
+        if(key!==undefined && s.canLoad){
+          if(!paused)s.loadFuel(fuelLoads[key]);
+          return;
+        }
+        if(view==="Fuel")return;
+      }
       focus=focus ? undefined:ray.intersectObjects(front.screens,false)[0]?.object as T.Mesh|undefined;
       aim();
     }
@@ -161,7 +185,7 @@ export function flightDeck(){
     }
   }
   function update(renderer:T.WebGLRenderer,s:Circuit,night:number){
-    const active=s.phase==="start" || s.phase==="parked";
+    const active=s.phase==="start" || s.phase==="parked" || s.phase==="shutdown";
     if(active!==masters || manual!==!!s.manual){masters=active;manual=!!s.manual;aim();}
     fill.intensity=2.06-1.68*night;
     key.intensity=1.14-.97*night;
@@ -176,6 +200,6 @@ export function flightDeck(){
     renderer.autoClear=true;
   }
   return {scene,eye,look,drag,grab,tap,update,resize(aspect:number,height:number){
-    short=height<378;eye.aspect=aspect;aim();
+    viewportHeight=Math.max(1,height);short=height<378;eye.aspect=aspect;aim();
   }};
 }

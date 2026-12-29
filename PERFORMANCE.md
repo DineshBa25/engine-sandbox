@@ -4190,3 +4190,11 @@ At 900 × 460 in night rain the cockpit at rest submitted 119 draws and 234,682 
 Both production builds list 12 JavaScript resources on the A380 page. Across those resources, resuming guidance and supporting manual docking added 1,633 bytes before compression and 690 bytes after gzip at level 6 (486,209 to 486,899 bytes). The docking board reuses its existing canvas and mesh.
 
 On a 320 × 480 emulated phone at 6 kt, taking over 23 m from B3 used 49 draws and 113,040 triangles before the manual docking board correction. Keeping the board visible used 50 draws and 113,042 triangles. On the parallel at 19 kt, the cockpit submitted 125 draws and 201,222 triangles with both manual and guided controls.
+
+### A380 fuel load, stance and engine sound
+
+Compared with d775fec, the 12 JavaScript resources on the A380 page grew from 1,460,865 to 1,465,544 bytes. Their combined gzip size at level 6 rose from 486,899 to 488,753 bytes (+1,854). The new 288 × 384 cockpit canvas costs 432 KiB per RGBA copy before mipmaps. The comparison recordings are outside the simulator bundle.
+
+At 900 × 460, the stationary Engines view submitted 83 draws and 393,978 triangles in both builds. Slats held at 61 draws and 336,323 triangles, Panel at 141 and 209,572, Wing seat at 75 and 414,518. A Node replay of the first 60 seconds of manual flight measured 12.32 and 15.52 µs of process CPU time per 1/60 s simulation step respectively. These are medians of 15 alternating runs after five warmups, with other browser work on the host. The measurements varied substantially. Browser captures used software WebGL with intermediate draws skipped, so they give no device frame rate.
+
+For a seeded 14 s throttle sweep near the right engines, 40–150 Hz RMS rose from −26.50 to −23.39 dBFS in seconds 2–5. The 250–500 Hz band rose from −29.91 to −26.84 dBFS. Uncompressed peaks over the full sweep were −2.28 and −0.97 dBFS. Both published comparison clips have 1.5 dB of additional headroom before MP3 encoding.

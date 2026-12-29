@@ -1,5 +1,5 @@
 import type {Circuit} from "./circuit";
-import {mass} from "./wingLoad";
+import {exitStart} from "./taxiPath";
 
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
 const ambient=20,full=3.58;
@@ -29,10 +29,15 @@ export class Brakes{
       if(goal<13){
         // After autobrake disengages and the ground spoilers retract,
         // the pilot uses the pedals to follow the bend entry speed.
-        request=unit((.60+(s.speed-goal)*.9+coast)/full);
+        request=unit((.60+(s.speed-goal)*.9+coast)*s.fuel.ratio/full);
       }else if(s.controls.dump && s.speed>goal){
-        this.target=2-.47*wet;
-        request=unit((Math.min(this.target,(s.speed-goal)*1.5)+coast)/full);
+        // Leave room to slow from 13 m/s to turning speed. A heavier
+        // aircraft arrives faster and can otherwise miss E2 in rain.
+        // Cap the demand and keep the same anti-skid and brake limits.
+        const available=Math.max(1,s.u-exitStart-164);
+        const needed=(s.speed*s.speed-goal*goal)/(2*available);
+        this.target=Math.max(2-.47*wet,Math.min(2.2,needed));
+        request=unit((Math.min(this.target,(s.speed-goal)*1.5)+coast)*s.fuel.ratio/full);
       }
     }
     const park=s.parkBrake;
@@ -53,11 +58,11 @@ export class Brakes{
       const goal=Math.min(desired,available);
       pair.pressure=Math.min(available,pair.pressure+(goal-pair.pressure)*(goal>pair.pressure ? rise:fall));
       if(pair.pressure<1e-6)pair.pressure=0;
-      const braking=full*pair.pressure*(leg.wing ? .096:.084)/.72;
+      const braking=full*pair.pressure*(leg.wing ? .096:.084)/(.72*s.fuel.ratio);
       this.decel+=braking;
       // Kinetic work per wheel, then an estimated 145 kJ/K effective
       // heat capacity. The temperature sensor lags the carbon stack.
-      const work=braking*mass*speed*dt*.5;
+      const work=braking*s.fuel.gross*speed*dt*.5;
       pair.energy+=work;
       pair.disc+=work/145000-(pair.disc-ambient)*cooling;
       pair.indicated+=(pair.disc-pair.indicated)*sense;

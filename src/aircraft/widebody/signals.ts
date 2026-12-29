@@ -33,11 +33,11 @@ export function bodySignals(b:Batch){
 export function wingSignals(b:Batch,side:number){
   // All three parts share the bending wing box. The strobe faces
   // forward and the coloured position lens wraps around the fence.
-  dome(b,[47.035,6.412,side*(tip-.128)],silver,.342,.116,.148);
-  dome(b,[47.018,6.412,side*(tip-.109)],shadow,.304,.098,.15);
-  dome(b,[46.985,6.412,side*(tip-.023)],side>0 ? "#bd2018":"#007b57",.196,.073,.086);
-  for(const x of [46.94,47.045])dome(b,[x,6.418,side*(tip+.043)],side>0 ? signal:mint,.041,.048,.023);
-  dome(b,[46.784,6.41,side*(tip-.132)],"#e5f6ff",.115,.068,.078);
+  dome(b,[47.035,6.722,side*(tip-.128)],silver,.342,.116,.148);
+  dome(b,[47.018,6.722,side*(tip-.109)],shadow,.304,.098,.15);
+  dome(b,[46.985,6.722,side*(tip-.023)],side>0 ? "#bd2018":"#007b57",.196,.073,.086);
+  for(const x of [46.94,47.045])dome(b,[x,6.728,side*(tip+.043)],side>0 ? signal:mint,.041,.048,.023);
+  dome(b,[46.784,6.72,side*(tip-.132)],"#e5f6ff",.115,.068,.078);
 }
 
 // Both wingtips flash twice. The tail and all three red beacons share
@@ -62,8 +62,8 @@ export function signalLights(root:T.Group){
     if(group<2)moving.push({index:positions.length-1,frame:new WingBend(p[2])});
   };
   for(const side of [-1,1]){
-    add(0,[46.94,6.418,side*(tip+.073)]);
-    add(1,[46.661,6.41,side*(tip-.132)]);
+    add(0,[46.94,6.728,side*(tip+.073)]);
+    add(1,[46.661,6.72,side*(tip-.132)]);
     for(const x of scanStations)add(2,[x,5.46,side*3.52]);
   }
   add(3,[length+.06,tailNav[1],0]);

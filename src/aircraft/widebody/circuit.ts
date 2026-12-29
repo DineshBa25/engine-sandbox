@@ -1,6 +1,7 @@
 import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,fanRestAngles,inboard} from "./fan";
 import {Core,fanIdle as idle,fanTarget} from "./core";
+import {Fuel,fuelLoads,type FuelLoad} from "./fuel";
 import {SoundHistory} from "./soundHistory";
 import {liftCoefficient,liftScale,trimIncidence} from "./wingLoad";
 import {WingWake} from "./wingWake";
@@ -140,6 +141,19 @@ export class Circuit{
   private readonly departure=new Departure();
   n1=[0,0,0,0];
   readonly cores=Array.from({length:4},(_,i)=>new Core(i));
+  readonly fuel=new Fuel();
+  get canLoad(){
+    if(this.passenger || this.height || this.speed || this.manual?.failed)return false;
+    if(this.phase==="docked" || this.phase==="ready")return true;
+    const f=this.manual;
+    return !!f && !f.reverse && !f.throttle && !this.controls.reversers &&
+      (f.touchdown===undefined || !this.fuel.remaining);
+  }
+  loadFuel(kg:FuelLoad){
+    if(!this.canLoad || !fuelLoads.includes(kg))return;
+    this.fuel.block=kg;
+    this.fuel.used=0;
+  }
   readonly soundHistory=new SoundHistory();
   readonly apu=new AuxiliaryPower();
   readonly air=new CabinAir();
@@ -218,7 +232,14 @@ export class Circuit{
     this.change("manual");
   }
   practice(approach=false){
+    // A runway start uses the dispatch chosen at B3. The final
+    // exercise always starts at the reference landing weight.
+    const load=this.fuel.block;
     Object.assign(this,new Circuit());
+    if(!approach){
+      this.loadFuel(load);
+      this.controls.flex=this.fuel.sag;
+    }
     this.bridge=0;this.tow=1;
     this.started.fill(true);
     this.gear=1;this.highLift.preset(approach ? 4:2);
@@ -237,6 +258,7 @@ export class Circuit{
       core.steady(this.n1[i]);
       this.controls.mounts[i].steady(this.n1[i]);
     }
+    this.fuel.advance(this,0);
     this.air.onEngines();
     this.change(approach ? "final":"ready");
     this.takeControls();
@@ -309,7 +331,8 @@ export class Circuit{
     const support=this.phase==="bridges" || this.phase==="clear" || this.phase==="push" ||
       this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
       this.taxiingIn || this.approachingStand || this.phase==="parked" || this.phase==="shutdown" || this.phase==="off";
-    this.apu.step(dt,support,this.cores,this.air.auxiliaryLoad);
+    const supplied=this.fuel.remaining>0;
+    this.apu.step(dt,support,this.cores,this.air.auxiliaryLoad,supplied);
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.
       for(const [order,i] of [1,2,0,3].entries())if(this.timer>=order*5)this.start(i);
@@ -321,14 +344,15 @@ export class Circuit{
     const reverse=open===1 ? 34*this.reversePower:0;
     for(let i=0;i<4;i++){
       const demand=forward+(inboard(i) ? reverse:0);
-      const target=this.started[i] ? fanTarget(i,demand):0;
+      const target=this.started[i] && supplied ? fanTarget(i,demand):0;
       const before=this.n1[i];
       const n1=this.n1[i]=this.cores[i].step(dt,before,target);
       this.rotation[i]=(this.rotation[i]+fanHz((before+n1)/2)*2*pi*dt)%(2*pi);
     }
+    this.fuel.advance(this,dt);
     const ground=this.phase==="docked" || this.phase==="boarding" || this.phase==="complete";
     this.air.step(dt,ground,support && this.apu.available,this.cores);
-    const coast=this.phase==="land" ? acceleration(this,this.speed,1,liftScale(this.speed,1),liftCoefficient(this,this.pitch)):0;
+    const coast=this.phase==="land" ? acceleration(this,this.speed,1,liftScale(this,this.speed,1),liftCoefficient(this,this.pitch)):0;
     this.brakes.advance(this,dt,wet,coast);
     if(this.manual){
       this.manual.advance(this,dt);
@@ -386,7 +410,7 @@ export class Circuit{
         const travel=d-this.liftoff;
         this.height=guidedHeight(travel,left);
         const path=Math.atan2(this.height-oldHeight,dt*this.speed);
-        const q=liftScale(this.speed,Math.exp(-this.height/9700));
+        const q=liftScale(this,this.speed,Math.exp(-this.height/9700));
         // Differentiate the climb gradient in guidedHeight. Pitch
         // through the pull-up rather than stopping at a fixed attitude.
         const t=clamp(travel/pullUp);
@@ -399,7 +423,10 @@ export class Circuit{
         if(left<260){
           const net=acceleration(this,this.speed,1,q,liftCoefficient(this,this.pitch-path))-9.80665*Math.sin(path);
           this.speed+=net*dt*smooth((260-left)/160);
-        }else this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*rate);
+        }else{
+          const target=left<11000 ? (left<5700 ? 72:83)*this.fuel.speedScale:100.5;
+          this.speed=approach(this.speed,target,dt*rate);
+        }
         this.thrust=left<260 ? 0:d<0 ? 61:left<19000 ? 18:38;
         if(d>=0 && this.phase==="climb")this.change("ridge");
         if(d>=arc && this.phase==="ridge")this.change("coast");

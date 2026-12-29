@@ -853,3 +853,7 @@ Check the A380 overhead pedestal view on physical touchscreens with both normal 
 ### Gannet Bay arrivals
 
 Check E1 through E4 in both phone orientations on real hardware. Compare the painted turns, the map and the steering angle from the flight deck. Test resuming guidance on the E1 and E4 bends. Explore adjustable bridge heads that can meet a wider range of manual stops. Survey a paved connection from the southern runway before offering B3 guidance there.
+
+### A380 fuel and loading
+
+Retain the 335, 395 and 495 t ground-clearance checks and compare the next changes at the same camera angles. Expand the common fuel supply to separately fed wing and trim tanks, with transfer driven by engine demand and centre of gravity. Compare the wing response and the deck-to-bridge height before and after transfer. Keep heavy departure practice and normal landing mass distinct. Check the short landscape fuel display with physical touch and compare the engine 3 throttle sweep on phone speakers and headphones.

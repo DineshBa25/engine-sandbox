@@ -45,6 +45,7 @@ export class Undercarriage{
   nose=0;
   private heave=0;
   private extensionRise=0;
+  private stance=0;
   private rate=0;
   private dip=0;
   private airborne=false;
@@ -91,8 +92,15 @@ export class Undercarriage{
     const roll=s.bank*unit((2.6-s.height)/1.4)*free;
     // As the wings unload the trucks, the tires recover their free radius.
     // Include the actual spoilers and the spring/damper reaction at impact.
-    const lift=liftScale(s.airspeed,1)*liftCoefficient(s,s.pitch)*s.controls.liftRemaining;
+    const lift=liftScale(s,s.airspeed,1)*liftCoefficient(s,s.pitch)*s.controls.liftRemaining;
     const support=1-(lift+82*this.heave+11*this.rate)/9.80665;
+    const weight=s.speed ? s.fuel.ratio:s.fuel.staticLoad;
+    // Settle after a dispatch change. The loaded ride height belongs
+    // to the contact patch, not the free leg at full extension.
+    const targetStance=s.fuel.stance;
+    this.stance=dt && Math.abs(this.stance-targetStance)>.00001 ?
+      this.stance+(targetStance-this.stance)*(1-Math.exp(-dt*4)):targetStance;
+    if(ground)this.lift+=this.stance*unit(1-lift/9.80665);
     // As lift replaces the weight on the struts, extend the oleos too.
     // Estimate the nonlinear gas spring response between the loaded
     // stance and the final axle release. Keep taxi and landing separate.
@@ -148,7 +156,7 @@ export class Undercarriage{
         // stroke. One rigid beam lowers, each axle takes up its own gap.
         const travel=leg.stroke-extension;
         if(travel>0){
-          const load=Math.max(0,support+(z ? -.046:.37)*braking);
+          const load=Math.max(0,support+(z ? -.046:.37)*braking)*weight;
           const target=Math.min(leg.limit,leg.squash*Math.pow(load,.78));
           const response=dt ? 1-Math.exp(-dt/(target>leg.flex ? .045:.083)):1;
           flex=Math.min(leg.flex+(target-leg.flex)*response,.37*travel*vertical);

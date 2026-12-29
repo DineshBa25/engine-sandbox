@@ -1,6 +1,7 @@
 import {reverseSpeed} from "./fan";
 import {cascadeStation,nozzleStation,pylonFrame,rotorStation} from "./pylon";
 import {coreLoad,fanLoad,type Core} from "./core";
+import {engineRate} from "./fuel";
 import {exhaustStream} from "./exhaust";
 import type {EngineSample} from "./soundHistory";
 
@@ -68,7 +69,7 @@ export function reversePressure(n1:number,open:number,front:number){
 // Pressure envelopes are estimated. Fuel contributes immediately at
 // light-off, even while N1 is still near zero. With fuel off, the fan
 // and compressors coast without sustaining the hot jet.
-type Combustion=Pick<Core,"lit"|"n2"|"n3"|"fire">;
+type Combustion=Pick<Core,"lit"|"n2"|"n3"|"fire"> & {flow?:number};
 export function engineFlow(state:Combustion,n1:number,reverse:number){
   const load=fanLoad(n1);
   const flame=state.lit ? Math.min(1,state.n3/52):0;
@@ -80,8 +81,13 @@ export function engineFlow(state:Combustion,n1:number,reverse:number){
   const lead=Math.max(-.16,Math.min(.16,coreLoad(state.n3)-load));
   const gas=flame*(.85+.15*load+1.95*lead)+burst;
   const bypass=(n1/21)**1.32*(1-.72*reverse);
-  const rumble=(.34+1.26*load+1.5*lead)*flame+1.6*burst;
-  const combustion=.18*gas/(1+.65*load);
+  // The nozzle hears the metered fuel at emission time. A rapid power
+  // reduction quiets the combustor before the fan loses its momentum.
+  // Keep the ignition pulse separate from sustained heat release.
+  const fuel=state.lit ? (state.flow??engineRate(state,1)):0;
+  const heat=Math.sqrt(Math.max(0,(fuel-.255)/(2.605-.255)));
+  const rumble=(.36+1.74*heat+.52*lead)*flame+1.6*burst;
+  const combustion=.145*gas+(.22*heat+.24*lead)*flame;
   const jet=.031*bypass+.049*gas+.097*burst;
   // The LP stage is in the core. It keeps radiating through the rear
   // nozzle as the bypass blocker doors close. Use the HP rotor's lead

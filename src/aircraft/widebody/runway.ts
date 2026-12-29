@@ -1,5 +1,5 @@
 import type {Circuit} from "./circuit";
-import {fanLoad,fanTarget} from "./core";
+import {fanIdle,fanLoad,fanTarget} from "./core";
 import {inboard} from "./fan";
 import {liftCoefficient,liftScale,trimIncidence} from "./wingLoad";
 
@@ -11,11 +11,12 @@ export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:n
   const forward=3*density*Math.max(.42,1-speed*.002);
   const cascade=s.controls.reversers;
   const reverse=2.5*Math.max(.12,unit((s.speed/48)**2));
-  let thrust=.115*(1-cascade);
+  let thrust=0;
   for(let i=0;i<4;i++){
     // Only the inner pair redirects the bypass stream. Use actual
     // spool speeds, including the lag between a lever change and N1.
     const power=unit(fanLoad(s.n1[i]))**1.65*.25;
+    thrust+=.115*.25*(1-cascade)*unit(s.n1[i]/fanIdle);
     thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
   }
   const drag=q*(.021+.036*cl*cl+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
@@ -24,7 +25,7 @@ export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:n
   // shoulder. Keep enough authority to taxi back under power.
   const gear=s.gearState;
   const wheel=s.height ? 0:(.148+gear.pavement.grass*(.31+.09*gear.wet))*Math.max(.14,unit(support));
-  return thrust-drag-wheel;
+  return thrust/s.fuel.ratio-drag-wheel;
 }
 
 // Airbus Safety First, Engine Thrust Management and A Focus on the
@@ -45,15 +46,15 @@ export class Departure{
     }
     s.thrust=takeoff;
     this.brakeRelease=Math.min(1,this.brakeRelease+dt/.4);
-    if(s.speed>=75)this.pitchRate=Math.min(rotation,this.pitchRate+dt*rotation/.32);
+    if(s.airspeed>=s.fuel.rotation*1852/3600)this.pitchRate=Math.min(rotation,this.pitchRate+dt*rotation/.32);
     const previous=s.pitch;
     s.pitch=Math.min(.135,previous+dt*this.pitchRate);
-    const v=s.speed,q=liftScale(v,1),cl=liftCoefficient(s,s.pitch);
+    const v=s.speed,q=liftScale(s,v,1),cl=liftCoefficient(s,s.pitch);
     this.lastAcceleration=this.brakeRelease*acceleration(s,v,1,q,cl);
     s.speed=Math.max(0,v+dt*this.lastAcceleration);
     s.u-=dt*(s.speed+v)*.5;
     if(s.pitch<=.035)return false;
-    const pressure=liftScale(s.speed,1)*s.controls.liftRemaining;
+    const pressure=liftScale(s,s.speed,1)*s.controls.liftRemaining;
     if(pressure*cl<g)return false;
     // End rotation at the lift balance within the last step. Otherwise
     // the guided pitch controller has to push the nose down one frame.

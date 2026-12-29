@@ -11,8 +11,7 @@ export const trimLimit=.206;
 // Flaps add camber. Slats mainly raise the stall limit.
 export const baseLift=(s:Circuit)=>.39+.59*s.flaps+.06*s.slats;
 export const maxLift=(s:Circuit)=>1.42+.46*s.flaps+.36*s.slats;
-export const mass=395000;
-export const liftScale=(speed:number,densityRatio:number)=>.5*1.225*densityRatio*speed*speed*845/mass;
+export const liftScale=(s:Circuit,speed:number,densityRatio:number)=>.5*1.225*densityRatio*speed*speed*845/s.fuel.gross;
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
 
 export function liftCoefficient(s:Circuit,incidence:number){
@@ -56,7 +55,7 @@ export function rollMoment(c:Actuators,flaps:number){
 // slat angles, independent of the lever detent. Apply spoiler loss
 // downstream, along with the differential load on the two wings.
 export function wingLoad(s:Circuit,oldClimb:number,dt:number){
-  if(!s.height)return unit(liftScale(s.airspeed,1)*liftCoefficient(s,s.pitch)/9.80665);
+  if(!s.height)return unit(liftScale(s,s.airspeed,1)*liftCoefficient(s,s.pitch)/9.80665);
   const acceleration=(s.climbRate-oldClimb)/(dt*9.80665);
   return (1+Math.max(-.65,Math.min(.8,acceleration)))/Math.cos(s.bank);
 }
@@ -77,7 +76,7 @@ export function gustLoads(s:Circuit,rain:number){
   const speed=s.airspeed;
   const exposure=unit((s.height-6)/48)*unit((speed-25)/40);
   if(!exposure)return {common:0,split:0};
-  const gain=exposure*.74*liftScale(speed,Math.exp(-s.height/9700))*liftSlope/(speed*9.80665);
+  const gain=exposure*.74*liftScale(s,speed,Math.exp(-s.height/9700))*liftSlope/(speed*9.80665);
   const broad=pulse(.932*s.u-.363*s.v,266,551)+.54*pulse(.71*s.u+.704*s.v,164,891);
   const centre=(.81+2.81*rain)*broad;
   const station=.795*s.u-.607*s.v;

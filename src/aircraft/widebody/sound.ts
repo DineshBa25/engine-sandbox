@@ -304,8 +304,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const waves=1+.32*gust(plume.time*4.71)+.19*gust(757+plume.time*13.87);
       set(downstream.pan,mixing.pan);
       large(hz*mixing.pitch,mixing.gain*(1-.48*field.jet.front)*roar*waves*2.52);
-      core((63+45*jetPower)*jetPitch,rear*surge(jet.time)*flow.rumble*(1-.28*jetPower));
-      burner((285+191*jetHp)*jetPitch,rear*flow.combustion);
+      // Broad pressure changes in the hot stream travel with each
+      // nozzle's sound. Avoid locking the four burners to one beat.
+      const pulseTime=jet.time+i*29.63;
+      const burn=1+.22*gust(7.2*pulseTime)+.13*gust(23.7*pulseTime);
+      core((62+36*jetPower)*jetPitch,rear*burn*flow.rumble*(1-.18*jetPower));
+      burner((278+138*jetHp)*jetPitch,rear*burn*flow.combustion);
       intake((293+638*power+315*transonic)*pitch,inlet*intakeFlow(state,state.n1)*(.042+.049*working+.018*transonic));
       exhaust((194+156*jetPower)*jetPitch,rear*flow.jet);
       // Rotor wake against the outlet guide vanes. A broad peak near
@@ -319,7 +323,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // engines with a cascade lose their outlet tone in reverse.
       const runUp=fanLoad(jet.n1);
       const aftTone=exit*(.56-.44*field.jet.front)*Math.min(1,(jet.n1/21)**2);
-      vane(turn,aftTone*(.013+.007*runUp+.081*runUp*(1-runUp))*surge(jet.time));
+      vane(turn,aftTone*(.011+.005*runUp+.053*runUp*(1-runUp))*surge(jet.time));
       // The hot stream continues aft in reverse. Build pressure as
       // the HP core lights off, then let the LP tone recede into the
       // turbulent wake at high power. Coast quietly after fuel cutoff.

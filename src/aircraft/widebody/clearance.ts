@@ -43,7 +43,7 @@ export function exteriorEye(){
     // that protects the extended flaps and their track fairings.
     for(const [x,end,z,far,y,top] of [[21,47,3,11.4,2.4,6],
       [26,36,11.4,22,3.82,6.75],[36,47,11.4,22,3,6.75],
-      [32,48,22,32,3.8,7],[40,50.05,32,40,5,7.7]]){
+      [32,48,22,32,3.8,7],[40,50.05,32,40,5,8.04]]){
       const panel=bounds(x,y,side>0 ? z:-far,end,top,side>0 ? far:-z);
       panels.push(panel);
       parts.push(flexible(panel,z,far));

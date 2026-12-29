@@ -3,6 +3,7 @@ import {canvasMap} from "../geometry";
 import {bay,e4,taxiExits} from "../gannet";
 import {b3} from "./dimensions";
 import {inboard} from "./fan";
+import {fuelLoads,referenceMass,zeroFuel} from "./fuel";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 
@@ -288,10 +289,66 @@ function flightPlan(c:Pen,s:Circuit){
   text(c,s.phase==="parking" ? s.toStop.toFixed(1)+" M TO B3":s.caption.toUpperCase(),144,356,15,blue);
 }
 
-// Eight physical displays share five canvases. Changing a camera never
+// Each touch goes through the cockpit camera and the actual screen UV.
+// Keep the load keys in the middle, clear of the throttle on short phones.
+const keyTop=132,keyHeight=84;
+export function fuelKey(x:number,y:number){
+  if(y>=keyTop && y<keyTop+keyHeight && x>=0 && x<288)return Math.floor(x/96);
+}
+
+function fuel(c:Pen,s:Circuit){
+  const tank=s.fuel,loading=s.canLoad;
+  const mass=(kg:number)=>Math.round(kg).toString();
+  text(c,"FUEL",12,19,21,white,"left");
+  text(c,"KG",276,19,17,blue,"right");
+  path(c,grey,2,10,36,278,36);
+  text(c,"FOB",72,53,17);
+  text(c,"GROSS WT",216,53,17);
+  text(c,mass(tank.remaining),72,80,26,tank.remaining ? green:orange);
+  text(c,mass(tank.gross),216,80,26,green);
+  const heavy=tank.gross>referenceMass;
+  text(c,"VR "+tank.rotation+" KT",72,111,17,blue);
+  text(c,heavy ? "ABOVE MLW":"ZFW "+mass(zeroFuel),216,111,17,heavy ? orange:white);
+  if(loading){
+    for(const [i,kg] of fuelLoads.entries()){
+      const x=i*96,selected=tank.block===kg;
+      fill(c,selected ? green:blue,x+4,keyTop+3,88,keyHeight-6);
+      fill(c,selected ? "#0b3726":"#102433",x+6,keyTop+5,84,keyHeight-10);
+      text(c,"LOAD",x+48,keyTop+24,16,selected ? green:blue);
+      text(c,kg/1000+" T",x+48,keyTop+53,22,selected ? green:white);
+    }
+  }else{
+    // Schematic left and right feeds with their actual engine valves.
+    for(const d of [-1,1]){
+      const x=144+d*8;
+      path(c,white,2,x,136,x+d*120,173,x+d*120,193,x+d*78,195,x+d*40,182,x,182,x,136);
+      for(const n of [0,1]){
+        const at=x+d*(45+52*n),i=d<0 ? 1-n:2+n;
+        const open=tank.flow[i]>0,col=open ? green:white;
+        path(c,col,2,at,171,at,202);
+        fill(c,"#03090f",at-9,172,18,18);
+        arc(c,at,181,9,col);
+        path(c,col,2,at-(open ? 0:9),181-(open ? 9:0),at+(open ? 0:9),181+(open ? 9:0));
+      }
+    }
+    text(c,"USED "+mass(tank.used),144,201,15,green);
+  }
+  text(c,"FUEL FLOW  KG/H",144,236,17,blue);
+  for(let i=0;i<4;i++){
+    const x=36+i*72;
+    text(c,"ENG "+(i+1),x,262,15);
+    text(c,mass(tank.flow[i]*3600),x,284,20,tank.flow[i] ? green:white);
+  }
+  path(c,grey,2,10,305,278,305);
+  text(c,"APU",52,325,16);text(c,"TOTAL",189,325,16);
+  text(c,mass(tank.auxiliary*3600),52,353,21,green);
+  text(c,mass(tank.flow.reduce((sum,v)=>sum+v,tank.auxiliary)*3600),189,353,21,green);
+}
+
+// Eight physical displays share six canvases. Changing a camera never
 // creates another texture. Stop rewriting pages when the aircraft is idle.
 export function instruments(){
-  const screens=[primary,navigation,engines,flightPlan,systems].map(draw=>{
+  const screens=[primary,navigation,engines,flightPlan,systems,fuel].map(draw=>{
     const map=canvasMap(288,384,()=>{});
     const pen=map.image.getContext("2d")!;
     const material=new T.MeshBasicMaterial({map,toneMapped:false});
@@ -310,7 +367,8 @@ export function instruments(){
       s.controls.spoilerRevision,s.controls.brakeLever,s.controls.dump,s.manual?.armed,
       s.parkBrake,s.brakes.limited,s.brakes.achieved,s.brakes.target,
       ...s.brakes.pairs.map(p=>Math.round(p.indicated)*100+Math.round(48*p.pressure)),
-      s.apu.mode,Math.round(s.apu.n1),...s.n1,
+      s.apu.mode,Math.round(s.apu.n1),...s.n1,s.canLoad,s.fuel.block,Math.round(s.fuel.remaining),
+      ...s.fuel.flow.map(rate=>Math.round(rate*3600)),Math.round(s.fuel.auxiliary*3600),
       ...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;
     key=next;

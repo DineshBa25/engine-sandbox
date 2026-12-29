@@ -5,12 +5,13 @@ import {lastRib} from "./wingPlan";
 
 // A380-800 split fence. Stations estimated from the 2009 and 2013
 // Le Bourget side views. Each row gives height, nose, tail and half-width.
+// AC A380 2-3-0, W1 and W2. The lower fence is slightly shorter.
 const profile=[
-  [5.24,48.84,49.55,.012],[5.268,48.77,49.59,.028],[5.32,48.67,49.605,.039],
-  [5.91,47.78,49.42,.057],[6.205,47.33,49.36,.064],[6.307,47.075,49.34,.072],
-  [6.36,46.925,49.33,.08],[6.427,46.87,49.325,.082],[6.49,46.986,49.32,.072],
-  [6.62,47.18,49.31,.063],[7.13,47.825,49.48,.054],[7.58,48.42,49.652,.042],
-  [7.635,48.52,49.665,.034],[7.67,48.63,49.63,.012],
+  [5.70,48.84,49.55,.012],[5.728,48.77,49.59,.028],[5.78,48.67,49.605,.039],
+  [6.275,47.78,49.42,.057],[6.521,47.33,49.36,.064],[6.617,47.075,49.34,.072],
+  [6.67,46.925,49.33,.08],[6.737,46.87,49.325,.082],[6.80,46.986,49.32,.072],
+  [6.93,47.18,49.31,.063],[7.44,47.825,49.48,.054],[7.89,48.42,49.652,.042],
+  [7.945,48.52,49.665,.034],[7.98,48.63,49.63,.012],
 ];
 const zero:V=[0,0,0];
 export function wingFence(b:ReturnType<typeof model>,side:number){
@@ -19,7 +20,7 @@ export function wingFence(b:ReturnType<typeof model>,side:number){
   // The diagonal livery is part of the loft. Never overlay a decal here.
   const rows=profile.map(([y,x,last,t])=>{
     const chord=last-x;
-    const bar=(48.39+.656*Math.abs(y-6.427)-x)/chord;
+    const bar=(48.39+.656*Math.abs(y-6.737)-x)/chord;
     const outline=[[0,0],[.008,.34],[.026,.63],[.058,.805],[.115,.936],
       [bar-.092/chord,1],[bar,.982],[bar+.158/chord,.87],[.97,.115],[1,.043]];
     const face=(sign:number)=>outline.map(([u,h]):V=>[x+u*chord,y,z+sign*t*h]);

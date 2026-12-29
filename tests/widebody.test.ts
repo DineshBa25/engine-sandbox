@@ -29,6 +29,7 @@ import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,groundIngestio
   lastStageBlades,outletTones,tipMach,turbineTones} from "../src/aircraft/widebody/fan";
 import {inletCloud} from "../src/aircraft/widebody/moisture";
 import {Core,fanTarget} from "../src/aircraft/widebody/core";
+import {fuelLoads,fuelRate} from "../src/aircraft/widebody/fuel";
 import {nozzleStation,plugEnd,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {setParkedWheel} from "../src/aircraft/widebody/wheel";
@@ -537,6 +538,78 @@ test("380 fresh air moves from the gate to the APU, yields to starter air and re
   assert.deepEqual([s.air.left,s.air.right],[0,1]);
 });
 
+test("380 fuel follows each combustor and the APU through start, reverse and cutoff",()=>{
+  for(const [demand,rate] of [[.07,.255],[.30,.72],[.85,2.157],[1,2.605]])
+    assert.ok(Math.abs(fuelRate(demand)-rate)<1e-8);
+  const s=new Circuit();
+  s.step(5);assert.equal(s.fuel.used,0);
+  s.command();s.step(9);s.command();s.step(82);
+  assert.ok(s.fuel.auxiliary>0 && s.fuel.used>0);
+  s.start(2);s.step(3);
+  assert.deepEqual(s.fuel.flow,[0,0,0,0]);
+  s.step(2);
+  assert.ok(s.fuel.flow[2]>0 && s.fuel.flow[2]<.255);
+  s.step(20);
+  assert.deepEqual(s.fuel.flow,[0,0,.255,0]);
+  s.practice();
+  const tank=s.fuel;
+  s.step(10);assert.ok(Math.abs(tank.used-10.2)<1e-7);
+  s.manual!.select(s,"KeyV");s.manual!.reversePower=1;s.step(12);
+  assert.ok(tank.flow[1]>.6 && tank.flow[2]>.6);
+  assert.equal(tank.flow[0],tank.flow[3]);
+  s.started[1]=false;s.step(.1);
+  assert.ok(s.n1[1]>21 && !tank.flow[1] && tank.flow[2]>.6);
+  tank.used=tank.block-.01;s.step(.15);
+  assert.equal(tank.remaining,0);
+  assert.ok(!s.cores.some(c=>c.lit) && tank.flow.every(rate=>rate===0));
+});
+
+test("380 dispatch weight changes all ground contacts, wing bend and takeoff without resetting on a tow",()=>{
+  const rolls=fuelLoads.map(kg=>{
+    const s=new Circuit();
+    s.loadFuel(kg);s.practice();
+    const m=s.manual!,g=s.gearState;
+    const height=g.lift+s.controls.tip(1),squash=g.legs[2].flex;
+    assert.equal(s.fuel.remaining,kg);
+    for(const leg of g.legs)for(const a of leg.axles){
+      assert.ok(a.contact && Math.abs(g.lift+a.deflection-leg.extension)<1e-6);
+    }
+    s.v=-90;s.step(.5);
+    const fuel=s.fuel.remaining;
+    m.returnToRunway(s);
+    assert.ok(m.park && s.v===0 && s.fuel.remaining===fuel);
+    m.select(s,"KeyB");m.throttle=1;
+    const u=s.u,rotation=s.fuel.rotation;
+    for(let i=0;i<1300 && !s.height;i++){
+      if(s.airspeed*1.94384>=s.fuel.rotation)m.inputs.pitch=1;
+      s.step(.05);
+    }
+    assert.ok(s.height>0 && s.u>500 && !m.failed);
+    assert.equal(s.fuel.rotation,rotation);
+    s.loadFuel(20000);
+    assert.ok(s.fuel.block===kg && s.fuel.remaining<fuel);
+    return {height,squash,roll:u-s.u,tip:s.controls.tip(1)};
+  });
+  for(const [i,r] of rolls.slice(1).entries()){
+    assert.ok(r.height<rolls[i].height && r.squash>rolls[i].squash);
+    assert.ok(r.roll>rolls[i].roll+300 && r.tip>rolls[i].tip);
+  }
+});
+
+test("380 wet heavy circuit reaches E2 at taxi speed and shuts down on the same fuel load",()=>{
+  const s=new Circuit();
+  s.loadFuel(180000);
+  for(const wait of [9,82,42,180,55]){s.command();s.step(wait,1,1);}
+  s.command();s.step(500,1,1);
+  for(let i=0;i<2500 && s.phase!=="exit";i++)s.step(.05,1,1);
+  assert.equal(s.phase,"exit");
+  assert.ok(s.speed>4 && s.speed<5);
+  s.step(55,1,1);s.command();s.step(160,1,1);
+  assert.equal(s.prompt,"Shut down");
+  s.command();s.step(40);s.command();s.step(70);
+  assert.ok(s.canVisit && s.fuel.used>2000 && s.fuel.remaining>177000);
+});
+
 test("380 motoring, light-off, air cutout and idle follow the selected engine",()=>{
   const f=new Circuit();
   f.command();f.step(9);f.command();f.step(82);
@@ -749,8 +822,10 @@ test("380 Flyby hears each starter and light-off after propagation, including af
   s.step(4);
   assert.equal(hear(.4).lit,false);
   assert.equal(out.fire,0);
+  assert.equal(out.flow,0);
   assert.equal(out.egt,15);
   assert.ok(hear(.3).lit && out.fire>.95);
+  assert.ok(out.flow>0 && out.flow<s.fuel.flow[1]);
   assert.ok(out.egt>15 && out.egt<s.cores[1].egt);
   assert.equal(hear(.3,2).n3,0);
   s.practice(true);
@@ -761,6 +836,11 @@ test("380 Flyby hears each starter and light-off after propagation, including af
   s.manual!.throttle=0;
   s.step(1);
   assert.ok(hear(1.5).n1>s.n1[1]+10);
+  assert.ok(out.flow>s.fuel.flow[1]);
+  const hot=engineFlow(out,out.n1,out.reverse);
+  out.flow=s.fuel.flow[1];
+  const quiet=engineFlow(out,out.n1,out.reverse);
+  assert.ok(quiet.rumble<hot.rumble && quiet.combustion<hot.combustion);
   assert.equal(hear(0).n1,s.n1[1]);
 });
 
@@ -1407,9 +1487,9 @@ test("380 fences lean as the spar bends and the lamps and pylons follow both win
     const {lenses}=lights(flight,.05,480,1);
     for(const side of [-1,1]){
       const rim=new WingBend(side*lastRib).set(tip);
-      const top=rim.point(48.63,7.67),bottom=rim.point(48.63,5.24);
-      assert.ok(Math.abs(Math.hypot(top.x-bottom.x,top.y-bottom.y,top.z-bottom.z)-2.43)<1e-8);
-      if(tip>0)assert.ok(side*top.z<side*bottom.z && side*rim.point(48,6.37).z<lastRib);
+      const top=rim.point(48.63,7.98),bottom=rim.point(48.84,5.70);
+      assert.ok(Math.abs(Math.hypot(top.x-bottom.x,top.y-bottom.y,top.z-bottom.z)-Math.hypot(2.28,.21))<1e-8);
+      if(tip>0)assert.ok(side*top.z<side*bottom.z && side*rim.point(48,6.68).z<lastRib);
       const lamp=lenses[side>0 ? 0:1];
       let gap=Infinity,upper=Infinity;
       for(let i=0;i<skin.count;i++){
@@ -1451,7 +1531,7 @@ test("380 chords twist nose down with upward bending after hinge travel, with a 
     move(1,s);
     for(const side of [-1,1]){
       const tipFrame=new WingBend(side*lastRib).set(tip);
-      const front=tipFrame.point(47,6.37),back=tipFrame.point(49,6.37);
+      const front=tipFrame.point(47,6.68),back=tipFrame.point(49,6.68);
       assert.equal(Math.sign(back.y-front.y),Math.sign(tip));
       assert.ok(Math.abs(Math.hypot(back.x-front.x,back.y-front.y,back.z-front.z)-2)<1e-9);
       assert.deepEqual(new WingBend(side*6).set(tip).point(39,5),{x:39,y:5,z:side*6});
@@ -1901,24 +1981,45 @@ test("380 lever 1 keeps slats out while the flaps unload and re-extend independe
   assert.deepEqual([h.locked,h.position,h.slat,h.flap],[false,0,0,0]);
 });
 
-test("380 extended leading edge clears the ramp at the eleven Airbus reference stations",()=>{
-  const root=new Group(),controls=new Circuit().controls;
-  flightSurfaces(root,new MeshBasicMaterial(),g=>g)(1,controls,1);
-  const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
-  const p=mesh.geometry.attributes.position;
-  // AC 2-3-0 Fig. 004, A through L. Take the lowest corner on each
-  // end rib, excluding the rear flaps which share some span stations.
+test("380 loaded tips, nacelles and extended leading edges stay in the published ramp envelopes",()=>{
+  const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  move(1,new Circuit().controls,1);
+  const wing=(root.getObjectByName("Flexible wing boxes") as Mesh).geometry.attributes.position;
+  const p=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry.attributes.position;
+  // AC 2-3-0 Figs. 001 and 004. Identify the lip vertices before
+  // bending the spar, which moves them inboard as well as vertically.
+  const lips=[];
   for(const [span,low,high] of [[4.98,3.95,4.10],[9.4,4.60,4.78],[14.2,5.12,5.32],
     [15.44,5.12,5.35],[18.54,5.34,5.61],[21.48,5.53,5.85],[25.08,5.65,6.04],
     [26.31,5.77,6.21],[30.54,5.87,6.40],[34.87,5.96,6.58],[38.79,6.02,6.75]]){
     const [,lead,aft]=section(span);
     for(const side of [-1,1]){
-      let y=Infinity;
+      const indices=[];
       for(let i=0;i<p.count;i++){
-        if(Math.abs(p.getZ(i)-span*side)<.0001 && p.getX(i)<lead+.15*(aft-lead))
-          y=Math.min(y,p.getY(i));
+        if(Math.abs(p.getZ(i)-span*side)<.0001 && p.getX(i)<lead+.15*(aft-lead))indices.push(i);
       }
-      assert.ok(y>=low && y<=high,`span ${span*side}, height ${y}`);
+      lips.push({indices,low,high,span:span*side});
+    }
+  }
+  for(const kg of fuelLoads){
+    const s=new Circuit();
+    s.loadFuel(kg);s.practice();
+    const rise=s.gearState.lift;
+    move(1,s.controls,1);
+    for(const {indices,low,high,span} of lips){
+      const y=rise+Math.min(...indices.map(i=>p.getY(i)));
+      assert.ok(y>=low && y<=high,`span ${span}, height ${y}, fuel ${kg}`);
+    }
+    for(const side of [-1,1]){
+      let top=-Infinity,bottom=Infinity;
+      for(let i=0;i<wing.count;i++)if(side*wing.getZ(i)>39.3){
+        top=Math.max(top,wing.getY(i)+rise);bottom=Math.min(bottom,wing.getY(i)+rise);
+      }
+      assert.ok(top>=7.49 && top<=8.27 && bottom>=5.21 && bottom<=5.97);
+    }
+    for(const e of engines){
+      const floor=pylonPose(e,s.controls.tip(e.z)).y+rise-1.97;
+      assert.ok(Math.abs(e.z)>20 ? floor>=1.90 && floor<=2.27:floor>=1.05 && floor<=1.30);
     }
   }
 });
@@ -2789,7 +2890,10 @@ test("380 autobrake blends with reverse and heats just the braked pairs through 
   f.step(512);
   const start=f.speed;
   assert.equal(b.decel,0);
-  f.step(4.3);
+  // Sample relative to actual touchdown as the approach speed now
+  // follows the amount burned during the climb and the circuit.
+  for(let i=0;i<120 && f.phase!=="land";i++)f.step(.05);
+  f.step(.45);
   assert.equal(f.phase,"land");
   assert.ok(f.speed<start && b.target && b.decel<1);
   f.step(6);

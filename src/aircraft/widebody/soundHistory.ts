@@ -16,6 +16,7 @@ export class EngineSample{
   air=0;
   lit=false;
   fire=0;
+  flow=0;
   reverse=0;
   airspeed=0;
   height=0;
@@ -33,6 +34,7 @@ export class EngineSample{
     this.air=core.air;
     this.lit=core.lit;
     this.fire=core.fire;
+    this.flow=s.fuel.flow[i];
     this.reverse=inboard(i) ? s.controls.reversers:0;
     this.airspeed=s.airspeed;
     this.height=s.height;
@@ -53,6 +55,7 @@ export class EngineSample{
     this.lit=a.lit;
     // Interpolating towards the first flame would play a burst before ignition.
     this.fire=a.lit===b.lit ? a.fire+(b.fire-a.fire)*f:a.fire;
+    this.flow=a.lit===b.lit ? a.flow+(b.flow-a.flow)*f:a.flow;
     this.reverse=a.reverse+(b.reverse-a.reverse)*f;
     this.airspeed=a.airspeed+(b.airspeed-a.airspeed)*f;
     this.height=a.height+(b.height-a.height)*f;

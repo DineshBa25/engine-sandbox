@@ -20,7 +20,11 @@ export class AuxiliaryPower{
     if(this.lit || this.starter)return "START";
     return this.n1 || this.n2 ? "COAST":this.door ? "FLAP":"OFF";
   }
-  step(dt:number,request:boolean,cores:Core[],packLoad:number){
+  step(dt:number,request:boolean,cores:Core[],packLoad:number,supplied=true){
+    if(!supplied){
+      request=this.lit=false;
+      this.cooling=0;
+    }
     if(request){
       this.cooling=0;
       this.door=Math.min(1,this.door+dt/3.6);

@@ -182,7 +182,10 @@ export class Actuators{
     // subtracting it again when the surfaces extend.
     const available=f && flying ? clamp(f.unspoiledLoad,-.5,2.5):load;
     const relieved=available+gust.common-.085*this.relief;
-    const tip=1.85*relieved*this.liftRemaining-pressure*.22*(port+starboard);
+    // Acceleration is measured in g. Recover the actual aerodynamic
+    // force before applying spar compliance. The fuel moment still
+    // acts downwards when the spoilers are extended on the runway.
+    const tip=s.fuel.sag+1.85*s.fuel.ratio*relieved*this.liftRemaining-pressure*.22*(port+starboard);
     // Base excitation enters as a velocity change. Let the same damped
     // wing respond to the pavement, weight transfer and the first gust.
     const pavement=s.gearState.pavement;
@@ -194,7 +197,7 @@ export class Actuators{
 
     // A separate damped response allows the two sides to rebound through
     // neutral on release. A steady bank in smooth air stays symmetric.
-    const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port))+1.85*gust.split;
+    const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port))+1.85*s.fuel.ratio*gust.split;
     this.rocking.advance((this.lastSplit+split)*.5,dt,pavement.split);
     this.lastSplit=split;
     const commonChange=this.bending.rate-v,splitChange=this.rocking.rate-splitRate;

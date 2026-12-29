@@ -17,8 +17,8 @@ export const floorLevel=(upper:boolean,x:number)=>(upper ? upperDoor:mainDoor).y
 export const b3={u:bay.gate+96,stop:315,halfWidth:46};
 export const parkingNose=b3.stop+noseGear;
 export const engines=[
-  {x:28.8,y:3.87,z:25.7},{x:21.4,y:3.02,z:14.8},
-  {x:21.4,y:3.02,z:-14.8},{x:28.8,y:3.87,z:-25.7},
+  {x:28.8,y:4.074,z:25.7},{x:21.4,y:3.15,z:14.8},
+  {x:21.4,y:3.15,z:-14.8},{x:28.8,y:4.074,z:-25.7},
 ];
 // AC A380 §7-2-0. Track is the distance between the two tire centres
 // on each axle. The middle pair on the six-wheel trucks is set wider.

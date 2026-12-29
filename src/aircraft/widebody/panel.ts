@@ -104,7 +104,8 @@ export function panel(parent:T.Object3D,paint:T.Material){
   for(const side of [-1,1]){
     display(side*.524,0,0,"Primary flight");
     display(side*.297,0,1,"Navigation");
-    display(side*.297,-.247,3,"Flight plan");
+    if(side<0)display(side*.297,-.247,3,"Flight plan");
+    else display(side*.297,-.247,5,"Fuel");
     for(const column of [.15,.715]){
       for(let j=0;j<4;j++){
         const y=.08-j*.051;
@@ -126,7 +127,8 @@ export function panel(parent:T.Object3D,paint:T.Material){
   handle.addOwned(new T.CylinderGeometry(.022,.022,.027,16).rotateZ(Math.PI/2),ivory,[0,0,.072]);
   const gear=mesh(face,handle.finish(),paint,[.152,-.219,-.01]);
   mesh(face,b.finish(),paint);
-  return {screens,update(s:Circuit,night:number){
+  const fuel=screens.find(screen=>screen.name==="Fuel")!;
+  return {screens,fuel,update(s:Circuit,night:number){
     gear.position.y=-.177-.085*s.gear;
     pages.update(s,night);
     live(s,night);

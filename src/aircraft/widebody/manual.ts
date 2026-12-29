@@ -119,6 +119,7 @@ export class ManualFlight{
   }
   warning(s:Circuit){
     if(this.failed)return this.failed;
+    if(!s.fuel.remaining)return "Fuel empty";
     if(!s.height)return;
     if(this.stall)return "Low speed · Lower nose";
     if(s.height<150 && s.climbRate<-.65 && s.gear<1)return "Gear not down";
@@ -131,9 +132,10 @@ export class ManualFlight{
     if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
     if(s.controls.reversers)return "REV · Stowing";
-    if(s.gearState.pavement.grass && s.airspeed<145*kt)return "Grass · Steer back";
+    const rotate=s.fuel.rotation;
+    if(s.gearState.pavement.grass && s.airspeed<rotate*kt)return "Grass · Steer back";
     if(this.touchdown!==undefined)return "Landing · "+this.touchdown+" fpm";
-    if(s.speed>25 && this.throttle>.55)return s.airspeed>145*kt ? "Rotate":"Rotate at 145 kt";
+    if(s.speed>25 && this.throttle>.55)return s.airspeed>=rotate*kt ? "Rotate":"Rotate at "+rotate+" kt";
   }
   // In free flight neutral stick holds a moderate bank. Ease back from
   // steeper turns and reduce the hold envelope approaching the ground.
@@ -194,7 +196,7 @@ export class ManualFlight{
     s.gear=move(s.gear,this.gearDown ? 1:0,dt/13);
     this.lift.advance(dt,speed*1.94384,!ground,s.pitch-this.path);
     const density=Math.exp(-s.height/9700);
-    const q=liftScale(speed,density);
+    const q=liftScale(s,speed,density);
     const limitCL=maxLift(s);
     // Leave lift in reserve for braking and trim lag. Inhibit the
     // latched and momentary inputs together, with hysteresis so the
@@ -213,7 +215,7 @@ export class ManualFlight{
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
       s.steering=move(s.steering,-turn*limit,dt*.62);
       s.yaw+=dt*s.speed*Math.tan(s.steering)/(pivot-noseGear);
-      const pull=clip(effort*.159+trimPitch,0,.159)*clip((speed-63)/11,0,1);
+      const pull=clip(effort*.159+trimPitch,0,.159)*clip((speed/s.fuel.speedScale-63)/11,0,1);
       this.pitchToward(s,pull,dt,true);
       s.bank=move(s.bank,0,dt*.23);
     }else{

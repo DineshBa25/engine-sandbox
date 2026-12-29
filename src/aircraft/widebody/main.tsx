@@ -152,7 +152,8 @@ function Flight(){
   const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
     s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
     view==="Main deck" || upper ? "Tap for aisle or window":
-    view==="Panel" ? "Tap a display":view==="Pedestal" ? manual ? "Drag speed brake or flaps":"Engine masters":
+    view==="Panel" ? "Tap a display":view==="Fuel" && s.canLoad ? "Tap a fuel load":
+    view==="Pedestal" ? manual ? "Drag speed brake or flaps":"Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
   const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart 27R":"Fly manually"}</TouchButton>;
@@ -194,6 +195,7 @@ function Flight(){
           <TouchButton onClick={()=>startAt("final")}>Final 27R</TouchButton>
           <TouchButton onClick={()=>look("Pedestal")}>{manual ? "Pedestal":"Engine masters"}</TouchButton>
           <TouchButton onClick={()=>look("Panel")}>Instruments</TouchButton>
+          <TouchButton onClick={()=>look("Fuel")}>Fuel</TouchButton>
           {wingLightSwitch}
           {wipeSwitches}
           {stand}

@@ -44,10 +44,10 @@ const views={
   Bridges:[-10,22,40,-22,5,9,34],
   // Keep both nacelles and the wingtip fence in view through rotation.
   Engines:[-32,5,-26,-8,4.3,-19.6,44],
-  Intake:[-22.55,3.61,-16.52,-12.58,2.66,-14.8,39],
+  Intake:[-22.55,3.74,-16.52,-12.58,2.79,-14.8,39],
   // The plug ends 4 m aft of the aim point. A 6.81 m orbit needs a
   // horizontal half angle above 36 degrees even on a portrait phone.
-  Reverse:[-7.28,3.56,-21.02,-10.05,3.08,-14.8,50],
+  Reverse:[-7.28,3.69,-21.02,-10.05,3.21,-14.8,50],
   Gear:[12,-8,-14,1.5,1.84,-1,40],
   "Gear bay":[6.26,-1.38,-3.09,3.7,.53,-2.63,52],
   Bogie:[4.72,1.37,-10.2,1.87,.57,-2.63,36],
@@ -246,7 +246,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     jet.root.visible=!interior(view) || passenger(view);
     orbit.minDistance=view==="Flap drive" ? 2:4;
     orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose" && view!=="Flyby" && view!=="Flap drive";
-    canvas.style.cursor=view==="Panel" || view==="Pedestal" ? "pointer":"";
+    canvas.style.cursor=view==="Panel" || view==="Pedestal" || view==="Fuel" ? "pointer":"";
     if(view==="Flyby"){pass.reset();resize();return;}
     if(interior(view)){
       if(passenger(view)){
