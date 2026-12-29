@@ -1846,6 +1846,29 @@ test("380 low-speed lock arrests a moving slat and presets never inherit shaft s
   assert.deepEqual([h.slat,h.flap,h.position],[20,17,2]);
 });
 
+test("380 pedestal selections and keys share one moving handle and high-lift transmission",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  const m=s.manual!,h=s.highLift;
+  assert.equal(h.handle,4);
+  m.setFlap(s,1.97);
+  s.step(.1);
+  assert.ok(h.lever===2 && h.handle>3 && h.handle<4 && h.flap>32);
+  s.step(.4);
+  assert.equal(h.handle,2);
+  assert.ok(h.flap<33 && h.flap>32);
+  m.select(s,"KeyF",true);
+  s.step(.2);
+  assert.equal(h.handle,1);
+  assert.equal(h.label,"1+F");
+  m.setFlap(s,0);
+  s.step(.3);
+  assert.ok(h.locked && h.slat>22);
+  assert.equal(h.handle,0);
+  s.practice();
+  assert.equal(s.highLift.handle,2);
+});
+
 test("380 lever 1 keeps slats out while the flaps unload and re-extend independently",()=>{
   const h=new HighLift();
   h.select(1,210);

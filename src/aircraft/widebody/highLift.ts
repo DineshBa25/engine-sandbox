@@ -50,6 +50,9 @@ class Transmission{
 
 export class HighLift{
   lever=0;
+  // The pilot's hand takes a fraction of a second to move between
+  // notches. Hydraulic travel remains independent of this presentation.
+  handle=0;
   // ATSB AO-2010-089 pp. 221–222. The flaps and slats have separate
   // drives and torque shafts. Estimate 320 ms and 230 ms respectively
   // to reach full speed. Each shaft coasts down before reversing.
@@ -81,12 +84,15 @@ export class HighLift{
   }
   preset(lever:number){
     this.lever=lever;
+    this.handle=lever;
     this.flapOne=lever===1;
     this.relief=this.locked=false;
     this.trailing.hold(this.flapTarget);
     this.leading.hold(this.slatTarget);
   }
   advance(dt:number,knots:number,airborne:boolean,alpha:number){
+    const step=dt*6.4;
+    this.handle+=Math.max(-step,Math.min(step,this.lever-this.handle));
     if(this.lever===1){
       if(knots>=212)this.flapOne=false;
       else if(knots<=205)this.flapOne=true;

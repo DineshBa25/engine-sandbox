@@ -164,17 +164,28 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
   let section:ReturnType<typeof cabin>|undefined;
   const reduced=typeof matchMedia==="function" ? matchMedia("(prefers-reduced-motion: reduce)"):undefined;
-  let pointer:{id:number;x:number;y:number;drag:boolean}|undefined;
+  let pointer:{id:number;x:number;y:number;drag:boolean;adjust?:(y:number)=>void}|undefined;
   function down(e:PointerEvent){
     if(!interior(view) || !e.isPrimary || e.button!==0)return;
     canvas.setPointerCapture(e.pointerId);
     pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+    if(!paused && view==="Pedestal" && deck){
+      const r=canvas.getBoundingClientRect();
+      pointer.adjust=deck.grab(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height,s);
+    }
   }
   function move(e:PointerEvent){
     if(pointer?.id!==e.pointerId)return;
     const x=e.clientX-pointer.x,y=e.clientY-pointer.y;
     if(!pointer.drag && Math.hypot(x,y)<5)return;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:true};
+    pointer.drag=true;pointer.x=e.clientX;pointer.y=e.clientY;
+    if(pointer.adjust){
+      if(paused)return;
+      const r=canvas.getBoundingClientRect();
+      pointer.adjust(1-2*(e.clientY-r.top)/r.height);
+      notify();invalidate();
+      return;
+    }
     (section??deck)?.drag(x/host.clientHeight,y/host.clientHeight);invalidate();
   }
   function upPointer(e:PointerEvent){

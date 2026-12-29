@@ -847,3 +847,5 @@ Compare grass and runway sound on phone speakers during a mixed landing with one
 ### A380 manual approach
 
 Repeat the full and half speed brake selections on physical phones. Check the handle and flap quadrant in direct sunlight, then repeat at night with the wing lights on. Compare roll reversals with the speed brake in and out at the same airspeed. Keep the grass recovery and the disarmed landing in the approach checks.
+
+Check the A380 overhead pedestal view on physical touchscreens with both normal and large controls. Compare the flap detents and speed brake stop on headphones, phone speakers and with cabin noise present. Recheck rapid lever reversals at low frame rates.

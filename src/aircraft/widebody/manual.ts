@@ -18,6 +18,9 @@ export class ManualFlight{
   gearDown:boolean;
   private readonly lift:Circuit["highLift"];
   get flap(){return this.lift.lever;}
+  setFlap(s:Circuit,position:number){
+    if(!this.failed)this.lift.select(clip(Math.round(position),0,4),s.airspeed/kt);
+  }
   trim:number;
   private readonly balancedTrim:number;
   park:boolean;
@@ -108,7 +111,7 @@ export class ManualFlight{
           this.speedBrake=0;this.armed=false;
         }else this.setBrake(s,this.speedBrake ? 0:1);
         break;
-      case "KeyF":this.lift.select(clip(this.flap+(shift ? -1:1),0,4),s.airspeed*1.94384);break;
+      case "KeyF":this.setFlap(s,this.flap+(shift ? -1:1));break;
       case "BracketLeft":case "BracketRight":
         this.trim=clip(this.trim+(code==="BracketLeft" ? -.25:.25),trimDown,trimUp);
         break;

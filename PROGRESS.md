@@ -3374,3 +3374,11 @@ The A380 now shares Gear and Spoilers controls with the 738. In flight tap Spoil
 The aircraft pitches to compensate as the panels move, gives roll priority, and retracts the speed brakes at high power or when lift reserve runs low. The production build and 189 focused tests passed. Chromium captured [flight extension in night rain](docs/380-speed-rain.jpg) and [full lift dump on touchdown](docs/380-speed-rollout.jpg). The 320 × 480 manual replay landed at 463 ft/min. Reverse and wheel braking stopped the aircraft and the parking brake held at 568 × 320. Checked both control rows for fit and touch access across five emulated sizes.
 
 Holding the speed brakes out after a brief pedal input triggered [automatic retraction](docs/380-speed-protection.jpg) on the 320 × 480 approach. Both panel indicators returned to zero at 130 kt with 737 ft/min of descent remaining.
+
+### A380 flap and speed brake handles
+
+In manual flight open Pedestal. Drag the black grip for the speed brake and the white grip for flaps, or tap the markings beside each lever. The [touch view](docs/380-pedestal-drag.jpg) and [night view](docs/380-pedestal-night.jpg) show Flaps 2 with the speed brake near halfway. The slat and flap drives keep moving after the handle reaches a notch.
+
+Compare the [previous cockpit mix](docs/380-pedestal-before.mp3) and [new latch sounds](docs/380-pedestal-hand.mp3) at the same playback level. Arm and disarm sounds come first, followed by the speed brake moving out and back, then the flap selector at about five seconds. Both listening copies have 12 dB of gain.
+
+The production build and 190 focused tests passed. Chromium recorded the same selections by mouse at 900 × 460 in night rain and by touch at 320 × 480 in daylight. Tapped every flap setting in both directions at 320 × 480 and 568 × 320. Also inspected the pedestal at 390 × 844, 768 × 1024 and 1366 × 768. These were browser checks with emulated input.

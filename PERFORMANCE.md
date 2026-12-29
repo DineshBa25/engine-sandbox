@@ -4172,3 +4172,9 @@ Stereo Chromium renders at 44.1 kHz used the same descent, flare and noise seed.
 Chromium with SwiftShader at 320 × 480 on Final 27R showed the same 186 draws and 499,686 triangles in Chase before and after. The Spoiler panels camera held at 63 draws in both positions, with 360,644 triangles flush and 382,564 extended. Pedestal held at 31 draws and went from 42,518 to 42,482 visible triangles with the adjusted camera. The flight HUD left 73.7% of the screen open at 320 × 480, 86.7% at 390 × 844, 74.2% at 568 × 320, 89.0% at 768 × 1024 and 91.8% at 1366 × 768. These are emulated layouts and submitted geometry counts. Hardware frame times remain unmeasured.
 
 In matched manual replays starting at 138 kt, brake input began 2.4 seconds into final and lasted 1.2 seconds. Descent at release changed from 1,286 to 809 ft/min and 1.8 seconds later from 1,523 to 736 ft/min. The unbraked replay was at 738 ft/min. With the same roll reversal and brake input, the two-second wingtip deflections at 20 and 120 Hz were 1.756 and 1.759 m.
+
+### A380 selector audio
+
+Matched eight-second, stereo Chromium OfflineAudioContext renders at 44.1 kHz used the same approach, controls and noise seed. The cockpit went from −37.84 to −37.59 dBFS RMS with a peak of −16.49 dBFS. Isolated speed brake strikes were 3.84 dB stronger on the left, and the flap latch was 3.84 dB stronger on the right. The upper deck and exterior renders differed from their baselines by at most one 16-bit quantization step. Each cached impact occupies 94 ms of stereo float audio, about 65 KiB for the pair at 44.1 kHz. There are no additional continuously running sources.
+
+The manual pedestal camera and lever fittings moved the 320 × 480 view from 31 draws and 42,482 triangles to 32 and 42,806. In night rain at 900 × 460 the same comparison went from 35 and 95,828 to 36 and 96,152. Measured with SwiftShader in Chromium.

@@ -1,6 +1,6 @@
 import * as T from "three";
 import {panel} from "./panel";
-import {brakeSlot,pedestal} from "./pedestal";
+import {pedestal,quadrant} from "./pedestal";
 import {shell} from "./shell";
 import {pivot} from "./taxiPath";
 import type {Circuit} from "./circuit";
@@ -55,9 +55,12 @@ export function flightDeck(){
       eye.lookAt(-.264,-.589,-.81);
       eye.fov=Math.min(112,fit(.768,.747,.64));
     }else if(view==="Pedestal" && manual){
-      // Keep both selectors below the HUD and above the power controls.
-      eye.position.set(0,-.168,-.02);
+      // Look down over the middle detents. The slightly offset aim
+      // leaves room for the HUD without shifting either grip off scale.
+      eye.position.set(0,-.168,quadrant.start+quadrant.length/2);
+      eye.up.set(0,0,-1);
       eye.lookAt(0,-.834,-.154);
+      eye.up.set(0,1,0);
       eye.fov=Math.min(98,fit(.51,.73,.68));
     }else if(view==="Pedestal"){
       eye.position.set(0,-.138,.176);
@@ -81,6 +84,49 @@ export function flightDeck(){
     tilt=clamp(tilt-dy*1.61,-.84,.465);
     aim();
   }
+  // Thrust handles also project onto the plate. Only accept a visible
+  // selector or a point on the exposed slot and its placard.
+  const handles=[centre.brake,centre.selector,...centre.levers];
+  const plate=new T.Plane(new T.Vector3(0,1,0),.831);
+  function pick(x:number,y:number){
+    mouse.set(x,y);
+    ray.setFromCamera(mouse,eye);
+    const hit=ray.intersectObjects(handles,false)[0];
+    if(hit){
+      if(hit.object!==centre.brake && hit.object!==centre.selector)return;
+      return {brake:hit.object===centre.brake,grip:true,point:hit.point};
+    }
+    const point=ray.ray.intersectPlane(plate,new T.Vector3());
+    if(!point)return;
+    const brake=point.x<0;
+    const offset=point.x-(brake ? quadrant.brake:quadrant.flap);
+    if(Math.abs(offset)>.043 || point.z<quadrant.start-.02 ||
+        point.z>quadrant.start+quadrant.length+.02)return;
+    return {brake,grip:false,point};
+  }
+  function grab(x:number,y:number,s:Circuit){
+    const pilot=s.manual;
+    if(view!=="Pedestal" || !pilot || pilot.failed)return;
+    const target=pick(x,y);
+    if(!target)return;
+    // Follow the finger at its original height, keeping the offset
+    // from the grip when a drag starts near one edge.
+    const {brake,grip,point}=target;
+    const plane=new T.Plane(plate.normal,-point.y);
+    const start=grip ? (brake ? s.controls.brakeLever:s.highLift.handle/4):(point.z-quadrant.start)/quadrant.length;
+    const current=new T.Vector3();
+    return (nextY:number)=>{
+      if(s.manual!==pilot || pilot.failed || view!=="Pedestal")return;
+      mouse.set(x,nextY);
+      ray.setFromCamera(mouse,eye);
+      if(!ray.ray.intersectPlane(plane,current))return;
+      const travel=grip ? quadrant.gripTravel:quadrant.length;
+      const setting=clamp(start+(current.z-point.z)/travel,0,1);
+      if(brake)pilot.setBrake(s,Math.round(100*setting)/100);
+      // Avoid reversing the transmissions if a finger hovers between notches.
+      else if(Math.abs(4*setting-pilot.flap)>.56)pilot.setFlap(s,4*setting);
+    };
+  }
   function tap(x:number,y:number,s:Circuit,paused:boolean){
     if(view==="Cockpit"){pan=tilt=0;aim();return;}
     if(view==="Panel"){
@@ -90,21 +136,22 @@ export function flightDeck(){
       aim();
     }
     if(view==="Pedestal" && !paused){
+      if(s.manual && !s.manual.failed){
+        const target=pick(x,y);
+        if(!target)return;
+        if(target.grip){
+          if(target.brake)s.manual.select(s,"KeyZ");
+        }else{
+          const notch=clamp(Math.round(4*(target.point.z-quadrant.start)/quadrant.length),0,4);
+          if(target.brake)s.manual.setBrake(s,notch/4);
+          else s.manual.setFlap(s,notch);
+        }
+        return;
+      }
       // Keep the full labelled cell tappable, including the small switch
       // handle in either detent. Reject the gaps outside the four masters.
       mouse.set(x,y);
       ray.setFromCamera(mouse,eye);
-      if(s.manual && !s.manual.failed){
-        if(ray.intersectObject(centre.brake,false).length){
-          s.manual.select(s,"KeyZ");
-          return;
-        }
-        const slot=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),.831),new T.Vector3());
-        if(!slot || Math.abs(slot.x-brakeSlot.x)>.03)return;
-        const position=(slot.z-brakeSlot.start)/brakeSlot.length;
-        if(position>=-.14 && position<=1.14)s.manual.setBrake(s,Math.round(position*4)/4);
-        return;
-      }
       const p=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),.806),new T.Vector3());
       if(!p || p.z<-.079 || p.z>.093)return;
       for(const [i,master] of centre.masters.entries())if(Math.abs(master.position.x-p.x)<.033){
@@ -128,7 +175,7 @@ export function flightDeck(){
     renderer.render(scene,eye);
     renderer.autoClear=true;
   }
-  return {scene,eye,look,drag,tap,update,resize(aspect:number,height:number){
+  return {scene,eye,look,drag,grab,tap,update,resize(aspect:number,height:number){
     short=height<378;eye.aspect=aspect;aim();
   }};
 }

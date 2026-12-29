@@ -906,3 +906,5 @@ The grass sound and dry dust are procedural estimates. Grass uses a shared bump 
 ### A380 speed brakes
 
 The travel cap, handle rate, pitch compensation and automatic stow margins are simulator estimates. Automatic stow checks the lift available at the trim limit, bank and thrust. A steep descent, high bank or late flare can still produce a hard landing. The two HUD bars show mean left and right panel angles as fractions of full deployment. The handle percentage on the flight control display shows the pilot's selection.
+
+The A380 selector angles, hand speed and latch sounds are estimates. The camera is positioned for reading the pedestal scales. Small touch targets are easier to reach with a drag from the grip. The flight HUD retains the flap step buttons and the separate Spoilers button. The four physical thrust handles display power and reverse position. Set thrust with the power slider, keys or a controller.

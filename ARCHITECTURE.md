@@ -2936,3 +2936,11 @@ Each axle records whether its contact patch is on grass. The wheel sound history
 The 738 and A380 share the gear, spoiler and arming buttons. Each aircraft supplies its own selection, interlocks and actual surface travel. The A380 uses the same manual selection from the HUD, keyboard and pedestal. Holding the pedal in flight adds a temporary request. The handle moves first. Sixteen rate-limited spoiler actuators drive the panel geometry, cockpit display, wake and hydraulic sounds.
 
 In flight a roll request takes priority over symmetric braking. The mixer reduces the shared deflection to leave room for the differential. The inner pair on each side supplies the symmetric lift-loss signal for pitch compensation. On the ground the existing main-gear contacts govern partial and full lift dump. Arming defaults on during manual practice and guided handoff. See [Airbus A380 Technical Training Manual, ATA 27, pp. 42–45](https://studylib.net/doc/25657804/ata27-mc1) for the control priorities and the distinction between flight speed brakes and lift dump.
+
+### A380 pedestal interaction
+
+The speed-brake and flap levers share the dimensions of the painted scales. A ray first tests the handles, including all four thrust levers to prevent taps through them. A drag stays with the original selector and follows the finger in a plane through the initial contact. The speed brake accepts continuous input. The slat and flap lever has five notches and hysteresis at their boundaries.
+
+The flap handle moves independently of the two powered transmissions. The same high-lift controller accepts taps, drags, the HUD, keyboard commands and guided operation. See [Airbus A380 Technical Training Manual, ATA 27, pp. 52–53](https://studylib.net/doc/25657804/ata27-mc1) for the five pilot positions and automatic modifications to surface commands.
+
+Two short stereo buffers model contact and latch sounds on the flight deck. A change of camera, pause or aircraft resets the listener's starting position. Active sources end after each impact. Actuator and airflow sounds still follow the surfaces at the wings.

@@ -6,8 +6,11 @@ import type {Circuit} from "./circuit";
 import {inboard} from "./fan";
 import {edge,fascia,ivory,round,rubber,trim} from "./panel";
 
-export const brakeSlot={x:-.165,start:-.295,length:.164};
-const gripRadius=.145;
+// The top of each handle is closer to the eye than the placard.
+// Its shorter arc projects onto the full scale in the overhead view.
+export const quadrant={brake:-.165,flap:.17,start:-.295,length:.164,gripTravel:.126};
+const gripRadius=.145,flapRadius=.131;
+const middle=quadrant.start+quadrant.length/2;
 
 export function pedestal(parent:T.Object3D,paint:T.Material){
   const root=place(parent,[0,-.834,0],"Centre pedestal");
@@ -25,7 +28,7 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
       c.font="bold 18px sans-serif";c.fillStyle="#e9e1ca";
       c.save();c.translate(x,z);c.scale(size/18,size/18);c.fillText(name,0,0);c.restore();
     }
-    c.strokeRect(-.197,-.347,.394,.253);
+    c.strokeRect(-.211,-.363,.422,.269);
     for(let i=0;i<4;i++){
       const x=(i-1.5)*.066;
       label("ENG "+(i+1),x,-.061,.014);
@@ -33,12 +36,12 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
       c.strokeRect(x-.031,-.075,.062,.155);
     }
     for(const side of [-1,1]){
-      const x=side<0 ? brakeSlot.x:.155;
-      label(side<0 ? "SPEED BRK":"FLAPS",x,-.325);
+      const x=side<0 ? quadrant.brake:quadrant.flap;
+      label(side<0 ? "SPD BRK":"FLAPS",x,-.346,.012);
       for(let i=0;i<5;i++){
-        const z=-.295+i*.041;
-        label(side<0 ? ["RET","","½","","FULL"][i]:["0","1","2","3","FULL"][i],x+.024*side,z,.009);
-        c.fillRect(x-.012,z,.024,.0015);
+        const z=quadrant.start+i*quadrant.length/4;
+        label(side<0 ? ["RET","","½","","FULL"][i]:["0","1","2","3","FULL"][i],side*.198,z,i===4 ? .009:.012);
+        c.fillRect(x+.009*side,z,.011*side,.002);
       }
       c.strokeRect(side*.22-.044,-.078,.088,.194);
       label(side<0 ? "RMP 1":"RMP 2",side*.22,-.063);
@@ -97,12 +100,17 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
     return color;
   });
   const flap=model();
-  flap.box(edge,[0,.057,0],.013,.113,.018);
-  round(flap,ivory,[0,.118,0],[.055,.033,.042],.008);
-  flap.box(trim,[0,.135,0],.031,.003,.005);
-  const selector=mesh(root,flap.finish(),paint,[.155,-.019,-.215]);
+  // Clear the disconnect button of engine four at every setting.
+  flap.box(edge,[0,.074,0],.012,.104,.016);
+  round(flap,rubber,[0,.113,0],[.027,.014,.022],.003);
+  round(flap,ivory,[0,flapRadius,0],[.053,.033,.042],.008);
+  flap.box(trim,[0,flapRadius+.017,0],.031,.003,.005);
+  const selector=mesh(root,flap.finish(),paint,[quadrant.flap,-.043,middle]);
+  selector.name="Slat and flap lever";
   for(let side=-1;side<=1;side+=2){
-    b.box(rubber,[side<0 ? brakeSlot.x:.155,.003,-.214],.015,.003,.177);
+    const x=side<0 ? quadrant.brake:quadrant.flap;
+    b.box(rubber,[x,.003,middle],.017,.003,.177);
+    for(const edgeSide of [-1,1])b.box(edge,[x+edgeSide*.009,.004,middle],.002,.004,.178);
     b.box(edge,[side*.283,.003,-.11],.005,.005,1.09);
     b.box(rubber,[side*.222,.008,-.017],.074,.012,.045);
     for(let i=0;i<3;i++)key("#e9ab5c",side*.222,.015,-.031+i*.012,.052,.002,.003);
@@ -138,14 +146,14 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
   round(speed,rubber,[0,gripRadius,0],[.043,.033,.039],.009);
   round(speed,trim,[0,gripRadius+.016,0],[.036,.005,.027],.002);
   speed.box(ivory,[0,gripRadius+.019,0],.024,.0015,.005);
-  const brake=mesh(root,speed.finish(),paint,[brakeSlot.x,-.058,brakeSlot.start+brakeSlot.length/2]);
+  const brake=mesh(root,speed.finish(),paint,[quadrant.brake,-.058,middle]);
   brake.name="Speed brake lever";
   b.addOwned(flush(new T.CylinderGeometry(.042,.049,.021,16)),rubber,[0,.01,.237]);
   mesh(root,b.finish(),paint);
   round(b,trim,[0,0,0],[.076,.041,.031]);
   for(let i=0;i<5;i++)b.box("#eda443",[(i-2)*.014,.021,0],.007,.001,.026);
   const park=mesh(root,b.finish(),paint,[0,.036,.237]);
-  return {masters,brake,update(s:Circuit,night:number){
+  return {masters,brake,selector,levers,update(s:Circuit,night:number){
     legends.color.setScalar(1-.28*night);
     // Guided power demand moves the levers first, then the fans catch up.
     for(const trigger of catches)trigger.rotation.x=s.reverseSelected ? 1.09:0;
@@ -154,9 +162,11 @@ export function pedestal(parent:T.Object3D,paint:T.Material){
       masters[i].rotation.x=s.started[i] ? -.63:.63;
       lights[i].color.setHex(!s.started[i] ? 0x1d2933:s.n1[i]<21 ? 0xffae32:0x6affe0);
     }
-    selector.rotation.x=(s.highLift.lever/4-.5)*1.34;
+    const handle=s.highLift.handle;
+    selector.rotation.x=Math.asin((handle/4-.5)*quadrant.gripTravel/flapRadius);
+    selector.position.y=-.043+.011*Math.min(1,Math.abs(s.highLift.lever-handle)*3);
     const position=s.controls.brakeLever;
-    brake.rotation.x=Math.asin((position-.5)*brakeSlot.length/gripRadius);
+    brake.rotation.x=Math.asin((position-.5)*quadrant.gripTravel/gripRadius);
     const armed=s.manual ? s.manual.armed:s.phase==="final" || s.phase==="flare" || s.phase==="land";
     brake.position.y=-.058+(armed ? .015*Math.max(0,1-5*position):0);
     park.rotation.y=s.parkBrake ? Math.PI/2:0;

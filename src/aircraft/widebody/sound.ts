@@ -7,6 +7,7 @@ import {touchdownSound} from "./touchdownSound";
 import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {aileronEdges,aileronSound} from "./aileronSound";
 import {tailSound} from "./tailSound";
+import {selectorSound} from "./selectorSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,fanRestAngles,flightInlet,groundIngestion,inboard,ingestionPulse,
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
@@ -490,6 +491,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const ailerons=aileronSound(ctx,direct,wall,wash);
   const tail=tailSound(ctx,direct,wall,wash);
   const strikes=touchdownSound(ctx,compress,samples);
+  const selectors=selectorSound(ctx,compress,samples);
   // The leading and trailing edges can stop and reverse independently.
   const transmission=ctx.createBiquadFilter();
   transmission.type="lowpass";transmission.Q.value=-2;
@@ -513,6 +515,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     ailerons.release();
     tail.release();
     strikes.release();
+    selectors.release();
     leading.release();rails.release();trailing.release();
   }
   function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
@@ -597,6 +600,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     set(wall.frequency,lining?.cutoff??465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,lining?.gain??(deck ? .29:0));
     mechanisms(s,deck,wet,eye);
+    selectors.update(s,deck && !listener);
     const ear=listener ? {x:listener.z,y:listener.y,z:-listener.x,rightX:-Math.sin(listener.yaw),rightZ:-Math.cos(listener.yaw)}
       :eye??{x:34,y:12,z:seat ? -17:0,rightX:0,rightZ:pan};
     if(deck){
