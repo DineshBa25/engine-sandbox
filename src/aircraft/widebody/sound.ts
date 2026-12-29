@@ -3,6 +3,7 @@ import {slatRate} from "./highLift";
 import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
+import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,inboard,speedOfSound,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
 import {engineField,engineFlow,intakeFlow,soundField,type EngineEar as Eye} from "./engineSound";
@@ -214,6 +215,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   // unsteady pressure fluctuations follow the spoilers on that wing.
   // Route each side through the same cabin insulation as the engines.
   const wings=[-1,1].map(side=>{
+    const station=new WingBend(side*21.5);
     const pan=ctx.createStereoPanner();
     pan.connect(direct);pan.connect(wall);
     const edge=wash(pan,side<0 ? .32:3.9,.78);
@@ -231,9 +233,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
     let open=false;
     return (s:Circuit,speed:number,eye?:Eye,sound?:number)=>{
-      const dx=42-(eye?.x??35),dz=side*21.5-(eye?.z??0);
-      const y=6+.18*s.controls.tip(side);
-      const pass=eye?.velocity ? soundField(42,y,side*21.5,eye,false,sound):undefined;
+      station.set(s.controls.tip(side));
+      const y=station.y(6),z=station.z(6);
+      const dx=42-(eye?.x??35),dz=z-(eye?.z??0);
+      const pass=eye?.velocity ? soundField(42,y,z,eye,false,sound):undefined;
       const pitch=pass?.pitch??1;
       const distance=pass?.range??Math.hypot(dx,dz,y-(eye?.y??6));
       const azimuth=eye ? (dx*eye.rightX+dz*eye.rightZ)/Math.max(1,distance):side*.56;

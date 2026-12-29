@@ -2954,3 +2954,9 @@ With audio enabled, the rainy night manual approach covered the main deck, upper
 Compare the [earlier recording](docs/380-flyby-before.mp3) and the [new recording](docs/380-flyby-after.mp3) in stereo. In the first eight seconds, the aircraft holds on the runway and the thrust lever moves at 0.6 s. Listen for the extra time at idle before the fan note rises. At eight seconds, a pass begins from Final 27R with full flaps and gear down. The same lever command sends the engines up through the approach roar. Both versions use +17 dB for the run-up and +8 dB for the pass.
 
 The production build and 982 tests passed. A guided flight with audio enabled covered pushback, engine starts, takeoff, the waterfront, flare, touchdown, reverse thrust and runway exit. Manual passes and cockpit switches ran in Chromium at 320 × 480 and 568 × 320 in night rain, and at 390 × 844, 768 × 1024 and 1366 × 768 in daylight. These are browser viewports.
+
+### A380 moving wingtips and ailerons
+
+Compare the same right tip [before](docs/380-fence-before.jpg) and [after](docs/380-fence-after.jpg). The rib no longer cuts across the fence. The [parked aircraft](docs/380-fence-parked.jpg) also carries the two-part profile and new lamp housing. These three close-ups use the models in isolation.
+
+In **Final 27R**, choose **Ailerons** and hold right for a moment, then reverse the stick. The inboard blade starts first, the centre blade follows and the smaller outer command keeps the tip moving. Both the [daytime roll](docs/380-aileron-right.jpg) and the [rainy night roll](docs/380-fence-rain.jpg) show the wing under load. The camera now includes the fence and follows part of the bend. The production build and 983 tests passed. Chromium checks covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 with sound, using browser emulation.

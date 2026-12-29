@@ -37,12 +37,13 @@ export function scanLamps(b:ReturnType<typeof model>){
 // pylons pass through fixed pools of light as the aircraft moves.
 export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector4());
-  const scan=new T.Uniform(0),signals=new T.Uniform(new T.Vector3());
+  const scan=new T.Uniform(0),lenses=new T.Uniform(new T.Vector4()),beacon=new T.Uniform(0);
   const inspectionEye=new T.Uniform(false);
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fromView=fromView;
     shader.uniforms.wash=power;
-    shader.uniforms.signals=signals;
+    shader.uniforms.lenses=lenses;
+    shader.uniforms.beacon=beacon;
     shader.uniforms.inspectionEye=inspectionEye;
     shader.vertexShader="uniform mat4 fromView; varying vec3 station;\n"+shader.vertexShader.replace("#include <project_vertex>",`
       #include <project_vertex>
@@ -50,7 +51,8 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
     shader.fragmentShader=`
       uniform mat4 fromView;
       uniform vec4 wash;
-      uniform vec3 signals;
+      uniform vec4 lenses;
+      uniform float beacon;
       uniform bool inspectionEye;
       varying vec3 station;
       float pool(vec2 uv){return 1.-smoothstep(.015,1.,dot(uv,uv));}
@@ -68,18 +70,19 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
         // Colour stays on the fence even when viewed outside the direct
         // navigation sector. The strobe briefly catches the outer slat.
         vec3 lens=station.z>0.?vec3(1.,.012,.004):vec3(.009,1.,.25);
-        vec2 offset=p.xz-vec2(46.88,39.86);
-        float h=p.y-6.41-(station.z>0.?signals.x:signals.y);
+        vec2 lamp=station.z>0.?lenses.xy:lenses.zw;
+        vec2 offset=p.xz-vec2(46.94,lamp.y);
+        float h=p.y-lamp.x;
         outgoingLight+=wash.z*(lens*pool(offset*1.24)*.23*exp(-6.*h*h)+
           wash.w*pool(offset*.206)*(diffuseColor.rgb+.085)*.46);
       }
-      if(signals.z>0. && p.x<39. && p.x>20.){
+      if(beacon>0. && p.x<39. && p.x>20.){
         // Only the underside of the fairing and inboard gear see the
         // lower beacon. Catch the upper flash along the wing root.
         float x=p.x-${beaconX};
         float belly=pool(vec2(x*.24,p.z*.27))*(1.-smoothstep(1.84,2.55,p.y));
         float wing=pool(vec2((x-2.)*.14,(p.z-4.)*.115))*smoothstep(4.8,5.8,p.y);
-        outgoingLight+=signals.z*vec3(1.,.014,.004)*(belly*.34+wing*.092)*(diffuseColor.rgb+.067);
+        outgoingLight+=beacon*vec3(1.,.014,.004)*(belly*.34+wing*.092)*(diffuseColor.rgb+.067);
       }
       if(wash.x>0. && p.x<51. && p.z>3.4){
         vec3 n=mat3(fromView)*normal;
@@ -114,7 +117,8 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean){
     inspectionEye.value=bay;
     power.value.set(light.scan,light.logo,light.night,light.wing);
-    signals.value.set(light.tips.x,light.tips.y,light.beacon*light.night);
+    lenses.value.copy(light.lenses);
+    beacon.value=light.beacon*light.night;
     scan.value=light.scan;
     if((!light.scan && !light.night && !bay) || !root.visible)return;
     root.updateWorldMatrix(true,false);

@@ -19,7 +19,6 @@ import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
 import {signalLights} from "./signals";
-import {deflection} from "./surfaces";
 import {tireShadows} from "./contact";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
@@ -47,7 +46,7 @@ const views={
   Controls:[28,23,-28,7.2,5.4,-22,49],
   Spoilers:[10.27,8.06,-8.8,3.64,6.58,-16.4,33],
   "Flap tracks":[9.32,9.19,-9.6,6.62,5.24,-15.75,27],
-  Ailerons:[19.95,13.55,-28,10.42,7.36,-32.2,41],
+  Ailerons:[22.75,13.87,-30.4,11.2,6.08,-32.96,45],
   Elevators:[42.92,14.77,-17.45,31.23,9.25,-8.63,36],
   APU:[40.96,11.87,-6.24,35,9.01,-.5,37],
   Tail:[55,18,-18,30,15.3,0,55],
@@ -106,7 +105,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const contact=tireShadows(scene,jet.wheels);
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
-  const signals=signalLights(jet.root,deflection);
+  const signals=signalLights(jet.root);
   const landing=new T.SpotLight(0xfff3df,0,157,.47,.64,1.58);
   landing.position.set(7-pivot,2.4,0);
   landing.target.position.set(-31-pivot,0,0);
@@ -182,7 +181,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(view!=="Flyby"){
       // Include the trailing edge at full stick even above the short
       // landscape thrust and gear controls.
-      const extra=view==="Elevators" ? (h<400 ? 15:4)*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
+      const extra=view==="Elevators" ? (h<400 ? 15:4)*T.MathUtils.smoothstep(camera.aspect,1,1.7):
+        view==="Ailerons" && h<400 ? 6*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
       camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
     }
     camera.updateProjectionMatrix();
@@ -259,6 +259,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         }
       }
       focus.copy(orbit.target);
+      if(view==="Ailerons")focus.y+=.52*s.controls.tip(-1);
       // Follow the lower half of the truck as the ramp limits the eye.
       if(view==="Gear bay")focus.y-=1.23*(1-T.MathUtils.smoothstep(s.height,0,3));
       camera.lookAt(focus.applyQuaternion(aircraft.quaternion).add(aircraft.position));

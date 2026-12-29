@@ -5,7 +5,7 @@ import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
-import {flashState} from "../src/aircraft/widebody/signals";
+import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
@@ -14,7 +14,7 @@ import {Flyby} from "../src/aircraft/widebody/flyby";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,tipMach} from "../src/aircraft/widebody/fan";
-import {rotorStation} from "../src/aircraft/widebody/pylon";
+import {pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
 import {wheelWells} from "../src/aircraft/widebody/bays";
 import {readings,relative} from "../src/aircraft/widebody/instruments";
@@ -24,7 +24,7 @@ import {HighLift,droop} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
-import {flapSpans,flapTracks,section,travelScale} from "../src/aircraft/widebody/wingPlan";
+import {flapSpans,flapTracks,lastRib,section,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
 
 import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
@@ -543,6 +543,40 @@ test("380 roll transfers lift to the opposite wing and the two tips settle on re
     f.step(.8);
     assert.equal(f.controls.tip(1),f.controls.tip(-1));
   }
+});
+
+test("380 fences lean as the spar bends and the lamps and pylons follow both wings through rebound",()=>{
+  const root=new Group(),flight=new Circuit();
+  const move=flightSurfaces(root,new MeshBasicMaterial(),g=>g),lights=signalLights(root);
+  const skin=(root.getObjectByName("Flexible wing boxes") as Mesh).geometry.attributes.position;
+  const rest=skin.clone();
+  for(const tip of [1.85,3.6,-.6,0]){
+    flight.controls.flex=tip;
+    move(0,flight.controls);
+    const {lenses}=lights(flight,.05,480,1);
+    for(const side of [-1,1]){
+      const rim=new WingBend(side*lastRib).set(tip);
+      const top=7.67,bottom=5.24;
+      assert.ok(Math.abs(Math.hypot(rim.y(top)-rim.y(bottom),rim.z(top)-rim.z(bottom))-(top-bottom))<1e-8);
+      if(tip>0)assert.ok(side*rim.z(top)<side*rim.z(bottom) && side*rim.z(6.37)<lastRib);
+      const lamp=side>0 ? [lenses.x,lenses.y]:[lenses.z,lenses.w];
+      let gap=Infinity,upper=Infinity;
+      for(let i=0;i<skin.count;i++){
+        if(side*rest.getZ(i)<39)continue;
+        const y=skin.getY(i),z=skin.getZ(i);
+        gap=Math.min(gap,Math.hypot(skin.getX(i)-46.94,y-lamp[0],side*z-lamp[1]));
+        upper=Math.min(upper,Math.hypot(y-rim.y(top),z-rim.z(top)));
+      }
+      assert.ok(gap<.025 && upper<.016);
+    }
+    for(const e of engines){
+      const mount=pylonPose(e,tip),frame=new WingBend(e.z).set(tip);
+      const y=section(Math.abs(e.z))[3],arm=y-e.y;
+      assert.ok(Math.abs(mount.y+arm*Math.cos(mount.angle)-frame.y(y))<1e-9);
+      assert.ok(Math.abs(mount.z+arm*Math.sin(mount.angle)-frame.z(y))<1e-9);
+    }
+  }
+  assert.deepEqual(skin.array,rest.array);
 });
 
 test("380 centre ailerons follow roll by 350 ms while common droop and lift dump stay together",()=>{

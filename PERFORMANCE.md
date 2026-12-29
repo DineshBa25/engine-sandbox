@@ -3763,3 +3763,9 @@ At B3, the initial cabin build ran 78 sources outdoors and 96 inside. Starting b
 At 44.1 kHz stereo with 40 simulation updates per second, the loudest spectral peak between 215 and 1,190 Hz in a 250 ms window centred at 2.25 s in the parked run-up moved from 475 to 387 Hz. The accelerating pass reached 0.301 peak and −28.84 dBFS RMS. During its first second the approaching aircraft favoured the right channel by 17.6 dB, up from 12.8 dB. Across eight seconds the attached engine view differed from the previous recording by at most one 16-bit step.
 
 A Node run of 46,200 flight steps at 60 Hz took a median of 110 ms before and 104 ms after across eleven timed runs per build. The spread was larger than the difference. The engine history uses fixed storage, with no additional audio buffers or delay nodes. Body wind and buffet share one additional stereo panner.
+
+### A380 wing flex
+
+In Chromium, ten batches of 400 changing wing poses measured the CPU time to update the geometry. With the clean wing the median rose from 0.24 to 0.37 ms. At 80% extension with air brakes out it fell from 0.77 to 0.45 ms. The first version of the revised motion took 0.98 ms in that extended pose. Caching each panel’s angle, local height and normal removed repeated actuator calculations. These measurements exclude GPU work.
+
+The parked B3 aircraft and bridges from the same rear quarter used ten draws and six textures before and after. The triangle count grew from 145,363 to 147,515 for both fences, lamps and the eight moving discharge wicks per wing. The two moving wing meshes still share the airframe material.

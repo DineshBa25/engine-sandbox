@@ -53,6 +53,13 @@ export function aileron(fixed:Batch,moving:Batch,side:number,index:number){
   for(const r of [rows[0],rows[rows.length-1]]){
     cap(moving,steel,[...r.top,...r.bottom.slice().reverse(),...r.nose.slice(1,-1).reverse()]);
   }
+  // Straight dischargers along the trailing edges. Attach the shoes
+  // and wicks to the rotating skin, including the delayed middle panel.
+  for(const f of index===2 ? [.15,.46,.72,.914]:[.22,.78]){
+    const [x,y,z]=skin(section(a+(b-a)*f),1,side,0);
+    moving.span(steel,[x-.104,y+.006,z],[x+.027,y,z],.034);
+    moving.span(shadow,[x+.027,y,z],[x+.309,y-.014,z],.014);
+  }
   for(let i=1;i<rows.length;i++){
     const pair=[rows[i-1],rows[i]];
     const slot=slots.some(([start])=>stations[i-1]===start);

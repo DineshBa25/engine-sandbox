@@ -2,12 +2,14 @@ import {span} from "./dimensions";
 import type {V} from "../jet/shape";
 
 export type Section=[number,number,number,number,number];
+// The last rib sits inside the fence. Leave room for its rounded skin.
+export const lastRib=span/2-.082;
 // Span station, leading and trailing edge, chord datum and half-thickness.
 export const sections:Section[]=[
   [2.3,21.2,46.6,4.15,1.58],[5.8,23.1,45,4.02,1.29],[11.4,26.2,43.74,4.89,1.06],
   [15,28.4,43.61,5.37,.93],[21.5,32.52,44.56,5.95,.66],
   [26,35.72,45.71,6.26,.52],[32,40.19,46.85,6.47,.36],
-  [37.3,44.64,48.31,6.48,.203],[span/2,47.03,49.2,6.37,.118]
+  [37.3,44.64,48.31,6.48,.203],[lastRib,47.03,49.2,6.37,.118]
 ];
 
 export function section(z:number,table=sections):Section{
@@ -40,9 +42,43 @@ export const flapTracks=[
 
 // Leave a fixed carry-through section at the wing gear. The quadratic
 // bend carries the leading edge, flaps, fences, pylons and engines together.
-const rootSpan=7.7,beam=span/2-rootSpan;
+const rootSpan=7.7,beam=lastRib-rootSpan;
 export const deflection=(z:number)=>(Math.max(0,Math.abs(z)-rootSpan)/beam)**2;
 export const gradient=(z:number)=>Math.sign(z)*2*Math.sqrt(deflection(z))/beam;
+
+// Treat distance along the unloaded spar as arc length. Its vertical
+// derivative is sin(theta), so bending the spar draws the tip inboard.
+// Rotate the section about its datum instead of shearing vertical parts.
+export class WingBend{
+  private readonly rise:number;
+  private readonly slope:number;
+  private readonly datum:number;
+  private readonly arm:number;
+  sin=0;
+  cos=1;
+  private offset=0;
+  private spanwise:number;
+
+  constructor(readonly station:number){
+    this.rise=deflection(station);
+    this.slope=gradient(station);
+    this.datum=section(Math.abs(station))[3];
+    this.arm=Math.sign(station)*Math.max(0,Math.abs(station)-rootSpan);
+    this.spanwise=station;
+  }
+  set(tip:number){
+    const sin=this.sin=Math.max(-1,Math.min(1,this.slope*tip));
+    const q=sin*sin;
+    this.cos=Math.sqrt(1-q);
+    this.offset=tip*this.rise+this.datum*(1-this.cos);
+    // Integral of 1 - sqrt(1 - sin²) along the quadratic beam,
+    // expanded through sixth order in the local slope.
+    this.spanwise=this.station-this.arm*q*(1/6+q*(1/40+q/112))+this.datum*sin;
+    return this;
+  }
+  y(y:number){return this.offset+this.cos*y;}
+  z(y:number){return this.spanwise-this.sin*y;}
+}
 
 // The model and the aeroacoustic sources use the same panel areas,
 // positions and deflection limits. Stations run from the root outwards.

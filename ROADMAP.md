@@ -615,3 +615,5 @@ The two rudder leaves now share a swept pivot and a recessed seal. Revisit defle
 Recheck engine balance in Flyby against the two decks after the addition of transmitted shaft noise. Look at changes of thrust while passing the observer and at touchdown. The current outside listener accounts for propagation in the spatial field but still hears throttle changes without a travel delay.
 
 Flyby now samples all four engines at emission time. Compare the timing of tire contact with the delayed engines on a wet arrival. Review the outer wing and lamp positions through a roll, including the upper and lower fences and their motion as the tips bend.
+
+The outer wing now turns and contracts with flex, including the fence, ailerons and lamps. Recheck the first fraction of a second of lift dumping against ATA 27 page 44. The current model waits for the last main truck before raising the ailerons.

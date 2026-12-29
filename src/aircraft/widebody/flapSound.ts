@@ -1,12 +1,12 @@
 import {liftDrive} from "../liftDrive";
 import {flapRate,fullFlap} from "./highLift";
-import {deflection,flapHinge,flapTracks,fowler,initialStrokeRate,section,skin,trackDrop,travelScale} from "./wingPlan";
+import {flapHinge,flapTracks,fowler,initialStrokeRate,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
 import type {Actuators} from "./actuators";
 
 type Eye={x:number;y:number;z:number;rightX:number;rightZ:number};
 const supports=flapTracks.map(([z])=>{
   const [x,y]=skin(section(z),flapHinge,1,0);
-  return {x,y,z,run:travelScale(z),bend:deflection(z)};
+  return {x,y,run:travelScale(z),frame:new WingBend(z)};
 });
 
 // Average over the actual distance in this frame. At the landing end
@@ -25,8 +25,9 @@ export function flapField(side:number,tip:number,stroke:number,eye?:Eye){
   let energy=0,lateral=0;
   for(const p of supports){
     const travel=stroke*p.run;
-    const dx=p.x+travel-(eye?.x??35),dz=p.z*side-(eye?.z??0);
-    const dy=p.y-trackDrop*travel+tip*p.bend-(eye?.y??6);
+    const frame=p.frame.set(tip),y=p.y-trackDrop*travel;
+    const dx=p.x+travel-(eye?.x??35),dz=frame.z(y)*side-(eye?.z??0);
+    const dy=frame.y(y)-(eye?.y??6);
     const d2=dx*dx+dy*dy+dz*dz;
     const weight=p.run*p.run/(25+d2);
     energy+=weight;

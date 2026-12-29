@@ -646,3 +646,7 @@ The cabin model assumes working electric fans, a normal automatic start with a c
 ### A380 Flyby acoustics
 
 The delayed engine state assumes locally straight motion and uniform air at the current altitude. The buffer clamps to the oldest available state on a fresh start or at an extreme closing speed. Engine propagation uses simulation seconds, while Web Audio envelopes use real seconds. The pitch and direction of airframe noise follow motion, but airframe mechanisms, tire contact and the APU still use current control states. Ground reflections and atmospheric absorption remain unmodelled.
+
+### A380 outer wing
+
+Wing rise still comes from a damped load model. Section rotation and shortening approximate the bend of a straight beam and omit local torsion, fuel distribution, elastic deformation of each hinge and structural failures. Fence dimensions, lamp internals, the airline colours and discharge wick spacing are visual estimates. Tiny fittings may disappear at distance. The camera follows the centre of the aileron group, so a large bank can move the edges behind controls.
