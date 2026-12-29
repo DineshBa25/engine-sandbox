@@ -4104,3 +4104,15 @@ The revised contour uses the existing vertices. With wheel well cuts applied, ea
 On 27R at 60 physics steps per second, release of the last axle moved from 51.20 s and 2,088.5 m in 972ba45 to 45.07 s and 1,744.8 m. The revised 20 Hz run cleared at 45.10 s and 1,748.9 m. Peak rotation reached 3.00°/s at both rates. Tip flex at release measured 1.78 m and 1.81 m respectively. The largest 60 Hz change in longitudinal acceleration per second during departure fell from 123.6 to 2.01 m/s³.
 
 At 900 × 460 in Chromium, the original and revised Engines views each submitted 88 draws and 392,400 triangles at 142 kt. The Bogie view at 145 kt used 123 draws and 414,577 triangles in both builds. Web Audio renders from ahead of the fans at 44.1 kHz stereo measured −19.76 dBFS RMS before and −21.81 dBFS after across 16 s, including one second at idle. The recording includes the change in power setting. These are software measurements.
+
+### A380 floor sound during rotation
+
+The audio change adds 689 bytes to the A380 JavaScript entry before compression. Four additional bandpass voices run only during audible rolling vibration and a short decay. Compared with b431016 in Chromium Web Audio, using identical 44.1 kHz stereo inputs, the same noise seed and 16 seconds starting at 66 m/s, the 34–110 Hz band changed as follows.
+
+| Listener | Ground roll, seconds 1–6 | Climb, seconds 10–15 | Peak absolute sample, revised |
+| --- | ---: | ---: | ---: |
+| Pilot | +6.94 dB | <0.01 dB | 0.215 |
+| Main deck window | +4.70 dB | <0.01 dB | 0.330 |
+| Upper deck wing seat | +3.23 dB | <0.01 dB | 0.278 |
+
+Levels use the original PCM samples before listening gain. In the 110–210 Hz band the same ground segments gained 4.23, 2.63 and 1.98 dB respectively.

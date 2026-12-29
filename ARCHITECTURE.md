@@ -2890,3 +2890,7 @@ Each wing section carries a forward camber offset. It peaks near the inner droop
 `Departure` holds the aircraft until all four cores are lit and all four fans have stabilized at the intermediate setting. Brake release takes 0.4 s. Guided and manual flight share the same calculation of net acceleration from fan speed, air density, drag, wheel load and brake input. The guided pilot begins rotation at 75 m/s and enters climb when the wing carries the aircraft. The initial pitch target includes the curvature of the climb path. Acceleration blends into the circuit speed schedule over the first 165 m.
 
 `Undercarriage` calculates the last point of tire contact from the stroke, pitch and hanging angle of each type of main truck. As the aircraft unloads, the oleos extend, the beams rock and tire deflection falls. The loaded height datum remains the reference for the flight path. The visual offset blends out over the first six metres of climb.
+
+### A380 floor vibration
+
+The cabin reuses the two spatial waves from `GroundLoad` to vary rolling noise. `floorVibration` sums energy from each loaded axle using tire deflection, rolling speed and distance from the listener to the leg. Each side takes the centreline nose gear and its own wing and body trucks. Lower and upper deck transmission differ. Two filtered bands per side decay and stop independently when their wheels lose contact or the listener goes outside.

@@ -11,7 +11,7 @@ import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
 import {gustLoads,rollMoment,wingLoad} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow,mixingNoise,reversePressure} from "../src/aircraft/widebody/engineSound";
 import {exhaustStream} from "../src/aircraft/widebody/exhaust";
-import {cabinTransmission,panePath} from "../src/aircraft/widebody/cabinSound";
+import {cabinTransmission,floorVibration,panePath} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
 import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
 import {Flyby} from "../src/aircraft/widebody/flyby";
@@ -2365,6 +2365,28 @@ test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rol
     return slip;
   }
   assert.ok(contact(1)>contact(0));
+});
+
+test("380 floor noise follows the loaded axles on each side and ends before wheel spin stops",()=>{
+  const s=new Circuit();
+  s.practice();
+  const hear=(side:number,x=bodyGear)=>floorVibration(s,x,side);
+  assert.equal(hear(1)+hear(-1),0);
+  const m=s.manual!;
+  m.throttle=1;
+  for(let i=0;i<450 && s.airspeed<75;i++)s.step(.1);
+  const left=hear(-1),right=hear(1);
+  assert.ok(left>0 && right>0 && right>hear(1,noseGear));
+  const axle=s.gearState.legs.find(t=>t.x===bodyGear && t.z>0)!.axles[0];
+  const loaded=axle.deflection;
+  axle.deflection=0;
+  assert.equal(hear(-1),left);
+  assert.ok(hear(1)<right);
+  axle.deflection=loaded;
+  m.inputs.pitch=1;
+  s.step(5);
+  assert.ok(s.height>0 && axle.speed>0 && !axle.contact);
+  assert.equal(hear(1)+hear(-1),0);
 });
 
 test("380 axle loads, rolling sound and touchdown deposits follow spin-up and reset together",()=>{

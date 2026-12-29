@@ -817,3 +817,7 @@ Compare the parked span and the transition to flight under different fuel loads.
 ### A380 roll and rotation
 
 The four-engine power check, strut extension and transition to wing support have been compared at 20 and 60 Hz. Retain the 142 kt and 145 kt camera views for future comparisons. Check how wheel loads reach the cockpit and both passenger decks as each truck lifts clear. Repeat with the same fan speed and tire noise after the cabin mix changes.
+
+### A380 cabin comparison
+
+Keep the 128 kt pilot, main deck and upper deck recordings as checks on the transition to flight. Compare wet and dry landing rolls at the same seat, paying attention to the separate nose contact, body truck impacts and reverse thrust from the two inboard engines. Check the resulting low end on physical speakers.

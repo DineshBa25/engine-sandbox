@@ -3318,3 +3318,9 @@ The production build and 1,043 tests passed. Chromium captured 12 daytime views 
 The guided roll now waits for four stable fans and accelerates under their actual thrust. The nose rises at up to 3°/s. The wings flex, the struts extend and the trucks leave the pavement in succession as the aircraft takes its own weight. Compare [the previous view](docs/380-departure-before.jpg) with [both engines and the wingtip at 142 kt](docs/380-departure-after.jpg) and [the last axle leaving the runway](docs/380-departure-release.jpg).
 
 The production build and 1,044 tests passed, including a delayed inboard engine at both step rates. In Chromium the rainy B3 circuit included startup, departure, landing on 27R, E2, docking, a walk into the terminal and reboarding. A manual departure at night in rain rotated at 146 kt, raised the gear and retracted the flaps. Final approach used full flaps. Checks covered 320 × 480 through 1366 × 768 using browser emulation. Five stereo comparisons covered the run-up and rotation inside and outside.
+
+### A380 cabin during takeoff
+
+The floor now carries a rolling rumble from each loaded axle. Listen from the cockpit as the nose pair lifts and from the passenger decks as the main trucks unload. Matched recordings confirmed a stronger change near the pilot than at the upper wing seat. The new voices fade out while the tires are still spinning.
+
+The production build and all 118 focused tests passed. An unmuted Chromium departure used the cockpit at 320 × 480 and the main deck, wing seat, Engines and upper deck at 568 × 320. The run reached 629 ft with gear up and audio active after both interior and exterior camera changes. These checks used touch emulation and keyboard input.

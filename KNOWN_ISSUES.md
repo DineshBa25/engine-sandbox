@@ -874,3 +874,7 @@ The slat profile, pivot depth and gap ratios are estimates. [Airbus ground clear
 ### A380 takeoff assumptions
 
 Airbus describes [thrust stabilization](https://safetyfirst.airbus.com/engine-thrust-management-thrust-setting-at-takeoff/) and [rotation technique](https://safetyfirst.airbus.com/a-focus-on-the-takeoff-rotation/). The guided Gannet Bay circuit uses an estimated intermediate fan speed near 50% N1 and reduced takeoff power near 85% N1. Rotation speed, spring rates and runway distances are specific to this simulator load. Manual pilots can still select full thrust. The guided climb follows a prescribed route and speed schedule.
+
+### A380 interior noise
+
+[FAA AC 150/5380-9, chapter 2](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150_5380_9.pdf) discusses the relationship between runway profile and aircraft response. The wavelength mix, deck resonances and transmission through the structure are estimates. The recordings measure relative changes at fixed listening positions. No calibrated A380 cabin levels or handset speaker measurements are available.

@@ -19,9 +19,17 @@ function joint(a:number,b:number,along:number,dt:number){
 // Approximate vertical acceleration of two long waves in the asphalt.
 // For profile A sin(kx) at steady speed v, acceleration is -A(kv)² sin(kx).
 // The second component varies across the runway. Heights are estimates.
+const k=2*Math.PI/71,q=2*Math.PI/33;
+const longWave=(u:number)=>Math.sin(k*u);
+const shortWave=(u:number,v:number)=>Math.sin(q*u+.163*v);
 function ripple(u:number,v:number,speed:number){
-  const k=2*Math.PI/71,q=2*Math.PI/33;
-  return -speed*speed*(.009*k*k*Math.sin(k*u)+.002*q*q*Math.sin(q*u+.163*v));
+  return -speed*speed*(.009*k*k*longWave(u)+.002*q*q*shortWave(u,v));
+}
+
+// Modulate the fine rolling noise along the same two waves as the
+// suspension input. The strength of each band is an estimate.
+export function runwayTexture(u:number,v:number){
+  return 1+.27*longWave(u)+.18*shortWave(u,v);
 }
 
 export class GroundLoad{

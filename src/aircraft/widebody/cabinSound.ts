@@ -3,11 +3,12 @@ import {reversePressure,type EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
 import {coreLoad,fanLoad,ipHz} from "./core";
 import {bodyGear,cabinHalfWidth,engines,noseGear,wingGear} from "./dimensions";
+import {runwayTexture} from "./groundLoad";
 import {rainSound} from "../jet/rainSound";
 import {wiperSound} from "../../city/weather/wiperSound";
 
 type Driver=(hz:number,level:number)=>void;
-type Wash=(to:AudioNode,offset:number,q:number,period:number,bank:AudioScheduledSourceNode[])=>Driver;
+type Wash=(to:AudioNode,offset:number,q:number,period:number,bank?:AudioScheduledSourceNode[])=>Driver;
 type Tone=(to:AudioNode,wave:PeriodicWave|undefined,bank:AudioScheduledSourceNode[],minimum?:number)=>Driver;
 type Target=(param:AudioParam,value:number,time?:number)=>void;
 
@@ -35,6 +36,30 @@ export function panePath(ear:EngineEar,side:number,flow:number){
     frequency:475+near*1050,
     pan:.87*side*ear.rightZ,
   };
+}
+
+// Rolling vibration transmitted through the three mounting stations on
+// a side. Estimate the forcing from loaded tires only. A spinning wheel
+// in the air and a stationary tire at the gate excite neither floor mode.
+export function floorVibration(s:Circuit,x:number,side:number){
+  if(!s.gearState.rolling)return 0;
+  let energy=0;
+  for(const leg of s.gearState.legs){
+    if(leg.z*side<0)continue;
+    // The centreline nose pair feeds both sides. Allow for the longer
+    // load path from a wing truck across the root to the fuselage.
+    const path=(leg.wing ? .78:leg.z ? 1:.94)/(1+Math.abs(x-leg.x)/15);
+    for(const a of leg.axles){
+      if(!a.contact || !a.deflection || !a.speed)continue;
+      // Sample the two runway profile wavelengths used by GroundLoad.
+      // Wheels on the same track encounter the same rough patches in
+      // turn. Audio-rate noise carries the fine texture between them.
+      const texture=runwayTexture(a.u,a.v);
+      const speed=Math.min(1.16,Math.abs(a.speed)/72);
+      energy+=(path*texture)**2*(a.deflection/leg.squash)*speed**3;
+    }
+  }
+  return Math.sqrt(energy);
 }
 
 function windowRain(ctx:BaseAudioContext,out:AudioNode,set:Target){
@@ -126,8 +151,11 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
     const duct=wash(vents,2.31+1.74*i,.88,4.54+.48*i,bank);
     const body=wash(skin,1.71+2.41*i,.92,5.97-.61*i,bank);
     const glass=wash(skin,3.08-1.47*i,1.09,4.36+.51*i,bank);
+    const floor=wash(skin,.67+i*1.38,1.24,5.12+.26*i);
+    const frame=wash(skin,3.43+i*1.12,1.76,4.77+.81*i);
+    const quiet=()=>{floor(62,0);frame(151,0);};
     let trim:Driver|undefined;
-    return (s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number)=>{
+    return {quiet,update(s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number){
       const upper=!flight && ear.y>8;
       const half=flight ? 1.65:cabinHalfWidth(upper);
       const near=1/(1+.42*Math.abs(half*side-ear.z));
@@ -157,10 +185,14 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       const water=flight ? 1+.42*wet:1+.42*rain+spray*3.8;
       glass(327+speed*(flight ? 812:458-135*aft)+(!flight ? 540*spray:0),
         pressure*(flight ? .052:upper ? .028:.022)*water);
+      const gear=s.gearState;
+      const vibration=floorVibration(s,ear.x,side)*(upper ? .78:1);
+      // Leave the higher-frequency rattle mainly on the lower deck.
+      // Let these two filters stop independently during the airborne leg.
+      floor((upper ? 63:56)+3*i,vibration*2.23);
+      frame((upper ? 147:163)+5*i,vibration*(upper ? .84:1.15));
       // Short trim vibration travels through the floor after each
       // truck loads. Forward passengers hear the nose gear more clearly.
-      // Leave the tire contact itself on the wheel channels.
-      const gear=s.gearState;
       const main=gear.mains+.15*gear.pavement.main;
       const front=gear.nose+.13*gear.pavement.nose;
       // Rapid changes in wing loading also excite the sidewall nearest
@@ -170,7 +202,7 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
         +.41*flex/(1+Math.abs(ear.x-wingGear)/17);
       if(shake)trim??=wash(skin,1.37+2.13*i,3.12,5.17+.36*i,bank);
       trim?.((upper ? 433:372)+51*i+93*shake-135*flex,1.58*shake*near);
-    };
+    }};
   });
   return {
     update(s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number){
@@ -180,11 +212,12 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       panes?.(flight ? undefined:s,ear);
       const transmission=(flight ? .46:ear.y>8 ? .62:1)/(1+Math.abs(ear.x-wingGear)/22);
       for(const mount of mounts)mount(s,ear,transmission);
-      for(const side of sides)side(s,ear,flight,speed,wet);
+      for(const side of sides)side.update(s,ear,flight,speed,wet);
     },
     release(){
       screen();
       panes?.();
+      for(const side of sides)side.quiet();
       set(bus.gain,0,.022);
       for(const source of bank)source.stop(ctx.currentTime+.22);
     },
