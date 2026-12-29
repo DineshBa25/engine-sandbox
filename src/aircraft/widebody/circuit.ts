@@ -13,6 +13,7 @@ import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {ManualFlight} from "./manual";
+import {Departure} from "./departure";
 import {b3,noseGear,parkingNose} from "./dimensions";
 import {clearAt,exitStart,gateStop,gateTurn,inbound,pivot,pushEnd,pushPose} from "./taxiPath";
 
@@ -24,6 +25,7 @@ const stopAt=quarter*bay.radius+bay.parallel-bay.radius-e4.hold-pivot-2;
 const rollAt=tangent-35,touchdown=bay.length-390;
 const turnRadius=2450,arc=pi*turnRadius;
 const west=-3650,east=11400,final=east-touchdown;
+const pullUp=600,gradient=.131;
 const downwind=arc+east-west,base=downwind+arc;
 export const circuitExtent=[west-rollAt,base+final] as const;
 const clamp=(a:number)=>Math.max(0,Math.min(a,1));
@@ -38,8 +40,8 @@ function approach(a:number,b:number,step:number){
 // smoothstep in gradient through rotation. Keep both level transitions
 // tangent to cruise, so the airframe feels a load over several seconds.
 export function guidedHeight(travel:number,left:number){
-  const t=clamp(travel/600);
-  const climb=.131*(travel<600 ? 600*t**3*(1-.5*t):travel-300);
+  const t=clamp(travel/pullUp);
+  const climb=gradient*(travel<pullUp ? pullUp*t**3*(1-.5*t):travel-pullUp/2);
   // A 3 degree glide crosses the threshold near 50 ft. Match its
   // slope at flare entry, then ease down to 1.2% at wheel contact.
   const distance=Math.max(0,left),flare=260,slope=Math.tan(pi/60);
@@ -128,6 +130,7 @@ export class Circuit{
   climbRate=0;
   distance=0;
   private liftoff=0;
+  private readonly departure=new Departure();
   n1=[0,0,0,0];
   readonly cores=Array.from({length:4},(_,i)=>new Core(i));
   readonly soundHistory=new SoundHistory();
@@ -319,12 +322,7 @@ export class Circuit{
         break;
       }
       case "roll":
-        this.thrust=72;
-        if(this.n1[3]<85)break;
-        this.speed+=dt*(2.06-.000091*this.speed*this.speed);
-        this.u-=dt*this.speed;
-        this.pitch=.135*smooth((this.speed-75)/8);
-        if(this.speed>=83){
+        if(this.departure.roll(this,dt)){
           this.liftoff=this.distance=west-this.u;
           this.change("climb");
         }
@@ -337,12 +335,16 @@ export class Circuit{
         this.height=guidedHeight(travel,left);
         const path=Math.atan2(this.height-oldHeight,dt*this.speed);
         const q=liftScale(this.speed,Math.exp(-this.height/9700));
-        const trim=path+trimIncidence(this,q,path);
-        const target=travel<600 ? Math.max(.135,trim):trim;
-        this.pitch=approach(this.pitch,target,dt*.036);
+        // Differentiate the climb gradient in guidedHeight. Pitch
+        // through the pull-up rather than stopping at a fixed attitude.
+        const t=clamp(travel/pullUp);
+        const normal=this.speed**2*Math.cos(path)*gradient*6*t*(1-t)/pullUp;
+        const trim=path+trimIncidence(this,q,path,normal);
+        this.pitch=approach(this.pitch,trim,dt*.036);
         if(this.height>16 && left>5500)this.gear=Math.max(0,this.gear-dt/13);
         if(left<=5500)this.gear=Math.min(1,this.gear+dt/13);
-        this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*.51);
+        const rate=.51+(this.departure.lastAcceleration-.51)*(1-smooth(travel/165));
+        this.speed=approach(this.speed,left<5700 ? 72:left<11000 ? 83:100.5,dt*rate);
         this.thrust=left<260 ? 0:d<0 ? 61:left<19000 ? 18:38;
         if(d>=0 && this.phase==="climb")this.change("ridge");
         if(d>=arc && this.phase==="ridge")this.change("coast");

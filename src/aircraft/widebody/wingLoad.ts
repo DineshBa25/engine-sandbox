@@ -17,9 +17,10 @@ export function liftCoefficient(s:Circuit,incidence:number){
   return Math.max(-.6,Math.min(maxLift(s),baseLift(s)+liftSlope*incidence));
 }
 
-// Incidence required to hold the current path at steady speed.
-export function trimIncidence(s:Circuit,q:number,path:number){
-  const level=9.80665*Math.cos(path)/Math.max(.2,q*Math.cos(s.bank));
+// Incidence required to follow the current path. The pull-up after
+// rotation also needs the normal acceleration of the curved path.
+export function trimIncidence(s:Circuit,q:number,path:number,normal=0){
+  const level=(9.80665*Math.cos(path)+normal)/Math.max(.2,q*Math.cos(s.bank));
   return Math.max(-.09,Math.min(.206,(level-baseLift(s))/liftSlope));
 }
 

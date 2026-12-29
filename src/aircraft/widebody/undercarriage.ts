@@ -19,6 +19,15 @@ function newLeg({x,z,radius,axles,squash,ratedRadius,track}:typeof trucks[number
 }
 export type Leg=ReturnType<typeof newLeg>;
 
+// Body height at the last possible axle contact, with the piston
+// extended and the beam at its hanging stop. Invert the same pitch and
+// journal offsets as the tire contact calculation below (level runway).
+function freeHeight(leg:Leg,pitch:number,sp:number,cp:number){
+  const {stroke,radius,hanging,half,x}=leg;
+  const journal=x===bodyGear ? bodyJournal*Math.sin(hanging)*sp:0;
+  return stroke*cp+radius*(1-cp)+half*Math.abs(Math.sin(hanging-pitch))+journal+(x-pivot)*sp;
+}
+
 export class Undercarriage{
   readonly legs=trucks.map(newLeg);
   readonly pavement=new GroundLoad();
@@ -36,6 +45,7 @@ export class Undercarriage{
   mains=0;
   nose=0;
   private heave=0;
+  private extensionRise=0;
   private rate=0;
   private dip=0;
   private airborne=false;
@@ -44,6 +54,8 @@ export class Undercarriage{
   advance(s:Circuit,dt:number,wet:number,oldSpeed:number,sink:number){
     this.wet=wet;
     const ground=s.height===0 && s.gear===1;
+    const releasing=!!this.extensionRise && !this.airborne &&
+      (s.height>0 || s.phase==="climb");
     if(ground && this.airborne)this.rate=Math.max(-2.6,Math.min(0,sink));
     this.airborne=s.height>0;
     // Damped displacement of the sprung mass relative to the flight path.
@@ -69,6 +81,29 @@ export class Undercarriage{
     // Include the actual spoilers and the spring/damper reaction at impact.
     const lift=liftScale(s.airspeed,1)*liftCoefficient(s,s.pitch)*s.controls.liftRemaining;
     const support=1-(lift+82*this.heave+11*this.rate)/9.80665;
+    // As lift replaces the weight on the struts, extend the oleos too.
+    // Estimate the nonlinear gas spring response between the loaded
+    // stance and the final axle release. Keep taxi and landing separate.
+    if(ground || releasing){
+      const departing=s.phase==="roll" || (s.manual && s.manual.touchdown===undefined &&
+        (s.manual.throttle>.55 || this.extensionRise>0));
+      this.extensionRise=0;
+      if(releasing || (departing && lift>.04*9.80665)){
+        const f=releasing ? 1:unit((lift/9.80665-.04)/.96);
+        const reach=Math.max(freeHeight(this.legs[1],this.pitch,sp,cp),freeHeight(this.legs[2],this.pitch,sp,cp));
+        // Delaying rotation must not lift the nose gear by running
+        // its shorter piston out of travel while the body stays level.
+        const level=this.legs[0].stroke-.04+9*Math.max(0,sp);
+        this.extensionRise=Math.min(level,Math.max(0,reach-aft*sp)*f*(.48+.52*f));
+      }
+    }
+    // The flight path uses the loaded datum. Blend the last release
+    // height into it during the first few metres of climb.
+    if(this.extensionRise){
+      const t=unit(s.height/6);
+      this.lift+=this.extensionRise*(1-t*t*(3-2*t));
+      if(t===1)this.extensionRise=0;
+    }
     let changed=false,sliding=0,loaded=0;
     this.slip=this.bodyContacts=this.wingContacts=0;
     this.mains*=Math.exp(-10*dt);this.nose*=Math.exp(-12*dt);

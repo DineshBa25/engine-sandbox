@@ -2605,6 +2605,47 @@ test("380 runway flex follows the airfoils through manual rotation at both physi
   }
 });
 
+test("380 static departure waits for all four fans, unloads the trucks and pitches through liftoff",()=>{
+  for(const dt of [.05,1/60]){
+    const f=new Circuit(),g=f.gearState;
+    for(const wait of [9,82,42,180,55]){f.command();f.step(wait);}
+    assert.equal(f.phase,"ready");
+    f.command();
+    const start=f.u;
+    // A slow inboard fan must hold the brakes even if engine 4 is ready.
+    f.started[1]=false;
+    f.step(6);
+    assert.ok(f.n1[3]>49 && f.u===start && !f.speed);
+    f.started[1]=true;
+    let moved=false,nose=false,body=false,free=false,unloaded=0,peak=0;
+    for(let i=0;i*dt<80 && f.height<3;i++){
+      const pitch=f.pitch;
+      f.step(dt);
+      if(!moved && f.speed){
+        moved=true;
+        assert.ok(f.n1.every(n=>n>48.9 && n<=50.1));
+      }
+      peak=Math.max(peak,(f.pitch-pitch)/dt);
+      assert.ok(f.pitch>=pitch-1e-8);
+      if(!f.pitch && f.speed>68){
+        assert.equal(g.rolling,1);
+        assert.ok(g.legs[2].extension>.2 && f.controls.flex>.75);
+      }
+      if(!g.legs[0].axles[0].contact && g.wingContacts)nose=true;
+      if(!g.wingContacts && g.bodyContacts)body=true;
+      if(g.rolling && !g.legs[2].flex)unloaded+=dt;
+      if(!g.rolling && !free){
+        assert.ok(f.controls.flex>1.7 && f.controls.flex<1.9);
+        assert.ok(g.legs.every(leg=>Math.abs(leg.extension-leg.stroke)<1e-6));
+        free=true;
+      }
+      if(free)assert.equal(g.rolling,0);
+    }
+    assert.ok(moved && nose && body && free && unloaded<=.1);
+    assert.ok(Math.abs(peak*180/Math.PI-3)<.01);
+  }
+});
+
 test("380 guided climb and flare meet their adjacent flight paths without a rate step",()=>{
   const up=(x:number)=>guidedHeight(x,40000);
   const down=(x:number)=>guidedHeight(40000,x);

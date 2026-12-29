@@ -42,7 +42,8 @@ const views={
   Nose:[-36,6.6,0,-117,2,0,56],
   Orbit:[-23,17,-95,-3,6,0,32],
   Bridges:[-10,22,40,-22,5,9,34],
-  Engines:[-32,5,-26,-8,3.5,-17,39],
+  // Keep both nacelles and the wingtip fence in view through rotation.
+  Engines:[-32,5,-26,-8,4.3,-19.6,44],
   Intake:[-22.55,3.61,-16.52,-12.58,2.66,-14.8,39],
   // The plug ends 4 m aft of the aim point. A 6.81 m orbit needs a
   // horizontal half angle above 36 degrees even on a portrait phone.

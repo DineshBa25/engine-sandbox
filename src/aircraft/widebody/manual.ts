@@ -1,4 +1,4 @@
-import {inboard} from "./fan";
+import {acceleration} from "./departure";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
@@ -154,16 +154,7 @@ export class ManualFlight{
     s.lever=move(s.lever,this.reverse ? 0:this.throttle,dt*1.55);
     s.gear=move(s.gear,this.gearDown ? 1:0,dt/13);
     this.lift.advance(dt,speed*1.94384,!ground,s.pitch-this.path);
-    const density=Math.exp(-s.height/9700),forward=3*density*Math.max(.42,1-speed*.002);
-    // Redirect only the inboard bypass streams. Residual N1 on an
-    // outboard engine continues to produce positive thrust.
-    const cascade=s.controls.reversers;
-    const reverse=2.5*clip((s.speed/48)**2,.12,1);
-    let thrust=.115*(1-cascade);
-    for(let i=0;i<4;i++){
-      const power=Math.pow(clip((s.n1[i]-21)/72,0,1),1.65)*.25;
-      thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
-    }
+    const density=Math.exp(-s.height/9700);
     const q=liftScale(speed,density);
     const limitCL=maxLift(s);
     if(ground){
@@ -218,9 +209,7 @@ export class ManualFlight{
     const lift=liftCoefficient(s,s.pitch-this.path);
     this.unspoiledLoad=q*lift/g;
     const load=q*lift*s.controls.liftRemaining;
-    const drag=q*(.021+.036*lift*lift+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
-    const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;
-    const accel=thrust-drag-wheel-g*Math.sin(this.path);
+    const accel=acceleration(s,speed,density,q,lift,c.brakes,wet)-g*Math.sin(this.path);
     s.speed=this.park ? 0:Math.max(0,s.speed+accel*dt);
     this.stall=!ground && q*limitCL*Math.cos(s.bank)<g*1.12;
     const flying=!ground || (s.pitch>.035 && load>g && !this.reverse && !this.park);

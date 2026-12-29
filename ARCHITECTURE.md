@@ -2884,3 +2884,9 @@ At each rail, measure the distance from the moving lip to the nearest segment on
 ### A380 inner wing and engine mounts
 
 Each wing section carries a forward camber offset. It peaks near the inner droop nose and fades towards the tip. The upper surface blends into the spoiler line. The lower surface tapers ahead of the hinge, keeps its depth at the pivot and rejoins the original underside by 31% chord over the inboard wheel wells. This preserves clearance for the folding doors and leaves room for the upper seal to unroll. The two inner pylon fairings reach 20 cm higher with the same fan axes. Each condensation trail starts at its nacelle strake and climbs over the local upper skin before the wing bends.
+
+### A380 departure from 27R
+
+`Departure` holds the aircraft until all four cores are lit and all four fans have stabilized at the intermediate setting. Brake release takes 0.4 s. Guided and manual flight share the same calculation of net acceleration from fan speed, air density, drag, wheel load and brake input. The guided pilot begins rotation at 75 m/s and enters climb when the wing carries the aircraft. The initial pitch target includes the curvature of the climb path. Acceleration blends into the circuit speed schedule over the first 165 m.
+
+`Undercarriage` calculates the last point of tire contact from the stroke, pitch and hanging angle of each type of main truck. As the aircraft unloads, the oleos extend, the beams rock and tire deflection falls. The loaded height datum remains the reference for the flight path. The visual offset blends out over the first six metres of climb.

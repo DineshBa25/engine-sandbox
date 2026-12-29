@@ -870,3 +870,7 @@ The slat and flap acceleration times of 0.23 and 0.32 seconds are tuning estimat
 ### A380 leading edge measurements
 
 The slat profile, pivot depth and gap ratios are estimates. [Airbus ground clearances](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=38) describe the extended aircraft and do not give an internal rail drawing. The simulated 395 t aircraft uses one ground profile. Passing between the 300 t and maximum ramp weight heights at each station does not validate the effects of fuel distribution, tyre pressure, strut compression or centre of gravity. The sound uses a weighted mean opening for each wing. No calibrated A380 microphone recording or physical phone was used for this comparison.
+
+### A380 takeoff assumptions
+
+Airbus describes [thrust stabilization](https://safetyfirst.airbus.com/engine-thrust-management-thrust-setting-at-takeoff/) and [rotation technique](https://safetyfirst.airbus.com/a-focus-on-the-takeoff-rotation/). The guided Gannet Bay circuit uses an estimated intermediate fan speed near 50% N1 and reduced takeoff power near 85% N1. Rotation speed, spring rates and runway distances are specific to this simulator load. Manual pilots can still select full thrust. The guided climb follows a prescribed route and speed schedule.

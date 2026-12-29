@@ -4098,3 +4098,9 @@ Stereo Web Audio at 44.1 kHz, fixed 138 kt, same input and random seed as 77f2b4
 ### A380 forward camber
 
 The revised contour uses the existing vertices. With wheel well cuts applied, each aircraft still submits 22,710 triangles in the two wing boxes and 41,750 in the batch for high lift, spoilers and ailerons. On the shared CPU, 13 alternating runs of 66 moving poses gave trimmed means of 5.06 ms per update before and 5.04 ms after, excluding the two fastest and two slowest runs on each build. Individual runs varied considerably. This measures the mesh update in Node, without GPU rendering.
+
+### A380 guided takeoff
+
+On 27R at 60 physics steps per second, release of the last axle moved from 51.20 s and 2,088.5 m in 972ba45 to 45.07 s and 1,744.8 m. The revised 20 Hz run cleared at 45.10 s and 1,748.9 m. Peak rotation reached 3.00°/s at both rates. Tip flex at release measured 1.78 m and 1.81 m respectively. The largest 60 Hz change in longitudinal acceleration per second during departure fell from 123.6 to 2.01 m/s³.
+
+At 900 × 460 in Chromium, the original and revised Engines views each submitted 88 draws and 392,400 triangles at 142 kt. The Bogie view at 145 kt used 123 draws and 414,577 triangles in both builds. Web Audio renders from ahead of the fans at 44.1 kHz stereo measured −19.76 dBFS RMS before and −21.81 dBFS after across 16 s, including one second at idle. The recording includes the change in power setting. These are software measurements.

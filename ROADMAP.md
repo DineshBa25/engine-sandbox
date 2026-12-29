@@ -813,3 +813,7 @@ Time the first and last half-second of each flap and slat movement against video
 ### A380 wing loading
 
 Compare the parked span and the transition to flight under different fuel loads. Separate changes in landing gear compression from bending due to the weight of fuel in the wings. Check the same low viewing angle on 27R, then watch from a window as lift builds and the tips rise. Keep the ground clearances and engine mounts consistent as the load changes.
+
+### A380 roll and rotation
+
+The four-engine power check, strut extension and transition to wing support have been compared at 20 and 60 Hz. Retain the 142 kt and 145 kt camera views for future comparisons. Check how wheel loads reach the cockpit and both passenger decks as each truck lifts clear. Repeat with the same fan speed and tire noise after the cabin mix changes.

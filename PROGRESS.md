@@ -3312,3 +3312,9 @@ The first six leading edge stations on each side sat below the minimum heights i
 The first shape interfered with the hinge seal and folded gear doors. Preserving the pivot thickness and the underside over the wells resolved both checks. A repeat sweep through 49 poses at three bend and twist settings found no triangle crossings in 12,348 comparisons. All 1,800 sampled rail contacts remained inside the panels.
 
 The production build and 1,043 tests passed. Chromium captured 12 daytime views on the runway and on approach, including the engine mounts, hinges and lamps. The wet night check used touch emulation from 320 × 480 through 1366 × 768, with audio running, flap extension and retraction on 27R and a 138 kt final approach. No physical phone was used.
+
+### A380 takeoff from Gannet Bay
+
+The guided roll now waits for four stable fans and accelerates under their actual thrust. The nose rises at up to 3°/s. The wings flex, the struts extend and the trucks leave the pavement in succession as the aircraft takes its own weight. Compare [the previous view](docs/380-departure-before.jpg) with [both engines and the wingtip at 142 kt](docs/380-departure-after.jpg) and [the last axle leaving the runway](docs/380-departure-release.jpg).
+
+The production build and 1,044 tests passed, including a delayed inboard engine at both step rates. In Chromium the rainy B3 circuit included startup, departure, landing on 27R, E2, docking, a walk into the terminal and reboarding. A manual departure at night in rain rotated at 146 kt, raised the gear and retracted the flaps. Final approach used full flaps. Checks covered 320 × 480 through 1366 × 768 using browser emulation. Five stereo comparisons covered the run-up and rotation inside and outside.
