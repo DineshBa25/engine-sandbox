@@ -5,7 +5,7 @@ import {mint,shadow,signal,silver,type V} from "../jet/shape";
 import type {Circuit} from "./circuit";
 import {beaconX,length,scanStations,span} from "./dimensions";
 import {inspectionPower} from "./inspection";
-import {forwardLenses,forwardPower,rootLights} from "./forwardLights";
+import {forwardLenses,forwardPower} from "./forwardLights";
 import {WingBend,WingPose} from "./wingPlan";
 
 // Airbus AC A380 §2-10-0. Stations are estimates from the three views.
@@ -31,7 +31,6 @@ export function bodySignals(b:Batch){
 }
 
 export function wingSignals(b:Batch,side:number){
-  rootLights(b,side);
   // All three parts share the bending wing box. The strobe faces
   // forward and the coloured position lens wraps around the fence.
   dome(b,[47.035,6.412,side*(tip-.128)],silver,.342,.116,.148);

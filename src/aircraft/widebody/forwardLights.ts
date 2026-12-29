@@ -6,7 +6,7 @@ import {loft} from "../geometry";
 import {axis,shadow,silver,steel,type V} from "../jet/shape";
 import type {Circuit} from "./circuit";
 import {noseGear} from "./dimensions";
-import {section,skin} from "./wingPlan";
+import {section,skin,type Section} from "./wingPlan";
 
 // A380 ATA 33 pp. 58–65. The landing and taxi lights are on the fixed
 // nose of each wing, inboard of the droop panels. Stations are estimates.
@@ -17,25 +17,64 @@ const legX=noseGear-.347,legY=2.032;
 const leg=[[-.204,0,0],[0,0,0],[.204,0,0],[-.189,-.223,-turnAngle],[.189,-.223,turnAngle]];
 const aperture=(side:number,z:number,h:number,depth:number):V=>{
   const [x,y,w]=skin(section(centre+z),0,side,0);
-  return [x-.083+.85*h*h+depth,y+h,w];
+  return [x+depth,y+h,w];
 };
 
+// Replace the front of the fixed panel between these ribs. The outer
+// ring shares the exact vertices of the silver upper and lower skins,
+// including the two vertices at the nose of each section.
+export const lightChord=[0,.002,.006,.017,.034];
+const half=.53,steps=2*lightChord.length-1;
+export const lightRibs=Array.from({length:steps+1},(_,i)=>section(centre+half*(2*i/steps-1)));
 export function rootLights(b:Batch,side:number){
-  // Round the cover back into the swept leading edge. The bevels
-  // follow that same profile across the face of each lens.
-  const span=[-.468,-.39,-.22,0,.22,.39,.468];
-  b.addOwned(loft(span.map(z=>[-.42,-.29,-.16,0,.16,.29,.42].map(h=>
-    aperture(side,z,h,Math.abs(z)>.4 || Math.abs(h)>.31 ? .41:0))),undefined,side<0),shadow,[0,0,0]);
-  for(const [z,y] of root){
-    const ring=(i:number,r:number,depth:number)=>aperture(side,z+r*Math.cos(i*Math.PI/8),y+r*Math.sin(i*Math.PI/8),depth);
-    for(let i=0;i<16;i++){
-      const a=ring(i,.122,.011),b0=ring(i,.105,-.035),c=ring(i,.086,-.038);
-      const d=ring(i+1,.122,.011),e=ring(i+1,.105,-.035),f=ring(i+1,.086,-.038);
-      b.faces(steel,[a,b0,d,d,b0,e]);
-      b.faces(silver,[b0,c,e,e,c,f]);
-      b.faces("#8ea7b7",[c,ring(i,0,-.055),f]);
+  const border:V[]=[],directions:[number,number][]=[];
+  const end=(s:Section,sign:number)=>{
+    const edge=[...lightChord.map(u=>skin(s,u,side,-sign)).reverse(),...lightChord.map(u=>skin(s,u,side,sign))];
+    const y=skin(s,0,side,0)[1];
+    for(let i=0;i<steps;i++){
+      border.push(edge[i]);
+      directions.push([sign,(edge[i][1]-y)/Math.abs(edge[i<steps/2 ? 0:steps][1]-y)]);
+    }
+  };
+  for(const sign of [1,-1]){
+    end(lightRibs[sign>0 ? steps:0],sign);
+    for(let i=0;i<steps;i++){
+      border.push(skin(lightRibs[sign>0 ? steps-i:i],lightChord[lightChord.length-1],side,sign));
+      directions.push([sign*(1-2*i/steps),sign]);
     }
   }
+  const loop=(points:V[])=>[...points,points[0]];
+  const rim=(width:number,height:number,base:number,curve:number)=>directions.map(([x,y])=>{
+    const r=(x**6+y**6)**(-1/6);
+    const h=y*height*r;
+    return aperture(side,x*width*r,h,base+curve*h*h);
+  });
+  const join=(a:V[],d:V[],color:string)=>
+    b.addOwned(loft([loop(a),loop(d)],undefined,side<0),color,[0,0,0]);
+  const surround=rim(.46,.307,.012,4.21),seal=rim(.436,.29,.013,4.21);
+  const reveal=rim(.421,.277,.039,4.17),back=rim(.391,.248,.39,0);
+  join(border,surround,silver);
+  join(surround,seal,steel);
+  join(seal,reveal,shadow);
+  join(reveal,back,"#344556");
+  // Three punched apertures in one swept backing plate. Each lamp has
+  // a rolled retaining ring, dark gasket and a recessed reflector.
+  const holes:V[][]=[];
+  for(const [z,y] of root){
+    const ring=(r:number,depth:number)=>Array.from({length:24},(_,i)=>
+      aperture(side,z+r*Math.cos(i*Math.PI/12),y+r*Math.sin(i*Math.PI/12),depth));
+    const hole=ring(.111,.39),seat=ring(.106,.314),bevel=ring(.094,.308);
+    const glass=ring(.087,.317),bowl=ring(.061,.349),bulb=ring(.021,.36);
+    holes.push(hole);
+    join(hole,seat,steel);join(seat,bevel,silver);join(bevel,glass,"#132234");
+    join(glass,bowl,"#95adbe");join(bowl,bulb,"#d8e5eb");
+    const cap=aperture(side,z,y,.333);
+    for(let i=0;i<bulb.length;i++)b.faces("#f9f2da",[bulb[i],bulb[(i+1)%bulb.length],cap]);
+  }
+  const flat=([,y,z]:V)=>new T.Vector2(z,y);
+  const faces=T.ShapeUtils.triangulateShape(back.map(flat),holes.map(h=>h.map(flat)));
+  const plate=back.concat(...holes);
+  b.faces(shadow,faces.flat().map(i=>plate[i]));
 }
 
 // Three takeoff lights above the two outward-facing turnoff lamps.
@@ -50,7 +89,7 @@ export function noseLights(b:Batch,height:number){
 }
 
 export function forwardLenses(add:(group:number,p:V)=>void){
-  for(const side of [-1,1])for(const [z,h] of root)add(h<0 ? 6:7,aperture(side,z,h,-.062));
+  for(const side of [-1,1])for(const [z,h] of root)add(h<0 ? 6:7,aperture(side,z,h,.299));
   for(const [z,y,a] of leg)add(a ? 9:8,[legX-.02*Math.cos(a),legY+y,z+.02*Math.sin(a)]);
 }
 
@@ -72,7 +111,7 @@ export function forwardPower(s:Circuit,power=new T.Vector4()){
 
 // Group adjacent reflectors into one beam per function on each wing
 // and one forward beam at the strut. Keep the wide turnoff pair split.
-const [x,y]=aperture(1,0,-.098,0);
+const [x,y]=aperture(1,0,-.098,.299);
 const sources=`
   uniform vec4 forwardLamps;
   vec2 forwardSide(vec3 p,float side,vec3 eye){

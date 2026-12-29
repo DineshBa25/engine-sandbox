@@ -833,3 +833,7 @@ Retain matched Bogie and Nose gear views, a side angle looking through the steer
 ### A380 after-start reference
 
 Keep the parked check, a taxi start partway through flap travel and manual takeover at full left as reference runs. Listen for pump load at the nacelles as the two hydraulic systems supply the moving surfaces. Check the flush fit of the wing-root landing and taxi lights in the same lighting as the surrounding panels.
+
+### A380 flight model follow-up
+
+Keep the wing lights in view as the droop noses extend in rain. Compare the sound beside engine 3 with the rear window during a roll reversal. Use the same input at different airspeeds to separate actuator movement from the noise of airflow. Check the timing of that sound and the wing response with touch input on physical hardware when available.

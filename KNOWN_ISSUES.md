@@ -892,3 +892,7 @@ The wheel installation follows [Airbus airport planning data](https://www.aircra
 ### A380 control check
 
 The pilot stroke and hold times, control dimensions and combined F/CTL page are approximations. The check can finish on the first taxi straight if the player requests taxi early. Manual takeover cancels the remaining steps. The simulation does not diagnose hydraulic failures or require a checklist acknowledgement. The first officer's separate stick stays at rest. Mobile checks used browser emulation.
+
+### A380 hydraulic and lighting estimates
+
+The pump gear ratio, nine piston ripple, flow weights and sound levels are estimates. The sound combines the pair of pumps on each engine and represents normal operation. Fluid pressure, leaks, individual pump failures and changes in control authority remain unmodelled. The reflector dimensions and fairing contours are estimates. Each wing combines the two landing lamps into one projected beam.

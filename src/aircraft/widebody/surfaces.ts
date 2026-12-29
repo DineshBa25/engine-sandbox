@@ -12,11 +12,12 @@ import {droopAngle,droopSeal,droopSteps,fixedNose,leading,lowerLip,railStations,
 import {Actuators} from "./actuators";
 import {spoilerHinge,spoilerRams} from "./spoilerDrive";
 import {wingSignals} from "./signals";
+import {lightRibs,lightChord,rootLights} from "./forwardLights";
 import {empennage} from "./tailplane";
 import {WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
-const stations=[0,.002,.006,.017,.034,.065,.096,.122,.14,.31,.54,.68,.72,.8,.91,.997,1];
+const stations=[...lightChord,.065,.096,.122,.14,.31,.54,.68,.72,.8,.91,.997,1];
 function rows(a:number,b:number,table=sections){
   return [section(a,table),...table.filter(s=>s[0]>a && s[0]<b),section(b,table)];
 }
@@ -238,7 +239,7 @@ function sparSkin(b:Batch,side:number,face:number,uv:WingUV){
 }
 
 function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:string,
-  surface:"plain"|"walkway"|"shroud"|"droop"|"slat"|WingUV="plain",paint?:WingUV){
+  surface:"plain"|"walkway"|"shroud"|"droop"|"slat"|"lights"|WingUV="plain",paint?:WingUV){
   const recess=surface instanceof WingUV;
   const chord=surface==="walkway" ? walkway:[from,...stations.filter(u=>u>from && u<to),to];
   const lower=surface==="slat" ? [...chord.filter(u=>u<lowerLip),lowerLip]:chord;
@@ -249,6 +250,14 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
     if(from>=.727 && from<flapHinge && u===from)p[0]+=.265*s[4];
     return p;
   };
+  if(surface==="lights"){
+    rootLights(b,side);
+    for(const pair of [[span[0],lightRibs[0]],[lightRibs[lightRibs.length-1],span[span.length-1]]]){
+      for(const f of [-1,1])b.addOwned(loft(pair.map(s=>lightChord.map(u=>skin(s,u,side,f))),undefined,side*f>0),color,[0,0,0]);
+      b.addOwned(loft(pair.map(s=>[skin(s,0,side),skin(s,0,side,-1)])),steel,[0,0,0]);
+    }
+    span=[span[0],...lightRibs,span[span.length-1]];
+  }
   for(const face of [-1,1]){
     if(surface==="walkway"){
       sparSkin(b,side,face,paint!);
@@ -274,7 +283,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
       }
       continue;
     }
-    const line=face>0 ? chord:lower;
+    const line=surface==="lights" ? chord.slice(lightChord.length-1):face>0 ? chord:lower;
     paint?.mark(b.vertices,"slat",span,line);
     b.addOwned(loft(span.map(s=>line.map(u=>point(s,u,face))),undefined,side*face>0),color,[0,0,0]);
   }
@@ -292,6 +301,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
     b.addOwned(loft(chord.map(u=>[point(s,u,1),point(s,u,-1)])),steel,[0,0,0]);
   }
   for(const u of [from,to]){
+    if(surface==="lights" && u===from)continue;
     if(surface==="droop" && u===to)continue; // Closed by the droop seal.
     if(surface==="slat" && u===to){
       // Reuse the two reinforced lanes in the lower-skin atlas. The
@@ -449,7 +459,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     // Two hinged inboard noses and six translating slats. The fixed
     // islands leave room for the two pylons on each leading edge.
     for(const [a,b] of [[2.3,4.95],[14.23,15.41],[25.12,26.27],[38.83,lastRib]])
-      panel(fixed,rows(a,b),side,0,.139,silver);
+      panel(fixed,rows(a,b),side,0,.139,silver,a===2.3 ? "lights":"plain");
     for(const [i,[a,b]] of leading.entries()){
       const start=moving.vertices,spanRows=rows(a,b,wingStations);
       panel(moving,spanRows,side,0,.137,silver,i<2 ? "droop":"slat",panelUV);

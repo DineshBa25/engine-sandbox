@@ -9,6 +9,7 @@ export class EngineSample{
   n1=0;
   n2=0;
   n3=0;
+  pump=0;
   egt=15;
   starter=false;
   starterSpeed=0;
@@ -25,6 +26,7 @@ export class EngineSample{
     this.n1=s.n1[i];
     this.n2=core.n2;
     this.n3=core.n3;
+    this.pump=s.hydraulics.load(i);
     this.egt=core.egt;
     this.starter=core.starter;
     this.starterSpeed=core.starterSpeed;
@@ -43,6 +45,7 @@ export class EngineSample{
     this.n1=a.n1+(b.n1-a.n1)*f;
     this.n2=a.n2+(b.n2-a.n2)*f;
     this.n3=a.n3+(b.n3-a.n3)*f;
+    this.pump=a.pump+(b.pump-a.pump)*f;
     this.egt=a.egt+(b.egt-a.egt)*f;
     this.starter=a.starter;
     this.starterSpeed=a.starterSpeed+(b.starterSpeed-a.starterSpeed)*f;

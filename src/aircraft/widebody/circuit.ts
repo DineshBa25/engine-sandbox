@@ -10,6 +10,7 @@ import {CabinAir} from "./cabinAir";
 import {CabinRide} from "./cabinRide";
 import {Actuators} from "./actuators";
 import {ControlCheck} from "./controlCheck";
+import {HydraulicDemand} from "./hydraulics";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
@@ -118,6 +119,7 @@ export class Circuit{
   gear=1;
   readonly controls=new Actuators();
   readonly check=new ControlCheck();
+  readonly hydraulics=new HydraulicDemand();
   readonly wingWake=new WingWake();
   readonly windshield=new Windshield();
   readonly gearState=new Undercarriage();
@@ -203,6 +205,7 @@ export class Circuit{
     this.change(approach ? "final":"ready");
     this.takeControls();
     this.gearState.advance(this,0,0,this.speed,this.climbRate);
+    this.hydraulics.advance(this,0);
   }
   private change(next:Phase){
     this.phase=next;
@@ -250,6 +253,7 @@ export class Circuit{
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
       if(!this.manual?.failed){
+        this.hydraulics.advance(this,dt);
         this.ride.advance(this,dt,airspeed,yaw,attitude);
         this.windshield.advance(this.elapsed,rain,this.height,this.airspeed*3600/1852);
         this.windshield.panes.advance(dt,this.windshield.rain,this.airspeed);

@@ -4150,3 +4150,9 @@ One main wheel uses 1,710 triangles up close and 716 in the distant range. A nos
 Chromium with SwiftShader, 900 × 460, same instant 16.7 seconds into the taxi from B3. Controls stayed at 91 submitted draws. Opening the spoiler bays increased submitted triangles from 400,766 to 417,694. The stowed view at 24.4 seconds was unchanged at 89 draws and 391,910 triangles. The captain's left view at full left stick went from 37 draws and 117,888 triangles to 39 and 120,166. Counts include secondary passes. These controlled captures do not measure phone FPS.
 
 A seeded 44.1 kHz stereo Web Audio comparison between 7 and 11 seconds of the recording showed a 3.24 dB rise in the 490–570 Hz band near the right wing during the check. The 18-second render peaked at 0.252 of full scale there and 0.053 at the rear window. These are signal levels in the simulation.
+
+### A380 recessed lights and hydraulic sound
+
+In Chromium with SwiftShader at 900 × 460 on 27R, the daylight Wing view held at 76 draws and rose from 414,248 to 418,560 submitted triangles. Engines held at 82 draws and rose from 385,796 to 390,108 triangles. The isolated parked right wing view held at 9 draws and went from 189,915 to 192,071 triangles. Counts include secondary passes. A Node comparison of 12 alternating 1,800-step runs after warmup gave median CPU times of 13.1 and 13.7 µs per 60 Hz simulation step. The ranges overlap. This excludes rendering and audio processing.
+
+An 18 second stereo Web Audio render at 44.1 kHz used the same idle, listener, control sequence and noise seed with and without pump sound. Near engine 3, 8.35–8.95 seconds into the clip, the 450–490 Hz band rose from −42.10 to −33.95 dBFS. Overall RMS rose from −28.73 to −27.53 dBFS. Both runs measured −31.22 dBFS at 17.0–17.6 seconds. Peak amplitude with pumps was 0.181 of full scale beside the engine, 0.255 near the right wing and 0.053 at the upper deck window. These figures describe the generated signal.

@@ -39,6 +39,7 @@ import {readings,relative} from "../src/aircraft/widebody/instruments";
 import {guidance} from "../src/aircraft/widebody/docking";
 import {b3,bodyGear,bodyJournal,engines,length,mainTrunnion,noseGear,parkingNose,span,trucks,wingTrack} from "../src/aircraft/widebody/dimensions";
 import {HighLift,droop,fullFlap} from "../src/aircraft/widebody/highLift";
+import {pumpSpeed,pumpLevel} from "../src/aircraft/widebody/hydraulics";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry,rollerHeight,rollerRadius,rollerStations,wheelTurn} from "../src/aircraft/widebody/flapLinkage";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
@@ -885,6 +886,40 @@ test("380 guided control check confirms both banks and both tail axes without st
     assert.deepEqual([...stops],["pitch1","pitch-1","pitch0","roll-1","roll1","roll0","yaw-1","yaw1","yaw0"]);
     if(hz===60){s.command();s.step(18);assert.ok(q.done);}
   }
+});
+
+test("380 engine pumps follow the two circuits, go quiet at the stops and carry through a flyby",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  const h=s.hydraulics;
+  assert.equal(h.green+h.yellow,0);
+  // CONF 1 above the auto-extension threshold drives only the slats.
+  s.highLift.preset(0);
+  h.advance(s,0);
+  s.highLift.select(1,218);
+  s.highLift.advance(.5,218,true,0);
+  h.advance(s,.5);
+  assert.ok(h.green>.1 && !h.yellow);
+  assert.equal(h.load(0),h.load(1));
+  assert.equal(h.load(2),h.load(3));
+  assert.equal(pumpLevel(0,h.green),0);
+  assert.ok(pumpLevel(59,h.green)>0 && pumpSpeed(59)<pumpSpeed(80));
+  // Store acoustic load with engine time. The observer hears it
+  // after the valves have stopped moving on the aircraft.
+  s.soundHistory.record(s);
+  s.elapsed+=.1;h.advance(s,.1);
+  assert.ok(s.soundHistory.engine(s,0,.1,new EngineSample()).pump>h.green);
+  assert.equal(s.soundHistory.engine(s,3,.1,new EngineSample()).pump,0);
+  s.highLift.advance(20,218,true,0);
+  h.advance(s,20);
+  h.advance(s,1);
+  h.advance(s,.1);
+  assert.equal(h.green+h.yellow,0);
+  s.practice();
+  s.manual!.inputs.roll=1;s.step(.58);
+  assert.ok(s.hydraulics.green>0 && s.hydraulics.yellow>0);
+  s.step(3);
+  assert.equal(s.hydraulics.green+s.hydraulics.yellow,0);
 });
 
 test("380 taking over mid-check cancels the order without snapping a spoiler shut",()=>{

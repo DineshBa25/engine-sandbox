@@ -8,9 +8,10 @@ import {hydraulicSound,spoilerWake} from "./spoilerSound";
 import {aileronEdges,aileronSound} from "./aileronSound";
 import {tailSound} from "./tailSound";
 import {WingBend} from "./wingPlan";
-import {bladesPerFan,combinationTones,fanHz,flightInlet,groundIngestion,inboard,ingestionPulse,
+import {bladesPerFan,combinationTones,fanHz,fanRestAngles,flightInlet,groundIngestion,inboard,ingestionPulse,
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
+import {pumpLevel,pumpSpeed} from "./hydraulics";
 import {engineField,engineFlow,intakeFlow,mixingNoise,reversePressure,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
 import {sprayLevel} from "./tireWake";
@@ -205,6 +206,16 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const vane=whine(aft,ctx.createPeriodicWave(outlet.real,outlet.imag),undefined,1);
     const fan=whine(pan,ctx.createPeriodicWave(intakeOrders.real,intakeOrders.imag),undefined,1);
     const shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
+    // One voice per gearbox for its two engine-driven pumps. Put the
+    // sidebands one pump revolution either side of piston passage.
+    const sine=new Float32Array(20),cosine=new Float32Array(20);
+    for(const [n,a] of [[1,.09],[8,.15],[9,1],[10,.21],[18,.39],[19,.12]]){
+      const phase=n*fanRestAngles[i];
+      cosine[n]=a*Math.cos(phase);
+      sine[n]=a*Math.sin(phase);
+    }
+    const pump=whine(pan,ctx.createPeriodicWave(cosine,sine),undefined,1);
+    const line=wash(pan,1.18+1.3*i,15,4.57+.27*i);
     // Stagger the loop points across bands and engines. This keeps
     // their textures from repeating together without resampling.
     const period=4.61+.232*i;
@@ -248,6 +259,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       turbine((35+hpHz(state.starterSpeed)*16)*pitch,distance*motor**.72*(.055+.102*air));
       coreTone(hpHz(state.n3)*6*pitch,inlet*(.005*hp+.0021*air));
       ipTone(ipHz(state.n2)*7*pitch,inlet*ip*.0062);
+      const pumpHz=pumpSpeed(state.n3)*pitch;
+      const drawn=pumpLevel(state.n3,state.pump)*distance;
+      pump(pumpHz,.013*drawn);
+      line(pumpHz*9,.39*drawn);
       const passage=bladesPerFan*spin*pitch;
       // A pronounced run-up gives way to the broader multiple tones
       // as the blade tips cross the speed of sound.
