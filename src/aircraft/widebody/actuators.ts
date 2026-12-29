@@ -5,6 +5,10 @@ import type {Circuit} from "./circuit";
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const slew=(v:number,to:number,rate:number)=>v+clamp(to-v,-rate,rate);
 const rollRate=2.87;
+// FAA A58NM p.5. The panel reads positive nose up. In our aft-positive
+// body frame this lowers the leading edge about the rear spar.
+export const trimDown=-2,trimUp=10;
+export const elevatorDegrees=(command:number)=>command*(command<0 ? 20:30);
 
 // Control demands are normalized. Flex is tip displacement in metres,
 // relative to the unloaded aircraft, rather than a clock-driven animation.
@@ -18,6 +22,7 @@ export class Actuators{
   private cursor=0;
   private phase=0;
   pitch=0;
+  stabilizer=0;
   yaw=0;
   spoilers=0;
   dump=0;
@@ -28,6 +33,12 @@ export class Actuators{
   private velocity=0;
   private differential=0;
   private differentialRate=0;
+
+  trimTo(setting:number,dt:number){
+    // The actuator moves much more slowly than the elevator servos.
+    // Travel rate is estimated, even when playback is accelerated.
+    this.stabilizer=slew(this.stabilizer,clamp(setting,trimDown,trimUp),dt*1.25);
+  }
 
   private commonSpoiler(index:number){
     const relief=index>=6 ? this.relief*(.101+.021*(index-6)):0;
@@ -80,7 +91,14 @@ export class Actuators{
     // The guided circuit uses the actual rate of turn entry and recovery.
     // A held bank needs little aileron once established.
     const roll=c ? c.roll:-bankRate*4.8;
-    const pitch=c ? c.pitch+(f?.trim??0)*.032:pitchRate*13+s.pitch*1.31;
+    // Guided trim follows configuration and sustained angle of attack.
+    // Leave fast rotation and flare inputs on the four elevators.
+    if(!f){
+      const alpha=flying ? s.pitch-Math.atan2(s.climbRate,s.airspeed):0;
+      const trim=s.phase==="land" || s.phase==="exit" ? 0:3.5*s.flaps+clamp(alpha*19,-1,2);
+      this.trimTo(Math.round(trim*4)/4,dt);
+    }
+    const pitch=c ? c.pitch:pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0);
     const yaw=c ? c.yaw:flying ? .26*roll:-s.steering;
     this.rollCommand(clamp(roll),dt);
     this.pitch=slew(this.pitch,clamp(pitch),dt*2.3);

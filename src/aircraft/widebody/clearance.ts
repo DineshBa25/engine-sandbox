@@ -14,7 +14,8 @@ const shell=[
   bounds(57,4.1,-3.52,64,10.75,3.52),
   bounds(64,5.02,-2.55,length,10.25,2.55),
   bounds(55,9,-.86,length,24.17,.86),
-  ...[-1,1].map(side=>bounds(57,7.4,side>0 ? 0:-15.2,71.5,11,side>0 ? 15.2:0)),
+  // Include full trim and elevator travel, including the tip wicks.
+  ...[-1,1].map(side=>bounds(57,6.2,side>0 ? 0:-15.6,72,12.6,side>0 ? 15.6:0)),
 ];
 
 // Only push the eye out if it actually enters a volume. A raycast

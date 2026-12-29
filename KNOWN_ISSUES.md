@@ -622,3 +622,7 @@ The fins change the silhouette only. Airflow around the strakes is not resolved.
 The propagation estimate assumes locally straight subsonic motion. It updates engine pitch and spatial cues using the current engine state, without replaying earlier throttle changes. Gear impacts retain their own delay. Reflections, masking by buildings and Doppler shift for all airframe sounds remain open. The observer can cut to a new position during a turn and does not check all terrain for obstruction.
 
 Separately, while inspecting the parked widebody from the 738 at B2, zooming Orbit out could put the 738 camera behind the terminal facade. Dragging the view restored visibility.
+
+### A380 pitch control limits
+
+The 1.25°/s trim rate, pitch response and guided trim schedule are estimates. Manual flight retains the sandbox trim adjustment. It does not reproduce Airbus flight control laws, hydraulic channel failures or elevator asymmetry. A separate defect is visible at the very end of the tail where the metal exhaust collar intersects the painted skin.

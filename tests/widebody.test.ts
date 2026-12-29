@@ -301,6 +301,60 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   assert.equal(f.controls.flex,0);
 });
 
+test("380 trim drives the stabilizer without using up elevator travel",()=>{
+  const s=new Circuit();
+  s.practice();
+  const f=s.manual!,c=s.controls;
+  for(let i=0;i<44;i++)f.select(s,"BracketRight");
+  assert.equal(f.trim,10);
+  s.step(.8);
+  assert.ok(Math.abs(c.stabilizer-1)<1e-8);
+  assert.equal(c.pitch,0);
+  f.inputs.pitch=-1;
+  s.step(8);
+  assert.equal(c.stabilizer,10);
+  assert.equal(c.pitch,-1);
+  for(let i=0;i<52;i++)f.select(s,"BracketLeft");
+  f.inputs.pitch=0;
+  s.step(10);
+  assert.deepEqual([f.trim,c.stabilizer,c.pitch],[-2,-2,0]);
+  const handoff=new Circuit();
+  handoff.phase="ready";
+  handoff.controls.trimTo(1.75,2);
+  handoff.takeControls();
+  handoff.step(.1);
+  assert.equal(handoff.manual!.trim,1.75);
+  assert.equal(handoff.controls.stabilizer,1.75);
+});
+
+test("380 elevators rotate rigidly on both swept hinges and follow the trimmed spar",()=>{
+  const root=new Group(),change=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const c=new Circuit().controls;
+  const tail=root.getObjectByName("Stabilizers") as Mesh;
+  const p=tail.geometry.attributes.position,rest=p.clone();
+  const point=(i:number)=>new Vector3().fromBufferAttribute(p,i);
+  const ends=[-1,1].flatMap(side=>[4,12].map(station=>{
+    const indices=Array.from({length:p.count},(_,i)=>i).filter(i=>
+      Math.abs(rest.getZ(i)*side-station)<1.2 && rest.getX(i)>69.8);
+    assert.ok(indices.length>2);
+    const a=indices[0],b=indices.at(-1)!;
+    return {a,b,length:point(a).distanceTo(point(b))};
+  }));
+  for(const pitch of [-1,.5,1]){
+    c.pitch=pitch;change(0,c);
+    for(const {a,b,length} of ends){
+      assert.ok((point(a).y-rest.getY(a))*pitch>0);
+      assert.ok(Math.abs(point(a).distanceTo(point(b))-length)<.00002);
+    }
+  }
+  const a=ends[0].a;
+  const before=point(a);
+  c.trimTo(10,9);change(0,c);
+  assert.ok(point(a).y>before.y+.6);
+  c.pitch=0;c.trimTo(0,9);change(0,c);
+  assert.deepEqual(p.array,rest.array);
+});
+
 test("380 gusts follow position and span and fade to zero at runway height",()=>{
   const f=new Circuit();
   f.practice();

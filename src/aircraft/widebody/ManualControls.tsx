@@ -4,11 +4,12 @@ import type {useFlightControls} from "../../controls/FlightPad";
 import {HudInputs,type FlightAdjustmentProps} from "../FlightHud";
 import type {Circuit} from "./circuit";
 import type {widebodyPilot} from "./pilot";
+import {trimDown,trimUp} from "./actuators";
 
 export function adjustments(s:Circuit,refresh:()=>void):FlightAdjustmentProps{
   const flight=s.manual!;
   return {flaps:flight.flap,flapLabel:s.highLift.label,
-    flapAngle:s.highLift.position,flapLimit:4,trim:flight.trim,trimLimits:[-6,8],
+    flapAngle:s.highLift.position,flapLimit:4,trim:flight.trim,trimLimits:[trimDown,trimUp],
     moveFlaps:d=>{flight.select(s,"KeyF",d<0);refresh();},
     moveTrim:d=>{flight.select(s,d<0 ? "BracketLeft":"BracketRight");refresh();}};
 }

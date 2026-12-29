@@ -3,6 +3,7 @@ import {canvasMap} from "../geometry";
 import {bay,e4} from "../gannet";
 import {b3} from "./dimensions";
 import {inboard} from "./fan";
+import {elevatorDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
@@ -172,8 +173,15 @@ function systems(c:Pen,s:Circuit){
   for(const [x,y,n] of [[144,86,1],[62,177,2],[226,177,2],[109,200,3],[179,200,3]]){
     for(let j=0;j<n;j++)for(const a of [-11,3])fill(c,col,x+a,y+j*12,8,10);
   }
-  text(c,"GEAR "+gear,144,263,17,col===grey ? white:col);
-  text(c,"N/W "+Math.round(-s.steering*deg)+"°",144,290,17,green);
+  text(c,"GEAR "+gear,72,261,17,col===grey ? white:col);
+  text(c,"N/W "+Math.round(-s.steering*deg)+"°",216,261,17,green);
+  const {stabilizer,pitch}=s.controls;
+  function position(label:string,x:number,value:number){
+    text(c,label,x,288,15,white,"left");
+    text(c,Math.abs(value).toFixed(1)+"°"+(Math.abs(value)<.05 ? "":value>0 ? " UP":" DN"),x+124,288,16,green,"right");
+  }
+  position("THS",9,stabilizer);
+  position("ELEV",152,elevatorDegrees(pitch));
   const h=s.highLift;
   function travel(label:string,x:number,deg:number,amount:number,target:number){
     text(c,label+" "+deg+"°",x+53,329,17,white);
@@ -214,7 +222,7 @@ export function instruments(){
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
-      s.controls.reversers,s.reverseSelected,s.reversePower,
+      s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.reverseSelected,s.reversePower,
       ...s.n1,...s.cores.map((core,i)=>[core.mode(s.n1[i]),Math.round(core.n2),Math.round(core.n3),Math.round(core.egt)])].join("/");
     if(next===key)return;
     key=next;

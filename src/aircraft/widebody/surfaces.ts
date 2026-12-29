@@ -10,9 +10,9 @@ import {span} from "./dimensions";
 import {fullFlap,fullSlat} from "./highLift";
 import {Actuators} from "./actuators";
 import {wingSignals} from "./signals";
+import {horizontalTail} from "./tailplane";
 
 type Batch=ReturnType<typeof model>;
-const tailplane:Section[]=[[0,57.2,69.6,8.3,.87],[6,61,70.16,9.17,.6],[15.185,68.2,71.44,10.74,.19]];
 const stations=[0,.002,.006,.017,.034,.065,.096,.122,.14,.31,.54,.68,.72,.8,.91,.997,1];
 function rows(a:number,b:number,table=sections){
   return [section(a,table),...table.filter(s=>s[0]>a && s[0]<b),section(b,table)];
@@ -72,15 +72,15 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     }
   }
   let prior:Limit|undefined;
-  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastPitch=0,lastYaw=0,lastBrake=0,lastDump=0,lastRelief=0;
+  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastYaw=0,lastBrake=0,lastDump=0,lastRelief=0;
   return (f:number,s:Actuators,slats:number)=>{
     const port=s.tip(1),starboard=s.tip(-1);
-    if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll && lastPitch===s.pitch &&
+    if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll &&
        lastYaw===s.yaw && lastBrake===s.spoilers && lastDump===s.dump && lastRelief===s.relief)return;
     lastRelief=s.relief;
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
-    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastPitch=s.pitch;lastYaw=s.yaw;lastBrake=s.spoilers;
+    lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastYaw=s.yaw;lastBrake=s.spoilers;
     const limit=s.spoiler(-1) || s.spoiler(1) ? undefined:f ? extended:clean;
     // Reset a closing linkage once before skipping it on subsequent flex.
     const count=Math.max(prior?.parts??parts.length,limit?.parts??parts.length);
@@ -430,9 +430,9 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   const drives:(()=>void)[]=[],tracks:(()=>void)[]=[];
   fin(tail,moving,parts);
   for(const side of [-1,1]){
-    const joint=(start:number,hinge:number,angle:Pose,slide?:Motion["slide"],face=0,stabilizer=false)=>{
-      parts.push({start,end:moving.vertices,angle,slide,tail:stabilizer,
-        axis:z=>skin(section(z,stabilizer ? tailplane:sections),hinge,1,face)});
+    const joint=(start:number,hinge:number,angle:Pose,slide?:Motion["slide"],face=0)=>{
+      parts.push({start,end:moving.vertices,angle,slide,
+        axis:z=>skin(section(z),hinge,1,face)});
     };
     panel(fixed,wingStations,side,.14,.54,wing,"walkway");
     // Recess only the strip below the eight spoiler blades.
@@ -498,19 +498,12 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       aileron(fixed,moving,side,i);
       parts.push({start,end:moving.vertices,axis:hingeAxis,angle:(f,s)=>s.aileron(side,i,f)});
     }
-    panel(tail,tailplane,side,0,.72,wing);
-    panel(tail,rows(0,2.32,tailplane),side,.722,1,silver);
-    for(const [a,b] of [[2.37,8.52],[8.58,15.185]]){
-      const start=moving.vertices;
-      panel(moving,rows(a,b,tailplane),side,.73,1,"#aebfcc");
-      joint(start,.72,(_,s)=>s.pitch*.455,undefined,0,true);
-    }
     const tip=side*(span/2-.044);
     fixed.addOwned(loft([[5.27,48.95,49.65],[6.37,46.83,49.23],[7.55,48.29,49.27]]
       .map(([y,x,last])=>[[x,y,0],[x+.51,y,.044],[last,y,0],[x+.51,y,-.044],[x,y,0]])),teal,[0,0,tip]);
     wingSignals(fixed,side);
   }
-  finish(root,tail.finish(),metal,"Stabilizers");
+  const trim=horizontalTail(root,metal,tail);
   const limit=()=>({count:moving.drawCount,parts:parts.length,vertices:moving.vertices});
   const clean=limit();
   for(const fit of tracks)fit();
@@ -520,5 +513,5 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   const animate=drive(root,metal,moving.finish(),parts,clean,extended);
   const neutral=new Actuators();
   animate(0,neutral,0);
-  return (f:number,s=neutral,slats=f)=>{flex(s);animate(f,s,slats);};
+  return (f:number,s=neutral,slats=f)=>{flex(s);animate(f,s,slats);trim(s);};
 }

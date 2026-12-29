@@ -597,3 +597,7 @@ The gate model now shares the flight model's paint and fins, and the window view
 ### A380 flyby
 
 Runway, climb and waterfront passes now have a fixed stereo perspective. Check the next camera position against hills and buildings, particularly on banked turns. Compare abrupt changes of thrust from the ground with the wing seat, then evaluate buffering short engine histories to carry the timing of each change to the observer.
+
+### A380 tail
+
+The four elevator panels, trimmable stabilizer and separate WHEEL / F CTL indications are in place. Next, fit the exhaust to the tail loft and connect the auxiliary turbine, inlet and sound to ground operations at B3.

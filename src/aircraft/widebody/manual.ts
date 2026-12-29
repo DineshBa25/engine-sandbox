@@ -3,6 +3,7 @@ import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 import {liftScale,liftSlope} from "./wingLoad";
+import {trimDown,trimUp} from "./actuators";
 import type {Circuit} from "./circuit";
 
 const g=9.80665,kt=1852/3600;
@@ -27,7 +28,8 @@ export class ManualFlight{
   gearDown:boolean;
   private readonly lift:Circuit["highLift"];
   get flap(){return this.lift.lever;}
-  trim=0;
+  trim:number;
+  private readonly balancedTrim:number;
   park:boolean;
   reverse:boolean;
   reversePower:number;
@@ -38,6 +40,10 @@ export class ManualFlight{
   touchdown?:number;
   failed="";
   constructor(s:Circuit){
+    // The reduced flight model already balances the current path at
+    // neutral stick. Carry any existing trim through a guided handoff.
+    this.balancedTrim=s.controls.stabilizer;
+    this.trim=Math.round(this.balancedTrim*4)/4;
     this.reverse=s.reverseSelected;
     this.reversePower=s.reversePower;
     this.throttle=this.reverse ? 0:s.lever;
@@ -60,7 +66,7 @@ export class ManualFlight{
       case "KeyG":if(s.height>0)this.gearDown=!this.gearDown;break;
       case "KeyF":this.lift.select(clip(this.flap+(shift ? -1:1),0,4),s.airspeed*1.94384);break;
       case "BracketLeft":case "BracketRight":
-        this.trim=clip(this.trim+(code==="BracketLeft" ? -.25:.25),-6,8);
+        this.trim=clip(this.trim+(code==="BracketLeft" ? -.25:.25),trimDown,trimUp);
         break;
     }
   }
@@ -87,6 +93,8 @@ export class ManualFlight{
   advance(s:Circuit,dt:number,wet:number){
     if(this.failed)return;
     const c=this.inputs,ground=s.height===0;
+    s.controls.trimTo(this.trim,dt);
+    const trimPitch=.006*(s.controls.stabilizer-this.balancedTrim);
     const wind=this.wind*kt,headwind=wind*Math.sin(s.yaw);
     const speed=s.airspeed;
     if(this.reverse)this.reversePower=clip(this.reversePower+c.throttle*.312*dt,0,1);
@@ -114,8 +122,8 @@ export class ManualFlight{
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
       s.steering=move(s.steering,-turn*limit,dt*.62);
       s.yaw+=dt*s.speed*Math.tan(s.steering)/(pivot-noseGear);
-      const pull=Math.max(0,c.pitch)*clip((speed-63)/11,0,1);
-      s.pitch=move(s.pitch,pull*.159,dt*.057);
+      const pull=clip(c.pitch*.159+trimPitch,0,.159)*clip((speed-63)/11,0,1);
+      s.pitch=move(s.pitch,pull,dt*.057);
       s.bank=move(s.bank,0,dt*.23);
     }else{
       s.steering=move(s.steering,0,dt*.62);
@@ -127,7 +135,7 @@ export class ManualFlight{
       s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)-c.yaw*.026);
       const level=g*Math.cos(this.path)/Math.max(.2,q*Math.cos(s.bank));
       const alpha=clip((level-base)/liftSlope,-.09,.206);
-      const target=this.path+alpha+.132*c.pitch+.006*this.trim;
+      const target=this.path+alpha+.132*c.pitch+trimPitch;
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
     const lift=clip(base+liftSlope*(s.pitch-this.path),-.6,maxLift);

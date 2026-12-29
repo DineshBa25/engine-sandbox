@@ -48,6 +48,7 @@ const views={
   Spoilers:[10.27,8.06,-8.8,3.64,6.58,-16.4,33],
   "Flap tracks":[9.32,9.19,-9.6,6.62,5.24,-15.75,27],
   Ailerons:[19.95,13.55,-28,10.42,7.36,-32.2,41],
+  Elevators:[42.92,14.77,-17.45,31.23,9.25,-8.63,36],
   Tail:[55,18,-18,30,15.3,0,55],
   Chase:[102,26,-16,0,6.5,0,32],
   Wing:[-17.35,8.45,-4.18,1.7,3.15,-24,52],
@@ -177,7 +178,12 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const wide=view==="Wing" ? T.MathUtils.smoothstep(camera.aspect,.95,1.73):0;
     wingLookDown=.134*wide;
     if(interior(view))(section??deck)!.resize(camera.aspect,h);
-    else if(view!=="Flyby")camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+4*wide)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+    else if(view!=="Flyby"){
+      // Include the trailing edge at full stick even above the short
+      // landscape thrust and gear controls.
+      const extra=view==="Elevators" ? (h<400 ? 15:4)*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
+      camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
+    }
     camera.updateProjectionMatrix();
     invalidate();
   }
@@ -254,6 +260,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // Follow the lower half of the truck as the ramp limits the eye.
       if(view==="Gear bay")focus.y-=1.23*(1-T.MathUtils.smoothstep(s.height,0,3));
       camera.lookAt(focus.applyQuaternion(aircraft.quaternion).add(aircraft.position));
+      if(view==="Elevators")camera.rotateX(-.03*T.MathUtils.smoothstep(camera.aspect,1,1.7));
     }
     sky.position.copy(camera.position);
     if(jet.root.visible){
