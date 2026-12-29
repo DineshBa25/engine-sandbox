@@ -20,7 +20,7 @@ export class AuxiliaryPower{
     if(this.lit || this.starter)return "START";
     return this.n1 || this.n2 ? "COAST":this.door ? "FLAP":"OFF";
   }
-  step(dt:number,request:boolean,cores:Core[]){
+  step(dt:number,request:boolean,cores:Core[],packLoad:number){
     if(request){
       this.cooling=0;
       this.door=Math.min(1,this.door+dt/3.6);
@@ -30,7 +30,7 @@ export class AuxiliaryPower{
       // compressor as each valve closes, keeping N1 governed under load.
       let air=0;
       if(this.available)for(const core of cores)air+=core.air;
-      this.bleed=move(this.bleed,Math.min(1,air*.41),dt*1.1);
+      this.bleed=move(this.bleed,Math.min(1,air*.41+packLoad),dt*1.1);
       const target=86+11*this.bleed;
       this.n2=move(this.n2,target,dt*(!this.lit ? 3.2:this.n2<82 ? 4.3:6.5));
       this.starter=this.n2<40;

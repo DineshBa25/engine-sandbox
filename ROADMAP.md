@@ -609,3 +609,7 @@ The aft upper-deck seat now faces the moving surfaces. Slab crossings and wheel 
 ### A380 controls and cabin sound
 
 The two rudder leaves now share a swept pivot and a recessed seal. Revisit deflection scheduling at speed with flight control data. Compare cabin sound between the decks at B3, during the staggered start and over the waterfront. Check how much of the engine character survives the wind noise.
+
+### A380 acoustic perspectives
+
+Recheck engine balance in Flyby against the two decks after the addition of transmitted shaft noise. Look at changes of thrust while passing the observer and at touchdown. The current outside listener accounts for propagation in the spatial field but still hears throttle changes without a travel delay.

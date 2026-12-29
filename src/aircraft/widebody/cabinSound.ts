@@ -1,0 +1,83 @@
+import type {Circuit} from "./circuit";
+import type {EngineEar} from "./engineSound";
+import {fanHz,inboard} from "./fan";
+import {ipHz} from "./core";
+import {engines,wingGear} from "./dimensions";
+
+type Driver=(hz:number,level:number)=>void;
+type Wash=(to:AudioNode,offset:number,q:number,period:number,bank:AudioScheduledSourceNode[])=>Driver;
+type Tone=(to:AudioNode,wave:PeriodicWave|undefined,bank:AudioScheduledSourceNode[])=>Driver;
+type Target=(param:AudioParam,value:number,time?:number)=>void;
+
+// A left and right patch of windows and overhead diffusers. Sit near a
+// window to hear more of the flow at that wall. Look out and the same
+// side extends ahead and behind the listener, across the stereo field.
+export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:Tone,set:Target){
+  const bank:AudioScheduledSourceNode[]=[];
+  const bus=ctx.createGain();
+  bus.gain.value=0;
+  bus.connect(out);
+  // Structure-borne vibration travels through the wing roots. Each
+  // engine retains its own N1 and N2, even when N1 is still winding
+  // down. Small rotor speed differences beat against one another.
+  const harmonics=ctx.createPeriodicWave(new Float32Array(5),Float32Array.of(0,1,.64,.21,.09));
+  const mounts=engines.map((engine,i)=>{
+    const path=ctx.createStereoPanner();
+    path.connect(bus);
+    const low=tone(path,harmonics,bank),intermediate=tone(path,undefined,bank);
+    return (s:Circuit,ear:EngineEar,transmission:number)=>{
+      const dx=wingGear-ear.x,z=Math.sign(engine.z)*4-ear.z;
+      set(path.pan,.43*(dx*ear.rightX+z*ear.rightZ)/Math.hypot(dx,z,2));
+      const strength=transmission*(inboard(i) ? 1:.61);
+      const fan=fanHz(s.n1[i]),ip=ipHz(s.cores[i].n2);
+      low(fan,.031*strength*(fan/45)**2);
+      intermediate(ip,.009*strength*(ip/120)**1.73);
+    };
+  });
+  const sides=[-1,1].map((side,i)=>{
+    const vents=ctx.createStereoPanner(),skin=ctx.createStereoPanner();
+    vents.connect(bus);skin.connect(bus);
+    const motor=tone(vents,undefined,bank);
+    const fan=wash(vents,.46+2.43*i,3.2,5.68-.22*i,bank);
+    const duct=wash(vents,2.31+1.74*i,.88,4.54+.48*i,bank);
+    const body=wash(skin,1.71+2.41*i,.92,5.97-.61*i,bank);
+    const glass=wash(skin,3.08-1.47*i,1.09,4.36+.51*i,bank);
+    return (s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number)=>{
+      const upper=!flight && ear.y>8;
+      const half=flight ? 1.65:upper ? 2.78:3.18;
+      const near=1/(1+.42*Math.abs(half*side-ear.z));
+      const ahead=-ear.rightX*side;
+      const across=ear.rightZ*side;
+      set(vents.pan,.67*across+.36*ahead);
+      set(skin.pan,.73*across-.52*ahead);
+      // Electric fans continue to recirculate at pack cutout. The
+      // upper deck has a local return, the main deck a central mixer.
+      const t=s.elapsed,flow=s.air.supply;
+      const air=.68*flow+.32*Math.min(1,.79*s.air.ground+(i ? s.air.left:s.air.right));
+      const speedHz=(flight ? 154:upper ? 127:113)+1.34*i+.32*Math.sin(t*1.27+i);
+      const position=(.61+.49*near)*(flight ? .86:upper ? 1:.93);
+      motor(speedHz,.00115*position);
+      fan(speedHz*(upper ? 2.7:3.5),.057*position);
+      duct(376+air*(flight ? 775:upper ? 517:352),.05*position*air**1.6);
+      // Turbulent boundary layer. Higher frequencies penetrate the
+      // flight deck glazing. The deeper wake aft excites lower bands.
+      const aft=Math.min(1,Math.max(0,(ear.x-17)/38));
+      const eddy=1+.061*Math.sin(t*(2.9+i)+Math.sin(t*3.7))+.035*Math.sin(t*(8.7+i));
+      const pressure=speed**2*(.59+.72*near)*eddy;
+      body(83+speed*(152-51*aft),pressure*(.124+.041*aft)*(upper ? .78:1));
+      glass(327+speed*(flight ? 812:458-135*aft),pressure*(flight ? .052:upper ? .028:.022)*(1+.42*wet));
+    };
+  });
+  return {
+    update(s:Circuit,ear:EngineEar,flight:boolean,speed:number,wet:number){
+      set(bus.gain,1,.043);
+      const transmission=(flight ? .46:ear.y>8 ? .62:1)/(1+Math.abs(ear.x-wingGear)/22);
+      for(const mount of mounts)mount(s,ear,transmission);
+      for(const side of sides)side(s,ear,flight,speed,wet);
+    },
+    release(){
+      set(bus.gain,0,.022);
+      for(const source of bank)source.stop(ctx.currentTime+.22);
+    },
+  };
+}

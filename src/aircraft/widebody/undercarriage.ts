@@ -60,6 +60,10 @@ export class Undercarriage{
     let changed=false,sliding=0,loaded=0;
     this.slip=this.bodyContacts=this.wingContacts=0;
     this.mains*=Math.exp(-10*dt);this.nose*=Math.exp(-12*dt);
+    // Terminate each impact below −120 dB. Multiplying subnormal
+    // numbers can otherwise keep both strut noise sources alive at B3.
+    if(this.mains<1e-6)this.mains=0;
+    if(this.nose<1e-6)this.nose=0;
     for(const leg of this.legs){
       const {x,z,radius,half}=leg;
       let extension=free*leg.stroke,tilt=free*leg.hanging;

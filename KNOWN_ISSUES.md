@@ -638,3 +638,7 @@ The aft window uses a repositioned upper cabin section. The aisle is local to th
 ### A380 rudder
 
 Both leaves share the yaw actuator and the full mechanical travel at all speeds. Rudder travel limitation with airspeed, yaw damper and independent hydraulic faults remain open. The hinge line, fairing, recess, seals and dischargers have estimated dimensions.
+
+### A380 cabin acoustics and fresh air
+
+The cabin model assumes working electric fans, a normal automatic start with a common manifold, and an external ground air unit at B3. Relative flows, the timing of valve motion, engine bleed availability and transmission from wing to seats are estimates. It omits thermal control, pressure control, zone faults, individual vents and manual overhead operation. Audio recordings are synthetic. A mobile viewport in a desktop browser cannot establish phone audio latency, loudness or battery use.

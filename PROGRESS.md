@@ -2938,3 +2938,13 @@ A sound-enabled Chromium run verified the upper bridge at B3, reboarding at the 
 Compare the [old full-right view](docs/380-fin-pre.jpg) to [the same angle after the hinge change](docs/380-fin-turned.jpg). The two leaves now swing together on the swept pin, carrying the colours and static dischargers. The [systems page](docs/380-fin-ctl.jpg) shows left rudder separately from nosewheel steering. The [wet night approach](docs/380-fin-night.jpg) shows the illuminated fin with full left pedal. The [parked stand model](docs/380-fin-park.jpg) uses the same closed seams.
 
 A triangle sweep found intersections at large rudder angles in the first rounded profile. After tapering the blade shoulders and adjusting the seals, all 121 positions from −30° to +30° cleared the fin. The door and tail check passed 186 combinations. Sound-enabled Chromium checks covered both pedals on 27R and on approach, with 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 emulation. The production build and 980 tests passed.
+
+### A380 cabin airflow and engine vibration
+
+Compare the [earlier cabin](docs/380-air-before.mp3) with the [revised mix](docs/380-air-after.mp3) at the same volume. The first 12 seconds are from the [upper window after pushback](docs/380-air-start.jpg). At three seconds, engine two takes starter air. Listen for the recirculation fans during the lull and the ignition rumble at seven seconds. The last six seconds are from that same seat over Gannet Bay. Both clips use the same 14 dB listening gain. The [aft seat](docs/380-air-aft.jpg) has a stronger low exhaust sound on that leg.
+
+The flight with sound in Chromium covered B3, the upper deck during engine start, the main deck at rotation, the upper deck in climb, the aft window over the bay, cockpit approach, touchdown, rollout, shutdown and ground air reconnection. After APU spin-down, the audio source count at the gate matched the start of the trip. The production build and 981 tests passed.
+
+The first gate return after optimizing idle filters left two silent strut sources running. The nose and main impact envelopes now finish at −120 dB. A second complete flight ended with 38 active sources in the cabin, matching the starting count. The revised landing recording differed by at most one step of the 16-bit output.
+
+With audio enabled, the rainy night manual approach covered the main deck, upper deck, wing seat, cockpit and exterior. The wing seat fit the controls at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 in Chromium emulation.

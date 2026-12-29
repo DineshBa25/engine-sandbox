@@ -167,10 +167,11 @@ test("the APU clears its inlet before start, takes starter loads and cools befor
   f.command();f.step(7);
   assert.ok(a.lit && !a.starter && !a.available);
   f.step(75);
-  assert.deepEqual([f.phase,a.mode,a.n1,a.n2],["start","AVAIL",100,86]);
+  assert.deepEqual([f.phase,a.mode,a.n1],["start","BLEED",100]);
+  assert.ok(f.air.auxiliaryLoad>0 && a.bleed===f.air.auxiliaryLoad && a.n2>86);
   f.start(1);f.step(1);
   const one=a.bleed;
-  assert.ok(one>0 && a.n2>86);
+  assert.ok(one>0 && a.n2>86 && f.air.auxiliaryLoad===0);
   f.start(3);f.step(2);
   assert.ok(a.bleed>one && a.mode==="BLEED" && a.n1===100);
   f.command();f.step(42);
@@ -185,6 +186,27 @@ test("the APU clears its inlet before start, takes starter loads and cools befor
   assert.ok(a.n2<7 && a.door>0 && a.door<1);
   f.step(5);
   assert.deepEqual([a.mode,a.door,a.n1,a.n2],["OFF",0,0,0]);
+});
+
+test("380 fresh air moves from the gate to the APU, yields to starter air and returns on engine bleed",()=>{
+  const s=new Circuit(),air=s.air;
+  assert.equal(air.ground,1);
+  s.command();s.step(9);
+  assert.equal(air.supply,0);
+  s.command();s.step(82);
+  assert.deepEqual([air.ground,air.left,air.right],[0,1,1]);
+  assert.ok(air.auxiliaryLoad>0);
+  s.command();s.step(.45);
+  assert.ok(air.supply>0 && air.supply<1);
+  s.step(20);
+  assert.equal(air.supply,0);
+  s.step(21);
+  assert.deepEqual([air.left,air.right,air.auxiliaryLoad],[1,1,0]);
+  s.practice(true);
+  assert.deepEqual([s.air.left,s.air.right,s.air.ground],[1,1,0]);
+  s.cores[0].lit=s.cores[1].lit=false;
+  s.air.step(2,false,false,s.cores);
+  assert.deepEqual([s.air.left,s.air.right],[0,1]);
 });
 
 test("380 motoring, light-off, air cutout and idle follow the selected engine",()=>{
@@ -1143,6 +1165,7 @@ function circuit(wet:number){
   assert.deepEqual(stops,["docked","clear","start","idle","hold","ready","clearRunway","parked","off","complete"]);
   assert.equal(f.bridge,1);
   assert.ok(f.elapsed>1100 && f.u===b3.u && f.toStop===0);
+  assert.deepEqual([f.gearState.mains,f.gearState.nose],[0,0]);
   f.command();
   assert.deepEqual(f,new Circuit());
   return slowed;

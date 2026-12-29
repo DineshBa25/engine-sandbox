@@ -3749,3 +3749,11 @@ Sampling the same dry circuit every 20 ms gave a maximum change at the starboard
 ### A380 fin and moving surfaces
 
 At full right pedal on 27R in the 900 × 460 Tail view, Chromium software WebGL submitted 400,838 triangles across 174 calls, up from 398,766 across 174. The isolated B3 stand viewed from the rear quarter remained at ten calls and six textures, with 145,363 triangles versus 144,327. Rudder motion now updates its part of the tail buffer independently. A gust no longer uploads the rudders with the wing, and pedal movement alone no longer deforms the wing buffers.
+
+### A380 cabin audio
+
+Matched 44.1 kHz stereo Chromium renders used the same noise seed and 40 Hz simulation updates. At the forward upper window over the waterfront, RMS changed from −34.23 to −37.24 dBFS. Comparing the middle five seconds by frequency band, 500–4,000 Hz fell 6.7 dB and 25–165 Hz rose 0.5 dB. The same six seconds measured −36.44 dBFS on the main deck, −34.79 at the aft window and −38.71 on the flight deck. During the first engine start, the second immediately before the command averaged −47.0 dBFS. Two seconds into motoring the level was −54.3 dBFS. The highest sample in seven new recordings was 0.1712 full scale.
+
+Six seconds of stereo upper-deck audio rendered offline in a median of 486 ms versus 551 ms before the cabin change. This compares five alternating render pairs after warm-up with 40 updates per simulated second. With the flight state held constant, nine pairs gave 414 ms versus 507 ms. Timing varies with host load and includes browser scheduling. These are desktop offline measurements and do not establish real-time mobile capacity.
+
+At B3, the initial cabin build ran 78 sources outdoors and 96 inside. Starting broadband layers only when audible brought those counts down to 21 outside and 38 on either deck, in the cockpit and by the wing. In the 13-second manual gear and brake recording, two reversals of gear travel and two spoiler commands reached 0.895 peak without clipping.

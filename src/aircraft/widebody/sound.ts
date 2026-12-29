@@ -6,6 +6,7 @@ import {spoilerWake} from "./spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,inboard,speedOfSound,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
 import {engineField,engineFlow,soundField,type EngineEar as Eye} from "./engineSound";
+import {interiorSound} from "./cabinSound";
 import {groundSound} from "../jet/groundSound";
 import {bodyGear,engines,length,noseGear} from "./dimensions";
 import type {Circuit} from "./circuit";
@@ -41,16 +42,36 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
   const samples=noise.getChannelData(0);
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  // Gear, starters and other intermittent sounds spend most of the
+  // flight silent. Only run their filters while audible. Keep the loop
+  // phase tied to the audio clock, even after a stop and restart.
+  const epoch=ctx.currentTime;
   function wash(to:AudioNode,offset:number,q:number,period=6,bank?:AudioScheduledSourceNode[]){
-    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),depth=ctx.createGain();
-    filter.type="bandpass";filter.Q.value=q;
-    source.buffer=noise;source.loop=true;
-    source.loopEnd=Math.floor(period*ctx.sampleRate)/ctx.sampleRate;
-    source.connect(filter).connect(depth).connect(to);
-    bank?.push(source);
-    source.start(ctx.currentTime,offset);
-    depth.gain.value=0;
-    return (f:number,d:number)=>{set(filter.frequency,f);set(depth.gain,d);};
+    const length=Math.floor(period*ctx.sampleRate)/ctx.sampleRate;
+    function begin(f:number){
+      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),depth=ctx.createGain();
+      filter.type="bandpass";filter.Q.value=q;filter.frequency.value=f;
+      source.buffer=noise;source.loop=true;source.loopEnd=length;
+      depth.gain.value=0;
+      source.connect(filter).connect(depth).connect(to);
+      source.onended=()=>depth.disconnect();
+      const now=ctx.currentTime;
+      source.start(now,(offset+now-epoch)%length);
+      return {source,filter,depth};
+    }
+    // The cabin and APU already manage their sources as a group.
+    let voice=bank ? begin(350):undefined;
+    if(voice)bank!.push(voice.source);
+    return (f:number,d:number)=>{
+      if(!voice && !d)return;
+      voice??=begin(f);
+      set(voice.filter.frequency,f);
+      set(voice.depth.gain,d);
+      if(!d && !bank){
+        voice.source.stop(ctx.currentTime+.5);
+        voice=undefined;
+      }
+    };
   }
   function whine(to:AudioNode,wave?:PeriodicWave,bank?:AudioScheduledSourceNode[]){
     const rotor=ctx.createOscillator(),tone=ctx.createGain();
@@ -179,6 +200,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     };
   });
   const wind=wash(compress,3.8,.55);
+  let interior:ReturnType<typeof interiorSound>|undefined;
   const buffet=wash(compress,5.21,1.2);
   // Flap edge noise is broad and changes with airspeed. The lower,
   // unsteady pressure fluctuations follow the spoilers on that wing.
@@ -265,6 +287,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   function release(){
     if(lastTime<0)return;
     lastTime=-1;
+    interior?.release();interior=undefined;
     undercarriage.release();
     leading.release();trailing.release();
   }
@@ -298,7 +321,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     for(const wing of wings)wing(s,speed,eye);
     const air=eye?.velocity ? Math.min(1,26/Math.hypot(eye.x-35,eye.y-6,eye.z)):1;
     buffet(98+63*speed,air*speed**2*drag*(deck ? .26:.52));
-    wind(213+343*speed,(.004+air*speed**2*(deck ? .136:.08))*(1+.17*wet));
+    wind(213+343*speed,deck ? 0:(.004+air*speed**2*.08)*(1+.17*wet));
   }
   let trip:ReturnType<typeof groundSound>|undefined;
   let visiting=false;
@@ -317,6 +340,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     mechanisms(s,deck,wet,eye);
     const ear=listener ? {x:listener.z,y:listener.y,z:-listener.x,rightX:-Math.sin(listener.yaw),rightZ:-Math.cos(listener.yaw)}
       :eye??{x:34,y:12,z:seat ? -17:0,rightX:0,rightZ:pan};
+    if(deck){
+      interior??=interiorSound(ctx,compress,wash,whine,set);
+      interior.update(s,ear,!listener,Math.min(1.35,s.airspeed/88),wet);
+    }else if(interior){
+      interior.release();interior=undefined;
+    }
     for(const layer of layers)layer(s,ear,!!listener);
     if(s.apu.door)apu??=auxiliary();
     apu?.(s,ear,!!listener);

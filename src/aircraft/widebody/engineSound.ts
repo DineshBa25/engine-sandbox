@@ -42,11 +42,14 @@ export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:E
 export function engineFlow(state:Core,n1:number,reverse:number){
   const load=Math.max(0,(n1-20)/74);
   const flame=state.lit ? Math.min(1,state.n3/52):0;
-  const gas=flame*(.85+.15*load)+state.fire;
+  // The first flame is audible right away. Build the low-frequency
+  // pressure pulse over the next third of a second as the annulus lights.
+  const burst=state.fire*Math.min(1,5*(1-state.fire));
+  const gas=flame*(.85+.15*load)+burst;
   const bypass=(n1/21)**1.32*(1-.72*reverse);
-  const rumble=.34*flame+1.26*load*flame+1.72*state.fire;
+  const rumble=.34*flame+1.26*load*flame+1.6*burst;
   const combustion=.18*gas/(1+.65*load);
-  const jet=.031*bypass+.049*gas+.097*state.fire;
+  const jet=.031*bypass+.049*gas+.097*burst;
   // Only residual windmilling flow remains after cutoff. Avoid pinning
   // inlet noise at idle strength for the first seconds of the coast.
   const intake=state.lit ? Math.min(1,.55*state.n3/59+.45*state.n2/43):.53*(n1/21)**1.5;

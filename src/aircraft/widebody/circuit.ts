@@ -2,6 +2,7 @@ import {HighLift,fullFlap,fullSlat} from "./highLift";
 import {fanHz,inboard} from "./fan";
 import {Core,fanIdle as idle} from "./core";
 import {AuxiliaryPower} from "./apu";
+import {CabinAir} from "./cabinAir";
 import {Actuators} from "./actuators";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
@@ -103,6 +104,7 @@ export class Circuit{
   n1=[0,0,0,0];
   readonly cores=Array.from({length:4},()=>new Core());
   readonly apu=new AuxiliaryPower();
+  readonly air=new CabinAir();
   rotation=[0,0,0,0];
   started=[false,false,false,false];
   sequence=false;
@@ -157,6 +159,7 @@ export class Circuit{
     this.thrust=this.lever*72;
     this.n1.fill(idle+this.thrust);
     for(const core of this.cores)core.steady(this.n1[0]);
+    this.air.onEngines();
     this.change(approach ? "final":"ready");
     this.takeControls();
     this.gearState.advance(this,0,0,this.speed,this.climbRate);
@@ -215,7 +218,7 @@ export class Circuit{
       this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
       this.phase==="exit" || this.phase==="clearRunway" || this.phase==="inbound" ||
       this.phase==="parking" || this.phase==="parked" || this.phase==="shutdown" || this.phase==="off";
-    this.apu.step(dt,support,this.cores);
+    this.apu.step(dt,support,this.cores,this.air.auxiliaryLoad);
     if(this.phase==="start" && this.sequence){
       // Stagger the inboard pair and then the outboards.
       for(const [order,i] of [1,2,0,3].entries())if(this.timer>=order*5)this.start(i);
@@ -232,6 +235,8 @@ export class Circuit{
       const n1=this.n1[i]=this.cores[i].step(dt,before,target);
       this.rotation[i]=(this.rotation[i]+fanHz((before+n1)/2)*2*pi*dt)%(2*pi);
     }
+    const ground=this.phase==="docked" || this.phase==="boarding" || this.phase==="complete";
+    this.air.step(dt,ground,support && this.apu.available,this.cores);
     if(this.manual){
       this.manual.advance(this,dt,wet);
       return;
