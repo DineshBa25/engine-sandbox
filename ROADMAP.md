@@ -849,3 +849,7 @@ Compare grass and runway sound on phone speakers during a mixed landing with one
 Repeat the full and half speed brake selections on physical phones. Check the handle and flap quadrant in direct sunlight, then repeat at night with the wing lights on. Compare roll reversals with the speed brake in and out at the same airspeed. Keep the grass recovery and the disarmed landing in the approach checks.
 
 Check the A380 overhead pedestal view on physical touchscreens with both normal and large controls. Compare the flap detents and speed brake stop on headphones, phone speakers and with cabin noise present. Recheck rapid lever reversals at low frame rates.
+
+### Gannet Bay arrivals
+
+Check E1 through E4 in both phone orientations on real hardware. Compare the painted turns, the map and the steering angle from the flight deck. Extend manual docking to pilots who leave guidance on a taxiway. Survey a paved connection from the southern runway before offering B3 guidance there.

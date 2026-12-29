@@ -1,4 +1,5 @@
-import {exitArc,gateStop,gateTurn,inbound} from "../../aircraft/widebody/taxiPath";
+import {aligned,arrival,exitArc,gateStop,gateTurn,inbound,onParallel} from "../../aircraft/widebody/taxiPath";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {b3} from "../../aircraft/widebody/dimensions";
 import * as T from "three";
 import {airportIsland,apronGrid,bay,departurePath,e4,exitHalfWidth,gatePath,gateStation,lineupStation,serviceBay,taxiExits,taxiHalf} from "../../aircraft/gannet";
@@ -226,30 +227,48 @@ function e4Turn(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
   }
 }
 
-// The westbound arrival turns off 27R in the opposite direction to a
-// landing from Port Alder. The two paths share the straight on E2.
+// Paint only the missing branches. E2 already has an eastbound arrival
+// from Port Alder and E4 shares both bends with the 27R departure.
 function taxiBack(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
-  for(const [first,last] of [[0,exitArc],[gateTurn,gateStop]]){
+  function guide(route:ReturnType<typeof arrival>,first:number,last:number){
     const path=[];
-    for(let i=0;i<=96;i++){
-      const q=inbound(first+(last-first)*i/96);
+    const count=Math.ceil(last-first);
+    for(let i=0;i<=count;i++){
+      const q=inbound(first+(last-first)*i/count,route);
       path.push([q.u,q.v]);
       if(i && i%12===0 && q.v>2)lamp(q.u,q.v,.055,q.v<100 && i%24 ? "#ffca45":"#41eca1",.95);
     }
     stripe(paint,.45,path);
   }
+  guide(arrival(exit),0,exitArc);
+  guide(arrival(exit),gateTurn,gateStop);
+  const [e1,,e3]=taxiExits;
+  guide(arrival(e1),0,onParallel);
+  const east=arrival(e3);
+  guide(east,0,onParallel);
+  guide(arrival(e3,false),0,exitArc);
+  guide(east,gateTurn+east.extra,aligned+east.extra);
   taxiSign(root,fixtures,b3.u-182,parallel-35,false,"B3 →");
-  // The exit sign faces the westbound crew and stands beyond the runway shoulder.
-  const map=canvasMap(384,128,c=>{
-    c.fillStyle="#ffda4f";c.fillRect(0,0,384,128);
-    c.fillStyle="#171f27";c.font="bold 101px sans-serif";c.textAlign="center";c.fillText("← E2",192,99);
+  // One atlas and draw for both directions, beyond the runway shoulder.
+  const signs=taxiExits.flatMap(u=>[1,-1].filter(dir=>u+92*dir>0 && u+92*dir<length)
+    .map(dir=>({u:u+92*dir,dir,label:dir===1 ? "← "+arrival(u).name:arrival(u).name+" →"})));
+  signs.push({u:b3.u+182,dir:1,label:"← B3"});
+  const map=canvasMap(384,128*signs.length,c=>{
+    c.fillStyle="#ffda4f";c.fillRect(0,0,384,128*signs.length);
+    c.fillStyle="#171f27";c.font="bold 101px sans-serif";c.textAlign="center";
+    signs.forEach(({label},i)=>c.fillText(label,192,128*i+99));
   });
-  const sign=new T.Mesh(new T.PlaneGeometry(4.5,1.45),new T.MeshBasicMaterial({map,toneMapped:false}));
-  sign.rotation.y=Math.PI;
-  sign.position.set(53,1.12,-exit-92);
-  root.add(sign);
-  fixtures.box("#24333e",[53,1.12,-exit-91.85],4.65,1.6,.25);
-  for(const side of [-1,1])fixtures.box("#83847b",[53+side*1.32,.27,-exit-91.85],.15,.54,.15);
+  const faces=signs.map(({u,dir,label},i)=>{
+    const v=label.includes("B3") ? parallel-35:53;
+    const face=new T.PlaneGeometry(4.5,1.45);
+    if(dir===1)face.rotateY(Math.PI);
+    const uv=face.attributes.uv;
+    for(let j=0;j<uv.count;j++)uv.setY(j,1-(i+.98-.96*uv.getY(j))/signs.length);
+    fixtures.box("#24333e",[v,1.12,-u],4.65,1.6,.25);
+    for(const side of [-1,1])fixtures.box("#83847b",[v+side*1.32,.27,-u],.15,.54,.15);
+    return face.translate(v,1.12,-u-.16*dir);
+  });
+  root.add(new T.Mesh(mergeGeometries(faces),new T.MeshBasicMaterial({map,toneMapped:false})));
 }
 
 export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
@@ -259,7 +278,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   strip(root,axis,light);
   runwayLights(lamp,axis);
   pavement(asphalt,axis,side);
-  line(paint,yellow,.39,60,lane,axis ? e4.u:exit+bay.radius,lane);
+  line(paint,yellow,.39,axis ? 60:taxiExits[0]+bay.radius,lane,axis ? e4.u:exit+bay.radius,lane);
   if(!axis)line(paint,yellow,.39,gate-bay.radius,lane,e4.u-bay.radius,lane);
   const exits=taxiExits;
   for(let u=60;u<=length-60;u+=20){
@@ -270,7 +289,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     if(axis || u<exit-35 || (u>gate+35 && u<e4.u-bay.radius))lamp(u,lane,.052,"#44eda7");
   }
   for(const u of exits){
-    if(axis || (u!==exit && u!==e4.u))line(paint,yellow,.38,u,axis,u,lane);
+    if(axis)line(paint,yellow,.38,u,axis,u,lane);
     // Two solid and two dashed bars on the taxiway side of the hold.
     for(let i=0;i<4;i++){
       const v=axis+side*(e4.hold-i*.67);

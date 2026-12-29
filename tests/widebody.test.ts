@@ -3158,6 +3158,71 @@ test("B3 fits the double decker and interlocks bridge travel, push and start",()
   assert.equal(f.phase,"start");
 });
 
+function onPavement(f:Circuit){
+  for(const t of trucks)for(const [index,axle] of t.axles.entries())for(const side of [-1,1]){
+    const dx=t.x+axle-pivot,z=t.z+side*t.track[index]/2;
+    const u=f.u+dx*Math.sin(f.yaw)-z*Math.cos(f.yaw);
+    const v=f.v+dx*Math.cos(f.yaw)+z*Math.sin(f.yaw);
+    if(!bayPaved(...bayPoint(u,v),t.width/2,true))assert.fail("Wheel left the pavement during "+f.phase+" at "+u+", "+v);
+  }
+}
+
+test("manual 380 arrivals can take the next usable exit and park at B3 from either direction",()=>{
+  for(const [u,west,name] of [[2689,true,"E2"],[1650,true,"E1"],[1250,false,"E2"],
+    [2300,false,"E3"],[3180,false,"E4"],[3540,true,"E3"]] as const){
+    const s=new Circuit();
+    s.practice();
+    s.u=u;s.v=west ? 17:-17;s.speed=11;
+    s.yaw=(west ? 1:-1)*Math.PI/2+4*Math.PI+.19;
+    assert.equal(s.taxiOption?.route.name,name);
+    const yaw=s.yaw;
+    s.vacate("missed");assert.ok(s.manual);
+    s.vacate(name);
+    assert.ok(!s.manual && s.caption.includes(name));
+    assert.deepEqual([s.u,s.yaw,s.speed],[u,yaw,11]);
+    let cleared=false;
+    for(let i=0;i<11000 && s.phase!=="parked";i++){
+      const {u,v,yaw,speed}=s;
+      s.step(.05,1);
+      assert.ok(Math.abs(yaw-s.yaw)<.009 && Math.abs(speed-s.speed)<.06);
+      assert.ok(Math.abs(Math.hypot(s.u-u,s.v-v)-s.speed*.05)<.006);
+      onPavement(s);
+      if(s.phase==="clearRunway"){
+        assert.ok(s.caption.includes(name) && !s.speed && s.v+pivot-length>e4.hold);
+        cleared=true;s.command();
+      }
+    }
+    assert.ok(cleared && s.parkBrake && s.toStop===0 && guidance(s)==="STOP");
+    assert.equal(s.u,b3.u);
+    assert.ok(s.apu.available && !s.flaps && s.started.every(Boolean));
+    s.command();s.step(35);s.command();s.step(9);
+    assert.ok(s.canVisit);
+  }
+});
+
+test("manual rollout keeps hot brakes and fan state, with an optional exit after reverse stows",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  const m=s.manual!;
+  assert.ok(!s.taxiOption);
+  s.step(66.5,1);m.throttle=0;m.inputs.pitch=.34;s.step(1.2,1);m.inputs.pitch=0;s.step(6.3,1);
+  assert.ok(m.touchdown && !s.taxiOption);
+  m.select(s,"KeyV");m.inputs.brakes=1;s.step(30,1);
+  assert.ok(!s.taxiOption && !s.speed && s.brakes.hottest>30);
+  m.select(s,"KeyV");m.select(s,"KeyB");s.step(1);
+  assert.ok(!s.taxiOption);
+  s.step(5);
+  const record=()=>[s.u,s.v,s.elapsed,s.wheelDistance,s.brakes.hottest,...s.n1];
+  const before=record();
+  s.vacate("E2");
+  assert.deepEqual(record(),before);
+  assert.ok(!s.parkBrake && !s.manual);
+  s.step(4);s.takeControls();
+  assert.ok(s.manual && s.speed>1);
+  s.v=51;
+  assert.ok(!s.taxiOption);
+});
+
 function circuit(wet:number){
   const f=new Circuit(),stops:string[]=[];
   let climb=false,approach=false,slowed=0,distance=Infinity;
@@ -3207,12 +3272,7 @@ function circuit(wet:number){
     if(f.phase==="shutdown")assert.equal(f.bridge,0);
     if(f.phase==="boarding")assert.ok(f.n1.every(n=>n===0));
     if(f.height>0)continue;
-    for(const t of trucks)for(const [index,axle] of t.axles.entries())for(const side of [-1,1]){
-      const dx=t.x+axle-pivot,z=t.z+side*t.track[index]/2;
-      const u=f.u+dx*Math.sin(f.yaw)-z*Math.cos(f.yaw);
-      const v=f.v+dx*Math.cos(f.yaw)+z*Math.sin(f.yaw);
-      if(!bayPaved(...bayPoint(u,v),t.width/2,true))assert.fail("Wheel left the pavement during "+f.phase+" at "+u+", "+v);
-    }
+    onPavement(f);
   }
   assert.ok(climb && approach);
   assert.deepEqual(stops,["docked","clear","start","idle","hold","ready","clearRunway","parked","off","complete"]);

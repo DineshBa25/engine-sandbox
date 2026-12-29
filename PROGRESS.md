@@ -3382,3 +3382,13 @@ In manual flight open Pedestal. Drag the black grip for the speed brake and the 
 Compare the [previous cockpit mix](docs/380-pedestal-before.mp3) and [new latch sounds](docs/380-pedestal-hand.mp3) at the same playback level. Arm and disarm sounds come first, followed by the speed brake moving out and back, then the flap selector at about five seconds. Both listening copies have 12 dB of gain.
 
 The production build and 190 focused tests passed. Chromium recorded the same selections by mouse at 900 × 460 in night rain and by touch at 320 × 480 in daylight. Tapped every flap setting in both directions at 320 × 480 and 568 × 320. Also inspected the pedestal at 390 × 844, 768 × 1024 and 1366 × 768. These were browser checks with emulated input.
+
+### A380 manual landing to B3
+
+After landing on 27R or 09L, slow to taxi speed, set idle thrust and stow reverse. **Taxi via E2** (or another available exit) hands the current aircraft to guidance. Use **Take controls** to fly or steer manually again while leaving the runway. Once clear, select **Taxi to B3**, then **Shut down**, **Dock bridges** and **Enter terminal**. The same taxi offer is in the flight menu after a runway tow.
+
+The island mesh could hide the runway from the cockpit. Compare the [previous runway view](docs/380-taxi-turf.jpg) with the [same manual stop](docs/380-taxi-deck.jpg). The airport now has cutouts for both runways. Guidance follows the [lit exit](docs/380-taxi-wet.jpg) and can approach the B3 stop from either end of the parallel taxiway.
+
+A 320 × 480 Chromium touch replay left the runway, crossed [grass at 67 kt](docs/380-taxi-grass.jpg), used Back to runway with Flaps 3 and took E3 to [stand B3](docs/380-taxi-stand.jpg). After shutdown and bridge docking, the pilot entered the main-deck gallery. Six additional simulations checked all 22 tire paths across all four exits. The largest speed step at a 50 ms update fell from 0.362 to 0.024 m/s in those runs.
+
+Daylight touch emulation at 320 × 480 and a 900 × 460 mouse replay in night rain both landed at 463 ft/min. After reverse and pedal braking, each pilot selected E2, stopped beyond the holding bars, continued to [the B3 stop](docs/380-taxi-docking.jpg), shut down the four engines, docked both bridges, entered the terminal and reboarded. Also checked the taxi offer at 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. The menu uses a shorter label after an overflow at 320 px. These were browser checks.

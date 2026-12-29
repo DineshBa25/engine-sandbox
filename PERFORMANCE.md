@@ -4178,3 +4178,9 @@ In matched manual replays starting at 138 kt, brake input began 2.4 seconds into
 Matched eight-second, stereo Chromium OfflineAudioContext renders at 44.1 kHz used the same approach, controls and noise seed. The cockpit went from −37.84 to −37.59 dBFS RMS with a peak of −16.49 dBFS. Isolated speed brake strikes were 3.84 dB stronger on the left, and the flap latch was 3.84 dB stronger on the right. The upper deck and exterior renders differed from their baselines by at most one 16-bit quantization step. Each cached impact occupies 94 ms of stereo float audio, about 65 KiB for the pair at 44.1 kHz. There are no additional continuously running sources.
 
 The manual pedestal camera and lever fittings moved the 320 × 480 view from 31 draws and 42,482 triangles to 32 and 42,806. In night rain at 900 × 460 the same comparison went from 35 and 95,828 to 36 and 96,152. Measured with SwiftShader in Chromium.
+
+### Gannet Bay runway surface and arrivals
+
+In Chromium at 320 × 480 the earlier view from the A380 cockpit after stopping on 27R submitted 98 draws and 193,792 triangles. The cutouts, curved paint, signs and taxi display submitted 97 draws and 197,658 triangles in the repeat, about 2% more geometry. The spoiler view at 126 kt went from 87 draws and 411,530 triangles to 88 and 415,400. One canvas atlas and one draw cover the new exit sign faces. The turf shares its original island batch.
+
+At 900 × 460 in night rain the cockpit at rest submitted 119 draws and 234,682 triangles. The E2 turn in Chase used 121 draws and 472,978 triangles. These counts include the visible aircraft and airport. Software rendering with concurrent Chromium replays and skipped intermediate draws cannot establish physical phone frame rates.

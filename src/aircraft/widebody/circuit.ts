@@ -18,7 +18,7 @@ import {ManualFlight} from "./manual";
 import {acceleration,Departure} from "./runway";
 import {Brakes} from "./brakes";
 import {b3,noseGear,parkingNose} from "./dimensions";
-import {clearAt,exitStart,gateStop,gateTurn,inbound,pivot,pushEnd,pushPose} from "./taxiPath";
+import {clearAt,exitStart,gateStop,inbound,pivot,pushEnd,pushPose,runwayJoin} from "./taxiPath";
 
 // The guided demonstration and the manual handoff share one airframe. Both horizontal paths
 // follow the bogie centre; the nose gear tracks outside a turn.
@@ -171,13 +171,45 @@ export class Circuit{
       this.phase==="boarding" || this.phase==="complete";
   }
   get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
-  get toStop(){return gateStop-this.distance;}
+  private arrival:ReturnType<typeof runwayJoin>=undefined;
+  private get stop(){return gateStop+(this.arrival?.route.extra??0);}
+  get toStop(){return this.stop-this.distance;}
+  get exitName(){return this.arrival?.route.name??"E2";}
+  get landingRunway(){return this.arrival?.route.west===false ? "09L":"27R";}
+  get taxiingIn(){
+    return this.phase==="exit" || this.phase==="clearRunway" || this.phase==="inbound" || this.phase==="parking";
+  }
+  taxiPose(ahead=0){
+    const d=this.distance+ahead;
+    return this.arrival ? this.arrival.pose(d):inbound(d);
+  }
+  get caption(){
+    if(this.phase==="exit" || this.phase==="clearRunway")return captions[this.phase].replace("E2",this.exitName);
+    return captions[this.phase];
+  }
+  get taxiOption(){
+    const m=this.manual;
+    if(!m || m.failed || this.height || this.gear!==1 || this.pitch>.0001 || this.bank ||
+      m.reverse || this.controls.reversers || m.throttle>.13)return;
+    return runwayJoin(this.u,this.v,this.yaw,this.speed);
+  }
+  vacate(name:string){
+    // Recheck at the tap. The aircraft may have passed the turn while
+    // the menu was open. Never silently take a different exit.
+    const join=this.taxiOption;
+    if(!join || join.route.name!==name)return;
+    this.arrival=join;
+    this.distance=-join.ahead;
+    this.manual=undefined;
+    this.change("exit");
+  }
   get canTakeControls(){
     return ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land","exit","clearRunway"].includes(this.phase);
   }
   takeControls(){
     if(!this.canTakeControls)return;
     this.check.cancel();
+    this.arrival=undefined;
     this.manual=new ManualFlight(this);
     this.change("manual");
   }
@@ -234,11 +266,14 @@ export class Circuit{
       case "complete":Object.assign(this,new Circuit());break;
     }
   }
-  private ground(limit:number,target:number,acc:number,dt:number){
+  private ground(limit:number,target:number,acc:number,dt:number,along=1){
     const remain=limit-this.distance;
-    this.speed=approach(this.speed,Math.min(target,Math.sqrt(2*acc*remain)),dt*acc);
-    this.distance=Math.min(limit,this.distance+this.speed*dt);
-    if(this.distance===limit)this.speed=0;
+    // Reserve braking distance after this step's travel, not before.
+    // v * dt + v² / (2a) <= remain keeps the last few metres smooth.
+    const step=dt*acc;
+    this.speed=approach(this.speed,Math.min(target,Math.sqrt(2*acc*remain+step*step)-step),step);
+    this.distance=Math.min(limit,this.distance+this.speed*dt*along);
+    if(limit-this.distance<.00001){this.distance=limit;this.speed=0;}
     return this.distance===limit;
   }
   step(seconds:number,wet=0,rain=0){
@@ -383,13 +418,18 @@ export class Circuit{
         break;
       }
       case "exit":case "inbound":case "parking":{
+        this.pitch=approach(this.pitch,0,dt*.028);
         const leaving=this.phase==="exit";
-        const toBend=gateTurn-this.distance;
-        const limit=leaving ? 4.6:this.v<bay.parallel && toBend>0 ? 4.5:
+        const toBend=this.toStop-pushEnd;
+        const joining=leaving && this.distance<0;
+        const limit=joining ? Math.min(12,Math.sqrt(4.6**2-.88*this.distance)):
+          leaving ? 4.6:this.v<bay.parallel && toBend>0 ? 4.5:
           toBend>0 ? Math.min(10,Math.sqrt(3.6**2+.81*toBend)):this.toStop<28 ? 1.65:3.6;
-        const done=this.ground(leaving ? clearAt:gateStop,limit,.48,dt);
-        const pose=inbound(this.distance);
-        this.u=pose.u;this.v=pose.v;this.yaw=pose.yaw-2*pi;
+        const done=this.ground(leaving ? clearAt:this.stop,limit,.48,dt,joining ? Math.abs(Math.sin(this.yaw)):1);
+        const pose=this.taxiPose();
+        this.u=pose.u;this.v=pose.v;
+        // Stay on the same revolution as the pilot, including after 360° turns.
+        this.yaw=pose.yaw+2*pi*Math.round((oldYaw-pose.yaw)/(2*pi));
         this.thrust=done ? 0:this.speed>5 ? 7:4;
         if(done)this.change(leaving ? "clearRunway":"parked");
         else if(toBend<0 && this.phase==="inbound")this.change("parking");

@@ -2944,3 +2944,11 @@ The speed-brake and flap levers share the dimensions of the painted scales. A ra
 The flap handle moves independently of the two powered transmissions. The same high-lift controller accepts taps, drags, the HUD, keyboard commands and guided operation. See [Airbus A380 Technical Training Manual, ATA 27, pp. 52–53](https://studylib.net/doc/25657804/ata27-mc1) for the five pilot positions and automatic modifications to surface commands.
 
 Two short stereo buffers model contact and latch sounds on the flight deck. A change of camera, pause or aircraft resets the listener's starting position. Active sources end after each impact. Actuator and airflow sounds still follow the surfaces at the wings.
+
+### A380 manual arrival at B3
+
+The taxi offer uses the pilot's current position, speed and heading. A cubic curve matches both the lateral offset and heading on the runway, then feeds the first turn at zero offset and slope. Forward speed projected onto the runway advances this part of the path. The exit and stand use the same bogie reference as pushback. Reversing the first bend lets the pilot arrive on 09L or 27R. Reversing the last two bends connects the eastern exits to B3.
+
+The pilot accepts the route in the current aircraft. The engine cores, wheel travel, brakes, APU, camera and clock keep running. The map and ground markings use the same turn geometry as guidance. Brake planning reserves the distance travelled in the current time step before computing the remaining stopping distance.
+
+See [Airbus A380 Aircraft Characteristics, December 2025](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf), sections 4-3-0 and 4-5-2, for swept paths and 90° runway exits. Gannet Bay uses a 60 m runway, a 30 m taxiway and a 32 m bogie turn radius. The simulated path is an estimate. The Airbus examples also include procedures that track the centreline with the cockpit.

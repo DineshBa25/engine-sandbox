@@ -908,3 +908,7 @@ The grass sound and dry dust are procedural estimates. Grass uses a shared bump 
 The travel cap, handle rate, pitch compensation and automatic stow margins are simulator estimates. Automatic stow checks the lift available at the trim limit, bank and thrust. A steep descent, high bank or late flare can still produce a hard landing. The two HUD bars show mean left and right panel angles as fractions of full deployment. The handle percentage on the flight control display shows the pilot's selection.
 
 The A380 selector angles, hand speed and latch sounds are estimates. The camera is positioned for reading the pedestal scales. Small touch targets are easier to reach with a drag from the grip. The flight HUD retains the flap step buttons and the separate Spoilers button. The four physical thrust handles display power and reverse position. Set thrust with the power slider, keys or a controller.
+
+### A380 taxi assistance
+
+B3 guidance starts on the northern runway, 27R or 09L. The aircraft needs a usable turn ahead, gear down, reverse stowed, thrust at or below 13%, speed at or below 12 m/s (23 kt), and a heading within about 11° of the runway, within 17 m of the centreline. These limits affect the offer only. You can still drive on grass or use Back to runway. The southern runway has no paved link to B3. Guidance follows a fixed path and does not provide traffic separation.

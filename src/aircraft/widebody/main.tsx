@@ -15,7 +15,7 @@ import {onGallery} from "./galleries";
 import {widebodyPilot} from "./pilot";
 import {adjustments,ManualControls} from "./ManualControls";
 import {flightScene,cameras,type Camera} from "./scene";
-import {Circuit,captions} from "./circuit";
+import {Circuit} from "./circuit";
 import "./widebody.css";
 
 const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Flyby","Front"];
@@ -147,7 +147,7 @@ function Flight(){
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
   </FlightSetup>;
   const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
-  const label=captions[s.phase];
+  const label=s.caption;
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
     s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
@@ -159,6 +159,14 @@ function Flight(){
   const recover=flight?.canReturn(s) && <TouchButton onClick={()=>{
     pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
   }}>Back to runway</TouchButton>;
+  const taxi=s.taxiOption?.route.name;
+  function vacate(compact=false){
+    if(!taxi || paused)return;
+    const action=flight?.park ? "Release park":"Exit runway";
+    return <TouchButton key={taxi} className="enter-terminal" title={action+" and taxi via "+taxi} onClick={()=>{
+      pilot.release();rate(1);s.vacate(taxi);refresh();
+    }}>{compact ? "Taxi via "+taxi:<>{action} <span>Taxi via {taxi} ›</span></>}</TouchButton>;
+  }
   const stand=<TouchButton onClick={()=>startAt("stand")}>Restart at B3</TouchButton>;
   const transfer=s.canTakeControls && <TouchButton onClick={()=>startAt("here")}>Take controls</TouchButton>;
   const pads=manual && !paused && !editing && <ManualControls s={s} pilot={pilot} controls={controls} refresh={refresh}/>;
@@ -173,9 +181,11 @@ function Flight(){
     <div className="viewport sim-stage">
       <div ref={host} className="canvas"/>
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
-        adjustments={adjust} warning={flight?.warning(s)} advisory={visit || flight?.cue(s)}
+        adjustments={adjust} warning={flight?.warning(s)}
+        advisory={visit || (flight?.touchdown!==undefined && vacate()) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {!flight?.failed && recover}
+          {vacate(true)}
           {arm}
           {setup}
           <FlightWeather/>
@@ -211,7 +221,7 @@ function Flight(){
       <span>{label}<small>{flight?.warning(s) || flight?.cue(s) || status}</small></span>
       <span>{Math.round(data.ias)} kt<small>{Math.round(s.height*3.281)} ft</small></span>
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
-      {visit}{playback}{transfer}{action}
+      {visit}{playback}{transfer}{action}{vacate(true)}
       {adjust && !paused && <FlightAdjustments {...adjust}/>}
       {recover}
       {flight && stand}

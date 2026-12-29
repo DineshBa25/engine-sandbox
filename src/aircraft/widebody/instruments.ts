@@ -1,6 +1,6 @@
 import * as T from "three";
 import {canvasMap} from "../geometry";
-import {bay,e4} from "../gannet";
+import {bay,e4,taxiExits} from "../gannet";
 import {b3} from "./dimensions";
 import {inboard} from "./fan";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
@@ -97,7 +97,7 @@ export function relative(s:Circuit,u:number,v:number){
 function navigation(c:Pen,s:Circuit){
   const {knots,heading}=readings(s);
   text(c,"GS "+knots,8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
-  text(c,"27R",274,17,18,blue,"right");
+  text(c,s.taxiingIn ? s.exitName:s.landingRunway,274,17,18,blue,"right");
   const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
   const scale=123/(1852*nm);
   c.save();c.translate(144,174);c.beginPath();c.arc(0,0,123,0,2*Math.PI);c.clip();
@@ -109,16 +109,24 @@ function navigation(c:Pen,s:Circuit){
     if(nm<=2){
       const taxi=v ? v-bay.parallel:bay.parallel;
       path(c,"#899ab2",3,...p(60,taxi),...p(e4.u,taxi));
-      for(const u of [60,bay.exit,2900,e4.u])path(c,"#899ab2",3,...p(u,v),...p(u,taxi));
+      for(const u of taxiExits)path(c,"#899ab2",3,...p(u,v),...p(u,taxi));
     }
   }
   path(c,yellow,2,...p(b3.u,bay.parallel),...p(b3.u,b3.stop));
   const [x,y]=p(b3.u,b3.stop);
   text(c,"B3",x,y+10,14,yellow);
   c.strokeStyle=green;c.lineWidth=2;c.beginPath();
-  for(let d=circuitExtent[0];d<=circuitExtent[1];d+=160){
-    const {u,v}=routePose(d),[x,y]=p(u,v);
+  // Trace the actual clearance from the current bogie station, including
+  // the pilot's lead-in and the correct side of the stand.
+  const mark=(point:{u:number;v:number})=>{
+    const [x,y]=p(point.u,point.v);
     c.lineTo(x,y);
+  };
+  if(s.taxiingIn){
+    for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
+    mark(s.taxiPose(s.toStop));
+  }else{
+    for(let d=circuitExtent[0];d<=circuitExtent[1];d+=160)mark(routePose(d));
   }
   c.stroke();c.restore();
   arc(c,144,174,124,white);
@@ -131,7 +139,9 @@ function navigation(c:Pen,s:Circuit){
   path(c,yellow,4,128,176,144,170,160,176);
   text(c,"RANGE "+nm+" NM",144,322,17,blue);
   path(c,grey,2,0,342,288,342);
-  text(c,"GANNET BAY  /  27R",144,363,18,green);
+  const route=s.phase==="exit" || s.phase==="clearRunway" ? s.landingRunway+"  /  "+s.exitName:
+    s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":"GANNET BAY  /  "+s.landingRunway;
+  text(c,route,144,363,18,green);
 }
 
 function engines(c:Pen,s:Circuit){
@@ -165,7 +175,7 @@ function engines(c:Pen,s:Circuit){
     s.reversePower ? "REV "+Math.round(s.reversePower*100)+"%":"REV IDLE";
   text(c,reversing ? reverse:forward,144,320,19,reversing && !deployed ? orange:green);
   const apu=s.apu;
-  if(apu.mode==="OFF")text(c,captions[s.phase].toUpperCase(),144,357,15,blue);
+  if(apu.mode==="OFF")text(c,s.caption.toUpperCase(),144,357,15,blue);
   else{
     text(c,"APU   N1 "+Math.round(apu.n1)+"%   "+apu.mode,144,357,17,apu.available ? green:blue);
   }
@@ -266,7 +276,7 @@ function systems(c:Pen,s:Circuit){
 function flightPlan(c:Pen,s:Circuit){
   text(c,"F-PLN   GANNET BAY",144,21,20);
   fill(c,grey,0,45,288,30);text(c,"FROM B3    RWY 27R",144,61,18,green);
-  const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP","27R       LAND","E2     B3 IN"];
+  const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP",s.landingRunway+"       LAND",s.exitName+"     B3 IN"];
   const names=["taxi","roll","climb","ridge","coast","turn","flare","exit"];
   const phase=Object.keys(captions).indexOf(s.phase);
   const current=s.manual ? -1:Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
@@ -274,7 +284,7 @@ function flightPlan(c:Pen,s:Circuit){
     if(i===current)fill(c,"#163d44",0,87+i*30,288,30);
     text(c,leg,144,103+i*30,18,i===current ? green:white);
   });
-  text(c,s.phase==="parking" ? s.toStop.toFixed(1)+" M TO B3":captions[s.phase].toUpperCase(),144,356,15,blue);
+  text(c,s.phase==="parking" ? s.toStop.toFixed(1)+" M TO B3":s.caption.toUpperCase(),144,356,15,blue);
 }
 
 // Eight physical displays share five canvases. Changing a camera never
