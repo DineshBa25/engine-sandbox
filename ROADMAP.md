@@ -857,3 +857,7 @@ Check E1 through E4 in both phone orientations on real hardware. Compare the pai
 ### A380 fuel and loading
 
 Retain the 335, 395 and 495 t ground-clearance checks and compare the next changes at the same camera angles. Expand the common fuel supply to separately fed wing and trim tanks, with transfer driven by engine demand and centre of gravity. Compare the wing response and the deck-to-bridge height before and after transfer. Keep heavy departure practice and normal landing mass distinct. Check the short landscape fuel display with physical touch and compare the engine 3 throttle sweep on phone speakers and headphones.
+
+### Gannet Bay crosswind landings
+
+Repeat the 27R approach with both winds after changing wing or landing gear behaviour. Track nose heading separately from course, the first axle to touch, the rollout offset and steering after a grass crossing. Compare pilot takeover with a centred rudder on a physical phone. Next, tie visible windsocks and precipitation drift to the same wind and check a 09L approach before adding gusts.

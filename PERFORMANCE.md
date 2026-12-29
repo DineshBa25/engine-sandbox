@@ -4198,3 +4198,11 @@ Compared with d775fec, the 12 JavaScript resources on the A380 page grew from 1,
 At 900 × 460, the stationary Engines view submitted 83 draws and 393,978 triangles in both builds. Slats held at 61 draws and 336,323 triangles, Panel at 141 and 209,572, Wing seat at 75 and 414,518. A Node replay of the first 60 seconds of manual flight measured 12.32 and 15.52 µs of process CPU time per 1/60 s simulation step respectively. These are medians of 15 alternating runs after five warmups, with other browser work on the host. The measurements varied substantially. Browser captures used software WebGL with intermediate draws skipped, so they give no device frame rate.
 
 For a seeded 14 s throttle sweep near the right engines, 40–150 Hz RMS rose from −26.50 to −23.39 dBFS in seconds 2–5. The 250–500 Hz band rose from −29.91 to −26.84 dBFS. Uncompressed peaks over the full sweep were −2.28 and −0.97 dBFS. Both published comparison clips have 1.5 dB of additional headroom before MP3 encoding.
+
+### A380 crosswind practice
+
+The 12 A380 JavaScript resources grew from 1,465,544 bytes at a200dd1 to 1,469,575 bytes. Level 6 gzip rose by 1,377 bytes to 490,130. The track marker shares the existing display canvas. The wind drift uses the existing plume particles.
+
+At 900 × 460 in rain, the earlier calm and new north wind runs each submitted 135 draws and 250,298 triangles in the cockpit and 186 draws and 544,830 triangles in Chase during the flare. Rollout used 187 draws with 566,006 and 565,994 triangles respectively. A 60 s manual departure replay at 60 Hz used median process CPU times of 13.10 and 13.96 µs per step over 15 alternating runs after five warmups. Results varied with concurrent work. Chromium used software WebGL and a controlled clock with intermediate draws skipped. This does not measure hardware FPS.
+
+The dry landing comparisons use the same random seed and a fixed listener near the main wheels. In ten seconds of 44.1 kHz stereo, peak absolute levels before MP3 encoding were 0.784 in calm air, 0.717 with assistance and 0.783 with pedals held centered. RMS levels were −18.21, −18.18 and −18.22 dBFS.

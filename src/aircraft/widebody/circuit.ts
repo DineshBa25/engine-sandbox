@@ -165,7 +165,7 @@ export class Circuit{
   tow=0;
   get airspeed(){
     if(!this.manual || this.height>0)return this.speed;
-    return Math.max(0,this.speed+this.manual.wind*1852/3600*Math.sin(this.yaw));
+    return Math.max(0,this.speed+this.manual.motion.head(this.yaw));
   }
   get reverseSelected(){
     return !this.height && this.gear===1 &&
@@ -231,7 +231,7 @@ export class Circuit{
     this.manual=new ManualFlight(this);
     this.change("manual");
   }
-  practice(approach=false){
+  practice(approach=false,south=0){
     // A runway start uses the dispatch chosen at B3. The final
     // exercise always starts at the reference landing weight.
     const load=this.fuel.block;
@@ -262,6 +262,8 @@ export class Circuit{
     this.air.onEngines();
     this.change(approach ? "final":"ready");
     this.takeControls();
+    this.manual!.motion.south=south;
+    if(approach && south)this.manual!.lineUpFinal(this);
     this.gearState.advance(this,0,0,this.speed,this.climbRate);
     this.hydraulics.advance(this,0);
   }

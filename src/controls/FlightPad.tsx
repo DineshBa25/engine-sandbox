@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { Icon, Tool } from "../components/SimulatorUI";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { pedalPressure, savePreferences } from "./analog";
-import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, manualWinds, windLabel, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
+import { defaultFlightControls, flightKey, flightLayout, loadFlightControls, manualWinds, windLabel, gannetCrosswinds, crosswindLabel, runwayCameras, rudderPosition, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
@@ -59,8 +59,8 @@ export function useFlightControls() {
     clean:layout==="clean", focus:layout==="flight-focus"};
 }
 
-export function FlightSetup({controls, children, manual=true, jet=false}:{
-  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; manual?:boolean; jet?:boolean;
+export function FlightSetup({controls, children, manual=true, jet=false, runway27=false}:{
+  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; manual?:boolean; jet?:boolean; runway27?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const {options, change, setEditing, tilt, controller} = controls;
@@ -92,10 +92,13 @@ export function FlightSetup({controls, children, manual=true, jet=false}:{
       <section className="flight-choice manual-wind" data-setting="Practice wind">
         Practice wind
         <div role="group" aria-label="Practice wind">
-          {manualWinds.map(windEastKt=><TouchButton key={windEastKt} aria-pressed={options.windEastKt===windEastKt}
-            onClick={()=>change({...options,windEastKt})}>{windLabel(windEastKt)}</TouchButton>)}
+          {manualWinds.map(windEastKt=><TouchButton key={windEastKt} aria-pressed={options.windEastKt===windEastKt && !(runway27 && options.windSouthKt)}
+            onClick={()=>change({...options,windEastKt,windSouthKt:0})}>{windLabel(windEastKt)}</TouchButton>)}
+          {runway27 && gannetCrosswinds.map(windSouthKt=><TouchButton key={windSouthKt} aria-pressed={options.windSouthKt===windSouthKt}
+            onClick={()=>change({...options,windEastKt:0,windSouthKt})}>{crosswindLabel(windSouthKt)}</TouchButton>)}
         </div>
-        <small>Wind from the west or east during manual flight. On runway 36, steer slightly left for W or right for E to hold the centerline.</small>
+        <small>{runway27 ? "Choose N or S before Final 27R for a crosswind. Flare around 40 ft. The aircraft helps align the nose unless you bank or use the pedals.":
+          "Wind from the west or east during manual flight. On runway 36, steer slightly left for W or right for E to hold the centerline."}</small>
       </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}
         change={centerOnTouch=>change({...options,centerOnTouch})}/>

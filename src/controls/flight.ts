@@ -6,11 +6,16 @@ export const runwayCameras = ["Auto","Nose","Cockpit","Chase"] as const;
 export type RunwayCamera = typeof runwayCameras[number];
 // Positive knots carry the aircraft east, i.e. wind from the west.
 export const manualWinds = [0, 6, -6] as const;
+export const gannetCrosswinds = [10, -10] as const;
+export function crosswindLabel(southKt:number) {
+  return (southKt>0 ? "N " : "S ")+Math.abs(southKt)+" kt";
+}
 export function windLabel(eastKt:number) {
   return eastKt===0 ? "Calm" : (eastKt>0 ? "W " : "E ")+Math.abs(eastKt)+" kt";
 }
 export const defaultFlightControls = {
   windEastKt:0 as typeof manualWinds[number],
+  windSouthKt:0 as 0|typeof gannetCrosswinds[number],
   runwayCamera:"Auto" as RunwayCamera,
   jetFlareAssist:false,
   rudderSensitivity:1, rudderDeadZone:6, brakeMidpoint:50,
@@ -21,9 +26,10 @@ export const defaultFlightControls = {
 export type FlightOptions = typeof defaultFlightControls;
 
 export function loadFlightControls() {
-  return loadPreferences(flightKey, defaultFlightControls, raw => ({
+  return loadPreferences<FlightOptions>(flightKey, defaultFlightControls, raw => ({
     runwayCamera:runwayCameras.find(view=>view===raw.runwayCamera) ?? "Auto",
     windEastKt:manualWinds.find(wind=>wind===raw.windEastKt) ?? 0,
+    windSouthKt:raw.windEastKt ? 0:gannetCrosswinds.find(wind=>wind===raw.windSouthKt) ?? 0,
     jetFlareAssist:raw.jetFlareAssist===true,
     rudderSensitivity:setting(raw.rudderSensitivity,.5,2,defaultFlightControls.rudderSensitivity),
     rudderDeadZone:setting(raw.rudderDeadZone,0,25,defaultFlightControls.rudderDeadZone),

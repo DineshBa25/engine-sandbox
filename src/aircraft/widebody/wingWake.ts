@@ -1,4 +1,5 @@
 import type {Circuit} from "./circuit";
+import {knot} from "./wind";
 import {pivot} from "./taxiPath";
 import {liftCoefficient} from "./wingLoad";
 import {inletCloud,relativeHumidity} from "./moisture";
@@ -106,13 +107,13 @@ export class WingWake{
       const load=unit((lift-.77)/1.35)*(1-s.controls.spoiler(side,flap ? 6:8));
       p.strength=density*(flap ? f*load*(.32+.68*incidence):.53*unit((load-.53)/.47)*incidence);
       // Carry the downward velocity and small sideways curl in the
-      // direction they had at release. Wind is positive along runway U.
+      // direction they had at release. Positive wind is east and south.
       const a=p.time*(flap ? 17:22)+side*2.4;
       const curl=.24+.14*Math.cos(a*1.83);
       const drift=side*curl*Math.cos(a);
-      p.dx=sy*drift;
+      p.dx=sy*drift+(s.manual?.motion.south??0)*knot;
       p.dy=-(.8+1.48*load)+curl*Math.sin(a);
-      p.dz=cy*drift-(s.manual?.wind??0)*1852/3600;
+      p.dz=cy*drift-(s.manual?.motion.east??0)*knot;
       if(p.strength>.01)this.until=p.time+wakeLife;
     }
   }

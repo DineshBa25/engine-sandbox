@@ -156,7 +156,11 @@ export class Undercarriage{
         // stroke. One rigid beam lowers, each axle takes up its own gap.
         const travel=leg.stroke-extension;
         if(travel>0){
-          const load=Math.max(0,support+(z ? -.046:.37)*braking)*weight;
+          // As a banked aircraft settles, the low side carries more
+          // load. Estimate the split from differential strut travel.
+          // Paired reactions sum to the level load until a tire lifts.
+          const transfer=Math.max(-.55,Math.min(.55,z*sb*1.65));
+          const load=Math.max(0,support+(z ? -.046:.37)*braking)*weight*(1+transfer);
           const target=Math.min(leg.limit,leg.squash*Math.pow(load,.78));
           const response=dt ? 1-Math.exp(-dt/(target>leg.flex ? .045:.083)):1;
           flex=Math.min(leg.flex+(target-leg.flex)*response,.37*travel*vertical);

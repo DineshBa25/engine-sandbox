@@ -7,9 +7,11 @@ import { bay } from "../src/aircraft/gannet";
 import { spoilerMix } from "../src/aircraft/jet/spoilerMix";
 import { navigationData } from "../src/aircraft/jet/navigation";
 import { rad } from "../src/aircraft/jet/engines";
-import { loadFlightControls, windLabel } from "../src/controls/flight";
+import { loadFlightControls, windLabel, crosswindLabel } from "../src/controls/flight";
+import { Circuit } from "../src/aircraft/widebody/circuit";
+import { groundTrack, knot } from "../src/aircraft/widebody/wind";
 
-test("practice wind defaults to calm and accepts only the two six-knot directions",()=>{
+test("practice wind accepts a single valid direction and defaults to calm",()=>{
   let value:unknown;
   Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({windEastKt:value,large:true})}});
   for(value of [undefined,null,true,0,5,7,-1,"6",{},[6]]){
@@ -18,6 +20,85 @@ test("practice wind defaults to calm and accepts only the two six-knot direction
   }
   for(value of [6,-6])assert.equal(loadFlightControls().windEastKt,value);
   assert.deepEqual([0,6,-6].map(windLabel),["Calm","W 6 kt","E 6 kt"]);
+  for(const south of [10,-10,2,"10",null]){
+    Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify({windSouthKt:south,windEastKt:value})}});
+    value=0;
+    assert.equal(loadFlightControls().windSouthKt,south===10 || south===-10 ? south:0);
+    value=6;
+    assert.equal(loadFlightControls().windSouthKt,0);
+  }
+  assert.deepEqual([10,-10].map(crosswindLabel),["N 10 kt","S 10 kt"]);
+});
+
+test("A380 holds 27R in either crosswind and loads the upwind trucks first during the flare",()=>{
+  for(const side of [1,-1])for(const dt of [.05,1/60]){
+    const s=new Circuit();
+    s.practice(true,side*10);
+    const m=s.manual!,track=groundTrack(s);
+    assert.ok(Math.abs(track.track+Math.PI/2)<1e-10);
+    assert.ok(track.drift*side<-.07 && track.speed<s.airspeed);
+    s.step(67,1,1);
+    assert.ok(!m.aligning && Math.abs(s.v)<1 && s.height>12.2);
+    m.throttle=0;
+    m.inputs.pitch=.34;
+    s.step(1.2,1,1);
+    m.inputs.pitch=0;
+    assert.ok(m.aligning && s.controls.yaw*side<-.7 && s.bank*side<-.01);
+    let first=0;
+    for(let i=0;i<6/dt && s.height;i++){
+      s.step(dt,1,1);
+      if(!first)first=s.gearState.legs.find(l=>l.axles.some(a=>a.contact))?.z??0;
+    }
+    assert.ok(first*side<0 && m.touchdown && m.touchdown<550);
+    assert.ok(Math.abs(s.v)<1 && Math.abs(s.yaw-Math.PI/2)<.0175);
+    assert.ok(Math.abs(m.motion.lateral)<1.7 && s.bank*side<-.03);
+    s.step(.1,1,1);
+    for(const wing of [true,false]){
+      const pair=s.gearState.legs.filter(l=>l.z && l.wing===wing);
+      assert.ok(pair.find(l=>l.z*side<0)!.flex>pair.find(l=>l.z*side>0)!.flex);
+    }
+    m.select(s,"KeyV");
+    m.inputs.brakes=1;
+    s.step(30,1,1);
+    assert.equal(m.failed,"");
+    assert.ok(!s.speed && !s.bank && !m.motion.lateral && Math.abs(s.v)<3);
+  }
+});
+
+test("A380 lateral takeover and go-around cancel alignment without discarding the wind",()=>{
+  for(const input of ["pedals","roll","power"]){
+    const s=new Circuit();
+    s.practice(true,10);
+    const m=s.manual!;
+    s.step(67.3);
+    assert.ok(m.aligning);
+    if(input==="power")m.throttle=1;
+    if(input==="pedals")m.inputs.rudderHeld=true;
+    if(input==="roll")m.inputs.roll=.2;
+    s.step(.1);
+    m.inputs.rudderHeld=false;m.inputs.roll=0;m.throttle=.4;
+    s.step(.5);
+    assert.ok(!m.aligning && !s.controls.yaw && m.motion.south===10);
+  }
+});
+
+test("A380 exchanges the complete velocity vector at touchdown and wheel release",()=>{
+  const s=new Circuit();
+  s.phase="push";s.speed=2;s.yaw=-Math.PI;
+  assert.ok(Math.abs(Math.sin(groundTrack(s).track/2))<1e-8);
+  s.phase="climb";s.height=10;s.speed=80;s.climbRate=12;
+  assert.equal(groundTrack(s).speed,80);
+  s.practice(true);
+  const m=s.manual!.motion;
+  m.east=6;m.south=10;m.slip=-.04;
+  s.speed=70;s.climbRate=0;
+  const before=groundTrack(s);
+  m.contact(s,s.speed);s.height=0;
+  assert.ok(Math.abs(s.speed-(70*Math.cos(.04)-6*knot))<1e-8);
+  assert.ok(Math.abs(groundTrack(s).track-before.track)<1e-8);
+  assert.ok(Math.abs(groundTrack(s).speed-before.speed)<1e-8);
+  m.release(s);
+  assert.ok(Math.abs(s.speed-70)<1e-8 && Math.abs(m.slip+.04)<1e-8 && !m.lateral);
 });
 
 test("moving air changes ground track independently of heading, slip, speed and lift",()=>{

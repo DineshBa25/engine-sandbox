@@ -5,9 +5,10 @@ import {pivot} from "./taxiPath";
 import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} from "./wingLoad";
 import {flightLiftLoss,flightStroke} from "./spoilerDrive";
 import {trimDown,trimUp} from "./actuators";
+import {WindMotion,knot as kt} from "./wind";
 import type {Circuit} from "./circuit";
 
-const g=9.80665,kt=1852/3600;
+const g=9.80665;
 const bankLimit=(height:number)=>Math.min(.91,.058+height/33);
 const clip=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 const move=(from:number,to:number,max:number)=>from+clip(to-from,-max,max);
@@ -46,7 +47,33 @@ export class ManualFlight{
     const landing=this.touchdown!==undefined || s.climbRate<0 || (this.throttle<.07 && this.inputs.brakes>.5);
     return this.reverse || (this.throttle<.13 && (this.speedBrake>0 || (this.armed && landing)));
   }
-  wind=0;
+  readonly motion=new WindMotion();
+  private finalWind=0;
+  aligning=false;
+  // Start the 27R exercise established on the centreline with the
+  // wings level. In a northerly the nose points north of west.
+  lineUpFinal(s:Circuit){
+    this.finalWind=this.motion.south;
+    s.yaw-=Math.asin(this.finalWind*kt/(s.speed*Math.cos(this.path)));
+  }
+  private approachRudder(s:Circuit){
+    const c=this.inputs;
+    if(!this.finalWind)return c.yaw;
+    // Only assist the selected practice approach. Manual lateral input,
+    // a wind change or a go-around returns control for the rest of flight.
+    if(this.finalWind!==this.motion.south || !s.height || !this.gearDown ||
+      this.throttle>.65 || c.rudderHeld || Math.abs(c.roll)>.01 || Math.abs(c.yaw)>.01){
+      this.finalWind=0;
+      this.aligning=false;
+      return c.yaw;
+    }
+    // Airbus Safety First, A Focus on the Landing Flare, p.6. Use
+    // 40 ft as the practice trigger. The control gains are estimates.
+    if(s.height<=40*.3048 && s.climbRate<0)this.aligning=true;
+    if(!this.aligning)return 0;
+    const error=Math.PI/2-s.yaw;
+    return clip(-39*(error-.35*this.pedalRate),-.9,.9);
+  }
   private path:number;
   private pitchRate=0;
   private rollRate=0;
@@ -71,6 +98,8 @@ export class ManualFlight{
     s.yaw=s.u>=bay.length/2 ? Math.PI/2:-Math.PI/2;
     s.speed=s.steering=s.pitch=s.bank=0;
     this.pitchRate=this.rollRate=this.pedalRate=this.commandedBank=0;
+    this.motion.slip=this.motion.lateral=0;
+    this.finalWind=0;this.aligning=false;
     this.path=0;
     this.failed="";
     this.reverse=false;this.speedBrake=0;
@@ -127,6 +156,7 @@ export class ManualFlight{
     if(s.gear>.1 && s.speed>250*kt)return "Gear speed";
   }
   cue(s:Circuit){
+    if(this.aligning && s.height)return "Aligning · 27R";
     if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":undefined;
     if(this.park)return "Release park";
     if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
@@ -186,8 +216,8 @@ export class ManualFlight{
     elevators.advance(c.pitch,dt);
     const effort=.5*(start+elevators.effort);
     const previousRudder=s.controls.yaw;
-    s.controls.moveRudder(c.yaw,dt);
-    const wind=this.wind*kt,headwind=wind*Math.sin(s.yaw);
+    s.controls.moveRudder(this.approachRudder(s),dt);
+    const motion=this.motion;
     const speed=s.airspeed;
     if(this.reverse)this.reversePower=clip(this.reversePower+c.throttle*.312*dt,0,1);
     else if(!s.controls.reversers)this.throttle=clip(this.throttle+c.throttle*.312*dt,0,1);
@@ -208,7 +238,15 @@ export class ManualFlight{
       if(!ground)this.autoStowUntil=s.elapsed+3;
     }
     if(ground){
-      this.rollRate=0;
+      motion.rolling(s,dt);
+      // The upwind trucks can be loaded first. Let the struts settle
+      // the roll over several frames instead of snapping the wings level.
+      const settle=9;
+      const slope=this.rollRate+settle*s.bank;
+      const decay=Math.exp(-settle*dt);
+      s.bank=(s.bank+slope*dt)*decay;
+      this.rollRate=(this.rollRate-settle*slope*dt)*decay;
+      if(Math.abs(s.bank)+Math.abs(this.rollRate)<.0001)s.bank=this.rollRate=0;
       this.pedalRate=0;
       this.commandedBank=0;
       const turn=c.rudderHeld || c.yaw ? c.yaw:c.roll;
@@ -217,7 +255,6 @@ export class ManualFlight{
       s.yaw+=dt*s.speed*Math.tan(s.steering)/(pivot-noseGear);
       const pull=clip(effort*.159+trimPitch,0,.159)*clip((speed/s.fuel.speedScale-63)/11,0,1);
       this.pitchToward(s,pull,dt,true);
-      s.bank=move(s.bank,0,dt*.23);
     }else{
       s.steering=move(s.steering,0,dt*.62);
       // Reduce roll authority near the ground. An outboard nacelle is
@@ -230,7 +267,11 @@ export class ManualFlight{
       // Integrate the pilot's requested rate independently of the delayed
       // airframe response, so equal opposite inputs cancel on release.
       const hold=Math.min(33*Math.PI/180,Math.max(0,s.height-8)*.014);
-      if(Math.abs(c.roll)>.01){
+      if(this.aligning){
+        // Bank slightly into wind while the rudder straightens the
+        // nose. Use the same lagged ailerons and spoilers as the pilot.
+        this.commandedBank=-.004*this.finalWind;
+      }else if(Math.abs(c.roll)>.01){
         const request=this.commandedBank-c.roll*.224*authority*dt;
         // Bound accumulated demand if prolonged braking limits the
         // available spoiler differential or the aircraft is slow.
@@ -250,7 +291,9 @@ export class ManualFlight{
       const pedalTarget=-.026*authority*rudder;
       const pedalTau=.21;
       const change=(pedalTarget-this.pedalRate)*-Math.expm1(-dt/pedalTau);
-      s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)+pedalTarget)-pedalTau*change;
+      const pedalTurn=dt*pedalTarget-pedalTau*change;
+      s.yaw+=dt*g*Math.tan(s.bank)/Math.max(speed,40)+pedalTurn;
+      motion.airborne(dt,pedalTurn);
       this.pedalRate+=change;
       // ATA 27 p.42. Compensate the lift loss as the actual panels
       // travel, excluding ground lift dump during the flare.
@@ -267,21 +310,27 @@ export class ManualFlight{
     const flying=!ground || (s.pitch>.035 && load>g && !this.reverse && !this.park);
     if(flying){
       if(ground){
-        s.speed=Math.max(0,s.speed+headwind);
+        motion.release(s);
         this.touchdown=undefined;
       }
       const normal=load*Math.cos(s.bank)-g*Math.cos(this.path);
       this.path=clip(this.path+dt*normal/Math.max(40,s.speed),-.52,.31);
     }
     const along=s.speed*Math.cos(this.path);
-    s.u+=dt*((flying ? wind:0)-along*Math.sin(s.yaw));
-    s.v-=dt*along*Math.cos(s.yaw);
+    if(flying){
+      s.u+=dt*(motion.east*kt-along*Math.sin(s.yaw+motion.slip));
+      s.v+=dt*(motion.south*kt-along*Math.cos(s.yaw+motion.slip));
+    }else{
+      s.u+=dt*(motion.lateral*Math.cos(s.yaw)-along*Math.sin(s.yaw));
+      s.v-=dt*(motion.lateral*Math.sin(s.yaw)+along*Math.cos(s.yaw));
+    }
     s.height=Math.max(0,s.height+dt*s.speed*Math.sin(this.path));
     s.climbRate=s.height>0 ? s.speed*Math.sin(this.path):0;
     if(!s.height){
       if(flying){
         this.touchdown=Math.round(-s.speed*Math.sin(this.path)*196.85);
-        s.speed=Math.max(0,along-headwind);
+        motion.contact(s,along);
+        this.finalWind=0;this.aligning=false;
         if(s.gear!==1)this.failed="Gear-up landing";
         else if(this.touchdown>800)this.failed="Hard landing";
         else if(Math.abs(s.bank)>.074)this.failed="Engine strike";

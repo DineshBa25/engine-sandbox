@@ -105,7 +105,10 @@ export class WheelSample{
     this.mainJoint=g.pavement.main;
     this.noseJoint=g.pavement.nose;
     this.noseGrass=Number(front.grass);
-    this.noseSlip=front.grass ? 0:front.slip;
+    // Side load makes the tread scrub even after the wheels have spun
+    // up. Keep it separate from the longitudinal anti-skid measurement.
+    const side=3.2*(s.manual?.motion.lateral??0);
+    this.noseSlip=front.grass || !front.contact ? 0:side ? Math.hypot(front.slip,side):front.slip;
     this.noseDown=front.contact;
     // Share the actual tire compression and spin with the rolling
     // sound. A wheel can spin in free air or skid before it starts rolling.
@@ -121,7 +124,7 @@ export class WheelSample{
         // A single truck can straddle the edge. Only the rubber still
         // on asphalt squeals. Soft ground carries its own rolling noise.
         if(axle.grass)soft+=force;
-        else sliding+=axle.slip*axle.slip;
+        else if(axle.contact)sliding+=axle.slip*axle.slip+side*side;
       }
     }
     this.mainGrass=load ? soft/load:0;

@@ -4,6 +4,7 @@ import {engines} from "./dimensions";
 import {inboard,reverseSpeed} from "./fan";
 import {cascadeStation,pylonFrame} from "./pylon";
 import {pivot} from "./taxiPath";
+import {knot} from "./wind";
 
 // Two-second rubber puffs at spin-up, and a shorter-lived water trail
 // or dry soil trail from each loaded truck. Keep origins on the ground if the
@@ -36,13 +37,13 @@ export class TireWake{
     if(s.elapsed+1e-8<this.due)return;
     this.due=(s.elapsed-this.due>=interval ? s.elapsed:this.due)+interval;
     const spray=sprayLevel(s.speed,wet);
+    const first=this.next;
     const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
     if(wet && open && !s.height){
       for(let i=0;i<engines.length;i++)if(inboard(i))this.blast(s,i,wet,open,sn,cs);
     }
-    if(s.speed<14)return;
     const dust=Math.min(1,(s.speed-14)/38)*(1-wet)**2;
-    for(const leg of legs){
+    if(s.speed>=14)for(const leg of legs){
       let rear;
       for(const a of leg.axles){
         if(!a.contact)continue;
@@ -56,6 +57,14 @@ export class TireWake{
       // low and gives way to water spray as the ground gets wetter.
       if(rear.grass && dust>spray)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"dust",dust);
       else if(spray>0)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"water",spray);
+    }
+    // Record the wind at release so an already airborne puff continues
+    // downwind after the pilot changes settings or hands back to taxi.
+    const wind=s.manual?.motion;
+    if(wind && (wind.east || wind.south))for(let i=first;i<this.next;i++){
+      const p=this.particles[i%capacity];
+      const carry=knot*(p.water ? .54:.86);
+      p.du+=carry*wind.east;p.dv+=carry*wind.south;
     }
   }
 

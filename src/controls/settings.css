@@ -56,3 +56,4 @@
 :is(.city-graphics,.flight-choice,.headlight-settings) small { display:block; font:500 12px/1.4 var(--sim-font); color:var(--sim-dim); }
 .runway-camera > div { grid-template-columns:1fr 1fr 1.25fr 1fr; }
 .manual-wind > div { grid-template-columns:repeat(3,1fr); }
+.manual-wind > div:has(button:nth-child(5)) button:first-child { grid-row:span 2; }

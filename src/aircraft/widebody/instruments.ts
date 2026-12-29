@@ -4,18 +4,20 @@ import {bay,e4,taxiExits} from "../gannet";
 import {b3} from "./dimensions";
 import {inboard} from "./fan";
 import {fuelLoads,referenceMass,zeroFuel} from "./fuel";
+import {groundTrack,knot} from "./wind";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
 const rad=Math.PI/180,deg=1/rad;
+const course=(angle:number)=>String((Math.round(angle*deg)%360+360)%360).padStart(3,"0");
 type Pen=CanvasRenderingContext2D;
 
 export function readings(s:Circuit){
   return {
     knots:Math.round(s.airspeed*1.94384),feet:Math.round(s.height*3.28084),
     fpm:Math.round(s.climbRate*196.85/10)*10,
-    heading:((Math.round(-s.yaw*deg)%360+360)%360).toString().padStart(3,"0"),
+    heading:course(-s.yaw),
     gear:s.gear===0 ? "UP":s.gear===1 ? "DOWN":"TRANSIT",
     flap:Math.round(s.highLift.flap),slat:Math.round(s.highLift.slat),
   };
@@ -97,8 +99,8 @@ export function relative(s:Circuit,u:number,v:number){
   return [(u-s.u)*a-(v-s.v)*b,(u-s.u)*b+(v-s.v)*a];
 }
 function navigation(c:Pen,s:Circuit){
-  const {knots,heading}=readings(s);
-  text(c,"GS "+knots,8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
+  const {heading}=readings(s),{drift,speed,track}=groundTrack(s);
+  text(c,"GS "+Math.round(speed/knot),8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
   text(c,s.phase==="inbound" || s.phase==="parking" ? "B3":s.taxiingIn ? s.exitName:s.landingRunway,274,17,18,blue,"right");
   const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
   const scale=123/(1852*nm);
@@ -137,9 +139,20 @@ function navigation(c:Pen,s:Circuit){
     path(c,white,2,144+124*Math.sin(a),174-124*Math.cos(a),144+118*Math.sin(a),174-118*Math.cos(a));
     if(i%3===0)text(c,i ? String(i):"N",144+105*Math.sin(a),174-105*Math.cos(a),14);
   }
+  if(speed>1){
+    // Point at the course over the ground on the heading-up rose.
+    // The fixed yellow symbol remains aligned with the fuselage.
+    c.save();c.translate(144,174);c.rotate(drift);
+    path(c,green,2,0,-22,0,-91);
+    path(c,green,3,0,-132,5,-124,0,-116,-5,-124,0,-132);
+    c.restore();
+  }
   path(c,yellow,4,144,158,144,190,144,184,137,186,151,186);
   path(c,yellow,4,128,176,144,170,160,176);
-  text(c,"RANGE "+nm+" NM",144,322,17,blue);
+  if(speed>1){
+    text(c,"TRK "+course(track)+"°",68,322,17,green);
+    text(c,nm+" NM",222,322,17,blue);
+  }else text(c,"RANGE "+nm+" NM",144,322,17,blue);
   path(c,grey,2,0,342,288,342);
   const route=s.phase==="exit" || s.phase==="clearRunway" ? s.landingRunway+"  /  "+s.exitName:
     s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":"GANNET BAY  /  "+s.landingRunway;
@@ -361,7 +374,8 @@ export function instruments(){
     for(const {material} of screens)material.color.setScalar(1-.27*night);
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
-    const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
+    const next=[s.phase,s.u,s.v,s.height,s.yaw,s.manual?.motion.east,s.manual?.motion.south,
+      s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,
       s.controls.spoilerRevision,s.controls.brakeLever,s.controls.dump,s.manual?.armed,

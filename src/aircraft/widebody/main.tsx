@@ -40,7 +40,11 @@ function Flight(){
     return ()=>sim.dispose();
   },[s,pilot,controller]);
   useEffect(()=>scene.current?.play(paused||editing,speed),[paused,editing,speed]);
-  useEffect(()=>{if(flight)flight.wind=options.windEastKt;},[flight,options.windEastKt]);
+  useEffect(()=>{
+    if(!flight)return;
+    flight.motion.east=options.windEastKt;
+    flight.motion.south=options.windSouthKt;
+  },[flight,options.windEastKt,options.windSouthKt]);
   useEffect(()=>{if(editing || paused || !manual)pilot.release();},[editing,paused,manual,pilot]);
   useEffect(()=>{
     function release(){pilot.release();person?.keys.clear();}
@@ -87,7 +91,7 @@ function Flight(){
       Object.assign(s,new Circuit());
       look("Tour");
     }else{
-      s.practice(target==="final");
+      s.practice(target==="final",options.windSouthKt);
       look(options.runwayCamera==="Auto" ? "Cockpit":options.runwayCamera);
     }
     refresh();
@@ -142,11 +146,12 @@ function Flight(){
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin","Wing seat":"cabin",Tour:"fly"}}/>;
   const arm=manual && !flight.handle(s) && !flight.reverse && <ArmSpeedBrake armed={flight.armed}
     onClick={()=>{flight.select(s,"KeyZ",true);refresh();}}/>;
-  const setup=<FlightSetup controls={controls} jet>
+  const setup=<FlightSetup controls={controls} jet runway27>
     {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
   </FlightSetup>;
-  const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
+  const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,
+    windZ:flight?.motion.east??0,windSouthKt:flight?.motion.south};
   const label=s.caption;
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:

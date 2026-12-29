@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Icon, PowerSlider } from "../components/SimulatorUI";
 import { TouchTakeover, useControllerStatus } from "../controls/ControllerPanel";
 import { FlightPedals, FlightStick, type PedalReadings, type useFlightControls } from "../controls/FlightPad";
-import { windLabel } from "../controls/flight";
+import { crosswindLabel, windLabel } from "../controls/flight";
 import { feet, degrees } from "./flight";
 import "./flightHud.css";
 
@@ -15,7 +15,7 @@ export type FlightAdjustmentProps = {
 };
 type HudProps = {
   controls: Controls;
-  data: {ias:number; height:number; heading:number; climb:number; windZ:number};
+  data: {ias:number; height:number; heading:number; climb:number; windZ:number; windSouthKt?:number};
   guided: boolean;
   paused: boolean;
   pause?: ()=>void;
@@ -66,10 +66,12 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
   const message=paused ? "Paused" : warning || (!open && advisory);
   const course = (Math.round(data.heading*degrees)%360+360)%360;
   const wind = guided && !data.windZ ? 0 : controls.options.windEastKt;
+  const south=data.windSouthKt??0;
   const readings = <>
     <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
     <span aria-label="Heading">{String(course).padStart(3,"0")}°
-      {wind!==0 && <small className="hud-wind" title={"Wind from the "+(wind>0 ? "west":"east")}>{windLabel(wind)}</small>}
+      {south!==0 ? <small className="hud-wind" title={"Wind from the "+(south>0 ? "north":"south")}>{crosswindLabel(south)}</small>:
+        wind!==0 && <small className="hud-wind" title={"Wind from the "+(wind>0 ? "west":"east")}>{windLabel(wind)}</small>}
     </span>
     <span aria-label="Altitude">{Math.round(data.height*feet)}<small>FT</small></span>
     <span aria-label="Vertical speed">{Math.round(data.climb*feet*60)}<small>FPM</small></span>
