@@ -2646,3 +2646,7 @@ Flow noise and a cushioned closing sound follow piston motion. The direction and
 ### A380 fan outlet tones
 
 One periodic wave per outlet keeps the first three blade-passing harmonics and their sidebands locked to the delayed LP shaft sample. The second harmonic projects preferentially aft, following [NASA 19990031947, figure 14](https://ntrs.nasa.gov/api/citations/19990031947/downloads/19990031947.pdf#page=8). Only the inner two bypass streams divert in reverse. A new sound graph or flight starts oscillators directly at their sampled frequencies. This avoids an audible slide from Web Audio's initial 440 Hz setting.
+
+### A380 night inspection lighting
+
+Spoilers, Flap tracks and Ailerons share a soft work light on the existing aircraft material. The shader uses distance from the camera, view angle and the deformed surface normal. The pool reaches along the wing and fades at the edge of the frame. At night the cockpit wing light switch selects automatic operation with a turning engine, manual operation even with engines stopped, or Off. The gear bay retains its own focus and falloff. Passenger views, ground observers and the surrounding scene receive no extra light.

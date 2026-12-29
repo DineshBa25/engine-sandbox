@@ -354,7 +354,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
-    jet.lamps?.update(camera,lamps,!person && view==="Gear bay");
+    const inspectWing=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons";
+    jet.lamps?.update(camera,lamps,!person && view==="Gear bay",!person && inspectWing);
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;
     const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));

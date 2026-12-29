@@ -38,7 +38,7 @@ export function scanLamps(b:ReturnType<typeof model>){
 export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   const fromView=new T.Uniform(new T.Matrix4()),power=new T.Uniform(new T.Vector4());
   const scan=new T.Uniform(0),lenses=new T.Uniform<T.Vector3[]>([]),beacon=new T.Uniform(0);
-  const inspectionEye=new T.Uniform(false);
+  const inspectionEye=new T.Uniform(new T.Vector2());
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fromView=fromView;
     shader.uniforms.wash=power;
@@ -53,18 +53,24 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       uniform vec4 wash;
       uniform vec3 lenses[2];
       uniform float beacon;
-      uniform bool inspectionEye;
+      uniform vec2 inspectionEye;
       varying vec3 station;
       float pool(vec2 uv){return 1.-smoothstep(.015,1.,dot(uv,uv));}
     `+shader.fragmentShader.replace("#include <opaque_fragment>",`
       vec3 p=vec3(station.xy,abs(station.z));
-      // A virtual work light on the gear inspection camera. Only the
-      // metal close to the centre of its view receives the soft spot.
-      if(inspectionEye && p.y<4.7){
+      // Virtual work lights on the detail cameras. Feather a wider,
+      // longer pool across the receding wing than in the gear bay.
+      if(inspectionEye.x>0. && p.y<4.7){
         vec3 eye=normalize(vViewPosition);
         float amount=smoothstep(.82,1.,eye.z)/(1.+.034*dot(vViewPosition,vViewPosition));
         float incidence=max(0.,dot(normal,eye));
         outgoingLight+=amount*(diffuseColor.rgb*(.13+.77*incidence)+.076*pow(incidence,16.));
+      }
+      if(inspectionEye.y>0.){
+        vec3 eye=normalize(vViewPosition);
+        float amount=inspectionEye.y*smoothstep(.74,.985,eye.z)/(1.+.009*dot(vViewPosition,vViewPosition));
+        float incidence=max(0.,dot(normal,eye));
+        outgoingLight+=amount*vec3(1.,.94,.848)*(diffuseColor.rgb*(.19+.53*incidence)+.058*pow(incidence,18.));
       }
       if(wash.z>0. && p.z>35.){
         // Colour stays on the fence even when viewed outside the direct
@@ -114,8 +120,8 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       #include <opaque_fragment>`);
   };
-  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean){
-    inspectionEye.value=bay;
+  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:boolean,wing:boolean){
+    inspectionEye.value.set(Number(bay),wing ? Math.min(light.night,light.scan):0);
     power.value.set(light.scan,light.logo,light.night,light.wing);
     lenses.value=light.lenses;
     beacon.value=light.beacon*light.night;

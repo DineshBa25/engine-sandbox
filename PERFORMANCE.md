@@ -3839,3 +3839,9 @@ Six noise filters at most, sharing the existing noise buffer. They wind down on 
 ### A380 fan spectrum and wing motion
 
 At 21% N1 the 24 blades pass at 243.6 Hz, placing the second harmonic at 487.2 Hz. In the Spoilers camera the energy within 2 Hz of that frequency increased from −49.81 to −38.76 dBFS over seconds 5.7–7.7 at idle. The overall mix moved from −28.80 to −28.48 dBFS. The highest absolute sample in the full-power climb comparison was 0.836 at the engine outlet. Each outlet adds one oscillator and one gain node.
+
+### A380 night inspection and wing animation
+
+With lift dump at 134 kt in rain at night, the median brightness of a 516 × 152 px area across the exposed mechanisms rose from 26 to 68 on a 0–255 scale. Both 900 × 460 Chromium frames used 91 draws and 382,214 triangles. During 75 frames of flap deployment the pixels in a fixed 99 × 55 px upper skin sample stayed identical. The flap sample moved by a mean 104 levels between the first and last frame.
+
+In a separate Node 24 CPU comparison against 390660b, animating full flaps, flex and alternating roll took 0.80 ms per update versus 0.70 ms previously. These are medians of 24 batches of 40 updates after two warmup batches. This measures the wing pose alone and excludes rendering, the world and device performance.

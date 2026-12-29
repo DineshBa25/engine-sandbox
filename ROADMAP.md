@@ -661,3 +661,7 @@ Checked physical rod travel, roll reversal, independent stops, reseating sound a
 ### A380 inspection views
 
 The fan outlet harmonics now follow each engine's N1. Continue inspecting the moving wing at night and in rain, especially when the extended spoilers cast the mechanism into shadow.
+
+### A380 movable wing detail
+
+Night inspection now exposes the hinge arms, hydraulic rods and tracks even with the panels fully raised. Next check how the inboard flap carriers move relative to the fairings throughout deployment and retraction, including reversals as the wing bends.

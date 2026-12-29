@@ -710,3 +710,7 @@ Full travel takes 1.16 s out and 1.45 s back at the published maximum rates. The
 ### A380 outlet harmonics
 
 The NASA fan test informs the direction and relative emphasis of the second harmonic. The sideband levels, blade phases and spectra remain estimates. The audio samples are procedural Chromium renders at 44.1 kHz. The comparison does not establish real Trent 900 sound levels or phone speaker response.
+
+### A380 night inspection
+
+The wing inspection light is a virtual viewing aid with approximate falloff. It adds no shadow maps and does not simulate an extra airframe lamp. Tests used Chromium with software WebGL and emulated touch. The sampled areas cannot rule out flicker elsewhere on the aircraft or on physical phones.

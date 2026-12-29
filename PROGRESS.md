@@ -3054,3 +3054,9 @@ The earlier geometry gave 157–213 mm of travel. A pin-distance test now measur
 [Run-up before](docs/380-fan-ramp-before.mp3) · [Run-up after](docs/380-fan-ramp-after.mp3) · [Wet lift dump](docs/380-lift-dump.jpg) · [Parking brake](docs/380-park-brake.jpg)
 
 The production build and 995 tests passed. A 1024 × 600 desktop Chromium flight flared to a 416 ft/min touchdown in rain. The pilot selected reverse, used the wheel brakes, stopped, stowed reverse and engaged the parking brake. A separate rainy night touch run checked the flap and spoiler views at five sizes from 320 to 1366 px.
+
+### A380 night inspection and gear cycle
+
+[Before](docs/380-inspection-before.jpg) · [After](docs/380-inspection-after.jpg) · [Flap tracks at 320 px](docs/380-inspection-phone.jpg) · [Gear folding](docs/380-inspection-bay.jpg)
+
+The production build and all 995 tests passed. Checked night rain, wing lighting, in-flight gear retraction and extension, roll, flap travel and landing spoilers in Chromium. The wing views were checked at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. A separate accelerated guided circuit ran from B3 via 27R back to B3 in night rain, including shutdown, the upper bridge, terminal walkway and reboarding.
