@@ -677,3 +677,7 @@ The inner tracks, wing gear door split and leg fairings are in place. Check airf
 ### A380 sound and leading edge
 
 The five local gear sources are in place. Inspect the twelve leading-edge slats in motion, especially the openings where their curved tracks enter the fixed nose of the wing. Preserve both droop noses inboard of each engine pair.
+
+### A380 leading-edge sound
+
+The rail openings are in place. Separate the sound at the front of each flexing wing from the trailing flaps and compare the exterior and upper deck during extension, hold and reversal.

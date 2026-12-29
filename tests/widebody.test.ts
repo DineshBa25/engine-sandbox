@@ -1000,7 +1000,10 @@ test("380 slat-only travel moves the leading edges while both trailing edges sta
   const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const mesh=root.getObjectByName("High lift, spoilers and ailerons") as Mesh;
   const p=mesh.geometry.attributes.position,rest=p.clone();
+  const clean=mesh.geometry.drawRange.count;
   move(0,undefined,20/23);
+  const slats=mesh.geometry.drawRange.count;
+  assert.ok(slats>clean);
   for(const side of [-1,1]){
     let slat=0,flap=0;
     for(let i=0;i<p.count;i++){
@@ -1015,7 +1018,10 @@ test("380 slat-only travel moves the leading edges while both trailing edges sta
     }
     assert.ok(slat>20 && flap>20);
   }
+  move(.2,undefined,20/23);
+  assert.ok(mesh.geometry.drawRange.count>slats);
   move(0,undefined,0);
+  assert.equal(mesh.geometry.drawRange.count,clean);
   assert.deepEqual(p.array,rest.array);
 });
 

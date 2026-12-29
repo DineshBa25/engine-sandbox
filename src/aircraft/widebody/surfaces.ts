@@ -7,7 +7,8 @@ import {flapHinge,flapSpans,flapTracks,fowler,lastRib,section,sections,skin,spoi
 import {flapCover,flapDrive,flapLeaf,flapRoot,flapSocket,type LinkPose} from "./fowler";
 import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {wingFence} from "./fence";
-import {fullFlap,fullSlat} from "./highLift";
+import {fullFlap} from "./highLift";
+import {fixedNose,leading,railStations,slatAngle,slatCove,slatPivot,slatTracks} from "./slats";
 import {Actuators} from "./actuators";
 import {spoilerHinge,spoilerRams} from "./spoilerDrive";
 import {wingSignals} from "./signals";
@@ -73,7 +74,7 @@ function wingBox(root:T.Group,metal:T.Material,g:T.BufferGeometry){
 // Animate several dozen independently hinged panels in one indexed batch.
 // Only recompute the vertices when the actuator state changes.
 type Limit={count:number;parts:number;vertices:number};
-function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],clean:Limit,extended:Limit){
+function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],clean:Limit,leadingOnly:Limit,extended:Limit){
   const mesh=finish(root,g,metal,"High lift, spoilers and ailerons");
   mesh.frustumCulled=false;
   const p=g.attributes.position,n=g.attributes.normal;
@@ -95,7 +96,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
     lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastControls=s;lastBrake=s.spoilerRevision;
-    const limit=s.raised(-1) || s.raised(1) ? undefined:f ? extended:clean;
+    const limit=s.raised(-1) || s.raised(1) ? undefined:f ? extended:slats ? leadingOnly:clean;
     // Reset a closing linkage once before skipping it on subsequent flex.
     const count=Math.max(prior?.parts??parts.length,limit?.parts??parts.length);
     if(limit!==prior)g.setDrawRange(0,limit?.count??Infinity);
@@ -155,12 +156,10 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
 
 // Divide the top skin at the walkway boundaries and panel joints. Each
 // patch owns its triangles so the markings cannot fight a second skin.
-const leading=[[4.98,9.4],[9.45,14.2],[15.44,18.54],[18.59,21.48],[21.53,25.08],
-  [26.31,30.54],[30.59,34.87],[34.92,38.79]] as const;
 const seams=[6.47,10.45,14.8,18.43,21.56,25.7,29.52,32.57,35.4];
 // Subdivide both sides of each joint at the same stations. Otherwise
 // the curved spar and the slat bend along different straight chords.
-const wingStations=[...sections.map(s=>s[0]),...leading.flat(),15.41,25.12,26.27,38.83,
+const wingStations=[...sections.map(s=>s[0]),...leading.flat(),...railStations,15.41,25.12,26.27,38.83,
   ...seams.flatMap(a=>[a,a+.036])].sort((a,b)=>a-b).map(z=>section(z));
 const walkway=[.14,.196,.1995,.31,.477,.4805,.54];
 function upperSkin(b:Batch,side:number){
@@ -183,7 +182,7 @@ function upperSkin(b:Batch,side:number){
 }
 
 function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:string,
-  surface:"plain"|"walkway"|"slat"|WingUV="plain"){
+  surface:"plain"|"walkway"|"slat"|WingUV="plain",nose?:WingUV){
   const recess=surface instanceof WingUV;
   const chord=surface==="walkway" ? walkway:[from,...stations.filter(u=>u>from && u<to),to];
   const point=(s:Section,u:number,face:number)=>{
@@ -206,6 +205,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
       }
       continue;
     }
+    nose?.mark(b.vertices,"slat",span,chord);
     b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),color,[0,0,0]);
   }
   for(const s of [span[0],span[span.length-1]]){
@@ -213,7 +213,7 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
     if(surface==="slat"){
       // Close each curved cheek once. A flat cap across this cut would
       // poke through the rounded fixed nose when the slat is stowed.
-      const cheek=[...chord.map(u=>point(s,u,1)),...cove(s,side,true).slice(1,-1),
+      const cheek=[...chord.map(u=>point(s,u,1)),...slatCove(s,side).slice(1,-1),
         ...chord.slice().reverse().map(u=>point(s,u,-1))];
       const triangles=T.ShapeUtils.triangulateShape(cheek.map(([x,y])=>new T.Vector2(x,y)),[]);
       b.faces(steel,triangles.flat().map(i=>cheek[i]));
@@ -223,11 +223,11 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
   }
   for(const u of [from,to]){
     if(surface==="slat" && u===to){
-      b.addOwned(loft(span.map(s=>cove(s,side,true)),undefined,side>0),"#657586",[0,0,0]);
+      b.addOwned(loft(span.map(s=>slatCove(s,side)),undefined,side>0),"#657586",[0,0,0]);
       continue;
     }
     if(surface==="walkway" && u===from){
-      b.addOwned(loft(span.map(s=>cove(s,side,false)),undefined,side<0),steel,[0,0,0]);
+      fixedNose(b,span,side);
       continue;
     }
     b.addOwned(loft(span.map(s=>[point(s,u,1),point(s,u,-1)])),steel,[0,0,0]);
@@ -362,52 +362,10 @@ function droopSpar(b:Batch,span:Section[],side:number){
   }),undefined,side<0),silver,[0,0,0]);
 }
 
-// Matching convex and concave profiles behind the six slats. The
-// fixed nose tapers back into the flat spar at each pylon and fence.
-function cove(s:Section,side:number,moving:boolean){
-  const z=s[0],u=moving ? .137:.14;
-  const top=skin(s,u,side),bottom=skin(s,u,side,-1);
-  const round=(z>=15.44 && z<=25.08) || (z>=26.31 && z<=38.79);
-  const depth=s[4]*(moving ? .51:round ? .386:0);
-  return [0,.28,.83,Math.PI/2,Math.PI-.83,Math.PI-.28,Math.PI].map((a):V=>[
-    top[0]-depth*Math.sin(a),bottom[1]+(top[1]-bottom[1])*(1+Math.cos(a))*.5,top[2]
-  ]);
-}
-
-// The rail and its leading-edge panel turn around the same virtual
-// centre. The rear of the curved rack stays inside the spar. At full
-// extension its exposed length tapers towards the wingtip.
-const slatAngle=fullSlat*Math.PI/180;
-const trackRadius=(z:number)=>.93*travelScale(z)/Math.sin(slatAngle);
-function slatPivot(z:number){
-  const p=skin(section(z),.14,1,0);
-  p[1]-=trackRadius(z);
-  return p;
-}
-function slatTracks(b:Batch,a:number,end:number,side:number){
-  for(const u of [.19,.81]){
-    const station=a+(end-a)*u,t=section(station)[4],r=trackRadius(station);
-    const [x,y,z]=slatPivot(station);
-    // The two flanges and web share edges. Keep the cross section
-    // narrow enough to stay beneath the upper skin when retracted.
-    const w=.032+.052*t,h=.037+.088*t;
-    const row=(angle:number,dy:number,dz:number):V=>[
-      x+(r+dy*h)*Math.sin(angle),y+(r+dy*h)*Math.cos(angle),z*side+dz*w
-    ];
-    const profile=[[1,-1],[1,1],[.66,1],[.66,.33],[-.66,.33],[-.66,1],
-      [-1,1],[-1,-1],[-.66,-1],[-.66,-.33],[.66,-.33],[.66,-1],[1,-1]];
-    const steps=[-.318,-.124,.061,.24,.42];
-    for(const [first,last,color] of [[0,3,silver],[3,4,shadow],[4,9,steel],[9,10,shadow],[10,12,silver]] as const){
-      b.addOwned(loft(steps.map(angle=>profile.slice(first,last+1).map(([dy,dz])=>
-        row(angle,dy,dz)))),color,[0,0,0]);
-    }
-  }
-}
-
 export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry,parked=false,wingMetal=metal){
   const fixed=model(),moving=model(),parts:Motion[]=[];
   const frameUV=new WingUV(),panelUV=new WingUV();
-  const drives:(()=>void)[]=[],tracks:(()=>void)[]=[];
+  const drives:(()=>void)[]=[],tracks:(()=>void)[]=[],rails:(()=>void)[]=[];
   for(const side of [-1,1]){
     panel(fixed,wingStations,side,.14,.54,wing,"walkway");
     // Recess only the strip below the eight spoiler blades.
@@ -420,14 +378,19 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       panel(fixed,rows(a,b),side,0,.139,silver);
     for(const [i,[a,b]] of leading.entries()){
       const start=moving.vertices,spanRows=rows(a,b,wingStations);
-      panel(moving,spanRows,side,0,.137,silver,i<2 ? "plain":"slat");
+      panel(moving,spanRows,side,0,.137,silver,i<2 ? "plain":"slat",panelUV);
       if(i<2){
         droopSpar(fixed,spanRows,side);
         parts.push({start,end:moving.vertices,leading:true,angle:l=>l*.356,
           axis:z=>skin(section(z),.14,1,-1)});
       }else{
-        slatTracks(moving,a,b,side);
-        parts.push({start,end:moving.vertices,leading:true,angle:l=>l*slatAngle,axis:slatPivot});
+        const hinge={leading:true,angle:(l:number)=>l*slatAngle,axis:slatPivot};
+        parts.push({start,end:moving.vertices,...hinge});
+        if(!parked)rails.push(()=>{
+          const start=moving.vertices;
+          slatTracks(moving,a,b,side);
+          parts.push({start,end:moving.vertices,...hinge});
+        });
       }
     }
     for(const {a,b,index,limit} of spoilerPanels){
@@ -477,12 +440,15 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   }
   const tail=empennage(root,metal);
   const limit=()=>({count:moving.drawCount,parts:parts.length,vertices:moving.vertices});
+  // In CONF 1 the slat rails are visible but the flap drives stay enclosed.
   const clean=limit();
+  for(const fit of rails)fit();
+  const leadingOnly=limit();
   for(const fit of tracks)fit();
   const extended=limit();
   for(const fit of drives)fit();
   const flex=wingBox(root,wingMetal,cut(frameUV.apply(fixed.finish())));
-  const animate=drive(root,wingMetal,panelUV.apply(moving.finish()),parts,clean,extended);
+  const animate=drive(root,wingMetal,panelUV.apply(moving.finish()),parts,clean,leadingOnly,extended);
   const neutral=new Actuators();
   animate(0,neutral,0);
   return (f:number,s=neutral,slats=f)=>{flex(s);animate(f,s,slats);tail(s);};

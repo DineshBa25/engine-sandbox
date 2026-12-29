@@ -2,11 +2,12 @@ import * as T from "three";
 import {canvasMap} from "../geometry";
 import type {Section} from "./wingPlan";
 
-// A strip for the gear doors, four wing tiles, then the flap fairings.
+// A strip for doors and slats, four wing tiles, then the flap fairings.
 // The gutter leaves a white sample at (0,0) for unmarked parts.
 const tile={upper:0,lower:1,pocket:2,cove:3};
-type Face=keyof typeof tile;
+type Face=keyof typeof tile|"slat";
 const size=768,strip=192,height=size+2*strip,cell=size/2,border=12,run=cell-2*border;
+const head=size/3,headWidth=head-2*border,headHeight=strip-2*border;
 export const wingMaterialName="380 wing skin";
 
 export function wingFinish(source:T.Material){
@@ -35,11 +36,12 @@ export function wingFinish(source:T.Material){
         rect(a,b,1.8,2.4,"#929ca0");rect(a,b+2.4,1.8,1.1,"#fff");
       }
     };
-    // Door skins, not extra decals. The fastener rows on the reverse
+    // The fastener rows on the reverse of the gear doors
     // line up with the four physical stiffeners across each leaf.
     for(const inside of [false,true]){
       c.save();
-      c.translate((inside ? cell:0)+border,border);
+      c.translate((inside ? head:0)+border,border);
+      c.scale(headWidth/run,1);
       gradient(-2,-2,364,172,true,inside ?
         ["#9ca7ac","#e0e6e7","#d3dbdd","#c4cbd1","#929fa6"]:
         ["#c1c8cd","#f8fafb","#fff","#f7f8f8","#d2d8db"]);
@@ -73,6 +75,25 @@ export function wingFinish(source:T.Material){
       }
       c.restore();
     }
+    // Polished anti-icing skin, aft doubler, two service covers over
+    // the track stations and edge seals. Follow the panel on both faces.
+    c.save();
+    c.translate(2*head+border,border);
+    gradient(-2,-2,236,172,true,["#ced2d5","#fafafa","#fff","#f6f8f9","#e4e7e8"]);
+    for(const x of [1,229]){
+      rect(x,0,1.8,168,"#899299");rivets(x<10 ? 6:224,56,10,true);
+    }
+    for(const y of [32,114,155]){
+      rect(0,y,232,1.4,"#9ba3ac");rivets(11,y+4,20);
+    }
+    for(const x of [44,188]){
+      hatch(x-12,123,24,25,6,"#e9edef");
+      rect(x-4,133,8,4,"#829195");
+      for(const dx of [-7,6])rivets(x+dx,79,3,true);
+    }
+    rect(0,0,232,168,"#ffffff48");
+    rect(0,164,232,4,"#929da3");
+    c.restore();
     c.translate(0,strip);
     for(const [face,k] of Object.entries(tile)){
       c.save();
@@ -188,19 +209,22 @@ export class WingUV{
   apply(g:T.BufferGeometry){
     const uv=new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
     for(const {start,rows,columns,inside,width} of this.doors){
-      const x=(inside ? cell:0)+border;
+      const x=(inside ? head:0)+border;
       // Crop along the hinge on narrow leaves so the two catches do
       // not repeat on both sides of every articulated joint.
-      const span=strip-2*border,h=inside ? span:Math.min(span,width*86);
-      const y=border+(width>1 ? span-h:0);
+      const h=inside ? headHeight:Math.min(headHeight,width*86);
+      const y=border+(width>1 ? headHeight-h:0);
       let index=start;
       for(let i=0;i<rows;i++)for(let j=0;j<columns;j++)
-        uv.setXY(index++,(x+run*i/(rows-1))/size,1-(y+h*j/(columns-1))/height);
+        uv.setXY(index++,(x+headWidth*i/(rows-1))/size,1-(y+h*j/(columns-1))/height);
     }
     for(const {start,face,rows,chord} of this.patches){
-      const k=tile[face],x=(k%2)*cell+border,y=strip+Math.floor(k/2)*cell+border;
+      const k=face==="slat" ? 0:tile[face];
+      const x=(face==="slat" ? 2*head:(k%2)*cell)+border;
+      const y=(face==="slat" ? 0:strip+Math.floor(k/2)*cell)+border;
       const u=rows[0][0],v=chord[0];
-      const w=run/(rows[rows.length-1][0]-u),h=run/(chord[chord.length-1]-v);
+      const w=(face==="slat" ? headWidth:run)/(rows[rows.length-1][0]-u);
+      const h=(face==="slat" ? headHeight:run)/(chord[chord.length-1]-v);
       let index=start;
       for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/size,1-(y+h*(t-v))/height);
     }

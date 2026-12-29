@@ -2666,3 +2666,7 @@ Each wing well has a main door, a folding auxiliary leaf on its moving hinge, a 
 ### Five A380 gear sound sources
 
 Each truck now has its own stereo position along the folding leg. Use the trunnion and retraction direction from the visual model. Blend the projected area of the exposed gear with a separate low, irregular shear-layer response across the open bay. A shorter catch and heavier leg lock have different damped impulse responses. Flyby reads the gear position and airspeed alongside the delayed wheel sample and avoids scheduling a second propagation delay. See [NASA report 19760021873](https://ntrs.nasa.gov/citations/19760021873) for the source separation and [full-scale nose gear experiments](https://www.tara.tcd.ie/tara8/server/api/core/bitstreams/9fed9608-e2c4-496b-aabb-5881bcc1559e/content) for the approximate V⁶ and V⁷ intensity scaling.
+
+### A380 leading edge
+
+The [Airbus plan](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=38) and [high lift presentation](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=13) guide the two droop noses and six slats per wing. Each slat carries two curved rails. The fixed nose uses a single smooth loft with real openings and recessed edges. The moving panel, rails and fixed skin all sample the same wing stations under bending and torsion. The combined draw range exposes the rails first, flap carriages second, then spoiler drives. This also covers slat travel with the flaps at zero.

@@ -726,3 +726,7 @@ The wing gear leaf boundaries, auxiliary fold ratio, root fairing sections and i
 ### A380 gear audio calibration
 
 The recordings use original synthesis in Chromium. Layer balances and cavity resonances are estimates. Each assembly has a single moving acoustic centre. The microphone position and playback device affect the contribution below 120 Hz. No in-aircraft recording or physical phone was used for calibration.
+
+### A380 slat geometry
+
+The station layout and panel count are based on Airbus material. Track section, aperture size, seals and cover spacing are estimates. The visible running faces follow the movement, with no internal pinion teeth or roller bearings. The sweep checks the slats and rails against the fixed wing, leaving intentional attachment contacts between each rail and its own slat.

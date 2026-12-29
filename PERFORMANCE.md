@@ -3859,3 +3859,9 @@ At 900 × 460 in Chromium with SwiftShader, the same runway Gear view went from 
 ### A380 gear audio
 
 Sixteen-second seeded stereo renders at 44.1 kHz, repeating the same manual 27R gear command, measured −19.99 to −20.01 dBFS RMS under the wing at the inspection position and −33.52 to −33.36 dBFS at the upper deck seat. In the open-bay interval from 6.9 to 10.8 seconds, 45–120 Hz energy increased by 1.70 dB in the exterior recording. The largest absolute sample in six new scenarios was 0.847. The compressor and final output curve are unchanged. Five panners replace three. The additional cavity filters run only while a door opens into the airflow, with a short decay after closing.
+
+### A380 slats
+
+Through 21 settings at 0 and 3.8 m tip rise on both sides, tested 1,008 rail and 504 slat skin positions against the fixed nose and adjoining skin. Before the change all 1,008 rail positions crossed solid faces. Afterward none of the 1,512 comparisons found an intersection. This sweep keeps the hardware in the batch at zero extension for inspection.
+
+In the 900 × 460 Slats view, runway triangles increased from 285,934 to 297,534 at Flaps 2 and 278,094 to 281,982 at Flaps 0 compared with 9313c1b. Both include the intervening gear work. All four captured frames used 63 draws. Packing the slat finish into the door strip kept the texture at 768 × 1152. The stowed draw range omits the racks, which parked scenery also skips at construction.

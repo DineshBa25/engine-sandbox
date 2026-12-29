@@ -3078,3 +3078,9 @@ The production build and 997 tests passed. Rendered a complete flap stroke, retr
 ### A380 gear sounds on 27R
 
 Compared the same 16-second retraction from a low camera and a passenger seat. The closing catch is shorter and higher than the leg stop. Checked the wing, a mid-stroke reversal, Flyby and an exterior sequence with camera changes in offline Web Audio. A separate 1024 × 600 Chromium run landed manually at 416 ft/min on the wet runway, used reverse and brakes and stopped with the parking brake on. Verified the previous model release e1dfa6e separately at the public URL with 22 matched resources, mobile roll, pause and resume, flap travel, landing spoilers and reverse thrust.
+
+### A380 leading edge on 27R
+
+[Before](docs/380-rail-before.jpg) · [After](docs/380-rail-after.jpg) · [320 px phone](docs/380-rail-mobile.jpg) · [Night approach in rain](docs/380-rail-rain.jpg)
+
+The twelve slats now carry sealed panel edges and access covers. The 24 tracks run through cutouts as the wing flexes. Captured the same views stowed, partway out and fully extended, then rolled on manual final. Checked button bounds and centres in Chromium emulation at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Repeated travel and roll in rain at night at 568 × 320. The build and 998 tests passed.
