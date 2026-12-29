@@ -7,6 +7,7 @@ import {fuelLoads,referenceMass,zeroFuel} from "./fuel";
 import {groundTrack,knot} from "./wind";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
+import {arrival,exitArc,inbound} from "./taxiPath";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
 const rad=Math.PI/180,deg=1/rad;
@@ -44,7 +45,9 @@ function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
 function primary(c:Pen,s:Circuit){
   const {knots,feet,fpm,heading,gear,flap,slat}=readings(s);
   const auto=s.brakes.target>0;
-  text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":
+  const plan=s.manual?.vacate;
+  if(plan?.exit)text(c,"MANUAL   |   BTV "+plan.name,144,18,16,plan.late ? orange:plan.active ? green:blue);
+  else text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":
     "GROUND   |   "+s.landingRunway+"   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
   c.save();c.translate(139,142);
@@ -136,7 +139,16 @@ function navigation(c:Pen,s:Circuit){
     const [x,y]=p(point.u,point.v);
     c.lineTo(x,y);
   };
-  if(s.taxiingIn){
+  const plan=s.manual?.vacate;
+  if(plan?.exit){
+    // Use the same reference as the bogie path, including the radius
+    // before the exit centreline. Only highlight the selected turn.
+    const route=arrival(plan.exit,plan.west);
+    c.strokeStyle=plan.late ? orange:blue;c.lineWidth=3;
+    mark(inbound(-Math.max(0,plan.remaining(s)),route));
+    for(let d=0;d<=exitArc;d+=4)mark(inbound(d,route));
+    mark(inbound(exitArc+95,route));
+  }else if(s.taxiingIn){
     for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
     mark(s.taxiPose(s.toStop));
   }else{
@@ -157,6 +169,16 @@ function navigation(c:Pen,s:Circuit){
     path(c,green,3,0,-132,5,-124,0,-116,-5,-124,0,-132);
     c.restore();
   }
+  if(plan?.exit){
+    // Label the side opposite the taxiway, clear of the track vector.
+    const [x,y]=p(plan.exit,0),side=plan.west ? 1:-1;
+    const col=plan.late ? orange:blue;
+    if(Math.hypot(x+side*60,y)<120){
+      arc(c,x,y,5,col,0,360,3);
+      path(c,col,2,x+side*5,y,x+side*24,y);
+      text(c,plan.name,x+side*41,y,19,col);
+    }
+  }
   path(c,yellow,4,144,158,144,190,144,184,137,186,151,186);
   path(c,yellow,4,128,176,144,170,160,176);
   if(speed>1){
@@ -164,9 +186,10 @@ function navigation(c:Pen,s:Circuit){
     text(c,nm+" NM",222,322,17,blue);
   }else text(c,"RANGE "+nm+" NM",144,322,17,blue);
   path(c,grey,2,0,342,288,342);
-  const route=s.phase==="exit" || s.phase==="clearRunway" ? s.landingRunway+"  /  "+s.exitName:
+  const route=plan?.exit ? "BTV "+plan.name+"  /  "+Math.max(0,Math.round(plan.remaining(s)))+" M":
+    s.phase==="exit" || s.phase==="clearRunway" ? s.landingRunway+"  /  "+s.exitName:
     s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":"GANNET BAY  /  "+s.landingRunway;
-  text(c,route,144,363,18,green);
+  text(c,route,144,363,18,plan?.late ? orange:green);
 }
 
 function engines(c:Pen,s:Circuit){
@@ -304,7 +327,8 @@ function flightPlan(c:Pen,s:Circuit){
   const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP",s.landingRunway+"       LAND",s.exitName+"     B3 IN"];
   const names=["taxi","roll","climb","ridge","coast","turn","flare","exit"];
   const phase=Object.keys(captions).indexOf(s.phase);
-  const current=s.manual ? -1:Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
+  const current=s.manual ? s.manual.vacate.exit ? (s.height ? 6:7):-1:
+    Math.max(0,names.filter(name=>Object.keys(captions).indexOf(name)<=phase).length-1);
   legs.forEach((leg,i)=>{
     if(i===current)fill(c,"#163d44",0,87+i*30,288,30);
     text(c,leg,144,103+i*30,18,i===current ? green:white);
@@ -389,6 +413,7 @@ export function instruments(){
       s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,
       s.controls.spoilerRevision,s.controls.brakeLever,s.controls.dump,s.manual?.armed,
+      s.manual?.vacate.exit,s.manual?.vacate.active,s.manual?.vacate.late,
       s.parkBrake,s.brakes.limited,s.brakes.achieved,s.brakes.target,
       ...s.brakes.pairs.map(p=>Math.round(p.indicated)*100+Math.round(48*p.pressure)),
       s.apu.mode,Math.round(s.apu.n1),...s.n1,s.canLoad,s.fuel.block,Math.round(s.fuel.remaining),

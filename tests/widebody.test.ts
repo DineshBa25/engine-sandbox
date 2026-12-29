@@ -3514,6 +3514,86 @@ test("manual 380 arrivals can take the next usable exit and park at B3 from eith
   }
 });
 
+function vacateApproach(exit=bay.exit,wet=0){
+  const s=new Circuit();s.practice(true);
+  if(exit>bay.exit){
+    s.yaw=-Math.PI/2;s.u=bay.length-s.u;
+  }
+  const f=s.manual!;
+  f.vacate.select(s,exit);
+  assert.equal(f.vacate.exit,exit);
+  s.step(66.6,wet);
+  assert.ok(s.height>0 && !f.vacate.active && !s.brakes.target);
+  f.throttle=0;f.inputs.pitch=.34;s.step(1.2,wet);f.inputs.pitch=0;
+  s.step(6.5,wet);
+  assert.ok(f.touchdown && !f.failed && s.controls.dump && f.vacate.active);
+  return s;
+}
+
+test("380 Brake to Vacate slows for the chosen turn and leaves the pilot in charge of taxi",()=>{
+  for(const [exit,wet,reverse,label] of [[1560,0,false,"E2"],[60,1,true,"E1"],[2900,1,false,"E3"],[3740,0,true,"E4"]] as const){
+    const s=vacateApproach(exit,wet),f=s.manual!;
+    assert.equal(s.exitName,label);
+    assert.equal(s.landingRunway,exit<=bay.exit ? "27R":"09L");
+    if(reverse)f.select(s,"KeyV");
+    let decel=false;
+    for(let i=0;i<1500 && f.vacate.exit;i++){
+      assert.ok(!s.taxiOption && !f.vacate.late);
+      if(f.reverse && s.speed<23)f.select(s,"KeyV");
+      s.step(.1,wet);
+      decel ||= s.brakes.achieved;
+    }
+    assert.ok(s.manual===f && !f.failed && !f.vacate.exit && !s.brakes.target);
+    assert.ok(decel && s.brakes.pairs.every(pair=>pair.energy>0));
+    assert.ok(s.speed>4.9 && s.speed<5.3);
+    assert.ok(Math.abs(Math.abs(s.u-exit)-bay.radius-95)<4);
+    assert.equal(s.taxiOption?.label,"Taxi via "+label);
+    assert.equal(s.exitName,label);
+    assert.equal(s.landingRunway,exit<=bay.exit ? "27R":"09L");
+    const before=[s.u,s.v,s.speed,s.elapsed,s.fuel.remaining];
+    s.acceptTaxi("Taxi via "+label);
+    assert.deepEqual([s.u,s.v,s.speed,s.elapsed,s.fuel.remaining],before);
+    s.step(80,wet);
+    assert.equal(s.phase,"clearRunway");
+    assert.equal(s.exitName,label);
+  }
+});
+
+test("380 pedal takeover, thrust, disarming, grass and a go-around cancel BTV",()=>{
+  const approach=new Circuit();approach.practice(true);
+  const m=approach.manual!;
+  m.vacate.select(approach,2900);
+  assert.ok(!m.vacate.exit);
+  m.vacate.select(approach,bay.exit);
+  m.throttle=1;approach.step(.1);
+  assert.ok(!m.vacate.exit);
+  for(const action of ["pedals","power","spoilers","grass","cancel"]){
+    const s=vacateApproach(),f=s.manual!;
+    if(action==="pedals")f.inputs.brakes=.8;
+    if(action==="power")f.throttle=.6;
+    if(action==="spoilers")f.select(s,"KeyZ",true);
+    if(action==="grass")s.v=-80;
+    if(action==="cancel")f.vacate.cancel();
+    s.step(1);
+    assert.ok(!f.vacate.exit && !s.brakes.target && !s.brakes.achieved);
+    assert.equal(s.brakes.decel>1,action==="pedals");
+    if(action==="grass")assert.ok(f.canReturn(s));
+  }
+});
+
+test("380 late BTV demand stays bounded and the pilot can rewind to the armed approach",()=>{
+  const s=vacateApproach(),f=s.manual!;
+  s.u=bay.exit+bay.radius+150;
+  s.step(1,1);
+  assert.ok(f.vacate.late && s.brakes.target>2 && s.brakes.target<2.5);
+  assert.equal(f.cue(s),"E2 too close · Brake");
+  f.inputs.brakes=1;s.step(.1);
+  assert.ok(!f.vacate.exit);
+  f.inputs.brakes=0;f.rewind(s);
+  assert.ok(s.height>0 && !s.brakes.target && !f.vacate.active && !f.vacate.late);
+  assert.equal(f.vacate.exit,bay.exit);
+});
+
 test("B3 guidance resumes from the exit, parallel and final straight without repositioning",()=>{
   for(const [u,v,yaw,speed,label] of [
     [bay.exit+2,87,Math.PI+.04,4,"Taxi via E2"],

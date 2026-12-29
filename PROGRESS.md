@@ -3478,3 +3478,11 @@ Compare the [old forced retry](docs/738-grass-before.jpg) with [the runway beari
 The production build and 1,084 tests passed. The suite includes high-speed steering back onto pavement, a wet tow after water contact and onward taxi to J1 and B2 after missing the exit. In a 320 × 480 night rain replay the A380 showed the runway to the left at 67 kt, stopped on grass, took the tow and accelerated to 28 kt on 27R with Flaps 2.
 
 A daytime 738 replay used touch thrust, rudder and brakes. The shortcut returned the jet to 36 with Flaps 5 and it [accelerated to 27 kt](docs/738-return-release.jpg). Button centre hit tests passed at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 768 × 1024 and 1366 × 768. A separate [95 kt night rain run](docs/738-return-night.jpg) kept full thrust until a deliberate menu tow. Release park and thrust took the same jet to 53 kt. These are local Chromium touch emulations. Physical devices and the public deployment need separate verification.
+
+### Choosing an A380 exit before touchdown
+
+On Final 27R, open the flight menu and [choose Brake to E2 or Brake to E1](docs/380-btv-choice.jpg). Leave the gear down and the spoilers armed. Bring thrust to idle in the flare, watch the selected turn on the [primary and navigation displays](docs/380-btv-plan.jpg) and keep steering. Brake manually to take over. With no selection the pilot controls the wheel brakes as before.
+
+The original idle rollout with no pedal input, help or reverse [continued onto grass at 39 kt](docs/380-btv-coasting.jpg). With E2 selected the aircraft slowed to [10 kt before the turn](docs/380-btv-turn.jpg). Taxi guidance remained optional. The daylight arrival continued to B3, shutdown, docking and a walk onto the bridge. Night rain testing included reverse thrust and stow. These runs used Chromium with touch emulation.
+
+The final build passed 1,087 tests. E1 by day and [E2 in night rain](docs/380-btv-reverse.jpg) both continued from manual touchdown to a guided exit, B3, engine shutdown, bridge docking and [walking towards baggage claim](docs/380-btv-walk.jpg). In each run the recorded cockpit display text included the selected exit, DECEL and the matching B3 flight plan leg. Both exit buttons passed hit and text fit checks at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 768 × 1024 and 1366 × 768.

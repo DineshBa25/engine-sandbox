@@ -22,8 +22,9 @@ export class Brakes{
     // The guide requests a total deceleration. Aerodynamic drag and
     // reverse thrust do part of the work, especially at high speed.
     // Taper off at taxi speed and brake again for the turn onto E2.
-    this.target=0;
+    this.target=s.manual?.vacate.demand(s)??0;
     let request=s.manual?.inputs.brakes??0;
+    if(this.target)request=unit((this.target+coast)*s.fuel.ratio/full);
     if(s.phase==="land"){
       const goal=s.exitSpeed;
       if(goal<13){

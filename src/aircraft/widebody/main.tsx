@@ -18,6 +18,7 @@ import {widebodyPilot} from "./pilot";
 import {adjustments,ManualControls} from "./ManualControls";
 import {flightScene,cameras,type Camera} from "./scene";
 import {Circuit} from "./circuit";
+import {exitCode} from "./brakeToVacate";
 import "./widebody.css";
 
 const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Flyby","Front"];
@@ -148,7 +149,19 @@ function Flight(){
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin","Wing seat":"cabin",Tour:"fly"}}/>;
   const arm=manual && !flight.handle(s) && !flight.reverse && <ArmSpeedBrake armed={flight.armed}
     onClick={()=>{flight.select(s,"KeyZ",true);refresh();}}/>;
+  const plan=manual && flight.vacate;
+  const exits=plan && (plan.choices(s) ?? (plan.exit ? [plan.exit]:undefined));
+  const braking=plan && exits && exits.map(exit=>{
+    const selected=plan.exit===exit,name=exitCode(exit);
+    return <TouchButton key={exit} aria-pressed={selected}
+      title={selected ? "Cancel Brake to Vacate":"Automatic wheel braking for "+name+". Steer by hand. Press the brakes to take over."}
+      onClick={()=>{
+        if(selected)plan.cancel();else plan.select(s,exit);
+        refresh();
+      }}>{selected ? "Cancel "+name+" brake":"Brake to "+name}</TouchButton>;
+  });
   const setup=<FlightSetup controls={controls} jet runway27>
+    {!hud && braking && <div className="engine-toggles">{braking}</div>}
     {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
   </FlightSetup>;
@@ -212,6 +225,7 @@ function Flight(){
           {!flight?.failed && recover}
           {!flight?.failed && rewind}
           {taxiButton(true)}
+          {braking}
           {arm}
           {setup}
           <FlightWeather/>

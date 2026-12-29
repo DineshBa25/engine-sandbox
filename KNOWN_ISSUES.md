@@ -950,3 +950,7 @@ The published gear footprint establishes the wheel locations. Soil compliance, g
 ### Pavement edge sound
 
 The short tire and strut response is synthetic. The level is easier to hear from the main deck during a low-power return than beside four engines accelerating at full thrust. Simultaneous contacts on one truck can blend together, especially at low frame rates.
+
+### A380 exit selection
+
+Brake to Vacate is an optional aid on manual approaches to 27R and 09L. Its distances and braking rates are gameplay estimates. Only these two directions connect to B3. The menu offers two exits in each direction. A late touchdown, too much speed or poor grip can put an exit out of reach. Brake manually if the selected turn is too close. The simulator does not provide certified runway overrun protection, a stopping-distance guarantee or a complete Airbus airport navigation system.

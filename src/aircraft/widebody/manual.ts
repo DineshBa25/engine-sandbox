@@ -8,6 +8,7 @@ import {flightLiftLoss,flightStroke} from "./spoilerDrive";
 import {trimDown,trimUp} from "./actuators";
 import {WindMotion,knot as kt} from "./wind";
 import {FlightHistory} from "./rewind";
+import {BrakeToVacate} from "./brakeToVacate";
 import type {Circuit} from "./circuit";
 
 const g=9.80665;
@@ -31,6 +32,7 @@ export class ManualFlight{
   reversePower:number;
   // Retain automatic lift dump for practice and guided handoff.
   armed=true;
+  readonly vacate=new BrakeToVacate();
   speedBrake=0;
   private limited=false;
   private autoStowUntil=0;
@@ -114,6 +116,7 @@ export class ManualFlight{
   // temperatures and flight clock. Face the longer stretch of runway.
   returnToRunway(s:Circuit){
     if(!this.canReturn(s))return;
+    this.vacate.cancel();
     this.clearHistory();
     s.u=clip(s.u,90,bay.length-90);
     s.v=s.v<bay.separation/2 ? 0:bay.separation;
@@ -161,6 +164,7 @@ export class ManualFlight{
         }else if(!s.height && this.canExtend(s) && this.groundSpoilers(s)){
           this.speedBrake=0;this.armed=false;
         }else this.setBrake(s,this.speedBrake ? 0:1);
+        if(!this.armed)this.vacate.cancel();
         break;
       case "KeyF":this.setFlap(s,this.flap+(shift ? -1:1));break;
       case "BracketLeft":case "BracketRight":
@@ -179,8 +183,9 @@ export class ManualFlight{
   }
   cue(s:Circuit){
     if(this.aligning && s.height)return "Aligning · 27R";
-    if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":undefined;
+    if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":this.vacate.cue(s);
     if(this.park)return "Release park";
+    if(this.vacate.exit)return this.vacate.cue(s);
     if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
     if(s.controls.reversers)return "REV · Stowing";

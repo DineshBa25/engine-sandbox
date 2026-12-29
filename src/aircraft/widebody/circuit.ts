@@ -189,8 +189,18 @@ export class Circuit{
   private arrival:ReturnType<typeof taxiJoin>=undefined;
   private get stop(){return gateStop+(this.arrival?.route.extra??0);}
   get toStop(){return this.stop-this.distance;}
-  get exitName(){return this.arrival?.route.name??"E2";}
-  get landingRunway(){return this.arrival?.route.west===false ? "09L":"27R";}
+  // As the pilot reaches taxi speed, follow the same next usable exit
+  // that the taxi action offers, including after a missed turn.
+  private get plannedRoute(){
+    const m=this.manual;
+    if(m?.vacate.exit)return m.vacate;
+    if(m?.touchdown!==undefined)return this.taxiOption?.route;
+    return this.arrival?.route;
+  }
+  get exitName(){return this.plannedRoute?.name??"E2";}
+  get landingRunway(){
+    return this.plannedRoute?.west===false ? "09L":"27R";
+  }
   get approachingStand(){
     return !!this.manual && !this.manual.failed && !this.height && this.gear===1 && this.speed<8 &&
       this.v>bay.parallel+35 && this.v<parkingNose && Math.abs(this.u-b3.u)<12 && Math.cos(this.yaw)<-.94;
@@ -208,7 +218,9 @@ export class Circuit{
   }
   get taxiOption(){
     const m=this.manual;
-    if(!m || m.failed || this.height || this.gear!==1 || this.pitch>.0001 || this.bank ||
+    // Wait for the pilot's selected braking run to finish. An earlier
+    // taxi calculation can briefly prefer the wrong exit at 23 kt.
+    if(!m || m.failed || m.vacate.exit || this.height || this.gear!==1 || this.pitch>.0001 || this.bank ||
       m.reverse || this.controls.reversers || m.throttle>.13)return;
     return taxiJoin(this.u,this.v,this.yaw,this.speed,this.arrival?.route);
   }
@@ -356,7 +368,8 @@ export class Circuit{
     this.fuel.advance(this,dt);
     const ground=this.phase==="docked" || this.phase==="boarding" || this.phase==="complete";
     this.air.step(dt,ground,support && this.apu.available,this.cores);
-    const coast=this.phase==="land" ? acceleration(this,this.speed,1,liftScale(this,this.speed,1),liftCoefficient(this,this.pitch)):0;
+    const coast=this.phase==="land" || (this.manual?.vacate.exit && !this.height) ?
+      acceleration(this,this.airspeed,1,liftScale(this,this.airspeed,1),liftCoefficient(this,this.pitch)):0;
     this.brakes.advance(this,dt,wet,coast);
     if(this.manual){
       this.manual.advance(this,dt);

@@ -893,3 +893,7 @@ Compare the shoulder crossing from the flight deck, the lower deck near the wing
 ### 738 and A380 runway recovery
 
 Repeat the 75 kt turn at Port Alder and the 27R turn in rain on a phone. Check steering with one thumb while the other holds the brakes. Try a tow after stopping, then release Park and turn back under power. On a separate run taxi across the edge without asking for help. Compare a controller reconnect during the tow with a fresh touch on the rudder. Check the gate route after landing and after a missed exit.
+
+### Manual A380 arrivals at Gannet Bay
+
+Compare E1 and E2 at 27R in dry weather and rain using a physical phone and a controller. Check pedal takeover and reverse stow with a finger still on the rudder. Compare the exit marker with the painted turn from the flight deck. Repeat from 09L for E3 and E4 and check taxi handoff when the first available turn is missed.
