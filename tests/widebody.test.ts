@@ -201,6 +201,37 @@ test("380 approach fans separate at part power while preserving the collective t
   assert.equal(flightInlet(f.speed,tipMach(93,f.speed,0)),0);
 });
 
+test("380 mounts pitch about the wing, carry both sound sources and unload in reverse",()=>{
+  const s=new Circuit();
+  s.practice();
+  s.manual!.throttle=1;
+  s.step(8);
+  for(const [i,e] of engines.entries()){
+    const mount=s.controls.mounts[i],pitch=mount.pitch;
+    const tip=2.4,base=pylonPose(e,tip),loaded=pylonPose(e,tip,pitch);
+    assert.ok(loaded.y-base.y>.04 && loaded.y-base.y<.06);
+    const matrix=new Matrix4().makeRotationX(loaded.angle).multiply(new Matrix4().makeRotationZ(loaded.twist));
+    matrix.setPosition(loaded.x,loaded.y,loaded.z);
+    const [,lead,,datum]=section(Math.abs(e.z));
+    const fixed=new WingBend(e.z).set(tip).point(lead,datum);
+    const pivot=new Vector3(lead-e.x,datum-e.y,0).applyMatrix4(matrix);
+    assert.ok(pivot.distanceTo(new Vector3(fixed.x,fixed.y,fixed.z))<1e-9);
+    const ear={x:25,y:8,z:4,rightX:0,rightZ:1};
+    const sound=engineField(e,tip,ear,false,340,pitch);
+    for(const [x,field] of [[rotorStation,sound.fan],[nozzleStation,sound.jet]] as const){
+      const p=new Vector3(x,0,0).applyMatrix4(matrix);
+      assert.ok(Math.abs(field.range-Math.hypot(p.x-ear.x,p.y-ear.y,p.z-ear.z,1))<1e-9);
+    }
+    for(let j=0;j<50;j++)mount.advance(.05,55,1,0,0);
+    assert.equal(mount.pitch>0,i===1 || i===2);
+    mount.steady(21);
+    mount.advance(.05,21,0,0,-1);
+    assert.ok(mount.pitch>0);
+    for(let j=0;j<80;j++)mount.advance(.05,21,0,0,0);
+    assert.equal(mount.pitch,0);
+  }
+});
+
 test("the APU clears its inlet before start, takes starter loads and cools before closing",()=>{
   const f=new Circuit(),a=f.apu;
   f.command();f.step(2);
@@ -736,7 +767,7 @@ test("380 condensation starts on the four tilted strakes and responds to inciden
     assert.ok(stream.update(s));
     const e=engines[i],b=model();
     strake(b,[0,0,e.z]);
-    const m=pylonPose(e,s.controls.tip(e.z)),mount=new Group();
+    const m=pylonPose(e,s.controls.tip(e.z),s.controls.mounts[i].pitch),mount=new Group();
     mount.position.set(m.x,m.y,m.z);
     mount.rotation.set(m.angle,0,m.twist,"XYZ");
     mount.updateMatrix();

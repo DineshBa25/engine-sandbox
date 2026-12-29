@@ -2612,3 +2612,9 @@ The 738 and A380 share the sweep integrator, blade builder and rain shader. Each
 The original linear trims put every adjacent pair of fans the same distance apart in frequency. Their blade tones rose and fell together twice a second on short final. The LP speed target now has a small engine-specific curvature. The four corrections cancel at common demand, with no change at idle or rated thrust. Fan geometry, instruments, core speeds and the flyby recorder see those same shaft speeds.
 
 [NASA’s inlet distortion experiments](https://ntrs.nasa.gov/citations/19790006704) found that reducing ingested turbulence suppressed subsonic blade tones and had much less effect at supersonic tip speed. The sound model blends in forward flow between 8 and 64 m/s. It reduces the pure tone and increases the existing noise band around blade passage. The blend fades out between tip Mach 0.81 and 1.07. The static run-up, shock orders and Doppler path remain separate.
+
+### A380 wing attachments under load
+
+Each engine has one damped pitch degree of freedom around its leading wing attachment. The moment estimate uses that fan’s squared N1 above idle, with the sign changing as an inboard reverser deploys. Vertical wing velocity changes and runway impulses excite the support. The same transform carries the sleeve, rotor, strake wake and inlet and nozzle sound sources. A practice approach starts at equilibrium.
+
+The fore fairing, narrow saddle and aft heat shield use a sectioned loft with the service panels painted into the shared cowl map. See the [Airbus planning drawings](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-12/ac_a380_1223.pdf#page=102) for the installation envelope and [NASA’s engine load analysis](https://ntrs.nasa.gov/citations/20040000616) for background on engine load paths.

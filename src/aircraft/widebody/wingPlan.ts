@@ -91,6 +91,16 @@ export class WingBend{
     this.heightOffset=this.datum*(1-c)-this.axis*t;
     return this;
   }
+  // Tilt a rigid attachment in the rib's local plane. Keep its pivot
+  // fixed on the bent wing, then apply the same roll about the spar.
+  tilt(x:number,y:number,angle:number){
+    const u=this.x(x,y),v=this.height(x,y);
+    const pitch=Math.asin(this.twistSin)+angle;
+    const s=this.twistSin=Math.sin(pitch),c=this.twistCos=Math.cos(pitch);
+    this.chordOffset=u-c*x+s*y;
+    this.heightOffset=v-s*x-c*y;
+    return this;
+  }
   // Use the scalar operations in the mesh loop to avoid per-vertex objects.
   x(x:number,y:number){return this.chordOffset+this.twistCos*x-this.twistSin*y;}
   height(x:number,y:number){return this.heightOffset+this.twistSin*x+this.twistCos*y;}

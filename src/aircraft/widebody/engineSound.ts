@@ -30,8 +30,8 @@ export function soundField(x:number,y:number,z:number,ear:EngineEar,cabin:boolea
 
 // Resolve the inlet and jet independently. At a window over the wing,
 // the compressor can be ahead of the listener and the jet behind them.
-export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:EngineEar,cabin:boolean,sound=340.29){
-  const mount=pylonFrame(engine.z,tip);
+export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:EngineEar,cabin:boolean,sound=340.29,pitch=0){
+  const mount=pylonFrame(engine.z,tip,pitch);
   const source=(station:number)=>{
     const {x,y,z}=mount.point(engine.x+station,engine.y);
     return soundField(x,y,z,ear,cabin,sound);

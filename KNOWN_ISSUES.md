@@ -682,3 +682,7 @@ The manual slow and fast rates come from the aircraft training manual. Auto is a
 ### Four-engine approach sound
 
 The model estimates part-load trim and inlet noise. The NASA research describes general fan behaviour. It provides no Trent 900 recording or aircraft-specific gains. Relative beat strength is a diagnostic for these simulator renders. The effect varies with camera position, engine power, wind and speakers.
+
+### A380 pylon dynamics
+
+The inner and outer responses (3.6 and 3.05 Hz), thrust moments, damping, travel and service panel layout are visual estimates. They lack measured A380 modal data. The pitch mode affects rendering, sound location and condensation. It adds no thrust or lift to the flight model. Sampled clearances cover the sleeve and leading edge only.

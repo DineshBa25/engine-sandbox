@@ -3809,3 +3809,7 @@ Eight seconds of stereo Web Audio at 44.1 kHz, identical inputs and noise seed, 
 Two eight-second 44.1 kHz stereo renders per position, at 138 kt in rain with the same thrust and noise seed. Wing RMS changed from −28.07 to −28.43 dBFS and the close front estimate from −26.85 to −27.27 dBFS. The 12-second wing run-up peaked at 0.376. The change reuses the existing oscillators and filters.
 
 To isolate the pulse, average the channels and apply a fourth-order Butterworth bandpass of 552–648 Hz. Discard the first and last half second, take RMS in consecutive 10 ms windows and measure the amplitude of each sinusoidal component relative to mean RMS. The wing recording’s 2.125 Hz component fell from 72.3% to 3.8%. Searching 0.5–10 Hz in 0.0125 Hz increments, the strongest remaining component was 8.8%. In front, the maximum fell from 77.5% to 8.4%. Percentages refer to modulation within the fan band. The downloadable examples apply the same 8 dB gain to all four recordings.
+
+### A380 engine supports
+
+At 900 × 460 the same reverse camera at idle took 78 draws before and after, with 317,011 → 319,587 triangles. Main deck on final took 54 draws and 245,689 → 247,897 triangles. Upper deck took 58 draws and 265,893 → 268,101 triangles. The atlas grows from 768 × 864 to 768 × 1024 (+480 KiB RGBA before mipmaps). Chromium software WebGL counts, with no physical-device frame rate inferred.

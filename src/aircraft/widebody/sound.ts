@@ -171,7 +171,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const fanSample=new EngineSample(),jetSample=new EngineSample();
     const surge=(t:number)=>.95+.029*Math.sin(t*(2.47+i*.076))+.021*Math.sin(t*4.1+i*.7);
     return (s:Circuit,ear:Eye,inside:boolean)=>{
-      const field=engineField(engine,s.controls.tip(engine.z),ear,inside,speedOfSound(s.height));
+      const field=engineField(engine,s.controls.tip(engine.z),ear,inside,speedOfSound(s.height),s.controls.mounts[i].pitch);
       const {inlet,rear,fan:{gain:distance,front,pitch},jet:{pitch:jetPitch}}=field;
       // Flyby hears the inlet and nozzle at their own emission times.
       // All attached cameras use one current sample per engine.

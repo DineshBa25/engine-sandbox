@@ -633,3 +633,7 @@ All four strakes now shed visible condensation at high incidence in rain. The we
 The A380 now uses the same wiper positions in both views. Listen to the exterior at steady approach power next. Compare regular beating between fan tones, broadband inlet noise and the transition to high power without losing the distinction between the four engines.
 
 The approach mix now keeps the four subsonic fan tones from swelling together. Next, compare visible movement at the pylons with the outer wing during thrust changes and touchdown. Inspect the transitions between the running fans, nacelles and flexible wing from both decks.
+
+### A380 engine supports
+
+Four independently loaded engine mounts and fitted pylon fairings reached the wet landing check. Check the rotating inlet next, particularly the visual transition from individual blades to a continuous reflection at idle and approach power.

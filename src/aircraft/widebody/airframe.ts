@@ -5,10 +5,10 @@ import {inboard} from "./fan";
 import type {Actuators} from "./actuators";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
-import {loft} from "../geometry";
+import {fairing} from "./fairing";
 import {alloy,axis,ellipse,finish,navy,paint,place,silver} from "../jet/shape";
 import {flightSurfaces} from "./surfaces";
-import {pylonHeight,pylonPose,rotorStation} from "./pylon";
+import {pylonPose,rotorStation} from "./pylon";
 import {engines} from "./dimensions";
 import {tailCone} from "./tailCone";
 import {wheelWells} from "./bays";
@@ -35,24 +35,7 @@ function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   strake(b,[x,y,z]);
   intake(b,[x,y,z]);
   const aft=exhaust(b,[x,y,z],sleeve);
-  const roof=pylonHeight(z);
-  // Narrow the pylon below the crown of the sleeve. The saddle rests
-  // on the fixed core and clears the hot exhaust lip at the rear.
-  b.addOwned(loft([[.87,1.74,1.91,.07],[1.52,1.71,2.01,.2],
-    [2.93,1.46,2.23,.35],[3.01,1.06,2.25,.36],[3.74,1.06,2.36,.4],
-    [4.65,1.06,roof-y+.17,.454],[5.45,1,roof-y+.28,.49],
-    [6.1,.923,roof-y+.34,.51],[6.35,.862,roof-y+.35,.51],
-    [6.56,.896,roof-y+.36,.5],[7.61,1.03,roof-y+.36,.49],
-    [9.63,roof-y-.886,roof-y+.32,.25],[11.16,roof-y-.31,roof-y,.036]]
-    .map(([a,low,high,r])=>{
-      const neck=Math.max(low+r*.13,Math.min(high-r*.79,a<4.65 ? 1.94:1.94-(a-4.65)*.223));
-      const w=Math.min(r*.83,a<=6.1 ? neck*.124:r*.8);
-      const h=Math.min(w*.94,low*.121);
-      return [[a,high,0],[a,high-r*.16,r*.68],[a,high-r*.49,r],[a,neck,w],
-        [a,low+.04*r,h],[a,low,0],[a,low+.04*r,-h],[a,neck,-w],[a,high-r*.49,-r],
-        [a,high-r*.16,-r*.68],[a,high,0]];
-    })),silver,[x,y,z]);
-  return {fixed,aft};
+  return {fixed,aft,support:fairing(b,[x,y,z])};
 }
 
 export function widebody(parked=false){
@@ -70,14 +53,14 @@ export function widebody(parked=false){
   const blades=rotor(),reverser=parked ? undefined:reverseAssembly(metal);
   const mounts=engines.map(({x,y,z},i)=>{
     const shell=model(),cowl=inboard(i) ? model():undefined;
-    const {fixed,aft}=nacelle(shell,x,y,z,cowl);
+    const {fixed,aft,support}=nacelle(shell,x,y,z,cowl);
     const mount=place(root,[x,y,z],"Pylon "+(i+1));
-    finish(mount,mapCowl(shell.finish().translate(-x,-y,-z),cowl ? [fixed]:[fixed,aft]),cowlMetal,"Nacelle");
+    finish(mount,mapCowl(shell.finish().translate(-x,-y,-z),cowl ? [fixed]:[fixed,aft],support),cowlMetal,"Nacelle");
     const pivot=place(mount,[rotorStation,0,0],"Engine "+(i+1));
     const drive=fanDrive(pivot,blades,lamps?.scan);
     const sleeve=cowl && finish(mount,mapCowl(cowl.finish().translate(-x,-y,-z),[aft]),cowlMetal,"Translating reverser cowl");
     const reverse=sleeve && reverser?.(mount,sleeve);
-    return {mount,drive,engine:engines[i],reverse};
+    return {mount,drive,engine:engines[i],reverse,i};
   });
   function fans(rotation:number[],n1:number[],paused:boolean){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
@@ -87,8 +70,8 @@ export function widebody(parked=false){
   const wheels=landingGear(root,metal,wells.fit(root,metal,parked),parked);
   function flaps(amount:number,input?:Actuators,slats=amount){
     controls(amount,input,slats);
-    for(const {mount,engine,reverse} of mounts){
-      const {angle,twist,x,y,z}=pylonPose(engine,input?.tip(engine.z)??0);
+    for(const {mount,engine,reverse,i} of mounts){
+      const {angle,twist,x,y,z}=pylonPose(engine,input?.tip(engine.z)??0,input?.mounts[i].pitch);
       mount.rotation.set(angle,0,twist,"XYZ");
       mount.position.set(x,y,z);
       reverse?.(input?.reversers??0);

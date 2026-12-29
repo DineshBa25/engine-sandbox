@@ -10,7 +10,7 @@ const smooth=MathUtils.smoothstep;
 // Short attached flow over the leading edge (DLR, elib 19155). Start
 // on the nacelle, cross the droop nose or slat and dissipate above the
 // wing box. The streamline shape and pressure envelope are estimates.
-export function strakeWake(engine:{x:number;y:number;z:number}){
+export function strakeWake(engine:{x:number;y:number;z:number},index:number){
   const {x,y,z}=engine;
   const [start,base,span]=strakeTip([x,y,z]);
   const rib=new WingBend(span);
@@ -27,11 +27,11 @@ export function strakeWake(engine:{x:number;y:number;z:number}){
       strength:smooth(t,0,.045)*(1-smooth(u,.079,.53)),radius:0,alpha:0};
   });
   function update(s:Circuit){
-    const bend=s.controls.tip(z),wing=rib.set(bend),mount=pylonFrame(z,bend);
+    const bend=s.controls.tip(z),wing=rib.set(bend),mount=pylonFrame(z,bend,s.controls.mounts[index].pitch);
     const strength=s.wingWake.strakes*smooth(bend,.63,1.89)*
       (1-.78*s.controls.spoiler(z,Math.abs(z)<20 ? 3:6));
     if(strength<.008)return false;
-    // A rigid pylon tilts the strake tip about the engine centreline.
+    // The wing and mount both tilt the strake with the engine.
     // Blend the resulting offset out before the vortex reaches the slat.
     const source=mount.point(start,base),target=wing.point(start,base);
     const ax=source.x-target.x,ay=source.y+(span-z)*mount.sin-target.y;

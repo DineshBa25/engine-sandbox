@@ -166,6 +166,7 @@ export class Circuit{
     for(const [i,core] of this.cores.entries()){
       this.n1[i]=fanTarget(i,this.thrust);
       core.steady(this.n1[i]);
+      this.controls.mounts[i].steady(this.n1[i]);
     }
     this.air.onEngines();
     this.change(approach ? "final":"ready");

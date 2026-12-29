@@ -2,13 +2,16 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {canvasMap} from "../geometry";
 import {mint,navy,paint,silver,teal,type V} from "../jet/shape";
+import {fairingHeight,fairingScale,fairingV,paintFairing} from "./fairing";
 
 // Unwrap one side of the case in metres from the inlet lip and from
 // the horizontal centreline. Both halves share one mipmapped finish.
 const width=5.4,arc=1.96*Math.PI;
+const barrel=864,height=barrel+fairingHeight;
 export function cowlPaint(){
-  return canvasMap(768,864,c=>{
-    c.scale(768/width,864/arc);c.translate(0,arc/2);c.scale(1,-1);
+  return canvasMap(768,height,c=>{
+    paintFairing(c,barrel);
+    c.scale(768/width,barrel/arc);c.translate(0,arc/2);c.scale(1,-1);
     c.fillStyle=navy;c.fillRect(0,-arc/2,width,arc);
     // Constant UV for unpainted parts in the same batch.
     c.fillStyle="#fff";c.fillRect(0,-arc/2,.14,arc);
@@ -71,13 +74,18 @@ export function cowlPaint(){
   });
 }
 
-// Lay out only the lathe rings on the exterior. The pylon, nozzle,
-// duct, cut edges and interior of the sleeve retain their vertex paint.
-export function mapCowl(g:T.BufferGeometry,ranges:[number,number][]){
+// The nozzle, duct, cut edges and sleeve interior retain vertex paint.
+export function mapCowl(g:T.BufferGeometry,ranges:[number,number][],support?:number){
   const {position:p,color}=g.attributes;
   const uv=new T.BufferAttribute(new Float32Array(p.count*2),2);
+  for(let i=0;i<p.count;i++)uv.setY(i,.5);
   for(const [first,end] of ranges)for(let i=first;i<end;i++){
-    uv.setXY(i,p.getX(i)/width,.5+Math.atan2(p.getY(i),Math.abs(p.getZ(i)))/Math.PI);
+    const v=.5-Math.atan2(p.getY(i),Math.abs(p.getZ(i)))/Math.PI;
+    uv.setXY(i,p.getX(i)/width,1-v*barrel/height);
+    color.setXYZ(i,1,1,1);
+  }
+  if(support!==undefined)for(let i=support;i<p.count;i++){
+    uv.setXY(i,p.getX(i)*fairingScale/768,(fairingHeight-fairingV(p.getY(i),p.getZ(i)))/height);
     color.setXYZ(i,1,1,1);
   }
   // Share the position buffer in flight. When the airport bakes a

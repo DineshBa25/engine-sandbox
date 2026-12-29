@@ -1,5 +1,7 @@
 import {droop} from "./highLift";
 import {gustLoads,reliefTarget} from "./wingLoad";
+import {engines} from "./dimensions";
+import {EngineSupport} from "./pylon";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -28,6 +30,7 @@ export class Actuators{
   spoilers=0;
   dump=0;
   reversers=0;
+  readonly mounts=engines.map((engine,i)=>new EngineSupport(engine,i));
   flex=0;
   relief=0;
   private sensedLoad=1;
@@ -140,6 +143,7 @@ export class Actuators{
     // Base excitation enters as a velocity change. Let the same damped
     // wing respond to the pavement, weight transfer and the first gust.
     const pavement=s.gearState.pavement;
+    const v=this.velocity,splitRate=this.differentialRate;
     this.velocity+=pavement.common;
     this.velocity+=dt*((tip-this.flex)*30-6.5*this.velocity);
     this.flex+=dt*this.velocity;
@@ -154,6 +158,11 @@ export class Actuators{
     if(Math.abs(this.differentialRate)+Math.abs(split-this.differential)<.0001){
       this.differential=split;
       this.differentialRate=0;
+    }
+    for(let i=0;i<this.mounts.length;i++){
+      const side=Math.sign(engines[i].z);
+      this.mounts[i].advance(dt,s.n1[i],this.reversers,
+        this.velocity-v+side*(this.differentialRate-splitRate),pavement.common+side*pavement.split);
     }
   }
 }

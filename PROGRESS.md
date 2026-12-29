@@ -3012,3 +3012,9 @@ The unmuted guided night circuit in rain ran at 10× from B3 through takeoff, to
 Compare the wing [before](docs/380-approach-wing-before.mp3) and [after](docs/380-approach-wing-after.mp3), then the close frontal position [before](docs/380-approach-front-before.mp3) and [after](docs/380-approach-front-after.mp3). Listen for the once-prominent pulse at 138 kt. The engine trims now vary slightly at part power. Forward airflow softens the pure fan tones without shifting them away from the simulated fans.
 
 The production build and 992 tests passed. Chromium touch emulation covered manual full thrust at 320 × 480, wing and nose gear views, the split windshield at 568 × 320 and a rainy night touchdown at 130 kt. The shared 738 window check passed across eight viewports. A separate night rain check exercised left and forward views in the 738. The audio review also covered a full-power run-up at the wing and on the upper deck.
+
+### A380 engine mounts and reverser clearance
+
+[Prior pylon](docs/380-pylon-before.jpg) · [Fitted fairing](docs/380-pylon-after.jpg) · [Main deck](docs/380-pylon-seat.jpg) · [Wet reverse](docs/380-pylon-open.jpg)
+
+A full-power simulator run lifted the four inlet rims roughly 50–55 mm relative to the wing. A triangle sweep found zero fairing intersections across 41 sleeve positions and 240 combinations of slat travel, bend, support pitch and engine station. The production build and 61 widebody tests passed. Chromium ran manual thrust, attitude changes, both passenger decks and wet touchdown into reverse. Emulated wet night views covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768.
