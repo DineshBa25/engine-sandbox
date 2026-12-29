@@ -1,6 +1,5 @@
 import type {Circuit} from "./circuit";
 import {fanIdle,fanLoad,fanTarget} from "./core";
-import {inboard} from "./fan";
 import {liftCoefficient,liftScale,trimIncidence} from "./wingLoad";
 
 const g=9.80665,unit=(x:number)=>Math.min(1,Math.max(0,x));
@@ -9,15 +8,16 @@ const g=9.80665,unit=(x:number)=>Math.min(1,Math.max(0,x));
 // during the guided roll and on either side of a manual handoff.
 export function acceleration(s:Circuit,speed:number,density:number,q:number,cl:number){
   const forward=3*density*Math.max(.42,1-speed*.002);
-  const cascade=s.controls.reversers;
   const reverse=2.5*Math.max(.12,unit((s.speed/48)**2));
   let thrust=0;
   for(let i=0;i<4;i++){
     // Only the inner pair redirects the bypass stream. Use actual
     // spool speeds, including the lag between a lever change and N1.
     const power=unit(fanLoad(s.n1[i]))**1.65*.25;
-    thrust+=.115*.25*(1-cascade)*unit(s.n1[i]/fanIdle);
-    thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
+    const cascade=s.controls.sleeve(i)?.position??0;
+    // At idle a fully diverted inner fan offsets one outer engine.
+    thrust+=.115*.25*(1-2*cascade)*unit(s.n1[i]/fanIdle);
+    thrust+=power*(forward-(forward+reverse)*cascade);
   }
   const drag=q*(.021+.036*cl*cl+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
   const support=1-q*cl*s.controls.liftRemaining/g;

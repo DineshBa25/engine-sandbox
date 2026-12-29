@@ -1,7 +1,7 @@
 import type {Circuit} from "./circuit";
 import type {Leg} from "./undercarriage";
 import {engines} from "./dimensions";
-import {inboard,reverseSpeed} from "./fan";
+import {reverseSpeed} from "./fan";
 import {cascadeStation,pylonFrame} from "./pylon";
 import {pivot} from "./taxiPath";
 import {knot} from "./wind";
@@ -45,7 +45,10 @@ export class TireWake{
     const first=this.next;
     const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
     if(wet && open && !s.height){
-      for(let i=0;i<engines.length;i++)if(inboard(i))this.blast(s,i,wet,open,sn,cs);
+      for(let i=0;i<engines.length;i++){
+        const stroke=s.controls.sleeve(i)?.position;
+        if(stroke)this.blast(s,i,wet,stroke,sn,cs);
+      }
     }
     const dust=Math.min(1,(s.speed-14)/38)*(1-wet)**2;
     if(s.speed>=14)for(const leg of legs){

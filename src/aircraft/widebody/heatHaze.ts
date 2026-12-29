@@ -3,7 +3,6 @@ import {seeded} from "../../city/plan";
 import {cityQuality} from "../../city/quality";
 import type {Circuit} from "./circuit";
 import {exhaustStream} from "./exhaust";
-import {inboard} from "./fan";
 import {nozzleStation} from "./pylon";
 
 // Two components of the gradient of a tiled density field. Flowing
@@ -135,7 +134,7 @@ export function heatHaze(root:T.Group,pylons:{mount:T.Group}[]){
     let left=1,right=-1,bottom=1,top=-1;
     mesh.count=0;
     for(let i=0;i<pylons.length;i++){
-      const reverse=inboard(i) ? s.controls.reversers:0;
+      const reverse=s.controls.sleeve(i)?.position??0;
       const {heat,mixed}=exhaustStream(s.cores[i],s.n1[i],reverse,s.airspeed);
       if(heat<.009)continue;
       const mount=pylons[i].mount;

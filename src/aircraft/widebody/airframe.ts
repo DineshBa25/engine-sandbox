@@ -83,7 +83,7 @@ export function widebody(parked=false){
       const {angle,twist,x,y,z}=pylonPose(engine,input?.tip(engine.z)??0,input?.mounts[i].pitch);
       mount.rotation.set(angle,0,twist,"XYZ");
       mount.position.set(x,y,z);
-      reverse?.(input?.reversers??0);
+      reverse?.(input?.sleeve(i)?.position??0);
     }
   }
   return {root,fans,wheels,windows,wipers,flaps,lamps,inlet,film,fog,heat};

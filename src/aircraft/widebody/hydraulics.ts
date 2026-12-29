@@ -11,7 +11,6 @@ export class HydraulicDemand{
   private flap=0;
   private slat=0;
   private tail=0;
-  private reverse=0;
   private wings=[new Float64Array(11),new Float64Array(11)];
   green=0;
   yellow=0;
@@ -21,10 +20,10 @@ export class HydraulicDemand{
     // The paired elevators and rudders share duty across the systems.
     // The two flap motors are hydraulic, the second slat motor electric.
     const tail=.007*c.rudder.travel+.004*(c.elevators.drives[0].travel+c.elevators.drives[1].travel);
-    const shared=Math.abs(tail-this.tail)+.26*Math.abs(h.flap-this.flap)/flapRate+
-      .73*Math.abs(c.reversers-this.reverse);
+    // The inboard thrust reversers have electric screw drives.
+    const shared=Math.abs(tail-this.tail)+.26*Math.abs(h.flap-this.flap)/flapRate;
     let green=shared+.21*Math.abs(h.slat-this.slat)/slatRate,yellow=shared;
-    this.reverse=c.reversers;this.flap=h.flap;this.slat=h.slat;this.tail=tail;
+    this.flap=h.flap;this.slat=h.slat;this.tail=tail;
     for(let k=0;k<2;k++){
       const side=k ? -1:1,prior=this.wings[k];
       // Project the aileron horns onto the cylinders. Share the outer

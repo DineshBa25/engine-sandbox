@@ -2,7 +2,6 @@ import * as T from "three";
 import {canvasMap} from "../geometry";
 import {bay,e4,taxiExits} from "../gannet";
 import {b3} from "./dimensions";
-import {inboard} from "./fan";
 import {fuelLoads,referenceMass,zeroFuel} from "./fuel";
 import {groundTrack,knot} from "./wind";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
@@ -203,7 +202,8 @@ function engines(c:Pen,s:Circuit){
     const core=s.cores[i],mode=core.mode(rpm);
     const col=mode==="RUN" ? green:mode==="OFF" ? white:orange;
     text(c,"ENG "+(i+1),x-31,y-45,16,blue);
-    if(reversing && inboard(i))text(c,"REV",x+27,y-45,16,deployed ? green:orange);
+    const stroke=s.controls.sleeve(i)?.position;
+    if(stroke!==undefined && (stroke || s.reverseSelected))text(c,"REV",x+27,y-45,16,stroke===1 && s.reverseSelected ? green:orange);
     else text(c,mode,x+27,y-45,16,col);
     arc(c,x,y,32,white,175,362,3);
     arc(c,x,y,32,"#fd5c36",354,365,4);
@@ -410,7 +410,7 @@ export function instruments(){
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.yaw,s.manual?.motion.east,s.manual?.motion.south,
       s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
-      s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
+      s.controls.sleeve(1)?.position,s.controls.sleeve(2)?.position,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,
       s.controls.spoilerRevision,s.controls.brakeLever,s.controls.dump,s.manual?.armed,
       s.manual?.vacate.exit,s.manual?.vacate.active,s.manual?.vacate.late,

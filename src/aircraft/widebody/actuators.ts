@@ -6,6 +6,7 @@ import {EngineSupport} from "./pylon";
 import {flightLiftLoss,flightStroke,SpoilerBank} from "./spoilerDrive";
 import {Elevators,trimRate} from "./elevators";
 import {SurfaceServo} from "./surfaceServo";
+import {ReverseDrive,sleeveRate} from "./reverseDrive";
 import {rudderDegrees,rudderRate} from "./rudder";
 import type {Circuit} from "./circuit";
 
@@ -46,7 +47,17 @@ export class Actuators{
   private starboard=new SpoilerBank();
   dump=0;
   brakeLever=0;
-  reversers=0;
+  private leftDrive=new ReverseDrive(sleeveRate);
+  private rightDrive=new ReverseDrive(sleeveRate*.97);
+  sleeve(i:number){return i===1 ? this.leftDrive:i===2 ? this.rightDrive:undefined;}
+  // The shared throttle stays inhibited until both sleeves are stowed.
+  get reversers(){return (this.leftDrive.position+this.rightDrive.position)*.5;}
+  set reversers(value:number){
+    for(const drive of [this.leftDrive,this.rightDrive]){
+      drive.position=value;
+      drive.rate=drive.strike=0;
+    }
+  }
   readonly mounts=engines.map((engine,i)=>new EngineSupport(engine,i));
   // Retain the spring and damping constants of both modes. The damped
   // angular frequency is sqrt(stiffness - (damping / 2)^2).
@@ -146,10 +157,8 @@ export class Actuators{
     if(!c)this.elevators.advance(check?.pitch??(pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0)),dt);
     if(!c)this.moveRudder(check?.yaw??(flying ? .26*roll:-s.steering),dt);
     this.rollCommand(clamp(roll),dt);
-    // On release, keep the cascade exposed during fan rundown.
-    // A new deployment while cancelling a stow continues from that pose.
-    const unloading=this.reversers===1 && !flying && Math.max(s.n1[1],s.n1[2])>36;
-    this.reversers=slew(this.reversers,s.reverseSelected || unloading ? 1:0,dt*.58);
+    this.leftDrive.advance(dt,s.reverseSelected,!flying,s.n1[1]);
+    this.rightDrive.advance(dt,s.reverseSelected,!flying,s.n1[2]);
     // ATA 27 p.44. The aft body trucks can touch before the wing gear.
     // Begin the partial command on either kind of main truck. All six
     // ailerons share it, independently of the delayed centre roll order.
@@ -205,7 +214,7 @@ export class Actuators{
     this.rightTip.advance(this,s.flaps,pressure,dt,commonChange-splitChange);
     for(let i=0;i<this.mounts.length;i++){
       const side=Math.sign(engines[i].z);
-      this.mounts[i].advance(dt,s.n1[i],this.reversers,
+      this.mounts[i].advance(dt,s.n1[i],this.sleeve(i)?.position??0,
         commonChange+side*splitChange,pavement.common+side*pavement.split);
     }
   }

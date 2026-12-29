@@ -171,8 +171,9 @@ function blockers(){
 }
 
 export function reverseAssembly(metal:T.Material){
-  const vanes=cascades(),doors=blockers();
   return (mount:T.Group,sleeve:T.Mesh)=>{
+    // The drives can be at different positions during the same frame.
+    const vanes=cascades(),doors=blockers();
     const fixed=finish(mount,vanes.geometry,metal,"Fixed cascade vanes");
     const moving=finish(sleeve,doors.geometry,metal,"Bypass blocker doors");
     fixed.visible=moving.visible=false;

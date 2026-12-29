@@ -13,6 +13,7 @@ import {bladesPerFan,combinationTones,fanHz,fanRestAngles,flightInlet,groundInge
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
 import {fanLoad,hpHz,ipHz} from "./core";
 import {pumpLevel,pumpSpeed} from "./hydraulics";
+import {sleeveRate} from "./reverseDrive";
 import {engineField,engineFlow,intakeFlow,mixingNoise,reversePressure,soundField,type EngineEar as Eye} from "./engineSound";
 import {EngineSample,WheelSample} from "./soundHistory";
 import {sprayLevel} from "./tireWake";
@@ -167,20 +168,29 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   function reverser(i:number){
     const pan=ctx.createStereoPanner(),sample=new EngineSample();
     pan.connect(direct);pan.connect(wall);
+    // Broad gearbox and screw noise under the motor order. The two
+    // transient bands stop consuming audio work when the lock settles.
     const drive=whine(pan,blades);
+    const screws=wash(pan,1.58*i,6.1,4.51+.25*i);
+    const stop=wash(pan,.92*i,2.5,5.17+.24*i);
+    const latch=wash(pan,2.01*i,1.84,4.83+.32*i);
     const rumble=wash(pan,.67+1.46*i,.93,5.92-.21*i);
     const washout=wash(pan,3.09-1.36*i,1.39,4.33+.34*i);
     const rush=wash(pan,1.94+1.71*i,1.04,5.56-.43*i);
     const passage=wash(pan,1.06+.91*i,18,4.82+.47*i);
     let sounding=false;
     return (s:Circuit,field:ReturnType<typeof soundField>)=>{
-      const {reverse:open,time:t,n1}=s.soundHistory.engine(s,i,field.delay,sample);
-      if(!sounding && !open)return;
-      sounding=!!open;
+      const {reverse:open,time:t,n1,sleeveRate:rate,sleeveStrike:hit}=s.soundHistory.engine(s,i,field.delay,sample);
+      if(!sounding && !open && !hit)return;
+      sounding=!!(open || hit);
       const {gain,pitch}=field;
       set(pan.pan,field.pan);
-      const moving=open>0 && open<1;
-      drive((334+75*Math.sin(open*Math.PI)+i*3)*pitch,moving ? gain*.018:0);
+      const rpm=Math.abs(rate)/sleeveRate;
+      const order=360*rpm*pitch;
+      drive(order,gain*.012*rpm**1.5);
+      screws(195*pitch+order*3.6,gain*rpm*.164*(1+.14*Math.sin(open*164)));
+      stop((143+7*i)*pitch,gain*.86*hit);
+      latch((1392+46*i)*pitch,gain*.29*hit*hit);
       // Independent low roar and churning mid-band under the broad
       // vane hiss. Follow fan speed through the idle interlock and
       // spool-down even after the pilot has cancelled reverse.

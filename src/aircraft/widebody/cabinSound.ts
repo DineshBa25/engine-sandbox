@@ -1,6 +1,7 @@
 import type {Circuit} from "./circuit";
 import {reversePressure,type EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
+import {sleeveRate} from "./reverseDrive";
 import {coreLoad,fanLoad,ipHz} from "./core";
 import {bodyGear,cabinHalfWidth,engines,noseGear,wingGear} from "./dimensions";
 import {grassBump,runwayTexture} from "./groundLoad";
@@ -125,7 +126,7 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
     const path=ctx.createStereoPanner();
     path.connect(bus);
     const low=tone(path,harmonics,bank,1),intermediate=tone(path,undefined,bank,1);
-    let reverse:Driver|undefined;
+    let reverse:Driver|undefined,drive:Driver|undefined;
     return (s:Circuit,ear:EngineEar,transmission:number)=>{
       const dx=wingGear-ear.x,z=Math.sign(engine.z)*4-ear.z;
       set(path.pan,.43*(dx*ear.rightX+z*ear.rightZ)/Math.hypot(dx,z,2));
@@ -139,8 +140,13 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
       intermediate(ip,(.012+.012*load+.104*lead)*strength*(ip/120)**1.73);
       // A separate low-frequency response of the structure under
       // reverse. Its direction follows the root, not the intake.
-      if(inboard(i) && s.controls.reversers)reverse??=wash(path,.37+i*2.1,2.2,5.39-.24*i,bank);
-      reverse?.(148+1.91*fan,2.91*strength*reversePressure(s.n1[i],s.controls.reversers,0));
+      const sleeve=s.controls.sleeve(i);
+      if(!sleeve)return;
+      if(sleeve.position)reverse??=wash(path,.37+i*2.1,2.2,5.39-.24*i,bank);
+      reverse?.(148+1.91*fan,2.91*strength*reversePressure(s.n1[i],sleeve.position,0));
+      const speed=Math.abs(sleeve.rate)/sleeveRate;
+      if(speed || sleeve.strike)drive??=wash(path,.87*i,2.7,4.8+.31*i,bank);
+      drive?.(114+7*i+106*speed,strength*(.21*speed+1.36*sleeve.strike));
     };
   });
   const sides=[-1,1].map((side,i)=>{

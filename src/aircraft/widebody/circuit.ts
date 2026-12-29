@@ -1,5 +1,5 @@
 import {HighLift,fullFlap,fullSlat} from "./highLift";
-import {fanHz,fanRestAngles,inboard} from "./fan";
+import {fanHz,fanRestAngles} from "./fan";
 import {Core,fanIdle as idle,fanTarget} from "./core";
 import {Fuel,fuelLoads,type FuelLoad} from "./fuel";
 import {SoundHistory} from "./soundHistory";
@@ -357,9 +357,9 @@ export class Circuit{
     // deselection, wait for stow before accepting forward thrust.
     const open=this.controls.reversers;
     const forward=open || this.reverseSelected ? 0:this.thrust;
-    const reverse=open===1 ? 34*this.reversePower:0;
+    const reverse=34*this.reversePower;
     for(let i=0;i<4;i++){
-      const demand=forward+(inboard(i) ? reverse:0);
+      const demand=this.controls.sleeve(i)?.position===1 ? reverse:forward;
       const target=this.started[i] && supplied ? fanTarget(i,demand):0;
       const before=this.n1[i];
       const n1=this.n1[i]=this.cores[i].step(dt,before,target);

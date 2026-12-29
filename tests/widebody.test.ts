@@ -2860,6 +2860,33 @@ test("380 blocker doors pivot inside the translating bypass duct and clear the c
   assert.ok(!blocker.visible && !vanes.visible);
 });
 
+test("380 electric sleeves accelerate, brake on cancellation and lock without driving the hydraulic pumps",()=>{
+  const s=new Circuit();
+  s.practice();s.step(2);
+  const c=s.controls,f=s.manual!,a=c.sleeve(1)!,b=c.sleeve(2)!;
+  assert.ok(!c.sleeve(0) && !c.sleeve(3));
+  f.select(s,"KeyV");f.reversePower=0;
+  s.step(.1);
+  const initial=a.rate;
+  s.step(.45);
+  assert.ok(a.rate>initial && initial>0 && a.position>b.position && b.position>0);
+  const p=a.position;
+  f.select(s,"KeyV");s.step(.08);
+  assert.ok(a.position>p && a.rate>0);
+  s.step(.31);
+  assert.ok(a.rate<0 && !a.strike);
+  assert.equal(s.hydraulics.green+s.hydraulics.yellow,0);
+  const sample=new EngineSample();
+  assert.equal(sample.capture(s,1).sleeveRate,a.rate);
+  assert.equal(sample.capture(s,0).sleeveRate,0);
+  for(let i=0;i<100 && c.reversers;i++)s.step(.02);
+  assert.equal(c.reversers,0);
+  assert.ok(a.strike && b.strike);
+  assert.equal(s.soundHistory.engine(s,1,.25,sample).sleeveStrike,0);
+  s.step(.8);
+  assert.equal(a.strike+b.strike,0);
+});
+
 test("380 reverse spools up only engines two and three once the sleeves open",()=>{
   const f=new Circuit();
   f.practice();

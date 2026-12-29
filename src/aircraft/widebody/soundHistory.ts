@@ -1,5 +1,4 @@
 import type {Circuit} from "./circuit";
-import {inboard} from "./fan";
 import {trucks} from "./dimensions";
 
 // Store the state driving each voice, not Web Audio samples. Flyby can
@@ -18,6 +17,8 @@ export class EngineSample{
   fire=0;
   flow=0;
   reverse=0;
+  sleeveRate=0;
+  sleeveStrike=0;
   airspeed=0;
   height=0;
 
@@ -35,7 +36,10 @@ export class EngineSample{
     this.lit=core.lit;
     this.fire=core.fire;
     this.flow=s.fuel.flow[i];
-    this.reverse=inboard(i) ? s.controls.reversers:0;
+    const drive=s.controls.sleeve(i);
+    this.reverse=drive?.position??0;
+    this.sleeveRate=drive?.rate??0;
+    this.sleeveStrike=drive?.strike??0;
     this.airspeed=s.airspeed;
     this.height=s.height;
     return this;
@@ -57,6 +61,10 @@ export class EngineSample{
     this.fire=a.lit===b.lit ? a.fire+(b.fire-a.fire)*f:a.fire;
     this.flow=a.lit===b.lit ? a.flow+(b.flow-a.flow)*f:a.flow;
     this.reverse=a.reverse+(b.reverse-a.reverse)*f;
+    this.sleeveRate=a.sleeveRate+(b.sleeveRate-a.sleeveRate)*f;
+    // Do not fade up to an impact before the sleeve reaches its stop.
+    this.sleeveStrike=b.sleeveStrike>a.sleeveStrike && f<1 ? a.sleeveStrike:
+      a.sleeveStrike+(b.sleeveStrike-a.sleeveStrike)*f;
     this.airspeed=a.airspeed+(b.airspeed-a.airspeed)*f;
     this.height=a.height+(b.height-a.height)*f;
     return this;
