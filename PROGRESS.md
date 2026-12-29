@@ -3024,3 +3024,9 @@ A full-power simulator run lifted the four inlet rims roughly 50–55 mm relativ
 [Earlier idle](docs/380-inlet-before.jpg) · [New idle](docs/380-inlet-idle.jpg) · [Power](docs/380-inlet-power.jpg) · [Paused at the same shaft angle](docs/380-inlet-paused.jpg)
 
 The simulator started engine 3 on the stand after pushback, then the other three engines. On final, full throttle raised speed from 138 to 149 kt. Pause restored the 24 blades and silenced the mix. Resume restored the running fan. The build and 61 widebody tests passed. Chromium touch emulation checked the intake from 320 × 480 through 1366 × 768.
+
+### A380 touchdown and wet night circuit
+
+[Touchdown at 130 kt](docs/380-trucks-wet.jpg) · [Ground spoilers](docs/380-trucks-dump.jpg)
+
+The production build and 993 tests passed. A guided night and rain run at 10× left B3, started all four engines, used 27R and returned to B3. After shutdown both bridges connected and the passenger entered the terminal and returned to the upper deck. The browser recorded no errors. Matched 44.1 kHz stereo comparisons covered flared and firmer arrivals, from the main deck, flight deck and outside.

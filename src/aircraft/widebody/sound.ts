@@ -2,6 +2,7 @@ import {liftDrive} from "../liftDrive";
 import {slatRate} from "./highLift";
 import {flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
+import {touchdownSound} from "./touchdownSound";
 import {spoilerWake} from "./spoilerSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,inboard,speedOfSound,tipMach} from "./fan";
@@ -302,6 +303,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const squeak=wash(mains.bus,4.43,24);
   const forward=wash(nose.bus,4.9,1.75);
   const undercarriage=gearSound(ctx,direct,wall,samples,wash);
+  const strikes=touchdownSound(ctx,compress,samples);
   // The leading and trailing edges can stop and reverse independently.
   const transmission=ctx.createBiquadFilter();
   transmission.type="lowpass";transmission.Q.value=-2;
@@ -320,6 +322,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     lastTime=-1;
     interior?.release();interior=undefined;
     undercarriage.release();
+    strikes.release();
     leading.release();trailing.release();
   }
   function mechanisms(s:Circuit,deck:boolean,wet:number,eye?:Eye){
@@ -339,6 +342,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     // mounting. Keep the nose and main responses separate in the cabin.
     const mainPitch=mains.update(s,deck,eye,sound),nosePitch=nose.update(s,deck,eye,sound);
     const main=mains.sample,front=nose.sample;
+    strikes.update(main,front,deck,eye,sound);
     // Rubber scrub follows slip at the ten main axles. The nose pair
     // spins up separately under the flight deck as the pilot lowers it.
     const runway=Math.min(1,main.speed/74)*main.rolling;

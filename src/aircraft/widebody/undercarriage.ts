@@ -10,7 +10,7 @@ function newLeg({x,z,radius,axles}:typeof trucks[number]){
   const wing=Math.abs(z)>4;
   // Estimated hanging angles and free stroke relative to the loaded ramp
   // stance. Both main bogies hang front axle low on the A380.
-  return {x,z,radius,wing,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
+  return {x,z,radius,wing,impactEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,extension:0,tilt:0,roll:0,
     axles:axles.map(offset=>({offset,contact:true,grounded:false,u:0,v:0,speed:0,distance:0,yaw:0,slip:0}))};
 }
@@ -96,6 +96,9 @@ export class Undercarriage{
         const contact=gap+axle.offset*slope<.0001;
         if(contact && !axle.contact && s.speed>10){
           const strength=unit(.19+Math.max(0,(pivot+aft-x)*lowering-sink)*.27);
+          // Sum squared impulses so successive axle contacts survive
+          // between audio updates, even at accelerated playback.
+          leg.impactEnergy+=strength*strength;
           if(z)this.mains=Math.min(1,this.mains+strength*.35);
           else this.nose=strength;
         }

@@ -1,5 +1,6 @@
 import type {Circuit} from "./circuit";
 import {inboard} from "./fan";
+import {trucks} from "./dimensions";
 
 // Store the state driving each voice, not Web Audio samples. Flyby can
 // change listening sites or run at 10x without changing the audio clock.
@@ -53,9 +54,10 @@ export class EngineSample{
   }
 }
 
-// The two main-gear groups share a sound source. The nose axle arrives
-// later and is about 32 m closer to an observer ahead of the aircraft.
+// Track all five legs. The main wheels share a rolling noise bed. The
+// nose sits about 32 m closer to an observer ahead of the aircraft.
 export class WheelSample{
+  readonly impacts=new Float32Array(trucks.length);
   time=0;
   rolling=0;
   wet=0;
@@ -71,6 +73,7 @@ export class WheelSample{
 
   capture(s:Circuit){
     const g=s.gearState,front=g.legs[0].axles[0];
+    for(let i=0;i<g.legs.length;i++)this.impacts[i]=g.legs[i].impactEnergy;
     this.time=s.elapsed;
     this.rolling=g.mainRolling;
     this.wet=g.wet;
@@ -90,6 +93,7 @@ export class WheelSample{
     const f=b.time>a.time ? (time-a.time)/(b.time-a.time):0;
     // Do not fade a new tire strike or squeal in before contact.
     const u=a.rolling===b.rolling ? f:0,n=a.noseDown===b.noseDown ? f:0;
+    this.impacts.set(a.impacts);
     this.time=time;
     this.rolling=a.rolling;
     this.wet=a.wet+(b.wet-a.wet)*f;

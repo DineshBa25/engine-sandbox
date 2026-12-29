@@ -690,3 +690,7 @@ The inner and outer responses (3.6 and 3.05 Hz), thrust moments, damping, travel
 ### Fan appearance
 
 The blade count follows the [Rolls-Royce Trent 900](https://www.rolls-royce.com/products-and-services/civil-aerospace/widebody/trent-900.aspx). Blade profiles, paint geometry, angular exposure and the response of the metal to light remain estimates. A real camera can show different aliasing with shutter speed. The simulator retains true shaft angle and restores the full geometry on pause.
+
+### Landing sound limits
+
+The strut resonances, airframe transmission and contact gain are estimates. Contacts on a leg between two audio frames combine into one response. Wing and body legs share the main gear propagation delay on flyby. The sample comparisons are matched procedural renders, with no measured A380 sound-pressure calibration.

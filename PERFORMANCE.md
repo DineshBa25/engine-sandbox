@@ -3817,3 +3817,7 @@ At 900 × 460 the same reverse camera at idle took 78 draws before and after, wi
 ### A380 intake across two changes
 
 Against b86bd1e, including the new support geometry, 900 × 460 engine 3 idle changed from 417,556 to 418,020 triangles at 135 draws. On final the intake used 263,782 → 264,246 triangles with 58 draws. Pausing at full thrust restored 16,320 triangles of individual blades across the four engines. Resuming returned to 264,246. Fan coordinates use eight bytes per vertex including the blade flag and sweep.
+
+### A380 touchdown audio
+
+Five additional single-precision values per wheel sample cost 4,160 bytes across 208 history entries, before array overhead. The first strike creates one shared 0.48 s mono buffer (84,672 bytes at 44.1 kHz). One-shot sources disconnect after decay. With identical simulated pilot inputs, the 40–200 Hz band in the 250 ms after the first main-deck thump rose from −28.0 to −19.0 dBFS in the firmer run and from −32.0 to −22.9 dBFS with flare. These are Hann-windowed stereo energy measurements from Chromium OfflineAudioContext.

@@ -641,3 +641,7 @@ Four independently loaded engine mounts and fitted pylon fairings reached the we
 ### A380 intake
 
 Checked a single start, collective start, airborne power application, pause and resume. Follow the engine sounds through touchdown, especially where the main wheel impacts are hard to distinguish from the steady airflow.
+
+### A380 landing audio
+
+Checked separate body, wing and nose strikes and the transition to wet rolling noise. Next compare the sound looking into the intake with the sound behind the fan outlet during a full run-up.
