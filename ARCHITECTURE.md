@@ -2680,3 +2680,7 @@ The distinction between track noise and gap noise follows the [DLR INTONE study]
 ### A380 droop nose joints
 
 The [Airbus high-lift diagram](https://www.fzt.haw-hamburg.de/pers/Scholz/dglr/hh/text_2007_09_27_A380_Flight_Controls.pdf#page=13) distinguishes the two hinged devices on each inboard leading edge from the six sliding panels farther out. A curved seal now spans each moving lip and the fixed spar. The exposed upper cover, underside and end ribs sample the same six angular intervals before wing bend. A single set of seven sine/cosine pairs serves all four covers whenever the slat angle changes.
+
+### A380 body steering and wheel brakes
+
+[Airbus AC A380 §2-9-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=71) specifies carbon brakes on the four wing axles and on the front and middle body axles. The [body gear drawing](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=77) shows the steering actuator and brake rods. The spinning tire instances now end at their hubs. Each beam carries the axle housings, brake rods and stacks. The two aft body axles turn independently on vertical pins. Their steering horns rotate through the same yaw as the wheels. Each sliding rod follows the distance between its fixed mount and moving horn. These parts use the existing beam draw on the flyable aircraft and the parked model.

@@ -3877,3 +3877,7 @@ In a 19 s stereo Web Audio recording of a runway 1+F command at 44.1 kHz, the Sl
 At Flaps 2 the 900 × 460 close-up went from 283,795 to 283,523 triangles at 63 draws. The moving mesh grows by 352 vertices. Removing buried walls saves 584 fixed triangles for 448 additional moving triangles per model. The runway view also includes the parked aircraft.
 
 In a Node 24 comparison against 83ec4b0, median main-thread CPU time per wing update was 0.465 → 0.432 ms clean, 0.500 → 0.513 ms extended and 0.916 → 1.047 ms with the high-lift devices moving. Each median uses seven alternating 240-step samples after warmup, with continuously changing bend on both wings. Some batches had timing outliers. These are isolated update costs, excluding rendering, other physics and audio.
+
+### A380 bogie steering
+
+Against 7bc4010, an isolated gear assembly with the untextured test wheels used 12 mesh draws both times. The assembly rose from 34,792 to 39,948 submitted triangles and from 282,132 to 607,788 bytes of geometry attributes and indices. Median CPU time over seven warmed runs of 450 updates including contact physics was 10 to 68 µs while steering, 7 to 8 µs taxiing straight and 12 to 13 µs retracting. The production Gear bay view also changes framing. At 900 × 460, full right steering went from 178 draws and 452,579 triangles to 182 and 470,993 in Chromium software WebGL. These are submission counts and CPU timings, without physical device FPS data.

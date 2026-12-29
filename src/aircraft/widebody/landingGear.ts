@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {finish,place,shadow,silver,steel} from "../jet/shape";
 import {noseLights} from "./forwardLights";
 import {wheelSet} from "./wheel";
+import {bogie} from "./bogie";
 import {bodyGear,mainTrunnion,noseGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
 import type {Leg,Undercarriage} from "./undercarriage";
@@ -74,7 +75,8 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
   const pose=new T.Object3D();
   const halfTurn=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
   let next=0;
-  const legs=trucks.map(({x,z,radius:r,axles,track})=>{
+  const legs=trucks.map(truck=>{
+    const {x,z,radius:r,axles,track}=truck;
     const nose=!z,wing=Math.abs(z)>4,height=nose ? 3.89:mainTrunnion,reach=height-r;
     const pivot=place(root,[x,height,z],"Gear trunnion");
     const oleo=model();
@@ -98,10 +100,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     const damper=shock(oleo,r,reach);
     const leg=finish(pivot,damper.geometry,metal,"Oleo, torque links and drag brace");
     const carrier=place(root,[x,r,z],axles.length*2+" wheel bogie");
-    const beam=model();
-    beam.box(steel,[0,0,0],.44+axles[axles.length-1]*2,.31,.32);
-    for(const x of axles)beam.box("#617182",[x,.13,0],.34,.15,.37);
-    finish(carrier,beam.finish(),metal,"Axle beam");
+    const swivel=bogie(carrier,metal,truck);
     const wheels=nose ? front:main;
     const first=nose ? 0:next;
     if(!nose)next+=axles.length;
@@ -121,6 +120,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
       for(let i=0;i<axles.length;i++){
         // Only the aft body axle steers, opposite the nose in tight turns.
         const axle=state?.axles[i],yaw=axle?.yaw??(nose ? steer*(1-fold):!wing && i===2 ? -.25*steer*(1-fold):0);
+        if(i===axles.length-1)swivel?.(yaw);
         pose.rotation.set(0,yaw,(axle?.distance??distance)/r,"YXZ");
         pose.quaternion.premultiply(carrier.quaternion);
         pose.position.set(axles[i],0,0).applyQuaternion(carrier.quaternion).add(carrier.position);

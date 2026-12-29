@@ -24,6 +24,7 @@ import {runwayBeams} from "./forwardLights";
 import {tireMist} from "./tireMist";
 import {condensation} from "./condensation";
 import {b3,bodyGear,noseGear} from "./dimensions";
+import {gearMotion} from "./landingGear";
 import {Circuit} from "./circuit";
 import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
 import {cabin,cabinViews,type CabinView} from "./cabin";
@@ -42,7 +43,7 @@ const views={
   Intake:[-22.55,3.61,-16.52,-12.58,2.66,-14.8,37],
   Reverse:[-7.28,3.56,-21.02,-10.05,3.08,-14.8,42],
   Gear:[12,-8,-14,1.5,1.84,-1,40],
-  "Gear bay":[8.32,-1.7,-2.29,5.46,2.11,-2.61,43],
+  "Gear bay":[6.26,-1.38,-3.09,3.7,.53,-2.63,52],
   Bogie:[4.72,1.37,-10.2,1.87,.57,-2.63,36],
   "Nose gear":[-35.4,-2.45,-7.5,-30.7,.62,0,40],
   Slats:[-6.54,10.62,-17.23,-1.32,6.1,-20.86,41],
@@ -246,9 +247,19 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // remains level with the horizon. Test clearance in aircraft axes.
       unbank.copy(aircraft.quaternion).invert().multiply(yaw);
       camera.position.subVectors(rig.position,orbit.target).applyQuaternion(unbank).add(orbit.target);
-      clear(camera.position,orbit.target,s.controls).applyQuaternion(aircraft.quaternion).add(aircraft.position);
+      focus.copy(orbit.target);
+      if(view==="Gear bay"){
+        // Keep the rear axle in view as the truck swings aft. Translate
+        // the orbit with the leg so reversing the lever retraces the shot.
+        const {fold}=gearMotion(s.gear),aft=1.74*Math.sin(fold*Math.PI/2);
+        camera.position.x+=aft;
+        focus.x+=aft;
+        focus.y+=1.68*fold+.37*(1-T.MathUtils.smoothstep(s.height,0,3));
+      }
+      clear(camera.position,focus,s.controls).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       // Keep a free camera out of the pier and above the ramp.
-      camera.position.y=Math.max(camera.position.y,.57-s.height);
+      const ramp=view==="Gear bay" ? 1.31:.57;
+      camera.position.y=Math.max(camera.position.y,ramp-s.height);
       if(s.v>242 && s.v<325 && Math.abs(s.u-b3.u)<145 && s.height+camera.position.y<45){
         // The boarding pier is immediately ahead when parked. Slide
         // along it to preserve a useful view instead of zooming into
@@ -260,10 +271,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
           camera.position.z=Math.sign(camera.position.z || 1)*Math.hypot(camera.position.z,dx*.82);
         }
       }
-      focus.copy(orbit.target);
       if(view==="Ailerons")focus.y+=.52*s.controls.tip(-1);
-      // Follow the lower half of the truck as the ramp limits the eye.
-      if(view==="Gear bay")focus.y-=1.23*(1-T.MathUtils.smoothstep(s.height,0,3));
       camera.lookAt(focus.applyQuaternion(aircraft.quaternion).add(aircraft.position));
       if(view==="Elevators")camera.rotateX(-.03*T.MathUtils.smoothstep(camera.aspect,1,1.7));
     }

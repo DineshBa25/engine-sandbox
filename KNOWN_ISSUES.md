@@ -738,3 +738,7 @@ The slat gear orders, wind bands and transmission through the cabin are procedur
 ### A380 inboard leading edge
 
 The exposed sleeve is a geometric approximation. It shows the closed upper joint, lower seal and two end ribs. The internal rotary actuator, hinged arms and link geometry remain unmodelled. Four wing loads and 21 configurations were sampled for clearance. This does not establish clearance for the entire aircraft.
+
+### A380 rear axle estimates
+
+Airbus documents the brake locations and steering function. Pin dimensions, exposed piston travel, brake stack details and linkage geometry are visual estimates. Brake torque and temperature are still aggregate approximations. The upper leg and centre beam need more separation at the end of retraction.

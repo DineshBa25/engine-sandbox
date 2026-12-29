@@ -689,3 +689,7 @@ Both the leading edge and undercarriage now have local sources. Next inspect the
 ### A380 transition from wing to belly
 
 The droop nose covers now follow the hinged skin. Follow the underside from each wing root to the two body gear wells and inspect the centre doors, downlock links and wheel clearances during extension, a reversal and landing.
+
+### A380 body gear load path
+
+The aft wheel pairs and their steering hardware turn together. Next carry the six-wheel beams on raised journals, connect the body legs to the bay frames with folding dragstays and check the scissors against the centre tire sidewalls.

@@ -3098,3 +3098,7 @@ The production build and all 999 tests passed. In emulated Chromium, a 320 × 48
 The previous cover passed through the moving end ribs in all 336 sampled configurations. Replaced it with a sleeve whose ends share the actual hinge motion. In a repeat sweep through 21 settings at −0.45, 0, 1.85 and 3.8 m wingtip displacement, none of 1,008 comparisons between the cover, panel and wing found crossings. The separate slat and rail sweep also passed all 1,512 comparisons.
 
 Inspected the top and underside from additional close cameras, including full travel, a right turn on 27R and a rainy night pass. Repeated the normal Slats view at five emulated sizes from 320 × 480 to 1366 × 768. The production build and all 1,000 tests passed.
+
+### A380 steering axle inspection
+
+Replaced block beams with axle housings, brake hardware and linked rear steering cylinders. Gear bay now follows the steering axle through the aft swing. Compared the previous and new views on the runway, in flight, at both steering limits and during a gear reversal. Checked 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 in Chromium emulation. The night rain run landed and selected reverse with sound active. A triangle sweep of the starboard body beam across 101 gear positions and 10 steering poses found no crossings of the wheels, doors or lining. The oleo attachment is checked separately.

@@ -65,8 +65,8 @@ export function wheelSet(spec:Wheel,metal:T.Material,count:number,parked:boolean
   band("#53606c",[[lip-.035,rim-.042],[lip-.073,rim-.052],[lip-.073,.11]]);
   band(steel,[[lip-.081,.124],[lip-.021,.108],[lip-.016,.081]],16);
   band(nose ? silver:"#667889",[[lip-.016,.081],[lip-.005,.072],[lip-.005,.001]],16);
-  // Separate flanged tie bolts around a recessed well. The brake pack
-  // occupies the inner side of the main rim. The nose wheels are unbraked.
+  // Separate flanged tie bolts around a recessed well. Main brake packs
+  // stay with the fixed axles on the bogie, clear of the spinning rim.
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6,arm=rim-.103;
     const hex=(j:number):V=>[arm*Math.cos(a)+.024*Math.cos(j*Math.PI/3),
@@ -76,14 +76,8 @@ export function wheelSet(spec:Wheel,metal:T.Material,count:number,parked:boolean
       [arm*Math.cos(a),arm*Math.sin(a),lip-.037]]);
     if(!parked)for(let j=base;j<b.vertices;j++)far.push(j);
   }
-  band(shadow,[[-w*.62,rim-.055],[-w-.04,rim-.083],[-w-.04,.081]],16);
-  band(steel,[[nose ? -.48:-.645,.114],[-w+.05,.114]],12);
-  if(!nose){
-    for(let i=0;i<3;i++){
-      const z=-w-.036+i*.025;
-      band(i===1 ? "#43434a":"#77695c",[[z,rim-.091],[z+.012,rim-.067]],16);
-    }
-  }
+  band(shadow,[[-w*.62,rim-.055],[-w*.62,nose ? .081:.11]],16);
+  if(nose)band(steel,[[-.48,.114],[-w*.55,.114]],12);
   const geometry=b.finish();
   const near=geometry.index!.count;
   let material=metal;

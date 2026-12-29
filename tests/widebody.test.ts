@@ -1353,6 +1353,44 @@ test("380 inside wheels travel less in a turn and only the rear body axle counte
   assert.ok(outer.axles[0].distance>inner.axles[0].distance);
 });
 
+test("380 steering hardware follows both rear wheel pairs independently and returns to centre",()=>{
+  const root=new Group(),f=new Circuit();
+  f.practice();
+  const gear=landingGear(root,new MeshBasicMaterial(),()=>{},true);
+  const beams=root.children.filter(o=>o.name==="6 wheel bogie").map(o=>
+    (o.getObjectByName("Axle beam") as Mesh).geometry.attributes.position);
+  const rest=beams.map(b=>b.clone());
+  assert.equal(beams.length,2);
+  for(const steer of [-1.02,.31,1.02,0]){
+    f.steering=steer;
+    f.gearState.advance(f,.02,0,0,0);
+    gear(1,steer,0,f.gearState);
+    const m=new Matrix4(),left=new Vector3(),right=new Vector3();
+    for(const [j,p] of beams.entries()){
+      gear.main.getMatrixAt(8+10*j,m);left.setFromMatrixPosition(m);
+      gear.main.getMatrixAt(9+10*j,m);right.setFromMatrixPosition(m);
+      const yaw=Math.atan2(left.x-right.x,left.z-right.z);
+      const end=trucks[2].axles[2];
+      const q=rest[j];
+      let tips=0,ram=0;
+      for(let i=0;i<p.count;i++){
+        const x=q.getX(i),z=q.getZ(i);
+        if(x<.25 || !steer){
+          assert.equal(p.getX(i),x);
+          assert.equal(p.getZ(i),z);
+        }
+        if(x>1.48 && Math.abs(z)>.52){
+          assert.ok(Math.abs(p.getX(i)-end-(x-end)*Math.cos(yaw)-z*Math.sin(yaw))<1e-5);
+          assert.ok(Math.abs(p.getZ(i)-z*Math.cos(yaw)+(x-end)*Math.sin(yaw))<1e-5);
+          tips++;
+        }
+        if(x>1.55 && x<end && q.getY(i)>.23 && Math.abs(z)>.28 && Math.abs(p.getX(i)-x)>.003)ram++;
+      }
+      assert.ok(tips>20 && (steer ? ram>10:ram===0));
+    }
+  }
+});
+
 test("apron joints excite the loaded axles and both wings, then subside at the tug stop",()=>{
   const f=new Circuit();
   const {pavement}=f.gearState;
