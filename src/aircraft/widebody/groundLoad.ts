@@ -16,6 +16,10 @@ export function grassAt(u:number,v:number){
   return !bayPaved(bay.x+v,bay.z-u,0,true);
 }
 
+export function grassBump(u:number,v:number){
+  return Math.sin(.32*u+.17*v)+.48*Math.sin(.43*v-.23*u);
+}
+
 // Crossing the same seam in either direction produces the same surface
 // irregularity. The normal component of the crossing speed sets its energy.
 function joint(a:number,b:number,along:number,dt:number){
@@ -74,7 +78,7 @@ export class GroundLoad{
       // and six body axles. The load split is approximate.
       const share=!z ? .11:wing ? .096:.084;
       for(const axle of leg.axles){
-        if(!axle.contact){axle.grounded=false;continue;}
+        if(!axle.contact){axle.grounded=axle.grass=false;continue;}
         // Project the rocked beam and actual hub height onto the runway
         // before yaw. This keeps the deposit and the spray under the axle.
         const dx=x+leg.dx+axle.offset*fore-pivot;
@@ -82,7 +86,7 @@ export class GroundLoad{
         const dz=z+leg.dz-axle.offset*tilt*sb;
         const arm=dx*cp+(dy*cb-dz*sb)*sp,side=dz*cb+dy*sb;
         const u=s.u+arm*sn-side*cs,v=s.v+arm*cs+side*sn;
-        const soft=s.manual && grassAt(u,v);
+        const soft=axle.grass=!!s.manual && grassAt(u,v);
         if(soft)this.grass+=share;
         // Retain the latest spin-up per axle in runway coordinates.
         // Stop at rolling contact, even at 10x or between render frames.
@@ -108,8 +112,7 @@ export class GroundLoad{
           if(moving && z)impulse=share*.74*Math.max(0,Math.min(2.8,-sink));
         }else if(moving && soft){
           // Feed gentle bumps into the suspension, wing and cockpit.
-          const bump=Math.sin(.32*u+.17*v)+.48*Math.sin(.43*v-.23*u);
-          impulse=share*dt*unit(s.speed/18)*.43*bump;
+          impulse=share*dt*unit(s.speed/18)*.43*grassBump(u,v);
         }else if(moving && runway){
           impulse=share*dt*ripple(u,v,along);
         }else if(moving && v>=near && v<=far && u>=west && u<=east &&

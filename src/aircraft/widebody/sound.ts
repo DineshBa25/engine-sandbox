@@ -454,7 +454,9 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const load=nose ? sample.noseLoad:sample.mainLoad;
       const speed=nose ? sample.noseRoll:sample.mainRoll;
       const motion=Math.min(1.16,speed/72);
-      const gain=Math.sqrt(load)*motion**.82*(nose ? .49:1);
+      const soft=nose ? sample.noseGrass:sample.mainGrass;
+      const rollLevel=Math.sqrt(load)*motion**.82*(nose ? .49:1);
+      const gain=rollLevel*(1-.63*soft);
       const centre=343/(Math.PI*(tire.radius+tire.rim-.13*load*tire.squash));
       const split=load*1.4+motion*4.1;
       low((centre-split)*pitch,gain*(deck ? 1.22:1.56));
@@ -465,8 +467,14 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const i=Math.floor(d),u=d-i,k=(i%samples.length+samples.length)%samples.length;
       const rough=samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
       const texture=gain*(1+.44*rough+.16*Math.sin(d*3.4));
-      roll((nose ? 59+68*motion:37+39*motion)*pitch,texture*(deck ? 1.62:2.48));
-      casing((centre*1.69+93*motion)*pitch,texture*(deck ? .34:.55));
+      // Keep the same two noise sources as the contact patch crosses
+      // onto grass. The uneven ground excites a deeper tire rumble
+      // and a broad rustling sound, with less ringing from the cavity.
+      const turf=rollLevel*soft*(1+.64*rough+.24*Math.sin(d*5.8));
+      const lowBand=(nose ? 59+68*motion:37+39*motion)*(1-.21*soft);
+      roll(lowBand*pitch,(texture+2.19*turf)*(deck ? 1.62:2.48));
+      const upperBand=(centre*1.69+93*motion)*(1+soft*(.42+.51*motion));
+      casing(upperBand*pitch,(texture+turf*(1.58-.56*sample.wet))*(deck ? .34:.55));
       return pitch;
     }};
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
+import {airportIsland,bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit,guidedHeight} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
@@ -767,6 +767,8 @@ test("380 Flyby hears each starter and light-off after propagation, including af
 test("380 Flyby keeps separate main and nose events, even within a 25 ms sound sample",()=>{
   const f=new Circuit(),out=new WheelSample();
   f.practice(true);
+  // Start the simulated impact in the paved touchdown zone on 27R.
+  f.u=bay.length-390;
   const g=f.gearState,log=f.soundHistory;
   log.record(f);
   f.height=.48;f.pitch=.061;
@@ -2530,12 +2532,13 @@ test("380 spin-up smoke stays at the tire tracks and spray stops at liftoff",()=
   const f=new Circuit();
   f.practice(true);
   f.step(1);
+  f.u=bay.length-390;
   f.height=.48;f.pitch=.061;f.elapsed+=.01;
   const g=f.gearState,wake=g.wake;
   g.advance(f,.01,0,f.speed,-1.5);
   const first=wake.particles.filter(p=>p.life>0);
   assert.deepEqual(first.map(p=>Number((p.v-f.v).toFixed(3))),[-2.632,2.632]);
-  assert.ok(first.every(p=>!p.water));
+  assert.ok(first.every(p=>!p.water && !p.dust));
   const station=first[0].u;
   f.height=f.pitch=0;
   for(let i=0;i<60;i++){
@@ -2555,6 +2558,39 @@ test("380 spin-up smoke stays at the tire tracks and spray stops at liftoff",()=
   f.practice();
   f.step(.5,1);
   assert.equal(f.gearState.wake.until,0);
+});
+
+test("380 wheels crossing a shoulder emit smoke, dust and scrub only on the matching surface",()=>{
+  for(const [v,wet] of [[-37,0],[-54,0],[-54,1]]){
+    const s=new Circuit(),wheels=new WheelSample();
+    s.practice(true);s.v=v;
+    s.step(67,wet);
+    const f=s.manual!;
+    f.throttle=0;f.inputs.pitch=.34;
+    s.step(1.2,wet);f.inputs.pitch=0;
+    let squeal=0;
+    for(let i=0;i<290 && !f.failed;i++){
+      s.step(.02,wet);
+      squeal=Math.max(squeal,wheels.capture(s).mainSlip);
+    }
+    assert.equal(f.failed,"");
+    const trail=s.gearState.wake.particles.filter(p=>p.life);
+    const shoulder=bay.width/2+airportIsland.shoulder;
+    assert.ok(trail.length);
+    assert.ok(trail.every(p=>wet ? p.water && !p.dust:!p.water && p.dust===(Math.abs(p.v)>shoulder)));
+    s.soundHistory.wheels(s,.1,wheels);
+    if(v===-37){
+      assert.ok(squeal>5 && wheels.mainGrass>.45 && wheels.mainGrass<.55);
+      assert.ok(trail.some(p=>p.dust) && trail.some(p=>!p.dust));
+    }else{
+      assert.equal(squeal,0);
+      assert.equal(wheels.mainGrass,1);
+      assert.equal(s.gearState.pavement.marks,0);
+    }
+    f.returnToRunway(s);
+    assert.equal(wheels.capture(s).mainGrass+wheels.noseGrass,0);
+    assert.equal(wheels.mainRoll+wheels.noseRoll,0);
+  }
 });
 
 test("380 wet reverse spray leaves the powered inboard cascade and drifts after stow",()=>{

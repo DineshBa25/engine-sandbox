@@ -3,7 +3,7 @@ import {reversePressure,type EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
 import {coreLoad,fanLoad,ipHz} from "./core";
 import {bodyGear,cabinHalfWidth,engines,noseGear,wingGear} from "./dimensions";
-import {runwayTexture} from "./groundLoad";
+import {grassBump,runwayTexture} from "./groundLoad";
 import {rainSound} from "../jet/rainSound";
 import {wiperSound} from "../../city/weather/wiperSound";
 
@@ -54,7 +54,7 @@ export function floorVibration(s:Circuit,x:number,side:number){
       // Sample the two runway profile wavelengths used by GroundLoad.
       // Wheels on the same track encounter the same rough patches in
       // turn. Audio-rate noise carries the fine texture between them.
-      const texture=runwayTexture(a.u,a.v);
+      const texture=a.grass ? 1.56+.56*grassBump(a.u,a.v):runwayTexture(a.u,a.v);
       const speed=Math.min(1.16,Math.abs(a.speed)/72);
       energy+=(path*texture)**2*(a.deflection/leg.squash)*speed**3;
     }

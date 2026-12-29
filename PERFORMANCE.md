@@ -4160,3 +4160,9 @@ An 18 second stereo Web Audio render at 44.1 kHz used the same idle, listener, c
 ### A380 runway excursions
 
 Matching 50 kt frames before and after the change held at 194 draws and 548,568 triangles at 320 × 480 in night rain and 191 draws and 509,416 triangles at 900 × 460 in daylight. During the wet edge crossing the old restart screen muted the audio at 54 kt. The new run still had audio at 55 kt (−27.45 dBFS sample). Chromium with software rendering also covered 390, 568, 768 and 1366 px widths. These are emulated views and render counts. Physical device frame rates remain unmeasured.
+
+### A380 wheel effects on grass
+
+At 69 kt during the 900 × 460 turn, dry soil took the frame from 184 to 185 draws and from 503,014 to 503,178 triangles. The 320 × 480 wet crossing held at 194 draws and 553,656 triangles. The rolling sounds reuse the existing Web Audio sources.
+
+Stereo Chromium renders at 44.1 kHz used the same descent, flare and noise seed. From seconds 5–8 of the grass landing, the exterior level went from −18.62 to −14.36 dBFS RMS. The 25–95 Hz band gained 7.08 dB. The upper cabin went from −25.90 to −21.64 dBFS RMS. A paved run held at −18.50 dBFS RMS. All four new renders, including rain, peaked below 0.90 full scale.

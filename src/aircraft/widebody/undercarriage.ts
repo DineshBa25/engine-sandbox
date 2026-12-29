@@ -13,7 +13,7 @@ function newLeg({x,z,radius,axles,squash,ratedRadius,track}:typeof trucks[number
   // stance. Both main bogies hang front axle low on the A380.
   return {x,z,radius,wing,dx:0,dz:0,impactEnergy:0,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,squash,limit:radius-ratedRadius,flex:squash,extension:squash,tilt:0,roll:0,
-    axles:axles.map((offset,i)=>({offset,track:track[i],contact:true,deflection:squash,grounded:false,
+    axles:axles.map((offset,i)=>({offset,track:track[i],contact:true,deflection:squash,grounded:false,grass:false,
       mark:{startU:0,startV:0,endU:0,endV:0,slip:0,strength:0,tail:0},
       u:0,v:0,speed:0,distance:0,spin:0,split:0,yaw:0,slip:0}))};
 }
@@ -36,7 +36,6 @@ export class Undercarriage{
   pitch=0;
   lift=0;
   slip=0;
-  mainScrub=0;
   wet=0;
   rolling=1;
   mainRolling=1;
@@ -117,7 +116,7 @@ export class Undercarriage{
       this.lift+=this.extensionRise*(1-t*t*(3-2*t));
       if(t===1)this.extensionRise=0;
     }
-    let changed=false,sliding=0,loaded=0;
+    let changed=false,loaded=0;
     this.slip=this.bodyContacts=this.wingContacts=0;
     this.mains*=Math.exp(-10*dt);this.nose*=Math.exp(-12*dt);
     // Terminate each impact below −120 dB. Multiplying subnormal
@@ -199,13 +198,11 @@ export class Undercarriage{
         axle.contact=contact;axle.yaw=yaw;
         axle.slip=contact ? Math.abs(target-axle.speed):0;
         this.slip=Math.max(this.slip,axle.slip);
-        if(z)sliding+=axle.slip*axle.slip;
         if(contact){loaded++;supported=true;}
       }
       if(supported && leg.wing)this.wingContacts++;
       if(supported && x===bodyGear)this.bodyContacts++;
     }
-    this.mainScrub=Math.sqrt(sliding/10);
     this.rolling=loaded/11;
     this.mainRolling=(loaded-Number(this.legs[0].axles[0].contact))/10;
     // GroundLoad must see this step's support on the first frame after

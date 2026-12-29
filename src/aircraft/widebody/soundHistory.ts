@@ -75,6 +75,8 @@ export class WheelSample{
   nose=0;
   mainJoint=0;
   noseJoint=0;
+  mainGrass=0;
+  noseGrass=0;
   mainSlip=0;
   noseSlip=0;
   noseDown=false;
@@ -99,22 +101,28 @@ export class WheelSample{
     this.nose=g.nose;
     this.mainJoint=g.pavement.main;
     this.noseJoint=g.pavement.nose;
-    this.mainSlip=g.mainScrub;
-    this.noseSlip=front.slip;
+    this.noseGrass=Number(front.grass);
+    this.noseSlip=front.grass ? 0:front.slip;
     this.noseDown=front.contact;
     // Share the actual tire compression and spin with the rolling
     // sound. A wheel can spin in free air or skid before it starts rolling.
     this.noseLoad=front.deflection/g.legs[0].squash;
     this.noseRoll=front.contact ? Math.abs(front.speed):0;
-    let load=0,roll=0;
+    let load=0,roll=0,soft=0,sliding=0;
     if(g.mainRolling)for(let i=1;i<g.legs.length;i++){
       const leg=g.legs[i];
       for(const axle of leg.axles){
         const force=axle.deflection/leg.squash;
         load+=force;
         roll+=force*Math.abs(axle.speed);
+        // A single truck can straddle the edge. Only the rubber still
+        // on asphalt squeals. Soft ground carries its own rolling noise.
+        if(axle.grass)soft+=force;
+        else sliding+=axle.slip*axle.slip;
       }
     }
+    this.mainGrass=load ? soft/load:0;
+    this.mainSlip=Math.sqrt(sliding/10);
     this.mainLoad=load/10;
     this.mainRoll=load ? roll/load:0;
     return this;
@@ -137,6 +145,8 @@ export class WheelSample{
     this.nose=a.nose+(b.nose-a.nose)*n;
     this.mainJoint=a.mainJoint+(b.mainJoint-a.mainJoint)*u;
     this.noseJoint=a.noseJoint+(b.noseJoint-a.noseJoint)*n;
+    this.mainGrass=a.mainGrass+(b.mainGrass-a.mainGrass)*u;
+    this.noseGrass=a.noseGrass+(b.noseGrass-a.noseGrass)*n;
     this.mainSlip=a.mainSlip+(b.mainSlip-a.mainSlip)*u;
     this.noseSlip=a.noseSlip+(b.noseSlip-a.noseSlip)*n;
     this.mainLoad=a.mainLoad+(b.mainLoad-a.mainLoad)*u;

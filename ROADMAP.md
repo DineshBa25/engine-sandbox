@@ -841,3 +841,5 @@ Keep the wing lights in view as the droop noses extend in rain. Compare the soun
 ### A380 runway excursions
 
 Keep the wet shoulder crossing and the dry turn back from the grass in manual flight checks. On a physical phone, check rudder sensitivity while returning to the runway and confirm the parking brake is easy to release after using Back to runway.
+
+Compare grass and runway sound on phone speakers during a mixed landing with one wing truck over the shoulder. Keep the dust below the tail in Chase view and confirm that the sound follows each axle back onto pavement.

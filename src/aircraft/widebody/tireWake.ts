@@ -6,7 +6,7 @@ import {cascadeStation,pylonFrame} from "./pylon";
 import {pivot} from "./taxiPath";
 
 // Two-second rubber puffs at spin-up, and a shorter-lived water trail
-// from each loaded truck. Keep their origins on the runway, even if the
+// or dry soil trail from each loaded truck. Keep origins on the ground if the
 // camera changes or 10x playback advances a second between drawings.
 // At 20 Hz, 23 overlapping releases from five trucks and six water
 // jets, plus room for the eleven axle impulses during spin-up.
@@ -18,7 +18,7 @@ export function sprayLevel(speed:number,wet:number){
 
 export class TireWake{
   readonly particles=Array.from({length:capacity},()=>({
-    u:0,v:0,du:0,dv:0,time:0,life:0,opacity:0,size:0,water:false,rise:0
+    u:0,v:0,du:0,dv:0,time:0,life:0,opacity:0,size:0,water:false,dust:false,rise:0
   }));
   private seed=54389;
   private due=0;
@@ -32,7 +32,7 @@ export class TireWake{
 
   advance(s:Circuit,legs:Leg[],wet:number){
     const open=s.controls.reversers;
-    if((s.speed<14 && !open) || !s.gearState.rolling || (!wet && !s.tireSlip))return;
+    if((s.speed<14 && !open) || !s.gearState.rolling || (!wet && !s.tireSlip && !s.gearState.pavement.grass))return;
     if(s.elapsed+1e-8<this.due)return;
     this.due=(s.elapsed-this.due>=interval ? s.elapsed:this.due)+interval;
     const spray=sprayLevel(s.speed,wet);
@@ -41,15 +41,21 @@ export class TireWake{
       for(let i=0;i<engines.length;i++)if(inboard(i))this.blast(s,i,wet,open,sn,cs);
     }
     if(s.speed<14)return;
+    const dust=Math.min(1,(s.speed-14)/38)*(1-wet)**2;
     for(const leg of legs){
       let rear;
       for(const a of leg.axles){
         if(!a.contact)continue;
         rear=a;
+        if(a.grass)continue;
         const rubber=Math.min(1,(a.slip-5)/53)*(1-wet);
-        if(rubber>0)this.emit(s.elapsed,a.u,a.v,sn,cs,leg.z,false,rubber);
+        if(rubber>0)this.emit(s.elapsed,a.u,a.v,sn,cs,leg.z,"rubber",rubber);
       }
-      if(rear && spray>0)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,true,spray);
+      if(!rear)continue;
+      // One trail per truck, even as rain sets in. Loose soil stays
+      // low and gives way to water spray as the ground gets wetter.
+      if(rear.grass && dust>spray)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"dust",dust);
+      else if(spray>0)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"water",spray);
     }
   }
 
@@ -74,24 +80,25 @@ export class TireWake{
       a.du=sn*along-cs*across;a.dv=cs*along+sn*across;
       a.time=s.elapsed;a.life=.81+.29*this.random();
       a.rise=flow*(k ? 9+6*this.random():4+4*this.random());
-      a.water=true;
+      a.water=true;a.dust=false;
       a.size=(.76+.32*this.random())*(.61+.39*pressure);
       a.opacity=wet*pressure*(k ? .55:.38);
       this.until=Math.max(this.until,a.time+a.life);
     }
   }
 
-  private emit(time:number,u:number,v:number,sn:number,cs:number,z:number,water:boolean,level:number){
+  private emit(time:number,u:number,v:number,sn:number,cs:number,z:number,kind:"water"|"dust"|"rubber",level:number){
+    const water=kind==="water",dust=kind==="dust";
     const p=this.particles[this.next++%capacity];
     const lateral=(this.random()-.5)*(water ? 6:2)+(water ? Math.sign(z)*2:0);
     const along=(water ? -8:4)*this.random();
     p.time=time;p.u=u;p.v=v;
     p.du=along*sn-lateral*cs;
     p.dv=along*cs+lateral*sn;
-    p.water=water;p.rise=0;
+    p.water=water;p.dust=dust;p.rise=0;
     p.size=(.8+.4*this.random())*(z ? 1:.78);
-    p.life=(water ? 1.13:2)*(.83+.17*this.random());
-    p.opacity=level*(water ? .38:.46)*(z ? 1:.73);
+    p.life=(dust ? .94:water ? 1.13:2)*(.83+.17*this.random());
+    p.opacity=level*(dust ? .49:water ? .38:.46)*(z ? 1:.73);
     this.until=Math.max(this.until,time+p.life);
   }
 }

@@ -3360,3 +3360,9 @@ The production build and all 1,051 tests passed. Local Chromium runs covered day
 The [old edge check](docs/380-grass-before.jpg) stopped a takeoff at 54 kt with the nose wheels still inside the line. Now you can [keep rolling](docs/380-grass-now.jpg), [steer back](docs/380-grass-turn.jpg), brake and [take off again](docs/380-grass-climb.jpg). The [flight menu](docs/380-grass-return.jpg) also offers Back to runway. Tap Park to release the brake after returning.
 
 The production build and 137 focused tests passed. In local Chromium the manual return and departure reached 152 kt and 70 ft. In night rain at 320 × 480, Back to runway retained Flaps 3 and the running engines. The aircraft reached 32 kt after releasing Park. A separate run recovered from the water at 568 × 320.
+
+### A380 grass feedback
+
+The wheels now kick up [low dry dust](docs/380-grass-dust.jpg) or water spray. Only the wheels on pavement produce rubber smoke and squeal. Compare the [earlier touchdown](docs/380-grass-field-before.mp3) with the [new exterior](docs/380-grass-field-ground.mp3) and [upper cabin](docs/380-grass-seat-ground.mp3) at the same 54 m offset. The first few seconds capture the flare.
+
+The production build and 138 focused tests passed. In Chromium with touch emulation the pilot used thrust and rudder at 390 × 844, crossed grass at 768 × 1024, braked from 83 kt to a stop at 568 × 320 and selected Back to runway. The aircraft reached 28 kt after releasing Park and adding thrust at 1366 × 768. Separate runs covered manual steering back to the runway at 900 × 460 and a night return in rain at 320 × 480.
