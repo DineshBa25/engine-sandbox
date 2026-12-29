@@ -934,3 +934,7 @@ Rewind flight is an optional practice aid. It restores roughly 15 to 16 simulate
 ### 738 field limits
 
 Outside the airport pavement masks the rolling model approximates clear land as turf, including distant roads and fields. It does not model mud depth, rutting or damage from soil ingestion. The field model gives steering back to the pilot on grass. Water contact, occupied stands, terrain collisions, strikes and damaging landings can still end the 738 flight. The optional tow to the runway and the manual rewind belong to the A380.
+
+### Grass contact at Gannet
+
+The A380 can roll and steer on firm grass. The estimated dry and wet grip limits are unsuitable for real landing calculations. Soil depth, bogging, tire damage and asymmetric yaw from split braking are outside this model. Steering stays under pilot control. Marks show the trailing tire pair on each truck, retain up to 160 rows each and clear on rewind. The nose and main wheel audio uses synthesized noise. No physical phone, speaker or pedal tests were performed.

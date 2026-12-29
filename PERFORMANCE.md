@@ -4228,3 +4228,19 @@ At a starting speed of 26 m/s with idle thrust, the simulated dry stopping dista
 The 320 × 480 Chromium practice run before and after the new contact model used 528 and 527 draws at 55 kt in Chase, with 1,565,724 and 1,565,992 triangles. The ground calculations add no render passes.
 
 The fourteen scripts linked by jet.html grew by 270 bytes over 38e09d4, or 106 bytes with per-file gzip level 6. TypeScript, Vite and all 242 focused checks passed after applying the same contact check to the tow tractor.
+
+### A380 on grass at Gannet
+
+From about 73 kt with idle thrust, 0.4 seconds of settling and then full wheel braking, the 60 Hz simulation produced these distances to rest. The split run put the two port main trucks on grass and the other two on pavement.
+
+| Surface | Dry before | Dry after | Wet before | Wet after |
+| --- | ---: | ---: | ---: | ---: |
+| Paved runway | 196 m | 196 m | 274 m | 274 m |
+| Split | 189 m | 223 m | 257 m | 303 m |
+| Grass | 181 m | 256 m | 238 m | 334 m |
+
+In 900 × 460 Chromium with SwiftShader, Chase at 55 kt on the shoulder stayed at 191 draws and fell from 513,284 to 511,940 triangles. At 67 kt with tracks visible, 193 draws became 194 and 518,588 triangles became 517,492. The 256 × 256 RGBA grass tile uses about 341 KiB with mipmaps. The 64 × 128 impression texture and the track mesh load only after soft contact.
+
+Median CPU time per 60 Hz physics step in a wet excursion, rejoin and stop was 14.1 µs before and 14.9 µs after. Takeoff, gear retraction and banking measured 19.6 and 19.5 µs. Each comparison used 15 runs after five warmups on a shared host. These measurements exclude rendering. The twelve A380 entry scripts grew by 1,782 bytes at gzip level 6 relative to 3b3949d.
+
+Five seconds recorded from the Bogie view at 44.1 kHz stereo gave peaks of −5.86 and −3.66 dBFS in the old and new builds. The 28–120 Hz band rose from −22.6 to −20.8 dBFS. Both runs started at 73 kt. The revised aircraft retained more speed under braking, so the clips include the changed deceleration.

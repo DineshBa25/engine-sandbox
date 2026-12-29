@@ -3442,3 +3442,9 @@ In night rain on a simulated 320 × 480 phone, the retry [restored the approach]
 At 75 kt in the [earlier runway 36 test](docs/738-grass-before.jpg) the HUD removed steering and offered Try again. The same left turn now [keeps the controls on grass](docs/738-grass-free.jpg). A pilot can [steer across the edge](docs/738-grass-return.jpg), [rejoin the runway](docs/738-grass-back.jpg) and [brake to zero](docs/738-grass-stop.jpg) in one flight. Both broad Gannet shoulders support the wheels outside the runway edge lines. Ordinary ground handling and the pushback tractor no longer treat pavement departure as a crash.
 
 The public A380 release at 38e09d4 also passed the 320 × 480 hard landing and rewind scenario. Chromium verified the public files, tapped Rewind flight, held full power and climbed through 448 ft. The gear was selected up and sound was active. Both phone tests used browser emulation and software WebGL.
+
+### A380 off-pavement braking and lighting
+
+In a manual departure from 27R the A380 crossed the shoulder at 67 kt, [turned across the grass](docs/380-turf-turn.jpg), regained the runway at 63 kt, braked to a stop and climbed through 71 ft at 152 kt in the same flight. The individual braked axles now respond to grass and rain. The [old surface](docs/380-turf-before.jpg) and [revised wheel view](docs/380-turf-wheels.jpg) show the same aircraft at 73 kt. Compare five seconds by the bogie [before](docs/380-turf-before.mp3) and [during the revised stop](docs/380-turf-braking.mp3).
+
+In night rain the [previously dark infield](docs/380-turf-dark.jpg) now [receives the left and right beams](docs/380-turf-beams.jpg). A separate rain test used touch thrust, rudder and brakes, stopped off pavement and selected Back to runway. It resumed rolling under power. Chromium emulated 320 × 480, 390 × 844, 768 × 1024 and 568 × 320 screens and checked desktop layouts at 900 × 460 and 1366 × 768. The production build and 243 focused tests passed.

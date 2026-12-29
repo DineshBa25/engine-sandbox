@@ -41,6 +41,8 @@ export class GroundLoad{
   marks=0;
   nose=0;
   main=0;
+  noseBump=0;
+  mainBump=0;
   // Increment in wingtip velocity relative to the fuselage this substep.
   common=0;
   split=0;
@@ -48,6 +50,7 @@ export class GroundLoad{
 
   advance(s:Circuit,legs:Leg[],dt:number,sink:number){
     this.grass=0;
+    this.noseBump=this.mainBump=0;
     this.common=this.split=0;
     this.nose*=Math.exp(-dt*18);
     this.main*=Math.exp(-dt*17);
@@ -102,7 +105,10 @@ export class GroundLoad{
           if(moving && z)impulse=share*.74*Math.max(0,Math.min(2.8,-sink));
         }else if(moving && soft){
           // Feed gentle bumps into the suspension, wing and cockpit.
-          impulse=share*dt*unit(s.speed/18)*.43*grassBump(u,v);
+          const bump=grassBump(u,v);
+          impulse=share*dt*unit(s.speed/18)*.43*bump;
+          if(z)this.mainBump+=share*bump;
+          else this.noseBump=bump;
         }else if(moving && runway){
           impulse=share*dt*ripple(u,v,along);
         }else if(moving && v>=near && v<=far && u>=west && u<=east &&

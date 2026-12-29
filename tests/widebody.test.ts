@@ -13,6 +13,7 @@ import {engineField,engineFlow,intakeFlow,mixingNoise,reversePressure} from "../
 import {exhaustStream} from "../src/aircraft/widebody/exhaust";
 import {cabinTransmission,floorVibration,panePath} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
+import {trailLength} from "../src/aircraft/widebody/turf";
 import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
 import {Flyby} from "../src/aircraft/widebody/flyby";
 import {strakeWake} from "../src/aircraft/widebody/strakeWake";
@@ -3209,6 +3210,53 @@ test("380 can run onto the grass at speed, steer back, brake and depart in the s
     assert.ok(s.u>2500 && s.u<2700);
     c.throttle=1;run(330);c.pitch=1;run(60);
     assert.ok(s.height>5 && s.manual===f && !f.failed);
+  }
+});
+
+test("380 anti-skid limits follow the eight braked axles across the shoulder",()=>{
+  function stop(v:number,wet:number){
+    const s=new Circuit();
+    s.practice();
+    const f=s.manual!,gear=s.gearState;
+    f.park=false;s.u=3100;s.v=v;s.speed=37.5;
+    s.step(.4,wet,wet);
+    const start=s.u;
+    f.inputs.brakes=1;
+    s.step(.8,wet,wet);
+    if(v===-37){
+      const pairs=s.brakes.pairs;
+      // The port trucks are on grass while the starboard trucks
+      // and the nose are still supported by the paved shoulder.
+      for(let i=0;i<4;i++)assert.ok(pairs[i].pressure<.8*pairs[i+4].pressure);
+      assert.deepEqual(gear.turf.trails.map(t=>t.active),[false,true,true,false,false]);
+    }
+    s.step(21,wet,wet);
+    assert.equal(f.failed,"");
+    assert.equal(s.speed,0);
+    assert.equal(gear.pavement.mainBump,0);
+    const distance=start-s.u;
+    if(!v)assert.equal(gear.turf.trails.length,0);
+    if(v===-77){
+      for(const trail of gear.turf.trails){
+        assert.ok(trail.count>trailLength);
+        assert.equal(trail.rows.length,trailLength);
+        assert.ok(trail.rows.every(row=>row.v< -bay.width/2-airportIsland.shoulder));
+      }
+      f.rewind(s);
+      assert.ok(s.speed>0 && !gear.turf.trails.length);
+      s.step(.3,wet,wet);
+      assert.ok(gear.turf.trails.every(t=>t.rows[0].start));
+      f.returnToRunway(s);
+      assert.ok(gear.turf.trails.every(t=>!t.active));
+    }
+    return distance;
+  }
+  let dry=0;
+  for(const wet of [0,1]){
+    const paved=stop(0,wet),split=stop(-37,wet),grass=stop(-77,wet);
+    assert.ok(paved<split && split<grass);
+    if(wet)assert.ok(grass>dry);
+    else dry=grass;
   }
 });
 

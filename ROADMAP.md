@@ -873,3 +873,7 @@ Keep the manual 27R retry in the approach checks. Branch into a go-around and a 
 ### Keeping control beyond the runway edge
 
 Repeat the runway 36 left excursion with a real touch screen and pedals in dry conditions and rain. Include a high-speed pass across an exit, steering from a runway shoulder onto grass and back at Gannet, and clearance around the parked aircraft at J1. Keep ground recovery separate from the airborne go-around and gear warnings.
+
+### A380 runway margins
+
+Repeat the diagonal 27R crossing at low taxi speed with the nose and wing views on a physical phone. Check that the last stripes stop at the shoulder, that the turnoff lamps follow the gear at night and that the pilot can regain the pavement without a tow. Compare recorded tire sounds with field recordings before tuning the relative cabin and exterior levels.

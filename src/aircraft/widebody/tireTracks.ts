@@ -4,10 +4,12 @@ import {canvasMap} from "../geometry";
 import type {Circuit} from "./circuit";
 import {trucks} from "./dimensions";
 import type {GroundLoad} from "./groundLoad";
+import {turfView} from "./turfView";
 
 // A strip per tire, with four circumferential grooves. Sample the
 // texture in metres so the grain stays fixed as the strip lengthens.
 export function tireTracks(scene:T.Scene){
+  const turf=turfView(scene);
   const map=canvasMap(128,256,c=>{
     const random=seeded(15821);
     for(let x=0;x<128;x++){
@@ -42,6 +44,7 @@ export function tireTracks(scene:T.Scene){
   scene.add(mesh);
   let last:GroundLoad|undefined,revision=-1,count=0;
   return (s:Circuit)=>{
+    turf(s);
     const {legs,pavement}=s.gearState;
     mesh.visible=false;
     if(!pavement.marks || s.height>350)return;

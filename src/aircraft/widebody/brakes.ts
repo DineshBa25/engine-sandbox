@@ -52,7 +52,11 @@ export class Brakes{
       // Delay braking until the tire spins up. Estimate the anti-skid
       // limit from the actual sidewall load instead of locking the wheel.
       const load=wheel.deflection ? (wheel.deflection/leg.squash)**(1/.78):0;
-      const grip=load*(.56-.19*wet)*9.80665*.72/full;
+      // A shoulder crossing can put different axles of one truck on
+      // different surfaces. Effective grip estimates for firm, mown
+      // turf, in addition to the rolling resistance of the soil.
+      const friction=wheel.grass ? .35-.12*wet:.56-.19*wet;
+      const grip=load*friction*9.80665*.72/full;
       const available=wheel.slip>Math.max(1.2,.13*s.speed) ? 0:grip;
       if(available<desired && !park)this.limited=true;
       const goal=Math.min(desired,available);

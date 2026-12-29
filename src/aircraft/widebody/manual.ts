@@ -103,6 +103,7 @@ export class ManualFlight{
     // could hear the crash or see a plume before the next touchdown.
     s.soundHistory.clear();
     s.gearState.wake.clear();
+    s.gearState.turf.clear();
     s.wingWake.clear();
   }
   canReturn(s:Circuit){

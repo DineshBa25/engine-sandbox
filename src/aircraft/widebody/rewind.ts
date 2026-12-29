@@ -7,7 +7,7 @@ import type {ManualFlight} from "./manual";
 type Field={target:Record<string,unknown>,key:string};
 function fields(s:Circuit,pilot:ManualFlight){
   const list:Field[]=[];
-  const seen=new Set<object>([pilot.inputs,s.gearState.wake]);
+  const seen=new Set<object>([pilot.inputs,s.gearState.wake,s.gearState.turf]);
   function add(owner:object,keys=Object.keys(owner)){
     if(seen.has(owner))return;
     seen.add(owner);

@@ -80,6 +80,8 @@ export class WheelSample{
   noseJoint=0;
   mainGrass=0;
   noseGrass=0;
+  mainBump=0;
+  noseBump=0;
   mainSlip=0;
   noseSlip=0;
   noseDown=false;
@@ -105,6 +107,8 @@ export class WheelSample{
     this.mainJoint=g.pavement.main;
     this.noseJoint=g.pavement.nose;
     this.noseGrass=Number(front.grass);
+    this.mainBump=g.pavement.mainBump;
+    this.noseBump=g.pavement.noseBump;
     // Side load makes the tread scrub even after the wheels have spun
     // up. Keep it separate from the longitudinal anti-skid measurement.
     const side=3.2*(s.manual?.motion.lateral??0);
@@ -153,6 +157,8 @@ export class WheelSample{
     this.noseJoint=a.noseJoint+(b.noseJoint-a.noseJoint)*n;
     this.mainGrass=a.mainGrass+(b.mainGrass-a.mainGrass)*u;
     this.noseGrass=a.noseGrass+(b.noseGrass-a.noseGrass)*n;
+    this.mainBump=a.mainBump+(b.mainBump-a.mainBump)*u;
+    this.noseBump=a.noseBump+(b.noseBump-a.noseBump)*n;
     this.mainSlip=a.mainSlip+(b.mainSlip-a.mainSlip)*u;
     this.noseSlip=a.noseSlip+(b.noseSlip-a.noseSlip)*n;
     this.mainLoad=a.mainLoad+(b.mainLoad-a.mainLoad)*u;

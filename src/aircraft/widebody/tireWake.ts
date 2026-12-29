@@ -61,7 +61,7 @@ export class TireWake{
       // One trail per truck, even as rain sets in. Loose soil stays
       // low and gives way to water spray as the ground gets wetter.
       if(rear.grass && dust>spray)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"dust",dust);
-      else if(spray>0)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"water",spray);
+      else if(spray>0)this.emit(s.elapsed,rear.u,rear.v,sn,cs,leg.z,"water",rear.grass ? .52*spray:spray);
     }
     // Record the wind at release so an already airborne puff continues
     // downwind after the pilot changes settings or hands back to taxi.

@@ -449,18 +449,22 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const energy=Math.max(landing,seam*.153);
       const thud=Math.max(landing,seam);
       resonance(((nose ? 92:68)+26*thud)*pitch,thud*(deck ? .061:.044));
-      strut((65+29*energy)*pitch,energy*(deck ? 2.05:2.83)+landing*.96);
-      rattle((214+73*energy)*pitch,energy*energy*(deck ? .34:.51)+landing*landing*.43);
+      const soft=nose ? sample.noseGrass:sample.mainGrass;
       const water=sprayLevel(sample.speed,sample.wet)*(nose ? Number(sample.noseDown)*.36:sample.rolling);
-      spray((deck ? 570:2280)*pitch,water*(deck ? .051:.232));
+      spray((deck ? 570:2280)*pitch,water*(1-.48*soft)*(deck ? .051:.232));
       // The two directions around the cavity resonate near c / circumference.
       // Estimate the split from rolling speed and flattening. Broad noise
       // from the pavement excites both modes, independently on each bus.
       const load=nose ? sample.noseLoad:sample.mainLoad;
       const speed=nose ? sample.noseRoll:sample.mainRoll;
       const motion=Math.min(1.16,speed/72);
-      const soft=nose ? sample.noseGrass:sample.mainGrass;
       const rollLevel=Math.sqrt(load)*motion**.82*(nose ? .49:1);
+      // The nose and the main trucks cross the same ridges at different
+      // times. Reuse the suspension input and the delayed wheel sample.
+      const bump=nose ? sample.noseBump:sample.mainBump;
+      const jolt=rollLevel*Math.abs(bump);
+      strut((65+29*energy)*pitch,(energy+jolt)*(deck ? 2.05:2.83)+landing*.96);
+      rattle((214+73*energy)*pitch,(energy*energy+jolt)*(deck ? .34:.51)+landing*landing*.43);
       const gain=rollLevel*(1-.63*soft);
       const centre=343/(Math.PI*(tire.radius+tire.rim-.13*load*tire.squash));
       const split=load*1.4+motion*4.1;
@@ -475,11 +479,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       // Keep the same two noise sources as the contact patch crosses
       // onto grass. The uneven ground excites a deeper tire rumble
       // and a broad rustling sound, with less ringing from the cavity.
-      const turf=rollLevel*soft*(1+.64*rough+.24*Math.sin(d*5.8));
+      const drag=nose ? 0:Math.min(1,sample.braking/2.3);
+      const turf=rollLevel*soft*(1+.48*rough+.27*bump+.16*Math.sin(d*5.8));
       const lowBand=(nose ? 59+68*motion:37+39*motion)*(1-.21*soft);
-      roll(lowBand*pitch,(texture+2.19*turf)*(deck ? 1.62:2.48));
+      roll(lowBand*pitch,(texture+(2.19+.71*drag)*turf)*(deck ? 1.62:2.48));
       const upperBand=(centre*1.69+93*motion)*(1+soft*(.42+.51*motion));
-      casing(upperBand*pitch,(texture+turf*(1.58-.56*sample.wet))*(deck ? .34:.55));
+      casing(upperBand*pitch,(texture+turf*(1.58-.56*sample.wet+1.17*drag))*(deck ? .34:.55));
       return pitch;
     }};
   }

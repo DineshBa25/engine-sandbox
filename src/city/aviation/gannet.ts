@@ -23,6 +23,7 @@ import {bayFront} from "./bayFront";
 import {lenses} from "./bayLights";
 import {runwayWind} from "./windsock";
 import {bayPavement,surface} from "./bayPavement";
+import {airfieldGrass} from "./airfieldGrass";
 import {terminal} from "./gannetTerminal";
 import {seaPassage} from "./soundIslands";
 
@@ -32,7 +33,7 @@ function islandSurface(){
   // clip through it as long triangles cross the cockpit's near plane.
   const north=-airportIsland.side,south=bay.separation+airportIsland.side;
   const west=-airportIsland.end,east=bay.length+airportIsland.end,edge=bay.width/2;
-  const grass="#718054";
+  const grass="#70814e";
   function turf(u:number,end:number,v:number,far:number){
     const w=far-v,l=end-u;
     const g=new T.PlaneGeometry(w,l,Math.ceil(w/96),Math.ceil(l/96)).rotateX(-Math.PI/2);
@@ -46,17 +47,13 @@ function islandSurface(){
   for(const v of [north,south])platform.addOwned(new T.PlaneGeometry(east-west,3).rotateY(Math.PI/2),
     grass,[v,-1.59,-bay.length/2]);
   for(const u of [west,east])platform.addOwned(new T.PlaneGeometry(south-north,3),grass,[bay.separation/2,-1.59,-u]);
-  for(let i=0;i<56;i++){
-    const u=i*80-330;
-    for(const v of [-218,1818])platform.box(i%3 ? "#747d55":"#838655",[v,-.095,-u],265,.026,72);
-  }
   for(const x of [-388,1988])platform.box("#7e8884",[x,-1.15,-1900],5,2.5,4601);
   return platform;
 }
 
 function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof roadLighting>,solids:Solids){
   const {lamp,finish}=lenses(root,light);
-  surface(root,islandSurface());
+  airfieldGrass(surface(root,islandSurface()),light.front);
   yield;
   bayPavement(root,light,0,lamp);
   yield;

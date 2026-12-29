@@ -2,6 +2,7 @@ import type {Circuit} from "./circuit";
 import {bodyGear,bodyJournal,noseGear,trucks} from "./dimensions";
 import {GroundLoad} from "./groundLoad";
 import {TireWake} from "./tireWake";
+import {TurfTracks} from "./turf";
 import {pivot} from "./taxiPath";
 import {liftCoefficient,liftScale} from "./wingLoad";
 
@@ -32,6 +33,7 @@ export class Undercarriage{
   readonly legs=trucks.map(newLeg);
   readonly pavement=new GroundLoad();
   readonly wake=new TireWake();
+  readonly turf=new TurfTracks();
   revision=0;
   pitch=0;
   lift=0;
@@ -220,6 +222,7 @@ export class Undercarriage{
     // GroundLoad must see this step's support on the first frame after
     // flight. It sets the axle stations used by the tire wake below.
     this.pavement.advance(s,this.legs,dt,sink);
+    this.turf.advance(s,this.legs);
     this.wake.advance(s,this.legs,wet);
     if(changed)this.revision++;
   }

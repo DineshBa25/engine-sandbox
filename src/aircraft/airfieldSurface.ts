@@ -10,6 +10,11 @@ const decks=new WeakMap<WeatherFront,Set<T.MeshStandardMaterial>|Receiver>();
 export function airfieldSurface(mat:T.MeshStandardMaterial,front:WeatherFront,plane:"street"|"runway"|"apron"="street"){
   wetPavement(mat,front,plane==="runway" ? "runway":"street");
   if(plane==="apron")mat.customProgramCacheKey=()=>"wet-apron-shade";
+  registerBeamReceiver(mat,front);
+}
+
+// Non-paved receivers supply their own roughness and wet uniform.
+export function registerBeamReceiver(mat:T.MeshStandardMaterial,front:WeatherFront){
   const deck=decks.get(front);
   if(typeof deck==="function")deck(mat);
   else if(deck)deck.add(mat);
