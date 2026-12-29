@@ -1,6 +1,7 @@
 import type {Circuit} from "./circuit";
 import {pivot} from "./taxiPath";
 import {baseLift,liftSlope,maxLift} from "./wingLoad";
+import {inletCloud,relativeHumidity} from "./moisture";
 import {flapEdge,lastRib,outerFlap,section,skin,WingBend} from "./wingPlan";
 
 // NASA 20080014303. At approach incidence the strongest vortex can
@@ -14,7 +15,6 @@ export const wakeSamples=46;
 // the wing can briefly saturate air in the approach layer. Estimate
 // peak suction from CL and use rain as a proxy for relative humidity.
 // The pressure ratio also lowers the vapour partial pressure.
-const saturation=(c:number)=>Math.exp(17.625*c/(243.04+c));
 export function cloudWater(s:Circuit,rain:number){
   if(rain<.4 || s.height>=1020 || s.airspeed<35)return 0;
   const incidence=s.pitch-Math.atan2(s.climbRate,s.airspeed);
@@ -23,8 +23,7 @@ export function cloudWater(s:Circuit,rain:number){
   const t=288.15-.0065*s.height;
   const qOverP=.5*s.airspeed**2/(287.05*t);
   const ratio=1-Math.min(.14,qOverP*lift*1.28);
-  const humidity=.53+.33*rain;
-  const rh=humidity*ratio*saturation(t-273.15)/saturation(t*ratio**(2/7)-273.15);
+  const rh=relativeHumidity(t,ratio,rain);
   return unit((rh-1)/.13)*unit((1020-s.height)/330)*unit((rain-.4)/.32);
 }
 
@@ -41,6 +40,8 @@ export class WingWake{
   until=0;
   strakes=0;
   cloud=0;
+  readonly inlets=new Float32Array(4);
+  inletPeak=0;
   distance=0;
   film=0;
   runback=0;
@@ -51,6 +52,17 @@ export class WingWake{
     // drives the film aft and clears it sooner. Use the lower rain layer
     // sampled at the windshield, independently of pressure condensation.
     const drops=s.windshield.rain;
+    if(drops>.4 || this.inletPeak){
+      this.inletPeak=0;
+      const response=1-Math.exp(-dt/.092);
+      for(let i=0;i<this.inlets.length;i++){
+        const water=inletCloud(s.n1[i],s.airspeed,s.height,drops);
+        const current=this.inlets[i];
+        const next=current+(water-current)*response;
+        this.inlets[i]=next<.003 && !water ? 0:next;
+        this.inletPeak=Math.max(this.inletPeak,this.inlets[i]);
+      }
+    }
     if(drops || this.film){
       const flow=unit(s.airspeed/82);
       const rate=drops>this.film ? 1.9:.047+.36*flow;

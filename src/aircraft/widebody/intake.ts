@@ -184,7 +184,7 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
   const metal=alloy(.45,.25),blur=new T.Vector3();
   metal.onBeforeCompile=shader=>{
     shader.uniforms.fanExposure={value:blur};
-    const vary="uniform vec3 fanExposure; varying vec4 rotorSample;\n";
+    const vary="uniform vec3 fanExposure; varying vec4 rotorSample; varying vec3 bladeFace;\n";
     // Much less light reaches the rotor than the silver intake lip.
     shader.uniforms.inletSpill=scan;
     shader.fragmentShader=vary+"uniform float inletSpill;\n"+shader.fragmentShader
@@ -243,6 +243,16 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       }else{
         float line=smoothstep(.63,.97,rotorSample.x)*min(1.,.006/px);
         outgoingLight+=light*(1.-fanExposure.x)*(.245*line+.073*sky*diffuseColor.rgb);
+        // The reflection from the turning airfoils stays fixed relative
+        // to the sky, even when every blade edge merges during exposure.
+        vec3 sheen=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(bladeFace)),viewMatrix);
+        float broad=smoothstep(-.35,.68,sheen.y);
+        float softBox=1.-smoothstep(.01,.45,abs(sheen.y-.36));
+        float rim=smoothstep(.93,1.29,rFan)*(1.-smoothstep(1.29,1.455,rFan));
+        float fillet=smoothstep(.48,.552,rFan)*(1.-smoothstep(.552,.64,rFan));
+        float polished=.46+.81*broad+.19*softBox+.16*rim-.23*fillet;
+        outgoingLight*=mix(1.,polished,fanExposure.x);
+        outgoingLight+=light*fanExposure.x*(.019*broad+.013*softBox)*smoothstep(.5,.69,rFan);
       }
       outgoingLight+=inletSpill*diffuseColor.rgb*vec3(.25,.232,.204);
       #include <opaque_fragment>`);
@@ -250,14 +260,24 @@ export function fanDrive(pivot:T.Group,geometry:ReturnType<typeof rotor>,scan=ne
       #include <beginnormal_vertex>
       rotorSample=vec4(fanBlade.xy,fanBlade.zw*${radius});
       float r=length(rotorSample.zw);
+      bladeFace=vec3(0.,0.,1.);
       if(fanBlade.x>.5){
         // Follow the changing slope of the leading edge from the dark
         // root platform through the bright shoulder to the swept tip.
         float u=clamp((r-.473)/${radius-platform+.003},0.,1.);
         float slope=-.035+.102*PI*cos(PI*u)-.306*u*u;
         vec3 radial=vec3(-1.,rotorSample.zw*slope/r);
+        // Mid-chord face normal from the same stagger, bow and twist
+        // as bladeRow. Average the face reflection separately from
+        // the normal of the swept leading-edge envelope.
+        float chord=.30-.051*u-.102*sin(PI*u)+.102*u*u*u;
+        float stagger=chord/(r*(.156+.246*u));
+        float sweep=r*(.064*PI*cos(PI2*u)-.05*PI*cos(PI*u)+.348*u*u+.123);
+        vec2 unitRadial=rotorSample.zw/r;
+        vec2 tilt=(slope-stagger*sweep)*unitRadial-stagger*vec2(unitRadial.y,-unitRadial.x);
+        bladeFace=normalize(normalMatrix*vec3(-1.,tilt));
         float face=smoothstep(.012,.29,u)*(1.-.76*smoothstep(.60,1.,u));
-        vColor.rgb=mix(vColor.rgb,vec3(.055,.063,.072)+face*vec3(.301,.317,.337),fanExposure.x);
+        vColor.rgb=mix(vColor.rgb,vec3(.037,.043,.052)+face*vec3(.212,.23,.257),fanExposure.x);
         objectNormal=normalize(mix(objectNormal,normalize(radial),fanExposure.x));
       }else{
         float flange=smoothstep(.384,.4,r)*(1.-smoothstep(.44,.453,r));

@@ -21,7 +21,8 @@ import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {AileronFlow} from "../src/aircraft/widebody/aileronSound";
-import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,outletTones,tipMach} from "../src/aircraft/widebody/fan";
+import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,groundIngestion,inletTones,outletTones,tipMach} from "../src/aircraft/widebody/fan";
+import {inletCloud} from "../src/aircraft/widebody/moisture";
 import {fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
@@ -294,6 +295,11 @@ test("Trent fan orders stay tied to N1 and differ between the four inlets",()=>{
     assert.equal(spectrum.real[0],0);
     assert.equal(spectrum.imag.length,bladesPerFan);
     for(const other of spectra.slice(0,i))assert.notDeepEqual(spectrum,other);
+    const forward=inletTones(i);
+    const orders=Array.from(forward.real,(x,j)=>Math.hypot(x,forward.imag[j]));
+    assert.equal(orders.indexOf(Math.max(...orders)),bladesPerFan);
+    assert.ok(orders[23]>.1 && orders[25]>.1 && orders[12]===0);
+    assert.notDeepEqual(forward,inletTones((i+1)%4));
     const aft=outletTones(i);
     const amplitudes=Array.from(aft.real,(x,j)=>Math.hypot(x,aft.imag[j]));
     const peak=amplitudes.indexOf(Math.max(...amplitudes));
@@ -982,6 +988,36 @@ test("380 rain stays on the flap after the shower and drains faster at approach 
   assert.ok(flying.wingWake.runback>parked.wingWake.runback);
   flying.step(18,0,0);
   assert.equal(flying.wingWake.film,0);
+});
+
+test("380 fan throats fog independently under power in rain and clear with ram air or reduced power",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  s.step(1,1,1);
+  assert.equal(s.wingWake.inletPeak,0);
+  s.manual!.throttle=1;
+  s.step(7,1,1);
+  assert.ok(s.wingWake.inlets.every(v=>v>.32 && v<1));
+  assert.ok(s.wingWake.inlets[0]>s.wingWake.inlets[3]);
+  assert.equal(inletCloud(93,160,150,1),0);
+  assert.equal(inletCloud(93,0,0,0),0);
+  s.manual!.throttle=0;
+  s.step(7,1,1);
+  assert.equal(s.wingWake.inletPeak,0);
+  s.n1.splice(0,4,93,21,93,0);
+  s.windshield.rain=1;
+  s.wingWake.advance(s,1,.05);
+  assert.deepEqual(s.wingWake.inlets.map(v=>Number(v>0)),Float32Array.of(1,0,1,0));
+});
+
+test("380 outboard fans lose ground ingestion before the lower pair on the takeoff roll",()=>{
+  const outer=engines[0].y,inner=engines[1].y;
+  assert.equal(groundIngestion(21,0,inner),0);
+  assert.ok(groundIngestion(93,0,outer)>.6);
+  assert.equal(groundIngestion(93,24,outer),0);
+  assert.ok(groundIngestion(93,24,inner)>.3);
+  assert.equal(groundIngestion(93,40,inner),0);
+  assert.equal(groundIngestion(93,0,inner+3),0);
 });
 
 test("380 upper wing cloud forms under load in rain and clears on lift dump or unloading",()=>{

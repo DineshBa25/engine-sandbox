@@ -1,14 +1,14 @@
 import type {Circuit} from "./circuit";
 import {reversePressure,type EngineEar} from "./engineSound";
 import {fanHz,inboard} from "./fan";
-import {ipHz} from "./core";
+import {coreLoad,fanLoad,ipHz} from "./core";
 import {cabinHalfWidth,engines,wingGear} from "./dimensions";
 import {rainSound} from "../jet/rainSound";
 import {wiperSound} from "../../city/weather/wiperSound";
 
 type Driver=(hz:number,level:number)=>void;
 type Wash=(to:AudioNode,offset:number,q:number,period:number,bank:AudioScheduledSourceNode[])=>Driver;
-type Tone=(to:AudioNode,wave:PeriodicWave|undefined,bank:AudioScheduledSourceNode[])=>Driver;
+type Tone=(to:AudioNode,wave:PeriodicWave|undefined,bank:AudioScheduledSourceNode[],minimum?:number)=>Driver;
 type Target=(param:AudioParam,value:number,time?:number)=>void;
 
 // Glazing is a more direct path for the high bands next to a window
@@ -59,19 +59,23 @@ export function interiorSound(ctx:BaseAudioContext,out:AudioNode,wash:Wash,tone:
   // Structure-borne vibration travels through the wing roots. Each
   // engine retains its own N1 and N2, even when N1 is still winding
   // down. Small rotor speed differences beat against one another.
-  const harmonics=ctx.createPeriodicWave(new Float32Array(7),Float32Array.of(0,1,.69,.32,.24,.17,.08));
+  const harmonics=ctx.createPeriodicWave(new Float32Array(7),Float32Array.of(0,1,.9,.78,.52,.31,.19));
   const mounts=engines.map((engine,i)=>{
     const path=ctx.createStereoPanner();
     path.connect(bus);
-    const low=tone(path,harmonics,bank),intermediate=tone(path,undefined,bank);
+    const low=tone(path,harmonics,bank,1),intermediate=tone(path,undefined,bank,1);
     let reverse:Driver|undefined;
     return (s:Circuit,ear:EngineEar,transmission:number)=>{
       const dx=wingGear-ear.x,z=Math.sign(engine.z)*4-ear.z;
       set(path.pan,.43*(dx*ear.rightX+z*ear.rightZ)/Math.hypot(dx,z,2));
       const strength=transmission*(inboard(i) ? 1:.61);
       const fan=fanHz(s.n1[i]),ip=ipHz(s.cores[i].n2);
-      low(fan,.052*strength*(fan/45)**2);
-      intermediate(ip,.012*strength*(ip/120)**1.73);
+      // Core speed leads the fan on a power change. Let the narrower
+      // IP vibration arrive first, then build the low orders as the
+      // pylon takes the thrust. No pitch sweep on a stationary shaft.
+      const load=fanLoad(s.n1[i]),lead=Math.max(0,coreLoad(s.cores[i].n3)-load);
+      low(fan,(.052+.084*load)*strength*(fan/45)**2);
+      intermediate(ip,(.012+.012*load+.104*lead)*strength*(ip/120)**1.73);
       // A separate low-frequency response of the structure under
       // reverse. Its direction follows the root, not the intake.
       if(inboard(i) && s.controls.reversers)reverse??=wash(path,.37+i*2.1,2.2,5.39-.24*i,bank);

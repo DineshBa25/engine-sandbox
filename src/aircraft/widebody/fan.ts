@@ -5,6 +5,8 @@ import {seeded} from "../../city/plan";
 export const bladesPerFan=24,fanRadius=116*.0254/2;
 export const fanHz=(n1:number)=>n1*2900/6000;
 export const inboard=(index:number)=>index===1 || index===2;
+const rimSpeed=(n1:number)=>2*Math.PI*fanRadius*fanHz(n1);
+export const axialSpeed=(n1:number)=>.37*rimSpeed(n1);
 
 // Fraction of nominal bypass velocity at full reverse.
 export const reverseSpeed=(n1:number)=>Math.min(1,Math.max(0,n1/55));
@@ -14,9 +16,30 @@ export const speedOfSound=(height:number)=>Math.sqrt(1.4*287.05*(288.15-.0065*Ma
 // inlet. Estimate fan face velocity from the tip speed and free stream.
 // Standard troposphere lapse rate, capped at the tropopause.
 export function tipMach(n1:number,speed:number,height:number){
-  const rim=2*Math.PI*fanRadius*fanHz(n1);
-  const axial=Math.max(speed,rim*.37);
+  const rim=rimSpeed(n1);
+  const axial=Math.max(speed,axialSpeed(n1));
   return Math.hypot(rim,axial)/speedOfSound(height);
+}
+
+const unit=(v:number)=>Math.max(0,Math.min(1,v));
+// Cranfield, Intake Ground Vortex Characteristics (2012).
+// The upstream streamtube has area A_fan * U_fan / U_free.
+// Ground interaction falls away as its radius shrinks below the
+// height of the intake axis. Allow for the spinner and for the
+// non-circular capture area close to the pavement (estimates).
+export function groundIngestion(n1:number,speed:number,axisHeight:number){
+  const axial=axialSpeed(n1);
+  if(!axial || axisHeight>=6)return 0;
+  const ratio=speed*axisHeight**2/(axial*(fanRadius**2-.476**2));
+  const overlap=unit((1.13-ratio)/.78);
+  return overlap*overlap*(3-2*overlap)*unit((6-axisHeight)/3)*unit((n1-35)/45);
+}
+
+// Intermittent distortion as the vortex wanders past the lip. The
+// visible column and the fan hear the same event at emission time.
+export function ingestionPulse(index:number,time:number){
+  const a=time*(2.74+.21*index)+index*3.82;
+  return unit(.55+.31*Math.cos(a)+.24*Math.sin(2.17*a)+.12*Math.cos(5.32*a));
 }
 
 // Forward flow reduces the subsonic inlet tones associated with static
@@ -37,11 +60,31 @@ export function combinationTones(engine:number){
     const arrival=(blade+.16*(random()-.5))*Math.PI*2/bladesPerFan;
     const strength=.85+.3*random();
     for(let k=1;k<bladesPerFan;k++){
-      // Favour the mid orders. The low ones already transmit through
-      // the mounts and the blade-passing tone has its own source.
-      const envelope=(k*k/(19+k*k))/(1+(k/10)**2.82);
+      // Attenuate the higher shock orders through the duct. Keep the
+      // lower orders audible through the roar, with shaft imbalance
+      // at 1/rev left mainly to the mounts. Estimated transfer curve.
+      const envelope=(k*k/(8+k*k))/(1+(k/7.6)**2.74);
       real[k]+=strength*envelope*Math.cos(k*arrival);
       imag[k]+=strength*envelope*Math.sin(k*arrival);
+    }
+  }
+  return {real,imag};
+}
+
+// A nonuniform inlet produces a family of sidebands around blade
+// passage. Put all three sets on the shaft clock. Their small,
+// repeatable phase differences vary between the four fans.
+export function inletTones(engine:number){
+  const random=seeded(1671+4729*engine);
+  const real=new Float32Array(3*bladesPerFan+4),imag=new Float32Array(real.length);
+  const phase=2*Math.PI*random();
+  for(const [j,level] of [1,.38,.14].entries()){
+    for(let i=-3;i<=3;i++){
+      const k=(j+1)*bladesPerFan+i;
+      const strength=level*(i ? (.17+.21*random())/Math.abs(i):1);
+      const angle=(j+1)*phase+(i ? random()*2*Math.PI:0);
+      real[k]=strength*Math.cos(angle);
+      imag[k]=strength*Math.sin(angle);
     }
   }
   return {real,imag};

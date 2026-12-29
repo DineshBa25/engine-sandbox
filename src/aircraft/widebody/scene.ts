@@ -398,6 +398,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     jet.film.set(s.wingWake.film,s.wingWake.runback,Math.min(1,s.airspeed/82),night);
     mist(s,camera,night);
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
+    if(jet.root.visible)jet.fog?.(s.wingWake,s.elapsed,night,lamps.scan);
     vortices(s,camera,lamps);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);

@@ -3974,3 +3974,9 @@ Compared four pairs of 12 s stereo Web Audio recordings at 44.1 kHz, with the sa
 The wet surface adds a 64 × 32 single-channel texture with mipmaps and uses the wing’s existing draw. At 900 × 460 in daytime rain the Slats view retained 53 draws and 316,648 triangles and the wing seat retained 66 draws and 401,104 triangles. These counts do not measure the additional fragment work.
 
 Vite reported a combined 457.31 kB gzip for the twelve JavaScript files referenced directly by the A380 page after adding the moving sound sources and wet paint. The preceding reverser build reported 456.16 kB for the corresponding files. These totals exclude CSS, fonts and lazy loads.
+
+### A380 intake and airframe sound
+
+Chromium WebGL, 900 × 460, daytime rain. Compared to `c71fee8`, an intake run-up at rest changed from 78 draws and 407,710 triangles to 80 and 410,262. At 78 kt the ground vortices had faded. At 86 kt after closing the thrust lever the original 82 draws and 407,902 triangles returned. At 172 ft in the go-around, Engines changed from 84 draws and 402,320 triangles to 85 and 404,624. These counts include the whole frame. They do not establish a device frame rate.
+
+Rendered stereo Web Audio at 44.1 kHz, updating at 25 Hz. In seconds 6–9 of the exterior go-around the 96–200 Hz band rose 4.24 dB while 1.2–2 kHz fell 2.01 dB. In the same window by the wing, 25–96 Hz rose 1.32 dB. Whole-clip RMS changed from −21.64 to −20.42 dBFS outside and −29.03 to −28.57 at the window. The highest sample in the three new recordings including static run-up was 0.517 of full scale.

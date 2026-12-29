@@ -5,6 +5,8 @@ import {wakeLife,wakeSamples} from "./wingWake";
 import {wingCloud} from "./wingCloud";
 import type {ExteriorLights} from "./signals";
 import {engines} from "./dimensions";
+import {groundIngestion,ingestionPulse} from "./fan";
+import {pylonFrame} from "./pylon";
 import {strakeSamples,strakeWake} from "./strakeWake";
 
 // One translucent strip per vortex. Give it a narrow core and a diffuse
@@ -22,7 +24,8 @@ export function condensation(scene:T.Scene,root:T.Group){
   material.forceSinglePass=true;
   let cloud:ReturnType<typeof wingCloud>|undefined;
   const streams=engines.map(strakeWake);
-  const capacity=(4*wakeSamples+streams.length*strakeSamples)*2;
+  const suctionSamples=19;
+  const capacity=(4*wakeSamples+streams.length*strakeSamples+engines.length*2*suctionSamples)*2;
   const points=new T.BufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage);
   const colors=new T.BufferAttribute(new Float32Array(4*capacity),4).setUsage(T.DynamicDrawUsage);
   const uv=new T.BufferAttribute(new Float32Array(capacity*2),2);
@@ -31,10 +34,10 @@ export function condensation(scene:T.Scene,root:T.Group){
   const geometry=new T.BufferGeometry().setAttribute("position",points).setAttribute("color",colors)
     .setAttribute("uv",uv).setIndex(faces);
   const mesh=new T.Mesh(geometry,material);
-  mesh.name="Strake, flap and wingtip condensation";
+  mesh.name="Intake, strake, flap and wingtip condensation";
   mesh.frustumCulled=false;
   scene.add(mesh);
-  const size=Math.max(wakeSamples,strakeSamples);
+  const size=Math.max(wakeSamples,strakeSamples,suctionSamples);
   const centres=Array.from({length:size},()=>new T.Vector3());
   const radii=new Float32Array(size),opacity=new Float32Array(size);
   const width=new T.Vector3(),eye=new T.Vector3();
@@ -58,14 +61,49 @@ export function condensation(scene:T.Scene,root:T.Group){
     }
     first+=n*2;
   }
+  // At low forward speeds the capture streamtube can reach the
+  // pavement. Draw the wet cores of the weak counter-rotating pair
+  // in front of the lip. The far end stays on the runway as the
+  // mount pitches up, and the fan end follows the pylon.
+  function ingestion(s:Circuit,camera:T.Camera,tint:number){
+    root.updateWorldMatrix(true,false);
+    for(let i=0;i<engines.length;i++){
+      const {x,y,z}=engines[i];
+      const frame=pylonFrame(z,s.controls.tip(z),s.controls.mounts[i].pitch);
+      const axis=frame.y(frame.height(x,y));
+      const strength=s.wingWake.inlets[i]*groundIngestion(s.n1[i],s.airspeed,axis);
+      if(strength<.01)continue;
+      const pulse=ingestionPulse(i,s.elapsed),phase=3.51*s.elapsed+2.74*i;
+      for(let side=-1;side<=1;side+=2){
+        const power=strength*(side===Math.sign(z) ? pulse:.42*(1-pulse));
+        if(power<.018)continue;
+        for(let j=0;j<suctionSamples;j++){
+          const t=j/(suctionSamples-1),end=t*t;
+          const spin=phase+8*t+.83*Math.cos(phase*1.7+14*t);
+          const wander=t*(.19*Math.sin(phase*.84)+.11*Math.cos(spin));
+          const a=x+.72-1.44*(1-(1-t)**4)+end*(.32+.016*s.airspeed+wander);
+          const b=y-.92-t*.68-end*(axis-1.6);
+          const h=frame.height(a,b),point=centres[j];
+          point.set(frame.x(a,b),frame.y(h),frame.z(h)+side*(.46+.19*t+end*.18*Math.sin(phase))+wander);
+          point.applyMatrix4(root.matrixWorld);
+          point.y=T.MathUtils.lerp(point.y,.012-s.height,end**4);
+          radii[j]=.094+.056*t+.14*end**4+.023*Math.sin(spin);
+          opacity[j]=power*.48*Math.min(1,4*t,7*(1-t))*(1+.17*Math.cos(spin));
+        }
+        strip(suctionSamples,camera,tint);
+      }
+    }
+  }
   return (s:Circuit,camera:T.Camera,lamps:ExteriorLights)=>{
     const wake=s.wingWake;
     if(root.visible && wake.cloud)cloud??=wingCloud(root);
     cloud?.(s,camera,lamps);
     mesh.visible=false;
-    if(!root.visible || (!wake.strakes && s.elapsed>=wake.until))return;
+    const suction=!s.height && s.airspeed<42 && wake.inletPeak>.01;
+    if(!root.visible || (!suction && !wake.strakes && s.elapsed>=wake.until))return;
     const tint=.94-.74*lamps.night;
     first=count=0;
+    if(suction)ingestion(s,camera,tint+.14*lamps.scan);
     if(wake.strakes){
       root.updateWorldMatrix(true,false);
       for(const stream of streams){

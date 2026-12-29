@@ -1,6 +1,7 @@
 import {caseRadius,exhaust,reverseAssembly} from "./reverser";
 import {mapCowl,strake} from "./cowl";
 import {fanDrive,intake,nacelleMetal,rotor} from "./intake";
+import {inletMist} from "./inletMist";
 import {inboard} from "./fan";
 import type {Actuators} from "./actuators";
 import * as T from "three";
@@ -63,6 +64,7 @@ export function widebody(parked=false){
     const reverse=sleeve && reverser?.(mount,sleeve);
     return {mount,drive,engine:engines[i],reverse,i};
   });
+  const fog=parked ? undefined:inletMist(root,mounts);
   function fans(rotation:number[],n1:number[],paused:boolean){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
   }
@@ -80,5 +82,5 @@ export function widebody(parked=false){
       reverse?.(input?.reversers??0);
     }
   }
-  return {root,fans,wheels,windows,wipers,flaps,lamps,inlet,film};
+  return {root,fans,wheels,windows,wipers,flaps,lamps,inlet,film,fog};
 }

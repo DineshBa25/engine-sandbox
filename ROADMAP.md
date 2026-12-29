@@ -749,3 +749,7 @@ Check the sound against the moving edge of the outer flap. Compare roll in both 
 ### A380 final approach and rotation
 
 Keep the window, aisle, Ailerons and near-flap microphone comparisons when tuning approach noise. Recheck the transition from rain to clear air during rotation, flap retraction and a go-around. Compare the wet slats and wingtip lights on a physical phone when one is available.
+
+### A380 rotation and runway loading
+
+Check wing rise against lift from actual slat travel, flap camber and pitch. Compare the last seconds of the roll with the first seconds airborne at multiple physics rates. Check the guided climb, level transitions, flare and the transfer to manual flight. Keep the new intake and wing-window recordings as references for future comparisons.

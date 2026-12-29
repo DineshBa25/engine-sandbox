@@ -798,3 +798,7 @@ The visible glands, collars, channel angles and feet use estimated dimensions. T
 ### A380 wing surface and flow estimates
 
 The two noise regions approximate the exposed side edge of the last flap. The model omits separate sources at the narrow internal joints. The roll recordings use synthetic broadband noise. Their levels are relative to the preceding simulator build. The panel film uses estimated drainage, an approximate sky reflection and an averaged texture at distance. It does not change lift or simulate icing. Parked background copies retain their original paint.
+
+### A380 inlet estimates
+
+The simulator uses lower-layer rain as a humidity proxy. Intake axial speed, ground vortex strength and optical density are estimates. Dry-air distortion still affects the sound. The inlet spectra are procedural and the captured levels are relative digital levels. No calibrated Trent recording, physical handset or crosswind ingestion test was used. References include [inlet cooling, fig. 13.3](https://link.springer.com/chapter/10.1007/978-981-16-8028-1_13), [ground vortices](https://doi.org/10.3390/aerospace11090699), [static fan noise](https://ntrs.nasa.gov/citations/19800021654) and [shaft-order noise](https://doi.org/10.1260/147547207780440785).

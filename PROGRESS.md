@@ -3184,3 +3184,9 @@ Checked daytime rain at 138 kt from Controls, Wing seat and Slats. The wet night
 The preceding reverser build also completed the guided B3 circuit at 10× in night rain. Four-engine start, taxi, 27R departure, approach, spoiler deployment, E2 exit, docking, upper deck disembarkation and reboarding ran without page errors.
 
 The production build and 1,016 tests passed. In a separate rainy touch run the pilot selected flaps 3 from FULL and raised the gear at 320 × 480. The bay doors opened, the wheels folded in and the doors closed. After rotation to 568 × 320, selecting FULL and extending the gear restored both positions. All three dry 900 × 460 images matched the preceding release byte for byte.
+
+### A380 run-up and wet go-around
+
+Reworked the running fan reflection, inlet condensation, ground vortices and four engine voices. Compared the same rainy departure from a standstill and a go-around from Final 27R against `c71fee8`. In the latter, the pilot selected full thrust, retracted one flap detent, climbed, raised the gear and continued to flaps 2. The Engines view showed the gear moving at 172 ft and up at 572 ft. A dry desktop run included a close inspection of the inlet and an orbit around both right engines.
+
+Compared three pairs of 14 s stereo renders, with the same engine inputs and noise seed. Reduced a prominent fourth shaft order after listening to the first tuning pass. The production build and 1,018 tests passed. Chromium exercised roll in both directions with touch at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 in night rain.
