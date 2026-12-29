@@ -14,6 +14,19 @@ const bankLimit=(height:number)=>Math.min(.91,.058+height/33);
 const clip=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 const move=(from:number,to:number,max:number)=>from+clip(to-from,-max,max);
 
+// Bearing to the closest point on either runway centreline, including
+// its ends. Report where the runway is relative to the nose so the cue
+// still works from a seat or a rear-facing camera in poor visibility.
+function grassCue(s:Circuit){
+  const du=clip(s.u,0,bay.length)-s.u;
+  const dv=(s.v<bay.separation/2 ? 0:bay.separation)-s.v;
+  if(Math.abs(du)+Math.abs(dv)<1)return "Grass · Runway edge";
+  const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
+  const ahead=-du*sn-dv*cs,right=du*cs-dv*sn;
+  if(Math.abs(right)<Math.abs(ahead)*.414)return ahead>0 ? "Grass · Runway ahead":"Grass · Runway behind";
+  return right>0 ? "Grass · Runway right":"Grass · Runway left";
+}
+
 export class ManualFlight{
   readonly inputs={pitch:0,roll:0,yaw:0,rudderHeld:false,brakes:0,throttle:0,flareAssist:false};
   throttle:number;
@@ -184,7 +197,7 @@ export class ManualFlight{
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
     if(s.controls.reversers)return "REV · Stowing";
     const rotate=s.fuel.rotation;
-    if(s.gearState.pavement.grass && s.airspeed<rotate*kt)return "Grass · Steer back";
+    if(s.gearState.pavement.grass && s.airspeed<rotate*kt)return grassCue(s);
     if(this.touchdown!==undefined)return "Landing · "+this.touchdown+" fpm";
     if(s.speed>25 && this.throttle>.55)return s.airspeed>=rotate*kt ? "Rotate":"Rotate at "+rotate+" kt";
   }

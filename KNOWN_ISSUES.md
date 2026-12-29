@@ -938,3 +938,7 @@ Outside the airport pavement masks the rolling model approximates clear land as 
 ### Grass contact at Gannet
 
 The A380 can roll and steer on firm grass. The estimated dry and wet grip limits are unsuitable for real landing calculations. Soil depth, bogging, tire damage and asymmetric yaw from split braking are outside this model. Steering stays under pilot control. Marks show the trailing tire pair on each truck, retain up to 160 rows each and clear on rewind. The nose and main wheel audio uses synthesized noise. No physical phone, speaker or pedal tests were performed.
+
+### Runway bearing
+
+The A380 direction on grass locates a runway relative to the nose. It does not check for obstacles or plan a taxi route around the terminal. A rear-facing camera reverses the apparent left and right sides. The shortcut at rest requires idle or near-idle thrust with park and reverse released. The flight menu also offers the tow.

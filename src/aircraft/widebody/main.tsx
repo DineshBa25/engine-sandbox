@@ -171,9 +171,18 @@ function Flight(){
     title="Go back about 15 seconds in this flight" onClick={()=>{
       pilot.release();flight.rewind(s);scene.current?.invalidate();refresh();
     }}>Rewind flight</TouchButton>;
-  const recover=flight?.canReturn(s) && <TouchButton onClick={()=>{
-    pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
-  }}>Back to runway</TouchButton>;
+  function recoveryButton(onField=false){
+    if(!flight?.canReturn(s))return;
+    return <TouchButton className={onField ? "enter-terminal":undefined}
+      title="Tow to the nearest runway without restarting this flight" onClick={()=>{
+        if(onField && s.speed)return;
+        pilot.release();flight.returnToRunway(s);scene.current?.invalidate();refresh();
+      }}>Back to runway</TouchButton>;
+  }
+  const recover=recoveryButton();
+  // A rolling pilot can steer straight across the grass. Keep the
+  // shortcut out of the control area until the aircraft has stopped.
+  const stopped=manual && !editing && !s.speed && !flight.park && !flight.reverse && flight.throttle<.05;
   const taxi=s.taxiOption;
   const offerTaxi=taxi && (taxi.start>=0 || flight?.touchdown!==undefined);
   function taxiButton(compact=false){
@@ -198,7 +207,7 @@ function Flight(){
       <div ref={host} className="canvas"/>
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
         adjustments={adjust} warning={flight?.warning(s)}
-        advisory={visit || (offerTaxi && taxiButton()) || flight?.cue(s)}
+        advisory={visit || (offerTaxi && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {!flight?.failed && recover}
           {!flight?.failed && rewind}

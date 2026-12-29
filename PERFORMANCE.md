@@ -4244,3 +4244,9 @@ In 900 × 460 Chromium with SwiftShader, Chase at 55 kt on the shoulder stayed a
 Median CPU time per 60 Hz physics step in a wet excursion, rejoin and stop was 14.1 µs before and 14.9 µs after. Takeoff, gear retraction and banking measured 19.6 and 19.5 µs. Each comparison used 15 runs after five warmups on a shared host. These measurements exclude rendering. The twelve A380 entry scripts grew by 1,782 bytes at gzip level 6 relative to 3b3949d.
 
 Five seconds recorded from the Bogie view at 44.1 kHz stereo gave peaks of −5.86 and −3.66 dBFS in the old and new builds. The 28–120 Hz band rose from −22.6 to −20.8 dBFS. Both runs started at 73 kt. The revised aircraft retained more speed under braking, so the clips include the changed deceleration.
+
+### A380 runway bearing and recovery shortcut
+
+Against 6a25017, the A380 entry scripts grew by 484 bytes, or 195 bytes after gzip level 6. The rain crossing at 65 kt on a simulated 320 × 480 phone stayed at 192 draws and 555,120 triangles. The stationary recovery target measured 109 × 36 CSS pixels at 320 × 480, 390 × 844, 400 × 320 and 568 × 320, and 109 × 44 at 768 × 1024. A centre tap hit the button at 320 pixels. Browser hit testing found the button at its centre on every layout.
+
+The full suite passed 1,076 tests for the grass simulation checkpoint. After the directional cue and shortcut, the production build and all 244 focused tests passed, including the new bearing test at both runways.

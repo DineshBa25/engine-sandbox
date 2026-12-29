@@ -3004,3 +3004,9 @@ Each A380 brake pair uses the last contact sample for its own axle. This changes
 The same ground profile that excites the suspension feeds the nose and main wheel sound histories. Actual braking torque contributes to the main tire noise. The surface beneath each trailing axle sets spray intensity. Each truck records a bounded path through grass at physics cadence. A single lazy mesh draws paired tracks using tire widths, axle spacing and steering. Pavement breaks the strips and rewind clears them. The track buffer stays outside the flight checkpoints.
 
 Gannet grass uses one mipmapped tile at three scales with alternating mowing passes in island coordinates. Aircraft beam projection shares receiver registration with the runway and apron. Grass keeps its rough surface in rain.
+
+### Finding the runway again
+
+The A380 manual cue projects the nearest point on either runway centreline onto the forward and right axes of the aircraft. Clamping the station to the thresholds lets the cue report a runway behind the aircraft after an overrun. Within about 22.5 degrees of the nose or tail it says ahead or behind. Otherwise it reports the side. This bearing uses the aircraft heading in every camera view.
+
+The shared FlightHud displays that advisory in flight practice. At rest with power low and reverse and park off, the advisory slot can show the existing Back to runway action. Opening the menu hides this shortcut. It checks speed again on activation so a delayed tap cannot tow a moving aircraft. The pilot can still request a tow from the menu while rolling.

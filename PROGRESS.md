@@ -3448,3 +3448,9 @@ The public A380 release at 38e09d4 also passed the 320 × 480 hard landing and r
 In a manual departure from 27R the A380 crossed the shoulder at 67 kt, [turned across the grass](docs/380-turf-turn.jpg), regained the runway at 63 kt, braked to a stop and climbed through 71 ft at 152 kt in the same flight. The individual braked axles now respond to grass and rain. The [old surface](docs/380-turf-before.jpg) and [revised wheel view](docs/380-turf-wheels.jpg) show the same aircraft at 73 kt. Compare five seconds by the bogie [before](docs/380-turf-before.mp3) and [during the revised stop](docs/380-turf-braking.mp3).
 
 In night rain the [previously dark infield](docs/380-turf-dark.jpg) now [receives the left and right beams](docs/380-turf-beams.jpg). A separate rain test used touch thrust, rudder and brakes, stopped off pavement and selected Back to runway. It resumed rolling under power. Chromium emulated 320 × 480, 390 × 844, 768 × 1024 and 568 × 320 screens and checked desktop layouts at 900 × 460 and 1366 × 768. The production build and 243 focused tests passed.
+
+### Finding 27R from the grass
+
+On the same 320 × 480 rain crossing, the [old advisory](docs/380-bearing-before.jpg) now [locates the runway to the left](docs/380-bearing-grass320.jpg) at 65 kt. It occupies the same space. A [Back to runway shortcut](docs/380-bearing-park320.jpg) appears only when stopped at low power on grass. The flight menu retains its existing tow and rewind options while rolling.
+
+In Chromium touch emulation, the pilot braked from 82 kt in landscape, paused, resumed and tapped the shortcut in portrait. The same aircraft [returned to 27R with Flaps 2](docs/380-bearing-resume320.jpg) and accelerated to 28 kt after releasing park. The shortcut passed touch hit checks at five screen sizes.

@@ -3213,6 +3213,28 @@ test("380 can run onto the grass at speed, steer back, brake and depart in the s
   }
 });
 
+test("380 grass bearings use the nose direction, nearest strip and both runway ends",()=>{
+  const s=new Circuit();
+  s.practice();
+  const f=s.manual!;
+  f.park=false;
+  for(const axis of [0,bay.separation]){
+    const cue=(u:number,v:number,yaw:number)=>{
+      s.u=u;s.v=axis+v;s.yaw=yaw;
+      s.gearState.advance(s,.02,0,0,0);
+      return f.cue(s);
+    };
+    const mid=bay.length/2;
+    assert.equal(cue(mid,-73,Math.PI/2),"Grass · Runway left");
+    assert.equal(cue(mid,-73,-Math.PI/2),"Grass · Runway right");
+    assert.equal(cue(mid,73,0),"Grass · Runway ahead");
+    assert.equal(cue(mid,73,Math.PI),"Grass · Runway behind");
+    assert.equal(cue(-90,0,Math.PI/2),"Grass · Runway behind");
+    assert.equal(cue(bay.length+90,0,Math.PI/2),"Grass · Runway ahead");
+    assert.equal(cue(mid,0,Math.PI/2),undefined);
+  }
+});
+
 test("380 anti-skid limits follow the eight braked axles across the shoulder",()=>{
   function stop(v:number,wet:number){
     const s=new Circuit();

@@ -877,3 +877,7 @@ Repeat the runway 36 left excursion with a real touch screen and pedals in dry c
 ### A380 runway margins
 
 Repeat the diagonal 27R crossing at low taxi speed with the nose and wing views on a physical phone. Check that the last stripes stop at the shoulder, that the turnoff lamps follow the gear at night and that the pilot can regain the pavement without a tow. Compare recorded tire sounds with field recordings before tuning the relative cabin and exterior levels.
+
+### Checking the recovery shortcut
+
+On a physical phone, hold a brake through a stop on the grass and try the recovery shortcut with the other thumb. Repeat with the large controls option and check that adding thrust dismisses the shortcut. Include a night overrun viewed from the cockpit and a departure in the opposite direction.
